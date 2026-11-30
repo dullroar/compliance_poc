@@ -1,5 +1,6 @@
 # Claude Code session data
-.claude/
+.claude/*
+!.claude/skills/
 
 # Virtual environments
 .venv/
