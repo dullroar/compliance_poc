@@ -53,7 +53,7 @@ Run the smallest check that proves the change. For changes to Markdown, memory, 
 
 ## Safety
 
-Keep credentials, personal data, personal filesystem paths, private host names and sensitive record-level examples out of tracked files. Use placeholders and aggregate evidence. Do not push, publish, force-push or add a remote without authorization.
+Keep credentials, personal data, personal filesystem paths, private host names and sensitive record-level examples out of tracked files. Use placeholders and aggregate evidence. Do not push, publish, force-push or add a remote without authorization. When the user says "PR it" or runs `/prit`, that is authorization to push the current branch, open a PR, merge it and delete the merged branch (see `docs/prit.md`). It does not cover other branches, force-push or a new remote.
 
 ### OpenAI API spending
 
