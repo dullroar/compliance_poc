@@ -35,6 +35,8 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: I cloned a repository, or the hooks are missing (check with --check).
 * [openai_cost_estimator.py](./openai_cost_estimator.py)
   Run me when: you plan an OpenAI API call and must check its cost against the budget.
+* [plan_preflight.py](./plan_preflight.py)
+  Run me when: I wrote or changed a plan, before its first run, and in CI.
 * [prit-01-check.sh](./prit-01-check.sh)
   Run me when: the user says "PR it" or runs /prit, as the first step, and again after you commit, discard or stash.
 * [prit-02-push.sh](./prit-02-push.sh)

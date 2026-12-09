@@ -1,0 +1,11 @@
+{
+  "base_sha": "784650ad32484706004f7202acc32d633e93c6c1",
+  "checker_before": null,
+  "pin": "11adb408ed5b43cc79aca476c6a4cdb1eac663c9",
+  "project_check": "scripts/check_context.py",
+  "workflows": [
+    ".github/workflows/claude-code-review.yml",
+    ".github/workflows/claude.yml",
+    ".github/workflows/context.yml"
+  ]
+}
