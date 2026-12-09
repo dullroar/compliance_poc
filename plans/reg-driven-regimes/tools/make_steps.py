@@ -70,25 +70,51 @@ def method_steps() -> list[tuple[str, str]]:
     new_packs = [f"compliance_mcp/{key}/pack/*" for key in NEW]
     schemas = [f"compliance_mcp/{key}/pack/decision-record.schema.json" for key in EXISTING]
     regime_files = [f"compliance_mcp/{key}/regime.yaml" for key in EXISTING]
+    mcp_tests = "tests.test_mcp_dependency_compat tests.test_mcp_client_stdio tests.test_mcp_server_runtime tests.test_mcp_contract"
     return [
-        step("a01-environment", "The operator gives the run a Python that has the packages of plan langgraph-trial", f"""
+        step("a00-dependencies", "Set the patched versions of the two packages that have security alerts", f"""
+A script does this step. It is the first step of the plan (owner, 2026-12-09). See `plans/reg-driven-regimes/reference/dependency-alerts.md`.
+
+On 2026-12-09 GitHub reported seven security alerts for `requirements.txt`: five for `mcp` (fixed in 2.2.0) and two for `anyio` (fixed in 4.14.2, one of them critical). The script changes these texts, and no other:
+
+- `requirements.txt`: `mcp==2.0.0` to `mcp==2.2.0`, and `anyio==4.13.0` to `anyio==4.14.2`;
+- `requirements-mcp.lock`: the same two pins, and `mcp-types==2.0.0` to `mcp-types==2.2.0`;
+- `tests/test_mcp_dependency_compat.py`: the two versions that the test expects.
+
+The gate reads the files only. It needs no package. The next step gives the run a Python with the new versions and proves that the MCP path works with them.
+
+## Do not change
+
+- Another pin. The author installed the new versions with all other pins of the lock unchanged, and the package check found no conflict.
+
+## Done when
+
+- The gate prints `ok   the requirement files and the version test hold mcp 2.2.0 and anyio 4.14.2`.
+""", depends=[], touches=["requirements.txt", "requirements-mcp.lock", "tests/test_mcp_dependency_compat.py"],
+             gate=f"{TOOL} check-pins", requirements=["R11"], agent="script", run=f"{TOOL} pin-dependencies"),
+        step("a01-environment", "The operator gives the run a Python that has the packages with the patched versions", f"""
 This is an operator step. No agent does it. The driver runs the gate. An agent must not install a package.
 
 ## Operator action
 
-1. Read `plans/reg-driven-regimes/reference/owner-decisions.md`. To change a default of part 2, record the change in that file on the plan branch before the run. If the list of regimes changed, run `python3 plans/reg-driven-regimes/tools/make_steps.py`.
-2. Use the Python environment of plan `langgraph-trial`: the packages of `requirements.txt` and the pinned LangGraph packages. Put its `bin` folder first on `PATH` in the shell that starts the driver.
-3. Make sure that no `RUN_LIVE_*` variable and no LangSmith or LangChain tracing variable is set in that shell.
-4. Make sure that Docker runs. The last script step builds the test image.
+1. Step `a00-dependencies` changed the pins of `mcp` and `anyio`. From the worktree of this step, bring the Python environment of the run up to date:
+   `python3 -m pip install -r requirements.txt -r requirements-langgraph.txt anthropic==0.109.1`
+2. Read `plans/reg-driven-regimes/reference/owner-decisions.md`. To change a default of part 2, record the change in that file on the plan branch before the run. If the list of regimes changed, run `python3 plans/reg-driven-regimes/tools/make_steps.py`.
+3. Use that Python environment (the packages of `requirements.txt` and the pinned LangGraph packages). Put its `bin` folder first on `PATH` in the shell that starts the driver.
+4. Make sure that no `RUN_LIVE_*` variable and no LangSmith or LangChain tracing variable is set in that shell.
+5. Make sure that Docker runs. The last script step builds the test image.
 
 ## Do not change
 
-- A file of the repository, other than the two files of action 1.
+- A file of the repository, other than the two files of action 2.
 
 ## Done when
 
-- The gate prints `ok   environment`.
-""", depends=[], touches=["plans/reg-driven-regimes/steps/a01-environment.md"], gate=f"{TOOL} check-env", requirements=["R8"], agent="operator"),
+- The gate prints `ok   environment`, and the four test modules of the MCP path pass with the new versions.
+
+If an MCP test fails with the new versions, do not go back to the old pins and do not change a test. Record the failed test under "Resume notes". The repair of the MCP path is then a new step for an agent, before step `a02-protected-files`.
+""", depends=["a00-dependencies"], touches=["plans/reg-driven-regimes/steps/a01-environment.md"],
+             gate=f"{TOOL} check-env && python3 -m unittest {mcp_tests}", requirements=["R8", "R11"], agent="operator"),
         step("a02-protected-files", "Put the two checkers and their protected tests in place", f"""
 A script does this step. It copies three files byte for byte from `plans/reg-driven-regimes/acceptance/`:
 
