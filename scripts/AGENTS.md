@@ -27,6 +27,8 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: I changed or moved any Markdown file, and before every pull request.
 * [check_plan.py](./check_plan.py)
   Run me when: you create or change a plan or step, and before a plan loop starts.
+* [check_regime_spec.py](./check_regime_spec.py)
+  Run me when: you wrote or changed a file in specs/regimes/, a pinned source of a rule pack, or a pack file `authorities.yaml`.
 * [controls-requirements.txt](./controls-requirements.txt)
   Run me when: I install or upgrade the pinned deterministic-controls library (the check_context.py shim reads this pin).
 * [ctx_common.py](./ctx_common.py)
@@ -57,5 +59,7 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: before a commit or a push (the hooks do it), in CI, before a merge, or to audit a repository for secrets.
 * [test_docker.sh](./test_docker.sh)
   Run me when: you need to run the offline compliance and context checks in Docker.
+* [trace_spec.py](./trace_spec.py)
+  Run me when: you changed a regime specification, an evaluator, an evaluator test or a template catalog file.
 
 <!-- END GENERATED INDEX -->
