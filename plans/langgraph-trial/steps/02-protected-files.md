@@ -1,6 +1,6 @@
 ---
 id: 02-protected-files
-status: pending
+status: done
 depends_on: [01-environment]
 touches:
   - requirements-langgraph.txt
@@ -14,9 +14,9 @@ gate: python3 plans/langgraph-trial/tools/plan_tool.py check-install
 requirements: [R4, R6]
 agent: script
 run: python3 plans/langgraph-trial/tools/plan_tool.py install
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: script cli-default
+claimed_at: "2026-12-09T19:36:54Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Put the pinned requirement files and the protected tests in place
