@@ -1,6 +1,6 @@
 ---
 id: b-hvcre-spec
-status: pending
+status: done
 depends_on: [a07-regime-registry]
 touches:
   - specs/regimes/hvcre.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py hvcre && python3 scripts/trace_spec.py hvcre --stage spec
 requirements: [R1, R7]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T22:52:09Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Write the regime specification of High volatility commercial real estate (hvcre) from the pinned regulation text
@@ -50,6 +50,13 @@ Write the whole specification of the regime in this step.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+2026-12-09
+
+- `python3 scripts/check_regime_spec.py hvcre`: exit 0, 9 requirements.
+- `python3 scripts/trace_spec.py hvcre --stage spec`: exit 0, 9 requirements traced.
+- `python3 scripts/check_context.py`: exit 0.
+- No institution policy requirement: each number in `thresholds.yaml` is in a quoted sentence of 12 CFR 628.2.
 
 ## Resume notes
 
