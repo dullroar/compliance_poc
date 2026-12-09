@@ -1,6 +1,6 @@
 ---
 id: b-ecoa-spec
-status: pending
+status: done
 depends_on: [a07-regime-registry]
 touches:
   - specs/regimes/ecoa.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py ecoa && python3 scripts/trace_spec.py ecoa --stage spec
 requirements: [R1, R7]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T22:15:04Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Write the regime specification of Equal Credit Opportunity Act (Regulation B) (ecoa) from the pinned regulation text
