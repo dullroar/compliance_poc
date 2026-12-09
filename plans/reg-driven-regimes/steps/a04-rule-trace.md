@@ -1,15 +1,15 @@
 ---
 id: a04-rule-trace
-status: pending
+status: done
 depends_on: [a03-sources]
 touches:
   - compliance_common/decision.py
 lane: none
 gate: python3 -m unittest tests.test_regime_method.RuleTraceHookTests tests.test_ybs_evaluator tests.test_ecoa_evaluator tests.test_auditor_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T21:34:56Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Make each rule result leave a trace when a variable asks for it
