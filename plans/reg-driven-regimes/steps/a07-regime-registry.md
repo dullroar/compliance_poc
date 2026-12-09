@@ -1,6 +1,6 @@
 ---
 id: a07-regime-registry
-status: pending
+status: done
 depends_on: [a06-authority-record]
 touches:
   - compliance_common/regimes.py
@@ -33,9 +33,9 @@ touches:
 lane: none
 gate: python3 -m unittest tests.test_regime_registry && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R9]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T22:11:47Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Register each regime in one place
