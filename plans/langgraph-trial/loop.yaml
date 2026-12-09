@@ -1,0 +1,13 @@
+# Run settings for plan langgraph-trial. The steps are a chain, so one job. Sonnet at medium effort does each agent step.
+# The cost figures do not limit the run (owner, 2026-12-09). The gate of step 07 builds the Docker test image.
+jobs: 1
+max_attempts: 3
+max_step_usd: 40
+max_usd: 0
+step_timeout_minutes: 90
+gate_timeout_minutes: 45
+claude_model_standard: sonnet
+claude_model_light: sonnet
+claude_effort_standard: medium
+claude_effort_light: medium
+gate_shell: bash
