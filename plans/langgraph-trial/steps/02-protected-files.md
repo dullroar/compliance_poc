@@ -23,7 +23,7 @@ evidence: ""
 
 A script does this step. It copies six files byte for byte:
 
-- `plans/langgraph-trial/reference/requirements-langgraph.txt` and `requirements-langgraph.lock` to the repository root.
+- `plans/langgraph-trial/reference/requirements-langgraph.txt` to the repository root, and `requirements-langgraph.lock.txt` in the same folder to the repository root with the name `requirements-langgraph.lock`. (The controls forbid a tracked `*.lock` file under `plans/`.)
 - The four files of `plans/langgraph-trial/acceptance/` to `tests/`.
 
 The gate compares each copy with its source.

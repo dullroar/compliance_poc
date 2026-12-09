@@ -45,7 +45,7 @@ The plan ends with measured facts in `results.md`. The owner then decides to kee
 ## Launch (operator)
 
 1. Make a Python 3.12 environment outside the repository. Install the packages of the test image and the pinned LangGraph packages:
-   `python3 -m pip install -r requirements.txt -r plans/langgraph-trial/reference/requirements-langgraph.txt anthropic==0.109.1`
+   `python3 -m pip install -r requirements.txt -c plans/langgraph-trial/reference/requirements-langgraph.lock.txt langgraph==1.3.0 langgraph-checkpoint-sqlite==3.1.3 anthropic==0.109.1`
 2. Put the `bin` folder of that environment first on `PATH`. Make sure that no `RUN_LIVE_*` variable and no `LANGSMITH_*` or `LANGCHAIN_*` tracing variable is set.
 3. Check it: `python3 plans/langgraph-trial/tools/plan_tool.py check-env`. This is also the gate of step `01-environment`.
 4. Start `ralph-looper` for plan `langgraph-trial` with `--agent claude`. Docker must be available: the gate of step `07-test-image` builds the test image.

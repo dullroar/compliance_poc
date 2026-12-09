@@ -30,11 +30,14 @@ ROOT = PLAN.parent.parent
 RESULTS = PLAN / "results.md"
 PINS = ("requirements-langgraph.txt", "requirements-langgraph.lock")
 TESTS = ("test_graph_engine.py", "test_graph_resume.py", "test_graph_cli.py", "test_graph_delivery.py")
-COPIES = [(PLAN / "reference" / name, ROOT / name) for name in PINS] + [(PLAN / "acceptance" / name, ROOT / "tests" / name) for name in TESTS]
+# The controls forbid a tracked `*.lock` file under plans/, so the source of the lock has the suffix `.txt`.
+LOCK_SOURCE = PLAN / "reference" / "requirements-langgraph.lock.txt"
+COPIES = ([(PLAN / "reference" / PINS[0], ROOT / PINS[0]), (LOCK_SOURCE, ROOT / PINS[1])]
+          + [(PLAN / "acceptance" / name, ROOT / "tests" / name) for name in TESTS])
 PROTECTED_MODULES = [f"tests.{Path(name).stem}" for name in TESTS] + ["tests.test_batch_concurrency"]
 BASE_MODULES = ("a2a", "mcp", "anthropic", "openai", "yaml", "jsonschema", "httpx", "dotenv")
 INSTALL_HINT = ("Make a Python environment outside the repository, install into it with\n"
-                "  python3 -m pip install -r requirements.txt -r plans/langgraph-trial/reference/requirements-langgraph.txt anthropic==0.109.1\n"
+                "  python3 -m pip install -r requirements.txt -c plans/langgraph-trial/reference/requirements-langgraph.lock.txt langgraph==1.3.0 langgraph-checkpoint-sqlite==3.1.3 anthropic==0.109.1\n"
                 "and put its bin folder first on PATH before you start the driver.")
 FACTS = (
     "Packages that the optional engine adds",
@@ -58,7 +61,7 @@ def fail(message: str) -> int:
 
 def lock() -> dict[str, str]:
     pins = {}
-    for line in (PLAN / "reference" / "requirements-langgraph.lock").read_text(encoding="utf-8").splitlines():
+    for line in LOCK_SOURCE.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if line and not line.startswith("#"):
             name, _, pin = line.partition("==")

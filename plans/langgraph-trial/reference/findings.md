@@ -1,6 +1,6 @@
 # LangGraph 1.3.0: facts that were measured for this plan
 
-The author measured these facts on 2026-12-09 with Python 3.12.3 on Linux x86-64, with the packages of `requirements-langgraph.lock`. Each fact comes from a run of real code, not from memory or from a document. If the installed package behaves differently, the installed package is right: record the difference in your step file.
+The author measured these facts on 2026-12-09 with Python 3.12.3 on Linux x86-64, with the packages of `requirements-langgraph.lock.txt` in this folder. Each fact comes from a run of real code, not from memory or from a document. If the installed package behaves differently, the installed package is right: record the difference in your step file.
 
 No step may change this file.
 
@@ -10,7 +10,7 @@ The owner's colleague said "GraphLang". The library that is meant is LangGraph (
 
 ## Packages
 
-- `pip install -r requirements.txt -r requirements-langgraph.txt anthropic==0.109.1` resolves with the constraints of `requirements-mcp.lock`, and `pip check` reports no conflict.
+- `pip install -r requirements.txt -r requirements-langgraph.txt anthropic==0.109.1` (with the two requirement files at the repository root) resolves with the constraints of `requirements-mcp.lock`, and `pip check` reports no conflict.
 - LangGraph adds 21 packages (about 50 MB on disk): `langgraph`, `langgraph-checkpoint`, `langgraph-checkpoint-sqlite`, `langgraph-prebuilt`, `langgraph-sdk`, `langchain-core`, `langchain-protocol`, `langsmith`, `aiosqlite`, `sqlite-vec`, `orjson`, `ormsgpack`, `xxhash`, `zstandard`, `uuid_utils`, `tenacity`, `jsonpatch`, `jsonpointer`, `requests-toolbelt`, `websockets`, `distro`.
 - No package that `requirements.txt` installs changes its version.
 - The existing test suite passes in that environment: 690 tests, 8 skipped (the live tests).
