@@ -1,6 +1,6 @@
 ---
 id: a03-sources
-status: pending
+status: done
 depends_on: [a02-protected-files]
 touches:
   - compliance_mcp/atr/pack/*
@@ -19,9 +19,9 @@ lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-sources
 requirements: [R1, R6]
 agent: operator
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: operator
+claimed_at: "2026-12-09T21:32:03Z"
+evidence: gate passed 2026-12-09 (operator step, driver-verified)
 ---
 
 # The operator fetches the regulation text of the new regimes and pins it
