@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from datetime import UTC, datetime
 from typing import Any
 
@@ -25,6 +26,11 @@ def rule(rule_id: str, outcome: str, basis: str, message: str, **extra: Any) -> 
         raise EvaluatorValidationError(f"Invalid outcome {outcome!r}")
     if basis not in BASES:
         raise EvaluatorValidationError(f"Invalid basis {basis!r}")
+    # The trace checker reads which rules, outcomes and bases the tests produce.
+    trace_path = os.environ.get("COMPLIANCE_RULE_TRACE")
+    if trace_path:
+        with open(trace_path, "a", encoding="utf-8") as trace:
+            trace.write(json.dumps({"rule_id": rule_id, "outcome": outcome, "basis": basis}) + "\n")
     return {"rule_id": rule_id, "outcome": outcome, "basis": basis, "message": message, **extra}
 
 
