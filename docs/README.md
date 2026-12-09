@@ -9,4 +9,5 @@ Edit this index by hand. Add one line each time you add a file.
 | [Controls adoption](./controls-adoption.md) | How the pinned controls library is adopted, and where the tools did not fit. |
 | [Ralph worktree guide](https://github.com/dullroar/repo-template/blob/126277f5b34027bc3766b4ae0804746f90dce959/docs/ralph-looper.md) | How agents run a plan with `ralph-looper`. |
 | [prit.md](./prit.md) | The `/prit` skill: commit check, push, PR, merge and cleanup in five scripts. |
+| [LangGraph engine](./langgraph-engine.md) | Install, run and resume the optional LangGraph batch engine. |
 | [Plan preflight](./plan-preflight.md) | How to check plans for touch overlaps and shared lanes, locally and in CI. |

@@ -366,6 +366,17 @@ A failing agent becomes a result with `parse_error` set; it does not stop the ba
 pass) and the narrative agent is given the failure, not a blank. If the narrative stage itself fails, the batch JSON is still
 saved, no empty report is written, and the command exits 1.
 
+#### Optional LangGraph engine
+
+`--engine langgraph` runs the same batch through LangGraph. Install its packages first with
+`pip install -r requirements-langgraph.txt`. With `--checkpoint PATH --run-id ID`, a stopped run can continue with `--resume`.
+
+```bash
+python -m orchestrator.cli batch sample_loan.json --engine langgraph --checkpoint runs.sqlite --run-id R1
+```
+
+The default engine stays `asyncio`. See [the guide](docs/langgraph-engine.md).
+
 ### Chat / REPL mode — interactive session with one agent
 
 Chat runs the agent in-process (the REPL keeps conversation history).
