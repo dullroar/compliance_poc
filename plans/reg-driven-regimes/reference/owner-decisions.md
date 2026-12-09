@@ -19,6 +19,8 @@ What follows from that for this plan (author): the regime specifications, the te
 5. **The legal reading is not proven, and the documents say so plainly.** The plan proves that each quote is in the pinned regulation text. It does not prove that each rule reads the text correctly.
 6. **This repository points at the loan origination repository.** The other repository will point back.
 
+7a. **The seven security alerts of the dependencies are the first step of the plan** (said after the first six). Step `a00-dependencies` sets the patched versions of `mcp` and `anyio`. See `dependency-alerts.md`.
+
 ## Part 2. Defaults of the author
 
 7. **The steps name no agent.** An agent step has no `agent:` key, so the driver uses the agent of its `--agent` option. Start with `--agent claude --on-limit handoff` (the owner prefers Anthropic agents first). When a usage limit stops the run, start the driver again with `--agent codex`. The loop prompt and the step files are written for any agent. Reason: a step with `agent: claude` would ignore `--agent`, and decision 4 could not work.

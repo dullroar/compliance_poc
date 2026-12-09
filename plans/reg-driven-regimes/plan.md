@@ -33,11 +33,12 @@ This plan follows plan `langgraph-trial` and needs its engine.
 
 ## Steps
 
-70 steps. `python3 plans/reg-driven-regimes/tools/make_steps.py` writes them from `reference/regimes.yaml`.
+71 steps. `python3 plans/reg-driven-regimes/tools/make_steps.py` writes them from `reference/regimes.yaml`.
 
 | Steps | Goal | Route |
 | --- | --- | --- |
-| a01-environment | The Python of the run. | operator |
+| a00-dependencies | The patched versions of `mcp` and `anyio` are in the requirement files (seven security alerts). | script |
+| a01-environment | The Python of the run has those versions, and the MCP path works with them. | operator |
 | a02-protected-files | The two checkers and their protected tests are in place. | script |
 | a03-sources | The regulation text of the new regimes (and of YBS) is fetched and pinned. | operator |
 | a04-rule-trace | Each rule result leaves a trace when a variable asks for it. | agent |
@@ -86,6 +87,7 @@ Use `jobs: 3`. The route "agent" in the table means the agent of the `--agent` o
 - **The stricter citation rule makes real models fail often, and code writes most narratives.** No fake can show this. Step `e06` measures it with a real model. The result of a batch is correct in both cases.
 - **The shared tests break while the regime chains run.** A regime step runs only the tests of its regime. The join steps `b90` and `d90` run the full suite and repair the shared tests. The author ran the full suite with the new record fields and the new source folders in a scratch copy: it passed.
 - **Change control.** Almost each step changes a file under `.github/CODEOWNERS`. The pull request of the plan branch is the review, and it will be large. The owner can ask for one pull request for each group (`a`, `b`, `c`, `d`, `e`): stop the driver after the join step of the group.
+- **The patched packages break the MCP path.** The old pins were chosen on purpose in an earlier plan. The author ran the full suite with the new versions before this plan was merged (see `reference/dependency-alerts.md`). The gate of the operator step runs the MCP tests again in the environment of the run.
 - **A source cannot be fetched on the day of the run.** The fetch stops and names the source. The author fetched all 60 on 2026-12-09.
 - **The decision of the owner on plan `langgraph-trial` is "remove".** Then this plan needs the small changes of decision 8 before it starts.
 - **A usage limit stops the run.** That is expected (decision 4). The agent steps name no agent. Start the driver again with another agent. A step that was in work continues from its worktree and its resume notes.

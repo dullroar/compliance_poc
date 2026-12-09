@@ -37,13 +37,15 @@ When this plan is done:
 6. The batch, with both engines, runs all regimes. A regime that code finds not applicable gets a code-written result with no model call.
 7. The documents, the design premises and the plan specification are current.
 
+Before all of that, the first step removes the seven security alerts that GitHub reported for the dependencies on 2026-12-09.
+
 The two repositories then make a pair. The loan origination proof of concept ([reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc)) decides at origination from a regulation-driven specification. This repository reviews a loan file with agents whose every finding names the regulation text that it comes from.
 
 **Why (owner, 2026-12-09).** Both repositories are demonstrations. They show how far regulation-driven development can go. The product is not a working system: it is specifications and test suites that a lender can put on the table when a project starts. They set the agenda of the first meeting, and a prospective vendor must come prepared, because the discovery work is done. So in this plan the regime specifications, the tests, the traceability file and the list of open questions matter most. When a step must choose between a wider product and a clearer specification, it chooses the specification.
 
 ## Done when
 
-- `python3 plans/reg-driven-regimes/tools/plan_tool.py verify` exits with 0.
+- `python3 plans/reg-driven-regimes/tools/plan_tool.py verify` exits with 0. It includes the check of the patched dependency versions.
 - `bash scripts/test_docker.sh` exits with 0.
 - `python3 scripts/check_context.py` and `python3 scripts/plan_preflight.py plans/reg-driven-regimes` exit with 0.
 - `docs/traceability.md` lists each requirement of each regime.
@@ -59,8 +61,8 @@ The two repositories then make a pair. The loan origination proof of concept ([r
 
 ## Launch (operator)
 
-1. Finish plan `langgraph-trial` and keep its engine. Read `reference/owner-decisions.md`: part 1 holds the decisions of the owner, part 2 the defaults of the author, which the owner can change before the run.
+1. Merge the branch of plan `langgraph-trial` into `master` and keep its engine. (Its run finished on 2026-12-09 on the local branch `plan/langgraph-trial`.) Read `reference/owner-decisions.md`: part 1 holds the decisions of the owner, part 2 the defaults of the author, which the owner can change before the run.
 2. Use the Python environment of plan `langgraph-trial` (the base packages and the pinned LangGraph packages). Put its `bin` folder first on `PATH`. Make sure that no `RUN_LIVE_*` variable and no tracing variable is set.
-3. Check it: `python3 plans/reg-driven-regimes/tools/plan_tool.py check-env`. This is also the gate of step `a01-environment`.
-4. Start `ralph-looper` for plan `reg-driven-regimes` with `--agent claude --on-limit handoff`. Docker must be available for the last script gate. The agent steps name no agent. Cost does not limit the run (owner, 2026-12-09): when a usage limit stops the driver, start it again with another agent, for example `--agent codex`.
+3. Start `ralph-looper` for plan `reg-driven-regimes` with `--agent claude --on-limit handoff`. Docker must be available for the last script gate. The agent steps name no agent. Cost does not limit the run (owner, 2026-12-09): when a usage limit stops the driver, start it again with another agent, for example `--agent codex`.
+4. The first step, `a00-dependencies`, is a script: it sets the patched versions of `mcp` and `anyio`. The driver then stops at the operator step `a01-environment`. Bring the environment up to date as that step says (`python3 -m pip install -r requirements.txt -r requirements-langgraph.txt anthropic==0.109.1`), check it with `python3 plans/reg-driven-regimes/tools/plan_tool.py check-env`, and start the driver again.
 5. When the driver stops at step `a03-sources`, run `python3 plans/reg-driven-regimes/tools/plan_tool.py fetch-sources` on a machine with network access, commit the result on the step branch, and start the driver again.
