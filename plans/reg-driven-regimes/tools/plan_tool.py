@@ -3,7 +3,9 @@
 
 Run me from the repository root. No step of the plan may change this file.
 
-  plan_tool.py check-env            the Python that runs me has the packages, and the LangGraph engine of plan langgraph-trial is there
+  plan_tool.py pin-dependencies     set the patched versions of mcp and anyio in the requirement files and in the version test
+  plan_tool.py check-pins           those files hold the patched versions (no package is necessary for this check)
+  plan_tool.py check-env            the Python that runs me has the packages with the pinned versions, and the LangGraph engine is there
   plan_tool.py install              copy the two checkers and the protected tests to their places, and update the script index
   plan_tool.py check-install        those files are exact copies of the files in this plan
   plan_tool.py fetch-sources        OPERATOR, needs the network: fetch the regulation text of the new regimes and pin it
@@ -36,6 +38,10 @@ COPIES = [(PLAN / "acceptance" / "check_regime_spec.py", ROOT / "scripts" / "che
           (PLAN / "acceptance" / "test_regime_method.py", ROOT / "tests" / "test_regime_method.py")]
 GRAPH_TESTS = ("test_graph_engine.py", "test_graph_resume.py", "test_graph_cli.py", "test_graph_delivery.py")
 BASE_MODULES = ("a2a", "mcp", "anthropic", "openai", "yaml", "jsonschema", "httpx", "dotenv", "langgraph")
+# The security alerts of 2026-12-09 (reference/dependency-alerts.md): package -> (version with the alerts, first patched version).
+PATCHED = {"mcp": ("2.0.0", "2.2.0"), "mcp-types": ("2.0.0", "2.2.0"), "anyio": ("4.13.0", "4.14.2")}
+PIN_FILES = {"requirements.txt": ("mcp", "anyio"), "requirements-mcp.lock": ("mcp", "mcp-types", "anyio")}
+VERSION_TEST = "tests/test_mcp_dependency_compat.py"
 SWITCHES = ("LANGSMITH_TRACING", "LANGSMITH_TRACING_V2", "LANGCHAIN_TRACING_V2", "LANGCHAIN_TRACING")
 
 
@@ -63,6 +69,38 @@ def run(*command: str) -> int:
     return subprocess.run([sys.executable, *command], cwd=ROOT, env=offline_env()).returncode
 
 
+def pin_edits() -> list[tuple[str, str, str]]:
+    """Each change of a pin: (file, text with the old version, text with the patched version)."""
+    edits = [(name, f"{package}=={PATCHED[package][0]}\n", f"{package}=={PATCHED[package][1]}\n")
+             for name, packages in PIN_FILES.items() for package in packages]
+    edits += [(VERSION_TEST, f'version("{package}"), "{PATCHED[package][0]}"', f'version("{package}"), "{PATCHED[package][1]}"')
+              for package in ("mcp", "anyio")]
+    return edits
+
+
+def pin_dependencies() -> int:
+    for name, old, new in pin_edits():
+        path = ROOT / name
+        text = path.read_text(encoding="utf-8")
+        if new in text and old not in text:
+            continue
+        if text.count(old) != 1:
+            return fail(f"{name}: expected one time the text {old.strip()!r}. Nothing more was changed.")
+        path.write_text(text.replace(old, new), encoding="utf-8")
+        print(f"changed {name}: {old.strip()} -> {new.strip()}")
+    return check_pins()
+
+
+def check_pins() -> int:
+    wrong = [f"{name} does not have {new.strip()!r}" for name, old, new in pin_edits()
+             if new not in (ROOT / name).read_text(encoding="utf-8") or old in (ROOT / name).read_text(encoding="utf-8")]
+    for problem in wrong:
+        print(f"FAIL {problem}", file=sys.stderr)
+    if not wrong:
+        print("ok   the requirement files and the version test hold mcp 2.2.0 and anyio 4.14.2")
+    return 1 if wrong else 0
+
+
 def check_env() -> int:
     missing = []
     for name in BASE_MODULES:
@@ -72,6 +110,12 @@ def check_env() -> int:
             missing.append(name)
     if missing:
         return fail(f"the Python at {sys.executable} lacks: {', '.join(missing)}. See 'Launch (operator)' in goal.md.")
+    from importlib.metadata import version
+    stale = [f"{package} {version(package)} (the requirement files pin {PATCHED[package][1]})"
+             for package in ("mcp", "anyio") if version(package) != PATCHED[package][1]]
+    if stale:
+        return fail("the Python environment is older than the requirement files: " + ", ".join(stale)
+                    + ". Run: python3 -m pip install -r requirements.txt -r requirements-langgraph.txt anthropic==0.109.1")
     if not (ROOT / "orchestrator" / "graph_engine.py").is_file():
         return fail("orchestrator/graph_engine.py does not exist. This plan follows plan langgraph-trial. "
                     "If the owner removed that engine, see decision 8 in reference/owner-decisions.md.")
@@ -225,7 +269,7 @@ def suite() -> int:
 
 
 def verify() -> int:
-    steps = [check_install, check_sources, lambda: check_group("all"),
+    steps = [check_pins, check_install, check_sources, lambda: check_group("all"),
              lambda: run("scripts/check_regime_spec.py", "--all", "--current"),
              lambda: run("scripts/trace_spec.py", "--matrix", "--check"), check_registry, suite]
     for step in steps:
@@ -237,7 +281,7 @@ def verify() -> int:
 
 
 def main() -> int:
-    commands = {"check-env": check_env, "install": install, "check-install": check_install, "fetch-sources": fetch_sources,
+    commands = {"pin-dependencies": pin_dependencies, "check-pins": check_pins, "check-env": check_env, "install": install, "check-install": check_install, "fetch-sources": fetch_sources,
                 "check-sources": check_sources, "check-ybs-source": check_ybs_source, "check-registry": check_registry,
                 "suite": suite, "verify": verify}
     args = sys.argv[1:]

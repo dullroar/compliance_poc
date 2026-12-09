@@ -19,7 +19,8 @@ This work does NOT:
 - give a legal review, or copy a legal conclusion from the loan origination specification;
 - add each deadline and notice of the loan origination specification to a regime that exists;
 - change the default batch engine, or add a stop for human review;
-- make a model call from the loop, or change a spending rule.
+- make a model call from the loop, or change a spending rule;
+- change a dependency other than the two packages with security alerts (R11).
 
 ## Requirements
 
@@ -94,6 +95,13 @@ This work does NOT:
 - Rule: `docs/traceability.md` is generated and current. `docs/regimes.md` tells how to add a regime (sources, specification, evaluator, agent). `docs/suite.md` describes the pair of repositories and links to the loan origination repository; `README.md` has that link too. `docs/kickoff.md` tells a project team what it gets: the regime specifications, the tests, the traceability file, and the open questions (the deferred entries of the issue files) as agenda items.
 - Rule: `README.md`, `docs/regimes.md`, `docs/kickoff.md`, `docs/traceability.md` and `specs/regimes/README.md` each say plainly what is proven (each quote is in the pinned regulation text) and what is not (that a rule reads the regulation correctly; no lawyer reviewed it). Two design premises record why the specification leads and why the record carries its authority. The long-form files `specs/<key>.md` say that the regime specification replaces them for regulation content. The last step revises this plan specification to what was built.
 - Acceptance check: `python3 scripts/trace_spec.py --matrix --check`; `python3 scripts/build_indexes.py --check`; `python3 scripts/check_context.py`.
+
+### R11. The dependencies have none of the security alerts of 2026-12-09
+
+- Basis: documented (owner, 2026-12-09: the seven alerts that GitHub reports for the default branch are the first step of this plan).
+- Rule: `requirements.txt` and `requirements-mcp.lock` pin `mcp` 2.2.0 and `anyio` 4.14.2 (and `mcp-types` 2.2.0 in the lock), the first versions without the alerts in [reference/dependency-alerts.md](./reference/dependency-alerts.md). No other pin changes. The MCP path works with these versions. The Python environment of the run and the Docker test image have them.
+- Example: `tests/test_mcp_dependency_compat.py` expects the two new versions and passes in the environment of the run.
+- Acceptance check: `python3 plans/reg-driven-regimes/tools/plan_tool.py check-pins`; the gate of step `a01-environment` (`check-env` and the four MCP test modules); `bash scripts/test_docker.sh` in the last script gate.
 
 ## Constraints and assumptions
 
