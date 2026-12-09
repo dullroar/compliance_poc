@@ -1,6 +1,6 @@
 ---
 id: 06-documents
-status: pending
+status: done
 depends_on: [05-command-line]
 touches:
   - docs/langgraph-engine.md
@@ -14,9 +14,9 @@ gate: COMPLIANCE_REQUIRE_LANGGRAPH=1 python3 -m unittest tests.test_graph_delive
 requirements: [R3, R7]
 agent: claude
 fallback: claude
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T19:42:24Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Write the operator guide, the README section and the design premise of the LangGraph engine
