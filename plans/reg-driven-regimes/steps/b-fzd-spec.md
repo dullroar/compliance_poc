@@ -51,6 +51,10 @@ Write the whole specification of the regime in this step.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Date: 2026-12-09
+- Command: `python3 scripts/check_regime_spec.py fzd && python3 scripts/trace_spec.py fzd --stage spec` (the two parts ran one after the other)
+- Result: exit 0 for both. 7 requirements.
+
 ## Resume notes
 
 (none)
