@@ -1,0 +1,15 @@
+# Run settings for plan reg-driven-regimes. The regime chains are independent, so three jobs.
+# The agent steps name no agent: the driver uses its --agent option (start with claude, hand off on a usage limit).
+# With Claude, Sonnet at medium effort does each agent step. The cost figures do not limit the run (owner, 2026-12-09).
+# The last gate builds the Docker test image and runs the full suite.
+jobs: 3
+max_attempts: 3
+max_step_usd: 40
+max_usd: 0
+step_timeout_minutes: 120
+gate_timeout_minutes: 45
+claude_model_standard: sonnet
+claude_model_light: sonnet
+claude_effort_standard: medium
+claude_effort_light: medium
+gate_shell: bash
