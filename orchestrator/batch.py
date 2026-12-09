@@ -92,24 +92,43 @@ async def run_batch(loan_data: Any, config: dict[str, dict], agents: list[str] |
 
     Agents whose provider is ollama share one gate (`local_concurrency`); the others share a gate of `remote_concurrency`
     (default 2). An explicit `concurrency` is also an overall cap, and alone it sets both widths as it always did."""
+    keys = select_keys(config, agents)
+    gates, overall = make_gates(concurrency, remote_concurrency, local_concurrency)
+    outcomes = await asyncio.gather(*(_one(k, config, loan_data, verbose, gates[gate_class(resolve_provider(config[k], provider))], overall)
+                                      for k in keys))
+    results = dict(zip(keys, outcomes))
+    report_rate_limits(results)
+    results["auditor"] = await _one("auditor", config, auditor_input(loan_data, results), verbose)
+    return results
+
+
+def select_keys(config: dict[str, dict], agents: list[str] | None = None) -> list[str]:
+    """The domain roles to run, in order. Unknown or unconfigured keys raise ValueError."""
     keys = agents or domain_keys(config)
     unknown = [k for k in keys if k not in config or k not in AGENTS]
     if unknown:
         raise ValueError(f"Unknown or unconfigured agent keys: {unknown}. Configured: {list(config)}")
+    return keys
+
+
+def make_gates(concurrency: int | None = None, remote_concurrency: int | None = None,
+               local_concurrency: int | None = None) -> tuple[dict[str, asyncio.Semaphore], asyncio.Semaphore | None]:
+    """The class gates ("local", "remote") and the optional overall cap."""
     widths = {"local": local_concurrency or concurrency or 1,
               "remote": remote_concurrency or concurrency or DEFAULT_REMOTE_CONCURRENCY}
     gates = {kind: asyncio.Semaphore(width) for kind, width in widths.items()}
-    overall = asyncio.Semaphore(concurrency) if concurrency else None
-    outcomes = await asyncio.gather(*(_one(k, config, loan_data, verbose, gates[gate_class(resolve_provider(config[k], provider))], overall)
-                                      for k in keys))
-    results = dict(zip(keys, outcomes))
+    return gates, (asyncio.Semaphore(concurrency) if concurrency else None)
+
+
+def report_rate_limits(results: dict[str, dict]) -> None:
     limited = rate_limited_roles(results)
     if limited:
         print(f"  {len(limited)} {'role' if len(limited) == 1 else 'roles'} failed on rate limits: {', '.join(limited)}", file=sys.stderr, flush=True)
-    auditor_input = {"loan_data": loan_data if isinstance(loan_data, dict) else {},
-                     "agent_results": _as_text_or_parsed(results)}
-    results["auditor"] = await _one("auditor", config, auditor_input, verbose)
-    return results
+
+
+def auditor_input(loan_data: Any, results: dict[str, dict]) -> dict[str, Any]:
+    return {"loan_data": loan_data if isinstance(loan_data, dict) else {},
+            "agent_results": _as_text_or_parsed(results)}
 
 
 async def run_narrative(results: dict[str, dict], config: dict[str, dict], verbose: bool = True) -> dict:

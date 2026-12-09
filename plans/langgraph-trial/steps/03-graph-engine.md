@@ -58,6 +58,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `COMPLIANCE_REQUIRE_LANGGRAPH=1 python3 -m unittest tests.test_graph_engine tests.test_batch_concurrency tests.test_a2a`
+Result: OK, 61 tests (19 in `tests.test_graph_engine`, none skipped). The `langgraph` import check also passes. Date: 2026-12-09.
+
 ## Resume notes
 
 (none)
