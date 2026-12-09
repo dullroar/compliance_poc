@@ -50,6 +50,12 @@ The regulatory source of the YBS pack is `12-cfr-614-4165-extract.md`, a summary
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+2026-12-09: `python3 plans/reg-driven-regimes/tools/plan_tool.py check-ybs-source && python3 -m unittest tests.test_ybs_evaluator tests.test_mcp_contract tests.test_builders tests.test_response_catalog` exited with 0 (47 tests).
+
+- The manifest and the lock now name the fetched XML file. `builders/sources.yaml` named it before this step and did not change.
+- The normalized text of the XML file has the same hash as the lock entry. Thus, only the lock date and URL changed.
+- No test or fixture held a hash or a decision ID of the YBS pack. No rule, threshold or policy file changed.
+
 ## Resume notes
 
 (none)

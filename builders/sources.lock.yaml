@@ -71,10 +71,10 @@ sources:
     normalized_sha256: 1f9e8fc4d944512f1e659ad01d54dd2e54f84793a40b45ac36c7fde615876933
     url: https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1026&section=1026.35
   ecfr-12-cfr-614-4165:
-    as_of: '2026-10-07'
+    as_of: '2026-12-07'
     domain_snapshot: compliance_mcp/ybs/pack/sources/12-cfr-614-4165.xml
     normalized_sha256: ae381e017551d6fb6371c2025023124f9504936e677c3038278c24a1027c39ca
-    url: https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=614&section=614.4165
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4165
   ecfr-12-cfr-614-4925:
     as_of: '2026-10-07'
     domain_snapshot: compliance_mcp/fzd/pack/sources/12-cfr-614-4925.xml
