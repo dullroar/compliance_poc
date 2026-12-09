@@ -1,6 +1,6 @@
 ---
 id: b-trid-spec
-status: pending
+status: done
 depends_on: [a07-regime-registry]
 touches:
   - specs/regimes/trid.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py trid && python3 scripts/trace_spec.py trid --stage spec
 requirements: [R1, R7]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T23:37:30Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Write the regime specification of Regulation Z coverage and the timing of the integrated disclosures (trid) from the pinned regulation text
