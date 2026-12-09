@@ -1,0 +1,208 @@
+---
+gist: "Read me when: you change the cross-regime auditor evaluator, its tests, its response templates or its prompt."
+regime: auditor
+prefix: AUD
+title: Cross-regime audit
+revision: 1
+---
+
+# Cross-regime audit - regime specification
+
+## Scope
+
+The evaluator audits the results of the domain agents for one loan. It decides if each expected agent gave a result and if
+the regimes agree about the same facts. It does not decide a regime again.
+
+The facts of the case are:
+
+- `results`: for each domain agent, its classification, compliance result, rule results, missing facts and evaluation.
+- `cases`: the canonical inputs of the domain agents.
+- `failed_agents`: the agents whose call failed.
+- `expected_agents`: optional. Agents that this case expects in addition to the pack list.
+
+The only pinned source is `pack-auditor-thresholds`, an institution policy file of the pack. This regime has no regulatory
+source and cites no regulation. All requirements are institution policy that was made up for the demonstration.
+
+A consistency check compares only the values that the case gives. When the case gives fewer than two values to compare,
+the check gives no rule result. No result does not mean that the values agree. A check that finds a difference is a
+cross-regime finding, with a severity of High, Moderate or Low.
+
+An isolated finding is a domain agent that has a rule result with the outcome `not_satisfied`, `unable_to_determine`,
+`review_required` or `not_eligible`. A cross-regime finding of the rate spread explains the HMDA rate spread result, and a
+cross-regime finding of the demographic data explains the HMDA register fields result. The evaluator does not repeat an
+explained result as an isolated finding.
+
+The conclusion of the audit is not a rule. The evaluator makes it as follows:
+
+- No agent result: the classification, the determination status and the compliance result are Unable To Determine.
+- Two or more cross-regime findings: Multiple Cross-Regime Deficiencies.
+- One cross-regime finding: Cross-Regime Deficiency.
+- No cross-regime finding and one or more isolated findings: Isolated Findings.
+- No finding and all expected agents reported: Pass.
+- No finding and an expected agent is missing: Unable To Determine.
+
+The compliance result is Non-Compliant when a domain agent result is Non-Compliant. If not, it is Potential Issue when
+there is a finding or a missing agent. If not, it is Compliant.
+
+## Out of scope
+
+- A new decision about a regime, or a change of a domain agent result.
+- The text of a regulation and its interpretation.
+- Which of two different values is correct.
+- Funds pricing, loan servicing and the general ledger.
+
+## Requirements
+
+### AUD-AGENTS
+
+Each expected agent must give a result. The expected agents are the agents that the pack value `expected_agents` lists. A
+case can add agents to that list. A case cannot remove an agent. The outcome is `satisfied` when each expected agent gave a
+result. The outcome is `unable_to_determine` when a result is missing, and each missing agent is a missing fact. A call
+that failed or a result that cannot be read is a missing result.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-thresholds
+    cite: "Auditor pack: expected agents"
+outcomes: [satisfied, unable_to_determine]
+```
+
+### AUD-RATE-SPREAD
+
+The rate spread that the HMDA case reports must be equal to the spread that the HPML evaluation computed from the APR
+minus the APOR. Both values are rounded to three decimal places. The check runs when both values are present. The outcome
+is `satisfied` when they are equal and `not_satisfied` when they differ. The severity is High.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-thresholds
+    cite: "Institution audit policy"
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-PRICING
+
+The HPML case and the HMDA case must give the same pricing evidence. The evaluator compares the APR, the APOR, the table
+date of the APOR reference and the product of the APOR reference. Each item that both cases give has its own rule result.
+The outcome is `satisfied` when the two values are equal and `not_satisfied` when they differ. The severity is High.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-thresholds
+    cite: "Institution audit policy"
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-AMOUNT
+
+The loan amount must be the same in each case. The evaluator compares the HPML principal obligation, the HMDA amount, the
+flood loan balance and the HVCRE credit facility amount. The check runs when two or more of these values are present. The
+outcome is `satisfied` when they are equal and `not_satisfied` when one differs. The severity is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-thresholds
+    cite: "Institution audit policy"
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-DATES
+
+The dates of the same event must be the same in each case. The evaluator makes two comparisons, and each has its own rule
+result. The first compares the application date of the HMDA, TRID and ECOA cases. The second compares the closing date:
+the TRID consummation date, the flood transaction date, the HVCRE loan date, and the HMDA action date when the HMDA action
+is originated. A comparison runs when two or more of its dates are present. The outcome is `satisfied` when the dates are
+equal and `not_satisfied` when one differs. The severity is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-thresholds
+    cite: "Institution audit policy"
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-CASE-ID
+
+One loan must have one case ID. The check runs when two or more cases give a case ID. The outcome is `satisfied` when all
+the case IDs are equal and `not_satisfied` when one differs. The severity is Low.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-thresholds
+    cite: "Institution audit policy"
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-DEMOGRAPHICS
+
+Monitoring data that the VMI case records as provided or declined must also be in the HMDA register. The items are
+ethnicity, race, sex and age. The check runs when the VMI case records one item or more as provided or declined, the HMDA
+case has a register, and the HMDA classification is Covered or Potentially Covered. The outcome is `satisfied` when the
+register has each of these items and `not_satisfied` when one is absent. The severity is High.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-thresholds
+    cite: "Institution audit policy"
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-OCCUPANCY
+
+The principal residence fact must be the same in the VMI, HPML and HMDA cases. The evaluator compares the VMI principal
+residence flag, the HPML principal dwelling flag and the occupancy type of the HMDA register. The check runs when two or
+more of these facts are present. The outcome is `satisfied` when they agree and `not_satisfied` when one differs. The
+severity is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-thresholds
+    cite: "Institution audit policy"
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-SCOPE
+
+The VMI flag for a loan that HMDA reports must agree with the HMDA coverage result. The check runs when the VMI case gives
+the flag and the HMDA classification is Covered or Not Covered. The outcome is `satisfied` when they agree and
+`not_satisfied` when they differ. The severity is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-thresholds
+    cite: "Institution audit policy"
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-SHARED-GAP
+
+A fact that is missing in two or more agent results is one shared gap. Two missing facts are the same fact when the last
+part of their field names is the same. Each shared gap gives one rule result with the outcome `not_satisfied`. The rule
+gives no result when no fact is shared. The severity is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-thresholds
+    cite: "Institution audit policy"
+outcomes: [not_satisfied]
+```

@@ -1,6 +1,6 @@
 ---
 id: b-auditor-spec
-status: pending
+status: done
 depends_on: [a07-regime-registry]
 touches:
   - specs/regimes/auditor.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py auditor && python3 scripts/trace_spec.py auditor --stage spec
 requirements: [R1, R7]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T22:13:55Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Write the regime specification of Cross-regime audit (auditor) from the pinned regulation text
@@ -49,6 +49,10 @@ Write the whole specification of the regime in this step.
 ## Record
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+
+- 2026-12-09: `python3 scripts/check_regime_spec.py auditor && python3 scripts/trace_spec.py auditor --stage spec`: both
+  commands exit 0 (10 requirements). `python3 scripts/check_context.py` also exits 0.
+
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
 ## Resume notes
