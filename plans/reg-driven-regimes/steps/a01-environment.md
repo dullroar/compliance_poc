@@ -1,6 +1,6 @@
 ---
 id: a01-environment
-status: pending
+status: done
 depends_on: [a00-dependencies]
 touches:
   - plans/reg-driven-regimes/steps/a01-environment.md
@@ -8,9 +8,9 @@ lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-env && python3 -m unittest tests.test_mcp_dependency_compat tests.test_mcp_client_stdio tests.test_mcp_server_runtime tests.test_mcp_contract
 requirements: [R8, R11]
 agent: operator
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: operator
+claimed_at: "2026-12-09T21:29:08Z"
+evidence: gate passed 2026-12-09 (operator step, driver-verified)
 ---
 
 # The operator gives the run a Python that has the packages with the patched versions
