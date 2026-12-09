@@ -51,6 +51,8 @@ Write the whole specification of the regime in this step.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/check_regime_spec.py hpml && python3 scripts/trace_spec.py hpml --stage spec`: the two commands exited with 0 (8 requirements). `python3 scripts/check_context.py` also exited with 0.
+
 ## Resume notes
 
 (none)
