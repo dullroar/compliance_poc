@@ -51,6 +51,8 @@ This is part 1 of 2. Write the front matter, the sections, and each requirement 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/check_regime_spec.py hmda` exit 0, "ok   hmda: 18 requirements".
+
 ## Resume notes
 
 (none)
