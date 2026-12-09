@@ -8,6 +8,15 @@ inside the prompt header, not in filenames; git carries history.
 
 For architectural decisions and constraints, see [docs/design/](docs/design/README.md).
 
+## Related repository
+
+This repository is one of a pair of demonstrations of regulation-driven development for a Farm Credit lender.
+
+- [reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc) is a loan origination system that is built from a specification that comes from the regulations. It decides at origination.
+- This repository reviews a loan file. Deterministic evaluators decide each compliance regime, and agents explain the results.
+
+The plan [reg-driven-regimes](plans/reg-driven-regimes/plan.md) gives each regime of this repository a specification with quotes from the pinned regulation text, and adds the regimes that the loan origination repository has and this one lacks.
+
 ---
 
 ## Agents

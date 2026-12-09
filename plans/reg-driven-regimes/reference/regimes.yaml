@@ -1,0 +1,190 @@
+# The regimes of plan reg-driven-regimes. The plan tool and the step generator read this file.
+#
+# existing: the regimes that the repository has. The plan writes a specification for each and makes its code follow it.
+# new:      the regimes that the loan origination proof of concept (reg-driven-los-poc) handles and this repository lacks.
+#           The plan adds a specification, an evaluator and a narrative agent for each.
+#
+# A source is one section of the eCFR (kind: ecfr) or one page of the United States Code at govinfo.gov (kind: url).
+# The author fetched each source on 2026-12-09 to prove that a script can get it. The operator fetches them again in step
+# a03-sources, and that fetch is the pinned text.
+#
+# los: the IDs of the loan origination specification for the same regime (read on 2026-12-09, branch plan/demo-correctness).
+#      "reserved" means that the plan demo-correctness reserves the ID and had not written the rule on that date.
+
+existing:
+  ybs:     {prefix: YBS,   title: "Young, beginning and small farmer program", los: [AR-14], spec_steps: 1}
+  hvcre:   {prefix: HVCRE, title: "High volatility commercial real estate", los: [AR-19], spec_steps: 1}
+  hpml:    {prefix: HPML,  title: "Higher-priced mortgage loans", los: [AR-05, DL-15, DL-16, DL-17], spec_steps: 1}
+  trid:    {prefix: TRID,  title: "Regulation Z coverage and the timing of the integrated disclosures", los: [AR-03, AR-04, DL-01, N-08], spec_steps: 1}
+  vmi:     {prefix: VMI,   title: "Voluntary monitoring information", los: [MI-1, MI-2], spec_steps: 1}
+  ecoa:    {prefix: ECOA,  title: "Equal Credit Opportunity Act (Regulation B)", los: [AR-06, AR-07, DL-08, N-01, N-02, N-03, N-10], spec_steps: 1}
+  fzd:     {prefix: FZD,   title: "Flood zone determination and flood insurance", los: [AR-16, DL-26, N-06, N-07], spec_steps: 1}
+  hmda:    {prefix: HMDA,  title: "Home Mortgage Disclosure Act (Regulation C)", los: [AR-08, DL-31, DL-32, G-08], spec_steps: 2}
+  auditor: {prefix: AUD,   title: "Cross-regime audit", los: [], spec_steps: 1}
+
+# One more source for an existing regime. Today the regulatory source of the YBS pack is a summary that a reviewer wrote
+# (12-cfr-614-4165-extract.md). A quote must come from the text of the regulation.
+extra_sources:
+  ybs:
+    - {id: ecfr-12-cfr-614-4165, citation: "12 CFR 614.4165", kind: ecfr, title: 12, part: 614, section: "614.4165"}
+
+new:
+  atr:
+    prefix: ATR
+    title: "Ability to repay and qualified mortgages"
+    agent_name: "ATR Compliance Agent"
+    track: "Regulation Z Ability to Repay (ATR) and Qualified Mortgage (QM)"
+    authority: "Consumer Financial Protection Bureau (12 CFR 1026)"
+    los: ["038", "AR-22 (reserved)"]
+    out_of_scope: "Pricing of the loan. The annual thresholds of the regulation are pack data with an effective date."
+    sources:
+      - {id: ecfr-12-cfr-1026-3,  citation: "12 CFR 1026.3",  kind: ecfr, title: 12, part: 1026, section: "1026.3"}
+      - {id: ecfr-12-cfr-1026-43, citation: "12 CFR 1026.43", kind: ecfr, title: 12, part: 1026, section: "1026.43"}
+  respa:
+    prefix: RESPA
+    title: "Real Estate Settlement Procedures Act (Regulation X), origination"
+    agent_name: "RESPA Compliance Agent"
+    track: "Real Estate Settlement Procedures Act (RESPA), Regulation X, at origination"
+    authority: "Consumer Financial Protection Bureau (12 CFR 1024)"
+    los: ["AR-20 (reserved)", "requirements from 226"]
+    out_of_scope: "Mortgage servicing (12 CFR part 1024 subpart C) and each escrow duty after the loan closes."
+    sources:
+      - {id: ecfr-12-cfr-1024-2,  citation: "12 CFR 1024.2",  kind: ecfr, title: 12, part: 1024, section: "1024.2"}
+      - {id: ecfr-12-cfr-1024-5,  citation: "12 CFR 1024.5",  kind: ecfr, title: 12, part: 1024, section: "1024.5"}
+      - {id: ecfr-12-cfr-1024-14, citation: "12 CFR 1024.14", kind: ecfr, title: 12, part: 1024, section: "1024.14"}
+      - {id: ecfr-12-cfr-1024-15, citation: "12 CFR 1024.15", kind: ecfr, title: 12, part: 1024, section: "1024.15"}
+      - {id: ecfr-12-cfr-1024-17, citation: "12 CFR 1024.17", kind: ecfr, title: 12, part: 1024, section: "1024.17"}
+      - {id: ecfr-12-cfr-1024-20, citation: "12 CFR 1024.20", kind: ecfr, title: 12, part: 1024, section: "1024.20"}
+  mla:
+    prefix: MLA
+    title: "Military Lending Act"
+    agent_name: "MLA Compliance Agent"
+    track: "Military Lending Act (MLA)"
+    authority: "Department of Defense (32 CFR 232; 10 U.S.C. 987)"
+    los: ["AR-21 (reserved)", "requirements from 240"]
+    out_of_scope: "The Servicemembers Civil Relief Act. A real query of the covered-borrower database: the case gives the result."
+    sources:
+      - {id: ecfr-32-cfr-232-1, citation: "32 CFR 232.1", kind: ecfr, title: 32, part: 232, section: "232.1"}
+      - {id: ecfr-32-cfr-232-2, citation: "32 CFR 232.2", kind: ecfr, title: 32, part: 232, section: "232.2"}
+      - {id: ecfr-32-cfr-232-3, citation: "32 CFR 232.3", kind: ecfr, title: 32, part: 232, section: "232.3"}
+      - {id: ecfr-32-cfr-232-4, citation: "32 CFR 232.4", kind: ecfr, title: 32, part: 232, section: "232.4"}
+      - {id: ecfr-32-cfr-232-5, citation: "32 CFR 232.5", kind: ecfr, title: 32, part: 232, section: "232.5"}
+      - {id: ecfr-32-cfr-232-6, citation: "32 CFR 232.6", kind: ecfr, title: 32, part: 232, section: "232.6"}
+      - {id: ecfr-32-cfr-232-7, citation: "32 CFR 232.7", kind: ecfr, title: 32, part: 232, section: "232.7"}
+      - {id: ecfr-32-cfr-232-8, citation: "32 CFR 232.8", kind: ecfr, title: 32, part: 232, section: "232.8"}
+      - {id: usc-10-987, citation: "10 U.S.C. 987", kind: url,
+         url: "https://www.govinfo.gov/content/pkg/USCODE-2024-title10/html/USCODE-2024-title10-subtitleA-partII-chap49-sec987.htm"}
+  fcra:
+    prefix: FCRA
+    title: "Fair Credit Reporting Act: adverse action and risk-based pricing notices"
+    agent_name: "FCRA Compliance Agent"
+    track: "Fair Credit Reporting Act (FCRA), Regulation V, notices to the applicant"
+    authority: "Consumer Financial Protection Bureau (12 CFR 1022; 15 U.S.C. 1681m)"
+    los: [AR-17, AR-18, DL-30]
+    out_of_scope: "How the lender sets a price. Identity theft red flags and fraud alerts. Duties of a furnisher of data."
+    sources:
+      - {id: ecfr-12-cfr-1022-70, citation: "12 CFR 1022.70", kind: ecfr, title: 12, part: 1022, section: "1022.70"}
+      - {id: ecfr-12-cfr-1022-71, citation: "12 CFR 1022.71", kind: ecfr, title: 12, part: 1022, section: "1022.71"}
+      - {id: ecfr-12-cfr-1022-72, citation: "12 CFR 1022.72", kind: ecfr, title: 12, part: 1022, section: "1022.72"}
+      - {id: ecfr-12-cfr-1022-73, citation: "12 CFR 1022.73", kind: ecfr, title: 12, part: 1022, section: "1022.73"}
+      - {id: ecfr-12-cfr-1022-74, citation: "12 CFR 1022.74", kind: ecfr, title: 12, part: 1022, section: "1022.74"}
+      - {id: ecfr-12-cfr-1022-75, citation: "12 CFR 1022.75", kind: ecfr, title: 12, part: 1022, section: "1022.75"}
+      - {id: usc-15-1681m, citation: "15 U.S.C. 1681m", kind: url,
+         url: "https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681m.htm"}
+  esign:
+    prefix: ESIGN
+    title: "Consumer consent to electronic records (E-SIGN Act)"
+    agent_name: "E-SIGN Compliance Agent"
+    track: "Electronic Signatures in Global and National Commerce Act (E-SIGN), consumer consent"
+    authority: "15 U.S.C. 7001"
+    los: [N-R3]
+    out_of_scope: "The validity of a signature. Record retention after the loan closes."
+    sources:
+      - {id: usc-15-7001, citation: "15 U.S.C. 7001", kind: url,
+         url: "https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap96-subchapI-sec7001.htm"}
+  brr:
+    prefix: BRR
+    title: "Farm Credit borrower rights at origination"
+    agent_name: "Borrower Rights Compliance Agent"
+    track: "FCA Borrower Rights (12 CFR part 617) at origination"
+    authority: "Farm Credit Administration (12 CFR 617)"
+    los: [AR-09, DL-18, N-04, N-05, N-09]
+    out_of_scope: "Distressed loan restructuring, restructuring directives and the right of first refusal (subparts E, F and G): they are loan servicing. The cost of funds of the lender."
+    sources:
+      - {id: ecfr-12-cfr-617-7000, citation: "12 CFR 617.7000", kind: ecfr, title: 12, part: 617, section: "617.7000"}
+      - {id: ecfr-12-cfr-617-7005, citation: "12 CFR 617.7005", kind: ecfr, title: 12, part: 617, section: "617.7005"}
+      - {id: ecfr-12-cfr-617-7010, citation: "12 CFR 617.7010", kind: ecfr, title: 12, part: 617, section: "617.7010"}
+      - {id: ecfr-12-cfr-617-7100, citation: "12 CFR 617.7100", kind: ecfr, title: 12, part: 617, section: "617.7100"}
+      - {id: ecfr-12-cfr-617-7105, citation: "12 CFR 617.7105", kind: ecfr, title: 12, part: 617, section: "617.7105"}
+      - {id: ecfr-12-cfr-617-7110, citation: "12 CFR 617.7110", kind: ecfr, title: 12, part: 617, section: "617.7110"}
+      - {id: ecfr-12-cfr-617-7115, citation: "12 CFR 617.7115", kind: ecfr, title: 12, part: 617, section: "617.7115"}
+      - {id: ecfr-12-cfr-617-7120, citation: "12 CFR 617.7120", kind: ecfr, title: 12, part: 617, section: "617.7120"}
+      - {id: ecfr-12-cfr-617-7125, citation: "12 CFR 617.7125", kind: ecfr, title: 12, part: 617, section: "617.7125"}
+      - {id: ecfr-12-cfr-617-7130, citation: "12 CFR 617.7130", kind: ecfr, title: 12, part: 617, section: "617.7130"}
+      - {id: ecfr-12-cfr-617-7200, citation: "12 CFR 617.7200", kind: ecfr, title: 12, part: 617, section: "617.7200"}
+      - {id: ecfr-12-cfr-617-7300, citation: "12 CFR 617.7300", kind: ecfr, title: 12, part: 617, section: "617.7300"}
+      - {id: ecfr-12-cfr-617-7305, citation: "12 CFR 617.7305", kind: ecfr, title: 12, part: 617, section: "617.7305"}
+      - {id: ecfr-12-cfr-617-7310, citation: "12 CFR 617.7310", kind: ecfr, title: 12, part: 617, section: "617.7310"}
+      - {id: ecfr-12-cfr-617-7315, citation: "12 CFR 617.7315", kind: ecfr, title: 12, part: 617, section: "617.7315"}
+  elig:
+    prefix: ELIG
+    title: "Eligibility of the borrower and scope of financing"
+    agent_name: "Eligibility Compliance Agent"
+    track: "FCA Eligibility and Scope of Financing (12 CFR part 613)"
+    authority: "Farm Credit Administration (12 CFR 613)"
+    los: [AR-10, AR-11]
+    out_of_scope: "Financing by a bank for cooperatives and similar-entity participations (subparts B and C)."
+    sources:
+      - {id: ecfr-12-cfr-613-3000, citation: "12 CFR 613.3000", kind: ecfr, title: 12, part: 613, section: "613.3000"}
+      - {id: ecfr-12-cfr-613-3005, citation: "12 CFR 613.3005", kind: ecfr, title: 12, part: 613, section: "613.3005"}
+      - {id: ecfr-12-cfr-613-3010, citation: "12 CFR 613.3010", kind: ecfr, title: 12, part: 613, section: "613.3010"}
+      - {id: ecfr-12-cfr-613-3020, citation: "12 CFR 613.3020", kind: ecfr, title: 12, part: 613, section: "613.3020"}
+      - {id: ecfr-12-cfr-613-3030, citation: "12 CFR 613.3030", kind: ecfr, title: 12, part: 613, section: "613.3030"}
+  terr:
+    prefix: TERR
+    title: "Loans and chartered territory"
+    agent_name: "Territory Compliance Agent"
+    track: "FCA Chartered Territory (12 CFR 614.4070)"
+    authority: "Farm Credit Administration (12 CFR 614)"
+    los: [AR-12, DL-33, N-11]
+    out_of_scope: "Loan participations and loan sales."
+    sources:
+      - {id: ecfr-12-cfr-614-4070, citation: "12 CFR 614.4070", kind: ecfr, title: 12, part: 614, section: "614.4070"}
+  cev:
+    prefix: CEV
+    title: "Collateral evaluation"
+    agent_name: "Collateral Evaluation Compliance Agent"
+    track: "FCA Collateral Evaluation Requirements (12 CFR part 614 subpart F)"
+    authority: "Farm Credit Administration (12 CFR 614)"
+    los: [AR-13]
+    out_of_scope: "The value itself. Collateral evaluation after the loan closes."
+    sources:
+      - {id: ecfr-12-cfr-614-4240, citation: "12 CFR 614.4240", kind: ecfr, title: 12, part: 614, section: "614.4240"}
+      - {id: ecfr-12-cfr-614-4245, citation: "12 CFR 614.4245", kind: ecfr, title: 12, part: 614, section: "614.4245"}
+      - {id: ecfr-12-cfr-614-4250, citation: "12 CFR 614.4250", kind: ecfr, title: 12, part: 614, section: "614.4250"}
+      - {id: ecfr-12-cfr-614-4255, citation: "12 CFR 614.4255", kind: ecfr, title: 12, part: 614, section: "614.4255"}
+      - {id: ecfr-12-cfr-614-4260, citation: "12 CFR 614.4260", kind: ecfr, title: 12, part: 614, section: "614.4260"}
+      - {id: ecfr-12-cfr-614-4265, citation: "12 CFR 614.4265", kind: ecfr, title: 12, part: 614, section: "614.4265"}
+      - {id: ecfr-12-cfr-614-4266, citation: "12 CFR 614.4266", kind: ecfr, title: 12, part: 614, section: "614.4266"}
+  llim:
+    prefix: LLIM
+    title: "Lending and leasing limit of a direct lender association"
+    agent_name: "Lending Limit Compliance Agent"
+    track: "FCA Lending and Leasing Limits (12 CFR part 614 subpart J)"
+    authority: "Farm Credit Administration (12 CFR 614)"
+    los: [AR-15, DL-34]
+    out_of_scope: "The calculation of the lending limit base from the general ledger: the case gives the base as a fact. The limits of a bank."
+    sources:
+      - {id: ecfr-12-cfr-614-4350, citation: "12 CFR 614.4350", kind: ecfr, title: 12, part: 614, section: "614.4350"}
+      - {id: ecfr-12-cfr-614-4351, citation: "12 CFR 614.4351", kind: ecfr, title: 12, part: 614, section: "614.4351"}
+      - {id: ecfr-12-cfr-614-4353, citation: "12 CFR 614.4353", kind: ecfr, title: 12, part: 614, section: "614.4353"}
+      - {id: ecfr-12-cfr-614-4358, citation: "12 CFR 614.4358", kind: ecfr, title: 12, part: 614, section: "614.4358"}
+      - {id: ecfr-12-cfr-614-4359, citation: "12 CFR 614.4359", kind: ecfr, title: 12, part: 614, section: "614.4359"}
+      - {id: ecfr-12-cfr-614-4360, citation: "12 CFR 614.4360", kind: ecfr, title: 12, part: 614, section: "614.4360"}
+
+# Regimes of the loan origination specification that this plan does not add, and why. The owner can change this list.
+not_added:
+  - {name: "HOEPA high-cost mortgages (12 CFR 1026.32)", reason: "The loan origination specification defers it (requirement 110, deferred.csv)."}
+  - {name: "FACTA identity theft red flags and fraud alerts", reason: "The loan origination proof of concept holds the data fields only and has no logic."}
+  - {name: "OFAC, SAFE Act, SCRA, state law, ECOA section 1071", reason: "Out of scope of the loan origination proof of concept (owner decision D-17 there)."}
+  - {name: "CECL, Call Report, FATCA, general ledger, loan servicing, funds pricing", reason: "The owner excluded them on 2026-12-09."}
