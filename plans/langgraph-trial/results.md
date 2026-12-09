@@ -46,3 +46,9 @@ The owner decides at the pull request of the plan branch. The options are:
 1. Keep the LangGraph engine as an option. Merge the pull request.
 2. Keep it and plan the next use: a stop for human review before the report. This needs a new plan.
 3. Remove it. Close the pull request. The asyncio engine did not change its behavior.
+
+## Owner decision (2026-12-09)
+
+Option 1. The owner keeps the LangGraph engine as an option and merges the pull request. The owner does not want a plan for a stop for human review now.
+
+Run notes: all 8 steps passed. The agent steps used Sonnet 5.5 at medium effort; the recorded cost was USD 1.48. The first full-suite run of step 08 failed once in `tests/test_anthropic_live_accounting.py`. The cause was an existing defect in `tests/live_parity_common.py` (a role context keyed by `id()`), not this plan. It was repaired in a separate pull request.
