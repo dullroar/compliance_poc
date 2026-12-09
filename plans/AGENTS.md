@@ -26,5 +26,7 @@ See [archived plans](./archive/) for completed work and the [legacy template](./
   Read me when: you adopt the plan preflight checker in this repository.
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
+* [langgraph-trial/plan.md](./langgraph-trial/plan.md)
+  Read me when: you run or review the trial of LangGraph as a second, optional engine for the batch (parity with the asyncio engine, checkpoint and resume).
 
 <!-- END GENERATED INDEX -->
