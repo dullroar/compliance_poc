@@ -1,6 +1,6 @@
 ---
 id: b-hvcre-code
-status: pending
+status: done
 depends_on: [b-hvcre-spec]
 touches:
   - compliance_mcp/hvcre/*
@@ -10,9 +10,9 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py hvcre
 requirements: [R2, R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T23:34:14Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Make the hvcre evaluator, its tests and its templates follow the regime specification
