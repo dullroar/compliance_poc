@@ -69,3 +69,5 @@ Decision necessary (one of these):
 1. Run the gate with `PYTHONPATH=tests`.
 2. Put `tests.response_fixtures` before the two modules in the gate. That module adds `tests/` to the import path.
 3. Add `tests/__init__.py` or the two test modules to `touches`, and add `tests/` to the import path there.
+
+Orchestrator decision, 2026-12-09: option 1. The launcher of the run exports `PYTHONPATH=tests` for the driver, its gates and `scripts/trace_spec.py` (which runs the same kind of command and cannot change). `goal.md` records it on the plan branch. The orchestrator ran the gate with that setting on revision `61da78d`: 56 tests, OK. Do not change the code; run the gate and finish.
