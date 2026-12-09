@@ -49,6 +49,10 @@ Write the whole specification of the regime in this step.
 ## Record
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+
+- 2026-12-09: `python3 scripts/check_regime_spec.py auditor && python3 scripts/trace_spec.py auditor --stage spec`: both
+  commands exit 0 (10 requirements). `python3 scripts/check_context.py` also exits 0.
+
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
 ## Resume notes
