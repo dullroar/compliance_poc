@@ -22,6 +22,7 @@ from a2a.helpers.proto_helpers import new_data_part
 from agent_prompts import AGENTS
 from agents.a2a_server import PAYLOAD_JSON, ComplianceExecutor, build_app
 from agents.runner import run, run_agent
+from compliance_common import regimes
 from compliance_common.mcp_client import call_tool, list_tool_specs, stdio_target
 from compliance_common.narrative import deterministic_narrative
 from compliance_common.narrative_schema import NARRATIVE_SCHEMA
@@ -133,7 +134,7 @@ class RegistryCoverageTests(unittest.TestCase):
         self.assertTrue(set(REGISTRY) <= set(AGENTS), "an agents.yaml entry has no prompt")
         self.assertEqual({k for k in REGISTRY if AGENTS[k].get("tool")}, set(DOMAINS) | {"auditor"})
         self.assertIsNone(AGENTS["narrative"].get("tool"))
-        self.assertEqual(len(DOMAINS), 8)
+        self.assertEqual(set(DOMAINS), set(regimes.keys()) - {"auditor"}, "agents.yaml and the regime registry differ")
 
     def test_every_evaluator_backed_domain_has_a_synthetic_canonical_case(self):
         for key in DOMAINS:

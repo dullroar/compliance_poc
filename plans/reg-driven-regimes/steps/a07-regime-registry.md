@@ -73,6 +73,21 @@ Ten regimes come later in this plan. Today the list of regimes is written in man
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+2026-12-09:
+
+- `python3 -m unittest tests.test_regime_registry`: OK, 5 tests.
+- `python3 plans/reg-driven-regimes/tools/plan_tool.py suite`: OK, 786 tests, 8 skipped.
+
+For the later steps:
+
+- A `regime.yaml` has the fields `key`, `prefix`, `title`, `order`, `scope_note` and `examiner_limit`, and no other field. The nine regimes use the `order` values 1 to 9.
+- A regime with no template catalog file gets the generic entries. So an evaluator step can add `regime.yaml` before its agent step adds the catalog file.
+- `_base_cases()` in `tests/response_fixtures.py` holds the sample cases of each regime. Step `d90-register` must add the new regimes there.
+
+For the owner (this does not block this step; found by reading the code):
+
+- The protected test `tests/test_batch_concurrency.py` (line 94) requires 8 domain regimes, and it reads them from `agents.yaml`. Step `d90-register` adds ten entries to `agents.yaml` and runs the full suite. That step cannot pass with the test as written, and its `touches` do not have the file. The owner must decide on this before step `d90-register`.
+
 ## Resume notes
 
 (none)

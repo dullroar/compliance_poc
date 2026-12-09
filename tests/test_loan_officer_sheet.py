@@ -165,7 +165,7 @@ class CompletenessTests(unittest.TestCase):
                         self.assertIn(r["rule_id"], covered)
 
     def test_a_satisfied_case_has_empty_lists(self):
-        for domain in ("ybs", "hpml", "trid", "hmda", "ecoa", "vmi", "fzd", "hvcre"):
+        for domain in (key for key in rf.DOMAINS if key != "auditor"):
             decision = rf.evaluate(domain, rf.base_case(domain, 0 if domain != "ybs" else 0))
             sheet = render(decision)
             with self.subTest(domain=domain):

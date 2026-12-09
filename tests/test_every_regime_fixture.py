@@ -10,13 +10,14 @@ import json
 import unittest
 from pathlib import Path
 
+from compliance_common import regimes
 from compliance_common.templates import examiner
 from live_parity_common import PHASES, ScriptedProvider, parts, role_failures, run_registry
 from test_auditor_evaluator import assembled
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/loan_every_regime_fails.json"
-DOMAINS = ("ybs", "hpml", "trid", "hmda", "ecoa", "vmi", "fzd", "hvcre")
+DOMAINS = tuple(key for key in regimes.keys() if key != "auditor")
 
 
 def load() -> dict:
