@@ -1,0 +1,222 @@
+---
+gist: "Read me when: you change the FZD (flood) evaluator, its tests, its response templates or its prompt."
+regime: fzd
+prefix: FZD
+title: Flood zone determination and flood insurance (12 CFR part 614, subpart S)
+revision: 1
+---
+
+# Flood zone determination and flood insurance - regime specification
+
+## Scope
+
+The evaluator decides the flood duties of a System institution for one loan transaction that makes, increases, extends or renews a loan. A loan that the institution gets through table funding is a loan that it makes.
+
+The evaluator uses facts of the case. It does not make a flood zone determination. The status of the special flood hazard area (SFHA), the availability of insurance, the type of structure and the type of policy are supplied facts. The structure value "building" means a building as 12 CFR 614.4925 defines it. The value "mobile home" means a mobile home on a permanent foundation, and it does not include a recreational vehicle.
+
+The requirements are for these subjects: applicability, the standard flood hazard determination form, the amount and kind of insurance, the notice of special flood hazards, escrow, the escrow notice and force placement.
+
+The pinned sources are 12 CFR 614.4925, 614.4930, 614.4935, 614.4940, 614.4945 and 614.4955, as issued on 2026-10-07. A source of a rule says what the rule tests. Where the text does not give a method, the requirement says which reading it uses, and the issue file records it.
+
+## Out of scope
+
+- Funds pricing, loan servicing and the general ledger. This includes the operation of an escrow account (614.4935(a)(4)), a later start of escrow when an exception ends (614.4935(a)(3)), the option to escrow for loans that were outstanding in 2016 (614.4935(d)), and the termination and refund of force-placed insurance (614.4945(b)).
+- A flood zone determination and the reading of a flood map.
+- The wording of the notice forms. Appendix A and appendix B of the subpart are not pinned.
+
+## Requirements
+
+### FZD-APPLICABILITY
+
+Decide whether the loan is a designated loan: a building or mobile home secures it, the property is or will be in an SFHA, and insurance is available under the 1968 Act. `applies` means that it is a designated loan. `does_not_apply` means that no building or mobile home secures the loan, or the property is not in an SFHA, or insurance is not available. `review_required` means that the SFHA status cannot be used because the standard determination is deficient (a method of this specification). `unable_to_determine` means that a necessary fact is not recorded. When the property is in an SFHA, the borrower and servicer notice (FZD-NOTICE) is due even if this rule gives `does_not_apply` or the availability of insurance is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4925-2026-10-07
+    cite: "12 CFR 614.4925"
+    quote: "Designated loan means a loan secured by a building or mobile home that is located or to be located in a special flood hazard area in which flood insurance is available under the 1968 Act."
+  - source: ecfr-12-cfr-614-4925-2026-10-07
+    cite: "12 CFR 614.4925"
+    quote: "Building means a walled and roofed structure, other than a gas or liquid storage tank, that is principally above ground and affixed to a permanent site, and a walled and roofed structure while in the course of construction, alteration, or repair."
+  - source: ecfr-12-cfr-614-4925-2026-10-07
+    cite: "12 CFR 614.4925"
+    quote: "For purposes of this subpart, the term mobile home means a mobile home on a permanent foundation."
+  - source: ecfr-12-cfr-614-4940-2026-10-07
+    cite: "12 CFR 614.4940(a)"
+    quote: "A System institution shall use the standard flood hazard determination form developed by the Administrator of FEMA when determining whether the building or mobile home offered as collateral security for a loan is or will be located in a special flood hazard area"
+outcomes: [applies, does_not_apply, review_required, unable_to_determine]
+```
+
+### FZD-DETERMINATION
+
+When a building or mobile home secures the loan, the institution must use the standard flood hazard determination form and must keep a copy of the completed form while it owns the loan. `satisfied` means that a completed standard form is recorded, retained and dated on or before the transaction date. `not_satisfied` means that the determination is not completed, the standard form was not used, the form is not retained, or its date is after the transaction. `unable_to_determine` means that one of these facts is not recorded. The test of the date is a reading of this specification: 614.4940 gives no time, and 614.4930(a) does not let the institution make the loan without the necessary insurance.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4940-2026-10-07
+    cite: "12 CFR 614.4940(a)"
+    quote: "A System institution shall use the standard flood hazard determination form developed by the Administrator of FEMA when determining whether the building or mobile home offered as collateral security for a loan is or will be located in a special flood hazard area in which flood insurance is available under the 1968 Act."
+  - source: ecfr-12-cfr-614-4940-2026-10-07
+    cite: "12 CFR 614.4940(b)"
+    quote: "A System institution shall retain a copy of the completed standard flood hazard determination form, in either hard copy or electronic form, for the period of time the System institution owns the loan."
+  - source: ecfr-12-cfr-614-4930-2026-10-07
+    cite: "12 CFR 614.4930(a)"
+    quote: "A System institution shall not make, increase, extend, or renew any designated loan unless the building or mobile home and any personal property securing the loan is covered by flood insurance for the term of the loan."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### FZD-INSURANCE
+
+For a designated loan, flood insurance must cover the building or mobile home and any personal property that secures the loan. The amount must be at least the lesser of the outstanding principal balance and the maximum coverage available under the 1968 Act. The policy must be in force on the transaction date (a reading of "for the term of the loan").
+
+A private policy that meets the definition and the coverage requirements must be accepted. A private policy that does not meet the definition can be accepted only if all of these are true: the amount is sufficient; the insurer has the necessary license, approval or surplus lines status; the mortgagor and the mortgagee are loss payees (not necessary for a policy of an association that pays the premium as a common expense); and the institution documents in writing that the protection is sufficient. A mutual aid society plan can be accepted only if all of these are true: the FCA determined that such plans qualify; the amount is sufficient; the mortgagor and the mortgagee are loss payees; and the institution documents in writing that the protection is sufficient.
+
+`satisfied` means that all conditions are recorded and met. `not_satisfied` means that no policy is recorded or a condition is not met. `unable_to_determine` means that a necessary fact is not recorded. This includes the fact whether personal property also secures the loan.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4930-2026-10-07
+    cite: "12 CFR 614.4930(a)"
+    quote: "A System institution shall not make, increase, extend, or renew any designated loan unless the building or mobile home and any personal property securing the loan is covered by flood insurance for the term of the loan."
+  - source: ecfr-12-cfr-614-4930-2026-10-07
+    cite: "12 CFR 614.4930(a)"
+    quote: "The amount of insurance must be at least equal to the lesser of the outstanding principal balance of the designated loan or the maximum limit of coverage available for the particular type of property under the 1968 Act."
+  - source: ecfr-12-cfr-614-4930-2026-10-07
+    cite: "12 CFR 614.4930(c)(1)"
+    quote: "A System institution must accept private flood insurance, as defined in § 614.4925, in satisfaction of the flood insurance purchase requirement in paragraph (a) of this section if the policy meets the requirements for coverage in paragraph (a) of this section."
+  - source: ecfr-12-cfr-614-4930-2026-10-07
+    cite: "12 CFR 614.4930(c)(3)(ii)"
+    quote: "Is issued by an insurer that is licensed, admitted, or otherwise approved to engage in the business of insurance by the insurance regulator of the State or jurisdiction in which the property to be insured is located"
+  - source: ecfr-12-cfr-614-4930-2026-10-07
+    cite: "12 CFR 614.4930(c)(3)(iii)"
+    quote: "Covers both the mortgagor(s) and the mortgagee(s) as loss payees, except in the case of a policy that is provided by a condominium association, cooperative, homeowners association, or other applicable group"
+  - source: ecfr-12-cfr-614-4930-2026-10-07
+    cite: "12 CFR 614.4930(c)(3)(iv)"
+    quote: "Provides sufficient protection of the designated loan, consistent with general safety and soundness principles, and the System institution documents its conclusion regarding sufficiency of the protection of the loan in writing."
+  - source: ecfr-12-cfr-614-4930-2026-10-07
+    cite: "12 CFR 614.4930(c)(4)"
+    quote: "a System institution may accept a plan issued by a mutual aid society, as defined in § 614.4925, in satisfaction of the flood insurance purchase requirement of this section if: (i) The FCA has determined that such plans qualify as flood insurance for purposes of the Act; (ii) The plan provides coverage in the amount required by paragraph (a) of this section; (iii) The plan covers both the mortgagor(s) and the mortgagee(s) as loss payees; and (iv) The plan provides sufficient protection of the designated loan"
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### FZD-NOTICE
+
+When a building or mobile home in an SFHA secures the loan, the institution must give a written notice to the borrower and to the servicer, whether or not insurance is available. The notice has six elements. The borrower must get it within a reasonable time before the completion of the transaction. The servicer must get it as soon as practicable after the borrower, and no later than the other similar notices. The institution must keep a record of the receipt by the borrower and by the servicer. Instead of its own notice to the borrower, the institution can get and keep a written assurance from the seller or lessor that the seller or lessor gave the notice in a reasonable time before the sale or lease.
+
+`satisfied` means that the borrower notice (or the retained assurance) is before the transaction date, the six elements are there, the servicer got the notice and the records are retained. `not_satisfied` means that an element is missing, the borrower notice is after the transaction, or a record is not retained. `review_required` means that the borrower got the notice on the transaction date: the text gives no number of days, so a reviewer decides if the time was reasonable. `unable_to_determine` means that a necessary fact is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4955-2026-10-07
+    cite: "12 CFR 614.4955(a)"
+    quote: "the System institution shall mail or deliver a written notice to the borrower and to the servicer in all cases whether or not flood insurance is available under the 1968 Act for the collateral securing the loan."
+  - source: ecfr-12-cfr-614-4955-2026-10-07
+    cite: "12 CFR 614.4955(b)(1)"
+    quote: "A warning, in a form approved by the Administrator of FEMA, that the building or the mobile home is or will be located in a special flood hazard area;"
+  - source: ecfr-12-cfr-614-4955-2026-10-07
+    cite: "12 CFR 614.4955(b)(2)"
+    quote: "A description of the flood insurance purchase requirements set forth in section 102(b) of the Flood Disaster Protection Act of 1973, as amended (42 U.S.C. 4012a(b));"
+  - source: ecfr-12-cfr-614-4955-2026-10-07
+    cite: "12 CFR 614.4955(b)(3)"
+    quote: "A statement, where applicable, that flood insurance coverage is available from private insurance companies that issue standard flood insurance policies on behalf of the NFIP or directly from the NFIP;"
+  - source: ecfr-12-cfr-614-4955-2026-10-07
+    cite: "12 CFR 614.4955(b)(4)"
+    quote: "A statement that flood insurance that provides the same level of coverage as a standard flood insurance policy under the NFIP also may be available from a private insurance company that issues policies on behalf of the company;"
+  - source: ecfr-12-cfr-614-4955-2026-10-07
+    cite: "12 CFR 614.4955(b)(5)"
+    quote: "A statement that the borrower is encouraged to compare the flood insurance coverage, deductibles, exclusions, conditions, and premiums associated with flood insurance policies issued on behalf of the NFIP and policies issued on behalf of private insurance companies"
+  - source: ecfr-12-cfr-614-4955-2026-10-07
+    cite: "12 CFR 614.4955(b)(6)"
+    quote: "A statement whether Federal disaster relief assistance may be available in the event of damage to the building or mobile home caused by flooding in a Federally declared disaster."
+  - source: ecfr-12-cfr-614-4955-2026-10-07
+    cite: "12 CFR 614.4955(c)"
+    quote: "The System institution shall provide the notice required by paragraph (a) of this section to the borrower within a reasonable time before the completion of the transaction, and to the servicer as promptly as practicable after the System institution provides notice to the borrower"
+  - source: ecfr-12-cfr-614-4955-2026-10-07
+    cite: "12 CFR 614.4955(d)"
+    quote: "The System institution shall retain a record of the receipt of the notices by the borrower and the servicer for the period of time it owns the loan."
+  - source: ecfr-12-cfr-614-4955-2026-10-07
+    cite: "12 CFR 614.4955(e)"
+    quote: "a System institution may obtain satisfactory written assurance from a seller or lessor that, within a reasonable time before the completion of the sale or lease transaction, the seller or lessor has provided such notice to the purchaser or lessee. The System institution shall retain a record of the written assurance from the seller or lessor for the period of time it owns the loan."
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
+```
+
+### FZD-ESCROW
+
+For a designated loan on residential improved real estate or a mobile home that is made, increased, extended or renewed on or after January 1, 2016, the institution or its servicer must require the escrow of all flood insurance premiums and fees. A mobile home is in this rule even if the collateral is not residential. The rule has these exceptions: a primary business, commercial or agricultural purpose; a subordinate lien when the senior lien has flood insurance that meets 614.4930; a policy of an association or other group that meets 614.4930 and that the group pays as a common expense; a home equity line of credit; a nonperforming loan (90 days or more past due); a term of 12 months or less; and a small lender that meets all conditions of 614.4935(c) and that no State law requires to escrow.
+
+`satisfied` means that escrow is recorded. `not_satisfied` means that escrow is necessary and is recorded as not set up. `does_not_apply` means that an exception applies, the collateral is not residential improved real estate or a mobile home, or the transaction is before January 1, 2016. `unable_to_determine` means that a necessary fact is not recorded. This includes the residential status of a building.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4935-2026-10-07
+    cite: "12 CFR 614.4935(a)(1)"
+    quote: "a System institution, or a servicer acting on its behalf, shall require the escrow of all premiums and fees for any flood insurance required under § 614.4930 for any designated loan secured by residential improved real estate or a mobile home that is made, increased, extended, or renewed on or after January 1, 2016"
+  - source: ecfr-12-cfr-614-4935-2026-10-07
+    cite: "12 CFR 614.4935(a)(2)(i)"
+    quote: "The loan is an extension of credit primarily for business, commercial, or agricultural purposes;"
+  - source: ecfr-12-cfr-614-4935-2026-10-07
+    cite: "12 CFR 614.4935(a)(2)(ii)"
+    quote: "The loan is in a subordinate position to a senior lien secured by the same residential improved real estate or mobile home for which the borrower has obtained flood insurance coverage that meets the requirements of § 614.4930;"
+  - source: ecfr-12-cfr-614-4935-2026-10-07
+    cite: "12 CFR 614.4935(a)(2)(iii)"
+    quote: "Flood insurance coverage for the residential improved real estate or mobile home is provided by a policy that: (A) Meets the requirements of § 614.4930; (B) Is provided by a condominium association, cooperative, homeowners association, or other applicable group; and (C) The premium for which is paid by the condominium association, cooperative, homeowners association, or other applicable group as a common expense;"
+  - source: ecfr-12-cfr-614-4935-2026-10-07
+    cite: "12 CFR 614.4935(a)(2)(iv)"
+    quote: "The loan is a home equity line of credit;"
+  - source: ecfr-12-cfr-614-4935-2026-10-07
+    cite: "12 CFR 614.4935(a)(2)(v)"
+    quote: "The loan is a nonperforming loan, which is a loan that is 90 or more days past due and remains nonperforming until it is permanently modified"
+  - source: ecfr-12-cfr-614-4935-2026-10-07
+    cite: "12 CFR 614.4935(a)(2)(vi)"
+    quote: "The loan has a term of no longer than 12 months."
+  - source: ecfr-12-cfr-614-4935-2026-10-07
+    cite: "12 CFR 614.4935(c)(1)"
+    quote: "Except as may be required under applicable State law, paragraphs (a), (b), and (d) of this section do not apply to a System institution: (i) That has total assets of less than $1 billion as of December 31 of either of the two prior calendar years; and (ii) On or before July 6, 2012:"
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### FZD-ESCROW-NOTICE
+
+For a designated loan on residential improved real estate or a mobile home, the borrower must get a written notice that the institution is required to escrow flood insurance premiums and fees. The institution gives it with the notice of special flood hazards. The text applies it to a loan with required escrow and to a loan that "may be required" to escrow during its term. This specification reads that as each such loan of 2016-01-01 or later, also a loan with an exception under 614.4935(a)(2). The small lender exception removes this duty.
+
+`satisfied` means that the escrow notice is recorded as given with the flood hazard notice. `not_satisfied` means that it is recorded as not given. `does_not_apply` means that the collateral is not residential improved real estate or a mobile home, the transaction is before January 1, 2016, or the small lender exception applies. `unable_to_determine` means that a necessary fact is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4935-2026-10-07
+    cite: "12 CFR 614.4935(b)"
+    quote: "For any loan for which a System institution is required to escrow under paragraph (a)(1) or paragraph (c)(2) of this section or may be required to escrow under paragraph (a)(3) of this section during the term of the loan, the System institution, or a servicer acting on its behalf, shall mail or deliver a written notice with the notice provided under § 614.4955"
+  - source: ecfr-12-cfr-614-4935-2026-10-07
+    cite: "12 CFR 614.4935(c)(1)"
+    quote: "Except as may be required under applicable State law, paragraphs (a), (b), and (d) of this section do not apply to a System institution:"
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### FZD-FORCE-PLACEMENT
+
+If the institution or its servicer determines during the term of a designated loan that there is no flood insurance, or not enough, it must notify the borrower to get it. If the borrower does not get it within 45 days after the notification, the institution or its servicer must buy it for the borrower. `does_not_apply` means that no lapse or shortfall is recorded. `satisfied` means that the borrower was notified and one of these is true: sufficient coverage was restored within the 45 days, the 45 days did not end at the review date, or insurance was force-placed. `not_satisfied` means that the 45 days ended with no restored coverage and no force-placed insurance. `unable_to_determine` means that the notification date or the review date is not recorded. A restored policy counts only if its amount meets 614.4930.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4945-2026-10-07
+    cite: "12 CFR 614.4945(a)"
+    quote: "shall notify the borrower that the borrower should obtain flood insurance, at the borrower's expense, in an amount at least equal to the amount required under § 614.4930, for the remaining term of the loan."
+  - source: ecfr-12-cfr-614-4945-2026-10-07
+    cite: "12 CFR 614.4945(a)"
+    quote: "If the borrower fails to obtain flood insurance within 45 days after notification, then the System institution, or its servicer, shall purchase insurance on the borrower's behalf."
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
