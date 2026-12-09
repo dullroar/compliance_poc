@@ -22,7 +22,7 @@ This work does NOT:
 
 ### R1. The LangGraph engine gives the same batch as the asyncio engine
 
-- Basis: inferred (a second engine is useful only if it is interchangeable). The rules that it must keep are documented in [registry-driven A2A orchestration](../../docs/design/registry-driven-a2a-orchestration.md) and [raw and parsed results are both retained](../../docs/design/raw-and-parsed-results-retained.md): the domain agents run independently, the auditor runs after all of them, the narrative role is opt-in and runs last, and a failed agent is a visible result that stops nothing and reaches the later stages as failure evidence.
+- Basis: inferred (a second engine is useful only if it is interchangeable). The rules that it must keep are documented in [registry-driven A2A orchestration](../../../docs/design/registry-driven-a2a-orchestration.md) and [raw and parsed results are both retained](../../../docs/design/raw-and-parsed-results-retained.md): the domain agents run independently, the auditor runs after all of them, the narrative role is opt-in and runs last, and a failed agent is a visible result that stops nothing and reaches the later stages as failure evidence.
 - Interface: `orchestrator.graph_engine.run_graph(loan_data, config, agents=None, verbose=True, concurrency=None, remote_concurrency=None, local_concurrency=None, provider=None, narrative=False, checkpoint=None, run_id=None, resume=False)` is a coroutine. It returns `(results, narrative_result_or_None)`: the values of `batch.run_batch` and then `batch.run_narrative`. It calls the agents through `orchestrator.batch`, so a test that replaces `batch.send` replaces the transport of both engines. `graph_engine.RunError` is a `ValueError`. `graph_engine.mermaid()` returns the graph as Mermaid text.
 - Example: with ECOA unreachable, both engines return the eight domain results in registry order and then `auditor`; `results["ecoa"]` has `parse_error` and no parsed output; the auditor got `{"status": "failed", ...}` for ECOA; each role got the same payload from both engines, with the same numbers and number types.
 - Example: the widths are the same. Remote agents share a gate of `remote_concurrency` (default 2). Ollama agents share a gate of 1. An explicit `concurrency` is an overall cap.
@@ -30,7 +30,7 @@ This work does NOT:
 
 ### R2. A run with a checkpoint can stop and continue, and a good saved result is never called again
 
-- Basis: inferred. The need is documented: a rate limit fails one role alone (`agents.yaml`, [parallelize spec R3](../archive/parallelize/spec.md)), and today the only repair is a new batch that calls all roles again.
+- Basis: inferred. The need is documented: a rate limit fails one role alone (`agents.yaml`, [parallelize spec R3](../parallelize/spec.md)), and today the only repair is a new batch that calls all roles again.
 - Rule: `checkpoint` is the path of a SQLite file and `run_id` names one run in it. They go together. With `resume=True` the engine continues that run: if the run stopped in the middle, it first finishes the domain calls that did not finish. Then it calls again each domain role whose saved result is failed. The auditor runs again only if its input changed or its own saved result is failed. The narrative role, when asked for, runs again only if its input changed or its own saved result is failed or absent. A "failed" result has no parsed output and no text.
 - Rule: the engine refuses, with `RunError` and with no agent call: a new run with a run id that the checkpoint has; a resume with no checkpoint file, an unknown run id, other loan data or another role selection; a checkpoint without a run id or a run id without a checkpoint; a checkpoint in a folder that does not exist.
 - Example: a first run in which ECOA and VMI fail, then a resume in which all answer: the resume calls ECOA, VMI and the auditor, and no other role. The results equal those of one clean batch.
@@ -40,7 +40,7 @@ This work does NOT:
 
 ### R3. Loan data and results stay inside the boundary
 
-- Basis: documented ([agent contract, Safety](../../AGENTS.md#safety): no sensitive record-level data in tracked files; the spending rules forbid a data disclosure without owner approval) and inferred (LangGraph installs the LangSmith client, which can send run data to a hosted service when a tracing variable is set).
+- Basis: documented ([agent contract, Safety](../../../AGENTS.md#safety): no sensitive record-level data in tracked files; the spending rules forbid a data disclosure without owner approval) and inferred (LangGraph installs the LangSmith client, which can send run data to a hosted service when a tracing variable is set).
 - Rule: the engine refuses to run when `LANGSMITH_TRACING`, `LANGSMITH_TRACING_V2`, `LANGCHAIN_TRACING_V2` or `LANGCHAIN_TRACING` has a value other than empty, `false` or `0`. The engine opens no network connection of its own. The checkpoint holds the results of the agents and a digest of the loan payload, not the payload. The engine makes the checkpoint file readable by its owner only. Git ignores `*.sqlite` files and their side files.
 - Acceptance check: `tests/test_graph_engine.py` (`DataBoundaryTests`), `tests/test_graph_resume.py` (`CheckpointFileTests`), `tests/test_graph_delivery.py` (`DocumentTests.test_checkpoint_files_are_ignored_by_git`).
 
@@ -64,7 +64,7 @@ This work does NOT:
 
 ### R7. The documents tell an operator how to use the engine and why it is optional
 
-- Basis: documented ([agent contract, Context ownership](../../AGENTS.md#context-ownership): a design reason belongs in `docs/design/`, one premise per file).
+- Basis: documented ([agent contract, Context ownership](../../../AGENTS.md#context-ownership): a design reason belongs in `docs/design/`, one premise per file).
 - Rule: `docs/langgraph-engine.md` is the operator guide. Its one Mermaid block equals `graph_engine.mermaid()`. `README.md` and `docs/README.md` point to it. `docs/design/optional-graph-engine.md` records the premise.
 - Acceptance check: `tests/test_graph_delivery.py` (`DocumentTests`), `python3 scripts/build_indexes.py --check`, `python3 scripts/check_context.py`.
 
