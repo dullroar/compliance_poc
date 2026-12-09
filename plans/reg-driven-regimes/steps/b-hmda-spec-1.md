@@ -1,6 +1,6 @@
 ---
 id: b-hmda-spec-1
-status: pending
+status: done
 depends_on: [a07-regime-registry]
 touches:
   - specs/regimes/hmda.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py hmda
 requirements: [R1, R7]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T22:53:22Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Write the regime specification of Home Mortgage Disclosure Act (Regulation C) (hmda) from the pinned regulation text
@@ -50,6 +50,8 @@ This is part 1 of 2. Write the front matter, the sections, and each requirement 
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- 2026-12-09: `python3 scripts/check_regime_spec.py hmda` exit 0, "ok   hmda: 18 requirements".
 
 ## Resume notes
 
