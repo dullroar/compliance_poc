@@ -40,6 +40,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Date: 2026-12-09. Revision: `e24e018`.
+- Command: `python3 -m unittest tests.test_regime_method.RuleTraceHookTests tests.test_ybs_evaluator tests.test_ecoa_evaluator tests.test_auditor_evaluator`
+- Result: exit 0, 56 tests, OK. The launcher supplies the import path (see the orchestrator decision under "Resume notes"). The failures that the notes below record occurred before that setting.
+
 ## Resume notes
 
 Date: 2026-12-09. The code change is complete. The gate command does not pass as written, and the cause is outside `touches`.
