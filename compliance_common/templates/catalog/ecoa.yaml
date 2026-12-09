@@ -4,7 +4,7 @@ rules:
   - match: ECOA-ADVERSE-ACTION
     kind: G
     basis: regulation
-    cite: 12 CFR 1002.9(a)(1)
+    cite: 12 CFR 1002.2(c)(1)(i); 12 CFR 1002.2(c)(1)(ii); 12 CFR 1002.2(c)(2)(iv); 12 CFR 1002.2(c)(2)(v); 12 CFR 1002.9(a)(1)(iv)
     requirement: Adverse action starts the notice duties of 1002.9, so the decision type and the counteroffer outcome must be recorded.
     action: Record the decision type, and for a counteroffer whether it was accepted or the response period passed.
     who: credit operations
@@ -20,7 +20,7 @@ rules:
   - match: ECOA-NOTICE-TIMING
     kind: V
     basis: regulation
-    cite: 12 CFR 1002.9(a)(1), (c)(1)
+    cite: 12 CFR 1002.9(a)(1)(i); 12 CFR 1002.9(a)(1)(ii); 12 CFR 1002.9(a)(1)(iii); 12 CFR 1002.9(c)(1); 12 CFR 1002.9(a)(3)(ii); 12 CFR 1002.9(a)(3)(ii)(A)
     requirement: The creditor must notify the applicant of the action taken, or of an incomplete application, within 30 days of the trigger date.
     action: Record the notice date and the date the 30 days start, or send the late notice.
     who: credit operations
@@ -28,7 +28,7 @@ rules:
   - match: ECOA-NOTICE-CONTENT
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.9(a)(2), (b)(1), (c)(2)
+    cite: 12 CFR 1002.9(a)(2); 12 CFR 1002.9(a)(2)(ii); 12 CFR 1002.9(b)(1); 12 CFR 1002.9(c)(2); 12 CFR 1002.9(d); 12 CFR 1002.9(a)(3)(ii)
     requirement: The notice must state the action, creditor, ECOA notice, agency address, and reasons or the right to them.
     action: Record which required elements the notice has, and re-issue a notice that lacks one.
     who: credit operations
@@ -52,15 +52,15 @@ rules:
   - match: ECOA-MARITAL-INQUIRY
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.5(d)(1)
+    cite: 12 CFR 1002.5(d)(1); 12 CFR 1002.5(d)(1)
     requirement: A creditor may not ask about marital status on individual unsecured credit outside community property; allowed terms are married, unmarried, separated.
-    action: Record whether marital status was asked in the credit decision process, and for what type of credit.
+    action: Record whether marital status was asked in the credit decision process, for what type of credit, and with which terms.
     who: compliance reviewer
     refer: The record does not show whether marital status was asked; compliance must check this.
   - match: ECOA-SPOUSE-SIGNATURE
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.7(d)
+    cite: 12 CFR 1002.7(d)(1); 12 CFR 1002.7(d)(4)
     requirement: A creditor may not require the signature of a spouse or other person when the applicant qualifies alone, except as 1002.7(d) allows.
     action: Record whether a signature was required, who signed, and whether the applicant qualified alone.
     who: compliance reviewer
@@ -68,7 +68,7 @@ rules:
   - match: ECOA-AGE-PUBLIC-ASSISTANCE
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.6(b)(2)
+    cite: 12 CFR 1002.6(b)(2)(i); 12 CFR 1002.6(b)(2)(ii); 12 CFR 1002.6(b)(2)(iii); 12 CFR 1002.6(b)(2)(iv)
     requirement: Age and public-assistance income may be used only as 1002.6(b)(2) permits.
     action: Record how age and public-assistance income were treated in the decision.
     who: compliance reviewer
@@ -79,11 +79,21 @@ fields:
     route: refer
     label: whether marital status was asked
     why: Compliance must record whether the institution asked about marital status.
+  - match: marital_status_inquiry.asked
+    rule: ECOA-MARITAL-INQUIRY
+    route: refer
+    label: whether marital status was asked
+    why: Compliance must record whether the institution asked about marital status.
   - match: marital_status_inquiry.credit_type
     rule: ECOA-MARITAL-INQUIRY
     route: refer
     label: credit type of the marital status question
     why: Compliance must record the type of credit when marital status was asked.
+  - match: marital_status_inquiry.terms_valid
+    rule: ECOA-MARITAL-INQUIRY
+    route: refer
+    label: terms of the marital status question
+    why: Compliance must record whether the question used only the permitted terms.
   - match: spouse_signature
     rule: ECOA-SPOUSE-SIGNATURE
     route: refer
@@ -95,6 +105,11 @@ fields:
     label: who signed and why
     why: Compliance must record who signed and whether the applicant qualified alone.
   - match: age_public_assistance
+    rule: ECOA-AGE-PUBLIC-ASSISTANCE
+    route: refer
+    label: use of age and public-assistance income
+    why: Compliance must record how the decision treated age and public-assistance income.
+  - match: age_public_assistance.*
     rule: ECOA-AGE-PUBLIC-ASSISTANCE
     route: refer
     label: use of age and public-assistance income
@@ -114,6 +129,11 @@ fields:
     route: refer
     label: counteroffer result
     why: Credit operations must record whether the counteroffer was accepted or the response period passed.
+  - match: notice.sent
+    rule: ECOA-NOTICE-CONTENT
+    route: refer
+    label: whether a notice was sent
+    why: Credit operations must record whether a notice was sent.
   - match: notice.written
     rule: ECOA-NOTICE-CONTENT
     route: refer
@@ -129,6 +149,11 @@ fields:
     route: refer
     label: incompleteness notice content
     why: 'Credit operations must record whether the incompleteness notice has this element: {1}.'
+  - match: notice.reasons_basis
+    rule: ECOA-REASONS-SPECIFIC
+    route: refer
+    label: reasons or right to reasons
+    why: Credit operations must record whether the notice gave the reasons or only the right to them.
   - match: notice.specific_reasons
     rule: ECOA-REASONS-SPECIFIC
     route: refer
@@ -139,3 +164,8 @@ fields:
     route: refer
     label: notice recipient
     why: Credit operations must record who received the notice.
+  - match: counteroffer.delivered_to
+    rule: ECOA-NOTICE-RECIPIENT
+    route: refer
+    label: counteroffer notice recipient
+    why: Credit operations must record who received the counteroffer notice.

@@ -55,9 +55,11 @@ class ECOANotificationTests(unittest.TestCase):
         self.assertNotIn("ECOA-REASONS-SPECIFIC", outcomes(evaluate_ecoa(disclosure)))
 
     def test_small_volume_creditor_may_notify_orally(self):
-        r = evaluate_ecoa({**denial(written=False, contents={}), "creditor_applications_prior_year": 150})
-        self.assertEqual(outcomes(r)["ECOA-NOTICE-CONTENT"], "does_not_apply")
-        r = evaluate_ecoa({**denial(written=False, contents={}), "creditor_applications_prior_year": 151})
+        r = evaluate_ecoa({**denial(written=False), "creditor_applications_prior_year": 150})
+        self.assertEqual((outcomes(r)["ECOA-NOTICE-CONTENT"], outcomes(r)["ECOA-REASONS-SPECIFIC"]), ("satisfied", "satisfied"))
+        r = evaluate_ecoa({**denial(written=False, contents={**FULL, "ecoa_notice": False}), "creditor_applications_prior_year": 150})
+        self.assertEqual(outcomes(r)["ECOA-NOTICE-CONTENT"], "not_satisfied")
+        r =evaluate_ecoa({**denial(written=False, contents={}), "creditor_applications_prior_year": 151})
         self.assertEqual(outcomes(r)["ECOA-NOTICE-CONTENT"], "not_satisfied")
 
     def test_existing_account_adverse_action_runs_from_the_decision_date(self):
@@ -105,7 +107,7 @@ class ECOACounterofferAndIncompleteTests(unittest.TestCase):
         self.assertEqual(outcomes(lapsed)["ECOA-ADVERSE-ACTION"], "applies")
 
     def test_incomplete_application_may_get_an_incompleteness_notice(self):
-        inc = {"sent": True, "date": "2024-03-31", "specifies_info_needed": True, "reasonable_period_designated": True, "warns_no_further_consideration": True}
+        inc = {"sent": True, "date": "2024-03-31", "written": True, "specifies_info_needed": True, "reasonable_period_designated": True, "warns_no_further_consideration": True}
         r = evaluate_ecoa(case(decision_type="closed_incomplete", application_complete_date=None, notice={"sent": False}, incompleteness_notice=inc))
         self.assertEqual((r["final_classification"], outcomes(r)["ECOA-NOTICE-TIMING"], outcomes(r)["ECOA-NOTICE-CONTENT"], r["compliance_result"]),
                          ("Incomplete Application Procedure", "satisfied", "satisfied", "Compliant"))
@@ -121,7 +123,9 @@ class ECOAProcessRuleTests(unittest.TestCase):
         asked = lambda **k: evaluate_ecoa(case(marital_status_inquiry={"asked": True, **k}))["rule_results"]  # noqa: E731
         by = lambda rules: {r["rule_id"]: r["outcome"] for r in rules}["ECOA-MARITAL-INQUIRY"]  # noqa: E731
         self.assertEqual(by(asked(credit_type="individual_unsecured")), "not_satisfied")
-        self.assertEqual(by(asked(credit_type="individual_unsecured", community_property=True)), "satisfied")
+        self.assertEqual(by(asked(credit_type="individual_unsecured", community_property=True, terms_valid=True)), "satisfied")
+        self.assertEqual(by(asked(credit_type="individual_unsecured", community_property=True)), "unable_to_determine")
+        self.assertEqual(by(asked(credit_type="other")), "unable_to_determine")
         self.assertEqual(by(asked(credit_type="other", terms_valid=True)), "satisfied")
         self.assertEqual(by(asked(credit_type="other", terms_valid=False)), "not_satisfied")
         self.assertEqual(by(asked()), "unable_to_determine")
@@ -148,6 +152,74 @@ class ECOAProcessRuleTests(unittest.TestCase):
         del value["marital_status_inquiry"], value["spouse_signature"]
         r = evaluate_ecoa(value)
         self.assertEqual((outcomes(r)["ECOA-MARITAL-INQUIRY"], outcomes(r)["ECOA-SPOUSE-SIGNATURE"], r["compliance_result"]), ("unable_to_determine", "unable_to_determine", "Potential Issue"))
+
+
+class ECOASpecificationTests(unittest.TestCase):
+    """The cases that the regime specification `specs/regimes/ecoa.md` and its issue file add."""
+
+    def check(self, value, rule_id, outcome):
+        self.assertEqual(outcomes(evaluate_ecoa(value)).get(rule_id), outcome)
+
+    def incomplete(self, **changes):
+        value = dict(decision_type="closed_incomplete", application_complete_date=None, notice={"sent": False})
+        value.update(changes)
+        return case(**value)
+
+    def test_closed_incomplete_application_is_adverse_action_without_a_notice(self):
+        none_sent = self.incomplete(incompleteness_notice={"sent": False}, review_date="2024-06-01")
+        r = evaluate_ecoa(none_sent)
+        self.assertEqual((outcomes(r)["ECOA-ADVERSE-ACTION"], outcomes(r)["ECOA-NOTICE-TIMING"], outcomes(r)["ECOA-NOTICE-CONTENT"]),
+                         ("applies", "not_satisfied", "not_satisfied"))
+        self.check(self.incomplete(), "ECOA-NOTICE-CONTENT", "unable_to_determine")
+
+    def test_notice_of_incompleteness_must_be_written_except_for_a_small_volume_creditor(self):
+        inc = {"sent": True, "date": "2024-03-31", "specifies_info_needed": True, "reasonable_period_designated": True, "warns_no_further_consideration": True}
+        self.check(self.incomplete(incompleteness_notice=inc), "ECOA-NOTICE-CONTENT", "unable_to_determine")
+        self.check(self.incomplete(incompleteness_notice={**inc, "written": False}), "ECOA-NOTICE-CONTENT", "not_satisfied")
+        self.check(self.incomplete(incompleteness_notice={**inc, "written": False}, creditor_applications_prior_year=150), "ECOA-NOTICE-CONTENT", "satisfied")
+
+    def test_notice_recorded_as_not_sent_after_the_period(self):
+        denied = dict(decision_type="denied", notice={"sent": False})
+        self.check(case(**denied, review_date="2024-04-01"), "ECOA-NOTICE-TIMING", "not_satisfied")
+        self.check(case(**denied, review_date="2024-03-31"), "ECOA-NOTICE-TIMING", "unable_to_determine")
+        self.check(case(**denied), "ECOA-NOTICE-TIMING", "unable_to_determine")
+        counter = dict(decision_type="counteroffer", counteroffer={"notice_date": "2024-03-05", "accepted": False}, notice={"sent": False})
+        self.check(case(**counter, review_date="2024-06-04"), "ECOA-NOTICE-TIMING-COUNTEROFFER", "not_satisfied")
+        self.check(case(**counter, review_date="2024-06-03"), "ECOA-NOTICE-TIMING-COUNTEROFFER", "unable_to_determine")
+
+    def test_large_business_credit(self):
+        business = dict(business_credit=True, business_revenue_over_1m=True)
+        r = evaluate_ecoa(case(decision_type="denied", notice={"sent": False}, **business))
+        self.assertEqual(outcomes(r)["ECOA-NOTICE-CONTENT"], "review_required")
+        self.assertNotIn("ECOA-REASONS-SPECIFIC", outcomes(r))
+        for kind in ("withdrawn_by_applicant", "not_adverse_law_prohibits", "not_adverse_product_not_offered"):
+            self.check(case(decision_type=kind, **business), "ECOA-NOTICE-TIMING", "does_not_apply")
+
+    def test_reasons_basis_or_notice_not_recorded(self):
+        value = denial()
+        del value["notice"]["reasons_basis"]
+        self.check(value, "ECOA-REASONS-SPECIFIC", "unable_to_determine")
+        value["notice"]["specific_reasons"] = False
+        self.check(value, "ECOA-REASONS-SPECIFIC", "not_satisfied")
+        self.check(denial(specific_reasons=None), "ECOA-REASONS-SPECIFIC", "unable_to_determine")
+        unrecorded = denial()
+        del unrecorded["notice"]["sent"]
+        self.check(unrecorded, "ECOA-NOTICE-CONTENT", "unable_to_determine")
+
+    def test_recipient_rule_runs_for_each_notification_of_action_taken(self):
+        approval = case(joint_application=True, notice={"sent": True, "date": "2024-03-31", "delivered_to": "other"})
+        self.check(approval, "ECOA-NOTICE-RECIPIENT", "not_satisfied")
+        counter = case(decision_type="counteroffer", counteroffer={"notice_date": "2024-03-05", "accepted": True}, notice={"sent": False}, joint_application=True)
+        self.check(counter, "ECOA-NOTICE-RECIPIENT", "unable_to_determine")
+        counter["counteroffer"]["delivered_to"] = "primary"
+        self.check(counter, "ECOA-NOTICE-RECIPIENT", "satisfied")
+
+    def test_facts_that_are_not_recorded_are_never_compliance(self):
+        self.check(case(marital_status_inquiry={}), "ECOA-MARITAL-INQUIRY", "unable_to_determine")
+        self.check(case(spouse_signature={}), "ECOA-SPOUSE-SIGNATURE", "unable_to_determine")
+        self.check(case(spouse_signature={"required": True, "joint_applicant": True}), "ECOA-SPOUSE-SIGNATURE", "unable_to_determine")
+        self.check(case(age_public_assistance={"age_use": "none"}), "ECOA-AGE-PUBLIC-ASSISTANCE", "unable_to_determine")
+        self.check(case(age_public_assistance={"age_use": "other"}), "ECOA-AGE-PUBLIC-ASSISTANCE", "not_satisfied")
 
 
 Contract = contract_tests("ecoa", evaluate_ecoa, validate_ecoa_rule_pack, validate_ecoa_decision_record, server, case,
