@@ -13,7 +13,7 @@ Status: open
 
 - Text: 12 CFR 1003.4(a) lists the items of the loan/application register.
 - Code: one rule for each item that fails, and one roll-up rule. Their rule IDs have the prefix `HMDA-LAR-`.
-- Specification: part 1 of the specification does not have these requirements. Step `b-hmda-spec-2` adds them.
+- Specification: `HMDA-LAR-ITEMS`, `HMDA-LAR-01` to `HMDA-LAR-38` and `HMDA-LAR-DENIAL-REASON-LIMIT`. Each entry below says where the code differs.
 
 ## HMDA catalog citations and exclusion entries
 
@@ -176,6 +176,204 @@ Status: deferred
 - Text: the institution records the data on the register within 30 calendar days after the end of the calendar quarter of the final action (1003.4(f)).
 - Code: no rule and no fact.
 - Specification: not decided.
+
+## HMDA-LAR-08 action not mirrored
+
+Kind: error
+Status: open
+
+- Text: the register holds the action taken and its date (1003.4(a)(8)).
+- Code: item 8 is always `satisfied`, also when HMDA-ACTION fails. The rule `HMDA-LAR-08` is never given.
+- Specification: item 8 has the result of HMDA-ACTION.
+
+## HMDA-LAR-01 length of the LEI
+
+Kind: gap
+Status: deferred
+
+- Text: the ULI is the LEI, up to 23 more characters and a check digit (1003.4(a)(1)(i)). The pinned files do not state the length of an LEI. The example of appendix C uses 20 characters.
+- Code: it accepts 23 to 45 characters.
+- Specification: as the code, which assumes an LEI of 20 characters. A reviewer must confirm the length.
+
+## HMDA identifier duties not tested
+
+Kind: gap
+Status: deferred
+
+- Text: the ULI begins with the LEI of the institution, is unique, and does not identify the applicant. A purchaser uses the ULI that was reported before (1003.4(a)(1)(i)(A), (B) and (D)).
+- Code: no rule.
+- Specification: not decided.
+
+## HMDA-LAR value formats with no pinned text
+
+Kind: unclear
+Status: deferred
+
+- Text: the pinned files give no format or range for the state and the census tract (1003.4(a)(9)), the age (a)(10)(ii), the interest rate (a)(21) or the form of the NMLSR identifier (a)(34).
+- Code: a 2-letter state code, an 11-digit census tract, an age from 0 to 150 and an interest rate above 0 and below 100.
+- Specification: as the code, which is the more restrictive reading. A reviewer must confirm these checks.
+
+## HMDA-LAR-04 preapproval values
+
+Kind: error
+Status: open
+
+- Text: the item says whether the application involved a request for a preapproval of a home purchase loan (1003.4(a)(4)).
+- Code: it has a branch that permits "not applicable" for a loan that is not a home purchase loan, but the branch cannot be reached. It permits "requested" for each loan purpose, and "not requested" for a preapproval action.
+- Specification: "not applicable" is not valid. "Requested" with another loan purpose and "not requested" with a preapproval action are not valid.
+
+## HMDA-LAR-05 manufactured home fact
+
+Kind: unclear
+Status: open
+
+- Text: items 29 and 30 apply to a manufactured home (1003.4(a)(29) and (30)). Item 5 reports the construction method (a)(5).
+- Code: it does not compare the construction method with `lar_context.is_manufactured_home`.
+- Specification: the two must agree. A test that has a site-built value and a true fact must expect `not_satisfied` for item 5.
+
+## HMDA-LAR-07 amount basis
+
+Kind: gap
+Status: deferred
+
+- Text: the amount depends on the type of transaction (1003.4(a)(7)(i) to (iii)).
+- Code: the item must be equal to the case amount.
+- Specification: as the code. The case must supply the correct basis.
+
+## HMDA-LAR-09 institutions with CRA data reporting
+
+Kind: error
+Status: open
+
+- Text: an institution that is subject to 1003.4(e) reports state, county and census tract also for property outside an MSA or MD with a home or branch office.
+- Code: when `property_in_msa_with_office` is false, it asks for no location.
+- Specification: the code step adds the fact `lar_context.subject_to_cra_data_reporting`. A test that expects item 9 `satisfied` with no location must record that fact as false.
+
+## HMDA-LAR-09 not applicable text
+
+Kind: error
+Status: open
+
+- Text: 1003.4(a)(9) asks for the address and the location. The pinned text permits no "not applicable" value.
+- Code: the text "not_applicable" as an address counts as a value.
+- Specification: it is not valid.
+
+## HMDA-LAR-10 applicant who is not a natural person
+
+Kind: error
+Status: open
+
+- Text: for an applicant or co-applicant who is not a natural person, the institution must report that ethnicity, race and sex are not applicable (appendix B, paragraph 7).
+- Code: "not applicable" fails on each loan that is not purchased. A demographic block for such an applicant is accepted.
+- Specification: the code step adds the facts `lar_context.applicant_is_natural_person` and `lar_context.co_applicant_is_natural_person`.
+
+## HMDA-LAR-10 age and income of an applicant who is not a natural person
+
+Kind: gap
+Status: deferred
+
+- Text: 1003.4(a)(10)(ii) asks for the age of the applicant. The pinned text does not say what to report for an entity. It does not say whether the age of a co-applicant is reported.
+- Code: it requires an age for each loan that is not purchased, and checks no co-applicant age.
+- Specification: as the code. The commentary and the Filing Instructions Guide are not pinned.
+
+## HMDA-LAR-10 purchased loans
+
+Kind: error
+Status: open
+
+- Text: the data need not be collected for a purchased loan (1003.4(b)(2)). If the institution does not report ethnicity, race and sex, it must report "not applicable" (appendix B, paragraph 6).
+- Code: a block that is not recorded gives `satisfied` for a purchased loan. With a block, an age or an income that is not recorded leaves the item open.
+- Specification: a block that is not recorded leaves the item open. An age or an income that is not recorded is not a finding. A test that expects `satisfied` with no block was wrong.
+
+## HMDA-LAR-10 no co-applicant not recorded
+
+Kind: error
+Status: open
+
+- Text: if there is no co-applicant, the institution must report that there is no co-applicant (appendix B, paragraph 5).
+- Code: when no co-applicant is present, a block that is not recorded passes.
+- Specification: the item is open.
+
+## HMDA-LAR-10 application mode not recorded
+
+Kind: error
+Status: open
+
+- Text: "information not provided" is for an application by mail, internet or telephone (appendix B, paragraphs 10 and 11).
+- Code: when `application_mode` is not recorded, the value passes.
+- Specification: the item is open.
+
+## HMDA-LAR-10 Other entries and the limit of five
+
+Kind: error
+Status: open
+
+- Text: an "Other" subcategory, or the American Indian or Alaska Native category, together with the text that the applicant gave for it, is one selection (appendix B, paragraphs 9.ii, 9.iv and 9.v).
+- Code: it counts each entry. A valid report can fail.
+- Specification: they count as one entry. The entry for a tribe or a race has no group in the case. The code step must decide how the case links a text to its category.
+
+## HMDA-LAR-10 appendix B duties not tested
+
+Kind: gap
+Status: deferred
+
+- Text: appendix B has rules for an absent co-applicant (paragraph 5), the self-selection of subcategories (8), an in-person meeting after another channel (12) and partial information (13). It does not say whether two values of sex can be reported.
+- Code: no rule. A co-applicant "information not provided" fails when the application mode is in person. Two values of sex pass.
+- Specification: as the code. A reviewer must confirm these cases.
+
+## HMDA-LAR-DENIAL-REASON-LIMIT value with no pinned text
+
+Kind: gap
+Status: open
+
+- Text: the item is the principal reason or reasons (1003.4(a)(16)). The pinned files give no largest number.
+- Code: more than 4 reasons fail item 16 as a regulatory rule.
+- Specification: the limit is the pack value `max_denial_reasons`, as an institution policy requirement with the mark S. The code step gives the rule `HMDA-LAR-DENIAL-REASON-LIMIT` in place of `HMDA-LAR-16`, reads the pack value and adds the catalog entry.
+
+## HMDA-LAR-17 purchased loans and unknown disclosure
+
+Kind: error
+Status: open
+
+- Text: total points and fees are for a loan that is not subject to 12 CFR 1026.19(f) and is not purchased (1003.4(a)(17)(ii)).
+- Code: it asks a purchased loan with no disclosure for a value. When `subject_to_1026_19f` is not recorded, it asks for points and fees.
+- Specification: the item does not apply to such a purchased loan. A fact that is not recorded leaves the item open.
+
+## HMDA-LAR-21 preapproval approved but not accepted
+
+Kind: error
+Status: open
+
+- Text: the item is the interest rate of the approved application (1003.4(a)(21)).
+- Code: it does not apply to the action `preapproval_approved_not_accepted`.
+- Specification: it applies.
+
+## HMDA-LAR-32 more affordable units than units
+
+Kind: unclear
+Status: open
+
+- Text: the item counts the units of the property that are income-restricted (1003.4(a)(32)).
+- Code: it does not compare the number with the total units.
+- Specification: a number above the total units is not valid.
+
+## HMDA-LAR-34 purchased loans
+
+Kind: unclear
+Status: deferred
+
+- Text: the identifier is reported "as applicable" (1003.4(a)(34)). The pinned files do not say when an originator has none.
+- Code: it requires text for each loan.
+- Specification: as the code.
+
+## HMDA-LAR-38 business purpose not decided
+
+Kind: error
+Status: open
+
+- Text: the item says whether the loan is made primarily for a business or commercial purpose (1003.4(a)(38)).
+- Code: when the case does not record the purpose, or records that it is not decided, each true or false value passes.
+- Specification: the item is open.
 
 ## HMDA loan origination pointers
 
