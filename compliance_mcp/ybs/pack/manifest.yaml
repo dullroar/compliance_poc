@@ -9,15 +9,14 @@ files:
   input_schema: input.schema.json
   decision_record_schema: decision-record.schema.json
 sources:
-  - id: ecfr-12-cfr-614-4165-2026-09-24
+  - id: ecfr-12-cfr-614-4165-2026-12-07
     type: regulatory
     citation: "12 CFR 614.4165"
-    url: "https://www.ecfr.gov/current/title-12/chapter-VI/subchapter-B/part-614/subpart-D/section-614.4165"
-    retrieved_date: "2026-09-25"
-    issue_date: "2026-09-24"
-    local_path: "compliance_mcp/ybs/pack/sources/12-cfr-614-4165-extract.md"
-    sha256: fe74433b5512e05d9b82fa4538027a6f0577f0c80ae98ed4e77aadb00e59d437
-    downloaded_payload_sha256: "27c7ae6bd36ee7a922267cdbbfdf8c094e995d87088f9539bcad407e3646c7bf"
+    url: "https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4165"
+    retrieved_date: "2026-12-09"
+    issue_date: "2026-12-07"
+    local_path: "compliance_mcp/ybs/pack/sources/12-cfr-614-4165.xml"
+    sha256: 53113094b7679091d737c22290abb3fcf84ee5523f11ed6ee5525cd4187a0c28
   - id: institution-ybs-pilot-policy
     type: institution_policy
     citation: "YBS pilot entity attribution and threshold policy v0.1"
