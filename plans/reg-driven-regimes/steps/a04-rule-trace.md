@@ -58,6 +58,12 @@ Other checks of the same tests, which pass but do not replace the gate:
 - `python3 -m unittest tests.test_regime_method.RuleTraceHookTests tests.test_ybs_evaluator`: 13 tests, OK.
 - `python3 -m unittest discover -s tests -p "test_[ea]*_evaluator.py"` (ECOA and auditor): 43 tests, OK.
 
+Second run, 2026-12-09, working revision `716aa11`:
+
+- The gate command failed again with exit 1. `test_ecoa_evaluator` and `test_auditor_evaluator` raise `ModuleNotFoundError: No module named 'evaluator_contract'`.
+- A diagnostic run with `tests.response_fixtures` as the first module (option 2) ran 56 tests, OK. This shows that option 2 repairs the gate with no code change. It does not replace the gate.
+- A search of the step files found this gate pattern (a run by module name of these test modules) in this step only.
+
 Decision necessary (one of these):
 
 1. Run the gate with `PYTHONPATH=tests`.
