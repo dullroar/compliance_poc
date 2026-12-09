@@ -9,8 +9,6 @@ touches:
 lane: none
 gate: python3 -m unittest tests.test_builder_contract tests.test_builders
 requirements: [R5]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

@@ -72,8 +72,6 @@ touches:
 lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group new && python3 plans/reg-driven-regimes/tools/plan_tool.py check-registry && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R6, R9]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

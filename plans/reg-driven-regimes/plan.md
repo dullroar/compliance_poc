@@ -4,13 +4,15 @@ gist: "Read me when: you run or review the plan that gives each compliance regim
 
 # Plan: regulation-driven regimes
 
-This file is the high-level plan. It is a draft: the owner has open decisions in [reference/owner-decisions.md](./reference/owner-decisions.md). See [spec.md](./spec.md) for requirements and protected checks. The method is in [reference/method.md](./reference/method.md), the regimes are in [reference/regimes.yaml](./reference/regimes.yaml), and the work is in `steps/`.
+This file is the high-level plan. The decisions of the owner of 2026-12-09 and the defaults of the author are in [reference/owner-decisions.md](./reference/owner-decisions.md). See [spec.md](./spec.md) for requirements and protected checks. The method is in [reference/method.md](./reference/method.md), the regimes are in [reference/regimes.yaml](./reference/regimes.yaml), and the work is in `steps/`.
 
 This plan follows plan `langgraph-trial` and needs its engine.
 
 ## Approach
 
 **What the owner asked for (2026-12-09).** Seven things: specifications that come from the regulations; deterministic code that follows them, as in the loan origination proof of concept (`reg-driven-los-poc`); narrators and auditors that are certain about the regulations, best by letting the deterministic results give out the applicable text; an updated builder agent and rebuilt agents; all retail loan compliance regimes of the loan origination proof of concept, each with a deterministic evaluator and a narrative agent; an updated graph; updated documents and specification. Not funds pricing, not loan servicing, not the general ledger.
+
+**Why.** Both repositories are demonstrations of regulation-driven development. Their product is specifications and test suites that a lender can bring to the start of a project, so that the first meeting has an agenda and a vendor cannot sell the discovery again. This plan therefore puts the specifications, the tests and the open questions first, and says plainly what they do not prove.
 
 **What the loan origination proof of concept does, and what this plan takes from it.** That repository has one specification with requirement IDs. Code names the ID that it implements, a test names the ID that it tests, and a script fails when an ID has no code or no test. The specification leads: a step that finds it wrong writes an issue file and builds the more restrictive reading. This plan takes all of that. It changes two things:
 
@@ -35,29 +37,29 @@ This plan follows plan `langgraph-trial` and needs its engine.
 
 | Steps | Goal | Route |
 | --- | --- | --- |
-| a01-environment | The Python of the run, and the owner decisions. | operator |
+| a01-environment | The Python of the run. | operator |
 | a02-protected-files | The two checkers and their protected tests are in place. | script |
 | a03-sources | The regulation text of the new regimes (and of YBS) is fetched and pinned. | operator |
-| a04-rule-trace | Each rule result leaves a trace when a variable asks for it. | claude |
-| a05-ybs-source | The YBS pack uses the fetched regulation text, not a summary. | claude |
-| a06-authority-record | Each decision record carries the authorities of its rules. | claude |
-| a07-regime-registry | A regime is registered in one place. | claude |
-| b-KEY-spec (9 regimes, HMDA in two parts) | The regime specification of an existing regime, with verified quotes. | claude |
-| b-KEY-code (9 regimes) | The evaluator, its tests and its templates follow the specification. | claude |
-| b90-existing-join | The shared tests and the full suite pass for the existing regimes. | claude |
-| c01-runner-authorities | The narrators use the authorities of the record and no other regulation text. | claude |
-| c02, c03 (auditor authority) | The auditor checks the authorities of each record: specification, then code. | claude |
-| c04-builder-contract | The builder agents work from the regime specifications; the build has a spending guard. | claude |
-| c05-rebuild-prompts | The prompts of the existing agents are built again. | claude |
-| c06-skip-not-applicable | Code answers for a regime that does not apply. | claude |
-| d-KEY-spec (10 regimes) | The regime specification of a new regime. | claude |
-| d-KEY-evaluator (10 regimes) | The deterministic evaluator of a new regime. | claude |
-| d-KEY-agent (10 regimes) | The templates, the prompt and the sample cases of a new agent. | claude |
-| d90-register | The new regimes are in the registry, the shared loan files, the auditor and the shared tests. | claude |
-| e01-graph | Both engines run all regimes; the batch shows the code-written results. | claude |
-| e02-spec-revision | The regime specifications hold each decided issue; no issue is open. | claude |
+| a04-rule-trace | Each rule result leaves a trace when a variable asks for it. | agent |
+| a05-ybs-source | The YBS pack uses the fetched regulation text, not a summary. | agent |
+| a06-authority-record | Each decision record carries the authorities of its rules. | agent |
+| a07-regime-registry | A regime is registered in one place. | agent |
+| b-KEY-spec (9 regimes, HMDA in two parts) | The regime specification of an existing regime, with verified quotes. | agent |
+| b-KEY-code (9 regimes) | The evaluator, its tests and its templates follow the specification. | agent |
+| b90-existing-join | The shared tests and the full suite pass for the existing regimes. | agent |
+| c01-runner-authorities | The narrators use the authorities of the record and no other regulation text. | agent |
+| c02, c03 (auditor authority) | The auditor checks the authorities of each record: specification, then code. | agent |
+| c04-builder-contract | The builder agents work from the regime specifications; the build has a spending guard. | agent |
+| c05-rebuild-prompts | The prompts of the existing agents are built again. | agent |
+| c06-skip-not-applicable | Code answers for a regime that does not apply. | agent |
+| d-KEY-spec (10 regimes) | The regime specification of a new regime. | agent |
+| d-KEY-evaluator (10 regimes) | The deterministic evaluator of a new regime. | agent |
+| d-KEY-agent (10 regimes) | The templates, the prompt and the sample cases of a new agent. | agent |
+| d90-register | The new regimes are in the registry, the shared loan files, the auditor and the shared tests. | agent |
+| e01-graph | Both engines run all regimes; the batch shows the code-written results. | agent |
+| e02-spec-revision | The regime specifications hold each decided issue; no issue is open. | agent |
 | e03-traceability | `docs/traceability.md` is written. | script |
-| e04-documents | The documents and the design premises are current. | claude |
+| e04-documents | The documents, the design premises, the kickoff page and the link to the loan origination repository are current. | agent |
 | e05-verify | The combined validation, with the Docker test image. | script |
 | e06-live-check | One batch with a real model; the facts go to `results.md`. | operator |
 
@@ -65,7 +67,7 @@ The existing regimes are ybs, hvcre, hpml, trid, vmi, ecoa, fzd, hmda and audito
 
 ## Parallelism
 
-Use `jobs: 3`.
+Use `jobs: 3`. The route "agent" in the table means the agent of the `--agent` option of the driver.
 
 - The `a` steps are a chain.
 - After `a07`, the specification steps of all 19 regimes are independent: each has its own two files.
@@ -78,12 +80,13 @@ Use `jobs: 3`.
 
 ## Risks
 
-- **A rule reads the regulation wrongly, with a correct quote.** The checker cannot see that. The plan makes it visible (`docs/traceability.md`) and keeps each pack at `draft_engineering_review`. A review by a person is a decision of the owner (decision 8).
+- **A rule reads the regulation wrongly, with a correct quote.** The checker cannot see that. The plan makes it visible (`docs/traceability.md`) and keeps each pack at `draft_engineering_review`. The documents say so plainly (decision 5), and a review by a person is not part of this plan (decision 19).
 - **A specification step writes many requirements with weak quotes to pass the gate.** The quote must be 30 characters or more and must be in the pinned text, and the step file asks for the sentence that states the duty. A reviewer still judges the fit. HMDA, with about 100 rule entries, has two specification steps.
 - **A new regime is too large for one evaluator step.** The specification step is told to keep 8 to 25 requirements and to record what it left out in the issue file. A regime that still does not fit stops with resume notes; the owner splits or reduces it.
 - **The stricter citation rule makes real models fail often, and code writes most narratives.** No fake can show this. Step `e06` measures it with a real model. The result of a batch is correct in both cases.
 - **The shared tests break while the regime chains run.** A regime step runs only the tests of its regime. The join steps `b90` and `d90` run the full suite and repair the shared tests. The author ran the full suite with the new record fields and the new source folders in a scratch copy: it passed.
 - **Change control.** Almost each step changes a file under `.github/CODEOWNERS`. The pull request of the plan branch is the review, and it will be large. The owner can ask for one pull request for each group (`a`, `b`, `c`, `d`, `e`): stop the driver after the join step of the group.
 - **A source cannot be fetched on the day of the run.** The fetch stops and names the source. The author fetched all 60 on 2026-12-09.
-- **The decision of the owner on plan `langgraph-trial` is "remove".** Then this plan needs the small changes of decision 2 before it starts.
+- **The decision of the owner on plan `langgraph-trial` is "remove".** Then this plan needs the small changes of decision 8 before it starts.
+- **A usage limit stops the run.** That is expected (decision 4). The agent steps name no agent. Start the driver again with another agent. A step that was in work continues from its worktree and its resume notes.
 - **The loan origination plan changes its regimes while this plan runs.** This plan does not read that repository at run time. The `los` fields are pointers, and a wrong pointer breaks nothing.

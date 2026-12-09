@@ -33,8 +33,6 @@ touches:
 lane: none
 gate: python3 -m unittest tests.test_regime_method tests.test_authority_record && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R3]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

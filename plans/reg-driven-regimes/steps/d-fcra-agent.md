@@ -11,8 +11,6 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py fcra && python3 -m builders.build verify-prompts --domain fcra && python3 -m unittest tests.test_fcra_evaluator
 requirements: [R5, R6]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

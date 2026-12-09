@@ -21,6 +21,7 @@ Use this prompt for each loop iteration. It has no chat history, so keep it comp
 > If you cannot finish, write what remains under "Resume notes" in the step file, and commit.
 > If you are blocked, or a tool that the step needs is refused, write the failed check and the necessary decision under "Resume notes". Do not guess.
 > Never write secrets, personal data or personal paths in any file. Write code comments and documents in Simplified Technical English.
+> You can be Claude, Codex or another agent, and another agent can continue your step. Leave the worktree in a state that the next agent can read: commit often, and keep "Resume notes" current.
 
 ## Goal
 
@@ -36,7 +37,9 @@ When this plan is done:
 6. The batch, with both engines, runs all regimes. A regime that code finds not applicable gets a code-written result with no model call.
 7. The documents, the design premises and the plan specification are current.
 
-The two repositories then make a pair. The loan origination system decides at origination from a regulation-driven specification. This repository reviews a loan file with agents whose every finding names the regulation text that it comes from.
+The two repositories then make a pair. The loan origination proof of concept ([reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc)) decides at origination from a regulation-driven specification. This repository reviews a loan file with agents whose every finding names the regulation text that it comes from.
+
+**Why (owner, 2026-12-09).** Both repositories are demonstrations. They show how far regulation-driven development can go. The product is not a working system: it is specifications and test suites that a lender can put on the table when a project starts. They set the agenda of the first meeting, and a prospective vendor must come prepared, because the discovery work is done. So in this plan the regime specifications, the tests, the traceability file and the list of open questions matter most. When a step must choose between a wider product and a clearer specification, it chooses the specification.
 
 ## Done when
 
@@ -49,15 +52,15 @@ The two repositories then make a pair. The loan origination system decides at or
 
 - Funds pricing, loan servicing and the general ledger (owner, 2026-12-09). This includes RESPA servicing, distressed loan restructuring and the calculation of the lending limit base.
 - The regimes in `reference/regimes.yaml` under `not_added`.
-- A legal review. The marks of a specification say what a script verified (the quote is in the pinned text). They do not say that counsel approved the reading.
+- A legal review. The marks of a specification say what a script verified (the quote is in the pinned text). They do not say that the rule reads the regulation correctly, and no lawyer reviewed it. The documents say this plainly (owner, 2026-12-09).
 - Full parity with each rule of the loan origination specification. This plan adds regimes. It does not add each deadline and notice of that specification to the regimes that exist.
 - A stop for human review in the graph, and a change of the default engine.
-- Live model calls by the loop. Step `e05-live-check` is an operator step under the spending rules of `AGENTS.md`.
+- Live model calls by the loop. Step `e06-live-check` is an operator step, with a local model by default.
 
 ## Launch (operator)
 
-1. Finish plan `langgraph-trial` and decide to keep its engine. Read `reference/owner-decisions.md` and decide the open points.
+1. Finish plan `langgraph-trial` and keep its engine. Read `reference/owner-decisions.md`: part 1 holds the decisions of the owner, part 2 the defaults of the author, which the owner can change before the run.
 2. Use the Python environment of plan `langgraph-trial` (the base packages and the pinned LangGraph packages). Put its `bin` folder first on `PATH`. Make sure that no `RUN_LIVE_*` variable and no tracing variable is set.
 3. Check it: `python3 plans/reg-driven-regimes/tools/plan_tool.py check-env`. This is also the gate of step `a01-environment`.
-4. Start `ralph-looper` for plan `reg-driven-regimes` with `--agent claude`. Docker must be available for the last gate.
+4. Start `ralph-looper` for plan `reg-driven-regimes` with `--agent claude --on-limit handoff`. Docker must be available for the last script gate. The agent steps name no agent. Cost does not limit the run (owner, 2026-12-09): when a usage limit stops the driver, start it again with another agent, for example `--agent codex`.
 5. When the driver stops at step `a03-sources`, run `python3 plans/reg-driven-regimes/tools/plan_tool.py fetch-sources` on a machine with network access, commit the result on the step branch, and start the driver again.

@@ -8,8 +8,6 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py ybs && python3 scripts/trace_spec.py ybs --stage spec
 requirements: [R1, R7]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

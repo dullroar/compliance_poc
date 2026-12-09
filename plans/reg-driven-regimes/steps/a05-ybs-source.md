@@ -12,8 +12,6 @@ touches:
 lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-ybs-source && python3 -m unittest tests.test_ybs_evaluator tests.test_mcp_contract tests.test_builders tests.test_response_catalog
 requirements: [R1]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

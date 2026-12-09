@@ -1,6 +1,6 @@
 # Regulation-driven regimes - specification and execution agreement
 
-Status: draft (written 2026-12-09). Not approved. The owner approves it when the owner has decided the points in [reference/owner-decisions.md](./reference/owner-decisions.md) and starts the run.
+Status: draft (written 2026-12-09). The owner decided the main points on 2026-12-09; they and the defaults of the author are in [reference/owner-decisions.md](./reference/owner-decisions.md). The owner approves this specification when the owner starts the run.
 
 Each rule is marked **documented** (with its source) or **inferred** (the judgement of the author; the owner can change it).
 
@@ -8,7 +8,9 @@ Two kinds of specification are in this plan. This file is the plan specification
 
 ## Goal and exclusions
 
-Make each compliance regime of this repository follow a specification that comes from the regulation text, in the way that the loan origination proof of concept (`reg-driven-los-poc`) does. Make each decision record carry the regulation text that its rules come from, so that the narrators and the auditor need no other regulation text. Add the retail loan compliance regimes that the loan origination proof of concept handles and this repository lacks. Keep the builders, the batch graph and the documents current.
+Make each compliance regime of this repository follow a specification that comes from the regulation text, in the way that the loan origination proof of concept ([reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc)) does. Make each decision record carry the regulation text that its rules come from, so that the narrators and the auditor need no other regulation text. Add the retail loan compliance regimes that the loan origination proof of concept handles and this repository lacks. Keep the builders, the batch graph and the documents current.
+
+The purpose of both repositories (owner, 2026-12-09) is to show how far regulation-driven development can go. The product is specifications and test suites that a lender can bring to the start of a project, not a working system. So the regime specifications, their tests, the traceability file and the open questions are the deliverables that matter most.
 
 This work does NOT:
 
@@ -88,17 +90,19 @@ This work does NOT:
 
 ### R10. The documents, the design premises and the specifications are current
 
-- Basis: documented (owner request, item 7; [agent contract, Context ownership](../../AGENTS.md#context-ownership)).
-- Rule: `docs/traceability.md` is generated and current. `docs/regimes.md` tells how to add a regime (sources, specification, evaluator, agent). `docs/suite.md` describes the pair of repositories. Two design premises record why the specification leads and why the record carries its authority. The long-form files `specs/<key>.md` say that the regime specification replaces them for regulation content. The last step revises this plan specification to what was built.
+- Basis: documented (owner request, item 7; owner statements of 2026-12-09 on the purpose, the legal reading and the link between the two repositories; [agent contract, Context ownership](../../AGENTS.md#context-ownership)).
+- Rule: `docs/traceability.md` is generated and current. `docs/regimes.md` tells how to add a regime (sources, specification, evaluator, agent). `docs/suite.md` describes the pair of repositories and links to the loan origination repository; `README.md` has that link too. `docs/kickoff.md` tells a project team what it gets: the regime specifications, the tests, the traceability file, and the open questions (the deferred entries of the issue files) as agenda items.
+- Rule: `README.md`, `docs/regimes.md`, `docs/kickoff.md`, `docs/traceability.md` and `specs/regimes/README.md` each say plainly what is proven (each quote is in the pinned regulation text) and what is not (that a rule reads the regulation correctly; no lawyer reviewed it). Two design premises record why the specification leads and why the record carries its authority. The long-form files `specs/<key>.md` say that the regime specification replaces them for regulation content. The last step revises this plan specification to what was built.
 - Acceptance check: `python3 scripts/trace_spec.py --matrix --check`; `python3 scripts/build_indexes.py --check`; `python3 scripts/check_context.py`.
 
 ## Constraints and assumptions
 
 - The pinned text is the eCFR as issued on the date of the fetch, and for a statute the 2024 edition of the United States Code at govinfo.gov. The author fetched each source of `reference/regimes.yaml` on 2026-12-09 to prove that a script can get it.
 - A verified quote proves that the words are in the regulation. It does not prove that the rule reads the words correctly. The owner or counsel reviews the reading. The mark V means "verified against the text by a script".
-- This plan follows plan `langgraph-trial` and needs its engine (`orchestrator/graph_engine.py`). Assumption that can be wrong: the owner keeps that engine. See decision 2.
+- This plan follows plan `langgraph-trial` and needs its engine (`orchestrator/graph_engine.py`). Assumption that can be wrong: the owner keeps that engine. See decision 8.
 - The packs, evaluators, prompts, `agents.yaml` and the builders are under change control (`YBS_CHANGE_CONTROL.md`, `.github/CODEOWNERS`). The pull request of the plan branch is the review. Each pack stays at `draft_engineering_review`.
 - The loop agents have no web access. The operator fetches the sources in step `a03-sources`.
+- Cost does not limit the run (owner, 2026-12-09). The agent steps name no agent, so the run can pass from one agent to another when a usage limit stops it. The spending rules of `AGENTS.md` for provider API calls do not change.
 - The decision ID of each record changes, because the record gets new fields and the pack gets a new hashed file. Stored results from before this plan do not compare by ID with new results.
 
 ## Domain challenge

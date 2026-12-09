@@ -22,8 +22,6 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py auditor && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R4]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

@@ -9,8 +9,6 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py llim --no-catalog && python3 -m unittest tests.test_llim_evaluator
 requirements: [R2, R3, R6]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

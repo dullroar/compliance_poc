@@ -46,18 +46,18 @@ SHARED_TESTS = ["tests/response_fixtures.py", "tests/test_response_catalog.py", 
 
 
 def step(sid: str, title: str, body: str, *, depends: list[str], touches: list[str], gate: str, requirements: list[str],
-         agent: str = "claude", run: str | None = None) -> tuple[str, str]:
+         agent: str = "agent", run: str | None = None) -> tuple[str, str]:
     lines = ["---", f"id: {sid}", "status: pending", f"depends_on: [{', '.join(depends)}]", "touches:"]
     lines += [f"  - {path}" for path in touches]
-    lines += ["lane: none", f"gate: {gate}", f"requirements: [{', '.join(requirements)}]", f"agent: {agent}"]
-    if agent == "claude":
-        lines.append("fallback: claude")
+    lines += ["lane: none", f"gate: {gate}", f"requirements: [{', '.join(requirements)}]"]
+    if agent != "agent":                      # an agent step names no agent: the driver uses its --agent option (decision 7)
+        lines.append(f"agent: {agent}")
     if run:
         lines.append(f"run: {run}")
     lines += ['claimed_by: ""', 'claimed_at: ""', 'evidence: ""', "---", "", f"# {title}", ""]
-    if agent == "claude":
+    if agent == "agent":
         lines += ["Write for an agent with no chat history.", ""]
-    record = RECORD if agent == "claude" else DRIVER_RECORD
+    record = RECORD if agent == "agent" else DRIVER_RECORD
     return sid, "\n".join(lines) + "\n" + body.strip("\n") + "\n\n" + record
 
 
@@ -76,7 +76,7 @@ This is an operator step. No agent does it. The driver runs the gate. An agent m
 
 ## Operator action
 
-1. Decide the points in `plans/reg-driven-regimes/reference/owner-decisions.md`, and record the decisions in that file on the plan branch. If the list of regimes changed, run `python3 plans/reg-driven-regimes/tools/make_steps.py`.
+1. Read `plans/reg-driven-regimes/reference/owner-decisions.md`. To change a default of part 2, record the change in that file on the plan branch before the run. If the list of regimes changed, run `python3 plans/reg-driven-regimes/tools/make_steps.py`.
 2. Use the Python environment of plan `langgraph-trial`: the packages of `requirements.txt` and the pinned LangGraph packages. Put its `bin` folder first on `PATH` in the shell that starts the driver.
 3. Make sure that no `RUN_LIVE_*` variable and no LangSmith or LangChain tracing variable is set in that shell.
 4. Make sure that Docker runs. The last script step builds the test image.
@@ -640,7 +640,7 @@ def closing_steps() -> list[tuple[str, str]]:
         step("e01-graph", "Run all regimes through both batch engines, and show the result of a regime that does not apply", f"""
 ## Read first
 
-- `plans/reg-driven-regimes/spec.md`, requirement R8, and `reference/owner-decisions.md`, decision 2.
+- `plans/reg-driven-regimes/spec.md`, requirement R8, and `reference/owner-decisions.md`, decisions 2 and 8.
 - `orchestrator/batch.py`, `orchestrator/graph_engine.py`, `orchestrator/cli.py` and `docs/langgraph-engine.md`.
 - The protected tests of plan `langgraph-trial`: `tests/test_graph_engine.py`, `tests/test_graph_resume.py`.
 
@@ -679,9 +679,9 @@ The specification leads the code. During the plan, code steps recorded unclear p
 
 ## Change
 
-- For each issue entry with the status `open`: decide it from the pinned regulation text. If the text decides it, change the specification (with a verified quote), set `Status: applied`, and make the code and the tests follow in this step. If the text does not decide it, set `Status: deferred` and say which decision of the owner or of counsel it needs. Do not change a specification to match the code where the regulation text says something else.
+- For each issue entry with the status `open`: decide it from the pinned regulation text. If the text decides it, change the specification (with a verified quote), set `Status: applied`, and make the code and the tests follow in this step. If the text does not decide it, set `Status: deferred` and say which decision it needs and from whom (the institution, counsel, a vendor). A deferred entry is not a defect: it is a question for the start of a project. Do not change a specification to match the code where the regulation text says something else.
 - A specification that changed gets `revision` raised by one, and a new export of its authorities.
-- `specs/regimes/README.md` (new, with `gist` front matter): what a regime specification is, the marks V, P and S, the rule that the specification leads, and the list of regimes with the count of deferred issues of each.
+- `specs/regimes/README.md` (new, with `gist` front matter): what a regime specification is, the marks V, P and S, the rule that the specification leads, and the list of regimes with the count of deferred issues of each. It says plainly what the mark V proves (the quote is in the pinned text) and what it does not prove (that the rule reads the regulation correctly; no lawyer reviewed it).
 - `plans/reg-driven-regimes/spec.md`: set the status line to what is true now, and record under "Exceptions and retirements" each rule ID that a specification step removed and each requirement of this plan that was not met, with the reason. Do not change a requirement.
 - Repair the tests that hold a hash or a decision ID of a changed pack.
 
@@ -710,17 +710,19 @@ A script does this step. It runs the trace of each regime and writes `docs/trace
         step("e04-documents", "Bring the documents and the design premises up to date", f"""
 ## Read first
 
-- `plans/reg-driven-regimes/spec.md`, requirement R10, and `reference/owner-decisions.md`, decision 5.
+- `plans/reg-driven-regimes/spec.md`, requirement R10, and `reference/owner-decisions.md`: the purpose, and decisions 5, 6 and 15.
 - `AGENTS.md` ("Context ownership"), `README.md`, `docs/README.md`, `docs/design/README.md` and two design files as examples of the form.
 - `plans/reg-driven-regimes/reference/method.md`: the source for `docs/regimes.md`.
 
 ## Change
 
 - `docs/regimes.md` (new): what a regime is in this repository, and how to add one: pin the sources, write the specification, build the evaluator, write the templates and the prompt, register the agent. Name the two checkers and what each proves. Say what the mark V does not prove (the legal reading).
-- `docs/suite.md` (new): the pair of repositories. The loan origination system decides at origination from a regulation-driven specification. This repository reviews a loan file, and each finding names its regulation text. One table: each regime, its key here, and its IDs in the loan origination specification (from the `los` fields in `docs/traceability.md`). Say what is in neither repository: funds pricing, loan servicing, the general ledger.
+- `docs/suite.md` (new): the pair of repositories, with a link to https://github.com/dullroar/reg-driven-los-poc. The loan origination system decides at origination from a regulation-driven specification. This repository reviews a loan file, and each finding names its regulation text. One table: each regime, its key here, and its IDs in the loan origination specification (from the `los` fields in `docs/traceability.md`). Say what is in neither repository: funds pricing, loan servicing, the general ledger.
+- `docs/kickoff.md` (new): for a project team and a prospective vendor. What they get from this repository: the regime specifications, the evaluator tests, `docs/traceability.md`, and the open questions. Make the list of open questions from the entries with `Status: deferred` in `specs/regimes/issues/`: for each, the regime, the question, and who must decide it (the institution, counsel, a vendor). Say what the material is for: it sets the agenda of the first meeting, and the discovery of these regimes is done.
+- The plain statement, in `README.md`, `docs/regimes.md` and `docs/kickoff.md`, in the words of `docs/traceability.md`: a script proved that each quote is in the pinned regulation text; nothing proves that a rule reads the regulation correctly; no lawyer reviewed the specifications.
 - `docs/design/the-regime-specification-leads-the-evaluator.md` and `docs/design/the-record-carries-its-authority.md` (new): one premise each, in the form of the other design files. `docs/design/README.md` lists them.
 - `docs/design/code-decides-agents-narrate.md`: one sentence that the regulation text of a narrator comes from the record.
-- `README.md` and `docs/README.md`: the list of regimes, the new documents, `docs/traceability.md`, and the two checker commands. `AGENTS.md`, "Domain content": the regulation rules live in `specs/regimes/`.
+- `README.md` and `docs/README.md`: the list of regimes, the new documents, `docs/traceability.md`, and the two checker commands. Keep the section "Related repository" of `README.md` and make it point to `docs/suite.md`. `AGENTS.md`, "Domain content": the regulation rules live in `specs/regimes/`.
 - Each long-form file `specs/<key>.md`: one line below the title that says that `specs/regimes/<key>.md` replaces it for regulation content.
 - `memory/`: only if this plan found something that cost time to find and that the documents above do not hold.
 
@@ -734,7 +736,7 @@ A script does this step. It runs the trace of each regime and writes `docs/trace
 """, depends=["e03-traceability"],
              touches=["README.md", "AGENTS.md", "docs/*", "specs/auditor.md", "specs/ecoa.md", "specs/fzd.md", "specs/hmda.md", "specs/hpml.md",
                       "specs/hvcre.md", "specs/narrative.md", "specs/vmi.md", "specs/ybs.md", "memory/*"],
-             gate=("test -s docs/regimes.md && test -s docs/suite.md && test -s docs/design/the-regime-specification-leads-the-evaluator.md "
+             gate=("test -s docs/regimes.md && test -s docs/suite.md && test -s docs/kickoff.md && grep -q reg-driven-los-poc README.md && grep -q reg-driven-los-poc docs/suite.md && test -s docs/design/the-regime-specification-leads-the-evaluator.md "
                    "&& test -s docs/design/the-record-carries-its-authority.md && python3 scripts/trace_spec.py --matrix --check "
                    "&& python3 scripts/build_indexes.py --check && python3 scripts/check_context.py"),
              requirements=["R10"]),
@@ -752,7 +754,7 @@ A script does this step. It runs `{TOOL} verify`: the protected files, the pinne
              gate=f"{TOOL} verify && python3 scripts/check_context.py && python3 scripts/plan_preflight.py plans/reg-driven-regimes && bash scripts/test_docker.sh",
              requirements=["R1", "R2", "R3", "R6", "R8", "R10"], agent="script", run=f"{TOOL} verify"),
         step("e06-live-check", "The operator runs one batch with a real model and records how the narrators did", f"""
-This is an operator step. No agent does it. The loop makes no model call. See `reference/owner-decisions.md`, decision 4. To skip the check, the owner deletes this step.
+This is an operator step. No agent does it. The loop makes no model call. See `reference/owner-decisions.md`, decision 10. To skip the check, the owner deletes this step.
 
 ## Why
 
@@ -760,7 +762,7 @@ Each test of this plan uses a fake model. A fake cannot show whether a real mode
 
 ## Operator action
 
-1. Choose the provider. A local Ollama model costs nothing. For a provider API, do first what `AGENTS.md` requires ("OpenAI API spending" or "Anthropic API spending"): the estimate for 18 domain agents, the auditor and the narrative role with one retry each, the reservation in the ledger, and after the run the settlement.
+1. Choose the provider. The default is a local Ollama model: it costs nothing and needs no reservation. For a provider API, do first what `AGENTS.md` requires ("OpenAI API spending" or "Anthropic API spending"): the estimate for 18 domain agents, the auditor and the narrative role with one retry each, the reservation in the ledger, and after the run the settlement.
 2. Start the agents and run one batch with the narrative role on `tests/fixtures/loan_every_regime_fails.json`, and one on `sample_loan.json`, as `README.md` says.
 3. Write `plans/reg-driven-regimes/results.md` (with `gist` front matter): the date, the provider and the model; for each batch the number of roles, the number of roles that code answered because the regime does not apply, the number of narratives that the model wrote and that were accepted, the number that code wrote after a rejected model text, and the citations that were rejected. No loan data and no raw model text.
 4. Commit the file on the branch of this step.

@@ -10,8 +10,6 @@ touches:
 lane: none
 gate: python3 -m builders.build verify-prompts && python3 -m unittest tests.test_builders tests.test_agent_runner tests.test_agent_parity
 requirements: [R5]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

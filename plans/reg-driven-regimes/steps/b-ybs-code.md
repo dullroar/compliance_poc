@@ -11,8 +11,6 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py ybs
 requirements: [R2, R3]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

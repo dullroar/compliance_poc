@@ -8,8 +8,6 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py esign
 requirements: [R1, R6, R7]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

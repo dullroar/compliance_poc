@@ -22,8 +22,6 @@ touches:
 lane: none
 gate: python3 -m unittest tests.test_not_applicable_skip && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R8]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

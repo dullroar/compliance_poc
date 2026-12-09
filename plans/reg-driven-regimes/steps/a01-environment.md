@@ -19,7 +19,7 @@ This is an operator step. No agent does it. The driver runs the gate. An agent m
 
 ## Operator action
 
-1. Decide the points in `plans/reg-driven-regimes/reference/owner-decisions.md`, and record the decisions in that file on the plan branch. If the list of regimes changed, run `python3 plans/reg-driven-regimes/tools/make_steps.py`.
+1. Read `plans/reg-driven-regimes/reference/owner-decisions.md`. To change a default of part 2, record the change in that file on the plan branch before the run. If the list of regimes changed, run `python3 plans/reg-driven-regimes/tools/make_steps.py`.
 2. Use the Python environment of plan `langgraph-trial`: the packages of `requirements.txt` and the pinned LangGraph packages. Put its `bin` folder first on `PATH` in the shell that starts the driver.
 3. Make sure that no `RUN_LIVE_*` variable and no LangSmith or LangChain tracing variable is set in that shell.
 4. Make sure that Docker runs. The last script step builds the test image.

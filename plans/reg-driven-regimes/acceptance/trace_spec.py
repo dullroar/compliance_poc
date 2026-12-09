@@ -53,6 +53,10 @@ gist: "Read me when: you want to see which requirement of a regime specification
 This file is generated. Run `python3 scripts/trace_spec.py --matrix`. Do not edit it.
 
 Each row is one requirement of `specs/regimes/<regime>.md`. "Tested outcomes" are the outcomes that the evaluator tests produced.
+
+What this file proves: for the mark V, a script found the quote of each citation in the pinned regulation text. What it does not
+prove: that the rule reads the regulation correctly. No lawyer reviewed these specifications. The mark P is a policy value of the
+institution. The mark S is a value that was made up for the demonstration.
 """
 
 

@@ -11,8 +11,6 @@ touches:
 lane: none
 gate: COMPLIANCE_REQUIRE_LANGGRAPH=1 python3 -m unittest tests.test_all_regimes_batch tests.test_graph_engine tests.test_graph_resume tests.test_graph_cli tests.test_graph_delivery tests.test_batch_concurrency
 requirements: [R8]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""
@@ -24,7 +22,7 @@ Write for an agent with no chat history.
 
 ## Read first
 
-- `plans/reg-driven-regimes/spec.md`, requirement R8, and `reference/owner-decisions.md`, decision 2.
+- `plans/reg-driven-regimes/spec.md`, requirement R8, and `reference/owner-decisions.md`, decisions 2 and 8.
 - `orchestrator/batch.py`, `orchestrator/graph_engine.py`, `orchestrator/cli.py` and `docs/langgraph-engine.md`.
 - The protected tests of plan `langgraph-trial`: `tests/test_graph_engine.py`, `tests/test_graph_resume.py`.
 

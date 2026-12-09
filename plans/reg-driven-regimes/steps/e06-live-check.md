@@ -16,7 +16,7 @@ evidence: ""
 
 # The operator runs one batch with a real model and records how the narrators did
 
-This is an operator step. No agent does it. The loop makes no model call. See `reference/owner-decisions.md`, decision 4. To skip the check, the owner deletes this step.
+This is an operator step. No agent does it. The loop makes no model call. See `reference/owner-decisions.md`, decision 10. To skip the check, the owner deletes this step.
 
 ## Why
 
@@ -24,7 +24,7 @@ Each test of this plan uses a fake model. A fake cannot show whether a real mode
 
 ## Operator action
 
-1. Choose the provider. A local Ollama model costs nothing. For a provider API, do first what `AGENTS.md` requires ("OpenAI API spending" or "Anthropic API spending"): the estimate for 18 domain agents, the auditor and the narrative role with one retry each, the reservation in the ledger, and after the run the settlement.
+1. Choose the provider. The default is a local Ollama model: it costs nothing and needs no reservation. For a provider API, do first what `AGENTS.md` requires ("OpenAI API spending" or "Anthropic API spending"): the estimate for 18 domain agents, the auditor and the narrative role with one retry each, the reservation in the ledger, and after the run the settlement.
 2. Start the agents and run one batch with the narrative role on `tests/fixtures/loan_every_regime_fails.json`, and one on `sample_loan.json`, as `README.md` says.
 3. Write `plans/reg-driven-regimes/results.md` (with `gist` front matter): the date, the provider and the model; for each batch the number of roles, the number of roles that code answered because the regime does not apply, the number of narratives that the model wrote and that were accepted, the number that code wrote after a rejected model text, and the citations that were rejected. No loan data and no raw model text.
 4. Commit the file on the branch of this step.

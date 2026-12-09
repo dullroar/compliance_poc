@@ -74,7 +74,7 @@ def check_env() -> int:
         return fail(f"the Python at {sys.executable} lacks: {', '.join(missing)}. See 'Launch (operator)' in goal.md.")
     if not (ROOT / "orchestrator" / "graph_engine.py").is_file():
         return fail("orchestrator/graph_engine.py does not exist. This plan follows plan langgraph-trial. "
-                    "If the owner removed that engine, see decision 2 in reference/owner-decisions.md.")
+                    "If the owner removed that engine, see decision 8 in reference/owner-decisions.md.")
     live = sorted(k for k in os.environ if k.startswith("RUN_LIVE_") or (k in SWITCHES and os.environ[k].lower() not in ("", "0", "false")))
     if live:
         return fail(f"unset these variables before the run: {', '.join(live)}")

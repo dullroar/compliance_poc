@@ -1,5 +1,6 @@
 # Run settings for plan reg-driven-regimes. The regime chains are independent, so three jobs.
-# Sonnet at medium effort does each agent step. The cost figures do not limit the run (owner, 2026-12-09).
+# The agent steps name no agent: the driver uses its --agent option (start with claude, hand off on a usage limit).
+# With Claude, Sonnet at medium effort does each agent step. The cost figures do not limit the run (owner, 2026-12-09).
 # The last gate builds the Docker test image and runs the full suite.
 jobs: 3
 max_attempts: 3

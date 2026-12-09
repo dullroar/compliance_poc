@@ -11,8 +11,6 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py respa && python3 -m builders.build verify-prompts --domain respa && python3 -m unittest tests.test_respa_evaluator
 requirements: [R5, R6]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""

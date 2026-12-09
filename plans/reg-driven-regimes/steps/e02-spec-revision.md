@@ -11,8 +11,6 @@ touches:
 lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group all && ! grep -rl '^Status: open' specs/regimes/issues/ && python3 plans/reg-driven-regimes/tools/plan_tool.py check-install && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R1, R2, R10]
-agent: claude
-fallback: claude
 claimed_by: ""
 claimed_at: ""
 evidence: ""
@@ -34,9 +32,9 @@ The specification leads the code. During the plan, code steps recorded unclear p
 
 ## Change
 
-- For each issue entry with the status `open`: decide it from the pinned regulation text. If the text decides it, change the specification (with a verified quote), set `Status: applied`, and make the code and the tests follow in this step. If the text does not decide it, set `Status: deferred` and say which decision of the owner or of counsel it needs. Do not change a specification to match the code where the regulation text says something else.
+- For each issue entry with the status `open`: decide it from the pinned regulation text. If the text decides it, change the specification (with a verified quote), set `Status: applied`, and make the code and the tests follow in this step. If the text does not decide it, set `Status: deferred` and say which decision it needs and from whom (the institution, counsel, a vendor). A deferred entry is not a defect: it is a question for the start of a project. Do not change a specification to match the code where the regulation text says something else.
 - A specification that changed gets `revision` raised by one, and a new export of its authorities.
-- `specs/regimes/README.md` (new, with `gist` front matter): what a regime specification is, the marks V, P and S, the rule that the specification leads, and the list of regimes with the count of deferred issues of each.
+- `specs/regimes/README.md` (new, with `gist` front matter): what a regime specification is, the marks V, P and S, the rule that the specification leads, and the list of regimes with the count of deferred issues of each. It says plainly what the mark V proves (the quote is in the pinned text) and what it does not prove (that the rule reads the regulation correctly; no lawyer reviewed it).
 - `plans/reg-driven-regimes/spec.md`: set the status line to what is true now, and record under "Exceptions and retirements" each rule ID that a specification step removed and each requirement of this plan that was not met, with the reason. Do not change a requirement.
 - Repair the tests that hold a hash or a decision ID of a changed pack.
 
