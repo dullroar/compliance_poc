@@ -50,6 +50,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/trace_spec.py ecoa` exit 0 (`9 requirements traced`).
+- Full offline suite (793 tests, 8 skipped): one failure, in a shared test for step `b90-existing-join`. `test_auditor_evaluator` `test_all_clear_with_a_missing_agent_is_unable_to_determine_not_pass` uses `sample_loan.json`. Its ECOA case is a joint application with a notice and no `notice.delivered_to`. The recipient rule now runs for each notification that was sent, so the outcome is `unable_to_determine`. The repair is to record `"delivered_to": "primary"` in the shared sample.
+- New input facts: `incompleteness_notice.written` and `counteroffer.delivered_to`.
+
 ## Resume notes
 
 (none)

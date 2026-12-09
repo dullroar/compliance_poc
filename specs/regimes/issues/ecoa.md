@@ -9,7 +9,7 @@ An entry with the status `open` is a change that the code step must make. An ent
 ## ECOA-ADVERSE-ACTION catalog citation
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: 12 CFR 1002.2(c) defines adverse action. 12 CFR 1002.9(a)(1) sets the notification periods.
 - Code: the evaluator messages cite 1002.2(c). The template catalog cites 12 CFR 1002.9(a)(1).
@@ -18,7 +18,7 @@ Status: open
 ## ECOA catalog citations
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: see each requirement.
 - Code: the catalog entries cite fewer or wider paragraphs than the requirements. For example, ECOA-SPOUSE-SIGNATURE cites 12 CFR 1002.7(d).
@@ -27,7 +27,7 @@ Status: open
 ## ECOA-ADVERSE-ACTION incomplete application
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: a refusal to grant credit as requested is adverse action (1002.2(c)(1)(i)). The exclusions in 1002.2(c)(2) do not include an incomplete application.
 - Code: a closed incomplete application is adverse action only if an action notice was sent. So a missing notice removes the duty.
@@ -37,7 +37,7 @@ Status: open
 ## ECOA-NOTICE-TIMING notice recorded as not sent
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: a creditor shall notify the applicant within the period (1002.9(a)(1)).
 - Code: if no notice was sent, the timing rules give `unable_to_determine`, also after the period ended.
@@ -46,7 +46,7 @@ Status: open
 ## ECOA-NOTICE-TIMING large business with no notification due
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: a withdrawal, a refusal that the law requires and a credit type that is not offered need no notification (1002.9(a)(1), 1002.2(c)(2)(iv) and (v)).
 - Code: for business credit with more than $1 million revenue, the outcome is `review_required` for each decision type.
@@ -55,7 +55,7 @@ Status: open
 ## ECOA-NOTICE-CONTENT small-volume creditor
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: oral notifications satisfy the requirements of the section for a creditor with no more than 150 applications (1002.9(d)). The text does not say that the content items stop applying.
 - Code: the outcome is `does_not_apply`, and ECOA-REASONS-SPECIFIC does not run.
@@ -64,7 +64,7 @@ Status: open
 ## ECOA-NOTICE-CONTENT written notice of incompleteness
 
 Kind: gap
-Status: open
+Status: applied
 
 - Text: the creditor shall send a written notice of incompleteness (1002.9(c)(2)).
 - Code: the input has no fact for whether the notice of incompleteness was written.
@@ -73,7 +73,7 @@ Status: open
 ## ECOA-NOTICE-CONTENT large business with no notice
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: a business with more than $1 million revenue gets a notification within a reasonable time, orally or in writing (1002.9(a)(3)(ii)(A)).
 - Code: if no notice was sent, the outcome is `not_satisfied` before the code looks at the business revenue.
@@ -100,7 +100,7 @@ Status: deferred
 ## ECOA-REASONS-SPECIFIC reasons basis not recorded
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the notice must contain specific reasons or a disclosure of the right to them (1002.9(a)(2)).
 - Code: if `notice.reasons_basis` is not recorded, ECOA-REASONS-SPECIFIC does not run. Silence then looks like compliance.
@@ -109,7 +109,7 @@ Status: open
 ## ECOA-NOTICE-RECIPIENT only for adverse action
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the rule for multiple applicants applies to a notification of an application, not only to adverse action (1002.9(f)).
 - Code: the rule runs only for adverse action.
@@ -127,7 +127,7 @@ Status: deferred
 ## ECOA-MARITAL-INQUIRY facts not recorded
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: see 1002.5(d)(1).
 - Code: if `marital_status_inquiry` has no `asked` value, the outcome is `does_not_apply`. If `terms_valid` is not recorded, the outcome is `satisfied`.
@@ -136,7 +136,7 @@ Status: open
 ## ECOA-MARITAL-INQUIRY terms in a community property state
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: the three permitted terms are stated for applications other than individual unsecured credit. The text does not state them for the community property exception.
 - Code: `terms_valid: false` gives `not_satisfied` for each credit type.
@@ -145,7 +145,7 @@ Status: open
 ## ECOA-SPOUSE-SIGNATURE required not recorded
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: see 1002.7(d)(1).
 - Code: if `spouse_signature` has no `required` value, the outcome is `does_not_apply`.
@@ -172,7 +172,7 @@ Status: deferred
 ## ECOA-AGE-PUBLIC-ASSISTANCE use not recorded
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: see 1002.6(b)(2).
 - Code: if one of `age_use` or `public_assistance_use` is not recorded, the outcome is `not_satisfied`.
@@ -249,6 +249,33 @@ Status: deferred
 - Text: individual accounts, designation of name, action on open-end accounts and credit insurance (1002.7(a) to (c) and (e)).
 - Code: no rule.
 - Specification: not decided.
+
+## ECOA-SPOUSE-SIGNATURE one fact of two recorded
+
+Kind: unclear
+Status: applied
+
+- Text: see 1002.7(d)(1).
+- Code: if one of `applicant_qualified_alone` and `joint_applicant` is not recorded, the outcome is `unable_to_determine`, also when the other fact is enough to permit the signature.
+- Specification: the text of the requirement permits `satisfied` and `unable_to_determine` for this case. The code keeps the more restrictive reading, `unable_to_determine`.
+
+## ECOA-NOTICE-RECIPIENT counteroffer notice
+
+Kind: gap
+Status: applied
+
+- Text: a counteroffer is a notification of action taken (1002.9(a)(1)(i), (f)).
+- Code: the input had no fact for the recipient of a counteroffer notice.
+- Specification: the rule runs for each notification that was sent. The code adds the fact `counteroffer.delivered_to`. Not recorded gives `unable_to_determine`.
+
+## ECOA-NOTICE-TIMING counteroffer notice not sent
+
+Kind: gap
+Status: deferred
+
+- Text: a creditor shall notify the applicant of a counteroffer within 30 days (1002.9(a)(1)(i)).
+- Code: the input cannot record that no counteroffer notice was sent.
+- Specification: a missing `counteroffer.notice_date` gives `unable_to_determine`.
 
 ## ECOA loan origination pointers
 
