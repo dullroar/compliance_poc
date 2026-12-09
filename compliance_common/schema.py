@@ -11,6 +11,11 @@ _REQUIRED = [
 ]
 
 
+_AUTHORITIES = {"type": "array", "items": {
+    "type": "object", "required": ["id", "source", "cite", "source_sha256"], "additionalProperties": False,
+    "properties": {name: {"type": "string"} for name in ("id", "source", "cite", "source_sha256", "issue_date", "quote")}}}
+
+
 def decision_record_schema(title: str, classifications: list[str]) -> dict[str, Any]:
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -25,7 +30,9 @@ def decision_record_schema(title: str, classifications: list[str]) -> dict[str, 
             "rule_results": {"type": "array", "items": {
                 "type": "object", "required": ["rule_id", "outcome", "basis", "message"],
                 "properties": {"rule_id": {"type": "string"}, "outcome": {"enum": sorted(OUTCOMES)},
-                               "basis": {"enum": ["regulatory", "institution_policy"]}, "message": {"type": "string"}}}},
+                               "basis": {"enum": ["regulatory", "institution_policy"]}, "message": {"type": "string"},
+                               "authority": {"type": "array", "items": {"type": "string"}}}}},
+            "authorities": _AUTHORITIES,
             "facts_used": {"type": "array", "items": {"type": "object", "required": ["field", "value"]}},
             "missing_facts": {"type": "array", "items": {"type": "object", "required": ["field", "reason"]}},
             "evaluator": {"type": "object", "required": ["name", "version"]},

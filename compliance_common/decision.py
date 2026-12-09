@@ -7,6 +7,7 @@ import os
 from datetime import UTC, datetime
 from typing import Any
 
+from . import authority
 from .pack import EvaluatorValidationError, Pack
 
 # Eligibility-style outcomes (YBS) and obligation-style outcomes (HPML, TRID, ...).
@@ -70,7 +71,10 @@ COMPLIANCE_RESULTS = {"Compliant", "Non-Compliant", "Potential Issue", "Not Appl
 
 
 def seal(record: dict[str, Any], *, timestamp: bool = True) -> dict[str, Any]:
-    """Compute decision_id over the substantive content (excluding timestamp) and stamp the time."""
+    """Add the authorities, compute decision_id over the substantive content (excluding timestamp) and stamp the time."""
+    # Each record passes here, so no evaluator adds the authorities itself. A record with no pack has none.
+    domain = record.get("rule_pack", {}).get("id")
+    authority.attach(record, authority.table(domain) if domain else {})
     substantive = {k: v for k, v in record.items() if k not in {"evaluation_timestamp", "decision_id"}}
     record["decision_id"] = hashlib.sha256(
         json.dumps(substantive, sort_keys=True, default=str, separators=(",", ":")).encode()
