@@ -1,6 +1,6 @@
 ---
 id: a05-ybs-source
-status: pending
+status: done
 depends_on: [a04-rule-trace]
 touches:
   - compliance_mcp/ybs/pack/manifest.yaml
@@ -12,9 +12,9 @@ touches:
 lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-ybs-source && python3 -m unittest tests.test_ybs_evaluator tests.test_mcp_contract tests.test_builders tests.test_response_catalog
 requirements: [R1]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T21:39:18Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Make the fetched text of 12 CFR 614.4165 the regulatory source of the YBS pack
