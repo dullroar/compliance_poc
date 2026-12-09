@@ -18,6 +18,18 @@
       "type": "number",
       "minimum": 0
     },
+    "secured_by_land_or_improved_real_property": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "development_substantially_complete": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "primarily_finances_adc": {
       "type": [
         "boolean",
@@ -55,7 +67,22 @@
           "maximum": 100
         },
         "finances_only_land_improvements": {
-          "type": "boolean"
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "commercial_real_property_project": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "secured_by_mortgage_on_property": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "agricultural_land_bona_fide_farmer": {
           "type": [
@@ -64,7 +91,10 @@
           ]
         },
         "farm_property_construction_or_land_development": {
-          "type": "boolean"
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "existing_income_producing": {
           "type": [
@@ -97,6 +127,12 @@
         "as_is_value": {
           "type": "number",
           "minimum": 0
+        },
+        "as_completed_value_not_available": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "ltv_ratio": {
           "type": "number",
