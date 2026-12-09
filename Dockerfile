@@ -1,9 +1,11 @@
 FROM python:3.12-slim
 
 WORKDIR /work
-COPY requirements.txt requirements-mcp.lock ./
+COPY requirements.txt requirements-mcp.lock requirements-langgraph.txt requirements-langgraph.lock ./
 # The offline Anthropic tests use an httpx transport.
-RUN python3 -m pip install --no-cache-dir -r requirements.txt anthropic==0.109.1
+RUN python3 -m pip install --no-cache-dir -r requirements.txt -r requirements-langgraph.txt anthropic==0.109.1
+# The optional LangGraph packages are in the test image so that their tests run and cannot be skipped.
+ENV COMPLIANCE_REQUIRE_LANGGRAPH=1
 
 # The shim and tests/test_secret_guard.py need the git program.
 RUN apt-get update \

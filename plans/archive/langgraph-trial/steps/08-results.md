@@ -1,6 +1,6 @@
 ---
 id: 08-results
-status: pending
+status: done
 depends_on: [07-test-image]
 touches:
   - plans/langgraph-trial/results.md
@@ -9,9 +9,9 @@ gate: python3 plans/langgraph-trial/tools/plan_tool.py verify && python3 scripts
 requirements: [R8]
 agent: script
 run: python3 plans/langgraph-trial/tools/plan_tool.py measure
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: script cli-default
+claimed_at: "2026-12-09T20:01:31Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Measure both engines, write the results for the owner and run the combined validation

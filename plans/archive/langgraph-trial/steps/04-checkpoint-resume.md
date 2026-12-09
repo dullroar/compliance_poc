@@ -1,6 +1,6 @@
 ---
 id: 04-checkpoint-resume
-status: pending
+status: done
 depends_on: [03-graph-engine]
 touches:
   - orchestrator/graph_engine.py
@@ -10,9 +10,9 @@ gate: COMPLIANCE_REQUIRE_LANGGRAPH=1 python3 -m unittest tests.test_graph_resume
 requirements: [R2, R3]
 agent: claude
 fallback: claude
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T19:40:10Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Save a run in a checkpoint so that it can stop and continue
@@ -59,6 +59,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result of the three runs and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `COMPLIANCE_REQUIRE_LANGGRAPH=1 python3 -m unittest tests.test_graph_resume tests.test_graph_engine tests.test_batch_concurrency`
+Result: three runs, each "Ran 76 tests ... OK", no skipped test. Date: 2026-12-09.
 
 ## Resume notes
 

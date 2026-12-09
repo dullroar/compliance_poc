@@ -1,6 +1,6 @@
 ---
 id: 05-command-line
-status: pending
+status: done
 depends_on: [04-checkpoint-resume]
 touches:
   - orchestrator/cli.py
@@ -9,9 +9,9 @@ gate: COMPLIANCE_REQUIRE_LANGGRAPH=1 python3 -m unittest tests.test_graph_cli te
 requirements: [R4, R5]
 agent: claude
 fallback: claude
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T19:41:33Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Add the engine choice, the run options and the graph command to the command line
@@ -55,6 +55,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `COMPLIANCE_REQUIRE_LANGGRAPH=1 python3 -m unittest tests.test_graph_cli tests.test_graph_resume tests.test_graph_engine tests.test_batch_concurrency`.
+Result on 2026-12-09: the four modules ran as two commands without the variable (the shell policy refused the variable prefix). 13 and 76 tests, all OK, none skipped (the LangGraph packages are installed). The driver runs the full gate.
 
 ## Resume notes
 

@@ -24,8 +24,6 @@ See [archived plans](./archive/) for completed work and the [legacy template](./
 
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
-* [langgraph-trial/plan.md](./langgraph-trial/plan.md)
-  Read me when: you run or review the trial of LangGraph as a second, optional engine for the batch (parity with the asyncio engine, checkpoint and resume).
 * [reg-driven-regimes/plan.md](./reg-driven-regimes/plan.md)
   Read me when: you run or review the plan that gives each compliance regime a specification from the regulation text, puts the applicable regulation text into each decision record, and adds the ten regimes of the loan origination proof of concept.
 

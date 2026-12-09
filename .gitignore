@@ -74,3 +74,9 @@ builds/
 benchmarks/results.jsonl
 benchmarks/profile.jsonl
 benchmarks/*.jsonl
+
+# LangGraph checkpoints hold agent results from loan files (private data)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
