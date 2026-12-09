@@ -1,6 +1,6 @@
 ---
 id: b-hmda-spec-1
-status: pending
+status: done
 depends_on: [a07-regime-registry]
 touches:
   - specs/regimes/hmda.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py hmda
 requirements: [R1, R7]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T22:53:22Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Write the regime specification of Home Mortgage Disclosure Act (Regulation C) (hmda) from the pinned regulation text
