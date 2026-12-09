@@ -51,6 +51,8 @@ This is part 2 of 2. Part 1 wrote the file. Add the requirements of the loan/app
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+2026-12-09: `python3 scripts/check_regime_spec.py hmda && python3 scripts/trace_spec.py hmda --stage spec` exited with 0. The specification has 58 requirements.
+
 ## Resume notes
 
 (none)
