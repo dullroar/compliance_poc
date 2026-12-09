@@ -1,9 +1,10 @@
 id: hpml
-version: 0.1.1
+version: 0.2.0
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: "2026-10-07"
 files:
+  authorities: authorities.yaml
   thresholds: thresholds.yaml
   conforming_limits: conforming_limits.yaml
   input_schema: input.schema.json
