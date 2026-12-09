@@ -1,14 +1,17 @@
 """Deterministic flood-insurance evaluator (FCA, 12 CFR part 614 subpart S).
 
+The specification is specs/regimes/fzd.md. The requirement ID there is the rule ID here.
 Never makes a flood-zone determination: `sfha.in_sfha` is a supplied fact from the standard FEMA form.
 From supplied facts it decides:
   * use, retention and timing of the standard flood hazard determination (614.4940);
   * whether the loan is a "designated loan" (building or mobile home in an SFHA where insurance is
     available, 614.4925) and so whether flood insurance is required (614.4930);
-  * the required amount: lesser of outstanding principal and the maximum available coverage (614.4930(a)),
-    acceptable policy types (614.4930(c)), and coverage in force at the transaction;
-  * the notice of special flood hazards: six content elements, borrower before completion, servicer, record
-    retained (614.4955); escrow of premiums with its exceptions (614.4935);
+  * the required amount: lesser of outstanding principal and the maximum available coverage (614.4930(a)) for the
+    building and for personal property that secures the loan, acceptable policy types (614.4930(c)), and
+    coverage in force at the transaction;
+  * the notice of special flood hazards for each loan with property in an SFHA: six content elements, borrower
+    before completion (or a retained seller or lessor assurance), servicer, records retained (614.4955);
+  * escrow of premiums with its exceptions, and the escrow notice (614.4935);
   * force placement after a lapse or shortfall: notify, then purchase if not cured in 45 days (614.4945(a)).
 "Reasonable time" for the notice is read as: delivered on a date before the transaction date; same-day delivery
 is Review Required (an interpretation, flagged for compliance review).
@@ -23,7 +26,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.2.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 NOTICE_ITEMS = {
     "warning": "the FEMA-approved warning (614.4955(b)(1))",
@@ -37,7 +40,7 @@ ESCROW_EXCEPTION_PURPOSES = {"business", "commercial", "agricultural"}
 
 
 def _pack() -> Pack:
-    return load_pack("fzd", PACK_DIR, ("thresholds",))
+    return load_pack("fzd", PACK_DIR, ("thresholds", "authorities"))
 
 
 def validate_fzd_rule_pack() -> None:
@@ -48,13 +51,19 @@ def validate_fzd_decision_record(record: dict[str, Any]) -> None:
     validate_instance(record, _pack().decision_schema, "FZD decision record")
 
 
+def _need(missing: list, field: str, reason: str) -> None:
+    """Record a missing fact one time."""
+    if all(item["field"] != field for item in missing):
+        missing.append({"field": field, "reason": reason})
+
+
 def _determination(case: dict[str, Any], transaction, rules: list, missing: list) -> str:
     """Return 'ok', 'defective' or 'unknown'."""
     det = case.get("determination") or {}
     keys = ("completed", "standard_form_used", "retained")
     unknown = [k for k in keys if det.get(k) is None] + ([] if det.get("date") else ["date"])
     for k in unknown:
-        missing.append({"field": f"determination.{k}", "reason": "needed to test the standard flood hazard determination (614.4940)"})
+        _need(missing, f"determination.{k}", "needed to test the standard flood hazard determination (614.4940)")
     problems = [k for k in keys if det.get(k) is False]
     when = as_date(det["date"], "determination.date") if det.get("date") else None
     if when and when > transaction:
@@ -70,44 +79,87 @@ def _determination(case: dict[str, Any], transaction, rules: list, missing: list
     return "ok"
 
 
-def _insurance(case: dict[str, Any], transaction, rules: list, missing: list, ev: dict) -> None:
+def _private_and_mutual_aid(ins: dict[str, Any], problems: list, unknown: list) -> None:
+    """The conditions on a policy that is not an NFIP policy and does not meet the private flood insurance definition."""
+    def status(field: str, text: str) -> None:
+        if ins.get(field) is False:
+            problems.append(text)
+        elif ins.get(field) is None:
+            unknown.append(f"insurance.{field}")
+
+    if ins["type"] == "private_discretionary":
+        if not ins.get("discretionary_sufficiency_documented"):
+            problems.append("discretionary acceptance of a private policy needs a written sufficiency conclusion (614.4930(c)(3)(iv))")
+        status("insurer_approved", "the insurer is not licensed, approved or a surplus lines insurer (614.4930(c)(3)(ii))")
+        if not ins.get("condo_master_policy"):
+            status("loss_payees_include_mortgagor_and_mortgagee", "the mortgagor and the mortgagee are not both loss payees (614.4930(c)(3)(iii))")
+    if ins["type"] == "mutual_aid":
+        if not ins.get("mutual_aid_fca_determination"):
+            problems.append("a mutual aid plan needs an FCA determination that it qualifies (614.4930(c)(4)(i))")
+        status("loss_payees_include_mortgagor_and_mortgagee", "the mortgagor and the mortgagee are not both loss payees (614.4930(c)(4)(iii))")
+        if not ins.get("mutual_aid_sufficiency_documented"):
+            problems.append("a mutual aid plan needs a written sufficiency conclusion (614.4930(c)(4)(iv))")
+
+
+def _insurance(case: dict[str, Any], transaction, rules: list, missing: list, ev: dict) -> str:
+    """Add the FZD-INSURANCE result and return its outcome (the escrow association exception uses it)."""
     ins = case.get("insurance") or {}
-    balance, cap = case.get("loan_balance"), ins.get("max_available_coverage")
+    balance, cap, coverage = case.get("loan_balance"), ins.get("max_available_coverage"), ins.get("coverage_amount")
     if ins.get("type") in (None, "none") or ins.get("in_force") is False:
         rules.append(rule("FZD-INSURANCE", "not_satisfied", "regulatory", "No flood insurance is in force on a designated loan (614.4930(a))."))
-        return
-    absent = [k for k, v in (("loan_balance", balance), ("insurance.max_available_coverage", cap), ("insurance.coverage_amount", ins.get("coverage_amount")),
-                             ("insurance.effective_date", ins.get("effective_date")), ("insurance.expiration_date", ins.get("expiration_date"))) if v is None]
-    for k in absent:
-        missing.append({"field": k, "reason": "needed to test the flood insurance amount and term (614.4930(a))"})
-    if absent:
-        rules.append(rule("FZD-INSURANCE", "unable_to_determine", "regulatory", "Facts needed to test the amount and term of coverage are missing."))
-        return
-    required = min(Decimal(str(balance)), Decimal(str(cap)))
-    coverage = Decimal(str(ins["coverage_amount"]))
-    ev["required_coverage"], ev["coverage_amount"] = str(required), str(coverage)
-    problems = []
-    if coverage < required:
-        problems.append(f"coverage {coverage} is below the required {required} (lesser of principal {balance} and maximum available {cap})")
-    if not as_date(ins["effective_date"], "effective_date") <= transaction <= as_date(ins["expiration_date"], "expiration_date"):
+        return "not_satisfied"
+    personal = (case.get("collateral") or {}).get("personal_property")
+    start, end = ins.get("effective_date"), ins.get("expiration_date")
+    needed = [("loan_balance", balance), ("insurance.max_available_coverage", cap), ("insurance.coverage_amount", coverage),
+              ("insurance.effective_date", start), ("insurance.expiration_date", end), ("collateral.personal_property", personal)]
+    if personal:
+        needed += [(f"insurance.{k}", ins.get(k)) for k in ("personal_property_coverage_amount", "personal_property_max_available_coverage")]
+    unknown = [k for k, v in needed if v is None]
+    problems: list[str] = []
+    amounts: dict[str, Any] = {}
+
+    def amount(label: str, have: Any, maximum: Any, key: str) -> None:
+        if balance is None or maximum is None or have is None:
+            return
+        required, found = min(Decimal(str(balance)), Decimal(str(maximum))), Decimal(str(have))
+        ev[f"{key}required_coverage"], ev[f"{key}coverage_amount"] = str(required), str(found)
+        if not key:
+            amounts.update(value=str(found), threshold=str(required), operator="gte")
+        if found < required:
+            problems.append(f"{label} {found} is below the required {required} (lesser of principal {balance} and maximum available {maximum})")
+
+    amount("coverage", coverage, cap, "")
+    if personal:
+        amount("personal property coverage", ins.get("personal_property_coverage_amount"), ins.get("personal_property_max_available_coverage"), "personal_property_")
+    if start is not None and end is not None and not as_date(start, "effective_date") <= transaction <= as_date(end, "expiration_date"):
         problems.append("the policy term does not cover the transaction date")
-    kind = ins["type"]
-    if kind == "private_discretionary" and not ins.get("discretionary_sufficiency_documented"):
-        problems.append("discretionary acceptance of a private policy needs a written sufficiency conclusion (614.4930(c)(3)(iv))")
-    if kind == "mutual_aid" and not ins.get("mutual_aid_fca_determination"):
-        problems.append("a mutual aid plan needs an FCA determination that it qualifies (614.4930(c)(4)(i))")
-    rules.append(rule("FZD-INSURANCE", "not_satisfied" if problems else "satisfied", "regulatory",
-                      ("; ".join(problems).capitalize() + " (614.4930).") if problems else f"Coverage of {coverage} meets the required {required} for the transaction date (614.4930(a)).",
-                      value=str(coverage), threshold=str(required), operator="gte"))
+    _private_and_mutual_aid(ins, problems, unknown)
+    for field in unknown:
+        _need(missing, field, "needed to test the flood insurance amount, term and policy conditions (614.4930)")
+    if problems:
+        outcome, text = "not_satisfied", "; ".join(problems).capitalize() + " (614.4930)."
+    elif unknown:
+        outcome, text = "unable_to_determine", "Facts needed to test the amount, term and conditions of coverage are missing."
+    else:
+        outcome, text = "satisfied", f"Coverage of {amounts['value']} meets the required {amounts['threshold']} for the transaction date (614.4930(a))."
+    rules.append(rule("FZD-INSURANCE", outcome, "regulatory", text, **amounts))
+    return outcome
 
 
 def _notice(case: dict[str, Any], transaction, rules: list, missing: list) -> None:
     n = case.get("notice") or {}
-    if not n.get("borrower_date"):
-        missing.append({"field": "notice.borrower_date", "reason": "a notice of special flood hazards is required whenever the collateral is in an SFHA (614.4955(a)); its date is not recorded"})
+    assurance = n.get("seller_assurance") or {}
+    # A retained written assurance from the seller or lessor replaces only the notice to the borrower (614.4955(e)).
+    own = as_date(n["borrower_date"], "notice.borrower_date") if n.get("borrower_date") else None
+    provided = as_date(assurance["provided_date"], "notice.seller_assurance.provided_date") if assurance.get("provided_date") else None
+    dates = [d for d in (own, provided if assurance.get("retained") is True else None) if d]
+    if not dates:
+        _need(missing, "notice.borrower_date", "a notice of special flood hazards is required whenever the collateral is in an SFHA (614.4955(a)); its date is not recorded")
+        if provided and assurance.get("retained") is None:
+            _need(missing, "notice.seller_assurance.retained", "a seller or lessor assurance counts only if its record is retained (614.4955(e))")
         rules.append(rule("FZD-NOTICE", "unable_to_determine", "regulatory", "No borrower notice date is recorded for a loan secured by collateral in an SFHA (614.4955(a))."))
         return
-    sent = as_date(n["borrower_date"], "notice.borrower_date")
+    sent = min(dates)
     contents = n.get("contents") or {}
     problems = [f"missing {NOTICE_ITEMS[k]}" for k in NOTICE_ITEMS if contents.get(k) is False]
     unknown = [f"notice.contents.{k}" for k in NOTICE_ITEMS if contents.get(k) is None]
@@ -116,11 +168,11 @@ def _notice(case: dict[str, Any], transaction, rules: list, missing: list) -> No
     if n.get("servicer_date") is None:
         unknown.append("notice.servicer_date")
     if n.get("record_retained") is False:
-        problems.append("no record of receipt retained (614.4955(d))")
+        problems.append("the records of receipt by the borrower and the servicer are not both retained (614.4955(d))")
     elif n.get("record_retained") is None:
         unknown.append("notice.record_retained")
     for field in unknown:
-        missing.append({"field": field, "reason": "needed to test the notice of special flood hazards (614.4955)"})
+        _need(missing, field, "needed to test the notice of special flood hazards (614.4955)")
     if problems:
         outcome, text = "not_satisfied", "Notice of special flood hazards is deficient: " + "; ".join(problems) + "."
     elif unknown:
@@ -128,13 +180,25 @@ def _notice(case: dict[str, Any], transaction, rules: list, missing: list) -> No
     elif sent == transaction:
         outcome, text = "review_required", "Notice was delivered on the transaction date; whether that is 'a reasonable time before completion' needs reviewer judgment (614.4955(c))."
     else:
-        outcome, text = "satisfied", f"Notice with all six elements was delivered {sent}, before the transaction on {transaction}, and sent to the servicer (614.4955)."
+        text = f"Notice with all six elements was delivered {sent}, before the transaction on {transaction}, and sent to the servicer (614.4955)."
+        outcome = "satisfied"
     rules.append(rule("FZD-NOTICE", outcome, "regulatory", text))
 
 
-def _escrow(case: dict[str, Any], transaction, t: dict[str, Any], rules: list, missing: list) -> None:
-    coll, esc = case.get("collateral") or {}, case.get("escrow") or {}
-    if not coll.get("residential") or transaction < as_date(t["escrow_effective_date"], "escrow_effective_date"):
+def _escrow_scope(case: dict[str, Any], transaction, t: dict[str, Any]) -> bool | None:
+    """True if the escrow rules reach this collateral and date, False if not, None if the residential status is not recorded."""
+    coll = case.get("collateral") or {}
+    if transaction < as_date(t["escrow_effective_date"], "escrow_effective_date"):
+        return False
+    if coll.get("structure") == "mobile_home":
+        return True
+    return coll.get("residential")
+
+
+def _escrow(case: dict[str, Any], transaction, t: dict[str, Any], insurance: str, rules: list, missing: list) -> None:
+    esc, ins = case.get("escrow") or {}, case.get("insurance") or {}
+    scope = _escrow_scope(case, transaction, t)
+    if scope is False:
         rules.append(rule("FZD-ESCROW", "does_not_apply", "regulatory", "Escrow applies to residential improved real estate or a mobile home for transactions on or after 2016-01-01 (614.4935(a)(1))."))
         return
     reasons = []
@@ -142,8 +206,8 @@ def _escrow(case: dict[str, Any], transaction, t: dict[str, Any], rules: list, m
         reasons.append("business, commercial or agricultural purpose (614.4935(a)(2)(i))")
     if case.get("lien_position") == "subordinate" and case.get("senior_lien_flood_insured"):
         reasons.append("subordinate lien with the senior lien flood-insured (a)(2)(ii)")
-    if (case.get("insurance") or {}).get("condo_master_policy"):
-        reasons.append("association master policy (a)(2)(iii)")
+    if ins.get("condo_master_policy") and insurance == "satisfied":
+        reasons.append("association policy paid as a common expense (a)(2)(iii)")
     if case.get("heloc"):
         reasons.append("home equity line of credit (a)(2)(iv)")
     if case.get("nonperforming_90_days"):
@@ -155,15 +219,45 @@ def _escrow(case: dict[str, Any], transaction, t: dict[str, Any], rules: list, m
     if reasons:
         rules.append(rule("FZD-ESCROW", "does_not_apply", "regulatory", "Escrow exception: " + "; ".join(reasons) + "."))
         return
+    open_points = []
+    if scope is None:
+        _need(missing, "collateral.residential", "needed to know whether the building is residential improved real estate (614.4935(a)(1))")
+        open_points.append("the residential status of the building is not recorded")
     if case.get("credit_purpose") is None:
-        missing.append({"field": "credit_purpose", "reason": "needed to test the business/commercial/agricultural escrow exception (614.4935(a)(2)(i))"})
-        rules.append(rule("FZD-ESCROW", "unable_to_determine", "regulatory", "The credit purpose is not recorded, so the escrow exception cannot be ruled out."))
+        _need(missing, "credit_purpose", "needed to test the business/commercial/agricultural escrow exception (614.4935(a)(2)(i))")
+        open_points.append("the credit purpose is not recorded")
+    if ins.get("condo_master_policy") and insurance == "unable_to_determine":
+        open_points.append("the association policy cannot be tested against 614.4930")
+    if open_points:
+        rules.append(rule("FZD-ESCROW", "unable_to_determine", "regulatory", "Whether escrow is required cannot be decided: " + "; ".join(open_points) + "."))
         return
     escrowed = esc.get("escrowed")
     if escrowed is None:
-        missing.append({"field": "escrow.escrowed", "reason": "needed to test 614.4935(a)(1)"})
+        _need(missing, "escrow.escrowed", "needed to test 614.4935(a)(1)")
     rules.append(rule("FZD-ESCROW", "unable_to_determine" if escrowed is None else ("satisfied" if escrowed else "not_satisfied"), "regulatory",
                       "Flood insurance premiums and fees must be escrowed for this designated loan (614.4935(a)(1))."))
+
+
+def _escrow_notice(case: dict[str, Any], transaction, t: dict[str, Any], rules: list, missing: list) -> None:
+    esc = case.get("escrow") or {}
+    scope = _escrow_scope(case, transaction, t)
+    if scope is False or esc.get("small_lender_exception"):
+        rules.append(rule("FZD-ESCROW-NOTICE", "does_not_apply", "regulatory",
+                          "The escrow notice is not required: the collateral or the date is outside the escrow rule, or the small lender exception applies (614.4935)."))
+        return
+    if scope is None:
+        _need(missing, "collateral.residential", "needed to know whether the building is residential improved real estate (614.4935(a)(1))")
+        rules.append(rule("FZD-ESCROW-NOTICE", "unable_to_determine", "regulatory", "The residential status of the building is not recorded."))
+        return
+    given = esc.get("notice_given_with_flood_notice")
+    if given is None:
+        _need(missing, "escrow.notice_given_with_flood_notice", "needed to test the escrow notice (614.4935(b))")
+        outcome, text = "unable_to_determine", "Whether the escrow notice was given with the flood hazard notice is not recorded (614.4935(b))."
+    elif given:
+        outcome, text = "satisfied", "The escrow notice was given with the notice of special flood hazards (614.4935(b))."
+    else:
+        outcome, text = "not_satisfied", "The escrow notice was not given with the notice of special flood hazards (614.4935(b))."
+    rules.append(rule("FZD-ESCROW-NOTICE", outcome, "regulatory", text))
 
 
 def _monitoring(case: dict[str, Any], t: dict[str, Any], rules: list, missing: list) -> None:
@@ -172,7 +266,7 @@ def _monitoring(case: dict[str, Any], t: dict[str, Any], rules: list, missing: l
         rules.append(rule("FZD-FORCE-PLACEMENT", "does_not_apply", "regulatory", "No lapse or coverage shortfall is recorded."))
         return
     if not m.get("borrower_notified_date") or not m.get("review_date"):
-        missing.append({"field": "monitoring.borrower_notified_date / review_date", "reason": "needed to test force placement (614.4945(a))"})
+        _need(missing, "monitoring.borrower_notified_date / review_date", "needed to test force placement (614.4945(a))")
         rules.append(rule("FZD-FORCE-PLACEMENT", "unable_to_determine", "regulatory", "A lapse is recorded but the borrower-notice date or the review date is missing."))
         return
     notified, review = as_date(m["borrower_notified_date"], "borrower_notified_date"), as_date(m["review_date"], "review_date")
@@ -207,9 +301,14 @@ def evaluate_fzd(case: dict[str, Any]) -> dict[str, Any]:
         validate_instance(base, pack.decision_schema, "FZD decision record")
         return base
 
+    def undetermined() -> dict[str, Any]:
+        # A broken notice duty stays a finding when the designation of the loan cannot be decided.
+        broken = any(r["outcome"] == "not_satisfied" for r in rules)
+        return done("Unable To Determine", "Unable To Determine", "Non-Compliant" if broken else "Unable To Determine")
+
     structure = (case.get("collateral") or {}).get("structure")
     if structure is None:
-        missing.append({"field": "collateral.structure", "reason": "needed to know whether a building or mobile home secures the loan"})
+        _need(missing, "collateral.structure", "needed to know whether a building or mobile home secures the loan")
         rules.append(rule("FZD-APPLICABILITY", "unable_to_determine", "regulatory", "Whether a building or mobile home secures the loan is not recorded."))
         return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
     if structure == "none":
@@ -219,14 +318,22 @@ def evaluate_fzd(case: dict[str, Any]) -> dict[str, Any]:
     verdict = _determination(case, transaction, rules, missing)
     sfha = case.get("sfha") or {}
     in_sfha, available = sfha.get("in_sfha"), sfha.get("flood_insurance_available")
+
+    def notice_if_due() -> None:
+        # The notice is due for each loan with property in an SFHA, also when the designation is open (614.4955(a)).
+        if in_sfha:
+            _notice(case, transaction, rules, missing)
+
     if verdict == "defective":
         rules.append(rule("FZD-APPLICABILITY", "review_required", "regulatory", "SFHA status cannot be relied on because the determination is deficient."))
+        notice_if_due()
         return done("Potential Flood Compliance Issue", "Review Required", "Non-Compliant")
     if verdict == "unknown" or in_sfha is None:
         if in_sfha is None:
-            missing.append({"field": "sfha.in_sfha", "reason": "SFHA status from the standard determination form is required"})
+            _need(missing, "sfha.in_sfha", "SFHA status from the standard determination form is required")
         rules.append(rule("FZD-APPLICABILITY", "unable_to_determine", "regulatory", "The determination or SFHA status is not available, so flood requirements cannot be decided."))
-        return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
+        notice_if_due()
+        return undetermined()
     facts.append({"field": "sfha.in_sfha", "value": in_sfha})
     if not in_sfha:
         rules.append(rule("FZD-APPLICABILITY", "does_not_apply", "regulatory", "The collateral is not in a special flood hazard area; flood insurance and the SFHA notice are not required."))
@@ -234,17 +341,18 @@ def evaluate_fzd(case: dict[str, Any]) -> dict[str, Any]:
 
     designated = available is True
     if available is None:
-        missing.append({"field": "sfha.flood_insurance_available", "reason": "insurance must be available under the 1968 Act for a designated loan (614.4925)"})
+        _need(missing, "sfha.flood_insurance_available", "insurance must be available under the 1968 Act for a designated loan (614.4925)")
     rules.append(rule("FZD-APPLICABILITY", "applies" if designated else ("does_not_apply" if available is False else "unable_to_determine"), "regulatory",
                       "Building or mobile home in an SFHA where insurance is available: a designated loan (614.4925)." if designated else
                       "In an SFHA but insurance is not available under the 1968 Act, so not a designated loan; the SFHA notice is still required (614.4955(a))." if available is False
                       else "Whether insurance is available under the 1968 Act is not recorded."))
+    notice_if_due()
     if available is None:
-        return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
-    _notice(case, transaction, rules, missing)
+        return undetermined()
     if designated:
-        _insurance(case, transaction, rules, missing, ev)
-        _escrow(case, transaction, t, rules, missing)
+        insurance = _insurance(case, transaction, rules, missing, ev)
+        _escrow(case, transaction, t, insurance, rules, missing)
+        _escrow_notice(case, transaction, t, rules, missing)
         _monitoring(case, t, rules, missing)
     outcomes = {r["outcome"] for r in rules}
     result = "Non-Compliant" if "not_satisfied" in outcomes else ("Potential Issue" if outcomes & {"unable_to_determine", "review_required"} else "Compliant")
