@@ -11,8 +11,8 @@ from mcp.server.mcpserver import MCPServer
 
 class MCPDependencyCompatibilityTests(unittest.TestCase):
     def test_supported_versions_and_transport_shape(self):
-        self.assertEqual(version("mcp"), "2.0.0")
-        self.assertEqual(version("anyio"), "4.13.0")
+        self.assertEqual(version("mcp"), "2.2.0")
+        self.assertEqual(version("anyio"), "4.14.2")
         self.assertTrue(callable(Client))
         self.assertTrue(callable(MCPServer.add_tool))
         transport = stdio_client(StdioServerParameters(command=sys.executable))

@@ -1,6 +1,6 @@
 ---
 id: a00-dependencies
-status: pending
+status: done
 depends_on: []
 touches:
   - requirements.txt
@@ -11,9 +11,9 @@ gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-pins
 requirements: [R11]
 agent: script
 run: python3 plans/reg-driven-regimes/tools/plan_tool.py pin-dependencies
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: script cli-default
+claimed_at: "2026-12-09T21:29:03Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Set the patched versions of the two packages that have security alerts
