@@ -67,6 +67,10 @@
         },
         "residential": {
           "type": "boolean"
+        },
+        "personal_property": {
+          "type": "boolean",
+          "description": "True if personal property also secures the loan (614.4930(a))"
         }
       }
     },
@@ -158,8 +162,29 @@
         "mutual_aid_fca_determination": {
           "type": "boolean"
         },
-        "condo_master_policy": {
+        "mutual_aid_sufficiency_documented": {
+          "type": "boolean",
+          "description": "The institution documented in writing that the mutual aid plan gives sufficient protection (614.4930(c)(4)(iv))"
+        },
+        "insurer_approved": {
+          "type": "boolean",
+          "description": "The insurer has the license, approval or surplus lines status of 614.4930(c)(3)(ii)"
+        },
+        "loss_payees_include_mortgagor_and_mortgagee": {
           "type": "boolean"
+        },
+        "personal_property_coverage_amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "personal_property_max_available_coverage": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Maximum coverage available under the 1968 Act for the personal property (supplied)"
+        },
+        "condo_master_policy": {
+          "type": "boolean",
+          "description": "A condominium association, cooperative, homeowners association or other group provides the policy and pays the premium as a common expense"
         }
       }
     },
@@ -179,7 +204,26 @@
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "True if the records of receipt by the borrower and by the servicer are both retained (614.4955(d))"
+        },
+        "seller_assurance": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Written assurance from a seller or lessor that replaces only the notice to the borrower (614.4955(e))",
+          "properties": {
+            "provided_date": {
+              "type": "string",
+              "format": "date",
+              "description": "Date on which the seller or lessor gave the notice to the purchaser or lessee"
+            },
+            "retained": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         },
         "contents": {
           "type": "object",
@@ -236,7 +280,15 @@
           ]
         },
         "small_lender_exception": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "The conclusion of the institution that all conditions of 614.4935(c) are met and that no State law requires escrow"
+        },
+        "notice_given_with_flood_notice": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "The escrow notice was given with the notice of special flood hazards (614.4935(b))"
         }
       }
     },
@@ -253,7 +305,8 @@
         },
         "coverage_restored_date": {
           "type": "string",
-          "format": "date"
+          "format": "date",
+          "description": "Date on which cover of a sufficient amount (614.4930) was restored"
         },
         "force_placed_date": {
           "type": "string",

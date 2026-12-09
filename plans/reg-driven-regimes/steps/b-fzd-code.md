@@ -50,6 +50,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/trace_spec.py fzd` gave `ok   fzd: 7 requirements traced (stage code)`.
+- 2026-12-09: the full suite (`python3 -m unittest discover -s tests` with `PYTHONPATH=tests`) ran 792 tests with 8 skipped and no failure. `python3 scripts/check_context.py` passed.
+- `examiner_limit` of the regime is now 115 words (was 90). The longest full paragraph has 111 words, because `cite` holds all citations of a requirement. See the issue file.
+
 ## Resume notes
 
 (none)

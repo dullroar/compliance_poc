@@ -9,21 +9,49 @@ The code step applies each entry with `Status: open`. An entry with `Status: def
 ## FZD-APPLICABILITY and FZD-NOTICE when availability is unknown
 
 Kind: error
-Status: open
+Status: applied
 
 The text (614.4955(a)) requires the notice in all cases, whether or not insurance is available. The code returns before the notice test when `sfha.flood_insurance_available` is not recorded. The specification says that FZD-NOTICE is decided for each loan with property in an SFHA.
 
 ## FZD-INSURANCE personal property
 
 Kind: gap
-Status: open
+Status: applied
 
 The text (614.4930(a)) requires cover of the building or mobile home and of any personal property that secures the loan. The code has no fact for personal property. The specification requires the case to say whether personal property secures the loan, and to record its cover if it does. If the case does not say, the outcome is `unable_to_determine`. The old outcome `satisfied` for a case that does not say was wrong. The code step adds the facts to the input schema and to the test cases.
+
+## FZD-INSURANCE amount for personal property
+
+Kind: unclear
+Status: applied
+
+The text (614.4930(a)) names the maximum limit of coverage "for the particular type of property". The specification does not say how to test the amount for personal property. The code uses the more restrictive reading: the cover of the personal property has its own amount and maximum, and it must be at least the lesser of the outstanding principal balance and that maximum. A reviewer must confirm the reading.
+
+## FZD-INSURANCE written conclusion or FCA determination not recorded
+
+Kind: unclear
+Status: applied
+
+The specification gives `unable_to_determine` for a fact that is not recorded. The code gives `not_satisfied` when the written sufficiency conclusion or the FCA determination is not recorded. A document that the file does not show does not exist for the review. This is the more restrictive reading, and the code did this before. The status of the insurer and the loss payees give `unable_to_determine` when they are not recorded.
+
+## FZD-APPLICABILITY result when a notice duty is broken
+
+Kind: unclear
+Status: applied
+
+The specification does not give the compliance result when the designation cannot be decided and FZD-NOTICE is `not_satisfied`. The code gives the classification "Unable To Determine" and the result "Non-Compliant".
+
+## Repeated citations in the catalog
+
+Kind: unclear
+Status: deferred
+
+The checker joins the citation of each authority. A requirement with two quotes from one paragraph repeats the citation in `cite`. The long `cite` text also made the examiner paragraph longer, so the code step raised `examiner_limit` of this regime from 90 to 115 words. A change of the join rule is a decision for the owner of the plan.
 
 ## FZD-INSURANCE private and mutual aid conditions
 
 Kind: gap
-Status: open
+Status: applied
 
 For a policy that does not meet the definition of private flood insurance, 614.4930(c)(3) has four conditions. The code tests the amount and the written conclusion. It does not test the status of the insurer or the loss payees. For a mutual aid plan, 614.4930(c)(4) has four conditions. The code tests the amount and the FCA determination. It does not test the loss payees or the written conclusion. The specification requires all conditions. The code step adds the facts.
 
@@ -58,14 +86,14 @@ Status: deferred
 ## FZD-NOTICE seller or lessor assurance
 
 Kind: gap
-Status: open
+Status: applied
 
 614.4955(e) lets the institution use a written assurance from a seller or lessor instead of its own notice to the borrower, if it keeps a record. The code does not have this method. The specification has it. It replaces only the notice to the borrower. The code step adds the facts. With no recorded notice and no retained assurance, the outcome stays `unable_to_determine`.
 
 ## FZD-NOTICE record of receipt
 
 Kind: unclear
-Status: open
+Status: applied
 
 614.4955(d) requires a record of the receipt by the borrower and by the servicer. The code has one fact, `notice.record_retained`, and its messages and the catalog do not say whose receipt it is. The specification reads the fact as "both records are retained". The code step says that in the input schema, the message and the catalog.
 
@@ -93,42 +121,42 @@ Status: deferred
 ## FZD-ESCROW mobile home
 
 Kind: error
-Status: open
+Status: applied
 
 614.4935(a)(1) applies to residential improved real estate or a mobile home. The code gives `does_not_apply` for a mobile home when `collateral.residential` is false or not recorded. The specification applies the rule to each mobile home.
 
 ## FZD-ESCROW residential status not recorded
 
 Kind: error
-Status: open
+Status: applied
 
 When `collateral.residential` is not recorded, the code gives `does_not_apply`. Absence of a fact is not an exception. The specification gives `unable_to_determine` for a building.
 
 ## FZD-ESCROW association policy
 
 Kind: error
-Status: open
+Status: applied
 
 614.4935(a)(2)(iii) has three conditions: the policy meets 614.4930, an association or other group provides it, and the group pays the premium as a common expense. The code applies the exception from the flag `insurance.condo_master_policy` only. The specification requires all three: the flag records the second and third, and the policy must also pass the test of FZD-INSURANCE.
 
 ## FZD-ESCROW small lender exception
 
 Kind: unclear
-Status: open
+Status: applied
 
 614.4935(c) has conditions on total assets, on the practice on or before July 6, 2012 and on State law. A change in status (c)(2) ends the exception. The code takes one flag, `escrow.small_lender_exception`. The specification reads the flag as the conclusion of the institution that all conditions are met. The code step says that in the input schema.
 
 ## FZD-ESCROW-NOTICE
 
 Kind: gap
-Status: open
+Status: applied
 
 614.4935(b) requires a written escrow notice with the notice of special flood hazards. The code has no rule for it, and the catalog has no entry. The specification adds the requirement. The words "may be required to escrow" do not say which loans with an exception can lose it. The specification takes the more restrictive reading: each residential or mobile home designated loan of 2016-01-01 or later, except with the small lender exception. The model clauses are in appendix A, which is not pinned, so the rule does not test the wording.
 
 ## FZD-FORCE-PLACEMENT time of the purchase and restored cover
 
 Kind: unclear
-Status: open
+Status: applied
 
 614.4945(a) gives 45 days to the borrower. It gives no number of days for the purchase after that. The code accepts any recorded force placement date. The specification keeps that. The specification also says that restored cover must meet the amount of 614.4930. The code takes `monitoring.coverage_restored_date` as a fact. The code step says in the input schema that this date means restored cover of a sufficient amount.
 
@@ -142,7 +170,7 @@ This plan keeps loan servicing out of scope. The rule exists today and the catal
 ## Template catalog citations
 
 Kind: error
-Status: open
+Status: applied
 
 The catalog gives one citation for each rule, for example `12 CFR 614.4925` for FZD-APPLICABILITY and `12 CFR 614.4930(a)` for FZD-INSURANCE. Those citations are not wrong, but they are not complete. The code step sets each `cite` to the citations of the requirement.
 
