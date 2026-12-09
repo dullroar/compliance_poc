@@ -63,6 +63,9 @@ Write for an agent with no chat history. Write the documents in Simplified Techn
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `COMPLIANCE_REQUIRE_LANGGRAPH=1 python3 -m unittest tests.test_graph_delivery.DocumentTests tests.test_graph_delivery.PinTests && python3 scripts/build_indexes.py --check && python3 scripts/check_context.py`
+Result: 9 tests ran, all OK, none skipped; both scripts exit 0. Date: 2026-12-09.
+
 ## Resume notes
 
 (none)
