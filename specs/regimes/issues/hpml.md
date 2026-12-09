@@ -11,7 +11,7 @@ The code step also adds the new facts of these entries to the input schema, the 
 ## HPML catalog citations
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: see each requirement.
 - Code: the catalog entries and the rule messages cite fewer or wider paragraphs than the requirements. For example, HPML-SCOPE cites 12 CFR 1026.35(a) and HPML-APPRAISAL cites 12 CFR 1026.35(c). The thresholds are in (a)(1)(i) to (iii).
@@ -20,7 +20,7 @@ Status: open
 ## HPML-RATE-WINDOW rule
 
 Kind: gap
-Status: open
+Status: applied
 
 - Text: the pinned section gives no start date for the pack. The date 2014-01-10 is a choice of the pack.
 - Code: for a date with no threshold record, the evaluator records a missing fact and gives no rule result.
@@ -29,7 +29,7 @@ Status: open
 ## HPML-SPREAD result when a fact is missing
 
 Kind: gap
-Status: open
+Status: applied
 
 - Text: the loan is higher-priced only by the comparison of the APR with the APOR (1026.35(a)(1)).
 - Code: if the APOR or the conforming limit is missing, the evaluator records a missing fact and gives no HPML-SPREAD result.
@@ -38,7 +38,7 @@ Status: open
 ## HPML-SPREAD APOR table date
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: the APOR is for a comparable transaction as of the date the interest rate is set, from a table updated at least weekly (1026.35(a)(1) and (a)(2)).
 - Code: the evaluator does not compare `apor_reference.table_date` with `rate_set_date`.
@@ -56,7 +56,7 @@ Status: deferred
 ## HPML-SPREAD conforming limit
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the limit is the one in effect on the rate-set date for purchase by Freddie Mac (1026.35(a)(1)(i) and (ii)).
 - Code: a supplied `applicable_conforming_limit` replaces the pinned baseline, also when it is lower than the baseline. `conforming_limit_source` is not necessary.
@@ -74,7 +74,7 @@ Status: deferred
 ## HPML-ESCROW commitment to a different acquirer
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the exemption of 1026.35(b)(2)(iii) does not apply to a loan that at consummation is subject to a commitment to be acquired by a person that does not meet the conditions (1026.35(b)(2)(v)).
 - Code: `escrow_exemption_documented: true` gives `does_not_apply`. No fact records a commitment.
@@ -110,7 +110,7 @@ Status: deferred
 ## HPML-APPRAISAL unnamed exemption
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the exemptions of 1026.35(c)(2) are different. Item (viii)(A) removes only the interior visit. Item (viii)(B) has a condition on a copy to the consumer.
 - Code: `appraisal_exemption_documented: true` gives `does_not_apply` for each case.
@@ -137,7 +137,7 @@ Status: deferred
 ## HPML-APPRAISAL-SECOND missing rule
 
 Kind: gap
-Status: open
+Status: applied
 
 - Text: two appraisals are necessary for some acquisitions of recently acquired property (1026.35(c)(4)).
 - Code: no rule and no fact.
@@ -146,7 +146,7 @@ Status: open
 ## HPML-APPRAISAL-DISCLOSURE missing rule
 
 Kind: gap
-Status: open
+Status: applied
 
 - Text: a creditor shall give a written statement about the appraisal in three business days (1026.35(c)(5)).
 - Code: no rule and no fact.
@@ -155,7 +155,7 @@ Status: open
 ## HPML-APPRAISAL-COPY missing rule
 
 Kind: gap
-Status: open
+Status: applied
 
 - Text: a creditor shall give a free copy of each written appraisal (1026.35(c)(6)).
 - Code: no rule and no fact.
@@ -187,6 +187,33 @@ Status: deferred
 - Text: a creditor shall not structure a home-secured loan as an open-end plan to evade the section (1026.35(d)).
 - Code: `closed_end: false` gives `does_not_apply` for HPML-SCOPE.
 - Specification: as the code. A case does not show the intent of a structure.
+
+## HPML-APPRAISAL recorded exemption and the other duties
+
+Kind: unclear
+Status: applied
+
+- Text: the exemptions of 1026.35(c)(2) remove the duties of paragraphs (c)(3) through (6).
+- Code: an exemption without its name or a necessary condition makes HPML-APPRAISAL `unable_to_determine`. It does not change the other three appraisal rules. They test their facts as if no exemption exists.
+- Specification: the other rules give `does_not_apply` only when an exemption applies. The code keeps this more restrictive reading. A `refinance` exemption on a subordinate lien does not count. A recorded `appraisal_exemption_documented: false` removes a named exemption.
+
+## HPML-APPRAISAL-SECOND appraisal dates and counts
+
+Kind: unclear
+Status: applied
+
+- Text: two written appraisals must be obtained before consummation (1026.35(c)(4)(i)).
+- Code: an appraisal date on the consummation date gives `unable_to_determine`, because the date does not show the order. A recorded list with fewer than two appraisals is a condition that is not met. A seller acquisition date after the consumer's agreement is tested as 90 days or fewer.
+- Specification: not stated. The code keeps the more restrictive reading.
+
+## HPML-APPRAISAL-COPY facts of the due date
+
+Kind: unclear
+Status: applied
+
+- Text: see 1026.35(c)(6)(ii).
+- Code: a copy that is recorded as not provided is `not_satisfied` when a consummation date is recorded, or when the review date is more than 30 days after the determination not to consummate. The code needs one copy record for each written appraisal. A record of no appraisal, together with an appraisal that met the requirements, gives `unable_to_determine`.
+- Specification: the case supplies these facts. `consummation_date` is the date on which the loan was consummated.
 
 ## HPML loan origination pointers
 

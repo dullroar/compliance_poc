@@ -50,6 +50,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/trace_spec.py hpml` printed `ok   hpml: 8 requirements traced (stage code)`.
+
 ## Resume notes
 
-(none)
+No work remains in this step. These two findings are for step `b90-existing-join`:
+
+- `python3 -m unittest tests.test_apor_intake`: `test_fill_case_records_evidence_and_the_evaluator_accepts_it` fails. Its case has a conforming limit for 2024 and no `conforming_limit_source`. The specification now needs the source for a year with no pinned baseline. The test case needs that fact.
+- `python3 -m unittest tests.test_auditor_evaluator`: `test_all_clear_with_a_missing_agent_is_unable_to_determine_not_pass` fails because of `ECOA-NOTICE-RECIPIENT`, not because of an HPML rule.
