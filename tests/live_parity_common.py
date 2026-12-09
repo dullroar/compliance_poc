@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import contextvars
+import itertools
 import json
 import resource
 import threading
@@ -89,6 +90,9 @@ def worst_case_table(provider: str, config: dict[str, dict] | None = None) -> di
 # own worker thread. The role a request belongs to is therefore held per call chain (a context variable, copied into worker
 # threads by asyncio.to_thread), not on the client, and every counter and row write is made under the client's one lock.
 _ROLE_CONTEXTS: contextvars.ContextVar[dict] = contextvars.ContextVar("live_parity_role_contexts", default={})
+# The key of an object in _ROLE_CONTEXTS. Python can give a new object the id() of a deleted object, so id() is not a safe key:
+# a new client would inherit the role of the deleted client. These numbers are never used twice.
+_SCOPE_KEYS = itertools.count()
 
 
 class _RoleContext:
@@ -107,6 +111,7 @@ class RoleScoped:
 
     def _init_scope(self) -> None:
         self.lock = threading.RLock()
+        self._scope_key = next(_SCOPE_KEYS)
         self._latest = _RoleContext(None, None)
         self.sent = 0
 
@@ -114,11 +119,11 @@ class RoleScoped:
         context = _RoleContext(role, phase)
         with self.lock:
             self._latest = context
-        _ROLE_CONTEXTS.set({**_ROLE_CONTEXTS.get(), id(self): context})
+        _ROLE_CONTEXTS.set({**_ROLE_CONTEXTS.get(), self._scope_key: context})
 
     @property
     def _context(self) -> _RoleContext:
-        return _ROLE_CONTEXTS.get().get(id(self)) or self._latest
+        return _ROLE_CONTEXTS.get().get(self._scope_key) or self._latest
 
     role = property(lambda self: self._context.role)
     phase = property(lambda self: self._context.phase)
