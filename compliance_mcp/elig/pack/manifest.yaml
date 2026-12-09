@@ -1,0 +1,47 @@
+id: elig
+version: 0.1.0
+status: draft_engineering_review
+git_revision: uncommitted
+effective_date: '2026-12-09'
+files: {}
+sources:
+- id: ecfr-12-cfr-613-3000-2026-12-07
+  type: regulatory
+  citation: 12 CFR 613.3000
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=613&section=613.3000
+  retrieved_date: '2026-12-09'
+  issue_date: '2026-12-07'
+  local_path: compliance_mcp/elig/pack/sources/12-cfr-613-3000.xml
+  sha256: 528ae40c1abc4cd266ac605c464009777df3989ec2b70dec15c6b09450696bc5
+- id: ecfr-12-cfr-613-3005-2026-12-07
+  type: regulatory
+  citation: 12 CFR 613.3005
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=613&section=613.3005
+  retrieved_date: '2026-12-09'
+  issue_date: '2026-12-07'
+  local_path: compliance_mcp/elig/pack/sources/12-cfr-613-3005.xml
+  sha256: 69fd1583bc4dfd7064d1c26bb1c9c349b7f8698a55371ea23e79a596ab956d82
+- id: ecfr-12-cfr-613-3010-2026-12-07
+  type: regulatory
+  citation: 12 CFR 613.3010
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=613&section=613.3010
+  retrieved_date: '2026-12-09'
+  issue_date: '2026-12-07'
+  local_path: compliance_mcp/elig/pack/sources/12-cfr-613-3010.xml
+  sha256: 25675f6f64f489d035902e31b94b9092b5ea3527d432968186c12bf7f51c0322
+- id: ecfr-12-cfr-613-3020-2026-12-07
+  type: regulatory
+  citation: 12 CFR 613.3020
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=613&section=613.3020
+  retrieved_date: '2026-12-09'
+  issue_date: '2026-12-07'
+  local_path: compliance_mcp/elig/pack/sources/12-cfr-613-3020.xml
+  sha256: 8b3a47f8cb4c5877ae01b24aec3a5a51ace19d8faa85f2ccffe137009061e389
+- id: ecfr-12-cfr-613-3030-2026-12-07
+  type: regulatory
+  citation: 12 CFR 613.3030
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=613&section=613.3030
+  retrieved_date: '2026-12-09'
+  issue_date: '2026-12-07'
+  local_path: compliance_mcp/elig/pack/sources/12-cfr-613-3030.xml
+  sha256: 0ac596fc25c1c44a3244cb15bfbfcdecffb4d093344d520d633118151ae69f0b

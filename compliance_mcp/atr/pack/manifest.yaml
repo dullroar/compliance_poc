@@ -1,0 +1,23 @@
+id: atr
+version: 0.1.0
+status: draft_engineering_review
+git_revision: uncommitted
+effective_date: '2026-12-09'
+files: {}
+sources:
+- id: ecfr-12-cfr-1026-3-2026-12-07
+  type: regulatory
+  citation: 12 CFR 1026.3
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1026&section=1026.3
+  retrieved_date: '2026-12-09'
+  issue_date: '2026-12-07'
+  local_path: compliance_mcp/atr/pack/sources/12-cfr-1026-3.xml
+  sha256: 0f84dc75bf434b13716984b51b2bc879d56d7f940f7db1a024d62f6089bb6c80
+- id: ecfr-12-cfr-1026-43-2026-12-07
+  type: regulatory
+  citation: 12 CFR 1026.43
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1026&section=1026.43
+  retrieved_date: '2026-12-09'
+  issue_date: '2026-12-07'
+  local_path: compliance_mcp/atr/pack/sources/12-cfr-1026-43.xml
+  sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
