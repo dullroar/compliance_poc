@@ -10,6 +10,9 @@ Chat mode talks to one agent in-process so the REPL can keep conversation histor
   python -m orchestrator.cli serve [--provider P] [--model M]      start all local agents
   python -m orchestrator.cli batch loan.json                        use already-running agents
   python -m orchestrator.cli batch loan.json --spawn-local          start local agents for this run
+  python -m orchestrator.cli batch loan.json --engine langgraph    optional engine (requirements-langgraph.txt)
+  python -m orchestrator.cli batch loan.json --engine langgraph --checkpoint runs.sqlite --run-id R1 [--resume]
+  python -m orchestrator.cli graph                                  print the Mermaid diagram of the langgraph engine
   python -m orchestrator.cli chat hmda
 
 Environment:
@@ -260,6 +263,8 @@ def _print_usage() -> None:
         Usage:
           python -m orchestrator.cli serve [--config agents.yaml] [--provider P] [--model M]
           python -m orchestrator.cli batch <loan_json_file> [options]
+          python -m orchestrator.cli batch <loan_json_file> --engine langgraph [--checkpoint PATH --run-id ID [--resume]]
+          python -m orchestrator.cli graph
           python -m orchestrator.cli chat <agent_key> [--provider P] [--model M]
 
         Domain agents: hmda ecoa hvcre hpml fzd ybs vmi
@@ -285,6 +290,16 @@ def _widths(args: argparse.Namespace) -> dict[str, int | None]:
             "remote_concurrency": getattr(args, "remote_concurrency", None) or (None if explicit else settings["remote_concurrency"])}
 
 
+def _load_graph_engine() -> Any:
+    """Import the optional LangGraph engine. Exit with 1 and one line when its packages are missing."""
+    try:
+        from . import graph_engine
+    except ImportError:
+        print("The langgraph engine needs the optional packages. Install them from requirements-langgraph.txt.", file=sys.stderr)
+        sys.exit(1)
+    return graph_engine
+
+
 def _batch(args: argparse.Namespace) -> None:
     try:
         with open(args.loan_file, encoding="utf-8") as f:
@@ -292,20 +307,36 @@ def _batch(args: argparse.Namespace) -> None:
     except (OSError, json.JSONDecodeError) as e:
         print(f"Error reading {args.loan_file}: {e}")
         sys.exit(1)
+    engine = getattr(args, "engine", None) or "asyncio"
+    graph_engine = _load_graph_engine() if engine == "langgraph" else None
     config = load_agents(args.config)
     widths = _widths(args)
 
     async def go() -> tuple[dict, dict | None]:
+        if graph_engine is not None:
+            return await graph_engine.run_graph(
+                loan_data, config, agents=args.agents, provider=args.provider, narrative=bool(args.narrative_out),
+                checkpoint=getattr(args, "checkpoint", None), run_id=getattr(args, "run_id", None),
+                resume=bool(getattr(args, "resume", False)), **widths)
         results = await run_batch(loan_data, config, agents=args.agents, provider=args.provider, **widths)
         narrative = await run_narrative(results, config) if args.narrative_out else None
         return results, narrative
 
+    def execute() -> tuple[dict, dict | None]:
+        try:
+            return asyncio.run(go())
+        except Exception as e:
+            if graph_engine is not None and isinstance(e, graph_engine.RunError):
+                print(f"Error: {e}", file=sys.stderr)
+                sys.exit(1)
+            raise
+
     print("Running batch evaluation over A2A...", file=sys.stderr)
     if args.spawn_local:
         with spawn_local(config, str(args.config), args.provider, args.model):
-            results, narrative = asyncio.run(go())
+            results, narrative = execute()
     else:
-        results, narrative = asyncio.run(go())
+        results, narrative = execute()
 
     if args.json_out:
         with open(args.json_out, "w", encoding="utf-8") as f:
@@ -363,7 +394,14 @@ def main() -> None:
                               help="start the local agents for this run (--provider/--model apply to them)")
     batch_parser.add_argument("--json-out", metavar="PATH", help="Write full results JSON to this file (in addition to stdout)")
     batch_parser.add_argument("--narrative-out", metavar="PATH", help="Run narrative agent and write Markdown report to this file")
+    batch_parser.add_argument("--engine", choices=["asyncio", "langgraph"], default="asyncio",
+                              help="batch engine (default: asyncio); langgraph needs requirements-langgraph.txt")
+    batch_parser.add_argument("--checkpoint", metavar="PATH", help="langgraph engine: checkpoint file (SQLite); needs --run-id")
+    batch_parser.add_argument("--run-id", metavar="ID", help="langgraph engine: name of the run in the checkpoint; needs --checkpoint")
+    batch_parser.add_argument("--resume", action="store_true", help="langgraph engine: continue the run named by --run-id")
     common(batch_parser)
+
+    subparsers.add_parser("graph", help="print the Mermaid diagram of the langgraph engine")
 
     serve_parser = subparsers.add_parser("serve")
     common(serve_parser)
@@ -373,7 +411,16 @@ def main() -> None:
     common(one_parser)
 
     args = parser.parse_args()
-    if args.mode == "chat":
+    if args.mode == "batch":
+        if args.engine != "langgraph" and (args.checkpoint or args.run_id or args.resume):
+            batch_parser.error("--checkpoint, --run-id and --resume need --engine langgraph")
+        if bool(args.checkpoint) != bool(args.run_id):
+            batch_parser.error("--checkpoint and --run-id go together")
+        if args.resume and not args.checkpoint:
+            batch_parser.error("--resume needs --checkpoint and --run-id")
+    if args.mode == "graph":
+        print(_load_graph_engine().mermaid())
+    elif args.mode == "chat":
         repl(args.agent_key, provider=args.provider or DEFAULT_PROVIDER, model=args.model)
     elif args.mode == "batch":
         _batch(args)
