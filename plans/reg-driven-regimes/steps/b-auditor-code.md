@@ -1,6 +1,6 @@
 ---
 id: b-auditor-code
-status: pending
+status: done
 depends_on: [b-auditor-spec]
 touches:
   - compliance_mcp/auditor/*
@@ -10,9 +10,9 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py auditor
 requirements: [R2, R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-09T22:24:06Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Make the auditor evaluator, its tests and its templates follow the regime specification
@@ -50,6 +50,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/trace_spec.py auditor` gave `ok   auditor: 10 requirements traced (stage code)`.
+- 2026-12-09: `python3 -m unittest discover -s tests` ran 793 tests: OK, 8 skipped.
+- Evaluator and pack version: 0.2.0.
+
 ## Resume notes
 
-(none)
+- The specification is unclear about the compliance result when an agent is missing and there is no finding. The code
+  follows the compliance result text. See the last entry of `specs/regimes/issues/auditor.md`.
