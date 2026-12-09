@@ -1,6 +1,6 @@
 ---
 id: 01-environment
-status: pending
+status: done
 depends_on: []
 touches:
   - plans/langgraph-trial/steps/01-environment.md
@@ -8,9 +8,9 @@ lane: none
 gate: python3 plans/langgraph-trial/tools/plan_tool.py check-env
 requirements: [R6]
 agent: operator
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: operator
+claimed_at: "2026-12-09T19:36:52Z"
+evidence: gate passed 2026-12-09 (operator step, driver-verified)
 ---
 
 # The operator gives the run a Python that has the pinned LangGraph packages
