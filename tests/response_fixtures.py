@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import importlib
 import json
 import re
 import sys
@@ -22,23 +23,14 @@ sys.path.insert(0, str(ROOT))
 
 import yaml  # noqa: E402
 
+from compliance_common import regimes  # noqa: E402
 from compliance_common.pack import EvaluatorValidationError  # noqa: E402
 
-DOMAINS = ("ybs", "hpml", "trid", "hmda", "ecoa", "vmi", "fzd", "hvcre", "auditor")
+DOMAINS = regimes.keys()
 
 
 def _evaluators() -> dict[str, Any]:
-    from compliance_mcp.ecoa import evaluate_ecoa
-    from compliance_mcp.fzd import evaluate_fzd
-    from compliance_mcp.hmda import evaluate_hmda
-    from compliance_mcp.hpml import evaluate_hpml
-    from compliance_mcp.hvcre import evaluate_hvcre
-    from compliance_mcp.trid import evaluate_trid
-    from compliance_mcp.vmi import evaluate_vmi
-    from compliance_mcp.ybs import evaluate_ybs
-    from compliance_mcp.auditor import evaluate_auditor
-    return {"ybs": evaluate_ybs, "hpml": evaluate_hpml, "trid": evaluate_trid, "hmda": evaluate_hmda, "ecoa": evaluate_ecoa,
-            "vmi": evaluate_vmi, "fzd": evaluate_fzd, "hvcre": evaluate_hvcre, "auditor": evaluate_auditor}
+    return {key: getattr(importlib.import_module(f"compliance_mcp.{key}"), f"evaluate_{key}") for key in DOMAINS}
 
 
 def _leaf_paths(value: Any, prefix: tuple = ()) -> list[tuple]:
@@ -80,7 +72,7 @@ def _mutations(base: dict[str, Any]):
 
 
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-VALUE_DOMAINS = ("hpml", "trid", "ecoa", "vmi", "fzd", "hvcre", "auditor", "hmda")
+VALUE_DOMAINS = tuple(key for key in DOMAINS if key != "ybs")
 
 
 def _value_mutations(base: dict[str, Any], hmda: bool):
@@ -155,8 +147,7 @@ def failing_findings(decision: dict[str, Any]) -> list[dict[str, Any]]:
 
 # --- ids and fields read from the evaluator source, so a rule no fixture happens to trigger is still covered --------------
 
-_ID = re.compile(r"^(?:YBS|HPML|TRID|HMDA|ECOA|VMI|FZD|HVCRE|AUD)-[A-Z0-9]+(?:-[A-Z0-9]+)*$")
-_PREFIXES = ("YBS-", "HPML-", "TRID-", "HMDA-", "ECOA-", "VMI-", "FZD-", "HVCRE-", "AUD-")
+_ID = re.compile(rf"^(?:{'|'.join(map(re.escape, regimes.prefixes()))})-[A-Z0-9]+(?:-[A-Z0-9]+)*$")
 
 
 def _sources() -> list[Path]:

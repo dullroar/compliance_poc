@@ -10,11 +10,13 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .. import regimes
 from .catalog import _regex, resolve_field, resolve_rule
 
 FLOOR = 25
 # Words per paragraph, set per regime from the number of facts a finding must carry and the density of the regime (spec R4).
-LIMITS: dict[str, int] = {"ybs": 70, "vmi": 100, "hpml": 90, "fzd": 90, "hvcre": 90, "ecoa": 100, "trid": 100, "auditor": 110, "hmda": 130}
+# The value of each regime is `examiner_limit` in its `regime.yaml`.
+LIMITS: dict[str, int] = regimes.examiner_limits()
 FINDING_OUTCOMES = ("not_satisfied", "unable_to_determine", "review_required")
 OUTCOME_WORDS = {"not_satisfied": "not satisfied", "unable_to_determine": "unable to determine", "review_required": "review required"}
 BASIS = {

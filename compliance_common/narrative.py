@@ -12,6 +12,7 @@ import re
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from . import regimes
 from .assemble import contradicts_result
 from .templates import examiner
 
@@ -23,19 +24,7 @@ _ID = re.compile(r"\b[A-Za-z]+(?:-[A-Za-z0-9]+)+\b")
 
 # What each evaluator deliberately does NOT decide. Code-owned (it used to be an open-ended prompt list that invited the model to
 # opine from outside knowledge); the narrative states it as a plain limit of the review.
-SCOPE_NOTES: dict[str, str] = {
-    "hmda": "This review does not check the Filing Instructions Guide code lists or file format, the correctness of the context flags supplied, "
-            "quarterly recording or annual submission timing, preapproval requests, purchased loans, assumptions, or construction-to-permanent loans.",
-    "ecoa": "This review does not decide whether discrimination occurred, whether stated reasons match the true reasons, policy exceptions or overrides, "
-            "or statistical patterns; monitoring-information collection under 12 CFR 1002.13 is reviewed separately under VMI.",
-    "vmi": "This review does not check the form wording against Appendix B to part 1003, co-applicants beyond the first, or system conversions and data migrations.",
-    "fzd": "This review does not make a flood-zone determination, and does not assess map revisions (LOMA/LOMR), multiple structures or parcels, or life-of-loan tracking systems.",
-    "hvcre": "This review does not validate any appraisal, assign regulatory capital or a risk rating, or apply the Appendix A loan-to-value limit unless one is supplied.",
-    "hpml": "This review does not decide ability-to-repay, the timing or content of disclosures, or HOEPA high-cost status.",
-    "trid": "This review does not decide the timing of revised Loan Estimates, the accuracy of form contents, or the settlement service provider list.",
-    "ybs": "This review applies the institution's pilot policy for the thresholds and the entity-attribution method; 12 CFR 614.4165 requires the program but does not supply those values.",
-    "auditor": "This audit applies explicit consistency checks across the regimes' inputs and results; it does not re-decide any single regime.",
-}
+SCOPE_NOTES: dict[str, str] = regimes.scope_notes()      # `scope_note` in each `regime.yaml`
 
 
 def _bad_rules(decision: dict[str, Any]) -> list[dict[str, Any]]:

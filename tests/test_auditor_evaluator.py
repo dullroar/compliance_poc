@@ -5,14 +5,16 @@ import unittest
 from pathlib import Path
 
 from agent_prompts import AGENTS
+from compliance_common import regimes
 from compliance_common.assemble import assemble
 from compliance_mcp.auditor import evaluate_auditor, validate_auditor_decision_record, validate_auditor_rule_pack
 from compliance_mcp.auditor.adapter import tool_arguments
 from compliance_mcp.auditor.server import server
 from evaluator_contract import contract_tests, outcomes
+from orchestrator.config import load_agents
 
 SAMPLE = json.loads((Path(__file__).resolve().parents[1] / "sample_loan.json").read_text(encoding="utf-8"))
-DOMAINS = ("hmda", "ecoa", "hvcre", "hpml", "trid", "fzd", "ybs", "vmi")
+DOMAINS = tuple(key for key in load_agents() if key in regimes.keys() and key != "auditor")      # the order of agents.yaml
 
 
 def assembled(loan):
