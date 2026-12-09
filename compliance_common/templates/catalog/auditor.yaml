@@ -3,7 +3,7 @@ rules:
   - match: AUD-AGENTS
     kind: G
     basis: institution policy
-    cite: Institution audit policy
+    cite: 'Auditor pack: expected agents'
     requirement: Every expected regime must report a result; a missing agent is never assumed to pass.
     action: Rerun or repair the regime whose result is missing.
     who: loan operations
@@ -11,7 +11,7 @@ rules:
   - match: AUD-RATE-SPREAD
     kind: V
     basis: institution policy
-    cite: Institution audit policy; 12 CFR 1003.4(a)(12)
+    cite: Institution audit policy
     requirement: The rate spread reported for HMDA must agree with the spread computed from the APR minus the APOR.
     action: Correct the reported rate spread or the APR or APOR input that differs.
     who: loan operations
@@ -36,7 +36,7 @@ rules:
     kind: V
     basis: institution policy
     cite: Institution audit policy
-    requirement: The application, decision and closing dates must be consistent across the cases.
+    requirement: The application and closing dates must be consistent across the cases.
     action: Correct the date that differs between the cases.
     who: loan operations
     refer: A date differs between cases.
@@ -51,7 +51,7 @@ rules:
   - match: AUD-DEMOGRAPHICS
     kind: V
     basis: institution policy
-    cite: Institution audit policy; 12 CFR 1002.13, 12 CFR 1003.4(a)(10)
+    cite: Institution audit policy
     requirement: Demographic data recorded as provided or declined for monitoring must also appear in the HMDA register.
     action: Carry the monitoring record into the HMDA register, or explain the difference.
     who: loan operations

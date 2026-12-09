@@ -5,17 +5,18 @@ extras) and the canonical cases from the loan payload, and applies explicit chec
 regime: it looks for places where regimes disagree about the same fact, share a root cause, or are missing.
 
 Checks (each a rule; a failed check is a cross-regime finding):
-  AUD-AGENTS        expected agents present (a missing agent is never assumed to pass)
-  AUD-RATE-SPREAD   HMDA's reported rate spread vs the spread HPML and HMDA compute from APR - APOR
-  AUD-PRICING       APR / APOR / rate-set evidence equal across the HPML and HMDA cases
-  AUD-AMOUNT        loan amount equal across the HPML, HMDA, TRID-adjacent and flood cases
-  AUD-DATES         application, decision and closing dates consistent across cases
+  AUD-AGENTS        expected agents present (a missing agent is never assumed to pass; a case can only add agents)
+  AUD-RATE-SPREAD   HMDA's reported rate spread vs the spread HPML computed from APR - APOR
+  AUD-PRICING       APR, APOR, APOR table date and APOR product equal across the HPML and HMDA cases
+  AUD-AMOUNT        loan amount equal across the HPML, HMDA, flood and HVCRE cases
+  AUD-DATES         application and closing dates consistent across cases
   AUD-CASE-ID       one loan, one case id
   AUD-DEMOGRAPHICS  VMI says monitoring data was provided/declined-and-noted while HMDA's LAR lacks it
   AUD-OCCUPANCY     principal-residence facts agree across VMI, HPML and HMDA
   AUD-SCOPE         VMI's HMDA-reportable flag agrees with HMDA coverage
   AUD-SHARED-GAP    the same missing fact reported by two or more agents
 Per-agent problems that no check links across regimes are reported as isolated findings.
+The regime specification is specs/regimes/auditor.md.
 """
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.2.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
 DEMOGRAPHIC_ITEMS = ("ethnicity", "race", "sex", "age")
@@ -37,7 +38,7 @@ DATE_KEYS = ("action_taken_date", "consummation_date", "transaction_date", "loan
 
 
 def _pack() -> Pack:
-    return load_pack("auditor", PACK_DIR, ("thresholds",))
+    return load_pack("auditor", PACK_DIR, ("thresholds", "authorities"))
 
 
 def validate_auditor_rule_pack() -> None:
@@ -108,6 +109,8 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
                 action="Recompute the HMDA rate spread as APR minus the APOR for the rate-set date and correct the LAR entry.")
     _compare(f, "AUD-PRICING", "APR", {"hpml_case": _get(cases, "hpml_case", "apr"), "hmda_case": _get(cases, "hmda_case", "apr")}, {"hpml_case": "hpml", "hmda_case": "hmda"}, "High", "Reconcile the APR between the HPML and HMDA inputs.")
     _compare(f, "AUD-PRICING", "APOR", {"hpml_case": _get(cases, "hpml_case", "apor"), "hmda_case": _get(cases, "hmda_case", "apor")}, {"hpml_case": "hpml", "hmda_case": "hmda"}, "High", "Use one APOR lookup (apor_reference) for both regimes.")
+    for item, label in (("table_date", "APOR table date"), ("product", "APOR product")):
+        _compare(f, "AUD-PRICING", label, {"hpml_case": _get(cases, "hpml_case", "apor_reference", item), "hmda_case": _get(cases, "hmda_case", "apor_reference", item)}, {"hpml_case": "hpml", "hmda_case": "hmda"}, "High", "Use one APOR lookup (apor_reference) for both regimes.")
     _compare(f, "AUD-AMOUNT", "Loan amount",
              {"hpml_case": _get(cases, "hpml_case", "principal_obligation"), "hmda_case": _get(cases, "hmda_case", "amount"), "fzd_case": _get(cases, "fzd_case", "loan_balance"), "hvcre_case": _get(cases, "hvcre_case", "credit_facility_amount")},
              {"hpml_case": "hpml", "hmda_case": "hmda", "fzd_case": "fzd", "hvcre_case": "hvcre"}, "Moderate", "Confirm the loan amount at closing and correct the inputs that differ.")
@@ -126,7 +129,7 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
     if vmi_items and lar is not None and results.get("hmda", {}).get("classification") in ("Covered", "Potentially Covered"):
         have = [i for i in DEMOGRAPHIC_ITEMS if (vmi_items.get(i) or {}).get("provided") or (vmi_items.get(i) or {}).get("declined")]
         absent = [i for i in have if not _lar_has(lar, i)]
-        f.check("AUD-DEMOGRAPHICS", not absent,
+        f.check("AUD-DEMOGRAPHICS", not absent if have else None,      # no recorded item: nothing to compare, no result
                 (f"VMI records {', '.join(have)} as provided or declined, but the HMDA LAR is missing {', '.join(absent)}." if absent else "VMI's monitoring data and HMDA's LAR demographics are consistent."),
                 agents=["vmi", "hmda"], severity="High", root_cause="Monitoring information collected under Regulation B did not reach the HMDA loan/application register",
                 action="Transfer the collected ethnicity, race, sex and age (and how each was collected) to the LAR, or correct the VMI record.")
@@ -165,7 +168,7 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
     dates = sorted(str(v) for c in cases.values() if isinstance(c, dict) for k, v in c.items() if k in DATE_KEYS and isinstance(v, str))
     base = base_record("auditor", EVALUATOR_VERSION, pack, case, date.fromisoformat(dates[-1] if dates else "1970-01-01"))
     rules, missing = base["rule_results"], base["missing_facts"]
-    expected = case.get("expected_agents") or t["expected_agents"]
+    expected = list(dict.fromkeys([*t["expected_agents"], *case.get("expected_agents", [])]))      # a case can add, never remove
     absent = [k for k in expected if k not in results]
     failed = case.get("failed_agents") or []
     for k in absent:
@@ -211,7 +214,7 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
         classification = "Isolated Findings"
     else:
         classification = "Pass"
-    if absent and classification == "Pass":
-        return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
     result = "Non-Compliant" if worst else ("Potential Issue" if problems or absent else "Compliant")
+    if absent and classification == "Pass":
+        return done("Unable To Determine", "Unable To Determine", result)
     return done(classification, "Determined", result)

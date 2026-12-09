@@ -115,6 +115,53 @@ class AuditorChecksTests(unittest.TestCase):
         self.assertNotIn("AUD-OCCUPANCY", cross_ids(r))
 
 
+def small_case(cases=None, results=None, **extra):
+    """A canonical audit case with only the facts that one check needs."""
+    base = {key: {"classification": "Covered", "compliance_result": "Compliant", "rules": []} for key in DOMAINS}
+    base.update(results or {})
+    return evaluate_auditor({"results": base, "cases": cases or {}, **extra})
+
+
+class AuditorSpecificationTests(unittest.TestCase):
+    def test_a_fact_missing_in_two_agents_is_a_shared_gap(self):
+        result = {"classification": "Covered", "compliance_result": "Compliant", "rules": [], "missing_facts": [{"field": "loan.income"}]}
+        r = small_case(results={"hmda": result, "ecoa": dict(result)})
+        self.assertEqual(outcomes(r)["AUD-SHARED-GAP"], "not_satisfied")
+        self.assertEqual(cross_ids(r), ["AUD-SHARED-GAP"])
+
+    def test_pricing_compares_the_apor_table_date_and_product(self):
+        for item, other in (("table_date", "2024-04-01"), ("product", "adjustable 5-year")):
+            with self.subTest(item=item):
+                reference = {"table_date": "2024-04-08", "product": "fixed 30-year"}
+                r = small_case({"hpml_case": {"apor_reference": reference}, "hmda_case": {"apor_reference": {**reference, item: other}}})
+                self.assertEqual(cross_ids(r), ["AUD-PRICING"])
+
+    def test_a_case_cannot_remove_an_expected_agent(self):
+        r = evaluate_auditor({"results": {"hmda": {"classification": "Covered", "compliance_result": "Compliant", "rules": []}}, "expected_agents": ["hmda"]})
+        self.assertEqual(outcomes(r)["AUD-AGENTS"], "unable_to_determine")
+        self.assertIn("ecoa", r["auditor_evaluation"]["agents_missing"])
+
+    def test_a_case_can_add_an_expected_agent(self):
+        r = small_case(expected_agents=["atr"])
+        self.assertEqual(r["auditor_evaluation"]["agents_missing"], ["atr"])
+
+    def test_no_monitoring_item_gives_no_demographics_result(self):
+        r = small_case({"vmi_case": {"monitoring": {"items": {"race": {"requested": True}}}}, "hmda_case": {"lar": {}}})
+        self.assertNotIn("AUD-DEMOGRAPHICS", outcomes(r))
+
+    def test_the_compliance_result_with_a_missing_agent_and_no_finding(self):
+        for worst, expected in (("Compliant", "Potential Issue"), ("Non-Compliant", "Non-Compliant")):
+            with self.subTest(worst=worst):
+                r = small_case(results={"hmda": {"classification": "Covered", "compliance_result": worst, "rules": []}}, expected_agents=["atr"])
+                self.assertEqual((r["final_classification"], r["compliance_result"]), ("Unable To Determine", expected))
+
+    def test_the_record_carries_the_authorities_of_its_rules(self):
+        r = small_case()
+        self.assertEqual([a["cite"] for a in r["authorities"]], ["Auditor pack: expected agents"])
+        self.assertTrue(r["rule_results"][0]["authority"])
+        self.assertIn("authorities", r["rule_pack"]["file_sha256"])
+
+
 class AuditorCompletenessTests(unittest.TestCase):
     def test_a_missing_agent_is_never_assumed_to_pass(self):
         r = audit(drop=("fzd",))
