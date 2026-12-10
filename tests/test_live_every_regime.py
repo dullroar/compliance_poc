@@ -52,9 +52,10 @@ class SummarizeTests(unittest.TestCase):
         self.assertEqual(summary["failed_roles"], [])
         self.assertNotIn("text", json.dumps(summary))                    # labels and counts only
 
-    def test_the_sample_loan_alone_leaves_five_regimes_without_paragraphs(self):
+    def test_the_sample_loan_alone_leaves_some_regimes_without_paragraphs(self):
         outputs = {"model": run_registry(ScriptedProvider().backend(), "model", remote_concurrency=WIDTH)}
-        self.assertEqual(summarize(outputs)["roles_without_paragraphs"], ["fzd", "hpml", "hvcre", "trid", "ybs"])
+        self.assertEqual(summarize(outputs)["roles_without_paragraphs"],
+                         ["cev", "elig", "esign", "fcra", "fzd", "hpml", "hvcre", "llim", "mla", "respa", "terr", "trid", "ybs"])
 
     def test_the_openai_outbound_guard_refuses_the_fixture_unless_told_to_use_it(self):
         from test_openai_live_parity import BudgetError, rehearse, use_loan

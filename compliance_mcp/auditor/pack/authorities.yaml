@@ -9,7 +9,7 @@ rules:
     - id: pack-auditor-thresholds:65479669
       source: pack-auditor-thresholds
       cite: 'Auditor pack: expected agents'
-      source_sha256: 106025c22fb34fcce4805b7fca33b7da27fb0ec3f53002ccaae88461749eedf9
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
   AUD-RATE-SPREAD:
     basis: institution_policy
     mark: S
@@ -17,7 +17,7 @@ rules:
     - id: pack-auditor-thresholds:beb3dfcb
       source: pack-auditor-thresholds
       cite: Institution audit policy
-      source_sha256: 106025c22fb34fcce4805b7fca33b7da27fb0ec3f53002ccaae88461749eedf9
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
   AUD-PRICING:
     basis: institution_policy
     mark: S
@@ -25,7 +25,7 @@ rules:
     - id: pack-auditor-thresholds:beb3dfcb
       source: pack-auditor-thresholds
       cite: Institution audit policy
-      source_sha256: 106025c22fb34fcce4805b7fca33b7da27fb0ec3f53002ccaae88461749eedf9
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
   AUD-AMOUNT:
     basis: institution_policy
     mark: S
@@ -33,7 +33,7 @@ rules:
     - id: pack-auditor-thresholds:beb3dfcb
       source: pack-auditor-thresholds
       cite: Institution audit policy
-      source_sha256: 106025c22fb34fcce4805b7fca33b7da27fb0ec3f53002ccaae88461749eedf9
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
   AUD-DATES:
     basis: institution_policy
     mark: S
@@ -41,7 +41,7 @@ rules:
     - id: pack-auditor-thresholds:beb3dfcb
       source: pack-auditor-thresholds
       cite: Institution audit policy
-      source_sha256: 106025c22fb34fcce4805b7fca33b7da27fb0ec3f53002ccaae88461749eedf9
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
   AUD-CASE-ID:
     basis: institution_policy
     mark: S
@@ -49,7 +49,7 @@ rules:
     - id: pack-auditor-thresholds:beb3dfcb
       source: pack-auditor-thresholds
       cite: Institution audit policy
-      source_sha256: 106025c22fb34fcce4805b7fca33b7da27fb0ec3f53002ccaae88461749eedf9
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
   AUD-DEMOGRAPHICS:
     basis: institution_policy
     mark: S
@@ -57,7 +57,7 @@ rules:
     - id: pack-auditor-thresholds:beb3dfcb
       source: pack-auditor-thresholds
       cite: Institution audit policy
-      source_sha256: 106025c22fb34fcce4805b7fca33b7da27fb0ec3f53002ccaae88461749eedf9
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
   AUD-OCCUPANCY:
     basis: institution_policy
     mark: S
@@ -65,7 +65,7 @@ rules:
     - id: pack-auditor-thresholds:beb3dfcb
       source: pack-auditor-thresholds
       cite: Institution audit policy
-      source_sha256: 106025c22fb34fcce4805b7fca33b7da27fb0ec3f53002ccaae88461749eedf9
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
   AUD-SCOPE:
     basis: institution_policy
     mark: S
@@ -73,7 +73,7 @@ rules:
     - id: pack-auditor-thresholds:beb3dfcb
       source: pack-auditor-thresholds
       cite: Institution audit policy
-      source_sha256: 106025c22fb34fcce4805b7fca33b7da27fb0ec3f53002ccaae88461749eedf9
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
   AUD-SHARED-GAP:
     basis: institution_policy
     mark: S
@@ -81,7 +81,7 @@ rules:
     - id: pack-auditor-thresholds:beb3dfcb
       source: pack-auditor-thresholds
       cite: Institution audit policy
-      source_sha256: 106025c22fb34fcce4805b7fca33b7da27fb0ec3f53002ccaae88461749eedf9
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
   AUD-AUTHORITY:
     basis: institution_policy
     mark: P
@@ -89,4 +89,4 @@ rules:
     - id: pack-auditor-thresholds:beb3dfcb
       source: pack-auditor-thresholds
       cite: Institution audit policy
-      source_sha256: 106025c22fb34fcce4805b7fca33b7da27fb0ec3f53002ccaae88461749eedf9
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d

@@ -1,8 +1,9 @@
 """The every-regime-fails synthetic loan (tests/fixtures/loan_every_regime_fails.json).
 
-sample_loan.json produces findings in only four roles (hmda, ecoa, vmi and the auditor), so a live run on it never asks a model to write
-an examiner paragraph for ybs, hpml, trid, fzd or hvcre. This fixture is the same synthetic loan with one realistic fault per regime, so
-every domain role and the auditor has at least one finding. Synthetic data only; the evaluators, not the fixture, decide each result.
+sample_loan.json produces no finding in some roles (for example ybs, hpml, trid, fzd and hvcre), so a live run on it never asks a
+model to write an examiner paragraph for them. This fixture is the same synthetic loan with realistic faults in each of those roles and in
+each regime that was added later, so every domain role and the auditor has at least one finding. Synthetic data only; the evaluators, not
+the fixture, decide each result.
 """
 from __future__ import annotations
 
@@ -46,7 +47,8 @@ class FixtureTests(unittest.TestCase):
     def test_the_fixture_is_the_sample_loan_with_changes_only_in_the_regime_sections(self):
         sample = json.loads((ROOT / "sample_loan.json").read_text(encoding="utf-8"))
         changed = {k for k in sample if sample[k] != load().get(k)}
-        self.assertEqual(changed, {"hpml_case", "trid_case", "ybs_case", "fzd_case", "hvcre_case"})
+        faulted = ("hpml", "trid", "ybs", "fzd", "hvcre", "atr", "respa", "mla", "fcra", "esign", "brr", "elig", "terr", "cev", "llim")
+        self.assertEqual(changed, {f"{key}_case" for key in faulted})
         self.assertEqual(set(load()), set(sample))
 
     def test_a_full_offline_registry_run_passes_every_role_in_both_phases(self):

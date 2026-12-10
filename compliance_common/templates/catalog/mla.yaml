@@ -266,7 +266,7 @@ fields:
     rule: MLA-COVERAGE-BORROWER
     route: refer
     label: a conclusive status determination
-    why: The recorded status and the status check disagree. The loan officer must make a conclusive determination.
+    why: The recorded status and the status check disagree, so make a conclusive determination.
   - match: borrowers.status_check.result
     rule: MLA-STATUS-SAFE-HARBOR
     route: refer
@@ -326,7 +326,7 @@ fields:
     rule: MLA-RATE-CAP
     route: refer
     label: the MAPR
-    why: The institution must calculate and record the MAPR. The annual percentage rate is not the MAPR.
+    why: The institution must record the MAPR, which is not the annual percentage rate.
   - match: billing_cycle_maprs
     rule: MLA-RATE-CAP
     route: refer

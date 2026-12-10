@@ -383,6 +383,16 @@ class AllToolBackedAgentsTests(unittest.TestCase):
             "vmi": ("VMI Collection Deficiency", "Non-Compliant", "vmi_evaluation"),
             "fzd": ("Flood Insurance Not Required", "Not Applicable", "fzd_evaluation"),
             "hvcre": ("Non-HVCRE", "Compliant", "hvcre_evaluation"),
+            "atr": ("Covered", "Potential Issue", "atr_evaluation"),
+            "respa": ("Covered", "Compliant", "respa_evaluation"),
+            "mla": ("Not Covered", "Not Applicable", "mla_evaluation"),
+            "fcra": ("Covered", "Compliant", "fcra_evaluation"),
+            "esign": ("Not Covered", "Not Applicable", "esign_evaluation"),
+            "brr": ("Covered", "Potential Issue", "brr_evaluation"),
+            "elig": ("Covered", "Compliant", "elig_evaluation"),
+            "terr": ("Covered", "Compliant", "terr_evaluation"),
+            "cev": ("Covered", "Compliant", "cev_evaluation"),
+            "llim": ("Covered", "Compliant", "llim_evaluation"),
         }
         self.assertEqual({k for k, a in AGENTS.items() if a.get("tool")} - {"auditor"}, set(expected))     # no tool-backed agent is left untested
         for key, (classification, status, extra) in expected.items():

@@ -28,7 +28,6 @@ from agent_prompts import AGENTS
 from agents.a2a_server import ComplianceExecutor, build_app
 from agents.runner import DEFAULT_OPTIONS
 from compliance_common.assemble import DECISION_OWNED
-from compliance_common.narrative import deterministic_narrative
 from compliance_common.narrative_schema import NARRATIVE_SCHEMA
 from compliance_common.templates import examiner
 from compliance_common.tools import TOOL_FIRST_MARKER, rejects_forced_tool_choice
@@ -37,7 +36,7 @@ from orchestrator.a2a_client import send as a2a_send
 from orchestrator.batch import AUDITOR_KEYS, domain_keys, run_batch, run_narrative
 from orchestrator.config import load_agents
 
-from test_agent_parity import SAMPLE, authority, parts
+from test_agent_parity import SAMPLE, authority, grounded_narrative, parts
 
 PHASES = ("model", "seeded")
 GOOD_SOURCES = ("model", "model_retry")
@@ -446,7 +445,7 @@ class ScriptedProvider(RoleScoped):
             return ""
         if decision is None:
             return "I will answer without the tool."
-        narrative = deterministic_narrative(decision, AGENTS[self.role]["tool"].removesuffix("_evaluate"))
+        narrative = grounded_narrative(decision, AGENTS[self.role]["tool"].removesuffix("_evaluate"))
         if self.narrative == "ungrounded":
             narrative["reasoning"] += " The borrower also owes 987654321 dollars under file ZZ-987654321."
         domain = AGENTS[self.role]["tool"].removesuffix("_evaluate")

@@ -10,6 +10,7 @@ import contextlib
 import copy
 import importlib
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -31,6 +32,8 @@ from orchestrator.a2a_client import AgentTaskError, send
 from orchestrator.config import load_agents
 
 from test_auditor_evaluator import SAMPLE as AUDIT_SAMPLE, assembled
+from test_esign_evaluator import case as consent_case
+from test_mla_evaluator import good_case as military_case
 from test_fzd_evaluator import case as flood_case
 from test_hpml_evaluator import case as higher_priced_case
 
@@ -41,6 +44,9 @@ SAMPLE = json.loads((ROOT / "sample_loan.json").read_text(encoding="utf-8"))
 # regimes apply, with everything in order: the good-order loan of each evaluator test.
 SAMPLE["hpml_case"] = higher_priced_case(case_id=SAMPLE["hpml_case"]["case_id"])
 SAMPLE["fzd_case"] = flood_case(case_id=SAMPLE["fzd_case"]["case_id"])
+# The sample loan is outside the military lending and E-SIGN rules too.
+SAMPLE["mla_case"] = {**military_case(), "case_id": SAMPLE["mla_case"]["case_id"]}
+SAMPLE["esign_case"] = consent_case(case_id=SAMPLE["esign_case"]["case_id"])
 REGISTRY = load_agents()
 DOMAINS = [k for k in REGISTRY if AGENTS[k].get("tool") and k != "auditor"]
 URL = "http://parity.test/"
@@ -63,13 +69,21 @@ def role_input(key):
     return payload, evaluate(canonical["case"])
 
 
+def grounded_narrative(decision, key):
+    """The code narrative as a model can repeat it. Code states a count of rules that no record holds (for LLIM it is 18, which is
+    in no fact of the case), and the grounding check of a model narrative refuses such a number."""
+    narrative = deterministic_narrative(decision, key)
+    narrative["reasoning"] = re.sub(r"\b\d+ other rule\(s\)", "The other rules", narrative["reasoning"])
+    return narrative
+
+
 class FakeModel:
     """Stands in for Backend. Calls the tool (optionally with tampered arguments) and answers with a grounded narrative."""
     provider, model = "fake", "fake-1"
 
     def __init__(self, key, decision, *, calls_tool=True, tamper=None, extra=None, reply=None):
         self.calls_tool, self.tamper = calls_tool, tamper
-        self.output = reply if reply is not None else {"narrative": deterministic_narrative(decision, key),
+        self.output = reply if reply is not None else {"narrative": grounded_narrative(decision, key),
                                                        "examiner_paragraphs": [{"rule_id": d["rule_id"], "text": d["draft"]} for d in examiner.drafts(decision, key)],
                                                        **(extra or {})}
         self.seeded, self.prompts, self.schemas = [], [], []
