@@ -1,6 +1,6 @@
 ---
 id: d-brr-agent
-status: pending
+status: done
 depends_on: [d-brr-evaluator]
 touches:
   - compliance_common/templates/catalog/brr.yaml
@@ -11,9 +11,9 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py brr && python3 -m builders.build verify-prompts --domain brr && python3 -m unittest tests.test_brr_evaluator
 requirements: [R5, R6]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T06:28:15Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Write the response templates, the prompt and the sample cases of the brr agent
