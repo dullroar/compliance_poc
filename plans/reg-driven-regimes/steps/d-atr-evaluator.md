@@ -1,6 +1,6 @@
 ---
 id: d-atr-evaluator
-status: pending
+status: done
 depends_on: [d-atr-spec, c06-skip-not-applicable]
 touches:
   - compliance_mcp/atr/*
@@ -9,9 +9,9 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py atr --no-catalog && python3 -m unittest tests.test_atr_evaluator
 requirements: [R2, R3, R6]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T06:24:26Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Build the deterministic evaluator of Ability to repay and qualified mortgages (atr)
@@ -48,6 +48,11 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- Date: 2026-12-09.
+- Command: `python3 scripts/trace_spec.py atr --no-catalog && python3 -m unittest tests.test_atr_evaluator` (with `PYTHONPATH=tests`).
+- Result: exit 0. 25 requirements traced. 37 tests OK.
+- Extra check, not part of the gate: `python3 -m unittest discover -s tests` ran 944 tests: 6 failures, 20 errors, 8 skipped. The failure lines that were read point to the registered regime `atr`, which has no template catalog, prompt or `agents.yaml` entry yet. Steps `d-atr-agent` and `d90-register` add them.
 
 ## Resume notes
 

@@ -21,7 +21,7 @@ Kind: gap
 Status: open
 
 - Text: 12 CFR 1026.43(e)(3)(ii) and (e)(2)(vi) say that the dollar amounts change on January 1 and refer to the official commentary for the current amounts. The commentary is not pinned. The amounts that the pinned text prints are not shown to be the current amounts.
-- Code: none. The pack manifest has no source of the type `institution_policy`, so the specification step could not write a requirement with the mark P or S.
+- Code: `pack/thresholds.yaml` holds demonstration values for consummation dates in 2026. They are the amounts that the pinned text prints, and the file says that they are not shown to be current. The manifest lists the file as an `institution_policy` source. The file also holds made-up tolerances for the agreement of the value of `ATR-CONSIDER-DTI` with the totals (0.05 points, 0.50 dollars).
 - Specification: `ATR-QM-POINTS-FEES` and `ATR-QM-PRICE` read the amounts from pack values with an effective date. The evaluator step adds the values. When it makes values up for the demonstration, it states that in the pack file. A later specification step adds a requirement with the mark S that cites the pack file.
 
 ## Safe harbor and presumption of compliance
@@ -131,6 +131,51 @@ Status: deferred
 - Text: 12 CFR 1026.43(i)(1) adds escrow payments to the determination. Paragraph (i)(3) makes the duties apply to a PACE company.
 - Code: none.
 - Specification: only the qualified mortgage rule of paragraph (i)(2) is a requirement. The escrow calculation depends on 12 CFR 1024.17 and on servicing.
+
+## ATR-APPLIES-REPAYMENT condition of paragraph (a)(3)(v)(C)
+
+Kind: unclear
+Status: open
+
+- Text: paragraph (a)(3)(v)(C) names a Community Housing Development Organization "provided that" it has a commitment with a participating jurisdiction and does a HOME project.
+- Code: this exemption type gives `does_not_apply` only when the case records the commitment and the project. A recorded "no" gives `applies`. A missing fact gives `unable_to_determine`.
+- Specification: it names the creditor of (v)(C) and does not name this fact.
+
+## Third-party records of the creditor
+
+Kind: unclear
+Status: open
+
+- Text: 12 CFR 1026.43(b)(13)(iii) and (iv) also count some records that the creditor or the broker keeps (an account of the consumer, an employee record).
+- Code: `ATR-VERIFY-INCOME`, `ATR-VERIFY-EMPLOYMENT` and `ATR-VERIFY-DEBTS` accept only a record that a third party prepared or reviewed. A record of the creditor does not count.
+- Specification: it cites only paragraph (b)(13)(i).
+
+## Empty lists
+
+Kind: unclear
+Status: open
+
+- Text: paragraphs (c)(2)(v) and (c)(4) do not say what an empty list means.
+- Code: an empty list of mortgage-related obligations or of income items gives `unable_to_determine`. An empty list of debts is a record that the consumer has no debts.
+- Specification: silent.
+
+## Overall result when coverage is not known
+
+Kind: unclear
+Status: open
+
+- Text: not a question of the regulation text.
+- Code: when `ATR-APPLIES-PURPOSE` or `ATR-APPLIES-SCOPE` gives `unable_to_determine`, the classification is `Unable To Determine`. The compliance result is `Non-Compliant` when a rule is `not_satisfied`, and `Unable To Determine` otherwise. A covered loan that is exempt from repayment ability and has no prepayment penalty gives `Not Applicable`.
+- Specification: silent.
+
+## ATR-PAYMENT-CALCULATION with more than one feature
+
+Kind: unclear
+Status: open
+
+- Text: paragraph (c)(5)(ii) gives one method for each of the balloon, interest-only and negative amortization features. It does not say how two features combine.
+- Code: the case lists each feature, and the payment must meet each applicable method.
+- Specification: silent.
 
 ## Record retention
 

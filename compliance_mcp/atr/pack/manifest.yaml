@@ -3,8 +3,17 @@ version: 0.1.0
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-12-09'
-files: {}
+files:
+  authorities: authorities.yaml
+  thresholds: thresholds.yaml
+  input_schema: input.schema.json
+  decision_record_schema: decision-record.schema.json
 sources:
+- id: pack-atr-thresholds
+  type: institution_policy
+  citation: ATR pack demonstration amounts and agreement tolerances
+  local_path: compliance_mcp/atr/pack/thresholds.yaml
+  sha256: a54da022c9a3c7a19c766c9265c5efc4d22c49917e25c367f0d681ab89330305
 - id: ecfr-12-cfr-1026-3-2026-12-07
   type: regulatory
   citation: 12 CFR 1026.3

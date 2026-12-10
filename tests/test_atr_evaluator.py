@@ -1,0 +1,393 @@
+"""Tests of the ATR evaluator: each requirement of specs/regimes/atr.md, each outcome."""
+import copy
+import unittest
+
+from compliance_mcp.atr import evaluate_atr, validate_atr_decision_record, validate_atr_rule_pack
+from compliance_mcp.atr.server import server
+from evaluator_contract import contract_tests, outcomes
+
+DROP = object()
+
+
+def good_case():
+    """A general qualified mortgage with no finding and no prepayment penalty."""
+    return {
+        "case_id": "ATR-TEST-1", "review_date": "2026-11-30", "consummation_date": "2026-11-16",
+        "primary_purpose": "consumer", "borrower_is_natural_person": True,
+        "secured_by_dwelling": True, "is_home_equity_line_of_credit": False, "security_is_timeshare_interest": False,
+        "repayment_exemption": "none", "refinance": {"exemption_claimed": False},
+        "determination": {"made": True, "date": "2026-11-02", "conclusion": "can_repay"},
+        "income_or_assets_considered": True, "relied_on_dwelling_value": False,
+        "relies_on_employment_income": True, "employment_status_considered": True,
+        "payment": {"considered": True, "features": [], "rate_used": 6.5, "fully_indexed_rate": 6.5, "introductory_rate": 6.5,
+                    "monthly": True, "fully_amortizing": True, "substantially_equal": True},
+        "apr": 6.8, "apor": 6.4, "rate_can_change_in_first_five_years": False, "lien_position": "first",
+        "qm_designation": "general",
+        "simultaneous_loan": {"known": False},
+        "mortgage_related_obligations": [{"kind": "property_tax", "monthly_amount": 300, "included_amount": 300}],
+        "debts_considered": True, "relies_on_credit_report": True,
+        "debts": [{"id": "d1", "kind": "debt", "monthly_amount": 500, "stated_on_application": True,
+                   "shown_on_credit_report": True, "included_in_total": True,
+                   "record_type": "credit_report", "record_prepared_by": "third_party"}],
+        "total_monthly_debt_obligations": 2800, "total_monthly_income": 8000,
+        "dti": {"measure": "debt_to_income", "value": 35},
+        "credit_history_considered": True,
+        "income_items": [{"id": "i1", "kind": "income", "record_type": "w2", "record_prepared_by": "third_party"}],
+        "employment_verification": {"method": "oral", "creditor_prepared_record": True},
+        "payments_substantially_equal": True, "principal_can_increase": False,
+        "principal_deferral_allowed": False, "balloon_payment": False,
+        "loan_term_months": 360, "rate_type": "fixed",
+        "loan_amount": 300000, "total_loan_amount": 295000, "total_points_and_fees": 5000,
+        "underwriting": {"rate": 6.5, "maximum_rate_first_five_years": 6.5,
+                         "payment_basis": "loan_amount_over_loan_term", "includes_mortgage_obligations": True},
+        "manufactured_home": False, "pace_transaction": False, "apr_can_increase": False,
+        "higher_priced_mortgage_loan": False, "prepayment_penalty": {"has_penalty": False},
+    }
+
+
+def refinance_claim():
+    return {
+        "exemption_claimed": True, "creditor_relation": "current_holder", "old_loan_type": "adjustable_rate",
+        "old_introductory_fixed_months": 60, "new_principal_can_increase": False, "new_principal_deferral_allowed": False,
+        "new_balloon_payment": False, "new_points_and_fees_within_limit": True,
+        "new_proceeds_only_payoff_and_closing_charges": True, "considered_likely_to_prevent_default": True,
+        "new_term_months": 360, "new_rate_fixed_months": 60, "old_monthly_payment": 2200, "new_monthly_payment": 1800,
+        "application_date": "2026-09-15", "recast_date": "2026-08-01",
+        "late_payments_30_days_last_12_months": 0, "late_payments_30_days_last_6_months": 0,
+        "old_consummation_date": "2020-05-01", "old_made_under_paragraph_c_or_e": True,
+    }
+
+
+def penalty_case(**penalty):
+    return make(prepayment_penalty={
+        "has_penalty": True, "period_months": 36, "max_percent_year_1": 2, "max_percent_year_2": 2, "max_percent_year_3": 1,
+        "alternative": {"offered": True, "apr_can_increase": False, "rate_type": "fixed", "loan_term_months": 360,
+                        "payments_substantially_equal": True, "principal_can_increase": False,
+                        "principal_deferral_allowed": False, "balloon_payment": False,
+                        "points_and_fees_within_limit": True, "consumer_likely_qualifies_good_faith": True},
+        **penalty,
+    })
+
+
+def make(base=None, **changes):
+    """A copy of the case. A key with `__` names a nested field. DROP removes a field."""
+    case = copy.deepcopy(base or good_case())
+    for key, value in changes.items():
+        *path, last = key.split("__")
+        target = case
+        for part in path:
+            target = target[part]
+        if value is DROP:
+            target.pop(last, None)
+        else:
+            target[last] = value
+    return case
+
+
+class _Base(unittest.TestCase):
+    def check(self, rule_id, expected, case):
+        record = evaluate_atr(case)
+        validate_atr_decision_record(record)
+        self.assertEqual(outcomes(record).get(rule_id), expected)
+        return record
+
+
+ATRContractTests = contract_tests(
+    "atr", evaluate_atr, validate_atr_rule_pack, validate_atr_decision_record, server, good_case,
+    ["a reasonable and good faith determination at or before consummation", "the loan term does not exceed 30 years",
+     "$110,260", "$66,156", "$100,000", "$12,500"])
+
+
+class ClassificationTests(_Base):
+    def test_good_case_is_compliant(self):
+        record = evaluate_atr(good_case())
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Compliant"))
+        self.assertEqual(record["missing_facts"], [])
+
+    def test_not_covered_runs_only_the_applicability_rules(self):
+        record = evaluate_atr(make(secured_by_dwelling=False))
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+        self.assertEqual(set(outcomes(record)), {"ATR-APPLIES-PURPOSE", "ATR-APPLIES-SCOPE"})
+
+    def test_exempt_loan_runs_only_the_prepayment_rules(self):
+        record = evaluate_atr(make(repayment_exemption="reverse_mortgage"))
+        self.assertEqual(record["final_classification"], "Exempt From Repayment Ability")
+        self.assertEqual(record["compliance_result"], "Not Applicable")
+        self.assertNotIn("ATR-DETERMINATION", outcomes(record))
+        self.assertIn("ATR-PREPAY-LIMITS", outcomes(record))
+
+    def test_empty_case_is_never_compliance(self):
+        record = evaluate_atr({"case_id": "E", "review_date": "2026-11-30"})
+        self.assertEqual(record["compliance_result"], "Unable To Determine")
+        self.assertNotIn("satisfied", outcomes(record).values())
+        self.assertTrue(record["missing_facts"])
+
+    def test_record_carries_the_authorities(self):
+        record = evaluate_atr(good_case())
+        self.assertTrue(record["authorities"])
+        self.assertTrue(all(r["authority"] for r in record["rule_results"]))
+
+
+class ApplicabilityTests(_Base):
+    def test_purpose(self):
+        rid = "ATR-APPLIES-PURPOSE"
+        self.check(rid, "applies", good_case())
+        self.check(rid, "does_not_apply", make(primary_purpose="agricultural"))
+        self.check(rid, "does_not_apply", make(borrower_is_natural_person=False, primary_purpose=DROP))
+        self.check(rid, "unable_to_determine", make(primary_purpose=DROP))
+
+    def test_scope(self):
+        rid = "ATR-APPLIES-SCOPE"
+        self.check(rid, "applies", good_case())
+        self.check(rid, "does_not_apply", make(is_home_equity_line_of_credit=True))
+        self.check(rid, "does_not_apply", make(security_is_timeshare_interest=True))
+        self.check(rid, "unable_to_determine", make(secured_by_dwelling=DROP))
+
+    def test_repayment(self):
+        rid = "ATR-APPLIES-REPAYMENT"
+        self.check(rid, "applies", good_case())
+        self.check(rid, "applies", make(repayment_exemption="nonprofit_501c3"))
+        self.check(rid, "applies", make(repayment_exemption="bridge_loan", exemption_term_months=13))
+        self.check(rid, "does_not_apply", make(repayment_exemption="construction_phase", exemption_term_months=12))
+        self.check(rid, "does_not_apply", make(repayment_exemption="community_housing_development_organization",
+                                               chdo_commitment_and_home_project=True))
+        self.check(rid, "applies", make(repayment_exemption="community_housing_development_organization",
+                                        chdo_commitment_and_home_project=False))
+        self.check(rid, "unable_to_determine", make(repayment_exemption="community_housing_development_organization"))
+        self.check(rid, "unable_to_determine", make(repayment_exemption=DROP))
+        self.check(rid, "unable_to_determine", make(repayment_exemption="bridge_loan"))
+
+    def test_refinance(self):
+        rid = "ATR-APPLIES-REFINANCE"
+        claim = make(refinance=refinance_claim())
+        self.check(rid, "applies", good_case())
+        self.check(rid, "review_required", claim)
+        self.check(rid, "applies", make(claim, refinance__new_monthly_payment=2200))
+        self.check(rid, "applies", make(claim, refinance__application_date="2026-10-02"))
+        self.check(rid, "applies", make(claim, refinance__late_payments_30_days_last_6_months=1))
+        self.check(rid, "applies", make(claim, refinance__old_made_under_paragraph_c_or_e=False))
+        self.check(rid, "review_required", make(claim, refinance__old_consummation_date="2013-12-31",
+                                                refinance__old_made_under_paragraph_c_or_e=DROP))
+        self.check(rid, "unable_to_determine", make(claim, refinance__recast_date=DROP))
+        self.check(rid, "unable_to_determine", make(refinance={}))
+
+
+class AbilityTests(_Base):
+    def test_determination(self):
+        rid = "ATR-DETERMINATION"
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied", make(determination__made=False))
+        self.check(rid, "not_satisfied", make(determination__date="2026-11-17"))
+        self.check(rid, "not_satisfied", make(determination__conclusion="cannot_repay"))
+        self.check(rid, "unable_to_determine", make(determination__date=DROP))
+
+    def test_income(self):
+        rid = "ATR-CONSIDER-INCOME"
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied", make(relied_on_dwelling_value=True))
+        self.check(rid, "unable_to_determine", make(income_or_assets_considered=DROP))
+
+    def test_employment(self):
+        rid = "ATR-CONSIDER-EMPLOYMENT"
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied", make(employment_status_considered=False))
+        self.check(rid, "unable_to_determine", make(relies_on_employment_income=DROP))
+        self.check(rid, "does_not_apply", make(relies_on_employment_income=False))
+
+    def test_payment_amortizing(self):
+        rid = "ATR-PAYMENT-CALCULATION"
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied", make(payment__considered=False))
+        self.check(rid, "not_satisfied", make(payment__fully_indexed_rate=7.0))
+        self.check(rid, "not_satisfied", make(payment__fully_amortizing=False))
+        self.check(rid, "unable_to_determine", make(payment__introductory_rate=DROP))
+        self.check(rid, "unable_to_determine", make(payment__features=DROP))
+
+    def test_payment_balloon(self):
+        rid = "ATR-PAYMENT-CALCULATION"
+        balloon = make(payment={"considered": True, "features": ["balloon"], "monthly_payment": 2000,
+                                "maximum_payment_first_five_years": 2000, "maximum_payment_in_schedule": 90000})
+        self.check(rid, "satisfied", balloon)
+        self.check(rid, "not_satisfied", make(balloon, payment__monthly_payment=1999))
+        self.check(rid, "not_satisfied", make(balloon, apr=7.9))  # Higher-priced: the whole schedule counts.
+        self.check(rid, "satisfied", make(balloon, apr=7.9, payment__monthly_payment=90000))
+        self.check(rid, "unable_to_determine", make(balloon, apor=DROP))
+        self.check(rid, "unable_to_determine", make(balloon, apr=8.0, qm_designation=DROP))
+        self.check(rid, "satisfied", make(balloon, apr=8.0, qm_designation="small_creditor"))
+        self.check(rid, "satisfied", make(balloon, apr=9.0, lien_position="subordinate"))
+
+    def test_payment_interest_only_and_negative_amortization(self):
+        rid = "ATR-PAYMENT-CALCULATION"
+        payment = {**good_case()["payment"], "features": ["interest_only"], "principal_repaid": 300000,
+                   "term_repaid_months": 240, "term_remaining_at_recast_months": 240}
+        self.check(rid, "satisfied", make(payment=payment))
+        self.check(rid, "not_satisfied", make(payment={**payment, "term_repaid_months": 360}))
+        negative = {**payment, "features": ["negative_amortization"]}
+        self.check(rid, "not_satisfied", make(payment=negative, maximum_loan_amount=330000))
+        self.check(rid, "unable_to_determine", make(payment=negative))
+
+    def test_simultaneous(self):
+        rid = "ATR-SIMULTANEOUS-LOAN"
+        line = {"known": True, "type": "home_equity_line_of_credit", "payment_considered": True,
+                "mortgage_obligations_taken_into_account": True, "uses_periodic_payment_of_the_plan": True,
+                "uses_amount_drawn_at_or_before_consummation": True}
+        self.check(rid, "does_not_apply", good_case())
+        self.check(rid, "satisfied", make(simultaneous_loan=line))
+        self.check(rid, "satisfied", make(simultaneous_loan={
+            "known": True, "type": "covered_transaction", "payment_considered": True,
+            "calculated_per_paragraph_c5": True, "mortgage_obligations_taken_into_account": True}))
+        self.check(rid, "not_satisfied", make(simultaneous_loan={**line, "uses_periodic_payment_of_the_plan": False}))
+        self.check(rid, "not_satisfied", make(simultaneous_loan={"known": True, "payment_considered": False}))
+        self.check(rid, "unable_to_determine", make(simultaneous_loan={"known": True, "payment_considered": True}))
+        self.check(rid, "unable_to_determine", make(simultaneous_loan={}))
+
+    def test_mortgage_obligations(self):
+        rid = "ATR-MORTGAGE-OBLIGATIONS"
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied",
+                   make(mortgage_related_obligations=[{"kind": "hoa", "monthly_amount": 90, "included_amount": 0}]))
+        self.check(rid, "unable_to_determine", make(mortgage_related_obligations=[{"kind": "hoa", "monthly_amount": 90}]))
+        self.check(rid, "unable_to_determine", make(mortgage_related_obligations=[]))
+
+    def test_debts_considered(self):
+        rid = "ATR-CONSIDER-DEBTS"
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied", make(debts_considered=False))
+        self.check(rid, "not_satisfied", make(total_monthly_debt_obligations=400, dti__value=5))
+        self.check(rid, "unable_to_determine", make(total_monthly_debt_obligations=DROP))
+
+    def test_dti(self):
+        rid = "ATR-CONSIDER-DTI"
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "satisfied", make(dti={"measure": "residual_income", "value": 5200}))
+        self.check(rid, "not_satisfied", make(dti__value=34))
+        self.check(rid, "not_satisfied", make(dti={"measure": "none"}))
+        self.check(rid, "unable_to_determine", make(total_monthly_income=DROP))
+        self.check(rid, "unable_to_determine", make(total_monthly_income=0))
+
+    def test_credit_history(self):
+        rid = "ATR-CONSIDER-CREDIT-HISTORY"
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied", make(credit_history_considered=False))
+        self.check(rid, "unable_to_determine", make(credit_history_considered=DROP))
+
+    def test_verify_income(self):
+        rid = "ATR-VERIFY-INCOME"
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied", make(income_items=[{"id": "i", "record_type": "stated"}]))
+        self.check(rid, "not_satisfied",
+                   make(income_items=[{"id": "i", "record_type": "letter", "record_prepared_by": "consumer"}]))
+        self.check(rid, "unable_to_determine", make(income_items=[{"id": "i"}]))
+        self.check(rid, "unable_to_determine", make(income_items=DROP))
+
+    def test_verify_employment(self):
+        rid = "ATR-VERIFY-EMPLOYMENT"
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "satisfied", make(employment_verification={"method": "third_party_record",
+                                                                  "record_prepared_by": "third_party"}))
+        self.check(rid, "not_satisfied", make(employment_verification={"method": "none"}))
+        self.check(rid, "not_satisfied", make(employment_verification__creditor_prepared_record=False))
+        self.check(rid, "unable_to_determine", make(employment_verification=DROP))
+        self.check(rid, "does_not_apply", make(relies_on_employment_income=False))
+
+    def test_verify_debts(self):
+        rid = "ATR-VERIFY-DEBTS"
+        stated_only = {"id": "d2", "stated_on_application": True, "shown_on_credit_report": False, "record_type": "none"}
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "satisfied", make(debts=[stated_only]))
+        self.check(rid, "not_satisfied", make(debts=[stated_only], relies_on_credit_report=False))
+        self.check(rid, "unable_to_determine", make(debts=DROP))
+        self.check(rid, "unable_to_determine", make(debts=[{"id": "d3"}]))
+
+
+class QualifiedMortgageTests(_Base):
+    def gate(self, rid):
+        self.check(rid, "does_not_apply", make(qm_designation="none"))
+        self.check(rid, "review_required", make(qm_designation="small_creditor"))
+        self.check(rid, "unable_to_determine", make(qm_designation=DROP))
+
+    def test_payments(self):
+        rid = "ATR-QM-PAYMENTS"
+        self.gate(rid)
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied", make(balloon_payment=True))
+
+    def test_term(self):
+        rid = "ATR-QM-TERM"
+        self.gate(rid)
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied", make(loan_term_months=361))
+
+    def test_points_and_fees_tiers(self):
+        rid = "ATR-QM-POINTS-FEES"
+        self.gate(rid)
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied", make(total_points_and_fees=8851))
+        for loan, limit in ((100000, 2700), (60000, 3000), (20000, 900), (12500, 1000), (12499, 1440)):
+            total = 90000 if loan == 100000 else 18000
+            with self.subTest(loan=loan):
+                case = make(loan_amount=loan, total_loan_amount=total, total_points_and_fees=limit)
+                self.check(rid, "satisfied", case)
+                self.check(rid, "not_satisfied", make(case, total_points_and_fees=limit + 1))
+        self.check(rid, "unable_to_determine", make(consummation_date="2027-01-04"))
+
+    def test_underwriting(self):
+        rid = "ATR-QM-UNDERWRITING"
+        self.gate(rid)
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied", make(underwriting__maximum_rate_first_five_years=8.5))
+        self.check(rid, "unable_to_determine", make(underwriting=DROP))
+
+    def test_price(self):
+        rid = "ATR-QM-PRICE"
+        self.gate(rid)
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "not_satisfied", make(apr=8.65))
+        self.check(rid, "not_satisfied", make(rate_can_change_in_first_five_years=True, apr_at_maximum_rate=9.0))
+        self.check(rid, "unable_to_determine", make(rate_can_change_in_first_five_years=True))
+        small = make(loan_amount=80000, total_loan_amount=80000, total_points_and_fees=1000)
+        self.check(rid, "satisfied", make(small, apr=9.89))
+        self.check(rid, "not_satisfied", make(small, apr=9.9))
+        self.check(rid, "satisfied", make(small, apr=12.89, manufactured_home=True))
+        self.check(rid, "unable_to_determine", make(small, apr=10.4, manufactured_home=DROP))
+        self.check(rid, "not_satisfied", make(small, apr=9.9, lien_position="subordinate"))
+
+    def test_pace(self):
+        rid = "ATR-QM-PACE"
+        self.check(rid, "does_not_apply", good_case())
+        self.check(rid, "satisfied", make(pace_transaction=True, qm_designation="none"))
+        self.check(rid, "not_satisfied", make(pace_transaction=True))
+        self.check(rid, "unable_to_determine", make(pace_transaction=DROP))
+
+
+class PrepaymentTests(_Base):
+    def test_permitted(self):
+        rid = "ATR-PREPAY-PERMITTED"
+        self.check(rid, "does_not_apply", good_case())
+        self.check(rid, "satisfied", penalty_case())
+        self.check(rid, "not_satisfied", make(penalty_case(), apr_can_increase=True))
+        self.check(rid, "not_satisfied", make(penalty_case(), repayment_exemption="reverse_mortgage"))
+        self.check(rid, "not_satisfied", make(penalty_case(), credit_history_considered=True, loan_term_months=480))
+        self.check(rid, "review_required", make(penalty_case(), qm_designation="other"))
+        self.check(rid, "unable_to_determine", make(penalty_case(), higher_priced_mortgage_loan=DROP))
+
+    def test_limits(self):
+        rid = "ATR-PREPAY-LIMITS"
+        self.check(rid, "does_not_apply", good_case())
+        self.check(rid, "satisfied", penalty_case())
+        self.check(rid, "not_satisfied", penalty_case(period_months=37))
+        self.check(rid, "not_satisfied", penalty_case(max_percent_year_3=1.5))
+        self.check(rid, "unable_to_determine", make(penalty_case(), prepayment_penalty__max_percent_year_2=DROP))
+        self.check(rid, "unable_to_determine", make(prepayment_penalty={}))
+
+    def test_alternative(self):
+        rid = "ATR-PREPAY-ALTERNATIVE"
+        self.check(rid, "does_not_apply", good_case())
+        self.check(rid, "satisfied", penalty_case())
+        self.check(rid, "not_satisfied", penalty_case(alternative={"offered": False}))
+        self.check(rid, "not_satisfied", make(penalty_case(), prepayment_penalty__alternative__loan_term_months=180))
+        self.check(rid, "unable_to_determine", penalty_case(alternative={"offered": True}))
+
+
+if __name__ == "__main__":
+    unittest.main()
