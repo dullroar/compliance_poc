@@ -3,7 +3,7 @@ gist: "Read me when: you build or change the ATR evaluator, its tests, its respo
 regime: atr
 prefix: ATR
 title: Ability to repay and qualified mortgages
-revision: 1
+revision: 2
 ---
 
 # Ability to repay and qualified mortgages - regime specification
@@ -32,10 +32,14 @@ The loan origination specification has this regime under 038, AR-22 (reserved). 
 - When an `ATR-APPLIES-*` requirement gives `unable_to_determine` or `review_required`, the other requirements still run.
 - The `ATR-QM-*` requirements, except `ATR-QM-PACE`, read the fact "qualified mortgage designation". The values are `none`, `general` (paragraph (e)(2)), `small_creditor` (paragraph (e)(5), (e)(6) or (f)) and `other` (paragraph (e)(4) or (e)(7)). `none` gives `does_not_apply`. `small_creditor` and `other` give `review_required`. A designation that is not recorded gives `unable_to_determine`. Only `general` gives a test.
 - The evaluator checks the repayment ability requirements also for a loan that is a qualified mortgage. It does not give the safe harbor or the presumption of compliance.
+- When `ATR-APPLIES-PURPOSE` or `ATR-APPLIES-SCOPE` gives `unable_to_determine`, the classification is `Unable To Determine`. The compliance result is then `Non-Compliant` when a rule is `not_satisfied`, and `Unable To Determine` in all other cases.
+- A covered loan that is exempt from repayment ability and has no prepayment penalty has the compliance result `Not Applicable`.
 
 ### Pack values
 
 The regulation adjusts the dollar amounts of the qualified mortgage limits each year. The rules read these amounts from the pack values, with an effective date: the loan amount tiers and the dollar limits of points and fees, and the loan amount tiers of the rate spread. When the pack has no amount for the consummation date, the rule gives `unable_to_determine`. The percentages and the percentage points are in the quoted text.
+
+The amounts in `pack/thresholds.yaml` are demonstration values for consummation dates in 2026. They are the amounts that the pinned text prints. They are not shown to be the current amounts, because the official commentary that gives them is not pinned.
 
 ## Out of scope
 
@@ -104,7 +108,7 @@ Is the loan exempt from the repayment ability and qualified mortgage paragraphs 
 
 The rule reads the exemption type of the file and, for a temporary loan or a construction phase, the term in months.
 
-- `does_not_apply`: the loan is a reverse mortgage, a bridge loan with a term of 12 months or less, a construction phase of 12 months or less of a construction-to-permanent loan, a Housing Finance Agency program loan, a loan of a creditor of paragraph (a)(3)(v)(A), (B) or (C), or a loan of the Emergency Economic Stabilization Act program.
+- `does_not_apply`: the loan is a reverse mortgage, a bridge loan with a term of 12 months or less, a construction phase of 12 months or less of a construction-to-permanent loan, a Housing Finance Agency program loan, a loan of a creditor of paragraph (a)(3)(v)(A), (B) or (C), or a loan of the Emergency Economic Stabilization Act program. The exemption of (C) applies only when the file records that the creditor has the commitment with a participating jurisdiction and does a HOME project. A recorded "no" gives `applies`, and a fact that is not recorded gives `unable_to_determine`.
 - `applies`: the file records no exemption, or the term is more than 12 months for a bridge loan or a construction phase, or the file claims the exemption of paragraph (a)(3)(v)(D) (the evaluator does not decide it).
 - `unable_to_determine`: the exemption type is not recorded, or the term of a bridge loan or a construction phase is not recorded.
 
@@ -132,7 +136,7 @@ authority:
     quote: "A creditor designated as a Downpayment Assistance through Secondary Financing Provider, pursuant to 24 CFR 200.194(a)"
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(a)(3)(v)(C)"
-    quote: "A creditor designated as a Community Housing Development Organization provided that the creditor has entered into a commitment with a participating jurisdiction"
+    quote: "A creditor designated as a Community Housing Development Organization provided that the creditor has entered into a commitment with a participating jurisdiction and is undertaking a project under the HOME program"
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(a)(3)(vi)"
     quote: "An extension of credit made pursuant to a program authorized by sections 101 and 109 of the Emergency Economic Stabilization Act of 2008 (12 U.S.C. 5211; 5219);"
@@ -274,6 +278,7 @@ The rule reads the payment considered, the payment type of the loan (amortizing,
 - A loan with no balloon, interest-only or negative amortization feature: the rate is the greater of the fully indexed rate and the introductory rate, and the payments are monthly, fully amortizing and substantially equal.
 - A balloon loan that is not higher-priced: the payment is at least the highest payment in the first five years after the first regular payment is due.
 - A balloon loan that is higher-priced: the payment is at least the highest payment in the schedule, with the balloon payment.
+- A loan with more than one of these features meets each method that applies. The text does not say how the features combine, so this is the more restrictive reading.
 - An interest-only loan: the greater rate, and equal monthly principal and interest payments that repay the loan amount over the term that remains at recast.
 - A negative amortization loan: the greater rate, and equal monthly principal and interest payments that repay the maximum loan amount over the term that remains at recast.
 - The loan is higher-priced when the spread is 1.5 points or more for a first lien, 3.5 points or more for a first lien that has the designation `small_creditor`, and 3.5 points or more for a subordinate lien.
@@ -342,7 +347,7 @@ The rule reads the obligations that the file records for the property and the am
 
 - `satisfied`: each recorded obligation is in the amount.
 - `not_satisfied`: a recorded obligation is not in the amount.
-- `unable_to_determine`: the list of obligations or the included amounts are not recorded.
+- `unable_to_determine`: the list of obligations or the included amounts are not recorded. An empty list is not a record that there are no obligations.
 
 ```yaml
 basis: regulatory
@@ -361,7 +366,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Did the creditor consider the current debt obligations, alimony and child support?
 
-- `satisfied`: the file records that the creditor considered them, and each debt of the application is in the total.
+- `satisfied`: the file records that the creditor considered them, and each debt of the application is in the total. An empty list of debts is a record that the consumer has no debts.
 - `not_satisfied`: the creditor did not consider them, or a debt of the application is not in the total.
 - `unable_to_determine`: the consideration, the debts of the application or the total is not recorded.
 
@@ -428,9 +433,9 @@ Did the creditor verify the income or assets that it relied on with third-party 
 
 The rule reads each income or asset item that the creditor relied on and its record: the record type and who prepared it.
 
-- `satisfied`: each item has a third-party record. A record of the consumer, such as a stated income, is not a third-party record.
+- `satisfied`: each item has a third-party record. A statement of the consumer, such as a stated income, is not a third-party record. A copy of a filed tax return is one, and so is a record that the creditor keeps for an account of the consumer that the creditor holds. For income of a consumer who is an employee of the creditor or the broker, an employee record of that employer is one.
 - `not_satisfied`: an item has no third-party record.
-- `unable_to_determine`: the items or their records are not recorded.
+- `unable_to_determine`: the items or their records are not recorded. An empty list of items is not a record of a verification.
 
 ```yaml
 basis: regulatory
@@ -442,6 +447,15 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(b)(13)(i)"
     quote: "A document or other record prepared or reviewed by an appropriate person other than the consumer, the creditor, or the mortgage broker, as defined in § 1026.36(a)(2), or an agent of the creditor or mortgage broker;"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(b)(13)(ii)"
+    quote: "A copy of a tax return filed with the Internal Revenue Service or a State taxing authority;"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(b)(13)(iii)"
+    quote: "A record the creditor maintains for an account of the consumer held by the creditor; or"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(b)(13)(iv)"
+    quote: "If the consumer is an employee of the creditor or the mortgage broker, a document or other record maintained by the creditor or mortgage broker regarding the consumer's employment status or employment income."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -450,7 +464,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 When the creditor relies on employment income, did it verify the employment status?
 
 - `does_not_apply`: the creditor does not rely on employment income.
-- `satisfied`: the file has a third-party record of the status, or an oral verification with a record that the creditor prepared.
+- `satisfied`: the file has a third-party record of the status, or an oral verification with a record that the creditor prepared. For a consumer who is an employee of the creditor or the broker, an employee record of that employer is a third-party record.
 - `not_satisfied`: the status was not verified, or an oral verification has no prepared record.
 - `unable_to_determine`: the reliance or the verification is not recorded.
 
@@ -464,6 +478,9 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(c)(3)(ii)"
     quote: "a creditor may verify a consumer's employment status orally if the creditor prepares a record of the information obtained orally; and"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(b)(13)(iv)"
+    quote: "If the consumer is an employee of the creditor or the mortgage broker, a document or other record maintained by the creditor or mortgage broker regarding the consumer's employment status or employment income."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -473,7 +490,7 @@ Did the creditor verify the debt obligations, alimony and child support with rea
 
 The rule reads each obligation, its record, whether a credit report shows it and whether the application states it.
 
-- `satisfied`: each obligation has a third-party record, or the creditor relies on a credit report and the application states an obligation that the report does not show. The creditor need not verify that obligation again.
+- `satisfied`: each obligation has a third-party record, or the creditor relies on a credit report and the application states an obligation that the report does not show. The creditor need not verify that obligation again. A filed tax return and a record that the creditor keeps for an account of the consumer are third-party records.
 - `not_satisfied`: another obligation has no third-party record.
 - `unable_to_determine`: the obligations or their records are not recorded.
 
@@ -487,6 +504,12 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(c)(3)(iii)"
     quote: "if a creditor relies on a consumer's credit report to verify a consumer's current debt obligations and a consumer's application states a current debt obligation not shown in the consumer's credit report, the creditor need not independently verify such an obligation."
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(b)(13)(ii)"
+    quote: "A copy of a tax return filed with the Internal Revenue Service or a State taxing authority;"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(b)(13)(iii)"
+    quote: "A record the creditor maintains for an account of the consumer held by the creditor; or"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 

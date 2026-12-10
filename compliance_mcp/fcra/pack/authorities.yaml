@@ -1,6 +1,6 @@
 # Generated from specs/regimes/fcra.md by scripts/check_regime_spec.py --export fcra. Do not edit.
 regime: fcra
-spec_revision: 1
+spec_revision: 2
 rules:
   FCRA-COVERAGE-ADVERSE-ACTION:
     basis: regulatory
@@ -114,6 +114,20 @@ rules:
       source_sha256: 61560bcd0bb5535728372638d269212409f74509164979e4bd4b56e761d5ef1f
       issue_date: '2026-12-07'
       quote: Uses the consumer report for the purpose of making a firm offer of credit to the consumer.
+    - id: ecfr-12-cfr-1022-74-2026-12-07:c93f41ea
+      source: ecfr-12-cfr-1022-74-2026-12-07
+      cite: 12 CFR 1022.74(d)(1)(ii)
+      source_sha256: 61560bcd0bb5535728372638d269212409f74509164979e4bd4b56e761d5ef1f
+      issue_date: '2026-12-07'
+      quote: 'The person provides to each consumer described in paragraph (d)(1)(i) of this section a
+        notice that contains the following:'
+    - id: ecfr-12-cfr-1022-74-2026-12-07:db4e2869
+      source: ecfr-12-cfr-1022-74-2026-12-07
+      cite: 12 CFR 1022.74(e)(1)(ii)
+      source_sha256: 61560bcd0bb5535728372638d269212409f74509164979e4bd4b56e761d5ef1f
+      issue_date: '2026-12-07'
+      quote: 'The person provides to each consumer described in paragraph (e)(1)(i) of this section a
+        notice that contains the following:'
   FCRA-RBP-CUTOFF-RECALCULATION:
     basis: regulatory
     mark: V

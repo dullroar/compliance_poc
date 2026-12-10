@@ -162,65 +162,67 @@ Status: deferred
 ## MLA-STATUS-SAFE-HARBOR: date of the check for a firm offer
 
 Kind: unclear
-Status: open
+Status: deferred
 
+- Decision needed: counsel must say how near to the offer date the check can be.
 - Text: 232.5(b)(3)(iii) permits the determination at the time the creditor "develops or processes" a firm offer. It gives no number of days for the check before the offer.
 - Code: the check is in time only when its date is the date of the firm offer. The 60 days run from that date.
-- Specification: gives the 60-day response limit. It does not say how near the check must be to the offer.
+- Specification: `MLA-STATUS-SAFE-HARBOR` now states this reading.
 
 ## MLA-STATUS-SAFE-HARBOR: reliance and more than one borrower
 
 Kind: unclear
-Status: open
+Status: applied
 
-- Text: 232.5(b) speaks of one consumer.
+- Text: 232.5(b) speaks of one consumer, so each borrower has a separate determination.
 - Code: the lender does not rely on a "not covered" determination when the result of the check is `covered` or `inconclusive`, or when the case records no check and no result. A result that is not recorded is `unable_to_determine`. For more than one borrower, `review_required` wins, then `unable_to_determine`, then `satisfied`.
-- Specification: does not say how the case shows reliance or how to join the borrowers.
+- Specification: `MLA-STATUS-SAFE-HARBOR` now states reliance and the order.
 
 ## MLA-COVERAGE-BORROWER: the check and the recorded status disagree
 
 Kind: unclear
-Status: open
+Status: applied
 
-- Text: 232.5(b)(3) makes a safe harbor determination conclusive.
+- Text: 232.5(b)(1) and (3) make a safe harbor determination conclusive, covered or not.
 - Code: a conclusive result `covered` gives `applies`, also when the recorded facts say that the borrower is not covered. A result `covered` that is not conclusive, against such facts, gives `unable_to_determine` with the missing fact `borrowers.conclusive_status_determination`.
-- Specification: names the effect of a conclusive "not covered" only.
+- Specification: `MLA-COVERAGE-BORROWER` now states both and cites 232.5(b)(1).
 
 ## MLA-STATUS-NO-LOOKBACK: a failure on a loan that the regime does not cover
 
-Kind: unclear
-Status: open
+Kind: contradiction
+Status: deferred
 
-- Text: 232.5(b)(2)(i)(B) forbids the lookback for any consumer who entered into a credit transaction.
+- Decision needed: counsel must say if 232.2(a)(1) removes the lookback ban for a consumer who was not covered.
+- Text: 232.5(b)(2)(i)(B) forbids the lookback for any consumer who entered into a credit transaction. 232.2(a)(1) says that nothing in the part applies to a consumer who is not a covered borrower.
 - Code: when a borrower is not covered and a status rule is `not_satisfied`, the compliance result is `Non-Compliant`, not `Not Applicable`. This is the more restrictive reading.
-- Specification: gives the status rules also for a borrower who is not covered. It does not name the compliance result of that case.
+- Specification: "Order of the rules" now states this reading.
 
 ## MLA-DISCLOSURE-TOLL-FREE-NUMBER: no number and no oral information in person
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 232.6(d)(2)(iii) applies "if applicable" to a toll-free number.
 - Code: when the case records that the lender uses no number and records the in-person fact as false, the outcome is `does_not_apply`. MLA-DISCLOSURE-ORAL gives `not_satisfied` for that loan. When the in-person fact is not recorded, the outcome is `unable_to_determine`.
-- Specification: `does_not_apply` names only the case with oral information in person.
+- Specification: `MLA-DISCLOSURE-TOLL-FREE-NUMBER` now says that the condition is not met when the lender uses no number.
 
 ## MLA-PROHIBIT-ACCOUNT-ACCESS: other law not recorded
 
-Kind: unclear
-Status: open
+Kind: error
+Status: applied
 
-- Text: 232.8(e) permits the three uses "unless otherwise prohibited by law".
-- Code: `review_required` only when the case records that other law prohibits the use or may prohibit it. When the case records nothing about other law, a permitted use with a MAPR within the limit is `satisfied`.
-- Specification: says the same. Open question: must the case record the check of other law? A fact that is not recorded is otherwise never compliance.
+- Text: 232.8(e) permits the three uses only when other law does not prohibit them.
+- Code: before, a use with nothing recorded about other law was `satisfied`. Now it is `unable_to_determine`. A fact that is not recorded is never compliance.
+- Specification: `MLA-PROHIBIT-ACCOUNT-ACCESS` now requires the record.
 
 ## MLA-RATE-CAP: the type of credit is not recorded
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 232.4(b) has one limit for closed-end credit and for each billing cycle of open-end credit.
 - Code: a MAPR greater than the limit is `not_satisfied`. When the type of credit is not recorded and no MAPR is greater, the outcome is `unable_to_determine`.
-- Specification: names `unable_to_determine` only for a MAPR that is not recorded.
+- Specification: `MLA-RATE-CAP` now states this case.
 
 ## Interpretations of the Department of Defense
 
@@ -230,3 +232,13 @@ Status: deferred
 - Text: the pinned files hold the regulation and the statute only. They hold no interpretive rule of the Department.
 - Code: the evaluator follows the specification.
 - Specification: no requirement from an interpretation. A reviewer must check the interpretive rules before a rule reads a case such as purchase credit with other money.
+
+## Citations in code-written wording with no authority
+
+Kind: unclear
+Status: deferred
+
+- Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
+- Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
+- Code: the code-written wording cites: 32 CFR 232.3(g) (`MLA-COVERAGE-BORROWER`); 232.3(f)(2) (`MLA-COVERAGE-EXCEPTION`); 232.6(d)(2) (`MLA-DISCLOSURE-ORAL`); 232.4(c) and (d) (`MLA-MAPR-CHARGES`); 232.5(b) (`MLA-STATUS-SAFE-HARBOR`).
+- Specification: no change.

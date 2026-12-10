@@ -180,3 +180,13 @@ Kind: gap
 Status: deferred
 
 The step names the IDs AR-16, DL-26, N-06 and N-07 of the loan origination specification for this regime. No file in this repository says which rule each ID is. The specification does not have a `los` field, because a guess can give a wrong pointer. A person with that specification can add the IDs.
+
+## Citations in code-written wording with no authority
+
+Kind: unclear
+Status: deferred
+
+- Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
+- Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
+- Code: the code-written wording cites: 614.4935(c) (`FZD-ESCROW`); 614.4930(c)(4)(i), (iii) and (iv) (`FZD-INSURANCE`).
+- Specification: no change.

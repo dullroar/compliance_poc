@@ -51,6 +51,7 @@
       "additionalProperties": false,
       "properties": {
         "temporary_financing": {"type": "boolean"},
+        "construction_of_1_to_4_family_residential": {"type": "boolean"},
         "bridge_or_swing_loan": {"type": "boolean"},
         "convertible_to_permanent_by_same_lender": {"type": "boolean"},
         "finances_transfer_to_first_user": {"type": "boolean"},

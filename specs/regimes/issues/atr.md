@@ -18,8 +18,9 @@ Status: deferred
 ## Annual dollar amounts have no pinned source and no policy source
 
 Kind: gap
-Status: open
+Status: deferred
 
+- Decision needed: the institution (compliance) must give the current annual amounts from the official commentary, or the commentary must be pinned. A requirement with the mark S cannot hold them: each requirement has a rule ID, and a regulatory requirement cannot cite a policy file. The specification now states the demonstration values in "Pack values".
 - Text: 12 CFR 1026.43(e)(3)(ii) and (e)(2)(vi) say that the dollar amounts change on January 1 and refer to the official commentary for the current amounts. The commentary is not pinned. The amounts that the pinned text prints are not shown to be the current amounts.
 - Code: `pack/thresholds.yaml` holds demonstration values for consummation dates in 2026. They are the amounts that the pinned text prints, and the file says that they are not shown to be current. The manifest lists the file as an `institution_policy` source. The file also holds made-up tolerances for the agreement of the value of `ATR-CONSIDER-DTI` with the totals (0.05 points, 0.50 dollars).
 - Specification: `ATR-QM-POINTS-FEES` and `ATR-QM-PRICE` read the amounts from pack values with an effective date. The evaluator step adds the values. When it makes values up for the demonstration, it states that in the pack file. A later specification step adds a requirement with the mark S that cites the pack file.
@@ -135,47 +136,49 @@ Status: deferred
 ## ATR-APPLIES-REPAYMENT condition of paragraph (a)(3)(v)(C)
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: paragraph (a)(3)(v)(C) names a Community Housing Development Organization "provided that" it has a commitment with a participating jurisdiction and does a HOME project.
 - Code: this exemption type gives `does_not_apply` only when the case records the commitment and the project. A recorded "no" gives `applies`. A missing fact gives `unable_to_determine`.
-- Specification: it names the creditor of (v)(C) and does not name this fact.
+- Specification: `ATR-APPLIES-REPAYMENT` now states the two conditions, and its quote holds both.
 
 ## Third-party records of the creditor
 
-Kind: unclear
-Status: open
+Kind: error
+Status: applied
 
-- Text: 12 CFR 1026.43(b)(13)(iii) and (iv) also count some records that the creditor or the broker keeps (an account of the consumer, an employee record).
-- Code: `ATR-VERIFY-INCOME`, `ATR-VERIFY-EMPLOYMENT` and `ATR-VERIFY-DEBTS` accept only a record that a third party prepared or reviewed. A record of the creditor does not count.
-- Specification: it cites only paragraph (b)(13)(i).
+- Text: 12 CFR 1026.43(b)(13)(ii) to (iv) also count a filed tax return, a record of an account of the consumer that the creditor holds, and an employee record of a consumer who works for the creditor or the broker.
+- Code: before, the three `ATR-VERIFY-*` rules accepted only a record that a third party prepared or reviewed. Now they accept the record types `filed_tax_return`, `creditor_account_record` and, for employment status and income, `creditor_employee_record`.
+- Specification: the three `ATR-VERIFY-*` requirements now state these records and cite their paragraphs.
 
 ## Empty lists
 
 Kind: unclear
-Status: open
+Status: deferred
 
+- Decision needed: the institution must say how a file records that there is no mortgage-related obligation.
 - Text: paragraphs (c)(2)(v) and (c)(4) do not say what an empty list means.
 - Code: an empty list of mortgage-related obligations or of income items gives `unable_to_determine`. An empty list of debts is a record that the consumer has no debts.
-- Specification: silent.
+- Specification: now states this reading for the three lists.
 
 ## Overall result when coverage is not known
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: not a question of the regulation text.
 - Code: when `ATR-APPLIES-PURPOSE` or `ATR-APPLIES-SCOPE` gives `unable_to_determine`, the classification is `Unable To Determine`. The compliance result is `Non-Compliant` when a rule is `not_satisfied`, and `Unable To Determine` otherwise. A covered loan that is exempt from repayment ability and has no prepayment penalty gives `Not Applicable`.
-- Specification: silent.
+- Specification: "How the requirements work together" now states these results.
 
 ## ATR-PAYMENT-CALCULATION with more than one feature
 
 Kind: unclear
-Status: open
+Status: deferred
 
+- Decision needed: counsel must say how the methods combine for a loan with two or more features.
 - Text: paragraph (c)(5)(ii) gives one method for each of the balloon, interest-only and negative amortization features. It does not say how two features combine.
 - Code: the case lists each feature, and the payment must meet each applicable method.
-- Specification: silent.
+- Specification: `ATR-PAYMENT-CALCULATION` now states this reading.
 
 ## Record retention
 
@@ -185,3 +188,13 @@ Status: deferred
 - Text: the pinned sections give no duty to keep records of the determination.
 - Code: none.
 - Specification: no requirement. The pack would need the text of the record retention section of Regulation Z.
+
+## Citations in code-written wording with no authority
+
+Kind: unclear
+Status: deferred
+
+- Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
+- Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
+- Code: rule messages, missing-fact and validation reasons or scope notes cite: 1026.3(a) (`ATR-APPLIES-PURPOSE`); 1026.43(d) (`ATR-APPLIES-REFINANCE`); 1026.43(a)(3) (`ATR-APPLIES-REPAYMENT`); 1026.43(c)(7) (`ATR-CONSIDER-DTI`); 1026.43(c)(5) (`ATR-PAYMENT-CALCULATION`); 1026.43(g)(2) (`ATR-PREPAY-LIMITS`); 1026.43(e)(3) (`ATR-QM-POINTS-FEES`); 1026.43(c)(2)(iv) and (c)(6) (`ATR-SIMULTANEOUS-LOAN`).
+- Specification: no change.

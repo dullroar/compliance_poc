@@ -19,7 +19,7 @@ rules:
   - match: MLA-COVERAGE-BORROWER
     kind: G
     basis: regulation
-    cite: 32 CFR 232.3(g)(1); 32 CFR 232.3(g)(2); 32 CFR 232.3(g)(3); 32 CFR 232.2(a)(1); 32 CFR 232.3(f)(2)(v)
+    cite: 32 CFR 232.5(b)(1); 32 CFR 232.3(g)(1); 32 CFR 232.3(g)(2); 32 CFR 232.3(g)(3); 32 CFR 232.2(a)(1); 32 CFR 232.3(f)(2)(v)
     requirement: A covered borrower is a covered member or a dependent of one at the time the borrower becomes obligated.
     action: Record the status of each borrower on the obligation date and the status check.
     who: loan officer
@@ -507,6 +507,11 @@ fields:
     route: refer
     label: the access method type
     why: Loan operations must record the type of each access method.
+  - match: account_access.other_law_prohibits
+    rule: MLA-PROHIBIT-ACCOUNT-ACCESS
+    route: refer
+    label: the check of other law
+    why: Loan operations must record whether other law prohibits the use of each access method.
   - match: account_access.funds_deposited_after_credit
     rule: MLA-PROHIBIT-ACCOUNT-ACCESS
     route: refer

@@ -223,3 +223,13 @@ Status: deferred
 - The step names the loan origination IDs AR-05, DL-15, DL-16 and DL-17. This repository does not hold the text of those IDs.
 - Code: not applicable.
 - Specification: no requirement has a `los` field, because the step could not confirm that a rule is the same.
+
+## Citations in code-written wording with no authority
+
+Kind: unclear
+Status: deferred
+
+- Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
+- Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
+- Code: rule messages and missing-fact reasons cite: 1026.35(c)(4) (second appraisal rule); 1026.35(c)(5) (appraisal disclosure rule); 1026.35(c)(6) (appraisal copy rule).
+- Specification: no change.

@@ -3,7 +3,7 @@ gist: "Read me when: you change the RESPA evaluator, its tests, its response tem
 regime: respa
 prefix: RESPA
 title: Real Estate Settlement Procedures Act (Regulation X), origination
-revision: 1
+revision: 2
 ---
 
 # Real Estate Settlement Procedures Act (Regulation X), origination - regime specification
@@ -30,7 +30,7 @@ The loan origination specification has this regime under AR-20 (reserved). It is
 
 ### How the requirements work together
 
-- The coverage rules are RESPA-COVERAGE-SECURITY, RESPA-COVERAGE-LENDER, RESPA-COVERAGE-STATE and the three RESPA-EXEMPT rules. In each of them, `applies` means that the rule does not remove the loan from the regime. `does_not_apply` means that the loan is outside the regime.
+- The coverage rules are RESPA-COVERAGE-SECURITY, RESPA-COVERAGE-LENDER, RESPA-COVERAGE-STATE and the four RESPA-EXEMPT rules. In each of them, `applies` means that the rule does not remove the loan from the regime. `does_not_apply` means that the loan is outside the regime.
 - When one coverage rule is `does_not_apply`, the evaluator gives the coverage rules only.
 - When a coverage rule is `unable_to_determine` and no coverage rule is `does_not_apply`, the evaluator gives all other rules that the facts reach.
 - The affiliated business arrangement rules are `does_not_apply` when the file records that there is no referral to an affiliated provider.
@@ -53,7 +53,7 @@ The loan origination specification has this regime under AR-20 (reserved). It is
 Does a lien on residential real property with a home secure the loan? The rule reads the lien, the kind of property and the structure that is on the property or that the loan proceeds will construct or place.
 
 - `applies`: a first or subordinate lien on residential real property secures the loan, and a structure for one to four families or a manufactured home is on the property or will be there after settlement with the loan proceeds. An installment sales contract, land contract or contract for deed on such property also `applies` when a maker of mortgage loans of the definition funds it in whole or in part.
-- `does_not_apply`: the file records that no such lien secures the loan and that it is no such contract, or that no such structure and no manufactured home is or will be on the property.
+- `does_not_apply`: the file records that no such lien secures the loan, and that it is no such contract or that no maker of mortgage loans funds the contract, or that no such structure and no manufactured home is or will be on the property.
 - `unable_to_determine`: one of these facts is not recorded and no recorded fact removes the loan.
 
 ```yaml
@@ -155,8 +155,10 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 Is the loan temporary financing? The rule reads whether the loan is temporary or a bridge loan, whether it can become permanent financing of the same lender, whether it finances the transfer of title to the first user, whether the lender gave a commitment for permanent financing, the term, and whether the borrower is a bona fide builder.
 
 - `applies`: the loan is not temporary financing and not a bridge loan. A construction loan also `applies` when it can become permanent financing of the same lender, finances the transfer of title to the first user, has a commitment for permanent financing, or has a term of two years or more and the borrower is not a bona fide builder.
-- `does_not_apply`: the loan is a bridge or swing loan, or it is temporary financing and the file records that none of the conditions in `applies` exists.
+- `does_not_apply`: the loan is a bridge or swing loan, or it is temporary financing and the file records that none of the conditions in `applies` exists. It is also `does_not_apply` when the file records that a temporary loan does not finance construction of 1- to 4-family residential property and that the lender gave no commitment for permanent financing.
 - `unable_to_determine`: the file does not record whether the loan is temporary, or it is temporary, no condition is recorded as true, and one condition or more is not recorded.
+
+The conditions on conversion, transfer of title and term are for construction loans. A temporary loan that the file does not record as another kind of loan gets them. This is the more restrictive reading.
 
 ```yaml
 basis: regulatory
@@ -182,7 +184,7 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 Is the loan secured by vacant or unimproved property with no home to follow? The rule reads whether the property is vacant, whether the loan proceeds will construct or place a structure or a manufactured home on it, the planned time, and whether the lien is on that property.
 
 - `applies`: the property is not vacant, or the loan proceeds will construct or place a structure or a manufactured home on it within two years of settlement. It also `applies` when the loan is for such a structure or home and the lien is on that property, with any planned time.
-- `does_not_apply`: the property is vacant and the file records that the loan proceeds will construct or place no structure and no manufactured home on it.
+- `does_not_apply`: the property is vacant and the file records that the loan proceeds will construct or place no structure and no manufactured home on it. It is also `does_not_apply` when the home comes more than two years after settlement and the file records no lien on that property.
 - `unable_to_determine`: the facts that decide this are not recorded.
 
 ```yaml
@@ -256,7 +258,7 @@ Is each settlement charge, and each split of a charge, for a service that was pe
 
 - `satisfied`: each recorded charge and split has a performed service and no charge is a duplicate.
 - `not_satisfied`: a charge or split has no or nominal service, is a duplicate, or pays for an added service that is not actual, necessary and distinct.
-- `unable_to_determine`: the charges are not recorded, or the service of one charge or split is not recorded.
+- `unable_to_determine`: the charges are not recorded, or the service of one charge or split, or whether it is a duplicate, is not recorded. An empty list of charges records that there is no charge.
 
 ```yaml
 basis: regulatory
@@ -490,6 +492,8 @@ Is the monthly escrow payment that the loan sets within the limit? The rule read
 - `not_satisfied`: the monthly payment is more than one-twelfth, and the file records no such amount for the whole excess.
 - `unable_to_determine`: the monthly payment or the annual payments are not recorded.
 
+The text states no allowance for rounding. A payment that is more than one-twelfth by less than one cent is more than one-twelfth.
+
 ```yaml
 basis: regulatory
 mark: V
@@ -576,6 +580,8 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 Did the applicant get the list of homeownership counseling organizations in time? The rule reads the date of the application, the date of the list, the date of a denial or withdrawal, the review date, whether the loan is a reverse mortgage, a timeshare loan or a home equity line of credit, and who provided the list. A mortgage broker or dealer can provide the list.
 
 The last day is the third business day after the lender, broker or dealer received the application or information sufficient to complete it. The business days are those of the business entity. The case records the last day.
+
+The text names the lender, a mortgage broker and a dealer. A list that another person provided counts as no list. A list with no recorded provider is not a pass. An exemption that is not recorded does not remove a recorded late list.
 
 - `does_not_apply`: the loan is a reverse mortgage or is secured by a timeshare, or the lender denied the application or the applicant withdrew it before the end of the last day.
 - `satisfied`: the list was provided on or before the last day.

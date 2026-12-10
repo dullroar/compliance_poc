@@ -99,65 +99,66 @@ Status: deferred
 ## Coverage rules: three or four RESPA-EXEMPT rules
 
 Kind: contradiction
-Status: open
+Status: applied
 
 - Text: 12 CFR 1024.5(b) lists each of the four tests as an exemption.
 - Code: the evaluator uses all four RESPA-EXEMPT rules as coverage rules. One `does_not_apply` removes the loan from the regime.
-- Specification: "How the requirements work together" names "the three RESPA-EXEMPT rules". The file has four. A later revision must say four.
+- Specification: "How the requirements work together" now says four.
 
 ## RESPA-COVERAGE-SECURITY: a contract that is not funded by a maker of mortgage loans
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: paragraph (2) of the definition covers an installment sales contract, land contract or contract for deed only if a maker of mortgage loans funds it in whole or in part.
 - Code: with no lien, a contract that the file records as not funded in that way gives `does_not_apply`.
-- Specification: `does_not_apply` needs a record that "it is no such contract". It does not say if "such" includes the funding.
+- Specification: `RESPA-COVERAGE-SECURITY` now names the funding in `does_not_apply`.
 
 ## RESPA-EXEMPT-TEMPORARY-FINANCING: conditions and the bridge loan fact
 
-Kind: unclear
-Status: open
+Kind: error
+Status: applied
 
-- Text: 1024.5(b)(3) states the permanent financing, transfer of title and term conditions for construction loans.
-- Code: the evaluator reads the conditions for each temporary loan. It has no construction loan fact. This covers more loans. A loan that the file records as not temporary `applies` when the bridge loan fact is not recorded.
-- Specification: it does not say if a temporary loan that is not a construction loan can be covered by these conditions.
+- Text: 1024.5(b)(3) states the permanent financing, transfer of title and term conditions for construction loans. The sentence on a commitment for permanent financing names no loan kind.
+- Code: before, the evaluator read the conditions for each temporary loan. Now a new fact `temporary.construction_of_1_to_4_family_residential` recorded as false leaves only the commitment condition. A loan that the file records as not temporary `applies` when the bridge loan fact is not recorded.
+- Specification: `RESPA-EXEMPT-TEMPORARY-FINANCING` now states this.
 
 ## RESPA-EXEMPT-VACANT-LAND: a home after two years with no lien on that property
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 1024.5(b)(4) exempts a loan on vacant property unless the structure or home is there within two years.
 - Code: a home after two years, with a record of no lien on that property, gives `does_not_apply`.
-- Specification: the `does_not_apply` line names only the case with no structure and no home.
+- Specification: the `does_not_apply` line of `RESPA-EXEMPT-VACANT-LAND` now names this case.
 
 ## RESPA-UNEARNED-FEE: a duplicate that is not recorded
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 1024.14(c) says that duplicative fees are unearned fees.
 - Code: a charge or split with no duplicate fact gives `unable_to_determine`. An empty list of charges records that there is no charge.
-- Specification: `unable_to_determine` names only the charges and the service.
+- Specification: `RESPA-UNEARNED-FEE` now states both.
 
 ## RESPA-COUNSELING-LIST-TIMING: a list from another person
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 1024.20(a)(1) and (a)(3) name the lender, a mortgage broker and a dealer.
 - Code: a list that another person provided counts as no list. A list with no recorded provider is not a pass. An exemption that is not recorded does not remove a recorded late list.
-- Specification: the rule reads who provided the list, but no outcome line says what another person gives.
+- Specification: `RESPA-COUNSELING-LIST-TIMING` now states these three points.
 
 ## RESPA-ESCROW-MONTHLY-PAYMENT: rounding
 
 Kind: unclear
-Status: open
+Status: deferred
 
+- Decision needed: counsel and the loan system vendor must say if a payment can be rounded up to the next cent.
 - Text: 1024.17(c)(1)(ii) permits one-twelfth. It states no rounding allowance.
 - Code: a payment that is more than the exact one-twelfth by less than one cent is not `satisfied`.
-- Specification: it does not name rounding.
+- Specification: `RESPA-ESCROW-MONTHLY-PAYMENT` now states this reading.
 
 ## Section 8: duties that a loan file cannot show
 
@@ -167,3 +168,13 @@ Status: deferred
 - Text: 1024.14(d) and (f) define thing of value and referral. 1024.14(g)(1)(vi) permits promotional activities that are not conditioned on referrals. 1024.15(c) defines control and affiliate relationship, with a 20 percent test. 1024.14(a) and (i) and 1024.15(a) and (e) state no duty.
 - Code: the evaluator follows the specification.
 - Specification: the case records whether a referral is to an affiliated provider and whether a payment is of a permitted kind. The evaluator does not apply the control test. Open question: how does the institution find its affiliated providers and its marketing agreements, so that the file records them?
+
+## Citations in code-written wording with no authority
+
+Kind: unclear
+Status: deferred
+
+- Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
+- Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
+- Code: the code-written wording cites: 12 CFR 1024.20(a) (`RESPA-COUNSELING-LIST-TIMING`); 1024.17(c) (`RESPA-ESCROW-CUSHION`); section 1024.14 (the record retention rule).
+- Specification: no change.

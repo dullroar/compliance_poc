@@ -186,3 +186,13 @@ Status: deferred
 
 - The step names the loan origination IDs AR-03, AR-04, DL-01 and N-08. This repository does not hold the text of those IDs.
 - The specification does not have a `los` field, because a guess can give a wrong pointer. A person with that specification can add the IDs.
+
+## Citations in code-written wording with no authority
+
+Kind: unclear
+Status: deferred
+
+- Decision needed: the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
+- Text: the record of the rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
+- Code: the code-written wording of `TRID-TOLERANCE` cites 1026.19(e)(3) and (e)(3)(ii).
+- Specification: no change.

@@ -88,7 +88,8 @@ class HVCREReclassificationTests(unittest.TestCase):
                 self.assertEqual(outcomes(r)["HVCRE-RECLASSIFIED"], "unable_to_determine")
                 self.assertEqual(verdict(r), ("HVCRE", "Review Required"))
         self.assertIn("development_substantially_complete", missing_fields(self.reclassified(completed=None)))
-        self.assertEqual(verdict(self.reclassified(completed=None, primarily_finances_adc=False)), ("Potential HVCRE", "Review Required"))
+        # A facility that does not meet the definition is not an HVCRE exposure, so no reclassification can change that.
+        self.assertEqual(verdict(self.reclassified(completed=None, primarily_finances_adc=False)), ("Non-HVCRE", "Determined"))
         self.assertEqual(verdict(self.reclassified(completed=None, primarily_finances_adc=None)), ("Potential HVCRE", "Review Required"))
 
     def test_an_exclusion_still_applies_when_the_reclassification_is_not_decided(self):

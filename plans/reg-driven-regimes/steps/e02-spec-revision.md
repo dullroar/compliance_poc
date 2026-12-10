@@ -1,6 +1,6 @@
 ---
 id: e02-spec-revision
-status: pending
+status: done
 depends_on: [r01-skip-in-model-mode]
 touches:
   - specs/regimes/*
@@ -11,9 +11,9 @@ touches:
 lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group all && ! grep -rl '^Status: open' specs/regimes/issues/ && python3 plans/reg-driven-regimes/tools/plan_tool.py check-install && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R1, R2, R10]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T18:15:19Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Revise the regime specifications to what was decided, and close the issue files
@@ -50,6 +50,23 @@ The specification leads the code. During the plan, code steps recorded unclear p
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Date: 2026-12-10.
+
+Gate command: `python3 plans/reg-driven-regimes/tools/plan_tool.py check-group all && ! grep -rl '^Status: open' specs/regimes/issues/ && python3 plans/reg-driven-regimes/tools/plan_tool.py check-install && python3 plans/reg-driven-regimes/tools/plan_tool.py suite`
+
+Result of each part, run one at a time:
+
+- `check-group all`: each of the 19 regimes is traced.
+- No issue entry has the status `open`.
+- `check-install`: the 3 protected files are exact copies.
+- `suite`: exit 0, 1422 tests, 8 skipped. The run took 29 minutes.
+
+Also run: `python3 scripts/check_context.py` and `python3 scripts/check_regime_spec.py --all --current`, both ok.
+
+The 35 open entries now have the status `applied` or `deferred`. The code changed in five evaluators (ATR, FCRA, HVCRE, MLA, RESPA), where the text did not agree with the code or a missing record counted as compliance.
+
+The list for the owner from the handoff of step `c01` is in the entry "Citations in code-written wording with no authority" of the issue files of atr, brr, ecoa, elig, fcra, fzd, hmda, hpml, mla, respa, trid, vmi and ybs.
 
 ## Handoff from step c01 (orchestrator, 2026-12-10)
 

@@ -176,6 +176,11 @@ def _temporary(c: _Case) -> dict[str, Any]:
     temporary = c.need("temporary.temporary_financing", unknown)
     if temporary is not True:
         return c.coverage(rid, False, unknown, message)
+    # The conditions on conversion, title and term are for construction loans. A loan that is not recorded as another
+    # kind of loan gets them too.
+    if c.get("temporary.construction_of_1_to_4_family_residential") is False:
+        commitment = c.need("temporary.permanent_financing_commitment", unknown)
+        return c.coverage(rid, commitment is False, unknown, message)
     flags = [c.need(f"temporary.{name}", unknown) for name in (
         "convertible_to_permanent_by_same_lender", "finances_transfer_to_first_user",
         "permanent_financing_commitment")]

@@ -303,6 +303,20 @@ class AbilityTests(_Base):
         self.check(rid, "unable_to_determine", make(income_items=[{"id": "i"}]))
         self.check(rid, "unable_to_determine", make(income_items=DROP))
 
+    def test_records_that_the_text_counts_as_third_party_records(self):
+        def income(kind, preparer, item="income"):
+            return make(income_items=[{"id": "i", "kind": item, "record_type": kind, "record_prepared_by": preparer}])
+
+        self.check("ATR-VERIFY-INCOME", "satisfied", income("filed_tax_return", "consumer"))
+        self.check("ATR-VERIFY-INCOME", "satisfied", income("creditor_account_record", "creditor"))
+        self.check("ATR-VERIFY-INCOME", "satisfied", income("creditor_employee_record", "creditor"))
+        self.check("ATR-VERIFY-INCOME", "not_satisfied", income("creditor_employee_record", "creditor", "asset"))
+        self.check("ATR-VERIFY-EMPLOYMENT", "satisfied", make(employment_verification={
+            "method": "third_party_record", "record_type": "creditor_employee_record", "record_prepared_by": "creditor"}))
+        debt = {"id": "d", "stated_on_application": True, "record_type": "creditor_account_record",
+                "record_prepared_by": "creditor"}
+        self.check("ATR-VERIFY-DEBTS", "satisfied", make(debts=[debt], relies_on_credit_report=False))
+
     def test_verify_employment(self):
         rid = "ATR-VERIFY-EMPLOYMENT"
         self.check(rid, "satisfied", good_case())

@@ -250,6 +250,12 @@ class TemporaryFinancingTests(_Base):
         self.check("unable_to_determine", case, temporary__term_months=DROP)
         self.check("unable_to_determine", temporary__temporary_financing=DROP)
 
+    def test_a_temporary_loan_that_is_not_a_construction_loan(self):
+        other = make(temporary={**self.TEMPORARY, "construction_of_1_to_4_family_residential": False})
+        self.check("does_not_apply", other, temporary__term_months=24)
+        self.check("applies", other, temporary__permanent_financing_commitment=True)
+        self.check("unable_to_determine", other, temporary__permanent_financing_commitment=DROP)
+
 
 class VacantLandTests(_Base):
     rule_id = "RESPA-EXEMPT-VACANT-LAND"

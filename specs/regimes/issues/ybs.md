@@ -114,3 +114,13 @@ Status: deferred
 - Text: "credit" and "services" are loans, participation interests, leases and related services under title I or II of the Act (12 CFR 614.4165(a)). The program serves YBS farmers and ranchers in the territory of the association (12 CFR 614.4165(d)).
 - Code: no fact and no rule for the title of the loan or for the territory.
 - Specification: no requirement. A classification does not show that the loan counts for the program.
+
+## Citations in code-written wording with no authority
+
+Kind: unclear
+Status: deferred
+
+- Decision needed: the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
+- Text: the record holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
+- Code: a scope note cites 12 CFR 614.4165. The `authority_source` field of `compliance_mcp/ybs/adapter.py` cites it also.
+- Specification: no change.

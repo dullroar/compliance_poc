@@ -265,12 +265,13 @@ def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
         message = ("The HVCRE definition cannot be tested from the facts supplied." if unrecorded
                    else "All parts of the HVCRE definition are met (1).")
     rules.append(rule("HVCRE-DEFINITION", definition, "regulatory", message))
-    # With a reclassification that is not decided, the other rules still run: only an exclusion can then give Non-HVCRE.
-    if not reclassification_unknown:
-        if definition == "does_not_apply":
-            return done("Non-HVCRE", "Determined", "Compliant")
-        if definition == "unable_to_determine":
-            return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
+    # Only an HVCRE exposure can be reclassified. So a facility that does not meet the definition is Non-HVCRE, also when
+    # the reclassification is not decided.
+    if definition == "does_not_apply":
+        return done("Non-HVCRE", "Determined", "Compliant")
+    # With a reclassification that is not decided, the exclusions still run.
+    if definition == "unable_to_determine" and not reclassification_unknown:
+        return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
     exclusions = _exclusions(case, t, missing, ev)
     rules.extend(exclusions)
     states = {r["outcome"] for r in exclusions}

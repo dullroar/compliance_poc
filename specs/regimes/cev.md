@@ -3,7 +3,7 @@ gist: "Read me when: you change the CEV evaluator, its tests, its response templ
 regime: cev
 prefix: CEV
 title: Collateral evaluation
-revision: 1
+revision: 2
 ---
 
 # Collateral evaluation - regime specification
@@ -30,7 +30,10 @@ Terms and order of the rules:
 - An exempt real property transaction is a transaction with real property collateral for which CEV-APPRAISAL-REQUIRED is `does_not_apply`.
 - When CEV-COVERAGE is `does_not_apply`, the evaluator gives no other rule. When it is `unable_to_determine`, the evaluator gives all other rules that the facts reach.
 - The evaluator gives each rule one time for a loan. With more than one collateral item or evaluation, the outcome is `not_satisfied` when one fails. If none fails, it is `unable_to_determine` when one is not known.
-- A rule that is about one kind of property is `does_not_apply` when the case records no collateral of that kind. It is `unable_to_determine` when the kind of an item is not recorded and no item of that kind is recorded.
+- A rule that is about one kind of property is `does_not_apply` when the case records no collateral of that kind. It is `unable_to_determine` when the kind of an item is not recorded, also when another item of that kind meets the rule. The exception for a lien that is not statutorily required is not met when an item has no recorded kind.
+- When a collateral item has no evaluation, the rules about a report or its content are `not_satisfied`, and CEV-EVALUATION-WRITTEN is `not_satisfied`. An evaluation that is not written is not a report. The rules about the person and the basis of value (CEV-EVALUATOR-QUALIFIED, CEV-MARKET-VALUE, CEV-EVALUATOR-INTEREST, CEV-DIRECTOR-ROLE, CEV-OFFICER-ROLE, CEV-FEE-APPRAISER-ENGAGEMENT) are `unable_to_determine`, because there is no recorded person or basis.
+- When it is not known whether an appraisal is required, CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED and CEV-APPRAISER-INTERSTATE are `unable_to_determine`. CEV-APPRAISER-INDEPENDENCE keeps a recorded failure as `not_satisfied`. CEV-APPRAISER-INTERSTATE is also `unable_to_determine` when the State of the property or of the credential is not recorded.
+- The dollar thresholds of the pack apply from 2010-06-24, the date of the latest amendment note of the pinned sections. For an earlier transaction date, the evaluator compares no value: a rule that needs one is `unable_to_determine`, and `transaction_date` is a missing fact.
 
 ## Out of scope
 
@@ -116,6 +119,8 @@ When the lender relies on an exception from the appraisal, does the loan file do
 - `satisfied`: the justification is in the loan file. For the business loan exception, the repayment record is there too.
 - `not_satisfied`: one of these records is recorded as absent.
 - `unable_to_determine`: CEV-APPRAISAL-REQUIRED is `unable_to_determine`, or a needed record fact is not recorded.
+
+The case can name the exception that the lender relies on. With no name, or the name of an exception that is not met, each exception that is met counts. So the business loan repayment record is then necessary when the business loan exception is met. This is the more restrictive reading.
 
 ```yaml
 basis: regulatory

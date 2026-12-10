@@ -3,7 +3,7 @@ gist: "Read me when: you change the HVCRE evaluator, its tests, its response tem
 regime: hvcre
 prefix: HVCRE
 title: High volatility commercial real estate (12 CFR 628.2)
-revision: 1
+revision: 2
 ---
 
 # High volatility commercial real estate - regime specification
@@ -16,7 +16,9 @@ The requirements are for these subjects: the date of the loan, reclassification 
 
 The only pinned regulatory source is 12 CFR 628.2, as issued on 2026-10-07. The loan-to-value limit of Appendix A, the definition of agricultural land (12 CFR 619.9025), the eligibility rule of 12 CFR 613.3000, the evaluation rule of 12 CFR 614.4260(c) and the appraisal standards of subpart F of part 614 are not pinned. A fact that depends on them is a supplied fact of the case.
 
-The classification follows from the rules. A loan before the effective date, a reclassified facility, a facility that does not meet the definition and a facility with an exclusion that applies are Non-HVCRE. A facility that meets the definition, with each exclusion `does_not_apply`, is HVCRE. If no exclusion applies and one exclusion is `unable_to_determine`, the facility is Potential HVCRE and needs review. If the definition is `unable_to_determine`, the classification is Unable To Determine.
+The classification follows from the rules. A loan before the effective date, a reclassified facility, a facility that does not meet the definition and a facility with an exclusion that applies are Non-HVCRE. A facility that meets the definition, with each exclusion `does_not_apply`, is HVCRE. If no exclusion applies and one exclusion is `unable_to_determine`, the facility is Potential HVCRE and needs review. If the definition is `unable_to_determine`, the classification is Unable To Determine. When the definition and a recorded reclassification are both not decided, the exclusions still run, and without one that applies the classification is Potential HVCRE.
+
+Only an HVCRE exposure can be reclassified (paragraph (6)). So a facility that does not meet the definition is Non-HVCRE, also when the file records a reclassification that is not decided.
 
 ## Out of scope
 
@@ -44,7 +46,7 @@ outcomes: [applies, does_not_apply]
 
 ### HVCRE-RECLASSIFIED
 
-Decide this rule only when the case says that the institution reclassified the facility as a non-HVCRE exposure. `applies` means that the development or construction is substantially complete and that the cash flow of the property is sufficient to support the debt service and expenses under the criteria for permanent financings. The facility is then Non-HVCRE. `does_not_apply` means that one of the two conditions is not met. `unable_to_determine` means that one of the two conditions is not recorded and no recorded condition fails. In the last two cases the facility is not treated as reclassified, and the evaluator decides the other rules. If the outcome is `unable_to_determine` and no exclusion applies, the facility is not classified more favorably than Potential HVCRE, and it needs review.
+Decide this rule only when the case says that the institution reclassified the facility as a non-HVCRE exposure. `applies` means that the development or construction is substantially complete and that the cash flow of the property is sufficient to support the debt service and expenses under the criteria for permanent financings. The facility is then Non-HVCRE. `does_not_apply` means that one of the two conditions is not met. `unable_to_determine` means that one of the two conditions is not recorded and no recorded condition fails. In the last two cases the facility is not treated as reclassified, and the evaluator decides the other rules. If the outcome is `unable_to_determine`, no exclusion applies and the definition is not `does_not_apply`, the facility is not classified more favorably than Potential HVCRE, and it needs review.
 
 ```yaml
 basis: regulatory
