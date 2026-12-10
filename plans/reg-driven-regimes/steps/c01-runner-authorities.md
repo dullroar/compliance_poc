@@ -92,6 +92,8 @@ Blocked on 2026-12-09. The change is complete and committed. The suite cannot pa
 - Missing permission or path: `tests/test_openai_live_parity.py` and `tests/test_openai_live_smoke.py` (not in `touches`)
 - Next verification: add the two files to `touches`, make the two changes below, and run the gate
 
+Second run, 2026-12-09, at revision `4b43ab2`: `touches` is not changed, and the suite gives the same result (895 tests, 8 failures, 2 errors). All failures are in the OpenAI live test modules, which use the two files above. The step needs a decision by the orchestrator: add the two files to `touches`.
+
 Necessary changes (test-side guards only, no budget or bound changes):
 
 1. `tests/test_openai_live_parity.py`, `expected_outbound`: add `REGULATIONS_HEADER` and the text only when `runner.DEFAULT_OPTIONS["include_regulations"]` is true. Now the guard refuses each domain request with "instructions are not the repository prompt". This causes 9 of the 10 failures.
