@@ -53,6 +53,7 @@
         {
           "id": "lee-farms-llc",
           "type": "entity",
+          "attribution_documented": true,
           "attribution": [
             {
               "subject_id": "jordan-lee",

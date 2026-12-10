@@ -1,10 +1,11 @@
 # Young, Beginning and Small farmer classification. The thresholds are institution pilot policy;
 # 12 CFR 614.4165 requires the program but does not supply them (compliance_mcp/ybs/pack/thresholds.yaml).
+# The basis and the cite of each rule entry are those of specs/regimes/ybs.md.
 rules:
   - match: YBS-PERSON-*-PRODUCER
     kind: G
-    basis: institution policy
-    cite: Institution YBS policy (12 CFR 614.4165)
+    basis: regulation
+    cite: 12 CFR 614.4165(b)(1)(i); 12 CFR 614.4165(d)
     requirement: Only an agricultural producer can be {1}.
     action: Record producer status, with the application as evidence.
     who: loan officer
@@ -12,15 +13,15 @@ rules:
   - match: YBS-PERSON-YOUNG-DOB
     kind: G
     basis: institution policy
-    cite: Institution YBS policy (12 CFR 614.4165)
+    cite: YBS pilot threshold schedule v0.1, young age limit
     requirement: Young means under the policy age limit, so the date of birth is required.
     action: Record the date of birth from the signed application or an ID.
     who: loan officer
-    refer: The date of birth of a person is not recorded.
+    refer: The age of a person cannot be calculated from a recorded date of birth.
   - match: YBS-PERSON-YOUNG-AGE
     kind: V
     basis: institution policy
-    cite: Institution YBS policy (12 CFR 614.4165)
+    cite: YBS pilot threshold schedule v0.1, young age limit
     requirement: Young means under the policy age limit.
     action: Confirm the date of birth; Young stays Not Eligible unless it changes.
     who: loan officer
@@ -28,7 +29,7 @@ rules:
   - match: YBS-PERSON-BEGINNING-EXPERIENCE
     kind: G
     basis: institution policy
-    cite: Institution YBS policy (12 CFR 614.4165)
+    cite: YBS pilot threshold schedule v0.1, beginning years limit
     requirement: Beginning means farming years within the policy limit.
     action: Record the years farmed, with the application as evidence.
     who: loan officer
@@ -36,7 +37,7 @@ rules:
   - match: YBS-PERSON-SMALL-SALES
     kind: G
     basis: institution policy
-    cite: Institution YBS policy (12 CFR 614.4165)
+    cite: YBS pilot threshold schedule v0.1, small farmer sales limit; YBS pilot threshold schedule v0.1, earlier small farmer sales limit
     requirement: Small means annual gross farm sales within the policy limit.
     action: Record annual gross farm sales, with tax records as evidence.
     who: loan officer
@@ -44,7 +45,7 @@ rules:
   - match: YBS-ENTITY-*-CONFLICT
     kind: R
     basis: institution policy
-    cite: Institution YBS policy (12 CFR 614.4165)
+    cite: YBS pilot attribution policy v0.1, conflicts
     requirement: An entity is {1} only from documented, consistent ownership and control.
     action: A reviewer resolves the conflict and records who the entity is attributed to.
     who: compliance reviewer
@@ -52,7 +53,7 @@ rules:
   - match: YBS-ENTITY-*-TRUST
     kind: R
     basis: institution policy
-    cite: Institution YBS policy (12 CFR 614.4165)
+    cite: YBS pilot attribution policy v0.1, trusts
     requirement: A trust is {1} only when its trustee and controlling person are documented.
     action: Obtain the trust document; record the trustee and controlling person.
     who: compliance reviewer
@@ -60,7 +61,7 @@ rules:
   - match: YBS-ENTITY-*-SUCCESSION
     kind: R
     basis: institution policy
-    cite: Institution YBS policy (12 CFR 614.4165)
+    cite: YBS pilot attribution policy v0.1, successors
     requirement: A successor entity is {1} only from documented attribution.
     action: Obtain the succession documents; record the attributed people.
     who: compliance reviewer
@@ -68,7 +69,7 @@ rules:
   - match: YBS-ENTITY-*-ATTRIBUTION
     kind: R
     basis: institution policy
-    cite: Institution YBS policy (12 CFR 614.4165)
+    cite: YBS pilot attribution policy v0.1, required roles and category rule; YBS pilot attribution policy v0.1, documentation
     requirement: An entity is {1} only from the people who own, control or run it.
     action: Document the entity's owners, controllers and operators.
     who: compliance reviewer
@@ -83,17 +84,17 @@ fields:
     rule: YBS-PERSON-YOUNG-DOB
     route: customer
     label: date of birth
-    why: To be classified as Young, we need the date of birth. We use it to check the age against the Farm Credit limit.
+    why: To be classified as Young, we need the date of birth. We use it to check the age against the limit that this institution sets.
   - match: years_farming
     rule: YBS-PERSON-BEGINNING-EXPERIENCE
     route: customer
     label: years of farming
-    why: To be classified as Beginning, we need the number of years farming. We use it to check the experience against the Farm Credit limit.
+    why: To be classified as Beginning, we need the number of years farming. We use it to check the experience against the limit that this institution sets.
   - match: annual_gross_ag_sales
     rule: YBS-PERSON-SMALL-SALES
     route: customer
     label: annual gross farm sales
-    why: To be classified as Small, we need the yearly gross farm sales. We use them to check the sales against the Farm Credit limit.
+    why: To be classified as Small, we need the yearly gross farm sales. We use them to check the sales against the limit that this institution sets.
   - match: attribution
     rule: YBS-ENTITY-*-ATTRIBUTION
     route: refer

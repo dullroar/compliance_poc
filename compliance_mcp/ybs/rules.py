@@ -15,7 +15,7 @@ from compliance_common.pack import (
     EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance,
 )
 
-EVALUATOR_VERSION = "0.2.0"
+EVALUATOR_VERSION = "0.3.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 YBSValidationError = EvaluatorValidationError
 
@@ -25,7 +25,7 @@ def _age_on(dob, on_date) -> int:
 
 
 def _pack() -> Pack:
-    return load_pack("ybs", PACK_DIR, ("thresholds", "entity_policy"))
+    return load_pack("ybs", PACK_DIR, ("thresholds", "entity_policy", "authorities"))
 
 
 def validate_ybs_rule_pack() -> None:
@@ -53,11 +53,15 @@ def _person_categories(
         return categories, rules
 
     dob_value = fact(subject, "date_of_birth", facts_used, missing)
-    if dob_value is None:
+    dob = None if dob_value is None else as_date(dob_value, "date_of_birth")
+    if dob is not None and dob > evaluation_date:
+        missing.append({"subject_id": subject["id"], "field": "date_of_birth", "reason": "date of birth is after the evaluation date"})
+        dob = None
+    if dob is None:
         categories["young"] = "unable_to_determine"
-        rules.append(rule("YBS-PERSON-YOUNG-DOB", "unable_to_determine", "institution_policy", "Date of birth is required for the age calculation."))
+        rules.append(rule("YBS-PERSON-YOUNG-DOB", "unable_to_determine", "institution_policy", "A usable date of birth is required for the age calculation."))
     else:
-        age = _age_on(as_date(dob_value, "date_of_birth"), evaluation_date)
+        age = _age_on(dob, evaluation_date)
         facts_used.append({"subject_id": subject["id"], "field": "calculated_age", "value": age})
         passes = comparison(age, float(threshold["young_age_limit"]), threshold["young_operator"])
         categories["young"] = "eligible" if passes else "not_eligible"
@@ -112,6 +116,8 @@ def _entity_categories(
         return attribution_review("A trust requires explicit trustee and beneficial-control attribution.", "TRUST")
     if entity_kind in {"successor", "reorganization"} and subject.get("attribution_documented") is not True:
         return attribution_review("A successor or reorganization requires documented attribution.", "SUCCESSION")
+    if subject.get("attribution_documented") is not True:
+        return attribution_review("Attribution documentation is not recorded.")
 
     categories: dict[str, str] = {}
     for category in ("young", "beginning", "small"):
