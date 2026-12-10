@@ -3,6 +3,11 @@ id: d90-register
 status: pending
 depends_on: [d-atr-agent, d-respa-agent, d-mla-agent, d-fcra-agent, d-esign-agent, d-brr-agent, d-elig-agent, d-terr-agent, d-cev-agent, d-llim-agent]
 touches:
+  - tests/test_live_parity_common.py
+  - tests/test_floor_bar.py
+  - tests/test_anthropic_live_parity.py
+  - tests/test_openai_live_parity.py
+  - compliance_common/narrative.py
   - agents.yaml
   - orchestrator/launcher.py
   - orchestrator/config.py
@@ -70,7 +75,7 @@ touches:
   - prompts/cev.md
   - prompts/llim.md
 lane: none
-gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group new && python3 plans/reg-driven-regimes/tools/plan_tool.py check-registry && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
+gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group new && python3 plans/reg-driven-regimes/tools/plan_tool.py check-registry && python3 plans/reg-driven-regimes/tools/plan_tool.py suite --except test_the_default_selection_is_every_registered_domain_then_the_auditor_and_never_the_narrator
 requirements: [R6, R9]
 claimed_by: ""
 claimed_at: ""
@@ -108,6 +113,12 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Orchestrator decisions (2026-12-10, after attempt 1)
+
+1. `tests/test_batch_concurrency.py` stays as it is. It is a protected check, and the change of its count (8 to 18) is a decision of the owner. The gate of this step runs the suite without the one test that holds the count (`suite --except`). Step `e01-graph` runs it and waits for the decision of the owner.
+2. The live parity runs keep their spending limit: `RUN_REQUEST_LIMIT = 80` does not change, and no bound, request limit, reservation or price changes. The live parity runs cover the nine domain regimes that were there before this plan, then the auditor and the narrative role. Put that list in `tests/live_parity_common.py` (one named constant, with a comment: the owner can add the ten new regimes with a higher limit, about 135 requests for Anthropic and 116 for OpenAI). The counts of `tests/test_live_parity_common.py` (10 roles, 65 and 56 requests) then stay. Make `tests/test_floor_bar.py` (line 597) and the two live parity test files agree with that list. The orchestrator gives the open choice to the owner.
+3. `compliance_common/narrative.py`: repair `deterministic_narrative` so that code-written text has no number that is not a fact of the record (for example "N other rule(s)"). Code-written text must pass the grounding check of its own code. Then remove the work-around from the fakes in `touches`.
 
 ## Resume notes
 
