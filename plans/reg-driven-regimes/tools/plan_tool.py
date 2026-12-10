@@ -14,6 +14,8 @@ Run me from the repository root. No step of the plan may change this file.
   plan_tool.py check-group GROUP    GROUP is existing, new or all: each regime has a good specification and a full trace
   plan_tool.py check-registry       each regime is in agents.yaml and has a prompt and a template catalog file
   plan_tool.py suite                the full offline test suite (no live provider, LangGraph tests required)
+  plan_tool.py suite --except NAME...  the same suite without the tests whose ID ends with a NAME (orchestrator: a check
+                                    that moves to a later step; that step runs the full suite again)
   plan_tool.py verify               check-install, check-sources, check-group all, the traceability file, the registry, then suite
 """
 from __future__ import annotations
@@ -268,6 +270,27 @@ def suite() -> int:
     return run("-m", "unittest", "discover", "-s", "tests")
 
 
+SUITE_EXCEPT = """
+import sys, unittest
+names = sys.argv[1:]
+def flat(suite):
+    for item in suite:
+        yield from (flat(item) if isinstance(item, unittest.TestSuite) else [item])
+tests = list(flat(unittest.defaultTestLoader.discover("tests")))
+kept = [t for t in tests if not any(t.id().endswith(n) for n in names)]
+left_out = sorted(t.id() for t in tests if t not in kept)
+if len(left_out) != len(names):
+    sys.exit(f"--except matched {len(left_out)} tests, expected {len(names)}: {left_out}")
+print("left out (moved to a later step): " + ", ".join(left_out), file=sys.stderr)
+result = unittest.TextTestRunner().run(unittest.TestSuite(kept))
+sys.exit(0 if result.wasSuccessful() else 1)
+"""
+
+
+def suite_except(names: list[str]) -> int:
+    return run("-c", SUITE_EXCEPT, *names)
+
+
 def verify() -> int:
     steps = [check_pins, check_install, check_sources, lambda: check_group("all"),
              lambda: run("scripts/check_regime_spec.py", "--all", "--current"),
@@ -285,6 +308,8 @@ def main() -> int:
                 "check-sources": check_sources, "check-ybs-source": check_ybs_source, "check-registry": check_registry,
                 "suite": suite, "verify": verify}
     args = sys.argv[1:]
+    if len(args) >= 3 and args[:2] == ["suite", "--except"]:
+        return suite_except(args[2:])
     if len(args) == 2 and args[0] == "check-group" and args[1] in ("existing", "new", "all"):
         return check_group(args[1])
     if len(args) != 1 or args[0] not in commands:

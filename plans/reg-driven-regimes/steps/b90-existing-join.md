@@ -3,6 +3,10 @@ id: b90-existing-join
 status: pending
 depends_on: [b-ybs-code, b-hvcre-code, b-hpml-code, b-trid-code, b-vmi-code, b-ecoa-code, b-fzd-code, b-hmda-code, b-auditor-code]
 touches:
+  - tests/test_apor_intake.py
+  - tests/test_builders.py
+  - sample_ybs_case.json
+  - sample_loan.json
   - tests/response_fixtures.py
   - tests/test_response_catalog.py
   - tests/test_response_runtime.py
@@ -52,7 +56,7 @@ touches:
   - specs/regimes/issues/hmda.md
   - specs/regimes/issues/auditor.md
 lane: none
-gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group existing && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
+gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group existing && python3 plans/reg-driven-regimes/tools/plan_tool.py suite --except test_fallbacks_are_reported_and_leave_no_successful_narrative_denominator_for_those_roles test_fallbacks_are_reported_and_not_counted_as_narratives
 requirements: [R2, R3]
 claimed_by: ""
 claimed_at: ""
@@ -90,6 +94,13 @@ Each regime step ran the tests of its own regime. The shared tests (the response
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Orchestrator decisions (2026-12-09, after attempt 1)
+
+The worker of attempt 1 found six failures outside `touches`. The orchestrator decided:
+
+1. `tests/test_apor_intake.py`, `tests/test_builders.py`, `sample_ybs_case.json` and `sample_loan.json` are now in `touches`. Make the changes that the resume notes give. For `sample_loan.json`, record the TRID facts: the sample loan is a compliant demonstration loan, so the data follows the specification. Set the TRID row of `tests/test_agent_runner.py` back to "TRID Covered" and "Compliant", and remove the issue "TRID sample loan" from `specs/regimes/issues/trid.md`.
+2. The input bound of 100000 bytes is a spending control. Do not change it. The two fallback-count tests move to step `c01-runner-authorities`, which removes the other regulation text from the narrator request. This gate runs the full suite without those two tests (`suite --except`). Step `c01` runs the full suite with them.
 
 ## Resume notes
 
