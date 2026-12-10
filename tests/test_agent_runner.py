@@ -148,9 +148,9 @@ class ToolModeAndRegulationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tool_mode"):
             run_agent("ybs", loan([person()]), FakeBackend(NARRATIVE), tool_target=ybs_server, options={"tool_mode": "psychic"})
 
-    def test_the_pinned_regulation_text_is_given_to_the_model_and_its_provenance_recorded(self):
+    def test_the_pinned_regulation_text_is_given_to_the_model_when_asked_and_its_provenance_recorded(self):
         backend = self.Recorder(NARRATIVE)
-        result = run_agent("ybs", loan([person()]), backend, tool_target=ybs_server)
+        result = run_agent("ybs", loan([person()]), backend, tool_target=ybs_server, options={"include_regulations": True})
         system = backend.systems[0]
         self.assertIn("## Regulations As Given", system)
         self.assertIn("Do no outside research", system)
@@ -322,7 +322,7 @@ class FactCheckTests(unittest.TestCase):
         self.assertGreaterEqual(len(result["narrative_guard"]["violations"]), 3)
 
     def test_figures_from_the_record_the_case_and_the_regulation_pass(self):
-        ok = dict(NARRATIVE["narrative"], reasoning=GOOD_TEXT + " Case TEST-2024-001 was reviewed under 12 CFR 614.4165.")
+        ok = dict(NARRATIVE["narrative"], reasoning=GOOD_TEXT + " Case TEST-2024-001 was reviewed under the YBS pilot threshold schedule v0.1, young age limit.")
         result = self.run_with(ok)
         self.assertEqual(result["parsed"]["narrative_source"], "model")
         self.assertEqual(result["narrative_guard"]["violations"], [])

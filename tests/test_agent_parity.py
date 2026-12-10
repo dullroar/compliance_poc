@@ -372,7 +372,7 @@ class NarrativeGuardTests(unittest.TestCase):
             with self.subTest(role=key):
                 server, _, _ = parts(key)
                 payload, direct = role_input(key)
-                given = run_agent(key, payload, FakeModel(key, direct), tool_target=server)["regulations_given"]
+                given = run_agent(key, payload, FakeModel(key, direct), tool_target=server, options={"include_regulations": True})["regulations_given"]
                 off = run_agent(key, payload, FakeModel(key, direct), tool_target=server, options={"include_regulations": False})["regulations_given"]
                 self.assertEqual(off, [])
                 if key == "auditor":

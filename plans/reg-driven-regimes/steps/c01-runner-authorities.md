@@ -83,4 +83,32 @@ Step b90 ran the suite without them. The gate of this step runs the full suite w
 
 ## Resume notes
 
-(none)
+Blocked on 2026-12-09. The change is complete and committed. The suite cannot pass because two files outside `touches` expect the full regulation text in the prompt. This step makes that text off by default.
+
+- Failing command: `python3 plans/reg-driven-regimes/tools/plan_tool.py suite` with `PYTHONPATH=tests` (exit 1, 895 tests, 8 failures and 2 errors; first line: `ERROR: test_the_openai_outbound_guard_refuses_the_fixture_unless_told_to_use_it`)
+- Working revision: the commit that adds these notes
+- Observed phase: gate
+- Saved work: the commit that adds these notes
+- Missing permission or path: `tests/test_openai_live_parity.py` and `tests/test_openai_live_smoke.py` (not in `touches`)
+- Next verification: add the two files to `touches`, make the two changes below, and run the gate
+
+Necessary changes (test-side guards only, no budget or bound changes):
+
+1. `tests/test_openai_live_parity.py`, `expected_outbound`: add `REGULATIONS_HEADER` and the text only when `runner.DEFAULT_OPTIONS["include_regulations"]` is true. Now the guard refuses each domain request with "instructions are not the repository prompt". This causes 9 of the 10 failures.
+2. `tests/test_openai_live_smoke.py`, near line 334: set `expected_system` to `AGENTS['ybs']['system_prompt']`. This causes the failure in `test_openai_smoke_accounting`.
+
+A scratch run made the same two changes in memory, with no file change: the parity, parallel, every-regime and smoke-accounting modules all passed. `tests.test_record_authorities_runtime` passes (12 tests). The size handoff from step b90 is satisfied: the Anthropic fallback test passes in the suite, and the OpenAI one passes in the scratch run. The bound is not changed.
+
+Decision for the owner to confirm (in `compliance_common/narrative.py`, `_without_code_wording`):
+
+- A verbatim copy of code-written wording is not judged for citations: rule messages, missing-fact and validation reasons, and the regime scope notes.
+- Reason: that wording cites paragraphs that no authority has (for example "12 CFR 1002.13" in the ECOA scope note and "1003.4(a)(12)" in an HMDA message). The narrative contract tells the model to repeat the record's words. Without this rule, the code-written fallback text breaks the citation rule too.
+- A citation outside such a copy follows the strict rule. A whole section or a parent paragraph is rejected.
+- Step c02/c03 (`AUD-AUTHORITY`) needs the same rule, or the evaluator messages and scope notes must change first.
+
+Other effects:
+
+- Each assembled result now has the field `authorities`. The report and the auditor can read it.
+- Each runner result now has the field `authorities_given`.
+- Tests that need the full text now set `include_regulations: true`. One YBS fact-check test now cites a policy authority, because that record has no authority for "12 CFR 614.4165".
+- `README.md` (near line 427) and `builders/agent_builder.md` (line 28) still say "Regulations As Given". Steps e04 and c04 own those files.
