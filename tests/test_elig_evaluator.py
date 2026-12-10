@@ -1,7 +1,13 @@
 """The borrower eligibility evaluator against specs/regimes/elig.md. A test states the facts and the expected outcome."""
+import json
 import unittest
+from pathlib import Path
+
+import yaml
 
 from compliance_common.pack import EvaluatorValidationError
+from compliance_common.templates import examiner
+from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.elig import evaluate_elig, validate_elig_decision_record, validate_elig_rule_pack
 from compliance_mcp.elig.adapter import tool_arguments, unavailable
 from compliance_mcp.elig.server import server as elig_server
@@ -394,6 +400,47 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(tool_arguments({"elig_case": farmer()})[0], {"case": farmer()})
         self.assertIsNone(tool_arguments({})[0])
         self.assertEqual(unavailable("no case", {})["compliance_result"], "Unable To Determine")
+
+
+class SampleCaseTests(unittest.TestCase):
+    """The sample cases of the fixture. The shared loan files get them in a later step."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = json.loads((Path(__file__).parent / "fixtures" / "regimes" / "elig.json").read_text(encoding="utf-8"))
+
+    def test_the_failing_case(self):
+        record = evaluate_elig(self.cases["fails"])
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        found = outcomes(record)
+        # Coverage and the category cannot fail in a covered loan that reaches the rules of a category.
+        self.assertEqual((found.pop("ELIG-COVERAGE"), found.pop("ELIG-BORROWER-CATEGORY")), ("applies", SAT))
+        self.assertEqual({rule_id: o for rule_id, o in found.items() if o not in (FAIL, UNKNOWN)}, {})
+        self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("elig", m["field"]).generic], [])
+        self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
+        examiner.render(record, "elig")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
+
+    def test_the_case_that_is_not_covered(self):
+        record = evaluate_elig(self.cases["not_applicable"])
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+
+    def test_the_catalog_text_is_short(self):
+        path = Path(__file__).parents[1] / "compliance_common" / "templates" / "catalog" / "elig.yaml"
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        rules = {entry["match"] for entry in data["rules"]}
+        for entry in data["rules"]:
+            self.assertLessEqual(len(entry["refer"].split()), 20, entry["match"])
+        for entry in data["fields"]:
+            self.assertIn(entry["rule"], rules, entry["match"])
+            self.assertLessEqual(len(entry["label"].split()), 8, entry["match"])
+            self.assertLessEqual(len(entry["why"].split()), 20, entry["match"])
+
+    def test_each_fact_of_the_input_has_a_field_entry(self):
+        schema = json.loads((Path(__file__).parents[1] / "compliance_mcp" / "elig" / "pack" / "input.schema.json")
+                            .read_text(encoding="utf-8"))
+        # These two inputs are not facts that the evaluator reports as missing.
+        facts = set(schema["properties"]) - {"case_id", "evidence", "lender_determined_moderately_priced"}
+        self.assertEqual(sorted(name for name in facts if resolve_field("elig", name).generic), [])
 
 
 EligContractTests = contract_tests(

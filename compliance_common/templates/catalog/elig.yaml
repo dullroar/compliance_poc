@@ -1,0 +1,489 @@
+# Borrower eligibility and scope of financing, 12 CFR part 613 subpart A. A fact of the borrower goes to the customer. A finding or record of the lender goes to a reviewer.
+rules:
+  - match: ELIG-COVERAGE
+    kind: G
+    basis: regulation
+    cite: 12 CFR 613.3000(b); 12 CFR 613.3005
+    requirement: These eligibility rules apply to a loan of a Farm Credit bank or association under title I or II.
+    action: Record the title of the Act, the kind of lender and whether this is a similar-entity participation.
+    who: loan operations
+    refer: The facts that show whether the eligibility rules apply to this loan are missing or need review.
+  - match: ELIG-BORROWER-CATEGORY
+    kind: P
+    basis: regulation
+    cite: 12 CFR 613.3000(b); 12 CFR 613.3010(a); 12 CFR 613.3020(a); 12 CFR 613.3030(b)
+    requirement: The lender must rely on a category of eligible borrower for the loan.
+    action: Record the eligibility category that the lender relies on, or review the loan for eligibility.
+    who: loan officer
+    refer: The file does not show the category of eligible borrower that supports this loan.
+  - match: ELIG-PERSON-STATUS
+    kind: G
+    basis: regulation
+    cite: 12 CFR 613.3000(a)(3)
+    requirement: An individual borrower must be a United States citizen or a lawfully admitted foreign national.
+    action: Record the citizenship or immigration status of the borrower and the evidence for it.
+    who: loan officer
+    refer: The citizenship or admission status that an individual borrower needs is not shown.
+  - match: ELIG-LEGAL-ENTITY
+    kind: G
+    basis: regulation
+    cite: 12 CFR 613.3000(a)(2)
+    requirement: An entity borrower must be established under a recognized law and be legally authorized to conduct a business.
+    action: Record the law under which the entity was established and its authority to conduct a business.
+    who: loan officer
+    refer: The entity is not shown to be a legal entity that may conduct a business.
+  - match: ELIG-FARMER
+    kind: G
+    basis: regulation
+    cite: 12 CFR 613.3000(a)(1)
+    requirement: A bona fide farmer or rancher owns agricultural land or is engaged in the production of agricultural products.
+    action: Record whether the borrower owns agricultural land or produces agricultural products.
+    who: loan officer
+    refer: The borrower is not shown to be a bona fide farmer or rancher.
+  - match: ELIG-AQUATIC
+    kind: G
+    basis: regulation
+    cite: 12 CFR 613.3000(a)(4)
+    requirement: A producer or harvester of aquatic products works for economic gain in open waters under uncontrolled conditions.
+    action: Record the aquatic production or harvest, its economic purpose and the water conditions.
+    who: loan officer
+    refer: The borrower is not shown to be a producer or harvester of aquatic products.
+  - match: ELIG-SPECULATION
+    kind: R
+    basis: regulation
+    cite: 12 CFR 613.3005
+    requirement: Credit must not be extended when speculative appreciation of agricultural assets is a primary factor.
+    action: Record the finding of the lender on speculative appreciation and the reasons for it.
+    who: credit analyst
+    refer: The file does not show that speculative appreciation is not a primary factor of the credit.
+  - match: ELIG-TOTAL-AGRICULTURAL
+    kind: R
+    basis: regulation
+    cite: 12 CFR 613.3005; 12 CFR 613.3005
+    requirement: Credit for other requirements of a less than full-time farmer must leave the total credit primarily agricultural.
+    action: Record the farming status, the other credit needs and the finding on the total credit.
+    who: credit analyst
+    refer: The total credit of a less than full-time farmer is not shown as primarily agricultural.
+  - match: ELIG-NONFARM-PURPOSE
+    kind: V
+    basis: regulation
+    cite: 12 CFR 613.3005
+    requirement: An applicant whose business is essentially other than farming gets credit for agricultural needs only.
+    action: Record the main business of the applicant and each need that the loan finances.
+    who: credit analyst
+    refer: A business essentially other than farming is not shown to get credit for agricultural needs only.
+  - match: ELIG-PM-ELIGIBILITY
+    kind: G
+    basis: regulation
+    cite: 12 CFR 613.3010(a)(1); 12 CFR 613.3010(a)(2); 12 CFR 613.3010(a)(3); 12 CFR 613.3010(a)(4); 12 CFR 613.3010(a)(5)
+    requirement: A processing or marketing borrower must meet one path of eligibility.
+    action: Record the ownership, control, throughput and integration facts of the path that the lender relies on.
+    who: loan officer
+    refer: The borrower is not shown to meet a path of processing or marketing eligibility.
+  - match: ELIG-PM-DOCUMENTATION
+    kind: P
+    basis: regulation
+    cite: 12 CFR 613.3010(d)(1)(i); 12 CFR 613.3010(d)(1)
+    requirement: The institution must document the facts that make a legal entity eligible, at or before the loan.
+    action: Put the eligibility documentation in the file with its date, and record the path and closing facts.
+    who: loan officer
+    refer: Documentation of the eligibility of the legal entity at or before the loan is not shown.
+  - match: ELIG-PM-INTENT
+    kind: P
+    basis: regulation
+    cite: 12 CFR 613.3010(d)(1)(ii); 12 CFR 613.3010(d)(1)
+    requirement: The institution must document the plan of a legal entity to keep its eligibility during the loan.
+    action: Put the plan and intent of the entity in the file with its date.
+    who: loan officer
+    refer: The plan of the legal entity to keep its eligibility during the loan is not documented.
+  - match: ELIG-PM-INTEGRATION
+    kind: P
+    basis: regulation
+    cite: 12 CFR 613.3010(d)(3)
+    requirement: A determination of functional integration must consider shared resources, coordination or reliance, and economic dependence.
+    action: Record how the lender considered each of the integration factors.
+    who: credit analyst
+    refer: The determination of functional integration is not shown to consider each required factor.
+  - match: ELIG-SERVICE-BORROWER
+    kind: G
+    basis: regulation
+    cite: 12 CFR 613.3020(a)
+    requirement: A service borrower must furnish farm-related services to farmers and ranchers that are directly related to their production.
+    action: Record the services of the borrower, the customers and the relation to agricultural production.
+    who: loan officer
+    refer: The borrower is not shown to furnish farm-related services to farmers and ranchers.
+  - match: ELIG-SERVICE-PURPOSE
+    kind: V
+    basis: regulation
+    cite: 12 CFR 613.3020(b)(1); 12 CFR 613.3020(b)(2)
+    requirement: The activities that a service borrower can finance depend on the share of income from farm-related services.
+    action: Record the financed activity and the share of annual income from farm-related services.
+    who: credit analyst
+    refer: The financed activity of the service business is not shown as permitted.
+  - match: ELIG-SERVICE-LIMIT
+    kind: V
+    basis: regulation
+    cite: 12 CFR 613.3020(c)
+    requirement: A lender under the limited authority finances only capital structures, equipment and initial working capital.
+    action: Record the authority of the lender and each use of the loan proceeds.
+    who: credit analyst
+    refer: The uses of the loan proceeds are not shown to be inside the limit of the lender.
+  - match: ELIG-RURAL-HOMEOWNER
+    kind: G
+    basis: regulation
+    cite: 12 CFR 613.3030(a)(1)
+    requirement: A rural homeowner is an individual in a rural area who is not a farmer, rancher or aquatic producer.
+    action: Record the kind of borrower, the rural residence and the production facts.
+    who: loan officer
+    refer: The borrower is not shown to be a rural homeowner.
+  - match: ELIG-RURAL-AREA
+    kind: G
+    basis: regulation
+    cite: 12 CFR 613.3030(a)(3)
+    requirement: The home must be in open country or in a small town or village of a State or Puerto Rico.
+    action: Record the location of the home, its setting and the population of the town or village.
+    who: loan officer
+    refer: The home is not shown to be in a rural area.
+  - match: ELIG-RURAL-DWELLING
+    kind: G
+    basis: regulation
+    cite: 12 CFR 613.3030(a)(2)
+    requirement: The home must be a single-family dwelling that the borrower owns and occupies as the principal residence.
+    action: Record the kind of dwelling, the ownership and the occupancy of the borrower.
+    who: loan officer
+    refer: The dwelling is not shown as an owned and occupied single-family principal residence.
+  - match: ELIG-RURAL-PRICE
+    kind: R
+    basis: regulation
+    cite: 12 CFR 613.3030(a)(4)(i); 12 CFR 613.3030(a)(4)(ii)
+    requirement: The home must be moderately priced for its rural area, with data from a recognized source.
+    action: Record the basis of the price determination, the home value, the area data and its source.
+    who: credit analyst
+    refer: The home is not shown to be moderately priced, or a reviewer must confirm it.
+  - match: ELIG-RURAL-PURPOSE
+    kind: V
+    basis: regulation
+    cite: 12 CFR 613.3030(c)
+    requirement: A rural home loan can buy, build, remodel, improve, repair or refinance a rural home.
+    action: Record the purpose of the loan and check that it is a permitted purpose.
+    who: loan officer
+    refer: The purpose of the rural home loan is not shown as permitted.
+  - match: ELIG-RURAL-ONE-HOME
+    kind: V
+    basis: regulation
+    cite: 12 CFR 613.3030(b)
+    requirement: A borrower can have Farm Credit System loans on only one rural home at a time.
+    action: Record the number of rural homes that have a System loan after this loan.
+    who: loan officer
+    refer: The borrower is not shown to have System loans on only one rural home.
+fields:
+  - match: act_title
+    rule: ELIG-COVERAGE
+    route: refer
+    label: the title of the lending authority
+    why: Loan operations must record the title of the Act under which the lender makes the loan.
+  - match: lender_kind
+    rule: ELIG-COVERAGE
+    route: refer
+    label: the kind of lender
+    why: Loan operations must record the kind of institution that makes the loan.
+  - match: similar_entity_participation
+    rule: ELIG-COVERAGE
+    route: refer
+    label: similar-entity participation status
+    why: Loan operations must record whether this loan is a similar-entity participation.
+  - match: eligibility_basis
+    rule: ELIG-BORROWER-CATEGORY
+    route: refer
+    label: the eligibility category
+    why: The loan officer must record the category of eligible borrower that the lender relies on.
+  - match: transaction_date
+    rule: ELIG-PM-ELIGIBILITY
+    route: refer
+    label: a covered date of the credit decision
+    why: The pinned values do not cover the recorded date of the credit decision.
+  - match: speculative_appreciation_primary_factor
+    rule: ELIG-SPECULATION
+    route: refer
+    label: the finding on speculative appreciation
+    why: The lender must record whether speculative appreciation is a primary factor of the credit.
+  - match: borrower_type
+    rule: ELIG-LEGAL-ENTITY
+    route: customer
+    label: whether you borrow as an individual or entity
+    why: Eligibility rules differ for an individual and for a legal entity.
+  - match: citizenship_status
+    rule: ELIG-PERSON-STATUS
+    route: customer
+    label: your citizenship or immigration status
+    why: An individual borrower must be a citizen or a lawfully admitted foreign national.
+  - match: entity_established_under_us_state_or_tribal_law
+    rule: ELIG-LEGAL-ENTITY
+    route: customer
+    label: the law that established your entity
+    why: An entity must be established under United States, State, Puerto Rico, District or tribal law.
+  - match: entity_authorized_to_conduct_business
+    rule: ELIG-LEGAL-ENTITY
+    route: customer
+    label: your entity's authority to conduct business
+    why: An entity must be legally authorized to conduct a business.
+  - match: owns_agricultural_land
+    rule: ELIG-FARMER
+    route: customer
+    label: whether you own agricultural land
+    why: Ownership of agricultural land is one way to qualify as a farmer or rancher.
+  - match: produces_agricultural_products
+    rule: ELIG-FARMER
+    route: customer
+    label: whether you produce agricultural products
+    why: Production of agricultural products is one way to qualify as a farmer or rancher.
+  - match: produces_or_harvests_aquatic_products
+    rule: ELIG-AQUATIC
+    route: customer
+    label: whether you produce or harvest aquatic products
+    why: This shows whether you qualify as an aquatic producer or harvester.
+  - match: aquatic_for_economic_gain
+    rule: ELIG-AQUATIC
+    route: customer
+    label: whether the aquatic work is for gain
+    why: An aquatic producer or harvester works for economic gain.
+  - match: aquatic_in_open_waters_uncontrolled
+    rule: ELIG-AQUATIC
+    route: customer
+    label: where and how you harvest aquatic products
+    why: The definition covers work in open waters under uncontrolled conditions.
+  - match: full_time_farmer
+    rule: ELIG-TOTAL-AGRICULTURAL
+    route: customer
+    label: whether farming is your primary business
+    why: Credit for other needs depends on whether you farm full time.
+  - match: includes_nonagricultural_credit
+    rule: ELIG-TOTAL-AGRICULTURAL
+    route: refer
+    label: credit for needs that are not agricultural
+    why: The lender must record whether the loan includes credit for other requirements.
+  - match: total_credit_primarily_agricultural
+    rule: ELIG-TOTAL-AGRICULTURAL
+    route: refer
+    label: the finding on total agricultural credit
+    why: The lender must record whether the total credit is primarily agricultural.
+  - match: preferred_part_time_farmer
+    rule: ELIG-TOTAL-AGRICULTURAL
+    route: refer
+    label: preferred part-time farmer status
+    why: The lender must record whether the borrower is a preferred part-time farmer.
+  - match: business_essentially_other_than_farming
+    rule: ELIG-NONFARM-PURPOSE
+    route: customer
+    label: whether your main business is not farming
+    why: A business that is essentially not farming gets credit for agricultural needs only.
+  - match: pm_relied_path
+    rule: ELIG-PM-DOCUMENTATION
+    route: refer
+    label: the path of eligibility relied on
+    why: The lender must record which processing or marketing path it relies on.
+  - match: borrower_regularly_produces_throughput
+    rule: ELIG-PM-ELIGIBILITY
+    route: customer
+    label: whether you regularly produce some throughput
+    why: A producer can qualify by regularly producing part of the processed or marketed products.
+  - match: eligible_owner_percent
+    rule: ELIG-PM-ELIGIBILITY
+    route: customer
+    label: the ownership share of eligible borrowers
+    why: Several paths of eligibility depend on the voting stock or equity of eligible borrowers.
+  - match: eligible_owners_regularly_produce_throughput
+    rule: ELIG-PM-ELIGIBILITY
+    route: customer
+    label: whether eligible owners produce throughput
+    why: Eligible owners must regularly produce some of the throughput.
+  - match: eligible_owner_regular_throughput_percent
+    rule: ELIG-PM-ELIGIBILITY
+    route: customer
+    label: the throughput share of eligible owners
+    why: One path of eligibility depends on the share that eligible owners regularly produce.
+  - match: eligible_owners_have_majority_voting_control
+    rule: ELIG-PM-ELIGIBILITY
+    route: customer
+    label: voting control by eligible owners
+    why: Eligible owners with a smaller share can qualify through majority voting control.
+  - match: eligible_owners_are_majority_of_controlling_persons
+    rule: ELIG-PM-ELIGIBILITY
+    route: customer
+    label: eligible owners among those who control
+    why: A majority of the persons who exercise control can support eligibility.
+  - match: eligible_owners_have_management_representation
+    rule: ELIG-PM-ELIGIBILITY
+    route: customer
+    label: eligible owners on the board or management
+    why: One path requires that eligible owners keep representation in the board or management.
+  - match: direct_extension_of_eligible_borrower
+    rule: ELIG-PM-ELIGIBILITY
+    route: customer
+    label: whether the entity extends an eligible operation
+    why: One path covers a direct extension or outgrowth of an eligible borrower's operation.
+  - match: created_primarily_for_eligible_borrower_throughput
+    rule: ELIG-PM-ELIGIBILITY
+    route: customer
+    label: why the entity was created
+    why: The path for an extension requires that the entity exists mainly for the eligible borrower.
+  - match: supports_eligible_borrower_operation
+    rule: ELIG-PM-ELIGIBILITY
+    route: customer
+    label: how the entity supports the eligible operation
+    why: The entity must support the operation of the eligible borrower.
+  - match: functionally_integrated
+    rule: ELIG-PM-ELIGIBILITY
+    route: refer
+    label: the finding on functional integration
+    why: The lender must record whether the entity and the eligible borrower operate as integrated.
+  - match: eligible_borrower_percent_of_entity_throughput
+    rule: ELIG-PM-ELIGIBILITY
+    route: customer
+    label: the share of throughput from eligible borrower
+    why: The path for an extension depends on how much the entity receives from the eligible borrower.
+  - match: percent_of_eligible_borrower_output_received
+    rule: ELIG-PM-ELIGIBILITY
+    route: customer
+    label: the share of eligible borrower output received
+    why: The path for an extension can depend on how much output the entity receives.
+  - match: eligibility_documentation_in_file
+    rule: ELIG-PM-DOCUMENTATION
+    route: refer
+    label: eligibility documentation
+    why: The loan officer must record whether the file documents the eligibility of the entity.
+  - match: eligibility_documentation_date
+    rule: ELIG-PM-DOCUMENTATION
+    route: refer
+    label: the date of the eligibility documentation
+    why: The file must show that the documentation existed at or before the loan.
+  - match: maintenance_plan_in_file
+    rule: ELIG-PM-INTENT
+    route: refer
+    label: the plan to keep eligibility
+    why: The loan officer must record whether the file holds the plan of the entity.
+  - match: maintenance_plan_date
+    rule: ELIG-PM-INTENT
+    route: refer
+    label: the date of the eligibility plan
+    why: The file must show that the plan existed at or before the loan.
+  - match: loan_closed
+    rule: ELIG-PM-DOCUMENTATION
+    route: refer
+    label: whether the loan closed
+    why: Closing staff must record whether the loan closed.
+  - match: closing_date
+    rule: ELIG-PM-DOCUMENTATION
+    route: refer
+    label: the closing date
+    why: Closing staff must record the date the loan closed.
+  - match: integration_considered_shared_resources
+    rule: ELIG-PM-INTEGRATION
+    route: refer
+    label: consideration of shared resources
+    why: The lender must record whether it considered shared management, employees, facilities and equipment.
+  - match: integration_considered_coordination_or_reliance
+    rule: ELIG-PM-INTEGRATION
+    route: refer
+    label: consideration of coordination or reliance
+    why: The lender must record whether it considered coordination of or reliance between the operations.
+  - match: integration_considered_economic_dependence
+    rule: ELIG-PM-INTEGRATION
+    route: refer
+    label: consideration of economic dependence
+    why: The lender must record whether it considered the economic dependence of the two.
+  - match: furnishes_services_to_farmers
+    rule: ELIG-SERVICE-BORROWER
+    route: customer
+    label: whether you serve farmers and ranchers
+    why: A service borrower furnishes farm-related services to farmers and ranchers.
+  - match: services_directly_related_to_agricultural_production
+    rule: ELIG-SERVICE-BORROWER
+    route: customer
+    label: how your services relate to production
+    why: The services must be directly related to the agricultural production of the customers.
+  - match: service_financed_activity
+    rule: ELIG-SERVICE-PURPOSE
+    route: customer
+    label: the business activity to be financed
+    why: The permitted financing depends on the activity.
+  - match: farm_service_income_percent
+    rule: ELIG-SERVICE-PURPOSE
+    route: customer
+    label: your income share from farm-related services
+    why: The activities that can be financed depend on this share of annual income.
+  - match: lender_operates_under_section_1_7a
+    rule: ELIG-SERVICE-LIMIT
+    route: refer
+    label: the lending authority of the lender
+    why: The lender must record whether its limited lending authority applies to this loan.
+  - match: loan_proceeds_uses
+    rule: ELIG-SERVICE-LIMIT
+    route: customer
+    label: how you will use the loan proceeds
+    why: Some lenders can finance only certain uses for a service business.
+  - match: resides_in_rural_area
+    rule: ELIG-RURAL-HOMEOWNER
+    route: customer
+    label: whether you reside in a rural area
+    why: A rural homeowner resides or will reside in a rural area.
+  - match: home_in_state_or_puerto_rico
+    rule: ELIG-RURAL-AREA
+    route: customer
+    label: the State or Puerto Rico location
+    why: A rural area is within a State or Puerto Rico.
+  - match: home_setting
+    rule: ELIG-RURAL-AREA
+    route: customer
+    label: the setting of the home
+    why: The home can be in open country or in a small town or village.
+  - match: town_population
+    rule: ELIG-RURAL-AREA
+    route: refer
+    label: the population of the town
+    why: The lender must record the population of the town or village.
+  - match: dwelling_single_family
+    rule: ELIG-RURAL-DWELLING
+    route: customer
+    label: whether the home is single-family
+    why: A rural home is a single-family dwelling.
+  - match: borrower_will_own_home
+    rule: ELIG-RURAL-DWELLING
+    route: customer
+    label: whether you will own the home
+    why: The borrower must own the home.
+  - match: borrower_will_occupy_as_principal_residence
+    rule: ELIG-RURAL-DWELLING
+    route: customer
+    label: whether you will live in the home
+    why: The home must be the principal residence of the borrower.
+  - match: price_determination_basis
+    rule: ELIG-RURAL-PRICE
+    route: refer
+    label: the basis of the price determination
+    why: The lender must record how it determined that the home is moderately priced.
+  - match: price_data_source_credible_independent_recognized
+    rule: ELIG-RURAL-PRICE
+    route: refer
+    label: the quality of the housing data source
+    why: The lender must record whether the data source is credible, independent and recognized.
+  - match: home_value
+    rule: ELIG-RURAL-PRICE
+    route: refer
+    label: the value of the home
+    why: The lender must record the value that it compared with the housing data.
+  - match: housing_data_75th_percentile_value
+    rule: ELIG-RURAL-PRICE
+    route: refer
+    label: the area housing value benchmark
+    why: The lender must record the benchmark value from the housing data of the area.
+  - match: rural_loan_purpose
+    rule: ELIG-RURAL-PURPOSE
+    route: customer
+    label: the purpose of the home loan
+    why: Only some purposes are permitted for a rural home loan.
+  - match: rural_homes_with_system_loan_after_loan
+    rule: ELIG-RURAL-ONE-HOME
+    route: customer
+    label: your rural homes with Farm Credit loans
+    why: A borrower can have these loans on only one rural home.
