@@ -1,6 +1,6 @@
 # Compliance Agent Orchestrator
 
-A2A fan-out orchestrator for Farm Credit ACA compliance agents: eight deterministic-evaluator domain agents, a cross-regime
+A2A fan-out orchestrator for Farm Credit ACA compliance agents: 18 deterministic-evaluator domain agents, a cross-regime
 auditor, and an optional narrative report agent.
 Supports Anthropic, local Ollama, and optional OpenAI runtime narrators. Each agent is backed by a
 system prompt in `prompts/<key>.md` (long-form specs are in `specs/`). Versions live
@@ -31,6 +31,16 @@ The plan [reg-driven-regimes](plans/reg-driven-regimes/plan.md) gives each regim
 | `fzd`      | Flood Zone Determination Compliance Agent | NFIA / FDPA             |                                |
 | `ybs`      | YBS Eligibility Compliance Agent          | 12 CFR §614.4165        |                                |
 | `vmi`      | VMI Compliance Agent                      | Regulation B §1002.13   |                                |
+| `atr`      | ATR Compliance Agent                      | Regulation Z §1026.43   |                                |
+| `respa`    | RESPA Compliance Agent                    | Regulation X, at origination |                           |
+| `mla`      | MLA Compliance Agent                      | 32 CFR part 232         |                                |
+| `fcra`     | FCRA Compliance Agent                     | Regulation V            | Notices to the applicant       |
+| `esign`    | E-SIGN Compliance Agent                   | 15 U.S.C. §7001         | Consumer consent               |
+| `brr`      | Borrower Rights Compliance Agent          | 12 CFR part 617         | At origination                 |
+| `elig`     | Eligibility Compliance Agent              | 12 CFR part 613         |                                |
+| `terr`     | Territory Compliance Agent                | 12 CFR §614.4070        |                                |
+| `cev`      | Collateral Evaluation Compliance Agent    | 12 CFR part 614 subpart F |                              |
+| `llim`     | Lending Limit Compliance Agent            | 12 CFR part 614 subpart J |                              |
 | `auditor`  | Compliance Auditor                        | Cross-regime            | Runs automatically after batch; its own `auditor_evaluate` tool reviews the other agents' results |
 | `narrative`| Narrative Agent                           | Report generation       | Requires `--narrative-out`; no tool or decision record. Writes one summary of at most 150 words; code assembles the rest of the report |
 
@@ -87,6 +97,18 @@ ralph-looper --repo "$PWD" --plan ralphify --status
 | VMI | `vmi_evaluate` | `vmi_case` | `compliance_mcp/vmi/pack/` |
 | FZD | `fzd_evaluate` | `fzd_case` | `compliance_mcp/fzd/pack/` |
 | HVCRE | `hvcre_evaluate` | `hvcre_case` | `compliance_mcp/hvcre/pack/` |
+| ATR | `atr_evaluate` | `atr_case` | `compliance_mcp/atr/pack/` |
+| RESPA | `respa_evaluate` | `respa_case` | `compliance_mcp/respa/pack/` |
+| MLA | `mla_evaluate` | `mla_case` | `compliance_mcp/mla/pack/` |
+| FCRA | `fcra_evaluate` | `fcra_case` | `compliance_mcp/fcra/pack/` |
+| E-SIGN | `esign_evaluate` | `esign_case` | `compliance_mcp/esign/pack/` |
+| Borrower rights | `brr_evaluate` | `brr_case` | `compliance_mcp/brr/pack/` |
+| Eligibility | `elig_evaluate` | `elig_case` | `compliance_mcp/elig/pack/` |
+| Territory | `terr_evaluate` | `terr_case` | `compliance_mcp/terr/pack/` |
+| Collateral evaluation | `cev_evaluate` | `cev_case` | `compliance_mcp/cev/pack/` |
+| Lending limit | `llim_evaluate` | `llim_case` | `compliance_mcp/llim/pack/` |
+
+The specification of each of these ten regimes, with what it does not decide, is `specs/regimes/<key>.md`.
 
 Every domain agent is narrative-only and tool-backed. All packs are `draft_engineering_review`: the rule content is
 cited to the pinned eCFR text, but compliance must review it before reliance. Scope of each evaluator, and what it

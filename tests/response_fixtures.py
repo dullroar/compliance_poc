@@ -106,6 +106,11 @@ def _complete_trid(case: dict[str, Any]) -> dict[str, Any]:
     return changed
 
 
+# The function of each later regime suite that gives its compliant base case.
+NEW_BUILDERS = {"atr": "good_case", "respa": "good_case", "mla": "good_case", "fcra": "good_case", "esign": "case",
+                "brr": "case", "elig": "farmer", "terr": "case", "cev": "case", "llim": "case"}
+
+
 def _base_cases() -> dict[str, list[dict[str, Any]]]:
     import test_auditor_evaluator as auditor
     import test_ecoa_evaluator as ecoa
@@ -125,6 +130,10 @@ def _base_cases() -> dict[str, list[dict[str, Any]]]:
         "vmi": [vmi.case(), sample["vmi_case"]], "fzd": [fzd.case(), sample["fzd_case"]],
         "hvcre": [hvcre.case(), sample["hvcre_case"]], "auditor": [auditor.good_case()],
     }
+    for key, builder in NEW_BUILDERS.items():
+        module = importlib.import_module(f"test_{key}_evaluator")
+        regime_cases = json.loads((ROOT / f"tests/fixtures/regimes/{key}.json").read_text(encoding="utf-8"))
+        bases[key] = [getattr(module, builder)(), sample[f"{key}_case"], regime_cases["fails"]]
     return bases
 
 
@@ -135,8 +144,10 @@ def records() -> dict[str, list[tuple[str, dict[str, Any]]]]:
         seen: set[str] = set()
         found = []
         for number, base in enumerate(cases):
-            variants = list(_mutations(base))
-            if domain in VALUE_DOMAINS and number < 2:
+            # A later regime has a large case: sweep its compliant case only, and use its sample and failing cases as they are.
+            swept = domain not in NEW_BUILDERS or number == 0
+            variants = list(_mutations(base)) if swept else [("base", base)]
+            if domain in VALUE_DOMAINS and number < 2 and swept:
                 variants += list(_value_mutations(base, domain == "hmda"))
             for label, case in variants:
                 try:

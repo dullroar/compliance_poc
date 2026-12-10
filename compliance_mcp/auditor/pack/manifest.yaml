@@ -13,4 +13,4 @@ sources:
   type: institution_policy
   citation: 'Auditor pack: expected agents'
   local_path: compliance_mcp/auditor/pack/thresholds.yaml
-  sha256: 106025c22fb34fcce4805b7fca33b7da27fb0ec3f53002ccaae88461749eedf9
+  sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d

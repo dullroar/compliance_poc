@@ -1,8 +1,8 @@
 """Opt-in live registry-wide parity run on claude-haiku-5-5 (plans/archive/live-parity, steps 02 and 04).
 
-Skipped unless RUN_LIVE_ANTHROPIC_PARITY=1. When it runs, every role in agents.yaml is exercised in two phases (model-directed,
-then seeded) on the synthetic sample_loan.json case through the production batch and A2A path over in-process ASGI, and only
-api.anthropic.com is contacted. `GuardedAnthropic` enforces the limits inside the client: zero SDK retries, a finite timeout, a
+Skipped unless RUN_LIVE_ANTHROPIC_PARITY=1. When it runs, every live parity role (`live_parity_common.LIVE_PARITY_DOMAINS`, the
+auditor and the narrative role) is exercised in two phases (model-directed, then seeded) on the synthetic sample_loan.json case
+through the production batch and A2A path over in-process ASGI, and only api.anthropic.com is contacted. `GuardedAnthropic` enforces the limits inside the client: zero SDK retries, a finite timeout, a
 request cap per run and per role, an input-byte bound, `max_tokens`, one model, one tool per role and the standard tier.
 `live_run` reserves the run's worst case once in usage/anthropic-api-ledger.jsonl before the first request, settles from
 reported usage, or retains the whole reservation when any usage is missing. Run metadata (never bodies) goes to

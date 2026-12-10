@@ -158,7 +158,7 @@ fields:
   - {match: limit_base_amount, rule: LLIM-LIMIT-BASE, route: refer, label: the lending limit base,
      why: Record the lending and leasing limit base.}
   - {match: limit_base_as_of_date, rule: LLIM-*, route: refer, label: the date of the limit base,
-     why: Record the as-of date of the limit base. It must be the preceding month end.}
+     why: Record the as-of date of the limit base, the preceding month end.}
   - {match: new_amount, rule: LLIM-TOTAL-INCLUSIONS, route: refer, label: the new amount,
      why: Record the new amount of this transaction that no list holds.}
   - {match: total_in_file, rule: LLIM-*, route: refer, label: the total in the loan file,

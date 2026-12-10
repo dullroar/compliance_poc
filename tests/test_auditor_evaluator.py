@@ -143,8 +143,8 @@ class AuditorSpecificationTests(unittest.TestCase):
         self.assertIn("ecoa", r["auditor_evaluation"]["agents_missing"])
 
     def test_a_case_can_add_an_expected_agent(self):
-        r = small_case(expected_agents=["atr"])
-        self.assertEqual(r["auditor_evaluation"]["agents_missing"], ["atr"])
+        r = small_case(expected_agents=["added"])
+        self.assertEqual(r["auditor_evaluation"]["agents_missing"], ["added"])
 
     def test_no_monitoring_item_gives_no_demographics_result(self):
         r = small_case({"vmi_case": {"monitoring": {"items": {"race": {"requested": True}}}}, "hmda_case": {"lar": {}}})
@@ -153,7 +153,7 @@ class AuditorSpecificationTests(unittest.TestCase):
     def test_the_compliance_result_with_a_missing_agent_and_no_finding(self):
         for worst, expected in (("Compliant", "Potential Issue"), ("Non-Compliant", "Non-Compliant")):
             with self.subTest(worst=worst):
-                r = small_case(results={"hmda": {"classification": "Covered", "compliance_result": worst, "rules": []}}, expected_agents=["atr"])
+                r = small_case(results={"hmda": {"classification": "Covered", "compliance_result": worst, "rules": []}}, expected_agents=["added"])
                 self.assertEqual((r["final_classification"], r["compliance_result"]), ("Unable To Determine", expected))
 
     def test_the_record_carries_the_authorities_of_its_rules(self):
@@ -249,6 +249,8 @@ class AuditorCompletenessTests(unittest.TestCase):
                 if charge["category"] == "ten_percent_tolerance":
                     charge.update(paid_to_creditor_or_affiliate=False, consumer_permitted_to_shop=True)
             loan["vmi_case"]["monitoring"]["items"]["marital_status"]["terms_valid"] = True
+            loan["atr_case"]["consummation_date"] = "2026-05-01"          # the ATR pack amounts cover 2026 only
+            loan["brr_case"]["decision_notice"]["date"] = "2024-04-10"    # sent on the date of the decision
         full = audit(mutate=clean)
         self.assertEqual((full["final_classification"], full["compliance_result"]), ("Pass", "Compliant"))
         partial = audit(mutate=clean, drop=("ybs",))

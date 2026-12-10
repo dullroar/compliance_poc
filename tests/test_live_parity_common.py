@@ -5,8 +5,8 @@ import unittest
 from agent_prompts import AGENTS
 from agents.backends import Backend
 from compliance_common.narrative import deterministic_narrative
-from live_parity_common import (GOOD_SOURCES, PHASES, RUN_REQUEST_LIMIT, ScriptedProvider, registry_roles, role_failures, run_registry,
-                                violation_kind, paragraph_failures, worst_case_requests, worst_case_table)
+from live_parity_common import (GOOD_SOURCES, LIVE_PARITY_DOMAINS, PHASES, RUN_REQUEST_LIMIT, ScriptedProvider, registry_roles, role_failures,
+                                run_registry, violation_kind, paragraph_failures, worst_case_requests, worst_case_table)
 from orchestrator.config import load_agents
 from test_agent_parity import SAMPLE, FakeModel
 
@@ -54,9 +54,10 @@ class RoleFake:
 
 class RegistryTests(unittest.TestCase):
     def test_roles_are_derived_from_the_registry_in_execution_order(self):
-        self.assertEqual(ROLES, [k for k in load_agents() if k not in ("auditor", "narrative")] + ["auditor", "narrative"])
+        self.assertEqual(ROLES, [k for k in load_agents() if k in LIVE_PARITY_DOMAINS] + ["auditor", "narrative"])
         self.assertEqual(len(ROLES), 10)
-        self.assertEqual(set(DOMAINS), {k for k, v in AGENTS.items() if v.get("tool") and k != "auditor"})
+        self.assertEqual(set(DOMAINS), set(LIVE_PARITY_DOMAINS))                  # each name of the list is a registry role
+        self.assertLessEqual(set(DOMAINS), {k for k, v in AGENTS.items() if v.get("tool") and k != "auditor"})
 
     def test_a_changed_registry_changes_the_roles(self):
         config = {k: {"url": "http://x/"} for k in ("ybs", "auditor", "narrative")}

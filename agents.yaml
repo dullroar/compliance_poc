@@ -35,5 +35,15 @@ agents:
   fzd:       {url: "http://127.0.0.1:9105/"}
   ybs:       {url: "http://127.0.0.1:9106/"}
   vmi:       {url: "http://127.0.0.1:9107/"}
-  auditor:   {url: "http://127.0.0.1:9108/"}
+  atr:       {url: "http://127.0.0.1:9111/"}
+  respa:     {url: "http://127.0.0.1:9112/"}
+  mla:       {url: "http://127.0.0.1:9113/"}
+  fcra:      {url: "http://127.0.0.1:9114/"}
+  esign:     {url: "http://127.0.0.1:9115/"}
+  brr:       {url: "http://127.0.0.1:9116/"}
+  elig:      {url: "http://127.0.0.1:9117/"}
+  terr:      {url: "http://127.0.0.1:9118/"}
+  cev:       {url: "http://127.0.0.1:9119/"}
+  llim:      {url: "http://127.0.0.1:9120/"}
+  auditor:  {url: "http://127.0.0.1:9108/"}
   narrative: {url: "http://127.0.0.1:9109/"}

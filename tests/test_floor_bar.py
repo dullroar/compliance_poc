@@ -16,6 +16,8 @@ sys.path.insert(0, str(ROOT))
 from benchmarks import floor_bar as bar  # noqa: E402
 from benchmarks import floor_sweep as sweep  # noqa: E402
 from compliance_common.templates import examiner  # noqa: E402
+from live_parity_common import LIVE_PARITY_DOMAINS  # noqa: E402
+from orchestrator.config import load_agents  # noqa: E402
 
 SCENARIOS = ["sample", "fail:ybs", "gap:ybs"]
 
@@ -594,7 +596,8 @@ class ConstantsTests(unittest.TestCase):
     def test_limits_are_the_response_templates_limits_not_copies(self):
         self.assertIs(bar.PARAGRAPH_LIMITS, examiner.LIMITS)
         self.assertEqual(bar.PARAGRAPH_FLOOR, examiner.FLOOR)
-        self.assertEqual(set(bar.PARAGRAPH_LIMITS), {"ybs", "vmi", "hpml", "fzd", "hvcre", "ecoa", "trid", "auditor", "hmda"})
+        self.assertEqual(set(bar.PARAGRAPH_LIMITS), set(load_agents()) - {"narrative"})        # one limit for each agent of agents.yaml
+        self.assertLessEqual({*LIVE_PARITY_DOMAINS, "auditor"}, set(bar.PARAGRAPH_LIMITS))
 
     def test_every_sheet_the_real_renderer_writes_for_the_fixture_records_is_inside_the_item_limits(self):
         sys.path.insert(0, str(ROOT / "tests"))

@@ -31,6 +31,8 @@ from orchestrator.a2a_client import AgentTaskError, send
 from orchestrator.config import load_agents
 
 from test_auditor_evaluator import SAMPLE as AUDIT_SAMPLE, assembled
+from test_esign_evaluator import case as consent_case
+from test_mla_evaluator import good_case as military_case
 from test_fzd_evaluator import case as flood_case
 from test_hpml_evaluator import case as higher_priced_case
 
@@ -41,6 +43,9 @@ SAMPLE = json.loads((ROOT / "sample_loan.json").read_text(encoding="utf-8"))
 # regimes apply, with everything in order: the good-order loan of each evaluator test.
 SAMPLE["hpml_case"] = higher_priced_case(case_id=SAMPLE["hpml_case"]["case_id"])
 SAMPLE["fzd_case"] = flood_case(case_id=SAMPLE["fzd_case"]["case_id"])
+# The sample loan is outside the military lending and E-SIGN rules too.
+SAMPLE["mla_case"] = {**military_case(), "case_id": SAMPLE["mla_case"]["case_id"]}
+SAMPLE["esign_case"] = consent_case(case_id=SAMPLE["esign_case"]["case_id"])
 REGISTRY = load_agents()
 DOMAINS = [k for k in REGISTRY if AGENTS[k].get("tool") and k != "auditor"]
 URL = "http://parity.test/"

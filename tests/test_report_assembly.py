@@ -26,6 +26,8 @@ from compliance_common.templates import report  # noqa: E402
 from orchestrator.batch import _as_text_or_parsed  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
+NINE = ("ybs", "hpml", "trid", "hmda", "ecoa", "vmi", "fzd", "hvcre", "auditor")     # the size limits below were set for these
+LATER_ROLE_WORDS, LATER_ROLE_CHARS, LATER_ROLE_DIGEST = 1500, 11000, 600                   # the allowance for each role added later
 GOOD_SUMMARY = ("Open findings need action in several roles. Start with the roles whose result is not Compliant, "
                 "refer the compliance items first, and ask the customer only for the items on the loan-officer sheet.")
 
@@ -101,7 +103,8 @@ class AssemblyTests(unittest.TestCase):
 
     def test_the_results_table_states_each_roles_classification_and_result(self):
         for key, parsed in self.results.items():
-            row = next(line for line in self.report.splitlines() if line.startswith("| ") and parsed["agent_metadata"]["agent_name"] in line)
+            # The whole cell: one agent name can be the end of another (Eligibility, YBS Eligibility).
+            row = next(line for line in self.report.splitlines() if line.startswith(f"| {parsed['agent_metadata']['agent_name']} |"))
             self.assertIn(parsed["domain_determination"]["classification"], row)
             self.assertIn(parsed["determination_status"]["result"], row)
 
@@ -140,8 +143,12 @@ class SizeTests(unittest.TestCase):
         hmda = results["hmda"]["response_templates"]["examiner"]
         self.assertTrue(any(p["grouped"] for p in hmda), "the 29+ findings were grouped by LAR section")
         self.assertLess(len(hmda), 10)
-        self.assertLess(len(text.split()), 4000)
-        self.assertLess(len(text), 30000)
+        nine = report.build_report({k: results[k] for k in NINE}, GOOD_SUMMARY)
+        self.assertLess(len(nine.split()), 4000)
+        self.assertLess(len(nine), 30000)
+        later = len(results) - len(NINE)
+        self.assertLess(len(text.split()), 4000 + LATER_ROLE_WORDS * later)
+        self.assertLess(len(text), 30000 + LATER_ROLE_CHARS * later)
 
 
 class SummaryTests(unittest.TestCase):
@@ -149,9 +156,10 @@ class SummaryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.results = role_results()
 
-    def narrate(self, text):
+    def narrate(self, text, results=None):
         backend = SummaryBackend(text)
-        return run_narrative_agent("narrative", _as_text_or_parsed({k: {"parsed": v, "raw_text": ""} for k, v in self.results.items()}), backend), backend
+        results = results or self.results
+        return run_narrative_agent("narrative", _as_text_or_parsed({k: {"parsed": v, "raw_text": ""} for k, v in results.items()}), backend), backend
 
     def test_a_good_summary_is_used_and_is_the_only_model_text_in_the_report(self):
         result, backend = self.narrate(GOOD_SUMMARY)
@@ -169,7 +177,9 @@ class SummaryTests(unittest.TestCase):
         for parsed in self.results.values():
             for p in parsed["response_templates"]["examiner"]:
                 self.assertNotIn(p["text"], shown)
-        self.assertLess(len(shown), 6000)
+        _, nine = self.narrate(GOOD_SUMMARY, {k: self.results[k] for k in NINE})
+        self.assertLess(len(nine.messages[0][-1]["content"]), 6000)
+        self.assertLess(len(shown), 6000 + LATER_ROLE_DIGEST * (len(self.results) - len(NINE)))
 
     def test_a_summary_over_150_words_or_not_plain_or_ungrounded_is_replaced_by_code_and_the_report_is_complete(self):
         cases = {"too long": " ".join(["word"] * 151) + ".",

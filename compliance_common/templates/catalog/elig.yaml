@@ -216,7 +216,7 @@ fields:
     rule: ELIG-PERSON-STATUS
     route: customer
     label: your citizenship or immigration status
-    why: An individual borrower must be a citizen or a lawfully admitted foreign national.
+    why: An individual needs citizenship or lawful admission as a foreign national.
   - match: entity_established_under_us_state_or_tribal_law
     rule: ELIG-LEGAL-ENTITY
     route: customer
@@ -254,9 +254,9 @@ fields:
     why: The definition covers work in open waters under uncontrolled conditions.
   - match: full_time_farmer
     rule: ELIG-TOTAL-AGRICULTURAL
-    route: customer
-    label: whether farming is your primary business
-    why: Credit for other needs depends on whether you farm full time.
+    route: refer
+    label: whether farming is the primary business
+    why: Credit for other needs depends on whether the borrower farms full time.
   - match: includes_nonagricultural_credit
     rule: ELIG-TOTAL-AGRICULTURAL
     route: refer
@@ -290,8 +290,8 @@ fields:
   - match: eligible_owner_percent
     rule: ELIG-PM-ELIGIBILITY
     route: customer
-    label: the ownership share of eligible borrowers
-    why: Several paths of eligibility depend on the voting stock or equity of eligible borrowers.
+    label: the ownership share of eligible owners
+    why: Several paths of eligibility depend on the stock or equity of eligible owners.
   - match: eligible_owners_regularly_produce_throughput
     rule: ELIG-PM-ELIGIBILITY
     route: customer
@@ -321,17 +321,17 @@ fields:
     rule: ELIG-PM-ELIGIBILITY
     route: customer
     label: whether the entity extends an eligible operation
-    why: One path covers a direct extension or outgrowth of an eligible borrower's operation.
+    why: One path covers a direct extension or outgrowth of an eligible operation.
   - match: created_primarily_for_eligible_borrower_throughput
     rule: ELIG-PM-ELIGIBILITY
     route: customer
-    label: why the entity was created
-    why: The path for an extension requires that the entity exists mainly for the eligible borrower.
+    label: why the entity exists
+    why: The path for an extension requires an entity that mainly serves the eligible operation.
   - match: supports_eligible_borrower_operation
     rule: ELIG-PM-ELIGIBILITY
     route: customer
     label: how the entity supports the eligible operation
-    why: The entity must support the operation of the eligible borrower.
+    why: The entity must support the eligible operation.
   - match: functionally_integrated
     rule: ELIG-PM-ELIGIBILITY
     route: refer
@@ -340,13 +340,13 @@ fields:
   - match: eligible_borrower_percent_of_entity_throughput
     rule: ELIG-PM-ELIGIBILITY
     route: customer
-    label: the share of throughput from eligible borrower
-    why: The path for an extension depends on how much the entity receives from the eligible borrower.
+    label: the share of throughput from eligible operation
+    why: The path for an extension depends on how much the eligible operation supplies.
   - match: percent_of_eligible_borrower_output_received
     rule: ELIG-PM-ELIGIBILITY
     route: customer
-    label: the share of eligible borrower output received
-    why: The path for an extension can depend on how much output the entity receives.
+    label: the share of eligible output it takes
+    why: The path for an extension can depend on how much output the entity takes.
   - match: eligibility_documentation_in_file
     rule: ELIG-PM-DOCUMENTATION
     route: refer
@@ -396,7 +396,7 @@ fields:
     rule: ELIG-SERVICE-BORROWER
     route: customer
     label: whether you serve farmers and ranchers
-    why: A service borrower furnishes farm-related services to farmers and ranchers.
+    why: This basis requires farm-related services to farmers and ranchers.
   - match: services_directly_related_to_agricultural_production
     rule: ELIG-SERVICE-BORROWER
     route: customer
@@ -451,12 +451,12 @@ fields:
     rule: ELIG-RURAL-DWELLING
     route: customer
     label: whether you will own the home
-    why: The borrower must own the home.
+    why: A rural home loan requires that you own the home.
   - match: borrower_will_occupy_as_principal_residence
     rule: ELIG-RURAL-DWELLING
     route: customer
     label: whether you will live in the home
-    why: The home must be the principal residence of the borrower.
+    why: A rural home loan requires that you live in the home.
   - match: price_determination_basis
     rule: ELIG-RURAL-PRICE
     route: refer
@@ -481,9 +481,9 @@ fields:
     rule: ELIG-RURAL-PURPOSE
     route: customer
     label: the purpose of the home loan
-    why: Only some purposes are permitted for a rural home loan.
+    why: A rural home loan permits only some purposes.
   - match: rural_homes_with_system_loan_after_loan
     rule: ELIG-RURAL-ONE-HOME
     route: customer
     label: your rural homes with Farm Credit loans
-    why: A borrower can have these loans on only one rural home.
+    why: You can have these loans on only one rural home.

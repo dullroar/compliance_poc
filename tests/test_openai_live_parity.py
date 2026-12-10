@@ -1,7 +1,8 @@
 """Opt-in live registry-wide parity run on gpt-6-luna (plans/archive/live-parity, steps 03 and 05).
 
-Skipped unless RUN_LIVE_OPENAI_PARITY=1. Every role in agents.yaml is exercised in two phases (model-directed, then seeded) on the
-synthetic sample_loan.json case through the production batch and A2A path over in-process ASGI; only api.openai.com is contacted.
+Skipped unless RUN_LIVE_OPENAI_PARITY=1. Every live parity role (`live_parity_common.LIVE_PARITY_DOMAINS`, the auditor and the
+narrative role) is exercised in two phases (model-directed, then seeded) on the synthetic sample_loan.json case through the
+production batch and A2A path over in-process ASGI; only api.openai.com is contacted.
 `GuardedOpenAI` enforces the limits inside the client: zero SDK retries, a finite timeout, `store: false`, the standard tier,
 `max_output_tokens=8192`, one model, one function per role, a request cap per run and per role, a 100000-byte input bound, and the
 outbound-payload validation of the smoke test applied to every role. The whole cycle is reserved in the shared ledger

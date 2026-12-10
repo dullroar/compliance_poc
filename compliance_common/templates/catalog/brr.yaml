@@ -214,7 +214,7 @@ fields:
   - match: borrower_farmer_rancher_or_aquatic
     rule: BRR-COVERAGE
     route: customer
-    label: the kind of borrower
+    label: whether you farm, ranch or fish
     why: We need to know if you farm, ranch, or produce or harvest aquatic products.
   - match: subject_to_tila
     rule: BRR-EIR-COVERAGE

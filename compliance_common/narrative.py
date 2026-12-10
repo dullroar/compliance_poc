@@ -41,8 +41,8 @@ def deterministic_narrative(decision: dict[str, Any], domain: str) -> dict[str, 
              f"with the result '{result}' (determination status: {status})."]
     if bad:
         lines.append("These rules were not satisfied or could not be completed: " + " ".join(f"{r['rule_id']}: {r['message']}" for r in bad))
-    if fine:
-        lines.append(f"{len(fine)} other rule(s) were satisfied or did not apply: " + ", ".join(r["rule_id"] for r in fine) + ".")
+    if fine:                    # no count: no fact of the record holds it, so the grounding check would refuse it
+        lines.append(("The other rules" if bad else "The rules") + " were satisfied or did not apply: " + ", ".join(r["rule_id"] for r in fine) + ".")
     reasoning = " ".join(lines)
     examiner = " ".join([lines[0]] + ([f"The following need follow-up: {', '.join(r['rule_id'] for r in bad)}."] if bad else ["No rule is outstanding."]) + [SCOPE_NOTES.get(domain, "")]).strip()
     followups = [f"Obtain {m['field']}: {m['reason']}" for m in decision.get("missing_facts", [])]

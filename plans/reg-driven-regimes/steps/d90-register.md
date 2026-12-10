@@ -1,6 +1,6 @@
 ---
 id: d90-register
-status: pending
+status: done
 depends_on: [d-atr-agent, d-respa-agent, d-mla-agent, d-fcra-agent, d-esign-agent, d-brr-agent, d-elig-agent, d-terr-agent, d-cev-agent, d-llim-agent]
 touches:
   - tests/test_live_parity_common.py
@@ -77,9 +77,9 @@ touches:
 lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group new && python3 plans/reg-driven-regimes/tools/plan_tool.py check-registry && python3 plans/reg-driven-regimes/tools/plan_tool.py suite --except test_the_default_selection_is_every_registered_domain_then_the_auditor_and_never_the_narrator
 requirements: [R6, R9]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T10:27:07Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Register the new regimes: the agent registry, the shared loan files, the auditor and the shared tests
@@ -114,6 +114,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+2026-12-10: `python3 plans/reg-driven-regimes/tools/plan_tool.py check-group new && python3 plans/reg-driven-regimes/tools/plan_tool.py check-registry && python3 plans/reg-driven-regimes/tools/plan_tool.py suite --except test_the_default_selection_is_every_registered_domain_then_the_auditor_and_never_the_narrator` exit 0. 1404 tests ran, OK, 8 skipped.
+
 ## Orchestrator decisions (2026-12-10, after attempt 1)
 
 1. `tests/test_batch_concurrency.py` stays as it is. It is a protected check, and the change of its count (8 to 18) is a decision of the owner. The gate of this step runs the suite without the one test that holds the count (`suite --except`). Step `e01-graph` runs it and waits for the decision of the owner.
@@ -122,4 +124,25 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 
 ## Resume notes
 
-(none)
+No work remains in this step. The orchestrator decisions above closed the blockers of attempt 1.
+
+Open items for other steps and for the owner:
+
+- `tests/test_batch_concurrency.py` still holds the count 8. The gate leaves out that one test. Step `e01-graph` runs it and waits for the decision of the owner.
+- The live parity runs cover eight domain agents, the auditor and the narrative role (10 roles). Decision 2 says "nine domain regimes", but its counts (10 roles, 65 and 56 requests) include the auditor in the nine.
+- In a live parity run the auditor reports the ten new agents as missing. This is correct for that run, but its result is not the result of a full run.
+
+### Choices of this step that a reviewer should check
+
+- A live run drops the case sections of the agents that it does not run (`run_loan` in `tests/live_parity_common.py`). The auditor input holds each case of the loan. With all cases, the OpenAI auditor request was over the 100000-byte bound (106251 bytes in the offline rehearsal). No bound changed.
+- `compliance_mcp/auditor/adapter.py` now gives the auditor only the two evaluation values that a check reads (`rate_spread_computed`, `spread`). Without this, the auditor request for the every-regime fixture was still 694 bytes over the same bound, because of the ten findings for missing agents. It is now 97283 bytes. The audit rules read the same values as before. The margin is small.
+- The offline tests of the every-regime fixture still run each registry agent (`config=load_agents()`). The live every-regime run uses the live parity list.
+- `deterministic_narrative` writes no count of the other rules.
+
+- The sample loan is covered by 8 of the 10 new regimes (all but `mla` and `esign`). Its new cases have facts that are made up and agree with the loan.
+- The `respa_case`, `mla_case` and `fcra_case` of `sample_loan.json` have the review date 2026-12-09. The made-up pack values of those regimes start on 2026-01-01. With the review date of the loan file (2024-06-01) the audit shows a shared gap that comes only from the demonstration packs.
+- The sample cases of `atr` and `brr` keep one open outcome each: the ATR pack amounts cover 2026 only, and the decision notice is dated after the decision.
+- The auditor expects the ten new agents. No auditor consistency check changed.
+- The size limits of the report tests stay for the nine earlier roles. Each later role has its own allowance.
+- The catalog files of `brr`, `elig`, `llim` and `mla` have shorter and plainer sheet texts.
+- The response fixtures change each field of the compliant case of a new regime only. The sample and failing cases are used as they are, to limit the test time.

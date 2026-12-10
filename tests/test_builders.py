@@ -265,8 +265,9 @@ class ToolInHandPromptTests(unittest.TestCase):
 
     def test_every_tool_backed_prompt_opens_with_the_tool_then_the_role(self):
         from builders.prompts import HARNESS_SECTIONS
+        from compliance_common import regimes
         tool_backed = {k: a for k, a in AGENTS.items() if a.get("tool")}
-        self.assertEqual(set(tool_backed), {"ybs", "hpml", "trid", "hmda", "ecoa", "vmi", "fzd", "hvcre", "auditor"})
+        self.assertEqual(set(tool_backed), set(regimes.keys()))
         for key, agent in tool_backed.items():
             with self.subTest(agent=key):
                 prompt = agent["system_prompt"]
