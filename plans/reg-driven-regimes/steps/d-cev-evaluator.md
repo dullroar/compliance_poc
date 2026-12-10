@@ -1,6 +1,6 @@
 ---
 id: d-cev-evaluator
-status: pending
+status: done
 depends_on: [d-cev-spec, c06-skip-not-applicable]
 touches:
   - compliance_mcp/cev/*
@@ -9,9 +9,9 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py cev --no-catalog && python3 -m unittest tests.test_cev_evaluator
 requirements: [R2, R3, R6]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T06:15:50Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Build the deterministic evaluator of Collateral evaluation (cev)
