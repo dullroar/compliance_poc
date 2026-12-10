@@ -168,6 +168,69 @@ Status: deferred
 - Code: no code yet.
 - Specification: FCRA-RBP-NOTICE-TIMING follows the regulation.
 
+## FCRA-RBP-REQUIRED: a fact of an exception is not recorded
+
+Kind: unclear
+Status: open
+
+- Text: 12 CFR 1022.74(a) to (c) remove the notice only when their conditions are met.
+- Code: an exception applies only when its facts are recorded. If they are not, the notice stays due. The adverse action exception also needs adverse action coverage that applies, and a notice that is not only a risk-based pricing notice.
+- Specification: it says "no exception applies" and does not say how to read an unrecorded fact.
+
+## FCRA-RBP-REQUIRED: a lender that gives each consumer a credit score disclosure
+
+Kind: unclear
+Status: open
+
+- Text: 12 CFR 1022.74(d) and (e) permit a disclosure to each consumer in place of the risk-based pricing notice.
+- Code: the rule needs a recorded pricing method, also when the lender gives each consumer a disclosure. With no method the outcome is `unable_to_determine`, and the disclosure rules cannot give `satisfied`.
+- Specification: it says that a method which is not recorded gives `unable_to_determine`. It does not say if a lender with the disclosure approach needs a method.
+
+## FCRA-THIRD-PARTY-NOTICE: a disclosure before the action
+
+Kind: unclear
+Status: open
+
+- Text: 15 U.S.C. 1681m(b)(1) requires the disclosure "at the time such adverse action is communicated to the consumer".
+- Code: a disclosure date before or after the date of the action message gives `not_satisfied`.
+- Specification: it names only a disclosure that is missing or later.
+
+## FCRA-RBP-NOTICE-TIMING: the day of the first transaction
+
+Kind: unclear
+Status: open
+
+- Text: 12 CFR 1022.73(c)(1)(ii) requires the notice before the first transaction.
+- Code: a notice on the day of the first transaction is in time only when the case records that it came before the transaction, as for consummation.
+- Specification: it gives that rule for the day of consummation only.
+
+## A recorded failure while the duty is open
+
+Kind: unclear
+Status: open
+
+- Text: each duty has a condition. The pinned text does not say how to report a file that does not show the condition.
+- Code: a recorded failure gives `not_satisfied`, also when it is not recorded whether the duty applies. With no recorded failure, an open duty gives `unable_to_determine`, also when each item is present.
+- Specification: it says this for some content rules and does not say it for each rule.
+
+## A loan with no duty to test
+
+Kind: unclear
+Status: open
+
+- Text: none. This is the form of the result.
+- Code: when the two coverage rules, FCRA-THIRD-PARTY-NOTICE and FCRA-AFFILIATE-NOTICE give `does_not_apply`, the loan is "Not Covered" with the result `Not Applicable`, and the record holds only those four rules. A covered loan on which no notice is due also has the result `Not Applicable`.
+- Specification: it does not name the compliance result.
+
+## Start date of the pack values
+
+Kind: gap
+Status: deferred
+
+- Text: the pinned sections were issued on 2026-12-07. The pack does not show earlier versions.
+- Code: the pack values start on 2026-01-01, a date that was made up for the demonstration. For an earlier review date, a rule that needs a value gives `unable_to_determine`.
+- Specification: no requirement. Open question: from which date does the institution review loans with this pack?
+
 ## Pointers to the loan origination specification
 
 Kind: gap
