@@ -1,6 +1,6 @@
 ---
 id: d-esign-spec
-status: pending
+status: done
 depends_on: [a07-regime-registry]
 touches:
   - specs/regimes/esign.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py esign
 requirements: [R1, R6, R7]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T01:36:17Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Write the regime specification of Consumer consent to electronic records (E-SIGN Act) (esign) from the pinned regulation text
@@ -52,6 +52,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+2026-12-09: `python3 scripts/check_regime_spec.py esign` gave `ok   esign: 20 requirements`. `python3 scripts/check_context.py` also passed.
 
 ## Resume notes
 
