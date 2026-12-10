@@ -95,6 +95,10 @@ Each regime step ran the tests of its own regime. The shared tests (the response
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Date: 2026-12-09.
+- Command: `python3 plans/reg-driven-regimes/tools/plan_tool.py check-group existing && python3 plans/reg-driven-regimes/tools/plan_tool.py suite --except test_fallbacks_are_reported_and_leave_no_successful_narrative_denominator_for_those_roles test_fallbacks_are_reported_and_not_counted_as_narratives`
+- Result: exit 0. All nine existing regimes have a full trace. The suite ran 881 tests with no failure and 8 skips. The suite took about 11 minutes.
+
 ## Orchestrator decisions (2026-12-09, after attempt 1)
 
 The worker of attempt 1 found six failures outside `touches`. The orchestrator decided:
@@ -104,25 +108,6 @@ The worker of attempt 1 found six failures outside `touches`. The orchestrator d
 
 ## Resume notes
 
-Blocked on 2026-12-09. Six tests of the full suite fail, and the fix for each one is outside `touches`. All other failures are repaired.
+The orchestrator decisions above are done. No work of this step remains.
 
-- Failing command: `python3 plans/reg-driven-regimes/tools/plan_tool.py suite` (exit 1, first error: `test_apor_intake` `'Unable To Determine' != 'Not HPML'`)
-- Working revision: the commit that holds this note
-- Observed phase: gate
-- Saved work: the repairs of the shared tests, the TRID issue entry "TRID sample loan", and the YBS examiner limit (70 to 90 words)
-- Missing permission or path: see the table
-- Next verification: add the paths to `touches`, make the changes, then run the gate
-
-`check-group existing` passed on this day. The full suite ran one time before the repairs (883 tests, 11 failures). After the repairs, the affected modules ran again (241 tests, no failure). The full suite did not run again, because the six failures below remain.
-
-| Test module | Cause | Change that is necessary | Checked |
-| --- | --- | --- | --- |
-| `test_apor_intake` | The pack has no 2024 baseline limit. The HPML specification then needs the source of the supplied limit. | Add `conforming_limit_source` to `hpml_case()` in `tests/test_apor_intake.py`. | Cause only |
-| `test_builders` | `b-trid-code` set the TRID evaluator version to 0.2.0. The builder then gives 0.3.0, and the test expects 0.2.0. | In `tests/test_builders.py`, compare with the next minor version of the version before the build. | Cause only |
-| `test_openai_smoke_accounting` | The entity in `sample_ybs_case.json` does not record `attribution_documented`. See the YBS issue file. | Add `"attribution_documented": true` to that entity in `sample_ybs_case.json`. | Yes, the module passes |
-| `test_live_every_regime` | `sample_loan.json` does not record the new TRID facts, so TRID now has findings. | See "TRID facts" below. | Yes, the module passes |
-| `test_anthropic_live_accounting` (1 test), `test_openai_live_parity_accounting` (1 test) | The HMDA retry request is more than the 100000-byte input bound of the guard. The count of fallbacks is then 16, not 18. The TRID facts do not change this. | Owner decision. See "Input bound" below. | Cause seen in the Anthropic and OpenAI test run |
-
-TRID facts: add `sample_loan.json` to `touches`. In `trid_case`, add `"consumer_purpose": true` and `"cd_changes_requiring_new_waiting_period": []`. In the ten percent charge, add `"paid_to_creditor_or_affiliate": false` and `"consumer_permitted_to_shop": true`. Then set the TRID row of `tests/test_agent_runner.py` back to "TRID Covered" and "Compliant", and remove the entry "TRID sample loan" from the TRID issue file. If the owner keeps the sample loan as it is, then `tests/test_live_every_regime.py` must expect TRID paragraphs for the sample loan.
-
-Input bound: the guard is in `tests/test_anthropic_live_parity.py` and `tests/test_openai_live_parity.py`. It is a spending control. Do not raise it to get a pass. The narrator prompt still holds the full regulation text and now also the authorities. Step `c01-runner-authorities` removes the other regulation text, which can make the request small enough. This was not measured. The options are: move these two tests out of the gate of this step until `c01` is done, or let the owner set a new bound with a new cost estimate.
+For step `c01-runner-authorities`: this gate left out two fallback-count tests, in `test_anthropic_live_accounting` and `test_openai_live_parity_accounting`. The HMDA retry request is more than the 100000-byte input bound of the guard. Do not raise the bound. It is a spending control. It was not measured if the change of `c01` makes the request small enough.
