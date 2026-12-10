@@ -10,7 +10,6 @@ import contextlib
 import copy
 import importlib
 import json
-import re
 import unittest
 from pathlib import Path
 
@@ -69,21 +68,13 @@ def role_input(key):
     return payload, evaluate(canonical["case"])
 
 
-def grounded_narrative(decision, key):
-    """The code narrative as a model can repeat it. Code states a count of rules that no record holds (for LLIM it is 18, which is
-    in no fact of the case), and the grounding check of a model narrative refuses such a number."""
-    narrative = deterministic_narrative(decision, key)
-    narrative["reasoning"] = re.sub(r"\b\d+ other rule\(s\)", "The other rules", narrative["reasoning"])
-    return narrative
-
-
 class FakeModel:
     """Stands in for Backend. Calls the tool (optionally with tampered arguments) and answers with a grounded narrative."""
     provider, model = "fake", "fake-1"
 
     def __init__(self, key, decision, *, calls_tool=True, tamper=None, extra=None, reply=None):
         self.calls_tool, self.tamper = calls_tool, tamper
-        self.output = reply if reply is not None else {"narrative": grounded_narrative(decision, key),
+        self.output = reply if reply is not None else {"narrative": deterministic_narrative(decision, key),
                                                        "examiner_paragraphs": [{"rule_id": d["rule_id"], "text": d["draft"]} for d in examiner.drafts(decision, key)],
                                                        **(extra or {})}
         self.seeded, self.prompts, self.schemas = [], [], []

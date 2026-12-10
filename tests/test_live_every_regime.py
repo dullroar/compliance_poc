@@ -2,7 +2,8 @@
 
 RUN_LIVE_EVERY_REGIME=openai or =anthropic runs that provider's existing guarded live-parity gate (zero SDK retries, finite timeout,
 whole-run reservation, settlement from usage) once, at the committed `remote_concurrency`, on tests/fixtures/loan_every_regime_fails.json
-instead of sample_loan.json, so the model is asked for examiner paragraphs in all eight regimes and the auditor. It records, per role and
+instead of sample_loan.json, so the model is asked for examiner paragraphs in the live parity regimes
+(`live_parity_common.LIVE_PARITY_DOMAINS`) and the auditor. It records, per role and
 phase, how many paragraphs came from the model, a retry or code, and which checks the rejected ones failed (labels only, never text).
 A paragraph written by code is a finding to report, not a failure; a role that fails a parity check or a truncated narrative is a failure.
 The offline tests below always run against the scripted provider and a temporary ledger.
@@ -17,8 +18,8 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from live_parity_common import ScriptedProvider, role_failures, run_registry
-from orchestrator.config import load_settings
+from live_parity_common import LIVE_PARITY_DOMAINS, ScriptedProvider, role_failures, run_registry
+from orchestrator.config import load_agents, load_settings
 from test_every_regime_fixture import DOMAINS, FIXTURE, load
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,11 +27,14 @@ WIDTH = load_settings()["remote_concurrency"]
 PROVIDERS = ("openai", "anthropic")
 
 
-def drive_fixture(backend, phase, width: int = WIDTH):
-    return run_registry(backend, phase, payload=load(), remote_concurrency=width)
+LIVE_DOMAINS = tuple(k for k in DOMAINS if k in LIVE_PARITY_DOMAINS)      # a live run keeps the live parity list and its limit
 
 
-def summarize(outputs: dict) -> dict:
+def drive_fixture(backend, phase, width: int = WIDTH, config: dict | None = None):
+    return run_registry(backend, phase, payload=load(), remote_concurrency=width, config=config)
+
+
+def summarize(outputs: dict, domains: tuple = LIVE_DOMAINS) -> dict:
     """Per role and phase: narrative source, paragraph sources, failed-check labels; plus totals. Metadata only."""
     roles = [{"role": r["role"], "phase": phase, "narrative_source": r["narrative_source"], "paragraph_sources": r["paragraph_sources"],
               "paragraph_failures": r["paragraph_failures"], "failed_checks": role_failures(r)}
@@ -40,13 +44,13 @@ def summarize(outputs: dict) -> dict:
         totals.update(r["paragraph_sources"])
     asked = {r["role"] for r in roles if sum(r["paragraph_sources"].values())}
     return {"roles": roles, "paragraph_totals": dict(totals), "roles_asked_for_paragraphs": sorted(asked),
-            "roles_without_paragraphs": sorted(set(DOMAINS) - asked), "failed_roles": sorted({f"{r['role']}/{r['phase']}" for r in roles if r["failed_checks"]})}
+            "roles_without_paragraphs": sorted(set(domains) - asked), "failed_roles": sorted({f"{r['role']}/{r['phase']}" for r in roles if r["failed_checks"]})}
 
 
 class SummarizeTests(unittest.TestCase):
     def test_a_scripted_run_asks_every_domain_role_for_paragraphs_and_all_come_from_the_model(self):
-        outputs = {phase: drive_fixture(ScriptedProvider().backend(), phase) for phase in ("model", "seeded")}
-        summary = summarize(outputs)
+        outputs = {phase: drive_fixture(ScriptedProvider().backend(), phase, config=load_agents()) for phase in ("model", "seeded")}
+        summary = summarize(outputs, DOMAINS)                              # offline: each regime of the registry
         self.assertEqual(summary["roles_without_paragraphs"], [])
         self.assertEqual(set(summary["paragraph_totals"]), {"model"})
         self.assertEqual(summary["failed_roles"], [])
@@ -54,8 +58,7 @@ class SummarizeTests(unittest.TestCase):
 
     def test_the_sample_loan_alone_leaves_some_regimes_without_paragraphs(self):
         outputs = {"model": run_registry(ScriptedProvider().backend(), "model", remote_concurrency=WIDTH)}
-        self.assertEqual(summarize(outputs)["roles_without_paragraphs"],
-                         ["cev", "elig", "esign", "fcra", "fzd", "hpml", "hvcre", "llim", "mla", "respa", "terr", "trid", "ybs"])
+        self.assertEqual(summarize(outputs)["roles_without_paragraphs"], ["fzd", "hpml", "hvcre", "trid", "ybs"])
 
     def test_the_openai_outbound_guard_refuses_the_fixture_unless_told_to_use_it(self):
         from test_openai_live_parity import BudgetError, rehearse, use_loan

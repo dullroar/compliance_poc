@@ -14,6 +14,7 @@ from pathlib import Path
 from compliance_common import regimes
 from compliance_common.templates import examiner
 from live_parity_common import PHASES, ScriptedProvider, parts, role_failures, run_registry
+from orchestrator.config import load_agents
 from test_auditor_evaluator import assembled
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,8 +55,9 @@ class FixtureTests(unittest.TestCase):
     def test_a_full_offline_registry_run_passes_every_role_in_both_phases(self):
         for phase in PHASES:
             with self.subTest(phase=phase):
-                out = run_registry(ScriptedProvider().backend(), phase, payload=load())
+                out = run_registry(ScriptedProvider().backend(), phase, payload=load(), config=load_agents())    # each regime, not the live list
                 self.assertTrue(out["summary"]["ok"], out["summary"]["failed"])
+                self.assertEqual({r["role"] for r in out["records"]}, {*DOMAINS, "auditor", "narrative"})
                 for record in out["records"]:
                     self.assertEqual(role_failures(record), [], f"{record['role']}/{phase}")
                     if record["role"] in DOMAINS:

@@ -28,6 +28,7 @@ from agent_prompts import AGENTS
 from agents.a2a_server import ComplianceExecutor, build_app
 from agents.runner import DEFAULT_OPTIONS
 from compliance_common.assemble import DECISION_OWNED
+from compliance_common.narrative import deterministic_narrative
 from compliance_common.narrative_schema import NARRATIVE_SCHEMA
 from compliance_common.templates import examiner
 from compliance_common.tools import TOOL_FIRST_MARKER, rejects_forced_tool_choice
@@ -36,7 +37,7 @@ from orchestrator.a2a_client import send as a2a_send
 from orchestrator.batch import AUDITOR_KEYS, domain_keys, run_batch, run_narrative
 from orchestrator.config import load_agents
 
-from test_agent_parity import SAMPLE, authority, grounded_narrative, parts
+from test_agent_parity import SAMPLE, authority, parts
 
 PHASES = ("model", "seeded")
 GOOD_SOURCES = ("model", "model_retry")
@@ -57,6 +58,11 @@ HARNESS_FALLBACK = 1
 GUARD_RETRIES = DEFAULT_OPTIONS["max_retries"]         # taken from the runner, not restated
 RUN_REQUEST_LIMIT = 80                                 # the plan's per-run ceiling (spec R1)
 
+# The domain roles of a live parity run; the auditor and the narrative role follow them. The list keeps one run inside
+# RUN_REQUEST_LIMIT. The owner can add the ten new regimes (atr, respa, mla, fcra, esign, brr, elig, terr, cev, llim) with a
+# higher limit, about 135 requests for Anthropic and 116 for OpenAI.
+LIVE_PARITY_DOMAINS = ("hmda", "ecoa", "hvcre", "hpml", "trid", "fzd", "ybs", "vmi")
+
 
 def worst_case_requests(provider: str, phase: str, role: str) -> int:
     """Most provider requests one role may use in one phase (see the derivation above)."""
@@ -71,9 +77,22 @@ def worst_case_requests(provider: str, phase: str, role: str) -> int:
     return (TOOL_LOOP_TURNS if provider == "anthropic" else 1) + GUARD_RETRIES
 
 
+def live_config() -> dict[str, dict]:
+    """The agents.yaml entries of a live parity run: LIVE_PARITY_DOMAINS, the auditor and the narrative role, in registry order."""
+    return {k: v for k, v in load_agents().items() if k in LIVE_PARITY_DOMAINS or k in AUDITOR_KEYS}
+
+
+def run_loan(loan: Any, config: dict[str, dict]) -> Any:
+    """`loan` without the case section of each registry agent that `config` leaves out. The auditor input holds every case of the
+    loan, so the sections of regimes that do not run would put its request over the input bound of the live runs."""
+    left_out = {f"{key}_case" for key in load_agents() if key not in config}
+    return {k: v for k, v in loan.items() if k not in left_out}
+
+
 def registry_roles(config: dict[str, dict] | None = None) -> list[str]:
-    """Execution order: every domain role in registry order, then the auditor, then the narrative role. Derived from agents.yaml."""
-    config = config or load_agents()
+    """Execution order: the domain roles in registry order, then the auditor, then the narrative role. Without `config`, the
+    roles of a live parity run (`live_config`)."""
+    config = config or live_config()
     return domain_keys(config) + [k for k in AUDITOR_KEYS if k in config]
 
 
@@ -286,13 +305,13 @@ def role_failures(record: dict[str, Any]) -> list[str]:
 
 def run_registry(backend: Any, tool_mode: str, *, payload: Any = None, target_for: Callable[[str], Any] | None = None,
                  config: dict[str, dict] | None = None, remote_concurrency: int | None = None) -> dict[str, Any]:
-    """Run every registry role once in one phase and return {"records", "summary"} (metadata only).
+    """Run every role of `config` (default: `live_config`) once in one phase and return {"records", "summary"} (metadata only).
 
     Serial (`concurrency=1`) unless `remote_concurrency` is given, which is the opt-in width of the domain phase."""
     if tool_mode not in PHASES:
         raise ValueError(f"tool_mode must be one of {PHASES}")
-    config = config or load_agents()
-    payload = SAMPLE if payload is None else payload
+    config = config or live_config()
+    payload = run_loan(SAMPLE if payload is None else payload, config)
     run = _Run(backend, tool_mode, config, target_for or (lambda key: parts(key)[0]))
     routed = {key: {**entry, "url": run.urls[key]} for key, entry in config.items()}
 
@@ -312,7 +331,7 @@ def run_registry(backend: Any, tool_mode: str, *, payload: Any = None, target_fo
     cpu_after = _cpu_seconds()
     sent = dict(run.sent)
     records = [_record_for(run, key, tool_mode, results[key], sent[key]) for key in registry_roles(config) if key in results]
-    summary = summarize(records, backend, tool_mode, [k for k, _ in run.sent], elapsed)
+    summary = summarize(records, backend, tool_mode, [k for k, _ in run.sent], elapsed, registry_roles(config))
     summary["timing"] = _phase_timing(run, started, elapsed, cpu_before, cpu_after)
     return {"records": records, "summary": summary}
 
@@ -338,10 +357,10 @@ def _real_call_tool() -> Callable:
     return call_tool
 
 
-def summarize(records: list[dict[str, Any]], backend: Any, phase: str, order: list[str], elapsed: float) -> dict[str, Any]:
+def summarize(records: list[dict[str, Any]], backend: Any, phase: str, order: list[str], elapsed: float, roles: list[str]) -> dict[str, Any]:
     failed = {r["role"]: role_failures(r) for r in records if role_failures(r)}
     return {"provider": getattr(backend, "provider", None), "model": getattr(backend, "model", None), "phase": phase,
-            "roles": len(records), "order": order, "ok": not failed and len(records) == len(registry_roles()),
+            "roles": len(records), "order": order, "ok": not failed and len(records) == len(roles),
             "narrative_sources": {r["role"]: r["narrative_source"] for r in records},
             "fallbacks": [r["role"] for r in records if r["narrative_source"] == "deterministic_fallback"],
             "failed": failed, "elapsed_seconds": elapsed}
@@ -445,7 +464,7 @@ class ScriptedProvider(RoleScoped):
             return ""
         if decision is None:
             return "I will answer without the tool."
-        narrative = grounded_narrative(decision, AGENTS[self.role]["tool"].removesuffix("_evaluate"))
+        narrative = deterministic_narrative(decision, AGENTS[self.role]["tool"].removesuffix("_evaluate"))
         if self.narrative == "ungrounded":
             narrative["reasoning"] += " The borrower also owes 987654321 dollars under file ZZ-987654321."
         domain = AGENTS[self.role]["tool"].removesuffix("_evaluate")

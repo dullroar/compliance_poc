@@ -8,6 +8,8 @@ from compliance_common.decision import unavailable_record
 from .rules import EVALUATOR_VERSION
 
 TOOL = "auditor_evaluate"
+# The only values of a domain evaluation that a check reads (AUD-RATE-SPREAD). The full evaluations would make the audit request much larger.
+EVALUATION_KEYS = ("rate_spread_computed", "spread")
 
 
 def _rules(result: dict[str, Any]) -> list[dict[str, Any]]:
@@ -27,13 +29,14 @@ def tool_arguments(payload: Any) -> tuple[dict[str, Any] | None, str]:
         if not isinstance(r, dict) or "domain_determination" not in r:
             failed.append(key)               # a failed or unparsed agent is reported as missing, never assumed to pass
             continue
+        evaluation = r.get(f"{key}_evaluation") or r.get("threshold_evaluation") or {}
         results[key] = {
             "classification": r["domain_determination"].get("classification"),
             "compliance_result": (r.get("determination_status") or {}).get("result"),
             "decision_id": (r.get("agent_metadata") or {}).get("decision_id"),
             "agent_version": (r.get("agent_metadata") or {}).get("agent_version"),
             "rules": _rules(r), "missing_facts": r.get("missing_facts", []),
-            "evaluation": r.get(f"{key}_evaluation") or r.get("threshold_evaluation") or {},
+            "evaluation": {k: evaluation[k] for k in EVALUATION_KEYS if k in evaluation},
             # AUD-AUTHORITY reads these. The validation reasons are code wording, written as "field: reason".
             # Only the fields that the check reads. The quotes would make the audit request much larger.
             "authorities": [{k: a[k] for k in ("id", "cite", "source_sha256") if k in a} for a in r.get("authorities") or []],
