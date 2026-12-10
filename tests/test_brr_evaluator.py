@@ -1,5 +1,7 @@
 """Tests of the BRR evaluator against specs/regimes/brr.md: one test for each outcome of each requirement."""
+import json
 import unittest
+from pathlib import Path
 
 from compliance_common.pack import EvaluatorValidationError
 from compliance_mcp.brr import evaluate_brr, validate_brr_decision_record, validate_brr_rule_pack
@@ -10,6 +12,7 @@ from evaluator_contract import contract_tests, outcomes
 SAT, NOT, UNABLE, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
 APPLIES, REVIEW = "applies", "review_required"
 DROP = object()  # A change to this value removes the fact.
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "regimes" / "brr.json"
 FORM = ("clear_and_conspicuous", "in_writing", "easy_to_read", "keepable", "not_combined_with_unrelated")
 CRC_IDS = ("BRR-CRC-MEMBERS", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-EVALUATION", "BRR-CRC-DECISION", "BRR-CRC-RECORD")
 
@@ -421,6 +424,22 @@ class BRRTests(unittest.TestCase):
         self.assertEqual(TOOL, "brr_evaluate")
         self.assertEqual(tool_arguments({"brr_case": case()})[0], {"case": case()})
         self.assertIsNone(tool_arguments({})[0])
+
+    def test_sample_cases_of_the_agent(self):
+        cases = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        record = evaluate_brr(cases["fails"])
+        validate_brr_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        # Each requirement that can fail does fail in this case. The other three only say what applies.
+        found = outcomes(record)
+        applies = {"BRR-COVERAGE", "BRR-EIR-COVERAGE", "BRR-ADVERSE-DECISION"}
+        self.assertEqual({found.pop(i) for i in applies}, {APPLIES})
+        self.assertEqual(len(found), 22)
+        self.assertEqual({k: v for k, v in found.items() if v not in (NOT, UNABLE, REVIEW)}, {})
+        record = evaluate_brr(cases["not_applicable"])
+        validate_brr_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+        self.assertEqual((list(outcomes(record)), record["missing_facts"]), (["BRR-COVERAGE"], []))
 
     def test_input_must_be_an_object(self):
         with self.assertRaises(EvaluatorValidationError):
