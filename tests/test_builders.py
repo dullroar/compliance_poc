@@ -49,7 +49,10 @@ class FakeBackend:
                 files[f"compliance_mcp/{domain}/pack/thresholds.yaml"] = payload["existing_files"][f"compliance_mcp/{domain}/pack/thresholds.yaml"] + "# touched\n"
             return json.dumps({"files": files, "notes": ["adjusted for source diff"], "needs_human_review": ["confirm interpretation"]})
         self.calls.append(("agent", domain))
-        return json.dumps({"prompt_body": f"You are the {domain} agent. You explain deterministic results; you do not decide them.\n\n## How You Work\nCall {payload['tool']} first.", "notes": [], "needs_human_review": []})
+        body = (f"You are the {domain} agent. You explain deterministic results; you do not decide them.\n\n"
+                f"## Purpose\nExplain the record of {payload['tool']}.\n\n## Terminology (use exactly these)\nNever invent expansions.\n\n"
+                "## What You Must Not Do\nDo not decide.")
+        return json.dumps({"prompt_body": body, "notes": [], "needs_human_review": []})
 
 
 def make_repo(tmp: Path, domains=("hpml",)):
