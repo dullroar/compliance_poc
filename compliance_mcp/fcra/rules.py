@@ -1,0 +1,732 @@
+"""Deterministic evaluator for the adverse action and risk-based pricing notices of the Fair Credit Reporting Act.
+
+It follows the regime specification `specs/regimes/fcra.md` (12 CFR 1022.70 to 1022.75 and 15 U.S.C. 1681m).
+Each rule ID is a requirement ID of that file.
+
+The facts come from the case. A fact that is not recorded is never compliance. A recorded failure wins over a missing fact.
+The evaluator does not price the loan, does not read documents and does not decide a reasonable period.
+"""
+from __future__ import annotations
+
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+from compliance_common.decision import base_record, finalize, rule
+from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
+
+EVALUATOR_VERSION = "0.1.0"
+PACK_DIR = Path(__file__).resolve().parent / "pack"
+
+_REQUIRED = "FCRA-RBP-REQUIRED"
+_ADVERSE = "FCRA-COVERAGE-ADVERSE-ACTION"
+_RISK = "FCRA-COVERAGE-RISK-PRICING"
+_FORMS = ("oral", "written", "electronic")
+_NOTICE = "risk_based_pricing_notice"
+_DISCLOSURE = "credit_score_disclosure"
+_NOTICE_ITEMS = (
+    "report_includes_credit_history", "terms_set_from_report", "terms_may_be_less_favorable", "verify_and_dispute",
+    "agency_identity", "free_report_within_60_days", "how_to_obtain_report", "bureau_website")
+_SCORE_ITEMS = ("statement", "score", "range", "key_factors", "date", "provider_name")
+_RESIDENTIAL_ITEMS = (
+    "credit_report_record_statement", "score_statement", "score_affects_credit_statement", "section_609g_information",
+    "score_distribution", "verify_and_dispute_statement", "free_report_right_statement", "centralized_source_contact",
+    "bureau_website_statement")
+_OTHER_ITEMS = (
+    "credit_report_record_statement", "score_statement", "score_affects_credit_statement", "current_or_recent_score",
+    "score_range", "score_distribution", "score_date", "score_provider_name", "verify_and_dispute_statement",
+    "free_report_right_statement", "centralized_source_contact", "bureau_website_statement")
+_NO_SCORE_ITEMS = (
+    "credit_history_statement", "score_statement", "higher_scores_statement", "no_score_effect_statement",
+    "score_unavailable_statement", "verify_and_dispute_statement", "free_report_right_statement",
+    "centralized_source_contact", "bureau_website_statement")
+
+
+def _pack() -> Pack:
+    return load_pack("fcra", PACK_DIR, ("thresholds", "authorities"))
+
+
+def validate_fcra_rule_pack() -> None:
+    _pack()
+
+
+def validate_fcra_decision_record(record: dict[str, Any]) -> None:
+    validate_instance(record, _pack().decision_schema, "FCRA decision record")
+
+
+def _years_after(start: date, years: int) -> date:
+    try:
+        return start.replace(year=start.year + years)
+    except ValueError:  # 29 February
+        return start.replace(year=start.year + years, day=28)
+
+
+class _Case:
+    """Reads the facts of a case and keeps the record of the facts used and the facts missing."""
+
+    def __init__(self, case: dict[str, Any], facts: list, missing: list, values: dict[str, Any] | None):
+        self.case, self.facts, self.missing, self.values = case, facts, missing, values
+        self.outcomes: dict[str, str] = {}
+        self._used: set[str] = set()
+        self._absent: set[str] = set()
+
+    def get(self, path: str) -> Any:
+        """The value at a dotted path, or None when it is not recorded."""
+        value: Any = self.case
+        for part in path.split("."):
+            value = value.get(part) if isinstance(value, dict) else None
+        if value is not None and value != "" and path not in self._used:
+            self._used.add(path)
+            self.facts.append({"field": path, "value": value})
+        return None if value == "" else value
+
+    def date(self, path: str) -> date | None:
+        value = self.get(path)
+        return None if value is None else as_date(value, path)
+
+    def need(self, path: str, unknown: list[str]) -> Any:
+        value = self.get(path)
+        if value is None:
+            unknown.append(path)
+        return value
+
+    def need_date(self, path: str, unknown: list[str]) -> date | None:
+        value = self.need(path, unknown)
+        return None if value is None else as_date(value, path)
+
+    def value(self, name: str, unknown: list[str]) -> Any:
+        """A value of the regulation from the pack, for the review date."""
+        if self.values is None:
+            unknown.append("pack_values_for_review_date")
+            return None
+        return self.values[name]
+
+    def result(self, rule_id: str, outcome: str, message: str) -> dict[str, Any]:
+        self.outcomes[rule_id] = outcome
+        return rule(rule_id, outcome, "regulatory", message)
+
+    def unable(self, rule_id: str, unknown: list[str], message: str) -> dict[str, Any]:
+        for field in unknown:
+            if field not in self._absent:
+                self._absent.add(field)
+                self.missing.append({"field": field, "reason": f"needed to test {rule_id}"})
+        return self.result(rule_id, "unable_to_determine", message)
+
+    def verdict(self, rule_id: str, failed: bool, unknown: list[str], message: str) -> dict[str, Any]:
+        """A recorded failure wins. Else each unrecorded fact is reported and the duty is not shown as met."""
+        if failed:
+            return self.result(rule_id, "not_satisfied", message)
+        if unknown:
+            return self.unable(rule_id, unknown, message)
+        return self.result(rule_id, "satisfied", message)
+
+    def coverage(self, rule_id: str, excluded: bool, unknown: list[str], message: str) -> dict[str, Any]:
+        if excluded:
+            return self.result(rule_id, "does_not_apply", message)
+        if unknown:
+            return self.unable(rule_id, unknown, message)
+        return self.result(rule_id, "applies", message)
+
+    def flags(self, prefix: str, names: tuple[str, ...]) -> tuple[bool, list[str]]:
+        """Test recorded items that must each be true."""
+        failed, unknown = False, []
+        for name in names:
+            value = self.need(f"{prefix}.{name}", unknown)
+            failed = failed or value is False
+        return failed, unknown
+
+
+# Applicability
+
+def _adverse_taken(c: _Case) -> bool | None:
+    """A denial is adverse action. For another action, the case records whether it is adverse action."""
+    if c.get("action") == "denied":
+        return True
+    return c.get("action_is_adverse")
+
+
+def _coverage_adverse(c: _Case) -> dict[str, Any]:
+    consumer, adverse = c.get("applicant_is_consumer"), _adverse_taken(c)
+    based = c.get("action_based_on_consumer_report")
+    unknown = [f for f, v in (("applicant_is_consumer", consumer), ("action_is_adverse", adverse),
+                              ("action_based_on_consumer_report", based)) if v is None]
+    return c.coverage(_ADVERSE, False in (consumer, adverse, based), unknown,
+                      "Adverse action to a consumer that a consumer report was a basis for (15 U.S.C. 1681m(a)).")
+
+
+def _coverage_risk(c: _Case) -> dict[str, Any]:
+    unknown: list[str] = []
+    consumer = c.need("applicant_is_consumer", unknown)
+    purpose = c.need("primary_purpose", unknown)
+    used = c.need("consumer_report_used", unknown)
+    granted = c.need("credit_granted", unknown)
+    initial = c.need("lender_is_initial_creditor", unknown)
+    excluded = False in (consumer, used, granted, initial) or purpose not in (None, "consumer")
+    return c.coverage(_RISK, excluded, unknown,
+                      "Credit to a consumer for a personal, family or household purpose with a consumer report (1022.70).")
+
+
+# Risk-based pricing: who is due
+
+def _method_due(c: _Case, unknown: list[str]) -> bool | None:
+    """Whether the method of the lender makes a notice due. None when the case cannot show it."""
+    method = c.need("pricing.method", unknown)
+    if method == "direct_comparison":
+        return c.need("pricing.terms_materially_less_favorable", unknown)
+    if method == "credit_score_proxy":
+        available, score = c.get("pricing.score_available"), c.get("pricing.credit_score")
+        if available is False:
+            return True
+        cutoff = c.need("pricing.cutoff_score", unknown)
+        if score is None:
+            unknown.append("pricing.credit_score")
+        return None if score is None or cutoff is None else score < cutoff
+    if method == "tiered_pricing":
+        tiers = c.need("pricing.number_of_tiers", unknown)
+        tier = c.need("pricing.consumer_tier", unknown)
+        most = c.value("tiers_with_one_top_tier_maximum", unknown)
+        if tiers is None or tier is None or most is None:
+            return None
+        if tier > tiers:
+            unknown.append("pricing.consumer_tier")
+            return None
+        if tiers <= most:
+            return tier > 1
+        # The smallest top group of two tiers or more that is in the range; two tiers when no number is in it.
+        low, high = c.values["top_group_minimum_percent"], c.values["top_group_maximum_percent"]
+        top = max(2, -(-tiers * low // 100))
+        if top * 100 > tiers * high:
+            top = 2
+        return tier > top
+    return None
+
+
+def _exception_applies(c: _Case) -> bool | None:
+    """True when a recorded exception removes the notice. None when only an open adverse action coverage can decide it."""
+    granted = c.get("specific_terms.applied_for_and_granted")
+    set_after = c.get("specific_terms.set_from_report_after_application")
+    if granted is True and set_after is False:
+        return True
+    if c.get("prescreened_firm_offer") is True:
+        return True
+    only_pricing = c.get("adverse_action_notice.only_notice_was_risk_based_pricing")
+    if c.get("adverse_action_notice.sent") is True and only_pricing is not True:
+        if c.outcomes[_ADVERSE] == "applies":
+            return True
+        if c.outcomes[_ADVERSE] == "unable_to_determine":
+            return None
+    return False
+
+
+def _required(c: _Case) -> dict[str, Any]:
+    message = "A notice, or a disclosure that replaces it, is due to the consumer (1022.72 and 1022.74)."
+    if c.outcomes[_RISK] == "does_not_apply":
+        return c.result(_REQUIRED, "does_not_apply", message)
+    unknown: list[str] = []
+    due, excepted = _method_due(c, unknown), _exception_applies(c)
+    if due is False or excepted is True:
+        return c.result(_REQUIRED, "does_not_apply", message)
+    if c.outcomes[_RISK] == "unable_to_determine":
+        unknown.append(f"result:{_RISK}")
+    if excepted is None:
+        unknown.append(f"result:{_ADVERSE}")
+    if due is None or unknown:
+        return c.unable(_REQUIRED, unknown, message)
+    return c.result(_REQUIRED, "applies", message)
+
+
+def _cutoff(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-RBP-CUTOFF-RECALCULATION"
+    message = "The cutoff score of the credit score proxy method must be current (1022.72(b)(1)(iii)(C))."
+    method = c.get("pricing.method")
+    if c.outcomes[_RISK] == "does_not_apply" or method not in (None, "credit_score_proxy"):
+        return c.result(rid, "does_not_apply", message)
+    unknown: list[str] = []
+    if method is None:
+        unknown.append("pricing.method")
+    if c.outcomes[_RISK] == "unable_to_determine":
+        unknown.append(f"result:{_RISK}")
+    decided = c.need_date("decision_date", unknown)
+    source = c.need("cutoff.source", unknown)
+    failed = False
+    if source == "own_consumers":
+        last = c.need_date("cutoff.last_calculation_date", unknown)
+        years = c.value("cutoff_recalculation_years", unknown)
+        if last and decided and years:
+            if last > decided:
+                unknown.append("cutoff.last_calculation_date")
+            failed = decided > _years_after(last, years)
+    elif source is not None:  # market research, third-party data or an acquired portfolio
+        first = c.need_date("cutoff.first_use_date", unknown)
+        initial = c.value("external_cutoff_years", unknown)
+        years = c.value("cutoff_recalculation_years", unknown)
+        if first and decided and first > decided:
+            unknown.append("cutoff.first_use_date")
+        if first and decided and initial and years and decided > _years_after(first, initial):
+            sufficient = c.get("cutoff.sufficient_data_in_first_year")
+            new_consumers = c.get("cutoff.credit_to_new_consumers_since_first_use")
+            late_period = decided > _years_after(first, years)
+            if sufficient is True or (late_period and new_consumers is True):
+                failed = True
+            elif sufficient is None:
+                unknown.append("cutoff.sufficient_data_in_first_year")
+            elif late_period and new_consumers is None:
+                unknown.append("cutoff.credit_to_new_consumers_since_first_use")
+    return c.verdict(rid, failed, unknown, message)
+
+
+# Risk-based pricing notice
+
+def _notice_gate(c: _Case, rule_id: str, approach: str | None, message: str) -> tuple[dict[str, Any] | None, list[str]]:
+    """The result when no notice of this kind is due; else the facts that leave the duty open."""
+    if c.outcomes[_REQUIRED] == "does_not_apply":
+        return c.result(rule_id, "does_not_apply", message), []
+    unknown = [f"result:{_REQUIRED}"] if c.outcomes[_REQUIRED] == "unable_to_determine" else []
+    used = c.get("notice_approach")
+    if used is None:
+        unknown.append("notice_approach")
+    elif approach is not None and used != approach:
+        return c.result(rule_id, "does_not_apply", message), []
+    return None, unknown
+
+
+def _credit_end(c: _Case, unknown: list[str]) -> tuple[date | None, str | None]:
+    """The date of consummation (closed-end) or of the first transaction (open-end)."""
+    kind = c.need("credit_type", unknown)
+    if kind is None:
+        return None, None
+    field = "consummation_date" if kind == "closed_end" else "first_transaction_date"
+    return c.need_date(field, unknown), kind
+
+
+def _notice_timing(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-RBP-NOTICE-TIMING"
+    message = "The notice comes after the approval message and before consummation or the first transaction (1022.73(c))."
+    gate, unknown = _notice_gate(c, rid, _NOTICE, message)
+    if gate:
+        return gate
+    if c.get("risk_based_pricing_notice.provided") is False:
+        return c.verdict(rid, True, [], message)
+    sent = c.need_date("risk_based_pricing_notice.date", unknown)
+    approved = c.need_date("approval_communicated_date", unknown)
+    end, _ = _credit_end(c, unknown)
+    failed = bool(sent and approved and sent < approved)
+    if sent and end:
+        before = c.get("risk_based_pricing_notice.provided_before_consummation_or_first_transaction")
+        failed = failed or sent > end or (sent == end and before is not True)
+    return c.verdict(rid, failed, unknown, message)
+
+
+def _notice_content(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-RBP-NOTICE-CONTENT"
+    message = "The notice has each general item (1022.73(a)(1)(i) to (viii))."
+    gate, unknown = _notice_gate(c, rid, _NOTICE, message)
+    if gate:
+        return gate
+    failed, absent = c.flags("risk_based_pricing_notice.content", _NOTICE_ITEMS)
+    return c.verdict(rid, failed, unknown + absent, message)
+
+
+def _notice_score(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-RBP-NOTICE-SCORE"
+    message = "The notice shows the credit score that set the terms and its information (1022.73(a)(1)(ix) and (d))."
+    gate, unknown = _notice_gate(c, rid, _NOTICE, message)
+    if gate:
+        return gate
+    used = c.need("credit_score_used_in_terms", unknown)
+    if used is False:
+        return c.result(rid, "does_not_apply", message)
+    prefix = "risk_based_pricing_notice.score"
+    failed, absent = c.flags(prefix, (*_SCORE_ITEMS, "score_is_one_used"))
+    unknown += absent
+    count = c.need(f"{prefix}.key_factor_count", unknown)
+    maximum = c.value("key_factors_maximum", unknown)
+    with_enquiries = c.value("key_factors_maximum_with_enquiries", unknown)
+    if count is not None and maximum is not None and count > maximum:
+        enquiries = c.get(f"{prefix}.enquiries_is_key_factor")
+        if count > with_enquiries or enquiries is False:
+            failed = True
+        elif enquiries is None:
+            unknown.append(f"{prefix}.enquiries_is_key_factor")
+    return c.verdict(rid, failed, unknown, message)
+
+
+def _notice_form(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-RBP-NOTICE-FORM"
+    message = "The notice is clear and conspicuous, and oral, written or electronic (1022.73(b)(1))."
+    gate, unknown = _notice_gate(c, rid, _NOTICE, message)
+    if gate:
+        return gate
+    clear = c.need("risk_based_pricing_notice.clear_and_conspicuous", unknown)
+    c.need("risk_based_pricing_notice.form", unknown)
+    return c.verdict(rid, clear is False, unknown, message)
+
+
+# Credit score disclosure
+
+def _disclosure_gate(c: _Case, rule_id: str, notice_type: str, residential: bool | None,
+                     message: str) -> tuple[dict[str, Any] | None, list[str]]:
+    gate, unknown = _notice_gate(c, rule_id, _DISCLOSURE, message)
+    if gate:
+        return gate, []
+    used = c.need("credit_score_disclosure.notice_type", unknown)
+    secured = None if residential is None else c.get("secured_by_one_to_four_residential_units")
+    if (used is not None and used != notice_type) or (secured is not None and secured is not residential):
+        return c.result(rule_id, "does_not_apply", message), []
+    if residential is not None and secured is None:
+        unknown.append("secured_by_one_to_four_residential_units")
+    return None, unknown
+
+
+def _disclosure_content(c: _Case, rule_id: str, residential: bool, items: tuple[str, ...], message: str) -> dict[str, Any]:
+    gate, unknown = _disclosure_gate(c, rule_id, "credit_score", residential, message)
+    if gate:
+        return gate
+    failed, absent = c.flags("credit_score_disclosure.content", (*items, "score_is_one_used"))
+    return c.verdict(rule_id, failed, unknown + absent, message)
+
+
+def _content_residential(c: _Case) -> dict[str, Any]:
+    return _disclosure_content(c, "FCRA-CSD-CONTENT-RESIDENTIAL", True, _RESIDENTIAL_ITEMS,
+                               "The disclosure for residential credit has each item (1022.74(d)(1)(ii)).")
+
+
+def _content_other(c: _Case) -> dict[str, Any]:
+    return _disclosure_content(c, "FCRA-CSD-CONTENT-OTHER", False, _OTHER_ITEMS,
+                               "The disclosure for other credit has each item (1022.74(e)(1)(ii)).")
+
+
+def _no_score(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-CSD-NO-SCORE"
+    message = "The notice for a consumer with no score meets its conditions and has each item (1022.74(f)(1))."
+    gate, unknown = _disclosure_gate(c, rid, "no_score", None, message)
+    if gate:
+        return gate
+    prefix = "credit_score_disclosure.no_score"
+    regular = c.need(f"{prefix}.regularly_obtains_scores_and_gives_disclosures", unknown)
+    available = c.need(f"{prefix}.score_available_from_regular_agency", unknown)
+    other = c.need(f"{prefix}.score_obtained_from_another_agency", unknown)
+    failed, absent = c.flags("credit_score_disclosure.content", _NO_SCORE_ITEMS)
+    failed = failed or regular is False or available is True or other is True
+    return c.verdict(rid, failed, unknown + absent, message)
+
+
+def _disclosure_kind(c: _Case, unknown: list[str]) -> str | None:
+    notice_type = c.need("credit_score_disclosure.notice_type", unknown)
+    if notice_type != "credit_score":
+        return notice_type
+    secured = c.need("secured_by_one_to_four_residential_units", unknown)
+    if secured is None:
+        return None
+    return "residential" if secured else "other"
+
+
+def _disclosure_timing(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-CSD-TIMING"
+    message = "The disclosure comes in time for its kind, and never after consummation (1022.74(d)(3), (e)(3), (f)(4))."
+    gate, unknown = _notice_gate(c, rid, _DISCLOSURE, message)
+    if gate:
+        return gate
+    if c.get("credit_score_disclosure.provided") is False:
+        return c.verdict(rid, True, [], message)
+    kind = _disclosure_kind(c, unknown)
+    sent = c.need_date("credit_score_disclosure.date", unknown)
+    end, _ = _credit_end(c, unknown)
+    failed = bool(sent and end and sent > end)
+    if kind == "residential":
+        with_609g = c.need_date("credit_score_disclosure.section_609g_date", unknown)
+        failed = failed or bool(sent and with_609g and sent != with_609g)
+    elif kind is not None:
+        start_field = "score_obtained_date" if kind == "other" else "score_requested_date"
+        start = c.date(f"credit_score_disclosure.{start_field}")
+        prompt = c.get("credit_score_disclosure.as_soon_as_practicable")
+        if prompt is False:
+            failed = True
+        elif sent and start and sent < start:
+            unknown.append(f"credit_score_disclosure.{start_field}")
+        elif prompt is None and not (sent and start and sent == start):
+            unknown.append("credit_score_disclosure.as_soon_as_practicable")
+    return c.verdict(rid, failed, unknown, message)
+
+
+def _disclosure_form(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-CSD-FORM"
+    message = "The disclosure is clear, in writing, can be kept and is separate (1022.74(d)(2), (e)(2), (f)(3))."
+    gate, unknown = _notice_gate(c, rid, _DISCLOSURE, message)
+    if gate:
+        return gate
+    kind = _disclosure_kind(c, unknown)
+    names = ("clear_and_conspicuous", "in_writing", "consumer_can_keep", "segregated")
+    if kind == "residential":
+        names += ("on_or_with_section_609g_notice",)
+    failed, absent = c.flags("credit_score_disclosure", names)
+    return c.verdict(rid, failed, unknown + absent, message)
+
+
+def _each_consumer(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-NOTICE-EACH-CONSUMER"
+    message = "Each consumer gets a permitted notice that holds only the score of that consumer (1022.75(c))."
+    consumers = c.get("consumers")
+    if c.outcomes[_REQUIRED] == "does_not_apply" or (consumers and len(consumers) == 1):
+        return c.result(rid, "does_not_apply", message)
+    _, unknown = _notice_gate(c, rid, None, message)
+    if not consumers:
+        return c.unable(rid, [*unknown, "consumers"], message)
+    approach = c.get("notice_approach")
+    failed = False
+    for item in consumers:
+        received, joint = item.get("notice_received"), item.get("joint_notice")
+        holds_score, other_score = item.get("notice_includes_score"), item.get("includes_score_of_another_consumer")
+        if received is False or other_score is True:
+            failed = True
+        if received is None:
+            unknown.append("consumers.notice_received")
+        if joint is None:
+            unknown.append("consumers.joint_notice")
+        if holds_score is not False and other_score is None:
+            unknown.append("consumers.includes_score_of_another_consumer")
+        if joint is True:
+            same_address = c.get("consumers_same_address")
+            if approach == _DISCLOSURE or holds_score is True or same_address is False:
+                failed = True
+            if holds_score is None:
+                unknown.append("consumers.notice_includes_score")
+            if same_address is None:
+                unknown.append("consumers_same_address")
+    return c.verdict(rid, failed, list(dict.fromkeys(unknown)), message)
+
+
+# Adverse action
+
+def _adverse_gate(c: _Case, rule_id: str, message: str) -> tuple[dict[str, Any] | None, list[str]]:
+    if c.outcomes[_ADVERSE] == "does_not_apply":
+        return c.result(rule_id, "does_not_apply", message), []
+    return None, [f"result:{_ADVERSE}"] if c.outcomes[_ADVERSE] == "unable_to_determine" else []
+
+
+def _adverse_notice(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-ADVERSE-NOTICE"
+    message = "An oral, written or electronic notice of the adverse action goes to the consumer (15 U.S.C. 1681m(a)(1))."
+    gate, unknown = _adverse_gate(c, rid, message)
+    if gate:
+        return gate
+    only_pricing = c.get("adverse_action_notice.only_notice_was_risk_based_pricing")
+    sent = c.need("adverse_action_notice.sent", unknown)
+    if sent is True:
+        c.need("adverse_action_notice.form", unknown)
+    return c.verdict(rid, sent is False or only_pricing is True, unknown, message)
+
+
+def _adverse_score(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-ADVERSE-SCORE"
+    message = "The score used for the action and its information are disclosed in writing or electronically (1681m(a)(2))."
+    gate, unknown = _adverse_gate(c, rid, message)
+    if gate:
+        return gate
+    used = c.need("credit_score_used_in_adverse_action", unknown)
+    if used is False:
+        return c.result(rid, "does_not_apply", message)
+    failed, absent = c.flags("adverse_action_notice", ("score_disclosed", "score_information_complete"))
+    form = c.need("adverse_action_notice.score_disclosure_form", unknown)
+    return c.verdict(rid, failed or form == "oral", unknown + absent, message)
+
+
+def _adverse_agency(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-ADVERSE-AGENCY"
+    message = "The consumer gets the identity of each reporting agency and the statement on its role (1681m(a)(3))."
+    gate, unknown = _adverse_gate(c, rid, message)
+    if gate:
+        return gate
+    statement = c.need("adverse_action_notice.agency_did_not_decide_statement", unknown)
+    failed = statement is False
+    agencies = c.get("adverse_action_notice.agencies")
+    if not agencies:
+        unknown.append("adverse_action_notice.agencies")
+    for item in agencies or []:
+        for name in ("name_given", "address_given", "telephone_given"):
+            if item.get(name) is False:
+                failed = True
+            elif item.get(name) is None:
+                unknown.append(f"adverse_action_notice.agencies.{name}")
+        nationwide, toll_free = item.get("nationwide"), item.get("telephone_is_toll_free")
+        if nationwide is True and toll_free is False:
+            failed = True
+        elif nationwide is not False and toll_free is not True:
+            unknown.append("adverse_action_notice.agencies." + ("nationwide" if nationwide is None else "telephone_is_toll_free"))
+    return c.verdict(rid, failed, list(dict.fromkeys(unknown)), message)
+
+
+def _adverse_rights(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-ADVERSE-RIGHTS"
+    message = "The consumer gets the notice of the free report with the 60-day period and of the dispute (1681m(a)(4))."
+    gate, unknown = _adverse_gate(c, rid, message)
+    if gate:
+        return gate
+    failed, absent = c.flags("adverse_action_notice",
+                             ("free_report_right_given", "free_report_sixty_day_period_shown", "dispute_right_given"))
+    return c.verdict(rid, failed, unknown + absent, message)
+
+
+# Information from a third party or an affiliate
+
+def _third_party_notice(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-THIRD-PARTY-NOTICE"
+    message = "The consumer learns of the right to ask for the reasons at the time of the action (15 U.S.C. 1681m(b)(1))."
+    consumer, purpose = c.get("applicant_is_consumer"), c.get("primary_purpose")
+    action, higher = c.get("action"), c.get("charge_increased")
+    caused = c.get("third_party.information_caused_action")
+    affected = True if action == "denied" or higher is True else (False if higher is False and action is not None else None)
+    if False in (consumer, affected, caused) or purpose not in (None, "consumer"):
+        return c.result(rid, "does_not_apply", message)
+    unknown = [f for f, v in (("applicant_is_consumer", consumer), ("primary_purpose", purpose),
+                              ("third_party.information_caused_action", caused)) if v is None]
+    if affected is None:
+        unknown.append("action" if action is None else "charge_increased")
+    disclosed = c.need("third_party.right_disclosed", unknown)
+    failed = disclosed is False
+    if disclosed is True:
+        told = c.need_date("action_communicated_date", unknown)
+        stated = c.need_date("third_party.right_disclosure_date", unknown)
+        failed = bool(told and stated and stated != told)
+    return c.verdict(rid, failed, unknown, message)
+
+
+def _third_party_disclosure(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-THIRD-PARTY-DISCLOSURE"
+    message = "On a written request in sixty days, the nature of the information is disclosed (15 U.S.C. 1681m(b)(1))."
+    duty = c.outcomes["FCRA-THIRD-PARTY-NOTICE"]
+    requested = c.get("third_party.written_request_received")
+    if duty == "does_not_apply" or requested is False:
+        return c.result(rid, "does_not_apply", message)
+    unknown: list[str] = []
+    if requested is None:
+        unknown.append("third_party.written_request_received")
+    learned = c.need_date("third_party.consumer_learned_date", unknown)
+    received = c.need_date("third_party.request_received_date", unknown)
+    days = c.value("third_party_request_days", unknown)
+    if learned and received and days and received - learned > timedelta(days=days):
+        return c.result(rid, "does_not_apply", message)
+    # The case gives a reasonable period as a recorded judgment. The pinned text sets no day count.
+    refused = c.get("third_party.lender_will_not_disclose")
+    reasonable = c.get("third_party.period_was_reasonable")
+    disclosed = c.get("third_party.reasons_disclosed")
+    c.get("third_party.reasons_disclosure_date")
+    failed = refused is True or reasonable is False
+    if duty == "unable_to_determine":
+        unknown.append("result:FCRA-THIRD-PARTY-NOTICE")
+    if not failed and not unknown:
+        if reasonable is None:
+            return c.result(rid, "review_required", message)
+        if disclosed is not True:
+            unknown.append("third_party.reasons_disclosed")
+    return c.verdict(rid, failed, unknown, message)
+
+
+def _affiliate_notice(c: _Case) -> dict[str, Any]:
+    rid = "FCRA-AFFILIATE-NOTICE"
+    message = "Adverse action from affiliate information needs a notice of the right to the information (1681m(b)(2))."
+    prefix = "affiliate_information."
+    facts = {
+        "applicant_is_consumer": (c.get("applicant_is_consumer"), True),
+        "action_is_adverse": (_adverse_taken(c), True),
+        prefix + "basis_for_action": (c.get(prefix + "basis_for_action"), True),
+        prefix + "from_person_under_common_control": (c.get(prefix + "from_person_under_common_control"), True),
+        prefix + "only_own_transactions": (c.get(prefix + "only_own_transactions"), False),
+        prefix + "in_consumer_report": (c.get(prefix + "in_consumer_report"), False),
+    }
+    if any(value is not None and value is not wanted for value, wanted in facts.values()):
+        return c.result(rid, "does_not_apply", message)
+    unknown = [field for field, (value, _) in facts.items() if value is None]
+    failed, absent = c.flags("affiliate_information", ("notice_sent", "notice_states_right_to_information"))
+    return c.verdict(rid, failed, unknown + absent, message)
+
+
+def _affiliate_disclosure(c: _Case, review: date) -> dict[str, Any]:
+    rid = "FCRA-AFFILIATE-DISCLOSURE"
+    message = "On a written request in 60 days, the information is disclosed in 30 days (15 U.S.C. 1681m(b)(2)(A)(ii))."
+    duty = c.outcomes["FCRA-AFFILIATE-NOTICE"]
+    requested = c.get("affiliate_information.written_request_received")
+    if duty == "does_not_apply" or requested is False:
+        return c.result(rid, "does_not_apply", message)
+    unknown: list[str] = []
+    if requested is None:
+        unknown.append("affiliate_information.written_request_received")
+    sent = c.need_date("affiliate_information.notice_date", unknown)
+    received = c.need_date("affiliate_information.request_received_date", unknown)
+    request_days = c.value("affiliate_request_days", unknown)
+    disclosure_days = c.value("affiliate_disclosure_days", unknown)
+    if sent and received and request_days and received - sent > timedelta(days=request_days):
+        return c.result(rid, "does_not_apply", message)
+    disclosed = c.date("affiliate_information.disclosure_date")
+    failed = False
+    if received and disclosure_days:
+        deadline = received + timedelta(days=disclosure_days)
+        failed = (disclosed or review) > deadline
+        if disclosed is None and not failed:
+            unknown.append("affiliate_information.disclosure_date")
+    # A late disclosure is a failure only when the request is recorded and in time.
+    failed = failed and requested is True and sent is not None
+    if duty == "unable_to_determine":
+        unknown.append("result:FCRA-AFFILIATE-NOTICE")
+    return c.verdict(rid, failed, unknown, message)
+
+
+_GATES = (_ADVERSE, _RISK, "FCRA-THIRD-PARTY-NOTICE", "FCRA-AFFILIATE-NOTICE")
+
+
+def _evaluate_rules(c: _Case, rules: list, review: date) -> str:
+    """Add the rule results to `rules` and return the classification."""
+    rules.extend(step(c) for step in (_coverage_adverse, _coverage_risk, _third_party_notice, _affiliate_notice))
+    gates = {c.outcomes[rule_id] for rule_id in _GATES}
+    if gates == {"does_not_apply"}:
+        return "Not Covered"
+    rules.extend(step(c) for step in (
+        _required, _cutoff, _notice_timing, _notice_content, _notice_score, _notice_form,
+        _content_residential, _content_other, _no_score, _disclosure_timing, _disclosure_form, _each_consumer,
+        _adverse_notice, _adverse_score, _adverse_agency, _adverse_rights, _third_party_disclosure))
+    rules.append(_affiliate_disclosure(c, review))
+    if gates & {"applies", "satisfied", "not_satisfied"}:
+        return "Covered"
+    return "Unable To Determine"
+
+
+def _compliance_result(classification: str, rules: list) -> str:
+    if classification == "Not Covered":
+        return "Not Applicable"
+    outcomes = {r["outcome"] for r in rules}
+    if "not_satisfied" in outcomes:
+        return "Non-Compliant"
+    if classification == "Unable To Determine":
+        return "Unable To Determine"
+    if outcomes & {"unable_to_determine", "review_required"}:
+        return "Potential Issue"
+    # A covered loan on which no notice is due has no duty to test.
+    return "Compliant" if "satisfied" in outcomes else "Not Applicable"
+
+
+def evaluate_fcra(case: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate a canonical FCRA case without network or model calls."""
+    if not isinstance(case, dict):
+        raise EvaluatorValidationError("FCRA input must be an object")
+    pack = _pack()
+    validate_instance(case, pack.input_schema, "canonical FCRA input")
+    review = as_date(case["review_date"], "review_date")
+    base = base_record("fcra", EVALUATOR_VERSION, pack, case, review)
+    values = threshold_record(pack.files["thresholds"], review)
+    base["threshold_record"] = values
+    rules = base["rule_results"]
+    c = _Case(case, base["facts_used"], base["missing_facts"], values)
+    classification = _evaluate_rules(c, rules, review)
+    result = _compliance_result(classification, rules)
+    outcomes = {r["outcome"] for r in rules}
+    if classification == "Unable To Determine":
+        status = "Unable To Determine"
+    elif "review_required" in outcomes and "not_satisfied" not in outcomes:
+        status = "Review Required"
+    else:
+        status = "Determined"
+    base["fcra_evaluation"] = {"notice_approach": case.get("notice_approach"),
+                               "pricing_method": (case.get("pricing") or {}).get("method")}
+    finalize(base, classification, status, result)
+    validate_instance(base, pack.decision_schema, "FCRA decision record")
+    return base
