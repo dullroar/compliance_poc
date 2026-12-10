@@ -111,4 +111,32 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 
 ## Resume notes
 
-(none)
+Blocked on 2026-12-10. The change of this step is done. The suite part of the gate cannot pass with the files in `touches`.
+
+- Failing command: `python3 plans/reg-driven-regimes/tools/plan_tool.py suite` (exit 1; 1331 tests, 19 failures, 6 errors)
+- Working revision: `49d8231`
+- Observed phase: gate and scope
+- Saved work: `49d8231` and the commit that holds these notes
+- Missing permission or path: the paths and decisions in the list below
+- Next verification: after the decisions, `python3 plans/reg-driven-regimes/tools/plan_tool.py suite`
+
+`check-group new`, `check-registry` and `python3 scripts/check_context.py` pass.
+
+### The causes of the 25 failures
+
+1. A protected check cannot pass as written. `tests/test_batch_concurrency.py` line 94 is `self.assertEqual(len(DOMAINS), 8)`, and `DOMAINS` comes from `agents.yaml`. The registry now has 18 domain agents (`18 != 8`). Requirement R9 and this step need those entries. Step `e01-graph` also requires this file to pass with no change. The owner must decide how the file changes.
+2. A spending limit of the live parity runs is too low for the registry. `RUN_REQUEST_LIMIT = 80` in `tests/live_parity_common.py`. The worst case of one run is now 135 requests (Anthropic) and 116 (OpenAI). `tests/test_anthropic_live_parity.py` and `tests/test_openai_live_parity.py` assert the limit at import. So six test modules do not load, and these tests fail: eight `DiagnosticTests` and `LiveBackendTests` of `tests/test_floor_bar.py`, the OpenAI guard test of `tests/test_live_every_regime.py`, and `test_totals_fit_the_plan_ceiling`. This step did not raise the limit. The owner must give a higher limit, or must keep the live runs to the nine earlier regimes. The tests in the six modules did not run, so they can show more failures after the decision.
+3. Tests outside `touches` hold counts or lists. `tests/test_live_parity_common.py`: 10 roles, and totals of 65 and 56 requests. `tests/test_floor_bar.py` line 597: nine regime names (this test reads the `regime.yaml` files, not `agents.yaml`).
+4. A defect in shared code. `deterministic_narrative` in `compliance_common/narrative.py` writes the text `N other rule(s)`. The grounding check refuses that number when no fact of the record holds it. This occurs for `llim` (18) and for the `esign` case of the parity tests. The fake backend of `tests/test_live_parity_common.py` repeats the code text, so two roles fail there. The fakes in `touches` now remove the number. The repair belongs in `compliance_common/narrative.py`.
+
+To finish, add these paths to `touches`: `tests/test_batch_concurrency.py` (needs the decision of item 1), `tests/test_live_parity_common.py`, `tests/test_floor_bar.py`, `tests/test_anthropic_live_parity.py`, `tests/test_openai_live_parity.py` and `compliance_common/narrative.py`.
+
+### Choices of this step that a reviewer should check
+
+- The sample loan is covered by 8 of the 10 new regimes (all but `mla` and `esign`). Its new cases have facts that are made up and agree with the loan.
+- The `respa_case`, `mla_case` and `fcra_case` of `sample_loan.json` have the review date 2026-12-09. The made-up pack values of those regimes start on 2026-01-01. With the review date of the loan file (2024-06-01) the audit shows a shared gap that comes only from the demonstration packs.
+- The sample cases of `atr` and `brr` keep one open outcome each: the ATR pack amounts cover 2026 only, and the decision notice is dated after the decision.
+- The auditor expects the ten new agents. No auditor consistency check changed.
+- The size limits of the report tests stay for the nine earlier roles. Each later role has its own allowance.
+- The catalog files of `brr`, `elig`, `llim` and `mla` have shorter and plainer sheet texts.
+- The response fixtures change each field of the compliant case of a new regime only. The sample and failing cases are used as they are, to limit the test time.
