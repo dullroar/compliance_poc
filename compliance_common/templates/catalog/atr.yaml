@@ -107,7 +107,7 @@ rules:
   - match: ATR-VERIFY-INCOME
     kind: P
     basis: regulation
-    cite: 12 CFR 1026.43(c)(4); 12 CFR 1026.43(b)(13)(i)
+    cite: 12 CFR 1026.43(c)(4); 12 CFR 1026.43(b)(13)(i); 12 CFR 1026.43(b)(13)(ii); 12 CFR 1026.43(b)(13)(iii); 12 CFR 1026.43(b)(13)(iv)
     requirement: Relied-on income or assets need verification with third-party records.
     action: Get a third-party record for each item and record who prepared it.
     who: underwriting
@@ -115,7 +115,7 @@ rules:
   - match: ATR-VERIFY-EMPLOYMENT
     kind: P
     basis: regulation
-    cite: 12 CFR 1026.43(c)(3); 12 CFR 1026.43(c)(3)(ii)
+    cite: 12 CFR 1026.43(c)(3); 12 CFR 1026.43(c)(3)(ii); 12 CFR 1026.43(b)(13)(iv)
     requirement: Relied-on employment status needs verification; an oral verification needs a creditor record.
     action: Record the verification method and the record that supports it.
     who: underwriting
@@ -123,7 +123,7 @@ rules:
   - match: ATR-VERIFY-DEBTS
     kind: P
     basis: regulation
-    cite: 12 CFR 1026.43(c)(3); 12 CFR 1026.43(c)(3)(iii)
+    cite: 12 CFR 1026.43(c)(3); 12 CFR 1026.43(c)(3)(iii); 12 CFR 1026.43(b)(13)(ii); 12 CFR 1026.43(b)(13)(iii)
     requirement: Debts, alimony and child support need verification with third-party records.
     action: Record a third-party record for each obligation, or the credit report facts.
     who: underwriting

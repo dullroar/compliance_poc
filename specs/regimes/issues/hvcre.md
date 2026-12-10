@@ -30,7 +30,11 @@ The text does not say how to classify a facility that the institution reclassifi
 ## HVCRE-RECLASSIFIED not recorded and the definition is not met
 
 Kind: contradiction
-Status: open
+Status: applied
+
+Decision of step e02: the text decides it. Only an HVCRE exposure can be reclassified, and a facility that does not meet the definition is not one. The code now gives Non-HVCRE, and the specification says so in "Scope".
+
+The question as it was recorded:
 
 The specification says in `HVCRE-DEFINITION` and in the scope that a facility that does not meet the definition is Non-HVCRE. It says in `HVCRE-RECLASSIFIED` that a facility with an `unable_to_determine` reclassification and no exclusion is not classified more favorably than Potential HVCRE. Both sentences apply to a facility with a recorded false part of the definition. The code builds the more restrictive reading: the evaluator decides the exclusions, and without one that applies the facility is Potential HVCRE and needs review. A person must confirm the reading.
 

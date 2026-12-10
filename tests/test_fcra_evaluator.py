@@ -254,6 +254,13 @@ class RequiredTests(_Base):
         self.check(self.rid, "applies", make(adverse_action_notice={"sent": True}))
         self.check(self.rid, "applies", make(counter, adverse_action_notice__only_notice_was_risk_based_pricing=True))
 
+    def test_a_disclosure_lender_needs_no_pricing_method(self):
+        approach = "credit_score_disclosure"
+        self.check(self.rid, "applies", make(pricing=DROP, notice_approach=approach))
+        self.check(self.rid, "applies", make(pricing={"method": "direct_comparison"}, notice_approach=approach))
+        self.check(self.rid, "does_not_apply", make(
+            pricing={"method": "direct_comparison", "terms_materially_less_favorable": False}, notice_approach=approach))
+
     def test_coverage_and_method(self):
         self.check(self.rid, "does_not_apply", denial_case())
         self.check(self.rid, "unable_to_determine", make(pricing=DROP))
@@ -351,7 +358,9 @@ class DisclosureTests(_Base):
     def gate(self, rule_id, case):
         self.check(rule_id, "does_not_apply", make(case, pricing__score_available=DROP, pricing__credit_score=800))
         self.check(rule_id, "does_not_apply", good_case())
-        self.check(rule_id, "unable_to_determine", make(case, pricing=DROP))
+        # A disclosure lender needs no pricing method, so the duty stays decided. An open coverage leaves it open.
+        self.assertNotEqual(outcomes(evaluate_fcra(make(case, pricing=DROP))).get(rule_id), "unable_to_determine")
+        self.check(rule_id, "unable_to_determine", make(case, credit_granted=DROP))
 
     def test_content_residential(self):
         rid = "FCRA-CSD-CONTENT-RESIDENTIAL"

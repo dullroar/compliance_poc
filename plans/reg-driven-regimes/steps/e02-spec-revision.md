@@ -51,6 +51,23 @@ The specification leads the code. During the plan, code steps recorded unclear p
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Date: 2026-12-10.
+
+Gate command: `python3 plans/reg-driven-regimes/tools/plan_tool.py check-group all && ! grep -rl '^Status: open' specs/regimes/issues/ && python3 plans/reg-driven-regimes/tools/plan_tool.py check-install && python3 plans/reg-driven-regimes/tools/plan_tool.py suite`
+
+Result of each part, run one at a time:
+
+- `check-group all`: each of the 19 regimes is traced.
+- No issue entry has the status `open`.
+- `check-install`: the 3 protected files are exact copies.
+- `suite`: exit 0, 1422 tests, 8 skipped. The run took 29 minutes.
+
+Also run: `python3 scripts/check_context.py` and `python3 scripts/check_regime_spec.py --all --current`, both ok.
+
+The 35 open entries now have the status `applied` or `deferred`. The code changed in five evaluators (ATR, FCRA, HVCRE, MLA, RESPA), where the text did not agree with the code or a missing record counted as compliance.
+
+The list for the owner from the handoff of step `c01` is in the entry "Citations in code-written wording with no authority" of the issue files of atr, brr, ecoa, elig, fcra, fzd, hmda, hpml, mla, respa, trid, vmi and ybs.
+
 ## Handoff from step c01 (orchestrator, 2026-12-10)
 
 Some code-written wording (rule messages, missing-fact and validation reasons, scope notes) cites a paragraph that no authority of the record has, for example "12 CFR 1002.13" in the ECOA scope note and "1003.4(a)(12)" in an HMDA message. The narrator check does not judge a verbatim copy of that wording (`_without_code_wording` in `compliance_common/narrative.py`). Find each such citation in the code-written wording of all regimes. For each, record an issue in the issue file of the regime: either the requirement needs that authority, or the wording must change. Give the owner the list at the end.

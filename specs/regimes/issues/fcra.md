@@ -171,56 +171,56 @@ Status: deferred
 ## FCRA-RBP-REQUIRED: a fact of an exception is not recorded
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 12 CFR 1022.74(a) to (c) remove the notice only when their conditions are met.
 - Code: an exception applies only when its facts are recorded. If they are not, the notice stays due. The adverse action exception also needs adverse action coverage that applies, and a notice that is not only a risk-based pricing notice.
-- Specification: it says "no exception applies" and does not say how to read an unrecorded fact.
+- Specification: `FCRA-RBP-REQUIRED` now states this.
 
 ## FCRA-RBP-REQUIRED: a lender that gives each consumer a credit score disclosure
 
-Kind: unclear
-Status: open
+Kind: error
+Status: applied
 
-- Text: 12 CFR 1022.74(d) and (e) permit a disclosure to each consumer in place of the risk-based pricing notice.
-- Code: the rule needs a recorded pricing method, also when the lender gives each consumer a disclosure. With no method the outcome is `unable_to_determine`, and the disclosure rules cannot give `satisfied`.
-- Specification: it says that a method which is not recorded gives `unable_to_determine`. It does not say if a lender with the disclosure approach needs a method.
+- Text: 12 CFR 1022.74(d) and (e) permit a disclosure to each consumer in place of the risk-based pricing notice. They require no pricing method.
+- Code: before, a lender with no recorded method got `unable_to_determine`. Now, with the disclosure approach and a method that is not recorded or not complete, the rule is `applies`, and the disclosure rules test the disclosure.
+- Specification: `FCRA-RBP-REQUIRED` now states this and cites 1022.74(d)(1)(ii) and (e)(1)(ii). `FCRA-RBP-CUTOFF-RECALCULATION` still reads the method, because the file must show that the lender does not use the proxy method.
 
 ## FCRA-THIRD-PARTY-NOTICE: a disclosure before the action
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 15 U.S.C. 1681m(b)(1) requires the disclosure "at the time such adverse action is communicated to the consumer".
 - Code: a disclosure date before or after the date of the action message gives `not_satisfied`.
-- Specification: it names only a disclosure that is missing or later.
+- Specification: `FCRA-THIRD-PARTY-NOTICE` now names both.
 
 ## FCRA-RBP-NOTICE-TIMING: the day of the first transaction
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 12 CFR 1022.73(c)(1)(ii) requires the notice before the first transaction.
 - Code: a notice on the day of the first transaction is in time only when the case records that it came before the transaction, as for consummation.
-- Specification: it gives that rule for the day of consummation only.
+- Specification: `FCRA-RBP-NOTICE-TIMING` now names both days.
 
 ## A recorded failure while the duty is open
 
 Kind: unclear
-Status: open
+Status: applied
 
-- Text: each duty has a condition. The pinned text does not say how to report a file that does not show the condition.
+- Text: each duty has a condition. The pinned text does not say how to report a file that does not show the condition. This is a method of the product: a recorded failure wins over a missing fact.
 - Code: a recorded failure gives `not_satisfied`, also when it is not recorded whether the duty applies. With no recorded failure, an open duty gives `unable_to_determine`, also when each item is present.
-- Specification: it says this for some content rules and does not say it for each rule.
+- Specification: "Scope" now states this for each rule.
 
 ## A loan with no duty to test
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: none. This is the form of the result.
 - Code: when the two coverage rules, FCRA-THIRD-PARTY-NOTICE and FCRA-AFFILIATE-NOTICE give `does_not_apply`, the loan is "Not Covered" with the result `Not Applicable`, and the record holds only those four rules. A covered loan on which no notice is due also has the result `Not Applicable`.
-- Specification: it does not name the compliance result.
+- Specification: "Scope" now states these results.
 
 ## Start date of the pack values
 
@@ -239,3 +239,13 @@ Status: deferred
 - Text: the step file names AR-17, AR-18 and DL-30 for the regime as a whole.
 - Code: no code yet.
 - Specification: no requirement has a `los` field. The pinned files do not show which ID is about which rule.
+
+## Citations in code-written wording with no authority
+
+Kind: unclear
+Status: deferred
+
+- Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
+- Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
+- Code: rule messages, missing-fact and validation reasons or scope notes cite: 1022.74(f)(1) (`FCRA-CSD-NO-SCORE`); 1022.75(c) (`FCRA-NOTICE-EACH-CONSUMER`); 1022.73(a)(1)(ix) and (d) (`FCRA-RBP-NOTICE-SCORE`); 1022.73(c) (`FCRA-RBP-NOTICE-TIMING`).
+- Specification: no change.

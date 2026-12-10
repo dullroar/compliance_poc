@@ -223,7 +223,12 @@ def _required(c: _Case) -> dict[str, Any]:
     if c.outcomes[_RISK] == "does_not_apply":
         return c.result(_REQUIRED, "does_not_apply", message)
     unknown: list[str] = []
-    due, excepted = _method_due(c, unknown), _exception_applies(c)
+    method_unknown: list[str] = []
+    due, excepted = _method_due(c, method_unknown), _exception_applies(c)
+    if due is None and c.get("notice_approach") == _DISCLOSURE:
+        due = True  # 1022.74(d) and (e): each consumer gets the disclosure, so no pricing method is necessary.
+    else:
+        unknown += method_unknown
     if due is False or excepted is True:
         return c.result(_REQUIRED, "does_not_apply", message)
     if c.outcomes[_RISK] == "unable_to_determine":

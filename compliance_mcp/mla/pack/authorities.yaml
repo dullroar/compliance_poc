@@ -1,6 +1,6 @@
 # Generated from specs/regimes/mla.md by scripts/check_regime_spec.py --export mla. Do not edit.
 regime: mla
-spec_revision: 1
+spec_revision: 2
 rules:
   MLA-COVERAGE-PURPOSE:
     basis: regulatory
@@ -65,6 +65,13 @@ rules:
     basis: regulatory
     mark: V
     authority:
+    - id: ecfr-32-cfr-232-5-2026-12-07:41b6897a
+      source: ecfr-32-cfr-232-5-2026-12-07
+      cite: 32 CFR 232.5(b)(1)
+      source_sha256: face90c2c5ecb5b464e59c4730f90b5fa9ee7e2583ddb41729253f55c2c3341f
+      issue_date: '2026-12-07'
+      quote: A creditor may conclusively determine whether credit is offered or extended to a covered
+        borrower
     - id: ecfr-32-cfr-232-3-2026-12-07:93f5e270
       source: ecfr-32-cfr-232-3-2026-12-07
       cite: 32 CFR 232.3(g)(1)

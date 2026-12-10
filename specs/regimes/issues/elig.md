@@ -176,3 +176,13 @@ Status: deferred
 - Text: the last amendment note in the pinned sections 613.3000 and 613.3010 is dated May 28, 2008. The note is the publication date, and the pinned files do not give an effective date.
 - Code: `pack/thresholds.yaml` starts on 2008-05-28. For an earlier transaction date, a rule that compares a number gives `unable_to_determine`.
 - Specification: no statement.
+
+## Citations in code-written wording with no authority
+
+Kind: unclear
+Status: deferred
+
+- Decision needed: the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
+- Text: the record of the rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
+- Code: the code-written wording of `ELIG-SERVICE-LIMIT` cites section 1.7(a).
+- Specification: no change.

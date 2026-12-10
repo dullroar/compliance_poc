@@ -434,10 +434,17 @@ def _credit_history(c: _Case) -> dict[str, Any]:
 
 # Verification
 
-def _third_party(item: dict[str, Any]) -> bool | str:
+def _third_party(item: dict[str, Any], employment: bool = False) -> bool | str:
+    """Whether the record is a third-party record of 1026.43(b)(13). `employment`: the item is employment status or income."""
     kind, preparer = item.get("record_type"), item.get("record_prepared_by")
     if kind in ("none", "stated"):
         return False
+    if kind == "filed_tax_return":  # (b)(13)(ii), also when the consumer prepared it
+        return True
+    if kind == "creditor_account_record":  # (b)(13)(iii)
+        return True
+    if employment and kind == "creditor_employee_record":  # (b)(13)(iv): the consumer is an employee of that person
+        return True
     if preparer is not None and preparer != "third_party":
         return False
     if kind is None:
@@ -448,15 +455,16 @@ def _third_party(item: dict[str, Any]) -> bool | str:
 def _verify_income(c: _Case) -> dict[str, Any]:
     return _items_rule(c, "ATR-VERIFY-INCOME", "income_items",
                        "Each income or asset item that the creditor relied on needs a third-party record (1026.43(c)(4)).",
-                       _third_party, empty_is_unknown=True)
+                       lambda item: _third_party(item, employment=item.get("kind") == "income"), empty_is_unknown=True)
 
 
 def _verify_employment(c: _Case) -> dict[str, Any]:
     def test() -> tuple[bool, list[str]]:
         method = c.get("employment_verification.method")
         if method == "third_party_record":
-            verdict = _third_party({"record_type": "record",
-                                    "record_prepared_by": c.get("employment_verification.record_prepared_by")})
+            verdict = _third_party({"record_type": c.get("employment_verification.record_type") or "record",
+                                    "record_prepared_by": c.get("employment_verification.record_prepared_by")},
+                                   employment=True)
             if verdict is True:
                 return False, []
             return verdict is False, [] if verdict is False else ["employment_verification.record_prepared_by"]

@@ -19,7 +19,7 @@ rules:
   - match: FCRA-RBP-REQUIRED
     kind: G
     basis: regulation
-    cite: 12 CFR 1022.72(a)(2); 12 CFR 1022.72(b)(1)(i)(B); 12 CFR 1022.72(b)(1)(iv); 12 CFR 1022.72(b)(2)(ii); 12 CFR 1022.72(b)(2)(iii); 12 CFR 1022.74(a)(1); 12 CFR 1022.74(b); 12 CFR 1022.74(c)(1)(ii)
+    cite: 12 CFR 1022.72(a)(2); 12 CFR 1022.72(b)(1)(i)(B); 12 CFR 1022.72(b)(1)(iv); 12 CFR 1022.72(b)(2)(ii); 12 CFR 1022.72(b)(2)(iii); 12 CFR 1022.74(a)(1); 12 CFR 1022.74(b); 12 CFR 1022.74(c)(1)(ii); 12 CFR 1022.74(d)(1)(ii); 12 CFR 1022.74(e)(1)(ii)
     requirement: Materially less favorable terms, found with the lender's method, make a notice due unless an exception applies.
     action: Record the pricing method, its facts and any exception.
     who: credit analyst

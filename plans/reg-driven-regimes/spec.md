@@ -1,6 +1,6 @@
 # Regulation-driven regimes - specification and execution agreement
 
-Status: draft (written 2026-12-09). The owner decided the main points on 2026-12-09; they and the defaults of the author are in [reference/owner-decisions.md](./reference/owner-decisions.md). The owner approves this specification when the owner starts the run.
+Status: in execution (2026-12-10). The regime specifications, the evaluators, the agents and the batch are built. The traceability file, the documents, the combined validation and the live check (steps `e03` to `e06`) remain. The specification was written on 2026-12-09. The owner decided the main points on that date; they and the defaults of the author are in [reference/owner-decisions.md](./reference/owner-decisions.md).
 
 Each rule is marked **documented** (with its source) or **inferred** (the judgement of the author; the owner can change it).
 
@@ -141,4 +141,12 @@ A regulation text that a rule needs is not in a pinned file. Two pinned texts co
 
 ## Exceptions and retirements
 
-None at the start. A rule ID that a specification step removes is outcome 3 (requirement withdrawn): the issue file of the regime records who withdrew it and why. A regime that the owner removes from `reference/regimes.yaml` before the run is not an exception: remove its steps.
+A rule ID that a specification step removes is outcome 3 (requirement withdrawn): the issue file of the regime records who withdrew it and why. A regime that the owner removes from `reference/regimes.yaml` before the run is not an exception: remove its steps.
+
+State on 2026-12-10 (step `e02`):
+
+- Removed rule IDs: none. No specification step removed a rule ID that an evaluator emits. The template catalog entry `HMDA-EXCL-*` is now one entry for each exclusion; the rule IDs did not change.
+- R4, not fully met (tolerated violation): code-written wording (rule messages, missing-fact and validation reasons, scope notes) of some regimes cites paragraphs that no authority of the record has. The citation check accepts a citation that the code-written wording of the record holds. Each such citation is a deferred entry "Citations in code-written wording with no authority" in the issue file of its regime. The owner must add the authority or change the wording.
+- R10, not met yet: `docs/traceability.md` (step `e03`), the other documents, the design premises and the notes in the long-form specifications (step `e04`) remain. `specs/regimes/README.md` is written.
+- R11 and the combined validation: step `e05` runs the Docker test image. This step did not run it.
+- No real model was used. Step `e06` measures the batch with a real model.

@@ -1,6 +1,6 @@
 # Generated from specs/regimes/vmi.md by scripts/check_regime_spec.py --export vmi. Do not edit.
 regime: vmi
-spec_revision: 1
+spec_revision: 2
 rules:
   VMI-COVERAGE:
     basis: regulatory

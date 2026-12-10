@@ -597,7 +597,10 @@ def _account_access(c: _Case) -> dict[str, Any]:
                             (("funds_deposited_after_credit", later), ("account_established_for_credit", own))
                             if value is None]
         permitted = True
-        review = review or item.get("other_law_prohibits") is True
+        prohibited = item.get("other_law_prohibits")
+        if prohibited is None:  # Each permitted use depends on this. A fact that is not recorded is not a pass.
+            unknown.append("account_access.other_law_prohibits")
+        review = review or prohibited is True
     if permitted:  # A permitted use needs a MAPR within the limit.
         cap = c.value("mapr_cap_percent", unknown)
         found = _maprs(c, unknown)

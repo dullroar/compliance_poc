@@ -363,12 +363,13 @@ class ProhibitionTests(CaseTest):
         self.check(make(terms__notice_provision_review="not_judged"), "MLA-PROHIBIT-NOTICE-PROVISIONS", "review_required")
 
     def test_account_access(self):
-        transfer = {"type": "electronic_fund_transfer_repayment"}
+        transfer = {"type": "electronic_fund_transfer_repayment", "other_law_prohibits": False}
         deposit = {"type": "security_interest_in_deposits", "funds_deposited_after_credit": True,
-                   "account_established_for_credit": True}
+                   "account_established_for_credit": True, "other_law_prohibits": False}
         self.table("MLA-PROHIBIT-ACCOUNT-ACCESS", (
             (good_case(), "satisfied"),
-            (make(account_access=[transfer, {"type": "direct_deposit_salary"}, deposit]), "satisfied"),
+            (make(account_access=[transfer, dict(transfer, type="direct_deposit_salary"), deposit]), "satisfied"),
+            (make(account_access=[{"type": "electronic_fund_transfer_repayment"}]), "unable_to_determine"),
             (make(account_access=[{"type": "check_or_other"}]), "not_satisfied"),
             (make(account_access=[transfer], mapr=37), "not_satisfied"),
             (make(account_access=[dict(deposit, account_established_for_credit=False)]), "not_satisfied"),

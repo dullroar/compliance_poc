@@ -3,7 +3,7 @@ gist: "Read me when: you change the VMI evaluator, its tests, its response templ
 regime: vmi
 prefix: VMI
 title: Voluntary monitoring information (Regulation B)
-revision: 1
+revision: 2
 ---
 
 # Voluntary monitoring information (Regulation B) - regime specification
@@ -206,7 +206,7 @@ outcomes: [applies]
 
 ### VMI-PROHIBITED
 
-Did the creditor request marital status where it must not? This rule applies when collection is not required, the case records that marital status was requested, and the application is individual unsecured credit or the case does not record whether it is. A dwelling that secures the credit shows that the credit is not unsecured.
+Did the creditor request marital status where it must not? This rule applies when collection is not required, the case records that marital status was requested, and the application is individual unsecured credit or the case does not record whether it is. A dwelling that secures the credit shows that the credit is not unsecured. When the case also records that the application is for individual unsecured credit, the two facts contradict each other, and the recorded fact `individual_unsecured` has priority. This is the more restrictive reading. The dwelling answers the question only when that fact is not recorded.
 
 - `not_satisfied`: the application is individual unsecured credit, and the case does not record that the applicant resides in a community property state or relies on property in such a state.
 - `unable_to_determine`: the case does not record whether the application is individual unsecured credit.

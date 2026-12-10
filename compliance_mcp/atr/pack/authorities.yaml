@@ -1,6 +1,6 @@
 # Generated from specs/regimes/atr.md by scripts/check_regime_spec.py --export atr. Do not edit.
 regime: atr
-spec_revision: 1
+spec_revision: 2
 rules:
   ATR-APPLIES-PURPOSE:
     basis: regulatory
@@ -88,13 +88,14 @@ rules:
       issue_date: '2026-12-07'
       quote: A creditor designated as a Downpayment Assistance through Secondary Financing Provider, pursuant
         to 24 CFR 200.194(a)
-    - id: ecfr-12-cfr-1026-43-2026-12-07:b500b44c
+    - id: ecfr-12-cfr-1026-43-2026-12-07:9fc093d6
       source: ecfr-12-cfr-1026-43-2026-12-07
       cite: 12 CFR 1026.43(a)(3)(v)(C)
       source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
       issue_date: '2026-12-07'
       quote: A creditor designated as a Community Housing Development Organization provided that the creditor
-        has entered into a commitment with a participating jurisdiction
+        has entered into a commitment with a participating jurisdiction and is undertaking a project under
+        the HOME program
     - id: ecfr-12-cfr-1026-43-2026-12-07:6ae7c719
       source: ecfr-12-cfr-1026-43-2026-12-07
       cite: 12 CFR 1026.43(a)(3)(vi)
@@ -402,6 +403,26 @@ rules:
       quote: A document or other record prepared or reviewed by an appropriate person other than the consumer,
         the creditor, or the mortgage broker, as defined in § 1026.36(a)(2), or an agent of the creditor
         or mortgage broker;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:5760843a
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(b)(13)(ii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A copy of a tax return filed with the Internal Revenue Service or a State taxing authority;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:c09f7538
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(b)(13)(iii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A record the creditor maintains for an account of the consumer held by the creditor; or
+    - id: ecfr-12-cfr-1026-43-2026-12-07:8c4d7f2e
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(b)(13)(iv)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: If the consumer is an employee of the creditor or the mortgage broker, a document or other
+        record maintained by the creditor or mortgage broker regarding the consumer's employment status
+        or employment income.
   ATR-VERIFY-EMPLOYMENT:
     basis: regulatory
     mark: V
@@ -421,6 +442,14 @@ rules:
       issue_date: '2026-12-07'
       quote: a creditor may verify a consumer's employment status orally if the creditor prepares a record
         of the information obtained orally; and
+    - id: ecfr-12-cfr-1026-43-2026-12-07:8c4d7f2e
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(b)(13)(iv)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: If the consumer is an employee of the creditor or the mortgage broker, a document or other
+        record maintained by the creditor or mortgage broker regarding the consumer's employment status
+        or employment income.
   ATR-VERIFY-DEBTS:
     basis: regulatory
     mark: V
@@ -441,6 +470,18 @@ rules:
       quote: if a creditor relies on a consumer's credit report to verify a consumer's current debt obligations
         and a consumer's application states a current debt obligation not shown in the consumer's credit
         report, the creditor need not independently verify such an obligation.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:5760843a
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(b)(13)(ii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A copy of a tax return filed with the Internal Revenue Service or a State taxing authority;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:c09f7538
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(b)(13)(iii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A record the creditor maintains for an account of the consumer held by the creditor; or
   ATR-QM-PAYMENTS:
     basis: regulatory
     mark: V

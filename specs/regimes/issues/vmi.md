@@ -56,11 +56,12 @@ Status: applied
 ## VMI-PROHIBITED facts that contradict each other
 
 Kind: contradiction
-Status: open
+Status: deferred
 
-- Text: the limit applies to individual unsecured credit (1002.5(d)(1)).
-- Specification: a dwelling that secures the credit shows that the credit is not unsecured. The specification does not say what applies when the case also records that the application is for individual unsecured credit.
-- Code: the more restrictive reading. The recorded fact `individual_unsecured` has priority. The dwelling answers the question only when that fact is not recorded. A person must confirm the reading.
+- Decision needed: the institution must correct a file that holds both facts, or say which fact wins.
+- Text: the limit applies to individual unsecured credit (1002.5(d)(1)). The text does not say which record of a file is correct.
+- Specification: `VMI-PROHIBITED` now states the reading of the code.
+- Code: the more restrictive reading. The recorded fact `individual_unsecured` has priority. The dwelling answers the question only when that fact is not recorded.
 
 ## VMI-REQUEST-* answer and declination
 
@@ -160,3 +161,13 @@ Status: applied
 - Text: see each requirement.
 - Code: the catalog entries cite fewer, wider or other paragraphs than the requirements.
 - Specification: each catalog `cite` is the citations of its requirement, joined with "; ".
+
+## Citations in code-written wording with no authority
+
+Kind: unclear
+Status: deferred
+
+- Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
+- Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
+- Code: the code-written wording cites: 1002.5(a) and (b) (`VMI-INQUIRY-LIMIT`); 1002.13(a) (missing-fact reasons).
+- Specification: no change.

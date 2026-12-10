@@ -3,7 +3,7 @@ gist: "Read me when: you change the FCRA evaluator, its tests, its response temp
 regime: fcra
 prefix: FCRA
 title: "Fair Credit Reporting Act: adverse action and risk-based pricing notices"
-revision: 1
+revision: 2
 ---
 
 # Fair Credit Reporting Act: adverse action and risk-based pricing notices - regime specification
@@ -18,6 +18,10 @@ The evaluator reviews one loan file at origination. It decides:
 - whether the risk-based pricing notice, or the credit score disclosure that replaces it, has the required content, form, timing and recipients.
 
 The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
+
+For each rule, a recorded failure gives `not_satisfied`, also when the file does not show whether the duty applies. With no recorded failure, a duty that is not decided gives `unable_to_determine`, also when each item is present.
+
+When the two coverage rules, FCRA-THIRD-PARTY-NOTICE and FCRA-AFFILIATE-NOTICE are all `does_not_apply`, the record holds only those four rules, the classification is "Not Covered" and the compliance result is `Not Applicable`. A covered loan on which no notice is due also has the result `Not Applicable`.
 
 Two groups of duties have different limits:
 
@@ -107,7 +111,11 @@ It also reads the exceptions: specific terms that the consumer applied for and g
 
 - `applies`: the method makes a notice due and no exception applies.
 - `does_not_apply`: the risk-based pricing rules do not apply, the method makes no notice due, or one exception applies. The specific terms exception does not apply when the lender set the terms from a consumer report after the application.
-- `unable_to_determine`: the method or a fact of the method is not recorded, and no exception is recorded.
+- `unable_to_determine`: the method or a fact of the method is not recorded, no exception is recorded, and the lender does not use a credit score disclosure.
+
+An exception applies only when each of its facts is recorded. In all other cases the notice stays due. The adverse action exception also needs adverse action coverage that is `applies`, and a notice that is not only a risk-based pricing notice.
+
+A lender that gives each consumer a credit score disclosure needs no pricing method. When the method or a fact of it is not recorded, the rule is `applies` for such a lender: the consumer is due the disclosure, and the disclosure rules test it.
 
 ```yaml
 basis: regulatory
@@ -137,6 +145,12 @@ authority:
   - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(c)(1)(ii)"
     quote: "Uses the consumer report for the purpose of making a firm offer of credit to the consumer."
+  - source: ecfr-12-cfr-1022-74-2026-12-07
+    cite: "12 CFR 1022.74(d)(1)(ii)"
+    quote: "The person provides to each consumer described in paragraph (d)(1)(i) of this section a notice that contains the following:"
+  - source: ecfr-12-cfr-1022-74-2026-12-07
+    cite: "12 CFR 1022.74(e)(1)(ii)"
+    quote: "The person provides to each consumer described in paragraph (e)(1)(i) of this section a notice that contains the following:"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -177,7 +191,7 @@ The rule reads whether the credit is closed-end or open-end, the date of the not
 
 - `does_not_apply`: no notice is due, or the lender relies on a credit score disclosure instead.
 - `satisfied`: the notice date is on or after the date of the approval message, and before consummation (closed-end) or before the first transaction (open-end).
-- `not_satisfied`: the notice is early or late, or the case records that the consumer got no notice and no disclosure. A notice on the day of consummation is in time only when the case records that it came before consummation.
+- `not_satisfied`: the notice is early or late, or the case records that the consumer got no notice and no disclosure. A notice on the day of consummation or of the first transaction is in time only when the case records that it came before it.
 - `unable_to_determine`: whether a notice is due, a date, or the type of credit is not recorded.
 
 ```yaml
@@ -658,7 +672,7 @@ The rule reads the loan purpose, the action, the source of the information, and 
 
 - `does_not_apply`: the applicant is not a consumer, the credit is not for personal, family or household purposes, there is no denial and no higher charge, or no third party information caused it.
 - `satisfied`: the lender disclosed the right at the time it told the consumer of the action.
-- `not_satisfied`: the lender did not disclose the right, or disclosed it at a later time.
+- `not_satisfied`: the lender did not disclose the right, or disclosed it at another time, before or after. The text says "at the time".
 - `unable_to_determine`: one of these facts is not recorded and no recorded fact excludes the duty.
 
 ```yaml

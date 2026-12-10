@@ -285,3 +285,13 @@ Status: deferred
 - The step names the loan origination IDs AR-06, AR-07, DL-08, N-01, N-02, N-03 and N-10. This repository does not hold the text of those IDs.
 - Code: not applicable.
 - Specification: no requirement has a `los` field, because the step could not confirm that a rule is the same.
+
+## Citations in code-written wording with no authority
+
+Kind: unclear
+Status: deferred
+
+- Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
+- Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
+- Code: rule messages, missing-fact and validation reasons or scope notes cite: 1002.2(c) (adverse action rule); 1002.6(b)(2) (age and public assistance rule and its missing-fact reasons); 1002.9(a)(1) and section 701(a) (notice content rule); 1002.7(d) (spouse signature rule and its missing-fact reasons); 12 CFR 1002.13 (a scope note).
+- Specification: no change.

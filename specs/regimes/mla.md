@@ -3,7 +3,7 @@ gist: "Read me when: you change the MLA evaluator, its tests, its response templ
 regime: mla
 prefix: MLA
 title: Military Lending Act (32 CFR 232)
-revision: 1
+revision: 2
 ---
 
 # Military Lending Act (32 CFR 232) - regime specification
@@ -40,6 +40,7 @@ Order of the rules:
 - When MLA-COVERAGE-BORROWER is `does_not_apply`, the evaluator gives no rule about cost, information or terms.
 - When MLA-COVERAGE-BORROWER is `applies` or `unable_to_determine`, the evaluator gives all those rules.
 - When the loan has more than one borrower, one covered borrower is enough for `applies`.
+- The two status rules run also for a borrower who is not covered. A `not_satisfied` status rule then gives the compliance result `Non-Compliant`, not `Not Applicable`. 32 CFR 232.2(a)(1) can be read the other way. This is the more restrictive reading, and a question for counsel.
 
 ## Out of scope
 
@@ -112,16 +113,19 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 Was a borrower a covered borrower on the obligation date? The rule reads the recorded status of each borrower on that date (active duty and the period of the call or order, Active Guard and Reserve duty, or dependent of such a member), the method and result of the status check, and the result of MLA-STATUS-SAFE-HARBOR.
 
-A recorded fact that a borrower is a covered member or a dependent counts, unless a conclusive safe harbor determination says that the borrower is not covered.
+A recorded fact that a borrower is a covered member or a dependent counts, unless a conclusive safe harbor determination says that the borrower is not covered. A safe harbor determination is conclusive in each direction.
 
-- `applies`: a borrower was a covered member or a dependent of a covered member on the obligation date.
+- `applies`: a borrower was a covered member or a dependent of a covered member on the obligation date, or a conclusive determination says that the borrower is covered, also when the recorded facts say the opposite.
 - `does_not_apply`: for each borrower, MLA-STATUS-SAFE-HARBOR is `satisfied` with the result not covered, or the case records that the borrower was not a covered member and not a dependent on the obligation date.
-- `unable_to_determine`: the status of a borrower is not recorded, or the only evidence is a check that is not conclusive.
+- `unable_to_determine`: the status of a borrower is not recorded, the only evidence is a check that is not conclusive, or a check that is not conclusive says covered against recorded facts that say not covered.
 
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-32-cfr-232-5-2026-12-07
+    cite: "32 CFR 232.5(b)(1)"
+    quote: "A creditor may conclusively determine whether credit is offered or extended to a covered borrower"
   - source: ecfr-32-cfr-232-3-2026-12-07
     cite: "32 CFR 232.3(g)(1)"
     quote: "Covered borrower means a consumer who, at the time the consumer becomes obligated on a consumer credit transaction or establishes an account for consumer credit, is a covered member (as defined in paragraph (g)(2) of this section) or a dependent (as defined in paragraph (g)(3) of this section) of a covered member."
@@ -144,9 +148,11 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 Is the determination that a borrower is not covered conclusive? The lender can use its own method. Only a safe harbor method, made in time and kept as a record, gives a conclusive result. The rule reads the method, the date of the check, the date on which the consumer initiated the transaction or applied, the date of a firm offer and of the response to it, and whether the lender created the record of the information at that time and keeps it.
 
-The time limits are those of the quote: the time of the initiation or application, or 30 days before it, or a firm offer with a response not later than 60 days after the offer.
+The time limits are those of the quote: the time of the initiation or application, or 30 days before it, or a firm offer with a response not later than 60 days after the offer. For a firm offer, the check is in time only when its date is the date of the offer. The text gives no number of days between them, so this is the more restrictive reading.
 
-- `does_not_apply`: the lender does not rely on a determination that a borrower is not covered.
+Each borrower has a separate determination. With more than one borrower, `review_required` comes before `unable_to_determine`, and `unable_to_determine` comes before `satisfied`.
+
+- `does_not_apply`: the lender does not rely on a determination that a borrower is not covered. The lender does not rely on one when the result of the check is covered or inconclusive, or when the case records no check and no result.
 - `satisfied`: the lender used a safe harbor method in one of the permitted times and has the record.
 - `review_required`: the lender used another method, a time outside the limits, or has no record. The determination is not conclusive.
 - `unable_to_determine`: the method, a necessary date or the record is not recorded.
@@ -197,7 +203,7 @@ Is the MAPR not greater than 36 percent? The rule reads whether the credit is cl
 
 - `satisfied`: each recorded MAPR is 36 percent or less.
 - `not_satisfied`: a recorded MAPR is greater than 36 percent.
-- `unable_to_determine`: the MAPR is not recorded. A Regulation Z annual percentage rate is not the MAPR.
+- `unable_to_determine`: the MAPR is not recorded, or the type of credit is not recorded and no recorded MAPR is greater than 36 percent. Open-end credit has a limit for each billing cycle, so the type decides which values are necessary. A Regulation Z annual percentage rate is not the MAPR.
 
 ```yaml
 basis: regulatory
@@ -370,7 +376,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 When the lender uses a toll-free number for the oral information, is the number on the application form or on a written disclosure? The rule reads the manner of the oral information and the documents that show the number.
 
-- `does_not_apply`: the lender gave the oral information in person and uses no toll-free number.
+- `does_not_apply`: the lender uses no toll-free number, and the case records whether the lender gave the information in person. The condition "if applicable" is then not met. When the lender gave nothing in person, MLA-DISCLOSURE-ORAL is `not_satisfied`.
 - `satisfied`: the number is on the application form or on a written disclosure.
 - `not_satisfied`: it is on neither.
 - `unable_to_determine`: the manner or the documents are not recorded.
@@ -473,10 +479,10 @@ Does the lender use a check or another method of access to an account of the bor
 
 Three uses are permitted only when the MAPR is 36 percent or less: a required electronic fund transfer for repayment, a required direct deposit of salary, and a security interest in funds deposited after the credit in an account that was established for the credit.
 
-- `satisfied`: the case records no method of access, or only permitted uses with a MAPR of 36 percent or less.
+- `satisfied`: the case records no method of access, or only permitted uses with a MAPR of 36 percent or less, and records for each use that no other law prohibits it.
 - `not_satisfied`: the lender uses another method of access, or one of the three uses with a MAPR greater than 36 percent.
 - `review_required`: the case records one of the three uses and that other law prohibits it or may prohibit it.
-- `unable_to_determine`: the methods of access or the necessary MAPR are not recorded.
+- `unable_to_determine`: the methods of access or the necessary MAPR are not recorded, or the case does not record whether other law prohibits a use. The text permits each use only when other law does not prohibit it.
 
 ```yaml
 basis: regulatory

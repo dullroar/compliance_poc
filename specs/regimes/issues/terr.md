@@ -54,11 +54,11 @@ Status: deferred
 ## Notice or concurrence dated after the review
 
 Kind: unclear
-Status: open
+Status: applied
 
-- Text: 614.4070(b) and (c)(1) give no deadline.
-- Code: a notice date or a concurrence date after the date of the review, but not after the date of the loan, gives `unable_to_determine`. A planned notice or concurrence is not a given one. A date after the date of the loan stays `not_satisfied`.
-- Specification: it says "on or before the date of the loan" and does not name the date of the review. A later step must add this reading.
+- Text: 614.4070(b) and (c)(1) make notice and concurrence conditions of the financing. A planned notice or concurrence does not meet them.
+- Code: a notice date or a concurrence date after the date of the review, but not after the date of the loan, gives `unable_to_determine`. A date after the date of the loan stays `not_satisfied`.
+- Specification: "Terms and order of the rules" now states this.
 
 ## No institution provides similar credit
 

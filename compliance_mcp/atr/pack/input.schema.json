@@ -125,7 +125,7 @@
           "stated_on_application": {"type": "boolean"},
           "shown_on_credit_report": {"type": "boolean"},
           "included_in_total": {"type": "boolean"},
-          "record_type": {"type": "string", "description": "none = no record; stated = a statement of the consumer."},
+          "record_type": {"type": "string", "description": "none = no record; stated = a statement of the consumer. filed_tax_return, creditor_account_record and creditor_employee_record = records of (b)(13)(ii) to (iv)."},
           "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "mortgage_broker", "creditor_agent"]}
         }
       }
@@ -150,7 +150,7 @@
         "properties": {
           "id": {"type": "string"},
           "kind": {"enum": ["income", "asset"]},
-          "record_type": {"type": "string", "description": "none = no record; stated = a statement of the consumer."},
+          "record_type": {"type": "string", "description": "none = no record; stated = a statement of the consumer. filed_tax_return, creditor_account_record and creditor_employee_record = records of (b)(13)(ii) to (iv)."},
           "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "mortgage_broker", "creditor_agent"]}
         }
       }
@@ -160,6 +160,7 @@
       "additionalProperties": false,
       "properties": {
         "method": {"enum": ["third_party_record", "oral", "none"]},
+        "record_type": {"type": "string", "description": "creditor_employee_record = a record of (b)(13)(iv)."},
         "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "mortgage_broker", "creditor_agent"]},
         "creditor_prepared_record": {"type": "boolean"}
       }

@@ -3,7 +3,7 @@ gist: "Read me when: you change the TERR evaluator, its tests, its response temp
 regime: terr
 prefix: TERR
 title: Loans and chartered territory
-revision: 1
+revision: 2
 ---
 
 # Loans and chartered territory - regime specification
@@ -29,6 +29,7 @@ Terms and order of the rules:
 - The location of the operations is one of three facts: wholly within the chartered territory of the lender, partly within and partly outside it, or wholly outside it. The rules read the location of the operations that the loan finances. They do not read the residence of the applicant.
 - The headquarters of the borrower is a separate fact: within the territory of the lender or outside it. The rules read it only for operations that are partly outside the territory.
 - The date of the loan is the date on which the lender makes the loan.
+- A notice or a concurrence is given only when its date is not after the date of the review. A date after the date of the review, but not after the date of the loan, is a planned notice or concurrence and gives `unable_to_determine`. A date after the date of the loan is `not_satisfied`.
 - The case lists each Farm Credit institution that provides similar credit in the territories in which the financed operations are conducted. The lender is not in the list.
 - When TERR-COVERAGE is `does_not_apply`, the evaluator gives no other rule. When it is `unable_to_determine`, the evaluator gives all other rules that the facts reach.
 - A duty rule is `does_not_apply` when a recorded fact shows that its location or headquarters condition is not met. It is `unable_to_determine` when no recorded fact shows that, and a fact of the condition is not recorded.

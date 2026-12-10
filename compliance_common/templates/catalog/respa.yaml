@@ -38,7 +38,7 @@ rules:
     basis: regulation
     cite: '12 CFR 1024.5(b)(3); 12 CFR 1024.5(b)(3); 12 CFR 1024.5(b)(3); 12 CFR 1024.5(b)(3)'
     requirement: Temporary financing and bridge loans are outside the regime, unless the text keeps a construction loan inside it.
-    action: Record the temporary financing, bridge loan, permanent financing, term and builder facts.
+    action: Record the temporary financing, bridge loan, construction loan, permanent financing, term and builder facts.
     who: loan operations
     refer: The facts that show whether this is temporary financing are missing.
   - match: RESPA-EXEMPT-VACANT-LAND
