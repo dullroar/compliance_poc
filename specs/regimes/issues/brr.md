@@ -1,0 +1,124 @@
+---
+gist: "Read me when: you review the gaps and open questions of the Farm Credit borrower rights regime."
+---
+
+# BRR regime specification issues
+
+An entry with the status `open` is a change that a later step must make. An entry with the status `deferred` is a duty or a question that this plan does not add to the evaluator.
+
+## Section 617.7135 is not pinned
+
+Kind: gap
+Status: deferred
+
+- Text: 12 CFR 617.7120(b) names "§§ 617.7130 and 617.7135". The pack does not pin 617.7135.
+- Code: no code yet.
+- Specification: no requirement from 617.7135. BRR-EIR-FORM tests the ban on unrelated information with the quoted words only. Open question: which disclosures does 617.7135 require, and does a loan file at origination show them?
+
+## Section 617.7015 is not pinned
+
+Kind: gap
+Status: deferred
+
+- Text: 12 CFR 617.7010(b) permits a waiver "in connection with a loan sale as provided in § 617.7015". The pack does not pin 617.7015.
+- Code: no code yet.
+- Specification: BRR-WAIVER-PERMITTED gives `review_required` for a waiver that relies on a loan sale.
+
+## Section 4.14A(a)(6) of the Act is not pinned
+
+Kind: gap
+Status: deferred
+
+- Text: 12 CFR 617.7010(c) limits the syndication waiver to lenders that this part of the Act does not require to give borrower rights. The pack does not pin the Act.
+- Code: no code yet.
+- Specification: the case records as a fact whether the Act otherwise requires borrower rights. The evaluator does not decide it.
+
+## BRR-RATE-REVIEW-NOTICE and the Truth in Lending Act
+
+Kind: unclear
+Status: deferred
+
+- Text: 12 CFR 617.7100(a) requires the disclosures of "subparts B and C" for loans not subject to the Truth in Lending Act. 12 CFR 617.7200 requires notice to "each borrower". The pinned files do not say which sections are in subpart C.
+- Code: no code yet.
+- Specification: the more restrictive reading. The rate review notice applies also to a loan that is subject to the Truth in Lending Act. A reviewer confirms this.
+
+## BRR-COVERAGE for a borrower that is not a farmer or rancher
+
+Kind: unclear
+Status: deferred
+
+- Text: the definition of "Loan" in 12 CFR 617.7000 names farmers, ranchers, and producers or harvesters of aquatic products. It also names basic processing and marketing that relates to their operations. The pinned files say nothing about other borrowers of a System institution, for example a rural home borrower or a farm-related business.
+- Code: no code yet.
+- Specification: `does_not_apply` for a borrower that is not of a covered kind. Open question: does another rule give such a borrower these rights?
+
+## BRR-DECISION-NOTICE period for prompt notice
+
+Kind: gap
+Status: deferred
+
+- Text: "as quickly as possible" and "prompt written notice". The pinned files give no number of days.
+- Code: no code yet.
+- Specification: a notice on the decision date is `satisfied`. A later notice is `review_required`. BRR-CRC-DECISION does the same for "promptly". The institution can set a number of days. That needs a policy file in the pack, which the pack does not have. The duty to decide as quickly as possible has no separate rule.
+
+## BRR-ADVERSE-DECISION incomplete applications and other terms
+
+Kind: unclear
+Status: deferred
+
+- Text: a loan application is complete when the lender receives all the information that it normally uses (12 CFR 617.7000). The definition of an adverse credit decision names a refusal and a lower amount only.
+- Code: no code yet.
+- Specification: the rule reads each recorded decision, also on an application that is not recorded as complete. An approval of the full amount on other terms (rate, term, collateral) is not an adverse credit decision. A reviewer confirms this.
+
+## BRR-CRC review request after the 30-day period
+
+Kind: unclear
+Status: deferred
+
+- Text: the notice states that a written request must be made within 30 days after receipt (12 CFR 617.7300(c)). The pinned files do not say what the lender does with a late request or an oral request.
+- Code: no code yet.
+- Specification: the CRC rules test each review that the case records, also a late one. The evaluator does not decide if a request was in time.
+
+## Rate review and explanation on request
+
+Kind: gap
+Status: deferred
+
+- Text: at the request of a borrower, the lender reviews the rate, explains the basis in writing and explains how to improve the credit status (12 CFR 617.7200(a)-(c)).
+- Code: no code yet.
+- Specification: no requirement. The request normally comes after closing and is close to loan pricing and servicing.
+
+## Other CRC duties
+
+Kind: gap
+Status: deferred
+
+- Text: the board establishes the committees, and the committee reviews only on request and has the final authority (12 CFR 617.7305). The applicant can appear in person with counsel, submit evidence and get a copy of each independent collateral evaluation that the lender used (12 CFR 617.7310(b)-(c)). The applicant contracts with an evaluator within 30 days and pays, and the committee considers the result (12 CFR 617.7310(d)(2)-(3)).
+- Code: no code yet.
+- Specification: no requirement, to keep the regime small. The notice rules test that the applicant is told of the right to appear. Duties of the applicant are not duties of the lender. A later revision can add the right to appear and the copy of the evaluations.
+
+## Effective interest rate policies
+
+Kind: gap
+Status: deferred
+
+- Text: the lender establishes policies and procedures for the disclosures and for major assumptions, for example the allocation of stock cost and charges among loans (12 CFR 617.7125(c)).
+- Code: no code yet.
+- Specification: no requirement. This is a duty of the institution, not a fact of one loan file.
+
+## Paper notices for a primary residence
+
+Kind: gap
+Status: deferred
+
+- Text: electronic communication is not permitted for a notice of default, acceleration, repossession, foreclosure, eviction or the right to cure when a primary residence secures the loan (12 CFR 617.7005).
+- Code: no code yet.
+- Specification: no requirement. These notices are loan servicing.
+
+## Distressed loan rights
+
+Kind: gap
+Status: deferred
+
+- Text: the pinned definitions name restructuring, distressed loans, foreclosure and independent evaluators. The denial of a restructuring application is also an adverse credit decision (12 CFR 617.7000).
+- Code: no code yet.
+- Specification: no requirement. Restructuring is loan servicing and is out of scope.

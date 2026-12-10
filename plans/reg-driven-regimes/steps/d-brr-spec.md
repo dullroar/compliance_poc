@@ -53,6 +53,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/check_regime_spec.py brr` gave `ok   brr: 25 requirements` (exit 0). `python3 scripts/check_context.py` also exits with 0.
+
 ## Resume notes
 
 (none)
