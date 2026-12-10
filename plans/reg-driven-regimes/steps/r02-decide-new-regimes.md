@@ -1,6 +1,6 @@
 ---
 id: r02-decide-new-regimes
-status: pending
+status: done
 depends_on: [e02-spec-revision]
 touches:
   - specs/regimes/*
@@ -10,9 +10,9 @@ touches:
 lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group all && python3 plans/reg-driven-regimes/tools/plan_tool.py check-install && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R1, R2, R10]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T19:48:44Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Decide the open questions of the ten new regimes
