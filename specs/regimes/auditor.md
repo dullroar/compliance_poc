@@ -3,25 +3,28 @@ gist: "Read me when: you change the cross-regime auditor evaluator, its tests, i
 regime: auditor
 prefix: AUD
 title: Cross-regime audit
-revision: 1
+revision: 2
 ---
 
 # Cross-regime audit - regime specification
 
 ## Scope
 
-The evaluator audits the results of the domain agents for one loan. It decides if each expected agent gave a result and if
-the regimes agree about the same facts. It does not decide a regime again.
+The evaluator audits the results of the domain agents for one loan. It decides if each expected agent gave a result, if
+the regimes agree about the same facts and if each result stays inside the authorities of its record. It does not decide a
+regime again.
 
 The facts of the case are:
 
-- `results`: for each domain agent, its classification, compliance result, rule results, missing facts and evaluation.
+- `results`: for each domain agent, its classification, compliance result, rule results, missing facts and evaluation, and
+  the authorities and the narrative of its decision record.
 - `cases`: the canonical inputs of the domain agents.
 - `failed_agents`: the agents whose call failed.
 - `expected_agents`: optional. Agents that this case expects in addition to the pack list.
 
 The only pinned source is `pack-auditor-thresholds`, an institution policy file of the pack. This regime has no regulatory
-source and cites no regulation. All requirements are institution policy that was made up for the demonstration.
+source and cites no regulation. All requirements are institution policy. The requirements with the mark S were made up for
+the demonstration. `AUD-AUTHORITY` has the mark P: it is a method that the institution sets for its own records.
 
 A consistency check compares only the values that the case gives. When the case gives fewer than two values to compare,
 the check gives no rule result. No result does not mean that the values agree. A check that finds a difference is a
@@ -47,7 +50,7 @@ there is a finding or a missing agent. If not, it is Compliant.
 ## Out of scope
 
 - A new decision about a regime, or a change of a domain agent result.
-- The text of a regulation and its interpretation.
+- The text of a regulation and its interpretation. `AUD-AUTHORITY` does not judge if a quote supports a rule.
 - Which of two different values is correct.
 - Funds pricing, loan servicing and the general ledger.
 
@@ -205,4 +208,33 @@ authority:
   - source: pack-auditor-thresholds
     cite: "Institution audit policy"
 outcomes: [not_satisfied]
+```
+
+### AUD-AUTHORITY
+
+Each domain record must stay inside its authorities. The check gives one rule result when one domain agent or more gave a
+result. The outcome is `not_satisfied` when one of these conditions is true for one domain record or more:
+
+- A regulatory rule result of the record has no authority in the record. This includes a rule result of a subject.
+- An authority of the record names a source hash that the rule pack of that record does not list.
+- A narrative of that agent cites a paragraph that its record lacks.
+
+If no condition is true, the outcome is `satisfied`. The message names each agent and each condition that is true. A
+`not_satisfied` outcome is one cross-regime finding. The severity is High.
+
+The narrative of an agent is its reasoning, its examiner narrative, its status change narrative and its follow-ups. The
+record lacks a cited paragraph when the `cite` of no authority of that record names it. A shorter form that names the same
+paragraph is accepted. A parent paragraph or a whole section is a different paragraph.
+
+A verbatim copy of wording that code wrote is not judged for citations. This wording is the rule messages of the record,
+the missing-fact reasons, the validation reasons and the scope notes. Some of this wording cites a paragraph that no
+authority of the record has. A citation outside such a copy follows the strict rule.
+
+```yaml
+basis: institution_policy
+mark: P
+authority:
+  - source: pack-auditor-thresholds
+    cite: "Institution audit policy"
+outcomes: [satisfied, not_satisfied]
 ```

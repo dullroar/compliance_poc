@@ -1,6 +1,6 @@
 ---
 id: c02-auditor-authority-spec
-status: pending
+status: done
 depends_on: [c01-runner-authorities]
 touches:
   - specs/regimes/auditor.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py auditor && grep -q '^### AUD-AUTHORITY' specs/regimes/auditor.md
 requirements: [R4]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T03:34:10Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Add the authority rule to the regime specification of the auditor
@@ -40,6 +40,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- 2026-12-09: `python3 scripts/check_regime_spec.py auditor && grep -q '^### AUD-AUTHORITY' specs/regimes/auditor.md`: exit 0 (`ok   auditor: 11 requirements`).
+- `compliance_mcp/auditor/pack/authorities.yaml` still holds revision 1. Step c03 exports it again.
+- Step c03: read the `AUD-AUTHORITY` entry in `specs/regimes/issues/auditor.md`. The assembled result of a domain agent does not hold all the data that the rule needs.
 
 ## Handoff from step c01 (orchestrator, 2026-12-10)
 
