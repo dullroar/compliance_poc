@@ -1,0 +1,26 @@
+{
+  "fails": {
+    "case_id": "terr-fails-1",
+    "review_date": "2026-11-30",
+    "loan_date": "2026-10-15",
+    "lender_kind": "agricultural_credit_association",
+    "transaction_kind": "loan",
+    "operations_location": "wholly_outside",
+    "headquarters_location": "outside",
+    "similar_credit_institutions": [
+      {"id": "institution-1", "concurrence_given": false}
+    ],
+    "policies_authorize_loan": false,
+    "volume_shift_determination": "significant_shift",
+    "designated_out_of_territory": false,
+    "included_in_out_of_territory_monitoring": false,
+    "lender_monitors_out_of_territory_loans": false
+  },
+  "not_applicable": {
+    "case_id": "terr-not-applicable-1",
+    "review_date": "2026-11-30",
+    "loan_date": "2026-10-15",
+    "lender_kind": "other",
+    "transaction_kind": "loan"
+  }
+}
