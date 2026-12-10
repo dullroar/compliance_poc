@@ -1,0 +1,511 @@
+---
+gist: "Read me when: you change the ELIG evaluator, its tests, its response templates or its prompt."
+regime: elig
+prefix: ELIG
+title: Eligibility of the borrower and scope of financing
+revision: 1
+---
+
+# Eligibility of the borrower and scope of financing - regime specification
+
+## Scope
+
+The evaluator reviews one loan file at origination for a retail loan of a Farm Credit bank or association under title I or title II of the Act. It decides:
+
+- whether the eligibility rules apply to the loan;
+- whether the borrower is eligible for the financing that the lender recorded;
+- whether the purpose of the loan is inside the scope of financing for that borrower;
+- for a processing or marketing loan to a legal entity, whether the file documents the eligibility.
+
+This is not a consumer protection regime. The pinned text has no exemption for a business or agricultural purpose.
+
+The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
+
+The case records the **eligibility basis**: the one category that the lender relies on for this loan. The categories are `farmer`, `aquatic`, `processing_marketing`, `farm_related_service` and `rural_home`. The value `none` records that the lender relies on no category.
+
+The pinned sources are 12 CFR 613.3000, 613.3005, 613.3010, 613.3020 and 613.3030 in `compliance_mcp/elig/pack/sources/`.
+
+The loan origination specification has this regime under AR-10 and AR-11. It is not a source.
+
+Order of the rules:
+
+- When ELIG-COVERAGE is `does_not_apply`, the evaluator gives no other rule.
+- When the transaction is a similar-entity participation, ELIG-COVERAGE is `unable_to_determine` and the evaluator gives no other rule.
+- When ELIG-COVERAGE is `unable_to_determine` for another reason, the evaluator gives all other rules that the facts reach.
+- ELIG-BORROWER-CATEGORY and ELIG-SPECULATION are given for each loan that the regime reaches.
+- ELIG-PERSON-STATUS is given for the bases `farmer`, `aquatic` and `processing_marketing`.
+- ELIG-LEGAL-ENTITY is given for the bases `farmer`, `aquatic`, `processing_marketing` and `farm_related_service`.
+- ELIG-FARMER is given for the basis `farmer`. ELIG-AQUATIC is given for the basis `aquatic`.
+- ELIG-TOTAL-AGRICULTURAL and ELIG-NONFARM-PURPOSE are given for the bases `farmer` and `aquatic`.
+- The ELIG-PM rules are given for the basis `processing_marketing`.
+- The ELIG-SERVICE rules are given for the basis `farm_related_service`.
+- The ELIG-RURAL rules are given for the basis `rural_home`.
+- When the basis is `none` or is not recorded, the evaluator gives no rule of one category.
+
+## Out of scope
+
+- Financing by a bank for cooperatives (title III) and similar-entity participations (subparts B and C).
+- The portfolio limits of processing and marketing loans and of rural home loans. They are limits on the total of an institution, not facts of one loan file.
+- Institution reports and the duty of the board to adopt a policy.
+- The creditworthiness of the borrower and the amount of credit.
+- Funds pricing, loan servicing and the general ledger are always out of scope.
+
+The issue file `specs/regimes/issues/elig.md` lists the duties that this specification leaves out.
+
+## Requirements
+
+### ELIG-COVERAGE
+
+Do these eligibility rules apply to the loan? The rule reads the title of the Act under which the lender makes the loan, the kind of lender, and whether the transaction is a similar-entity participation.
+
+- `applies`: a Farm Credit bank or association makes the loan under title I or title II, and it is not a similar-entity participation.
+- `does_not_apply`: the loan is made under title III, or the lender is a bank for cooperatives that makes the loan as such, or the case records that the lender is not a Farm Credit institution and not an other financing institution.
+- `unable_to_determine`: the title or the kind of lender is not recorded, the lender is an other financing institution, or the transaction is a similar-entity participation. See the issue file.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3000-2026-12-07
+    cite: "12 CFR 613.3000(b)"
+    quote: "Farm Credit institutions that operate under titles I or II of the Act may provide financing to a bona fide farmer or rancher, or producer or harvester of aquatic products for any agricultural or aquatic purpose and for other credit needs."
+  - source: ecfr-12-cfr-613-3005-2026-12-07
+    cite: "12 CFR 613.3005"
+    quote: "It is the objective of each bank and association, except for banks for cooperatives, to provide full credit"
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### ELIG-BORROWER-CATEGORY
+
+Does the lender rely on a category of eligible borrower? The rule reads the eligibility basis.
+
+- `satisfied`: the basis is one of the five categories.
+- `not_satisfied`: the basis is `none`.
+- `unable_to_determine`: the basis is not recorded or is another value.
+
+This rule does not decide that the borrower meets the category. The rules of the category do that.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3000-2026-12-07
+    cite: "12 CFR 613.3000(b)"
+    quote: "may provide financing to a bona fide farmer or rancher, or producer or harvester of aquatic products for any agricultural or aquatic purpose and for other credit needs."
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(a)"
+    quote: "A borrower is eligible for financing for a processing or marketing operation under titles I and II of the Act only if the borrower:"
+  - source: ecfr-12-cfr-613-3020-2026-12-07
+    cite: "12 CFR 613.3020(a)"
+    quote: "An individual or legal entity that furnishes farm-related services to farmers and ranchers that are directly related to their agricultural production is eligible to borrow"
+  - source: ecfr-12-cfr-613-3030-2026-12-07
+    cite: "12 CFR 613.3030(b)"
+    quote: "Any rural homeowner is eligible to obtain financing on a rural home."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-PERSON-STATUS
+
+Is an individual borrower a "person" of the subpart? The rule reads whether the borrower is an individual or a legal entity, and the citizenship or immigration status of an individual.
+
+- `satisfied`: the individual is a citizen of the United States, or a foreign national lawfully admitted for permanent residency or on a visa that authorizes the individual to own property or to operate or manage a business or a legal entity.
+- `not_satisfied`: the case records that the individual is none of these.
+- `unable_to_determine`: the kind of borrower or the status is not recorded.
+- `does_not_apply`: the borrower is a legal entity.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3000-2026-12-07
+    cite: "12 CFR 613.3000(a)(3)"
+    quote: "Person means a legal entity or an individual who is a citizen of the United States or a foreign national who has been lawfully admitted into the United States either for permanent residency pursuant to 8 U.S.C. 1101(a)(20) or on a visa pursuant to a provision in 8 U.S.C. 1101(a)(15) that authorizes such individual to own property or operate or manage a business or a legal entity."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### ELIG-LEGAL-ENTITY
+
+Is a borrower that is not an individual a legal entity of the subpart? The rule reads the kind of borrower, the law under which the entity was established, and whether it is legally authorized to conduct a business.
+
+- `satisfied`: the entity was established under the law of the United States, a State, Puerto Rico, the District of Columbia or a tribal authority, and it is authorized to conduct a business.
+- `not_satisfied`: one of these two facts is recorded as not met.
+- `unable_to_determine`: the kind of borrower or one of these facts is not recorded, and no fact is recorded as not met.
+- `does_not_apply`: the borrower is an individual.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3000-2026-12-07
+    cite: "12 CFR 613.3000(a)(2)"
+    quote: "Legal entity means any partnership, corporation, estate, trust, or other legal entity that is established pursuant to the laws of the United States, any State thereof, the Commonwealth of Puerto Rico, the District of Columbia, or any tribal authority and is legally authorized to conduct a business."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### ELIG-FARMER
+
+Is the borrower a bona fide farmer or rancher? The rule reads whether the borrower owns agricultural land and whether the borrower is engaged in the production of agricultural products.
+
+- `satisfied`: one of the two facts is recorded as true. Aquatic products under controlled conditions are agricultural products.
+- `not_satisfied`: both facts are recorded as false.
+- `unable_to_determine`: neither fact is true, and one or both are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3000-2026-12-07
+    cite: "12 CFR 613.3000(a)(1)"
+    quote: "Bona fide farmer or rancher means a person owning agricultural land or engaged in the production of agricultural products, including aquatic products under controlled conditions."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-AQUATIC
+
+Is the borrower a producer or harvester of aquatic products? The rule reads whether the borrower produces or harvests aquatic products, whether this is for economic gain, and whether it is in open waters under uncontrolled conditions.
+
+- `satisfied`: the three facts are recorded as true.
+- `not_satisfied`: one or more is recorded as false.
+- `unable_to_determine`: none is false, and one or more is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3000-2026-12-07
+    cite: "12 CFR 613.3000(a)(4)"
+    quote: "Producer or harvester of aquatic products means a person engaged in producing or harvesting aquatic products for economic gain in open waters under uncontrolled conditions."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-SPECULATION
+
+Is investment in agricultural assets for speculative appreciation a primary factor of the credit? The rule reads the recorded finding of the lender.
+
+- `satisfied`: the case records that speculative appreciation is not a primary factor.
+- `not_satisfied`: the case records that it is a primary factor.
+- `unable_to_determine`: it is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3005-2026-12-07
+    cite: "12 CFR 613.3005"
+    quote: "Credit shall not be extended where investment in agricultural assets for speculative appreciation is a primary factor."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-TOTAL-AGRICULTURAL
+
+When a less than full-time farmer gets credit for other requirements, is the total credit primarily agricultural? The rule reads whether the borrower is full-time (primary business and vocation is farming, ranching, or producing or harvesting aquatic products), whether the loan includes credit for other requirements, whether the total credit is primarily an agricultural loan, and whether the borrower is a preferred part-time farmer.
+
+A preferred part-time farmer carries on a valid agricultural operation and either needs off-farm employment to supplement farm income or desires to supplement off-farm income by living in a rural area.
+
+- `satisfied`: the borrower is full-time, or the loan includes no credit for other requirements, or the total credit is primarily agricultural, or the borrower is a preferred part-time farmer.
+- `not_satisfied`: the borrower is not full-time and not a preferred part-time farmer, the loan includes credit for other requirements, and the total credit is not primarily agricultural.
+- `unable_to_determine`: no condition of `satisfied` is recorded as true, and a needed fact is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3005-2026-12-07
+    cite: "12 CFR 613.3005"
+    quote: "conservative credit to less than full-time farmers for agricultural enterprises, and more restricted credit for other credit requirements as needed to ensure a sound credit package or to accommodate a borrower's needs as long as the total credit results in being primarily an agricultural loan."
+  - source: ecfr-12-cfr-613-3005-2026-12-07
+    cite: "12 CFR 613.3005"
+    quote: "the part-time farmer who needs to seek off-farm employment to supplement farm income or who desires to supplement off-farm income by living in a rural area and is carrying on a valid agricultural operation, shall have availability of credit for mortgages, other agricultural purposes, and family needs in the preferred position along with full-time farmers."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-NONFARM-PURPOSE
+
+For an applicant whose business is essentially other than farming, is the credit for agricultural needs only? The rule reads that fact and whether the loan includes credit for a need that is not agricultural.
+
+- `satisfied`: the business of the applicant is not essentially other than farming, or the loan finances agricultural needs only.
+- `not_satisfied`: the business is essentially other than farming and the loan finances another need.
+- `unable_to_determine`: no condition of `satisfied` is recorded as true, and one of the two facts is not recorded.
+
+The preferred part-time farmer position does not change this result. See the issue file.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3005-2026-12-07
+    cite: "12 CFR 613.3005"
+    quote: "Loans to farmers shall be on an increasingly conservative basis as the emphasis moves away from the full-time bona fide farmer to the point where agricultural needs only will be financed for the applicant whose business is essentially other than farming."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-PM-ELIGIBILITY
+
+Is the borrower eligible for financing of a processing or marketing operation? The rule reads five paths. The borrower must meet one path.
+
+1. The borrower is a bona fide farmer, rancher, or producer or harvester of aquatic products who regularly produces some of the throughput.
+2. The borrower is a legal entity. Eligible borrowers own more than 50 percent of the voting stock or equity and regularly produce some of the throughput.
+3. The borrower is a legal entity. Eligible borrowers own 50 percent or less, regularly produce some of the throughput, and have majority voting control or are a majority of the persons who exercise control.
+4. The borrower is a legal entity. Eligible borrowers own at least 25 percent, regularly produce 20 percent or more of the throughput, and keep representation on the board or in the management.
+5. The borrower is a legal entity that is a direct extension or outgrowth of the operation of an eligible borrower. It was created primarily to process or market that throughput, it supports that operation, the two are functionally integrated, and the eligible borrower gives at least 20 percent of the throughput of the entity, or the entity receives at least 50 percent of the total output of the eligible borrower for that commodity.
+
+- `satisfied`: the recorded facts meet each condition of one path or more.
+- `not_satisfied`: each path has a condition that is recorded as not met.
+- `unable_to_determine`: no path is met, and one path or more has no failed condition and a fact that is not recorded.
+
+The case also records the path that the lender relies on. ELIG-PM-DOCUMENTATION, ELIG-PM-INTENT and ELIG-PM-INTEGRATION read that recorded path.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(a)(1)"
+    quote: "Is a bona fide farmer, rancher, or producer or harvester of aquatic products who regularly produces some portion of the throughput used in the processing or marketing operation; or"
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(a)(2)"
+    quote: "in which eligible borrowers under § 613.3000(b) own more than 50 percent of the voting stock or equity and regularly produce some portion of the throughput used in the processing or marketing operation; or"
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(a)(3)"
+    quote: "in which eligible borrowers under § 613.3000(b) own 50 percent or less of the voting stock or equity, regularly produce some portion of the throughput used in the processing or marketing operation and: (i) Exercise majority voting control over the legal entity; or (ii) Constitute a majority of the directors of a corporation, general partners of a limited partnership, or managing members of a limited liability company who exercise control over the legal entity"
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(a)(4)"
+    quote: "(i) Own at least 25 percent of the voting stock or equity in the processing or marketing operation; (ii) Regularly produce 20 percent or more of the throughput used in the processing or marketing operation; (iii) Maintain representation on the board of directors or in the applicable management structure of the entity."
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(a)(5)"
+    quote: "Is a legal entity not eligible under paragraph (a)(1) of this section that is a direct extension or outgrowth of an eligible borrower's operation and meets all of the following criteria: (i) The legal entity was created for the primary purpose of processing or marketing the eligible borrower's throughput and would not exist but for the eligible borrower's involvement, (ii) The legal entity fulfills a business need and supports the operation of the eligible borrower through product branding or other value-added business activity directly related to the operations of the eligible borrower, (iii) The legal entity and the eligible borrower coordinate to operate in a functionally integrated manner, and (iv) The legal entity regularly receives throughput produced by the eligible borrower representing either: (A) At least 20 percent of the throughput used by the legal entity in the processing or marketing operation; or (B) At least 50 percent of the eligible borrower's total output of the commodity processed or marketed."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-PM-DOCUMENTATION
+
+For a legal entity, does the file document the facts that make it eligible, at or before the time of the loan? The rule reads the path of eligibility, the date of the documentation and the loan closing date. With no closing, it reads only whether the documentation exists.
+
+- `satisfied`: the documentation is dated on or before the closing date, or it exists and the loan did not close.
+- `not_satisfied`: the case records no documentation, or it is dated after the closing date.
+- `unable_to_determine`: the path, the documentation or a needed date is not recorded.
+- `does_not_apply`: the borrower is eligible under path 1.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(d)(1)(i)"
+    quote: "Eligible borrower ownership, control, throughput, integration of operations and other factors, as applicable, sufficient to establish eligibility of legal entities at the time a loan is made under this section; and"
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(d)(1)"
+    quote: "Procedures on how, at or before the time a loan is made, the institution will document:"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### ELIG-PM-INTENT
+
+For a legal entity, does the file document its plan and intent to keep the facts of eligibility during the loan? The rule reads the path of eligibility, the date of the plan and the loan closing date, as ELIG-PM-DOCUMENTATION does.
+
+- `satisfied`: the plan is dated on or before the closing date, or it exists and the loan did not close.
+- `not_satisfied`: the case records no plan, or it is dated after the closing date.
+- `unable_to_determine`: the path, the plan or a needed date is not recorded.
+- `does_not_apply`: the borrower is eligible under path 1.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(d)(1)(ii)"
+    quote: "Each legal entity's plan and intent for maintaining eligible borrower ownership, control, throughput, and integration of operations, as applicable, during the duration of the loan;"
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(d)(1)"
+    quote: "Procedures on how, at or before the time a loan is made, the institution will document:"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### ELIG-PM-INTEGRATION
+
+For a loan on path 5, did the determination of functional integration consider the required factors? The rule reads whether the file shows that the lender considered shared resources, coordination or reliance, and economic dependence.
+
+- `satisfied`: each of the three factors is recorded as considered.
+- `not_satisfied`: one or more is recorded as not considered.
+- `unable_to_determine`: the path is not recorded, or none is recorded as not considered and one or more is not recorded.
+- `does_not_apply`: the borrower is eligible under another path.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(d)(3)"
+    quote: "Procedures for determining functional integration for loans made under paragraph (a)(5) of this section that require consideration of all relevant facts and circumstances, which include the extent to which: (i) The operations share resources such as management, employees, facilities, and equipment; (ii) The operations are conducted in coordination with or reliance upon each other; and (iii) The eligible borrower and legal entity are dependent upon each other for economic success."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### ELIG-SERVICE-BORROWER
+
+Does the borrower furnish farm-related services to farmers and ranchers? The rule reads whether the borrower furnishes services to farmers and ranchers and whether the services are directly related to their agricultural production.
+
+- `satisfied`: both facts are recorded as true.
+- `not_satisfied`: one of them is recorded as false.
+- `unable_to_determine`: none is false, and one or both are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3020-2026-12-07
+    cite: "12 CFR 613.3020(a)"
+    quote: "An individual or legal entity that furnishes farm-related services to farmers and ranchers that are directly related to their agricultural production is eligible to borrow from a Farm Credit bank or association that operates under titles I or II of the Act."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-SERVICE-PURPOSE
+
+May the lender finance the activity of this loan? The rule reads the share of annual income from farm-related services (on a gross sales or net sales basis) and the activity that the loan finances: a farm-related service, another farm-related business activity, or another activity.
+
+- `satisfied`: the activity is a farm-related service. Or the share is more than 50 percent and the activity is another farm-related business activity.
+- `not_satisfied`: the activity is not farm-related. Or the share is 50 percent or less and the activity is not a farm-related service.
+- `unable_to_determine`: the activity is not recorded, or the share is not recorded and the result depends on it.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3020-2026-12-07
+    cite: "12 CFR 613.3020(b)(1)"
+    quote: "All of the farm-related business activities of an eligible borrower who derives more than 50 percent of its annual income (as consistently measured on either a gross sales or net sales basis) from furnishing farm-related services"
+  - source: ecfr-12-cfr-613-3020-2026-12-07
+    cite: "12 CFR 613.3020(b)(2)"
+    quote: "Only the farm-related services activities of an eligible borrower who derives 50 percent or less of its annual income (as consistently measured on either a gross sales or net sales basis)"
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-SERVICE-LIMIT
+
+For a lender under section 1.7(a) of the Act, is the loan limited to the permitted uses? The rule reads whether the lender operates under section 1.7(a) and each use of the loan proceeds: necessary capital structures, equipment, initial working capital, or another use.
+
+- `satisfied`: each use is one of the three permitted uses.
+- `not_satisfied`: one use or more is another use.
+- `unable_to_determine`: it is not recorded whether the lender operates under section 1.7(a) and the result depends on it, or the uses are not recorded.
+- `does_not_apply`: the lender does not operate under section 1.7(a).
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3020-2026-12-07
+    cite: "12 CFR 613.3020(c)"
+    quote: "The authority of Farm Credit banks and associations operating under section 1.7(a) of the Act to finance eligible farm-related service businesses under paragraphs (b)(1) and (b)(2) of this section is limited to necessary capital structures, equipment, and initial working capital."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### ELIG-RURAL-HOMEOWNER
+
+Is the borrower a rural homeowner? The rule reads whether the borrower is an individual, whether the borrower resides or will reside in a rural area, and whether the borrower is a bona fide farmer, rancher, or producer or harvester of aquatic products.
+
+- `satisfied`: an individual who resides in a rural area and is not a farmer, rancher or aquatic producer.
+- `not_satisfied`: one of these three conditions is recorded as not met.
+- `unable_to_determine`: none is recorded as not met, and one or more is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3030-2026-12-07
+    cite: "12 CFR 613.3030(a)(1)"
+    quote: "Rural homeowner means an individual who resides in a rural area and is not a bona fide farmer, rancher, or producer or harvester of aquatic products."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-RURAL-AREA
+
+Is the home in a rural area? The rule reads whether the home is in a State or Puerto Rico, whether it is in open country or in a town or village, and the population of the town or village.
+
+- `satisfied`: the home is in a State or Puerto Rico, in open country or in a town or village of not more than 2,500 persons.
+- `not_satisfied`: the home is outside these places, or the town or village has more than 2,500 persons.
+- `unable_to_determine`: the location or a needed population is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3030-2026-12-07
+    cite: "12 CFR 613.3030(a)(3)"
+    quote: "Rural area means open country within a State or the Commonwealth of Puerto Rico, which may include a town or village that has a population of not more than 2,500 persons."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-RURAL-DWELLING
+
+Is the dwelling a single-family dwelling that the borrower will own and occupy as the principal residence? The rule reads these three facts.
+
+- `satisfied`: the three facts are recorded as true.
+- `not_satisfied`: one or more is recorded as false.
+- `unable_to_determine`: none is false, and one or more is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3030-2026-12-07
+    cite: "12 CFR 613.3030(a)(2)"
+    quote: "Rural home means a single-family moderately priced dwelling located in a rural area that will be owned and occupied as the rural homeowner's principal residence."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-RURAL-PRICE
+
+Is the home moderately priced? The rule reads the basis of the determination, the value of the home, the 75th percentile value of the housing data for the rural area, and whether the data come from a credible, independent and recognized source.
+
+- `satisfied`: the data come from such a source, and the value is at or below the 75th percentile.
+- `review_required`: the lender relies on the criteria of section 8.0 of the Act. Or the data come from such a source, the value is above the 75th percentile, and the lender recorded that it determined the home to be moderately priced.
+- `not_satisfied`: the case records that no determination was made, or that the data do not come from such a source. Or the value is above the 75th percentile and the lender recorded no such determination.
+- `unable_to_determine`: the basis, the value, the percentile value or the source fact is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3030-2026-12-07
+    cite: "12 CFR 613.3030(a)(4)(i)"
+    quote: "Satisfies the criteria in section 8.0 of the Act pertaining to rural home loans that collateralize securities that are guaranteed by the Federal Agricultural Mortgage Corporation; or"
+  - source: ecfr-12-cfr-613-3030-2026-12-07
+    cite: "12 CFR 613.3030(a)(4)(ii)"
+    quote: "Is otherwise determined to be moderately priced for housing values for the rural area where it is located, as documented by data from a credible, independent, and recognized national or regional source, such as a Federal, State, or local government agency, or an industry source. Housing values at or below the 75th percentile of values reflected in such data will be deemed moderately priced."
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required]
+```
+
+### ELIG-RURAL-PURPOSE
+
+Is the purpose of the loan permitted for a rural homeowner? The rule reads the purpose.
+
+- `satisfied`: the purpose is to buy, build, remodel, improve or repair a rural home, or to refinance existing indebtedness on it.
+- `not_satisfied`: the case records another purpose.
+- `unable_to_determine`: the purpose is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3030-2026-12-07
+    cite: "12 CFR 613.3030(c)"
+    quote: "Loans may be made to rural homeowners for the purpose of buying, building, remodeling, improving, repairing rural homes, and refinancing existing indebtedness thereon."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-RURAL-ONE-HOME
+
+Does the borrower have System loans on only one rural home? The rule reads the number of rural homes with a Farm Credit System loan after this loan.
+
+- `satisfied`: the number is one.
+- `not_satisfied`: the number is more than one.
+- `unable_to_determine`: it is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3030-2026-12-07
+    cite: "12 CFR 613.3030(b)"
+    quote: "No borrower shall have a loan from the Farm Credit System on more than one rural home at any one time."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
