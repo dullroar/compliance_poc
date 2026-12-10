@@ -3,7 +3,11 @@ version: 0.1.0
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-12-09'
-files: {}
+files:
+  authorities: authorities.yaml
+  thresholds: thresholds.yaml
+  input_schema: input.schema.json
+  decision_record_schema: decision-record.schema.json
 sources:
 - id: ecfr-12-cfr-614-4350-2026-12-07
   type: regulatory

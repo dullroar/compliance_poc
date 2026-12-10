@@ -1,0 +1,6 @@
+key: llim
+prefix: LLIM
+title: "Lending and leasing limit of a direct lender association"
+order: 19
+scope_note: "This review does not calculate the limit base from the general ledger, apply the limits of a bank or monitor the loan after it is made."
+examiner_limit: 130

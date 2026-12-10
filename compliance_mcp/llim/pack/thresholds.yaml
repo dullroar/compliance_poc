@@ -1,0 +1,14 @@
+citation: LLIM pack percentages and periods (12 CFR 614.4353, 614.4359 and 614.4360)
+source_type: institution_policy
+authority_note: Each value is regulatory and each value is in a quote of the specification. The
+  effective start is the date of the last amendment note in the pinned sections. A date before it has
+  no threshold record, so the evaluator does not compare a value.
+records:
+- effective_start: '2021-10-01'
+  limit_percent: 15
+  control_stock_percent: 50
+  control_voting_percent: 25
+  interdependence_receipts_percent: 50
+  merger_period_years: 1
+  merger_advance_percent: 110
+  violation_plan_days: 90

@@ -1,6 +1,6 @@
 ---
 id: d-llim-evaluator
-status: pending
+status: done
 depends_on: [d-llim-spec, c06-skip-not-applicable]
 touches:
   - compliance_mcp/llim/*
@@ -9,9 +9,9 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py llim --no-catalog && python3 -m unittest tests.test_llim_evaluator
 requirements: [R2, R3, R6]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T07:16:48Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Build the deterministic evaluator of Lending and leasing limit of a direct lender association (llim)
@@ -48,6 +48,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- 2026-12-10: `python3 scripts/trace_spec.py llim --no-catalog && python3 -m unittest tests.test_llim_evaluator` with `PYTHONPATH=tests`: exit 0 for both commands (18 requirements traced; the tests of the regime are OK).
 
 ## Resume notes
 
