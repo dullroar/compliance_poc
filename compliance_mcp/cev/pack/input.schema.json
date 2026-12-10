@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Canonical CEV input",
+  "description": "One loan or lease, its collateral, the collateral evaluations in the file and the persons who did them. A fact that is not recorded is omitted. It is never compliance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["transaction_date"],
+  "properties": {
+    "case_id": {"type": "string"},
+    "transaction_date": {"type": "string", "format": "date", "description": "Date of the credit decision; selects the threshold record"},
+    "lender_is_system_institution": {"type": "boolean"},
+    "property_taken_as_security_or_leased": {"type": "boolean", "description": "Real, personal or intangible property is taken as security or is the subject of a lease"},
+    "transaction_type": {"enum": ["new_loan", "lease", "subsequent_transaction", "loan_purchase"]},
+    "transaction_value": {"type": "number", "exclusiveMinimum": 0, "description": "Amount of the loan, loan commitment or other extension of credit"},
+    "business_loan": {"type": "boolean", "description": "A business loan as defined in 12 CFR 614.4240(e)"},
+    "repayment_depends_on_real_estate_income": {"type": "boolean", "description": "The primary source of repayment is income from the sale or cash rental of real estate"},
+    "lien_taken_in_abundance_of_caution": {"type": "boolean"},
+    "five_credit_factors_support_without_real_estate": {"type": "boolean"},
+    "new_funds_beyond_closing_costs": {"type": "boolean", "description": "Subsequent transaction: new loan funds other than for reasonable closing costs are advanced"},
+    "material_change_threatens_collateral_protection": {"type": "boolean", "description": "Subsequent transaction: there is an obvious and material change that threatens the real estate collateral protection"},
+    "purchased_appraisal_met_standards": {"type": "boolean", "description": "Loan purchase: each appraisal met the standards of 12 CFR 614.4260(c)(6)(i) at origination"},
+    "material_change_threatens_collateral_position": {"type": "boolean", "description": "Loan purchase: there is an obvious and material change that would threaten the collateral position"},
+    "us_agency_guaranteed": {"type": "boolean"},
+    "appraisal_conforms_to_guaranteeing_agency": {"type": "boolean"},
+    "appraisal_exception_relied_on": {"enum": ["transaction_value", "business_loan", "abundance_of_caution", "lien_not_for_value", "subsequent_transaction", "loan_purchase", "us_government_guarantee"]},
+    "exception_justification_in_file": {"type": "boolean"},
+    "business_loan_repayment_documented": {"type": "boolean", "description": "The file documents that repayment does not depend on income from the sale or cash rental of real estate"},
+    "interstate_appraisal_policy": {"type": "boolean", "description": "The institution has established policies that provide for interstate appraisals"},
+    "internal_controls_require_prior_approval_or_post_review": {"type": "boolean", "description": "Internal control procedures require a prior approval or a post-review of credit decisions"},
+    "collateral": {
+      "type": "array",
+      "description": "Each collateral item and each leased property",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"enum": ["real", "personal", "intangible"], "description": "Fixtures that are valued with the real estate are part of the real item; they are not personal property"},
+          "property_state": {"type": "string"},
+          "primary_security": {"type": "boolean"},
+          "lien_statutorily_required": {"type": "boolean"},
+          "lien_taken_for_other_purpose": {"type": "boolean", "description": "The lien was taken for purposes other than the value of the real estate"},
+          "supports_principal_repayment": {"type": "boolean", "description": "The real estate is an integral part of and supports the principal source of repayment"},
+          "rental_market_appeal": {"type": "boolean"},
+          "agricultural_or_aquatic_operation": {"type": "boolean", "description": "The real estate is fully or partly an integral part of an agricultural or aquatic operation"},
+          "income_capacity_developed": {"type": "boolean", "description": "The income and debt servicing capacity of the property and operation is developed"},
+          "income_capacity_in_credit_analysis": {"type": "boolean"},
+          "appraisal_deemed_necessary": {"type": "boolean", "description": "Personal or intangible property: the institution decided that an appraisal is necessary"},
+          "evaluation_in_file": {"type": "boolean", "description": "false records that there is no evaluation of this item"},
+          "evaluation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "written": {"type": "boolean"},
+              "kind": {"enum": ["valuation", "appraisal", "not_identified"]},
+              "basis_of_value": {"enum": ["market_value", "other"]},
+              "purpose_and_highest_best_use": {"type": "boolean"},
+              "supports_estimate_and_rationale": {"type": "boolean"},
+              "property_identified_and_described": {"type": "boolean"},
+              "depth_of_analysis": {"type": "boolean"},
+              "income_producing_capacity": {"enum": ["present", "absent", "not_appropriate_with_reason"]},
+              "marketing_period": {"enum": ["present", "absent", "not_appropriate_with_reason"]},
+              "market_conditions_and_trends": {"enum": ["present", "absent", "not_appropriate_with_reason"]},
+              "deductions_and_discounts": {"enum": ["present", "absent", "not_appropriate_with_reason"]},
+              "potential_liabilities_environmental": {"enum": ["present", "absent", "not_appropriate_with_reason"]},
+              "certification_no_requested_value": {"type": "boolean", "description": "The report certifies that the evaluation was not based on a requested minimum or specific valuation or on the approval of a loan"},
+              "approaches_considered": {"type": "boolean", "description": "Real property: the income capitalization, sales comparison and cost approaches are considered as appropriate"},
+              "unused_approaches_explained": {"type": "boolean"},
+              "values_reconciled": {"type": "boolean"},
+              "nonagricultural_influences_identified": {"type": "boolean", "description": "true also when the report records that there is no nonagricultural influence"},
+              "highest_best_use_reasoning": {"type": "boolean"},
+              "comparison_source": {"type": "boolean"},
+              "property_description": {"type": "boolean"},
+              "property_location": {"type": "boolean"},
+              "quantity": {"enum": ["present", "absent", "not_applicable"]},
+              "species_or_variety": {"enum": ["present", "absent", "not_applicable"]},
+              "measure_or_weight": {"enum": ["present", "absent", "not_applicable"]},
+              "value_per_unit_and_total": {"enum": ["present", "absent", "not_applicable"]},
+              "identification_type": {"enum": ["present", "absent", "not_applicable"]},
+              "quality": {"type": "boolean"},
+              "condition": {"type": "boolean"},
+              "date_stated": {"type": "boolean"},
+              "documents_reviewed_and_described": {"type": "boolean", "description": "Intangible property: the documents that support the property interest are reviewed and described"},
+              "marketability_with_terms": {"type": "boolean", "description": "Intangible property: the marketability is reviewed, with the terms, conditions and restrictions that affect the value"},
+              "under_institution_procedures": {"type": "boolean", "description": "Personal or intangible appraisal: done in accordance with the procedures and standards of the institution"},
+              "evaluator": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "person_id": {"type": "string"},
+                  "qualified_for_property_type": {"type": "boolean"},
+                  "interest_in_loan_or_property": {"type": "boolean", "description": "A direct or indirect interest, financial or otherwise"},
+                  "is_director": {"type": "boolean"},
+                  "is_officer_or_employee": {"type": "boolean"},
+                  "part_in_credit_decision": {"type": "boolean", "description": "Voted on, approved or made, or will make, the credit decision"},
+                  "participated_in_purchase_decision": {"type": "boolean"},
+                  "credential": {"enum": ["state_certified", "state_licensed", "none"]},
+                  "credential_state": {"type": "string", "description": "State of the permanent certification or license"},
+                  "state_agency_recognizes_credential": {"type": "boolean", "description": "The appraiser licensing agency of the State of the property recognizes the credential"},
+                  "qualified_real_estate_appraiser": {"type": "boolean"},
+                  "in_marketing_lending_collection_or_credit": {"type": "boolean", "description": "Engaged in these processes of the originating institution, an institution under common management or a purchasing institution"},
+                  "deemed_qualified_uspap": {"type": "boolean", "description": "Deemed qualified by the institution under the USPAP Competency and Ethics Provisions"},
+                  "fee_appraiser": {"type": "boolean"},
+                  "engaged_by": {"enum": ["institution", "institution_agent", "other_system_institution", "us_government_agency", "government_sponsored_enterprise", "title_xi_financial_institution", "borrower", "other"]}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type"],
+        "properties": {"id": {"type": "string"}, "type": {"type": "string"}}
+      }
+    }
+  }
+}

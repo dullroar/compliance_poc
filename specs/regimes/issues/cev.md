@@ -96,6 +96,60 @@ Status: deferred
 - Code: no code yet.
 - Specification: the case gives the credential of the appraiser as a fact. The evaluator does not check these criteria. It does not check an appraisal against USPAP.
 
+## CEV-APPRAISAL-REQUIRED thresholds before the pinned text
+
+Kind: unclear
+Status: open
+
+- Text: the latest amendment note in the pinned sections is 75 FR 35968 of June 24, 2010. The sections give no effective date.
+- Code: the threshold record starts on 2010-06-24. For an earlier transaction date, no value is compared. A rule that needs a value is `unable_to_determine` and `transaction_date` is a missing fact.
+- Specification: silent about the date of the values.
+
+## Collateral item with no recorded kind
+
+Kind: unclear
+Status: open
+
+- Text: the pinned sections do not say how to read a file that does not show the kind of an item.
+- Code: the more restrictive reading. A rule about one kind of property is `unable_to_determine` when an item has no recorded kind, also when another item of that kind meets the rule. The exception for a lien not statutorily required is not met when an item has no recorded kind.
+- Specification: gives the outcome only for the case with no recorded item of that kind.
+
+## CEV-EXCEPTION-DOCUMENTED when the exception is not named
+
+Kind: unclear
+Status: open
+
+- Text: 614.4260(c) requires a justification for the exception that is used. A loan can meet more than one exception.
+- Code: the more restrictive reading. The case can name the exception that the lender relies on. With no name, or a name of an exception that is not met, the business loan repayment record is necessary when the business loan exception is met.
+- Specification: does not say which exception the lender relies on.
+
+## CEV-PERSONAL-CONTENT items that are where applicable
+
+Kind: unclear
+Status: open
+
+- Text: 614.4266(b) puts "where applicable" before a list that ends with quality, condition and date.
+- Code: follows the specification. Quality, condition and date are always necessary. Only quantity, species or variety, measure or weight, value and identification can be `not_applicable`.
+- Specification: the more restrictive reading.
+
+## Collateral item with no evaluation
+
+Kind: unclear
+Status: open
+
+- Text: 614.4250(a) requires an evaluation. It does not say which other duties fail when there is none.
+- Code: the rules about a report or its content are `not_satisfied`, as the specification says. An evaluation that is not written is not a report. The rules about the person and the basis of value are `unable_to_determine`, because there is no recorded person or basis. CEV-EVALUATION-WRITTEN is `not_satisfied`.
+- Specification: does not give the outcome of CEV-EVALUATOR-QUALIFIED, CEV-MARKET-VALUE, CEV-EVALUATOR-INTEREST, CEV-DIRECTOR-ROLE, CEV-OFFICER-ROLE or CEV-FEE-APPRAISER-ENGAGEMENT for this case.
+
+## Appraiser rules when the need for the appraisal is not known
+
+Kind: unclear
+Status: open
+
+- Text: not a regulation question.
+- Code: CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED and CEV-APPRAISER-INTERSTATE are `unable_to_determine`. CEV-APPRAISER-INDEPENDENCE keeps a recorded failure as `not_satisfied`. When the State of the property or of the credential is not recorded, CEV-APPRAISER-INTERSTATE is `unable_to_determine`.
+- Specification: gives `not_satisfied` for a recorded failure of independence, and does not say that the exemption must be known first.
+
 ## Staff evaluator of another institution as fee appraiser
 
 Kind: gap

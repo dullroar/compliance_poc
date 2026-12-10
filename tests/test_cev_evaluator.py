@@ -1,0 +1,408 @@
+"""The collateral evaluation evaluator against specs/regimes/cev.md. A test states the facts and the expected outcome."""
+import copy
+import unittest
+
+from compliance_common.pack import EvaluatorValidationError
+from compliance_mcp.cev import evaluate_cev, validate_cev_decision_record, validate_cev_rule_pack
+from compliance_mcp.cev.adapter import tool_arguments, unavailable
+from compliance_mcp.cev.server import server as cev_server
+from evaluator_contract import contract_tests, outcomes
+
+SAT, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
+DROP = object()  # A change with this value removes the fact.
+
+REPORT = dict(written=True, basis_of_value="market_value", purpose_and_highest_best_use=True,
+              supports_estimate_and_rationale=True, property_identified_and_described=True, depth_of_analysis=True,
+              income_producing_capacity="present", marketing_period="present", market_conditions_and_trends="present",
+              deductions_and_discounts="present", potential_liabilities_environmental="not_appropriate_with_reason",
+              certification_no_requested_value=True)
+PERSON = dict(person_id="evaluator-a", qualified_for_property_type=True, interest_in_loan_or_property=False,
+              is_director=False, is_officer_or_employee=False, part_in_credit_decision=False,
+              fee_appraiser=True, engaged_by="institution")
+
+
+def change(base, **changes):
+    value = {**copy.deepcopy(base), **changes}
+    return {k: v for k, v in value.items() if v is not DROP}
+
+
+def real(item=None, evaluation=None, person=None):
+    """A real property item that meets each rule. `item`, `evaluation` and `person` change it."""
+    who = change(dict(PERSON, credential="state_certified", credential_state="IA", qualified_real_estate_appraiser=True,
+                      in_marketing_lending_collection_or_credit=False), **(person or {}))
+    report = change(dict(REPORT, kind="appraisal", approaches_considered=True, unused_approaches_explained=True,
+                         values_reconciled=True, nonagricultural_influences_identified=True,
+                         highest_best_use_reasoning=True, evaluator=who), **(evaluation or {}))
+    return change(dict(id="farm", kind="real", property_state="IA", primary_security=True, lien_statutorily_required=False,
+                       lien_taken_for_other_purpose=False, supports_principal_repayment=True, rental_market_appeal=False,
+                       agricultural_or_aquatic_operation=True, income_capacity_developed=True,
+                       income_capacity_in_credit_analysis=True, evaluation_in_file=True, evaluation=report), **(item or {}))
+
+
+def personal(item=None, evaluation=None, person=None):
+    who = change(dict(PERSON, deemed_qualified_uspap=True), **(person or {}))
+    report = change(dict(REPORT, kind="valuation", comparison_source=True, property_description=True,
+                         property_location=True, quantity="present", species_or_variety="not_applicable",
+                         measure_or_weight="not_applicable", value_per_unit_and_total="present",
+                         identification_type="present", quality=True, condition=True, date_stated=True,
+                         under_institution_procedures=True, evaluator=who), **(evaluation or {}))
+    return change(dict(id="equipment", kind="personal", appraisal_deemed_necessary=False, evaluation_in_file=True,
+                       evaluation=report), **(item or {}))
+
+
+def intangible(item=None, evaluation=None, person=None):
+    who = change(PERSON, **(person or {}))
+    report = change(dict(REPORT, kind="valuation", documents_reviewed_and_described=True, marketability_with_terms=True,
+                         evaluator=who), **(evaluation or {}))
+    return change(dict(id="rights", kind="intangible", appraisal_deemed_necessary=False, evaluation_in_file=True,
+                       evaluation=report), **(item or {}))
+
+
+def case(**changes):
+    """A covered loan of $400,000 with a State certified appraisal of the real estate and two other items."""
+    return change(dict(case_id="cev-1", transaction_date="2026-06-01", lender_is_system_institution=True,
+                       property_taken_as_security_or_leased=True, transaction_type="new_loan", transaction_value=400000,
+                       business_loan=True, repayment_depends_on_real_estate_income=True,
+                       interstate_appraisal_policy=True, internal_controls_require_prior_approval_or_post_review=True,
+                       collateral=[real(), personal(), intangible()]), **changes)
+
+
+def one(**changes):
+    """The case with one real property item."""
+    parts = {k: changes.pop(k) for k in ("item", "evaluation", "person") if k in changes}
+    return case(collateral=[real(**parts)], **changes)
+
+
+class CevCase(unittest.TestCase):
+    def check(self, rule_id, expected, value):
+        record = evaluate_cev(value)
+        self.assertEqual(outcomes(record)[rule_id], expected)
+        return record
+
+    def missing(self, record):
+        return {m["field"] for m in record["missing_facts"]}
+
+
+class CoverageTests(CevCase):
+    def test_applies(self):
+        record = self.check("CEV-COVERAGE", "applies", case())
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Compliant"))
+        self.assertEqual(record["missing_facts"], [])
+        self.assertTrue(record["authorities"])
+
+    def test_the_loan_purpose_does_not_remove_the_loan(self):
+        self.check("CEV-COVERAGE", "applies", case(business_loan=False))
+
+    def test_does_not_apply(self):
+        for value in (case(lender_is_system_institution=False),
+                      case(property_taken_as_security_or_leased=False, collateral=DROP)):
+            record = evaluate_cev(value)
+            self.assertEqual(outcomes(record), {"CEV-COVERAGE": NA})
+            self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+
+    def test_unable_to_determine_gives_the_other_rules(self):
+        record = self.check("CEV-COVERAGE", UNKNOWN, case(lender_is_system_institution=DROP))
+        self.assertEqual(record["compliance_result"], "Unable To Determine")
+        self.assertEqual(len(record["rule_results"]), 24)
+        self.assertIn("lender_is_system_institution", self.missing(record))
+
+    def test_a_conflict_about_the_collateral_is_not_a_removal(self):
+        self.check("CEV-COVERAGE", UNKNOWN, case(property_taken_as_security_or_leased=False))
+
+
+class AppraisalRequiredTests(CevCase):
+    rule = "CEV-APPRAISAL-REQUIRED"
+
+    def test_applies_above_the_threshold(self):
+        self.check(self.rule, "applies", case(transaction_value=250001))
+
+    def test_no_real_property(self):
+        self.check(self.rule, NA, case(collateral=[personal()]))
+
+    def test_each_exception_removes_the_need(self):
+        exceptions = {
+            "transaction_value": dict(transaction_value=250000),
+            "business_loan": dict(transaction_value=1000000, repayment_depends_on_real_estate_income=False),
+            "abundance_of_caution": dict(lien_taken_in_abundance_of_caution=True,
+                                         five_credit_factors_support_without_real_estate=True),
+            "lien_not_for_value": dict(collateral=[real(item={"lien_taken_for_other_purpose": True})]),
+            "subsequent_transaction": dict(transaction_type="subsequent_transaction", new_funds_beyond_closing_costs=True,
+                                           material_change_threatens_collateral_protection=False),
+            "loan_purchase": dict(transaction_type="loan_purchase", purchased_appraisal_met_standards=True,
+                                  material_change_threatens_collateral_position=False),
+            "us_government_guarantee": dict(us_agency_guaranteed=True, appraisal_conforms_to_guaranteeing_agency=True),
+        }
+        for name, facts in exceptions.items():
+            with self.subTest(exception=name):
+                record = self.check(self.rule, NA, case(**facts))
+                self.assertEqual(record["cev_evaluation"]["exceptions_met"], [name])
+
+    def test_an_exception_with_one_condition_not_recorded_is_not_met(self):
+        self.check(self.rule, "applies", case(lien_taken_in_abundance_of_caution=True))
+        self.check(self.rule, "applies", case(transaction_type="subsequent_transaction"))
+        self.check(self.rule, "applies", case(transaction_type="loan_purchase", purchased_appraisal_met_standards=True))
+
+    def test_unable_to_determine(self):
+        record = self.check(self.rule, UNKNOWN, case(transaction_value=DROP))
+        self.assertIn("transaction_value", self.missing(record))
+        self.check(self.rule, UNKNOWN, one(item={"kind": DROP}))
+
+    def test_a_date_with_no_threshold_record(self):
+        record = self.check(self.rule, UNKNOWN, case(transaction_date="2000-01-01", transaction_value=100))
+        self.assertIn("transaction_date", self.missing(record))
+        self.assertIsNone(record["threshold_record"])
+
+
+class ExceptionDocumentedTests(CevCase):
+    rule = "CEV-EXCEPTION-DOCUMENTED"
+
+    def excepted(self, **changes):
+        """A loan of $200,000 with a valuation in place of an appraisal."""
+        facts = dict(transaction_value=200000, business_loan=False, exception_justification_in_file=True)
+        return one(evaluation={"kind": "valuation"}, **{**facts, **changes})
+
+    def test_satisfied(self):
+        self.check(self.rule, SAT, self.excepted())
+        self.check(self.rule, SAT, self.excepted(business_loan=True, repayment_depends_on_real_estate_income=False,
+                                                 business_loan_repayment_documented=True))
+
+    def test_not_satisfied(self):
+        self.check(self.rule, FAIL, self.excepted(exception_justification_in_file=False))
+        self.check(self.rule, FAIL, self.excepted(business_loan=True, repayment_depends_on_real_estate_income=False,
+                                                  business_loan_repayment_documented=False))
+
+    def test_a_named_exception_decides_which_record_is_needed(self):
+        facts = dict(business_loan=True, repayment_depends_on_real_estate_income=False)
+        self.check(self.rule, SAT, self.excepted(appraisal_exception_relied_on="transaction_value", **facts))
+        self.check(self.rule, UNKNOWN, self.excepted(appraisal_exception_relied_on="business_loan", **facts))
+
+    def test_unable_to_determine(self):
+        self.check(self.rule, UNKNOWN, self.excepted(exception_justification_in_file=DROP))
+        self.check(self.rule, UNKNOWN, self.excepted(transaction_value=DROP))
+        self.check(self.rule, UNKNOWN, one(item={"kind": DROP}))
+
+    def test_does_not_apply(self):
+        self.check(self.rule, NA, case(collateral=[personal()]))
+        self.check(self.rule, NA, case())
+        self.check(self.rule, NA, one(transaction_value=200000))
+
+
+class AppraiserTests(CevCase):
+    def test_licensed(self):
+        rule = "CEV-APPRAISER-LICENSED"
+        self.check(rule, SAT, one(person={"credential": "state_licensed"}))
+        self.check(rule, FAIL, one(evaluation={"kind": "valuation"}))
+        self.check(rule, FAIL, one(person={"credential": "none"}))
+        self.check(rule, FAIL, one(item={"evaluation_in_file": False, "evaluation": DROP}))
+        self.check(rule, UNKNOWN, one(person={"credential": DROP}))
+        self.check(rule, UNKNOWN, one(transaction_value=DROP))
+        self.check(rule, NA, one(transaction_value=200000))
+
+    def test_certified(self):
+        rule = "CEV-APPRAISER-CERTIFIED"
+        self.check(rule, SAT, one(transaction_value=1000001))
+        self.check(rule, FAIL, one(transaction_value=1000001, person={"credential": "state_licensed"}))
+        self.check(rule, FAIL, one(transaction_value=1000001, item={"evaluation_in_file": False, "evaluation": DROP}))
+        self.check(rule, UNKNOWN, one(transaction_value=1000001, person={"credential": DROP}))
+        self.check(rule, UNKNOWN, one(transaction_value=DROP))
+        self.check(rule, NA, one(transaction_value=1000000))
+        self.check(rule, NA, case(collateral=[personal()], transaction_value=2000000))
+
+    def test_interstate(self):
+        rule = "CEV-APPRAISER-INTERSTATE"
+        away = {"credential_state": "NE", "state_agency_recognizes_credential": True}
+        self.check(rule, SAT, one(person=away))
+        self.check(rule, FAIL, one(person=away, interstate_appraisal_policy=False))
+        self.check(rule, FAIL, one(person={**away, "state_agency_recognizes_credential": False}))
+        self.check(rule, FAIL, one(person={**away, "qualified_for_property_type": False}))
+        self.check(rule, UNKNOWN, one(person={**away, "state_agency_recognizes_credential": DROP}))
+        self.check(rule, UNKNOWN, one(person={"credential_state": DROP}))
+        self.check(rule, UNKNOWN, one(person=away, transaction_value=DROP))
+        self.check(rule, NA, one())
+        self.check(rule, NA, one(person=away, transaction_value=200000))
+
+
+class EachEvaluationTests(CevCase):
+    def test_written(self):
+        rule = "CEV-EVALUATION-WRITTEN"
+        self.check(rule, SAT, case())
+        self.check(rule, FAIL, one(evaluation={"written": False}))
+        self.check(rule, FAIL, one(evaluation={"kind": "not_identified"}))
+        self.check(rule, FAIL, case(collateral=[real(), personal(item={"evaluation_in_file": False, "evaluation": DROP})]))
+        self.check(rule, UNKNOWN, one(item={"evaluation_in_file": DROP, "evaluation": DROP}))
+        self.check(rule, UNKNOWN, case(collateral=DROP))
+
+    def test_one_failure_wins_over_an_unknown(self):
+        self.check("CEV-EVALUATION-WRITTEN", FAIL,
+                   case(collateral=[real(evaluation={"written": DROP}), personal(evaluation={"written": False})]))
+
+    def test_qualified(self):
+        rule = "CEV-EVALUATOR-QUALIFIED"
+        self.check(rule, SAT, case())
+        self.check(rule, FAIL, one(person={"qualified_for_property_type": False}))
+        self.check(rule, UNKNOWN, one(person={"qualified_for_property_type": DROP}))
+        self.check(rule, UNKNOWN, one(item={"evaluation_in_file": False, "evaluation": DROP}))
+
+    def test_market_value(self):
+        rule = "CEV-MARKET-VALUE"
+        self.check(rule, SAT, case())
+        self.check(rule, FAIL, one(evaluation={"basis_of_value": "other"}))
+        self.check(rule, UNKNOWN, one(evaluation={"basis_of_value": DROP}))
+
+    def test_report_description(self):
+        rule = "CEV-REPORT-DESCRIPTION"
+        self.check(rule, SAT, case())
+        self.check(rule, FAIL, one(evaluation={"depth_of_analysis": False}))
+        self.check(rule, FAIL, one(item={"evaluation_in_file": False, "evaluation": DROP}))
+        self.check(rule, UNKNOWN, one(evaluation={"depth_of_analysis": DROP}))
+
+    def test_report_analysis(self):
+        rule = "CEV-REPORT-ANALYSIS"
+        self.check(rule, SAT, case())
+        self.check(rule, FAIL, one(evaluation={"marketing_period": "absent"}))
+        self.check(rule, FAIL, one(item={"evaluation_in_file": False, "evaluation": DROP}))
+        self.check(rule, UNKNOWN, one(evaluation={"marketing_period": DROP}))
+
+    def test_certification(self):
+        rule = "CEV-CERTIFICATION"
+        self.check(rule, SAT, case())
+        record = self.check(rule, FAIL, one(evaluation={"certification_no_requested_value": False}))
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+        record = self.check(rule, UNKNOWN, one(evaluation={"certification_no_requested_value": DROP}))
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+
+
+class PropertyKindTests(CevCase):
+    def test_real_approaches(self):
+        rule = "CEV-REAL-APPROACHES"
+        self.check(rule, SAT, case())
+        self.check(rule, FAIL, one(evaluation={"values_reconciled": False}))
+        self.check(rule, FAIL, one(item={"evaluation_in_file": False, "evaluation": DROP}))
+        self.check(rule, UNKNOWN, one(evaluation={"values_reconciled": DROP}))
+        self.check(rule, UNKNOWN, one(item={"kind": DROP}))
+        self.check(rule, NA, case(collateral=[personal()]))
+
+    def test_income_capacity(self):
+        rule = "CEV-REAL-INCOME-CAPACITY"
+        self.check(rule, SAT, case())
+        self.check(rule, SAT, one(item={"supports_principal_repayment": False, "rental_market_appeal": True,
+                                        "lien_statutorily_required": True}))
+        self.check(rule, FAIL, one(item={"income_capacity_developed": False}))
+        self.check(rule, FAIL, one(item={"income_capacity_in_credit_analysis": False}))
+        self.check(rule, UNKNOWN, one(item={"supports_principal_repayment": DROP}))
+        self.check(rule, UNKNOWN, one(item={"income_capacity_developed": DROP}))
+        self.check(rule, UNKNOWN, one(transaction_value=DROP))
+        self.check(rule, NA, one(transaction_value=250000))
+        self.check(rule, NA, one(item={"supports_principal_repayment": False}))
+        self.check(rule, NA, case(collateral=[personal()]))
+
+    def test_influences(self):
+        rule = "CEV-REAL-INFLUENCES"
+        self.check(rule, SAT, case())
+        self.check(rule, FAIL, one(evaluation={"highest_best_use_reasoning": False}))
+        self.check(rule, UNKNOWN, one(evaluation={"nonagricultural_influences_identified": DROP}))
+        self.check(rule, NA, case(collateral=[intangible()]))
+
+    def test_personal_content(self):
+        rule = "CEV-PERSONAL-CONTENT"
+        self.check(rule, SAT, case())
+        self.check(rule, FAIL, case(collateral=[personal(evaluation={"quantity": "absent"})]))
+        self.check(rule, FAIL, case(collateral=[personal(item={"evaluation_in_file": False, "evaluation": DROP})]))
+        self.check(rule, UNKNOWN, case(collateral=[personal(evaluation={"condition": DROP})]))
+        self.check(rule, NA, one())
+
+    def test_intangible_content(self):
+        rule = "CEV-INTANGIBLE-CONTENT"
+        self.check(rule, SAT, case())
+        self.check(rule, FAIL, case(collateral=[intangible(evaluation={"marketability_with_terms": False})]))
+        self.check(rule, UNKNOWN, case(collateral=[intangible(evaluation={"marketability_with_terms": DROP})]))
+        self.check(rule, NA, one())
+
+    def test_personal_appraisal(self):
+        rule = "CEV-PERSONAL-APPRAISAL"
+        needed = {"appraisal_deemed_necessary": True}
+        self.check(rule, SAT, case(collateral=[personal(item=needed, evaluation={"kind": "appraisal"})]))
+        self.check(rule, FAIL, case(collateral=[personal(item=needed)]))
+        self.check(rule, FAIL, case(collateral=[personal(item=needed, evaluation={"kind": "appraisal"},
+                                                         person={"deemed_qualified_uspap": False})]))
+        self.check(rule, UNKNOWN, case(collateral=[personal(item={"appraisal_deemed_necessary": DROP})]))
+        self.check(rule, NA, case())
+        self.check(rule, NA, one())
+
+
+class IndependenceTests(CevCase):
+    def test_interest(self):
+        rule = "CEV-EVALUATOR-INTEREST"
+        self.check(rule, SAT, case())
+        self.check(rule, FAIL, one(person={"interest_in_loan_or_property": True}))
+        self.check(rule, UNKNOWN, one(person={"interest_in_loan_or_property": DROP}))
+
+    def test_director(self):
+        rule = "CEV-DIRECTOR-ROLE"
+        self.check(rule, SAT, case())
+        self.check(rule, SAT, one(person={"is_director": True}))
+        self.check(rule, FAIL, one(person={"is_director": True, "part_in_credit_decision": True}))
+        self.check(rule, UNKNOWN, one(person={"is_director": True, "part_in_credit_decision": DROP}))
+
+    def test_officer(self):
+        rule = "CEV-OFFICER-ROLE"
+        both = {"is_officer_or_employee": True, "part_in_credit_decision": True}
+        self.check(rule, NA, case())
+        self.check(rule, SAT, one(person=both))
+        self.check(rule, FAIL, one(person=both, internal_controls_require_prior_approval_or_post_review=False))
+        self.check(rule, UNKNOWN, one(person=both, internal_controls_require_prior_approval_or_post_review=DROP))
+        self.check(rule, UNKNOWN, one(person={"is_officer_or_employee": True, "part_in_credit_decision": DROP}))
+        self.check(rule, UNKNOWN, case(collateral=[real(person=both), personal(person={"is_officer_or_employee": DROP,
+                                                                                       "part_in_credit_decision": True})]))
+
+    def test_appraiser_independence(self):
+        rule = "CEV-APPRAISER-INDEPENDENCE"
+        self.check(rule, SAT, case())
+        self.check(rule, FAIL, one(person={"in_marketing_lending_collection_or_credit": True}))
+        self.check(rule, FAIL, one(person={"qualified_real_estate_appraiser": False}))
+        self.check(rule, FAIL, one(item={"evaluation_in_file": False, "evaluation": DROP}))
+        self.check(rule, UNKNOWN, one(item={"primary_security": DROP}))
+        self.check(rule, UNKNOWN, one(person={"in_marketing_lending_collection_or_credit": DROP}))
+        self.check(rule, NA, one(item={"primary_security": False}))
+        self.check(rule, NA, one(transaction_value=200000))
+
+    def test_fee_appraiser(self):
+        rule = "CEV-FEE-APPRAISER-ENGAGEMENT"
+        self.check(rule, SAT, case())
+        self.check(rule, SAT, one(person={"engaged_by": "us_government_agency"}))
+        self.check(rule, FAIL, one(person={"engaged_by": "borrower"}))
+        self.check(rule, FAIL, one(person={"interest_in_loan_or_property": True}))
+        self.check(rule, FAIL, case(collateral=[personal(person={"engaged_by": "other_system_institution"})]))
+        self.check(rule, UNKNOWN, one(person={"engaged_by": DROP}))
+        self.check(rule, UNKNOWN, one(person={"fee_appraiser": DROP}))
+        self.check(rule, NA, one(person={"fee_appraiser": False, "engaged_by": DROP}))
+
+    def test_purchase_role(self):
+        rule = "CEV-PURCHASE-APPRAISER-ROLE"
+        bought = {"transaction_type": "loan_purchase"}
+        employee = {"is_officer_or_employee": True}
+        self.check(rule, NA, case())
+        self.check(rule, SAT, one(person={**employee, "participated_in_purchase_decision": False}, **bought))
+        self.check(rule, SAT, one(**bought))
+        self.check(rule, FAIL, one(person={**employee, "participated_in_purchase_decision": True}, **bought))
+        self.check(rule, UNKNOWN, one(person=employee, **bought))
+        self.check(rule, UNKNOWN, one(transaction_type=DROP))
+
+
+class RecordTests(unittest.TestCase):
+    def test_two_items_with_one_id_are_rejected(self):
+        with self.assertRaisesRegex(EvaluatorValidationError, "different id"):
+            evaluate_cev(case(collateral=[real(), real()]))
+
+    def test_the_adapter_reads_cev_case(self):
+        self.assertEqual(tool_arguments({"cev_case": case()})[0], {"case": case()})
+        self.assertIsNone(tool_arguments({})[0])
+        self.assertEqual(unavailable("no case", {})["compliance_result"], "Unable To Determine")
+
+
+CevContractTests = contract_tests("cev", evaluate_cev, validate_cev_rule_pack, validate_cev_decision_record, cev_server, case,
+                                  ("more than $250,000", "$1,000,000 or less", "more than $1,000,000", "exceeds $250,000"))
+
+
+if __name__ == "__main__":
+    unittest.main()
