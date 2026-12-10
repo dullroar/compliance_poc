@@ -51,6 +51,10 @@ The specification leads the code. During the plan, code steps recorded unclear p
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+## Handoff from step c01 (orchestrator, 2026-12-10)
+
+Some code-written wording (rule messages, missing-fact and validation reasons, scope notes) cites a paragraph that no authority of the record has, for example "12 CFR 1002.13" in the ECOA scope note and "1003.4(a)(12)" in an HMDA message. The narrator check does not judge a verbatim copy of that wording (`_without_code_wording` in `compliance_common/narrative.py`). Find each such citation in the code-written wording of all regimes. For each, record an issue in the issue file of the regime: either the requirement needs that authority, or the wording must change. Give the owner the list at the end.
+
 ## Resume notes
 
 (none)

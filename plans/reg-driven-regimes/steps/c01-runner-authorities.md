@@ -3,6 +3,8 @@ id: c01-runner-authorities
 status: pending
 depends_on: [b90-existing-join]
 touches:
+  - tests/test_openai_live_parity.py
+  - tests/test_openai_live_smoke.py
   - agents/runner.py
   - compliance_common/narrative.py
   - compliance_common/regulations.py
@@ -80,6 +82,11 @@ Before this step, the narrator request of HMDA on a retry is larger than the inp
 - `test_openai_live_parity_accounting.LiveRunAccountingTests.test_fallbacks_are_reported_and_not_counted_as_narratives`
 
 Step b90 ran the suite without them. The gate of this step runs the full suite with them. When the narrator gets only the authorities of the record, the request must be under the bound. Do not raise the bound and do not change the two tests: the bound is a spending control (owner). If the request is still too large, record the size of each request under "Resume notes" and stop.
+
+## Orchestrator decisions (2026-12-10, after attempt 1)
+
+1. `tests/test_openai_live_parity.py` and `tests/test_openai_live_smoke.py` are now in `touches`, for the two test-side changes of the resume notes only: `expected_outbound` adds the regulation header and text only when `include_regulations` is true, and the smoke test expects `AGENTS['ybs']['system_prompt']`. Do not change `BYTE_BOUND`, a request limit, a reservation or a price in these files: they are spending controls of the owner.
+2. The rule of `_without_code_wording` stays as the default of this plan: a verbatim copy of code-written wording (rule messages, missing-fact and validation reasons, scope notes) is not judged for citations; any other citation follows the strict rule. The owner can change it at the end of the run. Step `c02` takes the same rule into `AUD-AUTHORITY`. Code-written wording that cites a paragraph that no authority of the record has is a defect of the regime: step `e02` records each case in the issue file of the regime.
 
 ## Resume notes
 
