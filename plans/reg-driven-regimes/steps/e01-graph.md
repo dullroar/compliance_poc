@@ -51,9 +51,9 @@ The graph takes its regimes from the registry, so the new regimes need no new no
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
-## Open owner decision (orchestrator, 2026-12-10)
+## Owner decision (recorded by the orchestrator, 2026-12-10)
 
-`tests/test_batch_concurrency.py` line 94 requires 8 domain regimes. Step `d90-register` registered 18. The gate of this step runs that file. The owner decides how the line changes; until then do not change it. If the decision is not recorded on the plan branch when this step starts, do the rest of the step and record under "Resume notes" that the gate waits for that decision.
+`tests/test_batch_concurrency.py` line 94 required 8 domain regimes. Step `d90-register` registered 18. The owner approved the change of that line to 18. The change is on the plan branch. Do not change that file in this step.
 
 ## Resume notes
 
