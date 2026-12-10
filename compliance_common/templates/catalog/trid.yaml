@@ -1,67 +1,106 @@
 # TRID, 12 CFR 1026.19(e) and (f). Delivery dates and charges are institution records; the borrower is not asked for anything.
 rules:
+  - match: TRID-APPLICATION-WINDOW
+    kind: G
+    basis: institution policy
+    cite: TRID pack thresholds.yaml, authority_note
+    requirement: The rule pack covers applications received on or after 2015-10-03.
+    action: Record the application date, or review the case outside this rule pack.
+    who: closing staff
+    refer: The application date is before the TRID window of the rule pack.
+  - match: TRID-CREDITOR-OPEN-DAYS
+    kind: R
+    basis: institution policy
+    cite: TRID pack thresholds.yaml, authority_note
+    requirement: The creditor open days count the business days to deliver the Loan Estimate. The pack default is Monday to Friday.
+    action: Record the days on which the offices of the creditor are open.
+    who: compliance reviewer
+    refer: The creditor open days must be confirmed.
+  - match: TRID-HOLIDAY-CALENDAR
+    kind: R
+    basis: institution policy
+    cite: TRID pack calendar.yaml, authority_note
+    requirement: The pack calendar gives the legal public holidays, each on its calendar date.
+    action: Confirm the holiday calendar of the pack.
+    who: compliance reviewer
+    refer: The holiday calendar must be confirmed.
   - match: TRID-SCOPE
     kind: G
     basis: regulation
-    cite: 12 CFR 1026.19(e)(1)(i)
-    requirement: The integrated disclosure rules cover closed-end credit secured by real property or a cooperative unit.
-    action: Record the credit type, the collateral and the application date.
+    cite: 12 CFR 1026.19(e)(1)(i); 12 CFR 1026.19(f)(1)(i); 12 CFR 1026.2(a)(12)
+    requirement: The integrated disclosure rules cover closed-end consumer credit secured by real property or a cooperative unit, other than a reverse mortgage.
+    action: Record the credit type, the purpose of the credit and the collateral.
     who: closing staff
     refer: The facts that show whether TRID applies are missing.
   - match: TRID-LE-3DAY
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.19(e)(1)(iii)(A)
-    requirement: The creditor must deliver or place in the mail the Loan Estimate within 3 business days after receiving the application.
+    cite: 12 CFR 1026.19(e)(1)(iii)(A); 12 CFR 1026.2(a)(3)(ii); 12 CFR 1026.2(a)(6)
+    requirement: The creditor must deliver or place in the mail the Loan Estimate no later than the third business day after receiving the application.
     action: Record the Loan Estimate delivery date and method, or the evidence that shows it was timely.
     who: closing staff
     refer: The Loan Estimate is not shown as delivered within 3 business days of the application.
   - match: TRID-LE-7DAY
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.19(e)(1)(iii)(B)
-    requirement: The Loan Estimate must be delivered or mailed no later than 7 business days before consummation.
+    cite: 12 CFR 1026.19(e)(1)(iii)(B); 12 CFR 1026.19(e)(1)(iii)(C); 12 CFR 1026.19(e)(1)(iv); 12 CFR 1026.19(e)(1)(v); 12 CFR 1026.2(a)(6)
+    requirement: The Loan Estimate must be delivered or mailed no later than the seventh business day before consummation. This does not apply to a timeshare.
     action: Record the Loan Estimate delivery date and method, or the documented emergency that waived the wait.
     who: closing staff
     refer: The Loan Estimate is not shown as delivered 7 business days before closing.
   - match: TRID-CD-3DAY
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.19(f)(1)(ii)
-    requirement: The consumer must receive the Closing Disclosure no later than 3 business days before consummation.
+    cite: 12 CFR 1026.19(f)(1)(ii)(A); 12 CFR 1026.19(f)(1)(ii)(B); 12 CFR 1026.19(f)(1)(iii); 12 CFR 1026.19(f)(1)(iv); 12 CFR 1026.2(a)(6)
+    requirement: The consumer must receive the Closing Disclosure no later than 3 business days before consummation, or no later than consummation for a timeshare.
     action: Record the Closing Disclosure delivery date and method, or move the closing date to restore the wait.
     who: closing staff
-    refer: The Closing Disclosure is not shown as received 3 business days before closing.
+    refer: The Closing Disclosure is not shown as received in time before closing.
   - match: TRID-CD-REVISED-3DAY
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.19(f)(2)(ii)
+    cite: 12 CFR 1026.19(f)(2)(ii); 12 CFR 1026.19(f)(2)(ii)(A); 12 CFR 1026.19(f)(2)(ii)(B); 12 CFR 1026.19(f)(2)(ii)(C); 12 CFR 1026.19(f)(1)(iv)
     requirement: A change to the APR, the loan product or a prepayment penalty needs a corrected Closing Disclosure and a new 3-business-day wait.
-    action: Record the revised Closing Disclosure and its delivery date, or move the closing date to restore the wait.
+    action: Record whether such a change occurred, the revised Closing Disclosure and its delivery date, or move the closing date to restore the wait.
     who: closing staff
-    refer: A change after the Closing Disclosure needs a new Closing Disclosure and a new 3-day wait.
+    refer: A change after the Closing Disclosure can need a new Closing Disclosure and a new 3-day wait.
   - match: TRID-CD-CORRECTED
     kind: V
     basis: regulation
     cite: 12 CFR 1026.19(f)(2)(i)
-    requirement: A corrected Closing Disclosure for other changes must be received by consummation.
+    requirement: A corrected Closing Disclosure for other changes must be received at or before consummation.
     action: Record the corrected Closing Disclosure and its delivery date.
     who: closing staff
     refer: The corrected Closing Disclosure is not shown as received by closing.
   - match: TRID-TOLERANCE
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.19(e)(3); refund under (f)(2)(v)
+    cite: 12 CFR 1026.19(e)(3)(i); 12 CFR 1026.19(e)(3)(ii)(A); 12 CFR 1026.19(e)(3)(ii)(B); 12 CFR 1026.19(e)(3)(ii)(C); 12 CFR 1026.19(e)(3)(iii); 12 CFR 1026.19(e)(3)(iv); 12 CFR 1026.19(e)(3)(iv)(A); 12 CFR 1026.19(f)(2)(v)
     requirement: Charges may not exceed the disclosed amount for zero-tolerance charges, or 10 percent in total for the 10-percent group, unless cured.
-    action: Record the charge amounts, and the refund made within 60 days of consummation if a tolerance was exceeded.
+    action: Record the charge amounts and group facts, and the refund and corrected disclosures made within 60 days of consummation if a tolerance was exceeded.
     who: closing staff
-    refer: Charges are above the tolerance limit, or the charge amounts are not recorded.
+    refer: Charges are above the tolerance limit, or the facts of the charges are not recorded.
 fields:
   - match: charges
     rule: TRID-TOLERANCE
     route: refer
     label: charge amounts
     why: Closing staff must record the disclosed and actual amount of each charge.
+  - match: charges.group_facts
+    rule: TRID-TOLERANCE
+    route: refer
+    label: facts of the ten percent charges
+    why: Closing staff must record the fee type, the payee and the right to shop.
+  - match: tolerance_refund.corrected_disclosure_delivery_date
+    rule: TRID-TOLERANCE
+    route: refer
+    label: delivery date of the refund disclosures
+    why: Closing staff must record when the corrected disclosures that show the refund were delivered or mailed.
+  - match: consumer_purpose
+    rule: TRID-SCOPE
+    route: refer
+    label: purpose of the credit
+    why: Closing staff must record whether the credit is primarily for personal, family or household purposes.
   - match: loan_estimate
     rule: TRID-LE-3DAY
     route: refer
@@ -77,13 +116,13 @@ fields:
     route: refer
     label: revised Closing Disclosure record
     why: Closing staff must record the revised Closing Disclosure that a change requires.
+  - match: cd_changes_requiring_new_waiting_period
+    rule: TRID-CD-REVISED-3DAY
+    route: refer
+    label: changes after the Closing Disclosure
+    why: Closing staff must record each change that needs a new waiting period, or record that none occurred.
   - match: application_received_date
-    rule: TRID-SCOPE
+    rule: TRID-APPLICATION-WINDOW
     route: refer
     label: application date
     why: The application date falls before the TRID window in the rule pack.
-  - match: timeshare
-    rule: TRID-SCOPE
-    route: refer
-    label: timeshare timing
-    why: Timeshare timing is not tested here; a reviewer must apply it.
