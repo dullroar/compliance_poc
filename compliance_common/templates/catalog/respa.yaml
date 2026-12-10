@@ -210,12 +210,12 @@ fields:
   - match: property.one_to_four_family_structure
     rule: RESPA-COVERAGE-SECURITY
     route: customer
-    label: the home on the property or planned for it
+    label: the home on the property
     why: This tells us whether this federal home loan law covers the loan.
   - match: property.manufactured_home
     rule: RESPA-COVERAGE-SECURITY
     route: customer
-    label: whether a manufactured home is or will be there
+    label: any manufactured home on the property
     why: This tells us whether this federal home loan law covers the loan.
   - match: security.lien_position
     rule: RESPA-COVERAGE-SECURITY
@@ -315,7 +315,7 @@ fields:
   - match: vacant_land.proceeds_will_construct_or_place_home
     rule: RESPA-EXEMPT-VACANT-LAND
     route: customer
-    label: your plans to build or place a home with the loan
+    label: your plans for a home
     why: This tells us whether this federal home loan law covers the loan.
   - match: vacant_land.months_from_settlement_to_home
     rule: RESPA-EXEMPT-VACANT-LAND
