@@ -72,6 +72,15 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+## Handoff from step b90 (orchestrator, 2026-12-09)
+
+Before this step, the narrator request of HMDA on a retry is larger than the input bound of 100000 bytes (`BYTE_BOUND` in `tests/test_anthropic_live_parity.py` and `tests/test_openai_live_parity.py`). The guard then refuses the request, and these two tests fail (16 fallbacks, not 18):
+
+- `test_anthropic_live_accounting.LiveRunAccountingTests.test_fallbacks_are_reported_and_leave_no_successful_narrative_denominator_for_those_roles`
+- `test_openai_live_parity_accounting.LiveRunAccountingTests.test_fallbacks_are_reported_and_not_counted_as_narratives`
+
+Step b90 ran the suite without them. The gate of this step runs the full suite with them. When the narrator gets only the authorities of the record, the request must be under the bound. Do not raise the bound and do not change the two tests: the bound is a spending control (owner). If the request is still too large, record the size of each request under "Resume notes" and stop.
+
 ## Resume notes
 
 (none)
