@@ -57,4 +57,13 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 
 ## Resume notes
 
-(none)
+2026-12-10. The work of the step is done. The gate waits for the owner decision above. The decision was not on the plan branch when the step started, and `tests/test_batch_concurrency.py` did not change.
+
+- Failing command: `env COMPLIANCE_REQUIRE_LANGGRAPH=1 python3 -m unittest tests.test_all_regimes_batch tests.test_graph_engine tests.test_graph_resume tests.test_graph_cli tests.test_graph_delivery tests.test_batch_concurrency` (exit 1, 110 tests, 1 failure: `tests/test_batch_concurrency.py` line 94, `AssertionError: 18 != 8`)
+- Working revision: `e3b3ee1` (base of the step)
+- Observed phase: gate
+- Saved work: the commit of this note (`orchestrator/batch.py`, `orchestrator/graph_engine.py`, `orchestrator/cli.py`, `tests/test_all_regimes_batch.py`, `docs/langgraph-engine.md`)
+- Missing permission or path: owner decision on line 94 of `tests/test_batch_concurrency.py` (count 8, registry 18)
+- Next verification: put the owner decision on the plan branch, merge it into the step branch, and run the gate.
+
+Finding for the owner (not in the scope of this step): code answers for a regime that does not apply only with `tool_mode: seeded`. `agents.yaml` sets no `tool_mode`, so the default `model` applies and each agent calls its model. The example of requirement R8 does not occur with the committed file.
