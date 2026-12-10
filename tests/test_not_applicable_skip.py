@@ -1,4 +1,4 @@
-"""R8: code answers for a regime that does not apply, with no model call (tool_mode "seeded")."""
+"""R8: code answers for a regime that does not apply, with no model call, in each tool mode."""
 import json
 import unittest
 from unittest import mock
@@ -84,10 +84,10 @@ class NotApplicableSkipTests(unittest.TestCase):
         self.assertEqual(backend.calls, 1)
         self.assertEqual(result["parsed"]["narrative_source"], "model")
 
-    def test_the_tool_mode_model_calls_the_model(self):
-        result, backend = run(loan(consumer_purpose=False), tool_mode="model")
-        self.assertEqual(backend.calls, 1)
-        self.assertEqual(result["parsed"]["narrative_source"], "model")
+    def test_in_the_tool_mode_model_a_record_that_applies_calls_the_model(self):
+        result, backend = run(loan(), tool_mode="model")
+        self.assertGreater(backend.calls, 0)
+        self.assertEqual(result["tool_calls"], [{"name": "trid_evaluate", "by": "model"}])
 
     def test_a_record_that_applies_calls_the_model(self):
         self.assertEqual(run(loan())[1].calls, 1)
