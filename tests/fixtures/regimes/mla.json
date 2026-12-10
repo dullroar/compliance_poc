@@ -1,0 +1,73 @@
+{
+  "fails": {
+    "case_id": "mla-fails-1",
+    "review_date": "2026-11-30",
+    "obligation_date": "2026-11-10",
+    "obligation_time": "14:00",
+    "borrower_is_natural_person": true,
+    "primary_purpose": "consumer",
+    "has_finance_charge": true,
+    "installments": 24,
+    "secured_by_dwelling": false,
+    "vehicle_purchase_express": false,
+    "property_purchase_express": false,
+    "regulation_z_exempt_or_not_subject": false,
+    "borrowers": [
+      {
+        "id": "b1",
+        "active_duty": true,
+        "active_duty_order_30_days_or_fewer": false,
+        "active_guard_reserve": false,
+        "dependent_of_covered_member": false,
+        "status_check": {"method": "dod_database", "result": "covered", "date": "2026-11-02", "record_kept": true}
+      },
+      {
+        "id": "b2",
+        "active_duty": false,
+        "active_guard_reserve": false,
+        "dependent_of_covered_member": false,
+        "status_check": {"method": "own_method", "result": "not_covered", "date": "2026-11-02", "record_kept": false}
+      }
+    ],
+    "application_date": "2026-11-02",
+    "database_queries": [{"query_date": "2026-11-20", "status_as_of_date": "2026-11-10"}],
+    "credit_type": "closed_end",
+    "mapr": 48.0,
+    "lender_is_federal_credit_union_or_insured_depository": false,
+    "short_term_small_amount_loan": false,
+    "credit_card_account": false,
+    "charges": [
+      {"id": "insurance", "type": "credit_insurance", "included_in_mapr": false, "stated_in_agreement": false, "permitted_by_law": false}
+    ],
+    "disclosures": {
+      "mapr_statement": {"provided": false},
+      "payment_obligation": {"provided": false},
+      "oral": {"toll_free_number_provided": false}
+    },
+    "refinance": {
+      "refinances_same_lender_credit": true,
+      "borrower_covered_at_original_transaction": true,
+      "lender_subject_to_payday_law": true
+    },
+    "lender_chartered_bank_savings_or_credit_union": false,
+    "terms": {
+      "requires_waiver_of_legal_recourse": true,
+      "requires_arbitration": true,
+      "notice_provision_review": "onerous_or_unreasonable",
+      "prepayment_permitted": true,
+      "prepayment_penalty_fee": true
+    },
+    "account_access": [{"type": "check_or_other"}],
+    "vehicle_title_secures_credit": true,
+    "lender_is_military_welfare_or_relief_society": false,
+    "allotment_required": true
+  },
+  "not_applicable": {
+    "case_id": "mla-not-applicable-1",
+    "review_date": "2026-11-30",
+    "borrower_is_natural_person": true,
+    "primary_purpose": "agricultural",
+    "has_finance_charge": true,
+    "installments": 12
+  }
+}

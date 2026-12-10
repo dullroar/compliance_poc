@@ -1,7 +1,11 @@
 """Tests of the MLA evaluator: each requirement of specs/regimes/mla.md, each outcome."""
 import copy
+import json
 import unittest
+from pathlib import Path
 
+from compliance_common.templates import examiner
+from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.mla import evaluate_mla, validate_mla_decision_record, validate_mla_rule_pack
 from compliance_mcp.mla.server import server
 from evaluator_contract import contract_tests, outcomes
@@ -406,6 +410,50 @@ MLAContractTests = contract_tests(
     "mla", evaluate_mla, validate_mla_rule_pack, validate_mla_decision_record, server, good_case,
     ("MAPR greater than 36 percent", "more than four installments", "30 days prior to that time",
      "later than 60 days after the time", "30 days or fewer"))
+
+
+class SampleCaseTests(unittest.TestCase):
+    """The sample cases of the fixture. The shared loan files get them in a later step."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = json.loads((Path(__file__).parent / "fixtures" / "regimes" / "mla.json").read_text(encoding="utf-8"))
+
+    def test_the_failing_case(self):
+        record = evaluate_mla(self.cases["fails"])
+        validate_mla_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        found = outcomes(record)
+        # The three coverage rules say what applies. The safe harbor rule has no outcome that fails.
+        self.assertEqual([found.pop(rule_id) for rule_id in sorted(COVERAGE)], ["applies"] * 3)
+        self.assertEqual(found.pop("MLA-STATUS-SAFE-HARBOR"), "review_required")
+        self.assertEqual({r: o for r, o in found.items() if o not in ("not_satisfied", "unable_to_determine")}, {})
+        self.assertEqual(len(record["rule_results"]), 22)
+        self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("mla", m["field"]).generic], [])
+        self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
+        examiner.render(record, "mla")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
+
+    def test_the_case_that_is_not_covered(self):
+        record = evaluate_mla(self.cases["not_applicable"])
+        validate_mla_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+
+    def test_the_catalog_names_each_fact_and_fits_each_finding(self):
+        bare = {"case_id": "MLA-TEST-2", "review_date": "2026-11-30"}
+        open_rules = make(borrowers=[{"id": "b1", "status_check": {}}], charges=[{}], database_queries=[{}], mapr=DROP,
+                          disclosures={"mapr_statement": {}, "payment_obligation": {}, "oral": {}}, refinance={}, terms={},
+                          account_access=[{}, {"type": "security_interest_in_deposits"}], vehicle_title_secures_credit=DROP,
+                          lender_chartered_bank_savings_or_credit_union=DROP, allotment_required=DROP)
+        dated = make(obligation_date=DROP, disclosures__mapr_statement={"provided": True, "date": "2026-11-10"},
+                     database_queries=[{"query_date": "2026-11-20"}], application_date=DROP,
+                     borrowers=[{"id": "b1", "status_check": {"method": "dod_database", "result": "not_covered"}}])
+        fee = make(charges=[charge(type="application_fee", excluded_as_bona_fide_fee=True)],
+                   lender_is_federal_credit_union_or_insured_depository=DROP, short_term_small_amount_loan=DROP,
+                   credit_card_account=DROP)
+        for case in (bare, open_rules, dated, fee, make(review_date="2000-01-01"), self.cases["fails"]):
+            record = evaluate_mla(case)
+            self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("mla", m["field"]).generic], [])
+            examiner.render(record, "mla")
 
 
 if __name__ == "__main__":
