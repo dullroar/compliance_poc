@@ -1,6 +1,6 @@
 ---
 id: d-fcra-spec
-status: pending
+status: done
 depends_on: [a07-regime-registry]
 touches:
   - specs/regimes/fcra.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py fcra
 requirements: [R1, R6, R7]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T01:37:41Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Write the regime specification of Fair Credit Reporting Act: adverse action and risk-based pricing notices (fcra) from the pinned regulation text
@@ -52,6 +52,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- 2026-12-09: `python3 scripts/check_regime_spec.py fcra` gave `ok   fcra: 22 requirements`.
 
 ## Resume notes
 
