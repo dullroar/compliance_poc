@@ -35,7 +35,7 @@ rules:
   - match: FCRA-RBP-NOTICE-TIMING
     kind: V
     basis: regulation
-    cite: 12 CFR 1022.72(a); 12 CFR 1022.73(c)(1)(i); 12 CFR 1022.73(c)(1)(ii)
+    cite: 12 CFR 1022.72(a); 12 CFR 1022.73(c)(1)(i); 12 CFR 1022.73(c)(1)(ii); 12 CFR 1022.73(c)
     requirement: The risk-based pricing notice comes after the approval message and before consummation or the first transaction.
     action: Record the notice, approval and closing or first transaction dates.
     who: closing staff
@@ -51,7 +51,7 @@ rules:
   - match: FCRA-RBP-NOTICE-SCORE
     kind: P
     basis: regulation
-    cite: 12 CFR 1022.73(a)(1)(ix); 12 CFR 1022.73(a)(1)(ix)(A); 12 CFR 1022.73(a)(1)(ix)(B); 12 CFR 1022.73(a)(1)(ix)(C); 12 CFR 1022.73(a)(1)(ix)(D); 12 CFR 1022.73(a)(1)(ix)(E); 12 CFR 1022.73(a)(1)(ix)(F); 12 CFR 1022.73(d)(1)
+    cite: 12 CFR 1022.73(a)(1)(ix); 12 CFR 1022.73(a)(1)(ix)(A); 12 CFR 1022.73(a)(1)(ix)(B); 12 CFR 1022.73(a)(1)(ix)(C); 12 CFR 1022.73(a)(1)(ix)(D); 12 CFR 1022.73(a)(1)(ix)(E); 12 CFR 1022.73(a)(1)(ix)(F); 12 CFR 1022.73(d)(1); 12 CFR 1022.73(d)
     requirement: When a credit score set the terms, the notice must show that score and its information.
     action: Record each score item, or give a notice with the score used.
     who: loan operations
@@ -83,7 +83,7 @@ rules:
   - match: FCRA-CSD-NO-SCORE
     kind: P
     basis: regulation
-    cite: 12 CFR 1022.74(f)(1)(i); 12 CFR 1022.74(f)(1)(ii); 12 CFR 1022.74(f)(1)(iii)(A); 12 CFR 1022.74(f)(1)(iii)(B); 12 CFR 1022.74(f)(1)(iii)(C); 12 CFR 1022.74(f)(1)(iii)(D); 12 CFR 1022.74(f)(1)(iii)(E); 12 CFR 1022.74(f)(1)(iii)(F); 12 CFR 1022.74(f)(1)(iii)(G); 12 CFR 1022.74(f)(1)(iii)(H); 12 CFR 1022.74(f)(1)(iii)(I)
+    cite: 12 CFR 1022.74(f)(1)(i); 12 CFR 1022.74(f)(1)(ii); 12 CFR 1022.74(f)(1)(iii)(A); 12 CFR 1022.74(f)(1)(iii)(B); 12 CFR 1022.74(f)(1)(iii)(C); 12 CFR 1022.74(f)(1)(iii)(D); 12 CFR 1022.74(f)(1)(iii)(E); 12 CFR 1022.74(f)(1)(iii)(F); 12 CFR 1022.74(f)(1)(iii)(G); 12 CFR 1022.74(f)(1)(iii)(H); 12 CFR 1022.74(f)(1)(iii)(I); 12 CFR 1022.74(f)(1)
     requirement: The notice for a consumer with no score must meet its conditions and hold each item.
     action: Record the score facts and each item of the notice.
     who: loan operations
@@ -107,7 +107,7 @@ rules:
   - match: FCRA-NOTICE-EACH-CONSUMER
     kind: P
     basis: regulation
-    cite: 12 CFR 1022.75(c)(1); 12 CFR 1022.75(c)(1); 12 CFR 1022.75(c)(2)
+    cite: 12 CFR 1022.75(c)(1); 12 CFR 1022.75(c)(1); 12 CFR 1022.75(c)(2); 12 CFR 1022.75(c)
     requirement: Each consumer gets a permitted notice that holds only the score of that consumer.
     action: Record the notice that each consumer got and the addresses.
     who: loan operations
@@ -395,7 +395,7 @@ fields:
   - match: credit_score_disclosure.content.section_609g_information
     rule: FCRA-CSD-CONTENT-RESIDENTIAL
     route: refer
-    label: section 609(g) information
+    label: the statutory score information
     why: Loan operations must record whether the disclosure has this information.
   - match: credit_score_disclosure.content.credit_history_statement
     rule: FCRA-CSD-NO-SCORE
@@ -435,8 +435,8 @@ fields:
   - match: credit_score_disclosure.section_609g_date
     rule: FCRA-CSD-TIMING
     route: refer
-    label: the section 609(g) date
-    why: Loan operations must record the date of the section 609(g) disclosure.
+    label: the statutory disclosure date
+    why: Loan operations must record the date of the statutory credit score disclosure.
   - match: credit_score_disclosure.score_obtained_date
     rule: FCRA-CSD-TIMING
     route: refer

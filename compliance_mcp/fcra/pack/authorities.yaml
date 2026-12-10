@@ -1,6 +1,6 @@
 # Generated from specs/regimes/fcra.md by scripts/check_regime_spec.py --export fcra. Do not edit.
 regime: fcra
-spec_revision: 3
+spec_revision: 4
 rules:
   FCRA-COVERAGE-ADVERSE-ACTION:
     basis: regulatory
@@ -184,6 +184,13 @@ rules:
         the first transaction is made under the plan, but not earlier than the time the decision to approve
         an application for, or a grant, extension, or other provision of, credit is communicated to the
         consumer by the person required to provide the notice; or
+    - id: ecfr-12-cfr-1022-73-2026-12-07:a307b5cf
+      source: ecfr-12-cfr-1022-73-2026-12-07
+      cite: 12 CFR 1022.73(c)
+      source_sha256: 2fcc99bc3a3f5fdb66b452f6b27b7a9e93463fb521007342b7ad898fdd0233bd
+      issue_date: '2026-12-07'
+      quote: '(c) Timing —(1) General. Except as provided in paragraph (c)(3) of this section, a risk-based
+        pricing notice must be provided to the consumer:'
   FCRA-RBP-NOTICE-CONTENT:
     basis: regulatory
     mark: V
@@ -306,6 +313,23 @@ rules:
         in setting the material terms of credit, for example, by using the low, middle, high, or most
         recent score, the notices described in paragraphs (a)(1) and (2) of this section must include
         that credit score
+    - id: ecfr-12-cfr-1022-73-2026-12-07:d1594483
+      source: ecfr-12-cfr-1022-73-2026-12-07
+      cite: 12 CFR 1022.73(d)
+      source_sha256: 2fcc99bc3a3f5fdb66b452f6b27b7a9e93463fb521007342b7ad898fdd0233bd
+      issue_date: '2026-12-07'
+      quote: (d) Multiple credit scores —(1) In general. When a person obtains or creates two or more
+        credit scores and uses one of those credit scores in setting the material terms of credit, for
+        example, by using the low, middle, high, or most recent score, the notices described in paragraphs
+        (a)(1) and (2) of this section must include that credit score and information relating to that
+        credit score required by paragraphs (a)(1)(ix) and (a)(2)(ix). When a person obtains or creates
+        two or more credit scores and uses multiple credit scores in setting the material terms of credit
+        by, for example, computing the average of all the credit scores obtained or created, the notices
+        described in paragraphs (a)(1) and (2) of this section must include one of those credit scores
+        and information relating to credit scores required by paragraphs (a)(1)(ix) and (a)(2)(ix). The
+        notice may, at the person's option, include more than one credit score, along with the additional
+        information specified in paragraphs (a)(1)(ix) and (a)(2)(ix) of this section for each credit
+        score disclosed.
   FCRA-RBP-NOTICE-FORM:
     basis: regulatory
     mark: V
@@ -603,6 +627,13 @@ rules:
       issue_date: '2026-12-07'
       quote: A statement directing consumers to the Web site of the Bureau to obtain more information
         about consumer reports.
+    - id: ecfr-12-cfr-1022-74-2026-12-07:9e317d7b
+      source: ecfr-12-cfr-1022-74-2026-12-07
+      cite: 12 CFR 1022.74(f)(1)
+      source_sha256: 61560bcd0bb5535728372638d269212409f74509164979e4bd4b56e761d5ef1f
+      issue_date: '2026-12-07'
+      quote: '(f) Credit score not available —(1) In general. A person is not required to provide a risk-based
+        pricing notice to a consumer under § 1022.72(a) or (c) if the person:'
   FCRA-CSD-TIMING:
     basis: regulatory
     mark: V
@@ -690,6 +721,20 @@ rules:
       quote: a person must provide a separate notice to each consumer to satisfy the exceptions in § 1022.74(d),
         (e), or (f). Whether the consumers have the same address or not, the person must provide a separate
         notice to each consumer.
+    - id: ecfr-12-cfr-1022-75-2026-12-07:0b606548
+      source: ecfr-12-cfr-1022-75-2026-12-07
+      cite: 12 CFR 1022.75(c)
+      source_sha256: d66930813af47e38a1edae49bbf3d658a998c8e14601543f40fd17022709b2e3
+      issue_date: '2026-12-07'
+      quote: (c) Multiple consumers —(1) Risk-based pricing notices. In a transaction involving two or
+        more consumers who are granted, extended, or otherwise provided credit, a person must provide
+        a notice to each consumer to satisfy the requirements of § 1022.72(a) or (c). Whether the consumers
+        have the same address or not, the person must provide a separate notice to each consumer if a
+        notice includes a credit score(s). Each separate notice that includes a credit score(s) must contain
+        only the credit score(s) of the consumer to whom the notice is provided, and not the credit score(s)
+        of the other consumer. If the consumers have the same address, and the notice does not include
+        a credit score(s), a person may satisfy the requirements by providing a single notice addressed
+        to both consumers.
   FCRA-ADVERSE-NOTICE:
     basis: regulatory
     mark: V

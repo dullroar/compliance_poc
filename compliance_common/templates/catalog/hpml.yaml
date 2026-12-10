@@ -43,7 +43,7 @@ rules:
   - match: HPML-APPRAISAL-SECOND
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.35(c)(4)(i); 12 CFR 1026.35(c)(4)(ii); 12 CFR 1026.35(c)(4)(iv); 12 CFR 1026.35(c)(4)(v); 12 CFR 1026.35(c)(4)(vi)(B); 12 CFR 1026.35(c)(4)(vii)
+    cite: 12 CFR 1026.35(c)(4)(i); 12 CFR 1026.35(c)(4)(ii); 12 CFR 1026.35(c)(4)(iv); 12 CFR 1026.35(c)(4)(v); 12 CFR 1026.35(c)(4)(vi)(B); 12 CFR 1026.35(c)(4)(vii); 12 CFR 1026.35(c)(4)
     requirement: A purchase of a recently resold home at a higher price needs two appraisals.
     action: Record the prior sale facts and both appraisals, or the exemption.
     who: closing staff
@@ -51,7 +51,7 @@ rules:
   - match: HPML-APPRAISAL-DISCLOSURE
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.35(c)(5)(i); 12 CFR 1026.35(c)(5)(i); 12 CFR 1026.35(c)(5)(ii); 12 CFR 1026.35(c)(5)(ii)
+    cite: 12 CFR 1026.35(c)(5)(i); 12 CFR 1026.35(c)(5)(i); 12 CFR 1026.35(c)(5)(ii); 12 CFR 1026.35(c)(5)(ii); 12 CFR 1026.35(c)(5)
     requirement: The written appraisal statement is due by the third business day after the application.
     action: Record the delivery date, the form and the business-day count.
     who: loan operations
@@ -59,7 +59,7 @@ rules:
   - match: HPML-APPRAISAL-COPY
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.35(c)(6)(i); 12 CFR 1026.35(c)(6)(ii); 12 CFR 1026.35(c)(6)(iv)
+    cite: 12 CFR 1026.35(c)(6)(i); 12 CFR 1026.35(c)(6)(ii); 12 CFR 1026.35(c)(6)(iv); 12 CFR 1026.35(c)(6)
     requirement: A free copy of each appraisal is due three business days before consummation.
     action: Record each copy, its date, any charge and the consummation facts.
     who: closing staff

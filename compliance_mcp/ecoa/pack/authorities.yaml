@@ -1,6 +1,6 @@
 # Generated from specs/regimes/ecoa.md by scripts/check_regime_spec.py --export ecoa. Do not edit.
 regime: ecoa
-spec_revision: 2
+spec_revision: 3
 rules:
   ECOA-ADVERSE-ACTION:
     basis: regulatory
@@ -42,6 +42,12 @@ rules:
       issue_date: '2026-10-07'
       quote: 90 days after notifying the applicant of a counteroffer if the applicant does not expressly
         accept or use the credit offered.
+    - id: ecfr-12-cfr-1002-2-2026-10-07:af0c04f0
+      source: ecfr-12-cfr-1002-2-2026-10-07
+      cite: 12 CFR 1002.2(c)
+      source_sha256: 199ede030254d4e57aadd78d83bad96c93eb5a6cf93025efd7a2806d3165fbbe
+      issue_date: '2026-10-07'
+      quote: '(c) Adverse action. (1) The term means:'
   ECOA-NOTICE-TIMING:
     basis: regulatory
     mark: V
@@ -155,6 +161,13 @@ rules:
       quote: 'With regard to a business that had gross revenues in excess of $1 million in its preceding
         fiscal year or an extension of trade credit, credit incident to a factoring agreement, or other
         similar types of business credit, a creditor shall:'
+    - id: ecfr-12-cfr-1002-9-2026-10-07:ed8554c5
+      source: ecfr-12-cfr-1002-9-2026-10-07
+      cite: 12 CFR 1002.9(a)(1)
+      source_sha256: 34cbda7be6c3f3479a6b020be68b823f7a340fb47cc30be800ce78e96d40a5c0
+      issue_date: '2026-10-07'
+      quote: '(a) Notification of action taken, ECOA notice, and statement of specific reasons —(1) When
+        notification is required. A creditor shall notify an applicant of action taken within:'
   ECOA-REASONS-SPECIFIC:
     basis: regulatory
     mark: V
@@ -221,6 +234,17 @@ rules:
         spouse or other person on any instrument necessary, or reasonably believed by the creditor to
         be necessary, under applicable state law to make the property being offered as security available
         to satisfy the debt in the event of default
+    - id: ecfr-12-cfr-1002-7-2026-10-07:01356a1a
+      source: ecfr-12-cfr-1002-7-2026-10-07
+      cite: 12 CFR 1002.7(d)
+      source_sha256: dbadfd7a6a7202bb670be08a4ea04ace0acc649058eeb8743337ed2b9e200119
+      issue_date: '2026-10-07'
+      quote: (d) Signature of spouse or other person —(1) Rule for qualified applicant. Except as provided
+        in this paragraph, a creditor shall not require the signature of an applicant's spouse or other
+        person, other than a joint applicant, on any credit instrument if the applicant qualifies under
+        the creditor's standards of creditworthiness for the amount and terms of the credit requested.
+        A creditor shall not deem the submission of a joint financial statement or other evidence of jointly
+        held assets as an application for joint credit.
   ECOA-AGE-PUBLIC-ASSISTANCE:
     basis: regulatory
     mark: V
@@ -256,3 +280,12 @@ rules:
       issue_date: '2026-10-07'
       quote: In any system of evaluating creditworthiness, a creditor may consider the age of an elderly
         applicant when such age is used to favor the elderly applicant in extending credit.
+    - id: ecfr-12-cfr-1002-6-2026-10-07:4ebe4be2
+      source: ecfr-12-cfr-1002-6-2026-10-07
+      cite: 12 CFR 1002.6(b)(2)
+      source_sha256: 039f0c2ff162389e3f329d58eb1de897859807e92ea03293102b1bf59d8da321
+      issue_date: '2026-10-07'
+      quote: (2) Age, receipt of public assistance. (i) Except as permitted in this paragraph, a creditor
+        shall not take into account an applicant's age (provided that the applicant has the capacity to
+        enter into a binding contract) or whether an applicant's income derives from any public assistance
+        program.

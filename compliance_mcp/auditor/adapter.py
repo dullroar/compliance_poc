@@ -38,8 +38,10 @@ def tool_arguments(payload: Any) -> tuple[dict[str, Any] | None, str]:
             "rules": _rules(r), "missing_facts": r.get("missing_facts", []),
             "evaluation": {k: evaluation[k] for k in EVALUATION_KEYS if k in evaluation},
             # AUD-AUTHORITY reads these. The validation reasons are code wording, written as "field: reason".
-            # Only the fields that the check reads. The quotes would make the audit request much larger.
-            "authorities": [{k: a[k] for k in ("id", "cite", "source_sha256") if k in a} for a in r.get("authorities") or []],
+            # Only the fields that the check reads. The quotes would make the audit request much larger, and so would one
+            # source hash for each authority: each different hash goes one time.
+            "authorities": [{k: a[k] for k in ("id", "cite") if k in a} for a in r.get("authorities") or []],
+            "source_hashes": list(dict.fromkeys(a.get("source_sha256") for a in r.get("authorities") or [])),
             "narrative": r.get("compliance_determination_summary") or {},
             "validation_reasons": [str(issue).partition(": ")[2] for issue in (r.get("data_quality") or {}).get("issues", [])],
         }

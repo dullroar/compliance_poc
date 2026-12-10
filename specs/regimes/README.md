@@ -42,24 +42,24 @@ The count is the number of entries with the status `deferred` on 2026-12-10. The
 
 | Key | Regime | Deferred issues |
 | --- | --- | --- |
-| [atr](./atr.md) | Ability to repay and qualified mortgages | [18](./issues/atr.md) |
+| [atr](./atr.md) | Ability to repay and qualified mortgages | [14](./issues/atr.md) |
 | [auditor](./auditor.md) | Cross-regime audit | [5](./issues/auditor.md) |
-| [brr](./brr.md) | Farm Credit borrower rights at origination | [20](./issues/brr.md) |
-| [cev](./cev.md) | Collateral evaluation | [14](./issues/cev.md) |
-| [ecoa](./ecoa.md) | Equal Credit Opportunity Act (Regulation B) | [16](./issues/ecoa.md) |
-| [elig](./elig.md) | Eligibility of the borrower and scope of financing | [20](./issues/elig.md) |
-| [esign](./esign.md) | Consumer consent to electronic records (E-SIGN Act) | [12](./issues/esign.md) |
-| [fcra](./fcra.md) | Fair Credit Reporting Act: adverse action and risk-based pricing notices | [21](./issues/fcra.md) |
-| [fzd](./fzd.md) | Flood zone determination and flood insurance | [11](./issues/fzd.md) |
-| [hmda](./hmda.md) | Home Mortgage Disclosure Act (Regulation C) | [19](./issues/hmda.md) |
-| [hpml](./hpml.md) | Higher-priced mortgage loans (Regulation Z) | [12](./issues/hpml.md) |
+| [brr](./brr.md) | Farm Credit borrower rights at origination | [18](./issues/brr.md) |
+| [cev](./cev.md) | Collateral evaluation | [10](./issues/cev.md) |
+| [ecoa](./ecoa.md) | Equal Credit Opportunity Act (Regulation B) | [15](./issues/ecoa.md) |
+| [elig](./elig.md) | Eligibility of the borrower and scope of financing | [18](./issues/elig.md) |
+| [esign](./esign.md) | Consumer consent to electronic records (E-SIGN Act) | [11](./issues/esign.md) |
+| [fcra](./fcra.md) | Fair Credit Reporting Act: adverse action and risk-based pricing notices | [16](./issues/fcra.md) |
+| [fzd](./fzd.md) | Flood zone determination and flood insurance | [10](./issues/fzd.md) |
+| [hmda](./hmda.md) | Home Mortgage Disclosure Act (Regulation C) | [18](./issues/hmda.md) |
+| [hpml](./hpml.md) | Higher-priced mortgage loans (Regulation Z) | [11](./issues/hpml.md) |
 | [hvcre](./hvcre.md) | High volatility commercial real estate | [3](./issues/hvcre.md) |
-| [llim](./llim.md) | Lending and leasing limit of a direct lender association | [24](./issues/llim.md) |
-| [mla](./mla.md) | Military Lending Act | [21](./issues/mla.md) |
-| [respa](./respa.md) | Real Estate Settlement Procedures Act (Regulation X), origination | [13](./issues/respa.md) |
-| [terr](./terr.md) | Loans and chartered territory | [12](./issues/terr.md) |
-| [trid](./trid.md) | Regulation Z coverage and the timing of the integrated disclosures | [8](./issues/trid.md) |
-| [vmi](./vmi.md) | Voluntary monitoring information (Regulation B) | [8](./issues/vmi.md) |
-| [ybs](./ybs.md) | Young, beginning and small farmers and ranchers | [9](./issues/ybs.md) |
+| [llim](./llim.md) | Lending and leasing limit of a direct lender association | [20](./issues/llim.md) |
+| [mla](./mla.md) | Military Lending Act | [16](./issues/mla.md) |
+| [respa](./respa.md) | Real Estate Settlement Procedures Act (Regulation X), origination | [9](./issues/respa.md) |
+| [terr](./terr.md) | Loans and chartered territory | [10](./issues/terr.md) |
+| [trid](./trid.md) | Regulation Z coverage and the timing of the integrated disclosures | [7](./issues/trid.md) |
+| [vmi](./vmi.md) | Voluntary monitoring information (Regulation B) | [6](./issues/vmi.md) |
+| [ybs](./ybs.md) | Young, beginning and small farmers and ranchers | [6](./issues/ybs.md) |
 
-The total is 266.
+The total is 223.

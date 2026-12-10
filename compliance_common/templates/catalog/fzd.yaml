@@ -19,7 +19,7 @@ rules:
   - match: FZD-INSURANCE
     kind: V
     basis: regulation
-    cite: 12 CFR 614.4930(a); 12 CFR 614.4930(a); 12 CFR 614.4930(c)(1); 12 CFR 614.4930(c)(3)(ii); 12 CFR 614.4930(c)(3)(iii); 12 CFR 614.4930(c)(3)(iv); 12 CFR 614.4930(c)(4)
+    cite: 12 CFR 614.4930(a); 12 CFR 614.4930(a); 12 CFR 614.4930(c)(1); 12 CFR 614.4930(c)(3)(ii); 12 CFR 614.4930(c)(3)(iii); 12 CFR 614.4930(c)(3)(iv); 12 CFR 614.4930(c)(4); 12 CFR 614.4930(c)(4)(i); 12 CFR 614.4930(c)(4)(iii); 12 CFR 614.4930(c)(4)(iv)
     requirement: For a designated loan, flood insurance must cover the lesser of the loan balance and the maximum available, for the full term.
     action: Record the policy, its amount and its term, and require coverage that meets the minimum.
     who: loan officer
@@ -35,7 +35,7 @@ rules:
   - match: FZD-ESCROW
     kind: V
     basis: regulation
-    cite: 12 CFR 614.4935(a)(1); 12 CFR 614.4935(a)(2)(i); 12 CFR 614.4935(a)(2)(ii); 12 CFR 614.4935(a)(2)(iii); 12 CFR 614.4935(a)(2)(iv); 12 CFR 614.4935(a)(2)(v); 12 CFR 614.4935(a)(2)(vi); 12 CFR 614.4935(c)(1)
+    cite: 12 CFR 614.4935(a)(1); 12 CFR 614.4935(a)(2)(i); 12 CFR 614.4935(a)(2)(ii); 12 CFR 614.4935(a)(2)(iii); 12 CFR 614.4935(a)(2)(iv); 12 CFR 614.4935(a)(2)(v); 12 CFR 614.4935(a)(2)(vi); 12 CFR 614.4935(c)(1); 12 CFR 614.4935(c)
     requirement: A designated loan on residential improved real estate or a mobile home must escrow flood premiums, unless an exception applies.
     action: Record whether premiums are escrowed and the credit purpose, or set up the escrow.
     who: closing staff

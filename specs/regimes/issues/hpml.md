@@ -227,9 +227,10 @@ Status: deferred
 ## Citations in code-written wording with no authority
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
 - Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
 - Code: rule messages and missing-fact reasons cite: 1026.35(c)(4) (second appraisal rule); 1026.35(c)(5) (appraisal disclosure rule); 1026.35(c)(6) (appraisal copy rule).
 - Specification: no change.
+- Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote.

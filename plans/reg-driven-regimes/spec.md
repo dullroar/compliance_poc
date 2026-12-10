@@ -1,6 +1,6 @@
 # Regulation-driven regimes - specification and execution agreement
 
-Status: in execution (2026-12-10). The regime specifications, the evaluators, the agents and the batch are built. The traceability file, the documents, the combined validation and the live check (steps `e03` to `e06`) remain. The specification was written on 2026-12-09. The owner decided the main points on that date; they and the defaults of the author are in [reference/owner-decisions.md](./reference/owner-decisions.md).
+Status: in execution (2026-12-10). The regime specifications, the evaluators, the agents and the batch are built. The open questions of the regimes are decided or deferred, and each citation in code-written wording has an authority of its record (steps `r02` to `r04`). The traceability file, the documents, the combined validation and the live check (steps `e03` to `e06`) remain. The specification was written on 2026-12-09. The owner decided the main points on that date; they and the defaults of the author are in [reference/owner-decisions.md](./reference/owner-decisions.md).
 
 Each rule is marked **documented** (with its source) or **inferred** (the judgement of the author; the owner can change it).
 

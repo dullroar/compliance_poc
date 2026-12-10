@@ -1,6 +1,6 @@
 # Generated from specs/regimes/mla.md by scripts/check_regime_spec.py --export mla. Do not edit.
 regime: mla
-spec_revision: 3
+spec_revision: 4
 rules:
   MLA-COVERAGE-PURPOSE:
     basis: regulatory
@@ -61,6 +61,13 @@ rules:
       issue_date: '2026-12-07'
       quote: Dwelling means a residential structure that contains one to four units, whether or not the
         structure is attached to real property.
+    - id: ecfr-32-cfr-232-3-2026-12-07:a6d84056
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(f)(2)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: '(2) Exceptions. Notwithstanding paragraph (f)(1) of this section, consumer credit does not
+        mean:'
   MLA-COVERAGE-BORROWER:
     basis: regulatory
     mark: V
@@ -112,6 +119,15 @@ rules:
       quote: Any credit transaction or account for credit for which a creditor determines that a consumer
         is not a covered borrower by using a method and by complying with the recordkeeping requirement
         set forth in § 232.5(b).
+    - id: ecfr-32-cfr-232-3-2026-12-07:c39bd8ea
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(g)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: (g)(1) Covered borrower means a consumer who, at the time the consumer becomes obligated
+        on a consumer credit transaction or establishes an account for consumer credit, is a covered member
+        (as defined in paragraph (g)(2) of this section) or a dependent (as defined in paragraph (g)(3)
+        of this section) of a covered member.
   MLA-STATUS-SAFE-HARBOR:
     basis: regulatory
     mark: V
@@ -153,6 +169,14 @@ rules:
       issue_date: '2026-12-07'
       quote: so long as the consumer responds to that offer not later than 60 days after the time that
         the creditor had provided that offer to the consumer.
+    - id: ecfr-32-cfr-232-5-2026-12-07:7b4fcda7
+      source: ecfr-32-cfr-232-5-2026-12-07
+      cite: 32 CFR 232.5(b)
+      source_sha256: face90c2c5ecb5b464e59c4730f90b5fa9ee7e2583ddb41729253f55c2c3341f
+      issue_date: '2026-12-07'
+      quote: (b) Safe harbor —(1) In general. A creditor may conclusively determine whether credit is
+        offered or extended to a covered borrower, and thus may be subject to 10 U.S.C. 987 and the requirements
+        of this part, by assessing the status of a consumer in accordance with this paragraph (b).
   MLA-STATUS-NO-LOOKBACK:
     basis: regulatory
     mark: V
@@ -232,6 +256,24 @@ rules:
       quote: For consumer credit extended in a credit card account under an open-end (not home-secured)
         consumer credit plan, a bona fide fee, other than a periodic rate, is not a charge required to
         be included in the MAPR
+    - id: ecfr-32-cfr-232-4-2026-12-07:b1e1d7d3
+      source: ecfr-32-cfr-232-4-2026-12-07
+      cite: 32 CFR 232.4(c)
+      source_sha256: ee979d32d3b4c05587bf0f792e8bb106266d24fdeea4a6e7067297267b612696
+      issue_date: '2026-12-07'
+      quote: '(c) Calculation of the MAPR. —(1) Charges included in the MAPR. The charges for the MAPR
+        shall include, as applicable to the extension of consumer credit:'
+    - id: ecfr-32-cfr-232-4-2026-12-07:c4b82c62
+      source: ecfr-32-cfr-232-4-2026-12-07
+      cite: 32 CFR 232.4(d)
+      source_sha256: ee979d32d3b4c05587bf0f792e8bb106266d24fdeea4a6e7067297267b612696
+      issue_date: '2026-12-07'
+      quote: (d) Bona fide fee charged to a credit card account —(1) In general. For consumer credit extended
+        in a credit card account under an open-end (not home-secured) consumer credit plan, a bona fide
+        fee, other than a periodic rate, is not a charge required to be included in the MAPR pursuant
+        to paragraph (c)(1) of this section. The exclusion provided for any bona fide fee under this paragraph
+        (d) applies only to the extent that the charge by the creditor is a bona fide fee, and must be
+        reasonable for that type of fee.
   MLA-CHARGES-AGREED:
     basis: regulatory
     mark: V
@@ -331,6 +373,13 @@ rules:
       issue_date: 2024 edition of the United States Code
       quote: 'a creditor shall provide to the member or dependent the following information orally and
         in writing before the issuance of the credit:'
+    - id: ecfr-32-cfr-232-6-2026-12-07:3e13bae0
+      source: ecfr-32-cfr-232-6-2026-12-07
+      cite: 32 CFR 232.6(d)(2)
+      source_sha256: 981af9d36a747b62b33090f0376a087e32ebba95a434414a2e40d99ec54ba2c1
+      issue_date: '2026-12-07'
+      quote: (2) Oral disclosures. (i) In general. The creditor also shall orally provide the information
+        required by paragraphs (a)(1) and (3) of this section.
   MLA-DISCLOSURE-TOLL-FREE-NUMBER:
     basis: regulatory
     mark: V

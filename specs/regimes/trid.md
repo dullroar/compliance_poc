@@ -3,7 +3,7 @@ gist: "Read me when: you change the TRID evaluator, its tests, its response temp
 regime: trid
 prefix: TRID
 title: Regulation Z coverage and the timing of the integrated disclosures
-revision: 2
+revision: 3
 ---
 
 # Regulation Z coverage and the timing of the integrated disclosures - regime specification
@@ -295,5 +295,11 @@ authority:
   - source: ecfr-12-cfr-1026-19-2026-10-07
     cite: "12 CFR 1026.19(f)(2)(v)"
     quote: "the creditor complies with paragraph (e)(1)(i) of this section if the creditor refunds the excess to the consumer no later than 60 days after consummation, and the creditor complies with paragraph (f)(1)(i) of this section if the creditor delivers or places in the mail corrected disclosures that reflect such refund no later than 60 days after consummation."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(3)"
+    quote: "(3) Good faith determination for estimates of closing costs —(i) General rule. An estimated closing cost disclosed pursuant to paragraph (e) of this section is in good faith if the charge paid by or imposed on the consumer does not exceed the amount originally disclosed under paragraph (e)(1)(i) of this section, except as otherwise provided in paragraphs (e)(3)(ii) through (iv) of this section."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(3)(ii)"
+    quote: "(ii) Limited increases permitted for certain charges. An estimate of a charge for a third-party service or a recording fee is in good faith if:"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```

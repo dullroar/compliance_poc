@@ -3,7 +3,7 @@ rules:
   - match: VMI-COVERAGE
     kind: G
     basis: regulation
-    cite: 12 CFR 1002.13(a)(1); 12 CFR 1002.13(a)(2)
+    cite: 12 CFR 1002.13(a)(1); 12 CFR 1002.13(a)(2); 12 CFR 1002.13(a)
     requirement: Monitoring information must be requested for an application primarily to buy or refinance a one- to four-unit dwelling that the applicant occupies or will occupy as a principal residence and that secures the credit.
     action: Record the loan purpose, the occupancy, the lien and the number of dwelling units.
     who: loan officer
@@ -27,7 +27,7 @@ rules:
   - match: VMI-INQUIRY-LIMIT
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.5(b); 12 CFR 1002.5(a)(2); 12 CFR 1002.5(b)(2)
+    cite: 12 CFR 1002.5(b); 12 CFR 1002.5(a)(2); 12 CFR 1002.5(b)(2); 12 CFR 1002.5(a)
     requirement: Where collection is not required, a creditor may not request ethnicity, race or sex unless a permission applies.
     action: Record whether the loan is reportable under Regulation C and any other permission, and stop a request that has none.
     who: compliance reviewer
@@ -36,7 +36,7 @@ rules:
     kind: R
     basis: regulation
     cite: 12 CFR 1002.13(d)
-    requirement: A monitoring program that an agency with enforcement authority under section 704 of the Act requires may be substituted for 12 CFR 1002.13(a) to (c).
+    requirement: A monitoring program that an agency with enforcement authority requires may be substituted for the standard collection of monitoring information.
     action: A reviewer confirms the agency requirement and records it.
     who: compliance reviewer
     refer: A reviewer must confirm that an agency required the substitute program.

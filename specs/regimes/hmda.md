@@ -3,7 +3,7 @@ gist: "Read me when: you change the HMDA evaluator, its tests, its response temp
 regime: hmda
 prefix: HMDA
 title: Home Mortgage Disclosure Act (Regulation C)
-revision: 1
+revision: 2
 ---
 
 # Home Mortgage Disclosure Act (Regulation C) - regime specification
@@ -336,6 +336,36 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(c)"
     quote: "Excluded transactions. The requirements of this part do not apply to:"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(1)"
+    quote: "(1) A closed-end mortgage loan or open-end line of credit originated or purchased by a financial institution acting in a fiduciary capacity;"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(4)"
+    quote: "(4) The purchase of an interest in a pool of closed-end mortgage loans or open-end lines of credit;"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(5)"
+    quote: "(5) The purchase solely of the right to service closed-end mortgage loans or open-end lines of credit;"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(6)"
+    quote: "(6) The purchase of closed-end mortgage loans or open-end lines of credit as part of a merger or acquisition, or as part of the acquisition of all of the assets and liabilities of a branch office as defined in § 1003.2(c);"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(8)"
+    quote: "(8) The purchase of a partial interest in a closed-end mortgage loan or open-end line of credit;"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(9)"
+    quote: "(9) A closed-end mortgage loan or open-end line of credit used primarily for agricultural purposes;"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(10)"
+    quote: "(10) A closed-end mortgage loan or open-end line of credit that is or will be made primarily for a business or commercial purpose, unless the closed-end mortgage loan or open-end line of credit is a home improvement loan under § 1003.2(i), a home purchase loan under § 1003.2(j), or a refinancing under § 1003.2(p);"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(11)"
+    quote: "(11) A closed-end mortgage loan, if the financial institution originated fewer than 25 closed-end mortgage loans in either of the two preceding calendar years; a financial institution may collect, record, report, and disclose information, as described in §§ 1003.4 and 1003.5, for such an excluded closed-end mortgage loan as though it were a covered loan, provided that the financial institution complies with such requirements for all applications for closed-end mortgage loans that it receives, closed-end mortgage loans that it originates, and closed-end mortgage loans that it purchases that otherwise would have been covered loans during the calendar year during which final action is taken on the excluded closed-end mortgage loan;"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(13)"
+    quote: "(13) A transaction that provided or, in the case of an application, proposed to provide new funds to the applicant or borrower in advance of being consolidated in a New York State consolidation, extension, and modification agreement classified as a supplemental mortgage under New York Tax Law section 255; the transaction is excluded only if final action on the consolidation was taken in the same calendar year as final action on the new funds transaction."
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(3)"
+    quote: "(2) A closed-end mortgage loan or open-end line of credit secured by a lien on unimproved land; (3) Temporary financing;"
 outcomes: [applies, unable_to_determine, review_required]
 ```
 
@@ -360,6 +390,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(1)(ii)"
     quote: "Except for purchased covered loans, the date the application was received or the date shown on the application form."
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(8)"
+    quote: "(8) The following information about the financial institution's action:"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -387,6 +420,9 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(d)(1)(iii)"
     quote: "Optional data means the data identified in § 1003.4(a)(1)(i), (a)(9)(i), and (a)(12), (15) through (30), and (32) through (38)."
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(12)"
+    quote: "(12)(i) For covered loans and applications that are approved but not accepted, and that are subject to Regulation Z, 12 CFR part 1026, other than assumptions, purchased covered loans, and reverse mortgages, the difference between the covered loan's annual percentage rate and the average prime offer rate for a comparable transaction as of the date the interest rate is set."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -418,6 +454,9 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(d)(1)(iii)"
     quote: "Optional data means the data identified in § 1003.4(a)(1)(i), (a)(9)(i), and (a)(12), (15) through (30), and (32) through (38)."
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(d)"
+    quote: "(d) Partially exempt transactions. (1) For purposes of this paragraph (d), the following definitions apply:"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -479,6 +518,9 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(d)(5)"
     quote: "The NULI must be composed of up to 22 characters to identify the covered loan or application, which:"
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(1)"
+    quote: "(1)(i) A universal loan identifier (ULI) or, for a partially exempt transaction under § 1003.3(d), either a ULI or a non-universal loan identifier (NULI) as described in § 1003.3(d)(5) for the covered loan or application that can be used to identify and retrieve the covered loan or application file. Except for a purchased covered loan or application described in paragraphs (a)(1)(i)(D) and (E) of this section or a partially exempt transaction for which a NULI is assigned and reported under § 1003.3(d), the financial institution shall assign and report a ULI that:"
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -580,6 +622,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(8)(ii)"
     quote: "The date of the action taken by the financial institution."
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(8)"
+    quote: "(8) The following information about the financial institution's action:"
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -609,6 +654,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(e)"
     quote: "shall also collect the information required by paragraph (a)(9)(ii) of this section for property located outside MSAs and MDs in which the institution has a home or branch office, or outside any MSA."
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(9)(ii)(A)"
+    quote: "(ii) If the property is located in an MSA or MD in which the financial institution has a home or branch office, or if the institution is subject to paragraph (e) of this section, the location of the property by: (A) State;"
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -668,6 +716,12 @@ authority:
   - source: ecfr-12-cfr-1003-appendix-b-2026-10-07
     cite: "12 CFR part 1003 Appendix B, paragraph 11"
     quote: "you must report “information not provided by applicant in mail, internet, or telephone application.”"
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(10)(ii)"
+    quote: "(i) Ethnicity, race, and sex, and whether this information was collected on the basis of visual observation or surname; (ii) Age; and"
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(10)"
+    quote: "(10) The following information about the applicant or borrower:"
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -696,6 +750,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(12)(i)"
     quote: "For covered loans and applications that are approved but not accepted, and that are subject to Regulation Z, 12 CFR part 1026, other than assumptions, purchased covered loans, and reverse mortgages, the difference between the covered loan's annual percentage rate and the average prime offer rate for a comparable transaction as of the date the interest rate is set."
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(12)"
+    quote: "(12)(i) For covered loans and applications that are approved but not accepted, and that are subject to Regulation Z, 12 CFR part 1026, other than assumptions, purchased covered loans, and reverse mortgages, the difference between the covered loan's annual percentage rate and the average prime offer rate for a comparable transaction as of the date the interest rate is set."
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -738,6 +795,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(15)(i)"
     quote: "Except for purchased covered loans, the credit score or scores relied on in making the credit decision and the name and version of the scoring model used to generate each credit score."
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(15)"
+    quote: "(15)(i) Except for purchased covered loans, the credit score or scores relied on in making the credit decision and the name and version of the scoring model used to generate each credit score."
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -982,6 +1042,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(30)(ii)"
     quote: "Leases or, in the case of an application, leases or would have leased the land through a paid or unpaid leasehold."
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(30)"
+    quote: "(30) If the dwelling related to the property identified in paragraph (a)(9) of this section is a manufactured home and not a multifamily dwelling, whether the applicant or borrower:"
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -1027,6 +1090,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(33)(ii)"
     quote: "Whether the obligation arising from the covered loan was, or in the case of an application, would have been initially payable to the financial institution."
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(33)"
+    quote: "(33) Except for purchased covered loans, the following information about the application channel of the covered loan or application:"
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -1055,6 +1121,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(35)(i)"
     quote: "Except for purchased covered loans, the name of the automated underwriting system used by the financial institution to evaluate the application and the result generated by that automated underwriting system."
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(35)"
+    quote: "(35)(i) Except for purchased covered loans, the name of the automated underwriting system used by the financial institution to evaluate the application and the result generated by that automated underwriting system."
 outcomes: [not_satisfied, unable_to_determine]
 ```
 

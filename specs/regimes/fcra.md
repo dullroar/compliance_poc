@@ -3,7 +3,7 @@ gist: "Read me when: you change the FCRA evaluator, its tests, its response temp
 regime: fcra
 prefix: FCRA
 title: "Fair Credit Reporting Act: adverse action and risk-based pricing notices"
-revision: 3
+revision: 4
 ---
 
 # Fair Credit Reporting Act: adverse action and risk-based pricing notices - regime specification
@@ -216,6 +216,9 @@ authority:
   - source: ecfr-12-cfr-1022-73-2026-12-07
     cite: "12 CFR 1022.73(c)(1)(ii)"
     quote: "In the case of credit granted, extended, or provided under an open-end credit plan, before the first transaction is made under the plan, but not earlier than the time the decision to approve an application for, or a grant, extension, or other provision of, credit is communicated to the consumer by the person required to provide the notice; or"
+  - source: ecfr-12-cfr-1022-73-2026-12-07
+    cite: "12 CFR 1022.73(c)"
+    quote: "(c) Timing —(1) General. Except as provided in paragraph (c)(3) of this section, a risk-based pricing notice must be provided to the consumer:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -300,6 +303,9 @@ authority:
   - source: ecfr-12-cfr-1022-73-2026-12-07
     cite: "12 CFR 1022.73(d)(1)"
     quote: "When a person obtains or creates two or more credit scores and uses one of those credit scores in setting the material terms of credit, for example, by using the low, middle, high, or most recent score, the notices described in paragraphs (a)(1) and (2) of this section must include that credit score"
+  - source: ecfr-12-cfr-1022-73-2026-12-07
+    cite: "12 CFR 1022.73(d)"
+    quote: "(d) Multiple credit scores —(1) In general. When a person obtains or creates two or more credit scores and uses one of those credit scores in setting the material terms of credit, for example, by using the low, middle, high, or most recent score, the notices described in paragraphs (a)(1) and (2) of this section must include that credit score and information relating to that credit score required by paragraphs (a)(1)(ix) and (a)(2)(ix). When a person obtains or creates two or more credit scores and uses multiple credit scores in setting the material terms of credit by, for example, computing the average of all the credit scores obtained or created, the notices described in paragraphs (a)(1) and (2) of this section must include one of those credit scores and information relating to credit scores required by paragraphs (a)(1)(ix) and (a)(2)(ix). The notice may, at the person's option, include more than one credit score, along with the additional information specified in paragraphs (a)(1)(ix) and (a)(2)(ix) of this section for each credit score disclosed."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -486,6 +492,9 @@ authority:
   - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(f)(1)(iii)(I)"
     quote: "A statement directing consumers to the Web site of the Bureau to obtain more information about consumer reports."
+  - source: ecfr-12-cfr-1022-74-2026-12-07
+    cite: "12 CFR 1022.74(f)(1)"
+    quote: "(f) Credit score not available —(1) In general. A person is not required to provide a risk-based pricing notice to a consumer under § 1022.72(a) or (c) if the person:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -571,6 +580,9 @@ authority:
   - source: ecfr-12-cfr-1022-75-2026-12-07
     cite: "12 CFR 1022.75(c)(2)"
     quote: "a person must provide a separate notice to each consumer to satisfy the exceptions in § 1022.74(d), (e), or (f). Whether the consumers have the same address or not, the person must provide a separate notice to each consumer."
+  - source: ecfr-12-cfr-1022-75-2026-12-07
+    cite: "12 CFR 1022.75(c)"
+    quote: "(c) Multiple consumers —(1) Risk-based pricing notices. In a transaction involving two or more consumers who are granted, extended, or otherwise provided credit, a person must provide a notice to each consumer to satisfy the requirements of § 1022.72(a) or (c). Whether the consumers have the same address or not, the person must provide a separate notice to each consumer if a notice includes a credit score(s). Each separate notice that includes a credit score(s) must contain only the credit score(s) of the consumer to whom the notice is provided, and not the credit score(s) of the other consumer. If the consumers have the same address, and the notice does not include a credit score(s), a person may satisfy the requirements by providing a single notice addressed to both consumers."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 

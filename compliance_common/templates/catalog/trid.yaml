@@ -75,7 +75,7 @@ rules:
   - match: TRID-TOLERANCE
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.19(e)(3)(i); 12 CFR 1026.19(e)(3)(ii)(A); 12 CFR 1026.19(e)(3)(ii)(B); 12 CFR 1026.19(e)(3)(ii)(C); 12 CFR 1026.19(e)(3)(iii); 12 CFR 1026.19(e)(3)(iv); 12 CFR 1026.19(e)(3)(iv)(A); 12 CFR 1026.19(f)(2)(v)
+    cite: 12 CFR 1026.19(e)(3)(i); 12 CFR 1026.19(e)(3)(ii)(A); 12 CFR 1026.19(e)(3)(ii)(B); 12 CFR 1026.19(e)(3)(ii)(C); 12 CFR 1026.19(e)(3)(iii); 12 CFR 1026.19(e)(3)(iv); 12 CFR 1026.19(e)(3)(iv)(A); 12 CFR 1026.19(f)(2)(v); 12 CFR 1026.19(e)(3); 12 CFR 1026.19(e)(3)(ii)
     requirement: Charges may not exceed the disclosed amount for zero-tolerance charges, or 10 percent in total for the 10-percent group, unless cured.
     action: Record the charge amounts and group facts, and the refund and corrected disclosures made within 60 days of consummation if a tolerance was exceeded.
     who: closing staff

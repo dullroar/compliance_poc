@@ -3,7 +3,7 @@ gist: "Read me when: you change the RESPA evaluator, its tests, its response tem
 regime: respa
 prefix: RESPA
 title: Real Estate Settlement Procedures Act (Regulation X), origination
-revision: 3
+revision: 4
 ---
 
 # Real Estate Settlement Procedures Act (Regulation X), origination - regime specification
@@ -457,6 +457,9 @@ authority:
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(d)(2)(ii)"
     quote: "the lowest monthly target balance for the account shall be less than or equal to one-sixth of the estimated total annual escrow account disbursements or a lesser amount specified by state law or the mortgage document."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)"
+    quote: "(c) Limits on payments to escrow accounts. (1) A lender or servicer (hereafter servicer) shall not require a borrower to deposit into any escrow account, created in connection with a federally related mortgage loan, more than the following amounts:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -608,6 +611,9 @@ authority:
   - source: ecfr-12-cfr-1024-20-2026-12-07
     cite: "12 CFR 1024.20(c)(2)"
     quote: "A lender is not required to provide an applicant for a mortgage loan secured by a timeshare, as described under 11 U.S.C. 101(53D)"
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(a)"
+    quote: "(a) Provision of list. (1) Except as otherwise provided in this section, not later than three business days after a lender, mortgage broker, or dealer receives an application, or information sufficient to complete an application, the lender must provide the loan applicant with a clear and conspicuous written list of homeownership counseling organizations that provide relevant counseling services in the loan applicant's location. The list of homeownership counseling organizations distributed to each loan applicant under this section shall be obtained no earlier than 30 days prior to the time when the list is provided to the loan applicant from either:"
 outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
 ```
 

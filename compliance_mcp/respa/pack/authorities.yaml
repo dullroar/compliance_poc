@@ -1,6 +1,6 @@
 # Generated from specs/regimes/respa.md by scripts/check_regime_spec.py --export respa. Do not edit.
 regime: respa
-spec_revision: 3
+spec_revision: 4
 rules:
   RESPA-COVERAGE-SECURITY:
     basis: regulatory
@@ -412,6 +412,14 @@ rules:
       quote: the lowest monthly target balance for the account shall be less than or equal to one-sixth
         of the estimated total annual escrow account disbursements or a lesser amount specified by state
         law or the mortgage document.
+    - id: ecfr-12-cfr-1024-17-2026-12-07:6eccdafe
+      source: ecfr-12-cfr-1024-17-2026-12-07
+      cite: 12 CFR 1024.17(c)
+      source_sha256: dea6c301a9f59bd86319decad1998036d7622450ed87372aee4695790f86ecc3
+      issue_date: '2026-12-07'
+      quote: '(c) Limits on payments to escrow accounts. (1) A lender or servicer (hereafter servicer)
+        shall not require a borrower to deposit into any escrow account, created in connection with a
+        federally related mortgage loan, more than the following amounts:'
   RESPA-ESCROW-SETTLEMENT-DEPOSIT:
     basis: regulatory
     mark: V
@@ -546,6 +554,18 @@ rules:
       issue_date: '2026-12-07'
       quote: A lender is not required to provide an applicant for a mortgage loan secured by a timeshare,
         as described under 11 U.S.C. 101(53D)
+    - id: ecfr-12-cfr-1024-20-2026-12-07:a621df35
+      source: ecfr-12-cfr-1024-20-2026-12-07
+      cite: 12 CFR 1024.20(a)
+      source_sha256: 4bebf4364b8ada2a3f7e5ce9f9a500cc4b7937adabcd719fbcac33cd6edaf299
+      issue_date: '2026-12-07'
+      quote: '(a) Provision of list. (1) Except as otherwise provided in this section, not later than
+        three business days after a lender, mortgage broker, or dealer receives an application, or information
+        sufficient to complete an application, the lender must provide the loan applicant with a clear
+        and conspicuous written list of homeownership counseling organizations that provide relevant counseling
+        services in the loan applicant''s location. The list of homeownership counseling organizations
+        distributed to each loan applicant under this section shall be obtained no earlier than 30 days
+        prior to the time when the list is provided to the loan applicant from either:'
   RESPA-COUNSELING-LIST-SOURCE:
     basis: regulatory
     mark: V

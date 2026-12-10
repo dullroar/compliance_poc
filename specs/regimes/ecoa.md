@@ -3,7 +3,7 @@ gist: "Read me when: you change the ECOA evaluator, its tests, its response temp
 regime: ecoa
 prefix: ECOA
 title: Equal Credit Opportunity Act (Regulation B)
-revision: 2
+revision: 3
 ---
 
 # Equal Credit Opportunity Act (Regulation B) - regime specification
@@ -62,6 +62,9 @@ authority:
   - source: ecfr-12-cfr-1002-9-2026-10-07
     cite: "12 CFR 1002.9(a)(1)(iv)"
     quote: "90 days after notifying the applicant of a counteroffer if the applicant does not expressly accept or use the credit offered."
+  - source: ecfr-12-cfr-1002-2-2026-10-07
+    cite: "12 CFR 1002.2(c)"
+    quote: "(c) Adverse action. (1) The term means:"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -156,6 +159,9 @@ authority:
   - source: ecfr-12-cfr-1002-9-2026-10-07
     cite: "12 CFR 1002.9(a)(3)(ii)"
     quote: "With regard to a business that had gross revenues in excess of $1 million in its preceding fiscal year or an extension of trade credit, credit incident to a factoring agreement, or other similar types of business credit, a creditor shall:"
+  - source: ecfr-12-cfr-1002-9-2026-10-07
+    cite: "12 CFR 1002.9(a)(1)"
+    quote: "(a) Notification of action taken, ECOA notice, and statement of specific reasons —(1) When notification is required. A creditor shall notify an applicant of action taken within:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply, review_required]
 ```
 
@@ -244,6 +250,9 @@ authority:
   - source: ecfr-12-cfr-1002-7-2026-10-07
     cite: "12 CFR 1002.7(d)(4)"
     quote: "If an applicant requests secured credit, a creditor may require the signature of the applicant's spouse or other person on any instrument necessary, or reasonably believed by the creditor to be necessary, under applicable state law to make the property being offered as security available to satisfy the debt in the event of default"
+  - source: ecfr-12-cfr-1002-7-2026-10-07
+    cite: "12 CFR 1002.7(d)"
+    quote: "(d) Signature of spouse or other person —(1) Rule for qualified applicant. Except as provided in this paragraph, a creditor shall not require the signature of an applicant's spouse or other person, other than a joint applicant, on any credit instrument if the applicant qualifies under the creditor's standards of creditworthiness for the amount and terms of the credit requested. A creditor shall not deem the submission of a joint financial statement or other evidence of jointly held assets as an application for joint credit."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -273,5 +282,8 @@ authority:
   - source: ecfr-12-cfr-1002-6-2026-10-07
     cite: "12 CFR 1002.6(b)(2)(iv)"
     quote: "In any system of evaluating creditworthiness, a creditor may consider the age of an elderly applicant when such age is used to favor the elderly applicant in extending credit."
+  - source: ecfr-12-cfr-1002-6-2026-10-07
+    cite: "12 CFR 1002.6(b)(2)"
+    quote: "(2) Age, receipt of public assistance. (i) Except as permitted in this paragraph, a creditor shall not take into account an applicant's age (provided that the applicant has the capacity to enter into a binding contract) or whether an applicant's income derives from any public assistance program."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```

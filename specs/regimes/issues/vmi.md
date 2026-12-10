@@ -168,9 +168,10 @@ Status: applied
 ## Citations in code-written wording with no authority
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
 - Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
 - Code: the code-written wording cites: 1002.5(a) and (b) (`VMI-INQUIRY-LIMIT`); 1002.13(a) (missing-fact reasons).
 - Specification: no change.
+- Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote. The template of VMI-SUBSTITUTE no longer cites section 704 or 1002.13(a).

@@ -19,7 +19,7 @@ rules:
   - match: HMDA-COVERAGE
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.2(e); 12 CFR 1003.3(c)
+    cite: 12 CFR 1003.2(e); 12 CFR 1003.3(c); 12 CFR 1003.3(c)(1); 12 CFR 1003.3(c)(4); 12 CFR 1003.3(c)(5); 12 CFR 1003.3(c)(6); 12 CFR 1003.3(c)(8); 12 CFR 1003.3(c)(9); 12 CFR 1003.3(c)(10); 12 CFR 1003.3(c)(11); 12 CFR 1003.3(c)(13); 12 CFR 1003.3(c)(3)
     requirement: A transaction is covered unless an exclusion in 1003.3(c) applies, so each exclusion must be tested and the purpose settled.
     action: Record each exclusion flag, the farm or business purpose, and the prior-year origination counts.
     who: loan officer
@@ -123,7 +123,7 @@ rules:
   - match: HMDA-ACTION
     kind: V
     basis: regulation
-    cite: 12 CFR 1003.4(a)(8)(i); 12 CFR 1003.4(a)(8)(ii); 12 CFR 1003.4(a)(1)(ii)
+    cite: 12 CFR 1003.4(a)(8)(i); 12 CFR 1003.4(a)(8)(ii); 12 CFR 1003.4(a)(1)(ii); 12 CFR 1003.4(a)(8)
     requirement: The action taken and its date must be recorded, and the action date may not come before the application date.
     action: Correct the action date or the application date, and record both from the loan file.
     who: loan operations
@@ -131,7 +131,7 @@ rules:
   - match: HMDA-RATE-SPREAD
     kind: V
     basis: regulation
-    cite: 12 CFR 1003.4(a)(12)(i); 12 CFR 1003.2(b)(2); 12 CFR 1003.3(d)(1)(iii)
+    cite: 12 CFR 1003.4(a)(12)(i); 12 CFR 1003.2(b)(2); 12 CFR 1003.3(d)(1)(iii); 12 CFR 1003.4(a)(12)
     requirement: The reported rate spread must equal the APR minus the APOR for a loan that is subject to Regulation Z.
     action: Record the APR and the APOR, and report the rate spread they give.
     who: loan operations
@@ -139,7 +139,7 @@ rules:
   - match: HMDA-PARTIAL-EXEMPTION
     kind: R
     basis: regulation
-    cite: 12 CFR 1003.3(d)(2); 12 CFR 1003.3(d)(3); 12 CFR 1003.3(d)(6); 12 CFR 1003.3(d)(1)(iii)
+    cite: 12 CFR 1003.3(d)(2); 12 CFR 1003.3(d)(3); 12 CFR 1003.3(d)(6); 12 CFR 1003.3(d)(1)(iii); 12 CFR 1003.3(d)
     requirement: An institution may omit optional data only with a valid partial exemption, based on its type, its volume and its CRA rating.
     action: Record the institution type, the origination volume and the CRA rating that support the exemption, or report the optional data.
     who: compliance reviewer
@@ -155,7 +155,7 @@ rules:
   - match: HMDA-LAR-01
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(1)(i); 12 CFR 1003.4(a)(1)(i)(B); 12 CFR 1003.4(a)(1)(i)(C); 12 CFR part 1003 Appendix C; 12 CFR part 1003 Appendix C; 12 CFR 1003.3(d)(5)
+    cite: 12 CFR 1003.4(a)(1)(i); 12 CFR 1003.4(a)(1)(i)(B); 12 CFR 1003.4(a)(1)(i)(C); 12 CFR part 1003 Appendix C; 12 CFR part 1003 Appendix C; 12 CFR 1003.3(d)(5); 12 CFR 1003.4(a)(1)
     requirement: The register must report universal loan identifier and application date for a covered loan, with an allowed value.
     action: Record universal loan identifier and application date from the file, or correct the value that was reported.
     who: loan operations
@@ -211,7 +211,7 @@ rules:
   - match: HMDA-LAR-08
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(8)(i); 12 CFR 1003.4(a)(8)(ii)
+    cite: 12 CFR 1003.4(a)(8)(i); 12 CFR 1003.4(a)(8)(ii); 12 CFR 1003.4(a)(8)
     requirement: The register must report action taken and date for a covered loan, with an allowed value.
     action: Record action taken and date from the file, or correct the value that was reported.
     who: loan operations
@@ -219,7 +219,7 @@ rules:
   - match: HMDA-LAR-09
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(9)(ii); 12 CFR 1003.4(a)(9)(ii)(C); 12 CFR 1003.4(a)(9); 12 CFR 1003.4(e)
+    cite: 12 CFR 1003.4(a)(9)(ii); 12 CFR 1003.4(a)(9)(ii)(C); 12 CFR 1003.4(a)(9); 12 CFR 1003.4(e); 12 CFR 1003.4(a)(9)(ii)(A)
     requirement: The register must report property location for a covered loan, with an allowed value.
     action: Record property location from the file, or correct the value that was reported.
     who: loan officer
@@ -227,7 +227,7 @@ rules:
   - match: HMDA-LAR-10
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(10)(i); 12 CFR 1003.4(a)(10)(iii); 12 CFR 1003.4(b)(2); 12 CFR part 1003 Appendix B, paragraph 5; 12 CFR part 1003 Appendix B, paragraph 6; 12 CFR part 1003 Appendix B, paragraph 7; 12 CFR part 1003 Appendix B, paragraph 9.i; 12 CFR part 1003 Appendix B, paragraph 9.ii; 12 CFR part 1003 Appendix B, paragraph 9.iii; 12 CFR part 1003 Appendix B, paragraph 10; 12 CFR part 1003 Appendix B, paragraph 11
+    cite: 12 CFR 1003.4(a)(10)(i); 12 CFR 1003.4(a)(10)(iii); 12 CFR 1003.4(b)(2); 12 CFR part 1003 Appendix B, paragraph 5; 12 CFR part 1003 Appendix B, paragraph 6; 12 CFR part 1003 Appendix B, paragraph 7; 12 CFR part 1003 Appendix B, paragraph 9.i; 12 CFR part 1003 Appendix B, paragraph 9.ii; 12 CFR part 1003 Appendix B, paragraph 9.iii; 12 CFR part 1003 Appendix B, paragraph 10; 12 CFR part 1003 Appendix B, paragraph 11; 12 CFR 1003.4(a)(10)(ii); 12 CFR 1003.4(a)(10)
     requirement: The register must report applicant ethnicity, race, sex, age and income for a covered loan, with an allowed value.
     action: Record applicant ethnicity, race, sex, age and income from the file, or correct the value that was reported.
     who: loan officer
@@ -243,7 +243,7 @@ rules:
   - match: HMDA-LAR-12
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(12)(i)
+    cite: 12 CFR 1003.4(a)(12)(i); 12 CFR 1003.4(a)(12)
     requirement: The register must report rate spread for a covered loan, with an allowed value.
     action: Record rate spread from the file, or correct the value that was reported.
     who: loan operations
@@ -267,7 +267,7 @@ rules:
   - match: HMDA-LAR-15
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(15)(i)
+    cite: 12 CFR 1003.4(a)(15)(i); 12 CFR 1003.4(a)(15)
     requirement: The register must report credit score and scoring model for a covered loan, with an allowed value.
     action: Record credit score and scoring model from the file, or correct the value that was reported.
     who: credit analyst
@@ -395,7 +395,7 @@ rules:
   - match: HMDA-LAR-30
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(30)(i); 12 CFR 1003.4(a)(30)(ii)
+    cite: 12 CFR 1003.4(a)(30)(i); 12 CFR 1003.4(a)(30)(ii); 12 CFR 1003.4(a)(30)
     requirement: The register must report manufactured home land property interest for a covered loan, with an allowed value.
     action: Record manufactured home land property interest from the file, or correct the value that was reported.
     who: loan officer
@@ -419,7 +419,7 @@ rules:
   - match: HMDA-LAR-33
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(33)(i); 12 CFR 1003.4(a)(33)(ii)
+    cite: 12 CFR 1003.4(a)(33)(i); 12 CFR 1003.4(a)(33)(ii); 12 CFR 1003.4(a)(33)
     requirement: The register must report application channel for a covered loan, with an allowed value.
     action: Record application channel from the file, or correct the value that was reported.
     who: loan operations
@@ -435,7 +435,7 @@ rules:
   - match: HMDA-LAR-35
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(35)(i)
+    cite: 12 CFR 1003.4(a)(35)(i); 12 CFR 1003.4(a)(35)
     requirement: The register must report automated underwriting system and result for a covered loan, with an allowed value.
     action: Record automated underwriting system and result from the file, or correct the value that was reported.
     who: credit analyst

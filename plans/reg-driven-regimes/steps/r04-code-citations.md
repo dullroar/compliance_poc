@@ -57,6 +57,31 @@ A specification that changed gets `revision` raised by one, and a new export of 
 
 The driver records the evidence when the gate passes. Under "Resume notes", list the count of cases fixed for each regime, by kind: authority added or wording changed.
 
+2026-12-10, in the step worktree: `python3 plans/reg-driven-regimes/tools/plan_tool.py check-group all && python3 plans/reg-driven-regimes/tools/plan_tool.py check-install && python3 plans/reg-driven-regimes/tools/plan_tool.py suite` gave exit 0 (suite: 1426 tests, 8 skipped, about 34 minutes). The three commands ran one at a time.
+
 ## Resume notes
 
-(none)
+Cases fixed on 2026-12-10, by kind. "Authority added" counts the paragraphs added to a requirement.
+
+| Regime | Authority added | Wording changed |
+| --- | --- | --- |
+| atr | 9 | 0 |
+| brr | 1 | 0 |
+| ecoa | 4 | 2 (statute section, scope note) |
+| elig | 0 | 1 (rule message) |
+| fcra | 5 | 2 (two field labels) |
+| fzd | 4 | 0 |
+| hmda | 24 | 1 (reasons of open facts when an exclusion decides) |
+| hpml | 3 | 0 |
+| mla | 6 | 0 |
+| respa | 2 | 1 (rule message) |
+| trid | 2 | 0 |
+| vmi | 3 | 1 (template of VMI-SUBSTITUTE) |
+| ybs | 0 | 1 (scope note) |
+
+auditor, cev, esign, hvcre, llim and terr had no case.
+
+- The added authorities made the audit request of the every-regime loan 102509 bytes, above the 100000-byte input bound of the live harness. The bound did not change. The auditor adapter now sends each different source hash of a record one time (`source_hashes`), not one time for each authority. `AUD-AUTHORITY` reads the same facts. The request is now 87428 bytes.
+- The new test also reads the examiner drafts, which are code-written wording.
+- The section summary string of HMDA in `compliance_common/templates/examiner.py` lists each item of a section. A draft names only the failing items, so the test does not read that string. The file is outside `touches`.
+- The test sees only the records that the two loans and the evaluator tests make.

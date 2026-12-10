@@ -3,7 +3,7 @@ gist: "Read me when: you change the BRR evaluator, its tests, its response templ
 regime: brr
 prefix: BRR
 title: Farm Credit borrower rights at origination
-revision: 2
+revision: 3
 ---
 
 # Farm Credit borrower rights at origination - regime specification
@@ -242,6 +242,9 @@ authority:
   - source: ecfr-12-cfr-617-7130-2026-12-07
     cite: "12 CFR 617.7130(b)(6)"
     quote: "If the borrower's interest rate is directly tied to a widely publicized external index: (i) How and where the borrower may obtain information on changes to the index; and (ii) When the qualified lender will provide written notice of changes to the borrower's interest rate."
+  - source: ecfr-12-cfr-617-7130-2026-12-07
+    cite: "12 CFR 617.7130(b)"
+    quote: "(b) Adjustable rate loans. A qualified lender must provide the following information for adjustable rate loans in addition to the requirements of paragraph (a) of this section:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 

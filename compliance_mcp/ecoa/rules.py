@@ -26,7 +26,7 @@ PACK_DIR = Path(__file__).resolve().parent / "pack"
 CONTENT_ITEMS = {
     "action_statement": "a statement of the action taken",
     "creditor_name_address": "the creditor's name and address",
-    "ecoa_notice": "the section 701(a) ECOA notice (1002.9(b)(1))",
+    "ecoa_notice": "the ECOA notice (1002.9(b)(1))",
     "agency_name_address": "the name and address of the Federal agency that administers compliance",
     "reasons_or_right_disclosure": "either a statement of specific reasons or the right-to-reasons disclosure",
 }
