@@ -71,6 +71,21 @@
           },
           "evaluation": {
             "type": "object"
+          },
+          "authorities": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "narrative": {
+            "type": "object"
+          },
+          "validation_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

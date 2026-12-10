@@ -80,6 +80,14 @@ rules:
     action: Obtain the fact once and supply it to every regime that lists it.
     who: loan operations
     refer: One missing fact blocks more than one regime.
+  - match: AUD-AUTHORITY
+    kind: P
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: Each domain record and its narrative must stay inside the authorities of the record.
+    action: Run the named agent again with the current rule pack and correct its record or narrative.
+    who: loan operations
+    refer: A domain record relies on text that is not one of its authorities.
 fields:
   - match: agent:*
     rule: AUD-AGENTS
