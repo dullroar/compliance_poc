@@ -1,0 +1,406 @@
+"""The borrower eligibility evaluator against specs/regimes/elig.md. A test states the facts and the expected outcome."""
+import unittest
+
+from compliance_common.pack import EvaluatorValidationError
+from compliance_mcp.elig import evaluate_elig, validate_elig_decision_record, validate_elig_rule_pack
+from compliance_mcp.elig.adapter import tool_arguments, unavailable
+from compliance_mcp.elig.server import server as elig_server
+from evaluator_contract import contract_tests, outcomes
+
+SAT, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
+REVIEW = "review_required"
+DROP = object()  # A change with this value removes the fact.
+
+LOAN = dict(case_id="elig-1", transaction_date="2026-06-01", act_title="II", lender_kind="association",
+            similar_entity_participation=False, speculative_appreciation_primary_factor=False)
+NOT_A_PRODUCER = dict(owns_agricultural_land=False, produces_agricultural_products=False,
+                      produces_or_harvests_aquatic_products=False)
+PRODUCTION = dict(full_time_farmer=True, includes_nonagricultural_credit=False, total_credit_primarily_agricultural=True,
+                  preferred_part_time_farmer=False, business_essentially_other_than_farming=False)
+
+
+def change(base, **changes):
+    value = {**base, **changes}
+    return {k: v for k, v in value.items() if v is not DROP}
+
+
+def farmer(**changes):
+    base = dict(LOAN, eligibility_basis="farmer", borrower_type="individual", citizenship_status="us_citizen",
+                owns_agricultural_land=True, produces_agricultural_products=True, **PRODUCTION)
+    return change(base, **changes)
+
+
+def aquatic(**changes):
+    base = dict(LOAN, eligibility_basis="aquatic", borrower_type="individual", citizenship_status="permanent_resident",
+                produces_or_harvests_aquatic_products=True, aquatic_for_economic_gain=True,
+                aquatic_in_open_waters_uncontrolled=True, **PRODUCTION)
+    return change(base, **changes)
+
+
+def processing(**changes):
+    """A legal entity on path 2."""
+    base = dict(LOAN, eligibility_basis="processing_marketing", borrower_type="legal_entity",
+                entity_established_under_us_state_or_tribal_law=True, entity_authorized_to_conduct_business=True,
+                pm_relied_path=2, eligible_owner_percent=60, eligible_owners_regularly_produce_throughput=True,
+                eligibility_documentation_in_file=True, eligibility_documentation_date="2026-05-01",
+                maintenance_plan_in_file=True, maintenance_plan_date="2026-05-01", loan_closed=True,
+                closing_date="2026-06-01")
+    return change(base, **changes)
+
+
+def extension(**changes):
+    """A legal entity on path 5 with no eligible ownership."""
+    base = processing(pm_relied_path=5, eligible_owner_percent=0, eligible_owners_regularly_produce_throughput=False,
+                      eligible_owner_regular_throughput_percent=0, direct_extension_of_eligible_borrower=True,
+                      created_primarily_for_eligible_borrower_throughput=True, supports_eligible_borrower_operation=True,
+                      functionally_integrated=True, eligible_borrower_percent_of_entity_throughput=20,
+                      percent_of_eligible_borrower_output_received=0, integration_considered_shared_resources=True,
+                      integration_considered_coordination_or_reliance=True,
+                      integration_considered_economic_dependence=True)
+    return change(base, **changes)
+
+
+def service(**changes):
+    base = dict(LOAN, eligibility_basis="farm_related_service", borrower_type="individual",
+                furnishes_services_to_farmers=True, services_directly_related_to_agricultural_production=True,
+                farm_service_income_percent=60, service_financed_activity="farm_related_service",
+                lender_operates_under_section_1_7a=True, loan_proceeds_uses=["equipment", "initial_working_capital"])
+    return change(base, **changes)
+
+
+def rural(**changes):
+    base = dict(LOAN, eligibility_basis="rural_home", borrower_type="individual", resides_in_rural_area=True,
+                home_in_state_or_puerto_rico=True, home_setting="town_or_village", town_population=2500,
+                dwelling_single_family=True, borrower_will_own_home=True,
+                borrower_will_occupy_as_principal_residence=True, price_determination_basis="housing_data",
+                home_value=250000, housing_data_75th_percentile_value=250000,
+                price_data_source_credible_independent_recognized=True, rural_loan_purpose="buy",
+                rural_homes_with_system_loan_after_loan=1, **NOT_A_PRODUCER)
+    return change(base, **changes)
+
+
+class EligCase(unittest.TestCase):
+    def check(self, rule_id, expected, value):
+        record = evaluate_elig(value)
+        self.assertEqual(outcomes(record)[rule_id], expected)
+        return record
+
+    def missing(self, record):
+        return {m["field"] for m in record["missing_facts"]}
+
+
+class GoodCaseTests(EligCase):
+    def test_each_category_has_a_compliant_case(self):
+        for value in (farmer(), aquatic(), processing(), extension(), service(), rural()):
+            with self.subTest(basis=value["eligibility_basis"]):
+                record = evaluate_elig(value)
+                self.assertEqual((record["final_classification"], record["compliance_result"],
+                                  record["determination_status"]), ("Covered", "Compliant", "Determined"))
+                self.assertEqual(record["missing_facts"], [])
+                self.assertTrue(record["authorities"])
+
+    def test_each_basis_gives_only_its_rules(self):
+        common = {"ELIG-COVERAGE", "ELIG-BORROWER-CATEGORY", "ELIG-SPECULATION"}
+        person = {"ELIG-PERSON-STATUS", "ELIG-LEGAL-ENTITY"}
+        production = {"ELIG-TOTAL-AGRICULTURAL", "ELIG-NONFARM-PURPOSE"}
+        expected = {
+            "farmer": (farmer(), common | person | production | {"ELIG-FARMER"}),
+            "aquatic": (aquatic(), common | person | production | {"ELIG-AQUATIC"}),
+            "processing_marketing": (processing(), common | person | {
+                "ELIG-PM-ELIGIBILITY", "ELIG-PM-DOCUMENTATION", "ELIG-PM-INTENT", "ELIG-PM-INTEGRATION"}),
+            "farm_related_service": (service(), common | {
+                "ELIG-LEGAL-ENTITY", "ELIG-SERVICE-BORROWER", "ELIG-SERVICE-PURPOSE", "ELIG-SERVICE-LIMIT"}),
+            "rural_home": (rural(), common | {f"ELIG-RURAL-{n}" for n in (
+                "HOMEOWNER", "AREA", "DWELLING", "PRICE", "PURPOSE", "ONE-HOME")}),
+        }
+        for basis, (value, rules) in expected.items():
+            with self.subTest(basis=basis):
+                self.assertEqual(set(outcomes(evaluate_elig(value))), rules)
+
+
+class CoverageTests(EligCase):
+    rule = "ELIG-COVERAGE"
+
+    def test_applies(self):
+        for kind in ("farm_credit_bank", "agricultural_credit_bank", "association"):
+            self.check(self.rule, "applies", farmer(lender_kind=kind, act_title="I"))
+
+    def test_does_not_apply(self):
+        for value in (farmer(act_title="III"), farmer(lender_kind="bank_for_cooperatives"),
+                      farmer(lender_kind="not_farm_credit")):
+            record = evaluate_elig(value)
+            self.assertEqual(outcomes(record), {self.rule: NA})
+            self.assertEqual((record["final_classification"], record["compliance_result"]),
+                             ("Not Covered", "Not Applicable"))
+
+    def test_unable_to_determine_gives_the_other_rules(self):
+        for changes in ({"act_title": DROP}, {"lender_kind": DROP}, {"similar_entity_participation": DROP},
+                        {"lender_kind": "other_financing_institution"}):
+            with self.subTest(changes=changes):
+                record = self.check(self.rule, UNKNOWN, farmer(**changes))
+                self.assertEqual(record["compliance_result"], "Unable To Determine")
+                self.assertIn("ELIG-FARMER", outcomes(record))
+
+    def test_a_similar_entity_participation_gives_no_other_rule(self):
+        for title in ("II", "III"):
+            record = evaluate_elig(farmer(similar_entity_participation=True, act_title=title))
+            self.assertEqual(outcomes(record), {self.rule: UNKNOWN})
+            self.assertEqual(record["compliance_result"], "Unable To Determine")
+
+
+class BorrowerTests(EligCase):
+    def test_category(self):
+        rule = "ELIG-BORROWER-CATEGORY"
+        self.check(rule, SAT, farmer())
+        for value, expected in (("none", FAIL), ("cooperative", UNKNOWN), (DROP, UNKNOWN)):
+            record = self.check(rule, expected, farmer(eligibility_basis=value))
+            self.assertEqual(set(outcomes(record)), {"ELIG-COVERAGE", rule, "ELIG-SPECULATION"})
+
+    def test_person_status(self):
+        rule = "ELIG-PERSON-STATUS"
+        for status in ("us_citizen", "permanent_resident", "authorizing_visa"):
+            self.check(rule, SAT, farmer(citizenship_status=status))
+        self.check(rule, FAIL, farmer(citizenship_status="none_of_these"))
+        self.check(rule, UNKNOWN, farmer(citizenship_status=DROP))
+        self.check(rule, UNKNOWN, farmer(borrower_type=DROP))
+        self.check(rule, NA, processing())
+
+    def test_legal_entity(self):
+        rule = "ELIG-LEGAL-ENTITY"
+        self.check(rule, SAT, processing())
+        self.check(rule, FAIL, processing(entity_established_under_us_state_or_tribal_law=False))
+        self.check(rule, FAIL, processing(entity_authorized_to_conduct_business=False,
+                                          entity_established_under_us_state_or_tribal_law=DROP))
+        self.check(rule, UNKNOWN, processing(entity_authorized_to_conduct_business=DROP))
+        self.check(rule, UNKNOWN, processing(borrower_type=DROP))
+        self.check(rule, NA, farmer())
+
+    def test_farmer(self):
+        rule = "ELIG-FARMER"
+        self.check(rule, SAT, farmer(owns_agricultural_land=False))
+        self.check(rule, SAT, farmer(produces_agricultural_products=DROP))
+        self.check(rule, FAIL, farmer(owns_agricultural_land=False, produces_agricultural_products=False))
+        self.check(rule, UNKNOWN, farmer(owns_agricultural_land=False, produces_agricultural_products=DROP))
+
+    def test_aquatic(self):
+        rule = "ELIG-AQUATIC"
+        self.check(rule, SAT, aquatic())
+        self.check(rule, FAIL, aquatic(aquatic_in_open_waters_uncontrolled=False))
+        self.check(rule, UNKNOWN, aquatic(aquatic_for_economic_gain=DROP))
+
+    def test_speculation(self):
+        rule = "ELIG-SPECULATION"
+        self.check(rule, SAT, farmer())
+        record = self.check(rule, FAIL, farmer(speculative_appreciation_primary_factor=True))
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+        record = self.check(rule, UNKNOWN, farmer(speculative_appreciation_primary_factor=DROP))
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.assertIn("speculative_appreciation_primary_factor", self.missing(record))
+
+
+class ProductionPurposeTests(EligCase):
+    def test_total_agricultural(self):
+        rule = "ELIG-TOTAL-AGRICULTURAL"
+        short = dict(full_time_farmer=False, includes_nonagricultural_credit=True,
+                     total_credit_primarily_agricultural=False, preferred_part_time_farmer=False)
+        self.check(rule, FAIL, farmer(**short))
+        for name, value in (("full_time_farmer", True), ("includes_nonagricultural_credit", False),
+                            ("total_credit_primarily_agricultural", True), ("preferred_part_time_farmer", True)):
+            with self.subTest(met=name):
+                self.check(rule, SAT, farmer(**{**short, name: value}))
+            with self.subTest(unrecorded=name):
+                self.check(rule, UNKNOWN, farmer(**{**short, name: DROP}))
+
+    def test_nonfarm_purpose(self):
+        rule = "ELIG-NONFARM-PURPOSE"
+        other = dict(business_essentially_other_than_farming=True, includes_nonagricultural_credit=True)
+        self.check(rule, SAT, farmer())
+        self.check(rule, SAT, farmer(**{**other, "includes_nonagricultural_credit": False}))
+        self.check(rule, FAIL, farmer(**other))
+        self.check(rule, FAIL, farmer(preferred_part_time_farmer=True, **other))
+        self.check(rule, UNKNOWN, farmer(**{**other, "business_essentially_other_than_farming": DROP}))
+        self.check(rule, UNKNOWN, farmer(**{**other, "includes_nonagricultural_credit": DROP}))
+
+
+class ProcessingEligibilityTests(EligCase):
+    rule = "ELIG-PM-ELIGIBILITY"
+
+    def path(self, number, value):
+        record = self.check(self.rule, SAT, value)
+        self.assertEqual(record["elig_evaluation"]["processing_marketing_paths_met"], [number])
+
+    def test_path_one(self):
+        self.path(1, farmer(eligibility_basis="processing_marketing", pm_relied_path=1,
+                            borrower_regularly_produces_throughput=True))
+
+    def test_path_two(self):
+        self.path(2, processing(eligible_owner_percent=50.01))
+
+    def test_path_three(self):
+        for control in ("eligible_owners_have_majority_voting_control",
+                        "eligible_owners_are_majority_of_controlling_persons"):
+            self.path(3, processing(eligible_owner_percent=10, **{control: True}))
+
+    def test_path_four(self):
+        self.path(4, processing(eligible_owner_percent=25, eligible_owner_regular_throughput_percent=20,
+                                eligible_owners_have_management_representation=True,
+                                eligible_owners_have_majority_voting_control=False,
+                                eligible_owners_are_majority_of_controlling_persons=False))
+
+    def test_path_five(self):
+        self.path(5, extension())
+        self.path(5, extension(eligible_borrower_percent_of_entity_throughput=19,
+                               percent_of_eligible_borrower_output_received=50))
+
+    def test_not_satisfied(self):
+        record = self.check(self.rule, FAIL, extension(eligible_borrower_percent_of_entity_throughput=19.9,
+                                                       percent_of_eligible_borrower_output_received=49.9,
+                                                       **NOT_A_PRODUCER))
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_unable_to_determine(self):
+        record = self.check(self.rule, UNKNOWN, processing(eligible_owner_percent=DROP))
+        self.assertIn("eligible_owner_percent", self.missing(record))
+
+    def test_a_date_with_no_pack_value(self):
+        record = self.check(self.rule, UNKNOWN, processing(transaction_date="2000-01-01"))
+        self.assertIn("transaction_date", self.missing(record))
+        self.assertIsNone(record["threshold_record"])
+
+
+class ProcessingFileTests(EligCase):
+    def records(self):
+        return (("ELIG-PM-DOCUMENTATION", "eligibility_documentation_in_file", "eligibility_documentation_date"),
+                ("ELIG-PM-INTENT", "maintenance_plan_in_file", "maintenance_plan_date"))
+
+    def test_the_documentation_and_the_plan(self):
+        for rule, flag, date in self.records():
+            with self.subTest(rule=rule):
+                self.check(rule, SAT, processing(**{date: "2026-06-01"}))
+                self.check(rule, SAT, processing(loan_closed=False, closing_date=DROP, **{date: DROP}))
+                self.check(rule, FAIL, processing(**{flag: False}))
+                self.check(rule, FAIL, processing(**{date: "2026-06-02"}))
+                self.check(rule, UNKNOWN, processing(pm_relied_path=DROP))
+                self.check(rule, UNKNOWN, processing(**{flag: DROP, date: DROP}))
+                self.check(rule, UNKNOWN, processing(**{date: DROP}))
+                self.check(rule, UNKNOWN, processing(closing_date=DROP))
+                self.check(rule, UNKNOWN, processing(loan_closed=DROP, closing_date=DROP))
+                self.check(rule, UNKNOWN, processing(loan_closed=False))
+
+    def test_path_one_removes_the_duty_only_when_it_is_met(self):
+        for rule, _, _ in self.records():
+            with self.subTest(rule=rule):
+                met = dict(pm_relied_path=1, borrower_regularly_produces_throughput=True, owns_agricultural_land=True)
+                self.check(rule, NA, processing(**met))
+                self.check(rule, UNKNOWN, processing(pm_relied_path=1))
+                self.check(rule, UNKNOWN, processing(**{**met, "borrower_regularly_produces_throughput": False}))
+
+    def test_integration(self):
+        rule = "ELIG-PM-INTEGRATION"
+        factor = "integration_considered_shared_resources"
+        self.check(rule, SAT, extension())
+        self.check(rule, FAIL, extension(**{factor: False}))
+        self.check(rule, UNKNOWN, extension(**{factor: DROP}))
+        self.check(rule, UNKNOWN, extension(pm_relied_path=DROP))
+        self.check(rule, NA, processing())
+
+
+class ServiceTests(EligCase):
+    def test_borrower(self):
+        rule = "ELIG-SERVICE-BORROWER"
+        self.check(rule, SAT, service())
+        self.check(rule, FAIL, service(services_directly_related_to_agricultural_production=False))
+        self.check(rule, UNKNOWN, service(furnishes_services_to_farmers=DROP))
+
+    def test_purpose(self):
+        rule = "ELIG-SERVICE-PURPOSE"
+        other = "other_farm_related_business"
+        self.check(rule, SAT, service(farm_service_income_percent=DROP))
+        self.check(rule, SAT, service(service_financed_activity=other, farm_service_income_percent=50.1))
+        self.check(rule, FAIL, service(service_financed_activity=other, farm_service_income_percent=50))
+        self.check(rule, FAIL, service(service_financed_activity="not_farm_related"))
+        self.check(rule, UNKNOWN, service(service_financed_activity=DROP))
+        self.check(rule, UNKNOWN, service(service_financed_activity=other, farm_service_income_percent=DROP))
+
+    def test_limit(self):
+        rule = "ELIG-SERVICE-LIMIT"
+        under = "lender_operates_under_section_1_7a"
+        self.check(rule, SAT, service())
+        self.check(rule, SAT, service(**{under: DROP}))
+        self.check(rule, FAIL, service(loan_proceeds_uses=["equipment", "other"]))
+        self.check(rule, UNKNOWN, service(loan_proceeds_uses=["other"], **{under: DROP}))
+        self.check(rule, UNKNOWN, service(loan_proceeds_uses=DROP))
+        self.check(rule, NA, service(**{under: False}))
+
+
+class RuralHomeTests(EligCase):
+    def test_homeowner(self):
+        rule = "ELIG-RURAL-HOMEOWNER"
+        self.check(rule, SAT, rural())
+        self.check(rule, FAIL, rural(borrower_type="legal_entity"))
+        self.check(rule, FAIL, rural(resides_in_rural_area=False))
+        self.check(rule, FAIL, rural(owns_agricultural_land=True))
+        self.check(rule, UNKNOWN, rural(owns_agricultural_land=DROP))
+        self.check(rule, UNKNOWN, rural(resides_in_rural_area=DROP))
+
+    def test_area(self):
+        rule = "ELIG-RURAL-AREA"
+        self.check(rule, SAT, rural())
+        self.check(rule, SAT, rural(home_setting="open_country", town_population=DROP))
+        self.check(rule, FAIL, rural(town_population=2501))
+        self.check(rule, FAIL, rural(home_setting="other"))
+        self.check(rule, FAIL, rural(home_in_state_or_puerto_rico=False))
+        self.check(rule, UNKNOWN, rural(home_setting=DROP))
+        self.check(rule, UNKNOWN, rural(town_population=DROP))
+        self.check(rule, UNKNOWN, rural(home_in_state_or_puerto_rico=DROP))
+
+    def test_dwelling(self):
+        rule = "ELIG-RURAL-DWELLING"
+        self.check(rule, SAT, rural())
+        self.check(rule, FAIL, rural(borrower_will_own_home=False))
+        self.check(rule, UNKNOWN, rural(dwelling_single_family=DROP))
+
+    def test_price(self):
+        rule = "ELIG-RURAL-PRICE"
+        self.check(rule, SAT, rural())
+        record = self.check(rule, REVIEW, rural(price_determination_basis="section_8_0_criteria"))
+        self.assertEqual((record["determination_status"], record["compliance_result"]),
+                         ("Review Required", "Potential Issue"))
+        self.check(rule, REVIEW, rural(home_value=250001, lender_determined_moderately_priced=True))
+        self.check(rule, FAIL, rural(home_value=250001))
+        self.check(rule, FAIL, rural(home_value=250001, lender_determined_moderately_priced=False))
+        self.check(rule, FAIL, rural(price_determination_basis="none"))
+        self.check(rule, FAIL, rural(price_data_source_credible_independent_recognized=False))
+        for name in ("price_determination_basis", "home_value", "housing_data_75th_percentile_value",
+                     "price_data_source_credible_independent_recognized"):
+            with self.subTest(unrecorded=name):
+                self.check(rule, UNKNOWN, rural(**{name: DROP}))
+
+    def test_purpose(self):
+        rule = "ELIG-RURAL-PURPOSE"
+        self.check(rule, SAT, rural(rural_loan_purpose="refinance_rural_home_debt"))
+        self.check(rule, FAIL, rural(rural_loan_purpose="other"))
+        self.check(rule, UNKNOWN, rural(rural_loan_purpose=DROP))
+
+    def test_one_home(self):
+        rule = "ELIG-RURAL-ONE-HOME"
+        self.check(rule, SAT, rural())
+        self.check(rule, FAIL, rural(rural_homes_with_system_loan_after_loan=2))
+        self.check(rule, UNKNOWN, rural(rural_homes_with_system_loan_after_loan=DROP))
+
+
+class RecordTests(unittest.TestCase):
+    def test_the_adapter_reads_elig_case(self):
+        self.assertEqual(tool_arguments({"elig_case": farmer()})[0], {"case": farmer()})
+        self.assertIsNone(tool_arguments({})[0])
+        self.assertEqual(unavailable("no case", {})["compliance_result"], "Unable To Determine")
+
+
+EligContractTests = contract_tests(
+    "elig", evaluate_elig, validate_elig_rule_pack, validate_elig_decision_record, elig_server, farmer,
+    ("more than 50 percent", "at least 25 percent", "20 percent or more", "At least 20 percent", "At least 50 percent",
+     "not more than 2,500 persons"))
+
+
+if __name__ == "__main__":
+    unittest.main()

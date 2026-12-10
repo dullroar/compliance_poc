@@ -1,6 +1,6 @@
 ---
 id: d-elig-evaluator
-status: pending
+status: done
 depends_on: [d-elig-spec, c06-skip-not-applicable]
 touches:
   - compliance_mcp/elig/*
@@ -9,9 +9,9 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py elig --no-catalog && python3 -m unittest tests.test_elig_evaluator
 requirements: [R2, R3, R6]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T06:56:32Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Build the deterministic evaluator of Eligibility of the borrower and scope of financing (elig)
@@ -48,6 +48,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- 2026-12-09: `python3 scripts/trace_spec.py elig --no-catalog && python3 -m unittest tests.test_elig_evaluator`: exit 0, 22 requirements traced, 40 tests OK.
+- 2026-12-09: `python3 scripts/check_context.py`: exit 0.
+- 2026-12-09: `python3 -m unittest discover -s tests` (not part of the gate): 1073 tests, 9 failures, 53 errors, 8 skipped. The failures that were read come from regimes that the shared lists or the template catalog do not have yet (`atr`, `brr`, `cev`, `elig`). Steps `d-elig-agent` (catalog) and `d90-register` (shared lists) own that work.
 
 ## Resume notes
 
