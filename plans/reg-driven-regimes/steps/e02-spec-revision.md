@@ -1,6 +1,6 @@
 ---
 id: e02-spec-revision
-status: pending
+status: done
 depends_on: [r01-skip-in-model-mode]
 touches:
   - specs/regimes/*
@@ -11,9 +11,9 @@ touches:
 lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group all && ! grep -rl '^Status: open' specs/regimes/issues/ && python3 plans/reg-driven-regimes/tools/plan_tool.py check-install && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R1, R2, R10]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T18:15:19Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Revise the regime specifications to what was decided, and close the issue files
