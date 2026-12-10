@@ -8,11 +8,11 @@
 #              a model that still does not call it is covered by the harness. seeded: the harness makes the call and
 #              puts it in the conversation as the agent's own first step (native tool-call format); preferred for a
 #              remote narrator because code obtains the canonical decision before sending it, and right for small local models.
-#   skip_model_when_not_applicable  runner option, default true; it works only with tool_mode: seeded. When the evaluator
-#              gives a determined Not Applicable with no missing fact, validation error or open rule outcome, no model is
-#              called: code writes the narrative and the result says narrative_source deterministic_not_applicable. With
-#              tool_mode: model (the default) the model makes the tool call, so each agent calls its model as before. An
-#              agent entry cannot set this option; to keep an agent calling its model, use tool_mode: model.
+#   skip_model_when_not_applicable  runner option, default true; it works in each tool_mode. When the evaluator gives a
+#              determined Not Applicable with no missing fact, validation error or open rule outcome, no model is called:
+#              code writes the narrative and the result says narrative_source deterministic_not_applicable. In tool_mode:
+#              model, code runs the evaluator before the first model request; for any other result the model makes its own
+#              tool call. An agent entry cannot set this option.
 #   include_regulations  false (default): the model reads the regulation text in the `authorities` of the decision record.
 #              true: the full pinned text of the rule pack is also added to the system prompt, for a comparison run.
 #   templates  model | code (default model). Every failing check gets a loan-officer sheet (always written by code) and one examiner

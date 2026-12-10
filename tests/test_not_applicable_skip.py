@@ -1,4 +1,4 @@
-"""R8: code answers for a regime that does not apply, with no model call (tool_mode "seeded")."""
+"""R8: code answers for a regime that does not apply, with no model call, in each tool mode."""
 import json
 import unittest
 from unittest import mock
@@ -84,10 +84,10 @@ class NotApplicableSkipTests(unittest.TestCase):
         self.assertEqual(backend.calls, 1)
         self.assertEqual(result["parsed"]["narrative_source"], "model")
 
-    def test_the_tool_mode_model_calls_the_model(self):
-        result, backend = run(loan(consumer_purpose=False), tool_mode="model")
-        self.assertEqual(backend.calls, 1)
-        self.assertEqual(result["parsed"]["narrative_source"], "model")
+    def test_in_the_tool_mode_model_a_record_that_applies_calls_the_model(self):
+        result, backend = run(loan(), tool_mode="model")
+        self.assertGreater(backend.calls, 0)
+        self.assertEqual(result["tool_calls"], [{"name": "trid_evaluate", "by": "model"}])
 
     def test_a_record_that_applies_calls_the_model(self):
         self.assertEqual(run(loan())[1].calls, 1)
@@ -110,6 +110,35 @@ class NotApplicableSkipTests(unittest.TestCase):
                 result, backend = with_record(**changes)
                 self.assertGreater(backend.calls, 0)
                 self.assertNotEqual(result["parsed"]["narrative_source"], "deterministic_not_applicable")
+
+    def test_in_the_tool_mode_model_code_answers_with_no_backend_request(self):
+        for templates in ("model", "code"):
+            with self.subTest(templates=templates):
+                result, backend = run(loan(consumer_purpose=False), tool_mode="model", templates=templates)
+                self.assertEqual(backend.calls, 0)
+                self.assertEqual(result["parsed"]["narrative_source"], "deterministic_not_applicable")
+                self.assertEqual(result["tool_calls"], [{"name": "trid_evaluate", "by": "code"}])
+                self.assertEqual((result["tool_mode"], result["raw_text"], result["authorities_given"], result["regulations_given"]),
+                                 ("model", "", [], []))
+
+    def test_in_the_tool_mode_model_a_missing_fact_calls_the_model(self):
+        value = loan()
+        del value["trid_case"]["consumer_purpose"]
+        result, backend = run(value, tool_mode="model")
+        self.assertGreater(backend.calls, 0)
+        self.assertEqual(result["tool_calls"], [{"name": "trid_evaluate", "by": "model"}])
+
+    def test_in_the_tool_mode_model_an_open_judgment_calls_the_model(self):
+        record = evaluate_trid(case(consumer_purpose=False))
+        record["rule_results"] = [{"rule_id": "TRID-SCOPE", "outcome": "review_required", "basis": "regulatory", "message": "m"}]
+
+        async def tool(target, name, arguments):
+            return dict(record)
+
+        with mock.patch("agents.runner.call_tool", tool):
+            result, backend = run(loan(consumer_purpose=False), tool_mode="model")
+        self.assertGreater(backend.calls, 0)
+        self.assertEqual(result["tool_calls"], [{"name": "trid_evaluate", "by": "model"}])
 
     def test_the_result_of_a_skipped_agent_passes_the_checks_of_the_auditor_input(self):
         result, _ = run(loan(consumer_purpose=False))

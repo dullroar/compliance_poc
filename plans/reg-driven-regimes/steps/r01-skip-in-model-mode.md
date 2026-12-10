@@ -1,6 +1,6 @@
 ---
 id: r01-skip-in-model-mode
-status: pending
+status: done
 depends_on: [e01-graph]
 touches:
   - agents/runner.py
@@ -22,9 +22,9 @@ touches:
 lane: none
 gate: python3 -m unittest tests.test_not_applicable_skip tests.test_all_regimes_batch && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R8]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T16:31:25Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Let code answer for a regime that does not apply in the default tool mode too
@@ -58,6 +58,8 @@ Step `c06-skip-not-applicable` built the skip for `tool_mode: seeded` only (`ski
 
 The driver records the evidence when the gate passes.
 
+2026-12-10. Local run of the `gate` command: `python3 -m unittest tests.test_not_applicable_skip tests.test_all_regimes_batch && python3 plans/reg-driven-regimes/tools/plan_tool.py suite`. Exit 0. First part: 21 tests, OK. Suite: 1419 tests, OK, 8 skipped. The suite takes about 26 minutes.
+
 ## Orchestrator decisions (2026-12-10, after attempt 2)
 
 1. `tests/test_not_applicable_skip.py` is not a protected check. The protected checks are only the files that `goal.md` names. The words "do not weaken a test" in step 3 apply to tests that agree with R8. The test `test_the_tool_mode_model_calls_the_model` asserts the opposite of R8, so replace it. Keep its name out. Keep the new test `test_in_the_tool_mode_model_code_answers_with_no_backend_request`. If no other test shows that model mode still calls the model for a regime that applies, add one.
@@ -69,4 +71,22 @@ The driver records the evidence when the gate passes.
 
 ## Resume notes
 
-(none)
+2026-12-10. The task is built and the orchestrator decisions are applied. No work remains in this step.
+
+Built:
+
+- `agents/runner.py`: in `tool_mode: model`, code runs the evaluator before the first model request. A closed "does not apply" gives the code-written result. The call is listed as by `code`. For any other result, the model path does not change.
+- New tests in `tests/test_not_applicable_skip.py` and `tests/test_all_regimes_batch.py`.
+- Repaired: `tests/test_agent_runner.py` (HPML, FZD, MLA and ESIGN do not apply to the sample loan) and `tests/test_floor_bar.py` (the overlap test uses YBS, because some HVCRE runs are now answered by code).
+
+Changed after the decisions:
+
+- `tests/test_not_applicable_skip.py`: the test that expected a model call for a regime that does not apply is replaced. The new test shows that model mode calls the model for a regime that applies.
+- `tests/test_a2a.py`: the role `hpml` expects an empty `raw_text` and `deterministic_not_applicable`.
+- `agents.yaml`: the comment is correct now. It also no longer says that `tool_mode: model` keeps an agent calling its model.
+- `tests/test_floor_bar.py`: the overlap test failed in the full suite (peak 2, not 3), also when it ran alone. Code now runs the evaluator before each model call, so a sleep of 10 ms did not make the calls overlap. Each fake call now waits, for 2 seconds at most, until the expected number of calls are in flight. The assertion did not change.
+
+Found, not in the scope of this step:
+
+- `README.md` still says that the skip works only with `tool_mode: seeded`. Step `e04-documents` corrects it.
+- `benchmarks/floor_bar.py` does not count `deterministic_not_applicable` as a good source. A sweep run of a regime that does not apply now fails the bar in model mode too. Before this step it did so in seeded mode only.
