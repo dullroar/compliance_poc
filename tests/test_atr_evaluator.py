@@ -1,12 +1,15 @@
 """Tests of the ATR evaluator: each requirement of specs/regimes/atr.md, each outcome."""
 import copy
+import json
 import unittest
+from pathlib import Path
 
 from compliance_mcp.atr import evaluate_atr, validate_atr_decision_record, validate_atr_rule_pack
 from compliance_mcp.atr.server import server
 from evaluator_contract import contract_tests, outcomes
 
 DROP = object()
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "regimes" / "atr.json"
 
 
 def good_case():
@@ -96,6 +99,26 @@ ATRContractTests = contract_tests(
     "atr", evaluate_atr, validate_atr_rule_pack, validate_atr_decision_record, server, good_case,
     ["a reasonable and good faith determination at or before consummation", "the loan term does not exceed 30 years",
      "$110,260", "$66,156", "$100,000", "$12,500"])
+
+
+class FixtureTests(unittest.TestCase):
+    """The sample cases of the agent (tests/fixtures/regimes/atr.json)."""
+
+    def setUp(self):
+        self.cases = json.loads(FIXTURE.read_text(encoding="utf-8"))
+
+    def test_the_failing_case_is_not_compliant_and_each_duty_fails(self):
+        record = evaluate_atr(self.cases["fails"])
+        validate_atr_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        duties = {rule_id: outcome for rule_id, outcome in outcomes(record).items() if not rule_id.startswith("ATR-APPLIES-")}
+        self.assertEqual(len(duties), 21)
+        self.assertEqual(set(duties.values()), {"not_satisfied"})
+
+    def test_the_agricultural_loan_is_not_applicable(self):
+        record = evaluate_atr(self.cases["not_applicable"])
+        validate_atr_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
 
 
 class ClassificationTests(_Base):

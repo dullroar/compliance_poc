@@ -47,6 +47,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/trace_spec.py atr && python3 -m builders.build verify-prompts --domain atr && python3 -m unittest tests.test_atr_evaluator`: exit 0. 25 requirements traced, the prompt check is ok, 39 tests ran.
+
 ## Resume notes
 
 (none)
