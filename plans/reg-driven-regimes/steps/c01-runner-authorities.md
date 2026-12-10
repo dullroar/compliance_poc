@@ -1,6 +1,6 @@
 ---
 id: c01-runner-authorities
-status: pending
+status: done
 depends_on: [b90-existing-join]
 touches:
   - tests/test_openai_live_parity.py
@@ -35,9 +35,9 @@ touches:
 lane: none
 gate: python3 -m unittest tests.test_record_authorities_runtime && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R4]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T03:32:49Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Make the narrators use the authorities of the record and no other regulation text
