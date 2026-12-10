@@ -1,0 +1,468 @@
+"""Deterministic evaluator of consumer consent to electronic records (15 U.S.C. 7001, E-SIGN Act).
+
+It follows the regime specification `specs/regimes/esign.md`. Each rule ID is a requirement ID of that file.
+It reads recorded facts only. It does not read documents.
+A fact that is not recorded is never compliance.
+"""
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from compliance_common.decision import base_record, finalize, rule
+from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
+
+EVALUATOR_VERSION = "0.1.0"
+PACK_DIR = Path(__file__).resolve().parent / "pack"
+_ORAL = ("oral_communication", "oral_recording")
+_CHANGE_IDS = ("ESIGN-CHANGE-REQUIREMENTS-STATEMENT", "ESIGN-CHANGE-WITHDRAWAL-TERMS", "ESIGN-CHANGE-NEW-DEMONSTRATION")
+
+
+def _pack() -> Pack:
+    return load_pack("esign", PACK_DIR, ("thresholds", "authorities"))
+
+
+def validate_esign_rule_pack() -> None:
+    _pack()
+
+
+def validate_esign_decision_record(record: dict[str, Any]) -> None:
+    validate_instance(record, _pack().decision_schema, "ESIGN decision record")
+
+
+def _d(source: dict[str, Any], key: str) -> date | None:
+    value = source.get(key)
+    return as_date(value, key) if value else None
+
+
+class _Run:
+    """The state of one evaluation."""
+
+    def __init__(self, case: dict[str, Any], record: dict[str, Any], limits: dict[str, Any] | None):
+        self.case, self.record, self.limits = case, record, limits
+        self.consent = case.get("consent") or {}
+        self.statement = case.get("statement") or {}
+
+    def missing(self, field: str) -> None:
+        entry = {"field": field, "reason": "needed by this rule and not recorded"}
+        if entry not in self.record["missing_facts"]:
+            self.record["missing_facts"].append(entry)
+
+    def add(self, rule_id: str, outcome: str, message: str, unknown: list[str] | tuple[str, ...] = ()) -> str:
+        if outcome == "unable_to_determine":
+            for field in unknown:
+                self.missing(field)
+        self.record["rule_results"].append(rule(rule_id, outcome, "regulatory", message))
+        return outcome
+
+    def verdict(self, rule_id: str, message: str, failed: bool, unknown: list[str], review: bool = False) -> str:
+        """A recorded failure wins, then an unrecorded fact, then a point that a reviewer judges."""
+        if failed:
+            outcome = "not_satisfied"
+        elif unknown:
+            outcome = "unable_to_determine"
+        else:
+            outcome = "review_required" if review else "satisfied"
+        return self.add(rule_id, outcome, message, unknown)
+
+    def records(self) -> list[tuple[int, dict[str, Any], bool]]:
+        """The electronic records that can be a required record: (index, record, recorded as required)."""
+        return [(i, r, r.get("required_record") is True)
+                for i, r in enumerate(self.case.get("electronic_records") or [])
+                if r.get("required_record") is not False]
+
+    def only_electronic(self) -> list[tuple[int, dict[str, Any], bool]]:
+        """The records that can be a required record given only electronically: (index, record, recorded as both)."""
+        return [(i, r, sure and r.get("electronic_only") is True)
+                for i, r, sure in self.records() if r.get("electronic_only") is not False]
+
+    def first_only_electronic(self) -> date | None:
+        dates = [_d(r, "date") for _, r, sure in self.only_electronic() if sure and r.get("date")]
+        return min(dates) if dates else None
+
+
+def _unclear_record(index: int, record: dict[str, Any], names: tuple[str, ...]) -> list[str]:
+    return [f"electronic_records.{index}.{n}" for n in names if record.get(n) is None]
+
+
+def _coverage(run: _Run) -> str:
+    case = run.case
+    message = "The consumer consent rules apply when a required record is given to a consumer as an electronic record."
+    facts = ("recipient_is_consumer", "writing_required", "electronic_record_used")
+    removed = any(case.get(n) is False for n in facts) or case.get("in_interstate_commerce") is False
+    prior = case.get("prior_consent") or {}
+    prior_date = _d(prior, "date")
+    if run.limits is not None and prior_date and prior.get("permitted_by_law") is True:
+        removed = removed or prior_date < as_date(run.limits["prior_consent_before"], "prior_consent_before")
+    unknown = [n for n in facts if case.get(n) is None]
+    outcome = "does_not_apply" if removed else ("unable_to_determine" if unknown else "applies")
+    return run.add("ESIGN-COVERAGE", outcome, message, unknown)
+
+
+def _consent_affirmative(run: _Run) -> None:
+    consent = run.consent
+    message = "The consumer consents affirmatively before the lender uses the electronic record (15 U.S.C. 7001(c)(1)(A))."
+    given, affirmative = consent.get("given"), consent.get("affirmative")
+    when = _d(consent, "date")
+    unknown = [f"consent.{n}" for n, v in (("given", given), ("affirmative", affirmative), ("date", when)) if v is None]
+    failed = given is False or affirmative is False
+    candidates = run.only_electronic()
+    if not candidates:
+        unknown.append("electronic_records")
+    for index, item, sure in candidates:
+        sent = _d(item, "date")
+        if sent and when and when <= sent:
+            continue
+        if sent and when and sure:
+            failed = True
+        else:
+            unknown += _unclear_record(index, item, ("date", "required_record", "electronic_only"))
+    run.verdict("ESIGN-CONSENT-AFFIRMATIVE", message, failed, unknown)
+
+
+def _consent_not_withdrawn(run: _Run) -> None:
+    withdrawal = run.case.get("withdrawal") or {}
+    message = "The lender stops electronic delivery after a withdrawal of consent (15 U.S.C. 7001(c)(4))."
+    elected = withdrawal.get("elected_after_change_failure") is True
+    withdrew = True if elected else withdrawal.get("withdrew")
+    if withdrew is False:
+        run.add("ESIGN-CONSENT-NOT-WITHDRAWN", "satisfied", message)
+        return
+    if withdrew is None:
+        run.add("ESIGN-CONSENT-NOT-WITHDRAWN", "unable_to_determine", message, ["withdrawal.withdrew"])
+        return
+    received, effective = _d(withdrawal, "received_date"), _d(withdrawal, "effective_date")
+    unknown = [] if received else ["withdrawal.received_date"]
+    if run.case.get("electronic_records") is None:
+        unknown.append("electronic_records")
+    failed = review = False
+    for index, item, sure in run.only_electronic():
+        sent = _d(item, "date")
+        # A record of the same day counts as a later record: the order in one day is not recorded.
+        if sent and received and sent < received and not (effective and sent >= effective):
+            continue
+        if sure and sent and effective and sent >= effective:
+            failed = True
+        elif sure and sent and received:
+            review = True
+        else:
+            unknown += _unclear_record(index, item, ("date", "required_record", "electronic_only"))
+    run.verdict("ESIGN-CONSENT-NOT-WITHDRAWN", message, failed, unknown, review)
+
+
+def _order(statement: dict[str, Any], consent: dict[str, Any], prefix: str) -> tuple[bool | None, list[str]]:
+    """(True when the statement was before the consent, False when after, None when not recorded; the missing facts)."""
+    if consent.get("given") is False:
+        return None, ["consent.date"]  # With no consent, there is no order of the two events.
+    recorded = statement.get("given_before_consent")
+    shown, agreed = _d(statement, "date"), _d(consent, "date")
+    by_date: bool | None = None
+    if shown and agreed:
+        if shown != agreed:
+            by_date = shown < agreed
+        elif statement.get("time") and consent.get("time") and statement["time"] != consent["time"]:
+            by_date = statement["time"] < consent["time"]
+    if recorded is False or by_date is False:
+        return False, []
+    if recorded is True or by_date is True:
+        return True, []
+    missing = [name for name, value in ((f"{prefix}.date", shown), ("consent.date", agreed)) if value is None]
+    return None, missing or [f"{prefix}.given_before_consent"]
+
+
+def _statement_rule(run: _Run, rule_id: str, message: str, failed: bool, unknown: list[str]) -> None:
+    """A rule on the statement before consent. No statement fails it; an unrecorded statement does not meet it."""
+    provided = run.statement.get("provided")
+    if provided is False:
+        run.add(rule_id, "not_satisfied", message)
+        return
+    run.verdict(rule_id, message, failed, ([] if provided else ["statement.provided"]) + unknown)
+
+
+def _flag(run: _Run, rule_id: str, name: str, message: str) -> None:
+    value = run.statement.get(name)
+    _statement_rule(run, rule_id, message, value is False, [] if value is not None else [f"statement.{name}"])
+
+
+def _statement_timing(run: _Run) -> None:
+    before, unknown = _order(run.statement, run.consent, "statement")
+    _statement_rule(run, "ESIGN-STATEMENT-TIMING", "The consumer gets the statement before consent (15 U.S.C. 7001(c)(1)(B)).",
+                    before is False, unknown)
+
+
+def _withdrawal_right(run: _Run) -> None:
+    terms = run.case.get("withdrawal_terms")
+    right, stated = run.statement.get("states_withdrawal_right"), run.statement.get("withdrawal_terms_stated")
+    unknown = [] if right is not None else ["statement.states_withdrawal_right"]
+    failed = right is False
+    if terms is None:
+        unknown.append("withdrawal_terms")
+    elif terms:
+        if stated is None:
+            unknown.append("statement.withdrawal_terms_stated")
+        else:
+            failed = failed or not {t["id"] for t in terms} <= set(stated)
+    _statement_rule(run, "ESIGN-STATEMENT-WITHDRAWAL-RIGHT",
+                    "The statement gives the right to withdraw consent, with each condition, consequence and fee.",
+                    failed, unknown)
+
+
+def _consent_scope(run: _Run) -> None:
+    scope, identified = run.statement.get("consent_scope"), run.statement.get("categories_identified")
+    unknown = [] if scope is not None else ["statement.consent_scope"]
+    if scope == "identified_categories" and identified is None:
+        unknown.append("statement.categories_identified")
+    failed = scope == "not_stated" or (scope == "identified_categories" and identified is False)
+    _statement_rule(run, "ESIGN-STATEMENT-CONSENT-SCOPE",
+                    "The statement says whether the consent is for one transaction or for identified categories of records.",
+                    failed, unknown)
+
+
+def _hardware_statement(run: _Run) -> None:
+    statement = run.case.get("hardware_statement") or {}
+    message = "The consumer gets the hardware and software requirements before consent (15 U.S.C. 7001(c)(1)(C)(i))."
+    provided = statement.get("provided")
+    if provided is False or run.statement.get("provided") is False:
+        run.add("ESIGN-HARDWARE-SOFTWARE-STATEMENT", "not_satisfied", message)
+        return
+    before, unknown = _order(statement, run.consent, "hardware_statement")
+    if provided is None:
+        unknown.append("hardware_statement.provided")
+    names = ("states_access_requirements", "states_retention_requirements")
+    unknown += [f"hardware_statement.{n}" for n in names if statement.get(n) is None]
+    failed = before is False or any(statement.get(n) is False for n in names)
+    run.verdict("ESIGN-HARDWARE-SOFTWARE-STATEMENT", message, failed, unknown)
+
+
+def _access_demonstration(run: _Run) -> None:
+    consent = run.consent
+    message = "The consumer consents or confirms electronically in a manner that reasonably shows access (15 U.S.C. 7001(c)(1)(C)(ii))."
+    manner, confirmed = consent.get("manner"), consent.get("electronic_confirmation")
+    if consent.get("shows_access") is False or (manner in ("paper", "oral") and confirmed is False):
+        run.add("ESIGN-ACCESS-DEMONSTRATION", "not_satisfied", message)
+        return
+    unknown = [] if consent.get("given") else ["consent.given"]
+    review = False
+    if manner is None:
+        unknown.append("consent.manner")
+    elif manner != "electronic":
+        if confirmed is None:
+            unknown.append("consent.electronic_confirmation")
+        else:
+            # A confirmation after the first record that was only electronic is for a reviewer.
+            confirmation, first = _d(consent, "confirmation_date"), run.first_only_electronic()
+            if confirmation is None:
+                unknown.append("consent.confirmation_date")
+            elif first and confirmation > first:
+                review = True
+    used = consent.get("form_used")
+    if used is None:
+        unknown.append("consent.form_used")
+    records = run.records()
+    if not records:
+        unknown.append("electronic_records")
+    for index, item, _ in records:
+        form = item.get("electronic_form")
+        if form is None:
+            unknown.append(f"electronic_records.{index}.electronic_form")
+        elif used is not None and form != used:
+            review = True
+    run.verdict("ESIGN-ACCESS-DEMONSTRATION", message, False, unknown, review)
+
+
+def _next_record(run: _Run, change_date: date | None) -> tuple[date | None, list[str]]:
+    """The date of the next electronic record on or after the change, and the facts that can hide an earlier one."""
+    unknown = [] if change_date else ["change.date"]
+    if run.case.get("electronic_records") is None:
+        unknown.append("electronic_records")
+    dates = []
+    for index, item, _ in run.records():
+        sent = _d(item, "date")
+        if sent is None:
+            unknown.append(f"electronic_records.{index}.date")
+        elif change_date and sent >= change_date:
+            dates.append(sent)
+    return (min(dates) if dates else None), unknown
+
+
+def _change_statement(run: _Run, change: dict[str, Any]) -> None:
+    statement = change.get("revised_statement") or {}
+    message = "After a change with a material risk, the lender gives the revised requirements (15 U.S.C. 7001(c)(1)(D)(i))."
+    provided = statement.get("provided")
+    if provided is False:
+        run.add(_CHANGE_IDS[0], "not_satisfied", message)
+        return
+    names = ("states_access_requirements", "states_retention_requirements")
+    sent = _d(statement, "date")
+    later, unknown = _next_record(run, _d(change, "date"))
+    unknown += [f"change.revised_statement.{n}" for n, v in (("provided", provided), ("date", sent)) if v is None]
+    unknown += [f"change.revised_statement.{n}" for n in names if statement.get(n) is None]
+    failed = any(statement.get(n) is False for n in names) or bool(sent and later and sent > later)
+    run.verdict(_CHANGE_IDS[0], message, failed, unknown)
+
+
+def _change_withdrawal_terms(run: _Run, change: dict[str, Any]) -> None:
+    statement = change.get("revised_statement") or {}
+    message = "The statement gives the right to withdraw with no fee and with no new condition or consequence."
+    applied = change.get("applied_withdrawal_terms")
+    provided, right = statement.get("provided"), statement.get("states_withdrawal_right")
+    unknown = [f"change.revised_statement.{n}" for n, v in (("provided", provided), ("states_withdrawal_right", right))
+               if v is None]
+    failed = provided is False or right is False
+    if applied is None:
+        unknown.append("change.applied_withdrawal_terms")
+    elif applied:
+        failed = failed or any(t["kind"] == "fee" for t in applied)
+        # A first statement that was not given disclosed nothing.
+        first = [] if run.statement.get("provided") is False else run.statement.get("withdrawal_terms_stated")
+        if first is None:
+            unknown.append("statement.withdrawal_terms_stated")
+        else:
+            failed = failed or not {t["id"] for t in applied} <= set(first)
+    run.verdict(_CHANGE_IDS[1], message, failed, unknown)
+
+
+def _change_demonstration(run: _Run, change: dict[str, Any]) -> None:
+    confirmation = change.get("new_confirmation") or {}
+    message = "After the change, the consumer consents or confirms again electronically (15 U.S.C. 7001(c)(1)(D)(ii))."
+    given, shows = confirmation.get("given_electronically"), confirmation.get("shows_access")
+    if given is False or shows is False:
+        run.add(_CHANGE_IDS[2], "not_satisfied", message)
+        return
+    sent = _d(confirmation, "date")
+    later, unknown = _next_record(run, _d(change, "date"))
+    unknown += [f"change.new_confirmation.{n}" for n, v in (("given_electronically", given), ("shows_access", shows),
+                                                             ("date", sent)) if v is None]
+    run.verdict(_CHANGE_IDS[2], message, bool(sent and later and sent > later), unknown)
+
+
+def _changes(run: _Run) -> None:
+    change = run.case.get("change") or {}
+    occurred = change.get("occurred")
+    if occurred is True:
+        _change_statement(run, change)
+        _change_withdrawal_terms(run, change)
+        _change_demonstration(run, change)
+        return
+    for rule_id in _CHANGE_IDS:
+        if occurred is False:
+            run.add(rule_id, "does_not_apply", "No change of the hardware or software requirements created a material risk.")
+        else:
+            run.add(rule_id, "unable_to_determine", "It is not recorded whether the requirements changed.",
+                    ["change.occurred"])
+
+
+def _receipt_acknowledgment(run: _Run) -> None:
+    receipt = run.case.get("receipt_acknowledgment") or {}
+    message = "The electronic method gives the verification or acknowledgment of receipt that an older law requires."
+    required, given = receipt.get("required_by_prior_law"), receipt.get("method_provided_it")
+    if required is False:
+        run.add("ESIGN-RECEIPT-ACKNOWLEDGMENT", "does_not_apply", "No record of the loan has such a requirement.")
+        return
+    unknown = [f"receipt_acknowledgment.{n}" for n, v in (("required_by_prior_law", required), ("method_provided_it", given))
+               if v is None]
+    run.verdict("ESIGN-RECEIPT-ACKNOWLEDGMENT", message, required is True and given is False, unknown)
+
+
+def _oral_communication(run: _Run) -> None:
+    message = "An oral communication or a recording of one is not an electronic record (15 U.S.C. 7001(c)(6))."
+    candidates = run.only_electronic()
+    unknown = [] if run.case.get("electronic_records") else ["electronic_records"]
+    failed = review = False
+    for index, item, sure in candidates:
+        form, permitted = item.get("form"), item.get("oral_permitted_by_other_law")
+        if form is None:
+            unknown.append(f"electronic_records.{index}.form")
+        elif form not in _ORAL:
+            continue
+        elif not sure:
+            unknown += _unclear_record(index, item, ("required_record", "electronic_only"))
+        elif permitted is None:
+            unknown.append(f"electronic_records.{index}.oral_permitted_by_other_law")
+        elif permitted:
+            review = True
+        else:
+            failed = True
+    run.verdict("ESIGN-ORAL-COMMUNICATION", message, failed, unknown, review)
+
+
+def _record_retainable(run: _Run) -> None:
+    message = "Each required electronic record can be kept and accurately reproduced (15 U.S.C. 7001(e))."
+    candidates = run.records()
+    unknown = [] if candidates else ["electronic_records"]
+    failed = False
+    for index, item, sure in candidates:
+        kept = item.get("retainable")
+        if kept is True:
+            continue
+        if kept is False and sure:
+            failed = True
+        else:
+            unknown += _unclear_record(index, item, ("retainable", "required_record"))
+    run.verdict("ESIGN-RECORD-RETAINABLE", message, failed, unknown)
+
+
+def _consumer_rules(run: _Run) -> None:
+    consented = run.consent.get("given") is not False
+    _consent_affirmative(run)
+    if consented:
+        _consent_not_withdrawn(run)
+    _statement_timing(run)
+    _flag(run, "ESIGN-STATEMENT-CONSPICUOUS", "clear_and_conspicuous", "The statement is clear and conspicuous.")
+    _flag(run, "ESIGN-STATEMENT-PAPER-OPTION", "states_paper_option",
+          "The statement tells of each right or option to get the record on paper or in nonelectronic form.")
+    _withdrawal_right(run)
+    _consent_scope(run)
+    _flag(run, "ESIGN-STATEMENT-WITHDRAWAL-PROCEDURE", "describes_withdrawal_procedure",
+          "The statement describes the procedure to withdraw consent.")
+    _flag(run, "ESIGN-STATEMENT-CONTACT-UPDATE", "describes_contact_update",
+          "The statement describes the procedure to update the electronic contact information.")
+    _flag(run, "ESIGN-STATEMENT-PAPER-COPY", "states_paper_copy_method",
+          "The statement says how to get a paper copy after consent.")
+    _flag(run, "ESIGN-STATEMENT-PAPER-COPY-FEE", "states_paper_copy_fee",
+          "The statement says whether a fee applies to a paper copy.")
+    _hardware_statement(run)
+    if consented:
+        _access_demonstration(run)
+        _changes(run)
+    _receipt_acknowledgment(run)
+    _oral_communication(run)
+    _record_retainable(run)
+
+
+def evaluate_esign(case: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate a canonical ESIGN case without network or model calls."""
+    if not isinstance(case, dict):
+        raise EvaluatorValidationError("ESIGN input must be an object")
+    pack = _pack()
+    validate_instance(case, pack.input_schema, "canonical ESIGN input")
+    review_date = as_date(case["review_date"], "review_date")
+    record = base_record("esign", EVALUATOR_VERSION, pack, case, review_date)
+    record["facts_used"].extend({"field": k, "value": v} for k, v in case.items() if k not in ("case_id", "evidence"))
+    limits = threshold_record(pack.files["thresholds"], review_date)
+    record["threshold_record"] = limits
+    run = _Run(case, record, limits)
+
+    coverage = _coverage(run)
+    if coverage != "does_not_apply":
+        _consumer_rules(run)
+
+    outcomes = {r["outcome"] for r in record["rule_results"]}
+    status = "Determined"
+    if coverage == "does_not_apply":
+        classification, result = "Not Covered", "Not Applicable"
+    elif coverage == "unable_to_determine":
+        classification, status, result = "Unable To Determine", "Unable To Determine", "Unable To Determine"
+    else:
+        classification = "Covered"
+        if "not_satisfied" in outcomes:
+            result = "Non-Compliant"
+        elif outcomes & {"unable_to_determine", "review_required"}:
+            result = "Potential Issue"
+            status = "Review Required" if "review_required" in outcomes else "Determined"
+        else:
+            result = "Compliant"
+    finalize(record, classification, status, result)
+    validate_instance(record, pack.decision_schema, "ESIGN decision record")
+    return record
