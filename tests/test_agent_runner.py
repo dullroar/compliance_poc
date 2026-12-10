@@ -377,7 +377,7 @@ class AllToolBackedAgentsTests(unittest.TestCase):
         expected = {
             "ybs": ("Young + Beginning + Small", "Compliant", "threshold_evaluation"),
             "hpml": ("Not HPML", "Not Applicable", "hpml_evaluation"),
-            "trid": ("TRID Covered", "Compliant", "trid_evaluation"),
+            "trid": ("Review Required", "Potential Issue", "trid_evaluation"),   # specs/regimes/issues/trid.md, "TRID sample loan"
             "hmda": ("Potentially Covered", "Potential Issue", "hmda_evaluation"),
             "ecoa": ("No Adverse Action", "Potential Issue", "ecoa_evaluation"),
             "vmi": ("VMI Collection Deficiency", "Non-Compliant", "vmi_evaluation"),
