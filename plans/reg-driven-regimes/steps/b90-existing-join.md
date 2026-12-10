@@ -1,6 +1,6 @@
 ---
 id: b90-existing-join
-status: pending
+status: done
 depends_on: [b-ybs-code, b-hvcre-code, b-hpml-code, b-trid-code, b-vmi-code, b-ecoa-code, b-fzd-code, b-hmda-code, b-auditor-code]
 touches:
   - tests/test_apor_intake.py
@@ -58,9 +58,9 @@ touches:
 lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group existing && python3 plans/reg-driven-regimes/tools/plan_tool.py suite --except test_fallbacks_are_reported_and_leave_no_successful_narrative_denominator_for_those_roles test_fallbacks_are_reported_and_not_counted_as_narratives
 requirements: [R2, R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T01:58:41Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Join the nine existing regimes: repair the shared tests and run the combined checks
