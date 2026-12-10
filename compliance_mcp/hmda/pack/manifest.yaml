@@ -1,5 +1,5 @@
 id: hmda
-version: 0.2.0
+version: 0.3.0
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-10-09'
@@ -9,6 +9,7 @@ files:
   thresholds: thresholds.yaml
   lar_items: lar_items.yaml
   appendix_b: appendix_b.yaml
+  authorities: authorities.yaml
 sources:
 - id: ecfr-12-cfr-1003-2-2026-10-07
   type: regulatory

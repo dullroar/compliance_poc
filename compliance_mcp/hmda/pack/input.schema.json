@@ -83,6 +83,12 @@
         },
         "ny_supplemental_consolidation": {
           "type": "boolean"
+        },
+        "ny_consolidation_same_year": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     },
@@ -348,6 +354,24 @@
           ]
         },
         "co_applicant_present": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "applicant_is_natural_person": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "co_applicant_is_natural_person": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "subject_to_cra_data_reporting": {
           "type": [
             "boolean",
             "null"

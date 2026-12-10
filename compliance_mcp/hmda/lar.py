@@ -8,6 +8,7 @@ applies to this action and loan, whether a value was supplied, and whether the v
                   treated as proof that the fact is absent
   not_applicable  the item does not apply to this action or loan
   exempt          a valid partial exemption (1003.3(d)) removes the item (the "optional data" items)
+The rules for each item are the requirements HMDA-LAR-01 to HMDA-LAR-38 of `specs/regimes/hmda.md`.
 Value domains come from the regulation text, Appendix B (ethnicity, race, sex) and Appendix C (ULI check digit) only. The
 FFIEC Filing Instructions Guide code lists are not pinned in this pack, so free-form items (purchaser type, AUS name and
 result, scoring model names) are checked for presence, not for membership in a code list.
@@ -21,7 +22,14 @@ from typing import Any, Callable
 NA = "not_applicable"
 NOT_PROVIDED = "information_not_provided"
 ACTIONS_LOAN = ("originated", "purchased")
-ACTIONS_PRICED = ("originated", "purchased", "approved_not_accepted")
+ACTIONS_PRICED = ("originated", "purchased", "approved_not_accepted", "preapproval_approved_not_accepted")
+PREAPPROVAL_ACTIONS = ("preapproval_denied", "preapproval_approved_not_accepted")
+EXEMPT_INSTITUTIONS = ("insured_depository", "insured_credit_union")
+# Appendix B, paragraph 9: one of these categories, with the text of the applicant for it, is one selection.
+CATEGORIES_WITH_TEXT = {
+    "ethnicity": ("Other Hispanic or Latino",),
+    "race": ("American Indian or Alaska Native", "Other Asian", "Other Pacific Islander"),
+}
 
 
 # --------------------------------------------------------------------------------------------- ULI (Appendix C)
@@ -50,6 +58,7 @@ class Item:
     status: str
     message: str = ""
     missing: list[str] = field(default_factory=list)
+    over_limit: str = ""        # item 16 only: more reasons than the pack limit
 
 
 class Ctx:
@@ -92,10 +101,22 @@ def _int(v: Any, minimum: int = 0) -> bool:
     return isinstance(v, int) and not isinstance(v, bool) and v >= minimum
 
 
-def _demographic_problems(person: Any, label: str, appendix: dict[str, Any], mode: str | None, purchased: bool) -> tuple[list[str], list[str]]:
-    """Appendix B rules for one applicant's ethnicity / race / sex block: (invalid values, missing pieces)."""
+def _demographic_problems(person: Any, block: str, label: str, natural: bool | None, appendix: dict[str, Any], mode: str | None,
+                          purchased: bool) -> tuple[list[str], list[str]]:
+    """Appendix B rules for one applicant's ethnicity / race / sex report: (invalid values, missing pieces).
+
+    `block` is the input field of the report. `natural` says whether the applicant is a natural person."""
+    natural_flag = f"lar_context.{block}_is_natural_person"
+    if _absent(person):
+        return [], [block]
     if person == NA:
-        return ([] if purchased else [f"{label} was reported not applicable, which is allowed only for purchased loans or non-natural-person applicants (Appendix B, notes 6-7)"]), []
+        if purchased or natural is False:
+            return [], []
+        if natural is None:
+            return [], [natural_flag]
+        return [f"{label} was reported not applicable, which is allowed only for a purchased loan or an applicant who is not a natural person (Appendix B, paragraphs 6 and 7)"], []
+    if natural is False:
+        return [f"{label} is not a natural person, so ethnicity, race and sex must be reported not applicable (Appendix B, paragraph 7)"], []
     if not isinstance(person, dict):
         return [f"{label} must be an object with ethnicity, race, sex and collected_by_visual_observation_or_surname"], []
     invalid, gaps = [], []
@@ -104,6 +125,24 @@ def _demographic_problems(person: Any, label: str, appendix: dict[str, Any], mod
         gaps.append(f"{label}.collected_by_visual_observation_or_surname")
     elif not isinstance(observed, bool):
         invalid.append(f"{label}: whether ethnicity, race and sex were collected by visual observation or surname must be true or false (1003.4(a)(10)(i))")
+
+    def special(name: str, entries: list[Any]) -> bool:
+        """The values that stand for the whole answer: 'information not provided' and 'not applicable'."""
+        if entries == [NOT_PROVIDED]:
+            if mode == "in_person":
+                invalid.append(f"{label}: {name} is 'information not provided', but an in-person application requires visual observation or surname (Appendix B, paragraph 10)")
+            elif mode is None:
+                gaps.append("lar_context.application_mode")
+            return True
+        if entries == [NA]:
+            if not purchased:
+                if natural is None:
+                    gaps.append(natural_flag)
+                else:
+                    invalid.append(f"{label}: {name} is reported not applicable")
+            return True
+        return False
+
     families = {
         "ethnicity": (appendix["ethnicity_aggregate"], appendix["ethnicity_subcategories"], appendix["max_ethnicity_entries"]),
         "race": (appendix["race_aggregate"], appendix["race_subcategories"], appendix["max_race_entries"]),
@@ -113,64 +152,73 @@ def _demographic_problems(person: Any, label: str, appendix: dict[str, Any], mod
         if _absent(value):
             gaps.append(f"{label}.{name}")
             continue
-        entries = [value] if isinstance(value, str) else value
-        if entries == [NOT_PROVIDED]:
-            if mode == "in_person":
-                invalid.append(f"{label}: {name} is 'information not provided', but an in-person application requires visual observation or surname (Appendix B, note 10)")
+        entries = value if isinstance(value, list) else [value]
+        if special(name, entries):
             continue
-        if entries == [NA]:
-            invalid.append(f"{label}: {name} is reported not applicable")
-            continue
+        paired = set()            # categories whose text is a separate entry: the two are one selection
         for entry in entries:
             if isinstance(entry, dict):
                 if not isinstance(entry.get("particular"), str) or not entry["particular"].strip():
-                    invalid.append(f"{label}: a particular {name} entry needs its text (Appendix B, note 9)")
+                    invalid.append(f"{label}: a particular {name} entry needs its text (Appendix B, paragraph 9)")
+                category = entry.get("category")
+                if category is not None and category not in CATEGORIES_WITH_TEXT[name]:
+                    invalid.append(f"{label}: '{category}' is not a {name} category that takes the text of the applicant (Appendix B, paragraph 9)")
+                elif category in entries:
+                    paired.add(category)
             elif entry not in aggregate + subs:
                 invalid.append(f"{label}: '{entry}' is not an Appendix B {name} category or subcategory")
-        if len(entries) > maximum:
-            invalid.append(f"{label}: {len(entries)} {name} entries reported; no more than {maximum} categories and subcategories combined may be reported (Appendix B, note 9)")
+        count = len(entries) - len(paired)
+        if count > maximum:
+            invalid.append(f"{label}: {count} {name} entries reported; no more than {maximum} categories and subcategories combined may be reported (Appendix B, paragraph 9)")
         if observed is True and any(not isinstance(e, str) or e not in aggregate for e in entries):
-            invalid.append(f"{label}: {name} collected by visual observation or surname must use the aggregate categories only (Appendix B, note 10)")
+            invalid.append(f"{label}: {name} collected by visual observation or surname must use the aggregate categories only (Appendix B, paragraph 10)")
     sex = person.get("sex")
-    sexes = [sex] if isinstance(sex, str) else (sex or [])
     if _absent(sex):
         gaps.append(f"{label}.sex")
-    elif sexes == [NOT_PROVIDED]:
-        if mode == "in_person":
-            invalid.append(f"{label}: sex is 'information not provided', but an in-person application requires visual observation or surname (Appendix B, note 10)")
-    elif not set(sexes) <= set(appendix["sex"]):
-        invalid.append(f"{label}: sex must be male or female (or information not provided)")
+    else:
+        sexes = sex if isinstance(sex, list) else [sex]
+        if not special("sex", sexes) and any(s not in appendix["sex"] for s in sexes):
+            invalid.append(f"{label}: sex must be male or female (or information not provided)")
     return invalid, gaps
 
 
-def partial_exemption_status(case: dict[str, Any], items_meta: dict[str, Any]) -> tuple[bool, str]:
-    """(valid, why-not). A claimed partial exemption (1003.3(d)) makes the 'optional data' items optional."""
+def partial_exemption_status(case: dict[str, Any], items_meta: dict[str, Any]) -> tuple[str | None, str, list[str]]:
+    """(outcome, why, missing fields) of a claimed partial exemption (1003.3(d)). The outcome is None with no claim.
+
+    Only a `satisfied` exemption makes the 'optional data' items optional."""
     flags = case.get("lar_context") or {}
     if not flags.get("partial_exemption"):
-        return False, ""
-    originations = (case.get("prior_year_originations") or {}).get(case["credit_structure"])
+        return None, "", []
+    structure = case["credit_structure"]
+    originations = (case.get("prior_year_originations") or {}).get(structure)
     limit = items_meta["partial_exemption_origination_limit"]
-    if flags.get("institution_type") not in ("insured_depository", "insured_credit_union"):
-        return False, "only an insured depository institution or insured credit union may use the partial exemption (1003.3(d)(2)-(3))"
+    kind = flags.get("institution_type")
+    # A recorded fact that removes the exemption decides first.
+    if kind is not None and kind not in EXEMPT_INSTITUTIONS:
+        return "not_satisfied", "only an insured depository institution or insured credit union may use the partial exemption (1003.3(d)(2)-(3))", []
+    if originations is not None and max(originations) >= limit:
+        return "not_satisfied", f"originations of {max(originations)} reach the {limit} limit, so the partial exemption is not available (1003.3(d)(2)-(3))", []
+    if kind == "insured_depository" and flags.get("cra_poor_rating"):
+        return "not_satisfied", "the CRA rating disqualifies the institution from the partial exemption (1003.3(d)(6))", []
+    unrecorded = []
+    if kind is None:
+        unrecorded.append("lar_context.institution_type")
     if originations is None:
-        return False, "prior-year origination counts are needed to confirm eligibility for the partial exemption"
-    if max(originations) >= limit:
-        return False, f"originations of {max(originations)} reach the {limit} limit, so the partial exemption is not available (1003.3(d)(2)-(3))"
-    if flags.get("cra_poor_rating"):
-        return False, "the CRA rating disqualifies the institution from the partial exemption (1003.3(d)(6))"
-    return True, ""
+        unrecorded.append(f"prior_year_originations.{structure}")
+    if kind == "insured_depository" and flags.get("cra_poor_rating") is None:
+        unrecorded.append("lar_context.cra_poor_rating")
+    if unrecorded:
+        return "unable_to_determine", "a fact that the exemption needs is not recorded (1003.3(d)(2), (3) and (6))", unrecorded
+    return "satisfied", "", []
 
 
-def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: dict[str, Any], rate_spread_outcome: str | None,
-                   rate_spread_message: str) -> tuple[list[Item], dict[str, Any]]:
-    """Return the 38 item results and a summary of the context used."""
+def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: dict[str, Any], *, action: dict[str, Any],
+                   rate_spread: dict[str, Any], exempt: bool, max_denial_reasons: int) -> list[Item]:
+    """Return the 38 item results. `action` and `rate_spread` are the rule results of HMDA-ACTION and HMDA-RATE-SPREAD."""
     lar, ctx = case.get("lar") or {}, Ctx(case.get("lar_context") or {})
-    action = case["action_taken"]
-    purchased, applicant_demographics_optional = action == "purchased", action == "purchased"
+    taken = case["action_taken"]
+    purchased = taken == "purchased"
     meta = {m["number"]: m for m in items_meta["items"]}
-    mode = ctx.flags.get("application_mode")
-
-    exempt, exemption_note = partial_exemption_status(case, items_meta)
     results: list[Item] = []
 
     def put(number: int, status: str, message: str = "", missing: list[str] | None = None) -> None:
@@ -205,37 +253,69 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
         put(1, "not_satisfied" if bad else "satisfied", "; ".join(bad))
     else:
         judge(1, True, uli, lambda v: valid_uli(v) if isinstance(v, str) else ["must be text"], field_name="uli")
-    # 2-6
+    # 2-3
     judge(2, True, lar.get("loan_type_government_program"), enum({"not_insured_or_guaranteed", "fha", "va", "rhs_fsa"}), field_name="loan_type_government_program")
     judge(3, True, lar.get("loan_purpose"), lambda v: enum({"home_purchase", "home_improvement", "refinance", "cash_out_refinance", "other"})(v)
           + ([f"differs from the case's loan_purpose '{case['loan_purpose']}'"] if case.get("loan_purpose") and v != case["loan_purpose"] else []), field_name="loan_purpose")
-    judge(4, True, lar.get("preapproval"), lambda v: [] if v in ("requested", "not_requested") or (v == NA and case.get("loan_purpose") not in (None, "home_purchase")) else ["must be requested/not_requested (not applicable only for non-home-purchase loans)"], field_name="preapproval")
-    judge(5, True, lar.get("construction_method"), enum({"site_built", "manufactured_home"}), field_name="construction_method")
+
+    # 4 preapproval
+    def preapproval(v: Any) -> list[str]:
+        if v not in ("requested", "not_requested"):
+            return ["must be requested or not_requested"]
+        if v == "requested" and case.get("loan_purpose") not in (None, "home_purchase"):
+            return [f"a preapproval is for a home purchase loan, but the case records the loan purpose '{case['loan_purpose']}'"]
+        if v == "not_requested" and taken in PREAPPROVAL_ACTIONS:
+            return [f"the action {taken} is the result of a preapproval request"]
+        return []
+    judge(4, True, lar.get("preapproval"), preapproval, field_name="preapproval")
+
+    # 5 construction method, which must agree with the manufactured home fact
+    def construction(v: Any) -> list[str]:
+        bad = enum({"site_built", "manufactured_home"})(v)
+        manufactured = ctx.flags.get("is_manufactured_home")
+        if not bad and manufactured is not None and (v == "manufactured_home") != manufactured:
+            bad = [f"'{v}' differs from the case's is_manufactured_home fact"]
+        return bad
+    judge(5, True, lar.get("construction_method"), construction, field_name="construction_method")
     judge(6, True, lar.get("occupancy_type"), enum({"principal_residence", "second_residence", "investment_property"}), field_name="occupancy_type")
     # 7 amount equals the case amount
     judge(7, True, lar.get("loan_amount"), lambda v: [] if _num(v, 0, True) and float(v) == float(case["amount"]) else [f"must be the loan amount {case['amount']}"], field_name="loan_amount")
-    # 8 action taken is validated by HMDA-ACTION; mirrored here
-    put(8, "satisfied", "Action taken and its date are validated by HMDA-ACTION.")
+    # 8 action taken and date: the result of HMDA-ACTION
+    put(8, {"satisfied": "satisfied", "not_satisfied": "not_satisfied"}.get(action["outcome"], "unable"), action["message"])
 
-    # 9 location: address (optional data), state/county (property in an MSA with an office), census tract (county over 30,000)
+    # 9 location: address (optional data), state/county (MSA with an office, or CRA data reporting), census tract (county over 30,000)
     m9 = meta[9]
-    in_msa, names9 = ctx.decide(lambda: ctx.get("property_in_msa_with_office"))
-    big_county = ctx.get("county_population_over_30000") if in_msa else None
+    in_msa = ctx.get("property_in_msa_with_office")
+    cra = None if in_msa else ctx.get("subject_to_cra_data_reporting")
+    needed = True if in_msa or cra else (False if in_msa is False and cra is False else None)
     bad9, unknown9 = [], []
-    address_exempt = exempt and m9["optional"] == "partial"
-    if not address_exempt and _absent(lar.get("property_address")):
-        unknown9.append("lar.property_address")
-    if in_msa is None:
-        unknown9.append("lar_context.property_in_msa_with_office")
-    elif in_msa:
-        if _absent(lar.get("property_state")) or _absent(lar.get("property_county")):
+    address = lar.get("property_address")
+    if not (exempt and m9["optional"] == "partial"):
+        if _absent(address):
+            unknown9.append("lar.property_address")
+        elif address == NA:
+            bad9.append("the street address was reported not applicable (1003.4(a)(9))")
+    if needed is None:
+        if in_msa is None:
+            unknown9.append("lar_context.property_in_msa_with_office")
+        if cra is None:
+            unknown9.append("lar_context.subject_to_cra_data_reporting")
+    if needed is not False:
+        state, county, tract = lar.get("property_state"), lar.get("property_county"), lar.get("property_census_tract")
+        if needed:
             unknown9 += [f"lar.{f}" for f in ("property_state", "property_county") if _absent(lar.get(f))]
-        elif not re.fullmatch(r"[A-Za-z]{2}", str(lar["property_state"])):
+        if not _absent(state) and not re.fullmatch(r"[A-Za-z]{2}", str(state)):
             bad9.append("state must be a 2-letter code (1003.4(a)(9)(ii)(A))")
-        if big_county is None:
+        if county == NA:
+            bad9.append("the county was reported not applicable (1003.4(a)(9)(ii)(B))")
+        big_county = ctx.get("county_population_over_30000")
+        if big_county is not False:
+            if not _absent(tract) and not re.fullmatch(r"[0-9]{11}", str(tract)):
+                bad9.append("census tract must be an 11-digit code for a county over 30,000 population (1003.4(a)(9)(ii)(C))")
+            elif _absent(tract) and needed and big_county:
+                unknown9.append("lar.property_census_tract")
+        if big_county is None and needed:
             unknown9.append("lar_context.county_population_over_30000")
-        elif big_county and not re.fullmatch(r"\d{11}", str(lar.get("property_census_tract") or "")):
-            (bad9 if lar.get("property_census_tract") else unknown9).append("census tract must be an 11-digit code for a county over 30,000 population (1003.4(a)(9)(ii)(C))" if lar.get("property_census_tract") else "lar.property_census_tract")
     if bad9:
         put(9, "not_satisfied", "; ".join(bad9))
     elif unknown9:
@@ -244,60 +324,61 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
         put(9, "satisfied")
 
     # 10 applicant demographics, age, income: invalid values fail; missing pieces cannot be determined
-    if purchased and (_absent(lar.get("applicant")) or lar.get("applicant") == NA):
-        put(10, "satisfied", "Purchased loan: ethnicity, race, sex, age and income may but need not be collected (1003.4(b)(2)).")
-    else:
-        mode_ = ctx.flags.get("application_mode")
-        invalid, gaps = ([], [])
-        if _absent(lar.get("applicant")):
-            gaps.append("applicant")
-        else:
-            invalid, gaps = _demographic_problems(lar["applicant"], "applicant", appendix, mode_, purchased)
-        has_co = ctx.get("co_applicant_present")
-        co = lar.get("co_applicant")
-        if has_co is None:
-            gaps.append("lar_context.co_applicant_present")
-        elif has_co:
-            if co in (None, "none"):
-                gaps.append("co_applicant")
-            else:
-                inv2, gaps2 = _demographic_problems(co, "co-applicant", appendix, mode_, purchased)
-                invalid += inv2
-                gaps += gaps2
-        elif co not in (None, "none"):
-            invalid.append("no co-applicant is present but a co-applicant block is reported (Appendix B, note 5)")
-        age = lar.get("age")
-        if _absent(age):
+    mode = ctx.flags.get("application_mode")
+    invalid, gaps = _demographic_problems(lar.get("applicant"), "applicant", "applicant", ctx.get("applicant_is_natural_person"), appendix, mode, purchased)
+    has_co, co = ctx.get("co_applicant_present"), lar.get("co_applicant")
+    if has_co is None:
+        gaps.append("lar_context.co_applicant_present")
+    if has_co is False:
+        if _absent(co):
+            gaps.append("co_applicant.none")
+        elif co != "none":
+            invalid.append("no co-applicant is present, so the report must say that there is no co-applicant (Appendix B, paragraph 5)")
+    elif co == "none":
+        if has_co:
+            invalid.append("a co-applicant is present, but the report says that there is no co-applicant (Appendix B, paragraph 5)")
+    elif has_co or not _absent(co):
+        co_invalid, co_gaps = _demographic_problems(co, "co_applicant", "co-applicant", ctx.get("co_applicant_is_natural_person"), appendix, mode, purchased)
+        invalid += co_invalid
+        gaps += co_gaps
+    age = lar.get("age")
+    if _absent(age):
+        if not purchased:
             gaps.append("age")
-        elif not (age == NA and purchased) and not (_int(age, 0) and age <= 150):
-            invalid.append("age must be a whole number of years (1003.4(a)(10)(ii))")
-        income_considered, income = ctx.get("income_considered"), lar.get("income")
-        if income_considered is None:
-            gaps.append("lar_context.income_considered")
-        elif income_considered and _absent(income):
+    elif not (age == NA and purchased) and not (_int(age, 0) and age <= 150):
+        invalid.append("age must be a whole number of years (1003.4(a)(10)(ii))")
+    considered, income = ctx.get("income_considered"), lar.get("income")
+    if considered is None and not purchased:
+        gaps.append("lar_context.income_considered")
+    if _absent(income):
+        if considered and not purchased:
             gaps.append("income")
-        elif income_considered and not _num(income, 0):
-            invalid.append("gross annual income relied on must be a number (1003.4(a)(10)(iii))")
-        elif not income_considered and income not in (None, NA):
-            invalid.append("income is reported although the credit decision did not consider income")
-        if invalid:
-            put(10, "not_satisfied", "; ".join(invalid))
-        elif gaps:
-            put(10, "unable", "Item 10 (Applicant ethnicity, race, sex, age and income) is incomplete in the input (absence is not proof it is absent from the register): " + ", ".join(gaps) + ".",
-                [g if g.startswith("lar_context.") else f"lar.{g}" for g in gaps])
-        else:
-            put(10, "satisfied")
+    elif income == NA:
+        if considered and not purchased:
+            invalid.append("gross annual income relied on was reported not applicable (1003.4(a)(10)(iii))")
+    elif considered is False:
+        invalid.append("income is reported although the credit decision did not consider income")
+    elif not _num(income, 0):
+        invalid.append("gross annual income relied on must be a number (1003.4(a)(10)(iii))")
+    gaps = list(dict.fromkeys(gaps))
+    if invalid:
+        put(10, "not_satisfied", "; ".join(invalid))
+    elif gaps:
+        put(10, "unable", "Item 10 (Applicant ethnicity, race, sex, age and income) is incomplete in the input (absence is not proof it is absent from the register): " + ", ".join(gaps) + ".",
+            [g if g.startswith("lar_context.") else f"lar.{g}" for g in gaps])
+    else:
+        put(10, "satisfied")
     # 11 purchaser type (loans sold in the same calendar year)
-    judge(11, lambda: ctx.get("sold_same_year") if action in ACTIONS_LOAN else False, lar.get("purchaser_type"), text, field_name="purchaser_type")
-    # 12 rate spread: mirrored from the rate-spread rule
+    judge(11, lambda: ctx.get("sold_same_year") if taken in ACTIONS_LOAN else False, lar.get("purchaser_type"), text, field_name="purchaser_type")
+    # 12 rate spread: the result of HMDA-RATE-SPREAD
     if meta[12]["optional"] is True and exempt:
         put(12, "exempt", "Rate spread is optional data for a partially exempt institution.")
-    elif rate_spread_outcome in ("does_not_apply", None):
-        put(12, "not_applicable", rate_spread_message or "Rate spread is not applicable to this action or loan.")
+    elif rate_spread["outcome"] == "does_not_apply":
+        put(12, "not_applicable", rate_spread["message"])
     else:
-        put(12, {"satisfied": "satisfied", "not_satisfied": "not_satisfied"}.get(rate_spread_outcome, "unable"), rate_spread_message)
+        put(12, {"satisfied": "satisfied", "not_satisfied": "not_satisfied"}.get(rate_spread["outcome"], "unable"), rate_spread["message"])
     # 13-14
-    judge(13, lambda: ctx.need("subject_to_hoepa") if action in ACTIONS_LOAN else False, lar.get("hoepa_status"), enum({"high_cost_mortgage", "not_high_cost_mortgage"}), field_name="hoepa_status")
+    judge(13, lambda: ctx.need("subject_to_hoepa") if taken in ACTIONS_LOAN else False, lar.get("hoepa_status"), enum({"high_cost_mortgage", "not_high_cost_mortgage"}), field_name="hoepa_status")
     judge(14, True, lar.get("lien_status"), enum({"first_lien", "subordinate_lien"}), field_name="lien_status")
     # 15-16
     def credit_scores(v: Any) -> list[str]:
@@ -307,21 +388,36 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
         return [f"score entry {i + 1} needs a numeric score and the model name and version" for i, s in enumerate(scores)
                 if not (isinstance(s, dict) and _num(s.get("score"), 0) and text(s.get("model")) == [] and text(s.get("version")) == [])]
     judge(15, lambda: ctx.need("credit_score_relied_on") if not purchased else False, lar.get("credit_scores"), credit_scores, field_name="credit_scores")
-    judge(16, action in ("denied", "preapproval_denied"), lar.get("denial_reasons") or case.get("denial_reasons"), lambda v: [] if isinstance(v, list) and 1 <= len(v) <= 4 and all(isinstance(x, str) and x.strip() for x in v) else ["1 to 4 principal denial reasons are required"], field_name="denial_reasons")
+    reasons = lar.get("denial_reasons") or case.get("denial_reasons")
+    judge(16, taken in ("denied", "preapproval_denied"), reasons,
+          lambda v: [] if isinstance(v, list) and v and all(isinstance(x, str) and x.strip() for x in v) else ["each principal denial reason must be non-empty text"], field_name="denial_reasons")
+    item16 = results[-1]
+    if item16.status in ("satisfied", "not_satisfied") and isinstance(reasons, list) and len(reasons) > max_denial_reasons:
+        item16.status = "not_satisfied"
+        item16.over_limit = f"{len(reasons)} reasons for denial are reported; the limit of the pack is {max_denial_reasons}."
     # 17-20 Regulation Z disclosure-based items
-    def cost_item(v: Any) -> list[str]:
-        if ctx.flags.get("subject_to_1026_19f"):
-            return [] if _num(lar.get("total_loan_costs"), 0) else ["total loan costs (from the Closing Disclosure) must be a number (1003.4(a)(17)(i))"]
-        if purchased:
-            return [] if _num(lar.get("total_loan_costs"), 0) or _num(lar.get("total_points_and_fees"), 0) else ["a number is required"]
-        return [] if _num(lar.get("total_points_and_fees"), 0) else ["total points and fees must be a number when no Closing Disclosure applies (1003.4(a)(17)(ii))"]
-    judge(17, lambda: ctx.need("subject_to_1026_43c") if action in ACTIONS_LOAN else False, lar.get("total_loan_costs") if lar.get("total_loan_costs") is not None else lar.get("total_points_and_fees"), cost_item, field_name="total_loan_costs")
-    in_19f = lambda: ctx.need("subject_to_1026_19f") if action in ACTIONS_LOAN else False   # noqa: E731
+    disclosed = ctx.flags.get("subject_to_1026_19f")
+
+    def costs_apply() -> bool | None:
+        """Item 17: total loan costs with a disclosure; else total points and fees, except for a purchased loan."""
+        if taken not in ACTIONS_LOAN:
+            return False
+        in_43c = ctx.get("subject_to_1026_43c")
+        if in_43c is False:
+            return False
+        in_19f = ctx.get("subject_to_1026_19f")
+        if purchased and in_19f is False:
+            return False
+        return None if in_43c is None or in_19f is None else True
+
+    cost_field = "total_points_and_fees" if disclosed is False else "total_loan_costs"
+    judge(17, costs_apply, lar.get(cost_field), number(0), field_name=cost_field)
+    in_19f = lambda: ctx.need("subject_to_1026_19f") if taken in ACTIONS_LOAN else False   # noqa: E731
     judge(18, in_19f, lar.get("total_borrower_paid_charges"), number(0), field_name="total_borrower_paid_charges")
     judge(19, in_19f, lar.get("discount_points"), number(0), field_name="discount_points")
     judge(20, in_19f, lar.get("lender_credits"), number(0), field_name="lender_credits")
     # 21-28
-    judge(21, action in ACTIONS_PRICED, lar.get("interest_rate"), lambda v: [] if _num(v, 0, True) and v < 100 else ["must be a percentage greater than 0 and less than 100"], field_name="interest_rate")
+    judge(21, taken in ACTIONS_PRICED, lar.get("interest_rate"), lambda v: [] if _num(v, 0, True) and v < 100 else ["must be a percentage greater than 0 and less than 100"], field_name="interest_rate")
     judge(22, (not purchased) and bool(case.get("subject_to_reg_z", True)) and not case.get("reverse_mortgage", False), lar.get("prepayment_penalty_term_months"), integer(0), field_name="prepayment_penalty_term_months")
     judge(23, lambda: ctx.need("dti_relied_on") if not purchased else False, lar.get("debt_to_income_ratio"), number(0), field_name="debt_to_income_ratio")
     judge(24, lambda: ctx.need("cltv_relied_on") if not purchased else False, lar.get("combined_loan_to_value_ratio"), number(0), field_name="combined_loan_to_value_ratio")
@@ -339,13 +435,23 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
     judge(29, manufactured_home_only, lar.get("manufactured_home_secured_property_type"), enum({"manufactured_home_and_land", "manufactured_home_not_land"}), field_name="manufactured_home_secured_property_type")
     judge(30, manufactured_home_only, lar.get("manufactured_home_land_property_interest"), enum({"direct_ownership", "indirect_ownership", "paid_leasehold", "unpaid_leasehold"}), field_name="manufactured_home_land_property_interest")
     judge(31, True, lar.get("total_units"), integer(1), field_name="total_units")
-    judge(32, lambda: ctx.need("is_multifamily"), lar.get("multifamily_affordable_units"), integer(0), field_name="multifamily_affordable_units")
+
+    def affordable_units(v: Any) -> list[str]:
+        total = lar.get("total_units")
+        if _int(v, 0) and _int(total, 1) and v > total:
+            return [f"{v} affordable units are more than the {total} total units"]
+        return integer(0)(v)
+    judge(32, lambda: ctx.need("is_multifamily"), lar.get("multifamily_affordable_units"), affordable_units, field_name="multifamily_affordable_units")
     # 33-38
     judge(33, not purchased, lar.get("application_channel"), lambda v: [] if isinstance(v, dict) and all(isinstance(v.get(k), bool) for k in ("submitted_directly", "initially_payable_to_institution")) else ["submitted_directly and initially_payable_to_institution must each be true or false"], field_name="application_channel")
     judge(34, True, lar.get("nmls_identifier"), text, field_name="nmls_identifier")
     judge(35, lambda: ctx.need("aus_used") if not purchased else False, lar.get("automated_underwriting"), lambda v: [] if isinstance(v, dict) and text(v.get("system")) == [] and text(v.get("result")) == [] else ["the AUS name and the result it generated are required"], field_name="automated_underwriting")
     judge(36, True, lar.get("reverse_mortgage"), lambda v: flag(v) or ([] if bool(case.get("reverse_mortgage", False)) == v else ["differs from the case's reverse_mortgage fact"]), field_name="reverse_mortgage")
     judge(37, True, lar.get("open_end_line_of_credit"), lambda v: flag(v) or ([] if (case["credit_structure"] == "open_end") == v else ["differs from the case's credit_structure"]), field_name="open_end_line_of_credit")
-    judge(38, True, lar.get("business_or_commercial_purpose"), lambda v: flag(v) or ([] if case.get("business_commercial_purpose") in (None, "undetermined") or (case["business_commercial_purpose"] == "primarily") == v else ["differs from the case's business_commercial_purpose"]), field_name="business_or_commercial_purpose")
+    business = case.get("business_commercial_purpose")
+    judge(38, True, lar.get("business_or_commercial_purpose"), lambda v: flag(v) or ([] if business in (None, "undetermined") or (business == "primarily") == v else ["differs from the case's business_commercial_purpose"]), field_name="business_or_commercial_purpose")
+    if results[-1].status == "satisfied" and business in (None, "undetermined"):
+        results[-1] = Item(38, "unable", f"Item 38 ({meta[38]['name']}): the case does not decide the business or commercial purpose, so the value cannot be checked.",
+                           ["business_commercial_purpose.register"])     # its own field: coverage can be settled without it
     results.sort(key=lambda r: r.number)
-    return results, {"partial_exemption_applied": exempt, "partial_exemption_note": exemption_note}
+    return results

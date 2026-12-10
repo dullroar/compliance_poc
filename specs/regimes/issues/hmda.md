@@ -9,7 +9,7 @@ An entry with the status `open` is a change that the code step must make. An ent
 ## HMDA register requirements
 
 Kind: gap
-Status: open
+Status: applied
 
 - Text: 12 CFR 1003.4(a) lists the items of the loan/application register.
 - Code: one rule for each item that fails, and one roll-up rule. Their rule IDs have the prefix `HMDA-LAR-`.
@@ -18,7 +18,7 @@ Status: open
 ## HMDA catalog citations and exclusion entries
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: see each requirement.
 - Code: the catalog entries cite fewer or wider paragraphs than the requirements. One entry, `HMDA-EXCL-*`, serves several exclusions.
@@ -36,7 +36,7 @@ Status: deferred
 ## HMDA exclusions that are purchases
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: 1003.3(c)(4), (5), (6) and (8) exclude a purchase. 1003.3(c)(1) excludes a loan that the institution originated or purchased.
 - Code: each recorded flag excludes the transaction, for each action.
@@ -45,7 +45,7 @@ Status: open
 ## HMDA-EXCL-NY-SUPPLEMENTAL-CONSOLIDATION same year
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the transaction is excluded only if the final action on the consolidation is in the same calendar year as the final action on the new funds (1003.3(c)(13)).
 - Code: the flag `exclusions.ny_supplemental_consolidation` is enough.
@@ -54,7 +54,7 @@ Status: open
 ## HMDA-COVERAGE business purpose with a home loan purpose
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the business-purpose exclusion does not apply to a home improvement loan, a home purchase loan or a refinancing (1003.3(c)(10)).
 - Code: a business purpose that is not decided gives `review_required`, and one that is not recorded gives `unable_to_determine`, also for these loan purposes.
@@ -108,7 +108,7 @@ Status: deferred
 ## HMDA-RATE-SPREAD preapproval approved but not accepted
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the item applies to applications that are approved but not accepted (1003.4(a)(12)(i)). A preapproval request under a program is an application (1003.2(b)(2)).
 - Code: the action `preapproval_approved_not_accepted` is outside the rate spread actions, so a reported spread gives `not_satisfied`.
@@ -117,7 +117,7 @@ Status: open
 ## HMDA-RATE-SPREAD comparison precision
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the item is the difference between the APR and the APOR (1003.4(a)(12)(i)). The pinned text gives no rounding rule.
 - Code: it rounds both values to three decimal places before it compares them.
@@ -135,7 +135,7 @@ Status: deferred
 ## HMDA-PARTIAL-EXEMPTION CRA rating and credit unions
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the CRA rating condition applies to an insured depository institution (1003.3(d)(6)).
 - Code: a poor rating removes the exemption of an insured credit union also.
@@ -144,7 +144,7 @@ Status: open
 ## HMDA-PARTIAL-EXEMPTION facts not recorded
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: see 1003.3(d)(2), (3) and (6).
 - Code: if the CRA rating is not recorded, the exemption is valid. If the institution type is not recorded, the outcome is `not_satisfied`.
@@ -180,7 +180,7 @@ Status: deferred
 ## HMDA-LAR-08 action not mirrored
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the register holds the action taken and its date (1003.4(a)(8)).
 - Code: item 8 is always `satisfied`, also when HMDA-ACTION fails. The rule `HMDA-LAR-08` is never given.
@@ -216,7 +216,7 @@ Status: deferred
 ## HMDA-LAR-04 preapproval values
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the item says whether the application involved a request for a preapproval of a home purchase loan (1003.4(a)(4)).
 - Code: it has a branch that permits "not applicable" for a loan that is not a home purchase loan, but the branch cannot be reached. It permits "requested" for each loan purpose, and "not requested" for a preapproval action.
@@ -225,7 +225,7 @@ Status: open
 ## HMDA-LAR-05 manufactured home fact
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: items 29 and 30 apply to a manufactured home (1003.4(a)(29) and (30)). Item 5 reports the construction method (a)(5).
 - Code: it does not compare the construction method with `lar_context.is_manufactured_home`.
@@ -243,7 +243,7 @@ Status: deferred
 ## HMDA-LAR-09 institutions with CRA data reporting
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: an institution that is subject to 1003.4(e) reports state, county and census tract also for property outside an MSA or MD with a home or branch office.
 - Code: when `property_in_msa_with_office` is false, it asks for no location.
@@ -252,7 +252,7 @@ Status: open
 ## HMDA-LAR-09 not applicable text
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: 1003.4(a)(9) asks for the address and the location. The pinned text permits no "not applicable" value.
 - Code: the text "not_applicable" as an address counts as a value.
@@ -261,7 +261,7 @@ Status: open
 ## HMDA-LAR-10 applicant who is not a natural person
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: for an applicant or co-applicant who is not a natural person, the institution must report that ethnicity, race and sex are not applicable (appendix B, paragraph 7).
 - Code: "not applicable" fails on each loan that is not purchased. A demographic block for such an applicant is accepted.
@@ -279,7 +279,7 @@ Status: deferred
 ## HMDA-LAR-10 purchased loans
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the data need not be collected for a purchased loan (1003.4(b)(2)). If the institution does not report ethnicity, race and sex, it must report "not applicable" (appendix B, paragraph 6).
 - Code: a block that is not recorded gives `satisfied` for a purchased loan. With a block, an age or an income that is not recorded leaves the item open.
@@ -288,7 +288,7 @@ Status: open
 ## HMDA-LAR-10 no co-applicant not recorded
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: if there is no co-applicant, the institution must report that there is no co-applicant (appendix B, paragraph 5).
 - Code: when no co-applicant is present, a block that is not recorded passes.
@@ -297,7 +297,7 @@ Status: open
 ## HMDA-LAR-10 application mode not recorded
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: "information not provided" is for an application by mail, internet or telephone (appendix B, paragraphs 10 and 11).
 - Code: when `application_mode` is not recorded, the value passes.
@@ -306,7 +306,7 @@ Status: open
 ## HMDA-LAR-10 Other entries and the limit of five
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: an "Other" subcategory, or the American Indian or Alaska Native category, together with the text that the applicant gave for it, is one selection (appendix B, paragraphs 9.ii, 9.iv and 9.v).
 - Code: it counts each entry. A valid report can fail.
@@ -324,7 +324,7 @@ Status: deferred
 ## HMDA-LAR-DENIAL-REASON-LIMIT value with no pinned text
 
 Kind: gap
-Status: open
+Status: applied
 
 - Text: the item is the principal reason or reasons (1003.4(a)(16)). The pinned files give no largest number.
 - Code: more than 4 reasons fail item 16 as a regulatory rule.
@@ -333,7 +333,7 @@ Status: open
 ## HMDA-LAR-17 purchased loans and unknown disclosure
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: total points and fees are for a loan that is not subject to 12 CFR 1026.19(f) and is not purchased (1003.4(a)(17)(ii)).
 - Code: it asks a purchased loan with no disclosure for a value. When `subject_to_1026_19f` is not recorded, it asks for points and fees.
@@ -342,7 +342,7 @@ Status: open
 ## HMDA-LAR-21 preapproval approved but not accepted
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the item is the interest rate of the approved application (1003.4(a)(21)).
 - Code: it does not apply to the action `preapproval_approved_not_accepted`.
@@ -351,7 +351,7 @@ Status: open
 ## HMDA-LAR-32 more affordable units than units
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: the item counts the units of the property that are income-restricted (1003.4(a)(32)).
 - Code: it does not compare the number with the total units.
@@ -369,7 +369,7 @@ Status: deferred
 ## HMDA-LAR-38 business purpose not decided
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the item says whether the loan is made primarily for a business or commercial purpose (1003.4(a)(38)).
 - Code: when the case does not record the purpose, or records that it is not decided, each true or false value passes.
@@ -383,3 +383,39 @@ Status: deferred
 - Text: the step names the loan origination IDs AR-08, DL-31, DL-32 and G-08. This repository does not hold the text of those IDs.
 - Code: not applicable.
 - Specification: no requirement has a `los` field, because the step could not confirm that a rule is the same.
+
+## HMDA-LAR-10 link between a text and its category
+
+Kind: unclear
+Status: applied
+
+- Text: one of the named categories and the text of the applicant for it are one selection (appendix B, paragraphs 9.ii, 9.iv and 9.v).
+- Code: a text entry can name its category (`{particular, category}`). The two then count as one entry. A text entry with no category counts alone.
+- Specification: silent on the form of the case. The code uses the more restrictive reading.
+
+## HMDA-LAR-10 co-applicant present and reported as none
+
+Kind: unclear
+Status: applied
+
+- Text: if there is no co-applicant, the report says so (appendix B, paragraph 5).
+- Code: when the case records a co-applicant and the report says "none", the item is `not_satisfied`. Before, it was open.
+- Specification: silent. The code uses the more restrictive reading.
+
+## HMDA-LAR-DENIAL-REASON-LIMIT with a reason that is not valid
+
+Kind: unclear
+Status: applied
+
+- Text: see HMDA-LAR-16 and HMDA-LAR-DENIAL-REASON-LIMIT.
+- Code: if there are too many reasons and one reason is not text, it gives both rules.
+- Specification: the limit rule is the finding in place of HMDA-LAR-16 for the number of reasons. It is silent on this case.
+
+## HMDA-LAR-32 test facts
+
+Kind: error
+Status: applied
+
+- Text: see HMDA-LAR-32.
+- Code: an old test reported 2 affordable units for a property with 1 unit and expected `satisfied`.
+- Specification: the number cannot be more than the total units. The test now gives 8 units.
