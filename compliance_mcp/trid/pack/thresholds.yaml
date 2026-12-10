@@ -3,7 +3,7 @@ authority_note: >-
   (e)(3), (f)(1)(ii)-(iii), (f)(2)(v)). TRID integrated disclosures apply to applications
   received on or after 2015-10-03, which is the start of this pack's window. The default
   creditor open days are institution policy and are used only when the case does not supply
-  creditor_open_days.
+  creditor_open_days. The default open days are a demonstration value.
 records:
   - id: trid-reg-z-1026-19
     effective_start: "2015-10-03"

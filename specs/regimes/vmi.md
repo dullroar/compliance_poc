@@ -3,7 +3,7 @@ gist: "Read me when: you change the VMI evaluator, its tests, its response templ
 regime: vmi
 prefix: VMI
 title: Voluntary monitoring information (Regulation B)
-revision: 2
+revision: 3
 ---
 
 # Voluntary monitoring information (Regulation B) - regime specification
@@ -206,7 +206,7 @@ outcomes: [applies]
 
 ### VMI-PROHIBITED
 
-Did the creditor request marital status where it must not? This rule applies when collection is not required, the case records that marital status was requested, and the application is individual unsecured credit or the case does not record whether it is. A dwelling that secures the credit shows that the credit is not unsecured. When the case also records that the application is for individual unsecured credit, the two facts contradict each other, and the recorded fact `individual_unsecured` has priority. This is the more restrictive reading. The dwelling answers the question only when that fact is not recorded.
+Did the creditor request marital status where it must not? This rule applies when collection is not required, the case records that marital status was requested, and the application is individual unsecured credit or the case does not record whether it is. A dwelling that secures the credit shows that the credit is not unsecured. When the case also records that the application is for individual unsecured credit, the two facts contradict each other, and the recorded fact `individual_unsecured` has priority. This is the more restrictive reading. The dwelling answers the question only when that fact is not recorded. The contradiction does not send the case to a reviewer.
 
 - `not_satisfied`: the application is individual unsecured credit, and the case does not record that the applicant resides in a community property state or relies on property in such a state.
 - `unable_to_determine`: the case does not record whether the application is individual unsecured credit.
@@ -225,6 +225,8 @@ outcomes: [not_satisfied, unable_to_determine]
 
 Did the creditor request ethnicity, race or sex without a permission? This rule applies when collection is not required, the case records that one of these items was requested, and VMI-PERMITTED does not apply. The evaluator reads ethnicity as part of national origin.
 
+A request for a title (Ms., Miss, Mr. or Mrs.) is not a request that this rule tests. The text permits it when the application form says that it is optional. That is a property of the form, which the institution reviews one time for all applications, and not a fact of one loan file.
+
 The other permissions are: a self-test, a special purpose credit program, a requirement of a court or an enforcement agency, and a collection that 12 CFR 1002.5(a)(4) permits.
 
 - `not_satisfied`: the case records that the loan is not reportable under Regulation C, and it records no other permission.
@@ -241,6 +243,9 @@ authority:
   - source: ecfr-12-cfr-1002-5-2026-10-07
     cite: "12 CFR 1002.5(a)(2)"
     quote: "In addition, a creditor may obtain information required by a regulation, order, or agreement issued by, or entered into with, a court or an enforcement agency (including the Attorney General of the United States or a similar state official) to monitor or enforce compliance with the Act, this part, or other Federal or state statutes or regulations."
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(b)(2)"
+    quote: "An applicant may be requested to designate a title on an application form (such as Ms., Miss, Mr., or Mrs.) if the form discloses that the designation of a title is optional."
 outcomes: [not_satisfied, review_required, unable_to_determine]
 ```
 

@@ -33,6 +33,7 @@ Status: applied
 - Code: a closed incomplete application is adverse action only if an action notice was sent. So a missing notice removes the duty.
 - Specification: a closed incomplete application is adverse action. ECOA-NOTICE-CONTENT tests the notice of incompleteness if no action notice was sent. If the case records that neither notice was sent, the outcome is `not_satisfied`. If the notice facts are not recorded, the outcome is `unable_to_determine`.
 - Open question: 1002.9(c)(2) ends the duty when the applicant does not respond. The text does not say whether that closing is adverse action.
+Decision (orchestrator, owner direction 2026-12-10): the closing is adverse action. A notice of incompleteness with all the items of 1002.9(c)(2) is sufficient, and no second notice is due when the applicant does not respond.
 
 ## ECOA-NOTICE-TIMING notice recorded as not sent
 

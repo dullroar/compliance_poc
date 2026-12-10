@@ -3,7 +3,7 @@ gist: "Read me when: you change the TRID evaluator, its tests, its response temp
 regime: trid
 prefix: TRID
 title: Regulation Z coverage and the timing of the integrated disclosures
-revision: 1
+revision: 2
 ---
 
 # Regulation Z coverage and the timing of the integrated disclosures - regime specification
@@ -60,7 +60,7 @@ outcomes: [unable_to_determine]
 
 ### TRID-CREDITOR-OPEN-DAYS
 
-Which days are the offices of the creditor open? The evaluator uses this value for TRID-LE-3DAY.
+Which days are the offices of the creditor open? The evaluator uses this value for TRID-LE-3DAY. The default is a demonstration value for a lender whose offices are open from Monday to Friday. A creditor that opens on Saturday must supply its open days in the case, because the default gives it a later deadline.
 
 - `applies`: the case does not supply the open days. The evaluator uses the pack default, Monday to Friday.
 - `does_not_apply`: the case supplies the open days.

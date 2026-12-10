@@ -3,7 +3,7 @@ registry_version: 0.1.0
 authority_note: >-
   The numeric thresholds and comparison operators are institution policy for this
   pilot.  12 CFR 614.4165 requires a YBS program but does not itself supply
-  these numeric eligibility thresholds.
+  these numeric eligibility thresholds.  They are demonstration values.
 records:
   - id: ybs-policy-2024
     effective_start: "2024-01-01"

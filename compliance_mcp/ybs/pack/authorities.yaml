@@ -1,6 +1,6 @@
 # Generated from specs/regimes/ybs.md by scripts/check_regime_spec.py --export ybs. Do not edit.
 regime: ybs
-spec_revision: 1
+spec_revision: 2
 rules:
   YBS-PERSON-*-PRODUCER:
     basis: regulatory
@@ -28,7 +28,7 @@ rules:
     - id: institution-ybs-pilot-thresholds:0d32bd3c
       source: institution-ybs-pilot-thresholds
       cite: YBS pilot threshold schedule v0.1, young age limit
-      source_sha256: 2aff05ac237771740d78b65e657aa97daffe18bb5c35cb78b94346bc59e88610
+      source_sha256: e323d3a7c30f0e4d47c78109890c69b496f3ace025652d2b919b3867664eb0e6
       quote: 'young_age_limit: 35 young_operator: lt'
   YBS-PERSON-YOUNG-AGE:
     basis: institution_policy
@@ -37,7 +37,7 @@ rules:
     - id: institution-ybs-pilot-thresholds:0d32bd3c
       source: institution-ybs-pilot-thresholds
       cite: YBS pilot threshold schedule v0.1, young age limit
-      source_sha256: 2aff05ac237771740d78b65e657aa97daffe18bb5c35cb78b94346bc59e88610
+      source_sha256: e323d3a7c30f0e4d47c78109890c69b496f3ace025652d2b919b3867664eb0e6
       quote: 'young_age_limit: 35 young_operator: lt'
   YBS-PERSON-BEGINNING-EXPERIENCE:
     basis: institution_policy
@@ -46,7 +46,7 @@ rules:
     - id: institution-ybs-pilot-thresholds:2c02421c
       source: institution-ybs-pilot-thresholds
       cite: YBS pilot threshold schedule v0.1, beginning years limit
-      source_sha256: 2aff05ac237771740d78b65e657aa97daffe18bb5c35cb78b94346bc59e88610
+      source_sha256: e323d3a7c30f0e4d47c78109890c69b496f3ace025652d2b919b3867664eb0e6
       quote: 'beginning_years_limit: 10 beginning_operator: lte'
   YBS-PERSON-SMALL-SALES:
     basis: institution_policy
@@ -55,12 +55,12 @@ rules:
     - id: institution-ybs-pilot-thresholds:2aafa1db
       source: institution-ybs-pilot-thresholds
       cite: YBS pilot threshold schedule v0.1, small farmer sales limit
-      source_sha256: 2aff05ac237771740d78b65e657aa97daffe18bb5c35cb78b94346bc59e88610
+      source_sha256: e323d3a7c30f0e4d47c78109890c69b496f3ace025652d2b919b3867664eb0e6
       quote: 'small_farmer_sales_limit: 400000 small_operator: lte'
     - id: institution-ybs-pilot-thresholds:91833476
       source: institution-ybs-pilot-thresholds
       cite: YBS pilot threshold schedule v0.1, earlier small farmer sales limit
-      source_sha256: 2aff05ac237771740d78b65e657aa97daffe18bb5c35cb78b94346bc59e88610
+      source_sha256: e323d3a7c30f0e4d47c78109890c69b496f3ace025652d2b919b3867664eb0e6
       quote: 'small_farmer_sales_limit: 250000 small_operator: lte'
   YBS-ENTITY-*-CONFLICT:
     basis: institution_policy
@@ -69,7 +69,7 @@ rules:
     - id: institution-ybs-pilot-policy:0a5b91ba
       source: institution-ybs-pilot-policy
       cite: YBS pilot attribution policy v0.1, conflicts
-      source_sha256: 42f4bb1089c57083e6ffe355c337beeb0faeee82a0bab107e360b6847d258e7c
+      source_sha256: df757c2899194f9118cea6509a7cb5127a370fe8cd44aa9629ed91b64a8061bd
       quote: 'conflict_handling: review_required'
   YBS-ENTITY-*-TRUST:
     basis: institution_policy
@@ -78,7 +78,7 @@ rules:
     - id: institution-ybs-pilot-policy:6e96e4c2
       source: institution-ybs-pilot-policy
       cite: YBS pilot attribution policy v0.1, trusts
-      source_sha256: 42f4bb1089c57083e6ffe355c337beeb0faeee82a0bab107e360b6847d258e7c
+      source_sha256: df757c2899194f9118cea6509a7cb5127a370fe8cd44aa9629ed91b64a8061bd
       quote: 'trust_handling: trustee_and_beneficial_control_must_be_explicitly_represented'
   YBS-ENTITY-*-SUCCESSION:
     basis: institution_policy
@@ -87,7 +87,7 @@ rules:
     - id: institution-ybs-pilot-policy:51a48721
       source: institution-ybs-pilot-policy
       cite: YBS pilot attribution policy v0.1, successors
-      source_sha256: 42f4bb1089c57083e6ffe355c337beeb0faeee82a0bab107e360b6847d258e7c
+      source_sha256: df757c2899194f9118cea6509a7cb5127a370fe8cd44aa9629ed91b64a8061bd
       quote: 'successor_and_reorganization_handling: review_required_unless_documented_attribution_is_supplied'
   YBS-ENTITY-*-ATTRIBUTION:
     basis: institution_policy
@@ -96,11 +96,11 @@ rules:
     - id: institution-ybs-pilot-policy:ba1f2a65
       source: institution-ybs-pilot-policy
       cite: YBS pilot attribution policy v0.1, required roles and category rule
-      source_sha256: 42f4bb1089c57083e6ffe355c337beeb0faeee82a0bab107e360b6847d258e7c
+      source_sha256: df757c2899194f9118cea6509a7cb5127a370fe8cd44aa9629ed91b64a8061bd
       quote: 'required_roles: - owner - managing_member - general_partner - trustee - operator - controlling_person
         entity_category_rule: all_attributable_people_must_qualify'
     - id: institution-ybs-pilot-policy:401a3927
       source: institution-ybs-pilot-policy
       cite: YBS pilot attribution policy v0.1, documentation
-      source_sha256: 42f4bb1089c57083e6ffe355c337beeb0faeee82a0bab107e360b6847d258e7c
+      source_sha256: df757c2899194f9118cea6509a7cb5127a370fe8cd44aa9629ed91b64a8061bd
       quote: 'documentation_handling: review_required_when_attribution_documentation_is_absent_or_insufficient'

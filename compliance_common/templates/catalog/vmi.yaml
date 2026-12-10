@@ -27,7 +27,7 @@ rules:
   - match: VMI-INQUIRY-LIMIT
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.5(b); 12 CFR 1002.5(a)(2)
+    cite: 12 CFR 1002.5(b); 12 CFR 1002.5(a)(2); 12 CFR 1002.5(b)(2)
     requirement: Where collection is not required, a creditor may not request ethnicity, race or sex unless a permission applies.
     action: Record whether the loan is reportable under Regulation C and any other permission, and stop a request that has none.
     who: compliance reviewer
