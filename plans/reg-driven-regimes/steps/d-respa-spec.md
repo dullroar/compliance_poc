@@ -1,6 +1,6 @@
 ---
 id: d-respa-spec
-status: pending
+status: done
 depends_on: [a07-regime-registry]
 touches:
   - specs/regimes/respa.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py respa
 requirements: [R1, R6, R7]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T02:51:12Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Write the regime specification of Real Estate Settlement Procedures Act (Regulation X), origination (respa) from the pinned regulation text
