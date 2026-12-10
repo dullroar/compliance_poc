@@ -53,9 +53,15 @@ def digest(results: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def check_summary(text: Any, source: dict[str, Any]) -> list[str]:
-    """Violations in a model summary (empty list = acceptable): one short plain paragraph that adds no number, date or id the digest lacks."""
-    from ..narrative import grounding_violations          # local import: narrative imports the templates package
+def batch_authorities(results: dict[str, Any]) -> list[dict[str, Any]]:
+    """The authorities of all records of the batch."""
+    return [a for result in results.values() if isinstance(result, dict) for a in result.get("authorities") or []]
+
+
+def check_summary(text: Any, source: dict[str, Any], authorities: list[dict[str, Any]] | None = None) -> list[str]:
+    """Violations in a model summary (empty list = acceptable): one short plain paragraph that adds no number, date or id the digest lacks,
+    and no citation that no authority of the batch has."""
+    from ..narrative import grounding_violations, record_citations          # local import: narrative imports the templates package
     if not isinstance(text, str) or not text.strip():
         return ["the summary is empty"]
     out = []
@@ -64,7 +70,7 @@ def check_summary(text: Any, source: dict[str, Any]) -> list[str]:
         out.append(f"the summary has {words} words; the limit is {SUMMARY_WORD_LIMIT}")
     if "```" in text or text.lstrip().startswith(("{", "[", "|")):
         out.append("the summary must be plain text")
-    return out + grounding_violations(text, {}, source, "", cross_regime=True)
+    return out + grounding_violations(text, {}, source, "", cross_regime=True, cites=record_citations(authorities or []))
 
 
 def clean_summary(text: str) -> str:

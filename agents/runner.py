@@ -16,7 +16,7 @@ from typing import Any
 
 from agent_prompts import AGENTS
 from compliance_common.assemble import DECISION_OWNED, assemble, narrative_guard
-from compliance_common.narrative import check_narrative, check_paragraphs, deterministic_narrative, retry_message
+from compliance_common.narrative import check_narrative, check_paragraphs, deterministic_narrative, record_citations, retry_message
 from compliance_common.narrative_schema import schema_for
 from compliance_common.templates import examiner, loan_officer, report
 from compliance_common.mcp_client import call_tool, list_tool_specs, stdio_target
@@ -71,15 +71,16 @@ def _user_content(agent: dict, loan_data: Any) -> str:
     return str(loan_data)
 
 
-DEFAULT_OPTIONS = {"tool_mode": "model", "include_regulations": True, "max_regulation_chars": 60000, "max_retries": 1, "templates": "model"}
+DEFAULT_OPTIONS = {"tool_mode": "model", "include_regulations": False,"max_regulation_chars": 60000, "max_retries": 1, "templates": "model"}
 TOOL_MODES = ("model", "seeded")
 TEMPLATE_MODES = ("model", "code")
 DRAFTS_KEY = "examiner_paragraph_drafts"
 REGULATIONS_HEADER = (
     "## Regulations As Given\n"
     "This is the pinned regulation text for your domain (eCFR as issued on the date shown, identified by hash). It and the tool's\n"
-    "decision record are your only sources. Quote or cite only from them. Do no outside research and do not rely on remembered law,\n"
-    "case law or guidance; if something is not here, say it is not in the material you were given.\n\n"
+    "decision record are your only sources. Quote only from them, and cite only the citations of the authorities in the record.\n"
+    "Do no outside research and do not rely on remembered law, case law or guidance; if something is not here, say it is not in\n"
+    "the material you were given.\n\n"
 )
 
 
@@ -101,7 +102,8 @@ def _narration_input(agent: dict, domain: str, loan_data: Any, canonical: dict |
 def _verified_narrative(raw_text: str, decision: dict[str, Any], case: Any, reg_text: str, domain: str, *, backend: Backend, system: str,
                         base_messages: list[dict], max_retries: int, log: Any, expected: list[dict[str, Any]] | None = None,
                         prompt_decision: dict[str, Any] | None = None, schema: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Accept the model's narrative only if it adds no fact the record, the case or the regulation text lacks.
+    """Accept the model's narrative only if it adds no fact the record, the case or the regulation text lacks, and cites only
+    the authorities of the record.
 
     One retry with the specific violations fed back; if that also fails (or the reply is unusable), code writes the narrative.
     With `expected` (the code-written examiner paragraphs; templates: model) each paragraph is judged separately in the same replies:
@@ -131,7 +133,7 @@ def _verified_narrative(raw_text: str, decision: dict[str, Any], case: Any, reg_
             return {"narrative": narrative, "source": "model" if tries == 0 else "model_retry", "attempts": attempts, "output": output, "raw_text": text}
         feedback = violations + [f"examiner paragraph {key}: {found}" for key, items in bad.items() for found in items]
         retry_messages = [*base_messages[:-1], {"role": "user", "content": base_messages[-1]["content"] + _decision_block(shown)},
-                          {"role": "assistant", "content": text}, {"role": "user", "content": retry_message(feedback)}]
+                          {"role": "assistant", "content": text}, {"role": "user", "content": retry_message(feedback, record_citations(decision.get("authorities") or []))}]
         text = backend.complete(system, retry_messages, json_mode=True, schema=schema or schema_for("model"))
         log.trace("raw model text (retry)", extra={"decision_id": decision["decision_id"]}, payload=text)
         tries += 1
@@ -157,7 +159,8 @@ def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[di
 
     options (from agents.yaml): tool_mode "model" (the model calls the tool; Anthropic's first call is forced; if a model
     still does not call it the harness does) or "seeded" (the harness makes the call and places it in the conversation as
-    the agent's own first step, in the provider's native tool-call format); include_regulations (default True);
+    the agent's own first step, in the provider's native tool-call format); include_regulations (default False: the model reads
+    the `authorities` of the decision record; True also puts the full pinned text into the prompt, for a comparison run);
     max_retries (default 1): how many times a rejected narrative is sent back before code writes it;
     templates "model" (default: the same narrative call also rephrases a code-written draft of each examiner paragraph, shown to the
     model in the tool result; a paragraph that fails the checks is retried once, then written by code) or "code" (nothing extra is
@@ -263,6 +266,8 @@ def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[di
         "raw_text": raw_text, "parsed": parsed, "parse_error": None if verdict["source"] in ("model", "model_retry") else (first["violations"][0] if first["violations"] else None),
         "decision": decision, "tool_calls": [{"name": c["name"], "by": c.get("by", "model")} for c in calls],
         "narrative_guard": guard, "tool_mode": opts["tool_mode"], "regulations_given": regulation_provenance,
+        "authorities_given": [] if canonical is None else [{k: a[k] for k in ("id", "cite", "source_sha256") if k in a}
+                                                           for a in decision.get("authorities", [])],
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -286,7 +291,7 @@ def run_narrative_agent(agent_key: str, results: dict[str, Any], backend: Backen
     raw_text = backend.complete(agent["system_prompt"], messages, json_mode=False)
     log.trace("raw model text", payload=raw_text)
     summary = report.clean_summary(raw_text)
-    violations = report.check_summary(summary, shown)
+    violations = report.check_summary(summary, shown, report.batch_authorities(results))
     source = "model" if not violations else "code"
     if violations:
         log.warning("summary rejected, code writes it: %s", "; ".join(violations[:3]))

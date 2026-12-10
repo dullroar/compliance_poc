@@ -1,6 +1,6 @@
 ---
 id: c01-runner-authorities
-status: pending
+status: done
 depends_on: [b90-existing-join]
 touches:
   - tests/test_openai_live_parity.py
@@ -35,9 +35,9 @@ touches:
 lane: none
 gate: python3 -m unittest tests.test_record_authorities_runtime && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R4]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T03:32:49Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Make the narrators use the authorities of the record and no other regulation text
@@ -74,6 +74,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Date: 2026-12-10 (UTC)
+- Command: `python3 -m unittest tests.test_record_authorities_runtime && python3 plans/reg-driven-regimes/tools/plan_tool.py suite`
+- Result: exit 0 for both parts, run one after the other. First part: 12 tests, OK. Suite: 895 tests, OK, 8 skipped.
+- The suite took 622 seconds. A caller with a 10 minute limit must run it in the background.
+
 ## Handoff from step b90 (orchestrator, 2026-12-09)
 
 Before this step, the narrator request of HMDA on a retry is larger than the input bound of 100000 bytes (`BYTE_BOUND` in `tests/test_anthropic_live_parity.py` and `tests/test_openai_live_parity.py`). The guard then refuses the request, and these two tests fail (16 fallbacks, not 18):
@@ -90,4 +95,20 @@ Step b90 ran the suite without them. The gate of this step runs the full suite w
 
 ## Resume notes
 
-(none)
+No work remains. The two test-side changes of orchestrator decision 1 are made. No bound, limit, reservation or price changed.
+
+The size handoff from step b90 is satisfied: the two fallback tests are in the suite run of "Record".
+
+Decision for the owner to confirm (in `compliance_common/narrative.py`, `_without_code_wording`):
+
+- A verbatim copy of code-written wording is not judged for citations: rule messages, missing-fact and validation reasons, and the regime scope notes.
+- Reason: that wording cites paragraphs that no authority has (for example "12 CFR 1002.13" in the ECOA scope note and "1003.4(a)(12)" in an HMDA message). The narrative contract tells the model to repeat the record's words. Without this rule, the code-written fallback text breaks the citation rule too.
+- A citation outside such a copy follows the strict rule. A whole section or a parent paragraph is rejected.
+- Step c02/c03 (`AUD-AUTHORITY`) needs the same rule, or the evaluator messages and scope notes must change first.
+
+Other effects:
+
+- Each assembled result now has the field `authorities`. The report and the auditor can read it.
+- Each runner result now has the field `authorities_given`.
+- Tests that need the full text now set `include_regulations: true`. One YBS fact-check test now cites a policy authority, because that record has no authority for "12 CFR 614.4165".
+- `README.md` (near line 427) and `builders/agent_builder.md` (line 28) still say "Regulations As Given". Steps e04 and c04 own those files.

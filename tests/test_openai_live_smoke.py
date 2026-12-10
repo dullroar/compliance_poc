@@ -331,7 +331,7 @@ class OpenAILiveSmoke(unittest.TestCase):
         direct = evaluate_ybs(case)
         reg, provenance = regulation_text('ybs')
         self.assertTrue(reg and provenance, 'Regulations must be present')
-        expected_system = AGENTS['ybs']['system_prompt'] + '\n\n' + runner.REGULATIONS_HEADER + reg
+        expected_system = AGENTS['ybs']['system_prompt']
         expected_user = runner._narration_input(AGENTS['ybs'], 'ybs', loan, canonical, adapter('ybs'))
         expected_prefix, expected_case_json = expected_user.split('\n\n', 1)
         expected_case = json.loads(expected_case_json)

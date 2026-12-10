@@ -3,8 +3,8 @@
 Built from the tool name and the case key only (no model involved), inserted right after the prompt's intro line, and
 idempotent: running it again replaces the same blocks. The agent-builder writes only the domain body; this module adds
   ## Your Tool   what to do first: call the tool; the record it returns is the answer
-  ## Your Role   narrator, not investigator: no independent research, only the tool's record and the regulations given
-The pinned regulation text itself is added to the system prompt at run time (agents/runner.py), not stored here.
+  ## Your Role   narrator, not investigator: no independent research, only the tool's record and its authorities
+The regulation text comes to the model in the `authorities` of the decision record, not in the prompt.
 """
 from __future__ import annotations
 
@@ -30,9 +30,10 @@ def role_block(tool: str) -> str:
     return f'''## Your Role
 You are a narrator, not an investigator. Your job is to turn two things into a clear, examiner-ready narrative:
 1. the decision record returned by `{tool}`, and
-2. the regulation text given to you under "Regulations As Given" (when your domain has any).
+2. the authorities in the decision record (the field `authorities`: each has a citation and a quote of the regulation or policy).
 You do no independent research. You use no remembered law, guidance, case law or other source. You do not re-decide, re-compute
-or second-guess the tool. If the record and the regulation text do not cover something, say so plainly instead of filling the gap.
+or second-guess the tool. Cite a regulation or a statute only with the `cite` of one of those authorities. If the record does not
+cover something, say so plainly instead of filling the gap.
 If the tool returns Unable To Determine or Review Required, your job is to explain exactly what is missing or what a reviewer must judge.
 
 '''

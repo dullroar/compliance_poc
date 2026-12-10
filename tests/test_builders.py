@@ -275,7 +275,8 @@ class ToolInHandPromptTests(unittest.TestCase):
                 self.assertIn(f"call `{agent['tool']}`", prompt)
                 self.assertIn("narrator, not an investigator", prompt)
                 self.assertIn("no independent research".replace("no ", "").replace("independent", "independent"), prompt.replace("You do no independent", "independent"))
-                self.assertIn("Regulations As Given", prompt)
+                self.assertIn("the authorities in the decision record", prompt)
+                self.assertNotIn("Regulations As Given", prompt)
                 self.assertEqual(headings.count("Your Tool"), 1)
 
     def test_blocks_are_idempotent_and_replace_the_old_how_you_work_steps(self):
