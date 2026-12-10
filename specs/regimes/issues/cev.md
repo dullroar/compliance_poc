@@ -23,6 +23,7 @@ Status: deferred
 - Text: 12 CFR 614.4245(a), (b) and (d) require board policies: criteria for when an evaluation is required, when a USPAP appraisal replaces a valuation, market and credit factors, and rules for minimum information program loans. 614.4245(c) requires the bank's approval of the policies of a Federal land bank association.
 - Code: no code yet.
 - Specification: no requirement. One loan file cannot show these duties. The pack has no policy source, so there is no institution policy requirement. Open question: what are the institution's own criteria for an appraisal below the regulation thresholds, and how old can an evaluation be?
+Decision (orchestrator, owner direction 2026-12-10): the demonstration institution adds no criterion below the regulation thresholds and no age limit to this pack. The board policies are institution duties that one loan file cannot show, so they stay out of scope.
 
 ## Periodic collateral inspections
 
@@ -54,11 +55,12 @@ Status: deferred
 ## CEV-APPRAISAL-REQUIRED
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 614.4260(c) says that to qualify for an exception the institution must have documentation in the loan file. It also lists the conditions of each exception.
 - Code: no code yet.
 - Specification: CEV-APPRAISAL-REQUIRED reads only the conditions. CEV-EXCEPTION-DOCUMENTED fails when the documentation is absent. Open question: does an undocumented exception also make the appraisal required?
+Decision (orchestrator, owner direction 2026-12-10): no second failure is added. The missing documentation fails CEV-EXCEPTION-DOCUMENTED, so the loan is `Non-Compliant`, and CEV-APPRAISAL-REQUIRED reads the conditions of the exception.
 
 ## CEV-EVALUATOR-INTEREST
 
@@ -99,12 +101,13 @@ Status: deferred
 ## CEV-APPRAISAL-REQUIRED thresholds before the pinned text
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: counsel must say from which date the thresholds of the pinned text apply.
 - Text: the latest amendment note in the pinned sections is 75 FR 35968 of June 24, 2010. The sections give no effective date.
 - Code: the threshold record starts on 2010-06-24. For an earlier transaction date, no value is compared. A rule that needs a value is `unable_to_determine` and `transaction_date` is a missing fact.
 - Specification: "Terms and order of the rules" states this reading.
+Decision (orchestrator, owner direction 2026-12-10): the thresholds apply from 2010-06-24. For an earlier transaction date the evaluator compares no value.
 
 ## Collateral item with no recorded kind
 
@@ -118,22 +121,24 @@ Status: applied
 ## CEV-EXCEPTION-DOCUMENTED when the exception is not named
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: the institution must say if each loan file names the exception that the lender relies on.
 - Text: 614.4260(c) requires a justification for the exception that is used. A loan can meet more than one exception.
 - Code: the more restrictive reading. The case can name the exception that the lender relies on. With no name, or a name of an exception that is not met, the business loan repayment record is necessary when the business loan exception is met.
 - Specification: `CEV-EXCEPTION-DOCUMENTED` now states this reading.
+Decision (orchestrator, owner direction 2026-12-10): the file need not name the exception. With no name, each exception that is met counts, and each of its records is necessary.
 
 ## CEV-PERSONAL-CONTENT items that are where applicable
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: counsel must say if "where applicable" also covers quality, condition and date.
 - Text: 614.4266(b) puts "where applicable" before a list that ends with quality, condition and date.
 - Code: follows the specification. Quality, condition and date are always necessary. Only quantity, species or variety, measure or weight, value and identification can be `not_applicable`.
 - Specification: the more restrictive reading.
+Decision (orchestrator, owner direction 2026-12-10): "where applicable" does not cover quality, condition and date. Each personal property evaluation states them.
 
 ## Collateral item with no evaluation
 

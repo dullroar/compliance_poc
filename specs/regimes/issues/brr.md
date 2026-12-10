@@ -14,6 +14,7 @@ Status: deferred
 - Text: 12 CFR 617.7120(b) names "§§ 617.7130 and 617.7135". The pack does not pin 617.7135.
 - Code: no code yet.
 - Specification: no requirement from 617.7135. BRR-EIR-FORM tests the ban on unrelated information with the quoted words only. Open question: which disclosures does 617.7135 require, and does a loan file at origination show them?
+Decision (orchestrator, owner direction 2026-12-10): the disclosures of 617.7135 stay out of scope until that section is pinned. No rule is written without its text.
 
 ## Section 617.7015 is not pinned
 
@@ -45,11 +46,12 @@ Status: deferred
 ## BRR-COVERAGE for a borrower that is not a farmer or rancher
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: the definition of "Loan" in 12 CFR 617.7000 names farmers, ranchers, and producers or harvesters of aquatic products. It also names basic processing and marketing that relates to their operations. The pinned files say nothing about other borrowers of a System institution, for example a rural home borrower or a farm-related business.
 - Code: no code yet.
 - Specification: `does_not_apply` for a borrower that is not of a covered kind. Open question: does another rule give such a borrower these rights?
+Decision (orchestrator, owner direction 2026-12-10): the regime follows the pinned definition of a loan, so BRR-COVERAGE stays `does_not_apply` for such a borrower. The demonstration reads no other rule into it.
 
 ## BRR-DECISION-NOTICE period for prompt notice
 

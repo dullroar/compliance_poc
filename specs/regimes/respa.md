@@ -3,7 +3,7 @@ gist: "Read me when: you change the RESPA evaluator, its tests, its response tem
 regime: respa
 prefix: RESPA
 title: Real Estate Settlement Procedures Act (Regulation X), origination
-revision: 2
+revision: 3
 ---
 
 # Real Estate Settlement Procedures Act (Regulation X), origination - regime specification
@@ -131,7 +131,7 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 ### RESPA-EXEMPT-BUSINESS-PURPOSE
 
-Is the credit primarily for a business, commercial or agricultural purpose? The rule reads the primary purpose of the credit. A lien on a farm home does not change an agricultural primary purpose.
+Is the credit primarily for a business, commercial or agricultural purpose? The rule reads the primary purpose of the credit. A lien on a farm home does not change an agricultural primary purpose. The lender finds the primary purpose from the use of the largest part of the proceeds and records it. The evaluator does not derive it from the collateral.
 
 - `applies`: the primary purpose is not business, commercial or agricultural.
 - `does_not_apply`: the primary purpose is business, commercial or agricultural.
@@ -325,7 +325,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Was the disclosure given in time? The rule reads the disclosure date, the referral date, who made the referral, whether the lender requires the provider, the application date, and the date of a good faith estimate or of a statement under section 1024.7(d).
 
-The last time is the time of the referral. When the lender requires the provider, it is the time of the loan application. When a lender refers the borrower, the date of the good faith estimate or of the statement can also meet the rule. When an attorney requires the client to use a title insurance agent, it is the time of the engagement. A loan with no good faith estimate and no such statement gets no later date.
+The last time is the time of the referral. When the lender requires the provider, it is the time of the loan application. When a lender refers the borrower, the date of the good faith estimate or of the statement can also meet the rule. When an attorney requires the client to use a title insurance agent, it is the time of the engagement. A loan with no good faith estimate and no such statement gets no later date. The date of a loan estimate gives no later date, because the quoted text does not name the loan estimate.
 
 - `does_not_apply`: there is no referral to an affiliated provider.
 - `satisfied`: the disclosure date is on or before the last time.
@@ -487,12 +487,12 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 Is the monthly escrow payment that the loan sets within the limit? The rule reads the monthly escrow payment, the estimated total annual escrow payments and a recorded amount that is added to maintain the cushion.
 
 - `does_not_apply`: no escrow account is established.
-- `satisfied`: the monthly payment is not more than one-twelfth of the annual payments.
-- `review_required`: the monthly payment is more than one-twelfth, and the file records the whole excess as an amount to maintain a cushion.
-- `not_satisfied`: the monthly payment is more than one-twelfth, and the file records no such amount for the whole excess.
+- `satisfied`: the monthly payment is not more than one-twelfth of the annual payments, rounded up to the next whole cent.
+- `review_required`: the monthly payment is more than that amount, and the file records the whole excess as an amount to maintain a cushion.
+- `not_satisfied`: the monthly payment is more than that amount, and the file records no such amount for the whole excess.
 - `unable_to_determine`: the monthly payment or the annual payments are not recorded.
 
-The text states no allowance for rounding. A payment that is more than one-twelfth by less than one cent is more than one-twelfth.
+A payment is an amount in whole cents. One-twelfth of a total is often not a whole number of cents, so the limit is one-twelfth rounded up to the next whole cent. A payment that is one cent or more above that amount is more than the limit.
 
 ```yaml
 basis: regulatory

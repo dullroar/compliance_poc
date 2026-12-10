@@ -3,7 +3,7 @@ gist: "Read me when: you change the CEV evaluator, its tests, its response templ
 regime: cev
 prefix: CEV
 title: Collateral evaluation
-revision: 2
+revision: 3
 ---
 
 # Collateral evaluation - regime specification
@@ -33,7 +33,7 @@ Terms and order of the rules:
 - A rule that is about one kind of property is `does_not_apply` when the case records no collateral of that kind. It is `unable_to_determine` when the kind of an item is not recorded, also when another item of that kind meets the rule. The exception for a lien that is not statutorily required is not met when an item has no recorded kind.
 - When a collateral item has no evaluation, the rules about a report or its content are `not_satisfied`, and CEV-EVALUATION-WRITTEN is `not_satisfied`. An evaluation that is not written is not a report. The rules about the person and the basis of value (CEV-EVALUATOR-QUALIFIED, CEV-MARKET-VALUE, CEV-EVALUATOR-INTEREST, CEV-DIRECTOR-ROLE, CEV-OFFICER-ROLE, CEV-FEE-APPRAISER-ENGAGEMENT) are `unable_to_determine`, because there is no recorded person or basis.
 - When it is not known whether an appraisal is required, CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED and CEV-APPRAISER-INTERSTATE are `unable_to_determine`. CEV-APPRAISER-INDEPENDENCE keeps a recorded failure as `not_satisfied`. CEV-APPRAISER-INTERSTATE is also `unable_to_determine` when the State of the property or of the credential is not recorded.
-- The dollar thresholds of the pack apply from 2010-06-24, the date of the latest amendment note of the pinned sections. For an earlier transaction date, the evaluator compares no value: a rule that needs one is `unable_to_determine`, and `transaction_date` is a missing fact.
+- The dollar thresholds of the pack apply from 2010-06-24, the date of the latest amendment note of the pinned sections. For an earlier transaction date, the evaluator compares no value: a rule that needs one is `unable_to_determine`, and `transaction_date` is a missing fact. The demonstration reviews transactions from that date on.
 
 ## Out of scope
 
@@ -72,7 +72,7 @@ los: [AR-13]
 
 Is an appraisal by a State licensed or State certified real estate appraiser required? The rule reads the kinds of collateral, the transaction value, and the recorded facts of each exception.
 
-An exception is met only when the case records each of its conditions as met. The exceptions are:
+An exception is met only when the case records each of its conditions as met. The documentation that 614.4260(c) requires "to qualify" is not one of these conditions here. CEV-EXCEPTION-DOCUMENTED tests it, so a missing document gives a `not_satisfied` result of its own and does not also fail each appraiser rule. The exceptions are:
 
 1. The transaction value is $250,000 or less.
 2. A business loan of $1,000,000 or less that does not depend on income from the sale or cash rental of real estate as the primary source of repayment.
@@ -120,7 +120,7 @@ When the lender relies on an exception from the appraisal, does the loan file do
 - `not_satisfied`: one of these records is recorded as absent.
 - `unable_to_determine`: CEV-APPRAISAL-REQUIRED is `unable_to_determine`, or a needed record fact is not recorded.
 
-The case can name the exception that the lender relies on. With no name, or the name of an exception that is not met, each exception that is met counts. So the business loan repayment record is then necessary when the business loan exception is met. This is the more restrictive reading.
+The case can name the exception that the lender relies on. With no name, or the name of an exception that is not met, each exception that is met counts. So the business loan repayment record is then necessary when the business loan exception is met. This is the more restrictive reading. The institution of this demonstration does not require the file to name the exception.
 
 ```yaml
 basis: regulatory
@@ -383,7 +383,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Does each personal property evaluation have the required content? The rule reads: a source of comparisons of value; the description and location of the property; where applicable, quantity, species or variety, measure or weight, value per unit and in total, and type of identification; and quality, condition and date.
 
-An item that is recorded as not applicable counts as present only for the items that the text gives "where applicable".
+An item that is recorded as not applicable counts as present only for the items that the text gives "where applicable". The specification reads "where applicable" for quantity, species or variety, measure or weight, value and identification. Quality, condition and date are always necessary.
 
 - `does_not_apply`: there is no personal property collateral. Fixtures that are valued with the real estate are not personal property.
 - `satisfied`: each required item is recorded as present.

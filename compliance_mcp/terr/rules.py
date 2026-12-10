@@ -100,6 +100,9 @@ def _approval(case: Case, given: str, on: str) -> Verdict:
     if _institution_failures(case, given, on):
         return FAIL, []
     items = case.get(_INSTITUTIONS)
+    # With no listed institution and a recorded finding that there is none, nobody is to be asked.
+    if not items and case.get("no_institution_provides_similar_credit") is True:
+        return NA, []
     gaps = [] if items else [_INSTITUTIONS]
     if case.get("loan_date") is None:
         gaps.append("loan_date")

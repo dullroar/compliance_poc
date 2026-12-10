@@ -3,7 +3,7 @@ gist: "Read me when: you change the FCRA evaluator, its tests, its response temp
 regime: fcra
 prefix: FCRA
 title: "Fair Credit Reporting Act: adverse action and risk-based pricing notices"
-revision: 2
+revision: 3
 ---
 
 # Fair Credit Reporting Act: adverse action and risk-based pricing notices - regime specification
@@ -26,7 +26,16 @@ When the two coverage rules, FCRA-THIRD-PARTY-NOTICE and FCRA-AFFILIATE-NOTICE a
 Two groups of duties have different limits:
 
 - The risk-based pricing rules apply only to credit that is primarily for personal, family or household purposes. Credit for a business or agricultural purpose is outside them.
-- The adverse action duties of 15 U.S.C. 1681m(a) and (b)(2) have no purpose limit in the pinned text. The evaluator applies them to a consumer applicant for each loan purpose. See the issue file.
+- The adverse action duties of 15 U.S.C. 1681m(a) and (b)(2) have no purpose limit in the pinned text. The evaluator applies them to a consumer applicant for each loan purpose, also a loan to a natural person for a business or agricultural purpose.
+
+The case records these classifications. The institution of this demonstration makes them in this way:
+
+- A natural person is a consumer, also a sole proprietor. A partnership, a corporation and another entity are not.
+- A denial is adverse action. A counteroffer that the applicant does not accept is adverse action, and so is the denial of an incomplete application.
+
+The pinned text sets no day count for a reasonable period or for "as soon as reasonably practicable". The institution sets none either. The lender judges each case and records the judgment.
+
+The pack values apply to a review date from 2026-01-01. That date is made up for the demonstration.
 
 A lender has two ways to meet the risk-based pricing duty:
 

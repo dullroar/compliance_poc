@@ -8,6 +8,7 @@ The evaluator does not read documents and does not calculate an escrow account a
 """
 from __future__ import annotations
 
+import math
 from datetime import date, timedelta
 from fractions import Fraction
 from pathlib import Path
@@ -497,9 +498,11 @@ def _monthly_payment(c: _Case) -> dict[str, Any]:
     monthly = _amount(c.need("escrow.monthly_payment", unknown))
     annual = _amount(c.need("escrow.annual_disbursements", unknown))
     divisor = c.value("monthly_payment_divisor", unknown)
-    if None not in (monthly, annual, divisor) and monthly > annual / divisor:
+    # A payment is in whole cents, so the limit is the share rounded up to the next cent.
+    limit = None if None in (annual, divisor) else Fraction(math.ceil(annual / divisor * 100), 100)
+    if None not in (monthly, limit) and monthly > limit:
         added = _amount(c.get("escrow.cushion_maintenance_amount"))
-        if added is not None and added >= monthly - annual / divisor:
+        if added is not None and added >= monthly - limit:
             return c.result(rid, "review_required", message)
         return c.verdict(rid, True, [], message)
     return c.verdict(rid, False, unknown, message)

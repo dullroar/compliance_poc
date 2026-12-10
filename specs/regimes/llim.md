@@ -3,7 +3,7 @@ gist: "Read me when: you change the LLIM evaluator, its tests, its response temp
 regime: llim
 prefix: LLIM
 title: Lending and leasing limit of a direct lender association
-revision: 1
+revision: 2
 ---
 
 # Lending and leasing limit of a direct lender association - regime specification
@@ -28,7 +28,9 @@ The loan origination specification has this regime under AR-15 and DL-34. It is 
 Terms and order of the rules:
 
 - A loan includes a lease and a commitment. The date of the loan is the date on which the institution makes the loan or lease.
-- The limit is 15 percent of the lending and leasing limit base.
+- The limit is 15 percent of the lending and leasing limit base. The institution of this demonstration sets no lower internal hold limit.
+- No loan is excepted as grandfathered, because 12 CFR 614.4361 is not pinned. An advance on an earlier commitment that takes the total over the limit is `not_satisfied`.
+- When a portion of a loan is excluded and the loan is also attributed to the borrower, the attributed amount is the smaller of the liability and the loan amount minus the excluded portion.
 - The total is the sum of the new amount and each other amount of LLIM-TOTAL-INCLUSIONS, LLIM-PURCHASED-INTERESTS and the attribution rules, minus each amount that an exclusion rule permits. One amount is counted one time.
 - When LLIM-COVERAGE is `does_not_apply`, the evaluator gives no other rule. When it is `unable_to_determine`, the evaluator gives all other rules that the facts reach.
 - The evaluator gives each rule one time for a case. With more than one related borrower, loan or claimed amount, an attribution rule is `applies` when one applies. If none applies, it is `unable_to_determine` when one is not known. A duty rule or an exclusion rule is `not_satisfied` when one fails. If none fails, it is `unable_to_determine` when one is not known.

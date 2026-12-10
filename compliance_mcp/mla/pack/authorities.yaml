@@ -1,6 +1,6 @@
 # Generated from specs/regimes/mla.md by scripts/check_regime_spec.py --export mla. Do not edit.
 regime: mla
-spec_revision: 2
+spec_revision: 3
 rules:
   MLA-COVERAGE-PURPOSE:
     basis: regulatory

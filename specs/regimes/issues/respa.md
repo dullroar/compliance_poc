@@ -36,11 +36,12 @@ Status: deferred
 ## RESPA-EXEMPT-BUSINESS-PURPOSE: Regulation Z test is not pinned
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 1024.5(b)(2) uses the purpose test "as defined by 12 CFR 1026.3(a)(1) of Regulation Z". The pinned files do not hold 12 CFR 1026.3.
 - Code: the evaluator follows the specification.
 - Specification: the case records the primary purpose. Open question: how does the institution decide the primary purpose of a loan that is secured by a farm home and also finances the farm?
+Decision (orchestrator, owner direction 2026-12-10): the use of the largest part of the proceeds decides the primary purpose. The lender records it, and a farm home as collateral does not change an agricultural primary purpose.
 
 ## RESPA-EXEMPT-VACANT-LAND: the two sentences differ
 
@@ -63,11 +64,12 @@ Status: deferred
 ## RESPA-AFBA-DISCLOSURE-TIMING: a loan with no good faith estimate
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 1024.15(b)(1)(i) lets a lender give the disclosure when the good faith estimate or a statement under 1024.7(d) is provided. 1024.5(d) removes section 1024.7 for most loans that Regulation Z 1026.19(e) covers. The pinned files do not say which later time applies to those loans.
 - Code: the evaluator follows the specification.
 - Specification: the more restrictive reading. A loan with no good faith estimate and no statement gets no later time. Open question: can a lender use the date of the loan estimate?
+Decision (orchestrator, owner direction 2026-12-10): no. The date of a loan estimate gives no later time, because the pinned text does not name it, so the disclosure is due at the time of the referral.
 
 ## RESPA-ESCROW-MONTHLY-PAYMENT: amount to maintain the cushion
 
@@ -153,12 +155,13 @@ Status: applied
 ## RESPA-ESCROW-MONTHLY-PAYMENT: rounding
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: counsel and the loan system vendor must say if a payment can be rounded up to the next cent.
 - Text: 1024.17(c)(1)(ii) permits one-twelfth. It states no rounding allowance.
 - Code: a payment that is more than the exact one-twelfth by less than one cent is not `satisfied`.
 - Specification: `RESPA-ESCROW-MONTHLY-PAYMENT` now states this reading.
+Decision (orchestrator, owner direction 2026-12-10): a payment is in whole cents, so the limit is one-twelfth rounded up to the next cent. This replaces the reading above.
 
 ## Section 8: duties that a loan file cannot show
 
@@ -168,6 +171,7 @@ Status: deferred
 - Text: 1024.14(d) and (f) define thing of value and referral. 1024.14(g)(1)(vi) permits promotional activities that are not conditioned on referrals. 1024.15(c) defines control and affiliate relationship, with a 20 percent test. 1024.14(a) and (i) and 1024.15(a) and (e) state no duty.
 - Code: the evaluator follows the specification.
 - Specification: the case records whether a referral is to an affiliated provider and whether a payment is of a permitted kind. The evaluator does not apply the control test. Open question: how does the institution find its affiliated providers and its marketing agreements, so that the file records them?
+Decision (orchestrator, owner direction 2026-12-10): the institution keeps its register of affiliates and marketing agreements outside the loan file, and the file records the result for each referral and payment. The register and the control test stay out of scope, because one loan file cannot show them.
 
 ## Citations in code-written wording with no authority
 

@@ -1,6 +1,6 @@
 # Generated from specs/regimes/brr.md by scripts/check_regime_spec.py --export brr. Do not edit.
 regime: brr
-spec_revision: 1
+spec_revision: 2
 rules:
   BRR-COVERAGE:
     basis: regulatory

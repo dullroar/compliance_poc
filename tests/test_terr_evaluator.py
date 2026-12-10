@@ -214,6 +214,14 @@ class ApprovalTests:
         self.check(self.ID, UNKNOWN, self.facts(loan_date=DROP))
         self.check(self.ID, UNKNOWN, self.facts(operations_location=DROP))
 
+    def test_a_finding_of_no_institution_removes_the_duty(self):
+        none = {"no_institution_provides_similar_credit": True}
+        self.check(self.ID, NA, self.facts([], **none))
+        self.check(self.ID, NA, {**self.base(similar_credit_institutions=DROP), **none})
+        # A listed institution is still evaluated.
+        self.check(self.ID, FAIL, self.facts([institution(**{self.GIVEN: False})], **none))
+        self.check(self.ID, UNKNOWN, self.facts([], no_institution_provides_similar_credit=False))
+
     def test_a_date_after_the_review_is_not_a_record(self):
         entry = institution(**{self.ON: "2026-06-25"})
         self.check(self.ID, UNKNOWN, self.facts([entry], loan_date="2026-06-30"))

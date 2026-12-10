@@ -14,6 +14,7 @@ Status: deferred
 - Text: 12 CFR 613.3000(b) names "Farm Credit institutions that operate under titles I or II of the Act". The pinned files say nothing about loans that an other financing institution makes and discounts with a System institution.
 - Code: follows the specification.
 - Specification: ELIG-COVERAGE is `unable_to_determine` and the other rules run. Open question: which pinned text applies these eligibility rules to such a loan?
+Decision (orchestrator, owner direction 2026-12-10): loans of other financing institutions stay outside the claim of this regime until their rules are pinned. ELIG-COVERAGE stays `unable_to_determine`, and the other rules run for information.
 
 ## Similar-entity participations and title III
 
@@ -63,11 +64,12 @@ Status: deferred
 ## ELIG-PERSON-STATUS for service businesses and rural homeowners
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: the definition of "Person" in 12 CFR 613.3000(a)(3) applies to the subpart. 12 CFR 613.3020(a) and 613.3030 say "individual", not "person".
 - Code: follows the specification.
 - Specification: the status rule applies only to the bases `farmer`, `aquatic` and `processing_marketing`. Open question: must a service borrower or a rural homeowner also be a citizen or a lawfully admitted foreign national?
+Decision (orchestrator, owner direction 2026-12-10): no. Sections 613.3020(a) and 613.3030 say "individual", so the status condition of the definition of a person is not applied to these two categories.
 
 ## ELIG-PM-ELIGIBILITY and the word "or" after path 4
 

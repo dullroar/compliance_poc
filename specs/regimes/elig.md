@@ -3,7 +3,7 @@ gist: "Read me when: you change the ELIG evaluator, its tests, its response temp
 regime: elig
 prefix: ELIG
 title: Eligibility of the borrower and scope of financing
-revision: 1
+revision: 2
 ---
 
 # Eligibility of the borrower and scope of financing - regime specification
@@ -33,7 +33,7 @@ Order of the rules:
 - When the transaction is a similar-entity participation, ELIG-COVERAGE is `unable_to_determine` and the evaluator gives no other rule.
 - When ELIG-COVERAGE is `unable_to_determine` for another reason, the evaluator gives all other rules that the facts reach.
 - ELIG-BORROWER-CATEGORY and ELIG-SPECULATION are given for each loan that the regime reaches.
-- ELIG-PERSON-STATUS is given for the bases `farmer`, `aquatic` and `processing_marketing`.
+- ELIG-PERSON-STATUS is given for the bases `farmer`, `aquatic` and `processing_marketing`. It is not given for a farm-related service business or a rural homeowner, because the rules of those two categories speak of an individual or a legal entity and not of a person as defined.
 - ELIG-LEGAL-ENTITY is given for the bases `farmer`, `aquatic`, `processing_marketing` and `farm_related_service`.
 - ELIG-FARMER is given for the basis `farmer`. ELIG-AQUATIC is given for the basis `aquatic`.
 - ELIG-TOTAL-AGRICULTURAL and ELIG-NONFARM-PURPOSE are given for the bases `farmer` and `aquatic`.
