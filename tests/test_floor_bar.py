@@ -373,12 +373,15 @@ class SweepTests(unittest.TestCase):
         self.assertEqual(result["ladder"]["ybs"]["lowest_passing_rung"], 0)
 
     def test_the_run_width_is_respected_and_runs_really_overlap(self):
-        lock, state = threading.Lock(), {"now": 0, "peak": 0}
+        lock, state = threading.Condition(), {"now": 0, "peak": 0}
 
         def hold():
             with lock:
                 state["now"] += 1
                 state["peak"] = max(state["peak"], state["now"])
+                lock.notify_all()
+                # Code runs the evaluator before each model call. So a short sleep does not make the calls overlap.
+                lock.wait_for(lambda: state["peak"] >= width, timeout=2)
             time.sleep(0.01)
             with lock:
                 state["now"] -= 1
