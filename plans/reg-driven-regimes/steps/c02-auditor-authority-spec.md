@@ -1,6 +1,6 @@
 ---
 id: c02-auditor-authority-spec
-status: pending
+status: done
 depends_on: [c01-runner-authorities]
 touches:
   - specs/regimes/auditor.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py auditor && grep -q '^### AUD-AUTHORITY' specs/regimes/auditor.md
 requirements: [R4]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T03:34:10Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Add the authority rule to the regime specification of the auditor
