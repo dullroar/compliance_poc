@@ -211,6 +211,69 @@ class YBSContractTests(unittest.TestCase):
         self.assertEqual(json.loads(second["input"][-1]["output"])["decision_id"], expected)
 
 
+class YBSSpecificationTests(unittest.TestCase):
+    """Outcomes of specs/regimes/ybs.md that the fixtures do not produce."""
+
+    def outcomes(self, result, rule_prefix):
+        return {r["rule_id"]: r["outcome"] for r in result["rule_results"] if r["rule_id"].startswith(rule_prefix)}
+
+    def entity(self, **changes):
+        value = {"id": "e1", "type": "entity", "attribution_documented": True,
+                 "attribution": [{"subject_id": "p1", "role": "owner"}]}
+        value.update(changes)
+        return value
+
+    def test_a_person_who_is_not_a_producer_is_not_eligible(self):
+        result = evaluate_ybs(case([person(is_agricultural_producer=False)]))
+        self.assertEqual(self.outcomes(result, "YBS-PERSON-"), {
+            f"YBS-PERSON-{name}-PRODUCER": "not_eligible" for name in ("YOUNG", "BEGINNING", "SMALL")})
+        self.assertEqual(result["final_classification"], "Not Eligible")
+
+    def test_years_of_farming_not_recorded_or_in_conflict(self):
+        for changes in ({"years_farming": None}, {"conflicting_fields": ["years_farming"]}):
+            with self.subTest(changes=changes):
+                result = evaluate_ybs(case([person(**changes)]))
+                self.assertEqual(self.outcomes(result, "YBS-PERSON-BEGINNING"),
+                                 {"YBS-PERSON-BEGINNING-EXPERIENCE": "unable_to_determine"})
+
+    def test_a_date_of_birth_after_the_evaluation_date_gives_no_age(self):
+        result = evaluate_ybs(case([person(date_of_birth="2026-06-02")]))
+        self.assertEqual(self.outcomes(result, "YBS-PERSON-YOUNG"), {"YBS-PERSON-YOUNG-DOB": "unable_to_determine"})
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        self.assertIn("date_of_birth", {item["field"] for item in result["missing_facts"]})
+        self.assertNotIn("calculated_age", {item["field"] for item in result["facts_used"]})
+        validate_ybs_decision_record(result)
+
+    def test_entity_with_an_undetermined_person(self):
+        result = evaluate_ybs(case([person(years_farming=None), self.entity()], target_ids=["e1"]))
+        self.assertEqual(self.outcomes(result, "YBS-ENTITY-BEGINNING"),
+                         {"YBS-ENTITY-BEGINNING-ATTRIBUTION": "unable_to_determine"})
+
+    def test_successor_with_documentation_not_recorded(self):
+        entity = self.entity(entity_kind="successor")
+        del entity["attribution_documented"]
+        result = evaluate_ybs(case([person(), entity], target_ids=["e1"]))
+        self.assertEqual(self.outcomes(result, "YBS-ENTITY-"), {
+            f"YBS-ENTITY-{name}-SUCCESSION": "review_required" for name in ("YOUNG", "BEGINNING", "SMALL")})
+
+    def test_documentation_not_recorded_is_never_compliance(self):
+        for kind in ("organization", "trust"):
+            with self.subTest(kind=kind):
+                entity = self.entity(entity_kind=kind, attribution=[
+                    {"subject_id": "p1", "role": "trustee"}, {"subject_id": "p1", "role": "controlling_person"}])
+                del entity["attribution_documented"]
+                result = evaluate_ybs(case([person(), entity], target_ids=["e1"]))
+                self.assertEqual(self.outcomes(result, "YBS-ENTITY-"), {
+                    f"YBS-ENTITY-{name}-ATTRIBUTION": "review_required" for name in ("YOUNG", "BEGINNING", "SMALL")})
+                self.assertEqual(result["final_classification"], "Review Required")
+
+    def test_the_record_carries_the_authorities_of_its_rules(self):
+        result = evaluate_ybs(case([person(is_agricultural_producer=False)]))
+        self.assertIn("authorities", result["rule_pack"]["file_sha256"])
+        self.assertEqual({item["cite"] for item in result["authorities"]},
+                         {"12 CFR 614.4165(b)(1)(i)", "12 CFR 614.4165(d)"})
+
+
 class ToolEnforcementFormatTests(unittest.TestCase):
     SPEC = {"name": "ybs_evaluate", "description": "d", "inputSchema": {"type": "object"}}
 

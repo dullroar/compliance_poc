@@ -1,11 +1,12 @@
 id: ybs
-version: 0.1.0
+version: 0.2.0
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: "2026-09-24"
 files:
   thresholds: thresholds.yaml
   entity_policy: entity_policy.yaml
+  authorities: authorities.yaml
   input_schema: input.schema.json
   decision_record_schema: decision-record.schema.json
 sources:

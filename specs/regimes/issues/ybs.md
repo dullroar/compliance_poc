@@ -9,7 +9,7 @@ An entry with the status `open` is a change that the code step must make. An ent
 ## YBS catalog citations and basis
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: see each requirement. 12 CFR 614.4165 supplies no age, experience or sales limit and no attribution rule.
 - Code: each catalog entry cites "Institution YBS policy (12 CFR 614.4165)". The entry `YBS-PERSON-*-PRODUCER` has the basis "institution policy", but the evaluator gives `regulatory`.
@@ -18,7 +18,7 @@ Status: open
 ## YBS catalog field texts
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the pinned file holds no age, experience or sales limit.
 - Code: the `why` texts of the catalog fields for the date of birth, the years of farming and the sales say "the Farm Credit limit".
@@ -27,7 +27,7 @@ Status: open
 ## YBS-PERSON-YOUNG-DOB
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: institution policy. The pinned files hold no text about the date of birth.
 - Code: a date of birth after the evaluation date gives a negative age, and the person is eligible as Young.
@@ -36,7 +36,7 @@ Status: open
 ## YBS-ENTITY-*-ATTRIBUTION documentation not recorded
 
 Kind: contradiction
-Status: open
+Status: applied
 
 - Text: the policy file requires review when the attribution documentation is absent or insufficient.
 - Code: an organization or a trust with no `attribution_documented` fact gets categories from its persons, as if the documentation were sufficient.

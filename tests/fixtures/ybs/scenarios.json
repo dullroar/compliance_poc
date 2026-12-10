@@ -418,6 +418,7 @@
         {
           "id": "borrower-llc",
           "type": "entity",
+          "attribution_documented": true,
           "attribution": [
             {
               "subject_id": "p1",
@@ -515,6 +516,7 @@
           "id": "family-trust",
           "type": "entity",
           "entity_kind": "trust",
+          "attribution_documented": true,
           "attribution": [
             {
               "subject_id": "p1",
