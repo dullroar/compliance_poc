@@ -1,6 +1,6 @@
 ---
 id: d90-register
-status: pending
+status: done
 depends_on: [d-atr-agent, d-respa-agent, d-mla-agent, d-fcra-agent, d-esign-agent, d-brr-agent, d-elig-agent, d-terr-agent, d-cev-agent, d-llim-agent]
 touches:
   - tests/test_live_parity_common.py
@@ -77,9 +77,9 @@ touches:
 lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group new && python3 plans/reg-driven-regimes/tools/plan_tool.py check-registry && python3 plans/reg-driven-regimes/tools/plan_tool.py suite --except test_the_default_selection_is_every_registered_domain_then_the_auditor_and_never_the_narrator
 requirements: [R6, R9]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T10:27:07Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Register the new regimes: the agent registry, the shared loan files, the auditor and the shared tests
