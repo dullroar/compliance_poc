@@ -1,17 +1,21 @@
 """Deterministic TRID evaluator (12 CFR 1026.19(e) Loan Estimate, (f) Closing Disclosure).
 
-Checks, from supplied dates and amounts only:
-  scope; LE within 3 creditor business days of application and >= 7 business days before
-  consummation; CD received >= 3 business days before consummation (mail/electronic delivery
-  is presumed received 3 business days later); a new 3-day wait after APR / product /
-  prepayment-penalty changes; and good-faith tolerances (zero, 10% aggregate) with the
-  60-day refund cure. Not evaluated (reported as follow-ups by the agent): revised-LE
-  timing under (e)(4), content accuracy of the forms, settlement-service-provider lists.
+It follows the regime specification `specs/regimes/trid.md`. Each rule ID is a requirement ID of that file.
+
+Checks, from supplied dates, amounts and recorded facts only:
+  the application window of the pack; scope (closed-end consumer credit secured by real property or a cooperative
+  unit, other than a reverse mortgage); the Loan Estimate within 3 creditor business days of application and no later
+  than the 7th specific business day before consummation; the Closing Disclosure received no later than 3 specific
+  business days before consummation (consummation for a timeshare); a new 3-day wait after APR / product /
+  prepayment-penalty changes; and good-faith limits (zero, 10% aggregate) with the 60-day refund cure.
+A fact that is not recorded is never compliance. Not evaluated (see `specs/regimes/issues/trid.md`): revised-LE timing
+under (e)(4), content accuracy of the forms and settlement-service-provider lists.
 """
 from __future__ import annotations
 
 from datetime import date, timedelta
 from decimal import Decimal
+from itertools import product
 from pathlib import Path
 from typing import Any
 
@@ -19,16 +23,19 @@ from compliance_common.calendar import add_business_days, creditor_business_day,
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.2.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
+_SETTLEMENT_CHANGE = "changed_circumstance_settlement"
 _VALID_REVISION_REASONS = {
-    "changed_circumstance_settlement", "changed_circumstance_eligibility", "consumer_requested",
+    _SETTLEMENT_CHANGE, "changed_circumstance_eligibility", "consumer_requested",
     "interest_rate_dependent", "expiration", "construction_delayed_settlement",
 }
+# Above this number of charges with unrecorded group facts, the evaluator does not try each assignment.
+_MAX_UNCONFIRMED = 12
 
 
 def _pack() -> Pack:
-    return load_pack("trid", PACK_DIR, ("thresholds", "calendar"))
+    return load_pack("trid", PACK_DIR, ("thresholds", "calendar", "authorities"))
 
 
 def validate_trid_rule_pack() -> None:
@@ -47,11 +54,12 @@ class _Ctx:
     def __init__(self, case: dict[str, Any], pack: Pack, threshold: dict[str, Any]) -> None:
         self.case, self.t = case, threshold
         self.consummation = as_date(case["consummation_date"], "consummation_date")
+        self.timeshare = bool(case.get("timeshare"))
         self.specific = specific_business_day(pack.files["calendar"]["holidays"])
-        open_days = case.get("creditor_open_days") or threshold["default_creditor_open_days"]
         self.open_days_supplied = bool(case.get("creditor_open_days"))
+        self.open_days = case.get("creditor_open_days") or threshold["default_creditor_open_days"]
         closed = [as_date(d, "creditor_closed_dates") for d in case.get("creditor_closed_dates", [])]
-        self.creditor = creditor_business_day(open_days, closed)
+        self.creditor = creditor_business_day(self.open_days, closed)
 
     def receipt(self, disclosure: dict[str, Any]) -> date:
         delivered = as_date(disclosure["delivery_date"], "delivery_date")
@@ -59,69 +67,207 @@ class _Ctx:
             return delivered
         return add_business_days(delivered, self.t["not_in_person_receipt_business_days"], self.specific)
 
+    def waived(self, disclosure: dict[str, Any]) -> bool:
+        """A waiver counts only if the consumer received the disclosure on or before consummation."""
+        return bool(disclosure.get("waiver_documented")) and self.receipt(disclosure) <= self.consummation
+
+    def waiting_limit(self) -> date:
+        return subtract_business_days(self.consummation, self.t["cd_business_days_before_consummation"], self.specific)
+
 
 def _timing_rule(rule_id: str, ok: bool, message: str, **extra: Any) -> dict[str, Any]:
     return rule(rule_id, "satisfied" if ok else "not_satisfied", "regulatory", message, **extra)
 
 
-def _cd_rule(ctx: _Ctx, rule_id: str, label: str, disclosure: dict[str, Any], facts: list, ev: dict) -> dict[str, Any]:
-    deadline = subtract_business_days(ctx.consummation, ctx.t["cd_business_days_before_consummation"], ctx.specific)
+def _receipt_rule(ctx: _Ctx, rule_id: str, label: str, disclosure: dict[str, Any], limit: date, limit_text: str,
+                  facts: list, ev: dict) -> dict[str, Any]:
     receipt = ctx.receipt(disclosure)
-    ev[f"{rule_id}_receipt_date"], ev[f"{rule_id}_deadline"] = receipt.isoformat(), deadline.isoformat()
+    ev[f"{rule_id}_receipt_date"], ev[f"{rule_id}_deadline"] = receipt.isoformat(), limit.isoformat()
     facts.append({"field": label, "value": disclosure})
-    if disclosure.get("waiver_documented"):
-        return rule(rule_id, "does_not_apply", "regulatory", f"{label}: three-business-day wait waived by a documented bona fide emergency (1026.19(f)(1)(iv)).")
-    return _timing_rule(rule_id, receipt <= deadline,
-                        f"{label} received {receipt.isoformat()}; must be received on or before {deadline.isoformat()} (3 business days before consummation, 1026.19(f)(1)(ii)).",
-                        value=receipt.isoformat(), threshold=deadline.isoformat(), operator="lte")
+    return _timing_rule(rule_id, receipt <= limit,
+                        f"{label} received {receipt.isoformat()}; must be received on or before {limit.isoformat()} ({limit_text}).",
+                        value=receipt.isoformat(), threshold=limit.isoformat(), operator="lte")
+
+
+def _loan_estimate(ctx: _Ctx, application: date, rules: list, facts: list, missing: list, ev: dict) -> None:
+    le = ctx.case.get("loan_estimate")
+    if le is None:
+        missing.append({"field": "loan_estimate", "reason": "Loan Estimate delivery date and method are required"})
+        rules.append(rule("TRID-LE-3DAY", "unable_to_determine", "regulatory", "No Loan Estimate delivery supplied."))
+        if ctx.timeshare:
+            rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", "The seven-business-day rule does not apply to a timeshare (1026.19(e)(1)(iii)(C))."))
+        else:
+            rules.append(rule("TRID-LE-7DAY", "unable_to_determine", "regulatory", "No Loan Estimate delivery supplied."))
+        return
+    facts.append({"field": "loan_estimate", "value": le})
+    delivered = as_date(le["delivery_date"], "loan_estimate.delivery_date")
+    d3 = add_business_days(application, ctx.t["le_business_days_after_application"], ctx.creditor)
+    d7 = subtract_business_days(ctx.consummation, ctx.t["le_business_days_before_consummation"], ctx.specific)
+    ev["loan_estimate"] = {"delivered": delivered.isoformat(), "three_day_deadline": d3.isoformat(), "seven_day_deadline": d7.isoformat(),
+                           "presumed_receipt": ctx.receipt(le).isoformat()}
+    rules.append(_timing_rule("TRID-LE-3DAY", delivered <= d3,
+                              f"Loan Estimate delivered {delivered.isoformat()}; due by {d3.isoformat()} (3rd creditor business day after application, 1026.19(e)(1)(iii)(A)).",
+                              value=delivered.isoformat(), threshold=d3.isoformat(), operator="lte"))
+    if ctx.timeshare:
+        rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", "The seven-business-day rule does not apply to a timeshare (1026.19(e)(1)(iii)(C))."))
+    elif ctx.waived(le):
+        rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", "Seven-business-day wait waived by a documented bona fide emergency (1026.19(e)(1)(v))."))
+    else:
+        rules.append(_timing_rule("TRID-LE-7DAY", delivered <= d7,
+                                  f"Loan Estimate delivered {delivered.isoformat()}; must be delivered on or before {d7.isoformat()} (7th business day before consummation, 1026.19(e)(1)(iii)(B)).",
+                                  value=delivered.isoformat(), threshold=d7.isoformat(), operator="lte"))
+
+
+def _closing_disclosure(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> None:
+    cd = ctx.case.get("closing_disclosure")
+    if cd is None:
+        missing.append({"field": "closing_disclosure", "reason": "Closing Disclosure delivery date and method are required"})
+        rules.append(rule("TRID-CD-3DAY", "unable_to_determine", "regulatory", "No Closing Disclosure delivery supplied."))
+    elif ctx.timeshare:
+        rules.append(_receipt_rule(ctx, "TRID-CD-3DAY", "Closing Disclosure", cd, ctx.consummation,
+                                   "consummation, for a timeshare, 1026.19(f)(1)(ii)(B)", facts, ev))
+    elif ctx.waived(cd):
+        facts.append({"field": "Closing Disclosure", "value": cd})
+        rules.append(rule("TRID-CD-3DAY", "does_not_apply", "regulatory", "Closing Disclosure: three-business-day wait waived by a documented bona fide emergency (1026.19(f)(1)(iv))."))
+    else:
+        rules.append(_receipt_rule(ctx, "TRID-CD-3DAY", "Closing Disclosure", cd, ctx.waiting_limit(),
+                                   "3 business days before consummation, 1026.19(f)(1)(ii)(A)", facts, ev))
+
+
+def _corrected_disclosure(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> None:
+    changes = ctx.case.get("cd_changes_requiring_new_waiting_period")  # None: not recorded. Empty: no change occurred.
+    revised = ctx.case.get("revised_closing_disclosure")
+    rid, label = "TRID-CD-REVISED-3DAY", "Revised Closing Disclosure"
+    limit_text = "3 business days before consummation, 1026.19(f)(2)(ii)"
+    if changes:
+        facts.append({"field": "cd_changes_requiring_new_waiting_period", "value": changes})
+        if revised is None:
+            missing.append({"field": "revised_closing_disclosure", "reason": f"changes {changes} require corrected disclosures and a new 3-business-day wait"})
+            rules.append(rule(rid, "unable_to_determine", "regulatory", "A change requiring a new waiting period was reported but no revised Closing Disclosure was supplied (1026.19(f)(2)(ii))."))
+        elif ctx.waived(revised):
+            facts.append({"field": label, "value": revised})
+            rules.append(rule(rid, "does_not_apply", "regulatory", f"{label}: three-business-day wait waived by a documented bona fide emergency (1026.19(f)(1)(iv))."))
+        else:
+            rules.append(_receipt_rule(ctx, rid, label, revised, ctx.waiting_limit(), limit_text, facts, ev))
+        return
+    if changes is None:
+        if revised is not None and ctx.receipt(revised) <= ctx.waiting_limit():
+            rules.append(_receipt_rule(ctx, rid, label, revised, ctx.waiting_limit(), limit_text, facts, ev))
+        else:
+            missing.append({"field": "cd_changes_requiring_new_waiting_period", "reason": "record each change that needs a new waiting period, or an empty list when none occurred"})
+            rules.append(rule(rid, "unable_to_determine", "regulatory", "Whether a change needs a new waiting period is not recorded (1026.19(f)(2)(ii))."))
+    if revised is not None:
+        receipt = ctx.receipt(revised)
+        facts.append({"field": "revised_closing_disclosure", "value": revised})
+        rules.append(_timing_rule("TRID-CD-CORRECTED", receipt <= ctx.consummation,
+                                  f"Corrected Closing Disclosure received {receipt.isoformat()}; must be received at or before consummation {ctx.consummation.isoformat()} (1026.19(f)(2)(i)).",
+                                  value=receipt.isoformat(), threshold=ctx.consummation.isoformat(), operator="lte"))
+
+
+def _group(charge: dict[str, Any]) -> str:
+    """The good faith group of a charge: zero, ten, unlimited, or unconfirmed when the facts do not show it."""
+    if charge["category"] == "no_tolerance_bona_fide":
+        return "unlimited"
+    if charge["category"] == "zero_tolerance":
+        return "zero"
+    if charge.get("recording_fee") is True:
+        return "ten"
+    affiliate, shop = charge.get("paid_to_creditor_or_affiliate"), charge.get("consumer_permitted_to_shop")
+    if affiliate is True or shop is False:
+        return "zero"
+    return "ten" if affiliate is False and shop is True else "unconfirmed"
+
+
+def _documented_revision(charge: dict[str, Any]) -> bool:
+    return (charge.get("revised_amount") is not None and charge.get("revision_reason") in _VALID_REVISION_REASONS
+            and charge.get("revision_documented") is True)
+
+
+def _excess(charges: list[dict[str, Any]], groups: list[str], fraction: Decimal) -> dict[str, Any]:
+    """The excess over the good faith limits for one assignment of each charge to a group."""
+    ten = [c for c, g in zip(charges, groups) if g == "ten"]
+    increase = sum((_dec(c["revised_amount"]) - _dec(c["disclosed_amount"]) for c in ten
+                    if _documented_revision(c) and c["revision_reason"] == _SETTLEMENT_CHANGE), Decimal(0))
+    settlement_counts = increase > sum((_dec(c["disclosed_amount"]) for c in ten), Decimal(0)) * fraction
+    zero_excess = ten_base = ten_actual = Decimal(0)
+    notes: list[str] = []
+    for charge, group in zip(charges, groups):
+        baseline = _dec(charge["disclosed_amount"])
+        if charge.get("revised_amount") is not None:
+            if not _documented_revision(charge):
+                notes.append(f"{charge['id']}: revised amount ignored (no documented permitted reason, 1026.19(e)(3)(iv))")
+            elif group == "ten" and charge["revision_reason"] == _SETTLEMENT_CHANGE and not settlement_counts:
+                notes.append(f"{charge['id']}: revised amount ignored (the changed circumstance does not increase the ten percent total by more than 10 percent, 1026.19(e)(3)(iv)(A))")
+            else:
+                baseline = _dec(charge["revised_amount"])
+        actual = _dec(charge["actual_amount"])
+        if group == "zero":
+            zero_excess += max(Decimal(0), actual - baseline)
+        elif group == "ten":
+            ten_base += baseline
+            ten_actual += actual
+    allowed = ten_base * (1 + fraction)
+    ten_excess = max(Decimal(0), ten_actual - allowed)
+    return {"zero_tolerance_excess": zero_excess, "ten_percent_baseline": ten_base, "ten_percent_allowed": allowed,
+            "ten_percent_actual": ten_actual, "ten_percent_excess": ten_excess, "total_excess": zero_excess + ten_excess,
+            "notes": notes}
+
+
+def _cure(total: Decimal, refund: dict[str, Any] | None, due: date) -> str:
+    if total == 0:
+        return "satisfied"
+    if not refund or _dec(refund["amount"]) < total or as_date(refund["date"], "tolerance_refund.date") > due:
+        return "not_satisfied"
+    disclosed = refund.get("corrected_disclosure_delivery_date")
+    if disclosed is None:
+        return "unable_to_determine"
+    return "satisfied" if as_date(disclosed, "tolerance_refund.corrected_disclosure_delivery_date") <= due else "not_satisfied"
 
 
 def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> bool:
     """Evaluate good-faith tolerances. Returns True when an uncured excess exists."""
     charges = ctx.case.get("charges")
-    if charges is None:
+    if not charges:
         missing.append({"field": "charges", "reason": "charge-level disclosed and actual amounts are required for the tolerance test"})
         rules.append(rule("TRID-TOLERANCE", "unable_to_determine", "regulatory", "No charges supplied; good-faith tolerance cannot be tested."))
         return False
-    zero_excess = Decimal(0)
-    ten_base = ten_actual = Decimal(0)
-    notes: list[str] = []
-    for charge in charges:
-        baseline = _dec(charge["disclosed_amount"])
-        if charge.get("revised_amount") is not None:
-            if charge.get("revision_reason") in _VALID_REVISION_REASONS and charge.get("revision_documented") is True:
-                baseline = _dec(charge["revised_amount"])
-            else:
-                notes.append(f"{charge['id']}: revised amount ignored (no documented permitted reason, 1026.19(e)(3)(iv))")
-        actual = _dec(charge["actual_amount"])
-        if charge["category"] == "zero_tolerance":
-            zero_excess += max(Decimal(0), actual - baseline)
-        elif charge["category"] == "ten_percent_tolerance":
-            ten_base += baseline
-            ten_actual += actual
-    allowed = ten_base * (1 + _dec(ctx.t["ten_percent_tolerance"]))
-    ten_excess = max(Decimal(0), ten_actual - allowed)
-    total = zero_excess + ten_excess
+    groups = [_group(c) for c in charges]
+    unconfirmed = [i for i, g in enumerate(groups) if g == "unconfirmed"]
+    exhaustive = len(unconfirmed) <= _MAX_UNCONFIRMED
+    scenarios = []
+    for choice in product(("ten", "zero"), repeat=len(unconfirmed)) if exhaustive else [("ten",) * len(unconfirmed)]:
+        assigned = list(groups)
+        for index, group in zip(unconfirmed, choice):
+            assigned[index] = group
+        scenarios.append(_excess(charges, assigned, _dec(ctx.t["ten_percent_tolerance"])))
     due = ctx.consummation + timedelta(days=ctx.t["refund_calendar_days_after_consummation"])
-    ev["tolerance"] = {"zero_tolerance_excess": str(zero_excess), "ten_percent_baseline": str(ten_base),
-                       "ten_percent_allowed": str(allowed), "ten_percent_actual": str(ten_actual),
-                       "ten_percent_excess": str(ten_excess), "total_excess": str(total),
-                       "cure_due_by": due.isoformat(), "notes": notes}
-    facts.append({"field": "charges", "value": len(charges)})
-    if total == 0:
-        rules.append(rule("TRID-TOLERANCE", "satisfied", "regulatory", "Charges are within the zero and 10% tolerances (1026.19(e)(3)).",
-                          value=str(total), threshold="0", operator="lte"))
-        return False
     refund = ctx.case.get("tolerance_refund")
-    if refund and _dec(refund["amount"]) >= total and as_date(refund["date"], "tolerance_refund.date") <= due:
-        rules.append(rule("TRID-TOLERANCE", "satisfied", "regulatory",
-                          f"Excess of {total} was refunded {refund['date']}, within 60 days of consummation (1026.19(f)(2)(v)).",
-                          value=str(total), threshold="0", operator="lte"))
-        return False
-    rules.append(rule("TRID-TOLERANCE", "not_satisfied", "regulatory",
-                      f"Charges exceed tolerance by {total}; refund no later than {due.isoformat()} is required (1026.19(f)(2)(v)).",
-                      value=str(total), threshold="0", operator="lte"))
-    return True
+    states = {_cure(s["total_excess"], refund, due) for s in scenarios}
+    worst = max(scenarios, key=lambda s: s["total_excess"])
+    total = worst["total_excess"]
+    ev["tolerance"] = {k: v if k == "notes" else str(v) for k, v in worst.items()} | {"cure_due_by": due.isoformat()}
+    facts.append({"field": "charges", "value": len(charges)})
+    if refund:
+        facts.append({"field": "tolerance_refund", "value": refund})
+    undecided = len(states) > 1 or (not exhaustive and states == {"satisfied"})
+    outcome = "unable_to_determine" if undecided else states.pop()
+    if undecided:
+        missing.append({"field": "charges.group_facts", "reason": "record whether each ten percent charge is a recording fee, is paid to the creditor or an affiliate, and whether the consumer is permitted to shop"})
+        message = "The facts do not show the good faith group of each ten percent charge, and the group changes the result (1026.19(e)(3)(ii))."
+    elif outcome == "unable_to_determine":
+        message = f"Excess of {total} was refunded, but the delivery of corrected disclosures that show the refund is not recorded (1026.19(f)(2)(v))."
+    elif outcome == "not_satisfied":
+        message = (f"Charges exceed tolerance by {total}; a refund and corrected disclosures no later than {due.isoformat()} "
+                   "are required (1026.19(f)(2)(v)).")
+    elif total == 0:
+        message = "Charges are within the zero and 10% tolerances (1026.19(e)(3))."
+    else:
+        message = f"Excess of {total} was refunded {refund['date']} and corrected disclosures were delivered, within 60 days of consummation (1026.19(f)(2)(v))."
+    if refund and total and _cure(total, refund, due) == "unable_to_determine":
+        missing.append({"field": "tolerance_refund.corrected_disclosure_delivery_date", "reason": "corrected disclosures that show the refund are due within 60 days of consummation"})
+    extra = {} if outcome == "unable_to_determine" else {"value": str(total), "threshold": "0", "operator": "lte"}
+    rules.append(rule("TRID-TOLERANCE", outcome, "regulatory", message, **extra))
+    return outcome == "not_satisfied"
 
 
 def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
@@ -148,69 +294,44 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
 
     if threshold is None:
         missing.append({"field": "application_received_date", "reason": "application predates the TRID rule-pack window (2015-10-03)"})
+        rules.append(rule("TRID-APPLICATION-WINDOW", "unable_to_determine", "institution_policy",
+                          f"The application date {application.isoformat()} is before the window of the rule pack."))
         return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
 
+    purpose = case.get("consumer_purpose")
     scope = {"closed_end": case["closed_end"], "secured_by_real_property_or_cooperative_unit": case["secured_by_real_property_or_cooperative_unit"],
              "not_reverse_mortgage": not case.get("reverse_mortgage", False)}
+    if purpose is not None:
+        scope["consumer_purpose"] = purpose
     facts.extend({"field": k, "value": v} for k, v in scope.items())
     if not all(scope.values()):
         rules.append(rule("TRID-SCOPE", "does_not_apply", "regulatory",
                           "Not a closed-end consumer credit transaction secured by real property or a cooperative unit, other than a reverse mortgage (1026.19(e)(1)(i))."))
         return done("Not Covered", "Determined", "Not Applicable")
-    rules.append(rule("TRID-SCOPE", "applies", "regulatory", "Closed-end credit secured by real property or a cooperative unit (1026.19(e)(1)(i))."))
-    if case.get("timeshare"):
-        missing.append({"field": "timeshare", "reason": "timeshare timing differs (1026.19(e)(1)(iii)(C), (f)(1)(ii)(B)) and is not evaluated"})
-        return done("Review Required", "Review Required", "Potential Issue")
+    if purpose is None:
+        missing.append({"field": "consumer_purpose", "reason": "consumer credit is credit primarily for personal, family or household purposes (1026.2(a)(12))"})
+        rules.append(rule("TRID-SCOPE", "unable_to_determine", "regulatory",
+                          "The consumer purpose of the credit is not recorded; the other rules are decided as for a covered transaction (1026.2(a)(12))."))
+    else:
+        rules.append(rule("TRID-SCOPE", "applies", "regulatory", "Closed-end consumer credit secured by real property or a cooperative unit (1026.19(e)(1)(i))."))
 
     ctx = _Ctx(case, pack, threshold)
-    if not ctx.open_days_supplied:
-        facts.append({"field": "creditor_open_days", "value": threshold["default_creditor_open_days"], "source": "pack default (institution policy)"})
-
-    le = case.get("loan_estimate")
-    if le is None:
-        missing.append({"field": "loan_estimate", "reason": "Loan Estimate delivery date and method are required"})
-        rules.append(rule("TRID-LE-3DAY", "unable_to_determine", "regulatory", "No Loan Estimate delivery supplied."))
-        rules.append(rule("TRID-LE-7DAY", "unable_to_determine", "regulatory", "No Loan Estimate delivery supplied."))
+    if ctx.timeshare:
+        facts.append({"field": "timeshare", "value": True})
+    if ctx.open_days_supplied:
+        rules.append(rule("TRID-CREDITOR-OPEN-DAYS", "does_not_apply", "institution_policy",
+                          f"The case supplies the creditor open days: {', '.join(ctx.open_days)}."))
     else:
-        facts.append({"field": "loan_estimate", "value": le})
-        delivered = as_date(le["delivery_date"], "loan_estimate.delivery_date")
-        d3 = add_business_days(application, threshold["le_business_days_after_application"], ctx.creditor)
-        d7 = subtract_business_days(consummation, threshold["le_business_days_before_consummation"], ctx.specific)
-        ev["loan_estimate"] = {"delivered": delivered.isoformat(), "three_day_deadline": d3.isoformat(), "seven_day_deadline": d7.isoformat(),
-                               "presumed_receipt": ctx.receipt(le).isoformat()}
-        rules.append(_timing_rule("TRID-LE-3DAY", delivered <= d3,
-                                  f"Loan Estimate delivered {delivered.isoformat()}; due by {d3.isoformat()} (3rd creditor business day after application, 1026.19(e)(1)(iii)(A)).",
-                                  value=delivered.isoformat(), threshold=d3.isoformat(), operator="lte"))
-        if le.get("waiver_documented"):
-            rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", "Seven-business-day wait waived by a documented bona fide emergency (1026.19(e)(1)(v))."))
-        else:
-            rules.append(_timing_rule("TRID-LE-7DAY", delivered <= d7,
-                                      f"Loan Estimate delivered {delivered.isoformat()}; must be delivered on or before {d7.isoformat()} (7th business day before consummation, 1026.19(e)(1)(iii)(B)).",
-                                      value=delivered.isoformat(), threshold=d7.isoformat(), operator="lte"))
+        facts.append({"field": "creditor_open_days", "value": ctx.open_days, "source": "pack default (institution policy)"})
+        rules.append(rule("TRID-CREDITOR-OPEN-DAYS", "applies", "institution_policy",
+                          f"The pack default creditor open days apply: {', '.join(ctx.open_days)}."))
+    if any(case.get(k) is not None for k in ("loan_estimate", "closing_disclosure", "revised_closing_disclosure")):
+        rules.append(rule("TRID-HOLIDAY-CALENDAR", "applies", "institution_policy",
+                          "Legal public holidays come from the pack calendar, each on its calendar date."))
 
-    cd = case.get("closing_disclosure")
-    if cd is None:
-        missing.append({"field": "closing_disclosure", "reason": "Closing Disclosure delivery date and method are required"})
-        rules.append(rule("TRID-CD-3DAY", "unable_to_determine", "regulatory", "No Closing Disclosure delivery supplied."))
-    else:
-        rules.append(_cd_rule(ctx, "TRID-CD-3DAY", "Closing Disclosure", cd, facts, ev))
-
-    triggers = case.get("cd_changes_requiring_new_waiting_period", [])
-    revised = case.get("revised_closing_disclosure")
-    if triggers:
-        facts.append({"field": "cd_changes_requiring_new_waiting_period", "value": triggers})
-        if revised is None:
-            missing.append({"field": "revised_closing_disclosure", "reason": f"changes {triggers} require corrected disclosures and a new 3-business-day wait"})
-            rules.append(rule("TRID-CD-REVISED-3DAY", "unable_to_determine", "regulatory", "A change requiring a new waiting period was reported but no revised Closing Disclosure was supplied (1026.19(f)(2)(ii))."))
-        else:
-            rules.append(_cd_rule(ctx, "TRID-CD-REVISED-3DAY", "Revised Closing Disclosure", revised, facts, ev))
-    elif revised is not None:
-        receipt = ctx.receipt(revised)
-        facts.append({"field": "revised_closing_disclosure", "value": revised})
-        rules.append(_timing_rule("TRID-CD-CORRECTED", receipt <= consummation,
-                                  f"Corrected Closing Disclosure received {receipt.isoformat()}; must be received at or before consummation {consummation.isoformat()} (1026.19(f)(2)(i)).",
-                                  value=receipt.isoformat(), threshold=consummation.isoformat(), operator="lte"))
-
+    _loan_estimate(ctx, application, rules, facts, missing, ev)
+    _closing_disclosure(ctx, rules, facts, missing, ev)
+    _corrected_disclosure(ctx, rules, facts, missing, ev)
     uncured = _tolerance(ctx, rules, facts, missing, ev)
 
     outcomes = {r["rule_id"]: r["outcome"] for r in rules}
@@ -225,4 +346,6 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
         result = "Potential Issue"
     else:
         result = "Compliant"
+    if purpose is None:
+        return done("Review Required", "Review Required", result)
     return done("TRID Covered", "Determined", result)

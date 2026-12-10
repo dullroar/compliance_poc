@@ -19,6 +19,10 @@
     "secured_by_real_property_or_cooperative_unit": {
       "type": "boolean"
     },
+    "consumer_purpose": {
+      "type": "boolean",
+      "description": "The credit is primarily for personal, family or household purposes, 1026.2(a)(12)"
+    },
     "reverse_mortgage": {
       "type": "boolean"
     },
@@ -199,6 +203,18 @@
           },
           "revision_documented": {
             "type": "boolean"
+          },
+          "recording_fee": {
+            "type": "boolean",
+            "description": "1026.19(e)(3)(ii): recording fees are in the ten percent group"
+          },
+          "paid_to_creditor_or_affiliate": {
+            "type": "boolean",
+            "description": "1026.19(e)(3)(ii)(B)"
+          },
+          "consumer_permitted_to_shop": {
+            "type": "boolean",
+            "description": "1026.19(e)(3)(ii)(C)"
           }
         }
       }
@@ -218,6 +234,11 @@
         "date": {
           "type": "string",
           "format": "date"
+        },
+        "corrected_disclosure_delivery_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Delivery or mailing of the corrected disclosures that show the refund, 1026.19(f)(2)(v)"
         }
       }
     },

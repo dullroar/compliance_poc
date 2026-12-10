@@ -11,7 +11,7 @@ The code step also adds the new facts of these entries to the input schema, the 
 ## TRID catalog citations and bases
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: see each requirement.
 - Code: the catalog entries and the rule messages cite fewer or wider paragraphs than the requirements. For example, TRID-CD-3DAY cites 12 CFR 1026.19(f)(1)(ii), and TRID-TOLERANCE cites "12 CFR 1026.19(e)(3); refund under (f)(2)(v)".
@@ -20,7 +20,7 @@ Status: open
 ## TRID-APPLICATION-WINDOW rule
 
 Kind: gap
-Status: open
+Status: applied
 
 - Text: the pinned sections give no start date. The date 2015-10-03 is a value of the pack.
 - Code: for an earlier application date, the evaluator records a missing fact and gives no rule result.
@@ -29,7 +29,7 @@ Status: open
 ## TRID-CREDITOR-OPEN-DAYS and TRID-HOLIDAY-CALENDAR rules
 
 Kind: gap
-Status: open
+Status: applied
 
 - Text: 12 CFR 1026.2(a)(6) defines a business day from the open days of the creditor, and for some paragraphs from the legal public holidays.
 - Code: the evaluator uses the pack default open days and the pack calendar, and no rule result shows this. The default is only a fact entry.
@@ -39,7 +39,7 @@ Status: open
 ## TRID-SCOPE consumer purpose
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: 1026.19(e)(1)(i) covers consumer credit. 1026.2(a)(12) defines consumer credit by its primary purpose.
 - Code: the evaluator does not test the purpose. A business loan that real property secures is covered.
@@ -48,7 +48,7 @@ Status: open
 ## TRID-SCOPE timeshare
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: for a timeshare, only the seven-business-day rule does not apply ((e)(1)(iii)(C)). The Closing Disclosure must be received no later than consummation ((f)(1)(ii)(B)). The three-day Loan Estimate rule and the good faith rules apply.
 - Code: the evaluator records a missing fact `timeshare`, decides no timing rule and no tolerance rule, and gives "Review Required".
@@ -57,7 +57,7 @@ Status: open
 ## TRID-CD-REVISED-3DAY for a timeshare
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: (f)(2)(ii) requires receipt "in accordance with the requirements of paragraph (f)(1)(ii)(A)", the three-day rule. (f)(1)(ii)(A) has an exception for timeshares in (f)(1)(ii)(B). The text does not say which one governs a corrected disclosure of a timeshare.
 - Specification: the more restrictive reading. The three-day limit applies. A person must confirm the reading.
@@ -65,7 +65,7 @@ Status: open
 ## TRID waiver after receipt
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: a consumer may waive a waiting period after the consumer receives the disclosures ((e)(1)(v) and (f)(1)(iv)). The waiver is a dated written statement that all primary consumers sign. Printed forms are prohibited.
 - Code: `waiver_documented` gives `does_not_apply` even when the disclosure was received after consummation.
@@ -74,7 +74,7 @@ Status: open
 ## TRID-CD-REVISED-3DAY changes not recorded
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: (f)(2)(ii) requires a new wait when one of three changes occurs.
 - Code: an absent list and an empty list are the same. Each one means that no change occurred.
@@ -83,7 +83,7 @@ Status: open
 ## TRID-TOLERANCE conditions of the ten percent group
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the ten percent limit applies to recording fees, and to third-party service charges that are not paid to the creditor or an affiliate and for which the consumer is permitted to shop ((e)(3)(ii)). All other limited charges have zero tolerance.
 - Code: the evaluator takes the category of the case and does not test the conditions.
@@ -92,7 +92,7 @@ Status: open
 ## TRID-TOLERANCE changed circumstance and the ten percent group
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: for ten percent charges, a changed circumstance permits a revised estimate only when it increases the total of the group by more than 10 percent ((e)(3)(iv)(A)).
 - Code: the evaluator uses each documented revised amount.
@@ -101,7 +101,7 @@ Status: open
 ## TRID-TOLERANCE corrected disclosures for a refund
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: (f)(2)(v) requires a refund no later than 60 days after consummation, and corrected disclosures that show the refund within the same period.
 - Code: the refund alone gives `satisfied`.
@@ -110,7 +110,7 @@ Status: open
 ## TRID-TOLERANCE with an empty charge list
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the good faith test compares each charge with its estimate ((e)(3)(i)).
 - Code: an empty `charges` list gives `satisfied`.
@@ -169,6 +169,15 @@ Status: deferred
 - Text: 1026.2(a)(6) points to 5 U.S.C. 6103(a) for the holidays and names some of them. 1026.19(f)(2)(ii)(A) points to 12 CFR 1026.22 for an inaccurate APR. Neither text is pinned. The official commentary is not pinned.
 - Code: the pack calendar lists the holidays, including Juneteenth from 2021, and does not move a Saturday holiday. The case records an inaccurate APR as a fact.
 - Specification: the calendar is a policy value (TRID-HOLIDAY-CALENDAR). The APR fact comes from the case. A reviewer must confirm both.
+
+## TRID-SCOPE classification when the purpose is not recorded
+
+Kind: unclear
+Status: applied
+
+- Text: 1026.19(e)(1)(i) and 1026.2(a)(12) make the consumer purpose a condition of coverage.
+- Code: the classification is "Review Required", not "TRID Covered". The other rules are decided as for a covered transaction.
+- Specification: TRID-SCOPE gives `unable_to_determine`. It does not name the classification. The code uses the more restrictive reading, because "TRID Covered" states a coverage that the facts do not show.
 
 ## TRID loan origination pointers
 

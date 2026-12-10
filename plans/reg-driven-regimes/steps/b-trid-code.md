@@ -1,6 +1,6 @@
 ---
 id: b-trid-code
-status: pending
+status: done
 depends_on: [b-trid-spec]
 touches:
   - compliance_mcp/trid/*
@@ -10,9 +10,9 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py trid
 requirements: [R2, R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T00:33:48Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Make the trid evaluator, its tests and its templates follow the regime specification
@@ -50,6 +50,15 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09, `python3 scripts/trace_spec.py trid`: exit 0, "10 requirements traced (stage code)".
+
 ## Resume notes
 
-(none)
+No work remains in this step. These points are for step `b90-existing-join`.
+
+- The specification does not name the classification when TRID-SCOPE is `unable_to_determine`. The code gives "Review Required". See the issue file.
+- The evaluator has new facts: `consumer_purpose`, the three group facts of a ten percent charge and `tolerance_refund.corrected_disclosure_delivery_date`. It also treats an absent `cd_changes_requiring_new_waiting_period` as not recorded.
+- `sample_loan.json` does not record these facts. It is not in `touches` of this step or of `b90`. Its TRID result is now "Review Required". `tests/test_agent_runner.py` expects "TRID Covered". The TRID cases in `tests/test_response_runtime.py` and `tests/test_live_every_regime.py` also fail.
+- The full suite (`PYTHONPATH=tests`) had failures outside the tests of this regime. Some of them were failures of the TRID catalog texts and the examiner limit; this step repaired those. `b90` repairs the shared tests. This step did not compare the other failures with the base revision.
+- `examiner_limit` in `compliance_mcp/trid/regime.yaml` is now 120 (before: 100). The citation lists made the longest full paragraph 118 words.
+- `prompts/trid.md` was not changed. Step `c05-rebuild-prompts` builds it again.
