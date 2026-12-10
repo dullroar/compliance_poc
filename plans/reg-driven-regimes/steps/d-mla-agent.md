@@ -1,6 +1,6 @@
 ---
 id: d-mla-agent
-status: pending
+status: done
 depends_on: [d-mla-evaluator]
 touches:
   - compliance_common/templates/catalog/mla.yaml
@@ -11,9 +11,9 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py mla && python3 -m builders.build verify-prompts --domain mla && python3 -m unittest tests.test_mla_evaluator
 requirements: [R5, R6]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T07:21:01Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Write the response templates, the prompt and the sample cases of the mla agent
@@ -46,6 +46,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- 2026-12-10: `python3 scripts/trace_spec.py mla && python3 -m builders.build verify-prompts --domain mla && python3 -m unittest tests.test_mla_evaluator`. Result: exit 0 for each command (run one at a time). The trace has 22 requirements. 33 tests ran.
+- In the case `fails`, MLA-STATUS-SAFE-HARBOR gives `review_required`, because it has no outcome that fails. MLA-DISCLOSURE-ORAL and MLA-DISCLOSURE-TOLL-FREE-NUMBER lack their fact, because one case cannot make both of them fail.
 
 ## Resume notes
 
