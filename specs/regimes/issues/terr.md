@@ -51,6 +51,15 @@ Status: deferred
 - Code: no code yet.
 - Specification: the rules read recorded facts. A concurrence that is not recorded is not a concurrence.
 
+## Notice or concurrence dated after the review
+
+Kind: unclear
+Status: open
+
+- Text: 614.4070(b) and (c)(1) give no deadline.
+- Code: a notice date or a concurrence date after the date of the review, but not after the date of the loan, gives `unable_to_determine`. A planned notice or concurrence is not a given one. A date after the date of the loan stays `not_satisfied`.
+- Specification: it says "on or before the date of the loan" and does not name the date of the review. A later step must add this reading.
+
 ## No institution provides similar credit
 
 Kind: unclear
