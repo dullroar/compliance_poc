@@ -47,6 +47,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/trace_spec.py esign && python3 -m builders.build verify-prompts --domain esign && python3 -m unittest tests.test_esign_evaluator` ran as three commands. Each exited with 0 (20 requirements traced, prompt `ok`, 53 tests).
+- The `not_applicable` case is an agricultural operating loan to a company. The specification does not remove a loan because of its purpose, so the case records that no recipient is a consumer.
+
 ## Resume notes
 
 (none)
