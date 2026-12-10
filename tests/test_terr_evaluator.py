@@ -1,0 +1,252 @@
+"""The chartered territory evaluator against specs/regimes/terr.md. A test states the facts and the expected outcome."""
+import unittest
+
+from compliance_common.pack import EvaluatorValidationError
+from compliance_mcp.terr import evaluate_terr, validate_terr_decision_record, validate_terr_rule_pack
+from compliance_mcp.terr.adapter import tool_arguments, unavailable
+from compliance_mcp.terr.server import server as terr_server
+from evaluator_contract import contract_tests, outcomes
+
+SAT, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
+APPLIES = "applies"
+DROP = object()  # A change with this value removes the fact.
+
+
+def change(base, **changes):
+    value = {**base, **changes}
+    return {k: v for k, v in value.items() if v is not DROP}
+
+
+def institution(**changes):
+    """An institution that got notice and gave concurrence before the date of the loan."""
+    base = dict(id="I1", notice_given=True, notice_date="2026-06-01", concurrence_given=True,
+                concurrence_date="2026-06-01")
+    return change(base, **changes)
+
+
+def case(**changes):
+    """A loan for operations partly outside the territory, headquarters within it, notice given."""
+    base = dict(case_id="terr-1", review_date="2026-06-20", loan_date="2026-06-15",
+                lender_kind="agricultural_credit_association", transaction_kind="loan",
+                operations_location="partly_outside", headquarters_location="within",
+                similar_credit_institutions=[institution()])
+    return change(base, **changes)
+
+
+def outside(**changes):
+    """A loan for operations wholly outside the territory that meets each condition."""
+    base = dict(operations_location="wholly_outside", policies_authorize_loan=True,
+                volume_shift_determination="no_significant_shift", designated_out_of_territory=True,
+                included_in_out_of_territory_monitoring=True, lender_monitors_out_of_territory_loans=True)
+    return case(**{**base, **changes})
+
+
+def missing(record):
+    return {m["field"] for m in record["missing_facts"]}
+
+
+Contract = contract_tests("terr", evaluate_terr, validate_terr_rule_pack, validate_terr_decision_record, terr_server,
+                          case, ["wholly within its chartered territory regardless of the residence",
+                                 "provided notice is given", "significant shift in loan volume",
+                                 "shall be monitored"])
+
+
+class RuleTest(unittest.TestCase):
+    def check(self, rule_id, expected, facts):
+        self.assertEqual(outcomes(evaluate_terr(facts))[rule_id], expected)
+
+
+class RecordTests(RuleTest):
+    def test_a_clean_case_is_compliant_with_each_rule_one_time(self):
+        for facts in (case(), outside()):
+            record = evaluate_terr(facts)
+            ids = [r["rule_id"] for r in record["rule_results"]]
+            self.assertEqual(len(ids), 9)
+            self.assertEqual(len(set(ids)), 9)
+            self.assertEqual(record["final_classification"], "Covered")
+            self.assertEqual(record["compliance_result"], "Compliant")
+            self.assertTrue(record["authorities"])
+
+    def test_a_failed_rule_is_non_compliant(self):
+        record = evaluate_terr(outside(policies_authorize_loan=False))
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_a_missing_fact_is_a_potential_issue(self):
+        record = evaluate_terr(outside(policies_authorize_loan=DROP))
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.assertIn("policies_authorize_loan", missing(record))
+
+    def test_a_loan_outside_the_regime_is_not_applicable(self):
+        record = evaluate_terr(case(lender_kind="other"))
+        self.assertEqual(list(outcomes(record)), ["TERR-COVERAGE"])
+        self.assertEqual(record["final_classification"], "Not Covered")
+        self.assertEqual(record["compliance_result"], "Not Applicable")
+
+    def test_unknown_coverage_gives_the_other_rules_and_no_result(self):
+        record = evaluate_terr(case(lender_kind=DROP))
+        self.assertEqual(len(record["rule_results"]), 9)
+        self.assertEqual(record["compliance_result"], "Unable To Determine")
+
+    def test_the_summary_names_the_institutions_that_fail(self):
+        late = institution(id="I2", notice_date="2026-06-16", concurrence_given=False)
+        record = evaluate_terr(case(similar_credit_institutions=[institution(), late]))
+        self.assertEqual(record["terr_evaluation"]["institutions_without_timely_notice"], ["I2"])
+        self.assertEqual(record["terr_evaluation"]["institutions_without_timely_concurrence"], ["I2"])
+
+    def test_an_institution_id_is_used_one_time(self):
+        with self.assertRaisesRegex(EvaluatorValidationError, "unique"):
+            evaluate_terr(case(similar_credit_institutions=[institution(), institution()]))
+
+    def test_the_adapter_needs_the_case(self):
+        self.assertEqual(tool_arguments({"terr_case": case()})[0], {"case": case()})
+        arguments, reason = tool_arguments({})
+        self.assertIsNone(arguments)
+        self.assertEqual(unavailable(reason, {})["compliance_result"], "Unable To Determine")
+
+
+class CoverageTests(RuleTest):
+    ID = "TERR-COVERAGE"
+
+    def test_applies(self):
+        for kind in ("farm_credit_bank", "agricultural_credit_bank", "federal_land_bank_association",
+                     "federal_land_credit_association", "production_credit_association",
+                     "agricultural_credit_association"):
+            self.check(self.ID, APPLIES, case(lender_kind=kind))
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case(lender_kind="other", transaction_kind=DROP))
+        for kind in ("loan_participation", "loan_sale", "loan_purchase"):
+            self.check(self.ID, NA, case(transaction_kind=kind, lender_kind=DROP))
+
+    def test_unable_to_determine(self):
+        self.check(self.ID, UNKNOWN, case(lender_kind=DROP))
+        self.check(self.ID, UNKNOWN, case(transaction_kind=DROP))
+
+
+class WithinTerritoryTests(RuleTest):
+    ID = "TERR-WITHIN-TERRITORY"
+
+    def test_applies(self):
+        self.check(self.ID, APPLIES, case(operations_location="wholly_within"))
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case())
+        self.check(self.ID, NA, outside())
+
+    def test_unable_to_determine(self):
+        self.check(self.ID, UNKNOWN, case(operations_location=DROP))
+
+
+class ApprovalTests:
+    """The shared tests of the notice and the two concurrence rules. A subclass gives the base case and the fields."""
+
+    def facts(self, items=DROP, **changes):
+        base = self.base(**changes)
+        return base if items is DROP else {**base, "similar_credit_institutions": items}
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT, self.facts())
+        on_the_date = institution(**{self.ON: "2026-06-15"})
+        self.check(self.ID, SAT, self.facts([institution(id="I2"), on_the_date]))
+
+    def test_not_satisfied(self):
+        for entry in (institution(**{self.GIVEN: False}), institution(**{self.ON: "2026-06-16"}),
+                      institution(**{self.GIVEN: DROP, self.ON: "2026-06-16"})):
+            self.check(self.ID, FAIL, self.facts([institution(id="I2"), entry]))
+        self.check(self.ID, FAIL, self.facts([institution(**{self.GIVEN: False})], loan_date=DROP))
+
+    def test_unable_to_determine(self):
+        for items in ([], [institution(**{self.GIVEN: DROP})], [institution(**{self.ON: DROP})]):
+            self.check(self.ID, UNKNOWN, self.facts(items))
+        self.check(self.ID, UNKNOWN, self.facts(similar_credit_institutions=DROP))
+        self.check(self.ID, UNKNOWN, self.facts(loan_date=DROP))
+        self.check(self.ID, UNKNOWN, self.facts(operations_location=DROP))
+
+    def test_a_date_after_the_review_is_not_a_record(self):
+        entry = institution(**{self.ON: "2026-06-25"})
+        self.check(self.ID, UNKNOWN, self.facts([entry], loan_date="2026-06-30"))
+
+
+class PartialNoticeTests(ApprovalTests, RuleTest):
+    ID, GIVEN, ON = "TERR-PARTIAL-NOTICE", "notice_given", "notice_date"
+    base = staticmethod(case)
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case(operations_location="wholly_within"))
+        self.check(self.ID, NA, outside())
+        self.check(self.ID, NA, case(headquarters_location="outside"))
+        self.check(self.ID, NA, case(headquarters_location="outside", operations_location=DROP))
+
+    def test_unknown_headquarters(self):
+        record = evaluate_terr(case(headquarters_location=DROP))
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertIn("headquarters_location", missing(record))
+
+
+class PartialConcurrenceTests(ApprovalTests, RuleTest):
+    ID, GIVEN, ON = "TERR-PARTIAL-CONCURRENCE", "concurrence_given", "concurrence_date"
+
+    @staticmethod
+    def base(**changes):
+        return case(**{"headquarters_location": "outside", **changes})
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case())
+        self.check(self.ID, NA, outside())
+        self.check(self.ID, NA, case(operations_location="wholly_within", headquarters_location=DROP))
+
+
+class OutsideConcurrenceTests(ApprovalTests, RuleTest):
+    ID, GIVEN, ON = "TERR-OUTSIDE-CONCURRENCE", "concurrence_given", "concurrence_date"
+    base = staticmethod(outside)
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case())
+        self.check(self.ID, NA, case(operations_location="wholly_within"))
+
+    def test_the_headquarters_has_no_effect(self):
+        self.check(self.ID, SAT, outside(headquarters_location=DROP))
+        self.check(self.ID, SAT, outside(headquarters_location="outside"))
+
+
+class OutsideFactTests:
+    """The shared tests of the rules that read one recorded fact of a loan wholly outside the territory."""
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT, outside())
+
+    def test_not_satisfied(self):
+        self.check(self.ID, FAIL, outside(**{self.FIELD: self.BAD}))
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case())
+        self.check(self.ID, NA, case(operations_location="wholly_within"))
+
+    def test_unable_to_determine(self):
+        self.check(self.ID, UNKNOWN, outside(**{self.FIELD: DROP}))
+        self.check(self.ID, UNKNOWN, outside(operations_location=DROP))
+
+
+class OutsidePolicyTests(OutsideFactTests, RuleTest):
+    ID, FIELD, BAD = "TERR-OUTSIDE-POLICY", "policies_authorize_loan", False
+
+
+class OutsideVolumeShiftTests(OutsideFactTests, RuleTest):
+    ID, FIELD, BAD = "TERR-OUTSIDE-VOLUME-SHIFT", "volume_shift_determination", "significant_shift"
+
+
+class OutsideDesignationTests(OutsideFactTests, RuleTest):
+    ID, FIELD, BAD = "TERR-OUTSIDE-DESIGNATION", "designated_out_of_territory", False
+
+
+class OutsideMonitoringTests(OutsideFactTests, RuleTest):
+    ID, FIELD, BAD = "TERR-OUTSIDE-MONITORING", "included_in_out_of_territory_monitoring", False
+
+    def test_a_lender_that_does_not_monitor_fails(self):
+        self.check(self.ID, FAIL, outside(lender_monitors_out_of_territory_loans=False))
+        self.check(self.ID, FAIL, outside(lender_monitors_out_of_territory_loans=False,
+                                          included_in_out_of_territory_monitoring=DROP))
+
+
+if __name__ == "__main__":
+    unittest.main()
