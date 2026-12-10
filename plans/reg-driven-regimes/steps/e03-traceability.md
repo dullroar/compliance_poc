@@ -1,7 +1,7 @@
 ---
 id: e03-traceability
 status: pending
-depends_on: [e02-spec-revision]
+depends_on: [r04-code-citations]
 touches:
   - docs/traceability.md
 lane: none

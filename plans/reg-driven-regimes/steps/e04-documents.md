@@ -1,7 +1,7 @@
 ---
 id: e04-documents
 status: pending
-depends_on: [e03-traceability]
+depends_on: [e03-traceability, r05-live-parity-all-regimes]
 touches:
   - README.md
   - AGENTS.md
@@ -62,6 +62,8 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 ## Orchestrator handoff (2026-12-10)
 
 Step `r01-skip-in-model-mode` made the not-applicable skip work in `tool_mode: model` too. `README.md` still says that the skip works with `tool_mode: seeded` only. Correct it.
+
+Step `r05-live-parity-all-regimes` made the live parity run cover every registered regime. Make the documents say that, with the new request limits. Steps `r02` to `r04` decided the open questions of the issue files: make the documents count them from the issue files.
 
 ## Resume notes
 
