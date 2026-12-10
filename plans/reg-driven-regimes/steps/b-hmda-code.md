@@ -50,6 +50,13 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/trace_spec.py hmda` gave `ok   hmda: 58 requirements traced (stage code)`, exit 0.
+
 ## Resume notes
 
-(none)
+No work remains in this step. Notes for step `b90-existing-join`:
+
+- `tests/test_auditor_evaluator.py` has one failure: `test_all_clear_with_a_missing_agent_is_unable_to_determine_not_pass`. The cause is the ECOA result `ECOA-NOTICE-RECIPIENT`, not HMDA. The HMDA result of that case is `Compliant`.
+- The HMDA input has new facts: `exclusions.ny_consolidation_same_year`, and in `lar_context` the facts `applicant_is_natural_person`, `co_applicant_is_natural_person` and `subject_to_cra_data_reporting`. `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` do not record them.
+- The HMDA examiner word limit is now 200, because the citation of item 10 is long.
+- The issue file has four new entries with the status `applied`. Step `e02-spec-revision` can put them into the specification.
