@@ -26,7 +26,11 @@ def payload_for(key):
     """(payload, direct decision) with at least one finding for every role."""
     if key == "auditor":
         return parity.role_input("auditor")
-    case = rf.failing_case(key)
+    if key == "trid":                                    # a late Loan Estimate, so that the result is Non-Compliant
+        case = rf.base_case(key, 1)                      # the sample case with its missing facts filled in
+        case["loan_estimate"]["delivery_date"] = "2024-03-25"
+    else:
+        case = rf.failing_case(key)
     return {"case_information": {"case_id": "T-1"}, f"{key}_case": case}, rf.evaluate(key, case)
 
 

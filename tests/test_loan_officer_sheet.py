@@ -196,7 +196,7 @@ class GoldenTests(unittest.TestCase):
     def test_ybs_young_date_of_birth_reproduces_the_r3_pattern(self):
         sheet = self.sheet("ybs", "subjects.0.date_of_birth")
         item = next(i for i in sheet["needed_from_customer"] if i["field"] == "date_of_birth")
-        self.assertEqual(item["text"], "To be classified as Young, we need the date of birth. We use it to check the age against the Farm Credit limit.")
+        self.assertEqual(item["text"], "To be classified as Young, we need the date of birth. We use it to check the age against the limit that this institution sets.")
         self.assertEqual(item["label"], "date of birth")
 
     def test_golden_text_for_each_regime(self):

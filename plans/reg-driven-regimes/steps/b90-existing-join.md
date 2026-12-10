@@ -1,6 +1,6 @@
 ---
 id: b90-existing-join
-status: pending
+status: done
 depends_on: [b-ybs-code, b-hvcre-code, b-hpml-code, b-trid-code, b-vmi-code, b-ecoa-code, b-fzd-code, b-hmda-code, b-auditor-code]
 touches:
   - tests/test_apor_intake.py
@@ -58,9 +58,9 @@ touches:
 lane: none
 gate: python3 plans/reg-driven-regimes/tools/plan_tool.py check-group existing && python3 plans/reg-driven-regimes/tools/plan_tool.py suite --except test_fallbacks_are_reported_and_leave_no_successful_narrative_denominator_for_those_roles test_fallbacks_are_reported_and_not_counted_as_narratives
 requirements: [R2, R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T01:58:41Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Join the nine existing regimes: repair the shared tests and run the combined checks
@@ -95,6 +95,10 @@ Each regime step ran the tests of its own regime. The shared tests (the response
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Date: 2026-12-09.
+- Command: `python3 plans/reg-driven-regimes/tools/plan_tool.py check-group existing && python3 plans/reg-driven-regimes/tools/plan_tool.py suite --except test_fallbacks_are_reported_and_leave_no_successful_narrative_denominator_for_those_roles test_fallbacks_are_reported_and_not_counted_as_narratives`
+- Result: exit 0. All nine existing regimes have a full trace. The suite ran 881 tests with no failure and 8 skips. The suite took about 11 minutes.
+
 ## Orchestrator decisions (2026-12-09, after attempt 1)
 
 The worker of attempt 1 found six failures outside `touches`. The orchestrator decided:
@@ -104,4 +108,6 @@ The worker of attempt 1 found six failures outside `touches`. The orchestrator d
 
 ## Resume notes
 
-(none)
+The orchestrator decisions above are done. No work of this step remains.
+
+For step `c01-runner-authorities`: this gate left out two fallback-count tests, in `test_anthropic_live_accounting` and `test_openai_live_parity_accounting`. The HMDA retry request is more than the 100000-byte input bound of the guard. Do not raise the bound. It is a spending control. It was not measured if the change of `c01` makes the request small enough.

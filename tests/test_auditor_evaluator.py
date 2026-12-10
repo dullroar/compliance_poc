@@ -179,6 +179,13 @@ class AuditorCompletenessTests(unittest.TestCase):
             loan["vmi_case"]["monitoring"]["items"]["marital_status"] = {"requested": True, "provided": True}
             loan["vmi_case"]["firewall"]["audit_logging"] = True
             loan["ecoa_case"]["spouse_signature"] = {"required": False}
+            loan["ecoa_case"]["notice"]["delivered_to"] = "primary"
+            loan["trid_case"]["consumer_purpose"] = True
+            loan["trid_case"]["cd_changes_requiring_new_waiting_period"] = []
+            for charge in loan["trid_case"]["charges"]:
+                if charge["category"] == "ten_percent_tolerance":
+                    charge.update(paid_to_creditor_or_affiliate=False, consumer_permitted_to_shop=True)
+            loan["vmi_case"]["monitoring"]["items"]["marital_status"]["terms_valid"] = True
         full = audit(mutate=clean)
         self.assertEqual((full["final_classification"], full["compliance_result"]), ("Pass", "Compliant"))
         partial = audit(mutate=clean, drop=("ybs",))

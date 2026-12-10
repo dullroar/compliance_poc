@@ -133,6 +133,7 @@ class ScopedRebuildTests(unittest.TestCase):
         pack_before = {d: versioning.pack_version(self.repo / f"compliance_mcp/{d}/pack/manifest.yaml") for d in ("hpml", "trid")}
         agent_before = {d: versioning.prompt_version(self.repo / f"prompts/{d}.md") for d in ("hpml", "trid")}
         self.fetcher.texts["ecfr-12-cfr-1026-19"] = "amended TRID text"
+        evaluator_before = versioning.evaluator_version(self.repo / "compliance_mcp/trid/rules.py")
         backend = FakeBackend()
         reports = {r.domain: r for r in self.run_builds(backend, apply=True)}
 
@@ -145,7 +146,7 @@ class ScopedRebuildTests(unittest.TestCase):
         # trid: each changed component bumped independently
         self.assertEqual(reports["trid"].versions["pack"], versioning.bump(pack_before["trid"], "patch"))
         self.assertEqual(reports["trid"].versions["agent"], versioning.bump(agent_before["trid"], "patch"))
-        self.assertEqual(versioning.evaluator_version(self.repo / "compliance_mcp/trid/rules.py"), "0.2.0")
+        self.assertEqual(versioning.evaluator_version(self.repo / "compliance_mcp/trid/rules.py"), versioning.bump(evaluator_before, "minor"))
         self.assertIn("touched by builder", (self.repo / "compliance_mcp/trid/rules.py").read_text())
 
     def test_apply_writes_snapshot_syncs_manifest_and_updates_the_lock(self):

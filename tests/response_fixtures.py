@@ -96,6 +96,16 @@ def _value_mutations(base: dict[str, Any], hmda: bool):
                 yield f"scale {factor} " + ".".join(map(str, path)), changed
 
 
+def _complete_trid(case: dict[str, Any]) -> dict[str, Any]:
+    """The sample TRID case with the facts that the specification needs and the sample does not record."""
+    changed = copy.deepcopy(case)
+    changed.update(consumer_purpose=True, cd_changes_requiring_new_waiting_period=[])
+    for charge in changed["charges"]:
+        if charge["category"] == "ten_percent_tolerance":
+            charge.update(paid_to_creditor_or_affiliate=False, consumer_permitted_to_shop=True)
+    return changed
+
+
 def _base_cases() -> dict[str, list[dict[str, Any]]]:
     import test_auditor_evaluator as auditor
     import test_ecoa_evaluator as ecoa
@@ -110,7 +120,7 @@ def _base_cases() -> dict[str, list[dict[str, Any]]]:
     scenarios = json.loads((ROOT / "tests/fixtures/ybs/scenarios.json").read_text(encoding="utf-8"))
     bases = {
         "ybs": [s["case"] for s in scenarios] + [sample["ybs_case"]],
-        "hpml": [hpml.case(), sample["hpml_case"]], "trid": [trid.case(), sample["trid_case"]],
+        "hpml": [hpml.case(), sample["hpml_case"]], "trid": [trid.case(), _complete_trid(sample["trid_case"])],
         "hmda": [hmda.case(), sample["hmda_case"]], "ecoa": [ecoa.case(), sample["ecoa_case"]],
         "vmi": [vmi.case(), sample["vmi_case"]], "fzd": [fzd.case(), sample["fzd_case"]],
         "hvcre": [hvcre.case(), sample["hvcre_case"]], "auditor": [auditor.good_case()],
