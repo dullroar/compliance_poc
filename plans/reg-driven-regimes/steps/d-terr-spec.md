@@ -1,6 +1,6 @@
 ---
 id: d-terr-spec
-status: pending
+status: done
 depends_on: [a07-regime-registry]
 touches:
   - specs/regimes/terr.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py terr
 requirements: [R1, R6, R7]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T02:49:24Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Write the regime specification of Loans and chartered territory (terr) from the pinned regulation text
