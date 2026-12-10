@@ -1,0 +1,762 @@
+"""Deterministic evaluator for ability to repay and qualified mortgages (12 CFR 1026.43).
+
+It follows the regime specification `specs/regimes/atr.md`. Each rule ID is a requirement ID of that file.
+
+The facts come from the case. A fact that is not recorded is never compliance. A recorded failure wins over a missing fact.
+The evaluator does not price the loan, does not judge whether the determination was reasonable and gives no safe harbor.
+"""
+from __future__ import annotations
+
+from calendar import monthrange
+from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+from typing import Any
+
+from compliance_common.decision import base_record, finalize, rule
+from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
+
+EVALUATOR_VERSION = "0.1.0"
+PACK_DIR = Path(__file__).resolve().parent / "pack"
+
+_CONSUMER_PURPOSE = "consumer"
+_EXEMPT_ALWAYS = {"reverse_mortgage", "housing_finance_agency", "community_development_financial_institution",
+                  "downpayment_assistance_provider", "emergency_economic_stabilization_program"}
+_TERM_EXEMPTIONS = {"bridge_loan", "construction_phase"}
+_QM_RULES = ("ATR-QM-PAYMENTS", "ATR-QM-TERM", "ATR-QM-POINTS-FEES", "ATR-QM-UNDERWRITING", "ATR-QM-PRICE", "ATR-QM-PACE")
+_INCOME_DEBT_RULES = ("ATR-CONSIDER-INCOME", "ATR-CONSIDER-DEBTS", "ATR-CONSIDER-DTI", "ATR-VERIFY-INCOME", "ATR-VERIFY-DEBTS")
+_NEW_STANDARD_MONTHS = 480
+_NEW_FIXED_MONTHS = 60
+
+
+def _pack() -> Pack:
+    return load_pack("atr", PACK_DIR, ("thresholds", "authorities"))
+
+
+def validate_atr_rule_pack() -> None:
+    _pack()
+
+
+def validate_atr_decision_record(record: dict[str, Any]) -> None:
+    validate_instance(record, _pack().decision_schema, "ATR decision record")
+
+
+def _dec(value: Any) -> Decimal:
+    return Decimal(str(value))
+
+
+def _months_after(start: date, months: int) -> date:
+    year, month = divmod(start.month - 1 + months, 12)
+    year, month = start.year + year, month + 1
+    return date(year, month, min(start.day, monthrange(year, month)[1]))
+
+
+class _Case:
+    """Reads the facts of a case and keeps the record of the facts used and the facts missing."""
+
+    def __init__(self, case: dict[str, Any], facts: list, missing: list, threshold: dict[str, Any] | None):
+        self.case, self.facts, self.missing, self.threshold = case, facts, missing, threshold
+        self._used: set[str] = set()
+        self._absent: set[str] = set()
+
+    def get(self, path: str) -> Any:
+        """The value at a dotted path, or None when it is not recorded."""
+        value: Any = self.case
+        for part in path.split("."):
+            value = value.get(part) if isinstance(value, dict) else None
+        if value is not None and value != "" and path not in self._used:
+            self._used.add(path)
+            self.facts.append({"field": path, "value": value})
+        return None if value == "" else value
+
+    def lack(self, field: str, reason: str) -> None:
+        if field not in self._absent:
+            self._absent.add(field)
+            self.missing.append({"field": field, "reason": reason})
+
+    def verdict(self, rule_id: str, failed: bool, unknown: list[str], message: str, **extra: Any) -> dict[str, Any]:
+        """A recorded failure wins. Else each unrecorded fact is reported and the duty is not shown as met."""
+        if failed:
+            return rule(rule_id, "not_satisfied", "regulatory", message, **extra)
+        for field in unknown:
+            self.lack(field, f"needed to test {rule_id}")
+        return rule(rule_id, "unable_to_determine" if unknown else "satisfied", "regulatory", message, **extra)
+
+    def unable(self, rule_id: str, unknown: list[str], message: str) -> dict[str, Any]:
+        for field in unknown:
+            self.lack(field, f"needed to test {rule_id}")
+        return rule(rule_id, "unable_to_determine", "regulatory", message)
+
+    def flags(self, expected: dict[str, bool]) -> tuple[bool, list[str]]:
+        """Test recorded true/false facts against the value that each one must have."""
+        failed, unknown = False, []
+        for path, wanted in expected.items():
+            value = self.get(path)
+            if value is None:
+                unknown.append(path)
+            elif value is not wanted:
+                failed = True
+        return failed, unknown
+
+
+def _result(rule_id: str, outcome: str, message: str, **extra: Any) -> dict[str, Any]:
+    return rule(rule_id, outcome, "regulatory", message, **extra)
+
+
+# Applicability
+
+def _purpose(c: _Case) -> dict[str, Any]:
+    purpose, natural = c.get("primary_purpose"), c.get("borrower_is_natural_person")
+    message = "Credit for a business, commercial or agricultural purpose, or to other than a natural person, is exempt (1026.3(a))."
+    if natural is False or (purpose is not None and purpose != _CONSUMER_PURPOSE):
+        return _result("ATR-APPLIES-PURPOSE", "does_not_apply", message)
+    unknown = [f for f, v in (("primary_purpose", purpose), ("borrower_is_natural_person", natural)) if v is None]
+    if unknown:
+        return c.unable("ATR-APPLIES-PURPOSE", unknown, message)
+    return _result("ATR-APPLIES-PURPOSE", "applies", message)
+
+
+def _scope(c: _Case) -> dict[str, Any]:
+    wanted = {"secured_by_dwelling": True, "is_home_equity_line_of_credit": False, "security_is_timeshare_interest": False}
+    failed, unknown = c.flags(wanted)
+    message = ("The section applies to consumer credit secured by a dwelling, "
+               "except a home equity line of credit and a timeshare plan (1026.43(a)).")
+    if failed:
+        return _result("ATR-APPLIES-SCOPE", "does_not_apply", message)
+    if unknown:
+        return c.unable("ATR-APPLIES-SCOPE", unknown, message)
+    return _result("ATR-APPLIES-SCOPE", "applies", message)
+
+
+def _repayment(c: _Case) -> dict[str, Any]:
+    kind = c.get("repayment_exemption")
+    message = "Paragraphs (c) through (f) do not apply to the loans of 1026.43(a)(3)."
+
+    def result(outcome: str) -> dict[str, Any]:
+        return _result("ATR-APPLIES-REPAYMENT", outcome, message)
+
+    if kind is None:
+        return c.unable("ATR-APPLIES-REPAYMENT", ["repayment_exemption"], message)
+    if kind in _EXEMPT_ALWAYS:
+        return result("does_not_apply")
+    if kind in _TERM_EXEMPTIONS:
+        term = c.get("exemption_term_months")
+        if term is None:
+            return c.unable("ATR-APPLIES-REPAYMENT", ["exemption_term_months"], message)
+        return result("does_not_apply" if term <= 12 else "applies")
+    if kind == "community_housing_development_organization":
+        # Paragraph (a)(3)(v)(C) has a condition: the commitment and the project.
+        committed = c.get("chdo_commitment_and_home_project")
+        if committed is None:
+            return c.unable("ATR-APPLIES-REPAYMENT", ["chdo_commitment_and_home_project"], message)
+        return result("does_not_apply" if committed else "applies")
+    return result("applies")  # "none" and "nonprofit_501c3" (the evaluator does not decide paragraph (a)(3)(v)(D)).
+
+
+def _refinance(c: _Case) -> dict[str, Any]:
+    rid = "ATR-APPLIES-REFINANCE"
+    claimed = c.get("refinance.exemption_claimed")
+    message = "The refinancing of a non-standard mortgage is exempt only when each condition of 1026.43(d) is met."
+    if claimed is None:
+        return c.unable(rid, ["refinance.exemption_claimed"], message)
+    if claimed is False:
+        return _result(rid, "applies", "The file does not claim the exemption for the refinancing of a non-standard mortgage.")
+    failed, unknown = c.flags({
+        "refinance.new_principal_can_increase": False,
+        "refinance.new_principal_deferral_allowed": False,
+        "refinance.new_balloon_payment": False,
+        "refinance.new_points_and_fees_within_limit": True,
+        "refinance.new_proceeds_only_payoff_and_closing_charges": True,
+        "refinance.considered_likely_to_prevent_default": True,
+    })
+
+    def need(path: str) -> Any:
+        value = c.get(path)
+        if value is None:
+            unknown.append(path)
+        return value
+
+    relation = need("refinance.creditor_relation")
+    failed = failed or relation == "other"
+    old_type = need("refinance.old_loan_type")
+    failed = failed or old_type == "other"
+    if old_type == "adjustable_rate":
+        fixed = need("refinance.old_introductory_fixed_months")
+        failed = failed or (fixed is not None and fixed < 12)
+    term = need("refinance.new_term_months")
+    failed = failed or (term is not None and term > _NEW_STANDARD_MONTHS)
+    rate_fixed = need("refinance.new_rate_fixed_months")
+    failed = failed or (rate_fixed is not None and rate_fixed < _NEW_FIXED_MONTHS)
+    old_payment, new_payment = need("refinance.old_monthly_payment"), need("refinance.new_monthly_payment")
+    if old_payment is not None and new_payment is not None:
+        failed = failed or _dec(new_payment) >= _dec(old_payment)
+    applied, recast = need("refinance.application_date"), need("refinance.recast_date")
+    if applied and recast:
+        failed = failed or as_date(applied, "application_date") > _months_after(as_date(recast, "recast_date"), 2)
+    late_year, late_half = need("refinance.late_payments_30_days_last_12_months"), need("refinance.late_payments_30_days_last_6_months")
+    failed = failed or (late_year is not None and late_year > 1) or (late_half is not None and late_half > 0)
+    consummated = c.get("refinance.old_consummation_date")
+    under = c.get("refinance.old_made_under_paragraph_c_or_e")
+    if under is not True:
+        if consummated is None:
+            unknown.append("refinance.old_consummation_date")
+        elif as_date(consummated, "old_consummation_date") >= date(2014, 1, 10):
+            if under is False:
+                failed = True
+            else:
+                unknown.append("refinance.old_made_under_paragraph_c_or_e")
+    if failed:
+        return _result(rid, "applies", "A recorded fact fails a condition of the refinancing exemption (1026.43(d)).")
+    if unknown:
+        return c.unable(rid, unknown, message)
+    return _result(rid, "review_required",
+                   "All other conditions are met and the new payment is lower. A reviewer judges whether it is materially lower.")
+
+
+# Repayment ability
+
+def _determination(c: _Case) -> dict[str, Any]:
+    made = c.get("determination.made")
+    made_on, conclusion = c.get("determination.date"), c.get("determination.conclusion")
+    consummated = c.get("consummation_date")
+    late = bool(made_on and consummated) and as_date(made_on, "date") > as_date(consummated, "consummation_date")
+    failed = made is False or conclusion == "cannot_repay" or late
+    unknown = [f for f, v in (("determination.made", made), ("determination.date", made_on),
+                              ("determination.conclusion", conclusion), ("consummation_date", consummated)) if v is None]
+    return c.verdict("ATR-DETERMINATION", failed, unknown,
+                     "A reasonable and good faith determination at or before consummation is necessary (1026.43(c)(1)).")
+
+
+def _income(c: _Case) -> dict[str, Any]:
+    failed, unknown = c.flags({"income_or_assets_considered": True, "relied_on_dwelling_value": False})
+    return c.verdict("ATR-CONSIDER-INCOME", failed, unknown,
+                     "Income or assets, other than the value of the dwelling, must be considered (1026.43(c)(2)(i)).")
+
+
+def _employment_rule(c: _Case, rule_id: str, message: str, test) -> dict[str, Any]:
+    relies = c.get("relies_on_employment_income")
+    if relies is False:
+        return _result(rule_id, "does_not_apply", message)
+    failed, unknown = test()
+    if relies is None:
+        unknown = ["relies_on_employment_income", *unknown]
+        failed = False  # The duty exists only when the creditor relies on employment income.
+    return c.verdict(rule_id, failed, unknown, message)
+
+
+def _employment_considered(c: _Case) -> dict[str, Any]:
+    return _employment_rule(c, "ATR-CONSIDER-EMPLOYMENT",
+                            "The current employment status must be considered when the creditor relies on it (1026.43(c)(2)(ii)).",
+                            lambda: c.flags({"employment_status_considered": True}))
+
+
+def _higher_priced(c: _Case) -> bool | None:
+    """Whether the loan is a higher-priced covered transaction (1026.43(b)(4)). None when the case cannot show it."""
+    apr, apor, lien = c.get("apr"), c.get("apor"), c.get("lien_position")
+    if apr is None or apor is None or lien is None:
+        return None
+    spread = _dec(apr) - _dec(apor)
+    if lien == "subordinate":
+        return spread >= Decimal("3.5")
+    if spread < Decimal("1.5"):
+        return False
+    designation = c.get("qm_designation")
+    if spread >= Decimal("3.5") or designation in ("none", "general", "other"):
+        return True
+    return False if designation == "small_creditor" else None
+
+
+def _payment(c: _Case) -> dict[str, Any]:
+    rid = "ATR-PAYMENT-CALCULATION"
+    message = "The monthly payment must be calculated as 1026.43(c)(5) says."
+    considered, features = c.get("payment.considered"), c.get("payment.features")
+    if considered is False:
+        return _result(rid, "not_satisfied", "The file records that no payment on the loan was considered (1026.43(c)(2)(iii)).")
+    failed, unknown = False, []
+
+    def need(path: str) -> Any:
+        value = c.get(path)
+        if value is None:
+            unknown.append(path)
+        return value
+
+    if considered is None:
+        unknown.append("payment.considered")
+    if features is None:
+        unknown.append("payment.features")
+        return c.unable(rid, unknown, message)
+
+    # A loan with no feature, an interest-only loan and a negative amortization loan use the greater rate.
+    if not features or {"interest_only", "negative_amortization"} & set(features):
+        used = need("payment.rate_used")
+        indexed, intro = need("payment.fully_indexed_rate"), need("payment.introductory_rate")
+        if used is not None and any(rate is not None and _dec(used) < _dec(rate) for rate in (indexed, intro)):
+            failed = True
+        shape_failed, shape_unknown = c.flags({"payment.monthly": True, "payment.fully_amortizing": True,
+                                               "payment.substantially_equal": True})
+        failed, unknown = failed or shape_failed, unknown + shape_unknown
+    for feature, amount_field in (("interest_only", "loan_amount"), ("negative_amortization", "maximum_loan_amount")):
+        if feature not in features:
+            continue
+        repaid, amount = need("payment.principal_repaid"), need(amount_field)
+        months, remaining = need("payment.term_repaid_months"), need("payment.term_remaining_at_recast_months")
+        if repaid is not None and amount is not None and _dec(repaid) < _dec(amount):
+            failed = True
+        if months is not None and remaining is not None and months > remaining:
+            failed = True
+    if "balloon" in features:
+        amount = need("payment.monthly_payment")
+        first_five = need("payment.maximum_payment_first_five_years")
+        high = _higher_priced(c)
+        schedule = c.get("payment.maximum_payment_in_schedule")
+        if amount is not None:
+            # The schedule maximum is never less than the maximum of the first five years.
+            if first_five is not None and _dec(amount) < _dec(first_five):
+                failed = True
+            if schedule is not None and high is True and _dec(amount) < _dec(schedule):
+                failed = True
+        meets_schedule = amount is not None and schedule is not None and _dec(amount) >= _dec(schedule)
+        if high is not False and not meets_schedule:
+            if high is None:
+                unknown += [f for f in ("apr", "apor", "lien_position", "qm_designation") if c.get(f) is None]
+            if schedule is None:
+                unknown.append("payment.maximum_payment_in_schedule")
+    return c.verdict(rid, failed, unknown, message)
+
+
+def _simultaneous(c: _Case) -> dict[str, Any]:
+    rid = "ATR-SIMULTANEOUS-LOAN"
+    message = "The payment on a known simultaneous loan must be considered (1026.43(c)(2)(iv) and (c)(6))."
+    known = c.get("simultaneous_loan.known")
+    if known is False:
+        return _result(rid, "does_not_apply", "The file records that no simultaneous loan is known.")
+    if known is None:
+        return c.unable(rid, ["simultaneous_loan.known"], message)
+    considered, kind = c.get("simultaneous_loan.payment_considered"), c.get("simultaneous_loan.type")
+    if considered is False:
+        return _result(rid, "not_satisfied", message)
+    expected = {"simultaneous_loan.payment_considered": True}
+    if kind == "covered_transaction":
+        expected |= {"simultaneous_loan.calculated_per_paragraph_c5": True,
+                     "simultaneous_loan.mortgage_obligations_taken_into_account": True}
+    elif kind == "home_equity_line_of_credit":
+        expected |= {"simultaneous_loan.uses_periodic_payment_of_the_plan": True,
+                     "simultaneous_loan.uses_amount_drawn_at_or_before_consummation": True,
+                     "simultaneous_loan.mortgage_obligations_taken_into_account": True}
+    failed, unknown = c.flags(expected)
+    if kind is None:
+        unknown.append("simultaneous_loan.type")
+    return c.verdict(rid, failed, unknown, message)
+
+
+def _items_rule(c: _Case, rule_id: str, field: str, message: str, test, empty_is_unknown: bool = False) -> dict[str, Any]:
+    """Test each item of a recorded list. `test(item)` returns True (met), False (failed) or the name of a missing field."""
+    items = c.get(field)
+    if items is None or (empty_is_unknown and not items):
+        return c.unable(rule_id, [field], message)
+    failed, unknown = False, []
+    for item in items:
+        verdict = test(item)
+        if verdict is False:
+            failed = True
+        elif verdict is not True:
+            unknown.append(f"{field}.{verdict}")
+    return c.verdict(rule_id, failed, unknown, message)
+
+
+def _obligation_test(item: dict[str, Any]) -> bool | str:
+    if item.get("monthly_amount") is None:
+        return "monthly_amount"
+    if item.get("included_amount") is None:
+        return "included_amount"
+    return _dec(item["included_amount"]) >= _dec(item["monthly_amount"])
+
+
+def _obligations(c: _Case) -> dict[str, Any]:
+    return _items_rule(c, "ATR-MORTGAGE-OBLIGATIONS", "mortgage_related_obligations",
+                       "Each mortgage-related obligation must be in the amount that the determination includes (1026.43(c)(2)(v)).",
+                       _obligation_test, empty_is_unknown=True)
+
+
+def _debts_considered(c: _Case) -> dict[str, Any]:
+    considered, debts = c.get("debts_considered"), c.get("debts")
+    total = c.get("total_monthly_debt_obligations")
+    failed = considered is False
+    unknown = [f for f, v in (("debts_considered", considered), ("debts", debts), ("total_monthly_debt_obligations", total))
+               if v is None]
+    included = Decimal(0)
+    for item in debts or []:
+        if item.get("stated_on_application") is False and item.get("included_in_total") is not True:
+            continue  # The rule tests the debts of the application.
+        if item.get("included_in_total") is False:
+            failed = True
+        elif item.get("included_in_total") is None:
+            unknown.append("debts.included_in_total")
+        elif item.get("monthly_amount") is None:
+            unknown.append("debts.monthly_amount")
+        else:
+            included += _dec(item["monthly_amount"])
+    if total is not None and _dec(total) < included:
+        failed = True
+    return c.verdict("ATR-CONSIDER-DEBTS", failed, unknown,
+                     "Current debt obligations, alimony and child support must be considered (1026.43(c)(2)(vi)).")
+
+
+def _dti(c: _Case) -> dict[str, Any]:
+    rid = "ATR-CONSIDER-DTI"
+    message = "The debt-to-income ratio or the residual income must be considered and agree with the totals (1026.43(c)(7))."
+    measure = c.get("dti.measure")
+    if measure == "none":
+        return _result(rid, "not_satisfied", "The file records that the creditor considered no measure (1026.43(c)(2)(vii)).")
+    value, debts, income = c.get("dti.value"), c.get("total_monthly_debt_obligations"), c.get("total_monthly_income")
+    unknown = [f for f, v in (("dti.measure", measure), ("dti.value", value), ("total_monthly_debt_obligations", debts),
+                              ("total_monthly_income", income)) if v is None]
+    if c.threshold is None:
+        unknown.append("consummation_date")
+    if not unknown and measure == "debt_to_income" and _dec(income) <= 0:
+        unknown.append("total_monthly_income")
+    if unknown:
+        return c.unable(rid, unknown, message)
+    if measure == "debt_to_income":
+        computed = (_dec(debts) / _dec(income) * 100).quantize(Decimal("0.0001"), ROUND_HALF_UP)
+        tolerance = _dec(c.threshold["dti_agreement_tolerance_points"])
+    else:
+        computed = _dec(income) - _dec(debts)
+        tolerance = _dec(c.threshold["residual_agreement_tolerance_dollars"])
+    return c.verdict(rid, abs(_dec(value) - computed) > tolerance, [], message,
+                     value=str(value), computed=str(computed))
+
+
+def _credit_history(c: _Case) -> dict[str, Any]:
+    failed, unknown = c.flags({"credit_history_considered": True})
+    return c.verdict("ATR-CONSIDER-CREDIT-HISTORY", failed, unknown, "The credit history must be considered (1026.43(c)(2)(viii)).")
+
+
+# Verification
+
+def _third_party(item: dict[str, Any]) -> bool | str:
+    kind, preparer = item.get("record_type"), item.get("record_prepared_by")
+    if kind in ("none", "stated"):
+        return False
+    if preparer is not None and preparer != "third_party":
+        return False
+    if kind is None:
+        return "record_type"
+    return True if preparer else "record_prepared_by"
+
+
+def _verify_income(c: _Case) -> dict[str, Any]:
+    return _items_rule(c, "ATR-VERIFY-INCOME", "income_items",
+                       "Each income or asset item that the creditor relied on needs a third-party record (1026.43(c)(4)).",
+                       _third_party, empty_is_unknown=True)
+
+
+def _verify_employment(c: _Case) -> dict[str, Any]:
+    def test() -> tuple[bool, list[str]]:
+        method = c.get("employment_verification.method")
+        if method == "third_party_record":
+            verdict = _third_party({"record_type": "record",
+                                    "record_prepared_by": c.get("employment_verification.record_prepared_by")})
+            if verdict is True:
+                return False, []
+            return verdict is False, [] if verdict is False else ["employment_verification.record_prepared_by"]
+        if method == "oral":
+            return c.flags({"employment_verification.creditor_prepared_record": True})
+        return (True, []) if method == "none" else (False, ["employment_verification.method"])
+
+    return _employment_rule(c, "ATR-VERIFY-EMPLOYMENT",
+                            "The employment status must be verified when the creditor relies on it (1026.43(c)(3)(ii)).", test)
+
+
+def _verify_debts(c: _Case) -> dict[str, Any]:
+    relies = c.get("relies_on_credit_report")
+
+    def test(item: dict[str, Any]) -> bool | str:
+        record = _third_party(item)
+        if record is True:
+            return True
+        shown, stated = item.get("shown_on_credit_report"), item.get("stated_on_application")
+        if relies is True and (shown is True or (shown is False and stated is True)):
+            return True
+        if record is False and (relies is False or stated is False):
+            return False
+        if relies is None:
+            return "relies_on_credit_report"
+        if relies and shown is None:
+            return "shown_on_credit_report"
+        if relies and stated is None:
+            return "stated_on_application"
+        return record
+
+    return _items_rule(c, "ATR-VERIFY-DEBTS", "debts",
+                       "Each debt, alimony and child support obligation needs a third-party record (1026.43(c)(3)).", test)
+
+
+# Qualified mortgage
+
+def _qm_gate(c: _Case, rule_id: str, message: str) -> dict[str, Any] | None:
+    """The result for a loan that is not a general qualified mortgage; None when the test must run."""
+    designation = c.get("qm_designation")
+    if designation == "general":
+        return None
+    if designation == "none":
+        return _result(rule_id, "does_not_apply", "The file does not call the loan a qualified mortgage.")
+    if designation is None:
+        return c.unable(rule_id, ["qm_designation"], message)
+    return _result(rule_id, "review_required", "A reviewer must test this qualified mortgage type; the evaluator does not.")
+
+
+def _qm_payments(c: _Case) -> dict[str, Any]:
+    rid = "ATR-QM-PAYMENTS"
+    message = "A general qualified mortgage has substantially equal payments and no prohibited feature (1026.43(e)(2)(i))."
+    gate = _qm_gate(c, rid, message)
+    if gate:
+        return gate
+    failed, unknown = c.flags({"payments_substantially_equal": True, "principal_can_increase": False,
+                               "principal_deferral_allowed": False, "balloon_payment": False})
+    return c.verdict(rid, failed, unknown, message)
+
+
+def _qm_term(c: _Case) -> dict[str, Any]:
+    rid = "ATR-QM-TERM"
+    message = "The term of a general qualified mortgage does not exceed 30 years (1026.43(e)(2)(ii))."
+    gate = _qm_gate(c, rid, message)
+    if gate:
+        return gate
+    term = c.get("loan_term_months")
+    return c.verdict(rid, term is not None and term > 360, [] if term is not None else ["loan_term_months"], message)
+
+
+def _points_and_fees_limit(threshold: dict[str, Any], loan: Decimal, total: Decimal) -> Decimal:
+    amounts = threshold["points_and_fees"]
+    if loan >= _dec(amounts["three_percent_minimum_loan_amount"]):
+        return total * Decimal("0.03")
+    if loan >= _dec(amounts["middle_dollar_limit_minimum_loan_amount"]):
+        return _dec(amounts["middle_dollar_limit"])
+    if loan >= _dec(amounts["five_percent_minimum_loan_amount"]):
+        return total * Decimal("0.05")
+    if loan >= _dec(amounts["low_dollar_limit_minimum_loan_amount"]):
+        return _dec(amounts["low_dollar_limit"])
+    return total * Decimal("0.08")
+
+
+def _qm_points(c: _Case) -> dict[str, Any]:
+    rid = "ATR-QM-POINTS-FEES"
+    message = "The points and fees of a general qualified mortgage stay in the limit for the loan amount (1026.43(e)(3))."
+    gate = _qm_gate(c, rid, message)
+    if gate:
+        return gate
+    loan, total = c.get("loan_amount"), c.get("total_loan_amount")
+    fees, consummated = c.get("total_points_and_fees"), c.get("consummation_date")
+    unknown = [f for f, v in (("loan_amount", loan), ("total_loan_amount", total), ("total_points_and_fees", fees),
+                              ("consummation_date", consummated)) if v is None]
+    if consummated is not None and c.threshold is None:
+        unknown.append("pack_amounts_for_consummation_date")
+    if unknown:
+        return c.unable(rid, unknown, message)
+    limit = _points_and_fees_limit(c.threshold, _dec(loan), _dec(total))
+    return c.verdict(rid, _dec(fees) > limit, [], message, value=str(_dec(fees)), threshold=str(limit), operator="lte")
+
+
+def _qm_underwriting(c: _Case) -> dict[str, Any]:
+    rid = "ATR-QM-UNDERWRITING"
+    message = "A general qualified mortgage is underwritten with the maximum rate of the first five years (1026.43(e)(2)(iv))."
+    gate = _qm_gate(c, rid, message)
+    if gate:
+        return gate
+    rate, maximum = c.get("underwriting.rate"), c.get("underwriting.maximum_rate_first_five_years")
+    basis = c.get("underwriting.payment_basis")
+    failed, unknown = c.flags({"underwriting.includes_mortgage_obligations": True})
+    unknown += [f for f, v in (("underwriting.rate", rate), ("underwriting.maximum_rate_first_five_years", maximum),
+                               ("underwriting.payment_basis", basis)) if v is None]
+    if rate is not None and maximum is not None and _dec(rate) < _dec(maximum):
+        failed = True
+    failed = failed or basis == "other"
+    return c.verdict(rid, failed, unknown, message)
+
+
+def _price_limits(c: _Case, loan: Decimal, lien: str, threshold: dict[str, Any]) -> set[Decimal]:
+    """The limits that can apply. Two values when the manufactured home fact is necessary and not recorded."""
+    high, middle = _dec(threshold["rate_spread"]["high_tier_loan_amount"]), _dec(threshold["rate_spread"]["low_tier_loan_amount"])
+    if lien == "subordinate":
+        return {Decimal("3.5") if loan >= middle else Decimal("6.5")}
+    if loan >= high:
+        return {Decimal("2.25")}
+    other = Decimal("3.5") if loan >= middle else Decimal("6.5")
+    manufactured = c.get("manufactured_home")
+    if manufactured is None:
+        return {Decimal("6.5"), other}
+    return {Decimal("6.5") if manufactured else other}
+
+
+def _qm_price(c: _Case) -> dict[str, Any]:
+    rid = "ATR-QM-PRICE"
+    message = "The APR of a general qualified mortgage stays below the limit above the APOR (1026.43(e)(2)(vi))."
+    gate = _qm_gate(c, rid, message)
+    if gate:
+        return gate
+    changes = c.get("rate_can_change_in_first_five_years")
+    apr_field = "apr_at_maximum_rate" if changes else "apr"
+    apr = c.get(apr_field)
+    apor, lien = c.get("apor"), c.get("lien_position")
+    loan, consummated = c.get("loan_amount"), c.get("consummation_date")
+    unknown = [f for f, v in (("rate_can_change_in_first_five_years", changes), (apr_field, apr), ("apor", apor),
+                              ("lien_position", lien), ("loan_amount", loan), ("consummation_date", consummated)) if v is None]
+    if consummated is not None and c.threshold is None:
+        unknown.append("pack_amounts_for_consummation_date")
+    if unknown:
+        return c.unable(rid, unknown, message)
+    spread = _dec(apr) - _dec(apor)
+    limits = _price_limits(c, _dec(loan), lien, c.threshold)
+    extra = {"value": str(spread), "threshold": str(min(limits)), "operator": "lt"}
+    if spread >= max(limits):
+        return c.verdict(rid, True, [], message, **extra)
+    return c.verdict(rid, False, ["manufactured_home"] if spread >= min(limits) else [], message, **extra)
+
+
+def _qm_pace(c: _Case) -> dict[str, Any]:
+    rid = "ATR-QM-PACE"
+    message = "A PACE transaction is not a qualified mortgage (1026.43(i)(2))."
+    pace = c.get("pace_transaction")
+    if pace is False:
+        return _result(rid, "does_not_apply", "The loan is not a PACE transaction.")
+    designation = c.get("qm_designation")
+    unknown = [f for f, v in (("pace_transaction", pace), ("qm_designation", designation)) if v is None]
+    return c.verdict(rid, bool(pace) and designation not in (None, "none"), unknown, message)
+
+
+# Prepayment penalty
+
+def _penalty_gate(c: _Case, rule_id: str, message: str) -> dict[str, Any] | None:
+    has = c.get("prepayment_penalty.has_penalty")
+    if has is False:
+        return _result(rule_id, "does_not_apply", "The loan has no prepayment penalty.")
+    if has is None:
+        return c.unable(rule_id, ["prepayment_penalty.has_penalty"], message)
+    return None
+
+
+def _prepay_permitted(c: _Case, outcomes: dict[str, str]) -> dict[str, Any]:
+    rid = "ATR-PREPAY-PERMITTED"
+    message = ("A prepayment penalty is permitted only for a fixed-APR qualified mortgage "
+               "that is not higher-priced (1026.43(g)(1)).")
+    gate = _penalty_gate(c, rid, message)
+    if gate:
+        return gate
+    can_increase, designation = c.get("apr_can_increase"), c.get("qm_designation")
+    hpml = c.get("higher_priced_mortgage_loan")
+    listed = {r: outcomes.get(r) for r in (*_QM_RULES, *_INCOME_DEBT_RULES)}
+    if (can_increase is True or designation == "none" or hpml is True
+            or outcomes.get("ATR-APPLIES-REPAYMENT") == "does_not_apply" or "not_satisfied" in listed.values()):
+        return _result(rid, "not_satisfied", message)
+    if designation in ("small_creditor", "other"):
+        return _result(rid, "review_required", "A reviewer must confirm the qualified mortgage type before a penalty is permitted.")
+    unknown = [f for f, v in (("apr_can_increase", can_increase), ("qm_designation", designation),
+                              ("higher_priced_mortgage_loan", hpml)) if v is None]
+    for name, outcome in listed.items():
+        if outcome != "satisfied" and not (name == "ATR-QM-PACE" and outcome == "does_not_apply"):
+            unknown.append(f"result:{name}")
+    return c.verdict(rid, False, unknown, message)
+
+
+def _prepay_limits(c: _Case) -> dict[str, Any]:
+    rid = "ATR-PREPAY-LIMITS"
+    message = "A penalty ends after three years and is at most 2 percent (years 1 and 2) and 1 percent (year 3) (1026.43(g)(2))."
+    gate = _penalty_gate(c, rid, message)
+    if gate:
+        return gate
+    period = c.get("prepayment_penalty.period_months")
+    failed = period is not None and period > 36
+    unknown = [] if period is not None else ["prepayment_penalty.period_months"]
+    for year, limit in ((1, 2), (2, 2), (3, 1)):
+        field = f"prepayment_penalty.max_percent_year_{year}"
+        percent = c.get(field)
+        if percent is not None:
+            failed = failed or _dec(percent) > limit
+        elif period is None or period > 12 * (year - 1):
+            unknown.append(field)
+    return c.verdict(rid, failed, unknown, message)
+
+
+def _prepay_alternative(c: _Case) -> dict[str, Any]:
+    rid = "ATR-PREPAY-ALTERNATIVE"
+    message = "A loan with a penalty needs an offer of an alternative loan without a penalty (1026.43(g)(3))."
+    gate = _penalty_gate(c, rid, message)
+    if gate:
+        return gate
+    if c.get("prepayment_penalty.alternative.offered") is False:
+        return _result(rid, "not_satisfied", "The file records that no alternative loan was offered (1026.43(g)(3)).")
+    prefix = "prepayment_penalty.alternative."
+    failed, unknown = c.flags({prefix + name: wanted for name, wanted in (
+        ("offered", True), ("apr_can_increase", False), ("payments_substantially_equal", True), ("principal_can_increase", False),
+        ("principal_deferral_allowed", False), ("balloon_payment", False), ("points_and_fees_within_limit", True),
+        ("consumer_likely_qualifies_good_faith", True))})
+    for name in ("rate_type", "loan_term_months"):
+        offered, loan = c.get(prefix + name), c.get(name)
+        unknown += [f for f, v in ((prefix + name, offered), (name, loan)) if v is None]
+        if offered is not None and loan is not None and offered != loan:
+            failed = True
+    return c.verdict(rid, failed, unknown, message)
+
+
+def _evaluate_rules(c: _Case, rules: list) -> str:
+    """Add the rule results to `rules` and return the classification."""
+    rules.extend([_purpose(c), _scope(c)])
+    coverage = {r["outcome"] for r in rules}
+    if "does_not_apply" in coverage:
+        return "Not Covered"
+    repayment = _repayment(c)
+    rules.extend([repayment, _refinance(c)])
+    exempt = repayment["outcome"] == "does_not_apply"
+    if not exempt:
+        rules.extend(step(c) for step in (
+            _determination, _income, _employment_considered, _payment, _simultaneous, _obligations, _debts_considered,
+            _dti, _credit_history, _verify_income, _verify_employment, _verify_debts,
+            _qm_payments, _qm_term, _qm_points, _qm_underwriting, _qm_price, _qm_pace))
+    outcomes = {r["rule_id"]: r["outcome"] for r in rules}
+    rules.extend([_prepay_permitted(c, outcomes), _prepay_limits(c), _prepay_alternative(c)])
+    if "unable_to_determine" in coverage:
+        return "Unable To Determine"
+    return "Exempt From Repayment Ability" if exempt else "Covered"
+
+
+def _compliance_result(classification: str, rules: list) -> str:
+    if classification == "Not Covered":
+        return "Not Applicable"
+    outcomes = {r["outcome"] for r in rules}
+    if "not_satisfied" in outcomes:
+        return "Non-Compliant"
+    if classification == "Unable To Determine":
+        return "Unable To Determine"
+    if outcomes & {"unable_to_determine", "review_required"}:
+        return "Potential Issue"
+    # An exempt loan with no prepayment penalty has no duty to test.
+    return "Compliant" if "satisfied" in outcomes else "Not Applicable"
+
+
+def evaluate_atr(case: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate a canonical ATR case without network or model calls."""
+    if not isinstance(case, dict):
+        raise EvaluatorValidationError("ATR input must be an object")
+    pack = _pack()
+    validate_instance(case, pack.input_schema, "canonical ATR input")
+    review = as_date(case["review_date"], "review_date")
+    base = base_record("atr", EVALUATOR_VERSION, pack, case, review)
+    consummated = case.get("consummation_date")
+    threshold = threshold_record(pack.files["thresholds"], as_date(consummated, "consummation_date")) if consummated else None
+    base["threshold_record"] = threshold
+    rules = base["rule_results"]
+    c = _Case(case, base["facts_used"], base["missing_facts"], threshold)
+    classification = _evaluate_rules(c, rules)
+    result = _compliance_result(classification, rules)
+    outcomes = {r["outcome"] for r in rules}
+    if classification == "Unable To Determine":
+        status = "Unable To Determine"
+    elif classification != "Not Covered" and "review_required" in outcomes and "not_satisfied" not in outcomes:
+        status = "Review Required"
+    else:
+        status = "Determined"
+    base["atr_evaluation"] = {"qm_designation": case.get("qm_designation")}
+    finalize(base, classification, status, result)
+    validate_instance(base, pack.decision_schema, "ATR decision record")
+    return base

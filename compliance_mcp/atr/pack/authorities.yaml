@@ -1,0 +1,722 @@
+# Generated from specs/regimes/atr.md by scripts/check_regime_spec.py --export atr. Do not edit.
+regime: atr
+spec_revision: 1
+rules:
+  ATR-APPLIES-PURPOSE:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-3-2026-12-07:84f207b0
+      source: ecfr-12-cfr-1026-3-2026-12-07
+      cite: 12 CFR 1026.3(a)(1)
+      source_sha256: 0f84dc75bf434b13716984b51b2bc879d56d7f940f7db1a024d62f6089bb6c80
+      issue_date: '2026-12-07'
+      quote: An extension of credit primarily for a business, commercial or agricultural purpose.
+    - id: ecfr-12-cfr-1026-3-2026-12-07:3803933e
+      source: ecfr-12-cfr-1026-3-2026-12-07
+      cite: 12 CFR 1026.3(a)(2)
+      source_sha256: 0f84dc75bf434b13716984b51b2bc879d56d7f940f7db1a024d62f6089bb6c80
+      issue_date: '2026-12-07'
+      quote: An extension of credit to other than a natural person, including credit to government agencies
+        or instrumentalities.
+  ATR-APPLIES-SCOPE:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:fb7646ee
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(a)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'This section applies to any consumer credit transaction that is secured by a dwelling, as
+        defined in § 1026.2(a)(19), including any real property attached to a dwelling, other than:'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:f53eb130
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(a)(1)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A home equity line of credit subject to § 1026.40;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:5f2440b0
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(a)(2)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A mortgage transaction secured by a consumer's interest in a timeshare plan, as defined in
+        11 U.S.C. 101(53(D)); or
+  ATR-APPLIES-REPAYMENT:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:b1949d8a
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(a)(3)(i)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A reverse mortgage subject to § 1026.33;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:6632bcd5
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(a)(3)(ii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A temporary or “bridge” loan with a term of 12 months or less, such as a loan to finance
+        the purchase of a new dwelling where the consumer plans to sell a current dwelling within 12 months
+        or a loan to finance the initial construction of a dwelling;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:5ff97243
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(a)(3)(iii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A construction phase of 12 months or less of a construction-to-permanent loan;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:89efee0f
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(a)(3)(iv)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: An extension of credit made pursuant to a program administered by a Housing Finance Agency,
+        as defined under 24 CFR 266.5;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:e6780a30
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(a)(3)(v)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A creditor designated as a Community Development Financial Institution, as defined under
+        12 CFR 1805.104(h);
+    - id: ecfr-12-cfr-1026-43-2026-12-07:3ebf1554
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(a)(3)(v)(B)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A creditor designated as a Downpayment Assistance through Secondary Financing Provider, pursuant
+        to 24 CFR 200.194(a)
+    - id: ecfr-12-cfr-1026-43-2026-12-07:b500b44c
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(a)(3)(v)(C)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A creditor designated as a Community Housing Development Organization provided that the creditor
+        has entered into a commitment with a participating jurisdiction
+    - id: ecfr-12-cfr-1026-43-2026-12-07:6ae7c719
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(a)(3)(vi)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: An extension of credit made pursuant to a program authorized by sections 101 and 109 of the
+        Emergency Economic Stabilization Act of 2008 (12 U.S.C. 5211; 5219);
+  ATR-APPLIES-REFINANCE:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:9a7b95dc
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(2)(i)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The creditor for the standard mortgage is the current holder of the existing non-standard
+        mortgage or the servicer acting on behalf of the current holder;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:71f50d43
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(2)(ii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The monthly payment for the standard mortgage is materially lower than the monthly payment
+        for the non-standard mortgage, as calculated under paragraph (d)(5) of this section.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:fb97ae04
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(2)(iii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The creditor receives the consumer's written application for the standard mortgage no later
+        than two months after the non-standard mortgage has recast.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:94b5ba9b
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(2)(iv)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The consumer has made no more than one payment more than 30 days late on the non-standard
+        mortgage during the 12 months immediately preceding the creditor's receipt of the consumer's written
+        application for the standard mortgage.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:ce8b9ba1
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(2)(v)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The consumer has made no payments more than 30 days late during the six months immediately
+        preceding the creditor's receipt of the consumer's written application for the standard mortgage;
+        and
+    - id: ecfr-12-cfr-1026-43-2026-12-07:9cede00d
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(2)(vi)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: If the non-standard mortgage was consummated on or after January 10, 2014, the non-standard
+        mortgage was made in accordance with paragraph (c) or (e) of this section, as applicable.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:e467fd6d
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(3)(ii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The creditor has considered whether the standard mortgage likely will prevent a default by
+        the consumer on the non-standard mortgage once the loan is recast.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:1489be72
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(1)(i)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: An adjustable-rate mortgage, as defined in § 1026.18(s)(7)(i), with an introductory fixed
+        interest rate for a period of one year or longer;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:7d4f25d0
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(1)(ii)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'That provides for regular periodic payments that do not:'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:a713299b
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(1)(ii)(B)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: For which the total points and fees payable in connection with the transaction do not exceed
+        the amounts specified in paragraph (e)(3) of this section;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:ca79f73e
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(1)(ii)(E)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'For which the proceeds from the loan are used solely for the following purposes:'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:4bc13134
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(1)(ii)(C)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: For which the term does not exceed 40 years;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:c9ee2a43
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(d)(1)(ii)(D)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: For which the interest rate is fixed for at least the first five years after consummation;
+        and
+  ATR-DETERMINATION:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:e0c41fbf
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(1)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A creditor shall not make a loan that is a covered transaction unless the creditor makes
+        a reasonable and good faith determination at or before consummation that the consumer will have
+        a reasonable ability to repay the loan according to its terms.
+  ATR-CONSIDER-INCOME:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:d403d635
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(2)(i)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The consumer's current or reasonably expected income or assets, other than the value of the
+        dwelling, including any real property attached to the dwelling, that secures the loan;
+  ATR-CONSIDER-EMPLOYMENT:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:4c29710c
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(2)(ii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: If the creditor relies on income from the consumer's employment in determining repayment
+        ability, the consumer's current employment status;
+  ATR-PAYMENT-CALCULATION:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:4a1d5339
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(2)(iii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The consumer's monthly payment on the covered transaction, calculated in accordance with
+        paragraph (c)(5) of this section;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:ed7efad7
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(5)(i)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The fully indexed rate or any introductory interest rate, whichever is greater; and
+    - id: ecfr-12-cfr-1026-43-2026-12-07:354695e9
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(5)(i)(B)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Monthly, fully amortizing payments that are substantially equal.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:f3889d8b
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(5)(ii)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The maximum payment scheduled during the first five years after the date on which the first
+        regular periodic payment will be due for a loan that is not a higher-priced covered transaction;
+        or
+    - id: ecfr-12-cfr-1026-43-2026-12-07:02df022b
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(5)(ii)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The maximum payment in the payment schedule, including any balloon payment, for a higher-priced
+        covered transaction;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:2a4ff29a
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(5)(ii)(B)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Substantially equal, monthly payments of principal and interest that will repay the loan
+        amount over the term of the loan remaining as of the date the loan is recast.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:3f7ee123
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(5)(ii)(C)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Substantially equal, monthly payments of principal and interest that will repay the maximum
+        loan amount over the term of the loan remaining as of the date the loan is recast.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:ecc531d1
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(b)(4)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: with an annual percentage rate that exceeds the average prime offer rate for a comparable
+        transaction as of the date the interest rate is set by 1.5 or more percentage points for a first-lien
+        covered transaction, other than a qualified mortgage under paragraph (e)(5), (e)(6), or (f) of
+        this section; by 3.5 or more percentage points for a first-lien covered transaction that is a
+        qualified mortgage under paragraph (e)(5), (e)(6), or (f) of this section; or by 3.5 or more percentage
+        points for a subordinate-lien covered transaction.
+  ATR-SIMULTANEOUS-LOAN:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:63736bb3
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(2)(iv)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The consumer's monthly payment on any simultaneous loan that the creditor knows or has reason
+        to know will be made, calculated in accordance with paragraph (c)(6) of this section;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:eff72404
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(6)(ii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A home equity line of credit subject to § 1026.40, by using the periodic payment required
+        under the terms of the plan and the amount of credit to be drawn at or before consummation of
+        the covered transaction.
+  ATR-MORTGAGE-OBLIGATIONS:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:3f12b11d
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(2)(v)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The consumer's monthly payment for mortgage-related obligations;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:cae42f0f
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(b)(8)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: mean property taxes; premiums and similar charges identified in § 1026.4(b)(5), (7), (8),
+        and (10) that are required by the creditor; fees and special assessments imposed by a condominium,
+        cooperative, or homeowners association; ground rent; and leasehold payments.
+  ATR-CONSIDER-DEBTS:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:0a4fa748
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(2)(vi)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The consumer's current debt obligations, alimony, and child support;
+  ATR-CONSIDER-DTI:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:c77829e0
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(2)(vii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The consumer's monthly debt-to-income ratio or residual income in accordance with paragraph
+        (c)(7) of this section; and
+    - id: ecfr-12-cfr-1026-43-2026-12-07:8e9f2b6a
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(7)(ii)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: the creditor must consider the ratio of the consumer's total monthly debt obligations to
+        the consumer's total monthly income.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:53500cf4
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(7)(ii)(B)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: the creditor must consider the consumer's remaining income after subtracting the consumer's
+        total monthly debt obligations from the consumer's total monthly income.
+  ATR-CONSIDER-CREDIT-HISTORY:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:c4cec5e4
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(2)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'in making the repayment ability determination required under paragraph (c)(1) of this section,
+        a creditor must consider the following:'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:e8aad6fd
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(2)(viii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: (viii) The consumer's credit history.
+  ATR-VERIFY-INCOME:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:600852cd
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(4)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A creditor must verify the amounts of income or assets that the creditor relies on under
+        § 1026.43(c)(2)(i) to determine a consumer's ability to repay a covered transaction using third-party
+        records that provide reasonably reliable evidence of the consumer's income or assets.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:2a608617
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(b)(13)(i)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: A document or other record prepared or reviewed by an appropriate person other than the consumer,
+        the creditor, or the mortgage broker, as defined in § 1026.36(a)(2), or an agent of the creditor
+        or mortgage broker;
+  ATR-VERIFY-EMPLOYMENT:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:27bec780
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(3)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'A creditor must verify the information that the creditor relies on in determining a consumer''s
+        repayment ability under § 1026.43(c)(2) using reasonably reliable third-party records, except
+        that:'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:8ccd3b60
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(3)(ii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: a creditor may verify a consumer's employment status orally if the creditor prepares a record
+        of the information obtained orally; and
+  ATR-VERIFY-DEBTS:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:27bec780
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(3)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'A creditor must verify the information that the creditor relies on in determining a consumer''s
+        repayment ability under § 1026.43(c)(2) using reasonably reliable third-party records, except
+        that:'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:4fe9104c
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(c)(3)(iii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: if a creditor relies on a consumer's credit report to verify a consumer's current debt obligations
+        and a consumer's application states a current debt obligation not shown in the consumer's credit
+        report, the creditor need not independently verify such an obligation.
+  ATR-QM-PAYMENTS:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:37c80e7c
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(i)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'That provides for regular periodic payments that are substantially equal, except for the
+        effect that any interest rate change after consummation has on the payment in the case of an adjustable-rate
+        or step-rate mortgage, that do not:'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:54fb3120
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(i)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Result in an increase of the principal balance;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:52d3ee56
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(i)(B)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Allow the consumer to defer repayment of principal, except as provided in paragraph (f) of
+        this section; or
+    - id: ecfr-12-cfr-1026-43-2026-12-07:116e6db4
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(i)(C)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Result in a balloon payment, as defined in § 1026.18(s)(5)(i), except as provided in paragraph
+        (f) of this section;
+  ATR-QM-TERM:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:64760a9d
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(ii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: For which the loan term does not exceed 30 years;
+  ATR-QM-POINTS-FEES:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:6fe64f32
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(3)(i)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'For a loan amount greater than or equal to $100,000 (indexed for inflation): 3 percent of
+        the total loan amount;'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:da26084e
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(3)(i)(B)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'For a loan amount greater than or equal to $60,000 (indexed for inflation) but less than
+        $100,000 (indexed for inflation): $3,000 (indexed for inflation);'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:3e931dde
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(3)(i)(C)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'For a loan amount greater than or equal to $20,000 (indexed for inflation) but less than
+        $60,000 (indexed for inflation): 5 percent of the total loan amount;'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:44efaa3c
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(3)(i)(D)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'For a loan amount greater than or equal to $12,500 (indexed for inflation) but less than
+        $20,000 (indexed for inflation): $1,000 (indexed for inflation);'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:9db06cf3
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(3)(i)(E)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'For a loan amount less than $12,500 (indexed for inflation): 8 percent of the total loan
+        amount.'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:c405b2dc
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(3)(ii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The dollar amounts, including the loan amounts, in paragraph (e)(3)(i) of this section shall
+        be adjusted annually on January 1
+  ATR-QM-UNDERWRITING:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:2b356f0c
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(iv)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'For which the creditor underwrites the loan, taking into account the monthly payment for
+        mortgage-related obligations, using:'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:c63170de
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(iv)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The maximum interest rate that may apply during the first five years after the date on which
+        the first regular periodic payment will be due; and
+    - id: ecfr-12-cfr-1026-43-2026-12-07:03c7bb9b
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(iv)(B)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: The outstanding principal balance over the remaining term of the loan as of the date the
+        interest rate adjusts to the maximum interest rate set forth in paragraph (e)(2)(iv)(A) of this
+        section, assuming the consumer will have made all required payments as due prior to that date;
+        or
+  ATR-QM-PRICE:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:e8eba7de
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(vi)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: For which the annual percentage rate does not exceed the average prime offer rate for a comparable
+        transaction as of the date the interest rate is set by the amounts specified in paragraphs (e)(2)(vi)(A)
+        through (F) of this section.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:17772204
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(vi)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: For a first-lien covered transaction with a loan amount greater than or equal to $110,260
+        (indexed for inflation), 2.25 or more percentage points;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:c7ca4ab7
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(vi)(B)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: For a first-lien covered transaction with a loan amount greater than or equal to $66,156
+        (indexed for inflation) but less than $110,260 (indexed for inflation), 3.5 or more percentage
+        points;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:cf3356d5
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(vi)(C)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: For a first-lien covered transaction with a loan amount less than $66,156 (indexed for inflation),
+        6.5 or more percentage points;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:e66e88bb
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(vi)(D)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: For a first-lien covered transaction secured by a manufactured home with a loan amount less
+        than $110,260 (indexed for inflation), 6.5 or more percentage points;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:5d7eabd3
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(vi)(E)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: For a subordinate-lien covered transaction with a loan amount greater than or equal to $66,156
+        (indexed for inflation), 3.5 or more percentage points;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:0fdd6260
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(e)(2)(vi)(F)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: For a subordinate-lien covered transaction with a loan amount less than $66,156 (indexed
+        for inflation), 6.5 or more percentage points.
+  ATR-QM-PACE:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:8aa896f2
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(i)(2)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Notwithstanding paragraphs (e)(2), (e)(5), (e)(7), or (f) of this section, a PACE transaction
+        is not a qualified mortgage as defined in this section.
+    - id: ecfr-12-cfr-1026-43-2026-12-07:19576393
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(b)(15)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: means financing to cover the costs of home improvements that results in a tax assessment
+        on the real property of the consumer.
+  ATR-PREPAY-PERMITTED:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:78a15021
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(g)(1)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'A covered transaction must not include a prepayment penalty unless:'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:3dd2cb29
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(g)(1)(ii)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Has an annual percentage rate that cannot increase after consummation;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:ff9354b5
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(g)(1)(ii)(B)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Is a qualified mortgage under paragraph (e)(2), (e)(4), (e)(5), (e)(6), or (f) of this section;
+        and
+    - id: ecfr-12-cfr-1026-43-2026-12-07:d68a7490
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(g)(1)(ii)(C)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Is not a higher-priced mortgage loan, as defined in § 1026.35(a).
+  ATR-PREPAY-LIMITS:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:b685ab5c
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(g)(2)(i)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Must not apply after the three-year period following consummation; and
+    - id: ecfr-12-cfr-1026-43-2026-12-07:598b6af4
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(g)(2)(ii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'Must not exceed the following percentages of the amount of the outstanding loan balance
+        prepaid:'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:daf538f7
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(g)(2)(ii)(A)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 2 percent, if incurred during the first two years following consummation; and
+    - id: ecfr-12-cfr-1026-43-2026-12-07:4f1573a5
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(g)(2)(ii)(B)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 1 percent, if incurred during the third year following consummation.
+  ATR-PREPAY-ALTERNATIVE:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-1026-43-2026-12-07:49e585c0
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(g)(3)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: 'A creditor must not offer a consumer a covered transaction with a prepayment penalty unless
+        the creditor also offers the consumer an alternative covered transaction without a prepayment
+        penalty and the alternative covered transaction:'
+    - id: ecfr-12-cfr-1026-43-2026-12-07:fa56c91d
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(g)(3)(i)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Has an annual percentage rate that cannot increase after consummation and has the same type
+        of interest rate as the covered transaction with a prepayment penalty;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:0be531b0
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(g)(3)(ii)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Has the same loan term as the loan term for the covered transaction with a prepayment penalty;
+    - id: ecfr-12-cfr-1026-43-2026-12-07:6df6a31c
+      source: ecfr-12-cfr-1026-43-2026-12-07
+      cite: 12 CFR 1026.43(g)(3)(v)
+      source_sha256: 7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0
+      issue_date: '2026-12-07'
+      quote: Is a transaction for which the creditor has a good faith belief that the consumer likely
+        qualifies, based on the information known to the creditor at the time the creditor offers the
+        covered transaction without a prepayment penalty.
