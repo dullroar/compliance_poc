@@ -3,7 +3,7 @@ gist: "Read me when: you change the YBS evaluator, its tests, its response templ
 regime: ybs
 prefix: YBS
 title: Young, beginning and small farmers and ranchers (12 CFR 614.4165)
-revision: 1
+revision: 2
 ---
 
 # Young, beginning and small farmers and ranchers (12 CFR 614.4165) - regime specification
@@ -15,6 +15,8 @@ The evaluator classifies each subject of one case as Young, Beginning and Small.
 12 CFR 614.4165 requires each direct lender association to have a program for young, beginning and small farmers, ranchers, and producers or harvesters of aquatic products. The pinned text does not define the words "young", "beginning" and "small". It also does not say how to classify an entity. Those rules are institution policy of the demonstration (mark S).
 
 The thresholds are in the threshold record of the pack that is effective on the evaluation date. When no record is effective on that date, the evaluator makes no rule result, and the classification is "Unable To Determine".
+
+The institution sets the limits in the threshold record. They are demonstration values. No FCA guidance is pinned, and the evaluator does not rely on any. The measurement date is the evaluation date of the case. The age is calculated to that date, and the years of farming and the sales are the values that the case records.
 
 Results for a person:
 
@@ -47,7 +49,7 @@ The pinned sources are 12 CFR 614.4165 and the two policy files of `compliance_m
 - Whether the person is in the territory of the association.
 - Credit decisions and underwriting standards.
 - Funds pricing, loan servicing and the general ledger.
-- The issue file `specs/regimes/issues/ybs.md` lists the open questions.
+- The issue file `specs/regimes/issues/ybs.md` lists the decisions and the deferred items.
 
 ## Requirements
 
@@ -196,7 +198,7 @@ outcomes: [review_required]
 
 ### YBS-ENTITY-*-ATTRIBUTION
 
-Does the entity qualify for a category through the persons who own, control or operate it? There is one rule for each category. The required roles are owner, managing member, general partner, trustee, operator and controlling person.
+Does the entity qualify for a category through the persons who own, control or operate it? There is one rule for each category. The required roles are owner, managing member, general partner, trustee, operator and controlling person. An entity qualifies through these persons only. The evaluator does not test a separate producer status of the entity.
 
 - `eligible`: the documentation is recorded as sufficient, and all attributed persons are eligible for the category.
 - `not_eligible`: the documentation is recorded as sufficient, all attributed persons are determined for the category, and one or more of them is not eligible.

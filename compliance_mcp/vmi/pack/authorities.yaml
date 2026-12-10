@@ -1,6 +1,6 @@
 # Generated from specs/regimes/vmi.md by scripts/check_regime_spec.py --export vmi. Do not edit.
 regime: vmi
-spec_revision: 2
+spec_revision: 3
 rules:
   VMI-COVERAGE:
     basis: regulatory
@@ -177,6 +177,13 @@ rules:
         issued by, or entered into with, a court or an enforcement agency (including the Attorney General
         of the United States or a similar state official) to monitor or enforce compliance with the Act,
         this part, or other Federal or state statutes or regulations.
+    - id: ecfr-12-cfr-1002-5-2026-10-07:da708b21
+      source: ecfr-12-cfr-1002-5-2026-10-07
+      cite: 12 CFR 1002.5(b)(2)
+      source_sha256: c80af78bb8cd0e4454cafc76a3e97d9808ed18006569a3bad34c4c001a7d6f9e
+      issue_date: '2026-10-07'
+      quote: An applicant may be requested to designate a title on an application form (such as Ms., Miss,
+        Mr., or Mrs.) if the form discloses that the designation of a title is optional.
   VMI-USE:
     basis: institution_policy
     mark: S

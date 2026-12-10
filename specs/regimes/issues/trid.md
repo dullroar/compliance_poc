@@ -35,6 +35,7 @@ Status: applied
 - Code: the evaluator uses the pack default open days and the pack calendar, and no rule result shows this. The default is only a fact entry.
 - Specification: two policy requirements show the values that the evaluator used. Neither one changes the classification.
 - Open question: the default (Monday to Friday) gives a later Loan Estimate deadline than a creditor that opens on Saturday. A person must confirm that the default is safe for the institution.
+Decision (orchestrator, owner direction 2026-12-10): keep the Monday to Friday default as a demonstration policy value for a lender with weekday offices. A creditor that opens on Saturday supplies its open days in the case.
 
 ## TRID-SCOPE consumer purpose
 

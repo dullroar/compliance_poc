@@ -1,6 +1,6 @@
 # Generated from specs/regimes/ecoa.md by scripts/check_regime_spec.py --export ecoa. Do not edit.
 regime: ecoa
-spec_revision: 1
+spec_revision: 2
 rules:
   ECOA-ADVERSE-ACTION:
     basis: regulatory
@@ -128,7 +128,7 @@ rules:
       issue_date: '2026-10-07'
       quote: 'To satisfy the disclosure requirements of paragraph (a)(2) of this section regarding section
         701(a) of the Act, the creditor shall provide a notice that is substantially similar to the following:'
-    - id: ecfr-12-cfr-1002-9-2026-10-07:503796b7
+    - id: ecfr-12-cfr-1002-9-2026-10-07:3e7db0cc
       source: ecfr-12-cfr-1002-9-2026-10-07
       cite: 12 CFR 1002.9(c)(2)
       source_sha256: 34cbda7be6c3f3479a6b020be68b823f7a340fb47cc30be800ce78e96d40a5c0
@@ -137,6 +137,8 @@ rules:
         notice to the applicant specifying the information needed, designating a reasonable period of
         time for the applicant to provide the information, and informing the applicant that failure to
         provide the information requested will result in no further consideration being given to the application.
+        The creditor shall have no further obligation under this section if the applicant fails to respond
+        within the designated time period.
     - id: ecfr-12-cfr-1002-9-2026-10-07:eae89644
       source: ecfr-12-cfr-1002-9-2026-10-07
       cite: 12 CFR 1002.9(d)

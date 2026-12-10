@@ -16,6 +16,7 @@ Status: applied
 - Specification: VMI-INQUIRY-LIMIT is a new requirement. The code has a case fact for each other permission (`inquiry_permissions.self_test`, `special_purpose_credit_program`, `court_or_agency_requirement` and `excluded_transaction_permission`) and a catalog entry.
 - Reading: the text does not name ethnicity in 1002.5(b). The specification reads it as part of national origin.
 - Open question: 1002.5(b)(2) permits an optional title on a form. The case has no fact for a title, and the rule does not test it.
+Decision (orchestrator, owner direction 2026-12-10): an optional title is permitted. Whether the form says that it is optional is a review of the form, not of one loan file, so the evaluator makes no result for it.
 
 ## VMI-PERMITTED
 
@@ -56,9 +57,11 @@ Status: applied
 ## VMI-PROHIBITED facts that contradict each other
 
 Kind: contradiction
-Status: deferred
+Status: applied
 
-- Decision needed: the institution must correct a file that holds both facts, or say which fact wins.
+Decision (orchestrator, owner direction 2026-12-10): the recorded fact `individual_unsecured` wins, because that is the more restrictive reading. The outcome is definite and no review is necessary.
+
+- Question as recorded: the institution must correct a file that holds both facts, or say which fact wins.
 - Text: the limit applies to individual unsecured credit (1002.5(d)(1)). The text does not say which record of a file is correct.
 - Specification: `VMI-PROHIBITED` now states the reading of the code.
 - Code: the more restrictive reading. The recorded fact `individual_unsecured` has priority. The dwelling answers the question only when that fact is not recorded.

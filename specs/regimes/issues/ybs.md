@@ -55,11 +55,12 @@ Status: deferred
 ## YBS entity producer status
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: the pinned file does not say how an entity is a farmer, rancher or producer.
 - Code: the evaluator ignores `is_agricultural_producer` on an entity. An entity qualifies through its persons only.
 - Specification: the same as the code. Open question: must an entity itself be a producer?
+Decision (orchestrator, owner direction 2026-12-10): no. An entity qualifies through its attributed persons only, and each of them must qualify.
 
 ## YBS entity kind not recorded
 
@@ -91,11 +92,12 @@ Status: deferred
 ## YBS definitions of young, beginning and small
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 12 CFR 614.4165 uses the three words and does not define them in the pinned file.
 - Code: the thresholds of `thresholds.yaml`.
 - Specification: institution policy, mark S. Open question: which FCA guidance or institution policy sets the limits and the measurement dates? No such source is pinned. The document `specs/ybs.md` speaks of thresholds that the FCA defines. The pinned text does not support that.
+Decision (orchestrator, owner direction 2026-12-10): the institution policy of the pack sets the limits, as demonstration values, and the evaluation date is the measurement date. No FCA guidance is relied upon.
 
 ## YBS program duties
 

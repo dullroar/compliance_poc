@@ -4,7 +4,8 @@ status: draft_engineering_review
 authority_note: >-
   This is an explicit institution policy for the pilot, not a representation of
   a universal FCA attribution rule. It must be replaced or approved before a
-  production determination is relied upon.
+  production determination is relied upon. Its values are demonstration values.
+  An entity qualifies through its attributed persons only.
 attribution:
   required_roles:
     - owner

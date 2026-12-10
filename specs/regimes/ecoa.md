@@ -3,7 +3,7 @@ gist: "Read me when: you change the ECOA evaluator, its tests, its response temp
 regime: ecoa
 prefix: ECOA
 title: Equal Credit Opportunity Act (Regulation B)
-revision: 1
+revision: 2
 ---
 
 # Equal Credit Opportunity Act (Regulation B) - regime specification
@@ -124,7 +124,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Does the notice have the required form and content?
 
-The rule applies to adverse action. An adverse action notice must be in writing. It must state the action, the creditor's name and address, the ECOA notice, the agency's name and address, and either the specific reasons or the right to a statement of reasons. For an application closed as incomplete with no action notice, the rule tests the notice of incompleteness. That notice must be in writing, specify the information, designate a reasonable period and warn that no further consideration will be given.
+The rule applies to adverse action. An adverse action notice must be in writing. It must state the action, the creditor's name and address, the ECOA notice, the agency's name and address, and either the specific reasons or the right to a statement of reasons. For an application closed as incomplete with no action notice, the rule tests the notice of incompleteness. That notice must be in writing, specify the information, designate a reasonable period and warn that no further consideration will be given. When the applicant does not respond in that period, the closing is still adverse action, and a notice of incompleteness with all the items is sufficient. The creditor has no further duty to notify, so the evaluator does not ask for a second notice.
 
 A creditor that received 150 applications or fewer in the preceding calendar year can notify orally. The rule then does not require writing. It still tests each content item. If the number of applications is not recorded, the rule requires writing.
 
@@ -149,7 +149,7 @@ authority:
     quote: "To satisfy the disclosure requirements of paragraph (a)(2) of this section regarding section 701(a) of the Act, the creditor shall provide a notice that is substantially similar to the following:"
   - source: ecfr-12-cfr-1002-9-2026-10-07
     cite: "12 CFR 1002.9(c)(2)"
-    quote: "If additional information is needed from an applicant, the creditor shall send a written notice to the applicant specifying the information needed, designating a reasonable period of time for the applicant to provide the information, and informing the applicant that failure to provide the information requested will result in no further consideration being given to the application."
+    quote: "If additional information is needed from an applicant, the creditor shall send a written notice to the applicant specifying the information needed, designating a reasonable period of time for the applicant to provide the information, and informing the applicant that failure to provide the information requested will result in no further consideration being given to the application. The creditor shall have no further obligation under this section if the applicant fails to respond within the designated time period."
   - source: ecfr-12-cfr-1002-9-2026-10-07
     cite: "12 CFR 1002.9(d)"
     quote: "In the case of a creditor that did not receive more than 150 applications during the preceding calendar year, the requirements of this section (including statements of specific reasons) are satisfied by oral notifications."
