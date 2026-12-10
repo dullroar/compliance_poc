@@ -1,0 +1,549 @@
+"""Deterministic collateral evaluation evaluator (12 CFR part 614 subpart F).
+
+It follows the regime specification `specs/regimes/cev.md`. Each rule ID is a requirement ID of that file.
+
+Each rule reads recorded facts. A fact that is not recorded is never compliance. With more than one
+collateral item, one recorded failure fails the rule; else one unrecorded fact makes it unknown.
+"""
+from __future__ import annotations
+
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, Callable
+
+from compliance_common.decision import base_record, finalize, rule
+from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
+
+EVALUATOR_VERSION = "0.1.0"
+PACK_DIR = Path(__file__).resolve().parent / "pack"
+
+PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
+# A verdict is (outcome, gaps). A gap is (collateral item ID or None, name of the unrecorded fact).
+Verdict = tuple[str, list[tuple[Any, str]]]
+
+_APPRAISER = ("state_certified", "state_licensed")
+_OWN_ENGAGEMENT = ("institution", "institution_agent")
+# These parties can engage the appraiser only for a real estate appraisal (12 CFR 614.4255(d)).
+_OTHER_ENGAGEMENT = ("other_system_institution", "us_government_agency", "government_sponsored_enterprise",
+                     "title_xi_financial_institution")
+_ANALYSIS = ("income_producing_capacity", "marketing_period", "market_conditions_and_trends",
+             "deductions_and_discounts", "potential_liabilities_environmental")
+_DESCRIPTION = ("purpose_and_highest_best_use", "supports_estimate_and_rationale",
+                "property_identified_and_described", "depth_of_analysis")
+_WHERE_APPLICABLE = ("quantity", "species_or_variety", "measure_or_weight", "value_per_unit_and_total", "identification_type")
+_PERSONAL = ("comparison_source", "property_description", "property_location", "quality", "condition", "date_stated")
+
+
+def _pack() -> Pack:
+    return load_pack("cev", PACK_DIR, ("thresholds", "authorities"))
+
+
+def validate_cev_rule_pack() -> None:
+    _pack()
+
+
+def validate_cev_decision_record(record: dict[str, Any]) -> None:
+    validate_instance(record, _pack().decision_schema, "CEV decision record")
+
+
+# --- Verdicts -------------------------------------------------------------------------------------------------------
+
+def _check(item_id: Any, *conditions: tuple[str, bool | None]) -> Verdict:
+    """Test named conditions: True is met, False is recorded as not met, None is not recorded."""
+    if any(value is False for _, value in conditions):
+        return FAIL, []
+    gaps = [(item_id, name) for name, value in conditions if value is None]
+    return (UNKNOWN, gaps) if gaps else (PASS, [])
+
+
+def _unknown(item_id: Any, *names: str) -> Verdict:
+    return UNKNOWN, [(item_id, name) for name in names]
+
+
+def _combine(verdicts: list[Verdict]) -> Verdict:
+    outcomes = [outcome for outcome, _ in verdicts]
+    if FAIL in outcomes:
+        return FAIL, []
+    if UNKNOWN in outcomes:
+        return UNKNOWN, [gap for _, gaps in verdicts for gap in gaps]
+    return (PASS if PASS in outcomes else NA), []
+
+
+def _yes(value: Any, *allowed: str) -> bool | None:
+    return None if value is None else value in allowed
+
+
+def _no(value: bool | None) -> bool | None:
+    """Turn a fact that must be false into a condition."""
+    return None if value is None else not value
+
+
+def _evaluation(item: dict[str, Any]) -> dict[str, Any]:
+    return item.get("evaluation") or {}
+
+
+def _evaluator(item: dict[str, Any]) -> dict[str, Any]:
+    return _evaluation(item).get("evaluator") or {}
+
+
+def _absent(item: dict[str, Any]) -> bool:
+    """True when the case records that the item has no evaluation."""
+    return item.get("evaluation_in_file") is False
+
+
+def _each(items: list[dict[str, Any]], test: Callable[[dict[str, Any]], Verdict]) -> Verdict:
+    """A rule about all collateral."""
+    return _combine([test(item) for item in items]) if items else _unknown(None, "collateral")
+
+
+def _of_kind(items: list[dict[str, Any]], kinds: tuple[str, ...], test: Callable[[dict[str, Any]], Verdict]) -> Verdict:
+    """A rule about one kind of property. An item with no recorded kind can be of that kind."""
+    if not items:
+        return _unknown(None, "collateral")
+    verdicts = [test(item) for item in items if item.get("kind") in kinds]
+    for item in items:
+        if item.get("kind") is None:
+            outcome, gaps = test(item)
+            verdicts.append((NA, []) if outcome == NA else (UNKNOWN, [(item["id"], "collateral.kind"), *gaps]))
+    return _combine(verdicts) if verdicts else (NA, [])
+
+
+# --- Applicability --------------------------------------------------------------------------------------------------
+
+def _coverage(case: dict[str, Any]) -> Verdict:
+    lender, taken = case.get("lender_is_system_institution"), case.get("property_taken_as_security_or_leased")
+    items = case.get("collateral")
+    if items and taken is None:
+        taken = True
+    elif items and taken is False:
+        taken = None  # The record is in conflict.
+    if lender is False or taken is False:
+        return NA, []
+    if lender and taken:
+        return "applies", []
+    gaps = [(None, name) for name, value in (("lender_is_system_institution", lender),
+                                              ("property_taken_as_security_or_leased", taken)) if value is None]
+    return UNKNOWN, gaps
+
+
+def _exceptions(case: dict[str, Any], items: list, value: Decimal | None, limits: dict | None) -> list[str]:
+    """The exceptions of 12 CFR 614.4260(c) of which the case records each condition as met."""
+    met = []
+    real = [i for i in items if i.get("kind") == "real"]
+    kind = case.get("transaction_type")
+    if value is not None and limits:
+        if value <= limits["appraisal_threshold"]:
+            met.append("transaction_value")
+        if (case.get("business_loan") is True and value <= limits["business_loan_threshold"]
+                and case.get("repayment_depends_on_real_estate_income") is False):
+            met.append("business_loan")
+    if case.get("lien_taken_in_abundance_of_caution") is True and case.get("five_credit_factors_support_without_real_estate") is True:
+        met.append("abundance_of_caution")
+    if (real and all(i.get("kind") for i in items)
+            and all(i.get("lien_statutorily_required") is False and i.get("lien_taken_for_other_purpose") is True for i in real)):
+        met.append("lien_not_for_value")
+    if kind == "subsequent_transaction" and (case.get("new_funds_beyond_closing_costs") is False
+                                             or case.get("material_change_threatens_collateral_protection") is False):
+        met.append("subsequent_transaction")
+    if (kind == "loan_purchase" and case.get("purchased_appraisal_met_standards") is True
+            and case.get("material_change_threatens_collateral_position") is False):
+        met.append("loan_purchase")
+    if real and case.get("us_agency_guaranteed") is True and case.get("appraisal_conforms_to_guaranteeing_agency") is True:
+        met.append("us_government_guarantee")
+    return met
+
+
+def _appraisal_required(items: list, value: Decimal | None, limits: dict | None, met: list[str]) -> Verdict:
+    real = any(i.get("kind") == "real" for i in items)
+    unkinded = [(i["id"], "collateral.kind") for i in items if i.get("kind") is None]
+    if items and not real and not unkinded:
+        return NA, []
+    if met:
+        return NA, []
+    gaps = []
+    if value is None:
+        gaps.append((None, "transaction_value"))
+    elif not limits:
+        gaps.append((None, "transaction_date"))
+    if not real:
+        gaps += unkinded or [(None, "collateral")]
+    return (UNKNOWN, gaps) if gaps else ("applies", [])
+
+
+# --- Exception documentation and appraiser rules --------------------------------------------------------------------
+
+def _has_appraisal(item: dict[str, Any]) -> bool:
+    return not _absent(item) and _evaluation(item).get("kind") == "appraisal" and _evaluator(item).get("credential") in _APPRAISER
+
+
+def _exception_documented(case: dict[str, Any], items: list, required: Verdict, met: list[str]) -> Verdict:
+    real = [i for i in items if i.get("kind") == "real"]
+    if not real:
+        if not items or any(i.get("kind") is None for i in items):
+            return _of_kind(items, ("real",), lambda item: _unknown(item["id"]))
+        return NA, []
+    if required[0] == "applies" or all(_has_appraisal(i) for i in real):
+        return NA, []
+    if required[0] == UNKNOWN:
+        return UNKNOWN, required[1]
+    named = case.get("appraisal_exception_relied_on")
+    relied = [named] if named in met else met
+    conditions = [("exception_justification_in_file", case.get("exception_justification_in_file"))]
+    if "business_loan" in relied:
+        conditions.append(("business_loan_repayment_documented", case.get("business_loan_repayment_documented")))
+    return _check(None, *conditions)
+
+
+def _appraiser(items: list, required: Verdict, credentials: tuple[str, ...]) -> Verdict:
+    if required[0] == NA:
+        return NA, []
+    if required[0] == UNKNOWN:
+        return UNKNOWN, required[1]
+
+    def test(item: dict[str, Any]) -> Verdict:
+        if _absent(item):
+            return FAIL, []
+        return _check(item["id"], ("evaluation.kind", _yes(_evaluation(item).get("kind"), "appraisal")),
+                      ("evaluator.credential", _yes(_evaluator(item).get("credential"), *credentials)))
+
+    return _of_kind(items, ("real",), test)
+
+
+def _certified(items: list, required: Verdict, value: Decimal | None, limits: dict | None) -> Verdict:
+    if required[0] == NA or (value is not None and limits and value <= limits["certified_appraiser_threshold"]):
+        return NA, []
+    if value is None or not limits:
+        return _unknown(None, "transaction_value" if value is None else "transaction_date")
+    return _appraiser(items, required, ("state_certified",))
+
+
+def _interstate(case: dict[str, Any], items: list, required: Verdict) -> Verdict:
+    if required[0] == NA:
+        return NA, []
+
+    def test(item: dict[str, Any]) -> Verdict:
+        evaluator = _evaluator(item)
+        credential = evaluator.get("credential")
+        if _absent(item) or _evaluation(item).get("kind") in ("valuation", "not_identified") or credential == "none":
+            return NA, []
+        here, there = item.get("property_state"), evaluator.get("credential_state")
+        if here and there and here.strip().upper() == there.strip().upper():
+            return NA, []
+        if not here or not there:
+            return _unknown(item["id"], *(name for name, state in (("collateral.property_state", here),
+                                                                   ("evaluator.credential_state", there)) if not state))
+        conditions = [("evaluator.qualified_for_property_type", evaluator.get("qualified_for_property_type")),
+                      ("interstate_appraisal_policy", case.get("interstate_appraisal_policy")),
+                      ("evaluator.state_agency_recognizes_credential", evaluator.get("state_agency_recognizes_credential"))]
+        if credential is None:
+            conditions.append(("evaluator.credential", None))
+        return _check(item["id"], *conditions)
+
+    verdict = _of_kind(items, ("real",), test)
+    if required[0] == UNKNOWN and verdict[0] != NA:
+        return UNKNOWN, required[1] + verdict[1]
+    return verdict
+
+
+# --- Rules for each evaluation --------------------------------------------------------------------------------------
+
+def _report(item: dict[str, Any], *conditions: tuple[str, bool | None]) -> Verdict:
+    """A rule about the content of a report. An evaluation that is not written is not a report."""
+    if _absent(item):
+        return FAIL, []
+    return _check(item["id"], ("evaluation.written", _evaluation(item).get("written")), *conditions)
+
+
+def _written(item: dict[str, Any]) -> Verdict:
+    return _report(item, ("evaluation.kind", _yes(_evaluation(item).get("kind"), "valuation", "appraisal")))
+
+
+def _flags(item: dict[str, Any], names: tuple[str, ...]) -> list[tuple[str, bool | None]]:
+    return [(f"evaluation.{name}", _evaluation(item).get(name)) for name in names]
+
+
+def _description(item: dict[str, Any]) -> Verdict:
+    return _report(item, *_flags(item, _DESCRIPTION))
+
+
+def _analysis(item: dict[str, Any]) -> Verdict:
+    return _report(item, *((f"evaluation.{name}", _yes(_evaluation(item).get(name), "present", "not_appropriate_with_reason"))
+                           for name in _ANALYSIS))
+
+
+def _certification(item: dict[str, Any]) -> Verdict:
+    return _report(item, *_flags(item, ("certification_no_requested_value",)))
+
+
+def _qualified(item: dict[str, Any]) -> Verdict:
+    if _absent(item):
+        return _unknown(item["id"], "evaluator.qualified_for_property_type")
+    return _check(item["id"], ("evaluator.qualified_for_property_type", _evaluator(item).get("qualified_for_property_type")))
+
+
+def _market_value(item: dict[str, Any]) -> Verdict:
+    if _absent(item):
+        return _unknown(item["id"], "evaluation.basis_of_value")
+    return _check(item["id"], ("evaluation.basis_of_value", _yes(_evaluation(item).get("basis_of_value"), "market_value")))
+
+
+def _content(names: tuple[str, ...]) -> Callable[[dict[str, Any]], Verdict]:
+    """A content rule for one kind of property: no evaluation fails it."""
+    def test(item: dict[str, Any]) -> Verdict:
+        return (FAIL, []) if _absent(item) else _check(item["id"], *_flags(item, names))
+    return test
+
+
+def _personal_content(item: dict[str, Any]) -> Verdict:
+    if _absent(item):
+        return FAIL, []
+    where_applicable = [(f"evaluation.{name}", _yes(_evaluation(item).get(name), "present", "not_applicable"))
+                        for name in _WHERE_APPLICABLE]
+    return _check(item["id"], *_flags(item, _PERSONAL), *where_applicable)
+
+
+def _personal_appraisal(item: dict[str, Any]) -> Verdict:
+    needed = item.get("appraisal_deemed_necessary")
+    if needed is False:
+        return NA, []
+    if needed is None:
+        return _unknown(item["id"], "collateral.appraisal_deemed_necessary")
+    if _absent(item):
+        return FAIL, []
+    return _check(item["id"], ("evaluation.kind", _yes(_evaluation(item).get("kind"), "appraisal")),
+                  ("evaluation.under_institution_procedures", _evaluation(item).get("under_institution_procedures")),
+                  ("evaluator.deemed_qualified_uspap", _evaluator(item).get("deemed_qualified_uspap")))
+
+
+def _income_capacity(item: dict[str, Any], value: Decimal | None, limits: dict | None) -> Verdict:
+    if value is not None and limits and value <= limits["income_capacity_threshold"]:
+        return NA, []
+    supports = item.get("supports_principal_repayment")
+    others = [item.get(k) for k in ("rental_market_appeal", "lien_statutorily_required", "agricultural_or_aquatic_operation")]
+    # The duty exists when the property supports repayment, or when all three other facts are true.
+    duty = True if supports or all(others) else False if supports is False and False in others else None
+    if duty is False:
+        return NA, []
+    gaps = []
+    if value is None or not limits:
+        gaps.append((None, "transaction_value" if value is None else "transaction_date"))
+    if duty is None:
+        names = ("supports_principal_repayment", "rental_market_appeal", "lien_statutorily_required",
+                 "agricultural_or_aquatic_operation")
+        gaps += [(item["id"], f"collateral.{n}") for n in names if item.get(n) is None]
+    if gaps:
+        return UNKNOWN, gaps
+    return _check(item["id"], ("collateral.income_capacity_developed", item.get("income_capacity_developed")),
+                  ("collateral.income_capacity_in_credit_analysis", item.get("income_capacity_in_credit_analysis")))
+
+
+# --- Independence and roles -----------------------------------------------------------------------------------------
+
+def _interest(item: dict[str, Any]) -> Verdict:
+    if _absent(item):
+        return _unknown(item["id"], "evaluator.interest_in_loan_or_property")
+    return _check(item["id"], ("evaluator.interest_in_loan_or_property", _no(_evaluator(item).get("interest_in_loan_or_property"))))
+
+
+def _director(item: dict[str, Any]) -> Verdict:
+    director, part = _evaluator(item).get("is_director"), _evaluator(item).get("part_in_credit_decision")
+    if _absent(item):
+        return _unknown(item["id"], "evaluator.is_director")
+    if director is False or part is False:
+        return PASS, []
+    if director and part:
+        return FAIL, []
+    return _unknown(item["id"], *(f"evaluator.{n}" for n, v in (("is_director", director), ("part_in_credit_decision", part))
+                                  if v is None))
+
+
+def _officer(case: dict[str, Any], items: list) -> Verdict:
+    if not items:
+        return _unknown(None, "collateral")
+    both, gaps = False, []
+    for item in items:
+        officer, part = _evaluator(item).get("is_officer_or_employee"), _evaluator(item).get("part_in_credit_decision")
+        if not _absent(item) and (officer is False or part is False):
+            continue
+        if not _absent(item) and officer and part:
+            both = True
+            continue
+        gaps += [(item["id"], f"evaluator.{n}") for n, v in (("is_officer_or_employee", officer), ("part_in_credit_decision", part))
+                 if v is None or _absent(item)]
+    if both:
+        permitted = case.get("internal_controls_require_prior_approval_or_post_review")
+        verdict = _check(None, ("internal_controls_require_prior_approval_or_post_review", permitted))
+        return _combine([verdict, (UNKNOWN, gaps)]) if gaps else verdict
+    return (UNKNOWN, gaps) if gaps else (NA, [])
+
+
+def _independence(items: list, required: Verdict) -> Verdict:
+    if required[0] == NA:
+        return NA, []
+
+    def test(item: dict[str, Any]) -> Verdict:
+        primary = item.get("primary_security")
+        if primary is False:
+            return NA, []
+        if _absent(item):
+            return FAIL, []
+        evaluator = _evaluator(item)
+        return _check(item["id"], ("collateral.primary_security", primary),
+                      ("evaluator.qualified_real_estate_appraiser", evaluator.get("qualified_real_estate_appraiser")),
+                      ("evaluator.interest_in_loan_or_property", _no(evaluator.get("interest_in_loan_or_property"))),
+                      ("evaluator.in_marketing_lending_collection_or_credit",
+                       _no(evaluator.get("in_marketing_lending_collection_or_credit"))))
+
+    return _of_kind(items, ("real",), test)
+
+
+def _fee_appraiser(item: dict[str, Any]) -> Verdict:
+    if _absent(item):
+        return _unknown(item["id"], "evaluator.fee_appraiser")
+    evaluator = _evaluator(item)
+    fee, party = evaluator.get("fee_appraiser"), evaluator.get("engaged_by")
+    if fee is False:
+        return NA, []
+    if party in _OWN_ENGAGEMENT:
+        permitted: bool | None = True
+    elif party in _OTHER_ENGAGEMENT:
+        kind, form = item.get("kind"), _evaluation(item).get("kind")
+        permitted = False if kind not in (None, "real") or form not in (None, "appraisal") else True if kind and form else None
+    else:
+        permitted = None if party is None else False
+    conditions = [("evaluator.engaged_by", permitted),
+                  ("evaluator.interest_in_loan_or_property", _no(evaluator.get("interest_in_loan_or_property")))]
+    if fee is None:
+        conditions.append(("evaluator.fee_appraiser", None))
+    return _check(item["id"], *conditions)
+
+
+def _purchase_role(case: dict[str, Any], items: list) -> Verdict:
+    kind = case.get("transaction_type")
+    if kind is None:
+        return _unknown(None, "transaction_type")
+    if kind != "loan_purchase":
+        return NA, []
+
+    def test(item: dict[str, Any]) -> Verdict:
+        evaluator, form = _evaluator(item), _evaluation(item).get("kind")
+        employee, took_part = evaluator.get("is_officer_or_employee"), evaluator.get("participated_in_purchase_decision")
+        credential = evaluator.get("credential")
+        if (_absent(item) or item.get("kind") in ("personal", "intangible") or took_part is False or employee is False
+                or form in ("valuation", "not_identified") or credential == "none"):
+            return PASS, []
+        if took_part and employee and form == "appraisal" and credential and item.get("kind") == "real":
+            return FAIL, []
+        return _unknown(item["id"], *(name for name, value in (
+            ("collateral.kind", item.get("kind")), ("evaluation.kind", form), ("evaluator.credential", credential),
+            ("evaluator.is_officer_or_employee", employee),
+            ("evaluator.participated_in_purchase_decision", took_part)) if value is None))
+
+    return _each(items, test)
+
+
+# --- Record ---------------------------------------------------------------------------------------------------------
+
+_MESSAGES = {
+    "CEV-COVERAGE": "Collateral evaluation applies when a System institution takes property as security or leases it.",
+    "CEV-APPRAISAL-REQUIRED": "A real estate transaction above the threshold needs an appraisal unless an exception is met.",
+    "CEV-EXCEPTION-DOCUMENTED": "The loan file must document why an exception from the appraisal applies.",
+    "CEV-APPRAISER-LICENSED": "A State licensed or State certified real estate appraiser must do a required appraisal.",
+    "CEV-APPRAISER-CERTIFIED": "A required appraisal above the certification threshold needs a State certified appraiser.",
+    "CEV-APPRAISER-INTERSTATE": "An appraiser from another State needs qualification, an institution policy and State recognition.",
+    "CEV-EVALUATION-WRITTEN": "Each collateral item needs a written evaluation identified as a valuation or an appraisal.",
+    "CEV-EVALUATOR-QUALIFIED": "A qualified evaluator must do each evaluation.",
+    "CEV-MARKET-VALUE": "Each evaluation must value the property on the basis of market value.",
+    "CEV-REPORT-DESCRIPTION": "Each report must describe the property and support the value.",
+    "CEV-REPORT-ANALYSIS": "Each report must analyze the required subjects as appropriate for the property.",
+    "CEV-CERTIFICATION": "Each report must certify that no requested value or loan approval was the basis.",
+    "CEV-REAL-APPROACHES": "A real property evaluation must consider the approaches, explain omissions and reconcile.",
+    "CEV-REAL-INCOME-CAPACITY": "The income and debt servicing capacity must be developed and documented where required.",
+    "CEV-REAL-INFLUENCES": "A real property evaluation must identify nonagricultural influences and support highest and best use.",
+    "CEV-PERSONAL-CONTENT": "A personal property evaluation must have the required content.",
+    "CEV-INTANGIBLE-CONTENT": "An intangible property evaluation must review the documents and the marketability.",
+    "CEV-PERSONAL-APPRAISAL": "A necessary personal or intangible appraisal needs the procedures and a qualified person.",
+    "CEV-EVALUATOR-INTEREST": "A person who does an evaluation must have no interest in the loan or the property.",
+    "CEV-DIRECTOR-ROLE": "A director must not both evaluate collateral and make the credit decision.",
+    "CEV-OFFICER-ROLE": "An officer or employee can have both roles only with a prior approval or a post-review.",
+    "CEV-APPRAISER-INDEPENDENCE": "The appraiser of real property that is the primary security must be independent.",
+    "CEV-FEE-APPRAISER-ENGAGEMENT": "A fee appraiser must be engaged by a permitted party and have no interest.",
+    "CEV-PURCHASE-APPRAISER-ROLE": "An employee who appraised the collateral must not take part in the loan purchase.",
+}
+
+
+def evaluate_cev(case: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate a canonical collateral evaluation case without network or model calls."""
+    if not isinstance(case, dict):
+        raise EvaluatorValidationError("CEV input must be an object")
+    pack = _pack()
+    validate_instance(case, pack.input_schema, "canonical CEV input")
+    items = case.get("collateral") or []
+    if len({i["id"] for i in items}) != len(items):
+        raise EvaluatorValidationError("Each collateral item needs a different id")
+    when = as_date(case["transaction_date"], "transaction_date")
+    base = base_record("cev", EVALUATOR_VERSION, pack, case, when)
+    limits = threshold_record(pack.files["thresholds"], when)
+    base["threshold_record"] = limits
+    base["facts_used"] += [{"field": k, "value": v} for k, v in case.items() if k not in ("case_id", "evidence")]
+    value = Decimal(str(case["transaction_value"])) if "transaction_value" in case else None
+    missing, rules = base["missing_facts"], base["rule_results"]
+
+    def add(rule_id: str, verdict: Verdict) -> None:
+        outcome, gaps = verdict
+        rules.append(rule(rule_id, outcome, "regulatory", _MESSAGES[rule_id]))
+        if outcome == UNKNOWN:
+            for item_id, name in gaps:
+                entry = {"field": name, "reason": f"needed for {rule_id}"}
+                if item_id is not None:
+                    entry["subject_id"] = item_id
+                # One entry for each unrecorded fact; the first rule that needs it names it.
+                if not any(m["field"] == name and m.get("subject_id") == item_id for m in missing):
+                    missing.append(entry)
+
+    def done(classification: str, compliance: str, exceptions: list[str], required: str | None) -> dict[str, Any]:
+        base["cev_evaluation"] = {"appraisal_required": required, "exceptions_met": exceptions}
+        status = "Unable To Determine" if classification == "Unable To Determine" else "Determined"
+        finalize(base, classification, status, compliance)
+        validate_instance(base, pack.decision_schema, "CEV decision record")
+        return base
+
+    coverage = _coverage(case)
+    add("CEV-COVERAGE", coverage)
+    if coverage[0] == NA:
+        return done("Not Covered", "Not Applicable", [], None)
+
+    met = _exceptions(case, items, value, limits)
+    required = _appraisal_required(items, value, limits, met)
+    add("CEV-APPRAISAL-REQUIRED", required)
+    add("CEV-EXCEPTION-DOCUMENTED", _exception_documented(case, items, required, met))
+    add("CEV-APPRAISER-LICENSED", _appraiser(items, required, _APPRAISER))
+    add("CEV-APPRAISER-CERTIFIED", _certified(items, required, value, limits))
+    add("CEV-APPRAISER-INTERSTATE", _interstate(case, items, required))
+    add("CEV-EVALUATION-WRITTEN", _each(items, _written))
+    add("CEV-EVALUATOR-QUALIFIED", _each(items, _qualified))
+    add("CEV-MARKET-VALUE", _each(items, _market_value))
+    add("CEV-REPORT-DESCRIPTION", _each(items, _description))
+    add("CEV-REPORT-ANALYSIS", _each(items, _analysis))
+    add("CEV-CERTIFICATION", _each(items, _certification))
+    add("CEV-REAL-APPROACHES", _of_kind(items, ("real",), _content(
+        ("approaches_considered", "unused_approaches_explained", "values_reconciled"))))
+    add("CEV-REAL-INCOME-CAPACITY", _of_kind(items, ("real",), lambda item: _income_capacity(item, value, limits)))
+    add("CEV-REAL-INFLUENCES", _of_kind(items, ("real",), _content(
+        ("nonagricultural_influences_identified", "highest_best_use_reasoning"))))
+    add("CEV-PERSONAL-CONTENT", _of_kind(items, ("personal",), _personal_content))
+    add("CEV-INTANGIBLE-CONTENT", _of_kind(items, ("intangible",), _content(
+        ("documents_reviewed_and_described", "marketability_with_terms"))))
+    add("CEV-PERSONAL-APPRAISAL", _of_kind(items, ("personal", "intangible"), _personal_appraisal))
+    add("CEV-EVALUATOR-INTEREST", _each(items, _interest))
+    add("CEV-DIRECTOR-ROLE", _each(items, _director))
+    add("CEV-OFFICER-ROLE", _officer(case, items))
+    add("CEV-APPRAISER-INDEPENDENCE", _independence(items, required))
+    add("CEV-FEE-APPRAISER-ENGAGEMENT", _each(items, _fee_appraiser))
+    add("CEV-PURCHASE-APPRAISER-ROLE", _purchase_role(case, items))
+
+    if coverage[0] == UNKNOWN:
+        return done("Unable To Determine", "Unable To Determine", met, required[0])
+    outcomes = {r["outcome"] for r in rules}
+    compliance = "Non-Compliant" if FAIL in outcomes else "Potential Issue" if UNKNOWN in outcomes else "Compliant"
+    return done("Covered", compliance, met, required[0])

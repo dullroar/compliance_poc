@@ -49,6 +49,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/trace_spec.py cev --no-catalog && python3 -m unittest tests.test_cev_evaluator` with `PYTHONPATH=tests`. Exit 0: 24 requirements traced, 45 tests OK.
+
 ## Resume notes
 
 (none)
