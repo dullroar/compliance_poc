@@ -114,6 +114,60 @@ Status: deferred
 - Code: no code yet.
 - Specification: no requirement. These notices are loan servicing.
 
+## BRR-EIR-TIMING for an existing borrower with no recorded event
+
+Kind: unclear
+Status: deferred
+
+- Text: 12 CFR 617.7105(a) sets closing as the last day for each loan. Paragraph (b)(1) names three events for an existing borrower.
+- Code: when the case records that none of the three events occurred, and records that the transaction is not an advance under a contract for future advances, the closing date is the last day. When an event occurred, the earliest event date is the last day. A late disclosure against one recorded event date is `not_satisfied`, also when another event is not recorded.
+- Specification: it does not say which day applies to an existing borrower with no event. The code builds the more restrictive reading.
+
+## A disclosure or notice recorded as not provided, with other facts
+
+Kind: unclear
+Status: deferred
+
+- Text: none.
+- Code: when the case records that a disclosure or a notice was not provided, the code does not use its date. For the effective interest rate disclosure it also does not use its content. When the loan did not close, the rules give `unable_to_determine`. The same applies to a meeting date of information when the case records that the applicant was not informed.
+- Specification: silent on facts that are in conflict.
+
+## BRR-WAIVER-PERMITTED when two paths are open
+
+Kind: unclear
+Status: deferred
+
+- Text: 12 CFR 617.7010(b)-(c).
+- Code: when the loan sale path is recorded and the other paths are not shown to apply, the outcome is `review_required`, also when a syndication fact is not recorded.
+- Specification: `review_required` for a waiver that relies on a loan sale. It does not say which outcome wins over `unable_to_determine`.
+
+## BRR-CRC-DECISION with a notice dated before the decision
+
+Kind: unclear
+Status: deferred
+
+- Text: 12 CFR 617.7310(e) says to notify after the decision.
+- Code: `unable_to_determine`, because the two dates are in conflict.
+- Specification: silent.
+
+## BRR-CRC-RECORD when no decision date is recorded
+
+Kind: unclear
+Status: deferred
+
+- Text: 12 CFR 617.7315 requires the disposition of each review.
+- Code: a meeting occurred when the case records a decision date or a meeting date on or before the review date. With no meeting date and no decision date, the rule is `unable_to_determine`. With no decision date after the 30-day decision period, the rule is also `unable_to_determine`.
+- Specification: a disposition is due after a decision. It does not say how the case shows that no decision exists.
+
+## BRR day counts have no pinned effective date
+
+Kind: gap
+Status: deferred
+
+- Text: the pinned sections name Federal Register dates only. The latest is Dec. 22, 2009 (12 CFR 617.7130).
+- Code: `pack/thresholds.yaml` starts its window on that date. For an earlier application date, the rules that use a day count or the number of evaluators do not give `satisfied` on that count. A failure that needs no count is still `not_satisfied`.
+- Specification: silent. A reviewer confirms the start date.
+
 ## Distressed loan rights
 
 Kind: gap
