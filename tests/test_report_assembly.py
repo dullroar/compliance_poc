@@ -224,7 +224,7 @@ class SummaryTests(unittest.TestCase):
 class PromptTests(unittest.TestCase):
     def test_the_narrative_prompt_asks_for_one_short_summary_and_nothing_else(self):
         prompt = AGENTS["narrative"]["system_prompt"]
-        self.assertEqual(AGENTS["narrative"]["version"], "0.3.0")
+        self.assertEqual(AGENTS["narrative"]["version"], "0.3.1")
         self.assertIn("ONE paragraph of at most 150 words", prompt)
         for gone in ("Loan Officer Coaching Narrative", "Examiner Narrative", "Compliance Officer Narrative", "Internal Audit Narrative", "Executive Summary",
                      "Remediation", "coaching"):
