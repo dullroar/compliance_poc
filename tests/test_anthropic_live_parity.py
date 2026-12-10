@@ -29,7 +29,7 @@ from zoneinfo import ZoneInfo
 from agent_prompts import AGENTS
 from agents.backends import Backend
 from compliance_common.tools import rejects_forced_tool_choice
-from live_parity_common import PHASES, RUN_REQUEST_LIMIT, RoleScoped, registry_roles, role_failures, run_registry, worst_case_requests, worst_case_table
+from live_parity_common import PHASES, RUN_REQUEST_LIMITS, RoleScoped, registry_roles, role_failures, run_registry, worst_case_requests, worst_case_table
 from scripts import anthropic_cost_estimator as estimator
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,7 +45,7 @@ COMMAND = "RUN_LIVE_ANTHROPIC_PARITY=1 python3 -m unittest discover -s tests -p 
 ALLOWED_KEYS = frozenset({"model", "max_tokens", "system", "messages", "tools", "tool_choice", "output_config"})
 OUTPUT_CONFIG = {"effort": "low"}              # the repository default for Claude 5-family narration (compliance_common.tools)
 USAGE_KEYS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
-assert RUN_LIMIT <= RUN_REQUEST_LIMIT
+assert RUN_LIMIT <= RUN_REQUEST_LIMITS["anthropic"]
 
 
 class GuardRefusal(Exception):

@@ -62,4 +62,54 @@ The driver records the evidence when the gate passes. Under "Resume notes", list
 
 ## Resume notes
 
-(none)
+Blocked on 2026-12-10 by the stop condition of change 4: the auditor request is more than `BYTE_BOUND` (100000 bytes). The owner must decide.
+
+- Failing command: `python3 -m unittest tests.test_live_parity_common` (exit 1, `test_no_request_of_a_run_over_all_regimes_is_over_the_input_bound`)
+- Working revision: `94af4ec` (base of the work in progress commit)
+- Observed phase: implementation
+- Saved work: the commit of this note. It is not complete and the gate does not pass.
+- Missing permission or path: `tests/test_openai_live_smoke.py` and `tests/test_live_every_regime.py` are not in `touches`
+- Next verification: `python3 -m unittest tests.test_live_parity_common`
+
+### Largest request of a run (bytes, role `auditor`)
+
+| Provider | `sample_loan.json` | `tests/fixtures/loan_every_regime_fails.json` |
+|---|---|---|
+| anthropic | 171094 | 222629 |
+| openai | 189987 | 243968 |
+
+Each other role is at or below 98513 bytes (`fcra`, openai, every-regime loan).
+
+### Decision that the owner must make
+
+Choose one:
+
+1. Make the auditor input smaller (production code, outside this step). The bounds and the budget stay.
+2. Give the auditor role its own larger input bound. For Anthropic, `claude-haiku-5-5` costs 5 times more above 100000 input tokens. At a 250000-byte bound for the 7 auditor requests only, the run bound is about USD 6.21. This is more than the per-run ceiling of USD 5. At that bound for all 135 requests, it is about USD 43, which is more than the USD 20 budget.
+
+### Two files must be in `touches`
+
+- `tests/test_openai_live_smoke.py`: `PARITY_MAX_REQUESTS` must change from 80 to 116. `Ledger.start_cycle` refuses a larger cycle, so no OpenAI run can start now.
+- `tests/test_live_every_regime.py`: `test_the_sample_loan_alone_leaves_some_regimes_without_paragraphs` has a fixed list. With all regimes the list is `cev, elig, esign, fcra, fzd, hpml, hvcre, llim, mla, respa, terr, trid, ybs`. The OpenAI fixture test in the same file also fails because of the size bound.
+
+### Constants changed so far
+
+| Constant | Provider | Old | New |
+|---|---|---|---|
+| `RUN_REQUEST_LIMIT`, now `RUN_REQUEST_LIMITS` | anthropic | 80 | 135 |
+| `RUN_REQUEST_LIMIT`, now `RUN_REQUEST_LIMITS` | openai | 80 | 116 |
+| `LIVE_PARITY_DOMAINS` | both | 8 regimes | all 18, from the registry |
+| `RUN_LIMIT` (derived) | anthropic | 65 | 135 |
+| `RUN_LIMIT` (derived) | openai | 56 | 116 |
+| `PARITY_RUN_CEILING` | openai | USD 5 | USD 8 (116 x 0.0617584 = 7.16) |
+| `PARITY_MAX_REQUESTS` | openai | 80 | not changed (see above) |
+| `RUN_RESERVATION_CEILING` | anthropic | USD 5 | not changed (the run bound is USD 4.19) |
+
+### Tests that still fail
+
+Measured with `PARITY_MAX_REQUESTS` set to 116 in memory only. No file outside `touches` changed.
+
+- `tests.test_anthropic_live_accounting`: 5 failures, 1 error.
+- `tests.test_openai_live_parity_accounting`: 5 failures, 1 error.
+
+The oversized auditor request causes some of these. The others have old counts (18 fallbacks, 20 narratives, 4 cycles in the budget, a USD 5 cycle bound). Repair them after the owner decision. `tests.test_floor_bar` was not run in full.

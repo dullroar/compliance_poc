@@ -96,7 +96,7 @@ class ParityProfileTests(unittest.TestCase):
         self.assertTrue(assess(MODEL, PARITY_MAX_REQUESTS, self.path, PRICE_CHECKED, 'parity')['required_cycle_reservation_usd'] > 0)
 
     def test_the_per_run_ceiling_and_the_cumulative_budget_both_gate_fits(self):
-        self.assertFalse(assess(MODEL, PARITY_MAX_REQUESTS, self.path, PRICE_CHECKED, 'parity')['fits'] and PARITY_MAX_REQUESTS * PARITY_REQUEST_BOUND > 5)
+        self.assertFalse(assess(MODEL, PARITY_MAX_REQUESTS, self.path, PRICE_CHECKED, 'parity')['fits'] and PARITY_MAX_REQUESTS * PARITY_REQUEST_BOUND > 8)
         ledger = Ledger(self.path)
         n = 0
         while assess(MODEL, 56, self.path, PRICE_CHECKED, 'parity')['fits']:
@@ -143,7 +143,7 @@ class ParityProfileTests(unittest.TestCase):
         small = self.run_cli(3)
         self.assertEqual(small.returncode, 0, small.stderr)
         self.assertNotIn('profile:', small.stdout)
-        too_many = self.run_cli(81)
+        too_many = self.run_cli(PARITY_MAX_REQUESTS + 1)
         self.assertEqual(too_many.returncode, 1)
         self.assertIn('requests per cycle', too_many.stderr)
 

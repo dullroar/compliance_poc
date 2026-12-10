@@ -56,12 +56,16 @@ DECISION_MARKER = "TOOL RESULT (authoritative decision record; explain it, do no
 TOOL_LOOP_TURNS = 2
 HARNESS_FALLBACK = 1
 GUARD_RETRIES = DEFAULT_OPTIONS["max_retries"]         # taken from the runner, not restated
-RUN_REQUEST_LIMIT = 80                                 # the plan's per-run ceiling (spec R1)
 
-# The domain roles of a live parity run; the auditor and the narrative role follow them. The list keeps one run inside
-# RUN_REQUEST_LIMIT. The owner can add the ten new regimes (atr, respa, mla, fcra, esign, brr, elig, terr, cev, llim) with a
-# higher limit, about 135 requests for Anthropic and 116 for OpenAI.
-LIVE_PARITY_DOMAINS = ("hmda", "ecoa", "hvcre", "hpml", "trid", "fzd", "ybs", "vmi")
+# The request limit of one run, for each provider (owner decision 2026-12-10). Each limit is the worst case of one run with
+# every registered domain regime (18), the auditor and the narrative role:
+#   total = 19 tool roles x (model phase + seeded phase) + narrative role x 2 phases
+#   anthropic: 19 x (4 + 3) + 2 = 135
+#   openai:    19 x (4 + 2) + 2 = 116
+RUN_REQUEST_LIMITS = {"anthropic": 135, "openai": 116}
+
+# The domain roles of a live parity run, in registry order; the auditor and the narrative role follow them.
+LIVE_PARITY_DOMAINS = tuple(domain_keys(load_agents()))
 
 
 def worst_case_requests(provider: str, phase: str, role: str) -> int:
@@ -100,7 +104,7 @@ def worst_case_table(provider: str, config: dict[str, dict] | None = None) -> di
     """Per-role, per-phase bounds and their total for one run (both phases of every role)."""
     roles = registry_roles(config)
     table = {phase: {role: worst_case_requests(provider, phase, role) for role in roles} for phase in PHASES}
-    return {"per_role": table, "total": sum(sum(rows.values()) for rows in table.values()), "limit": RUN_REQUEST_LIMIT}
+    return {"per_role": table, "total": sum(sum(rows.values()) for rows in table.values()), "limit": RUN_REQUEST_LIMITS[provider]}
 
 
 # --- role context and locking for simultaneous requests ---------------------------------------------------------------------

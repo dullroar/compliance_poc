@@ -34,7 +34,7 @@ from agents.backends import Backend
 from compliance_common.narrative_schema import NARRATIVE_SCHEMA
 from compliance_common.regulations import regulation_text
 from compliance_mcp.registry import adapter as domain_adapter
-from live_parity_common import PHASES, RUN_REQUEST_LIMIT, RoleScoped, registry_roles, role_failures, run_registry, worst_case_requests, worst_case_table
+from live_parity_common import PHASES, RUN_REQUEST_LIMITS, RoleScoped, registry_roles, role_failures, run_registry, worst_case_requests, worst_case_table
 from scripts.openai_cost_estimator import assess
 from test_agent_parity import SAMPLE
 from test_openai_live_smoke import (LEDGER, MODEL, OUTPUT_LIMIT, PARITY_INPUT_BOUND_TOKENS, PARITY_REQUEST_BOUND, PRICE_CHECKED, BudgetError,
@@ -49,7 +49,7 @@ COMMAND = "RUN_LIVE_OPENAI_PARITY=1 python3 -m unittest discover -s tests -p tes
 ALLOWED_KEYS = frozenset({"model", "instructions", "input", "max_output_tokens", "store", "tools", "tool_choice", "parallel_tool_calls", "text"})
 SCHEMA_FORMAT = {"format": {"type": "json_schema", "name": "compliance_narrative", "strict": True, "schema": NARRATIVE_SCHEMA}}
 DECISION_BLOCK = "\n\nTOOL RESULT (authoritative decision record; explain it, do not change it)"
-assert RUN_LIMIT <= RUN_REQUEST_LIMIT
+assert RUN_LIMIT <= RUN_REQUEST_LIMITS["openai"]
 
 
 class GuardRefusal(BudgetError):

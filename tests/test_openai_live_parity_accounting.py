@@ -573,8 +573,8 @@ class HygieneTests(Base):
 
     def test_the_derived_total_fits_the_plan_ceiling_and_the_per_run_reservation_ceiling(self):
         self.assertEqual(RUN_LIMIT, worst_case_table("openai")["total"])
-        self.assertLessEqual(RUN_LIMIT, 80)
-        self.assertLessEqual(RUN_LIMIT * PARITY_REQUEST_BOUND, 5)
+        self.assertLessEqual(RUN_LIMIT, 116)
+        self.assertLessEqual(RUN_LIMIT * PARITY_REQUEST_BOUND, 8)
 
 
 if __name__ == "__main__":

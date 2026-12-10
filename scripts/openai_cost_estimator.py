@@ -24,7 +24,9 @@ from test_openai_live_smoke import (  # noqa: E402
     BudgetError, Ledger,
 )
 
-PARITY_RUN_CEILING = 5     # USD; plans/archive/live-parity R1: one conservative reservation of at most 5 per registry-wide run
+# USD; one conservative reservation per registry-wide run (plans/archive/live-parity R1). Owner decision 2026-12-10:
+# the next whole dollar above 116 requests x 0.0617584 = 7.1639744.
+PARITY_RUN_CEILING = 8
 
 
 def assess(model: str, requests: int, ledger_path: Path, checked_date: str, profile: str = "smoke") -> dict:
@@ -82,7 +84,7 @@ def main() -> int:
     parser.add_argument("--model", required=True, help="exact model identifier")
     parser.add_argument("--requests", type=int, required=True, help="maximum expected requests, including retries")
     parser.add_argument("--profile", choices=("auto", "smoke", "parity"), default="auto",
-                        help="smoke: the 1-6 request cycle; parity: the registry-wide cycle (up to 80 requests); "
+                        help="smoke: the 1-6 request cycle; parity: the registry-wide cycle (up to PARITY_MAX_REQUESTS requests);"
                              "auto picks parity only above the smoke maximum")
     args = parser.parse_args()
     today = datetime.now(ZoneInfo("America/Denver")).date().isoformat()

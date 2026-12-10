@@ -226,7 +226,7 @@ class GuardLimitTests(Base):
 
     def test_the_default_run_cap_is_the_derived_total_and_within_the_plan_ceiling(self):
         self.assertEqual(RUN_LIMIT, worst_case_table("anthropic")["total"])
-        self.assertLessEqual(RUN_LIMIT, 80)
+        self.assertLessEqual(RUN_LIMIT, 135)
 
     def test_the_measured_payloads_fit_the_bound_and_every_request_in_a_full_run_passes_the_guard(self):
         sizes = offline_payload_inspection()
