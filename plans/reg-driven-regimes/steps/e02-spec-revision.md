@@ -1,7 +1,7 @@
 ---
 id: e02-spec-revision
 status: pending
-depends_on: [e01-graph]
+depends_on: [r01-skip-in-model-mode]
 touches:
   - specs/regimes/*
   - plans/reg-driven-regimes/spec.md
