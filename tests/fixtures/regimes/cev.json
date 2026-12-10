@@ -1,0 +1,85 @@
+{
+  "fails": {
+    "case_id": "cev-fails-1",
+    "transaction_date": "2026-06-01",
+    "lender_is_system_institution": true,
+    "property_taken_as_security_or_leased": true,
+    "transaction_type": "loan_purchase",
+    "business_loan": false,
+    "interstate_appraisal_policy": false,
+    "internal_controls_require_prior_approval_or_post_review": false,
+    "collateral": [
+      {
+        "id": "farm-1",
+        "kind": "real",
+        "property_state": "IA",
+        "primary_security": true,
+        "lien_statutorily_required": false,
+        "lien_taken_for_other_purpose": false,
+        "supports_principal_repayment": true,
+        "evaluation_in_file": true,
+        "evaluation": {
+          "written": false,
+          "kind": "appraisal",
+          "basis_of_value": "other",
+          "purpose_and_highest_best_use": true,
+          "supports_estimate_and_rationale": true,
+          "property_identified_and_described": true,
+          "depth_of_analysis": false,
+          "marketing_period": "absent",
+          "certification_no_requested_value": false,
+          "approaches_considered": true,
+          "values_reconciled": false,
+          "nonagricultural_influences_identified": false,
+          "evaluator": {
+            "person_id": "evaluator-a",
+            "qualified_for_property_type": false,
+            "interest_in_loan_or_property": true,
+            "is_director": true,
+            "is_officer_or_employee": true,
+            "part_in_credit_decision": true,
+            "participated_in_purchase_decision": true,
+            "credential_state": "NE",
+            "qualified_real_estate_appraiser": false,
+            "in_marketing_lending_collection_or_credit": true,
+            "fee_appraiser": true,
+            "engaged_by": "borrower"
+          }
+        }
+      },
+      {
+        "id": "equipment-1",
+        "kind": "personal",
+        "appraisal_deemed_necessary": true,
+        "evaluation_in_file": true,
+        "evaluation": {
+          "written": true,
+          "kind": "valuation",
+          "quantity": "absent",
+          "evaluator": {"person_id": "evaluator-b", "deemed_qualified_uspap": false}
+        }
+      },
+      {
+        "id": "rights-1",
+        "kind": "intangible",
+        "appraisal_deemed_necessary": false,
+        "evaluation_in_file": true,
+        "evaluation": {
+          "written": true,
+          "kind": "valuation",
+          "marketability_with_terms": false,
+          "evaluator": {"person_id": "evaluator-c"}
+        }
+      }
+    ]
+  },
+  "not_applicable": {
+    "case_id": "cev-not-applicable-1",
+    "transaction_date": "2026-06-01",
+    "lender_is_system_institution": true,
+    "property_taken_as_security_or_leased": false,
+    "transaction_type": "new_loan",
+    "transaction_value": 90000,
+    "business_loan": true
+  }
+}
