@@ -384,7 +384,8 @@ class SweepTests(unittest.TestCase):
                 state["now"] -= 1
         for width in (1, 3):
             state.update(now=0, peak=0)
-            self.small(sweep.DryBackends(hold=hold), roles=("hvcre",), width=width)
+            # YBS applies in each scenario, so no run is answered by code and each run holds a model backend.
+            self.small(sweep.DryBackends(hold=hold), roles=("ybs",), width=width)
             self.assertEqual(state["peak"], width)
 
     def test_the_default_width_is_the_committed_remote_width(self):

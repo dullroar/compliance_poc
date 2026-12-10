@@ -5,7 +5,7 @@ The harness forces the tool arguments to the canonical input taken from the loan
 payload, so the model triggers the call but cannot alter the facts. If the model
 never calls the tool, the harness calls it and injects the result (WARNING logged).
 The final result is assembled from the decision plus the model's narrative.
-In tool_mode "seeded", a regime that code finds not applicable gets a code-written
+In both tool modes, a regime that code finds not applicable gets a code-written
 narrative and no model call (option skip_model_when_not_applicable).
 """
 from __future__ import annotations
@@ -176,9 +176,10 @@ def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[di
     templates "model" (default: the same narrative call also rephrases a code-written draft of each examiner paragraph, shown to the
     model in the tool result; a paragraph that fails the checks is retried once, then written by code) or "code" (nothing extra is
     asked of the model; code writes every paragraph). The loan-officer sheet is always written by code;
-    skip_model_when_not_applicable (default True; seeded mode only): when the record is a determined Not Applicable with no missing
+    skip_model_when_not_applicable (default True; both tool modes): when the record is a determined Not Applicable with no missing
     fact, validation error or open rule outcome, no model is called and code writes the narrative and every paragraph
-    (narrative_source "deterministic_not_applicable"). In tool_mode "model" the model must make the call, so nothing is skipped."""
+    (narrative_source "deterministic_not_applicable"). In tool_mode "model" code runs the evaluator before the first model request;
+    its call is listed as by "code". For any other record that result is dropped and the model makes its own call."""
     opts = {**DEFAULT_OPTIONS, **(options or {})}
     if opts["tool_mode"] not in TOOL_MODES:
         raise ValueError(f"tool_mode must be one of {TOOL_MODES}, got {opts['tool_mode']!r}")
@@ -229,12 +230,18 @@ def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[di
             if not skipped:
                 raw_text = backend.complete_seeded(system, messages, spec, execute, calls, canonical, seeded_result, schema=schema_for(opts["templates"]))
         else:
-            try:
-                raw_text = (backend.complete_with_tool(system, messages, spec, execute, calls) if opts["templates"] == "model"
-                            else backend.complete_with_tool(system, messages, spec, execute, calls, schema=schema_for("code")))
-            except RuntimeError as exc:        # e.g. Ollama HTTP 500 when a small model emits a malformed tool call
-                log.warning("tool-calling turn failed (%s); falling back to the harness", str(exc)[:200])
-                calls.clear()
+            # Code looks first. A result that is not a closed "does not apply" is dropped: the model then makes its own call.
+            checked = execute(adapt.TOOL, canonical) if opts["skip_model_when_not_applicable"] else None
+            skipped = checked is not None and _needs_no_model(checked)
+            if skipped:
+                calls.append({"name": adapt.TOOL, "arguments": canonical, "result": checked, "by": "code"})
+            else:
+                try:
+                    raw_text = (backend.complete_with_tool(system, messages, spec, execute, calls) if opts["templates"] == "model"
+                                else backend.complete_with_tool(system, messages, spec, execute, calls, schema=schema_for("code")))
+                except RuntimeError as exc:    # e.g. Ollama HTTP 500 when a small model emits a malformed tool call
+                    log.warning("tool-calling turn failed (%s); falling back to the harness", str(exc)[:200])
+                    calls.clear()
         if not calls:
             log.warning("model did not call %s; harness calling it", adapt.TOOL)
             decision = execute(adapt.TOOL, canonical)

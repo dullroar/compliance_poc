@@ -58,4 +58,26 @@ The driver records the evidence when the gate passes.
 
 ## Resume notes
 
-(none)
+2026-12-10. The task is built. The step is blocked: two tests that are there expect the old behaviour. An owner or orchestrator decision is necessary.
+
+Built:
+
+- `agents/runner.py`: in `tool_mode: model`, code runs the evaluator before the first model request. A closed "does not apply" gives the code-written result. The call is listed as by `code`. For any other result, the model path does not change.
+- New tests in `tests/test_not_applicable_skip.py` and `tests/test_all_regimes_batch.py`.
+- Repaired: `tests/test_agent_runner.py` (HPML, FZD, MLA and ESIGN do not apply to the sample loan) and `tests/test_floor_bar.py` (the overlap test uses YBS, because some HVCRE runs are now answered by code).
+
+Decision 1 (protected test). `tests/test_not_applicable_skip.py`, `test_the_tool_mode_model_calls_the_model`, expects one backend call in model mode for a regime that does not apply. R8 and this step require none. No code can satisfy both. Step `c06-skip-not-applicable` wrote the test, and `spec.md` protects it, so it was not changed. Recommendation: let the next agent remove this one test. The new test `test_in_the_tool_mode_model_code_answers_with_no_backend_request` replaces it with the opposite assertion.
+
+Decision 2 (file outside `touches`). `tests/test_a2a.py`, `test_tool_backed_roles_return_result_and_decision_artifacts_and_the_narrative_returns_a_report`, role `hpml`, expects a `raw_text` that is not empty. HPML does not apply to the sample loan, so no model writes text. Seeded mode also gives an empty `raw_text`. Recommendation: add `tests/test_a2a.py` to `touches`. For `hpml`, expect an empty `raw_text` and the narrative source `deterministic_not_applicable`.
+
+Found, not in the scope of this step:
+
+- `agents.yaml` (comment) and `README.md` still say that the skip works only with `tool_mode: seeded`. Step `e04-documents` or an added `touches` entry must correct them.
+- `benchmarks/floor_bar.py` does not count `deterministic_not_applicable` as a good source. A sweep run of a regime that does not apply now fails the bar in model mode too. Before this step it did so in seeded mode only.
+
+- Failing command: `python3 -m unittest tests.test_not_applicable_skip tests.test_all_regimes_batch` (exit 1, `AssertionError: 0 != 1` in `test_the_tool_mode_model_calls_the_model`)
+- Working revision: the commit that adds these notes
+- Observed phase: gate
+- Saved work: `agents/runner.py` and four test modules
+- Missing permission or path: `tests/test_a2a.py` in `touches`; approval to remove one protected test
+- Next verification: after the two changes, run the `gate` command

@@ -127,6 +127,23 @@ class SetupTests(AllRegimesCase):
         self.assertEqual(sorted(batch.code_answered_roles(self.answers)), sorted(NOT_APPLICABLE))
 
 
+class DefaultToolModeTests(AllRegimesCase):
+    def test_both_engines_give_code_written_results_with_the_default_tool_mode(self):
+        answers = {key: json.loads(json.dumps(run_agent(key, self.loan, NoModel(), tool_target=parts(key)[0]), default=str))
+                   for key in NOT_APPLICABLE}
+        for engine in ("asyncio", "langgraph"):
+            with self.subTest(engine=engine):
+                if engine == "langgraph":
+                    self.need_graph()
+                results, _, lines = self.run_engine(engine, RegimeTransport(answers))
+                for key in NOT_APPLICABLE:
+                    self.assertEqual(results[key]["tool_mode"], "model")
+                    self.assertEqual(results[key]["tool_calls"], [{"name": f"{key}_evaluate", "by": "code"}])
+                    self.assertEqual(results[key]["parsed"]["narrative_source"], "deterministic_not_applicable")
+                self.assertEqual(sorted(batch.code_answered_roles(results)), sorted(NOT_APPLICABLE))
+                self.assertEqual(len([line for line in lines if CODE_LINE in line]), 1)
+
+
 class EngineTests(AllRegimesCase):
     def test_both_engines_run_all_roles_then_the_auditor_then_the_narrative_with_the_same_results_and_payloads(self):
         self.need_graph()

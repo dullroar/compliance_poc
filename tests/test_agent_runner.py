@@ -411,7 +411,12 @@ class AllToolBackedAgentsTests(unittest.TestCase):
                 self.assertIn(extra, parsed)
                 self.assertTrue(parsed["determination_trace"])
                 self.assertEqual(parsed["agent_metadata"]["decision_id"], result["decision"]["decision_id"])
-                self.assertEqual(result["tool_calls"], [{"name": f"{key}_evaluate", "by": "model"}])
+                # R8: code answers for a regime that does not apply to the sample loan; the model makes each other call.
+                by, source = ("code", "deterministic_not_applicable") if status == "Not Applicable" else ("model", result["narrative_guard"]["source"])
+                self.assertEqual(result["tool_calls"], [{"name": f"{key}_evaluate", "by": by}])
+                self.assertEqual(result["narrative_guard"]["source"], source)
+                if by == "model":
+                    self.assertNotEqual(source, "deterministic_not_applicable")
 
 
 if __name__ == "__main__":
