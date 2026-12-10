@@ -50,6 +50,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/trace_spec.py vmi` exit 0, "12 requirements traced (stage code)".
+
 ## Resume notes
 
-(none)
+No work of this step remains. Notes for `b90-existing-join`:
+
+- `tests/test_auditor_evaluator.py`, test `test_all_clear_with_a_missing_agent_is_unable_to_determine_not_pass`, now fails. Its clean VMI case records a marital status request with no `terms_valid`. VMI-MARITAL-TERMS gives `unable_to_determine` for that fact. The repair is to add `terms_valid: true` to that case.
+- The other shared tests that this step ran pass (316 tests, 1 failure).
+- `specs/regimes/issues/vmi.md` has one open entry that a person must confirm: "VMI-PROHIBITED facts that contradict each other".

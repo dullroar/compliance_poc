@@ -4,23 +4,23 @@ gist: "Read me when: you change the VMI evaluator to follow its specification, o
 
 # VMI regime specification issues
 
-An entry with the status `open` is a change that the code step must make. An entry with the status `deferred` is a duty or a question that this plan does not add to the evaluator.
+An entry with the status `open` is a change or a question that waits for a decision. An entry with the status `applied` is in the code. An entry with the status `deferred` is a duty or a question that this plan does not add to the evaluator.
 
 ## VMI-INQUIRY-LIMIT
 
 Kind: gap
-Status: open
+Status: applied
 
 - Text: a creditor shall not inquire about race, color, religion, national origin or sex, except as permitted (12 CFR 1002.5(a) and (b)).
 - Code: when collection is not required and the loan is not reportable, the record is "VMI Not Required", also when ethnicity, race or sex was requested.
-- Specification: VMI-INQUIRY-LIMIT is a new requirement. The code step needs a case fact for each other permission, and a catalog entry.
+- Specification: VMI-INQUIRY-LIMIT is a new requirement. The code has a case fact for each other permission (`inquiry_permissions.self_test`, `special_purpose_credit_program`, `court_or_agency_requirement` and `excluded_transaction_permission`) and a catalog entry.
 - Reading: the text does not name ethnicity in 1002.5(b). The specification reads it as part of national origin.
 - Open question: 1002.5(b)(2) permits an optional title on a form. The case has no fact for a title, and the rule does not test it.
 
 ## VMI-PERMITTED
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: 12 CFR 1002.5(a)(2) permits information that a regulation requires.
 - Code: the message and the catalog cite 12 CFR 1003.4(a)(10), and the catalog also cites 12 CFR 1002.13(a)(1). The pack does not pin 12 CFR part 1003. 1002.13(a)(1) does not permit a collection that it does not require.
@@ -32,13 +32,13 @@ Kind: gap
 Status: deferred
 
 - Text: 12 CFR 1002.5(a)(4) permits a collection for some transactions that are not reportable, with conditions.
-- Code: no rule and no fact.
+- Code: no rule. The case fact `inquiry_permissions.excluded_transaction_permission` records the claim.
 - Specification: VMI-INQUIRY-LIMIT gives `review_required` when the case records such a permission. The evaluator does not test the conditions.
 
 ## VMI-MARITAL-TERMS
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: a creditor shall use only the terms married, unmarried and separated (1002.13(a)(1)(iii) and 1002.5(d)(1)).
 - Code: the rule gives only `not_satisfied`, only when the applicant provided an answer, and only when collection is required. Unrecorded terms count as compliance.
@@ -47,16 +47,25 @@ Status: open
 ## VMI-PROHIBITED
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the limit applies to individual unsecured credit (1002.5(d)(1)).
 - Code: if the case does not record whether the credit is individual unsecured, no rule fires. When the rule fires, the evaluator returns early, so a record cannot also hold another rule.
 - Specification: an unrecorded fact gives `unable_to_determine`. The other rules still apply.
 
+## VMI-PROHIBITED facts that contradict each other
+
+Kind: contradiction
+Status: open
+
+- Text: the limit applies to individual unsecured credit (1002.5(d)(1)).
+- Specification: a dwelling that secures the credit shows that the credit is not unsecured. The specification does not say what applies when the case also records that the application is for individual unsecured credit.
+- Code: the more restrictive reading. The recorded fact `individual_unsecured` has priority. The dwelling answers the question only when that fact is not recorded. A person must confirm the reading.
+
 ## VMI-REQUEST-* answer and declination
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: the applicant is asked but not required to supply the information (1002.13(b)).
 - Code: an item with both an answer and a declination is `satisfied`.
@@ -110,7 +119,7 @@ Status: deferred
 ## VMI-USE
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the pinned files hold no text that limits the use of the information in a credit decision.
 - Code: the message and the catalog say "see also 1002.4 and 1002.6". The pack does not pin these sections.
@@ -119,7 +128,7 @@ Status: open
 ## VMI-FIREWALL
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the pinned files hold no text that requires a firewall.
 - Code: the catalog cites "see 12 CFR 1002.4 and 1002.6". The pack does not pin these sections.
@@ -128,7 +137,7 @@ Status: open
 ## VMI policy rules and other cases
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: institution policy. A substitute program replaces only paragraphs (a), (b) and (c) of 1002.13 (1002.13(d)).
 - Code: VMI-USE and VMI-FIREWALL fire only when collection is required, a monitoring record exists and no substitute program is claimed.
@@ -137,7 +146,7 @@ Status: open
 ## VMI results when collection is not required
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: the limits of 12 CFR 1002.5 apply when 1002.13 does not require a collection.
 - Code: the classification is "VMI Permitted" or "VMI Not Required" for each case that has no marital status violation.
@@ -146,7 +155,7 @@ Status: open
 ## VMI catalog citations
 
 Kind: error
-Status: open
+Status: applied
 
 - Text: see each requirement.
 - Code: the catalog entries cite fewer, wider or other paragraphs than the requirements.
