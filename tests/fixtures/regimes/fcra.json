@@ -1,0 +1,118 @@
+{
+  "fails": {
+    "case_id": "fcra-fails-1",
+    "review_date": "2026-11-30",
+    "decision_date": "2026-11-02",
+    "applicant_is_consumer": true,
+    "primary_purpose": "consumer",
+    "action": "counteroffer",
+    "action_is_adverse": true,
+    "action_based_on_consumer_report": true,
+    "action_communicated_date": "2026-11-02",
+    "charge_increased": true,
+    "consumer_report_used": true,
+    "credit_granted": true,
+    "lender_is_initial_creditor": true,
+    "credit_type": "closed_end",
+    "approval_communicated_date": "2026-11-02",
+    "consummation_date": "2026-11-16",
+    "pricing": {"method": "credit_score_proxy", "credit_score": 610, "cutoff_score": 720},
+    "cutoff": {"source": "own_consumers", "last_calculation_date": "2023-01-15"},
+    "credit_score_used_in_terms": true,
+    "risk_based_pricing_notice": {
+      "provided": false,
+      "clear_and_conspicuous": false,
+      "content": {
+        "report_includes_credit_history": false,
+        "terms_set_from_report": false,
+        "terms_may_be_less_favorable": false,
+        "verify_and_dispute": false,
+        "agency_identity": false,
+        "free_report_within_60_days": false,
+        "how_to_obtain_report": false,
+        "bureau_website": false
+      },
+      "score": {
+        "statement": false,
+        "score": false,
+        "range": false,
+        "key_factors": false,
+        "date": false,
+        "provider_name": false,
+        "score_is_one_used": false,
+        "key_factor_count": 6
+      }
+    },
+    "credit_score_disclosure": {
+      "provided": false,
+      "clear_and_conspicuous": false,
+      "in_writing": false,
+      "consumer_can_keep": false,
+      "segregated": false,
+      "content": {
+        "score_is_one_used": false,
+        "credit_report_record_statement": false,
+        "credit_history_statement": false,
+        "score_statement": false,
+        "score_affects_credit_statement": false,
+        "higher_scores_statement": false,
+        "no_score_effect_statement": false,
+        "score_unavailable_statement": false,
+        "section_609g_information": false,
+        "current_or_recent_score": false,
+        "score_range": false,
+        "score_distribution": false,
+        "score_date": false,
+        "score_provider_name": false,
+        "verify_and_dispute_statement": false,
+        "free_report_right_statement": false,
+        "centralized_source_contact": false,
+        "bureau_website_statement": false
+      }
+    },
+    "consumers": [
+      {"id": "c1", "notice_received": false, "joint_notice": false, "includes_score_of_another_consumer": false},
+      {"id": "c2", "notice_received": false, "joint_notice": false, "includes_score_of_another_consumer": false}
+    ],
+    "credit_score_used_in_adverse_action": true,
+    "adverse_action_notice": {
+      "sent": false,
+      "score_disclosed": false,
+      "score_information_complete": false,
+      "agencies": [{"name_given": false, "address_given": false, "telephone_given": false, "nationwide": true, "telephone_is_toll_free": false}],
+      "agency_did_not_decide_statement": false,
+      "free_report_right_given": false,
+      "free_report_sixty_day_period_shown": false,
+      "dispute_right_given": false
+    },
+    "third_party": {
+      "information_caused_action": true,
+      "right_disclosed": false,
+      "written_request_received": true,
+      "consumer_learned_date": "2026-11-02",
+      "request_received_date": "2026-11-05",
+      "lender_will_not_disclose": true
+    },
+    "affiliate_information": {
+      "basis_for_action": true,
+      "from_person_under_common_control": true,
+      "only_own_transactions": false,
+      "in_consumer_report": false,
+      "notice_sent": false,
+      "notice_states_right_to_information": false,
+      "notice_date": "2026-09-01",
+      "written_request_received": true,
+      "request_received_date": "2026-09-15"
+    }
+  },
+  "not_applicable": {
+    "case_id": "fcra-not-applicable-1",
+    "review_date": "2026-11-30",
+    "applicant_is_consumer": true,
+    "primary_purpose": "agricultural",
+    "action": "approved",
+    "action_is_adverse": false,
+    "action_based_on_consumer_report": false,
+    "charge_increased": false
+  }
+}

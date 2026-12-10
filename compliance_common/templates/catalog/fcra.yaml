@@ -1,0 +1,524 @@
+# Fair Credit Reporting Act notices, 15 U.S.C. 1681m and 12 CFR 1022 subpart H. The facts are records of the institution, so each missing fact goes to a reviewer.
+rules:
+  - match: FCRA-COVERAGE-ADVERSE-ACTION
+    kind: G
+    basis: regulation
+    cite: 15 U.S.C. 1681m(a)
+    requirement: Adverse action to a consumer based in whole or part on a consumer report brings the adverse action duties.
+    action: Record the applicant type, the action and the use of a consumer report.
+    who: loan operations
+    refer: The facts that show whether the adverse action duties apply are missing.
+  - match: FCRA-COVERAGE-RISK-PRICING
+    kind: G
+    basis: regulation
+    cite: 12 CFR 1022.70(a)(1)(i); 12 CFR 1022.70(a)(2); 12 CFR 1022.75(b)(1); 12 CFR 1022.75(b)(2)
+    requirement: The risk-based pricing rules cover consumer purpose credit from the initial creditor who uses a consumer report.
+    action: Record the applicant type, purpose, report use, grant and initial creditor.
+    who: loan operations
+    refer: The facts that show whether the risk-based pricing rules apply are missing.
+  - match: FCRA-RBP-REQUIRED
+    kind: G
+    basis: regulation
+    cite: 12 CFR 1022.72(a)(2); 12 CFR 1022.72(b)(1)(i)(B); 12 CFR 1022.72(b)(1)(iv); 12 CFR 1022.72(b)(2)(ii); 12 CFR 1022.72(b)(2)(iii); 12 CFR 1022.74(a)(1); 12 CFR 1022.74(b); 12 CFR 1022.74(c)(1)(ii)
+    requirement: Materially less favorable terms, found with the lender's method, make a notice due unless an exception applies.
+    action: Record the pricing method, its facts and any exception.
+    who: credit analyst
+    refer: The facts that decide whether a risk-based pricing notice is due are missing.
+  - match: FCRA-RBP-CUTOFF-RECALCULATION
+    kind: V
+    basis: regulation
+    cite: 12 CFR 1022.72(b)(1)(iii)(C); 12 CFR 1022.72(b)(1)(iii)(C); 12 CFR 1022.72(b)(1)(iii)(C)
+    requirement: The cutoff score of the credit score proxy method must be recalculated on time.
+    action: Record the cutoff source and dates, or recalculate the cutoff score.
+    who: compliance reviewer
+    refer: A current cutoff score for the credit score proxy method is not shown.
+  - match: FCRA-RBP-NOTICE-TIMING
+    kind: V
+    basis: regulation
+    cite: 12 CFR 1022.72(a); 12 CFR 1022.73(c)(1)(i); 12 CFR 1022.73(c)(1)(ii)
+    requirement: The risk-based pricing notice comes after the approval message and before consummation or the first transaction.
+    action: Record the notice, approval and closing or first transaction dates.
+    who: closing staff
+    refer: A timely risk-based pricing notice is not shown.
+  - match: FCRA-RBP-NOTICE-CONTENT
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1022.73(a)(1)(i); 12 CFR 1022.73(a)(1)(ii); 12 CFR 1022.73(a)(1)(iii); 12 CFR 1022.73(a)(1)(iv); 12 CFR 1022.73(a)(1)(v); 12 CFR 1022.73(a)(1)(vi); 12 CFR 1022.73(a)(1)(vii); 12 CFR 1022.73(a)(1)(viii)
+    requirement: The risk-based pricing notice must hold each general item.
+    action: Record each item of the notice, or give a complete notice.
+    who: loan operations
+    refer: A risk-based pricing notice with each general item is not shown.
+  - match: FCRA-RBP-NOTICE-SCORE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1022.73(a)(1)(ix); 12 CFR 1022.73(a)(1)(ix)(A); 12 CFR 1022.73(a)(1)(ix)(B); 12 CFR 1022.73(a)(1)(ix)(C); 12 CFR 1022.73(a)(1)(ix)(D); 12 CFR 1022.73(a)(1)(ix)(E); 12 CFR 1022.73(a)(1)(ix)(F); 12 CFR 1022.73(d)(1)
+    requirement: When a credit score set the terms, the notice must show that score and its information.
+    action: Record each score item, or give a notice with the score used.
+    who: loan operations
+    refer: The credit score and its information are not shown on the notice.
+  - match: FCRA-RBP-NOTICE-FORM
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1022.73(b)(1); 12 CFR 1022.73(b)(1)
+    requirement: The risk-based pricing notice must be clear and conspicuous, and oral, written or electronic.
+    action: Record the form and clarity of the notice.
+    who: loan operations
+    refer: The required form of the risk-based pricing notice is not shown.
+  - match: FCRA-CSD-CONTENT-RESIDENTIAL
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1022.74(d)(1)(i); 12 CFR 1022.74(d)(1)(ii)(A); 12 CFR 1022.74(d)(1)(ii)(B); 12 CFR 1022.74(d)(1)(ii)(C); 12 CFR 1022.74(d)(1)(ii)(D); 12 CFR 1022.74(d)(1)(ii)(E); 12 CFR 1022.74(d)(1)(ii)(F); 12 CFR 1022.74(d)(1)(ii)(G); 12 CFR 1022.74(d)(1)(ii)(H); 12 CFR 1022.74(d)(1)(ii)(I); 12 CFR 1022.74(d)(4)(i)
+    requirement: The credit score disclosure for a loan secured by residential property must hold each item.
+    action: Record each item, or give a complete disclosure.
+    who: loan operations
+    refer: A complete credit score disclosure for residential credit is not shown.
+  - match: FCRA-CSD-CONTENT-OTHER
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1022.74(e)(1)(i); 12 CFR 1022.74(e)(1)(ii)(A); 12 CFR 1022.74(e)(1)(ii)(B); 12 CFR 1022.74(e)(1)(ii)(C); 12 CFR 1022.74(e)(1)(ii)(D); 12 CFR 1022.74(e)(1)(ii)(E); 12 CFR 1022.74(e)(1)(ii)(F); 12 CFR 1022.74(e)(1)(ii)(G); 12 CFR 1022.74(e)(1)(ii)(H); 12 CFR 1022.74(e)(1)(ii)(I); 12 CFR 1022.74(e)(1)(ii)(J); 12 CFR 1022.74(e)(1)(ii)(K); 12 CFR 1022.74(e)(1)(ii)(L); 12 CFR 1022.74(e)(4)(i)
+    requirement: The credit score disclosure for other credit must hold each item.
+    action: Record each item, or give a complete disclosure.
+    who: loan operations
+    refer: A complete credit score disclosure for this credit is not shown.
+  - match: FCRA-CSD-NO-SCORE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1022.74(f)(1)(i); 12 CFR 1022.74(f)(1)(ii); 12 CFR 1022.74(f)(1)(iii)(A); 12 CFR 1022.74(f)(1)(iii)(B); 12 CFR 1022.74(f)(1)(iii)(C); 12 CFR 1022.74(f)(1)(iii)(D); 12 CFR 1022.74(f)(1)(iii)(E); 12 CFR 1022.74(f)(1)(iii)(F); 12 CFR 1022.74(f)(1)(iii)(G); 12 CFR 1022.74(f)(1)(iii)(H); 12 CFR 1022.74(f)(1)(iii)(I)
+    requirement: The notice for a consumer with no score must meet its conditions and hold each item.
+    action: Record the score facts and each item of the notice.
+    who: loan operations
+    refer: The conditions and content of the notice for no score are not shown.
+  - match: FCRA-CSD-TIMING
+    kind: V
+    basis: regulation
+    cite: 12 CFR 1022.74(d)(3); 12 CFR 1022.74(e)(3); 12 CFR 1022.74(f)(4)
+    requirement: The credit score disclosure comes in time for its kind, never after consummation or the first transaction.
+    action: Record the disclosure date and the dates that start and end its period.
+    who: closing staff
+    refer: A timely credit score disclosure is not shown.
+  - match: FCRA-CSD-FORM
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1022.74(d)(2); 12 CFR 1022.74(e)(2); 12 CFR 1022.74(f)(3)
+    requirement: The credit score disclosure must be clear, written, separate and in a form to keep.
+    action: Record each condition of the form of the disclosure.
+    who: loan operations
+    refer: The required form of the credit score disclosure is not shown.
+  - match: FCRA-NOTICE-EACH-CONSUMER
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1022.75(c)(1); 12 CFR 1022.75(c)(1); 12 CFR 1022.75(c)(2)
+    requirement: Each consumer gets a permitted notice that holds only the score of that consumer.
+    action: Record the notice that each consumer got and the addresses.
+    who: loan operations
+    refer: A permitted notice to each consumer is not shown.
+  - match: FCRA-ADVERSE-NOTICE
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 1681m(a)(1); 15 U.S.C. 1681m(h)(4)
+    requirement: The consumer gets an oral, written or electronic notice of the adverse action.
+    action: Record the adverse action notice and its form, or send one.
+    who: loan officer
+    refer: A notice of the adverse action to the consumer is not shown.
+  - match: FCRA-ADVERSE-SCORE
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 1681m(a)(2); 15 U.S.C. 1681m(a)(2)(A); 15 U.S.C. 1681m(a)(2)(B)
+    requirement: A score used for the adverse action is disclosed, with its information, in writing or electronically.
+    action: Record the score disclosure, its information and its form.
+    who: loan officer
+    refer: The credit score disclosure for the adverse action is not shown.
+  - match: FCRA-ADVERSE-AGENCY
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 1681m(a)(3)(A); 15 U.S.C. 1681m(a)(3)(B)
+    requirement: The consumer gets the identity of each reporting agency and the statement about its role.
+    action: Record the agency details and the statement in the notice.
+    who: loan officer
+    refer: The reporting agency details and statement are not shown.
+  - match: FCRA-ADVERSE-RIGHTS
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 1681m(a)(4)(A); 15 U.S.C. 1681m(a)(4)(B)
+    requirement: The consumer gets notice of the free report with its period and of the right to dispute.
+    action: Record both notices of rights, or send them.
+    who: loan officer
+    refer: The notices of the free report and dispute rights are not shown.
+  - match: FCRA-THIRD-PARTY-NOTICE
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 1681m(b)(1); 15 U.S.C. 1681m(b)(1)
+    requirement: When third party information caused a denial or higher charge, the consumer learns of the right to reasons.
+    action: Record the information source and when the right was disclosed.
+    who: loan officer
+    refer: The right to ask for reasons about third party information is not shown.
+  - match: FCRA-THIRD-PARTY-DISCLOSURE
+    kind: R
+    basis: regulation
+    cite: 15 U.S.C. 1681m(b)(1)
+    requirement: On a timely written request, the nature of the third party information is disclosed in a reasonable period.
+    action: Record the request and disclosure, and judge whether the period was reasonable.
+    who: compliance reviewer
+    refer: A reviewer must check the disclosure of the third party information.
+  - match: FCRA-AFFILIATE-NOTICE
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 1681m(b)(2)(A)(i); 15 U.S.C. 1681m(b)(2)(C)(i)(I); 15 U.S.C. 1681m(b)(2)(C)(ii)
+    requirement: Adverse action from affiliate information needs a notice that the consumer can get the information.
+    action: Record the information source and the notice, or send the notice.
+    who: loan officer
+    refer: The notice about affiliate information is not shown.
+  - match: FCRA-AFFILIATE-DISCLOSURE
+    kind: V
+    basis: regulation
+    cite: 15 U.S.C. 1681m(b)(2)(A)(ii)
+    requirement: On a timely written request, the nature of the affiliate information is disclosed in time.
+    action: Record the notice, request and disclosure dates, or disclose the information.
+    who: loan officer
+    refer: A timely disclosure of the affiliate information is not shown.
+fields:
+  - match: applicant_is_consumer
+    rule: FCRA-COVERAGE-*
+    route: refer
+    label: the applicant type
+    why: Loan operations must record whether the applicant is a consumer.
+  - match: primary_purpose
+    rule: FCRA-COVERAGE-RISK-PRICING
+    route: refer
+    label: the primary purpose
+    why: Loan operations must record the primary purpose of the credit.
+  - match: consumer_report_used
+    rule: FCRA-COVERAGE-RISK-PRICING
+    route: refer
+    label: consumer report use
+    why: Loan operations must record whether a consumer report was used.
+  - match: credit_granted
+    rule: FCRA-COVERAGE-RISK-PRICING
+    route: refer
+    label: the credit decision
+    why: Loan operations must record whether credit was granted.
+  - match: lender_is_initial_creditor
+    rule: FCRA-COVERAGE-RISK-PRICING
+    route: refer
+    label: the initial creditor
+    why: Loan operations must record whether the lender is the initial creditor.
+  - match: action_is_adverse
+    rule: FCRA-COVERAGE-ADVERSE-ACTION
+    route: refer
+    label: adverse action status
+    why: Loan operations must record whether the action is adverse action.
+  - match: action_based_on_consumer_report
+    rule: FCRA-COVERAGE-ADVERSE-ACTION
+    route: refer
+    label: report basis of the action
+    why: Loan operations must record whether a consumer report was a basis for the action.
+  - match: action
+    rule: FCRA-THIRD-PARTY-NOTICE
+    route: refer
+    label: the action taken
+    why: Loan operations must record the action on the application.
+  - match: charge_increased
+    rule: FCRA-THIRD-PARTY-NOTICE
+    route: refer
+    label: any increased charge
+    why: Loan operations must record whether the charge for the credit was increased.
+  - match: action_communicated_date
+    rule: FCRA-THIRD-PARTY-NOTICE
+    route: refer
+    label: the action message date
+    why: Loan operations must record when the consumer was told of the action.
+  - match: third_party.information_caused_action
+    rule: FCRA-THIRD-PARTY-NOTICE
+    route: refer
+    label: third party basis
+    why: Loan operations must record whether third party information caused the action.
+  - match: third_party.right_disclosed
+    rule: FCRA-THIRD-PARTY-NOTICE
+    route: refer
+    label: the right to ask for reasons
+    why: Loan operations must record whether the right was disclosed.
+  - match: third_party.right_disclosure_date
+    rule: FCRA-THIRD-PARTY-NOTICE
+    route: refer
+    label: the right disclosure date
+    why: Loan operations must record when the right was disclosed.
+  - match: third_party.*
+    rule: FCRA-THIRD-PARTY-DISCLOSURE
+    route: refer
+    label: third party request facts
+    why: 'Loan operations must record this item about the written request: {1}.'
+  - match: affiliate_information.notice_sent
+    rule: FCRA-AFFILIATE-NOTICE
+    route: refer
+    label: the affiliate action notice
+    why: Loan operations must record whether the consumer got notice of the action.
+  - match: affiliate_information.notice_states_right_to_information
+    rule: FCRA-AFFILIATE-NOTICE
+    route: refer
+    label: the information right statement
+    why: Loan operations must record whether the notice states the right to the information.
+  - match: affiliate_information.basis_for_action
+    rule: FCRA-AFFILIATE-NOTICE
+    route: refer
+    label: affiliate information basis
+    why: Loan operations must record whether affiliate information was a basis for the action.
+  - match: affiliate_information.from_person_under_common_control
+    rule: FCRA-AFFILIATE-NOTICE
+    route: refer
+    label: common control of the source
+    why: Loan operations must record whether the source is under common ownership or control.
+  - match: affiliate_information.only_own_transactions
+    rule: FCRA-AFFILIATE-NOTICE
+    route: refer
+    label: own transaction limit
+    why: Loan operations must record whether the information is only about the source's own transactions.
+  - match: affiliate_information.in_consumer_report
+    rule: FCRA-AFFILIATE-NOTICE
+    route: refer
+    label: consumer report status
+    why: Loan operations must record whether the information is in a consumer report.
+  - match: affiliate_information.*
+    rule: FCRA-AFFILIATE-DISCLOSURE
+    route: refer
+    label: affiliate request facts
+    why: 'Loan operations must record this item about the written request: {1}.'
+  - match: decision_date
+    rule: FCRA-RBP-CUTOFF-RECALCULATION
+    route: refer
+    label: the decision date
+    why: Loan operations must record the date of the credit decision.
+  - match: cutoff.*
+    rule: FCRA-RBP-CUTOFF-RECALCULATION
+    route: refer
+    label: cutoff score history
+    why: 'The institution must record this item about the cutoff score: {1}.'
+  - match: pricing.method
+    rule: FCRA-RBP-*
+    route: refer
+    label: the pricing method
+    why: The institution must record how it finds who is due a notice.
+  - match: pricing.*
+    rule: FCRA-RBP-REQUIRED
+    route: refer
+    label: pricing method facts
+    why: 'The institution must record this pricing item: {1}.'
+  - match: pack_values_for_review_date
+    rule: FCRA-*
+    route: refer
+    label: rule values for review date
+    why: The rule pack has no values for this review date, so a reviewer must check it.
+  - match: result:FCRA-COVERAGE-RISK-PRICING
+    rule: FCRA-RBP-*
+    route: refer
+    label: risk-based pricing coverage
+    why: A reviewer must first settle whether the risk-based pricing rules apply.
+  - match: result:FCRA-COVERAGE-ADVERSE-ACTION
+    rule: FCRA-*
+    route: refer
+    label: adverse action coverage
+    why: A reviewer must first settle whether the adverse action duties apply.
+  - match: result:FCRA-RBP-REQUIRED
+    rule: FCRA-*
+    route: refer
+    label: whether a notice is due
+    why: A reviewer must first settle whether a risk-based pricing notice is due.
+  - match: result:FCRA-THIRD-PARTY-NOTICE
+    rule: FCRA-THIRD-PARTY-DISCLOSURE
+    route: refer
+    label: third party duty
+    why: A reviewer must first settle whether the third party duty applies.
+  - match: result:FCRA-AFFILIATE-NOTICE
+    rule: FCRA-AFFILIATE-DISCLOSURE
+    route: refer
+    label: affiliate duty
+    why: A reviewer must first settle whether the affiliate duty applies.
+  - match: notice_approach
+    rule: FCRA-*
+    route: refer
+    label: the notice approach
+    why: Loan operations must record which notice or disclosure the lender uses.
+  - match: credit_type
+    rule: FCRA-*-TIMING
+    route: refer
+    label: the credit type
+    why: Loan operations must record whether the credit is closed-end or open-end.
+  - match: consummation_date
+    rule: FCRA-*-TIMING
+    route: refer
+    label: the closing date
+    why: Closing staff must record the date of consummation.
+  - match: first_transaction_date
+    rule: FCRA-*-TIMING
+    route: refer
+    label: the first transaction date
+    why: Loan operations must record the date of the first transaction.
+  - match: approval_communicated_date
+    rule: FCRA-RBP-NOTICE-TIMING
+    route: refer
+    label: the approval message date
+    why: Loan operations must record when the consumer was told of the approval.
+  - match: risk_based_pricing_notice.date
+    rule: FCRA-RBP-NOTICE-TIMING
+    route: refer
+    label: the notice date
+    why: Loan operations must record the date of the risk-based pricing notice.
+  - match: risk_based_pricing_notice.content.*
+    rule: FCRA-RBP-NOTICE-CONTENT
+    route: refer
+    label: notice item {1}
+    why: 'Loan operations must record whether the notice has this item: {1}.'
+  - match: credit_score_used_in_terms
+    rule: FCRA-RBP-NOTICE-SCORE
+    route: refer
+    label: score use in terms
+    why: Loan operations must record whether a credit score set the terms.
+  - match: risk_based_pricing_notice.score.*
+    rule: FCRA-RBP-NOTICE-SCORE
+    route: refer
+    label: score item {1}
+    why: 'Loan operations must record this score item of the notice: {1}.'
+  - match: risk_based_pricing_notice.*
+    rule: FCRA-RBP-NOTICE-FORM
+    route: refer
+    label: notice {1}
+    why: 'Loan operations must record this item of the notice form: {1}.'
+  - match: secured_by_one_to_four_residential_units
+    rule: FCRA-CSD-*
+    route: refer
+    label: residential security
+    why: Loan operations must record whether one to four residential units secure the credit.
+  - match: credit_score_disclosure.notice_type
+    rule: FCRA-CSD-*
+    route: refer
+    label: the disclosure type
+    why: Loan operations must record which credit score disclosure the lender uses.
+  - match: credit_score_disclosure.content.section_609g_information
+    rule: FCRA-CSD-CONTENT-RESIDENTIAL
+    route: refer
+    label: section 609(g) information
+    why: Loan operations must record whether the disclosure has this information.
+  - match: credit_score_disclosure.content.credit_history_statement
+    rule: FCRA-CSD-NO-SCORE
+    route: refer
+    label: credit history statement
+    why: Loan operations must record whether the notice has this statement.
+  - match: credit_score_disclosure.content.higher_scores_statement
+    rule: FCRA-CSD-NO-SCORE
+    route: refer
+    label: higher scores statement
+    why: Loan operations must record whether the notice has this statement.
+  - match: credit_score_disclosure.content.no_score_effect_statement
+    rule: FCRA-CSD-NO-SCORE
+    route: refer
+    label: no score effect statement
+    why: Loan operations must record whether the notice has this statement.
+  - match: credit_score_disclosure.content.score_unavailable_statement
+    rule: FCRA-CSD-NO-SCORE
+    route: refer
+    label: score unavailable statement
+    why: Loan operations must record whether the notice has this statement.
+  - match: credit_score_disclosure.content.*
+    rule: FCRA-CSD-*
+    route: refer
+    label: disclosure item {1}
+    why: 'Loan operations must record whether the disclosure has this item: {1}.'
+  - match: credit_score_disclosure.no_score.*
+    rule: FCRA-CSD-NO-SCORE
+    route: refer
+    label: no score conditions
+    why: 'Loan operations must record this condition: {1}.'
+  - match: credit_score_disclosure.date
+    rule: FCRA-CSD-TIMING
+    route: refer
+    label: the disclosure date
+    why: Loan operations must record the date of the credit score disclosure.
+  - match: credit_score_disclosure.section_609g_date
+    rule: FCRA-CSD-TIMING
+    route: refer
+    label: the section 609(g) date
+    why: Loan operations must record the date of the section 609(g) disclosure.
+  - match: credit_score_disclosure.score_obtained_date
+    rule: FCRA-CSD-TIMING
+    route: refer
+    label: the score date
+    why: Loan operations must record when the lender got the score.
+  - match: credit_score_disclosure.score_requested_date
+    rule: FCRA-CSD-TIMING
+    route: refer
+    label: the score request date
+    why: Loan operations must record when the lender asked for the score.
+  - match: credit_score_disclosure.as_soon_as_practicable
+    rule: FCRA-CSD-TIMING
+    route: refer
+    label: the promptness judgment
+    why: A reviewer must record whether the disclosure came as soon as reasonably practicable.
+  - match: credit_score_disclosure.*
+    rule: FCRA-CSD-FORM
+    route: refer
+    label: disclosure form facts
+    why: 'Loan operations must record this item of the disclosure form: {1}.'
+  - match: consumers
+    rule: FCRA-NOTICE-EACH-CONSUMER
+    route: refer
+    label: the list of consumers
+    why: Loan operations must record each consumer who gets the credit.
+  - match: consumers.*
+    rule: FCRA-NOTICE-EACH-CONSUMER
+    route: refer
+    label: consumer notice facts
+    why: 'Loan operations must record this item for each consumer: {1}.'
+  - match: consumers_same_address
+    rule: FCRA-NOTICE-EACH-CONSUMER
+    route: refer
+    label: consumer addresses
+    why: Loan operations must record whether the consumers have the same address.
+  - match: credit_score_used_in_adverse_action
+    rule: FCRA-ADVERSE-SCORE
+    route: refer
+    label: score use in action
+    why: Loan operations must record whether a credit score was used for the action.
+  - match: adverse_action_notice.sent
+    rule: FCRA-ADVERSE-NOTICE
+    route: refer
+    label: the adverse action notice
+    why: Loan operations must record whether the notice went to the consumer.
+  - match: adverse_action_notice.form
+    rule: FCRA-ADVERSE-NOTICE
+    route: refer
+    label: the notice form
+    why: Loan operations must record the form of the adverse action notice.
+  - match: adverse_action_notice.score_*
+    rule: FCRA-ADVERSE-SCORE
+    route: refer
+    label: score {1}
+    why: 'Loan operations must record this item about the score: {1}.'
+  - match: adverse_action_notice.agency_did_not_decide_statement
+    rule: FCRA-ADVERSE-AGENCY
+    route: refer
+    label: the agency role statement
+    why: Loan operations must record whether the notice states the agency did not decide.
+  - match: adverse_action_notice.agencies
+    rule: FCRA-ADVERSE-AGENCY
+    route: refer
+    label: the reporting agencies
+    why: Loan operations must record each reporting agency in the notice.
+  - match: adverse_action_notice.agencies.*
+    rule: FCRA-ADVERSE-AGENCY
+    route: refer
+    label: agency {1}
+    why: 'Loan operations must record this item for each agency: {1}.'
+  - match: adverse_action_notice.free_report_right_given
+    rule: FCRA-ADVERSE-RIGHTS
+    route: refer
+    label: free report notice
+    why: Loan operations must record whether the consumer got this notice.
+  - match: adverse_action_notice.free_report_sixty_day_period_shown
+    rule: FCRA-ADVERSE-RIGHTS
+    route: refer
+    label: free report period
+    why: Loan operations must record whether the notice shows the period.
+  - match: adverse_action_notice.dispute_right_given
+    rule: FCRA-ADVERSE-RIGHTS
+    route: refer
+    label: dispute right notice
+    why: Loan operations must record whether the consumer got this notice.

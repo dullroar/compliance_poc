@@ -47,6 +47,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-10: `python3 scripts/trace_spec.py fcra && python3 -m builders.build verify-prompts --domain fcra && python3 -m unittest tests.test_fcra_evaluator` (each part run alone): exit 0, 22 requirements traced, prompt check ok, 45 tests OK.
+- Note for step `d90-register`: `tests/test_response_catalog.py` (not part of this gate) wants a CFR section in each `cite` of a `regulation` entry. Nine FCRA entries cite only 15 U.S.C. 1681m, as `trace_spec.py` requires, so `test_regulation_entries_cite_a_section_pinned_in_a_rule_pack_snapshot` fails for them. That test must accept a pinned statute.
+
 ## Resume notes
 
 (none)
