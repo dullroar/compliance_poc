@@ -1,6 +1,6 @@
 ---
 id: d-brr-spec
-status: pending
+status: done
 depends_on: [a07-regime-registry]
 touches:
   - specs/regimes/brr.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py brr
 requirements: [R1, R6, R7]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T00:36:34Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Write the regime specification of Farm Credit borrower rights at origination (brr) from the pinned regulation text
