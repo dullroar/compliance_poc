@@ -1,9 +1,12 @@
 """Tests of the FCRA evaluator: each requirement of specs/regimes/fcra.md, each outcome."""
 import copy
+import json
 import unittest
 from pathlib import Path
 
 from builders.sourcing import normalize
+from compliance_common.templates import examiner
+from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.fcra import evaluate_fcra, validate_fcra_decision_record, validate_fcra_rule_pack
 from compliance_mcp.fcra.server import server
 from evaluator_contract import contract_tests, outcomes
@@ -526,6 +529,47 @@ class AffiliateTests(_Base):
                    affiliate_case(**{prefix + "disclosure_date": DROP}, review_date="2026-10-15"))
         self.check(rid, "unable_to_determine", affiliate_case(**{prefix + "notice_date": DROP}))
         self.check(rid, "unable_to_determine", affiliate_case(**{prefix + "request_received_date": DROP}))
+
+
+class SampleCaseTests(unittest.TestCase):
+    """The sample cases of the fixture. The shared loan files get them in a later step."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = json.loads((Path(__file__).parent / "fixtures" / "regimes" / "fcra.json").read_text(encoding="utf-8"))
+
+    def test_the_failing_case(self):
+        record = evaluate_fcra(self.cases["fails"])
+        validate_fcra_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        found = outcomes(record)
+        # The first three rules say what applies. They cannot fail.
+        self.assertEqual([found.pop(rule_id) for rule_id in
+                          ("FCRA-COVERAGE-ADVERSE-ACTION", "FCRA-COVERAGE-RISK-PRICING", "FCRA-RBP-REQUIRED")],
+                         ["applies"] * 3)
+        self.assertEqual({r: o for r, o in found.items() if o not in ("not_satisfied", "unable_to_determine")}, {})
+        self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("fcra", m["field"]).generic], [])
+        self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
+        examiner.render(record, "fcra")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
+
+    def test_the_case_that_is_not_covered(self):
+        record = evaluate_fcra(self.cases["not_applicable"])
+        validate_fcra_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+
+    def test_the_catalog_names_each_fact_and_fits_each_finding(self):
+        # One case with no facts and one with each approach, so that most missing facts occur.
+        bare = {"case_id": "FCRA-TEST-2", "review_date": "2026-11-30"}
+        open_rules = make(credit_score_disclosure={}, adverse_action_notice={}, third_party={}, affiliate_information={},
+                          notice_approach=DROP, risk_based_pricing_notice=DROP, pricing=DROP, cutoff=DROP,
+                          consumers=DROP, credit_score_used_in_terms=DROP, action="denied",
+                          action_based_on_consumer_report=True)
+        for case in (bare, open_rules, disclosure_case(credit_score_disclosure={"notice_type": "credit_score"}),
+                     other_case(credit_score_disclosure={"notice_type": "credit_score"}),
+                     no_score_case(credit_score_disclosure={"notice_type": "no_score"})):
+            record = evaluate_fcra(case)
+            self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("fcra", m["field"]).generic], [])
+            examiner.render(record, "fcra")
 
 
 if __name__ == "__main__":
