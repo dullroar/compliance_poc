@@ -39,6 +39,24 @@
     "substitute_monitoring_program": {
       "type": "boolean"
     },
+    "inquiry_permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "self_test": {
+          "type": "boolean"
+        },
+        "special_purpose_credit_program": {
+          "type": "boolean"
+        },
+        "court_or_agency_requirement": {
+          "type": "boolean"
+        },
+        "excluded_transaction_permission": {
+          "type": "boolean"
+        }
+      }
+    },
     "application_channel": {
       "enum": [
         "face_to_face",

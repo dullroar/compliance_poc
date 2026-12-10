@@ -2,5 +2,5 @@ key: vmi
 prefix: VMI
 title: "Information for monitoring purposes (voluntary monitoring information)"
 order: 6
-scope_note: "This review does not check the form wording against Appendix B to part 1003, co-applicants beyond the first, or system conversions and data migrations."
+scope_note: "This review does not check the form wording against Appendix B to part 1003, co-applicants, or system conversions and data migrations."
 examiner_limit: 100
