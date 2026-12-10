@@ -1,9 +1,14 @@
 """Tests of the ESIGN evaluator against specs/regimes/esign.md: one test for each outcome of each requirement."""
+import json
 import unittest
 from pathlib import Path
 
+import yaml
+
 from builders.sourcing import normalize
 from compliance_common.pack import EvaluatorValidationError
+from compliance_common.templates import examiner
+from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.esign import evaluate_esign, validate_esign_decision_record, validate_esign_rule_pack
 from compliance_mcp.esign.adapter import TOOL, tool_arguments
 from compliance_mcp.esign.server import server
@@ -372,6 +377,45 @@ class RetainableTests(RuleTests):
         self.check(self.ID, UNABLE, electronic_records=[item(retainable=DROP)])
         self.check(self.ID, UNABLE, electronic_records=[item(retainable=False, required_record=DROP)])
         self.check(self.ID, UNABLE, electronic_records=DROP)
+
+
+class SampleCaseTests(unittest.TestCase):
+    """The sample cases of the fixture. The shared loan files get them in a later step."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = json.loads((Path(__file__).parent / "fixtures" / "regimes" / "esign.json").read_text(encoding="utf-8"))
+
+    def test_the_failing_case(self):
+        record = evaluate_esign(self.cases["fails"])
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        found = outcomes(record)
+        self.assertEqual(found.pop("ESIGN-COVERAGE"), APPLIES)
+        self.assertEqual(len(found), 19)  # Each requirement other than the coverage rule.
+        self.assertEqual({rule_id: o for rule_id, o in found.items() if o not in (NOT, UNABLE)}, {})
+        self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("esign", m["field"]).generic], [])
+        self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
+        examiner.render(record, "esign")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
+
+    def test_the_case_that_is_not_covered(self):
+        record = evaluate_esign(self.cases["not_applicable"])
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+
+    def test_each_missing_fact_has_words(self):
+        """A case with the parts present and their facts absent reports the facts. Each has a catalog entry."""
+        empty_parts = {"review_date": "2026-06-01", "electronic_records": [{}], "consent": {"manner": "paper"},
+                       "withdrawal": {"withdrew": True}, "change": {"occurred": True}}
+        for sample in ({"review_date": "2026-06-01"}, empty_parts):
+            record = evaluate_esign(sample)
+            self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("esign", m["field"]).generic], [])
+            examiner.render(record, "esign")
+
+    def test_each_catalog_cite_is_the_citations_of_the_requirement(self):
+        spec = (Path(__file__).parents[1] / "specs" / "regimes" / "esign.md").read_text(encoding="utf-8")
+        for section in spec.split("\n### ")[1:]:
+            rule_id = section.split("\n", 1)[0]
+            block = yaml.safe_load(section.split("```yaml\n", 1)[1].split("```", 1)[0])
+            self.assertEqual(resolve_rule(rule_id).cite, "; ".join(a["cite"] for a in block["authority"]), rule_id)
 
 
 class SchemaTests(unittest.TestCase):

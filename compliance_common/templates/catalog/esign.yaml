@@ -1,0 +1,267 @@
+# Consumer consent to electronic records, 15 U.S.C. 7001 (E-SIGN Act). The facts are records of the lender, so each missing fact goes to a reviewer.
+rules:
+  - match: ESIGN-COVERAGE
+    kind: G
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1); 15 U.S.C. 7001(c)(5); 15 U.S.C. 7001 note (Effective Date)
+    requirement: The consent rules apply when a consumer gets a record that law requires in writing as an electronic record.
+    action: Record the recipient, the writing requirement, the use of electronic records and any earlier consent.
+    who: loan operations
+    refer: The facts that show whether the consumer consent rules apply are missing.
+  - match: ESIGN-CONSENT-AFFIRMATIVE
+    kind: V
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(A)
+    requirement: The consumer must consent affirmatively before the lender uses the electronic record.
+    action: Record the consent, its manner, its date and the dates of the electronic records.
+    who: loan operations
+    refer: An affirmative consent before the first electronic record is not shown.
+  - match: ESIGN-CONSENT-NOT-WITHDRAWN
+    kind: V
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(A); 15 U.S.C. 7001(c)(4)
+    requirement: A withdrawal of consent takes effect within a reasonable period after the lender receives it.
+    action: Record any withdrawal, its receipt and effect dates, and later electronic records.
+    who: compliance reviewer
+    refer: Electronic delivery after a withdrawal of consent needs review.
+  - match: ESIGN-STATEMENT-TIMING
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(B)
+    requirement: The consumer must get the statement before consent.
+    action: Record when the statement was given and when the consumer consented.
+    who: loan operations
+    refer: A statement before consent is not shown.
+  - match: ESIGN-STATEMENT-CONSPICUOUS
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(B)
+    requirement: The statement before consent must be clear and conspicuous.
+    action: Record the result of the check of the statement.
+    who: compliance reviewer
+    refer: A clear and conspicuous statement is not shown.
+  - match: ESIGN-STATEMENT-PAPER-OPTION
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(B)(i)
+    requirement: The statement must tell of any right or option to get the record on paper or in nonelectronic form.
+    action: Record whether the statement tells of each paper or nonelectronic option.
+    who: loan operations
+    refer: The statement is not shown to tell of the paper option.
+  - match: ESIGN-STATEMENT-WITHDRAWAL-RIGHT
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(B)(i)
+    requirement: The statement must give the right to withdraw consent, with its conditions, consequences and fees.
+    action: Record each withdrawal term of the lender and what the statement gives.
+    who: loan operations
+    refer: The statement is not shown to give the withdrawal right and terms.
+  - match: ESIGN-STATEMENT-CONSENT-SCOPE
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(B)(ii)
+    requirement: The statement must say whether consent covers one transaction or identified categories of records.
+    action: Record the scope that the statement gives and whether it identifies the categories.
+    who: loan operations
+    refer: The statement is not shown to give the scope of the consent.
+  - match: ESIGN-STATEMENT-WITHDRAWAL-PROCEDURE
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(B)(iii)
+    requirement: The statement must describe the procedure to withdraw consent.
+    action: Record whether the statement describes the withdrawal procedure.
+    who: loan operations
+    refer: The statement is not shown to describe the withdrawal procedure.
+  - match: ESIGN-STATEMENT-CONTACT-UPDATE
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(B)(iii)
+    requirement: The statement must describe how to update the electronic contact information.
+    action: Record whether the statement describes the contact update procedure.
+    who: loan operations
+    refer: The statement is not shown to describe how to update contact information.
+  - match: ESIGN-STATEMENT-PAPER-COPY
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(B)(iv)
+    requirement: The statement must say how, after consent, the consumer can get a paper copy.
+    action: Record whether the statement says how to get a paper copy.
+    who: loan operations
+    refer: The statement is not shown to say how to get a paper copy.
+  - match: ESIGN-STATEMENT-PAPER-COPY-FEE
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(B)(iv)
+    requirement: The statement must say whether a fee applies to a paper copy.
+    action: Record whether the statement says if a fee applies.
+    who: loan operations
+    refer: The statement is not shown to say whether a copy fee applies.
+  - match: ESIGN-HARDWARE-SOFTWARE-STATEMENT
+    kind: P
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(C)(i)
+    requirement: Before consent, the consumer must get the hardware and software requirements to access and keep records.
+    action: Record the statement of requirements, its date and its content.
+    who: loan operations
+    refer: A hardware and software statement before consent is not shown.
+  - match: ESIGN-ACCESS-DEMONSTRATION
+    kind: V
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(C)(ii)
+    requirement: The electronic consent or confirmation must reasonably show access to the electronic form that is used.
+    action: Record the manner of consent, any confirmation and the electronic forms.
+    who: compliance reviewer
+    refer: A demonstration of access to the electronic form is not shown.
+  - match: ESIGN-CHANGE-REQUIREMENTS-STATEMENT
+    kind: V
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(D); 15 U.S.C. 7001(c)(1)(D)(i)
+    requirement: After a change with a material risk, the lender must give the revised hardware and software requirements.
+    action: Record whether a change occurred, its date and the revised statement.
+    who: loan operations
+    refer: The revised requirements statement after a change is not shown.
+  - match: ESIGN-CHANGE-WITHDRAWAL-TERMS
+    kind: V
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(D)(i)
+    requirement: After such a change, withdrawal must have no fee and no undisclosed condition or consequence.
+    action: Record the right in the revised statement and each withdrawal term that applies.
+    who: loan operations
+    refer: A free right to withdraw after a change is not shown.
+  - match: ESIGN-CHANGE-NEW-DEMONSTRATION
+    kind: V
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(1)(D)(ii); 15 U.S.C. 7001(c)(1)(C)(ii)
+    requirement: After such a change, the consumer must again consent or confirm electronically and show access.
+    action: Record the new electronic confirmation, its date and whether it shows access.
+    who: loan operations
+    refer: A new electronic confirmation after a change is not shown.
+  - match: ESIGN-RECEIPT-ACKNOWLEDGMENT
+    kind: V
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(2)(B)
+    requirement: If an older law requires verification or acknowledgment of receipt, the electronic method must give it.
+    action: Record the requirement of the older law and what the electronic method gave.
+    who: compliance reviewer
+    refer: A required verification or acknowledgment of receipt is not shown.
+  - match: ESIGN-ORAL-COMMUNICATION
+    kind: V
+    basis: regulation
+    cite: 15 U.S.C. 7001(c)(6)
+    requirement: An oral communication or its recording is not an electronic record unless other law permits it.
+    action: Record the form of each electronic record and any law that permits an oral form.
+    who: compliance reviewer
+    refer: A required record given only as an oral communication needs review.
+  - match: ESIGN-RECORD-RETAINABLE
+    kind: V
+    basis: regulation
+    cite: 15 U.S.C. 7001(e)
+    requirement: Each required electronic record must be in a form that entitled parties can keep and accurately reproduce.
+    action: Record for each record whether each entitled party could keep and reproduce it.
+    who: loan operations
+    refer: Electronic records that can be kept and reproduced are not shown.
+fields:
+  - {match: recipient_is_consumer, rule: ESIGN-COVERAGE, route: refer, label: the consumer status of the recipient,
+     why: Record whether a recipient is a consumer.}
+  - {match: writing_required, rule: ESIGN-COVERAGE, route: refer, label: the writing requirement,
+     why: Record whether a law requires the information to be given to a consumer in writing.}
+  - {match: electronic_record_used, rule: ESIGN-COVERAGE, route: refer, label: the use of electronic records,
+     why: Record whether the lender used an electronic record to give a required record.}
+  - {match: electronic_records, rule: ESIGN-CONSENT-AFFIRMATIVE, route: refer, label: the electronic records of the loan,
+     why: Loan operations must record each electronic record of the loan.}
+  - {match: electronic_records.*.date, rule: ESIGN-CONSENT-AFFIRMATIVE, route: refer, label: the date of an electronic record,
+     why: Record the date of each electronic record.}
+  - {match: electronic_records.*.required_record, rule: ESIGN-CONSENT-AFFIRMATIVE, route: refer, label: the required record status,
+     why: Record whether a law requires the information of the record in writing.}
+  - {match: electronic_records.*.electronic_only, rule: ESIGN-CONSENT-AFFIRMATIVE, route: refer, label: the paper delivery,
+     why: Record whether the information was also given on paper.}
+  - {match: electronic_records.*.electronic_form, rule: ESIGN-ACCESS-DEMONSTRATION, route: refer, label: the electronic form of the record,
+     why: Record the electronic form of each record.}
+  - {match: electronic_records.*.form, rule: ESIGN-ORAL-COMMUNICATION, route: refer, label: the form of the record,
+     why: Record whether each record is a document, an oral communication or an oral recording.}
+  - {match: electronic_records.*.oral_permitted_by_other_law, rule: ESIGN-ORAL-COMMUNICATION, route: refer, label: the permission for an oral form,
+     why: Record whether another law permits the oral form.}
+  - {match: electronic_records.*.retainable, rule: ESIGN-RECORD-RETAINABLE, route: refer, label: the retention of the record,
+     why: Record whether each entitled party could keep and accurately reproduce the record.}
+  - {match: consent.given, rule: ESIGN-CONSENT-AFFIRMATIVE, route: refer, label: the consent,
+     why: Record whether the consumer consented.}
+  - {match: consent.affirmative, rule: ESIGN-CONSENT-AFFIRMATIVE, route: refer, label: the affirmative consent,
+     why: Record whether the consent was affirmative.}
+  - {match: consent.date, rule: ESIGN-CONSENT-AFFIRMATIVE, route: refer, label: the consent date,
+     why: Record the date of the consent.}
+  - {match: consent.manner, rule: ESIGN-ACCESS-DEMONSTRATION, route: refer, label: the manner of consent,
+     why: Record whether the consent was electronic, on paper or oral.}
+  - {match: consent.electronic_confirmation, rule: ESIGN-ACCESS-DEMONSTRATION, route: refer, label: the electronic confirmation,
+     why: Record whether the consumer confirmed the consent electronically.}
+  - {match: consent.confirmation_date, rule: ESIGN-ACCESS-DEMONSTRATION, route: refer, label: the confirmation date,
+     why: Record the date of the electronic confirmation.}
+  - {match: consent.form_used, rule: ESIGN-ACCESS-DEMONSTRATION, route: refer, label: the form that the consumer used,
+     why: Record the electronic form that the consumer used to consent or to confirm.}
+  - {match: withdrawal.withdrew, rule: ESIGN-CONSENT-NOT-WITHDRAWN, route: refer, label: the withdrawal of consent,
+     why: Record whether the consumer withdrew consent.}
+  - {match: withdrawal.received_date, rule: ESIGN-CONSENT-NOT-WITHDRAWN, route: refer, label: the date of the withdrawal receipt,
+     why: Record the date on which the lender received the withdrawal.}
+  - {match: withdrawal_terms, rule: ESIGN-STATEMENT-WITHDRAWAL-RIGHT, route: refer, label: the withdrawal terms,
+     why: 'Record each fee, condition and consequence of a withdrawal, or that there is none.'}
+  - {match: statement.provided, rule: ESIGN-STATEMENT-TIMING, route: refer, label: the statement before consent,
+     why: Record whether the consumer got the statement before consent.}
+  - {match: statement.date, rule: ESIGN-STATEMENT-TIMING, route: refer, label: the statement date,
+     why: Record the date of the statement.}
+  - {match: statement.given_before_consent, rule: ESIGN-STATEMENT-TIMING, route: refer, label: the order of statement and consent,
+     why: Record whether the statement was given before the consent.}
+  - {match: statement.clear_and_conspicuous, rule: ESIGN-STATEMENT-CONSPICUOUS, route: refer, label: the clear and conspicuous check,
+     why: Record whether the statement was clear and conspicuous.}
+  - {match: statement.states_paper_option, rule: ESIGN-STATEMENT-PAPER-OPTION, route: refer, label: the paper option in the statement,
+     why: Record whether the statement tells of the paper or nonelectronic option.}
+  - {match: statement.states_withdrawal_right, rule: ESIGN-STATEMENT-WITHDRAWAL-RIGHT, route: refer, label: the withdrawal right in the statement,
+     why: Record whether the statement gives the right to withdraw consent.}
+  - {match: statement.withdrawal_terms_stated, rule: ESIGN-STATEMENT-WITHDRAWAL-RIGHT, route: refer, label: the withdrawal terms in the statement,
+     why: Record which withdrawal terms the statement gives.}
+  - {match: statement.consent_scope, rule: ESIGN-STATEMENT-CONSENT-SCOPE, route: refer, label: the scope of the consent,
+     why: Record what the statement says about the scope of the consent.}
+  - {match: statement.categories_identified, rule: ESIGN-STATEMENT-CONSENT-SCOPE, route: refer, label: the categories of records,
+     why: Record whether the statement identifies the categories of records.}
+  - {match: statement.describes_withdrawal_procedure, rule: ESIGN-STATEMENT-WITHDRAWAL-PROCEDURE, route: refer, label: the withdrawal procedure,
+     why: Record whether the statement describes the procedure to withdraw consent.}
+  - {match: statement.describes_contact_update, rule: ESIGN-STATEMENT-CONTACT-UPDATE, route: refer, label: the contact update procedure,
+     why: Record whether the statement describes how to update the contact information.}
+  - {match: statement.states_paper_copy_method, rule: ESIGN-STATEMENT-PAPER-COPY, route: refer, label: the paper copy method,
+     why: Record whether the statement says how to get a paper copy.}
+  - {match: statement.states_paper_copy_fee, rule: ESIGN-STATEMENT-PAPER-COPY-FEE, route: refer, label: the paper copy fee,
+     why: Record whether the statement says if a fee applies.}
+  - {match: hardware_statement.provided, rule: ESIGN-HARDWARE-SOFTWARE-STATEMENT, route: refer, label: the hardware and software statement,
+     why: Record whether the consumer got the statement of requirements.}
+  - {match: hardware_statement.date, rule: ESIGN-HARDWARE-SOFTWARE-STATEMENT, route: refer, label: the date of the requirements statement,
+     why: Record the date of the statement of requirements.}
+  - {match: hardware_statement.given_before_consent, rule: ESIGN-HARDWARE-SOFTWARE-STATEMENT, route: refer, label: the order of requirements and consent,
+     why: Record whether the statement of requirements was given before the consent.}
+  - {match: hardware_statement.states_access_requirements, rule: ESIGN-HARDWARE-SOFTWARE-STATEMENT, route: refer, label: the access requirements,
+     why: Record whether the statement has the requirements for access.}
+  - {match: hardware_statement.states_retention_requirements, rule: ESIGN-HARDWARE-SOFTWARE-STATEMENT, route: refer, label: the retention requirements,
+     why: Record whether the statement has the requirements for retention.}
+  - {match: change.occurred, rule: ESIGN-CHANGE-REQUIREMENTS-STATEMENT, route: refer, label: the change of requirements,
+     why: Record whether a change of the requirements created a material risk.}
+  - {match: change.date, rule: ESIGN-CHANGE-REQUIREMENTS-STATEMENT, route: refer, label: the date of the change,
+     why: Record the date of the change of the requirements.}
+  - {match: change.revised_statement.provided, rule: ESIGN-CHANGE-REQUIREMENTS-STATEMENT, route: refer, label: the revised statement,
+     why: Record whether the lender gave a statement of the revised requirements.}
+  - {match: change.revised_statement.date, rule: ESIGN-CHANGE-REQUIREMENTS-STATEMENT, route: refer, label: the date of the revised statement,
+     why: Record the date of the revised statement.}
+  - {match: change.revised_statement.states_access_requirements, rule: ESIGN-CHANGE-REQUIREMENTS-STATEMENT, route: refer, label: the revised access requirements,
+     why: Record whether the revised statement has the access requirements.}
+  - {match: change.revised_statement.states_retention_requirements, rule: ESIGN-CHANGE-REQUIREMENTS-STATEMENT, route: refer, label: the revised retention requirements,
+     why: Record whether the revised statement has the retention requirements.}
+  - {match: change.revised_statement.states_withdrawal_right, rule: ESIGN-CHANGE-WITHDRAWAL-TERMS, route: refer, label: the withdrawal right after the change,
+     why: Record whether the revised statement gives a free right to withdraw consent.}
+  - {match: change.applied_withdrawal_terms, rule: ESIGN-CHANGE-WITHDRAWAL-TERMS, route: refer, label: the withdrawal terms after the change,
+     why: 'Record each fee, condition and consequence that the lender applies after the change.'}
+  - {match: change.new_confirmation.given_electronically, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer, label: the new electronic confirmation,
+     why: Record whether the consumer consented or confirmed again electronically.}
+  - {match: change.new_confirmation.shows_access, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer, label: the new demonstration of access,
+     why: Record whether the new confirmation shows access under the revised requirements.}
+  - {match: change.new_confirmation.date, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer, label: the date of the new confirmation,
+     why: Record the date of the new confirmation.}
+  - {match: receipt_acknowledgment.required_by_prior_law, rule: ESIGN-RECEIPT-ACKNOWLEDGMENT, route: refer, label: the receipt requirement of older law,
+     why: Record whether an older law requires verification or acknowledgment of receipt.}
+  - {match: receipt_acknowledgment.method_provided_it, rule: ESIGN-RECEIPT-ACKNOWLEDGMENT, route: refer, label: the receipt acknowledgment,
+     why: Record whether the electronic method gave the verification or acknowledgment.}
