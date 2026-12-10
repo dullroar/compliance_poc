@@ -1,0 +1,84 @@
+{
+  "fails": {
+    "case_id": "llim-fails-1",
+    "review_date": "2026-09-30",
+    "loan_date": "2026-06-15",
+    "lender_kind": "direct_lender_association",
+    "transaction_kind": "commitment",
+    "borrower_kind": "other",
+    "limit_base_amount": 10000,
+    "limit_base_as_of_date": "2026-04-30",
+    "new_amount": 500,
+    "total_in_file": 400,
+    "borrower_loans": [
+      {"id": "L1", "unpaid_balance": 900, "undisbursed_commitment": 100, "charged_off_uncollected": 0, "in_total": false}
+    ],
+    "purchased_interests": [
+      {"id": "P1", "amount": 200, "undisbursed_commitment": 50, "in_total": false}
+    ],
+    "related_borrowers": [
+      {
+        "id": "B2",
+        "gross_receipts_percent_supplied_by_borrower": 10,
+        "debt_service_depends_on_borrower_income": false,
+        "assets_or_operations_commingled": true,
+        "borrower_stock_percent": 60,
+        "borrower_voting_stock_percent": 60,
+        "common_directorate": true,
+        "common_management": false,
+        "borrower_controls_director_election": false,
+        "borrower_has_controlling_influence": false,
+        "loans": [
+          {
+            "id": "R1",
+            "unpaid_balance": 300,
+            "undisbursed_commitment": 0,
+            "charged_off_uncollected": 0,
+            "borrower_liable": true,
+            "liability_amount": 100,
+            "abundance_of_caution_claimed": true,
+            "guarantee_analysis_in_file": false,
+            "designated_related": false,
+            "in_total": false
+          }
+        ]
+      }
+    ],
+    "exclusion_claims": [
+      {"type": "us_guaranty", "loan_id": "L1", "amount": 100, "documented_in_loan_file": false,
+       "full_faith_and_credit_us_agency_guaranty": true, "evidence_guaranty_unenforceable": false,
+       "can_demonstrate_guaranty_compliance": true},
+      {"type": "system_guaranty", "loan_id": "L1", "amount": 100, "documented_in_loan_file": true,
+       "guarantor_is_system_institution": true, "agreement_under_614_4345": true,
+       "reviewing_institution_is_guarantor": true},
+      {"type": "us_obligations", "loan_id": "L1", "amount": 100, "documented_in_loan_file": true,
+       "collateral_kind": "us_treasury_bills", "current_market_value": 80},
+      {"type": "loan_sale", "loan_id": "L1", "amount": 100, "documented_in_loan_file": true,
+       "sold_without_recourse": false, "agreement_shares_pro_rata": true},
+      {"type": "lease_sale", "loan_id": "L1", "amount": 100, "documented_in_loan_file": true,
+       "lease_interest_kind": "all_lease_payments", "sold_without_recourse": true,
+       "lease_payments_shared_pro_rata": false},
+      {"type": "pooler_sale", "loan_id": "L1", "amount": 100, "documented_in_loan_file": true,
+       "sold_in_entirety": true, "pooler_certified_by_farmer_mac": false,
+       "subordinated_interest_purchased_for_title_viii": true}
+    ],
+    "excess_from_merger_or_acquisition": true,
+    "merger_or_acquisition_date": "2025-07-01",
+    "extension_or_renewal": false,
+    "advances_in_merger_period": 500,
+    "advances_prior_year": 100,
+    "advances_second_prior_year": 100,
+    "advances_third_prior_year": 100,
+    "violation_identified": true,
+    "violation_identified_date": "2026-06-20",
+    "violation_plan_in_loan_file": false
+  },
+  "not_applicable": {
+    "case_id": "llim-not-applicable-1",
+    "review_date": "2026-06-20",
+    "loan_date": "2026-06-15",
+    "lender_kind": "bank_for_cooperatives",
+    "transaction_kind": "commitment",
+    "borrower_kind": "other"
+  }
+}

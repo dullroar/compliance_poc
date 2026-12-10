@@ -1,0 +1,271 @@
+# Lending and leasing limit of a direct lender association, 12 CFR part 614 subpart J. The facts are records of the institution, so each missing fact goes to a reviewer.
+rules:
+  - match: LLIM-COVERAGE
+    kind: G
+    basis: regulation
+    cite: 12 CFR 614.4353; 12 CFR 614.4350(c); 12 CFR 614.4350(a)
+    requirement: The limit applies to a loan or lease transaction of a direct lender association, except for an excluded borrower.
+    action: Record the kind of lender, of transaction and of borrower, and the compliance of an excluded borrower.
+    who: loan officer
+    refer: The facts that show whether the lending and leasing limit applies are missing.
+  - match: LLIM-LIMIT-BASE
+    kind: V
+    basis: regulation
+    cite: 12 CFR 614.4351(b)
+    requirement: The limit base is calculated as of the month end that precedes the month of the loan.
+    action: Record the loan date and the limit base as of the preceding month end.
+    who: credit analyst
+    refer: The limit base is not shown to have the preceding month end date.
+  - match: LLIM-TOTAL-INCLUSIONS
+    kind: V
+    basis: regulation
+    cite: 12 CFR 614.4358(a)(1)
+    requirement: The total holds each unpaid principal, lease balance, undisbursed commitment and collectible charged-off amount of the borrower.
+    action: Record each loan and lease with its amounts, and correct the total in the file.
+    who: credit analyst
+    refer: The total in the file is not shown to hold each amount of the borrower.
+  - match: LLIM-PURCHASED-INTERESTS
+    kind: V
+    basis: regulation
+    cite: 12 CFR 614.4358(a)(2)
+    requirement: The total holds each purchased interest in a loan to the borrower, with its undisbursed commitment.
+    action: Record each purchased interest and its amounts, and add them to the total.
+    who: credit analyst
+    refer: The total is not shown to hold each purchased interest.
+  - match: LLIM-ATTRIBUTION-LIABILITY
+    kind: G
+    basis: regulation
+    cite: 12 CFR 614.4359(a)(1)(i)
+    requirement: A loan to a related borrower is attributed up to the liability of the borrower on it.
+    action: Record the liability of the borrower on each related loan and the amount of the liability.
+    who: credit analyst
+    refer: The liability of the borrower on loans of related borrowers is not recorded.
+  - match: LLIM-ABUNDANCE-OF-CAUTION
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4359(a)(1)(ii)
+    requirement: An abundance of caution exception needs documentation that the loan supports the credit decision without the guarantee.
+    action: Document the loan evaluation without the guarantee in the loan file, or keep the amount in the total.
+    who: credit analyst
+    refer: A claimed abundance of caution exception is not shown as documented.
+  - match: LLIM-ATTRIBUTION-INTERDEPENDENCE
+    kind: G
+    basis: regulation
+    cite: 12 CFR 614.4359(a)(2)(i); 12 CFR 614.4359(a)(2)(ii)
+    requirement: Loans of a financially interdependent or commingled operation are attributed to the borrower.
+    action: Record the share of gross receipts, the reliance on that income and any commingling.
+    who: credit analyst
+    refer: The facts about financial interdependence with a related borrower are missing.
+  - match: LLIM-ATTRIBUTION-CONTROL
+    kind: G
+    basis: regulation
+    cite: 12 CFR 614.4359(a)(3)(i); 12 CFR 614.4359(a)(3)(ii); 12 CFR 614.4359(a)(3)(ii)(A); 12 CFR 614.4359(a)(3)(ii)(B); 12 CFR 614.4359(a)(3)(ii)(C)
+    requirement: Loans of a related borrower that the borrower controls are attributed to the borrower.
+    action: Record the stock and voting shares, the directors, the management and the controlling influence.
+    who: credit analyst
+    refer: The facts about control of a related borrower are missing.
+  - match: LLIM-RELATED-DESIGNATION
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4359(b)
+    requirement: Each attributed loan is designated as a loan of a related borrower and combined with the loans of the borrower.
+    action: Designate each attributed loan and add its attributed amount to the total.
+    who: loan operations
+    refer: Attributed loans are not shown as designated and combined.
+  - match: LLIM-EXCLUSION-US-GUARANTY
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4358(b); 12 CFR 614.4358(b)(1)
+    requirement: A portion with a full faith and credit United States guaranty can be excluded when the conditions are documented.
+    action: Document the guaranty conditions in the loan file, or keep the amount in the total.
+    who: credit analyst
+    refer: The exclusion of a United States guaranteed amount is not shown as permitted.
+  - match: LLIM-EXCLUSION-SYSTEM-GUARANTY
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4358(b); 12 CFR 614.4358(b)(2)
+    requirement: A portion that another System institution guarantees under a guaranty agreement can be excluded when documented.
+    action: Document the guarantor and the guaranty agreement in the loan file, or keep the amount in the total.
+    who: credit analyst
+    refer: The exclusion of a System guaranteed amount is not shown as permitted.
+  - match: LLIM-EXCLUSION-US-OBLIGATIONS
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4358(b); 12 CFR 614.4358(b)(3)
+    requirement: A portion fully secured by the current market value of United States obligations can be excluded when documented.
+    action: Document the collateral and its current market value, or keep the amount in the total.
+    who: credit analyst
+    refer: The exclusion of an amount secured by United States obligations is not shown as permitted.
+  - match: LLIM-EXCLUSION-LOAN-SALE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4358(b); 12 CFR 614.4358(b)(4)(i); 12 CFR 614.4358(b)(4)(ii)
+    requirement: A loan interest sold without recourse and with pro rata sharing can be excluded when documented.
+    action: Document the recourse and sharing terms of the sale, or keep the amount in the total.
+    who: credit analyst
+    refer: The exclusion of a sold loan interest is not shown as permitted.
+  - match: LLIM-EXCLUSION-LEASE-SALE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4358(b); 12 CFR 614.4358(b)(5)(i)(A); 12 CFR 614.4358(b)(5)(i)(B); 12 CFR 614.4358(b)(5)(ii); 12 CFR 614.4358(b)(5)(iii)
+    requirement: A permitted lease interest sold without recourse and with pro rata payments can be excluded when documented.
+    action: Document the lease interest, recourse and payment sharing, or keep the amount in the total.
+    who: credit analyst
+    refer: The exclusion of a sold lease interest is not shown as permitted.
+  - match: LLIM-EXCLUSION-POOLER-SALE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4358(b); 12 CFR 614.4358(b)(6)
+    requirement: A loan sold entirely to a certified pooler, with the subordinated interest purchase, can be excluded when documented.
+    action: Document the sale, the pooler certification and the interest purchase, or keep the amount in the total.
+    who: credit analyst
+    refer: The exclusion of a loan sold to a pooler is not shown as permitted.
+  - match: LLIM-LIMIT
+    kind: V
+    basis: regulation
+    cite: 12 CFR 614.4353; 12 CFR 614.4360(a); 12 CFR 614.4360(d)
+    requirement: The total of the borrower must not exceed 15 percent of the limit base on the loan date.
+    action: Record each fact that can raise the total, and reduce an amount over the limit.
+    who: compliance reviewer
+    refer: The total of the borrower is not shown to be within the lending limit.
+  - match: LLIM-MERGER-ADVANCE
+    kind: V
+    basis: regulation
+    cite: 12 CFR 614.4360(b)(3); 12 CFR 614.4360(b)(3)(i); 12 CFR 614.4360(b)(3)(ii)
+    requirement: Debt that a merger or acquisition put over the limit can be extended or renewed for a limited period and amount.
+    action: Record the merger date, the transaction type and the advances, and keep them within the permitted limits.
+    who: credit analyst
+    refer: The extension after a merger or acquisition is not shown as permitted.
+  - match: LLIM-VIOLATION-PLAN
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4360(c)
+    requirement: Within 90 days of an identified violation, the loan file holds a written plan with specific actions.
+    action: Record the identification date and put a written plan with specific actions in the loan file.
+    who: compliance reviewer
+    refer: A required written plan for a limit violation is not shown in time.
+fields:
+  - {match: lender_kind, rule: LLIM-COVERAGE, route: refer, label: the kind of lender,
+     why: Record whether the lender is a direct lender association.}
+  - {match: transaction_kind, rule: LLIM-COVERAGE, route: refer, label: the kind of transaction,
+     why: Record the kind of loan or lease transaction.}
+  - {match: borrower_kind, rule: LLIM-COVERAGE, route: refer, label: the kind of borrower,
+     why: Record whether the borrower is a System association or other financing institution.}
+  - {match: borrower_complies_with_system_borrower_criteria, rule: LLIM-COVERAGE, route: refer, label: the compliance of the excluded borrower,
+     why: Record whether the association or institution complies with the criteria for exclusion.}
+  - {match: loan_date, rule: LLIM-*, route: refer, label: the date of the loan,
+     why: Record the date on which the institution makes the loan or lease.}
+  - {match: limit_base_amount, rule: LLIM-LIMIT-BASE, route: refer, label: the lending limit base,
+     why: Record the lending and leasing limit base.}
+  - {match: limit_base_as_of_date, rule: LLIM-*, route: refer, label: the date of the limit base,
+     why: Record the as-of date of the limit base. It must be the preceding month end.}
+  - {match: new_amount, rule: LLIM-TOTAL-INCLUSIONS, route: refer, label: the new amount,
+     why: Record the new amount of this transaction that no list holds.}
+  - {match: total_in_file, rule: LLIM-*, route: refer, label: the total in the loan file,
+     why: Record the total of the borrower that the loan file shows.}
+  - {match: borrower_loans, rule: LLIM-TOTAL-INCLUSIONS, route: refer, label: the loans of the borrower,
+     why: 'Record each loan and lease of the borrower, or that there is none.'}
+  - {match: unpaid_balance, rule: LLIM-*, route: refer, label: the unpaid balance,
+     why: Record the unpaid principal or lease balance of each loan.}
+  - {match: undisbursed_commitment, rule: LLIM-*, route: refer, label: the undisbursed commitment,
+     why: Record the undisbursed commitment of each loan and purchased interest.}
+  - {match: charged_off_uncollected, rule: LLIM-*, route: refer, label: the charged-off amount,
+     why: Record each amount that was charged off and not collected.}
+  - {match: in_total, rule: LLIM-*, route: refer, label: whether the total holds each item,
+     why: Record whether the total in the file holds the amounts of each item.}
+  - {match: purchased_interests, rule: LLIM-PURCHASED-INTERESTS, route: refer, label: the purchased interests,
+     why: 'Record each purchased interest in a loan to the borrower, or that there is none.'}
+  - {match: amount, rule: LLIM-*, route: refer, label: the amount of the interest or claim,
+     why: Record the purchased amount or the guaranteed, secured or sold portion.}
+  - {match: related_borrowers, rule: LLIM-*, route: refer, label: the related borrowers,
+     why: 'Record each related borrower, or that there is none.'}
+  - {match: loans, rule: LLIM-*, route: refer, label: the loans of a related borrower,
+     why: Record the loans of each related borrower.}
+  - {match: borrower_liable, rule: LLIM-ATTRIBUTION-LIABILITY, route: refer, label: the liability on a related loan,
+     why: Record whether the borrower has primary or secondary liability on each related loan.}
+  - {match: liability_amount, rule: LLIM-*, route: refer, label: the amount of the liability,
+     why: Record the amount of the liability of the borrower on the related loan.}
+  - {match: guarantee_analysis_in_file, rule: LLIM-ABUNDANCE-OF-CAUTION, route: refer, label: the analysis without the guarantee,
+     why: Record whether the loan file evaluates the loan without the guarantee.}
+  - {match: loan_supports_decision_without_guarantee, rule: LLIM-ABUNDANCE-OF-CAUTION, route: refer, label: the result without the guarantee,
+     why: Record whether the loan supports the credit decision without the guarantee.}
+  - {match: gross_receipts_percent_supplied_by_borrower, rule: LLIM-ATTRIBUTION-INTERDEPENDENCE, route: refer, label: the share of gross receipts,
+     why: Record the share of annual gross receipts that the borrower must supply to the related borrower.}
+  - {match: debt_service_depends_on_borrower_income, rule: LLIM-ATTRIBUTION-INTERDEPENDENCE, route: refer, label: the reliance on that income,
+     why: Record whether the related borrower cannot meet debt service without income from the borrower.}
+  - {match: assets_or_operations_commingled, rule: LLIM-ATTRIBUTION-INTERDEPENDENCE, route: refer, label: the commingling of operations,
+     why: Record whether assets or operations of the two borrowers are commingled.}
+  - {match: borrower_stock_percent, rule: LLIM-ATTRIBUTION-CONTROL, route: refer, label: the share of stock,
+     why: 'Record the stock that the borrower owns, directly or through other persons.'}
+  - {match: borrower_voting_stock_percent, rule: LLIM-ATTRIBUTION-CONTROL, route: refer, label: the share of voting stock,
+     why: Record the voting stock that the borrower owns or can vote.}
+  - {match: common_directorate, rule: LLIM-ATTRIBUTION-CONTROL, route: refer, label: the common directorate,
+     why: Record whether the borrower and the related borrower have a common directorate.}
+  - {match: common_management, rule: LLIM-ATTRIBUTION-CONTROL, route: refer, label: the common management,
+     why: Record whether the borrower and the related borrower have common management.}
+  - {match: borrower_controls_director_election, rule: LLIM-ATTRIBUTION-CONTROL, route: refer, label: the control of director elections,
+     why: Record whether the borrower controls the election of a majority of directors.}
+  - {match: borrower_has_controlling_influence, rule: LLIM-ATTRIBUTION-CONTROL, route: refer, label: the controlling influence,
+     why: Record whether the borrower has a controlling influence over management.}
+  - {match: designated_related, rule: LLIM-RELATED-DESIGNATION, route: refer, label: the related loan designation,
+     why: Record whether each attributed loan is designated as a loan of a related borrower.}
+  - {match: exclusion_claims, rule: LLIM-LIMIT, route: refer, label: the exclusion claims,
+     why: Record each exclusion claim and its conditions.}
+  - {match: loan_id, rule: LLIM-EXCLUSION-*, route: refer, label: the loan of the claim,
+     why: Record the loan or purchased interest that holds each claimed portion.}
+  - {match: documented_in_loan_file, rule: LLIM-EXCLUSION-*, route: refer, label: the claim documentation,
+     why: Record whether the loan file documents the exclusion.}
+  - {match: full_faith_and_credit_us_agency_guaranty, rule: LLIM-EXCLUSION-US-GUARANTY, route: refer, label: the kind of guaranty,
+     why: Record whether it is a full faith and credit performance guaranty of a United States agency.}
+  - {match: evidence_guaranty_unenforceable, rule: LLIM-EXCLUSION-US-GUARANTY, route: refer, label: the enforceability of the guaranty,
+     why: Record whether evidence suggests that the guaranty is unenforceable.}
+  - {match: can_demonstrate_guaranty_compliance, rule: LLIM-EXCLUSION-US-GUARANTY, route: refer, label: the compliance with guaranty terms,
+     why: Record whether the institution can show compliance with the guaranty terms.}
+  - {match: guarantor_is_system_institution, rule: LLIM-EXCLUSION-SYSTEM-GUARANTY, route: refer, label: the guarantor,
+     why: Record whether the guarantor is a Farm Credit System institution.}
+  - {match: agreement_under_614_4345, rule: LLIM-EXCLUSION-SYSTEM-GUARANTY, route: refer, label: the guaranty agreement,
+     why: Record whether the guaranty is under a guaranty agreement of the regulation.}
+  - {match: reviewing_institution_is_guarantor, rule: LLIM-EXCLUSION-SYSTEM-GUARANTY, route: refer, label: whether the reviewer is guarantor,
+     why: Record whether the reviewing institution gives the guaranty.}
+  - {match: collateral_kind, rule: LLIM-EXCLUSION-US-OBLIGATIONS, route: refer, label: the kind of collateral,
+     why: Record the kind of United States obligation that secures the amount.}
+  - {match: current_market_value, rule: LLIM-EXCLUSION-US-OBLIGATIONS, route: refer, label: the current market value,
+     why: Record the current market value of the obligations.}
+  - {match: sold_without_recourse, rule: LLIM-EXCLUSION-*, route: refer, label: the recourse term,
+     why: Record whether the interest is sold without recourse.}
+  - {match: agreement_shares_pro_rata, rule: LLIM-EXCLUSION-LOAN-SALE, route: refer, label: the sharing terms of the sale,
+     why: Record whether the sale agreement shares payments and risk of loss pro rata.}
+  - {match: lease_interest_kind, rule: LLIM-EXCLUSION-LEASE-SALE, route: refer, label: the kind of lease interest,
+     why: Record the kind of interest in the lease that is sold.}
+  - {match: lease_payments_shared_pro_rata, rule: LLIM-EXCLUSION-LEASE-SALE, route: refer, label: the lease payment sharing,
+     why: Record whether lease payments are shared pro rata.}
+  - {match: sold_in_entirety, rule: LLIM-EXCLUSION-POOLER-SALE, route: refer, label: the extent of the sale,
+     why: Record whether the loan is sold in its entirety.}
+  - {match: pooler_certified_by_farmer_mac, rule: LLIM-EXCLUSION-POOLER-SALE, route: refer, label: the pooler certification,
+     why: Record whether the Federal Agricultural Mortgage Corporation certified the pooler.}
+  - {match: subordinated_interest_purchased_for_title_viii, rule: LLIM-EXCLUSION-POOLER-SALE, route: refer, label: the subordinated interest purchase,
+     why: Record whether the subordinated interest is purchased to satisfy title VIII of the Act.}
+  - {match: excess_from_merger_or_acquisition, rule: LLIM-MERGER-ADVANCE, route: refer, label: the cause of the excess,
+     why: Record whether a merger or acquisition consolidated debt and caused the excess.}
+  - {match: merger_or_acquisition_date, rule: LLIM-MERGER-ADVANCE, route: refer, label: the merger or acquisition date,
+     why: Record the date of the merger or acquisition.}
+  - {match: extension_or_renewal, rule: LLIM-MERGER-ADVANCE, route: refer, label: the transaction type,
+     why: Record whether the transaction is an extension or renewal.}
+  - {match: advances_in_merger_period, rule: LLIM-MERGER-ADVANCE, route: refer, label: the advances in the period,
+     why: 'Record all advances and readvances in the period, with this one.'}
+  - {match: advances_prior_year, rule: LLIM-MERGER-ADVANCE, route: refer, label: the advances of the prior year,
+     why: Record the advances of the prior calendar year.}
+  - {match: advances_second_prior_year, rule: LLIM-MERGER-ADVANCE, route: refer, label: the advances two years ago,
+     why: Record the advances of the second prior calendar year.}
+  - {match: advances_third_prior_year, rule: LLIM-MERGER-ADVANCE, route: refer, label: the advances three years ago,
+     why: Record the advances of the third prior calendar year.}
+  - {match: violation_identified, rule: LLIM-VIOLATION-PLAN, route: refer, label: the violation identification,
+     why: Record whether a violation of the limit was identified.}
+  - {match: violation_identified_date, rule: LLIM-VIOLATION-PLAN, route: refer, label: the date of identification,
+     why: Record the date on which the violation was identified.}
+  - {match: violation_plan_in_loan_file, rule: LLIM-VIOLATION-PLAN, route: refer, label: the plan in the loan file,
+     why: Record whether the loan file holds a written plan.}
+  - {match: violation_plan_date, rule: LLIM-VIOLATION-PLAN, route: refer, label: the date of the plan,
+     why: Record the date of the written plan.}
+  - {match: violation_plan_has_specific_actions, rule: LLIM-VIOLATION-PLAN, route: refer, label: the actions of the plan,
+     why: Record whether the plan gives specific actions to bring the total within the limit.}
