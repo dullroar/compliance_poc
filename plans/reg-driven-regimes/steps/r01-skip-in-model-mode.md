@@ -17,6 +17,8 @@ touches:
   - tests/test_anthropic_live_accounting.py
   - tests/test_openai_live_parity_accounting.py
   - tests/test_floor_bar.py
+  - tests/test_a2a.py
+  - agents.yaml
 lane: none
 gate: python3 -m unittest tests.test_not_applicable_skip tests.test_all_regimes_batch && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R8]
@@ -44,7 +46,7 @@ Step `c06-skip-not-applicable` built the skip for `tool_mode: seeded` only (`ski
 
 ## Do not change
 
-- `agents.yaml`: do not set `tool_mode`.
+- `agents.yaml`: do not set `tool_mode`. Change only the comment that says the skip works in `tool_mode: seeded` only.
 - A spending limit, a byte bound, a request limit, a reservation or a price.
 - A protected check (see `goal.md`).
 
@@ -55,6 +57,15 @@ Step `c06-skip-not-applicable` built the skip for `tool_mode: seeded` only (`ski
 ## Record
 
 The driver records the evidence when the gate passes.
+
+## Orchestrator decisions (2026-12-10, after attempt 2)
+
+1. `tests/test_not_applicable_skip.py` is not a protected check. The protected checks are only the files that `goal.md` names. The words "do not weaken a test" in step 3 apply to tests that agree with R8. The test `test_the_tool_mode_model_calls_the_model` asserts the opposite of R8, so replace it. Keep its name out. Keep the new test `test_in_the_tool_mode_model_code_answers_with_no_backend_request`. If no other test shows that model mode still calls the model for a regime that applies, add one.
+2. `tests/test_a2a.py` is now in `touches`. For the role `hpml` on the sample loan, expect an empty `raw_text` and the narrative source `deterministic_not_applicable`. Do not change the expectations of the other roles.
+3. `agents.yaml` is now in `touches`, for its comment only. Correct the comment that says the skip works in `tool_mode: seeded` only.
+4. `README.md`: step `e04-documents` corrects it. Do not change it here.
+5. `benchmarks/floor_bar.py` counts a code-written result as a failure. Do not change it in this step. The owner decides the bar.
+6. Rerun the full gate before you finish.
 
 ## Resume notes
 
