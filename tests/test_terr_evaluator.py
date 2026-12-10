@@ -1,13 +1,18 @@
 """The chartered territory evaluator against specs/regimes/terr.md. A test states the facts and the expected outcome."""
+import json
 import unittest
+from pathlib import Path
 
 from compliance_common.pack import EvaluatorValidationError
+from compliance_common.templates import examiner
+from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.terr import evaluate_terr, validate_terr_decision_record, validate_terr_rule_pack
 from compliance_mcp.terr.adapter import tool_arguments, unavailable
 from compliance_mcp.terr.server import server as terr_server
 from evaluator_contract import contract_tests, outcomes
 
-SAT, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "regimes" / "terr.json"
+SAT, FAIL, UNKNOWN, NA ="satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
 APPLIES = "applies"
 DROP = object()  # A change with this value removes the fact.
 
@@ -49,6 +54,53 @@ Contract = contract_tests("terr", evaluate_terr, validate_terr_rule_pack, valida
                           case, ["wholly within its chartered territory regardless of the residence",
                                  "provided notice is given", "significant shift in loan volume",
                                  "shall be monitored"])
+
+
+class FixtureTests(unittest.TestCase):
+    """The sample cases of the agent (tests/fixtures/regimes/terr.json)."""
+
+    def setUp(self):
+        self.cases = json.loads(FIXTURE.read_text(encoding="utf-8"))
+
+    def test_the_failing_case_is_not_compliant_and_each_out_of_territory_duty_fails(self):
+        record = evaluate_terr(self.cases["fails"])
+        validate_terr_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        found = outcomes(record)
+        failed = sorted(rule_id for rule_id, outcome in found.items() if outcome == FAIL)
+        self.assertEqual(failed, sorted(rule_id for rule_id in found if rule_id.startswith("TERR-OUTSIDE-")))
+        self.assertEqual(len(failed), 5)
+        # The operations are wholly outside the territory, so the two rules for partly outside operations cannot fail.
+        self.assertEqual((found["TERR-PARTIAL-NOTICE"], found["TERR-PARTIAL-CONCURRENCE"]), (NA, NA))
+
+    def test_the_loan_of_another_lender_is_not_applicable(self):
+        record = evaluate_terr(self.cases["not_applicable"])
+        validate_terr_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+
+    def test_the_records_render_within_the_paragraph_limits(self):
+        for facts in self.cases.values():
+            examiner.render(evaluate_terr(facts), "terr")  # strict: raises if a paragraph cannot fit
+
+
+class CatalogTests(unittest.TestCase):
+    def test_each_rule_and_each_missing_fact_has_its_words(self):
+        bare = {"review_date": "2026-06-20"}
+        unrecorded = [{"id": "I1"}]
+        cases = [bare, case(headquarters_location=DROP), case(similar_credit_institutions=unrecorded),
+                 case(headquarters_location="outside", similar_credit_institutions=unrecorded),
+                 case(operations_location="wholly_outside"),
+                 case(similar_credit_institutions=DROP, loan_date=DROP)]
+        fields, rules = set(), set()
+        for facts in cases:
+            record = evaluate_terr(facts)
+            fields.update(missing(record))
+            rules.update(outcomes(record))
+            examiner.render(record, "terr")
+        self.assertEqual(len(rules), 9)
+        self.assertEqual(len(fields), 14)
+        self.assertEqual(sorted(name for name in fields if resolve_field("terr", name).generic), [])
+        self.assertEqual(sorted(rule_id for rule_id in rules if resolve_rule(rule_id).generic), [])
 
 
 class RuleTest(unittest.TestCase):
