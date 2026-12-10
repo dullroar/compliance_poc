@@ -52,6 +52,7 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 - Date: 2026-12-09.
 - Command: `python3 scripts/trace_spec.py atr --no-catalog && python3 -m unittest tests.test_atr_evaluator` (with `PYTHONPATH=tests`).
 - Result: exit 0. 25 requirements traced. 37 tests OK.
+- Extra check, not part of the gate: `python3 -m unittest discover -s tests` ran 944 tests: 6 failures, 20 errors, 8 skipped. The failure lines that were read point to the registered regime `atr`, which has no template catalog, prompt or `agents.yaml` entry yet. Steps `d-atr-agent` and `d90-register` add them.
 
 ## Resume notes
 
