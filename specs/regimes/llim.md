@@ -1,0 +1,453 @@
+---
+gist: "Read me when: you change the LLIM evaluator, its tests, its response templates or its prompt."
+regime: llim
+prefix: LLIM
+title: Lending and leasing limit of a direct lender association
+revision: 1
+---
+
+# Lending and leasing limit of a direct lender association - regime specification
+
+## Scope
+
+The evaluator reviews one loan file at origination: one loan or lease transaction of a direct lender association, the loans of the borrower and of related borrowers, and the records in the file. It decides:
+
+- whether the lending and leasing limit applies to the transaction;
+- whether the limit base has the correct date;
+- which amounts are in the total of the borrower, including the loans of related borrowers;
+- whether each amount that the file leaves out of the total is permitted;
+- whether the total is within the limit;
+- whether a required plan for a violation is in the file.
+
+The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance. The case gives the lending and leasing limit base and its as-of date as facts.
+
+The pinned sources are 12 CFR 614.4350, 614.4351, 614.4353, 614.4358, 614.4359 and 614.4360 in `compliance_mcp/llim/pack/sources/`.
+
+The loan origination specification has this regime under AR-15 and DL-34. It is not a source.
+
+Terms and order of the rules:
+
+- A loan includes a lease and a commitment. The date of the loan is the date on which the institution makes the loan or lease.
+- The limit is 15 percent of the lending and leasing limit base.
+- The total is the sum of the new amount and each other amount of LLIM-TOTAL-INCLUSIONS, LLIM-PURCHASED-INTERESTS and the attribution rules, minus each amount that an exclusion rule permits. One amount is counted one time.
+- When LLIM-COVERAGE is `does_not_apply`, the evaluator gives no other rule. When it is `unable_to_determine`, the evaluator gives all other rules that the facts reach.
+- The evaluator gives each rule one time for a case. With more than one related borrower, loan or claimed amount, an attribution rule is `applies` when one applies. If none applies, it is `unable_to_determine` when one is not known. A duty rule or an exclusion rule is `not_satisfied` when one fails. If none fails, it is `unable_to_determine` when one is not known.
+- The three attribution rules are `does_not_apply` when the case records that there is no related borrower. They are `unable_to_determine` when the case does not record if there is one.
+- An exclusion rule is `does_not_apply` when the case does not record a claim of that exclusion. Then nothing is subtracted.
+
+## Out of scope
+
+- The calculation of the lending and leasing limit base from the general ledger. The case gives the base as a fact.
+- The limits of a bank.
+- Compliance after the date of the loan, and the treatment of a violating loan. Funds pricing, loan servicing and the general ledger are always out of scope.
+- A stricter limit of the institution. The pack has no policy source.
+- The issue file `specs/regimes/issues/llim.md` lists the other duties that this specification leaves out.
+
+## Requirements
+
+### LLIM-COVERAGE
+
+Does the lending and leasing limit apply to the transaction? The rule reads the kind of lender, the kind of transaction and the kind of borrower.
+
+The purpose of the loan does not remove it from the regime. An agricultural or business loan is covered.
+
+- `applies`: the lender is a direct lender association, and the transaction is a commitment to lend or lease, an advance of new funds, a substitution of a borrower, an addition of the liability of a person, or a purchase of a loan or interest. The borrower is not an excluded borrower.
+- `does_not_apply`: the case records that the lender is not a direct lender association, that the transaction is none of these, or that the borrower is a Farm Credit System association or other financing institution that complies with the criteria of section 1.7(b) of the Act and subpart P.
+- `unable_to_determine`: the kind of lender or of transaction is not recorded, or the borrower is such an association or institution and its compliance with the criteria is not recorded. No recorded fact removes the transaction.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4353-2026-12-07
+    cite: "12 CFR 614.4353"
+    quote: "No direct lender association may make a loan to a borrower if the consolidated amount of all loans outstanding and undisbursed commitments to that borrower exceed 15 percent of the association's lending and leasing limit base."
+  - source: ecfr-12-cfr-614-4350-2026-12-07
+    cite: "12 CFR 614.4350(c)"
+    quote: "An institution “makes a loan or lease” when it enters into a commitment to lend or lease, advances new funds, substitutes a different borrower or lessee for a borrower or lessee who is released, or where any other person's liability is added to the outstanding loan, lease or commitment."
+  - source: ecfr-12-cfr-614-4350-2026-12-07
+    cite: "12 CFR 614.4350(a)"
+    quote: "Excluded are a Farm Credit System association or other financing institution that comply with the criteria in section 1.7(b) of the Act and the regulations in subpart P of this part."
+outcomes: [applies, does_not_apply, unable_to_determine]
+los: [AR-15, DL-34]
+```
+
+### LLIM-LIMIT-BASE
+
+Does the limit use the base of the correct date? The rule reads the amount of the base, its as-of date and the date of the loan.
+
+- `satisfied`: the as-of date of the base is the last day of the month before the month of the date of the loan.
+- `not_satisfied`: the as-of date is a different date.
+- `unable_to_determine`: the base, its as-of date or the date of the loan is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4351-2026-12-07
+    cite: "12 CFR 614.4351(b)"
+    quote: "The lending limit base will be calculated on a monthly basis as of the preceding month end."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### LLIM-TOTAL-INCLUSIONS
+
+Does the total in the file hold all principal, balances and undisbursed commitments of the borrower? The rule reads the list of the loans and leases of the borrower and the total in the file. A loan that was charged off and not collected stays in the total, unless it is not legally collectible.
+
+- `satisfied`: the total in the file holds each recorded unpaid principal, lease balance, undisbursed commitment and collectible charged-off amount of the borrower, and the new amount.
+- `not_satisfied`: one of these amounts is not in the total, and no exclusion rule permits that.
+- `unable_to_determine`: the list of loans, one of its amounts or the total in the file is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(a)(1)"
+    quote: "The total unpaid principal of all loans and lease balances outstanding and the total amount of undisbursed commitments except as excluded by paragraph (b) of this section. This amount shall include loans that have been charged off on the books of the institution in whole or in part but have not been collected, except to the extent that such amounts are not legally collectible;"
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### LLIM-PURCHASED-INTERESTS
+
+Does the total hold each purchased interest in a loan to the borrower? The rule reads the purchased interests, with their amounts and undisbursed commitments.
+
+- `does_not_apply`: the case records that the institution holds and buys no purchased interest in a loan to the borrower.
+- `satisfied`: the total holds each purchased amount and its undisbursed commitment.
+- `not_satisfied`: one of these amounts is not in the total, and no exclusion rule permits that.
+- `unable_to_determine`: the case does not record if there are purchased interests, or an amount of one is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(a)(2)"
+    quote: "Purchased interests in loans, including participation interests, to the extent of the amount of the purchased interest, including any undisbursed commitment;"
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### LLIM-ATTRIBUTION-LIABILITY
+
+Are loans to a related borrower attributed because the borrower is liable on them? The rule reads the primary or secondary liability of the borrower, the amount of the liability and the abundance of caution exception.
+
+The amount that this rule attributes is not more than the amount of the liability. When another attribution rule also applies to the same loan, the full loan is attributed one time.
+
+- `applies`: the borrower has primary or secondary liability on a loan to a related borrower, and LLIM-ABUNDANCE-OF-CAUTION is not `satisfied` for that liability.
+- `does_not_apply`: the borrower has no such liability, or LLIM-ABUNDANCE-OF-CAUTION is `satisfied` for each liability.
+- `unable_to_determine`: the liability of the borrower is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(a)(1)(i)"
+    quote: "The borrower has primary or secondary liability on a loan made to the related borrower. The amount of such loan attributable to the borrower is limited to the amount of the borrower's liability."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### LLIM-ABUNDANCE-OF-CAUTION
+
+Is a claimed abundance of caution exception documented? The rule reads the claim for a guarantee of the borrower and the analysis in the loan file.
+
+- `does_not_apply`: the case does not record a claim of the exception.
+- `satisfied`: the loan file documents that the loan, under the underwriting standards and without the guarantee, supports the credit decision under the same basic terms and conditions.
+- `not_satisfied`: the case records that the file has no such documentation, or that the loan does not support the decision without the guarantee.
+- `unable_to_determine`: a claim is recorded, and the documentation is not recorded.
+
+An exception that is not `satisfied` does not remove the amount from the total.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(a)(1)(ii)"
+    quote: "To qualify for the abundance of caution exception to the requirements of this subpart, the institution must document in the loan file that the loan, when evaluated under the loan underwriting standards adopted pursuant to § 614.4150 of this part without considering the guarantee, would support the credit decision under the same basic terms and conditions."
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### LLIM-ATTRIBUTION-INTERDEPENDENCE
+
+Are loans to a related borrower attributed because the operations are financially interdependent? The rule reads the share of the gross receipts of the related borrower that the borrower is obligated to supply, the reliance on that income, and the commingling of assets or operations.
+
+- `applies`: the borrower is obligated to supply 50 percent or more of the annual gross receipts, and the debt service of the related borrower cannot be met without that income. Or the assets or operations are commingled.
+- `does_not_apply`: the case records that neither condition exists.
+- `unable_to_determine`: a fact of one condition is not recorded, and the other condition does not apply the rule.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(a)(2)(i)"
+    quote: "The borrower shall be considered the primary source of repayment on the loan to the related borrower if the borrower is obligated to supply 50 percent or more of the related borrower's annual gross receipts, and reliance on the income from one another is such that, regardless of the solvency and liquidity of the borrower's operations, the debt service obligation of the related borrower could not be met if income flow from the borrower is interrupted or terminated."
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(a)(2)(ii)"
+    quote: "The assets or operations of the borrower and related borrower are considered to be commingled if they cannot be separated without materially impacting the economic survival of the individual operations and their ability to repay their loans."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### LLIM-ATTRIBUTION-CONTROL
+
+Are loans to a related borrower attributed because the borrower controls the related borrower? The rule reads the shares of stock and of voting stock, directly or through other persons, and the facts of common directors, common management, election of directors and controlling influence.
+
+- `applies`: the borrower owns 50 percent or more of the stock. Or the borrower owns or can vote 25 percent or more of the voting stock, and one of these exists: a common directorate or management, control of the election of a majority of directors, or a controlling influence over management.
+- `does_not_apply`: the case records that neither condition exists.
+- `unable_to_determine`: a share or a fact that can change the result is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(a)(3)(i)"
+    quote: "The borrower, directly or acting through one or more other persons, owns 50 percent or more of the stock of the related borrower; or"
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(a)(3)(ii)"
+    quote: "The borrower, directly or acting through one or more other persons, owns or has the power to vote 25 percent or more of the voting stock of a related borrower, and meets at least one of the following three conditions:"
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(a)(3)(ii)(A)"
+    quote: "A common directorate is deemed to exist when a majority of the directors, trustees, or other persons performing similar functions of one borrower also serves the other borrower in a like capacity. A common management is deemed to exist if any employee of the borrower holds the position of chief executive officer, chief operating officer, chief financial officer, or an equivalent position in the related borrower's organization."
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(a)(3)(ii)(B)"
+    quote: "The borrower controls in any manner the election of a majority of directors of a related borrower."
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(a)(3)(ii)(C)"
+    quote: "The borrower exercises or has the power to exercise a controlling influence over management of a related borrower's operations through the provisions of management placement or marketing agreements, or providing services such as insurance carrier or bookkeeping."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### LLIM-RELATED-DESIGNATION
+
+Are the attributed loans designated and combined with the loans of the borrower? The rule reads the designation of each attributed loan and the total in the file.
+
+- `does_not_apply`: the three attribution rules are `does_not_apply`.
+- `satisfied`: each attributed loan is designated as a loan of a related borrower, and its attributed amount is in the total.
+- `not_satisfied`: one attribution rule is `applies`, and an attributed loan is not designated or is not in the total.
+- `unable_to_determine`: no failure is recorded, and an attribution rule is `unable_to_determine`, or the designation or the attributed amount is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(b)"
+    quote: "Each institution shall make provisions for appropriately designating loans to a related borrower that are combined with the borrower's loan and attributed to the borrower to ensure that loans to the borrower are within the lending and leasing limits."
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### LLIM-EXCLUSION-US-GUARANTY
+
+Is an amount with a United States government guaranty correctly left out of the total? The rule reads the claim, the full faith and credit of the guaranty, evidence that it became unenforceable, compliance with its terms and the documentation in the loan file.
+
+- `satisfied`: the guaranty is a full faith and credit performance guaranty of a United States agency, no evidence shows that it is unenforceable, the institution can show compliance with its terms, and the loan file documents these facts.
+- `not_satisfied`: one of these conditions is recorded as not met.
+- `unable_to_determine`: one of these conditions is not recorded, and none is recorded as not met.
+
+Only the guaranteed portion of a `satisfied` claim is subtracted.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)"
+    quote: "The following loans when adequately documented in the loan file, may be excluded from loans to a borrower subject to the lending and leasing limit:"
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)(1)"
+    quote: "Any loan or portion of a loan that carries a full faith and credit performance guaranty or surety of any department, agency, bureau, board, commission, or establishment of the United States government, provided there is no evidence to suggest that the guaranty has become unenforceable and the institution can demonstrate that it is in compliance with the terms and conditions of the guaranty."
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### LLIM-EXCLUSION-SYSTEM-GUARANTY
+
+Is an amount with a Farm Credit System guaranty correctly left out of the total? The rule reads the claim, the guarantor, the guaranty agreement, the institution that reviews and the documentation in the loan file.
+
+- `satisfied`: a Farm Credit System institution guarantees the amount under a guaranty agreement of 12 CFR 614.4345, the reviewing institution is not the guarantor, and the loan file documents these facts.
+- `not_satisfied`: one of these conditions is recorded as not met.
+- `unable_to_determine`: one of these conditions is not recorded, and none is recorded as not met.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)"
+    quote: "The following loans when adequately documented in the loan file, may be excluded from loans to a borrower subject to the lending and leasing limit:"
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)(2)"
+    quote: "Any loan or portion of a loan guaranteed by a Farm Credit System institution, pursuant to the provisions of § 614.4345 on guaranty agreements. This exclusion does not apply to the institution providing the guaranty."
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### LLIM-EXCLUSION-US-OBLIGATIONS
+
+Is an amount secured by United States obligations correctly left out of the total? The rule reads the claim, the kind of collateral, its current market value, the loan balance and the documentation in the loan file.
+
+- `satisfied`: the amount is secured by bonds, notes, certificates of indebtedness or Treasury bills of the United States, or other obligations that the government guarantees as to principal and interest. Their current market value is not less than the amount, and the loan file documents these facts.
+- `not_satisfied`: one of these conditions is recorded as not met.
+- `unable_to_determine`: one of these conditions is not recorded, and none is recorded as not met.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)"
+    quote: "The following loans when adequately documented in the loan file, may be excluded from loans to a borrower subject to the lending and leasing limit:"
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)(3)"
+    quote: "Any loan or portion of a loan that is secured by bonds, notes, certificates of indebtedness, or Treasury bills of the United States or by other obligations guaranteed as to principal and interest by the United States government, provided the loans are fully secured by the current market value of such obligations."
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### LLIM-EXCLUSION-LOAN-SALE
+
+Is a sold interest in a loan correctly left out of the total? The rule reads the claim, the recourse term, the sharing terms of the sale agreement and the documentation in the loan file.
+
+- `satisfied`: the interest is sold without recourse, the agreement shares all payments of principal, collection expenses, collateral proceeds and risk of loss pro rata (this can start at default or a similar event), and the loan file documents these facts.
+- `not_satisfied`: one of these conditions is recorded as not met.
+- `unable_to_determine`: one of these conditions is not recorded, and none is recorded as not met.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)"
+    quote: "The following loans when adequately documented in the loan file, may be excluded from loans to a borrower subject to the lending and leasing limit:"
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)(4)(i)"
+    quote: "The interest must be sold without recourse; and"
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)(4)(ii)"
+    quote: "The agreement under which the interest is sold must provide for the sharing of all payments of principal, collection expenses, collateral proceeds, and risk of loss on a pro rata basis according to the percentage interest in the principal amount of the loan."
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### LLIM-EXCLUSION-LEASE-SALE
+
+Is a sold interest in a lease correctly left out of the total? The rule reads the claim, the kind of interest, the recourse term, the sharing of lease payments and the documentation in the loan file.
+
+- `satisfied`: the interest is an undivided interest in all lease payments or in the residual value of all leased property, or a fractional undivided interest in the total transaction. It is sold without recourse, lease payments are shared pro rata, and the loan file documents these facts.
+- `not_satisfied`: one of these conditions is recorded as not met.
+- `unable_to_determine`: one of these conditions is not recorded, and none is recorded as not met.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)"
+    quote: "The following loans when adequately documented in the loan file, may be excluded from loans to a borrower subject to the lending and leasing limit:"
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)(5)(i)(A)"
+    quote: "An undivided interest in all the lease payments or the residual value of all the leased property; or"
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)(5)(i)(B)"
+    quote: "A fractional undivided interest in the total lease transaction;"
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)(5)(ii)"
+    quote: "The interest must be sold without recourse; and"
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)(5)(iii)"
+    quote: "Sharing of all lease payments must be on a pro rata basis according to the percentage interest in the lease payments."
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### LLIM-EXCLUSION-POOLER-SALE
+
+Is a loan that was sold to a Farmer Mac pooler correctly left out of the total? The rule reads the claim, the extent of the sale, the certification of the pooler, the purchase of the subordinated interest and the documentation in the loan file.
+
+- `satisfied`: the loan is sold in its entirety to a certified pooler, an interest in a pool of subordinated participation interests is purchased to satisfy title VIII of the Act, and the loan file documents these facts.
+- `not_satisfied`: one of these conditions is recorded as not met.
+- `unable_to_determine`: one of these conditions is not recorded, and none is recorded as not met.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)"
+    quote: "The following loans when adequately documented in the loan file, may be excluded from loans to a borrower subject to the lending and leasing limit:"
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(b)(6)"
+    quote: "Loans sold in their entirety to a pooler certified by the Federal Agricultural Mortgage Corporation, if an interest in a pool of subordinated participation interests is purchased to satisfy the requirements of title VIII of the Act."
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### LLIM-LIMIT
+
+Is the total of the borrower within the limit on the date of the loan? The rule reads the total of this specification, the base and the results of the other rules. A total equal to the limit is within it.
+
+The evaluator computes the total from the recorded amounts. It does not use the total in the file.
+
+- `satisfied`: LLIM-LIMIT-BASE is `satisfied`, all facts that can raise the total are recorded, and the total is not more than 15 percent of the base.
+- `not_satisfied`: LLIM-LIMIT-BASE is `satisfied`, and the recorded amounts alone, minus each exclusion that is `satisfied` or `unable_to_determine`, are more than 15 percent of the base. LLIM-MERGER-ADVANCE is not `satisfied`.
+- `review_required`: the total is more than the limit, and LLIM-MERGER-ADVANCE is `satisfied`.
+- `unable_to_determine`: LLIM-LIMIT-BASE is not `satisfied`, or a fact that is not recorded can change the result.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4353-2026-12-07
+    cite: "12 CFR 614.4353"
+    quote: "No direct lender association may make a loan to a borrower if the consolidated amount of all loans outstanding and undisbursed commitments to that borrower exceed 15 percent of the association's lending and leasing limit base."
+  - source: ecfr-12-cfr-614-4360-2026-12-07
+    cite: "12 CFR 614.4360(a)"
+    quote: "Each loan, except loans that are grandfathered under the provisions of § 614.4361, shall be in compliance with the lending and leasing limit on the date the loan is made, and at all times thereafter."
+  - source: ecfr-12-cfr-614-4360-2026-12-07
+    cite: "12 CFR 614.4360(d)"
+    quote: "must comply with the lending and leasing limit on the date the lease is made, and at all times after that."
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
+los: [AR-15, DL-34]
+```
+
+### LLIM-MERGER-ADVANCE
+
+Is an extension or renewal of debt that a merger or acquisition put over the limit within the permitted period and amount? The rule reads the cause of the excess, the date of the merger or acquisition, the date of the transaction, the advances of the 3 prior calendar years and the advances in the period.
+
+The permitted amount is the greater of 110 percent of the advances in the prior calendar year and 110 percent of the average advances of the past 3 calendar years.
+
+- `does_not_apply`: the case records no consolidation of debt of two or more borrowers by a merger or acquisition.
+- `satisfied`: the transaction is an extension or renewal, its date is not more than 1 year after the merger or acquisition, and the advances in the period, with this one, are not more than the permitted amount.
+- `not_satisfied`: the transaction is not an extension or renewal, the date is later, or the advances are more than the permitted amount.
+- `unable_to_determine`: the cause, a date or an amount that the rule needs is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4360-2026-12-07
+    cite: "12 CFR 614.4360(b)(3)"
+    quote: "A loan that exceeds the lending and leasing limit as a result of the consolidation of the debt of two or more borrowers as a consequence of a merger or the acquisition of one borrower's operations by another borrower. Such a loan may be extended or renewed, for a period not to exceed 1 year from the date of such merger or acquisition, during which period the institution may advance and/or readvance funds not to exceed the greater of:"
+  - source: ecfr-12-cfr-614-4360-2026-12-07
+    cite: "12 CFR 614.4360(b)(3)(i)"
+    quote: "110 percent of the advances to the borrower in the prior calendar year; or"
+  - source: ecfr-12-cfr-614-4360-2026-12-07
+    cite: "12 CFR 614.4360(b)(3)(ii)"
+    quote: "110 percent of the average of the advances to the borrower in the past 3 calendar years."
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### LLIM-VIOLATION-PLAN
+
+Is the written plan for an identified violation in the loan file in time? The rule reads the date on which the violation was identified, the date and content of the plan, its place in the loan file, the review date and the result of LLIM-LIMIT.
+
+- `does_not_apply`: no violation is recorded and LLIM-LIMIT is `satisfied`, or LLIM-MERGER-ADVANCE is `satisfied`.
+- `satisfied`: the loan file holds a written plan with specific actions to bring the total within the limit, dated not more than 90 days after the identification.
+- `not_satisfied`: the 90 days ended before the review date with no such plan in the file, or the plan is dated after the 90 days.
+- `unable_to_determine`: the identification date, a date of the plan or its content is not recorded, or the 90 days did not end and there is no plan. Also when no violation is recorded and LLIM-LIMIT is not `satisfied`.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4360-2026-12-07
+    cite: "12 CFR 614.4360(c)"
+    quote: "For all lending and leasing limit violations except those exempted under § 614.4360(b)(3), within 90 days of the identification of the violation, the institution must develop a written plan prescribing the specific actions that will be taken by the institution to bring the total amount of loans and commitments outstanding or attributed to that borrower within the new lending and leasing limit, and must document the plan in the loan file."
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
