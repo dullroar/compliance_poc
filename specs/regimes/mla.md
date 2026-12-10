@@ -1,0 +1,548 @@
+---
+gist: "Read me when: you change the MLA evaluator, its tests, its response templates or its prompt."
+regime: mla
+prefix: MLA
+title: Military Lending Act (32 CFR 232)
+revision: 1
+---
+
+# Military Lending Act (32 CFR 232) - regime specification
+
+## Scope
+
+The evaluator reviews one loan file at origination. It decides:
+
+- whether the regime applies to the loan: the purpose of the credit, the exceptions and the status of the borrower;
+- whether the lender can rely on its check of the status of the borrower, and did not look back at that status;
+- whether the cost of the credit met the limit, counted the listed charges and was agreed;
+- whether the covered borrower got the required information, in time and in the required manner;
+- whether the credit has a term or a method that the regulation prohibits.
+
+The facts come from the case. The evaluator does not read documents and does not query a database. A fact that is not recorded is never compliance.
+
+The pinned sources are 32 CFR 232.1 to 232.8 and 10 U.S.C. 987 in `compliance_mcp/mla/pack/sources/`. The pack has no institution policy file, so this specification has no institution policy requirement.
+
+The loan origination specification reserves AR-21 for this regime. It is not a source.
+
+Terms:
+
+- The **obligation date** is the date on which the borrower becomes obligated on the transaction or establishes the account.
+- **MAPR** is the military annual percentage rate. The case gives its value. The evaluator does not calculate it.
+- A **safe harbor method** is a check of the Department of Defense database or of an indicator in a report of a nationwide consumer reporting agency.
+
+Order of the rules:
+
+- The three coverage rules are MLA-COVERAGE-PURPOSE, MLA-COVERAGE-EXCEPTION and MLA-COVERAGE-BORROWER.
+- The evaluator always gives MLA-COVERAGE-PURPOSE.
+- When MLA-COVERAGE-PURPOSE is `does_not_apply`, the evaluator gives no other rule.
+- When MLA-COVERAGE-EXCEPTION is `does_not_apply`, the evaluator gives no other rule.
+- In all other cases the evaluator gives MLA-COVERAGE-BORROWER, MLA-STATUS-SAFE-HARBOR and MLA-STATUS-NO-LOOKBACK.
+- When MLA-COVERAGE-BORROWER is `does_not_apply`, the evaluator gives no rule about cost, information or terms.
+- When MLA-COVERAGE-BORROWER is `applies` or `unable_to_determine`, the evaluator gives all those rules.
+- When the loan has more than one borrower, one covered borrower is enough for `applies`.
+
+## Out of scope
+
+- The Servicemembers Civil Relief Act.
+- A real query of the covered-borrower database. The case gives the result.
+- The calculation of the MAPR and of the annual percentage rate. The case gives the values.
+- The content of each disclosure under Regulation Z. The regime of that regulation decides it.
+- Billing cycles of open-end credit after the loan closes.
+- Funds pricing, loan servicing and the general ledger.
+- The other duties and provisions that the issue file `specs/regimes/issues/mla.md` lists.
+
+## Requirements
+
+### MLA-COVERAGE-PURPOSE
+
+Is the credit for a personal, family or household purpose, with a finance charge or more than four installments? The rule reads whether the borrower is a natural person, the primary purpose of the credit, whether it has a finance charge and the number of installments of the written agreement.
+
+A loan with a primary purpose that is agricultural or business is not consumer credit. The primary purpose decides when the loan has more than one purpose.
+
+- `applies`: the borrower is a natural person, the primary purpose is personal, family or household, and the credit has a finance charge or is payable in more than four installments.
+- `does_not_apply`: the case records that the borrower is not a natural person, that the primary purpose is another purpose, or that the credit has no finance charge and is not payable in more than four installments.
+- `unable_to_determine`: one of these facts is not recorded, and no recorded fact removes the loan.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(f)(1)"
+    quote: "Consumer credit means credit offered or extended to a covered borrower primarily for personal, family, or household purposes, and that is: (i) Subject to a finance charge; or (ii) Payable by a written agreement in more than four installments."
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(e)"
+    quote: "Consumer means a natural person."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### MLA-COVERAGE-EXCEPTION
+
+Does an exception remove the credit from consumer credit? The rule reads whether the credit is secured by a dwelling, whether it is expressly intended to finance the purchase of a motor vehicle or of other personal property and is secured by that property, whether it also gives money for another purpose, and whether it is exempt from, or not subject to, the disclosures of Regulation Z. The case records the Regulation Z result, because the pinned files do not list those exemptions. A dwelling is a residential structure with one to four units.
+
+The determination of the borrower status under 32 CFR 232.5(b) is also an exception. MLA-COVERAGE-BORROWER decides it.
+
+- `applies`: the case records that no exception is true.
+- `does_not_apply`: the case records one exception that is true. For a purchase exception, the case records both the express purpose and the security, and no money for another purpose.
+- `unable_to_determine`: one of these facts is not recorded and no recorded exception is true, or a purchase credit also gives money for another purpose.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(f)(2)(i)"
+    quote: "A residential mortgage, which is any credit transaction secured by an interest in a dwelling, including a transaction to finance the purchase or initial construction of the dwelling, any refinance transaction, home equity loan or line of credit, or reverse mortgage;"
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(f)(2)(ii)"
+    quote: "Any credit transaction that is expressly intended to finance the purchase of a motor vehicle when the credit is secured by the vehicle being purchased;"
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(f)(2)(iii)"
+    quote: "Any credit transaction that is expressly intended to finance the purchase of personal property when the credit is secured by the property being purchased;"
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(f)(2)(iv)"
+    quote: "Any credit transaction that is an exempt transaction for the purposes of Regulation Z (other than a transaction exempt under 12 CFR 1026.29) or otherwise is not subject to disclosure requirements under Regulation Z; and"
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(k)"
+    quote: "Dwelling means a residential structure that contains one to four units, whether or not the structure is attached to real property."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### MLA-COVERAGE-BORROWER
+
+Was a borrower a covered borrower on the obligation date? The rule reads the recorded status of each borrower on that date (active duty and the period of the call or order, Active Guard and Reserve duty, or dependent of such a member), the method and result of the status check, and the result of MLA-STATUS-SAFE-HARBOR.
+
+A recorded fact that a borrower is a covered member or a dependent counts, unless a conclusive safe harbor determination says that the borrower is not covered.
+
+- `applies`: a borrower was a covered member or a dependent of a covered member on the obligation date.
+- `does_not_apply`: for each borrower, MLA-STATUS-SAFE-HARBOR is `satisfied` with the result not covered, or the case records that the borrower was not a covered member and not a dependent on the obligation date.
+- `unable_to_determine`: the status of a borrower is not recorded, or the only evidence is a check that is not conclusive.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(g)(1)"
+    quote: "Covered borrower means a consumer who, at the time the consumer becomes obligated on a consumer credit transaction or establishes an account for consumer credit, is a covered member (as defined in paragraph (g)(2) of this section) or a dependent (as defined in paragraph (g)(3) of this section) of a covered member."
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(g)(2)"
+    quote: "(i) Active duty pursuant to title 10, title 14, or title 32, United States Code, under a call or order that does not specify a period of 30 days or fewer; or (ii) Active Guard and Reserve duty, as that term is defined in 10 U.S.C. 101(d)(6)."
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(g)(3)"
+    quote: "with respect to a covered member means a person described in subparagraph (A), (D), (E), or (I) of 10 U.S.C. 1072(2)."
+  - source: ecfr-32-cfr-232-2-2026-12-07
+    cite: "32 CFR 232.2(a)(1)"
+    quote: "Nothing in this part applies to a credit transaction or account relating to a consumer who is not a covered borrower at the time he or she becomes obligated on a credit transaction or establishes an account for credit."
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(f)(2)(v)"
+    quote: "Any credit transaction or account for credit for which a creditor determines that a consumer is not a covered borrower by using a method and by complying with the recordkeeping requirement set forth in § 232.5(b)."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### MLA-STATUS-SAFE-HARBOR
+
+Is the determination that a borrower is not covered conclusive? The lender can use its own method. Only a safe harbor method, made in time and kept as a record, gives a conclusive result. The rule reads the method, the date of the check, the date on which the consumer initiated the transaction or applied, the date of a firm offer and of the response to it, and whether the lender created the record of the information at that time and keeps it.
+
+The time limits are those of the quote: the time of the initiation or application, or 30 days before it, or a firm offer with a response not later than 60 days after the offer.
+
+- `does_not_apply`: the lender does not rely on a determination that a borrower is not covered.
+- `satisfied`: the lender used a safe harbor method in one of the permitted times and has the record.
+- `review_required`: the lender used another method, a time outside the limits, or has no record. The determination is not conclusive.
+- `unable_to_determine`: the method, a necessary date or the record is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-5-2026-12-07
+    cite: "32 CFR 232.5(b)(2)(i)(A)"
+    quote: "a creditor may verify the status of a consumer by using information relating to that consumer, if any, obtained directly or indirectly from the database maintained by the Department"
+  - source: ecfr-32-cfr-232-5-2026-12-07
+    cite: "32 CFR 232.5(b)(2)(ii)"
+    quote: "a creditor may verify the status of a consumer by using a statement, code, or similar indicator describing that status, if any, contained in a consumer report obtained from a consumer reporting agency that compiles and maintains files on consumers on a nationwide basis"
+  - source: ecfr-32-cfr-232-5-2026-12-07
+    cite: "32 CFR 232.5(b)(3)"
+    quote: "shall be deemed to be conclusive with respect to that transaction or account involving consumer credit between the creditor and that consumer, so long as that creditor timely creates and thereafter maintains a record of the information so obtained."
+  - source: ecfr-32-cfr-232-5-2026-12-07
+    cite: "32 CFR 232.5(b)(3)"
+    quote: "(i) A consumer initiates the transaction or 30 days prior to that time; (ii) A consumer applies to establish the account or 30 days prior to that time; or"
+  - source: ecfr-32-cfr-232-5-2026-12-07
+    cite: "32 CFR 232.5(b)(3)(iii)"
+    quote: "so long as the consumer responds to that offer not later than 60 days after the time that the creditor had provided that offer to the consumer."
+outcomes: [does_not_apply, satisfied, review_required, unable_to_determine]
+```
+
+### MLA-STATUS-NO-LOOKBACK
+
+Did the lender keep away from the Department database for the status on an earlier obligation date? The rule reads the date of each query of the database, the date for which the query asked the status and the obligation date.
+
+- `satisfied`: no query after the obligation date asked the status as of that date or of an earlier account date.
+- `not_satisfied`: a query after the obligation date asked for that status.
+- `unable_to_determine`: the queries or a necessary date are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-5-2026-12-07
+    cite: "32 CFR 232.5(b)(2)(i)(B)"
+    quote: "a creditor (including an assignee) may not, directly or indirectly, obtain any information from any database maintained by the Department to ascertain whether a consumer had been a covered borrower as of the date of that transaction or as of the date that account was established."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-RATE-CAP
+
+Is the MAPR not greater than 36 percent? The rule reads whether the credit is closed-end or open-end and the MAPR that the case gives. For open-end credit it reads the MAPR of each billing cycle that the case records.
+
+- `satisfied`: each recorded MAPR is 36 percent or less.
+- `not_satisfied`: a recorded MAPR is greater than 36 percent.
+- `unable_to_determine`: the MAPR is not recorded. A Regulation Z annual percentage rate is not the MAPR.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-4-2026-12-07
+    cite: "32 CFR 232.4(b)"
+    quote: "A creditor may not impose an MAPR greater than 36 percent in connection with an extension of consumer credit that is closed-end credit or in any billing cycle for open-end credit."
+  - source: usc-10-987-2024
+    cite: "10 U.S.C. 987(b)"
+    quote: "percentage rate of interest greater than 36 percent with respect to the consumer credit extended to a covered member or a dependent of a covered member."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-MAPR-CHARGES
+
+Did the MAPR count each charge that it must count? The rule reads each charge of the loan, its type, and whether the MAPR of the case includes it. The types are credit insurance, debt cancellation and debt suspension, credit-related ancillary products, finance charges, application fees and participation fees. A charge counts even when Regulation Z excludes it from the finance charge.
+
+- `satisfied`: each charge of a listed type is in the MAPR, or is an application fee that the text excludes: a fee of a Federal credit union or an insured depository institution for a short-term, small amount loan, charged not more than once in any rolling 12-month period.
+- `not_satisfied`: a charge of a listed type is not in the MAPR and no exclusion applies. An excluded insurance or ancillary product fee is always this case.
+- `review_required`: the lender excludes a fee of a credit card account as a bona fide fee. A reviewer judges whether the fee is reasonable.
+- `unable_to_determine`: the list of charges is not recorded, or the type of a charge or its treatment is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-4-2026-12-07
+    cite: "32 CFR 232.4(c)(1)(i)"
+    quote: "Any credit insurance premium or fee, any charge for single premium credit insurance, any fee for a debt cancellation contract, or any fee for a debt suspension agreement;"
+  - source: ecfr-32-cfr-232-4-2026-12-07
+    cite: "32 CFR 232.4(c)(1)(ii)"
+    quote: "Any fee for a credit-related ancillary product sold in connection with the credit transaction for closed-end credit or an account for open-end credit; and"
+  - source: ecfr-32-cfr-232-4-2026-12-07
+    cite: "32 CFR 232.4(c)(1)(iii)"
+    quote: "(A) Finance charges associated with the consumer credit; (B) Any application fee charged to a covered borrower who applies for consumer credit, other than an application fee charged by a Federal credit union or an insured depository institution when making a short-term, small amount loan, provided that the application fee is charged to the covered borrower not more than once in any rolling 12-month period; and"
+  - source: ecfr-32-cfr-232-4-2026-12-07
+    cite: "32 CFR 232.4(c)(1)(iii)(C)"
+    quote: "Any fee imposed for participation in any plan or arrangement for consumer credit"
+  - source: ecfr-32-cfr-232-4-2026-12-07
+    cite: "32 CFR 232.4(c)(1)(iv)"
+    quote: "shall be included in the calculation of the MAPR even if that charge would be excluded from the finance charge under Regulation Z."
+  - source: ecfr-32-cfr-232-4-2026-12-07
+    cite: "32 CFR 232.4(d)(1)"
+    quote: "For consumer credit extended in a credit card account under an open-end (not home-secured) consumer credit plan, a bona fide fee, other than a periodic rate, is not a charge required to be included in the MAPR"
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
+```
+
+### MLA-CHARGES-AGREED
+
+Does the borrower pay only a cost that the credit agreement or the promissory note states and that law permits? The rule reads, for each charge, whether the agreement states it, and the recorded result of the check that law permits it.
+
+- `satisfied`: each charge is in the agreement or note and the case records that law permits it.
+- `not_satisfied`: a charge is not in the agreement or note, or the case records that law does not permit it.
+- `unable_to_determine`: one of these facts is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-4-2026-12-07
+    cite: "32 CFR 232.4(a)"
+    quote: "may not require the covered borrower to pay an MAPR for the credit with respect to such extension of credit, except as: (1) Agreed to under the terms of the credit agreement or promissory note; (2) Authorized by applicable State or Federal law; and (3) Not specifically prohibited by this part."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-DISCLOSURE-MAPR-STATEMENT
+
+Did the borrower get a statement of the MAPR? A description of the charges, as in the model statement, meets the duty. A number is not necessary. The rule reads the recorded content of the statement. When the transaction has more than one creditor, a statement from one of them is enough.
+
+- `satisfied`: the case records a statement of the MAPR.
+- `not_satisfied`: the case records that no creditor gave one.
+- `unable_to_determine`: it is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(a)(1)"
+    quote: "A statement of the MAPR applicable to the extension of consumer credit;"
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(c)(1)"
+    quote: "A creditor may satisfy the requirement of paragraph (a)(1) of this section by describing the charges the creditor may impose, in accordance with this part and subject to the terms and conditions of the agreement, relating to the consumer credit to calculate the MAPR."
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(b)(2)"
+    quote: "If a transaction involves more than one creditor, then only one of those creditors must provide the disclosures in accordance with this section."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-DISCLOSURE-PAYMENT-OBLIGATION
+
+Did the borrower get a clear description of the payment obligation? A payment schedule (closed-end) or an account-opening disclosure (open-end) under Regulation Z meets the duty. The rule reads the recorded content.
+
+- `satisfied`: the case records such a description, schedule or disclosure.
+- `not_satisfied`: the case records that none was given.
+- `unable_to_determine`: it is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(a)(3)"
+    quote: "A clear description of the payment obligation of the covered borrower, as applicable. A payment schedule (in the case of closed-end credit) or account-opening disclosure (in the case of open-end credit) provided pursuant to paragraph (a)(2) of this section satisfies this requirement."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-DISCLOSURE-TIMING
+
+Did the borrower get the statement of the MAPR and the payment description before or when the borrower became obligated? The rule reads the date and time of each and the obligation date and time.
+
+- `satisfied`: each was given before or at the obligation.
+- `not_satisfied`: one was given after the obligation, or was not given.
+- `unable_to_determine`: a date is not recorded, or two equal dates have no recorded order and the case does not record that the item was given at the closing.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(a)"
+    quote: "a creditor shall provide to the covered borrower the following information before or at the time the borrower becomes obligated on the transaction or establishes an account for the consumer credit:"
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-DISCLOSURE-WRITTEN
+
+Did the borrower get the statement of the MAPR and the payment description in writing, in a form that the borrower can keep? The rule reads the recorded form of each.
+
+- `satisfied`: each was in writing in a form that the borrower can keep.
+- `not_satisfied`: one was not in writing, was in a form that the borrower cannot keep, or was not given.
+- `unable_to_determine`: the form is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(d)(1)"
+    quote: "The creditor shall provide the information required by paragraphs (a)(1) and (3) of this section in writing in a form the covered borrower can keep."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-DISCLOSURE-ORAL
+
+Did the borrower also get the statement of the MAPR and the payment description orally? The rule reads whether the lender gave them in person or gave a toll-free telephone number for them.
+
+- `satisfied`: the lender gave the information in person, or gave a toll-free number that delivers it.
+- `not_satisfied`: the case records that the lender did neither.
+- `unable_to_determine`: it is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(d)(2)(i)"
+    quote: "The creditor also shall orally provide the information required by paragraphs (a)(1) and (3) of this section."
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(d)(2)(ii)"
+    quote: "(A) The information to the covered borrower in person; or (B) A toll-free telephone number in order to deliver the oral disclosures to a covered borrower when the covered borrower contacts the creditor for this purpose."
+  - source: usc-10-987-2024
+    cite: "10 U.S.C. 987(c)(1)"
+    quote: "a creditor shall provide to the member or dependent the following information orally and in writing before the issuance of the credit:"
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-DISCLOSURE-TOLL-FREE-NUMBER
+
+When the lender uses a toll-free number for the oral information, is the number on the application form or on a written disclosure? The rule reads the manner of the oral information and the documents that show the number.
+
+- `does_not_apply`: the lender gave the oral information in person and uses no toll-free number.
+- `satisfied`: the number is on the application form or on a written disclosure.
+- `not_satisfied`: it is on neither.
+- `unable_to_determine`: the manner or the documents are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(d)(2)(iii)"
+    quote: "If applicable, the toll-free telephone number must be included on— (A) A form the creditor directs the consumer to use to apply for the transaction or account involving consumer credit; or (B) A written disclosure the creditor provides to the covered borrower, pursuant to paragraph (d)(1) of this section."
+outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-PROHIBIT-ROLLOVER
+
+Does a payday-type lender refinance its own consumer credit to the same covered borrower? The rule reads whether the new credit rolls over, renews, repays, refinances or consolidates credit of the same lender, whether the borrower was covered at the original transaction, whether the lender is subject to law on deferred presentment or similar payday loans, and whether the lender is chartered or licensed as a bank, savings association or credit union.
+
+- `does_not_apply`: the case records that the credit does not refinance credit of the same lender, that the lender is not such a payday-type lender, that the lender is a bank, savings association or credit union, or that the borrower was not covered at the original transaction.
+- `not_satisfied`: none of those is true and each fact is recorded.
+- `unable_to_determine`: one of these facts is not recorded and no recorded fact gives `does_not_apply`.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-8-2026-12-07
+    cite: "32 CFR 232.8(a)"
+    quote: "The creditor rolls over, renews, repays, refinances, or consolidates any consumer credit extended to the covered borrower by the same creditor with the proceeds of other consumer credit extended by that creditor to the same covered borrower. This paragraph shall not apply to a transaction when the same creditor extends consumer credit to a covered borrower to refinance or renew an extension of credit that was not covered by this paragraph because the consumer was not a covered borrower at the time of the original transaction."
+  - source: ecfr-32-cfr-232-8-2026-12-07
+    cite: "32 CFR 232.8(a)"
+    quote: "means a person engaged in the business of extending consumer credit subject to applicable law to engage in deferred presentment transactions or similar payday loan transactions (as described in the relevant law), provided however, that the term does not include a person that is chartered or licensed under Federal or State law as a bank, savings association, or credit union."
+outcomes: [does_not_apply, not_satisfied, unable_to_determine]
+```
+
+### MLA-PROHIBIT-WAIVER
+
+Is the borrower free of a required waiver of legal rights? The rule reads the recorded terms of the credit agreement.
+
+- `satisfied`: the case records that the terms require no waiver of a right to legal recourse under State or Federal law.
+- `not_satisfied`: a term requires such a waiver.
+- `unable_to_determine`: the terms are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-8-2026-12-07
+    cite: "32 CFR 232.8(b)"
+    quote: "The covered borrower is required to waive the covered borrower's right to legal recourse under any otherwise applicable provision of State or Federal law, including any provision of the Servicemembers Civil Relief Act"
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-PROHIBIT-ARBITRATION
+
+Is the borrower free of required arbitration? The rule reads the recorded terms of the credit agreement.
+
+- `satisfied`: the case records that no term requires arbitration of a dispute, or that a general arbitration clause does not apply to a covered borrower.
+- `not_satisfied`: a term requires the covered borrower to submit to arbitration.
+- `unable_to_determine`: the terms are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-8-2026-12-07
+    cite: "32 CFR 232.8(c)"
+    quote: "The creditor requires the covered borrower to submit to arbitration or imposes other onerous legal notice provisions in the case of a dispute."
+  - source: usc-10-987-2024
+    cite: "10 U.S.C. 987(f)(4)"
+    quote: "no agreement to arbitrate any dispute involving the extension of consumer credit shall be enforceable against any covered member or dependent of such a member"
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-PROHIBIT-NOTICE-PROVISIONS
+
+Is the borrower free of an onerous legal notice provision and of a demand for unreasonable notice before legal action? The rule reads the recorded result of the review of the terms. The evaluator does not judge a term.
+
+- `satisfied`: the case records that the terms have neither.
+- `not_satisfied`: the case records that a term is onerous or demands unreasonable notice.
+- `review_required`: the case records a notice term for disputes with no judgment of it.
+- `unable_to_determine`: the terms are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-8-2026-12-07
+    cite: "32 CFR 232.8(c)"
+    quote: "The creditor requires the covered borrower to submit to arbitration or imposes other onerous legal notice provisions in the case of a dispute."
+  - source: ecfr-32-cfr-232-8-2026-12-07
+    cite: "32 CFR 232.8(d)"
+    quote: "The creditor demands unreasonable notice from the covered borrower as a condition for legal action."
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
+```
+
+### MLA-PROHIBIT-ACCOUNT-ACCESS
+
+Does the lender use a check or another method of access to an account of the borrower in a way that the text does not permit? The rule reads each method of access, and the MAPR.
+
+Three uses are permitted only when the MAPR is 36 percent or less: a required electronic fund transfer for repayment, a required direct deposit of salary, and a security interest in funds deposited after the credit in an account that was established for the credit.
+
+- `satisfied`: the case records no method of access, or only permitted uses with a MAPR of 36 percent or less.
+- `not_satisfied`: the lender uses another method of access, or one of the three uses with a MAPR greater than 36 percent.
+- `review_required`: the case records one of the three uses and that other law prohibits it or may prohibit it.
+- `unable_to_determine`: the methods of access or the necessary MAPR are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-8-2026-12-07
+    cite: "32 CFR 232.8(e)"
+    quote: "The creditor uses a check or other method of access to a deposit, savings, or other financial account maintained by the covered borrower, except that, in connection with a consumer credit transaction with an MAPR consistent with § 232.4(b), the creditor may:"
+  - source: ecfr-32-cfr-232-8-2026-12-07
+    cite: "32 CFR 232.8(e)"
+    quote: "(1) Require an electronic fund transfer to repay a consumer credit transaction, unless otherwise prohibited by law; (2) Require direct deposit of the consumer's salary as a condition of eligibility for consumer credit, unless otherwise prohibited by law; or (3) If not otherwise prohibited by applicable law, take a security interest in funds deposited after the extension of credit in an account established in connection with the consumer credit transaction."
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
+```
+
+### MLA-PROHIBIT-VEHICLE-TITLE
+
+Does the lender use the title of a vehicle as security? The rule reads the security of the credit and whether the lender is chartered or licensed as a bank, savings association or credit union. A purchase credit that the vehicle secures is an exception under MLA-COVERAGE-EXCEPTION.
+
+- `does_not_apply`: the case records that the lender is chartered or licensed as a bank, savings association or credit union.
+- `satisfied`: the case records that no title of a vehicle secures the credit.
+- `not_satisfied`: a title of a vehicle secures the credit and the lender is not such an institution.
+- `unable_to_determine`: the security is not recorded, or a title secures the credit and the charter of the lender is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-8-2026-12-07
+    cite: "32 CFR 232.8(f)"
+    quote: "The creditor uses the title of a vehicle as security for the obligation involving the consumer credit, provided however, that for the purposes of this paragraph, the term “creditor” does not include a person that is chartered or licensed under Federal or State law as a bank, savings association, or credit union."
+outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-PROHIBIT-ALLOTMENT
+
+Is the borrower free of a required military allotment to repay? The rule reads the conditions of the credit and whether the lender is a military welfare society or a service relief society.
+
+- `does_not_apply`: the case records that the lender is such a society.
+- `satisfied`: the case records that an allotment is not a condition of the credit.
+- `not_satisfied`: an allotment is a condition of the credit.
+- `unable_to_determine`: the condition is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-8-2026-12-07
+    cite: "32 CFR 232.8(g)"
+    quote: "The creditor requires as a condition for the extension of consumer credit that the covered borrower establish an allotment to repay the obligation. For the purposes of this paragraph only, the term “creditor” shall not include a “military welfare society,” as defined in 10 U.S.C. 1033(b)(2), or a “service relief society,” as defined in 37 U.S.C. 1007(h)(4)."
+outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-PROHIBIT-PREPAYMENT
+
+Can the borrower prepay all or part of the credit with no penalty fee? The rule reads the recorded prepayment terms.
+
+- `satisfied`: the case records that prepayment is permitted and has no penalty fee.
+- `not_satisfied`: a term prohibits prepayment, or charges a fee for prepayment of all or part of the credit.
+- `unable_to_determine`: the terms are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-8-2026-12-07
+    cite: "32 CFR 232.8(h)"
+    quote: "The covered borrower is prohibited from prepaying the consumer credit or is charged a penalty fee for prepaying all or part of the consumer credit."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
