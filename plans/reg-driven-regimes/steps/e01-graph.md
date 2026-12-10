@@ -1,6 +1,6 @@
 ---
 id: e01-graph
-status: pending
+status: done
 depends_on: [d90-register]
 touches:
   - orchestrator/batch.py
@@ -11,9 +11,9 @@ touches:
 lane: none
 gate: COMPLIANCE_REQUIRE_LANGGRAPH=1 python3 -m unittest tests.test_all_regimes_batch tests.test_graph_engine tests.test_graph_resume tests.test_graph_cli tests.test_graph_delivery tests.test_batch_concurrency
 requirements: [R8]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T13:14:36Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Run all regimes through both batch engines, and show the result of a regime that does not apply
@@ -51,10 +51,14 @@ The graph takes its regimes from the registry, so the new regimes need no new no
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+2026-12-10. `env COMPLIANCE_REQUIRE_LANGGRAPH=1 python3 -m unittest tests.test_all_regimes_batch tests.test_graph_engine tests.test_graph_resume tests.test_graph_cli tests.test_graph_delivery tests.test_batch_concurrency`: exit 0, 110 tests, no skipped test. Working revision `f640e4d` (holds the owner decision).
+
 ## Owner decision (recorded by the orchestrator, 2026-12-10)
 
 `tests/test_batch_concurrency.py` line 94 required 8 domain regimes. Step `d90-register` registered 18. The owner approved the change of that line to 18. The change is on the plan branch. Do not change that file in this step.
 
 ## Resume notes
 
-(none)
+No work remains in this step. The owner decision cleared the earlier blocker (the regime count in `tests/test_batch_concurrency.py`).
+
+Finding (not in the scope of this step): code answers for a regime that does not apply only with `tool_mode: seeded`. `agents.yaml` sets no `tool_mode`, so the default `model` applies and each agent calls its model. Step `r01-skip-in-model-mode` repairs this.

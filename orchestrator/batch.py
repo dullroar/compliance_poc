@@ -45,6 +45,11 @@ def rate_limited_roles(results: dict[str, dict]) -> list[str]:
     return [k for k, v in results.items() if v.get("parsed") is None and RATE_LIMIT.search(v.get("parse_error") or "")]
 
 
+def code_answered_roles(results: dict[str, dict]) -> list[str]:
+    """Roles that code answered with no model call, because the regime does not apply (the agent result says so)."""
+    return [k for k, v in results.items() if (v.get("narrative_guard") or {}).get("source") == "deterministic_not_applicable"]
+
+
 def _failed(key: str, error: Exception) -> dict[str, Any]:
     return {"agent_key": key, "agent_name": AGENTS[key]["name"], "raw_text": "", "parsed": None,
             "parse_error": f"{type(error).__name__}: {error}"}
@@ -98,6 +103,7 @@ async def run_batch(loan_data: Any, config: dict[str, dict], agents: list[str] |
                                       for k in keys))
     results = dict(zip(keys, outcomes))
     report_rate_limits(results)
+    report_code_answered(results)
     results["auditor"] = await _one("auditor", config, auditor_input(loan_data, results), verbose)
     return results
 
@@ -124,6 +130,13 @@ def report_rate_limits(results: dict[str, dict]) -> None:
     limited = rate_limited_roles(results)
     if limited:
         print(f"  {len(limited)} {'role' if len(limited) == 1 else 'roles'} failed on rate limits: {', '.join(limited)}", file=sys.stderr, flush=True)
+
+
+def report_code_answered(results: dict[str, dict]) -> None:
+    answered = code_answered_roles(results)
+    if answered:
+        print(f"  {len(answered)} {'role' if len(answered) == 1 else 'roles'} answered by code, the regime does not apply: {', '.join(answered)}",
+              file=sys.stderr, flush=True)
 
 
 def auditor_input(loan_data: Any, results: dict[str, dict]) -> dict[str, Any]:

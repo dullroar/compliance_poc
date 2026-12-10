@@ -259,7 +259,7 @@ def _save_session(
 
 def _print_usage() -> None:
     print(
-        textwrap.dedent("""
+        textwrap.dedent(f"""
         Usage:
           python -m orchestrator.cli serve [--config agents.yaml] [--provider P] [--model M]
           python -m orchestrator.cli batch <loan_json_file> [options]
@@ -267,7 +267,7 @@ def _print_usage() -> None:
           python -m orchestrator.cli graph
           python -m orchestrator.cli chat <agent_key> [--provider P] [--model M]
 
-        Domain agents: hmda ecoa hvcre hpml fzd ybs vmi
+        Domain agents: {" ".join(DOMAIN_AGENT_KEYS)}
         Special agents (auto-run, not selectable via --agents):
           auditor   (runs after all domain agents)
           narrative (runs only when --narrative-out is given)

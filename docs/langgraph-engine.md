@@ -36,6 +36,18 @@ The engine refuses to start a run when:
 - the folder of the checkpoint does not exist;
 - a tracing variable is on (see Tracing).
 
+## Regimes and code-written results
+
+Both engines take the roles from `agents.yaml`. A batch with no `--agents` option runs all 18 domain agents, then the auditor. With `--narrative-out`, the narrative role runs last. The graph has one `domain` node for all domain agents, so a new regime needs no new node.
+
+An agent can answer with no model call. This occurs when its evaluator finds that the regime does not apply and no fact is missing. Code writes the narrative, and the result has the narrative source `deterministic_not_applicable`. This needs `tool_mode: seeded` for the agent in `agents.yaml`. The committed file does not set it, so each agent calls its model.
+
+A code-written result is a good result. The auditor and the narrative role get it as a normal result. Both engines print one line that names these roles:
+
+```text
+  3 roles answered by code, the regime does not apply: atr, respa, mla
+```
+
 ## Resume
 
 Run the same command again with `--resume`. Use the same loan file.
