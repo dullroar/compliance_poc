@@ -133,9 +133,10 @@ def expected_outbound(role: str) -> tuple[str, str | None]:
         value = (system, None)
     else:
         domain = tool.removesuffix("_evaluate")
-        reg_text, _ = regulation_text(domain, runner.DEFAULT_OPTIONS["max_regulation_chars"])
-        if reg_text:
-            system = system + "\n\n" + runner.REGULATIONS_HEADER + reg_text
+        if runner.DEFAULT_OPTIONS["include_regulations"]:
+            reg_text, _ = regulation_text(domain, runner.DEFAULT_OPTIONS["max_regulation_chars"])
+            if reg_text:
+                system = system + "\n\n" + runner.REGULATIONS_HEADER + reg_text
         adapt = domain_adapter(domain)
         if role == "auditor":
             user = runner._narration_input(agent, domain, {}, {"case": {}}, adapt)
