@@ -1,6 +1,6 @@
 ---
 id: c04-builder-contract
-status: pending
+status: done
 depends_on: [c03-auditor-authority-code]
 touches:
   - builders/*
@@ -9,9 +9,9 @@ touches:
 lane: none
 gate: python3 -m unittest tests.test_builder_contract tests.test_builders
 requirements: [R5]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T05:20:42Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Make the builder agents work from the regime specifications
@@ -49,6 +49,11 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- 2026-12-09. Gate `python3 -m unittest tests.test_builder_contract tests.test_builders`: 34 tests, OK.
+- 2026-12-09. Also run: `plan_tool.py suite`, 917 tests, OK, 8 live tests skipped. `check_context.py`, OK. No model call and no fetch.
+- `verify-prompts` still fails for `ecoa`, `hmda`, `trid` and `ybs`. Step `c05-rebuild-prompts` builds them again. A citation of a whole part (for example "12 CFR part 1002") passes only if the title or the Scope of the specification has it.
+- Found, not changed: `run --apply` after a source change gives the manifest source a new ID, and the regime specification still names the old ID. The build does not run `check_regime_spec.py`. The owner can ask for that check, with a rollback.
 
 ## Resume notes
 
