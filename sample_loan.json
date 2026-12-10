@@ -237,6 +237,8 @@
     "case_id": "TEST-2024-001",
     "closed_end": true,
     "secured_by_real_property_or_cooperative_unit": true,
+    "consumer_purpose": true,
+    "cd_changes_requiring_new_waiting_period": [],
     "application_received_date": "2024-03-15",
     "consummation_date": "2024-05-01",
     "loan_estimate": {
@@ -259,6 +261,8 @@
         "id": "title",
         "name": "Title services",
         "category": "ten_percent_tolerance",
+        "paid_to_creditor_or_affiliate": false,
+        "consumer_permitted_to_shop": true,
         "disclosed_amount": 1800,
         "actual_amount": 1900
       }

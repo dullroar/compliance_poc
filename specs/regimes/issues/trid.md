@@ -179,15 +179,6 @@ Status: applied
 - Code: the classification is "Review Required", not "TRID Covered". The other rules are decided as for a covered transaction.
 - Specification: TRID-SCOPE gives `unable_to_determine`. It does not name the classification. The code uses the more restrictive reading, because "TRID Covered" states a coverage that the facts do not show.
 
-## TRID sample loan
-
-Kind: gap
-Status: deferred
-
-- The file `sample_loan.json` does not record the consumer purpose, the changes that need a new waiting period, or the group facts of the ten percent charge.
-- Code: the TRID result of the sample loan changed from "TRID Covered" and "Compliant" to "Review Required" and "Potential Issue". TRID-SCOPE, TRID-CD-REVISED-3DAY and TRID-TOLERANCE give `unable_to_determine`.
-- Specification: this is correct. Absence of a fact is not compliance. The shared tests expect the new result.
-
 ## TRID loan origination pointers
 
 Kind: gap

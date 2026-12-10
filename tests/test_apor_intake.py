@@ -22,7 +22,7 @@ class FakeApi:
 
 def hpml_case(**changes):
     value = dict(rate_set_date="2024-04-10", consumer_purpose=True, closed_end=True, secured_by_principal_dwelling=True,
-                 lien_position="first", principal_obligation=425000, applicable_conforming_limit=766550, apr=8.12, amortization_type="fixed", apor_term_years=30,
+                 lien_position="first", principal_obligation=425000, applicable_conforming_limit=766550, conforming_limit_source="TEST DATA", apr=8.12,amortization_type="fixed", apor_term_years=30,
                  escrow_established_before_consummation=True, appraisal_requirements_met=True)
     value.update(changes)
     return value
