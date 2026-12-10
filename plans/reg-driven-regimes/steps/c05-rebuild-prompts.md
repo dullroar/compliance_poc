@@ -1,6 +1,6 @@
 ---
 id: c05-rebuild-prompts
-status: pending
+status: done
 depends_on: [c04-builder-contract]
 touches:
   - prompts/*
@@ -10,9 +10,9 @@ touches:
 lane: none
 gate: python3 -m builders.build verify-prompts && python3 -m unittest tests.test_builders tests.test_agent_runner tests.test_agent_parity
 requirements: [R5]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T05:23:24Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Build the prompts of the existing agents again under the new builder contract
