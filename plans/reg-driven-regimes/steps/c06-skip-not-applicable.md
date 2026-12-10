@@ -56,6 +56,13 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 -m unittest tests.test_not_applicable_skip && python3 plans/reg-driven-regimes/tools/plan_tool.py suite` exited with 0.
+- Open decision for the owner: the skip works only with `tool_mode: seeded`, as this step says. The default is `model`, and no entry of `agents.yaml` sets `seeded`. Thus the shipped batch skips no model call yet. To get requirement R8 in the batch, set `tool_mode: seeded` on the entries of `agents.yaml`. This step did not change the mode of an agent.
+- An entry of `agents.yaml` cannot set `skip_model_when_not_applicable`: `orchestrator/launcher.py` does not pass it, and `tests/test_batch_concurrency.py` does not permit the key.
+- `SAMPLE` in `tests/test_agent_parity.py` now has HPML and flood cases that apply, so each role calls its model in the parity tests. The opt-in live tests that import `SAMPLE` send these cases too.
+- The live-parity check counts a result with `deterministic_not_applicable` as a failed narrative. A live run in seeded mode with a loan that is outside a regime shows this (step `e06-live-check`).
+- `tests/test_report_assembly.py` expected narrative prompt version 0.3.0. Step `c05` made it 0.3.1. The test now expects 0.3.1.
+
 ## Resume notes
 
 (none)
