@@ -105,3 +105,25 @@ also says that the compliance result is Non-Compliant when a domain agent result
 when an agent is missing. The old code gave the compliance result Unable To Determine in this case, also when a domain
 agent result was Non-Compliant. The code now follows the compliance result text of the specification. The classification
 and the determination status stay Unable To Determine. A specification step can make the text of the conclusion clear.
+
+## AUD-AUTHORITY
+
+Kind: gap
+Status: open
+
+No regulation text applies. The rule is institution policy (plan requirement R4). The code does not have the rule. The
+specification now has the requirement `AUD-AUTHORITY`.
+
+For the code step: the assembled result of a domain agent holds `authorities` and the narrative. It does not hold the
+authority IDs of each rule result or the source hashes of the rule pack. The auditor adapter does not pass `authorities` or
+the narrative to the evaluator today. The code step must get each missing item and must not treat it as satisfied.
+
+The source `pack-auditor-thresholds` does not hold the words of this policy (see "Policy text of the consistency checks").
+
+## AUD-AUTHORITY examiner paragraphs
+
+Kind: unclear
+Status: deferred
+
+The plan requirement names the narrative of an agent. The specification does not apply the rule to the examiner paragraphs
+of the response templates. The runner judges the citations of those paragraphs, and the auditor does not check them again.
