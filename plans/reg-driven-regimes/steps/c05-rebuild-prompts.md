@@ -44,6 +44,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 -m builders.build verify-prompts && python3 -m unittest tests.test_builders tests.test_agent_runner tests.test_agent_parity` exit 0 (each prompt ok; 66 tests ran). The loop agent wrote the bodies. No model API call.
+
 ## Resume notes
 
 (none)
