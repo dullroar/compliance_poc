@@ -1,7 +1,14 @@
 """The lending and leasing limit evaluator against specs/regimes/llim.md. A test states the facts and the expected outcome."""
+import json
 import unittest
+from pathlib import Path
 
+import yaml
+
+from builders.contract import regime_spec
 from compliance_common.pack import EvaluatorValidationError
+from compliance_common.templates import examiner
+from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.llim import evaluate_llim, validate_llim_decision_record, validate_llim_rule_pack
 from compliance_mcp.llim.adapter import tool_arguments, unavailable
 from compliance_mcp.llim.server import server as llim_server
@@ -504,6 +511,63 @@ class ViolationPlanTests(RuleTest):
                                                 violation_plan_in_loan_file=False))
         self.check(self.ID, UNKNOWN, case(new_amount=2000))
         self.check(self.ID, UNKNOWN, case(violation_identified_date="2026-06-01"))
+
+CATALOG = Path(__file__).parents[1] / "compliance_common" / "templates" / "catalog" / "llim.yaml"
+
+
+class SampleCaseTests(unittest.TestCase):
+    """The sample cases of the fixture. The shared loan files get them in a later step."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = json.loads((Path(__file__).parent / "fixtures" / "regimes" / "llim.json").read_text(encoding="utf-8"))
+
+    def test_the_failing_case(self):
+        record = evaluate_llim(self.cases["fails"])
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        found = outcomes(record)
+        # Coverage and the three attribution rules cannot fail.
+        self.assertEqual(found.pop("LLIM-COVERAGE"), APPLIES)
+        for name in ("LIABILITY", "INTERDEPENDENCE", "CONTROL"):
+            self.assertEqual(found.pop(f"LLIM-ATTRIBUTION-{name}"), APPLIES)
+        # The limit base has the wrong date, so the limit has no result.
+        self.assertEqual(found.pop("LLIM-LIMIT"), UNKNOWN)
+        self.assertEqual(found, {rule_id: FAIL for rule_id in found})
+        self.assertEqual(len(found), 13)
+        self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("llim", m["field"]).generic], [])
+        self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
+        examiner.render(record, "llim")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
+
+    def test_the_case_that_is_not_covered(self):
+        record = evaluate_llim(self.cases["not_applicable"])
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+
+    def test_the_catalog_follows_the_specification(self):
+        data = yaml.safe_load(CATALOG.read_text(encoding="utf-8"))
+        spec = regime_spec(Path(__file__).parents[1], "llim")
+        self.assertEqual({entry["match"]: entry["cite"] for entry in data["rules"]},
+                         {item["id"]: "; ".join(item["citations"]) for item in spec})
+        for entry in data["rules"]:
+            self.assertLessEqual(len(entry["refer"].split()), 20, entry["match"])
+        for entry in data["fields"]:
+            self.assertLessEqual(len(entry["label"].split()), 8, entry["match"])
+            self.assertLessEqual(len(entry["why"].split()), 20, entry["match"])
+
+    def test_each_fact_of_the_input_has_a_field_entry(self):
+        def names(node):
+            found = set()
+            if isinstance(node, dict):
+                found |= set(node.get("properties", {}))
+                for value in node.values():
+                    found |= names(value)
+            return found
+
+        schema = json.loads((Path(__file__).parents[1] / "compliance_mcp" / "llim" / "pack" / "input.schema.json")
+                            .read_text(encoding="utf-8"))
+        # These inputs are not facts that the evaluator reports as missing.
+        facts = names(schema) - {"case_id", "review_date", "id", "type", "evidence", "charged_off_not_legally_collectible",
+                                 "abundance_of_caution_claimed"}
+        self.assertEqual(sorted(name for name in facts if resolve_field("llim", name).generic), [])
 
 
 if __name__ == "__main__":
