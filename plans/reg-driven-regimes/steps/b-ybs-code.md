@@ -1,6 +1,6 @@
 ---
 id: b-ybs-code
-status: pending
+status: done
 depends_on: [b-ybs-spec]
 touches:
   - compliance_mcp/ybs/*
@@ -11,9 +11,9 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py ybs
 requirements: [R2, R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T00:47:51Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Make the ybs evaluator, its tests and its templates follow the regime specification
