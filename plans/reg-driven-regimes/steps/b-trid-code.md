@@ -1,6 +1,6 @@
 ---
 id: b-trid-code
-status: pending
+status: done
 depends_on: [b-trid-spec]
 touches:
   - compliance_mcp/trid/*
@@ -10,9 +10,9 @@ touches:
 lane: none
 gate: python3 scripts/trace_spec.py trid
 requirements: [R2, R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T00:33:48Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Make the trid evaluator, its tests and its templates follow the regime specification
