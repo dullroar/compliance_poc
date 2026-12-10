@@ -1,6 +1,6 @@
 ---
 id: e01-graph
-status: pending
+status: done
 depends_on: [d90-register]
 touches:
   - orchestrator/batch.py
@@ -11,9 +11,9 @@ touches:
 lane: none
 gate: COMPLIANCE_REQUIRE_LANGGRAPH=1 python3 -m unittest tests.test_all_regimes_batch tests.test_graph_engine tests.test_graph_resume tests.test_graph_cli tests.test_graph_delivery tests.test_batch_concurrency
 requirements: [R8]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T13:14:36Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Run all regimes through both batch engines, and show the result of a regime that does not apply
