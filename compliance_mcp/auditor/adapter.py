@@ -34,6 +34,11 @@ def tool_arguments(payload: Any) -> tuple[dict[str, Any] | None, str]:
             "agent_version": (r.get("agent_metadata") or {}).get("agent_version"),
             "rules": _rules(r), "missing_facts": r.get("missing_facts", []),
             "evaluation": r.get(f"{key}_evaluation") or r.get("threshold_evaluation") or {},
+            # AUD-AUTHORITY reads these. The validation reasons are code wording, written as "field: reason".
+            # Only the fields that the check reads. The quotes would make the audit request much larger.
+            "authorities": [{k: a[k] for k in ("id", "cite", "source_sha256") if k in a} for a in r.get("authorities") or []],
+            "narrative": r.get("compliance_determination_summary") or {},
+            "validation_reasons": [str(issue).partition(": ")[2] for issue in (r.get("data_quality") or {}).get("issues", [])],
         }
     cases = {k: v for k, v in loan.items() if k.endswith("_case") and isinstance(v, dict)}
     case: dict[str, Any] = {"results": results, "cases": cases, "failed_agents": failed}

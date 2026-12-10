@@ -15,6 +15,8 @@ Checks (each a rule; a failed check is a cross-regime finding):
   AUD-OCCUPANCY     principal-residence facts agree across VMI, HPML and HMDA
   AUD-SCOPE         VMI's HMDA-reportable flag agrees with HMDA coverage
   AUD-SHARED-GAP    the same missing fact reported by two or more agents
+  AUD-AUTHORITY     each domain record stays inside its authorities: every regulatory rule has one, each source hash is
+                    one that the pack of the record lists, and the narrative cites no other paragraph
 Per-agent problems that no check links across regimes are reported as isolated findings.
 The regime specification is specs/regimes/auditor.md.
 """
@@ -22,13 +24,15 @@ from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
-from compliance_common.pack import EvaluatorValidationError, Pack, load_pack, validate_instance
+from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.2.0"
+EVALUATOR_VERSION = "0.3.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
 DEMOGRAPHIC_ITEMS = ("ethnicity", "race", "sex", "age")
@@ -97,6 +101,56 @@ def _compare(f: _Findings, rule_id: str, label: str, values: dict[str, Any], age
             severity=severity, root_cause=f"{label} is recorded differently in different regimes' inputs", action=action)
 
 
+@lru_cache(maxsize=None)
+def _pack_of(key: str) -> tuple[frozenset[str], dict[str, Any]]:
+    """(the source hashes that the rule pack of a domain record lists, its authority table). Empty for no regime."""
+    if key not in regimes.keys():                      # the key comes from the case; never make a path from other text
+        return frozenset(), {}
+    manifest = load_yaml(REPO_ROOT / "compliance_mcp" / key / "pack" / "manifest.yaml")
+    return frozenset(source["sha256"] for source in manifest["sources"]), authority.table(key)
+
+
+def _authority_conditions(key: str, result: dict[str, Any]) -> list[str]:
+    """The conditions of AUD-AUTHORITY that are true for one domain record. The text has no citation, so that the
+    narrative of the auditor can repeat it."""
+    found: list[str] = []
+    authorities = result.get("authorities") or []
+    held = {a.get("id") for a in authorities}
+    # The assembled result of an agent does not link a rule result to its authority IDs. Code derives the IDs with the
+    # table of the pack and requires one of them in the record. The rules of a subject are in the same list.
+    regulatory = [{"rule_id": str(x["rule_id"])} for x in result.get("rules", []) if x.get("basis") != "institution_policy"]
+    listed, table = _pack_of(key)
+    authority.attach({"rule_results": regulatory}, table)
+    without = sorted({x["rule_id"] for x in regulatory if not held.intersection(x["authority"])})
+    if without:
+        found.append(f"regulatory rule results have no authority in the record ({', '.join(without)})")
+    if any(a.get("source_sha256") not in listed for a in authorities):
+        found.append("an authority names a source hash that the rule pack does not list")
+    summary = result.get("narrative") or {}
+    parts = [summary.get(k) for k in ("reasoning", "examiner_narrative", "status_change_narrative")]
+    parts += summary.get("data_gaps_followups") or []
+    wording = {"rule_results": result.get("rules", []), "missing_facts": result.get("missing_facts", []),
+               "validation_errors": [{"reason": reason} for reason in result.get("validation_reasons", [])]}
+    # The same test that the runner uses: verbatim copies of code wording are not judged.
+    own = narrative._without_code_wording("\n".join(str(p) for p in parts if p), wording)
+    # An authority with no `cite` names no paragraph, so a citation of its paragraph is flagged.
+    if narrative.citation_violations(own, narrative.record_citations([a for a in authorities if a.get("cite")])):
+        found.append("the narrative cites a paragraph that the record lacks")
+    return found
+
+
+def _authority_check(f: _Findings, results: dict[str, Any]) -> None:
+    domains = {key: r for key, r in sorted(results.items()) if key not in ("auditor", "narrative")}
+    if not domains:
+        return
+    bad = {key: found for key, r in domains.items() if (found := _authority_conditions(key, r))}
+    message = ("Records outside their authorities: " + " ".join(f"{key}: {'; '.join(found)}." for key, found in bad.items())
+               if bad else "Each domain record stays inside its authorities.")
+    f.check("AUD-AUTHORITY", not bad, message, agents=list(bad), severity="High",
+            root_cause="A domain record or its narrative relies on text that is not an authority of the record",
+            action="Run the named agent again with the current rule pack and correct its record or narrative.")
+
+
 def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, Any]) -> _Findings:
     f = _Findings()
     hmda_rs = _get(cases, "hmda_case", "reported_rate_spread")
@@ -154,6 +208,7 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
         if len(agents) >= 2:
             f.check("AUD-SHARED-GAP", False, f"The fact '{name}' is missing in {', '.join(sorted(agents))}.", agents=sorted(agents), severity="Moderate",
                     root_cause=f"A single missing fact ('{name}') blocks more than one regime", action=f"Obtain '{name}' once and supply it to every regime.")
+    _authority_check(f, results)
     return f
 
 

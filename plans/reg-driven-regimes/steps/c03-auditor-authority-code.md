@@ -56,6 +56,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+2026-12-09: `python3 scripts/trace_spec.py auditor && python3 plans/reg-driven-regimes/tools/plan_tool.py suite`. The trace
+check traced 11 requirements. The suite ran 902 tests with no failure (8 skipped).
+
 ## Resume notes
 
 (none)

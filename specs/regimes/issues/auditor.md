@@ -109,14 +109,16 @@ and the determination status stay Unable To Determine. A specification step can 
 ## AUD-AUTHORITY
 
 Kind: gap
-Status: open
+Status: applied
 
-No regulation text applies. The rule is institution policy (plan requirement R4). The code does not have the rule. The
-specification now has the requirement `AUD-AUTHORITY`.
+No regulation text applies. The rule is institution policy (plan requirement R4). The specification has the requirement
+`AUD-AUTHORITY`, and the code has the rule.
 
-For the code step: the assembled result of a domain agent holds `authorities` and the narrative. It does not hold the
-authority IDs of each rule result or the source hashes of the rule pack. The auditor adapter does not pass `authorities` or
-the narrative to the evaluator today. The code step must get each missing item and must not treat it as satisfied.
+The assembled result of a domain agent holds `authorities` and the narrative. The adapter now passes them to the evaluator.
+The assembled result does not hold the authority IDs of each rule result or the source hashes of the rule pack. The
+evaluator reads these from the current pack of the agent in the repository. It derives the authority IDs of a rule result
+with the pack table, and the record must hold one of them or more. A rule result that does not have the basis
+`institution_policy` is regulatory. An agent with no rule pack has no table and no listed hash.
 
 The source `pack-auditor-thresholds` does not hold the words of this policy (see "Policy text of the consistency checks").
 
