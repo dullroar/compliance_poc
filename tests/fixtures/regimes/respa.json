@@ -1,0 +1,93 @@
+{
+  "fails": {
+    "case_id": "respa-fails-1",
+    "review_date": "2026-11-30",
+    "application_date": "2026-09-01",
+    "settlement_date": "2026-10-01",
+    "primary_purpose": "consumer",
+    "reverse_mortgage": false,
+    "timeshare_loan": false,
+    "home_equity_line": false,
+    "security": {"lien_position": "first", "installment_land_contract": false},
+    "property": {"residential": true, "one_to_four_family_structure": true, "manufactured_home": false, "location": "state"},
+    "lender": {
+      "federally_regulated_or_insured": true,
+      "federal_agency_or_program_assisted": false,
+      "intends_to_sell_to_named_agency": false,
+      "annual_residential_real_estate_loans": 5000000,
+      "originated_by_dealer_or_mortgage_broker": false
+    },
+    "temporary": {"temporary_financing": false, "bridge_or_swing_loan": false},
+    "vacant_land": {"property_is_vacant": false},
+    "transaction": {"kind": "new_loan"},
+    "referral_payments": [{"permitted_kind": "not_permitted", "repeated_and_connected_to_volume": true}],
+    "settlement_charges": [{"id": "charge-1", "service": "none", "duplicate_of_another_charge": true}],
+    "referral_to_affiliated_provider": true,
+    "affiliated_business": {
+      "disclosure": {
+        "given": true,
+        "written": false,
+        "appendix_d_format": false,
+        "separate_paper": false,
+        "date": "2026-09-10",
+        "states_relationship_and_interest": false,
+        "states_estimated_charge": false
+      },
+      "bona_fide_error_claimed": false,
+      "referred_by": "other",
+      "referral_date": "2026-09-02",
+      "lender_requires_provider": false,
+      "use_required": true,
+      "provider_kind": "other",
+      "payments": [{"kind": "other", "varies_with_referrals": true}]
+    },
+    "section_8_documents": [{"id": "document-1", "kept": false, "retention_years": 1}],
+    "escrow": {
+      "account_established": true,
+      "condition_of_loan": true,
+      "established_date": "2026-10-01",
+      "analysis_made": true,
+      "analysis_date": "2026-10-05",
+      "analysis_method": "single_item",
+      "cushion": 900,
+      "annual_disbursements": 3600,
+      "charged_at_settlement": 2400,
+      "sufficient_amount_to_initial_payment": 900,
+      "monthly_payment": 400,
+      "uses_pre_accrual": true,
+      "initial_statement_delivered": true,
+      "initial_statement_date": "2026-11-20",
+      "statement_prepared": true,
+      "discretionary_payment_in_monthly_payment": true,
+      "statement_content": {
+        "monthly_mortgage_payment": false,
+        "escrow_portion": false,
+        "itemized_estimated_charges": false,
+        "anticipated_disbursement_dates": false,
+        "cushion": false,
+        "trial_running_balance": false,
+        "discretionary_payments_noted": false
+      }
+    },
+    "counseling_list": {
+      "third_business_day": "2026-09-04",
+      "provided": true,
+      "provided_date": "2026-09-15",
+      "provided_by": "lender",
+      "source": "other",
+      "obtained_date": "2026-07-01",
+      "written": false,
+      "clear_and_conspicuous": false,
+      "serves_applicant_location": false,
+      "delivery_method": "other"
+    }
+  },
+  "not_applicable": {
+    "case_id": "respa-not-applicable-1",
+    "review_date": "2026-11-30",
+    "primary_purpose": "agricultural",
+    "property": {"residential": false, "location": "state"},
+    "security": {"lien_position": "first", "installment_land_contract": false},
+    "transaction": {"kind": "new_loan"}
+  }
+}

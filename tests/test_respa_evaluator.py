@@ -1,11 +1,15 @@
 """Tests of the RESPA evaluator: each requirement of specs/regimes/respa.md, each outcome."""
 import copy
+import json
 import unittest
+from pathlib import Path
 
+from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.respa import evaluate_respa, validate_respa_decision_record, validate_respa_rule_pack
 from compliance_mcp.respa.server import server
 from evaluator_contract import contract_tests, outcomes
 
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "regimes" / "respa.json"
 DROP = object()
 COVERAGE = {
     "RESPA-COVERAGE-SECURITY", "RESPA-COVERAGE-LENDER", "RESPA-COVERAGE-STATE", "RESPA-EXEMPT-BUSINESS-PURPOSE",
@@ -85,6 +89,58 @@ RESPAContractTests = contract_tests(
     ["within 45 calendar days of settlement", "no greater than one-sixth", "one-twelfth",
      "no earlier than 30 days prior", "three business days", "retained for 5 years", "$1,000,000",
      "term is for two years or more", "within two years from the date of the settlement"])
+
+
+class FixtureTests(unittest.TestCase):
+    """The sample cases of the agent (tests/fixtures/regimes/respa.json)."""
+
+    def setUp(self):
+        self.cases = json.loads(FIXTURE.read_text(encoding="utf-8"))
+
+    def test_the_failing_case_is_not_compliant_and_each_duty_fails(self):
+        record = evaluate_respa(self.cases["fails"])
+        validate_respa_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        duties = {rule_id: outcome for rule_id, outcome in outcomes(record).items() if rule_id not in COVERAGE}
+        self.assertEqual(len(duties), 18)
+        self.assertEqual(set(duties.values()), {"not_satisfied"})
+
+    def test_the_agricultural_loan_is_not_applicable(self):
+        record = evaluate_respa(self.cases["not_applicable"])
+        validate_respa_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+        self.assertEqual(set(outcomes(record)), COVERAGE)
+
+
+class CatalogTests(unittest.TestCase):
+    def test_each_rule_and_each_missing_fact_has_its_words(self):
+        content = {"account_established": True, "condition_of_loan": True, "statement_prepared": True,
+                   "discretionary_payment_in_monthly_payment": True}
+        cases = [
+            {}, {"escrow": content}, {"escrow": {**content, "initial_statement_delivered": True}},
+            {"temporary": {"temporary_financing": True}, "vacant_land": {"property_is_vacant": True}},
+            {"vacant_land": {"proceeds_will_construct_or_place_home": True}},
+            {"transaction": {"kind": "assumption"}}, {"transaction": {"kind": "conversion"}},
+            {"transaction": {"kind": "secondary_market_transfer"}},
+            {"referral_payments": [{}], "settlement_charges": [{"id": "a", "added_service_by_referral_source": True}],
+             "section_8_documents": [{"id": "d"}], "counseling_list": {"source": "bureau_or_hud_data",
+                                                                       "delivery_method": "electronic"}},
+            {"referral_to_affiliated_provider": True, "affiliated_business": {
+                "referred_by": "attorney_or_law_firm", "use_required": True, "provider_kind": "attorney",
+                "payments": [{}, {"kind": "return_on_ownership_or_franchise"}]}},
+            {"referral_to_affiliated_provider": True, "affiliated_business": {
+                "referred_by": "attorney_or_law_firm", "attorney_requires_title_agent": True, "use_required": True,
+                "provider_kind": "title_insurance"}},
+            {"referral_to_affiliated_provider": True, "affiliated_business": {"lender_requires_provider": True}},
+            {"referral_to_affiliated_provider": True, "affiliated_business": {"lender_requires_provider": False}},
+        ]
+        fields, rules = set(), set()
+        for facts in cases:
+            record = evaluate_respa({"case_id": "C", "review_date": "2026-11-30", **facts})
+            fields.update(m["field"] for m in record["missing_facts"])
+            rules.update(outcomes(record))
+        self.assertEqual(sorted(name for name in fields if resolve_field("respa", name).generic), [])
+        self.assertEqual(sorted(rule_id for rule_id in rules if resolve_rule(rule_id).generic), [])
 
 
 class ClassificationTests(unittest.TestCase):
