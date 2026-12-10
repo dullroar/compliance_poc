@@ -9,20 +9,22 @@ An entry with the status `open` is a change that a later step must make. An entr
 ## Definitions that the pack does not pin
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 12 CFR 1022.71 takes "adverse action", "consumer", "consumer report", "consumer reporting agency" and "credit score" from 15 U.S.C. 1681a and 1681g. The pack does not pin those sections.
 - Code: no code yet.
 - Specification: the case records whether the applicant is a consumer, whether an action is adverse action, and whether a document is a consumer report. A denial is adverse action. Open question: how does the institution classify a counteroffer, an incomplete application and an applicant that is a sole proprietor or a partnership?
+Decision (orchestrator, owner direction 2026-12-10): a sole proprietor is a consumer and a partnership is not. A counteroffer that is not accepted and the denial of an incomplete application are adverse action. The case records the classification.
 
 ## No purpose limit for adverse action
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 12 CFR 1022.70(a)(2) excludes business credit from "this subpart", which holds the risk-based pricing rules. 15 U.S.C. 1681m(a) and (b)(2) have no purpose limit in the pinned text. 15 U.S.C. 1681m(b)(1) is limited to personal, family or household purposes.
 - Code: no code yet.
 - Specification: the adverse action duties apply to a consumer applicant for each loan purpose, also an agricultural purpose. This is the more restrictive reading. Open question for counsel: do these duties apply to a business or agricultural loan to an individual?
+Decision (orchestrator, owner direction 2026-12-10): yes. The pinned text of 1681m(a) and (b)(2) has no purpose limit, so the evaluator keeps these duties for each loan to a consumer.
 
 ## Business purpose and agricultural purpose
 
@@ -63,11 +65,12 @@ Status: deferred
 ## Reasonable periods have no policy value
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 15 U.S.C. 1681m(b)(1) says "within a reasonable period of time". 12 CFR 1022.74(e)(3) and (f)(4) say "as soon as reasonably practicable".
 - Code: no code yet.
 - Specification: the pack has no policy source, so there is no institution policy requirement for a day count. The rules read a recorded judgment. Open question: how many days does the institution permit for each of these periods?
+Decision (orchestrator, owner direction 2026-12-10): the institution sets no day count, because the text sets a standard of reasonableness and not a number. The lender judges each case and records the judgment, and the rules read it.
 
 ## Tiered pricing with five or more tiers
 
@@ -225,11 +228,12 @@ Status: applied
 ## Start date of the pack values
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: the pinned sections were issued on 2026-12-07. The pack does not show earlier versions.
 - Code: the pack values start on 2026-01-01, a date that was made up for the demonstration. For an earlier review date, a rule that needs a value gives `unable_to_determine`.
 - Specification: no requirement. Open question: from which date does the institution review loans with this pack?
+Decision (orchestrator, owner direction 2026-12-10): from 2026-01-01, the demonstration start date of the pack values.
 
 ## Pointers to the loan origination specification
 

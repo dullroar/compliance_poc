@@ -18,11 +18,12 @@ Status: deferred
 ## Grandfathered loans
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 12 CFR 614.4360(a) and (d) except loans and leases under 614.4361. That section is not pinned.
 - Code: no grandfather exception.
 - Specification: LLIM-LIMIT does not except a loan as grandfathered. An old amount stays in the total. Open question: can an advance under a grandfathered commitment exceed the limit?
+Decision (orchestrator, owner direction 2026-12-10): no. No grandfather exception is given without the text of 614.4361, so an advance that takes the total over the limit is `not_satisfied`.
 
 ## Exemptions from 12 CFR 615.5090
 
@@ -104,6 +105,7 @@ Status: deferred
 - Text: 614.4359(a)(1)(iii) exempts look-through notes of banks for cooperatives and agricultural credit banks under 614.4357. That section is not pinned.
 - Code: no rule for look-through notes.
 - Specification: no requirement. The limits of a bank are out of scope. Open question: does an agricultural credit association with title III authority exist for which this exemption matters?
+Decision (orchestrator, owner direction 2026-12-10): the limits of a bank, with the look-through note exemption, stay out of scope. The demonstration reviews an association loan against the association limit.
 
 ## Content of the limit base
 
@@ -126,11 +128,12 @@ Status: deferred
 ## Indirect liability and joint obligations
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 614.4359(a)(1)(i) limits the attributed amount to the liability of the borrower. It does not say how to count a loan that two of these rules attribute.
 - Code: each loan ID occurs one time. A case that lists one ID two times is not valid.
 - Specification: one amount is counted one time. When control or interdependence also applies, the full loan is attributed. Open question: is this the practice of the institution?
+Decision (orchestrator, owner direction 2026-12-10): yes. One amount is counted one time, and control or interdependence attributes the full loan.
 
 ## FCA administrative action
 
@@ -144,11 +147,12 @@ Status: deferred
 ## Institution limits
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: the pinned sections set no internal limit that is lower than 15 percent and no policy for approval near the limit. The pack has no policy source.
 - Code: no institution policy rule.
 - Specification: no institution policy requirement. Open question: what internal hold limit does the institution use?
+Decision (orchestrator, owner direction 2026-12-10): none below the regulation limit. The demonstration tests the 15 percent limit only.
 
 ## LLIM-COVERAGE
 
@@ -198,11 +202,12 @@ Status: deferred
 ## Exclusion and liability on one loan
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 614.4359(a)(1)(i) limits the attributed amount to the liability. It does not say how an excluded portion of that loan changes the liability.
 - Code: the attributed amount is the smaller of the liability and the loan amount minus the excluded portion.
 - Specification: silent. Open question: must the excluded portion reduce the liability amount?
+Decision (orchestrator, owner direction 2026-12-10): it reduces the loan amount, not the liability. The attributed amount is the smaller of the liability and the loan amount minus the excluded portion.
 
 ## Failed exception or exclusion claim
 

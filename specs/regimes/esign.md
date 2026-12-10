@@ -3,7 +3,7 @@ gist: "Read me when: you change the ESIGN evaluator, its tests, its response tem
 regime: esign
 prefix: ESIGN
 title: Consumer consent to electronic records (E-SIGN Act)
-revision: 1
+revision: 2
 ---
 
 # Consumer consent to electronic records (E-SIGN Act) - regime specification
@@ -51,7 +51,7 @@ Order of the rules:
 
 Do the consumer consent rules apply to the loan? The rule reads whether the recipient is a consumer, whether a law requires information about the transaction to be given in writing, whether the lender used an electronic record to give it, whether the case records that the transaction is not in or affecting interstate or foreign commerce, and the date of an earlier consent.
 
-A loan purpose that is agricultural or business does not remove the loan by itself. The pinned text has no such exemption and no definition of a consumer.
+A loan purpose that is agricultural or business does not remove the loan by itself. The pinned text has no such exemption and no definition of a consumer. The institution of this demonstration records each natural person who borrows as a consumer, also on an agricultural or business loan.
 
 - `applies`: the recipient is a consumer, and the lender used an electronic record to give a required record. A transaction counts as in commerce unless the case records that it is not.
 - `does_not_apply`: the case records that no recipient is a consumer, that no law requires the information in writing, that the lender used no electronic record for a required record, that the transaction is not in commerce, or that the consumer consented before October 1, 2000 to receive these records in electronic form as a law permitted.

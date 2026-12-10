@@ -27,11 +27,12 @@ Status: deferred
 ## MLA-COVERAGE-PURPOSE: primary purpose of a farm loan
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 232.3(f)(1) uses "primarily for personal, family, or household purposes". It gives no test of the primary purpose.
 - Code: the evaluator follows the specification.
 - Specification: the case records the primary purpose. When it is not recorded, the outcome is `unable_to_determine`. Open question: how does the institution decide the primary purpose of a loan to a family farm?
+Decision (orchestrator, owner direction 2026-12-10): the use of the largest part of the proceeds decides it, and the lender records it. A loan to produce agricultural products has an agricultural purpose and is not consumer credit.
 
 ## MLA-COVERAGE-EXCEPTION: purchase credit with other money
 
@@ -99,11 +100,12 @@ Status: deferred
 ## MLA-PROHIBIT-VEHICLE-TITLE: a Farm Credit institution
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 232.8(a) and (f) exclude a person chartered or licensed "as a bank, savings association, or credit union". The text does not name a Farm Credit System institution.
 - Code: the evaluator follows the specification.
 - Specification: the exclusion applies only when the case records one of the three charters. Open question: does the institution hold that one of these words includes its charter?
+Decision (orchestrator, owner direction 2026-12-10): no. A Farm Credit System charter is not one of the three that the text names, so the ban applies to the institution.
 
 ## Regulation Z disclosures under 232.6(a)(2)
 
@@ -162,12 +164,13 @@ Status: deferred
 ## MLA-STATUS-SAFE-HARBOR: date of the check for a firm offer
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: counsel must say how near to the offer date the check can be.
 - Text: 232.5(b)(3)(iii) permits the determination at the time the creditor "develops or processes" a firm offer. It gives no number of days for the check before the offer.
 - Code: the check is in time only when its date is the date of the firm offer. The 60 days run from that date.
 - Specification: `MLA-STATUS-SAFE-HARBOR` now states this reading.
+Decision (orchestrator, owner direction 2026-12-10): the check is in time only when its date is the date of the firm offer. The text gives no other number of days, and this reading cannot give a false pass.
 
 ## MLA-STATUS-SAFE-HARBOR: reliance and more than one borrower
 
@@ -190,12 +193,13 @@ Status: applied
 ## MLA-STATUS-NO-LOOKBACK: a failure on a loan that the regime does not cover
 
 Kind: contradiction
-Status: deferred
+Status: applied
 
 - Decision needed: counsel must say if 232.2(a)(1) removes the lookback ban for a consumer who was not covered.
 - Text: 232.5(b)(2)(i)(B) forbids the lookback for any consumer who entered into a credit transaction. 232.2(a)(1) says that nothing in the part applies to a consumer who is not a covered borrower.
 - Code: when a borrower is not covered and a status rule is `not_satisfied`, the compliance result is `Non-Compliant`, not `Not Applicable`. This is the more restrictive reading.
 - Specification: "Order of the rules" now states this reading.
+Decision (orchestrator, owner direction 2026-12-10): the ban applies to any consumer who entered into a credit transaction, as 232.5(b)(2)(i)(B) says. A lookback is `Non-Compliant` also when the borrower is not covered.
 
 ## MLA-DISCLOSURE-TOLL-FREE-NUMBER: no number and no oral information in person
 

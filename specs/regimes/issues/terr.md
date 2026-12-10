@@ -23,6 +23,7 @@ Status: deferred
 - Text: 614.4070(d) permits the purchase of loans from the FDIC for operations outside the territory. It requires notice to the Farm Credit System institution that serves the territory of the headquarters of the operation. Additional financing after the purchase must comply with paragraphs (a), (b) and (c). It refers to 614.4325(b)(3), which is not pinned.
 - Code: no code yet.
 - Specification: no requirement. Loan purchases and sales are out of scope. TERR-COVERAGE is `does_not_apply` for the purchase. Additional financing is a loan, and the other rules apply to it. Open question: does the institution buy such loans?
+Decision (orchestrator, owner direction 2026-12-10): a purchase of loans stays outside this regime, so the evaluator does not need to know if the institution buys them. Additional financing is a loan and the rules apply to it.
 
 ## Loan participations and loan sales
 
@@ -63,20 +64,22 @@ Status: applied
 ## No institution provides similar credit
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 614.4070(b) and (c)(1) name all Farm Credit institutions that provide similar credit in the territories. They do not say what to do when there is none.
 - Code: no code yet.
 - Specification: an empty list is `unable_to_determine`. Open question: can the institution record a finding that no institution provides similar credit?
+Decision (orchestrator, owner direction 2026-12-10): yes. With the recorded finding and no listed institution there is nobody to notify or to ask, so the notice and concurrence rules are `does_not_apply`. An empty list without the finding stays `unable_to_determine`.
 
 ## Significant shift in loan volume
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 614.4070(c) does not define a significant shift. The pack has no policy source.
 - Code: no code yet.
 - Specification: TERR-OUTSIDE-VOLUME-SHIFT reads the determination of the lender. It sets no threshold. Open question: which measure and limit does the institution use?
+Decision (orchestrator, owner direction 2026-12-10): the lender uses its own measure and records the determination, and the evaluator reads it. The demonstration institution sets no numeric limit, because the regulation gives none.
 
 ## Whose policies must authorize the loan
 

@@ -1,6 +1,6 @@
 # Generated from specs/regimes/atr.md by scripts/check_regime_spec.py --export atr. Do not edit.
 regime: atr
-spec_revision: 2
+spec_revision: 3
 rules:
   ATR-APPLIES-PURPOSE:
     basis: regulatory

@@ -29,6 +29,7 @@
         }
       }
     },
+    "no_institution_provides_similar_credit": {"type": "boolean", "description": "The lender recorded a finding that no other Farm Credit institution provides similar credit where the financed operations are conducted"},
     "policies_authorize_loan": {"type": "boolean", "description": "The policies of the bank or association involved authorize the loan"},
     "volume_shift_determination": {"enum": ["no_significant_shift", "significant_shift"], "description": "Determination of the lender, with this loan"},
     "designated_out_of_territory": {"type": "boolean", "description": "The loan has a designation that identifies it as an out-of-territory loan"},

@@ -9,11 +9,12 @@ An entry with the status `open` is a change that a later step must make. An entr
 ## ESIGN-COVERAGE: no exemption for an agricultural or business purpose
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 15 U.S.C. 7001(c)(1) covers information that a law requires "to a consumer in writing". The pinned section has no exemption for a loan for an agricultural or business purpose.
 - Code: the evaluator does not read the loan purpose.
 - Specification: ESIGN-COVERAGE does not remove a loan because of its purpose. It reads whether the case records that a recipient is a consumer. When that is not recorded, the outcome is `unable_to_determine`. Open question: does the institution treat a borrower on an agricultural loan as a consumer?
+Decision (orchestrator, owner direction 2026-12-10): yes, when the borrower is a natural person. The pinned text has no purpose exemption, and the case records the borrower as a consumer.
 
 ## Definitions in 15 U.S.C. 7006 are not pinned
 
@@ -59,6 +60,7 @@ Status: deferred
 - Text: 15 U.S.C. 7001(e) covers a contract or record of a transaction that a law requires in writing. It does not say "consumer".
 - Code: the evaluator gives the rule only when ESIGN-COVERAGE is not `does_not_apply`.
 - Specification: this regime is about consumer consent, so the evaluator gives the rule only when ESIGN-COVERAGE is not `does_not_apply`. A loan to a person who is not a consumer gets no check of (e). Open question: must the evaluator check (e) for each loan with an electronic record?
+Decision (orchestrator, owner direction 2026-12-10): no. This regime reviews consumer consent, so a check of (e) for other transactions is out of its scope.
 
 ## Preservation of the content and time of disclosures
 

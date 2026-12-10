@@ -18,12 +18,13 @@ Status: deferred
 ## Annual dollar amounts have no pinned source and no policy source
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Decision needed: the institution (compliance) must give the current annual amounts from the official commentary, or the commentary must be pinned. A requirement with the mark S cannot hold them: each requirement has a rule ID, and a regulatory requirement cannot cite a policy file. The specification now states the demonstration values in "Pack values".
 - Text: 12 CFR 1026.43(e)(3)(ii) and (e)(2)(vi) say that the dollar amounts change on January 1 and refer to the official commentary for the current amounts. The commentary is not pinned. The amounts that the pinned text prints are not shown to be the current amounts.
 - Code: `pack/thresholds.yaml` holds demonstration values for consummation dates in 2026. They are the amounts that the pinned text prints, and the file says that they are not shown to be current. The manifest lists the file as an `institution_policy` source. The file also holds made-up tolerances for the agreement of the value of `ATR-CONSIDER-DTI` with the totals (0.05 points, 0.50 dollars).
 - Specification: `ATR-QM-POINTS-FEES` and `ATR-QM-PRICE` read the amounts from pack values with an effective date. The evaluator step adds the values. When it makes values up for the demonstration, it states that in the pack file. A later specification step adds a requirement with the mark S that cites the pack file.
+Decision (orchestrator, owner direction 2026-12-10): the demonstration amounts in the pack, an institution policy source, are the amounts for consummation dates in 2026. No separate requirement with the mark S is added, because a regulatory rule cannot cite a policy file and no new rule is needed to read a value.
 
 ## Safe harbor and presumption of compliance
 
@@ -154,12 +155,13 @@ Status: applied
 ## Empty lists
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: the institution must say how a file records that there is no mortgage-related obligation.
 - Text: paragraphs (c)(2)(v) and (c)(4) do not say what an empty list means.
 - Code: an empty list of mortgage-related obligations or of income items gives `unable_to_determine`. An empty list of debts is a record that the consumer has no debts.
 - Specification: now states this reading for the three lists.
+Decision (orchestrator, owner direction 2026-12-10): a file with no mortgage-related obligation records one item with a monthly amount and an included amount of zero. An empty list stays `unable_to_determine`.
 
 ## Overall result when coverage is not known
 
@@ -173,12 +175,13 @@ Status: applied
 ## ATR-PAYMENT-CALCULATION with more than one feature
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: counsel must say how the methods combine for a loan with two or more features.
 - Text: paragraph (c)(5)(ii) gives one method for each of the balloon, interest-only and negative amortization features. It does not say how two features combine.
 - Code: the case lists each feature, and the payment must meet each applicable method.
 - Specification: `ATR-PAYMENT-CALCULATION` now states this reading.
+Decision (orchestrator, owner direction 2026-12-10): the payment must meet the method of each feature that the loan has. This reading cannot give a false pass.
 
 ## Record retention
 

@@ -1,6 +1,6 @@
 # Generated from specs/regimes/fcra.md by scripts/check_regime_spec.py --export fcra. Do not edit.
 regime: fcra
-spec_revision: 2
+spec_revision: 3
 rules:
   FCRA-COVERAGE-ADVERSE-ACTION:
     basis: regulatory

@@ -3,7 +3,7 @@ gist: "Read me when: you change the MLA evaluator, its tests, its response templ
 regime: mla
 prefix: MLA
 title: Military Lending Act (32 CFR 232)
-revision: 2
+revision: 3
 ---
 
 # Military Lending Act (32 CFR 232) - regime specification
@@ -40,7 +40,7 @@ Order of the rules:
 - When MLA-COVERAGE-BORROWER is `does_not_apply`, the evaluator gives no rule about cost, information or terms.
 - When MLA-COVERAGE-BORROWER is `applies` or `unable_to_determine`, the evaluator gives all those rules.
 - When the loan has more than one borrower, one covered borrower is enough for `applies`.
-- The two status rules run also for a borrower who is not covered. A `not_satisfied` status rule then gives the compliance result `Non-Compliant`, not `Not Applicable`. 32 CFR 232.2(a)(1) can be read the other way. This is the more restrictive reading, and a question for counsel.
+- The two status rules run also for a borrower who is not covered. A `not_satisfied` status rule then gives the compliance result `Non-Compliant`, not `Not Applicable`. 32 CFR 232.2(a)(1) can be read the other way. The specification applies the ban of 232.5(b)(2)(i)(B) as written, because it names any consumer who entered into a credit transaction.
 
 ## Out of scope
 
@@ -58,7 +58,7 @@ Order of the rules:
 
 Is the credit for a personal, family or household purpose, with a finance charge or more than four installments? The rule reads whether the borrower is a natural person, the primary purpose of the credit, whether it has a finance charge and the number of installments of the written agreement.
 
-A loan with a primary purpose that is agricultural or business is not consumer credit. The primary purpose decides when the loan has more than one purpose.
+A loan with a primary purpose that is agricultural or business is not consumer credit. The primary purpose decides when the loan has more than one purpose. The lender finds it from the use of the largest part of the proceeds and records it. A loan to produce agricultural products on a family farm has an agricultural purpose.
 
 - `applies`: the borrower is a natural person, the primary purpose is personal, family or household, and the credit has a finance charge or is payable in more than four installments.
 - `does_not_apply`: the case records that the borrower is not a natural person, that the primary purpose is another purpose, or that the credit has no finance charge and is not payable in more than four installments.
@@ -148,7 +148,7 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 Is the determination that a borrower is not covered conclusive? The lender can use its own method. Only a safe harbor method, made in time and kept as a record, gives a conclusive result. The rule reads the method, the date of the check, the date on which the consumer initiated the transaction or applied, the date of a firm offer and of the response to it, and whether the lender created the record of the information at that time and keeps it.
 
-The time limits are those of the quote: the time of the initiation or application, or 30 days before it, or a firm offer with a response not later than 60 days after the offer. For a firm offer, the check is in time only when its date is the date of the offer. The text gives no number of days between them, so this is the more restrictive reading.
+The time limits are those of the quote: the time of the initiation or application, or 30 days before it, or a firm offer with a response not later than 60 days after the offer. For a firm offer, the check is in time only when its date is the date of the offer. The text gives no number of days between them, so this is the more restrictive reading. The institution of this demonstration checks the status on the date of the firm offer.
 
 Each borrower has a separate determination. With more than one borrower, `review_required` comes before `unable_to_determine`, and `unable_to_determine` comes before `satisfied`.
 
@@ -499,7 +499,7 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 
 ### MLA-PROHIBIT-VEHICLE-TITLE
 
-Does the lender use the title of a vehicle as security? The rule reads the security of the credit and whether the lender is chartered or licensed as a bank, savings association or credit union. A purchase credit that the vehicle secures is an exception under MLA-COVERAGE-EXCEPTION.
+Does the lender use the title of a vehicle as security? The rule reads the security of the credit and whether the lender is chartered or licensed as a bank, savings association or credit union. A purchase credit that the vehicle secures is an exception under MLA-COVERAGE-EXCEPTION. The quoted text names a bank, savings association or credit union. A charter as a Farm Credit System institution is none of these three, so it is not recorded as one.
 
 - `does_not_apply`: the case records that the lender is chartered or licensed as a bank, savings association or credit union.
 - `satisfied`: the case records that no title of a vehicle secures the credit.

@@ -1,6 +1,6 @@
 # Generated from specs/regimes/cev.md by scripts/check_regime_spec.py --export cev. Do not edit.
 regime: cev
-spec_revision: 2
+spec_revision: 3
 rules:
   CEV-COVERAGE:
     basis: regulatory

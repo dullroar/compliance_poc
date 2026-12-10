@@ -1,6 +1,6 @@
 # Generated from specs/regimes/respa.md by scripts/check_regime_spec.py --export respa. Do not edit.
 regime: respa
-spec_revision: 2
+spec_revision: 3
 rules:
   RESPA-COVERAGE-SECURITY:
     basis: regulatory

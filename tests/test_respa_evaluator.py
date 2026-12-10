@@ -455,6 +455,9 @@ class MonthlyPaymentTests(_EscrowBase):
         self.check("review_required", escrow__monthly_payment=325, escrow__cushion_maintenance_amount=25)
         self.check("not_satisfied", escrow__monthly_payment=325, escrow__cushion_maintenance_amount=20)
         self.check("not_satisfied", escrow__monthly_payment=300.01)
+        # One-twelfth of 3601 is not a whole number of cents. The limit is the next cent.
+        self.check("satisfied", escrow__monthly_payment=300.09, escrow__annual_disbursements=3601)
+        self.check("not_satisfied", escrow__monthly_payment=300.10, escrow__annual_disbursements=3601)
         self.check("unable_to_determine", escrow__monthly_payment=DROP)
         self.check_gate()
 

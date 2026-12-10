@@ -3,7 +3,7 @@ gist: "Read me when: you build or change the ATR evaluator, its tests, its respo
 regime: atr
 prefix: ATR
 title: Ability to repay and qualified mortgages
-revision: 2
+revision: 3
 ---
 
 # Ability to repay and qualified mortgages - regime specification
@@ -39,7 +39,7 @@ The loan origination specification has this regime under 038, AR-22 (reserved). 
 
 The regulation adjusts the dollar amounts of the qualified mortgage limits each year. The rules read these amounts from the pack values, with an effective date: the loan amount tiers and the dollar limits of points and fees, and the loan amount tiers of the rate spread. When the pack has no amount for the consummation date, the rule gives `unable_to_determine`. The percentages and the percentage points are in the quoted text.
 
-The amounts in `pack/thresholds.yaml` are demonstration values for consummation dates in 2026. They are the amounts that the pinned text prints. They are not shown to be the current amounts, because the official commentary that gives them is not pinned.
+The amounts in `pack/thresholds.yaml` are demonstration values for consummation dates in 2026. They are the amounts that the pinned text prints. They are not shown to be the current amounts, because the official commentary that gives them is not pinned. The pack lists the file as an institution policy source. An institution replaces the values with the current amounts for each year.
 
 ## Out of scope
 
@@ -278,7 +278,7 @@ The rule reads the payment considered, the payment type of the loan (amortizing,
 - A loan with no balloon, interest-only or negative amortization feature: the rate is the greater of the fully indexed rate and the introductory rate, and the payments are monthly, fully amortizing and substantially equal.
 - A balloon loan that is not higher-priced: the payment is at least the highest payment in the first five years after the first regular payment is due.
 - A balloon loan that is higher-priced: the payment is at least the highest payment in the schedule, with the balloon payment.
-- A loan with more than one of these features meets each method that applies. The text does not say how the features combine, so this is the more restrictive reading.
+- A loan with more than one of these features meets each method that applies. The text does not say how the features combine, so this is the more restrictive reading, and the institution of this demonstration uses it.
 - An interest-only loan: the greater rate, and equal monthly principal and interest payments that repay the loan amount over the term that remains at recast.
 - A negative amortization loan: the greater rate, and equal monthly principal and interest payments that repay the maximum loan amount over the term that remains at recast.
 - The loan is higher-priced when the spread is 1.5 points or more for a first lien, 3.5 points or more for a first lien that has the designation `small_creditor`, and 3.5 points or more for a subordinate lien.
@@ -347,7 +347,7 @@ The rule reads the obligations that the file records for the property and the am
 
 - `satisfied`: each recorded obligation is in the amount.
 - `not_satisfied`: a recorded obligation is not in the amount.
-- `unable_to_determine`: the list of obligations or the included amounts are not recorded. An empty list is not a record that there are no obligations.
+- `unable_to_determine`: the list of obligations or the included amounts are not recorded. An empty list is not a record that there are no obligations. A file that has no obligation of this kind records one item with a monthly amount and an included amount of zero.
 
 ```yaml
 basis: regulatory

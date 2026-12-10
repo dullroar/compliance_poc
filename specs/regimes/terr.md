@@ -3,7 +3,7 @@ gist: "Read me when: you change the TERR evaluator, its tests, its response temp
 regime: terr
 prefix: TERR
 title: Loans and chartered territory
-revision: 2
+revision: 3
 ---
 
 # Loans and chartered territory - regime specification
@@ -31,6 +31,8 @@ Terms and order of the rules:
 - The date of the loan is the date on which the lender makes the loan.
 - A notice or a concurrence is given only when its date is not after the date of the review. A date after the date of the review, but not after the date of the loan, is a planned notice or concurrence and gives `unable_to_determine`. A date after the date of the loan is `not_satisfied`.
 - The case lists each Farm Credit institution that provides similar credit in the territories in which the financed operations are conducted. The lender is not in the list.
+- The case can record a finding of the lender that no other Farm Credit institution provides similar credit there. With that finding and no listed institution, there is no institution to notify or to ask. A notice or concurrence rule that would apply is then `does_not_apply`. A listed institution is evaluated, also when the case records the finding.
+- The lender decides what a significant shift in loan volume is and records the determination. The institution of this demonstration sets no numeric limit.
 - When TERR-COVERAGE is `does_not_apply`, the evaluator gives no other rule. When it is `unable_to_determine`, the evaluator gives all other rules that the facts reach.
 - A duty rule is `does_not_apply` when a recorded fact shows that its location or headquarters condition is not met. It is `unable_to_determine` when no recorded fact shows that, and a fact of the condition is not recorded.
 
@@ -87,10 +89,10 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 Was notice given for a borrower that is headquartered in the territory and has operations partly outside it? The rule reads the location of the operations, the headquarters, the list of institutions, the date of each notice and the date of the loan.
 
-- `does_not_apply`: the operations are not partly outside the territory, or the headquarters is outside the territory.
+- `does_not_apply`: the operations are not partly outside the territory, or the headquarters is outside the territory, or the case records that no institution provides similar credit and lists none.
 - `satisfied`: each listed institution got notice on or before the date of the loan.
 - `not_satisfied`: a listed institution is recorded as not notified, or its notice is after the date of the loan.
-- `unable_to_determine`: the list is not recorded or is empty, or a notice or a date is not recorded, and no failure is recorded.
+- `unable_to_determine`: the list is not recorded or is empty with no finding that there is none, or a notice or a date is not recorded, and no failure is recorded.
 
 ```yaml
 basis: regulatory
@@ -107,10 +109,10 @@ los: [N-11]
 
 Was concurrence obtained for a borrower that is headquartered outside the territory and has operations partly within and partly outside it? The rule reads the location of the operations, the headquarters, the list of institutions, the date of each concurrence and the date of the loan.
 
-- `does_not_apply`: the operations are not partly outside the territory, or the headquarters is within the territory.
+- `does_not_apply`: the operations are not partly outside the territory, or the headquarters is within the territory, or the case records that no institution provides similar credit and lists none.
 - `satisfied`: each listed institution gave its concurrence on or before the date of the loan.
 - `not_satisfied`: a listed institution is recorded as not concurring, or its concurrence is after the date of the loan.
-- `unable_to_determine`: the list is not recorded or is empty, or a concurrence or a date is not recorded, and no failure is recorded.
+- `unable_to_determine`: the list is not recorded or is empty with no finding that there is none, or a concurrence or a date is not recorded, and no failure is recorded.
 
 ```yaml
 basis: regulatory
@@ -126,10 +128,10 @@ outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
 
 Was concurrence obtained for a loan for operations that are wholly outside the territory? The rule reads the location of the operations, the list of institutions, the date of each concurrence and the date of the loan. The headquarters has no effect.
 
-- `does_not_apply`: the operations are wholly or partly within the territory.
+- `does_not_apply`: the operations are wholly or partly within the territory, or the case records that no institution provides similar credit and lists none.
 - `satisfied`: each listed institution gave its concurrence on or before the date of the loan.
 - `not_satisfied`: a listed institution is recorded as not concurring, or its concurrence is after the date of the loan.
-- `unable_to_determine`: the list is not recorded or is empty, or a concurrence or a date is not recorded, and no failure is recorded.
+- `unable_to_determine`: the list is not recorded or is empty with no finding that there is none, or a concurrence or a date is not recorded, and no failure is recorded.
 
 ```yaml
 basis: regulatory

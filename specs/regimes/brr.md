@@ -3,7 +3,7 @@ gist: "Read me when: you change the BRR evaluator, its tests, its response templ
 regime: brr
 prefix: BRR
 title: Farm Credit borrower rights at origination
-revision: 1
+revision: 2
 ---
 
 # Farm Credit borrower rights at origination - regime specification
@@ -51,7 +51,7 @@ All periods are in calendar days.
 
 Is this a loan of a qualified lender? The rule reads the kind of lender, whether the borrower is a farmer, rancher, or producer or harvester of aquatic products, and, for another financing institution, whether the loan is discounted or pledged under section 1.7(b)(1) of the Act.
 
-A loan of a covered borrower also covers the other credit needs of the borrower. A non-agricultural purpose does not remove the loan from the regime.
+A loan of a covered borrower also covers the other credit needs of the borrower. A non-agricultural purpose does not remove the loan from the regime. The pinned definition of a loan names these borrowers only, so the regime gives no rights under this subpart to another borrower, for example a rural homeowner.
 
 - `applies`: the lender is a System institution other than a bank for cooperatives, or another financing institution and the loan is discounted or pledged, and the borrower is of a covered kind.
 - `does_not_apply`: the case records that the lender is not a qualified lender, or that the borrower is not of a covered kind.

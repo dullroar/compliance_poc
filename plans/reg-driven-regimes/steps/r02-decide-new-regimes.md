@@ -71,4 +71,21 @@ The driver records the evidence when the gate passes. Under "Resume notes", list
 
 ## Resume notes
 
-(none)
+Entries decided on 2026-12-10 (34 total: 27 applied, 7 deferred).
+
+| Regime | Applied | Deferred |
+| --- | --- | --- |
+| atr | 3 | 0 |
+| respa | 3 | 1 |
+| mla | 4 | 0 |
+| fcra | 4 | 0 |
+| esign | 1 | 1 |
+| brr | 1 | 1 |
+| elig | 1 | 1 |
+| terr | 2 | 1 |
+| cev | 4 | 1 |
+| llim | 4 | 1 |
+
+- Code changed in two regimes. `RESPA-ESCROW-MONTHLY-PAYMENT` now permits one-twelfth rounded up to the next cent. TERR has a new fact, `no_institution_provides_similar_credit`. The other decisions keep the code and state the reading in the specification.
+- No new institution policy value and no new requirement with the mark S. A regulatory requirement cannot cite a policy file, and each decision uses a recorded judgment or the existing behavior.
+- The entries "Citations in code-written wording with no authority" are not in group A or B (step `e02-spec-revision` added them, it did not change them from `open`). Step `r04-code-citations` handles them.
