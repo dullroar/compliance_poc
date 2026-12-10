@@ -91,7 +91,7 @@ def run_all(transport, **kw):
 class WholeRegistryBatchTests(unittest.TestCase):
     def test_the_default_selection_is_every_registered_domain_then_the_auditor_and_never_the_narrator(self):
         self.assertEqual(batch.domain_keys(CONFIG_ALL), DOMAINS)
-        self.assertEqual(len(DOMAINS), 8)
+        self.assertEqual(len(DOMAINS), 18)
         transport = Transport()
         results = run_all(transport)
         self.assertEqual(transport.order, DOMAINS + ["auditor"])
