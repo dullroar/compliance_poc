@@ -1,0 +1,35 @@
+{
+  "fails": {
+    "case_id": "elig-fails-1",
+    "transaction_date": "2026-06-01",
+    "act_title": "II",
+    "lender_kind": "association",
+    "similar_entity_participation": false,
+    "eligibility_basis": "processing_marketing",
+    "speculative_appreciation_primary_factor": true,
+    "entity_established_under_us_state_or_tribal_law": false,
+    "entity_authorized_to_conduct_business": true,
+    "owns_agricultural_land": false,
+    "produces_agricultural_products": false,
+    "produces_or_harvests_aquatic_products": false,
+    "borrower_regularly_produces_throughput": false,
+    "pm_relied_path": 5,
+    "eligible_owner_percent": 10,
+    "eligible_owners_regularly_produce_throughput": false,
+    "direct_extension_of_eligible_borrower": false,
+    "eligibility_documentation_in_file": false,
+    "maintenance_plan_in_file": false,
+    "integration_considered_shared_resources": false,
+    "integration_considered_coordination_or_reliance": true,
+    "integration_considered_economic_dependence": true,
+    "loan_closed": true,
+    "closing_date": "2026-06-01"
+  },
+  "not_applicable": {
+    "case_id": "elig-not-applicable-1",
+    "transaction_date": "2026-06-01",
+    "act_title": "III",
+    "lender_kind": "bank_for_cooperatives",
+    "similar_entity_participation": false
+  }
+}
