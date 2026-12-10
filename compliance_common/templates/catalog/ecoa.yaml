@@ -4,7 +4,7 @@ rules:
   - match: ECOA-ADVERSE-ACTION
     kind: G
     basis: regulation
-    cite: 12 CFR 1002.2(c)(1)(i); 12 CFR 1002.2(c)(1)(ii); 12 CFR 1002.2(c)(2)(iv); 12 CFR 1002.2(c)(2)(v); 12 CFR 1002.9(a)(1)(iv)
+    cite: 12 CFR 1002.2(c)(1)(i); 12 CFR 1002.2(c)(1)(ii); 12 CFR 1002.2(c)(2)(iv); 12 CFR 1002.2(c)(2)(v); 12 CFR 1002.9(a)(1)(iv); 12 CFR 1002.2(c)
     requirement: Adverse action starts the notice duties of 1002.9, so the decision type and the counteroffer outcome must be recorded.
     action: Record the decision type, and for a counteroffer whether it was accepted or the response period passed.
     who: credit operations
@@ -28,7 +28,7 @@ rules:
   - match: ECOA-NOTICE-CONTENT
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.9(a)(2); 12 CFR 1002.9(a)(2)(ii); 12 CFR 1002.9(b)(1); 12 CFR 1002.9(c)(2); 12 CFR 1002.9(d); 12 CFR 1002.9(a)(3)(ii)
+    cite: 12 CFR 1002.9(a)(2); 12 CFR 1002.9(a)(2)(ii); 12 CFR 1002.9(b)(1); 12 CFR 1002.9(c)(2); 12 CFR 1002.9(d); 12 CFR 1002.9(a)(3)(ii); 12 CFR 1002.9(a)(1)
     requirement: The notice must state the action, creditor, ECOA notice, agency address, and reasons or the right to them.
     action: Record which required elements the notice has, and re-issue a notice that lacks one.
     who: credit operations
@@ -60,7 +60,7 @@ rules:
   - match: ECOA-SPOUSE-SIGNATURE
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.7(d)(1); 12 CFR 1002.7(d)(4)
+    cite: 12 CFR 1002.7(d)(1); 12 CFR 1002.7(d)(4); 12 CFR 1002.7(d)
     requirement: A creditor may not require the signature of a spouse or other person when the applicant qualifies alone, except as 1002.7(d) allows.
     action: Record whether a signature was required, who signed, and whether the applicant qualified alone.
     who: compliance reviewer
@@ -68,7 +68,7 @@ rules:
   - match: ECOA-AGE-PUBLIC-ASSISTANCE
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.6(b)(2)(i); 12 CFR 1002.6(b)(2)(ii); 12 CFR 1002.6(b)(2)(iii); 12 CFR 1002.6(b)(2)(iv)
+    cite: 12 CFR 1002.6(b)(2)(i); 12 CFR 1002.6(b)(2)(ii); 12 CFR 1002.6(b)(2)(iii); 12 CFR 1002.6(b)(2)(iv); 12 CFR 1002.6(b)(2)
     requirement: Age and public-assistance income may be used only as 1002.6(b)(2) permits.
     action: Record how age and public-assistance income were treated in the decision.
     who: compliance reviewer

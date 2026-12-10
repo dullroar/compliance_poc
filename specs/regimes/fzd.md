@@ -3,7 +3,7 @@ gist: "Read me when: you change the FZD (flood) evaluator, its tests, its respon
 regime: fzd
 prefix: FZD
 title: Flood zone determination and flood insurance (12 CFR part 614, subpart S)
-revision: 1
+revision: 2
 ---
 
 # Flood zone determination and flood insurance - regime specification
@@ -102,6 +102,15 @@ authority:
   - source: ecfr-12-cfr-614-4930-2026-10-07
     cite: "12 CFR 614.4930(c)(4)"
     quote: "a System institution may accept a plan issued by a mutual aid society, as defined in § 614.4925, in satisfaction of the flood insurance purchase requirement of this section if: (i) The FCA has determined that such plans qualify as flood insurance for purposes of the Act; (ii) The plan provides coverage in the amount required by paragraph (a) of this section; (iii) The plan covers both the mortgagor(s) and the mortgagee(s) as loss payees; and (iv) The plan provides sufficient protection of the designated loan"
+  - source: ecfr-12-cfr-614-4930-2026-10-07
+    cite: "12 CFR 614.4930(c)(4)(i)"
+    quote: "(i) The FCA has determined that such plans qualify as flood insurance for purposes of the Act;"
+  - source: ecfr-12-cfr-614-4930-2026-10-07
+    cite: "12 CFR 614.4930(c)(4)(iii)"
+    quote: "(iii) The plan covers both the mortgagor(s) and the mortgagee(s) as loss payees; and"
+  - source: ecfr-12-cfr-614-4930-2026-10-07
+    cite: "12 CFR 614.4930(c)(4)(iv)"
+    quote: "(iv) The plan provides sufficient protection of the designated loan, consistent with general safety and soundness principles, and the System institution documents its conclusion regarding sufficiency of the protection of the loan in writing."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -182,6 +191,9 @@ authority:
   - source: ecfr-12-cfr-614-4935-2026-10-07
     cite: "12 CFR 614.4935(c)(1)"
     quote: "Except as may be required under applicable State law, paragraphs (a), (b), and (d) of this section do not apply to a System institution: (i) That has total assets of less than $1 billion as of December 31 of either of the two prior calendar years; and (ii) On or before July 6, 2012:"
+  - source: ecfr-12-cfr-614-4935-2026-10-07
+    cite: "12 CFR 614.4935(c)"
+    quote: "(c) Small lender exception —(1) Qualification. Except as may be required under applicable State law, paragraphs (a), (b), and (d) of this section do not apply to a System institution:"
 outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
 ```
 

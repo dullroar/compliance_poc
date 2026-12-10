@@ -3,7 +3,7 @@ gist: "Read me when: you change the HPML evaluator, its tests, its response temp
 regime: hpml
 prefix: HPML
 title: Higher-priced mortgage loans (Regulation Z)
-revision: 1
+revision: 2
 ---
 
 # Higher-priced mortgage loans (Regulation Z) - regime specification
@@ -206,6 +206,9 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(4)(vii)"
     quote: "The additional appraisal required under paragraph (c)(4)(i) of this section shall not apply to extensions of credit that finance a consumer's acquisition of property:"
+  - source: ecfr-12-cfr-1026-35-2026-10-07
+    cite: "12 CFR 1026.35(c)(4)"
+    quote: "(4) Additional appraisal for certain higher-priced mortgage loans —(i) In general. Except as provided in paragraphs (c)(2) and (c)(4)(vii) of this section, a creditor shall not extend a higher-priced mortgage loan to a consumer to finance the acquisition of the consumer's principal dwelling without obtaining, prior to consummation, two written appraisals, if:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -236,6 +239,9 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(5)(ii)"
     quote: "the disclosure shall be delivered or placed in the mail not later than the third business day after the creditor determines that the loan is a higher-priced mortgage loan subject to paragraph (c) of this section."
+  - source: ecfr-12-cfr-1026-35-2026-10-07
+    cite: "12 CFR 1026.35(c)(5)"
+    quote: "(5) Required disclosure —(i) In general. Except as provided in paragraph (c)(2) of this section, a creditor shall disclose the following statement, in writing, to a consumer who applies for a higher-priced mortgage loan: “We may order an appraisal to determine the property's value and charge you for this appraisal. We will give you a copy of any appraisal, even if your loan does not close. You can pay for an additional appraisal for your own use at your own cost.” Compliance with the disclosure requirement in Regulation B, 12 CFR 1002.14(a)(2), satisfies the requirements of this paragraph."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -263,5 +269,8 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(6)(iv)"
     quote: "A creditor shall not charge the consumer for a copy of a written appraisal required to be provided to the consumer pursuant to paragraph (c)(6)(i) of this section."
+  - source: ecfr-12-cfr-1026-35-2026-10-07
+    cite: "12 CFR 1026.35(c)(6)"
+    quote: "(6) Copy of appraisals —(i) In general. Except as provided in paragraph (c)(2) of this section, a creditor shall provide to the consumer a copy of any written appraisal performed in connection with a higher-priced mortgage loan pursuant to paragraphs (c)(3) and (c)(4) of this section."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```

@@ -182,9 +182,10 @@ Status: deferred
 ## Citations in code-written wording with no authority
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
 - Text: the record of the rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
 - Code: the code-written wording of `ELIG-SERVICE-LIMIT` cites section 1.7(a).
 - Specification: no change.
+- Decision (step r04): the rule message now cites no paragraph, because no pinned source holds section 1.7(a).

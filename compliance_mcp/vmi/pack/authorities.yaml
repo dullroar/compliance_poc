@@ -1,6 +1,6 @@
 # Generated from specs/regimes/vmi.md by scripts/check_regime_spec.py --export vmi. Do not edit.
 regime: vmi
-spec_revision: 3
+spec_revision: 4
 rules:
   VMI-COVERAGE:
     basis: regulatory
@@ -22,6 +22,15 @@ rules:
       issue_date: '2026-10-07'
       quote: Dwelling means a residential structure that contains one to four units, whether or not that
         structure is attached to real property.
+    - id: ecfr-12-cfr-1002-13-2026-10-07:da086e31
+      source: ecfr-12-cfr-1002-13-2026-10-07
+      cite: 12 CFR 1002.13(a)
+      source_sha256: fea2de33dd19128644db7c22cf168a826e51abfadbad5733b49d641aeb85c80b
+      issue_date: '2026-10-07'
+      quote: '(a) Information to be requested. (1) A creditor that receives an application for credit
+        primarily for the purchase or refinancing of a dwelling occupied or to be occupied by the applicant
+        as a principal residence, where the extension of credit will be secured by the dwelling, shall
+        request as part of the application the following information regarding the applicant(s):'
   VMI-REQUEST:
     basis: regulatory
     mark: V
@@ -184,6 +193,15 @@ rules:
       issue_date: '2026-10-07'
       quote: An applicant may be requested to designate a title on an application form (such as Ms., Miss,
         Mr., or Mrs.) if the form discloses that the designation of a title is optional.
+    - id: ecfr-12-cfr-1002-5-2026-10-07:4e7f9ec8
+      source: ecfr-12-cfr-1002-5-2026-10-07
+      cite: 12 CFR 1002.5(a)
+      source_sha256: c80af78bb8cd0e4454cafc76a3e97d9808ed18006569a3bad34c4c001a7d6f9e
+      issue_date: '2026-10-07'
+      quote: (a) General rules —(1) Requests for information. Except as provided in paragraphs (b) through
+        (d) of this section, a creditor may request any information in connection with a credit transaction.
+        This paragraph does not limit or abrogate any Federal or state law regarding privacy, privileged
+        information, credit reporting limitations, or similar restrictions on obtainable information.
   VMI-USE:
     basis: institution_policy
     mark: S

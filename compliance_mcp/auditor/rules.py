@@ -124,7 +124,8 @@ def _authority_conditions(key: str, result: dict[str, Any]) -> list[str]:
     without = sorted({x["rule_id"] for x in regulatory if not held.intersection(x["authority"])})
     if without:
         found.append(f"regulatory rule results have no authority in the record ({', '.join(without)})")
-    if any(a.get("source_sha256") not in listed for a in authorities):
+    hashes = result.get("source_hashes") or []              # each different source hash of the authorities, one time
+    if (authorities and not hashes) or any(h not in listed for h in hashes):
         found.append("an authority names a source hash that the rule pack does not list")
     summary = result.get("narrative") or {}
     parts = [summary.get(k) for k in ("reasoning", "examiner_narrative", "status_change_narrative")]

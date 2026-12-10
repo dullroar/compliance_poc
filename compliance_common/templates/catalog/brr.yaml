@@ -67,7 +67,7 @@ rules:
   - match: BRR-EIR-ADJUSTABLE
     kind: P
     basis: regulation
-    cite: 12 CFR 617.7000 (Adjustable rate loan); 12 CFR 617.7130(b)(1)-(5); 12 CFR 617.7130(b)(6)
+    cite: 12 CFR 617.7000 (Adjustable rate loan); 12 CFR 617.7130(b)(1)-(5); 12 CFR 617.7130(b)(6); 12 CFR 617.7130(b)
     requirement: An adjustable rate loan disclosure gives how, when and why the rate can change, with any index information.
     action: Record the rate type, the index fact and each adjustment item.
     who: compliance reviewer

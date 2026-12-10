@@ -120,9 +120,10 @@ Status: deferred
 ## Citations in code-written wording with no authority
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
 - Text: the record holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
 - Code: a scope note cites 12 CFR 614.4165. The `authority_source` field of `compliance_mcp/ybs/adapter.py` cites it also.
 - Specification: no change.
+- Decision (step r04): the scope note now cites no paragraph.

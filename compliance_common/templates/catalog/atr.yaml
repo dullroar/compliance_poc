@@ -3,7 +3,7 @@ rules:
   - match: ATR-APPLIES-PURPOSE
     kind: G
     basis: regulation
-    cite: 12 CFR 1026.3(a)(1); 12 CFR 1026.3(a)(2)
+    cite: 12 CFR 1026.3(a)(1); 12 CFR 1026.3(a)(2); 12 CFR 1026.3(a)
     requirement: Business, commercial or agricultural credit, or credit to other than a natural person, is exempt.
     action: Record the primary purpose of the credit and whether the borrower is a natural person.
     who: loan operations
@@ -19,7 +19,7 @@ rules:
   - match: ATR-APPLIES-REPAYMENT
     kind: G
     basis: regulation
-    cite: 12 CFR 1026.43(a)(3)(i); 12 CFR 1026.43(a)(3)(ii); 12 CFR 1026.43(a)(3)(iii); 12 CFR 1026.43(a)(3)(iv); 12 CFR 1026.43(a)(3)(v)(A); 12 CFR 1026.43(a)(3)(v)(B); 12 CFR 1026.43(a)(3)(v)(C); 12 CFR 1026.43(a)(3)(vi)
+    cite: 12 CFR 1026.43(a)(3)(i); 12 CFR 1026.43(a)(3)(ii); 12 CFR 1026.43(a)(3)(iii); 12 CFR 1026.43(a)(3)(iv); 12 CFR 1026.43(a)(3)(v)(A); 12 CFR 1026.43(a)(3)(v)(B); 12 CFR 1026.43(a)(3)(v)(C); 12 CFR 1026.43(a)(3)(vi); 12 CFR 1026.43(a)(3)
     requirement: Some loan types are exempt from the repayment ability and qualified mortgage paragraphs.
     action: Record the exemption type, and the term of a bridge loan or a construction phase.
     who: loan operations
@@ -27,7 +27,7 @@ rules:
   - match: ATR-APPLIES-REFINANCE
     kind: R
     basis: regulation
-    cite: 12 CFR 1026.43(d)(2)(i); 12 CFR 1026.43(d)(2)(ii); 12 CFR 1026.43(d)(2)(iii); 12 CFR 1026.43(d)(2)(iv); 12 CFR 1026.43(d)(2)(v); 12 CFR 1026.43(d)(2)(vi); 12 CFR 1026.43(d)(3)(ii); 12 CFR 1026.43(d)(1)(i)(A); 12 CFR 1026.43(d)(1)(ii)(A); 12 CFR 1026.43(d)(1)(ii)(B); 12 CFR 1026.43(d)(1)(ii)(E); 12 CFR 1026.43(d)(1)(ii)(C); 12 CFR 1026.43(d)(1)(ii)(D)
+    cite: 12 CFR 1026.43(d)(2)(i); 12 CFR 1026.43(d)(2)(ii); 12 CFR 1026.43(d)(2)(iii); 12 CFR 1026.43(d)(2)(iv); 12 CFR 1026.43(d)(2)(v); 12 CFR 1026.43(d)(2)(vi); 12 CFR 1026.43(d)(3)(ii); 12 CFR 1026.43(d)(1)(i)(A); 12 CFR 1026.43(d)(1)(ii)(A); 12 CFR 1026.43(d)(1)(ii)(B); 12 CFR 1026.43(d)(1)(ii)(E); 12 CFR 1026.43(d)(1)(ii)(C); 12 CFR 1026.43(d)(1)(ii)(D); 12 CFR 1026.43(d)
     requirement: A claimed refinancing exemption needs each of its conditions.
     action: Record each condition, and judge whether the new payment is materially lower.
     who: compliance reviewer
@@ -59,7 +59,7 @@ rules:
   - match: ATR-PAYMENT-CALCULATION
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.43(c)(2)(iii); 12 CFR 1026.43(c)(5)(i)(A); 12 CFR 1026.43(c)(5)(i)(B); 12 CFR 1026.43(c)(5)(ii)(A); 12 CFR 1026.43(c)(5)(ii)(A); 12 CFR 1026.43(c)(5)(ii)(B); 12 CFR 1026.43(c)(5)(ii)(C); 12 CFR 1026.43(b)(4)
+    cite: 12 CFR 1026.43(c)(2)(iii); 12 CFR 1026.43(c)(5)(i)(A); 12 CFR 1026.43(c)(5)(i)(B); 12 CFR 1026.43(c)(5)(ii)(A); 12 CFR 1026.43(c)(5)(ii)(A); 12 CFR 1026.43(c)(5)(ii)(B); 12 CFR 1026.43(c)(5)(ii)(C); 12 CFR 1026.43(b)(4); 12 CFR 1026.43(c)(5)
     requirement: The considered monthly payment must follow the method for the loan features.
     action: Record the payment, its rates and basis, or correct the calculation.
     who: underwriting
@@ -67,7 +67,7 @@ rules:
   - match: ATR-SIMULTANEOUS-LOAN
     kind: P
     basis: regulation
-    cite: 12 CFR 1026.43(c)(2)(iv); 12 CFR 1026.43(c)(6)(ii)
+    cite: 12 CFR 1026.43(c)(2)(iv); 12 CFR 1026.43(c)(6)(ii); 12 CFR 1026.43(c)(6)
     requirement: The creditor must consider the payment on a known simultaneous loan.
     action: Record the simultaneous loan, its type, its payment and the payment method.
     who: underwriting
@@ -91,7 +91,7 @@ rules:
   - match: ATR-CONSIDER-DTI
     kind: P
     basis: regulation
-    cite: 12 CFR 1026.43(c)(2)(vii); 12 CFR 1026.43(c)(7)(ii)(A); 12 CFR 1026.43(c)(7)(ii)(B)
+    cite: 12 CFR 1026.43(c)(2)(vii); 12 CFR 1026.43(c)(7)(ii)(A); 12 CFR 1026.43(c)(7)(ii)(B); 12 CFR 1026.43(c)(7)
     requirement: The creditor must consider the debt-to-income ratio or the residual income.
     action: Record the measure, its value and the totals, and make them agree.
     who: underwriting
@@ -147,7 +147,7 @@ rules:
   - match: ATR-QM-POINTS-FEES
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.43(e)(3)(i)(A); 12 CFR 1026.43(e)(3)(i)(B); 12 CFR 1026.43(e)(3)(i)(C); 12 CFR 1026.43(e)(3)(i)(D); 12 CFR 1026.43(e)(3)(i)(E); 12 CFR 1026.43(e)(3)(ii)
+    cite: 12 CFR 1026.43(e)(3)(i)(A); 12 CFR 1026.43(e)(3)(i)(B); 12 CFR 1026.43(e)(3)(i)(C); 12 CFR 1026.43(e)(3)(i)(D); 12 CFR 1026.43(e)(3)(i)(E); 12 CFR 1026.43(e)(3)(ii); 12 CFR 1026.43(e)(3)
     requirement: Points and fees of a general qualified mortgage stay within the loan amount limit.
     action: Record the amounts and the consummation date, or correct the designation.
     who: compliance reviewer
@@ -187,7 +187,7 @@ rules:
   - match: ATR-PREPAY-LIMITS
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.43(g)(2)(i); 12 CFR 1026.43(g)(2)(ii); 12 CFR 1026.43(g)(2)(ii)(A); 12 CFR 1026.43(g)(2)(ii)(B)
+    cite: 12 CFR 1026.43(g)(2)(i); 12 CFR 1026.43(g)(2)(ii); 12 CFR 1026.43(g)(2)(ii)(A); 12 CFR 1026.43(g)(2)(ii)(B); 12 CFR 1026.43(g)(2)
     requirement: A prepayment penalty has limits on its period and its percentage.
     action: Record the penalty period and percentages, or correct the penalty terms.
     who: closing staff

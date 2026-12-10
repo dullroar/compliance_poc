@@ -191,9 +191,10 @@ Status: deferred
 ## Citations in code-written wording with no authority
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
 - Text: the record of the rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
 - Code: the code-written wording of `TRID-TOLERANCE` cites 1026.19(e)(3) and (e)(3)(ii).
 - Specification: no change.
+- Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote.

@@ -53,6 +53,13 @@ def validate_hmda_decision_record(record: dict[str, Any]) -> None:
     validate_instance(record, _pack().decision_schema, "HMDA decision record")
 
 
+def _not_covered(missing: list) -> str:
+    """An exclusion decides, so no HMDA-COVERAGE result holds the text of the other exclusions: the open facts cite no paragraph."""
+    for item in missing:
+        item["reason"] = "not recorded; another exclusion already removes the transaction"
+    return "Not Covered"
+
+
 def _coverage(case: dict[str, Any], t: dict[str, Any], rules: list, facts: list, missing: list) -> str:
     """Return 'Covered', 'Not Covered', 'Potentially Covered' or 'Unable To Determine'."""
     facts.append({"field": "financial_institution", "value": case["financial_institution"]})
@@ -94,7 +101,7 @@ def _coverage(case: dict[str, Any], t: dict[str, Any], rules: list, facts: list,
         rules.append(rule("HMDA-EXCL-AMOUNT", "applies", "regulatory", f"Total dollar amount {amount} is less than {t['minimum_amount']} (1003.3(c)(7)).", value=str(amount), threshold=str(t["minimum_amount"]), operator="lt"))
         excluded = True
     if excluded:
-        return "Not Covered"
+        return _not_covered(missing)
 
     purpose, agri, business = case.get("loan_purpose"), case.get("agricultural_purpose"), case.get("business_commercial_purpose")
     if agri is None:
@@ -107,7 +114,7 @@ def _coverage(case: dict[str, Any], t: dict[str, Any], rules: list, facts: list,
         unknown = True
     if agri == "primarily":
         rules.append(rule("HMDA-EXCL-AGRICULTURAL", "applies", "regulatory", "Used primarily for agricultural purposes (1003.3(c)(9))."))
-        return "Not Covered"
+        return _not_covered(missing)
     if business == "primarily":
         if home_loan:
             rules.append(rule("HMDA-EXCL-BUSINESS", "does_not_apply", "regulatory", f"Business or commercial purpose, but a {purpose} loan stays covered (1003.3(c)(10))."))
@@ -116,7 +123,7 @@ def _coverage(case: dict[str, Any], t: dict[str, Any], rules: list, facts: list,
             unknown = True
         else:
             rules.append(rule("HMDA-EXCL-BUSINESS", "applies", "regulatory", "Primarily business or commercial purpose and not a home purchase, home improvement or refinancing (1003.3(c)(10))."))
-            return "Not Covered"
+            return _not_covered(missing)
     vol = case.get("prior_year_originations") or {}
     limit = t["closed_end_minimum_originations"] if structure == "closed_end" else t["open_end_minimum_originations"]
     counts = vol.get(structure)
@@ -126,7 +133,7 @@ def _coverage(case: dict[str, Any], t: dict[str, Any], rules: list, facts: list,
         unknown = True
     elif min(counts) < limit:
         rules.append(rule("HMDA-EXCL-VOLUME", "applies", "regulatory", f"Fewer than {limit} {structure.replace('_', '-')} originations in one of the two preceding calendar years ({cite}).", value=min(counts), threshold=limit, operator="lt"))
-        return "Not Covered"
+        return _not_covered(missing)
     if unknown:
         rules.append(rule("HMDA-COVERAGE", "unable_to_determine", "regulatory", "Coverage cannot be settled from the facts supplied; see missing_facts."))
         return "Unable To Determine"

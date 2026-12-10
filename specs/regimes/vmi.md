@@ -3,7 +3,7 @@ gist: "Read me when: you change the VMI evaluator, its tests, its response templ
 regime: vmi
 prefix: VMI
 title: Voluntary monitoring information (Regulation B)
-revision: 3
+revision: 4
 ---
 
 # Voluntary monitoring information (Regulation B) - regime specification
@@ -64,6 +64,9 @@ authority:
   - source: ecfr-12-cfr-1002-13-2026-10-07
     cite: "12 CFR 1002.13(a)(2)"
     quote: "Dwelling means a residential structure that contains one to four units, whether or not that structure is attached to real property."
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(a)"
+    quote: "(a) Information to be requested. (1) A creditor that receives an application for credit primarily for the purchase or refinancing of a dwelling occupied or to be occupied by the applicant as a principal residence, where the extension of credit will be secured by the dwelling, shall request as part of the application the following information regarding the applicant(s):"
 outcomes: [applies, does_not_apply, unable_to_determine]
 los: [MI-1]
 ```
@@ -246,6 +249,9 @@ authority:
   - source: ecfr-12-cfr-1002-5-2026-10-07
     cite: "12 CFR 1002.5(b)(2)"
     quote: "An applicant may be requested to designate a title on an application form (such as Ms., Miss, Mr., or Mrs.) if the form discloses that the designation of a title is optional."
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(a)"
+    quote: "(a) General rules —(1) Requests for information. Except as provided in paragraphs (b) through (d) of this section, a creditor may request any information in connection with a credit transaction. This paragraph does not limit or abrogate any Federal or state law regarding privacy, privileged information, credit reporting limitations, or similar restrictions on obtainable information."
 outcomes: [not_satisfied, review_required, unable_to_determine]
 ```
 

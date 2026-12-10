@@ -3,7 +3,7 @@ gist: "Read me when: you change the MLA evaluator, its tests, its response templ
 regime: mla
 prefix: MLA
 title: Military Lending Act (32 CFR 232)
-revision: 3
+revision: 4
 ---
 
 # Military Lending Act (32 CFR 232) - regime specification
@@ -106,6 +106,9 @@ authority:
   - source: ecfr-32-cfr-232-3-2026-12-07
     cite: "32 CFR 232.3(k)"
     quote: "Dwelling means a residential structure that contains one to four units, whether or not the structure is attached to real property."
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(f)(2)"
+    quote: "(2) Exceptions. Notwithstanding paragraph (f)(1) of this section, consumer credit does not mean:"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -141,6 +144,9 @@ authority:
   - source: ecfr-32-cfr-232-3-2026-12-07
     cite: "32 CFR 232.3(f)(2)(v)"
     quote: "Any credit transaction or account for credit for which a creditor determines that a consumer is not a covered borrower by using a method and by complying with the recordkeeping requirement set forth in § 232.5(b)."
+  - source: ecfr-32-cfr-232-3-2026-12-07
+    cite: "32 CFR 232.3(g)"
+    quote: "(g)(1) Covered borrower means a consumer who, at the time the consumer becomes obligated on a consumer credit transaction or establishes an account for consumer credit, is a covered member (as defined in paragraph (g)(2) of this section) or a dependent (as defined in paragraph (g)(3) of this section) of a covered member."
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -176,6 +182,9 @@ authority:
   - source: ecfr-32-cfr-232-5-2026-12-07
     cite: "32 CFR 232.5(b)(3)(iii)"
     quote: "so long as the consumer responds to that offer not later than 60 days after the time that the creditor had provided that offer to the consumer."
+  - source: ecfr-32-cfr-232-5-2026-12-07
+    cite: "32 CFR 232.5(b)"
+    quote: "(b) Safe harbor —(1) In general. A creditor may conclusively determine whether credit is offered or extended to a covered borrower, and thus may be subject to 10 U.S.C. 987 and the requirements of this part, by assessing the status of a consumer in accordance with this paragraph (b)."
 outcomes: [does_not_apply, satisfied, review_required, unable_to_determine]
 ```
 
@@ -249,6 +258,12 @@ authority:
   - source: ecfr-32-cfr-232-4-2026-12-07
     cite: "32 CFR 232.4(d)(1)"
     quote: "For consumer credit extended in a credit card account under an open-end (not home-secured) consumer credit plan, a bona fide fee, other than a periodic rate, is not a charge required to be included in the MAPR"
+  - source: ecfr-32-cfr-232-4-2026-12-07
+    cite: "32 CFR 232.4(c)"
+    quote: "(c) Calculation of the MAPR. —(1) Charges included in the MAPR. The charges for the MAPR shall include, as applicable to the extension of consumer credit:"
+  - source: ecfr-32-cfr-232-4-2026-12-07
+    cite: "32 CFR 232.4(d)"
+    quote: "(d) Bona fide fee charged to a credit card account —(1) In general. For consumer credit extended in a credit card account under an open-end (not home-secured) consumer credit plan, a bona fide fee, other than a periodic rate, is not a charge required to be included in the MAPR pursuant to paragraph (c)(1) of this section. The exclusion provided for any bona fide fee under this paragraph (d) applies only to the extent that the charge by the creditor is a bona fide fee, and must be reasonable for that type of fee."
 outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 ```
 
@@ -369,6 +384,9 @@ authority:
   - source: usc-10-987-2024
     cite: "10 U.S.C. 987(c)(1)"
     quote: "a creditor shall provide to the member or dependent the following information orally and in writing before the issuance of the credit:"
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(d)(2)"
+    quote: "(2) Oral disclosures. (i) In general. The creditor also shall orally provide the information required by paragraphs (a)(1) and (3) of this section."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 

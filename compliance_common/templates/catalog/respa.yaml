@@ -132,7 +132,7 @@ rules:
   - match: RESPA-ESCROW-CUSHION
     kind: V
     basis: regulation
-    cite: '12 CFR 1024.17(c)(5); 12 CFR 1024.17(c)(8); 12 CFR 1024.17(d)(2)(ii)'
+    cite: 12 CFR 1024.17(c)(5); 12 CFR 1024.17(c)(8); 12 CFR 1024.17(d)(2)(ii); 12 CFR 1024.17(c)
     requirement: The cushion is not more than one-sixth of the annual disbursements, or a lower recorded limit.
     action: Record the cushion, the annual disbursements and any lower limit, and reduce an excess.
     who: closing staff
@@ -180,7 +180,7 @@ rules:
   - match: RESPA-COUNSELING-LIST-TIMING
     kind: V
     basis: regulation
-    cite: '12 CFR 1024.20(a)(1); 12 CFR 1024.20(a)(5); 12 CFR 1024.20(b); 12 CFR 1024.20(c)(1); 12 CFR 1024.20(c)(2)'
+    cite: 12 CFR 1024.20(a)(1); 12 CFR 1024.20(a)(5); 12 CFR 1024.20(b); 12 CFR 1024.20(c)(1); 12 CFR 1024.20(c)(2); 12 CFR 1024.20(a)
     requirement: The homeownership counseling list is due by the third business day after the application.
     action: Record the third business day, the date the list was provided and who provided it.
     who: loan operations

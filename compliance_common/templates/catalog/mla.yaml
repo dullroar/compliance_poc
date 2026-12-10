@@ -11,7 +11,7 @@ rules:
   - match: MLA-COVERAGE-EXCEPTION
     kind: G
     basis: regulation
-    cite: 32 CFR 232.3(f)(2)(i); 32 CFR 232.3(f)(2)(ii); 32 CFR 232.3(f)(2)(iii); 32 CFR 232.3(f)(2)(iv); 32 CFR 232.3(k)
+    cite: 32 CFR 232.3(f)(2)(i); 32 CFR 232.3(f)(2)(ii); 32 CFR 232.3(f)(2)(iii); 32 CFR 232.3(f)(2)(iv); 32 CFR 232.3(k); 32 CFR 232.3(f)(2)
     requirement: Dwelling-secured credit, certain secured purchase credit and credit outside Regulation Z disclosure are excepted.
     action: Record the security, the express purpose of a purchase and the Regulation Z result.
     who: loan operations
@@ -19,7 +19,7 @@ rules:
   - match: MLA-COVERAGE-BORROWER
     kind: G
     basis: regulation
-    cite: 32 CFR 232.5(b)(1); 32 CFR 232.3(g)(1); 32 CFR 232.3(g)(2); 32 CFR 232.3(g)(3); 32 CFR 232.2(a)(1); 32 CFR 232.3(f)(2)(v)
+    cite: 32 CFR 232.5(b)(1); 32 CFR 232.3(g)(1); 32 CFR 232.3(g)(2); 32 CFR 232.3(g)(3); 32 CFR 232.2(a)(1); 32 CFR 232.3(f)(2)(v); 32 CFR 232.3(g)
     requirement: A covered borrower is a covered member or a dependent of one at the time the borrower becomes obligated.
     action: Record the status of each borrower on the obligation date and the status check.
     who: loan officer
@@ -27,7 +27,7 @@ rules:
   - match: MLA-STATUS-SAFE-HARBOR
     kind: P
     basis: regulation
-    cite: 32 CFR 232.5(b)(2)(i)(A); 32 CFR 232.5(b)(2)(ii); 32 CFR 232.5(b)(3); 32 CFR 232.5(b)(3); 32 CFR 232.5(b)(3)(iii)
+    cite: 32 CFR 232.5(b)(2)(i)(A); 32 CFR 232.5(b)(2)(ii); 32 CFR 232.5(b)(3); 32 CFR 232.5(b)(3); 32 CFR 232.5(b)(3)(iii); 32 CFR 232.5(b)
     requirement: A determination that a borrower is not covered is conclusive only with a safe harbor check, made in time and kept.
     action: Record the check method, its date and the kept record, or check the status again by a safe harbor method.
     who: loan officer
@@ -51,7 +51,7 @@ rules:
   - match: MLA-MAPR-CHARGES
     kind: V
     basis: regulation
-    cite: 32 CFR 232.4(c)(1)(i); 32 CFR 232.4(c)(1)(ii); 32 CFR 232.4(c)(1)(iii); 32 CFR 232.4(c)(1)(iii)(C); 32 CFR 232.4(c)(1)(iv); 32 CFR 232.4(d)(1)
+    cite: 32 CFR 232.4(c)(1)(i); 32 CFR 232.4(c)(1)(ii); 32 CFR 232.4(c)(1)(iii); 32 CFR 232.4(c)(1)(iii)(C); 32 CFR 232.4(c)(1)(iv); 32 CFR 232.4(d)(1); 32 CFR 232.4(c); 32 CFR 232.4(d)
     requirement: The MAPR must count the listed insurance, debt, ancillary, finance, application and participation charges.
     action: Record each charge, its type and its MAPR treatment, and correct the MAPR.
     who: credit analyst
@@ -99,7 +99,7 @@ rules:
   - match: MLA-DISCLOSURE-ORAL
     kind: P
     basis: regulation
-    cite: 32 CFR 232.6(d)(2)(i); 32 CFR 232.6(d)(2)(ii); 10 U.S.C. 987(c)(1)
+    cite: 32 CFR 232.6(d)(2)(i); 32 CFR 232.6(d)(2)(ii); 10 U.S.C. 987(c)(1); 32 CFR 232.6(d)(2)
     requirement: The MAPR statement and the payment description are also given orally, in person or by a toll-free number.
     action: Record the oral delivery in person or the toll-free number, or provide one of them.
     who: loan officer

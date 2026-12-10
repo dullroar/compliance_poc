@@ -1,6 +1,6 @@
 # Generated from specs/regimes/brr.md by scripts/check_regime_spec.py --export brr. Do not edit.
 regime: brr
-spec_revision: 2
+spec_revision: 3
 rules:
   BRR-COVERAGE:
     basis: regulatory
@@ -165,6 +165,13 @@ rules:
       quote: 'If the borrower''s interest rate is directly tied to a widely publicized external index:
         (i) How and where the borrower may obtain information on changes to the index; and (ii) When the
         qualified lender will provide written notice of changes to the borrower''s interest rate.'
+    - id: ecfr-12-cfr-617-7130-2026-12-07:71aa0ee9
+      source: ecfr-12-cfr-617-7130-2026-12-07
+      cite: 12 CFR 617.7130(b)
+      source_sha256: 6def0837876b72498e9971ae44bba65b184bb9bc1b8ce4c63116676a0fb0731e
+      issue_date: '2026-12-07'
+      quote: '(b) Adjustable rate loans. A qualified lender must provide the following information for
+        adjustable rate loans in addition to the requirements of paragraph (a) of this section:'
   BRR-EIR-CALCULATION:
     basis: regulatory
     mark: V

@@ -1,6 +1,6 @@
 # Generated from specs/regimes/fzd.md by scripts/check_regime_spec.py --export fzd. Do not edit.
 regime: fzd
-spec_revision: 1
+spec_revision: 2
 rules:
   FZD-APPLICABILITY:
     basis: regulatory
@@ -127,6 +127,27 @@ rules:
         coverage in the amount required by paragraph (a) of this section; (iii) The plan covers both the
         mortgagor(s) and the mortgagee(s) as loss payees; and (iv) The plan provides sufficient protection
         of the designated loan'
+    - id: ecfr-12-cfr-614-4930-2026-10-07:47dd81e6
+      source: ecfr-12-cfr-614-4930-2026-10-07
+      cite: 12 CFR 614.4930(c)(4)(i)
+      source_sha256: 1e6a556b1694afd51fe8cf50d98d129a2bab9f74fec7a278f1b169a5e6553447
+      issue_date: '2026-10-07'
+      quote: (i) The FCA has determined that such plans qualify as flood insurance for purposes of the
+        Act;
+    - id: ecfr-12-cfr-614-4930-2026-10-07:bcacc767
+      source: ecfr-12-cfr-614-4930-2026-10-07
+      cite: 12 CFR 614.4930(c)(4)(iii)
+      source_sha256: 1e6a556b1694afd51fe8cf50d98d129a2bab9f74fec7a278f1b169a5e6553447
+      issue_date: '2026-10-07'
+      quote: (iii) The plan covers both the mortgagor(s) and the mortgagee(s) as loss payees; and
+    - id: ecfr-12-cfr-614-4930-2026-10-07:23ce6f66
+      source: ecfr-12-cfr-614-4930-2026-10-07
+      cite: 12 CFR 614.4930(c)(4)(iv)
+      source_sha256: 1e6a556b1694afd51fe8cf50d98d129a2bab9f74fec7a278f1b169a5e6553447
+      issue_date: '2026-10-07'
+      quote: (iv) The plan provides sufficient protection of the designated loan, consistent with general
+        safety and soundness principles, and the System institution documents its conclusion regarding
+        sufficiency of the protection of the loan in writing.
   FZD-NOTICE:
     basis: regulatory
     mark: V
@@ -273,6 +294,13 @@ rules:
       quote: 'Except as may be required under applicable State law, paragraphs (a), (b), and (d) of this
         section do not apply to a System institution: (i) That has total assets of less than $1 billion
         as of December 31 of either of the two prior calendar years; and (ii) On or before July 6, 2012:'
+    - id: ecfr-12-cfr-614-4935-2026-10-07:06eac459
+      source: ecfr-12-cfr-614-4935-2026-10-07
+      cite: 12 CFR 614.4935(c)
+      source_sha256: b4d5e7533545e86d9deada5c745ab2793fff4e70bfb74623ca33c80a3491d805
+      issue_date: '2026-10-07'
+      quote: '(c) Small lender exception —(1) Qualification. Except as may be required under applicable
+        State law, paragraphs (a), (b), and (d) of this section do not apply to a System institution:'
   FZD-ESCROW-NOTICE:
     basis: regulatory
     mark: V

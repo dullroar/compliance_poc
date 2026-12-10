@@ -78,6 +78,15 @@
               "type": "object"
             }
           },
+          "source_hashes": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
           "narrative": {
             "type": "object"
           },

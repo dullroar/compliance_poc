@@ -290,9 +290,10 @@ Status: deferred
 ## Citations in code-written wording with no authority
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
 - Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
 - Code: rule messages, missing-fact and validation reasons or scope notes cite: 1002.2(c) (adverse action rule); 1002.6(b)(2) (age and public assistance rule and its missing-fact reasons); 1002.9(a)(1) and section 701(a) (notice content rule); 1002.7(d) (spouse signature rule and its missing-fact reasons); 12 CFR 1002.13 (a scope note).
 - Specification: no change.
+- Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote. The statute section 701(a) and the scope note now cite no paragraph.

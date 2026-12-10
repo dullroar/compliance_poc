@@ -423,9 +423,10 @@ Status: applied
 ## Citations in code-written wording with no authority
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
 - Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
 - Code: rule messages and missing-fact reasons cite: 1003.4(a)(8) (action rule, LAR-08); 1003.3(c)(9) or (10) (coverage rule); 1003.4(a)(1) (LAR-01); 1003.4(a)(9)(ii)(A) (LAR-09); 1003.4(a)(10)(ii) (LAR-10); 1003.4(a)(12) (LAR-12 and the rate spread rule); 1003.4(a)(15), (30), (33) and (35) (LAR-15, LAR-30, LAR-33 and LAR-35); 1003.3(d) (partial exemption rule); 1003.3(c)(1), (3), (4), (5), (6), (8), (9), (11) and (13) and 1003.4(a)(10) (missing-fact reasons).
 - Specification: no change.
+- Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote. When an exclusion already decides, the reason of another open fact cites no paragraph.

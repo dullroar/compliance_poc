@@ -184,9 +184,10 @@ The step names the IDs AR-16, DL-26, N-06 and N-07 of the loan origination speci
 ## Citations in code-written wording with no authority
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
 - Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
 - Code: the code-written wording cites: 614.4935(c) (`FZD-ESCROW`); 614.4930(c)(4)(i), (iii) and (iv) (`FZD-INSURANCE`).
 - Specification: no change.
+- Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote.

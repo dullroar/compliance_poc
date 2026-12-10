@@ -176,9 +176,10 @@ Decision (orchestrator, owner direction 2026-12-10): the institution keeps its r
 ## Citations in code-written wording with no authority
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
 - Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
 - Code: the code-written wording cites: 12 CFR 1024.20(a) (`RESPA-COUNSELING-LIST-TIMING`); 1024.17(c) (`RESPA-ESCROW-CUSHION`); section 1024.14 (the record retention rule).
 - Specification: no change.
+- Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote. The record retention message now cites only 1024.14(h) and 1024.15(d).

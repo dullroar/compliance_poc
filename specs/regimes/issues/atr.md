@@ -195,9 +195,10 @@ Status: deferred
 ## Citations in code-written wording with no authority
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Decision needed: for each citation, the owner of the specification must add the authority to the requirement, with a quote from a pinned source, or change the wording.
 - Text: the record of a rule holds no authority for the paragraph that the wording cites. This entry makes no claim about the paragraph.
 - Code: rule messages, missing-fact and validation reasons or scope notes cite: 1026.3(a) (`ATR-APPLIES-PURPOSE`); 1026.43(d) (`ATR-APPLIES-REFINANCE`); 1026.43(a)(3) (`ATR-APPLIES-REPAYMENT`); 1026.43(c)(7) (`ATR-CONSIDER-DTI`); 1026.43(c)(5) (`ATR-PAYMENT-CALCULATION`); 1026.43(g)(2) (`ATR-PREPAY-LIMITS`); 1026.43(e)(3) (`ATR-QM-POINTS-FEES`); 1026.43(c)(2)(iv) and (c)(6) (`ATR-SIMULTANEOUS-LOAN`).
 - Specification: no change.
+- Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote.

@@ -329,7 +329,7 @@ _MESSAGES = {
     "ELIG-PM-INTEGRATION": "The determination of functional integration must consider the required factors.",
     "ELIG-SERVICE-BORROWER": "A service borrower must furnish farm-related services to farmers and ranchers.",
     "ELIG-SERVICE-PURPOSE": "The activity that the loan finances depends on the share of income from farm-related services.",
-    "ELIG-SERVICE-LIMIT": "A lender under section 1.7(a) finances only capital structures, equipment and initial working capital.",
+    "ELIG-SERVICE-LIMIT": "A lender under the limited authority finances only capital structures, equipment and initial working capital.",
     "ELIG-RURAL-HOMEOWNER": "A rural homeowner is an individual in a rural area who is not a farmer or aquatic producer.",
     "ELIG-RURAL-AREA": "The home must be in open country or in a small town or village.",
     "ELIG-RURAL-DWELLING": "The home must be a single-family principal residence that the borrower owns and occupies.",

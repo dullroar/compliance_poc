@@ -403,7 +403,7 @@ def _return(c: _Case) -> dict[str, Any]:
 
 def _retention(c: _Case) -> dict[str, Any]:
     rid = "RESPA-RECORD-RETENTION"
-    message = "Documents of sections 1024.14 and 1024.15 are kept for 5 years (12 CFR 1024.14(h) and 1024.15(d))."
+    message = "The records of referral fees and of affiliated business arrangements are kept for 5 years (12 CFR 1024.14(h) and 1024.15(d))."
     unknown: list[str] = []
     documents = c.need("section_8_documents", unknown)
     if documents == []:

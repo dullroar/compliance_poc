@@ -3,7 +3,7 @@ gist: "Read me when: you build or change the ATR evaluator, its tests, its respo
 regime: atr
 prefix: ATR
 title: Ability to repay and qualified mortgages
-revision: 3
+revision: 4
 ---
 
 # Ability to repay and qualified mortgages - regime specification
@@ -73,6 +73,9 @@ authority:
   - source: ecfr-12-cfr-1026-3-2026-12-07
     cite: "12 CFR 1026.3(a)(2)"
     quote: "An extension of credit to other than a natural person, including credit to government agencies or instrumentalities."
+  - source: ecfr-12-cfr-1026-3-2026-12-07
+    cite: "12 CFR 1026.3(a)"
+    quote: "(a) Business, commercial, agricultural, or organizational credit. (1) An extension of credit primarily for a business, commercial or agricultural purpose."
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -140,6 +143,9 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(a)(3)(vi)"
     quote: "An extension of credit made pursuant to a program authorized by sections 101 and 109 of the Emergency Economic Stabilization Act of 2008 (12 U.S.C. 5211; 5219);"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(a)(3)"
+    quote: "(3) For purposes of paragraphs (c) through (f) of this section:"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -208,6 +214,9 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(d)(1)(ii)(D)"
     quote: "For which the interest rate is fixed for at least the first five years after consummation; and"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(d)"
+    quote: "(d) Refinancing of non-standard mortgages —(1) Definitions. For purposes of this paragraph (d), the following definitions apply:"
 outcomes: [applies, review_required, unable_to_determine]
 ```
 
@@ -312,6 +321,9 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(b)(4)"
     quote: "with an annual percentage rate that exceeds the average prime offer rate for a comparable transaction as of the date the interest rate is set by 1.5 or more percentage points for a first-lien covered transaction, other than a qualified mortgage under paragraph (e)(5), (e)(6), or (f) of this section; by 3.5 or more percentage points for a first-lien covered transaction that is a qualified mortgage under paragraph (e)(5), (e)(6), or (f) of this section; or by 3.5 or more percentage points for a subordinate-lien covered transaction."
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(c)(5)"
+    quote: "(5) Payment calculation —(i) General rule. Except as provided in paragraph (c)(5)(ii) of this section, a creditor must make the consideration required under paragraph (c)(2)(iii) of this section using:"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -336,6 +348,9 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(c)(6)(ii)"
     quote: "A home equity line of credit subject to § 1026.40, by using the periodic payment required under the terms of the plan and the amount of credit to be drawn at or before consummation of the covered transaction."
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(c)(6)"
+    quote: "(6) Payment calculation for simultaneous loans. For purposes of making the evaluation required under paragraph (c)(2)(iv) of this section, a creditor must consider, taking into account any mortgage-related obligations, a consumer's payment on a simultaneous loan that is:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -403,6 +418,9 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(c)(7)(ii)(B)"
     quote: "the creditor must consider the consumer's remaining income after subtracting the consumer's total monthly debt obligations from the consumer's total monthly income."
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(c)(7)"
+    quote: "(7) Monthly debt-to-income ratio or residual income —(i) Definitions. For purposes of this paragraph (c)(7), the following definitions apply:"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -596,6 +614,9 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(e)(3)(ii)"
     quote: "The dollar amounts, including the loan amounts, in paragraph (e)(3)(i) of this section shall be adjusted annually on January 1"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(e)(3)"
+    quote: "(3) Limits on points and fees for qualified mortgages. (i) Except as provided in paragraph (e)(3)(iii) of this section, a covered transaction is not a qualified mortgage unless the transaction's total points and fees, as defined in § 1026.32(b)(1), do not exceed:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
 
@@ -748,6 +769,9 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(g)(2)(ii)(B)"
     quote: "1 percent, if incurred during the third year following consummation."
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(g)(2)"
+    quote: "(2) Limits on prepayment penalties. A prepayment penalty:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
