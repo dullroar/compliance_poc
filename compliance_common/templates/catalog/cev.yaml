@@ -1,0 +1,327 @@
+# Collateral evaluation, 12 CFR part 614 subpart F. The facts are records of the institution, so each missing fact goes to a reviewer.
+rules:
+  - match: CEV-COVERAGE
+    kind: G
+    basis: regulation
+    cite: 12 CFR 614.4250(a); 12 CFR 614.4245(a)
+    requirement: A System institution that takes property as security for a loan, or leases it, must have it evaluated.
+    action: Record the kind of lender and whether property is taken as security or is leased.
+    who: loan operations
+    refer: The facts that show whether the collateral evaluation rules apply to this loan are missing.
+  - match: CEV-APPRAISAL-REQUIRED
+    kind: G
+    basis: regulation
+    cite: 12 CFR 614.4260(b)(1); 12 CFR 614.4260(c)(1)-(4); 12 CFR 614.4260(c)(5)-(7); 12 CFR 614.4260(c)(6)-(7); 12 CFR 614.4240(u)(1)
+    requirement: A real estate transaction above the appraisal threshold needs a State licensed or certified appraiser unless an exception is met.
+    action: Record the transaction value, the kind of each collateral item and the conditions of any exception.
+    who: credit analyst
+    refer: The facts that decide whether an appraisal is required are missing.
+  - match: CEV-EXCEPTION-DOCUMENTED
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4260(c); 12 CFR 614.4260(c)
+    requirement: The loan file must document why an exception from the appraisal applies.
+    action: Put the justification in the loan file and, for a business loan, the record about the source of repayment.
+    who: credit analyst
+    refer: The loan file does not show why the appraisal exception applies.
+  - match: CEV-APPRAISER-LICENSED
+    kind: V
+    basis: regulation
+    cite: 12 CFR 614.4260(b)(1)
+    requirement: A required appraisal must be done by a State licensed or State certified real estate appraiser.
+    action: Record an appraisal and the credential of the appraiser, or get an appraisal from a licensed or certified appraiser.
+    who: loan officer
+    refer: A required appraisal by a State licensed or State certified appraiser is not shown.
+  - match: CEV-APPRAISER-CERTIFIED
+    kind: V
+    basis: regulation
+    cite: 12 CFR 614.4260(b)(2)
+    requirement: A required appraisal above the certification threshold must be done by a State certified real estate appraiser.
+    action: Record the credential of the appraiser, or get an appraisal from a State certified appraiser.
+    who: loan officer
+    refer: The required State certified appraiser is not shown.
+  - match: CEV-APPRAISER-INTERSTATE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4260(e)
+    requirement: An appraiser with the credential of another State needs qualification, an institution policy and recognition by the State agency.
+    action: Record the States, the policy for interstate appraisals, the qualification and the recognition of the credential.
+    who: compliance reviewer
+    refer: The conditions to use an appraiser from another State are not shown as met.
+  - match: CEV-EVALUATION-WRITTEN
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4250(a); 12 CFR 614.4250(a)(2)
+    requirement: Each collateral item needs a written evaluation identified as a collateral valuation or a collateral appraisal.
+    action: Put a written evaluation of each item in the file and identify its kind.
+    who: loan officer
+    refer: A written and identified evaluation of each collateral item is not shown.
+  - match: CEV-EVALUATOR-QUALIFIED
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4245(a)(3); 12 CFR 614.4240(n); 12 CFR 614.4260(a)
+    requirement: A qualified evaluator must complete each evaluation for the type of property.
+    action: Record the qualification of each evaluator, or get a new evaluation from a qualified person.
+    who: compliance reviewer
+    refer: The qualification of an evaluator is not shown.
+  - match: CEV-MARKET-VALUE
+    kind: V
+    basis: regulation
+    cite: 12 CFR 614.4250(a)(1); 12 CFR 614.4265(a); 12 CFR 614.4266(a)
+    requirement: Each evaluation must value the property on the basis of market value.
+    action: Record the basis of value, or get an evaluation on the basis of market value.
+    who: loan officer
+    refer: Market value is not shown as the basis of an evaluation.
+  - match: CEV-REPORT-DESCRIPTION
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4250(a)(3)-(5)
+    requirement: Each report must give the purpose and highest and best use, describe the property and support the value with enough analysis.
+    action: Record each description item, or get a report that has the absent items.
+    who: loan officer
+    refer: A report does not show the required description of the property and support of the value.
+  - match: CEV-REPORT-ANALYSIS
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4250(a)(6)
+    requirement: Each report must analyze income capacity, marketing period, market conditions, deductions and potential liabilities, as appropriate.
+    action: Record each subject, or why it is not appropriate for the property, or get a report that has it.
+    who: loan officer
+    refer: A report does not show each required analysis subject.
+  - match: CEV-CERTIFICATION
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4250(a)(7)
+    requirement: Each report must certify that the evaluation was not based on a requested value or on the approval of the loan.
+    action: Record the certification, or get a report that has it.
+    who: loan officer
+    refer: A report is not shown to have the certification about a requested value and loan approval.
+  - match: CEV-REAL-APPROACHES
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4265(b)(1)-(3)
+    requirement: A real property evaluation must consider the valuation approaches as appropriate, explain each one not used and reconcile the values.
+    action: Record the approaches, the explanation of omissions and the reconciliation, or get a complete evaluation.
+    who: loan officer
+    refer: The valuation method of a real property evaluation is not shown as complete.
+  - match: CEV-REAL-INCOME-CAPACITY
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4265(c); 12 CFR 614.4265(d)
+    requirement: Where required, the income and debt servicing capacity of the property and operation must be developed and documented in the credit analysis.
+    action: Record the facts that decide the duty, and develop and document the capacity in the credit analysis.
+    who: credit analyst
+    refer: The required income and debt servicing capacity of the property is not shown in the credit analysis.
+  - match: CEV-REAL-INFLUENCES
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4265(f)
+    requirement: A real property evaluation must identify all nonagricultural influences and give the reasoning for the highest and best use.
+    action: Record both items, or get an evaluation that has them.
+    who: loan officer
+    refer: The nonagricultural influences or the highest and best use reasoning are not shown.
+  - match: CEV-PERSONAL-CONTENT
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4266(b); 12 CFR 614.4265(e)
+    requirement: A personal property evaluation must give a source of comparisons, a description, the location, quality, condition, date and, where applicable, the other items.
+    action: Record each item, or get an evaluation that has the absent items.
+    who: loan officer
+    refer: A personal property evaluation is not shown to have the required content.
+  - match: CEV-INTANGIBLE-CONTENT
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4266(c)
+    requirement: An intangible property evaluation must review the documents of the interest and the marketability, with the terms that affect the value.
+    action: Record both reviews, or get an evaluation that has them.
+    who: loan officer
+    refer: The review of the documents and marketability of intangible property is not shown.
+  - match: CEV-PERSONAL-APPRAISAL
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4266(e)
+    requirement: A necessary appraisal of personal or intangible property needs the institution's procedures and a person qualified under the USPAP provisions.
+    action: Record the decision about the appraisal, the procedures and the qualification, or get the appraisal.
+    who: compliance reviewer
+    refer: A necessary appraisal of personal or intangible property is not shown as done in the required way.
+  - match: CEV-EVALUATOR-INTEREST
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4255(a)(1)
+    requirement: A person who does an evaluation must have no direct or indirect interest in the loan or the property.
+    action: Record the interest of each evaluator, or get an evaluation from a person with no interest.
+    who: compliance reviewer
+    refer: An evaluator is not shown to be free of interest in the loan or the property.
+  - match: CEV-DIRECTOR-ROLE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4255(a)(2)-(3)
+    requirement: A director must not both evaluate collateral and make the credit decision on the same transaction.
+    action: Record whether each evaluator is a director and the part in the credit decision.
+    who: compliance reviewer
+    refer: A director is not shown to be kept apart from the evaluation or the credit decision.
+  - match: CEV-OFFICER-ROLE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4255(b)
+    requirement: An officer or employee can evaluate and decide only when internal controls require a prior approval or a post-review.
+    action: Record the roles of each evaluator and whether the procedures require a prior approval or a post-review.
+    who: compliance reviewer
+    refer: The internal controls that permit both roles for an officer or employee are not shown.
+  - match: CEV-APPRAISER-INDEPENDENCE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4255(c)
+    requirement: The appraiser of real property that is the primary security must be a qualified appraiser with no interest and no lending related role.
+    action: Record the primary security and the qualification, interest and roles of the appraiser, or get a new appraisal.
+    who: compliance reviewer
+    refer: The independence of the appraiser of the primary real property security is not shown.
+  - match: CEV-FEE-APPRAISER-ENGAGEMENT
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4255(d); 12 CFR 614.4255(d)
+    requirement: A fee appraiser must be engaged by a permitted party and must have no interest in the property or transaction.
+    action: Record who engaged the appraiser and the interest of the appraiser, or engage the appraiser in a permitted way.
+    who: loan operations
+    refer: The engagement or interest of a fee appraiser is not shown as permitted.
+  - match: CEV-PURCHASE-APPRAISER-ROLE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 614.4255(e)
+    requirement: An employee who appraised collateral as a licensed or certified appraiser must not take part in decisions about the loan purchase.
+    action: Record the transaction type and the roles of each employee who did a real estate appraisal.
+    who: compliance reviewer
+    refer: An employee who appraised the collateral is not shown to be kept out of the purchase decision.
+fields:
+  - {match: lender_is_system_institution, rule: CEV-COVERAGE, route: refer, label: the kind of lender,
+     why: Loan operations must record whether the lender is a Farm Credit System institution.}
+  - {match: property_taken_as_security_or_leased, rule: CEV-COVERAGE, route: refer, label: the security or lease,
+     why: Loan operations must record whether property is taken as security or is leased.}
+  - {match: transaction_value, rule: CEV-APPRAISAL-REQUIRED, route: refer, label: the transaction value,
+     why: The credit analyst must record the amount of the loan or commitment.}
+  - {match: transaction_date, rule: CEV-APPRAISAL-REQUIRED, route: refer, label: the date of the credit decision,
+     why: The file needs a credit decision date for which the rule pack has threshold values.}
+  - {match: collateral, rule: CEV-APPRAISAL-REQUIRED, route: refer, label: the collateral items,
+     why: Loan operations must record each collateral item and each leased property.}
+  - {match: collateral.kind, rule: CEV-APPRAISAL-REQUIRED, route: refer, label: the kind of property,
+     why: 'Record whether the item is real, personal or intangible property.'}
+  - {match: exception_justification_in_file, rule: CEV-EXCEPTION-DOCUMENTED, route: refer, label: the exception justification,
+     why: The credit analyst must record whether the loan file documents why the exception applies.}
+  - {match: business_loan_repayment_documented, rule: CEV-EXCEPTION-DOCUMENTED, route: refer, label: the business loan repayment record,
+     why: The file must show that repayment does not depend on income from the sale or cash rental of real estate.}
+  - {match: evaluation.kind, rule: CEV-EVALUATION-WRITTEN, route: refer, label: the kind of evaluation,
+     why: Record whether the evaluation is a collateral valuation or a collateral appraisal.}
+  - {match: evaluation.written, rule: CEV-EVALUATION-WRITTEN, route: refer, label: the written report,
+     why: Record whether the evaluation is in a written format.}
+  - {match: evaluator.credential, rule: CEV-APPRAISER-LICENSED, route: refer, label: the appraiser credential,
+     why: Record whether the appraiser is State certified, State licensed or neither.}
+  - {match: collateral.property_state, rule: CEV-APPRAISER-INTERSTATE, route: refer, label: the State of the property,
+     why: Record the State in which the property is.}
+  - {match: evaluator.credential_state, rule: CEV-APPRAISER-INTERSTATE, route: refer, label: the State of the credential,
+     why: Record the State of the permanent certification or license of the appraiser.}
+  - {match: interstate_appraisal_policy, rule: CEV-APPRAISER-INTERSTATE, route: refer, label: the interstate appraisal policy,
+     why: Record whether the institution has policies that provide for interstate appraisals.}
+  - {match: evaluator.state_agency_recognizes_credential, rule: CEV-APPRAISER-INTERSTATE, route: refer, label: the State agency recognition,
+     why: Record whether the State appraiser agency recognizes the credential from the other State.}
+  - {match: evaluator.qualified_for_property_type, rule: CEV-EVALUATOR-QUALIFIED, route: refer, label: the evaluator qualification,
+     why: Record whether each evaluator is qualified for the type of property.}
+  - {match: evaluation.basis_of_value, rule: CEV-MARKET-VALUE, route: refer, label: the basis of value,
+     why: Record the basis of value that the evaluation uses.}
+  - {match: evaluation.purpose_and_highest_best_use, rule: CEV-REPORT-DESCRIPTION, route: refer, label: the purpose and highest and best use,
+     why: Record whether the report considers the purpose of use and the highest and best use.}
+  - {match: evaluation.supports_estimate_and_rationale, rule: CEV-REPORT-DESCRIPTION, route: refer, label: the support of the estimate,
+     why: Record whether the report is descriptive enough to judge the estimate and its rationale.}
+  - {match: evaluation.property_identified_and_described, rule: CEV-REPORT-DESCRIPTION, route: refer, label: the property identification,
+     why: Record whether the report identifies and describes the property.}
+  - {match: evaluation.depth_of_analysis, rule: CEV-REPORT-DESCRIPTION, route: refer, label: the depth of analysis,
+     why: Record whether the depth of analysis reflects the property and its complexity.}
+  - {match: evaluation.income_producing_capacity, rule: CEV-REPORT-ANALYSIS, route: refer, label: the income producing capacity,
+     why: 'Record whether the report analyzes the current income producing capacity, or why that is not appropriate.'}
+  - {match: evaluation.marketing_period, rule: CEV-REPORT-ANALYSIS, route: refer, label: the marketing period,
+     why: 'Record whether the report gives a reasonable marketing period, or why that is not appropriate.'}
+  - {match: evaluation.market_conditions_and_trends, rule: CEV-REPORT-ANALYSIS, route: refer, label: the market conditions and trends,
+     why: 'Record whether the report analyzes market conditions and trends, or why that is not appropriate.'}
+  - {match: evaluation.deductions_and_discounts, rule: CEV-REPORT-ANALYSIS, route: refer, label: the deductions and discounts,
+     why: 'Record whether the report analyzes deductions and discounts, or why that is not appropriate.'}
+  - {match: evaluation.potential_liabilities_environmental, rule: CEV-REPORT-ANALYSIS, route: refer, label: the potential liabilities,
+     why: 'Record whether the report reports potential liabilities and environmental concerns, or why that is not appropriate.'}
+  - {match: evaluation.certification_no_requested_value, rule: CEV-CERTIFICATION, route: refer, label: the certification,
+     why: Record whether the report certifies that no requested value or loan approval was its basis.}
+  - {match: evaluation.approaches_considered, rule: CEV-REAL-APPROACHES, route: refer, label: the valuation approaches,
+     why: 'Record whether the income capitalization, sales comparison and cost approaches are considered as appropriate.'}
+  - {match: evaluation.unused_approaches_explained, rule: CEV-REAL-APPROACHES, route: refer, label: the unused approaches,
+     why: Record whether each approach that is not used is explained.}
+  - {match: evaluation.values_reconciled, rule: CEV-REAL-APPROACHES, route: refer, label: the reconciliation of values,
+     why: Record whether the values of the approaches are reconciled.}
+  - {match: collateral.supports_principal_repayment, rule: CEV-REAL-INCOME-CAPACITY, route: refer, label: the repayment support,
+     why: Record whether the real estate is an integral part of and supports the principal source of repayment.}
+  - {match: collateral.rental_market_appeal, rule: CEV-REAL-INCOME-CAPACITY, route: refer, label: the rental market appeal,
+     why: Record whether the real estate has demonstrable rental market appeal.}
+  - {match: collateral.lien_statutorily_required, rule: CEV-REAL-INCOME-CAPACITY, route: refer, label: the statutory lien requirement,
+     why: Record whether the real estate lien is statutorily required.}
+  - {match: collateral.agricultural_or_aquatic_operation, rule: CEV-REAL-INCOME-CAPACITY, route: refer, label: the agricultural or aquatic use,
+     why: Record whether the real estate is part of an agricultural or aquatic operation.}
+  - {match: collateral.income_capacity_developed, rule: CEV-REAL-INCOME-CAPACITY, route: refer, label: the income capacity analysis,
+     why: Record whether the income and debt servicing capacity is developed.}
+  - {match: collateral.income_capacity_in_credit_analysis, rule: CEV-REAL-INCOME-CAPACITY, route: refer, label: the credit analysis record,
+     why: Record whether the income and debt servicing capacity is documented in the credit analysis.}
+  - {match: evaluation.nonagricultural_influences_identified, rule: CEV-REAL-INFLUENCES, route: refer, label: the nonagricultural influences,
+     why: 'Record whether the report identifies the nonagricultural influences, or records that there are none.'}
+  - {match: evaluation.highest_best_use_reasoning, rule: CEV-REAL-INFLUENCES, route: refer, label: the highest and best use reasoning,
+     why: Record whether the report gives the reasoning for the highest and best use.}
+  - {match: evaluation.comparison_source, rule: CEV-PERSONAL-CONTENT, route: refer, label: the source of comparisons,
+     why: Record whether the evaluation gives a source of comparisons of value.}
+  - {match: evaluation.property_description, rule: CEV-PERSONAL-CONTENT, route: refer, label: the property description,
+     why: Record whether the evaluation describes the property.}
+  - {match: evaluation.property_location, rule: CEV-PERSONAL-CONTENT, route: refer, label: the property location,
+     why: Record whether the evaluation gives the location of the property.}
+  - {match: evaluation.quality, rule: CEV-PERSONAL-CONTENT, route: refer, label: the quality,
+     why: Record whether the evaluation states the quality.}
+  - {match: evaluation.condition, rule: CEV-PERSONAL-CONTENT, route: refer, label: the condition,
+     why: Record whether the evaluation states the condition.}
+  - {match: evaluation.date_stated, rule: CEV-PERSONAL-CONTENT, route: refer, label: the evaluation date,
+     why: Record whether the evaluation states a date.}
+  - {match: evaluation.quantity, rule: CEV-PERSONAL-CONTENT, route: refer, label: the quantity,
+     why: 'Record whether the quantity is given, or is not applicable.'}
+  - {match: evaluation.species_or_variety, rule: CEV-PERSONAL-CONTENT, route: refer, label: the species or variety,
+     why: 'Record whether the species or variety is given, or is not applicable.'}
+  - {match: evaluation.measure_or_weight, rule: CEV-PERSONAL-CONTENT, route: refer, label: the measure or weight,
+     why: 'Record whether the measure or weight is given, or is not applicable.'}
+  - {match: evaluation.value_per_unit_and_total, rule: CEV-PERSONAL-CONTENT, route: refer, label: the value per unit and in total,
+     why: 'Record whether the value per unit and in total is given, or is not applicable.'}
+  - {match: evaluation.identification_type, rule: CEV-PERSONAL-CONTENT, route: refer, label: the type of identification,
+     why: 'Record whether the type of identification is given, or is not applicable.'}
+  - {match: evaluation.documents_reviewed_and_described, rule: CEV-INTANGIBLE-CONTENT, route: refer, label: the review of documents,
+     why: Record whether the documents that support the property interest are reviewed and described.}
+  - {match: evaluation.marketability_with_terms, rule: CEV-INTANGIBLE-CONTENT, route: refer, label: the marketability review,
+     why: 'Record whether the marketability is reviewed, with the terms and restrictions that affect the value.'}
+  - {match: collateral.appraisal_deemed_necessary, rule: CEV-PERSONAL-APPRAISAL, route: refer, label: the appraisal decision,
+     why: Record whether the institution decided that this property needs an appraisal.}
+  - {match: evaluation.under_institution_procedures, rule: CEV-PERSONAL-APPRAISAL, route: refer, label: the appraisal procedures,
+     why: Record whether the appraisal followed the procedures and standards of the institution.}
+  - {match: evaluator.deemed_qualified_uspap, rule: CEV-PERSONAL-APPRAISAL, route: refer, label: the USPAP qualification,
+     why: Record whether the institution deems the person qualified under the USPAP Competency and Ethics Provisions.}
+  - {match: evaluator.interest_in_loan_or_property, rule: CEV-EVALUATOR-INTEREST, route: refer, label: the evaluator interest,
+     why: Record whether each evaluator has a direct or indirect interest in the loan or the property.}
+  - {match: evaluator.is_director, rule: CEV-DIRECTOR-ROLE, route: refer, label: the director status,
+     why: Record whether each evaluator is a director.}
+  - {match: evaluator.part_in_credit_decision, rule: CEV-DIRECTOR-ROLE, route: refer, label: the part in the credit decision,
+     why: 'Record whether each evaluator voted on, approved or made, or will make, the credit decision.'}
+  - {match: evaluator.is_officer_or_employee, rule: CEV-OFFICER-ROLE, route: refer, label: the officer or employee status,
+     why: Record whether each evaluator is an officer or employee.}
+  - {match: internal_controls_require_prior_approval_or_post_review, rule: CEV-OFFICER-ROLE, route: refer, label: the internal control procedures,
+     why: Record whether the procedures require a prior approval or a post-review of credit decisions.}
+  - {match: collateral.primary_security, rule: CEV-APPRAISER-INDEPENDENCE, route: refer, label: the primary security,
+     why: Record whether the property is the primary security for the loan.}
+  - {match: evaluator.qualified_real_estate_appraiser, rule: CEV-APPRAISER-INDEPENDENCE, route: refer, label: the appraiser qualification,
+     why: Record whether the evaluator is a qualified real estate appraiser.}
+  - {match: evaluator.in_marketing_lending_collection_or_credit, rule: CEV-APPRAISER-INDEPENDENCE, route: refer, label: the roles of the appraiser,
+     why: 'Record whether the appraiser takes part in marketing, lending, collection or credit decisions.'}
+  - {match: evaluator.fee_appraiser, rule: CEV-FEE-APPRAISER-ENGAGEMENT, route: refer, label: the use of a fee appraiser,
+     why: Record whether a fee appraiser did the evaluation.}
+  - {match: evaluator.engaged_by, rule: CEV-FEE-APPRAISER-ENGAGEMENT, route: refer, label: the engaging party,
+     why: Record who engaged the fee appraiser.}
+  - {match: transaction_type, rule: CEV-PURCHASE-APPRAISER-ROLE, route: refer, label: the transaction type,
+     why: 'Record whether the transaction is a new loan, a lease, a subsequent transaction or a loan purchase.'}
+  - {match: evaluator.participated_in_purchase_decision, rule: CEV-PURCHASE-APPRAISER-ROLE, route: refer, label: the part in the purchase decision,
+     why: Record whether the appraiser took part in a decision about the loan purchase.}

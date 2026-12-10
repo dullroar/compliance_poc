@@ -1,8 +1,14 @@
 """The collateral evaluation evaluator against specs/regimes/cev.md. A test states the facts and the expected outcome."""
 import copy
+import json
 import unittest
+from pathlib import Path
+
+import yaml
 
 from compliance_common.pack import EvaluatorValidationError
+from compliance_common.templates import examiner
+from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.cev import evaluate_cev, validate_cev_decision_record, validate_cev_rule_pack
 from compliance_mcp.cev.adapter import tool_arguments, unavailable
 from compliance_mcp.cev.server import server as cev_server
@@ -400,7 +406,40 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(unavailable("no case", {})["compliance_result"], "Unable To Determine")
 
 
-CevContractTests = contract_tests("cev", evaluate_cev, validate_cev_rule_pack, validate_cev_decision_record, cev_server, case,
+class SampleCaseTests(unittest.TestCase):
+    """The sample cases of the fixture. The shared loan files get them in a later step."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = json.loads((Path(__file__).parent / "fixtures" / "regimes" / "cev.json").read_text(encoding="utf-8"))
+
+    def test_the_failing_case(self):
+        record = evaluate_cev(self.cases["fails"])
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        found = outcomes(record)
+        self.assertEqual((found.pop("CEV-COVERAGE"), found.pop("CEV-APPRAISAL-REQUIRED")), ("applies", UNKNOWN))
+        self.assertEqual({rule_id: o for rule_id, o in found.items() if o not in (FAIL, UNKNOWN)}, {})
+        self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("cev", m["field"]).generic], [])
+        self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
+        examiner.render(record, "cev")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
+
+    def test_the_catalog_text_is_short(self):
+        path = Path(__file__).parents[1] / "compliance_common" / "templates" / "catalog" / "cev.yaml"
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        rules = {entry["match"] for entry in data["rules"]}
+        for entry in data["rules"]:
+            self.assertLessEqual(len(entry["refer"].split()), 20, entry["match"])
+        for entry in data["fields"]:
+            self.assertIn(entry["rule"], rules, entry["match"])
+            self.assertLessEqual(len(entry["label"].split()), 8, entry["match"])
+            self.assertLessEqual(len(entry["why"].split()), 20, entry["match"])
+
+    def test_the_case_that_is_not_covered(self):
+        record = evaluate_cev(self.cases["not_applicable"])
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+
+
+CevContractTests =contract_tests("cev", evaluate_cev, validate_cev_rule_pack, validate_cev_decision_record, cev_server, case,
                                   ("more than $250,000", "$1,000,000 or less", "more than $1,000,000", "exceeds $250,000"))
 
 

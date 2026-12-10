@@ -47,6 +47,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-09: `python3 scripts/trace_spec.py cev && python3 -m builders.build verify-prompts --domain cev && python3 -m unittest tests.test_cev_evaluator` exited 0 (24 requirements traced, prompt ok, 48 tests).
+- Note for step `d90-register`: `tests.test_response_catalog` and `tests.test_loan_officer_sheet` fail on this branch because other new regimes have no catalog file or sample case. These checks do not reach `cev` yet.
+
 ## Resume notes
 
 (none)
