@@ -1,5 +1,7 @@
 # Voluntary Monitoring Information (VMI) Compliance Agent v0.2
 
+For regulation content, [regimes/vmi.md](./regimes/vmi.md) replaces this file.
+
 Agent Version: 0.2
 Specification Version: 0.2
 Compliance Track: Voluntary Monitoring Information (VMI)

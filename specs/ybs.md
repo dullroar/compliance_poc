@@ -1,5 +1,7 @@
 # FCA Young, Beginning, and Small Farmer (YBS) Eligibility Compliance Agent v0.2
 
+For regulation content, [regimes/ybs.md](./regimes/ybs.md) replaces this file.
+
 Agent Version: 0.2
 Specification Version: 0.2
 Compliance Track: FCA Young, Beginning, and Small Farmer (YBS) Eligibility

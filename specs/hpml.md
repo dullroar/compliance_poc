@@ -1,5 +1,7 @@
 # Higher-Priced Mortgage Loan (HPML) Compliance Agent v0.2
 
+For regulation content, [regimes/hpml.md](./regimes/hpml.md) replaces this file.
+
 Agent Version: 0.2
 Specification Version: 0.2
 Compliance Track: Higher-Priced Mortgage Loan (HPML)

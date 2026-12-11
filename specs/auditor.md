@@ -1,5 +1,7 @@
 # COMPLIANCE AUDITOR v0.2
 
+For regulation content, [regimes/auditor.md](./regimes/auditor.md) replaces this file.
+
 Agent Version: 0.2
 Specification Version: 0.2
 Compliance Track: Cross-Regime Compliance Audit Consolidation

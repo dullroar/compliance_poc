@@ -59,6 +59,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+2026-12-10: gate command, as in the front matter (`test -s docs/regimes.md && ... && python3 scripts/check_context.py`): exit 0.
+
 ## Orchestrator handoff (2026-12-10)
 
 Step `r01-skip-in-model-mode` made the not-applicable skip work in `tool_mode: model` too. `README.md` still says that the skip works with `tool_mode: seeded` only. Correct it.

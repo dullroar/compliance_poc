@@ -45,7 +45,7 @@ Do not duplicate a fact across layers. Correct its canonical source.
 
 ## Domain content
 
-Regulatory rules live in `specs/` (long-form) and `prompts/` (runtime prompts, version in the header line). Open only the file for the agent you are changing; deterministic evaluators are in `compliance_mcp/<domain>/`.
+Regulation rules live in `specs/regimes/<key>.md`. Each specification leads its evaluator. Runtime prompts are in `prompts/` (version in the header line). The long-form files `specs/<key>.md` do not hold regulation content. Open only the files for the regime you are changing; deterministic evaluators are in `compliance_mcp/<key>/`. See [docs/regimes.md](./docs/regimes.md).
 
 ## Validation
 
