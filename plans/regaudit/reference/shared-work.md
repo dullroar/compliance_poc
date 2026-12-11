@@ -14,23 +14,25 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 
 | Regime | What the shared loans need |
 | --- | --- |
-| `atr` | the monthly payment fact; the verification records; the new name of the field for a dwelling value that is counted as an asset |
+| `atr` | the monthly payment fact; the verification records; the new name of the field for a dwelling value that is counted as an asset. The consummation date 2024-05-01 is now tested against the amounts of 2024: check each ATR-QM result |
 | `cev` | the date of value; a second evaluator record (a loan officer and a fee appraiser); the transaction date |
 | `ecoa` | the facts of the notice time limit (convention S-2) |
 | `elig` | the fact that gives the basis of the part-time farmer decision |
 | `esign` | the case reaches only the coverage rule today; add the consent facts |
 | `fcra` | a score below the cutoff, so that the risk-based pricing rules are reached |
-| `fzd` | a designated loan. The owner decides if the sample loan is one, or if a second case is |
+| `fzd` | Decided (plan author, 2026-12-11): the one sample loan becomes a designated loan, and no second case is added. The facts are below the table |
 | `hmda` | the prepayment penalty term; the reverse mortgage, Regulation Z and assumption facts; the farm dwelling fact; the county facts |
 | `hpml` | the open days of the creditor |
 | `hvcre` | the loan date 2024 stops the sample loan at the effective-date rule. The owner decides if a second sample is necessary |
 | `mla` | the facts of the covered borrower check |
 | `respa` | the amounts of the case; the list of the documents for section 8 |
-| `trid` | the review date; the natural-person fact |
+| `trid` | the review date; the natural-person fact. The application window now starts on 2018-10-01; both loans use 2024-03-15, so no date changes |
 | `vmi` | the natural-person fact of the applicant; the written application fact; the co-applicant fact |
 | `ybs` | a second borrower |
 
 `sample_loan_results.json` holds old output. Write it again or remove it.
+
+**The flood facts of the sample loan.** Only the dwelling is in the special flood hazard area; say so where the loan is described. `fzd_case`, with the field names that the steps of plan `regaudit-fzd` define: in a special flood hazard area, zone AE, flood insurance available; an NFIP policy in force with a coverage amount of 250000 and a maximum available coverage of 250000; no personal property as collateral; original principal balance 425000; the borrower notice dated 2024-04-12 with each of the six contents and a retained record of receipt; the institution is the servicer and retains the record; the premium is escrowed and the escrow notice went with the flood notice; no separate notice to the FEMA servicer is recorded, so the sample shows the NFIP reading. Add the flood premium to the escrow facts of `hpml_case` and `respa_case`. In `tests/fixtures/loan_every_regime_fails.json` change the flood zone from X to AE.
 
 ## Step `z01-join`: the shared tests and the shared code
 
@@ -38,13 +40,15 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 - `tests/test_loan_officer_sheet.py` (near line 210) and `tests/test_examiner_finding.py`: the old line formats.
 - `tests/test_response_catalog.py` (lines 26 and 27): the list `NEVER_EMITTED` names `HMDA-LAR-FIELDS`. Check it against the new HMDA rules.
 - `tests/test_code_wording_citations.py`: each citation of a new message must be an authority of its record.
-- `tests/test_auditor_evaluator.py` (near line 252): a workaround that the plan of the auditor keeps. Read the "Record" of that plan before you remove it.
+- `tests/test_agent_runner.py` (near line 386): the expected ATR result of the sample loan changes to the true result with the amounts of 2024.
+- `tests/test_auditor_evaluator.py` (near line 252): a workaround for the amounts of 2024, which the pack lacked. The plan of `atr` now adds those amounts, so remove the workaround. Read the "Record" of the plans of `atr` and of the auditor first.
 - `compliance_common/templates/examiner.py` (near line 23): a fixed sentence that the tight form does not use. The opening steps remove it for the marker value 2; remove what remains when each regime has the value 2.
 - The join of repeated citations in one line: when two authorities of a finding have the same citation, the line names it one time.
 
 ## Step `z02-source-registry`
 
-- `builders/sources.yaml`: one entry for each source that a regime plan added to a manifest. `plans/regaudit/records/fetched-sources.yaml` lists them.
+- `builders/sources.yaml`: one entry for each source that a regime plan added to a manifest. `plans/regaudit/records/fetched-sources.yaml` lists them. Supplement I to 12 CFR part 1026 is in three packs (`atr`, `hpml`, `trid`), about 2.8 MB each.
+- A caution for each step that reads Supplement I to part 1026: the eCFR text of 2026-12-08 prints a wrong amount for one 2025 line of comment 43(e)(3)(ii)-1. The rule of 2026-12-10 (91 FR 80837) corrects it. The plan of `atr` quotes the amounts from that rule, not from the supplement.
 - The entry of `ybs` needs the key `agent_track`.
 
 ## Step `z03-spec-revision`
