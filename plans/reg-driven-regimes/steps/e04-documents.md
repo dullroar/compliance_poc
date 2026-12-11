@@ -1,6 +1,6 @@
 ---
 id: e04-documents
-status: pending
+status: done
 depends_on: [e03-traceability, r05-live-parity-all-regimes]
 touches:
   - README.md
@@ -19,9 +19,9 @@ touches:
 lane: none
 gate: test -s docs/regimes.md && test -s docs/suite.md && test -s docs/kickoff.md && grep -q reg-driven-los-poc README.md && grep -q reg-driven-los-poc docs/suite.md && test -s docs/design/the-regime-specification-leads-the-evaluator.md && test -s docs/design/the-record-carries-its-authority.md && python3 scripts/trace_spec.py --matrix --check && python3 scripts/build_indexes.py --check && python3 scripts/check_context.py
 requirements: [R10]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-11T04:00:47Z"
+evidence: gate passed 2026-12-11 (driver-verified)
 ---
 
 # Bring the documents and the design premises up to date
@@ -58,6 +58,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+2026-12-10: gate command, as in the front matter (`test -s docs/regimes.md && ... && python3 scripts/check_context.py`): exit 0.
 
 ## Orchestrator handoff (2026-12-10)
 

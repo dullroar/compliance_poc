@@ -6,6 +6,11 @@ Edit this index by hand. Add one line each time you add a file.
 | File | What it is for |
 | --- | --- |
 | [Architecture premises](./design/README.md) | Design decisions, boundaries and dependencies. |
+| [Regimes](./regimes.md) | What a regime is, how to add one, and what the two checkers prove. |
+| [The pair of repositories](./suite.md) | This repository and the loan origination proof of concept, with the regime keys and their IDs. |
+| [Kickoff](./kickoff.md) | For a project team and a vendor: the material and the open questions. |
+| [Traceability](./traceability.md) | Generated. Each requirement with its basis, mark, citations and tested outcomes. |
+| [Regime specifications](../specs/regimes/README.md) | The 19 regime specifications, their marks and open questions. |
 | [Controls adoption](./controls-adoption.md) | How the pinned controls library is adopted, and where the tools did not fit. |
 | [Ralph worktree guide](https://github.com/dullroar/repo-template/blob/126277f5b34027bc3766b4ae0804746f90dce959/docs/ralph-looper.md) | How agents run a plan with `ralph-looper`. |
 | [prit.md](./prit.md) | The `/prit` skill: commit check, push, PR, merge and cleanup in five scripts. |

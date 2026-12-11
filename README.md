@@ -3,10 +3,27 @@
 A2A fan-out orchestrator for Farm Credit ACA compliance agents: 18 deterministic-evaluator domain agents, a cross-regime
 auditor, and an optional narrative report agent.
 Supports Anthropic, local Ollama, and optional OpenAI runtime narrators. Each agent is backed by a
-system prompt in `prompts/<key>.md` (long-form specs are in `specs/`). Versions live
-inside the prompt header, not in filenames; git carries history.
+system prompt in `prompts/<key>.md`. Each regime has a specification with quotes from the pinned regulation text in
+[`specs/regimes/`](specs/regimes/README.md). Versions live inside the prompt header, not in filenames; git carries history.
 
-For architectural decisions and constraints, see [docs/design/](docs/design/README.md).
+**What is proven and what is not:** a script proved that each quote is in the pinned regulation text. Nothing proves that a
+rule reads the regulation correctly. No lawyer reviewed the specifications.
+
+Read next:
+
+- [docs/regimes.md](docs/regimes.md): what a regime is and how to add one.
+- [docs/traceability.md](docs/traceability.md): each requirement with its citations and tested outcomes (generated).
+- [docs/kickoff.md](docs/kickoff.md): the material and the open questions for a project team and a vendor.
+- [docs/suite.md](docs/suite.md): this repository and the loan origination proof of concept.
+- [docs/design/](docs/design/README.md): architectural decisions and constraints.
+
+The regimes are `atr`, `brr`, `cev`, `ecoa`, `elig`, `esign`, `fcra`, `fzd`, `hmda`, `hpml`, `hvcre`, `llim`, `mla`,
+`respa`, `terr`, `trid`, `vmi` and `ybs`, plus the cross-regime `auditor`. Two checkers keep them honest:
+
+```bash
+python3 scripts/check_regime_spec.py --all   # each quote is in its pinned source
+python3 scripts/trace_spec.py --all          # evaluator, tests, templates and specification agree
+```
 
 ## Related repository
 
@@ -15,7 +32,7 @@ This repository is one of a pair of demonstrations of regulation-driven developm
 - [reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc) is a loan origination system that is built from a specification that comes from the regulations. It decides at origination.
 - This repository reviews a loan file. Deterministic evaluators decide each compliance regime, and agents explain the results.
 
-The plan [reg-driven-regimes](plans/reg-driven-regimes/plan.md) gives each regime of this repository a specification with quotes from the pinned regulation text, and adds the regimes that the loan origination repository has and this one lacks.
+[docs/suite.md](docs/suite.md) lists each regime with its IDs in the loan origination specification, and says what neither repository holds.
 
 ---
 
@@ -108,11 +125,12 @@ ralph-looper --repo "$PWD" --plan ralphify --status
 | Collateral evaluation | `cev_evaluate` | `cev_case` | `compliance_mcp/cev/pack/` |
 | Lending limit | `llim_evaluate` | `llim_case` | `compliance_mcp/llim/pack/` |
 
-The specification of each of these ten regimes, with what it does not decide, is `specs/regimes/<key>.md`.
+The specification of each regime, with what it does not decide, is `specs/regimes/<key>.md`. The auditor has its own
+tool, `auditor_evaluate`, and its own specification.
 
 Every domain agent is narrative-only and tool-backed. All packs are `draft_engineering_review`: the rule content is
-cited to the pinned eCFR text, but compliance must review it before reliance. Scope of each evaluator, and what it
-deliberately leaves to the reviewer:
+cited to the pinned eCFR text (and, for statutes, the 2024 United States Code), but compliance must review it before
+reliance. Scope of some evaluators, and what they deliberately leave to the reviewer:
 
 - **HMDA (12 CFR part 1003):** coverage (institution, 1003.3(c) exclusions, agricultural / business-purpose judgments,
   volume thresholds); action-taken chronology; the rate spread **recomputed as APR minus the same APOR evidence HPML uses**;
@@ -177,6 +195,16 @@ changed, which paths may be written (`compliance_mcp/<domain>/**` except `pack/s
 domain's tests, `prompts/<key>.md`), and what the new version numbers are. Sources that cannot be
 fetched by script (e.g. the FFIEC APOR page, which blocks bots) are reported as `manual`. For local
 models set `OLLAMA_NUM_CTX` large enough for the builder prompts, or use a remote model.
+
+The builders take rule IDs and citations from the regime specification. A builder does not emit a rule that the
+specification lacks: it proposes an issue entry. A build with the Anthropic API needs a reservation
+(`--reservation-id`, see `scripts/anthropic_cost_estimator.py`). A local Ollama model needs none. No other provider is
+covered. Two commands make no model call:
+
+```bash
+python -m builders.build body --domain mla --file body.md   # put a prompt body through the build guards
+python -m builders.build verify-prompts                     # check each prompt against its specification
+```
 
 ## Deterministic evaluator contract (YBS is the reference)
 
@@ -303,8 +331,8 @@ RUN_LIVE_OPENAI_TESTS=1 python3 -m unittest discover -s tests -p test_openai_liv
 ```
 
 It uses `gpt-6-luna`, the repository's synthetic YBS fixture, an in-process A2A
-transport and real MCP evaluator. It sends the fixture, YBS prompt, pinned
-regulation text and generated decision record to the OpenAI API. It limits each
+transport and real MCP evaluator. It sends the fixture, YBS prompt and generated
+decision record (with its authorities) to the OpenAI API. It limits each
 cycle to six Responses requests and reserves against a cumulative $20 budget in
 `plans/archive/openai-smoketest/runs.jsonl` before making requests. Unknown usage retains
 its reservation. The ledger is tracked as plan evidence and must be preserved across
@@ -312,9 +340,12 @@ runs; deleting or replacing it defeats the cumulative budget check. Recheck
 pricing and update its checked date and rates before running on a later day.
 Normal test discovery skips the live gate unless explicitly enabled.
 
-Two further opt-in gates run the whole registry (every domain role, the auditor and
+Two further opt-in gates run the whole registry (all 18 domain roles, the auditor and
 the narrative role, in the model-directed and seeded phases) on the synthetic sample
-loan and report per-role cost, latency and narrative sources:
+loan and report per-role cost, latency and narrative sources. One run is limited to
+135 requests for Anthropic and 116 for OpenAI. Each request is limited to 100,000
+bytes, and each auditor request to 250,000 bytes, because it holds every case of the
+loan. The reservation ceiling of one run is USD 7 for Anthropic and USD 8 for OpenAI:
 
 ```bash
 RUN_LIVE_ANTHROPIC_PARITY=1 python3 -m unittest discover -s tests -p test_anthropic_live_parity.py -v
@@ -442,15 +473,21 @@ the CPU and are several times slower. Agents can use different models (`provider
 model is worth using for the cross-regime auditor and the narrative report, where small models were weaker.
 The Ollama backend logs prompt/output token counts and warns when a prompt fills `OLLAMA_NUM_CTX` (silent truncation).
 
-### Tool in hand, regulations as given, and tool modes
+### Tool in hand, authorities from the record, and tool modes
 
 Every tool-backed prompt opens with `## Your Tool` (call the MCP tool first) and `## Your Role` (a narrator, not an investigator: no
 independent research, no remembered law), inserted deterministically by `python -m builders.build prompts` from the tool name and case
-key. At run time the agent's system prompt also gets `## Regulations As Given`: the pinned regulation text from the domain's own rule
-pack (excerpted by the `excerpt` markers in its manifest), with citation, issue date and hash recorded in each result as
-`regulations_given`. `agents.yaml` options per agent: `tool_mode: model` (default; the first Anthropic call is forced to use the tool;
-otherwise the harness covers a model that does not call it) or `seeded` (the harness makes the call and presents it as the agent's own
-first step; use it for small local models, which do not call tools reliably), `include_regulations`, and `templates`.
+key. The regulation text of a narrator comes from the decision record: its `authorities` hold the citation, the quote, the source
+hash and the issue date for the rules that it holds. Each result records them as `authorities_given`. A citation that the record does
+not have is rejected: one retry, then code writes the text. `agents.yaml` options per agent: `tool_mode: model` (default; the first
+Anthropic call is forced to use the tool; otherwise the harness covers a model that does not call it) or `seeded` (the harness makes the
+call and presents it as the agent's own first step; use it for small local models, which do not call tools reliably), `templates`,
+`include_regulations` (default off; on adds the full pinned text to the prompt, for a comparison run) and
+`skip_model_when_not_applicable` (default on).
+
+With `skip_model_when_not_applicable`, a regime that the evaluator finds `Not Applicable`, with no missing fact and no open outcome,
+makes no model call in either tool mode. Code writes the narrative, and the result has the narrative source
+`deterministic_not_applicable`.
 
 ### Response templates: the loan-officer sheet and the examiner findings
 
@@ -461,8 +498,8 @@ Every result carries `response_templates` next to the decision record, both writ
   it says to ask, that they may decline, and to record the decline) and what to refer to compliance (`refer_to_compliance`: facts about
   what the institution did, reviewer judgments and values that break a rule). A fact about what the institution did is never a customer request.
 - `examiner`: one paragraph per finding in the order Requirement, Condition, Basis, Effect, Action, under a per-regime word limit
-  (YBS 70, VMI 100, HPML 90, FZD 90, HVCRE 90, ECOA 100, TRID 100, auditor 110, HMDA 130; floor 25). An HMDA result with more than 20
-  findings groups the LAR item findings by LAR section.
+  (`examiner_limit` in `compliance_mcp/<key>/regime.yaml`, floor 25). An HMDA result with more than 20 findings groups the LAR item
+  findings by LAR section.
 
 `templates: model` (default in `agents.yaml`) shows the model a code-written draft of each paragraph in the tool result and asks the same
 narrative call to rephrase it. Each paragraph is checked on its own (parts and order, rule id and citation, the record's own words, the
@@ -622,6 +659,11 @@ be parsed as JSON (rare, but handle it).
 ---
 
 ## Adding Agents
+
+A compliance regime needs its sources, specification, evaluator, templates, prompt and registration. Follow
+[docs/regimes.md](docs/regimes.md).
+
+For an agent with no tool (as `narrative`):
 
 1. Add `prompts/<key>.md`. Line 1 is the header (`Agent: … | Name: … | Agent Version: … | Track: … | Output: …`);
    `agent_prompts.py` loads it.

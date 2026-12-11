@@ -1,5 +1,7 @@
 # Equal Credit Opportunity Act (ECOA) Compliance Agent v0.2
 
+For regulation content, [regimes/ecoa.md](./regimes/ecoa.md) replaces this file.
+
 Agent Version: 0.2
 Specification Version: 0.2
 Compliance Track: Equal Credit Opportunity Act (ECOA)

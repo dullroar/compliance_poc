@@ -1,5 +1,7 @@
 # High Volatility Commercial Real Estate (HVCRE) Compliance Agent v0.2
 
+For regulation content, [regimes/hvcre.md](./regimes/hvcre.md) replaces this file.
+
 Agent Version: 0.2
 Specification Version: 0.2
 Compliance Track: High Volatility Commercial Real Estate (HVCRE)

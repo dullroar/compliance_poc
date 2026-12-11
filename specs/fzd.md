@@ -1,5 +1,7 @@
 # Flood Zone Determination (FZD) Compliance Agent v0.2
 
+For regulation content, [regimes/fzd.md](./regimes/fzd.md) replaces this file.
+
 Agent Version: 0.2
 Specification Version: 0.2
 Compliance Track: Flood Zone Determination (FZD)
