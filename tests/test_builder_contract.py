@@ -17,7 +17,7 @@ from builders import contract, spending
 from builders.sourcing import LiveFetcher, check, load_lock, load_registry
 
 ROOT = Path(__file__).resolve().parents[1]
-REGIMES = ROOT / "plans" / "reg-driven-regimes" / "reference" / "regimes.yaml"
+REGIMES = ROOT / "plans" / "archive" / "reg-driven-regimes" / "reference" / "regimes.yaml"
 MODEL = "claude-haiku-5-5"
 
 GOOD_BODY = """You are the ECOA Compliance Agent. You explain deterministic results; you do not decide them.

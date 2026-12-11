@@ -57,7 +57,7 @@ This work does NOT:
 
 ### R5. The builder agents know the regime specifications, and the prompts are built again
 
-- Basis: documented (owner request, item 4) and documented ([agent contract, Anthropic API spending](../../AGENTS.md#anthropic-api-spending): an estimate and a reservation come before each provider call; `builders.build run` has none today).
+- Basis: documented (owner request, item 4) and documented ([agent contract, Anthropic API spending](../../../AGENTS.md#anthropic-api-spending): an estimate and a reservation come before each provider call; `builders.build run` has none today).
 - Rule: `builders/agent_builder.md` and `builders/mcp_builder.md` take the regime specification as the source of rule IDs and citations. The build sends the inputs that the builder prompt names (`rule_ids`, `extras_keys`, `regime_spec`). A builder never emits a rule that the specification lacks: it proposes an issue entry.
 - Rule: `python3 -m builders.build body --domain K --file F` puts a prompt body through the same guards as a model build, with no model call. `python3 -m builders.build verify-prompts` fails when a prompt has a citation that its regime specification lacks, a regulatory number, or stale standard blocks. `builders.build run` refuses a provider call that has no estimate and reservation.
 - Rule: the prompt of each agent is built again under the new builder contract.
@@ -91,7 +91,7 @@ This work does NOT:
 
 ### R10. The documents, the design premises and the specifications are current
 
-- Basis: documented (owner request, item 7; owner statements of 2026-12-09 on the purpose, the legal reading and the link between the two repositories; [agent contract, Context ownership](../../AGENTS.md#context-ownership)).
+- Basis: documented (owner request, item 7; owner statements of 2026-12-09 on the purpose, the legal reading and the link between the two repositories; [agent contract, Context ownership](../../../AGENTS.md#context-ownership)).
 - Rule: `docs/traceability.md` is generated and current. `docs/regimes.md` tells how to add a regime (sources, specification, evaluator, agent). `docs/suite.md` describes the pair of repositories and links to the loan origination repository; `README.md` has that link too. `docs/kickoff.md` tells a project team what it gets: the regime specifications, the tests, the traceability file, and the open questions (the deferred entries of the issue files) as agenda items.
 - Rule: `README.md`, `docs/regimes.md`, `docs/kickoff.md`, `docs/traceability.md` and `specs/regimes/README.md` each say plainly what is proven (each quote is in the pinned regulation text) and what is not (that a rule reads the regulation correctly; no lawyer reviewed it). Two design premises record why the specification leads and why the record carries its authority. The long-form files `specs/<key>.md` say that the regime specification replaces them for regulation content. The last step revises this plan specification to what was built.
 - Acceptance check: `python3 scripts/trace_spec.py --matrix --check`; `python3 scripts/build_indexes.py --check`; `python3 scripts/check_context.py`.
