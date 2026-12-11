@@ -8,8 +8,9 @@ Run me when: an input file of a regime changed, before the series starts. After 
   make_regime_plans.py --check    exit 1 if a written file differs from what the input gives
 
 Input file (YAML): key, title, verdict (pass | needs-work), counts {S1..S4}, summary, optional owner_questions
-[{question, default, effect}], optional sources [{id, citation, kind: ecfr_section|ecfr_appendix|url, title, part, section,
-appendix, url, file, reason}], steps [{kind, slug, title, optional findings, optional issues, change, optional read,
+[{question, default (the answer that the plan builds), optional basis [..] and confidence (an answer that the plan author decided
+from sources), optional effect}], optional sources [{id, citation, kind: ecfr_section|ecfr_appendix|url, title, part, section,
+appendix, url, file, reason, optional must_contain, optional type}], steps [{kind, slug, title, optional findings, optional issues, change, optional read,
 optional keep, optional done_when, optional tier, optional touches}]. The kinds and their order are in KINDS.
 A plan always gets a step of the kinds messages, catalog, prompt and verify: the generator adds the ones that the input does not have.
 """
