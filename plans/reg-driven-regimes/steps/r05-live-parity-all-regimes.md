@@ -1,6 +1,6 @@
 ---
 id: r05-live-parity-all-regimes
-status: pending
+status: done
 depends_on: [r04-code-citations]
 touches:
   - tests/live_parity_common.py
@@ -21,9 +21,9 @@ touches:
 lane: none
 gate: python3 -m unittest tests.test_live_parity_common && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R1]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-11T03:48:21Z"
+evidence: gate passed 2026-12-11 (driver-verified)
 ---
 
 # Add the ten new regimes to the live parity run
