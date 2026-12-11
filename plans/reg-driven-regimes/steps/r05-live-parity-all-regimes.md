@@ -1,6 +1,6 @@
 ---
 id: r05-live-parity-all-regimes
-status: pending
+status: done
 depends_on: [r04-code-citations]
 touches:
   - tests/live_parity_common.py
@@ -21,9 +21,9 @@ touches:
 lane: none
 gate: python3 -m unittest tests.test_live_parity_common && python3 plans/reg-driven-regimes/tools/plan_tool.py suite
 requirements: [R1]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-11T03:48:21Z"
+evidence: gate passed 2026-12-11 (driver-verified)
 ---
 
 # Add the ten new regimes to the live parity run
@@ -63,6 +63,8 @@ Do not run a live test. Live runs cost money, and the owner starts them.
 
 The driver records the evidence when the gate passes. Under "Resume notes", list the old and new value of each constant that changed, for each provider.
 
+Gate run on 2026-12-10, command `python3 -m unittest tests.test_live_parity_common && python3 plans/reg-driven-regimes/tools/plan_tool.py suite`: exit 0. The first command ran 24 tests. The suite ran 1436 tests with 8 skipped.
+
 ## Owner decision (2026-12-10, after attempt 1)
 
 Attempt 1 measured the auditor request of a run over all regimes: 171 094 to 243 968 bytes. Every other role stays under 100 000 bytes. The owner approved:
@@ -83,4 +85,47 @@ Keep the work of attempt 1. Run the full gate before you finish.
 
 ## Resume notes
 
-(none)
+No work remains. No live test ran. Attempt 2 applied the owner decision after attempt 1. Attempt 3 applied the orchestrator decision: the old test now uses `PARITY_MAX_REQUESTS + 1`.
+
+The full suite takes about 35 minutes. Give the gate a time limit of 60 minutes or more.
+
+### Largest request of a run (bytes, role `auditor`, measured offline)
+
+| Provider | `sample_loan.json` | `tests/fixtures/loan_every_regime_fails.json` |
+|---|---|---|
+| anthropic | 171094 | 222629 |
+| openai | 189987 | 243968 |
+
+Each other role is at or below 98513 bytes (`fcra`, openai, every-regime loan). The largest auditor request is 6032 bytes under the new bound, so a longer loan or a larger case section can pass it. The guard then refuses the request.
+
+### Constants changed
+
+| Constant | Provider | Old | New |
+|---|---|---|---|
+| `RUN_REQUEST_LIMIT`, now `RUN_REQUEST_LIMITS` | anthropic | 80 | 135 |
+| `RUN_REQUEST_LIMIT`, now `RUN_REQUEST_LIMITS` | openai | 80 | 116 |
+| `LIVE_PARITY_DOMAINS` | both | 8 regimes | all 18, from the registry |
+| `RUN_LIMIT` (derived) | anthropic | 65 | 135 |
+| `RUN_LIMIT` (derived) | openai | 56 | 116 |
+| `PARITY_RUN_CEILING` | openai | USD 5 | USD 8 (run bound 7.6589744) |
+| `RUN_RESERVATION_CEILING` | anthropic | USD 5 | USD 7 (run bound 6.2098256) |
+| `PARITY_MAX_REQUESTS` | openai | 80 | 116 |
+| `AUDITOR_BYTE_BOUND` | both | none (100000) | 250000 |
+| `AUDITOR_LIMIT` (derived) | anthropic | none | 7 |
+| `OTHER_LIMIT` (derived) | anthropic | none | 128 |
+| `AUDITOR_LIMIT`, `PARITY_MAX_AUDITOR_REQUESTS` | openai | none | 6 |
+| `PARITY_AUDITOR_REQUEST_BOUND` | openai | none | USD 0.1442584 |
+
+No price, `BUDGET`, `BYTE_BOUND` or `PARITY_REQUEST_BOUND` changed.
+
+### How the two bounds are reserved
+
+- Anthropic: `estimate` and `reserve` take `extra` groups of requests. One run makes one ledger row for 128 requests at 100000 bytes and 7 auditor requests at 250000 bytes.
+- OpenAI: a cycle can hold auditor slots, each with its own bound. Old ledger rows replay with the same totals.
+- Each guard refuses an auditor request over 250000 bytes, any other request over 100000 bytes, and more auditor requests than the reservation holds.
+
+### Facts for the owner before a live run
+
+- The price check date of both estimators is 2026-11-08. A live run and the OpenAI preflight refuse on another date. Verify the rates first.
+- Anthropic: USD 18.87 of 20 remains in the ledger on 2026-12-10. Three runs at the bound fit, if each stays unsettled.
+- OpenAI: USD 19.36 of 20 remains. Two runs at the bound fit, if each stays unsettled.

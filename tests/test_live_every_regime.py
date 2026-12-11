@@ -18,16 +18,31 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+from compliance_common.templates import examiner
 from live_parity_common import LIVE_PARITY_DOMAINS, ScriptedProvider, role_failures, run_registry
 from orchestrator.config import load_agents, load_settings
-from test_every_regime_fixture import DOMAINS, FIXTURE, load
+from test_agent_parity import SAMPLE, parts
+from test_every_regime_fixture import FIXTURE, load
 
 ROOT = Path(__file__).resolve().parents[1]
 WIDTH = load_settings()["remote_concurrency"]
 PROVIDERS = ("openai", "anthropic")
 
 
-LIVE_DOMAINS = tuple(k for k in DOMAINS if k in LIVE_PARITY_DOMAINS)      # a live run keeps the live parity list and its limit
+LIVE_DOMAINS = LIVE_PARITY_DOMAINS      # each regime of the registry
+
+
+def without_drafts(loan: dict) -> list[str]:
+    """The regimes of the registry for which code has no examiner paragraph draft on this loan."""
+    names = []
+    for key in LIVE_DOMAINS:
+        _, evaluate, adapter = parts(key)
+        canonical, _ = adapter.tool_arguments(loan)
+        record = dict(evaluate(canonical["case"])) if canonical else {}
+        record.pop("examiner_paragraph_drafts", None)
+        if not record or not examiner.drafts(record, key):
+            names.append(key)
+    return sorted(names)
 
 
 def drive_fixture(backend, phase, width: int = WIDTH, config: dict | None = None):
@@ -50,7 +65,7 @@ def summarize(outputs: dict, domains: tuple = LIVE_DOMAINS) -> dict:
 class SummarizeTests(unittest.TestCase):
     def test_a_scripted_run_asks_every_domain_role_for_paragraphs_and_all_come_from_the_model(self):
         outputs = {phase: drive_fixture(ScriptedProvider().backend(), phase, config=load_agents()) for phase in ("model", "seeded")}
-        summary = summarize(outputs, DOMAINS)                              # offline: each regime of the registry
+        summary = summarize(outputs)                                       # offline: each regime of the registry
         self.assertEqual(summary["roles_without_paragraphs"], [])
         self.assertEqual(set(summary["paragraph_totals"]), {"model"})
         self.assertEqual(summary["failed_roles"], [])
@@ -58,7 +73,9 @@ class SummarizeTests(unittest.TestCase):
 
     def test_the_sample_loan_alone_leaves_some_regimes_without_paragraphs(self):
         outputs = {"model": run_registry(ScriptedProvider().backend(), "model", remote_concurrency=WIDTH)}
-        self.assertEqual(summarize(outputs)["roles_without_paragraphs"], ["fzd", "hpml", "hvcre", "trid", "ybs"])
+        expected = without_drafts(SAMPLE)
+        self.assertTrue(0 < len(expected) < len(LIVE_DOMAINS), expected)
+        self.assertEqual(summarize(outputs)["roles_without_paragraphs"], expected)
 
     def test_the_openai_outbound_guard_refuses_the_fixture_unless_told_to_use_it(self):
         from test_openai_live_parity import BudgetError, rehearse, use_loan
@@ -83,7 +100,7 @@ class SummarizeTests(unittest.TestCase):
 def _live_openai() -> dict:
     import openai
     from dotenv import dotenv_values
-    from test_openai_live_parity import BYTE_BOUND, TIMEOUT, RunFile, live_run, rehearse, today_denver, use_loan
+    from test_openai_live_parity import TIMEOUT, RunFile, input_bound, live_run, rehearse, today_denver, use_loan
     from test_openai_live_smoke import LEDGER, PRICE_CHECKED
     assert today_denver() == PRICE_CHECKED, "Verify rates at the cited URL and update the accounting first"
     key = os.getenv("OPENAI_API_KEY") or dotenv_values(ROOT / ".env").get("OPENAI_API_KEY")
@@ -93,7 +110,7 @@ def _live_openai() -> dict:
     try:
         with use_loan(load()), tempfile.TemporaryDirectory() as temp:          # the outbound check is pinned to the fixture for this run only
             sizes = rehearse(Path(temp), drive=drive_fixture)["sizes"]
-            assert all(0 < size <= BYTE_BOUND for size in sizes.values()), f"outbound payload over the bound: {sizes}"
+            assert all(0 < size <= input_bound(role) for role, size in sizes.items()), f"outbound payload over the bound: {sizes}"
             result = live_run(sdk, ledger_path=LEDGER, runs_path=runs_path, today=today_denver(), drive=drive_fixture)
     finally:
         sdk.close()
@@ -107,12 +124,12 @@ def _live_anthropic() -> dict:
     import anthropic
     from dotenv import dotenv_values
     from scripts import anthropic_cost_estimator as estimator
-    from test_anthropic_live_parity import TIMEOUT, RunFile, live_run, offline_payload_inspection, today_denver
+    from test_anthropic_live_parity import TIMEOUT, RunFile, input_bound, live_run, offline_payload_inspection, today_denver
     assert today_denver() == estimator.PRICE_CHECKED, "Verify rates at the cited URL and update the estimator and its tests first"
     key = os.getenv("ANTHROPIC_API_KEY") or dotenv_values(ROOT / ".env").get("ANTHROPIC_API_KEY")
     assert key, "ANTHROPIC_API_KEY is required"
     sizes = offline_payload_inspection()
-    assert all(0 < size <= 100_000 for size in sizes.values()), f"outbound payload over the bound: {sizes}"
+    assert all(0 < size <= input_bound(role) for role, size in sizes.items()), f"outbound payload over the bound: {sizes}"
     runs_path = ROOT / "plans/archive/parallelize/runs-anthropic.jsonl"
     sdk = anthropic.Anthropic(api_key=key, base_url="https://api.anthropic.com", timeout=TIMEOUT, max_retries=0)
     try:
