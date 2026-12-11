@@ -1,6 +1,6 @@
 ---
 id: e03-traceability
-status: pending
+status: done
 depends_on: [r04-code-citations]
 touches:
   - docs/traceability.md
@@ -9,9 +9,9 @@ gate: python3 scripts/trace_spec.py --matrix --check
 requirements: [R10]
 agent: script
 run: python3 scripts/trace_spec.py --matrix
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: script cli-default
+claimed_at: "2026-12-10T23:27:47Z"
+evidence: gate passed 2026-12-10 (driver-verified)
 ---
 
 # Write the traceability file of all regimes
