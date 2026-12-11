@@ -1,0 +1,62 @@
+---
+id: s04-counseling-list
+status: pending
+depends_on: [s03-escrow]
+touches:
+  - specs/regimes/respa.md
+  - specs/regimes/issues/respa.md
+  - compliance_mcp/respa/pack/manifest.yaml
+lane: none
+gate: python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec
+requirements: [R1]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# The counseling list fails only after its last day, with the right reverse mortgage and home equity line tests
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit-respa/goal.md` and `plans/regaudit-respa/plan.md`.
+- `plans/regaudit/reference/audits/respa.md`: the findings RESPA-F02, RESPA-F23. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `docs/regimes.md` and `specs/regimes/README.md`: the format of a specification, the marks and the rule "the specification leads".
+- `specs/regimes/respa.md` and `specs/regimes/issues/respa.md`.
+- The pinned text in `compliance_mcp/respa/pack/sources/`. It is your only regulation text.
+
+## Change
+
+- In RESPA-COUNSELING-LIST-SOURCE and RESPA-COUNSELING-LIST-FORM, a recorded "no list provided" is `not_satisfied` only when RESPA-COUNSELING-LIST-TIMING is `not_satisfied`. In each other case it is `unable_to_determine`.
+- RESPA-F23: name two facts, the coverage fact of 1024.2(b) paragraph (1)(ii)(F) and "reverse mortgage transaction subject to 12 CFR 1026.33(a)" for the exemption of 1024.20(c)(1).
+- Quote the pinned 12 CFR 1026.40(b). A late or missing list on a home equity line is `not_satisfied`, not `review_required`. State the answer of 1024.20(a)(6) with its quote in RESPA-COUNSELING-LIST-TIMING.
+
+## Rules of this kind of step
+
+- Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
+- Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
+- If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
+
+## Do not change
+
+- Code, tests, the catalog and the prompt. A later step changes them.
+- A requirement that no finding of this step names.
+- A file outside `touches`. The gate command.
+
+## Done when
+
+- Each of the three list rules states its outcome for the probes P6 and P7 of the report.
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

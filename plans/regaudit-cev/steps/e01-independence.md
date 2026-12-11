@@ -1,0 +1,65 @@
+---
+id: e01-independence
+status: pending
+depends_on: [s05-report-content]
+touches:
+  - compliance_mcp/cev/*
+  - tests/test_cev_evaluator.py
+  - tests/fixtures/regimes/cev.json
+  - specs/regimes/issues/cev.md
+  - compliance_common/templates/catalog/cev.yaml
+lane: none
+gate: python3 scripts/check_regime_spec.py cev --current && PYTHONPATH=tests python3 -m unittest tests.test_cev_evaluator
+requirements: [R2]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# The independence rule reads the credit decision role and does not fail when it is not known that it applies
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit-cev/goal.md` and `plans/regaudit-cev/plan.md`.
+- `plans/regaudit/reference/audits/cev.md`: the findings CEV-F01, CEV-F03. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `specs/regimes/cev.md` and `specs/regimes/issues/cev.md`. The specification decides. Do not change it.
+- `compliance_mcp/cev/` and `tests/test_cev_evaluator.py`.
+- `YBS_CHANGE_CONTROL.md` and `docs/design/versions-live-in-artifacts.md`.
+
+## Change
+
+- Change `_independence` in `compliance_mcp/cev/rules.py`: it reads `part_in_credit_decision` as engagement in the credit decision process, and gives `unable_to_determine` for a lending role or a missing qualification when the need for the appraisal or `primary_security` is not known.
+- Add tests for the probes P1 (`not_satisfied`, Non-Compliant), P3a and P3b (`unable_to_determine`). `test_officer` also asserts the compliance result.
+
+## Rules of this kind of step
+
+- Run `python3 scripts/check_regime_spec.py --export cev` first: it writes the authorities of the pack from the specification.
+- Add or change a test for each changed outcome. A test states the facts of a case and the expected rule outcome. Change an expected outcome of an existing test only where the audit finding or the issue file says that the old outcome was wrong.
+- When a new rule or a new input field needs a catalog entry for the tests of this regime to pass, add the entry in the form of `plans/regaudit/reference/formats.md`, part F2.
+- Raise `EVALUATOR_VERSION` and the pack version, and repair the tests of this regime that hold a hash or a decision ID.
+- A later evaluator step does the other changes of the specification. Do the findings of this step only. A rule or an outcome that the specification has and the code lacks can stay open, if no finding of this step names it.
+
+## Do not change
+
+- `specs/regimes/cev.md`. If it is wrong or unclear, add an entry to the issue file, build the more restrictive reading and say so under "Resume notes".
+- A test of another regime, a shared test, `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json`. The closing steps of plan `regaudit` repair the shared files.
+- A file outside `touches`. The gate command.
+
+## Done when
+
+- The probe P1 gives CEV-APPRAISER-INDEPENDENCE `not_satisfied` and Non-Compliant, and the probe P3b gives `unable_to_determine`.
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

@@ -1,0 +1,277 @@
+# Input of the plan regaudit-cev. tools/make_regime_plans.py reads it. The audit report is ../audits/cev.md.
+key: cev
+title: Collateral evaluation (12 CFR 614, subpart F)
+verdict: needs-work
+counts: {S1: 3, S2: 3, S3: 4, S4: 4}
+summary: >-
+  The reading of the pinned sections 12 CFR 614.4240 to 614.4266 is correct for most of the 24 requirements: the pins are current,
+  and the thresholds and the comparisons are right. Three wrong answers were found. A staff appraiser who made the credit decision on a
+  loan with real property as the primary security gets Compliant, against 614.4255(c). The abundance of caution exception is met also
+  when the same record shows a statutorily required lien, against 614.4240(a). The independence rule gives Non-Compliant when it is not
+  known that the rule applies. Three gaps were found: 12 CFR 614.4267 (competency) is not pinned, the transaction value of a lease of real
+  property is not defined, and no rule reads the date of value of an evaluation. The other findings are about citations that do not match
+  the rule, readings that are stricter than the text and are not named as such, a short scope note, and rule messages that are one fixed
+  sentence for each outcome.
+owner_questions:
+  - question: Is an appraiser who is recorded with a part in the credit decision engaged in the credit decision process under 12 CFR 614.4255(c), so that the internal controls of 614.4255(b) do not permit the dual role for the primary security (CEV-F01)?
+    default: Yes. CEV-APPRAISER-INDEPENDENCE gives `not_satisfied` for the probe P1, and the result is Non-Compliant. The issue file records the question for counsel.
+    effect: With the answer "no" the steps spec `independence` and evaluator `independence` keep the present outcome for a part in the credit decision, and do only the change of CEV-F03.
+  - question: What outcome do CEV-EVALUATOR-INTEREST, CEV-DIRECTOR-ROLE and CEV-OFFICER-ROLE give for real property that is not exempt and is not the primary security (deferred issues "CEV-EVALUATOR-INTEREST" and "CEV-DIRECTOR-ROLE")?
+    default: >-
+      `does_not_apply`, as the text says: 614.4255(a) and (b) cover personal property, intangible property and exempt real property, and 614.4255(c)
+      covers the primary security. For the primary security CEV-APPRAISER-INDEPENDENCE decides, and an interest cites 614.4255(c).
+    effect: With the answer "keep the more restrictive reading" the step spec `independence` names it as the more restrictive reading in each of the three rules, and the step evaluator `property-classes` changes only the cites.
+  - question: Do the abundance of caution facts move from the case to each real property item (CEV-F02)?
+    default: >-
+      Not in this plan. The two case facts stay. The exception is not met when a real property item records a statutorily required lien.
+      The issue file records why one case fact covers each lien, as a question for counsel.
+    effect: With the answer "yes" the step evaluator `abundance-caution` also moves the two facts in `input.schema.json` and in the regime fixture, and the parent plan changes `sample_loan.json`.
+  - question: How does the regime read the transaction value of a lease of real property and of a pool of loans (12 CFR 614.4240(u)(2) and (u)(3), CEV-F05)?
+    default: >-
+      CEV-APPRAISAL-REQUIRED gives `unable_to_determine` for a lease with real property collateral, because the case does not carry the market
+      value of the property interest. Pools of loans go under "Out of scope". The issue file records both.
+    effect: With the answer "define the value by transaction type" the steps spec `exceptions` and evaluator `lease-and-date` add a case fact for the market value of the leased property interest and test it against the thresholds.
+  - question: Is a date of value a required item of each evaluation report, from the definitions of an appraisal and a valuation in 12 CFR 614.4240(b) and (w) (CEV-F06)?
+    default: Yes. CEV-REPORT-DESCRIPTION reads a fifth item, the date of value. A report with no date of value is `not_satisfied`.
+    effect: With the answer "no" the step spec `report-content` writes an issue entry with the reason instead, and the step evaluator `lease-and-date` adds no date fact.
+  - question: >-
+      Does a report need a reason when it leaves out a subject of 614.4250(a)(6) as not appropriate, and does a report with one applicable
+      approach need a reconciliation (CEV-F09 items 2 and 3)?
+    default: No. The schema gets a value `not_appropriate` with no reason, and a recorded case of one applicable approach. Each gives `satisfied`.
+    effect: With the answer "yes" the steps spec `report-content` and evaluator `report-values` name the two readings as the more restrictive reading and add no new value.
+  - question: Is a loan to an individual engaged in a farming enterprise a business loan under 12 CFR 614.4240(e), also when its purpose is a consumer purpose (CEV-F11)?
+    default: Not in this plan. The issue file records the question, the specification quotes 614.4240(e), and the schema description of `business_loan` gives its words. No outcome changes.
+    effect: With the answer "yes" the step spec `exceptions` adds one sentence on how the case records it, and the parent plan sets `business_loan` in `sample_loan.json`.
+  - question: Do the dollar thresholds apply before 2010-06-24, because the amendment note of 614.4260 ends in 1995 (CEV-F14 item 9)?
+    default: Not in this plan. The owner decision of 2026-12-10 stays. The first spec step corrects the evidence of the issue entry "CEV-APPRAISAL-REQUIRED thresholds before the pinned text".
+    effect: With the answer "yes" an evaluator step changes the start date in `pack/thresholds.yaml` and the spec step `exceptions` changes the line in "Terms and order of the rules".
+sources:
+  - id: ecfr-12-cfr-614-4267
+    citation: 12 CFR 614.4267
+    kind: ecfr_section
+    title: 12
+    part: 614
+    section: "614.4267"
+    reason: competency of staff and fee evaluators and selection of appraisers, the last section of subpart F (CEV-F04)
+  - id: ecfr-12-cfr-618-8430
+    citation: 12 CFR 618.8430
+    kind: ecfr_section
+    title: 12
+    part: 618
+    section: "618.8430"
+    reason: the internal control policy that 614.4255(b) names, so that the cite of CEV-OFFICER-ROLE resolves (known issue "CEV-OFFICER-ROLE")
+not_planned:
+  - finding: CEV-F04
+    reason: >-
+      Shared part only (the steps do the rest): add 12 CFR 614.4267 and 12 CFR 618.8430 to the `cev` sources of `builders/sources.yaml`,
+      as the pin of plan `regaudit` gives them.
+  - finding: CEV-F06
+    reason: >-
+      Shared part only (the steps do the rest): after the step evaluator `lease-and-date`, the `cev_case` of `sample_loan.json` and of
+      `tests/fixtures/loan_every_regime_fails.json` need the date-of-value fact on each evaluation, or the sample case loses Compliant.
+  - finding: CEV-F11
+    reason: >-
+      Shared part only: `sample_loan.json` `cev_case.business_loan` changes only after the answer of counsel (owner question on the
+      business loan to an individual engaged in farming).
+  - finding: CEV-F13
+    reason: >-
+      Shared part only: the person `evaluator-a` of `tests/fixtures/loan_every_regime_fails.json` has `is_officer_or_employee` and
+      `fee_appraiser` both true. After the step evaluator `small-corrections` the schema rejects that pair, so the parent plan corrects it.
+  - finding: CEV-F14
+    reason: >-
+      Shared part only (item 8): `sample_loan.json` `cev_case.transaction_date` is the consummation date 2024-05-01, but the schema
+      says the date of the credit decision (`loan_information.decision_date` 2024-04-10). The parent plan sets it. No threshold changes.
+steps:
+  - kind: spec
+    slug: issues
+    title: Record the new open questions in the issue file
+    findings: [CEV-F01, CEV-F02, CEV-F05, CEV-F09, CEV-F11, CEV-F14]
+    change:
+      - Add one issue entry for each of the findings, except CEV-F14. Change `specs/regimes/issues/cev.md` only; the next steps change the specification.
+      - >-
+        The entries: the reading of 614.4255(b) against (c) (CEV-F01); one case fact for each lien (CEV-F02); leases of real property and
+        pools of loans (CEV-F05); the readings of items 2 and 3 of CEV-F09; a business loan to an individual engaged in farming (CEV-F11).
+      - >-
+        CEV-F14 item 9: correct the evidence of the entry "CEV-APPRAISAL-REQUIRED thresholds before the pinned text" (the amendment note
+        of 614.4260 ends at 60 FR 2687, 1995). Keep its owner decision.
+      - >-
+        Close the entries "No consumer purpose exemption" (keep only the question of CEV-F11), "CEV-OFFICER-ROLE" (618.8430 is now pinned)
+        and "Staff evaluator of another institution as fee appraiser", with the answers of part "Known issues review". Mark that counsel confirms each.
+    done_when:
+      - The issue file has an entry for each of CEV-F01, CEV-F02, CEV-F05, CEV-F09 (items 2 and 3) and CEV-F11, and the three class 2 entries are closed.
+  - kind: spec
+    slug: independence
+    title: The credit decision role and the property classes decide the independence rules
+    findings: [CEV-F01, CEV-F03, CEV-F07]
+    issues: ["CEV-EVALUATOR-INTEREST", "CEV-DIRECTOR-ROLE"]
+    change:
+      - Raise `revision` to 4.
+      - >-
+        CEV-APPRAISER-INDEPENDENCE: an evaluator who is recorded with a part in the credit decision (`part_in_credit_decision`) is engaged
+        in the credit decision process. The outcome is `not_satisfied` (CEV-F01).
+      - >-
+        CEV-APPRAISER-INDEPENDENCE and "Terms": a recorded lending role or missing qualification is `unable_to_determine` when the
+        need for the appraisal or `primary_security` is not recorded. Say how a recorded interest is read. Change the entry "Appraiser
+        rules when the need for the appraisal is not known" (CEV-F03).
+      - >-
+        CEV-EVALUATOR-INTEREST, CEV-DIRECTOR-ROLE and CEV-OFFICER-ROLE: state the outcome for each property class (personal, intangible and
+        exempt real property; the primary security; other real property). An interest in the primary security cites 614.4255(c). Update the two deferred entries.
+      - Quote 614.4255(c) from its first words "Except as provided in", and quote 614.4255(b) with paragraph (b)(2) (CEV-F07 items 3 and 4).
+    done_when:
+      - The specification states the outcome of each of the four rules for the probes P1, P3a, P3b and Q4 of the report.
+  - kind: spec
+    slug: exceptions
+    title: The appraisal exceptions follow their definitions, and the transaction value is defined by transaction type
+    findings: [CEV-F02, CEV-F05, CEV-F07, CEV-F08, CEV-F14]
+    change:
+      - >-
+        CEV-APPRAISAL-REQUIRED: quote 614.4240(a). The abundance of caution exception is not met when a real property item records
+        `lien_statutorily_required: true`. State the outcome when that fact is not recorded (CEV-F02, probe P2).
+      - >-
+        Quote 614.4240(u)(2), (u)(3) and 614.4240(e). In "Terms", the transaction value of a loan is (u)(1). For a lease with real property
+        collateral CEV-APPRAISAL-REQUIRED is `unable_to_determine`. Pools of loans go under "Out of scope" (CEV-F05, CEV-F07 item 5).
+      - >-
+        Correct the cite "614.4260(c)(5)-(7)" to "614.4260(c)(5)". Make one authority from each pair with one cite in CEV-EXCEPTION-DOCUMENTED
+        and CEV-FEE-APPRAISER-ENGAGEMENT (CEV-F07 items 1 and 2).
+      - >-
+        CEV-APPRAISER-CERTIFIED: "When an appraisal is required and the transaction value is more than $1,000,000" (CEV-F08 item 1). Scope:
+        a subsequent transaction is reviewed only for the need of an appraisal (CEV-F14 item 10).
+    done_when:
+      - The specification gives the outcome of CEV-APPRAISAL-REQUIRED for the probes P2, P4 and P5 of the report.
+  - kind: spec
+    slug: qualification
+    title: The qualification of an evaluator cites 12 CFR 614.4267(b)
+    findings: [CEV-F04, CEV-F07, CEV-F14]
+    change:
+      - >-
+        Add 614.4267 to the list of pinned sources in "Scope". CEV-EVALUATOR-QUALIFIED: put 614.4260(a) first, add a quote of 614.4267(b),
+        and state that a State license or certificate alone is not qualification (CEV-F04, CEV-F07 item 6).
+      - Put 614.4267(a), the selection of appraisers, under "Out of scope". One loan file cannot show it.
+      - >-
+        CEV-APPRAISER-LICENSED: add the case `evaluation.kind` "not_identified". "Terms and order of the rules": the case holds one
+        evaluation for each collateral item (CEV-F14 items 1 and 6).
+    done_when:
+      - The quote of 614.4267(b) is found in the pinned file, and no requirement cites 614.4245(a)(3) as its first authority.
+  - kind: spec
+    slug: report-content
+    title: Each report states a date of value, and the stricter readings of the report content are named
+    findings: [CEV-F06, CEV-F09]
+    change:
+      - CEV-REPORT-DESCRIPTION reads a fifth item, the date of value, with a quote of 614.4240(b) or (w) (CEV-F06).
+      - CEV-PERSONAL-CONTENT names quality, condition and date as the more restrictive reading of the owner decision (CEV-F09 item 1).
+      - >-
+        CEV-REPORT-ANALYSIS: a subject that the report leaves out as not appropriate counts as present, also with no reason.
+        CEV-REAL-APPROACHES: with one applicable approach no reconciliation is necessary (CEV-F09 items 2 and 3).
+    keep:
+      - The owner decision on quality, condition and date of CEV-PERSONAL-CONTENT.
+  - kind: evaluator
+    slug: independence
+    title: The independence rule reads the credit decision role and does not fail when it is not known that it applies
+    findings: [CEV-F01, CEV-F03]
+    change:
+      - >-
+        Change `_independence` in `compliance_mcp/cev/rules.py`: it reads `part_in_credit_decision` as engagement in the credit decision
+        process, and gives `unable_to_determine` for a lending role or a missing qualification when the need for the appraisal or `primary_security` is not known.
+      - Add tests for the probes P1 (`not_satisfied`, Non-Compliant), P3a and P3b (`unable_to_determine`). `test_officer` also asserts the compliance result.
+    done_when:
+      - The probe P1 gives CEV-APPRAISER-INDEPENDENCE `not_satisfied` and Non-Compliant, and the probe P3b gives `unable_to_determine`.
+  - kind: evaluator
+    slug: property-classes
+    title: The interest, director and officer rules follow the property classes of the specification
+    findings: [CEV-F01]
+    issues: ["CEV-EVALUATOR-INTEREST", "CEV-DIRECTOR-ROLE"]
+    change:
+      - Change `_interest`, `_director` and `_officer` in `rules.py` to give the outcome and the cite of each property class that the specification states.
+      - Add a test for the probe Q4 and one test for each property class. Change the expected outcome of `test_officer` to the one that the specification now gives.
+  - kind: evaluator
+    slug: abundance-caution
+    title: A statutorily required lien defeats the abundance of caution exception
+    findings: [CEV-F02]
+    change:
+      - Change `_exceptions` in `rules.py` as the specification states, also for a real property item that does not record `lien_statutorily_required`.
+      - Add descriptions to the two case facts of the exception in `pack/input.schema.json`.
+      - Add tests for the probes P2 (CEV-APPRAISAL-REQUIRED `applies`) and P5.
+    keep:
+      - The two facts stay on the case (owner question on the abundance of caution facts).
+  - kind: evaluator
+    slug: lease-and-date
+    title: A lease of real property is not tested against the loan amount, and a report records its date of value
+    findings: [CEV-F05, CEV-F06, CEV-F11]
+    change:
+      - >-
+        CEV-APPRAISAL-REQUIRED gives `unable_to_determine` for a lease with real property collateral. Change the description of
+        `transaction_value` in `pack/input.schema.json`. Add a lease test (probe P4) (CEV-F05).
+      - >-
+        Add a date-of-value fact (the report names `value_date_stated`) to the evaluation in `input.schema.json` and to `_DESCRIPTION`.
+        Add the catalog field entry, the tests, and the fact in `tests/fixtures/regimes/cev.json` (CEV-F06).
+      - The description of `business_loan` gives the words of 614.4240(e). No outcome changes (CEV-F11).
+  - kind: evaluator
+    slug: report-values
+    title: A subject that is not appropriate and a single approach are recorded as such
+    findings: [CEV-F04, CEV-F09]
+    change:
+      - >-
+        Add the value `not_appropriate` to the five subjects of CEV-REPORT-ANALYSIS and a recorded case of one applicable approach for
+        `values_reconciled` in `input.schema.json`. Change `_analysis` and the reconciliation test of CEV-REAL-APPROACHES. Add a test for each (probe P11).
+      - The description of `qualified_for_property_type` says that a State license or certificate alone is not qualification (614.4267(b), CEV-F04).
+    keep:
+      - Each value that `sample_loan.json` uses today stays valid.
+  - kind: evaluator
+    slug: small-corrections
+    title: The exceptions, the schema and the threshold record agree with the specification
+    findings: [CEV-F13, CEV-F14]
+    change:
+      - >-
+        `rules.py`: `exceptions_met` lists no exception when no item is real property (probe Q1), and `_exception_documented` gives
+        `unable_to_determine` for the probe P7 (CEV-F14 items 2 and 3).
+      - >-
+        `input.schema.json`: a two-letter pattern for the States; reject `fee_appraiser` true with `is_officer_or_employee` true (614.4240(h));
+        the description of `fee_appraiser` excludes a staff evaluator of another institution under joint management (CEV-F14 items 4 and 5).
+      - Correct the person of the `fails` case of `tests/fixtures/regimes/cev.json`, who is director, employee and fee appraiser (CEV-F13).
+      - The `source_type` of `pack/thresholds.yaml` agrees with its note that each value is regulatory (CEV-F14 item 7).
+  - kind: evaluator
+    slug: missing-tests
+    title: Each path and boundary that the audit names has a test
+    findings: [CEV-F13]
+    change:
+      - >-
+        Add the tests of CEV-F13: exception (c)(5)(i) alone, a business loan just above $1,000,000, CEV-REAL-INCOME-CAPACITY just above
+        $250,000, and each "where applicable" item of CEV-PERSONAL-CONTENT as `not_applicable` and `quality`, `condition`, `date_stated` false.
+      - "`test_officer` and `test_fee_appraiser` assert the compliance result."
+  - kind: messages
+    slug: messages
+    title: The rule messages state the item, the failed condition and the amounts
+    findings: [CEV-F08, CEV-F12]
+    change:
+      - >-
+        Each message names what the record shows: the collateral item ID, the failed condition, the transaction value and the threshold of
+        the pack. `_check` and `_combine` carry the item and the condition. Today each rule has one fixed sentence ("Narrative facts").
+      - An `unable_to_determine` result that follows from a missing fact names that fact, for each rule that needs it, not only the first (probe Q7, "Narrative facts" item 4).
+      - Use the terms of the text "transaction value" and "real estate-related financial transaction", and no "only" for 614.4255(b) (CEV-F08).
+      - Add a test that asserts the item ID and the amount in one message.
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries feed the examiner line and the loan-officer sheet
+    findings: [CEV-F01, CEV-F04, CEV-F05, CEV-F07, CEV-F08, CEV-F09, CEV-F10]
+    change:
+      - >-
+        Each `cite` follows the specification: "614.4260(c)(5)", no repeated cite for CEV-EXCEPTION-DOCUMENTED and
+        CEV-FEE-APPRAISER-ENGAGEMENT, and 614.4260(a) and 614.4267(b) for CEV-EVALUATOR-QUALIFIED (CEV-F07, CEV-F04).
+      - >-
+        CEV-APPRAISAL-REQUIRED and CEV-APPRAISER-CERTIFIED use the terms "real estate-related financial transaction" and "transaction value".
+        CEV-OFFICER-ROLE has no "only" and names its property classes (CEV-F08, CEV-F01).
+      - CEV-PERSONAL-CONTENT says that the institution reads quality, condition and date as always necessary (CEV-F09). The `why` of `transaction_value` fits the lease case (CEV-F05).
+      - >-
+        The `scope_note` of `compliance_mcp/cev/regime.yaml` is one sentence that parses. It names the FCA-required appraisal, the credential
+        and USPAP checks, the loan-to-value limit, and that the evaluator does not read a report (CEV-F10).
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [CEV-F01, CEV-F04, CEV-F05, CEV-F10]
+    change:
+      - >-
+        The body defines the transaction value as the specification does and says that a lease of real property gives `unable_to_determine`.
+        Remove the sentence "It is not the value of the collateral" where it is false (CEV-F05).
+      - >-
+        The body names the limits of the scope note, says that a credential alone is not qualification, and says that a part in the credit
+        decision fails independence for the primary security (CEV-F10, CEV-F04, CEV-F01).

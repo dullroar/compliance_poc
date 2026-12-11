@@ -1,0 +1,189 @@
+Template of a regime plan. `tools/make_regime_plans.py` reads it. Change it when each regime plan of the series must say something else in its goal, plan, specification or run settings.
+
+The generator writes the four files below into `plans/regaudit-<key>/`. A line that starts with `=====FILE` starts a file. The generator replaces the names in braces: key, plan, title, verdict, counts, summary, sources, not_planned, questions, step_table and step_count. It does not read this part.
+
+=====FILE goal.md=====
+# Goal: regulation audit of the regime `{key}`
+
+## Ralph loop prompt
+
+Use this prompt for each loop iteration. It has no chat history, so keep it complete.
+
+> You work on plan `{plan}` in this repository. Read `AGENTS.md`, then `plans/{plan}/goal.md` and `plan.md`.
+> Open the step file you were given. Read its "Resume notes" and the history of the worktree. Work only in the worktree you were given, on its branch.
+> Do only that step. Change only the files in `touches`.
+> The step names findings of the audit report `plans/regaudit/reference/audits/{key}.md`. Read those findings in full before you change a file. Each one gives the regulation words, the place in the repository, the evidence and the fix. The report is the judgement of an auditor model. It is not a legal review. Where the report and the pinned regulation text differ, the pinned text decides: do not make the change, and write the difference under "Resume notes".
+> The regime specification leads the code. `specs/regimes/{key}.md` says what the evaluator decides. Only a step of the kind "specification" changes it. In another step, if the specification is wrong, silent or unclear, write an entry in `specs/regimes/issues/{key}.md` and build the more restrictive reading. Never change a specification to match the code.
+> Your only source of regulation text is the pinned source files in `compliance_mcp/{key}/pack/sources/`. You have no web access. Do not use what you remember about a regulation. Do not cite a paragraph that you did not read in a pinned file. The audit report quotes text that the auditor fetched: use such a quote only when you find it in a pinned file.
+> Read `plans/regaudit/reference/formats.md` before you write a rule message, a catalog entry or a prompt body. Point to the regulation, do not explain it: a message says what the record shows, and the rule ID and the citation point to the requirement.
+> Code decides and models narrate. A model never decides a result, a citation or a quote. Absence of a fact is never compliance.
+> The protected checks are `scripts/check_regime_spec.py`, `scripts/trace_spec.py`, `scripts/check_wording.py`, `tests/test_regime_method.py`, the four `tests/test_graph_*.py` files and `tests/test_batch_concurrency.py`. Do not change, skip or delete them. Do not change a file in `plans/regaudit/`. If a protected check cannot pass as written, write the exact check and the reason under "Resume notes" and stop. Do not work around it.
+> Change only the files of the regime `{key}`. Do not change a shared file: `sample_loan.json`, `tests/fixtures/loan_every_regime_fails.json`, a test of another regime, a shared test, `builders/`, `agents.yaml`, `docs/`. The closing steps of plan `regaudit` repair the shared files. If your change makes a shared test fail, that is expected: name the test under "Record".
+> Make no model call and no provider API call. All tests use fakes. Do not set a `RUN_LIVE_*` variable. Do not use a local model. Do not install or upgrade a package. Do not fetch from the network.
+> A rule pack, an evaluator and a prompt are under change control (`YBS_CHANGE_CONTROL.md`). Raise the version that lives in each artifact that you change, and update the hashes, schemas and tests of this regime in the same step. Do not weaken a test to get a pass. Keep the pack at the status `draft_engineering_review`.
+> Run the `gate` command from the repository root. The gate needs `PYTHONPATH=tests`; the command sets it. If the gate fails, find the cause and fix it. Do not weaken or delete the gate.
+> When the gate passes, write the gate command, the result and the date under "Record" in the step file, and commit. The driver runs the gate again and records the status and the evidence. Do not write that the step passed.
+> If you cannot finish, write what remains under "Resume notes" in the step file, and commit.
+> If you are blocked, or a tool that the step needs is refused, write the failed check and the necessary decision under "Resume notes". Do not guess.
+> Never write secrets, personal data or personal paths in any file. Write code comments and documents in Simplified Technical English.
+> Another agent can continue your step. Leave the worktree in a state that the next agent can read: commit often, and keep "Resume notes" current.
+
+## Goal
+
+The regime `{key}` ({title}) was audited against its regulation text on 2026-12-11 (model Claude Fable 5.2, high effort). The verdict is: {verdict}. The findings by severity: {counts}.
+
+{summary}
+
+When this plan is done:
+
+1. The specification of the regime holds each change that the audit asks for and that the pinned regulation text supports. Each other finding has an entry in the issue file that says what is open and who decides.
+2. The evaluator follows the specification, and each changed outcome has a test.
+3. Each rule message says what the record shows, in one sentence. Each catalog entry is in the tight form. The regime has `narrative_contract: 2`.
+4. The prompt of the agent is built again from the specification.
+
+## Done when
+
+- The gate of the last step passes. It runs `scripts/check_regime_spec.py {key} --current`, `scripts/trace_spec.py {key}`, `scripts/check_wording.py {key} --marker`, the evaluator tests, `python3 -m builders.build verify-prompts --domain {key}` and `scripts/check_context.py`.
+
+## Out of scope
+
+- A shared file. The closing steps of plan `regaudit` repair the loan files, the shared tests, the source registry of the builders and the traceability file.
+- A legal review. An audit finding is the reading of a model. A question for counsel stays a question: the issue file records it.
+- A change that reverses an owner decision, unless the list "Owner questions" in `plan.md` says that the owner approved it.
+- Live model calls, and local models.
+=====FILE plan.md=====
+---
+gist: "Read me when: you run or review the plan that brings the regime `{key}` in line with its regulation audit of 2026-12-11."
+---
+
+# Plan: regulation audit of the regime `{key}`
+
+{title}. This plan is one of the series that plan [regaudit](../regaudit/plan.md) drives. Do not start it by hand before the opening steps of `regaudit` are done: its gates need `scripts/check_wording.py` and the tight forms in the shared code. `plans/regaudit/tools/series.py` starts it, on a branch that comes from the plan branch of `regaudit`, and merges the result back.
+
+The requirements and the protected checks are in [spec.md](./spec.md). The audit report is [reference/audits/{key}.md](../regaudit/reference/audits/{key}.md) of plan `regaudit`.
+
+`plans/regaudit/tools/make_regime_plans.py` wrote this folder from `plans/regaudit/reference/regimes/{key}.yaml`. Before the plan starts, change that file and run the generator. After the plan started, change the step files.
+
+## Approach
+
+The steps follow the order "the specification leads": first the specification and the issue file, then the evaluator and its tests, then the wording (rule messages, then the catalog), then the prompt, then one step that runs each check of the regime. Each step is small enough for one worker session. The steps make one chain, so one worker runs at a time.
+
+Verdict of the audit: {verdict}. Findings: {counts}.
+
+## Steps
+
+| Step | Goal | Findings | Executor |
+| --- | --- | --- | --- |
+{step_table}
+
+## New regulation text
+
+The audit found that the rule pack lacks the text below. The operator pins it in step `a11-pin-sources` of plan `regaudit`, before the series starts.
+
+{sources}
+
+## Owner questions
+
+A finding in this list needs a decision of the owner or of counsel. The plan does the default.
+
+{questions}
+
+## Findings with no step
+
+{not_planned}
+
+## Parallelism
+
+None in this plan. The regime plans of the series can run at the same time, because each one changes only the files of its regime.
+
+## Risks
+
+- A fix changes a result of a shared loan file, and a shared test fails. The steps of this plan do not run the shared tests. The closing step `z01-join` of plan `regaudit` repairs them with the full suite.
+- A finding rests on text that the rule pack does not pin, and the fetch fails. The specification step then keeps the more restrictive reading and records the open question.
+- An audit finding is wrong. The worker reads the pinned text first. Where the text does not support the finding, the worker makes no change and records the difference.
+=====FILE spec.md=====
+# Regulation audit of the regime `{key}` - specification and execution agreement
+
+Status: draft (2026-12-11). The owner approves the series as a whole: see `plans/regaudit/spec.md`.
+
+Each rule is marked **documented** (with its source) or **inferred** (the judgement of the author; the owner can change it).
+
+## Goal and exclusions
+
+Bring the regime `{key}` ({title}) in line with the findings of its regulation audit and with the tight forms of `plans/regaudit/reference/formats.md`.
+
+This plan does not change a shared file, does not make a legal review, does not reverse an owner decision without approval, and makes no model call.
+
+## Requirements
+
+### R1. The specification holds what the pinned regulation text says
+
+- Basis: documented (audit report, findings of the dimensions A and B; `specs/regimes/README.md`).
+- Example: a duty of a pinned paragraph has a requirement, an issue entry or a line under "Out of scope".
+- Acceptance check: `python3 scripts/check_regime_spec.py {key}` and `PYTHONPATH=tests python3 scripts/trace_spec.py {key} --stage spec`.
+
+### R2. The evaluator follows the specification, and each changed outcome has a test
+
+- Basis: documented (audit report, findings of the dimensions C and E; `docs/design/the-regime-specification-leads-the-evaluator.md`).
+- Example: the probe input of an S1 finding gives the outcome that the specification states.
+- Acceptance check: `PYTHONPATH=tests python3 scripts/trace_spec.py {key} --no-catalog` and `PYTHONPATH=tests python3 -m unittest tests.test_{key}_evaluator`.
+
+### R3. The wording points to the regulation and does not explain it
+
+- Basis: documented (owner, 2026-12-11: the loan-officer text says what to get and why; the examiner text points to the regulation; both on a printed page; `plans/regaudit/reference/formats.md`, parts F1 and F2).
+- Example: a rule message is one sentence of at most 25 words that says what the record shows.
+- Acceptance check: `python3 scripts/check_wording.py {key} --marker`.
+
+### R4. The prompt of the agent comes from the specification
+
+- Basis: documented (`builders/agent_builder.md`).
+- Example: the prompt names no citation that the specification lacks.
+- Acceptance check: `python3 -m builders.build verify-prompts --domain {key}`.
+
+### R5. Each check of the regime passes together
+
+- Basis: inferred.
+- Acceptance check: the gate of the last step.
+
+## Constraints and assumptions
+
+- The audit report is the reading of a model. No lawyer reviewed it. (The owner or counsel can confirm a finding.)
+- The loop agents have no web access. New regulation text comes only from the operator step of plan `regaudit`.
+- Claude only: a Sonnet worker does each agent step. No local model, no OpenAI model (owner, 2026-12-11).
+
+## Domain challenge
+
+The audit report holds the counterexamples: each S1 finding has a probe input and the output of the evaluator. A finding that the report marks "likely" or "a reading for counsel" is *suspicious - explain it*: the default of this plan is the more restrictive reading, and the issue file records the question.
+
+## Delegated authority
+
+- The executor MAY: change the files in the `touches` of its step; add an issue entry; raise the versions of the artifacts that it changes; make no change for a finding that the pinned text does not support, with a record.
+- The executor MUST NOT: weaken, skip or delete a protected check; change a file of `plans/regaudit/`; change a shared file; reverse an owner decision; push, publish or call a model.
+
+## Acceptance and evidence
+
+- Protected checks: `scripts/check_regime_spec.py`, `scripts/trace_spec.py`, `scripts/check_wording.py`, `tests/test_regime_method.py`.
+- Combined validation: the gate of the last step. The combined validation of the series is in plan `regaudit`.
+- Completion evidence is in the `evidence` field of each step.
+
+## Escalate when
+
+A finding needs an owner decision that the list in `plan.md` does not hold; a protected check cannot pass as written; a fix needs a shared file to change before the plan can continue.
+
+## Exceptions and retirements
+
+None at the start. When a test changes its expected outcome, the step records which of the four cases of `plans/for-each-plan/spec.md` applies.
+=====FILE loop.yaml=====
+# Run settings for plan {plan}. The steps make one chain, so one job.
+# Claude only (owner, 2026-12-11): Sonnet at medium effort does each agent step. The cost figures do not limit the run.
+jobs: 1
+max_attempts: 3
+max_step_usd: 40
+max_usd: 0
+step_timeout_minutes: 120
+gate_timeout_minutes: 45
+claude_model_standard: sonnet
+claude_model_light: sonnet
+claude_effort_standard: medium
+claude_effort_light: medium
+gate_shell: bash

@@ -1,0 +1,57 @@
+---
+id: a01-prompt
+status: pending
+depends_on: [c01-catalog]
+touches:
+  - prompts/auditor.md
+  - plans/regaudit-auditor/records/prompt-body.md
+lane: none
+gate: python3 -m builders.build verify-prompts --domain auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor
+requirements: [R4]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# Build the prompt of the agent again from the specification
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit-auditor/goal.md` and `plans/regaudit-auditor/plan.md`.
+- `plans/regaudit/reference/audits/auditor.md`: the findings AUD-F10, AUD-F13. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `builders/agent_builder.md`: the builder contract. You are the builder.
+- `prompts/auditor.md` and `specs/regimes/auditor.md`.
+
+## Change
+
+- The body uses the definition of "cross-regime finding" of the specification, the date terms of AUD-DATES, and the new rules.
+
+## Rules of this kind of step
+
+- Write the prompt body to `plans/regaudit-auditor/records/prompt-body.md` as the builder contract says, then run `python3 -m builders.build body --domain auditor --file plans/regaudit-auditor/records/prompt-body.md`. The build adds the header and the standard blocks and refuses a body that breaks a hard rule.
+- The body says what this agent knows about its regime. It does not hold the output format, a citation that the specification lacks, or a number of the rule pack.
+- Raise the patch part of the agent version in the header line.
+
+## Do not change
+
+- `builders/` and the prompt of another agent.
+- A citation or a rule ID that the specification does not have.
+- A file outside `touches`. The gate command.
+
+## Done when
+
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

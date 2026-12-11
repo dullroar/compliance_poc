@@ -1,0 +1,184 @@
+# Input of the plan regaudit-vmi. tools/make_regime_plans.py reads it. The audit report is ../audits/vmi.md.
+key: vmi
+title: Monitoring information under Regulation B (12 CFR 1002.13 and 1002.5)
+verdict: needs-work
+counts: {S1: 1, S2: 3, S3: 9, S4: 6}
+summary: >-
+  The readings of the pinned paragraphs of 12 CFR 1002.13 and 1002.5 that the rules use are correct, and the pins are current.
+  One wrong answer was found: VMI-PROHIBITED gives Non-Compliant when the case does not record the community property fact, and the
+  message states a fact that the record does not hold. The official interpretation (Supplement I to part 1002) is not pinned, so the
+  evaluator gives Non-Compliant where the interpretation says there is no duty to request (an applicant that is not a natural person,
+  a refinancing by the same creditor, a loan-shopping service), and it cannot apply the rules for mail and video applications.
+  The written application duty of 12 CFR 1002.4(c) is in no regime, and a joint application with no record for the first co-applicant
+  can get Compliant. The other findings are about wording: the classification of a prohibited inquiry, citations that do not match the
+  item, the scope note and messages that repeat the rule.
+owner_questions:
+  - question: Does VMI-PROHIBITED give `unable_to_determine` when the case does not record the community property fact (VMI-F01)?
+    default: Yes. `not_satisfied` only when the case records `community_property` as false. The issue file records the question for counsel, and whether `specs/regimes/ecoa.md` follows.
+    effect: With the answer "no", the step spec `not-required-results` records the present outcome as the more restrictive reading, and the step evaluator `community-property` only changes the message.
+  - question: Does the regime pin Supplement I to part 1002 and apply its exceptions to the duty to request and its rules for mail, telephone and video applications (VMI-F02, VMI-F03)?
+    default: Yes. The official interpretation is part of the published regulation. Each exception replaces a false Non-Compliant with `does_not_apply` or `review_required`.
+    effect: With the answer "no", the source is removed, the steps spec `coverage-exceptions` and evaluator `coverage-exceptions` lose VMI-F02, and the steps spec `channels` and evaluator `channels` do VMI-F11 only. The issue entries stay open.
+  - question: Which regime holds the written application duty of 12 CFR 1002.4(c) for the credit of 1002.13(a) (VMI-F04)?
+    default: VMI, because VMI-COVERAGE decides the same applications. A new requirement VMI-WRITTEN-APPLICATION holds it.
+    effect: With another regime, the step spec `coverage-exceptions` writes an out-of-scope line that names that regime, and the step evaluator `application-duties` does the co-applicant fact only.
+  - question: Does a joint application with no record for the first co-applicant give `unable_to_determine` (deferred issue "VMI co-applicants")?
+    default: Yes. A new fact `co_applicant_present` gives `unable_to_determine` until the case holds the items of the co-applicant. The text puts the first co-applicant in the duty.
+    effect: With the answer "no", the issue stays deferred, and the steps spec `coverage-exceptions` and evaluator `application-duties` do not add the fact.
+  - question: Does a failed institution policy rule (mark S) alone give "Non-Compliant", or "Potential Issue" (VMI-F05)?
+    default: Not in this plan. This plan gives new classification names, and a failed mark S rule keeps the result "Non-Compliant". The convention can be suite-wide, so the issue file records the question.
+    effect: With the answer "Potential Issue", the step evaluator `results-missing-facts` also changes the result of a record where only VMI-USE or VMI-FIREWALL fails.
+  - question: Does the self-test disclosure of 12 CFR 1002.5(b)(1)(i) to (iv) get its own rule (VMI-F08)?
+    default: No rule in this plan. The `review_required` outcome of VMI-INQUIRY-LIMIT tells the reviewer to confirm the four disclosures, and a deferred issue entry records the duty.
+    effect: With the answer "yes", a later plan adds the requirement. No step of this plan changes.
+  - question: Which reading of 12 CFR 1002.5(d)(1) do VMI and ECOA share for individual unsecured credit in a community property state (VMI-F18)?
+    default: Not in this plan. VMI keeps the words of the text. The step spec `issues` records the difference between the two regimes.
+    effect: With the "more restrictive reading" of ECOA, a later plan changes VMI-MARITAL-TERMS. No step of this plan changes.
+sources:
+  - id: ecfr-12-cfr-1002-supplement-i
+    citation: Supplement I to 12 CFR part 1002
+    kind: ecfr_appendix
+    title: 12
+    part: 1002
+    appendix: Supplement I to Part 1002
+    reason: exceptions to the duty to request and the rules for mail, telephone and video applications, comments 13(a)-1, -3, -5, -6, 13(b)-3, 13(b)-4 and 13(b)-5 (VMI-F02, VMI-F03)
+  - id: ecfr-12-cfr-1002-4
+    citation: 12 CFR 1002.4
+    kind: ecfr_section
+    title: 12
+    part: 1002
+    section: "1002.4"
+    reason: written application for the credit of 1002.13(a), paragraphs (c) and (d)(1) (VMI-F04)
+  - id: ecfr-12-cfr-1002-15
+    citation: 12 CFR 1002.15
+    kind: ecfr_section
+    title: 12
+    part: 1002
+    section: "1002.15"
+    reason: the conditions of a self-test that the reviewer confirms in VMI-INQUIRY-LIMIT (VMI-F08)
+not_planned: []
+steps:
+  - kind: spec
+    slug: issues
+    title: The issue file records the new open questions and the answers of the audit
+    findings: [VMI-F01, VMI-F02, VMI-F03, VMI-F04, VMI-F05, VMI-F08, VMI-F18]
+    change:
+      - Add one issue entry for each of the findings. Change `specs/regimes/issues/vmi.md` only; the next steps change the specification.
+      - The VMI-F08 entry is deferred and records the self-test disclosure of 1002.5(b)(1)(i) to (iv). The VMI-F18 entry records that VMI and ECOA read 1002.5(d)(1) differently and that the owner decides.
+      - Record the class 2 answers of part "Known issues review" in "VMI-OBSERVATION-* channel", "VMI-OBSERVATION-* appendix B restrictions", "VMI answer is optional" and "VMI categories for ethnicity and race". Mark that counsel confirms them.
+      - Change the status of "VMI co-applicants" to open, with the answer of the audit. Keep "VMI-PERMITTED excluded transactions" deferred and name the missing authority (class 1).
+    done_when:
+      - The issue file has an entry for each of the seven findings, and each class 2 entry holds the answer of the audit.
+  - kind: spec
+    slug: not-required-results
+    title: An unrecorded community property fact is not a violation, and each result names what failed
+    findings: [VMI-F01, VMI-F05, VMI-F15]
+    change:
+      - Raise `revision` to 5.
+      - "VMI-PROHIBITED: `not_satisfied` only when the case records `community_property` as false; `unable_to_determine` with the missing fact `community_property` when it is not recorded."
+      - In section "Scope", name the classifications. A failed VMI-PROHIBITED or VMI-INQUIRY-LIMIT gives "Prohibited Information Request". A record where only VMI-USE or VMI-FIREWALL fails gives "Policy Exception".
+      - State that a permitted collection with no other tested duty gives the result "Not Applicable", not "Compliant" (VMI-F15).
+    done_when:
+      - VMI-PROHIBITED states the outcome for `community_property` true, false and not recorded (probes P1, P1b and P1c).
+  - kind: spec
+    slug: coverage-exceptions
+    title: The coverage holds the exceptions of the interpretation, the written application and the first co-applicant
+    findings: [VMI-F02, VMI-F04, VMI-F17]
+    issues: ["VMI co-applicants"]
+    change:
+      - "VMI-COVERAGE: add the fact `applicant_natural_person` (false gives `does_not_apply`, not recorded gives `unable_to_determine`) with a quote of comment 13(a)-1. State how comments 13(a)-3 and 13(a)-5 limit a purchase or refinancing."
+      - Add VMI-REQUEST-EXCEPTION, outcome `review_required`, for a claimed same-creditor refinancing (13(a)-6) or loan-shopping service (13(b)-5). Like VMI-SUBSTITUTE, it replaces the request, declination, observation and disclosure rules.
+      - Add VMI-WRITTEN-APPLICATION with the fact `written_application`, quoting 1002.4(c). It applies when collection is required.
+      - Add the fact `co_applicant_present`. True gives `unable_to_determine` until the case holds the items of the co-applicant. Quote sentence 6 of 1002.13(b).
+      - Add the dwelling examples of 1002.13(a)(2) sentence 2 to VMI-COVERAGE (VMI-F17).
+    done_when:
+      - Each new fact and rule has an outcome for true, false and not recorded that a test can state.
+  - kind: spec
+    slug: channels
+    title: Mail, online and video applications and an unrecorded channel get the outcome that the interpretation gives
+    findings: [VMI-F03, VMI-F11]
+    change:
+      - "VMI-REQUEST-*: a blank item is `satisfied` when the channel is mail, or online without video, and the item was requested on the form. Quote 13(b)-3.ii and 13(b)-4.ii."
+      - "VMI-OBSERVATION-*: a video application counts as face to face (quote 13(b)-4.i). Add the channel value `online_video`."
+      - "VMI-OBSERVATION-*: a recorded channel that is not face to face gives `review_required`; an unrecorded channel gives `unable_to_determine` with the missing fact `application_channel`."
+  - kind: spec
+    slug: authorities
+    title: Each authority cites the paragraph that it quotes, and the passages with no line get one
+    findings: [VMI-F06, VMI-F07, VMI-F08, VMI-F09, VMI-F17]
+    change:
+      - "VMI-DISCLOSURE: make the two authorities of 1002.13(c) one. VMI-REQUEST-*: replace (a)(1)(i)(A) and (a)(1)(iii) with one authority that quotes from \"(i) Ethnicity and race using either:\" to \"(iv) Age.\"; keep (a)(1) and (b)."
+      - "VMI-INQUIRY-LIMIT: add authorities for (b)(1), (a)(3) and the stem of (a)(4); remove (b)(2) and the parent (a). The `review_required` outcome names the conditions that the reviewer confirms for each permission."
+      - "VMI-F09: remove the parent authority 12 CFR 1002.13(a) of VMI-COVERAGE, and cite the other one as 12 CFR 1002.5(a)(1)."
+      - "Add out-of-scope lines: color, religion and other persons of 1002.5(b), sex-neutral terms of 1002.5(b)(2), the optional answer, and the categories of the form (the class 2 answers)."
+      - Add the sentence of 1002.5(d)(1) about "unmarried" to VMI-MARITAL-TERMS.
+    done_when:
+      - "`python3 scripts/check_regime_spec.py vmi` finds each new quote in a pinned file."
+  - kind: evaluator
+    slug: community-property
+    title: VMI-PROHIBITED gives a violation only when the case records no community property state
+    findings: [VMI-F01, VMI-F14]
+    change:
+      - "Change `_not_required_rules` in `compliance_mcp/vmi/rules.py`: three states for `community_property`, with the missing fact. Add a catalog field entry `community_property`, route refer."
+      - Add three tests with `secured_by_dwelling=False` (probes P1, P1b, P1c), among them `test_unrecorded_community_property_is_unable_to_determine`.
+  - kind: evaluator
+    slug: coverage-exceptions
+    title: The evaluator applies the exceptions of the interpretation to the duty to request
+    findings: [VMI-F02]
+    change:
+      - Add `applicant_natural_person` and the exception claim to `compliance_mcp/vmi/pack/input.schema.json` and to `_required` and `evaluate_vmi` in `rules.py`. Add the rule VMI-REQUEST-EXCEPTION.
+      - Add one test for each exception (probes P18 and P22), and the catalog entries that the tests need.
+  - kind: evaluator
+    slug: application-duties
+    title: The evaluator tests the written application and the first co-applicant
+    findings: [VMI-F04]
+    issues: ["VMI co-applicants"]
+    change:
+      - Add the facts `written_application` and `co_applicant_present` to `input.schema.json`, the rule VMI-WRITTEN-APPLICATION to `rules.py`, and the co-applicant outcome. Add the tests (probe P19) and the catalog entries.
+      - Write under "Resume notes" the new facts that `vmi_case` of `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` need. The parent plan changes those files.
+  - kind: evaluator
+    slug: channels
+    title: The channel decides the outcome of a blank item and of a missing note
+    findings: [VMI-F03, VMI-F11]
+    change:
+      - Add `online_video` to the `application_channel` enum of `input.schema.json`. Change `_item_rules` in `rules.py` as the specification says.
+      - Add tests for a blank item by mail and by online (probe P8), for video, and for an unrecorded channel (probe P17). Add a catalog field entry `application_channel`, route refer.
+  - kind: evaluator
+    slug: results-missing-facts
+    title: The classification and the missing facts of a record tell what is wrong and who has the fact
+    findings: [VMI-F05, VMI-F12, VMI-F15]
+    change:
+      - Add the new classifications to `pack/decision-record.schema.json` and to the verdict of `evaluate_vmi`. A permitted collection with no other tested duty gives "Not Applicable" (probes P4, P13, P15, Q5).
+      - "An answer with a declination reports the missing field `monitoring.items.<item>.answer_or_declination`, route refer. `_required` adds no coverage fact to `missing_facts` when the result is `does_not_apply` (probes P8b, Q2)."
+      - Write under "Resume notes" the classification names that `tests/test_agent_runner.py` and `specs/vmi.md` hold. The parent plan changes those files.
+  - kind: evaluator
+    slug: tests-schema
+    title: The input schema defines each field, and the tests cover each open case
+    findings: [VMI-F14, VMI-F16]
+    change:
+      - Add a `description` to each field of `input.schema.json` from the words of the regulation. Remove `terms_valid` from the items other than marital status, and `observation_or_surname_noted` from marital status and age.
+      - "Add the tests of VMI-F14: an absent item object, `requested: null`, VMI-COVERAGE with only `dwelling_units` absent, the determination status of each classification, VMI-MARITAL-TERMS with coverage unknown."
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case
+    findings: [VMI-F06, VMI-F08, VMI-F09, VMI-F11]
+    change:
+      - VMI-DISCLOSURE, VMI-USE and VMI-FIREWALL get one message for each outcome; VMI-FIREWALL names the failed control. VMI-MARITAL-TERMS `not_satisfied` states the recorded terms, not the rule.
+      - VMI-COVERAGE `does_not_apply` names the false fact. VMI-INQUIRY-LIMIT names the requested item and the recorded permission.
+      - Remove the parent citations from the messages and the missing-fact reasons of `rules.py` (VMI-F09).
+      - "VMI-OBSERVATION-* `review_required`: \"A reviewer judges whether a note by observation or surname was possible.\" (VMI-F11)."
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries feed the examiner line and the loan-officer sheet
+    findings: [VMI-F06, VMI-F07, VMI-F08, VMI-F09, VMI-F10, VMI-F12, VMI-F13, VMI-F17]
+    change:
+      - "`requirement` of VMI-DISCLOSURE: ethnicity, race and sex are noted by observation or surname, not the declination (VMI-F06). VMI-REQUEST: the creditor requests each item as part of the application (VMI-F10)."
+      - "`cite` of each rule follows the changed authorities, with no repeat (VMI-F06, VMI-F07, VMI-F09). `action` of VMI-INQUIRY-LIMIT fits a claimed permission under review (VMI-F08)."
+      - The new missing fields and the blank item by mail go to refer, not to the customer (VMI-F12). Removing `refer` closes part 3 of VMI-F12.
+      - "`who` of VMI-MARITAL-TERMS: compliance reviewer, because the terms are a property of the form (VMI-F17)."
+      - Write the `scope_note` of `compliance_mcp/vmi/regime.yaml` from the fix of VMI-F13, and name the first co-applicant and the exceptions of the interpretation.
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [VMI-F19, VMI-F02, VMI-F04, VMI-F05]
+    change:
+      - The body says "whether the marital status question used only the permitted terms" (VMI-F19), and names the exceptions of the interpretation, the written application, the co-applicant fact and the new classifications.

@@ -1,0 +1,270 @@
+# Input of the plan regaudit-respa. tools/make_regime_plans.py reads it. The audit report is ../audits/respa.md.
+key: respa
+title: Real Estate Settlement Procedures Act, origination (Regulation X, 12 CFR part 1024)
+verdict: needs-work
+counts: {S1: 5, S2: 7, S3: 11, S4: 2}
+summary: >-
+  The coverage tests, the section 8 limits, the escrow limits and the counseling list are held by 25 requirements, and each pinned
+  file is current. Five wrong answers were found: an escrow account at settlement that is not a loan condition gets no initial
+  statement test, a counseling list that is not yet due fails, a payment that 12 CFR 1024.14(g) permits fails, a claimed bona fide
+  error still gives Non-Compliant, and a given disclosure with no retained document passes. The gaps are the voluntary escrow
+  agreement, payment periods that are not monthly, the separate statement document, the limits of "refinancing", the creditor
+  condition, and the electronic form of 12 CFR 1024.3. Each of the 25 rule messages is one fixed sentence that states compliance
+  for every outcome.
+owner_questions:
+  - question: >-
+      Is the initial escrow account statement due for an account that is set up at settlement and is not a condition of the loan,
+      and what is its last day (RESPA-F01)?
+    default: >-
+      Yes. RESPA-ESCROW-STATEMENT-TIMING applies to each account established at or before settlement. For an account that is not
+      a loan condition the last day is 45 calendar days after `escrow.established_date`. The issue file records the question for counsel.
+    effect: >-
+      With the answer "no", the RESPA-F01 bullets of the steps spec `escrow` and evaluator `escrow-statement` are removed and the
+      present `does_not_apply` stays.
+  - question: >-
+      For a referral by a lender, is a disclosure given with the estimates of 12 U.S.C. 2604(c) (the Loan Estimate) in time, as
+      12 U.S.C. 2607(c)(4)(A)(iii) can give (RESPA-F06)?
+    default: >-
+      Not in this plan. The fix reverses the owner decision of 2026-12-10 in the issue file, and the statute is not pinned. Only
+      the step spec `issues` changes: it re-opens the entry with the statute words of the audit and the question for counsel.
+    effect: >-
+      With the answer "yes", the owner gives a source URL for 12 U.S.C. 2607 and 2604, and the steps spec `affiliated-business`
+      and evaluator `disclosure-timing` add a `review_required` case and a fact for the date of the estimates.
+  - question: >-
+      Does a referral by telephone with a written disclosure within 3 business days get `review_required` instead of `not_satisfied`
+      (deferred issue "Other definitions and texts that the pinned files lack")?
+    default: >-
+      Yes. The authority is the pinned second sentence of 12 CFR 1024.15(b), which yields to 12 U.S.C. 2607(c)(4)(A). The statute
+      is not pinned, so the outcome is `review_required` and not `satisfied`. The issue file records the question for counsel.
+    effect: >-
+      With the answer "no", the telephone bullets of the steps spec `affiliated-business` and evaluator `disclosure-timing` are removed
+      and the issue entry stays deferred.
+  - question: >-
+      Does a separate electronic document with the consumer consent of the E-Sign Act meet "a separate piece of paper" of
+      12 CFR 1024.15(b)(1), through 12 CFR 1024.3 (RESPA-F12)?
+    default: Yes. Pin 12 CFR 1024.3 and accept a recorded separate electronic document with recorded consent. The issue file records the question for counsel.
+    effect: >-
+      With the answer "no", the source 12 CFR 1024.3 and the RESPA-F12 bullets of the steps spec `affiliated-business` and evaluator
+      `disclosure-record` are removed, and the issue entry records the answer.
+  - question: >-
+      Is a renewal, a rate reduction, a court agreement, a workout or an insurance renewal that the definition of "Refinancing" removes
+      a new covered loan (RESPA-F10)?
+    default: >-
+      Open. The plan adds a transaction kind for such a change with the outcome `unable_to_determine` until counsel answers. The
+      issue file records the question.
+    effect: >-
+      With an answer from counsel, the steps spec `coverage-result` and evaluator `coverage-result` give that answer as `applies`
+      or `does_not_apply` instead of `unable_to_determine`.
+  - question: >-
+      Are the rounding of the monthly escrow limit up to the next cent and the proceeds test of the primary purpose institution
+      readings and not words of the regulation (RESPA-F17)?
+    default: >-
+      Yes. Both owner decisions of 2026-12-10 stay in force with no outcome change. The step spec `citations` labels them as
+      institution readings, names them in the Scope, and quotes the pinned 12 CFR 1026.3(a)(1) for the purpose test.
+    effect: >-
+      With the answer "no", the step spec `citations` keeps line 25 of the specification and drops the F17 labels, and the source
+      12 CFR 1026.3 is removed.
+  - question: >-
+      Is a failed condition of the affiliated business exemption alone a violation (Non-Compliant), when the text says only that the
+      arrangement loses the exemption (RESPA-F18, item 2)?
+    default: >-
+      Only the wording changes in this plan: the step catalog states the conditions as conditions of the exemption, and the step
+      spec `issues` records the question for counsel. The result of a failed condition stays Non-Compliant.
+    effect: >-
+      With the answer "no", a later revision changes the result of a failed affiliated business rule to Potential Issue in the steps
+      spec `coverage-result` and evaluator `coverage-result`.
+  - question: >-
+      Is a recorded failure Non-Compliant or Potential Issue when a coverage fact is missing and no coverage rule removes the loan (RESPA-F22)?
+    default: >-
+      Potential Issue. A duty of Regulation X exists only for a covered loan, so the evaluator cannot state Non-Compliant. The
+      specification gets a section "Classification and result". The issue file records the decision.
+    effect: >-
+      With the answer "Non-Compliant", the step spec `coverage-result` writes the present mapping and the step evaluator
+      `coverage-result` keeps the present code and adds only the test.
+  - question: >-
+      Is a late or missing counseling list on a home equity line `not_satisfied`, because 12 CFR 1026.40(b) gives no later day than
+      12 CFR 1024.20(a)(1) (known issues review, class 2)?
+    default: >-
+      Yes. Pin 12 CFR 1026.40 and quote paragraph (b). The calendar of the institution stays a recorded fact. The issue file records
+      the answer and asks counsel to confirm the Regulation Z business day.
+    effect: >-
+      With the answer "no", the source 12 CFR 1026.40 and the home equity bullets of the steps spec `counseling-list` and evaluator
+      `counseling-list` are removed, and `review_required` stays.
+sources:
+  - id: ecfr-12-cfr-1024-3
+    citation: 12 CFR 1024.3
+    kind: ecfr_section
+    title: 12
+    part: 1024
+    section: "1024.3"
+    reason: electronic form of each disclosure of part 1024 (RESPA-F12)
+  - id: ecfr-12-cfr-1026-3
+    citation: 12 CFR 1026.3
+    kind: ecfr_section
+    title: 12
+    part: 1026
+    section: "1026.3"
+    reason: the purpose test of 12 CFR 1024.5(b)(2) (RESPA-F17)
+  - id: ecfr-12-cfr-1026-40
+    citation: 12 CFR 1026.40
+    kind: ecfr_section
+    title: 12
+    part: 1026
+    section: "1026.40"
+    reason: timing of the counseling list for a home equity line under 12 CFR 1024.20(b) (known issues review)
+not_planned:
+  - finding: RESPA-F25
+    reason: >-
+      The steps hold each note except the one on `sample_loan.json` (`respa_case`): the parent plan must give it amounts below each
+      escrow limit, a list after the first business day, and no "closing-file" entry in `section_8_documents` without an affiliated referral.
+steps:
+  - kind: spec
+    slug: issues
+    title: The issue file records each open question, reading for counsel and gap of the audit
+    findings: [RESPA-F01, RESPA-F03, RESPA-F06, RESPA-F07, RESPA-F08, RESPA-F09, RESPA-F10, RESPA-F12, RESPA-F17, RESPA-F18, RESPA-F22, RESPA-F25]
+    issues: ["Other definitions and texts that the pinned files lack"]
+    change:
+      - Raise `revision` of `specs/regimes/respa.md` to 5 and change no other part of it. Add one entry to `specs/regimes/issues/respa.md` for each finding of this step. An entry for counsel states the question and the default of this plan.
+      - "RESPA-F06: re-open the entry \"RESPA-AFBA-DISCLOSURE-TIMING: a loan with no good faith estimate\" with the statute words of the finding and the question for counsel. The owner decision stays in force. Say that 12 U.S.C. 2607 and 2604 are not pinned."
+      - In the entry "Other definitions and texts that the pinned files lack", record the telephone clause of 12 U.S.C. 2607(c)(4)(A)(ii) as the audit quotes it, the unpinned statute, and the `review_required` reading of this plan.
+      - "Apply the part \"Known issues review\": name 12 CFR 1024.3 and 1024.12 in the booklet entry, remove (f)(2)(iii) from \"Escrow duties after the loan closes\", update the home equity line entry, and close \"Counseling list: more than one lender or applicant\" with the (a)(6) answer."
+      - "RESPA-F17: record the proceeds test and the rounding to the next cent as institution readings. RESPA-F25: record that the cross-reference to 1024.7(d) is old (the section is now the content and form of the good faith estimate)."
+    done_when:
+      - The issue file has an entry for each finding of this step and for each owner question of the plan.
+  - kind: spec
+    slug: citations
+    title: Each rule cites the paragraphs it depends on, with full quotes and labeled readings
+    findings: [RESPA-F14, RESPA-F15, RESPA-F16, RESPA-F17, RESPA-F21]
+    change:
+      - Remove the parent authorities "12 CFR 1024.17(c)" and "12 CFR 1024.20(a)" and update the issue entry "Citations in code-written wording with no authority". The step messages removes the citations from the rule messages.
+      - Add one authority with a quote for each paragraph that RESPA-F15 lists, and write the exception of "Required use" (package, discounts, rebates) in the prose of RESPA-AFBA-REQUIRED-USE.
+      - Add the second quote that RESPA-F16 gives for each of the four fractions. No outcome changes in this step.
+      - "RESPA-F17: name the institution readings in the Scope (line 25), label the rounding in RESPA-ESCROW-MONTHLY-PAYMENT, and quote 12 CFR 1026.3(a)(1) in RESPA-EXEMPT-BUSINESS-PURPOSE. Move the proceeds test to the issue file as institution practice."
+      - "RESPA-F21: write the citations of the six (1)(ii) authorities of RESPA-COVERAGE-LENDER in the shortest form that `check_regime_spec.py` accepts."
+    keep:
+      - The outcomes of each rule.
+  - kind: spec
+    slug: escrow
+    title: The escrow rules hold each account at settlement, the separate statement and the voluntary agreement
+    findings: [RESPA-F01, RESPA-F07, RESPA-F08, RESPA-F09]
+    issues: ["Other escrow duties that are left out"]
+    change:
+      - RESPA-ESCROW-STATEMENT-TIMING applies to each account established at or before settlement, with the (c)(2) and (g)(2) quotes. The last day is 45 calendar days after settlement for a loan-condition account, else 45 calendar days after `escrow.established_date`.
+      - Add to RESPA-ESCROW-STATEMENT-CONTENT the separate-document item of 1024.17(g)(1)(ii) and the payee and date items of 1024.17(h)(3), with quotes.
+      - In RESPA-ESCROW-CUSHION, RESPA-ESCROW-SETTLEMENT-DEPOSIT and RESPA-ESCROW-MONTHLY-PAYMENT, an amount above the limit with a recorded voluntary agreement of 1024.17(f)(2)(iii) for one escrow accounting year is `review_required`.
+      - Quote 1024.17(a). With a recorded number of escrow payments in a year other than 12, RESPA-ESCROW-MONTHLY-PAYMENT is `review_required`.
+      - Add a requirement for 1024.17(k)(4) (loan approval does not depend on an agreement about the disbursement basis) that one recorded fact decides.
+    done_when:
+      - Each changed rule states an outcome for the probes P5, P22 and P23 of the report.
+  - kind: spec
+    slug: counseling-list
+    title: The counseling list fails only after its last day, with the right reverse mortgage and home equity line tests
+    findings: [RESPA-F02, RESPA-F23]
+    change:
+      - In RESPA-COUNSELING-LIST-SOURCE and RESPA-COUNSELING-LIST-FORM, a recorded "no list provided" is `not_satisfied` only when RESPA-COUNSELING-LIST-TIMING is `not_satisfied`. In each other case it is `unable_to_determine`.
+      - "RESPA-F23: name two facts, the coverage fact of 1024.2(b) paragraph (1)(ii)(F) and \"reverse mortgage transaction subject to 12 CFR 1026.33(a)\" for the exemption of 1024.20(c)(1)."
+      - Quote the pinned 12 CFR 1026.40(b). A late or missing list on a home equity line is `not_satisfied`, not `review_required`. State the answer of 1024.20(a)(6) with its quote in RESPA-COUNSELING-LIST-TIMING.
+    done_when:
+      - Each of the three list rules states its outcome for the probes P6 and P7 of the report.
+  - kind: spec
+    slug: affiliated-business
+    title: The section 8 and affiliated business rules fail only where the text fails the arrangement
+    findings: [RESPA-F03, RESPA-F04, RESPA-F05, RESPA-F12, RESPA-F19, RESPA-F25]
+    issues: ["Other definitions and texts that the pinned files lack"]
+    change:
+      - "RESPA-AFBA-RETURN: a payment listed in 1024.14(g) is not tested for variation. Add the kind of 1024.15(b)(3)(i)(B) and the authorities (b)(3)(i)(B), (ii)(A), (ii)(C) and (iv) with quotes."
+      - "RESPA-F04: a failure with a claimed bona fide error is `review_required` in RESPA-AFBA-DISCLOSURE-CONTENT and RESPA-AFBA-DISCLOSURE-TIMING, with the (b)(1)(iii) authority. RESPA-F05: change the `does_not_apply` line of RESPA-RECORD-RETENTION as the finding says."
+      - "RESPA-F12: in RESPA-AFBA-DISCLOSURE, \"separate\" is a separate paper or a separate electronic document with recorded E-Sign consent, with the pinned 1024.3 quote."
+      - "Telephone: a referral by telephone with a written disclosure within 3 business days is `review_required` in RESPA-AFBA-DISCLOSURE-TIMING, with the second sentence of 1024.15(b) as authority. RESPA-F25: state that the timing test is by date."
+      - "RESPA-F19: RESPA-REFERRAL-FEE is `unable_to_determine` when a payment has no repeated-receipt fact or no market-value fact. RESPA-UNEARNED-FEE names the added-service facts in `unable_to_determine`."
+    keep:
+      - The owner decision on the date of a loan estimate (RESPA-F06). It is not in this plan.
+  - kind: spec
+    slug: coverage-result
+    title: Coverage holds the creditor condition and the limits of refinancing, and the result mapping is written
+    findings: [RESPA-F10, RESPA-F11, RESPA-F22, RESPA-F25]
+    change:
+      - "RESPA-F10: quote the definition \"Refinancing\" in RESPA-EXEMPT-TRANSACTION. A recorded change that the definition does not treat as a refinancing is `unable_to_determine`. State that the first assignment of a dealer loan is not a secondary market transaction."
+      - "RESPA-F11: extend the (1)(ii)(D) quote of RESPA-COVERAGE-LENDER to the whole sentence with the State agency exclusion. The (D) path needs a recorded creditor that is not a State agency or instrumentality."
+      - Add a section "Classification and result" that states the mapping of `rules.py`. A recorded failure with coverage not determined gives Potential Issue (RESPA-F22).
+      - "RESPA-F25: in RESPA-EXEMPT-TRANSACTION, say \"permission is required\" and remove \"and obtained\", because no fact records it."
+  - kind: evaluator
+    slug: escrow-statement
+    title: Each escrow account at settlement has its initial statement test
+    findings: [RESPA-F01, RESPA-F09, RESPA-F24]
+    issues: ["Other escrow duties that are left out"]
+    change:
+      - Change `_statement_timing` and `_statement_content` in `compliance_mcp/respa/rules.py`, and add the schema facts for the separate document and the (h)(3) items.
+      - Change the test at `tests/test_respa_evaluator.py:486`. Add tests for probe P5, each new last day, and an analysis on the date of the account (RESPA-F24).
+  - kind: evaluator
+    slug: escrow-limits
+    title: A voluntary agreement, another payment period and the disbursement basis condition have their outcomes
+    findings: [RESPA-F07, RESPA-F08]
+    issues: ["Other escrow duties that are left out"]
+    change:
+      - Add schema facts for the voluntary agreement, the number of escrow payments in a year and the (k)(4) condition. Change `_cushion`, the settlement deposit function and `_monthly_payment`, and add the (k)(4) rule.
+      - Add tests for probes P22 and P23 in `CushionTests`, `SettlementDepositTests` and `MonthlyPaymentTests`.
+  - kind: evaluator
+    slug: counseling-list
+    title: A counseling list that is not yet due gives no failure
+    findings: [RESPA-F02, RESPA-F23, RESPA-F24, RESPA-F25]
+    change:
+      - Change `_list_source`, `_list_form` and `_list_timing` (a late or missing list on a home equity line is `not_satisfied`). Split the fact `reverse_mortgage` in two (RESPA-F23). Describe the value `other` of `delivery_method` (RESPA-F25).
+      - Add tests for probes P6 and P7 with the result, a list on the third business day, a list by `other`, and a denial one day after the last day (RESPA-F24).
+  - kind: evaluator
+    slug: section-8-payments
+    title: A permitted payment passes, and a payment with missing facts is not a pass
+    findings: [RESPA-F03, RESPA-F19]
+    change:
+      - Change `_return` and the `kind` enum of `affiliated_business.payments` in `input.schema.json`. Change `_referral_fee` and `_unearned_fee`.
+      - Add tests for probes P3, P26 and P8 in `ReturnTests`, `ReferralFeeTests` and `UnearnedFeeTests`.
+    keep:
+      - "`sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json`. If a new required fact changes their result, write it under \"Resume notes\" for the parent plan."
+  - kind: evaluator
+    slug: disclosure-timing
+    title: A claimed bona fide error and a telephone referral give review, not failure
+    findings: [RESPA-F04, RESPA-F24, RESPA-F25]
+    issues: ["Other definitions and texts that the pinned files lack"]
+    change:
+      - Change `_disclosure_content` and `_disclosure_timing`. Add the schema facts for a referral by telephone.
+      - "RESPA-F25: make `lender_requires_provider` and `use_required` agree (probe P11), with a consistency check or one fact."
+      - Add tests for probes P2a, P2b and P2c, with the result Potential Issue and status Review Required (RESPA-F24), and for a telephone referral.
+  - kind: evaluator
+    slug: disclosure-record
+    title: An electronic disclosure can pass, and a given disclosure needs a retained document
+    findings: [RESPA-F05, RESPA-F12]
+    change:
+      - Change `_retention` (probe P4). Add schema facts for an electronic disclosure and the recorded consent, and change `_disclosure` as RESPA-COUNSELING-LIST-FORM does.
+      - Add tests in `RetentionTests` and `DisclosureTests`.
+  - kind: evaluator
+    slug: coverage-result
+    title: Coverage reads the creditor condition and the refinancing limits, and an uncovered failure is not Non-Compliant
+    findings: [RESPA-F10, RESPA-F11, RESPA-F22, RESPA-F24]
+    change:
+      - Add the transaction kind of RESPA-F10 to the enum and change `_transaction`. Add the two creditor facts of RESPA-F11 and change `_lender`.
+      - Change the mapping in `rules.py:649-692` for RESPA-F22.
+      - Add tests for probes P1 and P10 in `ClassificationTests` and `LenderTests`, and the coverage cases of RESPA-F24 (a construction loan of 23 months, a home 25 months after settlement).
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case
+    findings: [RESPA-F13, RESPA-F14, RESPA-F25]
+    change:
+      - Each of the 25 rules gets one message for each outcome, with the recorded amounts, dates and parties. Today each message is one fixed sentence that states compliance (part "Narrative facts" of the report).
+      - A coverage message for `does_not_apply` names the recorded fact that puts the loan outside Regulation X. Remove the citations from the messages (RESPA-F14). Use "settlement", not "closing" (RESPA-F25).
+    done_when:
+      - A test shows that the `not_satisfied` message of a rule differs from its `satisfied` message, and `tests/test_code_wording_citations.py` passes.
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries feed the examiner line and the loan-officer sheet
+    findings: [RESPA-F14, RESPA-F15, RESPA-F16, RESPA-F18, RESPA-F20, RESPA-F21, RESPA-F24, RESPA-F25]
+    change:
+      - Bring each `cite` to the specification (RESPA-F14, F15, F16), with no repeat. Today 8 entries repeat a cite (part "Narrative facts").
+      - "RESPA-F18: state the affiliated business conditions as conditions of an exemption, add \"within two years of settlement\" to RESPA-EXEMPT-VACANT-LAND, and replace \"this federal home loan law\" with \"the federal settlement procedures law (RESPA)\"."
+      - "RESPA-F20 and RESPA-F25: the `scope_note` names the good faith estimate and the facts that the file records (business day, affiliate relationship, kind of payment), and says \"after settlement\"."
+      - "RESPA-F21: add a test that renders the empty case in strict mode. If RESPA-COVERAGE-LENDER still needs more than 115 words, raise `examiner_limit` to the smallest value that fits."
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [RESPA-F20, RESPA-F25]
+    change:
+      - The body names the good faith estimate as out of scope, says that the business day, the affiliate relationship and the kind of payment are recorded facts, and uses "settlement", not "closing".

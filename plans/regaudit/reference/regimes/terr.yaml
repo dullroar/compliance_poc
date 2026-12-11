@@ -1,0 +1,100 @@
+# Input of the plan regaudit-terr. tools/make_regime_plans.py reads it. The audit report is ../audits/terr.md.
+key: terr
+title: Loans outside the chartered territory (12 CFR 614.4070)
+verdict: needs-work
+counts: {S1: 1, S2: 1, S3: 8, S4: 3}
+summary: >-
+  The reading of each of the nine requirements against paragraphs (a), (b) and (c) of 12 CFR 614.4070 is correct for a loan that is made:
+  each quote is the right sentence and each citation is the right paragraph. One wrong answer was found: a record "notice not given" or
+  "concurrence not given" gives Non-Compliant before the loan is made, when no duty is broken yet. One gap was found: leases
+  (12 CFR 616.6200, not pinned) are named nowhere. The other findings are about wording: the record names institutions for a rule that
+  does not apply, reports a planned date as a missing date, and each of the nine rule messages is one fixed sentence that repeats the requirement.
+owner_questions:
+  - question: Is a recorded "notice not given" or "concurrence not given" a failure before the loan is made (TERR-F01)?
+    default: No. Before the loan is made the three notice and concurrence rules give `unable_to_determine`, as they do today for a planned date. The issue file records the question for counsel.
+    effect: With the answer "yes" the steps `s02` and `e01` are removed and the present outcome stays.
+  - question: Does the regime pin 12 CFR 616.6200 and report a lease as not covered, or does it only name leases as out of scope (TERR-F02)?
+    default: Pin the section. A lease gets `does_not_apply` from TERR-COVERAGE with the quote of 616.6200.
+    effect: With the answer "out of scope only" the source and step `e02` are removed, and step `s03` writes one "Out of scope" line.
+sources:
+  - id: ecfr-12-cfr-616-6200
+    citation: 12 CFR 616.6200
+    kind: ecfr_section
+    title: 12
+    part: 616
+    section: "616.6200"
+    reason: leases outside the chartered territory (TERR-F02)
+steps:
+  - kind: spec
+    slug: issues
+    title: Record the new open questions in the issue file
+    findings: [TERR-F01, TERR-F02, TERR-F13]
+    change:
+      - Add one issue entry for each of the findings. Change `specs/regimes/issues/terr.md` only; the next steps change the specification.
+      - Close the entry "No consumer purpose exemption" as answered, and record the answer of the audit for "Loan participations and loan sales" (part "Known issues review" of the report). Mark that counsel confirms it.
+    done_when:
+      - The issue file has an entry for the open condition before the loan is made, for leases, and for each reading of TERR-F13.
+  - kind: spec
+    slug: open-condition
+    title: A "not given" record before the loan is made is an open condition
+    findings: [TERR-F01]
+    change:
+      - Raise `revision` to 4.
+      - In the Terms and in the outcome lines of the three notice and concurrence rules, state that "not given" is `not_satisfied` only when the loan is made (the date of the loan is recorded and is not after the date of the review). In each other case the outcome is `unable_to_determine`.
+    done_when:
+      - Each of the three rules states the outcome for the four cases of the finding (the probes P1, P1b, P1d, P1e).
+  - kind: spec
+    slug: scope-and-terms
+    title: Leases, loan purchases, the limit of the notice, the result mapping and what the record names
+    findings: [TERR-F02, TERR-F03, TERR-F05, TERR-F06, TERR-F07, TERR-F10, TERR-F12]
+    change:
+      - Add to TERR-COVERAGE the `does_not_apply` case "the transaction is a lease", with a second authority that quotes the pinned 12 CFR 616.6200.
+      - Name loan purchases in the "Out of scope" line, with 12 CFR 614.4070(d).
+      - State that the date of the loan as the limit of the notice is a reading, not words of paragraph (b).
+      - State the mapping from the rule outcomes to the classification and the compliance result, as the specifications of `atr` and `mla` do.
+      - State what the record names. It names an institution only for a rule that applies. It names the institutions with an unrecorded or a planned notice or concurrence. It carries the finding of the lender that no institution is affected.
+    done_when:
+      - The specification holds each of the five points, and each new sentence has an outcome that a test can state.
+  - kind: evaluator
+    slug: open-condition
+    title: The evaluator counts "not given" as a failure only when the loan is made
+    findings: [TERR-F01]
+    change:
+      - Change `_institution_failures` and `_approval` in `compliance_mcp/terr/rules.py`.
+      - Change the test that expects the old outcome (the finding names it), and add a test for each of the probes P1, P1b, P1d and P1e.
+  - kind: evaluator
+    slug: lease
+    title: A lease is a transaction that the regime does not cover
+    findings: [TERR-F02]
+    change:
+      - Add `lease` to the `transaction_kind` enum of `compliance_mcp/terr/pack/input.schema.json` and to the transactions that the regime does not cover in `rules.py`.
+      - Add the coverage test.
+  - kind: evaluator
+    slug: record-names
+    title: The record names the right institutions and the right reason
+    findings: [TERR-F03, TERR-F05, TERR-F10, TERR-F11]
+    change:
+      - The summary names failing institutions only for a rule that applies. It names the institutions with an unrecorded or a planned notice or concurrence. A planned date has its own reason in `missing_facts`.
+      - A rule that does not apply because of the finding of the lender says so, and does not look the same as a rule that does not apply because of the location.
+      - Add the tests for the probes P2, P2b, P1c, P4 and P8, the boundary cases of TERR-F11, and a `partial` case in `tests/fixtures/regimes/terr.json`.
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case
+    findings: [TERR-F06, TERR-F07, TERR-F08, TERR-F10]
+    change:
+      - Each message names what the record shows - the recorded location, the institution IDs, "late" or "not given", the finding of the lender, the reason of Not Covered. Today each of the nine rules has one fixed sentence for every outcome (part "Narrative facts" of the report).
+      - Use the terms of the regulation text that TERR-F08 lists.
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries feed the examiner line and the loan-officer sheet
+    findings: [TERR-F04, TERR-F05, TERR-F08, TERR-F09]
+    change:
+      - The `rule` of `similar_credit_institutions` and of `loan_date` covers the notice rules also (TERR-F04). Add the catalog test.
+      - The `action` of each rule fits a recorded failure and a missing record (TERR-F09).
+      - Add loan purchases, with 12 CFR 614.4070(d), and leases to the `scope_note` of `compliance_mcp/terr/regime.yaml` (TERR-F02, TERR-F07).
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [TERR-F03, TERR-F05, TERR-F06, TERR-F07, TERR-F10]
+    change:
+      - The body names loan purchases and leases under "What You Must Not Do", uses one term for "timely", and says how the record names unrecorded and planned institutions and the finding of the lender.

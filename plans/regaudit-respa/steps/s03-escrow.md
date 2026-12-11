@@ -1,0 +1,65 @@
+---
+id: s03-escrow
+status: pending
+depends_on: [s02-citations]
+touches:
+  - specs/regimes/respa.md
+  - specs/regimes/issues/respa.md
+  - compliance_mcp/respa/pack/manifest.yaml
+lane: none
+gate: python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec
+requirements: [R1]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# The escrow rules hold each account at settlement, the separate statement and the voluntary agreement
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit-respa/goal.md` and `plans/regaudit-respa/plan.md`.
+- `plans/regaudit/reference/audits/respa.md`: the findings RESPA-F01, RESPA-F07, RESPA-F08, RESPA-F09. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/respa.md`, part "Known issues review", and `specs/regimes/issues/respa.md`: the deferred issues "Other escrow duties that are left out". The audit says that each one gives a wrong answer now.
+- `docs/regimes.md` and `specs/regimes/README.md`: the format of a specification, the marks and the rule "the specification leads".
+- `specs/regimes/respa.md` and `specs/regimes/issues/respa.md`.
+- The pinned text in `compliance_mcp/respa/pack/sources/`. It is your only regulation text.
+
+## Change
+
+- RESPA-ESCROW-STATEMENT-TIMING applies to each account established at or before settlement, with the (c)(2) and (g)(2) quotes. The last day is 45 calendar days after settlement for a loan-condition account, else 45 calendar days after `escrow.established_date`.
+- Add to RESPA-ESCROW-STATEMENT-CONTENT the separate-document item of 1024.17(g)(1)(ii) and the payee and date items of 1024.17(h)(3), with quotes.
+- In RESPA-ESCROW-CUSHION, RESPA-ESCROW-SETTLEMENT-DEPOSIT and RESPA-ESCROW-MONTHLY-PAYMENT, an amount above the limit with a recorded voluntary agreement of 1024.17(f)(2)(iii) for one escrow accounting year is `review_required`.
+- Quote 1024.17(a). With a recorded number of escrow payments in a year other than 12, RESPA-ESCROW-MONTHLY-PAYMENT is `review_required`.
+- Add a requirement for 1024.17(k)(4) (loan approval does not depend on an agreement about the disbursement basis) that one recorded fact decides.
+
+## Rules of this kind of step
+
+- Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
+- Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
+- If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
+
+## Do not change
+
+- Code, tests, the catalog and the prompt. A later step changes them.
+- A requirement that no finding of this step names.
+- A file outside `touches`. The gate command.
+
+## Done when
+
+- Each changed rule states an outcome for the probes P5, P22 and P23 of the report.
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

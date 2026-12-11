@@ -1,0 +1,321 @@
+# Input of the plan regaudit-esign. tools/make_regime_plans.py reads it. The audit report is ../audits/esign.md.
+key: esign
+title: Consumer consent to electronic records (15 U.S.C. 7001(c))
+verdict: needs-work
+counts: {S1: 4, S2: 3, S3: 8, S4: 3}
+summary: >-
+  The pin of 15 U.S.C. 7001 is current, each quote is in the pinned text, and the 20 requirements hold each paragraph of 7001(c) that
+  a loan file at origination can show. Three wrong answers were found: the time rules accept a new confirmation before the change or
+  before the revised statement, and a consent on the day of the first electronic record with no recorded order; the hardware rule fails
+  when only the other statement is missing; and an agricultural loan to a natural person gets Non-Compliant, although 15 U.S.C. 7006(1)
+  (not pinned) defines a consumer by a personal, family or household purpose. The gaps are records that a regulation exempts from the
+  consent provision (12 CFR 1002.4(d)(2)), 15 U.S.C. 7003, the FCA rules of 12 CFR part 609, and a loan with two or more consumers.
+  The wording findings: each rule message is a fixed sentence that states the compliant condition, "the statement" names three
+  different statements, six cites name a parent clause, and the catalog makes a "must" from the "may be denied" of 7001(e).
+owner_questions:
+  - question: >-
+      Does ESIGN-COVERAGE follow 15 U.S.C. 7006(1) (a consumer by purpose), or does the institution keep each natural person who
+      borrows as a consumer as institution policy (ESIGN-F01)? The fix reverses the owner decision of 2026-12-10.
+    default: >-
+      Not in this plan. The coverage and its outcomes stay. The first spec step records the pinned quote of 7006(1), probe P13 and
+      the two answers in the issue file, and corrects the sentences that say that 7006 is not pinned.
+    effect: >-
+      With the answer "follow 7006(1)", add a spec step and an evaluator step `consumer-purpose` that make the fix of the finding,
+      and ESIGN-F01 joins the catalog step and the prompt step. With the answer "institution policy", add a policy source and a spec
+      step that moves the wider class into a requirement with the mark P or S.
+  - question: >-
+      Is a consent, a confirmation or a change duty on the same day as the electronic record, with no recorded order, a pass (ESIGN-F03)?
+    default: >-
+      No. It gives `unable_to_determine`, because a fact that is not recorded is never compliance. The issue file records the question
+      for counsel.
+    effect: >-
+      With the answer "yes, on or before", spec `time-order` records the less restrictive reading in the issue file, and evaluator
+      `time-order` keeps only the order fixes of ESIGN-F02.
+  - question: Does a case record that a regulation exempts a required record from the consent provision (ESIGN-F05)?
+    default: >-
+      Yes. The plan pins 12 CFR 1002.4 and adds an exemption fact on a record. 15 U.S.C. 7004(d)(1) and 12 CFR 1026.17(a)(1) stay
+      issue entries: the report gives no URL for 7004, and its statement about Regulation Z is from knowledge.
+    effect: >-
+      With the answer "issue entry only", the source 12 CFR 1002.4 is removed, spec `scope-and-exemptions` writes one "Out of scope"
+      line for exempt records, and evaluator `record-facts` and the catalog and prompt steps drop ESIGN-F05.
+  - question: >-
+      Does the regime pin 12 CFR 609.945 and 609.950 and add 609.945 as a second authority of ESIGN-RECORD-RETAINABLE (ESIGN-F06)?
+    default: >-
+      No. The issue file records 15 U.S.C. 7003, 12 CFR 609.945 and 609.950 as gaps with the quotes of the report, and the
+      specification gets an "Out of scope" line for the notices of 7003(b)(2)(B).
+    effect: >-
+      With the answer "yes", the two sections become sources, spec `cites-and-result` adds the authority, and the catalog step keeps
+      "must" with that cite for ESIGN-RECORD-RETAINABLE.
+  - question: Does a case hold one consumer, or a list with one entry for each consumer of a joint loan (ESIGN-F07)?
+    default: >-
+      One consumer. The Scope and the `scope_note` say so, and the issue file records the joint loan as a gap. A list of consumers
+      is not in this plan.
+    effect: >-
+      With the answer "a list", add an evaluator step that makes the consent facts a list, and spec `scope-and-exemptions` states
+      that the worst outcome of a consumer is the outcome of the rule.
+  - question: Does a `not_satisfied` ESIGN-RECORD-RETAINABLE give Non-Compliant or Potential Issue (ESIGN-F10)?
+    default: >-
+      Not in this plan. The outcome and the result stay. The specification and the catalog say that the legal effect "may be denied",
+      and the issue file records the question for counsel.
+    effect: With the answer "Potential Issue", evaluator `missing-facts` changes the result of that rule and adds its test.
+  - question: >-
+      What does ESIGN-CONSENT-AFFIRMATIVE give when each required record was also given on paper (ESIGN-F12, part 1)?
+    default: >-
+      `does_not_apply`. The paper copy met the writing requirement, so no record depends on the consent.
+    effect: With the answer `satisfied`, spec `statements-and-facts` and evaluator `missing-facts` state `satisfied`. No step is added or removed.
+  - question: >-
+      Does a lender with no paper or nonelectronic option have to say so in the consent statement (ESIGN-F15, a question for counsel)?
+    default: >-
+      Yes, the more restrictive reading. The rule keeps two values. The description of `states_paper_option` says that a lender with
+      no paper option records `true` only when the consent statement says that no such option exists.
+    effect: >-
+      With the answer "nothing to state", evaluator `record-facts` adds a fact for "no paper option" and a `satisfied` case for it.
+  - question: >-
+      What is the result when ESIGN-COVERAGE is `unable_to_determine` and a rule is `not_satisfied` (ESIGN-F16, probe P7)?
+    default: >-
+      Potential Issue with the status Unable To Determine (suite convention S-1 of plan `regaudit`). A recorded failure is a
+      violation only when the record shows that the regime covers the transaction.
+    effect: >-
+      With the answer "Non-Compliant", spec `cites-and-result` states Non-Compliant for this case, and evaluator `missing-facts`
+      changes the mapping to that.
+sources:
+  - id: usc-15-7006
+    citation: 15 U.S.C. 7006
+    kind: url
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap96-subchapI-sec7006.htm
+    file: 15-usc-7006.htm
+    reason: >-
+      the definition of a consumer in 7006(1) (ESIGN-F01 and the deferred issue "Definitions in 15 U.S.C. 7006 are not pinned");
+      the report names the govinfo path of the pinned 7001 with `sec7006.htm`
+  - id: ecfr-12-cfr-1002-4
+    citation: 12 CFR 1002.4
+    kind: ecfr_section
+    title: 12
+    part: 1002
+    section: "1002.4"
+    reason: the exemption from the E-SIGN consent provision in 1002.4(d)(2) for disclosures with an electronic application (ESIGN-F05)
+not_planned:
+  - finding: ESIGN-F05
+    reason: >-
+      Only the shared part: the report names `builders/sources.yaml` for each new pin (15 U.S.C. 7006 and 12 CFR 1002.4). No step
+      of this plan may change `builders/`, so the pin step of plan `regaudit` adds the entries if the build needs them.
+  - finding: ESIGN-F06
+    reason: >-
+      Only the shared part: `specs/regimes/README.md` holds the count of deferred issues. The new issue entries of this plan change
+      that count, and no spec step may touch that file.
+  - finding: ESIGN-F17
+    reason: >-
+      Only the shared part: `docs/traceability.md` (`scripts/trace_spec.py --matrix`) changes after the new tests. The test of an
+      agricultural loan to an individual waits for the owner answer on ESIGN-F01.
+  - finding: ESIGN-F18
+    reason: >-
+      Only the sample part: the `esign_case` of `sample_loan.json` has `electronic_record_used: false` and reaches ESIGN-COVERAGE
+      only. A sample case that reaches the consent rules is a change of that shared file.
+steps:
+  - kind: spec
+    slug: issues
+    title: The issue file records each open question, reading for counsel and gap of the audit
+    findings: [ESIGN-F01, ESIGN-F03, ESIGN-F05, ESIGN-F06, ESIGN-F07, ESIGN-F10, ESIGN-F15, ESIGN-F16]
+    issues: ["Definitions in 15 U.S.C. 7006 are not pinned", "No institution policy file"]
+    change:
+      - >-
+        Add one issue entry for each finding of this step, with the question, the default of the plan (plan.md, owner questions)
+        and the evidence. For ESIGN-F05 and ESIGN-F06, name the texts that the pack does not pin and give the quotes of the report.
+      - >-
+        Reopen "ESIGN-COVERAGE: no exemption for an agricultural or business purpose" for the owner: quote the pinned 15 U.S.C.
+        7006(1), give probe P13 and the two answers. Close "Definitions in 15 U.S.C. 7006 are not pinned" with a pointer to it.
+      - >-
+        In "No institution policy file", record that ESIGN-COVERAGE holds an institution policy (each natural person who borrows
+        is a consumer) inside a requirement with the mark V.
+      - >-
+        Raise `revision` to 3. In `specs/regimes/esign.md`, change only the sentences that say that 7006 is not pinned or that the
+        pinned text has no definition of a consumer (Scope, ESIGN-COVERAGE, Out of scope).
+      - >-
+        Record the class 2 answers of part "Known issues review": "ESIGN-RECORD-RETAINABLE reaches more than consumer records"
+        gets the status `applied` with its note, and the six other class 2 entries close.
+    keep:
+      - The outcomes of ESIGN-COVERAGE. The owner decides ESIGN-F01.
+    done_when:
+      - Each finding of this step has an issue entry, and each class 2 and class 3 entry of "Known issues review" has its new status.
+  - kind: spec
+    slug: time-order
+    title: The consent, the confirmation and the change rules need a recorded order of events
+    findings: [ESIGN-F02, ESIGN-F03]
+    change:
+      - >-
+        ESIGN-CONSENT-AFFIRMATIVE is `satisfied` when the consent is before the date of the first electronic-only required record,
+        or on that date when the case records that the consent came first. The same date with no recorded order gives
+        `unable_to_determine`.
+      - Apply the same rule to the confirmation date of ESIGN-ACCESS-DEMONSTRATION.
+      - >-
+        ESIGN-CHANGE-NEW-DEMONSTRATION gets the authority 15 U.S.C. 7001(c)(1)(C)(i) with its quote. `satisfied` needs a new
+        confirmation on or after the change and after the revised statement. Before either gives `not_satisfied`; the same day with
+        no recorded order gives `unable_to_determine`.
+      - >-
+        Apply the same-day rule to the dates of the two dated change rules against the next electronic record. Record in the issue
+        file that "on or before the date of the next electronic record" is a reading: the text states no time.
+      - >-
+        Name the facts that record the order: a `time` on the items of `electronic_records` and on each confirmation, or one order
+        flag as `statement.given_before_consent`.
+    done_when:
+      - The specification states the outcome of each of the probes P1, P1b, P3, P3b, P12 and P16.
+  - kind: spec
+    slug: statements-and-facts
+    title: Three named statements, a hardware rule of its own, a recorded access result and an outcome for each missing fact
+    findings: [ESIGN-F04, ESIGN-F09, ESIGN-F11, ESIGN-F12, ESIGN-F14]
+    change:
+      - >-
+        Define the terms "consent statement" (7001(c)(1)(B)), "requirements statement" ((C)(i)) and "revised statement" ((D)(i)),
+        and use them in each requirement. In "Order of the rules", the line about no consent statement does not reach
+        ESIGN-HARDWARE-SOFTWARE-STATEMENT. Update the issue entry "ESIGN-HARDWARE-SOFTWARE-STATEMENT: no statement".
+      - >-
+        ESIGN-ACCESS-DEMONSTRATION is `satisfied` only with the recorded result `shows_access: true`. Equal forms without it give
+        `unable_to_determine`. Different forms give `review_required` as now.
+      - >-
+        ESIGN-CONSENT-AFFIRMATIVE gives `does_not_apply` when each required record was also given on paper (owner question). An
+        empty `electronic_records` list with `electronic_record_used: true` is not recorded, for each rule. With no consent, no rule
+        asks for `consent.date`.
+      - >-
+        State what ESIGN-STATEMENT-TIMING and ESIGN-HARDWARE-SOFTWARE-STATEMENT give when the case records no consent, and update
+        the issue entry "ESIGN-STATEMENT-TIMING: no consent".
+      - >-
+        Correct the loose terms of ESIGN-F14 in lines 78 to 82 and 96: one meaning for "manner", and the condition "has not
+        withdrawn such consent" in place of "the lender stops electronic delivery".
+  - kind: spec
+    slug: scope-and-exemptions
+    title: The specification names exempt records, the texts it does not pin, one consumer for each case and receipt facts for each record
+    findings: [ESIGN-F05, ESIGN-F06, ESIGN-F07, ESIGN-F18]
+    change:
+      - >-
+        Add the term "exempt record" and the pinned 12 CFR 1002.4(d)(2), with its quote, as an authority of
+        ESIGN-CONSENT-AFFIRMATIVE. That rule, ESIGN-CONSENT-NOT-WITHDRAWN and ESIGN-ACCESS-DEMONSTRATION do not count a record that
+        the case records as exempt. A fact that is not recorded means not exempt.
+      - >-
+        Add "Out of scope" lines for the notices of 15 U.S.C. 7003(b)(2)(B) after origination and for 7004(d)(1) and 12 CFR 1026.17,
+        each with a pointer to its issue entry.
+      - Scope says that a case holds the facts of one consumer, and points to the issue entry for a loan with two or more consumers.
+      - >-
+        ESIGN-RECEIPT-ACKNOWLEDGMENT reads the receipt facts of each record, because 7001(c)(2)(B) is a rule for each record.
+        `consent.given` means a consent to the use of that record.
+    done_when:
+      - The specification gives probe P14 the outcome `satisfied` when the case records the appraisal notice as exempt.
+  - kind: spec
+    slug: cites-and-result
+    title: Each requirement cites its subclause, ESIGN-RECORD-RETAINABLE states a consequence, and the specification states the result
+    findings: [ESIGN-F10, ESIGN-F13, ESIGN-F16]
+    change:
+      - >-
+        Cite (B)(i)(I), (B)(i)(II), (B)(iv)(I), (B)(iv)(II), (D)(i)(I) and (D)(i)(II) of 15 U.S.C. 7001(c)(1) in the six
+        requirements that ESIGN-F13 names, each with the quote of its subclause.
+      - >-
+        ESIGN-RECORD-RETAINABLE says that 7001(e) states a consequence ("may be denied"), and that the rule tests the condition of that
+        consequence. Its outcomes stay (owner question).
+      - >-
+        Add a section "Result" with the mapping from the rule outcomes to the classification, the status and the compliance result.
+        With ESIGN-COVERAGE `unable_to_determine` and a rule `not_satisfied`, the result is Potential Issue and the status is Unable To Determine (suite convention S-1).
+  - kind: evaluator
+    slug: hardware-and-cites
+    title: The hardware rule reads its own statement, and the catalog cites follow the changed authorities
+    findings: [ESIGN-F04, ESIGN-F13, ESIGN-F17]
+    change:
+      - Remove the second condition of `_hardware_statement` in `compliance_mcp/esign/rules.py` (`run.statement.get("provided") is False`).
+      - >-
+        `test_no_statement_fails_each_rule` expects `satisfied` for ESIGN-HARDWARE-SOFTWARE-STATEMENT (probe P2). Add a case with no
+        requirements statement.
+      - >-
+        Set the catalog `cite` of each requirement whose authorities the spec steps changed (the subclauses of ESIGN-F13, and the new
+        authorities of ESIGN-CHANGE-NEW-DEMONSTRATION and ESIGN-CONSENT-AFFIRMATIVE), so that
+        `test_each_catalog_cite_is_the_citations_of_the_requirement` passes.
+    keep:
+      - The catalog keys other than `cite`. The catalog step changes them.
+  - kind: evaluator
+    slug: time-order
+    title: The evaluator gives a pass only for a recorded order of events
+    findings: [ESIGN-F02, ESIGN-F03, ESIGN-F17]
+    change:
+      - Add the order facts of the specification to `compliance_mcp/esign/pack/input.schema.json`.
+      - >-
+        Change `_consent_affirmative`, `_access_demonstration`, `_change_statement` and `_change_demonstration`: the same date with
+        no recorded order gives `unable_to_determine`, and a new confirmation before the change or before the revised statement
+        gives `not_satisfied`.
+      - >-
+        Change `test_satisfied` of ConsentTests (a consent on the record date). Add `test_confirmation_before_the_change_fails`,
+        `test_confirmation_before_the_revised_statement_fails`, `test_same_day_consent_is_unable`, and a case for each of the probes
+        P1b, P12 and P16.
+  - kind: evaluator
+    slug: record-facts
+    title: A record carries its exemption and its receipt facts, and the schema describes each fact that a person judges
+    findings: [ESIGN-F05, ESIGN-F14, ESIGN-F15, ESIGN-F18]
+    change:
+      - >-
+        Add an exemption fact (for example `consent_exempt` with the citation of the regulation) to the items of `electronic_records`.
+        `_Run.only_electronic` does not count an exempt record. Add `test_an_exempt_record_before_consent_does_not_fail` (probe P14).
+      - Move the two facts of `receipt_acknowledgment` to the items of `electronic_records`. Change `_receipt_acknowledgment` and ReceiptTests.
+      - >-
+        Add schema descriptions: `consent.given` (consent to the use of the record), `required_by_prior_law` (the words of
+        7001(c)(2)(B) that ESIGN-F14 lists), and `states_paper_option` (a lender with no paper option, as the owner question says).
+  - kind: evaluator
+    slug: missing-facts
+    title: Each missing fact names the right field, and the result follows the specification
+    findings: [ESIGN-F11, ESIGN-F12, ESIGN-F16, ESIGN-F17]
+    change:
+      - >-
+        `_access_demonstration` is `satisfied` only with `shows_access: true`. Equal forms without it give `unable_to_determine`
+        (probe P9).
+      - >-
+        Give the outcomes of the specification for each record also on paper (probe P5), an empty list (probes P4 and P4b), no consent
+        (probe P6), and the timing and hardware rules with no consent.
+      - Change the result mapping in `evaluate_esign` to the section "Result" of the specification. Add a test for probe P7.
+      - Add one test for each probe that this step names.
+  - kind: evaluator
+    slug: boundary-tests
+    title: The tests cover each boundary that the audit found untested
+    findings: [ESIGN-F17]
+    change:
+      - >-
+        Add the cases of ESIGN-F17 that the earlier steps did not add: the first electronic-only record of several, a withdrawal with
+        an effect date and no receipt date, `elected_after_change_failure` with `withdrew: true`, and a requirements statement decided
+        by time of day.
+      - Do not add the case of an agricultural loan to an individual. It waits for the owner answer on ESIGN-F01.
+  - kind: messages
+    slug: messages
+    title: The rule messages state the recorded dates and facts of the case
+    findings: [ESIGN-F08, ESIGN-F09, ESIGN-F14]
+    change:
+      - >-
+        Each message names the dates and the record ID that decided the outcome, for example "The consent is dated 2026-03-06; the
+        first electronic-only required record is dated 2026-03-05." Today there are 23 fixed strings and no f-string (part
+        "Narrative facts").
+      - >-
+        The `does_not_apply` message of ESIGN-COVERAGE names the fact that removed the loan: no consumer, no writing requirement, no
+        electronic record, not in commerce, or a consent before October 1, 2000.
+      - >-
+        Use the three statement terms of the specification and the words that ESIGN-F14 lists ("has not withdrawn such consent",
+        "expressly requires", "by a specified method").
+      - Add a test that the `not_satisfied` message of ESIGN-CONSENT-AFFIRMATIVE has both dates.
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries feed the examiner line and the loan-officer sheet
+    findings: [ESIGN-F05, ESIGN-F07, ESIGN-F08, ESIGN-F09, ESIGN-F10, ESIGN-F11, ESIGN-F12, ESIGN-F14]
+    change:
+      - >-
+        Use the three statement terms in `requirement`, `action`, `label` and `why`. ESIGN-CHANGE-WITHDRAWAL-TERMS gets the meaning of
+        the sentence of ESIGN-F09, and ESIGN-RECORD-RETAINABLE the "may be denied" sentence of ESIGN-F10, each in at most 25 words.
+      - Change the ESIGN-RECEIPT-ACKNOWLEDGMENT `requirement` to the words of ESIGN-F14.
+      - The `action` of each rule fits a recorded failure and a missing fact. Today each starts with "Record" (ESIGN-F08).
+      - >-
+        Each field entry names each rule that reads its fact (a glob such as `ESIGN-*` where all rules read it), so that each paragraph
+        names its missing fact. Add field entries for `consent.shows_access` and the new facts of a record.
+      - >-
+        The `scope_note` of `compliance_mcp/esign/regime.yaml` says that a case holds one consumer and that a record that a
+        regulation exempts from consent is not counted.
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [ESIGN-F05, ESIGN-F07, ESIGN-F09, ESIGN-F14]
+    change:
+      - >-
+        The Terminology block uses the three statement terms. The body says "has not withdrawn the consent" in place of "the lender
+        stops electronic delivery" (prompt line 34), that a case holds one consumer, and that an exempt record is not counted.
+    keep:
+      - The sentence that each natural person who borrows is a consumer (prompt line 33). The owner decides ESIGN-F01.

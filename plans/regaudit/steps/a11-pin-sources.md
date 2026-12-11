@@ -1,0 +1,45 @@
+---
+id: a11-pin-sources
+status: pending
+depends_on: [a10-baseline]
+touches:
+  - compliance_mcp/*/pack/sources/*
+  - plans/regaudit/records/fetched-sources.yaml
+lane: none
+gate: python3 plans/regaudit/tools/fetch_sources.py check
+requirements: [R7]
+agent: operator
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# OPERATOR: pin the regulation text that the audit found missing
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit/goal.md`, `plan.md` and `spec.md`.
+
+## Change
+
+- This is an operator step. No agent does it: the loop agents have no web access.
+- `python3 plans/regaudit/tools/fetch_sources.py list` shows the sources. They come from the field `sources` of each file in `plans/regaudit/reference/regimes/`.
+- On a machine with network access, in the plan worktree of `regaudit`, run `python3 plans/regaudit/tools/fetch_sources.py fetch`. It writes each text to `compliance_mcp/<key>/pack/sources/` and records it in `plans/regaudit/records/fetched-sources.yaml`. It does not change a manifest, so no test changes. One source that fails does not stop the others. Run it again later for the ones that failed: the eCFR service refuses requests at some times.
+- Three sources are official interpretations of a whole part (Supplement I to 12 CFR parts 1002, 1003 and 1026). Each file is large. If the owner does not want one in the repository, or a source cannot be fetched, run `python3 plans/regaudit/tools/fetch_sources.py waive <ID> <reason>`. The regime plan then keeps the more restrictive reading and records the open question.
+- Commit the new files and the record on the plan branch, then start the driver again.
+
+## Done when
+
+- `python3 plans/regaudit/tools/fetch_sources.py check` passes: each source is fetched or waived.
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

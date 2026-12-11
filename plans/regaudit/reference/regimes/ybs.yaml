@@ -1,0 +1,248 @@
+# Input of the plan regaudit-ybs. tools/make_regime_plans.py reads it. The audit report is ../audits/ybs.md.
+key: ybs
+title: Young, beginning and small farmers and ranchers (12 CFR 614.4165)
+verdict: needs-work
+counts: {S1: 0, S2: 5, S3: 9, S4: 2}
+summary: >-
+  12 CFR 614.4165 puts duties on the bank and on the association and no duty on one loan file, and the specification says so
+  correctly: no gap against the pinned text was found. The words "young", "beginning" and "small" are defined in FCA guidance
+  (Bookletter BL-040, revised 2023, and the YBS FAQ of 2025), which is not pinned. The demonstration values of the pack differ
+  from that guidance in the Young age, the Small limit and measure, the measurement date and the entity rule (YBS-F02 to YBS-F05).
+  These five findings rest on guidance, not regulation text, and reverse owner decisions of 2026-12-10, so this plan records them
+  for the owner and does not change the evaluator for them. The plan states what the result "Compliant" and the label "Not Eligible"
+  mean, adds a rule for joint subjects with different results, requires the entity kind, and makes the messages, the catalog, the
+  scope note and the prompt say what the record shows and what the review does not test.
+owner_questions:
+  - question: >-
+      Does the institution adopt the FCA definitions of young, beginning and small of Bookletter BL-040 (revised 2023), with the
+      measurement date "the date the loan is originally made" (YBS-F01, YBS-F02, YBS-F03, YBS-F04)?
+    default: >-
+      Not in this plan. It reverses the owner decision of 2026-12-10 and rests on guidance, not regulation text. The first spec step
+      records one issue entry for each finding with the evidence of the report, and the specification Scope and the scope note say
+      that the demonstration values differ from that guidance. No evaluator step changes a threshold, an operator or a date.
+    effect: >-
+      With the answer "yes", the FCA bookletter and the FAQ become sources of the pack (the report gives their URLs and hashes), and
+      new spec and evaluator steps change the thresholds, the measure of Small and the measurement date (report steps 1, 2 and 4).
+      The disclosure in the steps spec `scope-and-terms`, catalog `catalog` and prompt `prompt` then says that the values follow BL-040.
+  - question: Does the entity rule follow question 4 of the FCA YBS FAQ of 2025 in place of "all attributable people must qualify" (YBS-F05)?
+    default: >-
+      Not in this plan. It reverses the owner decision of 2026-12-10 and rests on guidance. The first spec step records the issue
+      entry and the evidence; the entity rule stays, and the steps spec `entity-rules` and evaluator `entity-rules` build on it.
+    effect: >-
+      With the answer "yes", the steps spec `entity-rules` and evaluator `entity-rules` rewrite YBS-ENTITY-*-ATTRIBUTION with the
+      new facts of the finding (closely held, material ownership interest, primary obligor), and the mixed-outcome answer changes.
+  - question: Does a determined classification give the compliance result "Compliant", or "Not Applicable" (YBS-F07)?
+    default: >-
+      Keep "Compliant", as the code does today. The step spec `scope-and-terms` states the mapping and says that "Compliant" means
+      that the classification was determined from recorded facts and is not a finding that the association met 12 CFR 614.4165.
+    effect: >-
+      With "Not Applicable", the step spec `scope-and-terms` states that mapping, and the step evaluator `hygiene` changes
+      `_compliance_result` in `rules.py` and the assertions on `compliance_result`.
+  - question: Does the classification "Not Eligible" become a label such as "Not YBS" (YBS-F10)?
+    default: >-
+      Keep "Not Eligible". The step spec `scope-and-terms` states that it means "in none of the three categories" and not
+      eligibility to borrow, and the prompt says the same.
+    effect: >-
+      With a new label, the step spec `scope-and-terms` names it, and a new evaluator step changes `decision-record.schema.json`,
+      `adapter.py`, `rules.py` and the tests of this regime.
+  - question: >-
+      Does the producer rule take the definition "bona fide farmer or rancher" of 12 CFR 613.3000(a)(1) and (a)(4) as its reading
+      (YBS-F06)? Section 613.3000(a) applies "for purposes of this subpart", and only FCA FAQ question 9 makes the link.
+    default: >-
+      Not in this plan. The producer fact means "a farmer, a rancher, or a producer or harvester of aquatic products" in the words of
+      12 CFR 614.4165(b)(1)(i). The first spec step records the reading of 613.3000 for counsel. No source is added.
+    effect: >-
+      With the answer "yes", 12 CFR 613.3000 becomes a source of the pack, the step spec `scope-and-terms` adds it as an authority
+      of YBS-PERSON-*-PRODUCER, and the step evaluator `hygiene` adds a test of a landowner who does not produce.
+  - question: >-
+      Does the rule for requested subjects with different classifications follow FCA FAQ questions 3 and 7 (any primary obligor for
+      Young and Beginning, combined income for Small)? This is the deferred issue "YBS different results for requested subjects".
+    default: >-
+      Not in this plan, because it rests on guidance. The steps spec `joint-subjects` and evaluator `joint-subjects` give the present
+      behavior a requirement and a rule ID, so that "Review Required" always has a finding that names the subjects.
+    effect: >-
+      With the answer "yes", the steps spec `joint-subjects` and evaluator `joint-subjects` derive the categories of the case from the
+      primary obligors, with new facts for the primary obligors and their combined income.
+not_planned:
+  - finding: YBS-F11
+    reason: >-
+      Part only: the agent name and track ("FCA ... Eligibility") come from `agent_track` in `builders/sources.yaml`, a shared file.
+      The parent plan renames it to a name without "FCA" and "Eligibility" and builds the prompt again. The prompt step does the body.
+  - finding: YBS-F14
+    reason: >-
+      The YBS case of `sample_loan.json` names one subject for a joint loan. The parent plan adds the second borrower (with facts, or
+      without them so that the result is "Unable To Determine") after the step evaluator `joint-subjects` of this plan, and updates
+      `tests/fixtures/loan_every_regime_fails.json` the same way.
+  - finding: YBS-F15
+    reason: >-
+      Part only: `sample_loan_results.json` holds an old YBS output written by a model that disagrees with the present evaluator.
+      The parent plan writes it again or removes it. The step evaluator `hygiene` does the other items.
+steps:
+  - kind: spec
+    slug: issues
+    title: Record the FCA guidance differences and the open questions in the issue file
+    findings: [YBS-F01, YBS-F02, YBS-F03, YBS-F04, YBS-F05, YBS-F06, YBS-F07, YBS-F10]
+    change:
+      - >-
+        Add one issue entry with the status `deferred` for each of YBS-F01 to YBS-F05. Give the quote of the FCA guidance, its URL,
+        date and sha256 as the report gives them, the probe results, and the fixtures that would change.
+      - >-
+        Each of these entries says that the fix rests on FCA guidance that is not pinned and reverses the owner decision of 2026-12-10.
+        Keep the decisions in "YBS definitions of young, beginning and small" and "YBS entity producer status"; refer to the new entries.
+      - >-
+        Add entries for the owner questions of YBS-F07 ("Compliant") and YBS-F10 ("Not Eligible"). Update "YBS-PERSON-*-PRODUCER meaning
+        of producer" with the class 2 answer and the reading of 12 CFR 613.3000 for counsel, and the difference from the facts of `elig`.
+      - >-
+        Record the class 2 answers of "YBS entity mixed outcomes" (status `open`) and "YBS covered credit and territory" (the owner
+        decides on a check in `auditor`). Set "YBS entity kind not recorded" and "YBS different results for requested subjects" to `open`.
+    done_when:
+      - The issue file has an entry for each of YBS-F01 to YBS-F05 with the status `deferred` and the evidence of the report.
+    keep:
+      - The thresholds, the entity rule and the measurement date. The owner decides them (owner questions of the plan).
+  - kind: spec
+    slug: scope-and-terms
+    title: The Scope states the result mapping, the meaning of the labels and what the review does not test
+    findings: [YBS-F06, YBS-F07, YBS-F08, YBS-F10, YBS-F12, YBS-F15]
+    change:
+      - Raise `revision` to 3.
+      - >-
+        Scope: state the mapping from the classification to the compliance result and what "Compliant" means (YBS-F07); that "Not Eligible"
+        means "in none of the three categories" and is not eligibility to borrow (YBS-F10); the default of the requested subjects (YBS-F15).
+      - >-
+        Scope: the review does not test program credit or the territory, a classification is not a finding on the program duties, and
+        the demonstration values differ from FCA guidance that is not pinned (YBS-F12).
+      - >-
+        YBS-PERSON-*-PRODUCER: the fact means "a farmer, a rancher, or a producer or harvester of aquatic products", and the outcome lines
+        use these words in place of "agricultural producer" (YBS-F06).
+      - >-
+        YBS-PERSON-SMALL-SALES: put the effective dates of its threshold record in the `cite` of each of the two authorities, so that a
+        reader can tell which limit applies (YBS-F08).
+    done_when:
+      - The Scope holds each of the points, and each `cite` of YBS-PERSON-SMALL-SALES names the dates of its record.
+    keep:
+      - The values, operators and dates of `thresholds.yaml` (owner question of YBS-F01).
+  - kind: spec
+    slug: entity-rules
+    title: An entity with no recorded kind is never compliance, and one person who does not qualify decides the entity
+    findings: [YBS-F10, YBS-F15]
+    issues: ["YBS entity kind not recorded", "YBS entity mixed outcomes"]
+    touches: [compliance_mcp/ybs/pack/entity_policy.yaml]
+    change:
+      - >-
+        An entity with no recorded `entity_kind` gets `review_required` from YBS-ENTITY-*-ATTRIBUTION before the TRUST and SUCCESSION
+        rules. Put the case in the order of the entity rules in the Scope and in the outcome lines.
+      - >-
+        YBS-ENTITY-*-ATTRIBUTION: `not_eligible` when one attributed person or more is `not_eligible`, whatever the other persons are;
+        `unable_to_determine` only when none is `not_eligible`. Remove the clause "an attributed person needs review" (YBS-F15).
+      - >-
+        Use one term for the trust role, "controlling person" (the role of the schema): change `trust_handling` in `entity_policy.yaml`,
+        the quote and the text of YBS-ENTITY-*-TRUST, and the sha256 of the policy file in `pack/manifest.yaml` (YBS-F10).
+    done_when:
+      - The specification and the policy file use "controlling person" only, and YBS-ENTITY-*-ATTRIBUTION states the outcome of each case.
+    keep:
+      - The value `all_attributable_people_must_qualify` (owner question of YBS-F05).
+  - kind: spec
+    slug: joint-subjects
+    title: Requested subjects with different classifications give a finding with a rule ID
+    findings: [YBS-F07]
+    issues: ["YBS different results for requested subjects"]
+    touches: [compliance_mcp/ybs/pack/entity_policy.yaml]
+    change:
+      - >-
+        Add a policy key to `entity_policy.yaml` for requested subjects with different classifications (today's behavior: review), and
+        update its sha256 in `pack/manifest.yaml`.
+      - >-
+        Add a requirement with one rule ID (for example `YBS-CASE-SUBJECTS-DIFFER`), basis `institution_policy`, mark S, that quotes the
+        new key. Outcome `review_required` when the requested subjects have different classifications.
+      - Change the Scope sentence on requested subjects so that it names the new rule.
+    done_when:
+      - A record "Review Required" for different requested subjects has a requirement that gives it.
+    keep:
+      - The rule of FCA FAQ questions 3 and 7 (owner question of the plan). Record it in the issue entry only.
+  - kind: evaluator
+    slug: entity-rules
+    title: The evaluator follows the new entity rules
+    findings: [YBS-F16]
+    issues: ["YBS entity kind not recorded", "YBS entity mixed outcomes"]
+    touches: [tests/fixtures/ybs/scenarios.json, tests/fixtures/ybs/representative_loan_cases.json, sample_ybs_case.json]
+    change:
+      - >-
+        Change `_entity_categories` and the entity order in `compliance_mcp/ybs/rules.py`: no recorded `entity_kind` gives `review_required`;
+        one attributed person `not_eligible` gives `not_eligible` (probe P7).
+      - >-
+        Add `entity_kind` to each entity of the fixtures in `tests/fixtures/ybs/` and to the entity of `sample_ybs_case.json`, so that
+        their results do not change.
+      - >-
+        Add the tests `test_entity_kind_not_recorded_is_never_compliance` and `test_one_person_not_eligible_decides_the_entity`, and the
+        tests of YBS-F16 for an attributed subject that is unknown or is an entity.
+  - kind: evaluator
+    slug: joint-subjects
+    title: Requested subjects with different classifications give a rule result
+    findings: [YBS-F07]
+    issues: ["YBS different results for requested subjects"]
+    touches: [tests/fixtures/ybs/scenarios.json]
+    change:
+      - >-
+        Add the rule of the new requirement to `compliance_mcp/ybs/rules.py`, so that a record "Review Required" and "Potential Issue" always
+        has one finding or more (probes P4, P8, P12). Add its catalog entry.
+      - >-
+        Add the fixture `joint-borrowers-different-results` to `tests/fixtures/ybs/scenarios.json` and a test that each record with the
+        result "Potential Issue" has one finding or more.
+  - kind: evaluator
+    slug: hygiene
+    title: The evaluator rejects bad input, reports each missing fact once and its tests cover each boundary
+    findings: [YBS-F07, YBS-F13, YBS-F15, YBS-F16]
+    touches: [tests/fixtures/ybs/scenarios.json]
+    change:
+      - >-
+        `rules.py`: a duplicate subject ID is a validation error; a date of birth that gives no age is not in `facts_used`; an unknown
+        attributed subject adds its missing fact once (YBS-F15, probes P9, P6, P14).
+      - >-
+        Assert `compliance_result` in `tests/test_ybs_evaluator.py` for each kind of classification (YBS-F07). Add the missing tests of
+        YBS-F16: 250000 and 250001 in the 2024 record, 2024-01-01, conflicting date of birth and producer status, 29 February, 10.5 years.
+      - >-
+        Delete `compliance_mcp/ybs/pack/sources/12-cfr-614-4165-extract.md`, and correct `effective_date` of `pack/manifest.yaml` with a
+        comment that says what the field means (YBS-F13).
+    done_when:
+      - "`test_rule_pack_sources_and_contracts_validate` passes and the sources folder holds only pinned files."
+    keep:
+      - The tests that expect an answer that FCA guidance contradicts (YBS-F16, last item). The owner questions of the plan decide them.
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case
+    findings: [YBS-F06, YBS-F08, YBS-F09, YBS-F10]
+    change:
+      - >-
+        PRODUCER: "recorded as not a farmer, rancher, or producer or harvester of aquatic products" for `not_eligible`, a different sentence
+        for `unable_to_determine`. Add a description with these words to `is_agricultural_producer` in `input.schema.json` (YBS-F06).
+      - >-
+        `rules.py:139`: one message for each outcome of YBS-ENTITY-*-ATTRIBUTION that names the attributed person or the unknown subject
+        (YBS-F09). The TRUST message uses "controlling person" (YBS-F10).
+      - The SMALL comparison message names the threshold record ID (YBS-F08). Bring the other ten messages of part "Narrative facts" to part F1.
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries feed the examiner line and the loan-officer sheet
+    findings: [YBS-F06, YBS-F08, YBS-F09, YBS-F10, YBS-F12, YBS-F15]
+    change:
+      - >-
+        YBS-PERSON-*-PRODUCER: requirement "The YBS program is for farmers, ranchers, and producers or harvesters of aquatic products."
+        with no "only"; the `why` names each group (YBS-F06). The `cite` of YBS-PERSON-SMALL-SALES follows the specification (YBS-F08).
+      - >-
+        The `action` of YBS-ENTITY-*-ATTRIBUTION covers a missing fact of an attributed person; the field `attribution` matches each entity
+        rule family (YBS-F09). The trust entries use "controlling person" (YBS-F10).
+      - >-
+        `scope_note` of `regime.yaml`: the review does not test program credit or the territory, a classification is not a finding on the
+        program duties, and the values are demonstration values that differ from FCA Bookletter BL-040 (YBS-F12). No paragraph cite.
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [YBS-F07, YBS-F10, YBS-F11, YBS-F12]
+    change:
+      - >-
+        The body says that the age, experience, sales and entity rules are institution policy with demonstration values (line 35, "are
+        such rules"), and that the evaluator reads recorded facts and no evidence (line 48 against the catalog) (YBS-F11).
+      - >-
+        The body says what "Compliant" and "Not Eligible" mean for this regime, and that the review does not test program credit, the
+        territory or the program duties (YBS-F07, YBS-F10, YBS-F12).
+    keep:
+      - "`agent_track` in `builders/sources.yaml`. The parent plan renames the agent (see \"Not planned\")."

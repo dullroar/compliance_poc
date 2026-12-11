@@ -1,0 +1,366 @@
+# Input of the plan regaudit-trid. tools/make_regime_plans.py reads it. The audit report is ../audits/trid.md.
+key: trid
+title: Coverage and timing of the integrated disclosures (12 CFR 1026.19(e) and (f))
+verdict: needs-work
+counts: {S1: 4, S2: 4, S3: 7, S4: 2}
+summary: >-
+  The timing arithmetic is correct: each count of 12 CFR 1026.19(e) and (f) (third creditor business day, seventh and third
+  specific business day, three-day receipt, 60 days, 10 percent) matches the pinned text and uses the right boundary.
+  Four wrong answers were found: a Closing Disclosure with evidence of earlier receipt gives Non-Compliant, because the case
+  cannot record that evidence; a service that was not performed keeps its estimate in the ten percent baseline and can hide an
+  excess; the default open days count a legal public holiday as an open day and give a false Non-Compliant; and a cure that
+  failed on the record stays Potential Issue. Two of these, and the gap for lender credits, rest on the official interpretations
+  (Supplement I to part 1026), which the pack does not pin today. The other gaps: TRID-SCOPE does not test that the borrower is a
+  natural person or the exemptions of 12 CFR 1026.3, the case holds only one corrected Closing Disclosure, and the window date
+  2015-10-03 applies text that changed in 2017 and 2018. The wording mixes closing and consummation, revised and corrected,
+  tolerance and good faith, and some messages state what the evaluator cannot know.
+owner_questions:
+  - question: >-
+      Does the regime pin and follow the official interpretations of Supplement I to part 1026 that change a result: earlier
+      receipt with evidence (TRID-F01), services not performed (TRID-F02) and lender credits (TRID-F06)? The specification puts
+      the commentary out of scope today.
+    default: >-
+      Yes. The operator pins Supplement I. The specification replaces the Out-of-scope line on the commentary with the comments
+      that the rules use. When a new fact is not recorded, the present outcome or `unable_to_determine` stays. The issue file
+      records the question for counsel.
+    effect: >-
+      With the answer "no" the source Supplement I and the steps evaluator `receipt-evidence` and `services-performed` are removed,
+      evaluator `good-faith` does not add lender credits, spec `closing-disclosures` and spec `good-faith` keep the present
+      presumption and baseline, and spec `issues` records the three findings as open questions.
+  - question: >-
+      When the creditor closed dates are not recorded, does a legal public holiday inside the three creditor business days give
+      `unable_to_determine`, or are the pack holidays closed dates by default (TRID-F03)?
+    default: >-
+      `unable_to_determine`. The evaluator computes the deadline both ways and reports the missing fact `creditor_closed_dates`
+      when the outcome changes. The owner decision of 2026-12-10 on the weekday default stays.
+    effect: >-
+      With the answer "closed by default" the steps spec `business-days` and evaluator `closed-dates` make the pack holidays closed
+      dates as a policy value, and no `unable_to_determine` comes from this cause.
+  - question: >-
+      Does TRID-SCOPE test that the credit is extended to a natural person and the partial exemption of 12 CFR 1026.3(h), with
+      12 CFR 1026.3 pinned (TRID-F05)? This changes the scope of the regime.
+    default: >-
+      Yes. A recorded false natural-person fact gives `does_not_apply`; a fact that is not recorded gives `unable_to_determine`.
+      Whether the lender is a creditor and whether the lien arises by operation of law go to "Out of scope".
+    effect: >-
+      With the answer "no" the source 12 CFR 1026.3 and the step evaluator `coverage` are removed, and spec `coverage` writes
+      out-of-scope lines for the borrower type and for 1026.3.
+  - question: >-
+      Does the application window keep its start 2015-10-03 with the text issued 2026-10-07, or does it start on the date from
+      which the amendments of 2017 and 2018 were mandatory (TRID-F07)? Does the date keep the mark S (TRID-F17 item 8)?
+    default: >-
+      Keep 2015-10-03 and the mark S in this plan. The specification and the scope note say that an earlier application is judged
+      on the text issued 2026-10-07. The mandatory date rests on Federal Register text that the series does not pin.
+    effect: >-
+      With the answer "move the date" the steps spec `coverage` and evaluator `coverage` also change TRID-APPLICATION-WINDOW,
+      `thresholds.yaml` and the test `test_pre_trid_applications_are_not_guessed`, after the operator pins the Federal Register text.
+  - question: >-
+      Is a documented revised estimate below the original estimate a choice of the creditor ("may use"), or does it always replace
+      the disclosed amount (TRID-F09)?
+    default: >-
+      Not in this plan. The specification states the present reading ("replaces") and marks it "more restrictive". The issue file
+      records the question for counsel. The code does not change.
+    effect: >-
+      With the answer "a choice" the step evaluator `good-faith` also uses the larger of the disclosed and the revised amount in
+      `_excess` and adds the probe P15 as a test, and spec `good-faith` states that reading.
+sources:
+  - id: ecfr-12-cfr-1026-3
+    citation: 12 CFR 1026.3
+    kind: ecfr_section
+    title: 12
+    part: 1026
+    section: "1026.3"
+    reason: exemptions for credit that is not to a natural person and the partial exemption of 1026.3(h) (TRID-F05)
+  - id: ecfr-12-cfr-1026-supplement-i
+    citation: Supplement I to 12 CFR part 1026
+    kind: ecfr_appendix
+    title: 12
+    part: 1026
+    appendix: Supplement I to Part 1026
+    reason: >-
+      comments to 1026.19 and 1026.2 that change a result or define a fact - earlier receipt (TRID-F01), services not performed
+      (TRID-F02), lender credits (TRID-F06), corrected disclosures (TRID-F08), documented revisions (TRID-F14), trusts (TRID-F05),
+      holidays (issue "TRID text that is not pinned")
+not_planned:
+  - finding: TRID-F01
+    reason: >-
+      Shared part only. `README.md` (lines 166 to 168) states the receipt presumption as absolute; the parent plan changes it to
+      "is considered to have received" and names the evidence of earlier receipt. The steps hold the rest.
+  - finding: TRID-F04
+    reason: >-
+      Shared part only. The `trid_case` of `sample_loan.json` has no `review_date`; after evaluator `failed-cure` an uncured
+      excess reports it as a missing fact. The parent plan decides whether the sample case gets a review date.
+  - finding: TRID-F05
+    reason: >-
+      Shared part only. The `trid_case` of `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` need the new
+      natural-person fact, or TRID-SCOPE gives `unable_to_determine`. The parent plan adds it.
+  - finding: TRID-F15
+    reason: >-
+      Shared part only. The title of the regime changes; the parent plan changes the row in `docs/suite.md` and the line in
+      `specs/regimes/README.md`.
+  - finding: TRID-F17
+    reason: >-
+      Item 10 only. Electronic delivery without E-Sign consent does not satisfy 1026.19(e)(1)(i) or (f)(1)(i); the case has no link
+      to the `esign` regime. The parent plan gives it to the cross-regime review (`agents/` or `orchestrator/`).
+steps:
+  - kind: spec
+    slug: issues
+    title: Record the new open questions in the issue file
+    findings: [TRID-F01, TRID-F02, TRID-F03, TRID-F05, TRID-F06, TRID-F07, TRID-F09, TRID-F17]
+    issues: ["TRID text that is not pinned"]
+    change:
+      - >-
+        Change `specs/regimes/issues/trid.md` only; the next steps change the specification. Add one entry each for TRID-F01,
+        TRID-F02 and TRID-F06: each rests on a comment of Supplement I, and counsel confirms the reading.
+      - >-
+        Add one entry each for the holiday default (TRID-F03), the window date and its mark S (TRID-F07, TRID-F17 item 8), and the
+        reading "may use" of a revised estimate (TRID-F09). Each entry names the default of `plan.md` and who decides.
+      - >-
+        Add one entry for the limits of TRID-SCOPE (TRID-F05): the evaluator does not decide whether the lender is a creditor
+        (1026.2(a)(17)) or whether the lien arises solely by operation of law (1026.2(a)(25)).
+      - >-
+        TRID-F17: add entries for items 1, 9 and 11, and for item 10 (E-Sign consent, a gap for the cross-regime review). Add
+        1026.19(f)(1)(v) and the second sentence of 1026.19(e)(3)(iv)(D) to the entry "TRID other duties".
+      - >-
+        Update "TRID text that is not pinned": comment 2(a)(6)-2 confirms the calendar reading; 5 U.S.C. 6103(a) has no source in
+        this series and stays open; the inaccurate APR of 12 CFR 1026.22 stays a fact of the case.
+    done_when:
+      - The issue file has an entry for each finding of this step, and each entry names who decides.
+  - kind: spec
+    slug: closing-disclosures
+    title: The receipt rule, the authorities and the corrected Closing Disclosures follow the pinned text
+    findings: [TRID-F01, TRID-F08, TRID-F13]
+    change:
+      - >-
+        Raise `revision` to 4. In the Scope write "is considered to have received". A recorded receipt date with recorded evidence
+        replaces the presumption when it is earlier than the presumed date and not before the delivery date.
+      - >-
+        Add the comments 19(e)(1)(iv)-2, 19(f)(1)(ii)-2, 19(f)(1)(iii)-1 and 19(f)(1)(iii)-2 as authorities of TRID-LE-7DAY,
+        TRID-CD-3DAY, TRID-CD-REVISED-3DAY and TRID-CD-CORRECTED. Replace the Out-of-scope line on the commentary with the comments
+        that the rules use.
+      - >-
+        TRID-CD-REVISED-3DAY and TRID-CD-CORRECTED judge a list of corrected Closing Disclosures. Each entry records its delivery
+        date, its method, its receipt facts and the changes of (f)(2)(ii) that it corrects (empty for none).
+      - >-
+        Authorities (TRID-F13): add (f)(1)(ii)(A), (f)(1)(iii) and 1026.2(a)(6) to TRID-CD-REVISED-3DAY; add (f)(1)(iii) and
+        1026.2(a)(6) to TRID-CD-CORRECTED; remove the authority "12 CFR 1026.19(e)(3)" from TRID-TOLERANCE.
+    done_when:
+      - Each of the four receipt rules states its outcome for an earlier receipt with evidence and for a receipt date without evidence (probes P2a and P2b).
+  - kind: spec
+    slug: business-days
+    title: The specification states the closed dates, the compliance result, the defaults and the definitions that the code uses
+    findings: [TRID-F03, TRID-F04, TRID-F14, TRID-F17]
+    issues: ["TRID revised Loan Estimates"]
+    change:
+      - >-
+        TRID-CREDITOR-OPEN-DAYS names `creditor_closed_dates`. When it is not recorded and a pack holiday, or the weekday on which
+        it is observed, is inside the three-day count, the deadline is computed both ways; a changed outcome gives TRID-LE-3DAY
+        `unable_to_determine`.
+      - >-
+        Add a section "Compliance result and classification" with the mapping of the code (TRID-F14), and name `review_date`. A
+        refund date or a corrected-disclosure date after day 60 gives "Non-Compliant"; an absent `review_date` is a reported
+        missing fact.
+      - >-
+        One sentence each for the defaults of `reverse_mortgage` and `timeshare` and for the limit of 12 charges with unrecorded
+        group facts. Add "The statement is not a printed form." to the waiver definition.
+      - >-
+        Define `revision_documented` from comment 19(e)(3)(iv)-3, with the timing of (e)(4). Update the entries "TRID revised Loan
+        Estimates" (the dates and a timing rule stay open) and "TRID-TOLERANCE excess inside the cure period".
+      - >-
+        TRID-F17 items 2 and 3: a Loan Estimate dated before the application, or a recording fee with the category
+        `zero_tolerance`, is conflicting evidence and gives `unable_to_determine`.
+    done_when:
+      - The specification states the outcome of the probes P1a, P1b, P5a, P5b and P5c.
+  - kind: spec
+    slug: coverage
+    title: TRID-SCOPE tests the borrower and the exemptions of 1026.3, and the title and the window state their limits
+    findings: [TRID-F05, TRID-F07, TRID-F15, TRID-F17]
+    change:
+      - >-
+        TRID-SCOPE: add the fact that the credit is extended to a natural person (a trust of comment 2(a)(11)-3 counts), with quotes
+        of 1026.2(a)(11) and 1026.3(a). A recorded false gives `does_not_apply`; a fact that is not recorded gives
+        `unable_to_determine`.
+      - >-
+        Add 1026.3(a)(1) as an authority of the purpose test. Add an optional fact for the partial exemption of 1026.3(h), with its
+        outcome. State that the `does_not_apply` result names the fact that is false (TRID-F15 (c)).
+      - >-
+        Out of scope: whether the institution is a creditor (1026.2(a)(17)), a lien that arises solely by operation of law
+        (1026.2(a)(25)), the other Regulation Z disclosures of a reverse mortgage or open-end credit, and comment 19(e)(1)(iii)-4.
+      - >-
+        Change the title to "Coverage and timing of the integrated disclosures (12 CFR 1026.19(e) and (f))".
+      - >-
+        TRID-APPLICATION-WINDOW: state that the pack applies the text issued 2026-10-07 to each application from 2015-10-03, and that
+        the pinned amendment note shows changes in 2017 and 2018. Keep the date and the mark S.
+  - kind: spec
+    slug: good-faith
+    title: TRID-TOLERANCE leaves out services not performed, counts lender credits and does not pass an untested charge
+    findings: [TRID-F02, TRID-F06, TRID-F09, TRID-F12]
+    issues: ["TRID charges of (e)(3)(iii)"]
+    change:
+      - >-
+        The disclosed total of the ten percent group holds only the estimates of services that were performed (comment
+        19(e)(3)(ii)-5, new fact `service_performed`). When the fact is not recorded and the actual amount is 0, both cases are
+        tested; a changed outcome gives `unable_to_determine`.
+      - >-
+        Lender credits (comments 19(e)(3)(i)-5 and -6): a shortfall of the credits that the consumer received against the disclosed
+        total, or a documented revised total, is an excess of the zero tolerance group.
+      - >-
+        A charge of the category `no_tolerance_bona_fide` needs a recorded fact that the estimate was consistent with the best
+        information reasonably available, and that it is bona fide when paid to the creditor or an affiliate. Not recorded gives
+        `unable_to_determine`.
+      - >-
+        State the reading "a revised amount replaces the disclosed amount" and mark it "more restrictive" (TRID-F09). Add one
+        sentence: when the group facts are not recorded and the excess differs by group, the result gives the range (TRID-F12 (d)).
+    done_when:
+      - The specification states the outcome of the probes P3, P4 and P9.
+  - kind: evaluator
+    slug: receipt-evidence
+    title: A recorded earlier receipt with evidence replaces the three-day presumption
+    findings: [TRID-F01, TRID-F16]
+    change:
+      - >-
+        Add the optional fields `receipt_date` and `receipt_evidence_documented` to `loan_estimate`, `closing_disclosure` and
+        `revised_closing_disclosure` in `compliance_mcp/trid/pack/input.schema.json`.
+      - >-
+        `_Ctx.receipt` in `rules.py` uses the recorded date only when the evidence flag is true, the date is not before the delivery
+        date and the date is earlier than the presumed date.
+      - >-
+        Add `test_recorded_receipt_evidence_replaces_the_presumption` (probe P2a with a receipt on 2026-06-08 gives `satisfied`), a
+        test that a receipt date without the flag keeps the presumption, and the test of TRID-F16 item 4.
+    keep:
+      - "`README.md`. The parent plan changes it."
+  - kind: evaluator
+    slug: closed-dates
+    title: A holiday inside the three creditor business days is not guessed
+    findings: [TRID-F03, TRID-F16, TRID-F17]
+    change:
+      - >-
+        `rules.py` (`_Ctx`, `_loan_estimate`): when `creditor_closed_dates` is not recorded and a pack holiday is inside the count,
+        compute the deadline both ways; when the outcome changes, TRID-LE-3DAY gives `unable_to_determine` with that missing fact.
+      - >-
+        Add the schema descriptions of `creditor_open_days` and `creditor_closed_dates`, and the catalog field entry
+        `creditor_closed_dates`.
+      - >-
+        TRID-F17 item 2: a Loan Estimate dated before the application gives `unable_to_determine` with the reason "conflicting
+        evidence".
+      - >-
+        Tests: `test_holiday_inside_the_three_creditor_days_is_not_guessed` (probe P1a), probe P1b with the closed date, item 2 of
+        TRID-F17 (probe P11), and TRID-F16 items 1, 2 (probe P12) and 3.
+  - kind: evaluator
+    slug: services-performed
+    title: The ten percent baseline leaves out services that were not performed
+    findings: [TRID-F02, TRID-F16]
+    change:
+      - Add the optional boolean `service_performed` to a charge in `compliance_mcp/trid/pack/input.schema.json`, and its catalog field entry.
+      - >-
+        `_excess` leaves a ten percent charge with `service_performed: false` out of `ten_base`. When the fact is not recorded and
+        `actual_amount` is 0, test both cases and give `unable_to_determine` when the result changes, as for the group facts.
+      - >-
+        Tests: `test_ten_percent_baseline_leaves_out_services_not_performed` (probe P3), each branch, and TRID-F16 items 7, 8 and 9.
+  - kind: evaluator
+    slug: failed-cure
+    title: A cure that failed on the record is Non-Compliant, and the result follows the stated mapping
+    findings: [TRID-F04, TRID-F14, TRID-F16, TRID-F17]
+    change:
+      - >-
+        The compliance result in `rules.py`: a refund date or a corrected-disclosure date after day 60 gives "Non-Compliant"; an
+        uncured excess with no `review_date` reports the missing fact `review_date`. Add its catalog field entry.
+      - >-
+        Tests: `test_failed_cure_on_the_record_is_non_compliant` (probes P5a and P5b), probe P5c, and TRID-F16 item 6.
+      - >-
+        Add schema descriptions for `revision_documented` (comment 19(e)(3)(iv)-3), `review_date`, `consummation_date` and
+        `application_received_date` (the date of the sixth item of 1026.2(a)(3)(ii), TRID-F17 item 4).
+      - >-
+        Make the code agree with the new section "Compliance result and classification", the defaults and the limit of 12 charges
+        (TRID-F14).
+  - kind: evaluator
+    slug: coverage
+    title: TRID-SCOPE tests the natural person and the partial exemption of 1026.3(h)
+    findings: [TRID-F05, TRID-F16]
+    change:
+      - >-
+        Add the natural-person fact and the fact of 1026.3(h) to `input.schema.json` and to TRID-SCOPE in `rules.py`, with the
+        outcomes of the specification.
+      - >-
+        Add the catalog field entries, a test for each outcome (recorded true, recorded false, not recorded, a trust), and the test
+        of TRID-F16 item 10. Add the new fact to `tests/fixtures/regimes/trid.json` where a case needs it.
+    keep:
+      - "`thresholds.yaml` and the date of TRID-APPLICATION-WINDOW (see the owner question on the window)."
+  - kind: evaluator
+    slug: good-faith
+    title: Lender credits and the charges of (e)(3)(iii) get a result only from recorded facts
+    findings: [TRID-F06, TRID-F17]
+    issues: ["TRID charges of (e)(3)(iii)"]
+    change:
+      - >-
+        Add `lender_credits` (`disclosed_total`, `actual_total`, `revised_total`, `revision_reason`, `revision_documented`) to
+        `input.schema.json`. `_excess` counts a shortfall as a zero tolerance excess.
+      - >-
+        A charge of the category `no_tolerance_bona_fide` without the new recorded fact gives `unable_to_determine`. Change
+        `test_no_tolerance_bona_fide_charges_are_not_tested`: the issue says its old outcome is wrong (probe P9).
+      - >-
+        TRID-F17 item 3: a charge with `recording_fee: true` and `category: zero_tolerance` gives `unable_to_determine` with the
+        reason "conflicting evidence". Item 5: the description of `paid_to_creditor_or_affiliate` names the mortgage broker case.
+      - >-
+        Tests: `test_reduced_lender_credit_is_a_zero_tolerance_excess` (probe P4), the item 3 case, and the catalog field entries.
+    keep:
+      - "The reading \"a revised amount replaces the disclosed amount\" in `_excess` (see the owner question on TRID-F09)."
+  - kind: evaluator
+    slug: corrected-list
+    title: Each corrected Closing Disclosure gets its own limit
+    findings: [TRID-F08, TRID-F16]
+    change:
+      - >-
+        Add the list `corrected_closing_disclosures` to `input.schema.json`. Each entry has the delivery facts, the receipt facts
+        of step evaluator `receipt-evidence` and the changes of (f)(2)(ii) that it corrects. Keep `revised_closing_disclosure` as a
+        one-entry form.
+      - >-
+        `_corrected_disclosure` in `rules.py`: one result per rule, the worst outcome first; the message names the entry.
+      - >-
+        Tests: `test_two_corrected_disclosures_each_get_their_limit` (the two-correction file of comment 19(f)(2)(ii)-1.iii), and
+        TRID-F16 item 5 (TRID-CD-REVISED-3DAY for a timeshare).
+    done_when:
+      - A case with the old object `revised_closing_disclosure` gives the same outcome as before this step.
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case in the terms of the regulation
+    findings: [TRID-F03, TRID-F11, TRID-F12, TRID-F13, TRID-F15]
+    issues: ["TRID charges of (e)(3)(iii)"]
+    change:
+      - >-
+        Use "consummation", "corrected Closing Disclosure" and "good faith limit" in each message, and "creditor business day" or
+        "specific business day" in the timing messages (TRID-F11). The rule IDs and the field names stay.
+      - >-
+        For mail or electronic delivery the message says "considered received", with the delivery date and method. The waiver
+        message says that the case records a written waiver statement and that the evaluator does not test its content.
+      - >-
+        TRID-TOLERANCE: one `not_satisfied` message for each of the four states of the cure, with the recorded refund amount and
+        dates; the range of the excess when the group facts are not recorded; the charges that were not tested.
+      - >-
+        TRID-SCOPE `does_not_apply` names the fact that is false (probes P19a, P19b, P19c). TRID-CREDITOR-OPEN-DAYS says how holidays
+        were counted. Remove the citation "1026.19(e)(3)" from the TRID-TOLERANCE message (TRID-F13).
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries feed the examiner line and the loan-officer sheet
+    findings: [TRID-F01, TRID-F03, TRID-F07, TRID-F10, TRID-F11, TRID-F13, TRID-F15]
+    change:
+      - >-
+        The `requirement` of TRID-CD-REVISED-3DAY: a new wait when the APR becomes inaccurate, the loan product changes or a
+        prepayment penalty is added (TRID-F10). The `action` of TRID-CD-3DAY names the evidence of receipt (TRID-F01).
+      - >-
+        Use "consummation", "corrected Closing Disclosure", "good faith limit", "creditor business day" and "specific business day".
+        The ten percent group "may not exceed the disclosed total by more than 10 percent" (TRID-F11).
+      - >-
+        The `cite` lines follow the authorities of the specification (TRID-F13). The `action` of TRID-CREDITOR-OPEN-DAYS says "open
+        to the public for carrying on substantially all of its business functions" (TRID-F03).
+      - >-
+        `compliance_mcp/trid/regime.yaml`: the title of the specification; the `scope_note` adds the limits of TRID-F15 (a), and
+        that an application from 2015-10-03 is judged on the text issued 2026-10-07 (TRID-F07).
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [TRID-F01, TRID-F05, TRID-F07, TRID-F11, TRID-F15]
+    change:
+      - >-
+        The body uses "creditor business day" and "specific business day" as the record does, names the presumption of receipt
+        and the evidence of earlier receipt, the natural-person test, and the limits of the scope note.

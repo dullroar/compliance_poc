@@ -1,0 +1,280 @@
+# Input of the plan regaudit-atr. tools/make_regime_plans.py reads it. The audit report is ../audits/atr.md.
+key: atr
+title: Ability to repay and qualified mortgages (12 CFR 1026.43)
+verdict: needs-work
+counts: {S1: 5, S2: 4, S3: 8, S4: 2}
+summary: >-
+  The 25 requirements follow the pinned text of 12 CFR 1026.3 and 1026.43, and each quote is in the pinned text. Wrong answers were
+  found: the debt rules give Compliant when the file shows a debt that is not in the total, or a total of monthly debt obligations that
+  is less than its recorded parts; a record that an accountant reviewed fails as a third-party record; a rounding difference of the
+  debt-to-income ratio gives Non-Compliant; the pack amounts for 2026 are the base amounts of the regulation, not the 2026 amounts, and
+  give wrong results in both directions; a loan that the file calls a general qualified mortgage, with each tested condition met, gets
+  Non-Compliant for a paragraph (c) factor. The gaps are the verification of mortgage-related obligations, simultaneous loans and
+  credit history, the permanent phase of a construction-to-permanent loan, and paragraphs (g)(1)(i) and (g)(6). The wording findings
+  are five citations of a parent paragraph, three tested conditions with no authority, and messages that use "higher-priced" and
+  "fixed-rate" for terms of the text.
+owner_questions:
+  - question: >-
+      Does the pack use the 2026 amounts of the official commentary (comments 43(e)(3)(ii)-1 and 43(e)(2)(vi)-3) in place of the
+      base amounts that the regulation prints (ATR-F05)? This reverses the owner decision of 2026-12-10 in the issue "Annual dollar
+      amounts have no pinned source and no policy source".
+    default: >-
+      Not in this plan. The amounts stay demonstration values. The step spec `issues` records the evidence of ATR-F05 in that issue
+      entry, with the two bands of loan amounts where ATR-QM-POINTS-FEES gives a false `satisfied`. The catalog step names the
+      demonstration values in the `scope_note` (ATR-F14). No evaluator step changes the amounts.
+    effect: >-
+      With the answer yes, add the source Supplement I to 12 CFR part 1026 (kind ecfr_appendix), add ATR-F05 to the steps spec
+      `consideration` and evaluator `income-and-ratio` (2026 record, and 2024 and 2025 records if the sample loan stays in 2024), and
+      generate the plan again.
+  - question: >-
+      Does the agreement of the recorded debt-to-income value with the two totals become a requirement of institution policy
+      (`ATR-DTI-AGREEMENT`, mark S, source `pack-atr-thresholds`, outcome `review_required`) (ATR-F04)?
+    default: >-
+      Yes. The text of 1026.43(c)(7) sets no precision, so a rounding difference is not a failure of the regulation. ATR-CONSIDER-DTI
+      keeps the mark V for "a measure was considered and recorded". The issue file records the question.
+    effect: >-
+      With the answer no, the steps spec `consideration` and evaluator `income-and-ratio` keep the agreement test in ATR-CONSIDER-DTI
+      with the outcome `not_satisfied`, and only name the two tolerances in "Pack values".
+  - question: >-
+      When the credit report shows a debt that the file leaves out of the total, does the plan add a fact `debts[].exclusion_reason`
+      that gives `review_required` (a debt paid off at consummation, a disputed item) (ATR-F01)? The reason rests on commentary only.
+    default: >-
+      Not in this plan. A recorded debt, alimony or child support item with `included_in_total` false gives `not_satisfied`. The step
+      spec `issues` records the question for counsel.
+    effect: >-
+      With the answer yes, the steps spec `consideration` and evaluator `debts-total` add the fact and the outcome `review_required`.
+  - question: >-
+      Does the regime add requirements for the verification of mortgage-related obligations, simultaneous loans and credit history
+      under 1026.43(c)(3) (ATR-F07)?
+    default: >-
+      Yes. Paragraph (c)(3) is pinned and covers each factor of (c)(2). The plan adds ATR-VERIFY-OBLIGATIONS,
+      ATR-VERIFY-SIMULTANEOUS-LOAN and ATR-VERIFY-CREDIT-HISTORY.
+    effect: >-
+      With the answer defer, the step evaluator `other-verification` is removed, and the step spec `verification` writes one issue
+      entry and one line under "Out of scope" in place of the three requirements.
+  - question: >-
+      When the file calls the loan a general qualified mortgage, each ATR-QM-* result and each of the five income and debt results is
+      `satisfied`, and the loan is not a higher-priced covered transaction, does a failed rule that only paragraph (c) requires give
+      Potential Issue and Review Required in place of Non-Compliant (issue "Safe harbor and presumption of compliance")?
+    default: >-
+      Yes. Paragraph (c)(2) begins "Except as provided otherwise in paragraphs (d), (e), and (f)". The evaluator still does not give
+      the safe harbor or the presumption. The issue file records the question for counsel.
+    effect: >-
+      With the answer no, the steps spec `applicability-and-results` and evaluator `applicability-and-results` keep the present result
+      mapping for this issue, and the issue entry stays deferred.
+  - question: >-
+      While ATR-APPLIES-REFINANCE gives `review_required` for a claimed refinance exemption, does a failed paragraph (c) rule give
+      Potential Issue and Review Required in place of Non-Compliant (issue "Refinancing of a non-standard mortgage")?
+    default: >-
+      Yes. Paragraph (d)(3) says that the creditor "is not required to comply with the requirements of paragraph (c)" when the
+      conditions are met. The 10 percent reading of "materially lower" rests on commentary that is not pinned, so it stays open.
+    effect: >-
+      With the answer no, the steps spec `applicability-and-results` and evaluator `applicability-and-results` keep the present result
+      mapping for a claimed refinance exemption.
+  - question: >-
+      Does ATR-PREPAY-PERMITTED read a new fact `prepayment_penalty.permitted_by_other_law` for 1026.43(g)(1)(i) (issue "Prepayment
+      penalty offers through a broker or an originator")?
+    default: >-
+      Yes. A recorded false gives `not_satisfied`, and a fact that is not recorded gives `unable_to_determine`. The evaluator reads the
+      fact and does not decide the other law. Paragraphs (g)(4) and (g)(5) stay deferred.
+    effect: >-
+      With the answer no, the steps spec `payment-and-penalties` and evaluator `prepayment` drop the fact, and the prompt step does not
+      name it.
+  - question: >-
+      Does ATR-CONSIDER-INCOME fail only when the income or assets that the determination counts include the value of the dwelling,
+      and not when the creditor also took the loan-to-value ratio into account (ATR-F15, a reading for counsel)?
+    default: >-
+      Yes. The specification defines the fact in the narrow reading of 1026.43(c)(2)(i) and renames it
+      `dwelling_value_counted_as_asset`. The issue file records the question for counsel.
+    effect: >-
+      With the answer no, the step spec `consideration` records the broad reading as the more restrictive one, and the step evaluator
+      `income-and-ratio` does not rename the fact.
+  - question: >-
+      Is a PACE transaction that the file calls an agency qualified mortgage of 1026.43(e)(4) a failure of ATR-QM-PACE (ATR-F17, a
+      reading for counsel)? Paragraph (i)(2) lists (e)(2), (e)(5), (e)(7) and (f) only.
+    default: >-
+      No. With the designation `agency` the rule gives `review_required`. The designation `seasoned` ((e)(7)) gives `not_satisfied`.
+      The issue file records the question for counsel.
+    effect: >-
+      With the answer yes, the step evaluator `payment-and-designations` gives `not_satisfied` for `agency` also.
+steps:
+  - kind: spec
+    slug: issues
+    title: The issue file holds each open question and the answers of the audit
+    findings: [ATR-F01, ATR-F04, ATR-F05, ATR-F07, ATR-F15, ATR-F17, ATR-F19]
+    issues: ["Safe harbor and presumption of compliance", "Refinancing of a non-standard mortgage", "Prepayment penalty offers through a broker or an originator"]
+    change:
+      - Add an issue entry for the question of each finding that `plan.md` lists under "Owner questions", with the default of the plan. Change `specs/regimes/issues/atr.md` only; the next steps change the specification.
+      - Add the evidence of ATR-F05 to the entry "Annual dollar amounts have no pinned source and no policy source", with the two bands of a false `satisfied`. Do not change the recorded owner decision.
+      - Add an entry for the one simultaneous loan of the schema and for the fact `higher_priced_mortgage_loan` that no rule compares with `apr` (ATR-F19).
+      - Record the class 2 answers of the report for "Other qualified mortgage types", "Points and fees cure" and "ATR-PREPAY-PERMITTED for a loan that is exempt from repayment ability". Mark that counsel confirms them.
+      - Set the three class 3 entries of this step to `open`; (g)(4) and (g)(5) of the prepayment entry stay deferred. In "Refinancing of a non-standard mortgage", record that the 10 percent reading of "materially lower" needs commentary that is not pinned.
+    done_when:
+      - Each owner question of `plan.md` and each class 2 answer of the report has an entry or a changed entry in the issue file.
+  - kind: spec
+    slug: consideration
+    title: The debt, total and ratio requirements test what the file records
+    findings: [ATR-F01, ATR-F02, ATR-F04, ATR-F06, ATR-F15]
+    change:
+      - ATR-CONSIDER-DEBTS tests each recorded debt, alimony and child support item, also an item that is not stated on the application. A recorded item with `included_in_total` false gives `not_satisfied`.
+      - Add the authorities 1026.43(c)(7)(i)(A) and (c)(7)(i)(B) to ATR-CONSIDER-DTI. The total is `not_satisfied` when it is less than the sum of its recorded parts, and `unable_to_determine` when a part is not recorded. Add the facts `payment.monthly_payment` and `simultaneous_loan.monthly_payment`.
+      - Move the agreement of the recorded value with the totals to a new requirement ATR-DTI-AGREEMENT (basis `institution_policy`, mark S, source `pack-atr-thresholds`, outcome `review_required`). Name the two tolerances in "Pack values".
+      - State that the tolerances do not depend on the consummation date. A rule that needs a dated pack amount reports the missing fact `pack_amounts_for_consummation_date`, never `consummation_date`.
+      - Define the fact of ATR-CONSIDER-INCOME as "the income or assets that the determination counts include the value of the dwelling that secures the loan", with the name `dwelling_value_counted_as_asset`.
+    done_when:
+      - The probe cases P2, P3, Q1, P20, P1 and P12 of the report each have an outcome that the specification states.
+    keep:
+      - No fact `debts[].exclusion_reason`. It is an owner question with the default "not in this plan".
+  - kind: spec
+    slug: verification
+    title: Each factor that the determination relies on has a verification requirement
+    findings: [ATR-F03, ATR-F07, ATR-F19]
+    change:
+      - In the three ATR-VERIFY-* requirements, a record that a person other than the consumer, the creditor, the broker or their agents prepared or reviewed is a third-party record (1026.43(b)(13)(i)). Add the facts `record_reviewed_by` and the party `mortgage_broker_agent`.
+      - Add ATR-VERIFY-OBLIGATIONS, ATR-VERIFY-SIMULTANEOUS-LOAN and ATR-VERIFY-CREDIT-HISTORY, each with the quote of 1026.43(c)(3) and the record definitions of (b)(13). Give the record facts of each and the outcome for each case.
+      - List the words of `record_type` that the rules read, as a closed list (ATR-F19, the first note).
+    done_when:
+      - The probe cases P6, Q4 and Q5 of the report each have an outcome that the specification states.
+  - kind: spec
+    slug: applicability-and-results
+    title: The applicability rules and the result mapping follow paragraphs (a), (c), (d) and (e)
+    findings: [ATR-F08, ATR-F10, ATR-F12, ATR-F19]
+    issues: ["Safe harbor and presumption of compliance", "Refinancing of a non-standard mortgage"]
+    change:
+      - In ATR-APPLIES-REPAYMENT, `construction_phase` is for a case that holds only the construction phase; add the fact `permanent_phase_in_this_case` (true gives `applies`); `exemption_term_months` is the initial term, without a renewal of one year or less.
+      - Extend the quote of 1026.43(a)(3)(v)(B) to the end of the paragraph, and state that `downpayment_assistance_provider` means that the file records the designation and the operation under the HUD regulations.
+      - In "How the requirements work together", ATR-APPLIES-REFINANCE does not run when ATR-APPLIES-REPAYMENT gives `does_not_apply`.
+      - Add the result mapping of the two class 3 issues of this step (the report, part "Known issues review"). Replace the sentence that the evaluator checks paragraph (c) with no effect of the designation.
+      - The test "not a higher-priced covered transaction" of this mapping uses the maximum rate of the first five years for a rate that can change (1026.43(b)(4), second sentence; ATR-F19).
+    done_when:
+      - The probe cases P10, P4a, P4b, P18, Q2, Q3 and P22c of the report each have an outcome that the specification states.
+  - kind: spec
+    slug: payment-and-penalties
+    title: The payment rule, the designations and the prepayment rules give no firm result on an untested fact
+    findings: [ATR-F09, ATR-F16, ATR-F17, ATR-F19]
+    issues: ["Prepayment penalty offers through a broker or an originator"]
+    change:
+      - In ATR-PAYMENT-CALCULATION, a first-lien balloon loan with the designation `small_creditor`, a spread in the band of (b)(4), and a payment that does not meet the schedule maximum gives `review_required`.
+      - Split the designation `other` into `agency` ((e)(4)) and `seasoned` ((e)(7)). ATR-QM-PACE gives `review_required` for `agency`. ATR-PREPAY-PERMITTED gives `not_satisfied` for `seasoned`, as the class 2 answer of the report says.
+      - Record in ATR-PREPAY-PERMITTED the chain of 1026.43(a)(3), (b)(1) and (g)(1)(ii)(B) for a loan that is exempt from repayment ability.
+      - Add the authorities (g)(1)(i) and (g)(6) to ATR-PREPAY-PERMITTED, with the fact `prepayment_penalty.permitted_by_other_law`. With no consummation date, a failed condition of the three ATR-PREPAY-* rules gives `review_required`.
+    done_when:
+      - The probe cases P9, P16, P21 and P8 of the report each have an outcome that the specification states.
+  - kind: spec
+    slug: citations-and-scope
+    title: Each citation points to the paragraph that holds the quoted words
+    findings: [ATR-F13, ATR-F19]
+    change:
+      - Correct the five citations of ATR-F13 to the sub-paragraph that holds the words, and add the authorities (e)(2)(iv)(B)(2), (g)(3)(iii) and (g)(3)(iv).
+      - Add the pinned definitions of (b)(3), (b)(7) and (b)(12) to the "Out of scope" line about definitions (ATR-F19). Move the points and fees cure of (e)(3)(iii) and (iv) to "Out of scope", with the reason of the report.
+    done_when:
+      - Each cite of the specification names the lowest paragraph that holds its quote.
+  - kind: evaluator
+    slug: debts-total
+    title: A debt left out of the total, or a total less than its parts, is a finding
+    findings: [ATR-F01, ATR-F02]
+    change:
+      - Change `_debts_considered` and `_dti` in `compliance_mcp/atr/rules.py` (remove the skip of debts that are not stated on the application). Add `payment.monthly_payment` and `simultaneous_loan.monthly_payment` to `input.schema.json` and to the fixture.
+      - Add the tests `test_credit_report_debt_left_out_of_the_total_fails` (probe P2) and `test_total_less_than_its_parts_fails` (probe P3), and a test for a part that is not recorded.
+    keep:
+      - No fact `debts[].exclusion_reason`. It is an owner question with the default "not in this plan".
+  - kind: evaluator
+    slug: income-and-ratio
+    title: A rounding difference is a question for a reviewer, and the ratio does not depend on the pack year
+    findings: [ATR-F04, ATR-F06, ATR-F15]
+    change:
+      - Add the rule ATR-DTI-AGREEMENT. Move the two tolerances out of the dated record of `pack/thresholds.yaml`, so that `_dti` does not read `c.threshold`. Repair the count of duties at `tests/test_atr_evaluator.py:115`.
+      - Add tests for both sides of the tolerance (probes Q1 and P20) and `test_dti_does_not_depend_on_the_pack_year` (probe P14).
+      - Rename `relied_on_dwelling_value` to `dwelling_value_counted_as_asset` in the schema, `rules.py` and the fixture.
+  - kind: evaluator
+    slug: third-party-records
+    title: A record that a third party reviewed is a third-party record
+    findings: [ATR-F03, ATR-F19]
+    change:
+      - Add `record_reviewed_by` to the three record places of `input.schema.json`, add `mortgage_broker_agent` to the party enum, make `record_type` an enum of the words that the specification lists, and change `_third_party`.
+      - Add `test_reviewed_record_is_a_third_party_record` (probe P6), a test for a record with no third-party reviewer, and a test for a filed tax return that the consumer prepared (probe Q4).
+  - kind: evaluator
+    slug: other-verification
+    title: Mortgage-related obligations, the simultaneous loan and the credit history need a third-party record
+    findings: [ATR-F07]
+    change:
+      - Add the rules ATR-VERIFY-OBLIGATIONS, ATR-VERIFY-SIMULTANEOUS-LOAN and ATR-VERIFY-CREDIT-HISTORY. Add the record fields to the obligation items, the simultaneous loan and a new `credit_history_record` object of the schema. Reuse `_third_party`.
+      - Add a test for each outcome of each new rule, and the record facts to the fixture.
+  - kind: evaluator
+    slug: applicability-and-results
+    title: The right rules run, and a qualified mortgage or a claimed refinance with a paragraph (c) finding is a question for a reviewer
+    findings: [ATR-F08, ATR-F10, ATR-F19]
+    issues: ["Safe harbor and presumption of compliance", "Refinancing of a non-standard mortgage"]
+    change:
+      - Add `permanent_phase_in_this_case` to the schema and `_repayment`. Run `_refinance` only when the loan is not exempt from repayment ability.
+      - Change `_compliance_result` for the result mapping of the two class 3 issues. The higher-priced test of the mapping reads `underwriting.maximum_rate_first_five_years` when the rate can change (ATR-F19).
+      - Add `test_exempt_loan_does_not_run_the_refinance_rule` (probes P4a, P4b), a test for probe P10, `test_general_qm_with_a_paragraph_c_finding_is_a_potential_issue` (probes Q2, Q3) and `test_claimed_refinance_with_a_paragraph_c_finding_is_review_required` (probe P22c).
+  - kind: evaluator
+    slug: payment-and-designations
+    title: The payment rule reads the facts of its method, and the designations agency and seasoned have their own outcomes
+    findings: [ATR-F11, ATR-F16, ATR-F17, ATR-F19]
+    change:
+      - In `_payment`, for `interest_only` and `negative_amortization` do not read `payment.fully_amortizing`. Give `review_required` in the band of ATR-F16. Change the test at `tests/test_atr_evaluator.py:239`.
+      - Replace the designation `other` with `agency` and `seasoned` in the schema, the ATR-QM-* rules and ATR-QM-PACE.
+      - Add tests for probe P7b with `fully_amortizing` dropped, probe P21, and probe P8 with each new designation.
+  - kind: evaluator
+    slug: prepayment
+    title: The prepayment rules read the other-law fact, the seasoned designation and the consummation date
+    findings: [ATR-F09, ATR-F19]
+    issues: ["Prepayment penalty offers through a broker or an originator"]
+    change:
+      - Add `prepayment_penalty.permitted_by_other_law` to the schema and to `_prepay_permitted`. ATR-PREPAY-PERMITTED gives `not_satisfied` for `seasoned`. Change `_penalty_gate` for a file with no consummation date.
+      - Add `test_penalty_needs_the_other_law_fact` (probe P16) and a test for probe P9.
+  - kind: evaluator
+    slug: test-gaps
+    title: Each boundary that the audit names has a test
+    findings: [ATR-F18]
+    change:
+      - Add each case that ATR-F18 lists to the existing test methods of `tests/test_atr_evaluator.py`. Where the DTI tolerance test of step `income-and-ratio` already exists, do not add it again.
+    keep:
+      - The expected outcome of an existing test. Each probe of ATR-F18 gave the answer that the text supports.
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case
+    findings: [ATR-F13, ATR-F14]
+    change:
+      - Each message names what the record shows. Today 12 rules have one fixed sentence for each outcome, and no rule says which of its conditions failed (part "Narrative facts" of the report). ATR-PREPAY-ALTERNATIVE, ATR-PREPAY-PERMITTED and ATR-APPLIES-REFINANCE name the failed condition.
+      - Use the terms of the text that ATR-F14 lists - "higher-priced mortgage loan", "an annual percentage rate that cannot increase", "primarily for a business, commercial or agricultural purpose". Remove the citation of `rules.py:476` (ATR-F13).
+      - ATR-APPLIES-REPAYMENT and ATR-DETERMINATION give a message for each outcome. The message of ATR-DETERMINATION does not say that the determination was reasonable or in good faith.
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries feed the examiner line and the loan-officer sheet
+    findings: [ATR-F01, ATR-F03, ATR-F08, ATR-F13, ATR-F14, ATR-F15]
+    change:
+      - Change the entries that the findings name (`atr.yaml` lines 7, 62, 88-90, 112, 183, 234-238, 264-268, 354-358 and 482 of the audit) to the terms of the text and to the facts of the changed specification.
+      - Each new rule and fact of the evaluator steps has an entry in the form of part F2.
+      - Add to the `scope_note` of `compliance_mcp/atr/regime.yaml` the limits that ATR-F14 lists, also that the annual amounts are demonstration values.
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [ATR-F14]
+    issues: ["Safe harbor and presumption of compliance", "Prepayment penalty offers through a broker or an originator"]
+    change:
+      - The body says that a paragraph (c) finding on a loan that the file calls a general qualified mortgage is a question for a reviewer, and that the evaluator reads the other-law fact of a prepayment penalty and does not decide the other law.
+      - The body names the limits of the `scope_note` (ATR-F14).
+not_planned:
+  - finding: ATR-F02
+    reason: >-
+      Shared part for plan regaudit: `sample_loan.json` (`atr_case`) needs `payment.monthly_payment`, and the loan in which every
+      regime fails may need the new facts; the steps of this plan change only the fixture of the regime.
+  - finding: ATR-F06
+    reason: >-
+      Shared part for plan regaudit: change `tests/test_agent_runner.py:386` to the true result of the sample loan after step evaluator
+      `income-and-ratio`; keep the workaround of `tests/test_auditor_evaluator.py:252`, because the 2024 amounts stay out of the pack.
+  - finding: ATR-F07
+    reason: >-
+      Shared part for plan regaudit: `sample_loan.json` (`atr_case`) has no record of its property tax, its simultaneous loan or its
+      credit history, so the three new verification rules give `unable_to_determine` until the loan records them.
+  - finding: ATR-F15
+    reason: >-
+      Shared part for plan regaudit: rename `relied_on_dwelling_value` to `dwelling_value_counted_as_asset` in `sample_loan.json` and
+      `tests/fixtures/loan_every_regime_fails.json`.
+  - finding: ATR-F19
+    reason: >-
+      Two notes are not for this plan: the comparison of `higher_priced_mortgage_loan` with `apr` and `apor` belongs to the regime
+      `hpml` or `auditor`, and the audit brief gives the command of `trace_spec.py` without `PYTHONPATH=tests`.

@@ -1,0 +1,13 @@
+# Run settings for plan regaudit-fzd. The steps make one chain, so one job.
+# Claude only (owner, 2026-12-11): Sonnet at medium effort does each agent step. The cost figures do not limit the run.
+jobs: 1
+max_attempts: 3
+max_step_usd: 40
+max_usd: 0
+step_timeout_minutes: 120
+gate_timeout_minutes: 45
+claude_model_standard: sonnet
+claude_model_light: sonnet
+claude_effort_standard: medium
+claude_effort_light: medium
+gate_shell: bash

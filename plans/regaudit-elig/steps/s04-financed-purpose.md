@@ -1,0 +1,65 @@
+---
+id: s04-financed-purpose
+status: pending
+depends_on: [s03-pm-file-duties]
+touches:
+  - specs/regimes/elig.md
+  - specs/regimes/issues/elig.md
+  - compliance_mcp/elig/pack/manifest.yaml
+lane: none
+gate: python3 scripts/check_regime_spec.py elig && PYTHONPATH=tests python3 scripts/trace_spec.py elig --stage spec
+requirements: [R1]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# The rules read what the loan and the other credit finance
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit-elig/goal.md` and `plans/regaudit-elig/plan.md`.
+- `plans/regaudit/reference/audits/elig.md`: the findings ELIG-F04, ELIG-F07, ELIG-F16, ELIG-F19, ELIG-F23. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/elig.md`, part "Known issues review", and `specs/regimes/issues/elig.md`: the deferred issues "ELIG-NONFARM-PURPOSE and the preferred part-time farmer". The audit says that each one gives a wrong answer now.
+- `docs/regimes.md` and `specs/regimes/README.md`: the format of a specification, the marks and the rule "the specification leads".
+- `specs/regimes/elig.md` and `specs/regimes/issues/elig.md`.
+- The pinned text in `compliance_mcp/elig/pack/sources/`. It is your only regulation text.
+
+## Change
+
+- Add a fact for the kinds of the other credit (a mortgage, family needs, another need). ELIG-TOTAL-AGRICULTURAL: the preferred position satisfies the rule only when each kind is a mortgage or family needs; kinds not recorded give `unable_to_determine`.
+- ELIG-NONFARM-PURPOSE gives `review_required` for a preferred part-time farmer whose other credit is a mortgage or family needs.
+- Add ELIG-PM-BASIS (mark V, authority the 613.3010(a) lead-in) and a fact that records whether the loan finances a processing or marketing operation. For each basis except `processing_marketing`: no gives `satisfied`, yes `not_satisfied`, not recorded `unable_to_determine`. Add it to "Order of the rules".
+- ELIG-TOTAL-AGRICULTURAL gets one authority with one joined quote of 613.3005 (ELIG-F16). It states that it reads the "objective" of sentence 1 as a condition (ELIG-F23).
+- ELIG-TOTAL-AGRICULTURAL and ELIG-NONFARM-PURPOSE speak of a need that is not agricultural and not aquatic (ELIG-F19).
+
+## Rules of this kind of step
+
+- Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
+- Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
+- If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
+
+## Do not change
+
+- Code, tests, the catalog and the prompt. A later step changes them.
+- A requirement that no finding of this step names.
+- A file outside `touches`. The gate command.
+
+## Done when
+
+- ELIG-PM-BASIS has an outcome for each value of its fact, and ELIG-TOTAL-AGRICULTURAL for the probe P5.
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

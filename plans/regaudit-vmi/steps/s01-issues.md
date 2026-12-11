@@ -1,0 +1,65 @@
+---
+id: s01-issues
+status: pending
+depends_on: []
+touches:
+  - specs/regimes/vmi.md
+  - specs/regimes/issues/vmi.md
+  - compliance_mcp/vmi/pack/manifest.yaml
+lane: none
+gate: python3 scripts/check_regime_spec.py vmi && PYTHONPATH=tests python3 scripts/trace_spec.py vmi --stage spec
+requirements: [R1]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# The issue file records the new open questions and the answers of the audit
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit-vmi/goal.md` and `plans/regaudit-vmi/plan.md`.
+- `plans/regaudit/reference/audits/vmi.md`: the findings VMI-F01, VMI-F02, VMI-F03, VMI-F04, VMI-F05, VMI-F08, VMI-F18. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `docs/regimes.md` and `specs/regimes/README.md`: the format of a specification, the marks and the rule "the specification leads".
+- `specs/regimes/vmi.md` and `specs/regimes/issues/vmi.md`.
+- The pinned text in `compliance_mcp/vmi/pack/sources/`. It is your only regulation text.
+
+## Change
+
+- The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest vmi`: it adds each new source to `compliance_mcp/vmi/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
+- If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
+- Add one issue entry for each of the findings. Change `specs/regimes/issues/vmi.md` only; the next steps change the specification.
+- The VMI-F08 entry is deferred and records the self-test disclosure of 1002.5(b)(1)(i) to (iv). The VMI-F18 entry records that VMI and ECOA read 1002.5(d)(1) differently and that the owner decides.
+- Record the class 2 answers of part "Known issues review" in "VMI-OBSERVATION-* channel", "VMI-OBSERVATION-* appendix B restrictions", "VMI answer is optional" and "VMI categories for ethnicity and race". Mark that counsel confirms them.
+- Change the status of "VMI co-applicants" to open, with the answer of the audit. Keep "VMI-PERMITTED excluded transactions" deferred and name the missing authority (class 1).
+
+## Rules of this kind of step
+
+- Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
+- Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
+- If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
+
+## Do not change
+
+- Code, tests, the catalog and the prompt. A later step changes them.
+- A requirement that no finding of this step names.
+- A file outside `touches`. The gate command.
+
+## Done when
+
+- The issue file has an entry for each of the seven findings, and each class 2 entry holds the answer of the audit.
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

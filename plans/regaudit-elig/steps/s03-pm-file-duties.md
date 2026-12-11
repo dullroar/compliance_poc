@@ -1,0 +1,65 @@
+---
+id: s03-pm-file-duties
+status: pending
+depends_on: [s02-coverage]
+touches:
+  - specs/regimes/elig.md
+  - specs/regimes/issues/elig.md
+  - compliance_mcp/elig/pack/manifest.yaml
+lane: none
+gate: python3 scripts/check_regime_spec.py elig && PYTHONPATH=tests python3 scripts/trace_spec.py elig --stage spec
+requirements: [R1]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# The three processing and marketing file rules keep each duty of 613.3010(d)
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit-elig/goal.md` and `plans/regaudit-elig/plan.md`.
+- `plans/regaudit/reference/audits/elig.md`: the findings ELIG-F01, ELIG-F02, ELIG-F03, ELIG-F13, ELIG-F21. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/elig.md`, part "Known issues review", and `specs/regimes/issues/elig.md`: the deferred issues "ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT when path 1 is recorded and not shown", "A loan that did not close". The audit says that each one gives a wrong answer now.
+- `docs/regimes.md` and `specs/regimes/README.md`: the format of a specification, the marks and the rule "the specification leads".
+- `specs/regimes/elig.md` and `specs/regimes/issues/elig.md`.
+- The pinned text in `compliance_mcp/elig/pack/sources/`. It is your only regulation text.
+
+## Change
+
+- ELIG-PM-INTEGRATION applies when the lender relies on path 5, or when path 5 is the only path that the recorded facts meet. It gives `does_not_apply` only in the other cases. Make the sentence "ELIG-PM-INTEGRATION read that recorded path" agree.
+- ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT give `does_not_apply` only for an individual. A legal entity gets both rules on each path. An unrecorded `borrower_type` gives `unable_to_determine`. Close the issue of path 1.
+- Before the loan is made (`loan_closed: false`), a record of no documentation gives `unable_to_determine`; `not_satisfied` needs a made loan. State what an absent `loan_closed` gives. Record the closing date as a reading of "the time a loan is made".
+- Add the 613.3010(d) lead-in as an authority of the three rules. Each states that it checks the file for the record that the procedures of the institution produce. The three factors of (d)(3) are examples of "all relevant facts and circumstances".
+- ELIG-PM-ELIGIBILITY: path 4 facts that conflict (ELIG-F21 item 1, probe B5) give `unable_to_determine`.
+
+## Rules of this kind of step
+
+- Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
+- Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
+- If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
+
+## Do not change
+
+- Code, tests, the catalog and the prompt. A later step changes them.
+- A requirement that no finding of this step names.
+- A file outside `touches`. The gate command.
+
+## Done when
+
+- The three rules state the outcome for the probes P2, P2b, P3 and P4, and ELIG-PM-ELIGIBILITY for the probe B5.
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

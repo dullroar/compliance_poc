@@ -1,0 +1,226 @@
+# Input of the plan regaudit-auditor. tools/make_regime_plans.py reads it. The audit report is ../audits/auditor.md.
+# The auditor is the cross-regime audit role. It has no regulation, so it has no new sources. Its rules read the case objects
+# of the other regimes through compliance_mcp/auditor/adapter.py. Plan regaudit makes the audit input hold only what an auditor
+# rule reads, before this plan runs. So each step that makes a rule read more cases or more facts also makes the adapter pass them.
+key: auditor
+title: Cross-regime audit (institution audit policy; no regulation)
+verdict: needs-work
+counts: {S1: 1, S2: 7, S3: 7, S4: 6}
+summary: >-
+  The audit has no regulation of its own: each of the 11 requirements is institution policy, and no catalog entry cites a regulation.
+  One wrong answer is severe: a domain agent with no case object gives Unable To Determine with no rule result, and the audit then gives
+  Pass and Compliant, also for a loan file with no case object at all. The consistency checks read 7 of the 18 case objects, so a
+  different amount, date, APR, purpose, lien position or coverage fact in the other cases gives Pass, and a wrong coverage fact can move a
+  regime to Not Covered without an audit finding. The shared-gap rule matches only the last part of a field name, so it finds false gaps
+  and misses true ones, and the policy text of the checks is in no pinned file. The other findings are about wording: messages and actions
+  that say which value is correct, three terms for one date, and catalog sentences that say more than the evaluator compares.
+owner_questions:
+  - question: Which dates of the cases are the same event (AUD-F10)? The application date has three definitions in Regulations B, C and Z, and consummation is not closing.
+    default: >-
+      The institution uses one application date, one consummation date and one decision date for all regimes. The pack policy file
+      records this as a more restrictive policy reading, and a difference is a finding that names the dates and does not say which one
+      is correct. The CEV and ELIG `transaction_date` stays out of the comparison.
+    effect: >-
+      With the answer "compare only dates with the same definition", the steps spec `same-event` and evaluator `same-event` compare
+      fewer dates, and AUD-DATES can lose the application date comparison.
+  - question: Do the ATR flag for a higher-priced mortgage loan and the shared coverage facts get new rules (AUD-F04, AUD-F05)? This adds about eight rules to the audit.
+    default: Yes. Each fact gets a requirement, because a different coverage fact gives Not Covered today with no audit finding.
+    effect: >-
+      With the answer "no", the step spec `coverage-facts` writes one out-of-scope line for each fact, and the step evaluator
+      `coverage-rules` is removed.
+  - question: When the audit has findings and an expected agent is missing, is the determination status Determined or Review Required (AUD-F14)?
+    default: Determined, as the code does today. The specification states it, and the issue file records the question.
+    effect: >-
+      With the answer "Review Required", the step spec `conclusion` states it, and the step evaluator `not-clean-result` changes the
+      status in `rules.py`.
+  - question: Does a check that gives more than one result get one rule ID for each comparison, or does the examiner check match paragraphs by order (AUD-F16)?
+    default: >-
+      One rule ID for each comparison (for example `AUD-PRICING-APR`, `AUD-DATES-CLOSING`), in this regime only. The shared
+      `check_paragraphs` does not change.
+    effect: >-
+      With the answer "match by order", the steps spec `identities` and evaluator `rule-ids` drop AUD-F16, and plan `regaudit`
+      changes `compliance_common/narrative.py`.
+  - question: Does AUD-AUTHORITY get a fourth condition, an authority ID of the record that the authority table of its pack does not have (AUD-F19)?
+    default: Yes. An invented authority gives a pass today. The issue file records the question.
+    effect: With the answer "no", the steps spec `identities` and evaluator `record-facts` drop AUD-F19, and the issue entry stays open.
+  - question: Does Pass need a minimum number of checks that ran (issue "Checks that do not run")?
+    default: >-
+      No minimum in this plan. The record lists each check that did not run with the values that it lacked, and the narrative states
+      the count. The issue file keeps the question for the institution.
+    effect: With a minimum, the steps spec `conclusion` and evaluator `record-facts` add the condition to the conclusion.
+sources: []
+not_planned:
+  - finding: AUD-F20
+    reason: >-
+      The two wrong sentences are in the standard block that `builders/` adds to each prompt, not in the body. Plan `regaudit` changes
+      the standard block for a regime with `NARRATE_CASE = False` and for authorities with no quote. The spec step `audit-policy` of this
+      plan gives the auditor authorities a quote.
+steps:
+  - kind: spec
+    slug: issues
+    title: The issue file records the open questions of the audit
+    findings: [AUD-F10, AUD-F14, AUD-F16, AUD-F19, AUD-F20]
+    issues: ["AUD-DATES decision date", "AUD-SHARED-GAP field names"]
+    change:
+      - Add one issue entry for each finding, with the question, the default of this plan and who decides. Change `specs/regimes/issues/auditor.md` only.
+      - In "AUD-DATES decision date", replace the sentence "no other case gives a date that is defined as the same event" with the cases that the report names.
+      - In "AUD-SHARED-GAP field names", remove "it cannot hide a finding" and add the missed APOR gap of AUD-F06.
+      - For AUD-F20, record that the standard prompt block is outside this regime and that plan `regaudit` changes it.
+    done_when:
+      - The issue file has an entry for each of the five findings, and the two deferred entries state the facts of the report.
+  - kind: spec
+    slug: audit-policy
+    title: A pinned policy file of the pack holds the audit policy, and each requirement quotes it
+    findings: [AUD-F17]
+    issues: ["Policy text of the consistency checks"]
+    touches: [compliance_mcp/auditor/pack/audit-policy.yaml]
+    change:
+      - Raise `revision` to 3.
+      - Write `compliance_mcp/auditor/pack/audit-policy.yaml` with the present checks, the severities, the conclusion and the rounding rule of the rate spread. Mark it as policy made up for the demonstration.
+      - Add it to `pack/manifest.yaml` as an `institution_policy` source with its sha256. Each requirement cites it and quotes its words; AUD-AGENTS keeps `pack-auditor-thresholds`.
+      - Name the rounding rule of AUD-RATE-SPREAD, so that a value at x.xxx5 has one outcome (AUD-F17).
+    done_when:
+      - Each requirement with the cite "Institution audit policy" has a quote that `check_regime_spec.py auditor` finds in the new file.
+    keep:
+      - The question "what is the real policy of the institution". It stays open in the issue file.
+  - kind: spec
+    slug: conclusion
+    title: A domain result that is not clean is a finding, and each line of the conclusion has a status
+    findings: [AUD-F01, AUD-F14, AUD-F21]
+    issues: ["Checks that do not run"]
+    touches: [compliance_mcp/auditor/pack/audit-policy.yaml]
+    change:
+      - In Scope, an isolated finding is also a domain result that is not Compliant and not Not Applicable with no bad rule result. A null or unknown compliance result counts the same. Pass needs each result Compliant or Not Applicable.
+      - State the determination status for each line of the conclusion (default Determined with findings and a missing agent) and the order of the remediation priorities.
+      - In AUD-AGENTS, a failed agent that the pack does not list is also a missing result (AUD-F21).
+      - The record lists each check that did not run with the values that it lacked, and the narrative states the count.
+      - Change the policy file, its sha256 in the manifest and the quotes to match.
+  - kind: spec
+    slug: same-event
+    title: AUD-AMOUNT, AUD-DATES and AUD-PRICING name each field of each case that gives the value
+    findings: [AUD-F02, AUD-F03, AUD-F04, AUD-F10]
+    issues: ["AUD-DATES decision date"]
+    touches: [compliance_mcp/auditor/pack/audit-policy.yaml]
+    change:
+      - Put a table of shared facts in the policy file. It gives the full field path of each case for each fact, from the coverage table of the report.
+      - AUD-AMOUNT names each field, with the conditions of AUD-F02 for `llim_case.new_amount` and `brr_case.approved_amount`. It does not add `atr_case.total_loan_amount`.
+      - AUD-DATES uses one defined term for each event and compares the application, consummation and decision dates (ECOA, FCRA, BRR). CEV and ELIG `transaction_date` get an out-of-scope line.
+      - AUD-PRICING also compares `atr_case.apr` and `atr_case.apor`.
+      - Record in the policy file that one date for each event is a more restrictive reading of the institution, and quote it.
+  - kind: spec
+    slug: coverage-facts
+    title: New requirements compare the HPML flag of ATR and the coverage facts that the regimes share
+    findings: [AUD-F04, AUD-F05]
+    touches: [compliance_mcp/auditor/pack/audit-policy.yaml]
+    change:
+      - Add `AUD-HPML-FLAG` (mark S, High) for `atr_case.higher_priced_mortgage_loan` against the HPML classification `HPML` or `Not HPML`.
+      - Add `AUD-PURPOSE`, `AUD-LIEN`, `AUD-DWELLING`, `AUD-CREDIT-TYPE`, `AUD-TERM`, `AUD-DECISION` and a requirement for the number of borrowers, or an out-of-scope line for each fact left out.
+      - Compare `subject_to_1026_19f` and `subject_to_1026_43c` of `hmda_case.lar_context` with the TRID and ATR results, in a new requirement or in AUD-SCOPE.
+      - Put in the policy file the table of values of two different enums that agree, for example `consumer_purpose` true and `primary_purpose` consumer.
+    done_when:
+      - Each probe of AUD-F05 has a requirement with an outcome that a test can state, or an out-of-scope line.
+  - kind: spec
+    slug: identities
+    title: Shared gaps, the case ID, the evaluation date, the rule IDs and the authority IDs are defined
+    findings: [AUD-F06, AUD-F07, AUD-F08, AUD-F16, AUD-F19]
+    issues: ["AUD-SHARED-GAP field names"]
+    touches: [compliance_mcp/auditor/pack/audit-policy.yaml]
+    change:
+      - AUD-SHARED-GAP - two missing facts are one fact when the table of shared facts gives both full field paths to one fact.
+      - The evaluation date is `case_information.review_date`. With no date or a bad date, the evaluator names the value and never gives 1970-01-01 or an error.
+      - AUD-CASE-ID also compares the case ID of the loan file.
+      - Give each comparison its own rule ID (AUD-F16), and add the fourth condition of AUD-AUTHORITY (AUD-F19).
+  - kind: spec
+    slug: terms
+    title: The terms of the audit, the explained results and the wording of actions are defined
+    findings: [AUD-F09, AUD-F11, AUD-F13]
+    change:
+      - In Scope, `AUD-RATE-SPREAD` explains `HMDA-RATE-SPREAD` and `HMDA-LAR-12`, and `AUD-DEMOGRAPHICS` explains `HMDA-LAR-10`. State when an explained result is dropped and what happens to `HMDA-LAR-ITEMS`.
+      - Define "cross-regime finding" so that it includes AUD-AUTHORITY and AUD-SHARED-GAP, or give them their own kind of finding.
+      - State that the recommended action of a finding is the catalog `action`, and that the root cause is a neutral sentence that does not say which value is correct.
+  - kind: evaluator
+    slug: not-clean-result
+    title: A domain result that is not clean, or a failed agent, never gives Pass
+    findings: [AUD-F01, AUD-F21]
+    change:
+      - Change `rules.py:248-254` and `263-276` for the isolated finding and the conclusion, and `rules.py:227` for a failed agent that the pack does not list.
+      - In `pack/input.schema.json`, `compliance_result` has the enum of the five values and null.
+      - Add `test_an_absent_case_object_is_not_a_pass` (through `adapter.unavailable` and `assemble`), `test_a_loan_file_with_no_case_object_is_not_a_pass`, and a test for Potential Issue with no rule result.
+      - Make sure that the adapter passes the compliance result, the missing facts and the failed agents of each result.
+  - kind: evaluator
+    slug: same-event
+    title: The amount, date and pricing checks read each field of the table of shared facts
+    findings: [AUD-F02, AUD-F03, AUD-F04]
+    issues: ["AUD-DATES decision date"]
+    change:
+      - Change `rules.py:165-178` to read the fields from the table of shared facts in `pack/audit-policy.yaml`, with the decision date comparison.
+      - Make `adapter.py` pass each case field that the table names. Plan `regaudit` made the audit input hold only what a rule reads.
+      - Add one test for each new field, for example `test_the_atr_loan_amount_is_compared`. Set the ATR date of test line 252 to a date that agrees, and keep the ATR pack year by another means.
+  - kind: evaluator
+    slug: coverage-rules
+    title: The HPML flag and the coverage facts are compared
+    findings: [AUD-F04, AUD-F05]
+    change:
+      - Add the new rules of the specification to `rules.py`, with the table of agreeing values from `pack/audit-policy.yaml`.
+      - Make `adapter.py` pass each case field that the new rules read, and the HPML, TRID and ATR classifications.
+      - Add one test for each outcome of each new rule, from the probes of AUD-F05, and a catalog entry for each new rule.
+  - kind: evaluator
+    slug: shared-gap
+    title: AUD-SHARED-GAP matches missing facts by the table of shared facts
+    findings: [AUD-F06]
+    issues: ["AUD-SHARED-GAP field names"]
+    change:
+      - Change `rules.py:202-211` to key a missing fact by its full field path with the case, through the table of shared facts.
+      - Make sure that the adapter passes the field of each missing fact.
+      - Add `test_the_apor_gap_of_hpml_and_hmda_is_one_shared_gap` and `test_two_different_dates_are_not_a_shared_gap`, and replace the test of lines 103-111, which passes with no shared gap.
+    done_when:
+      - The issue "AUD-SHARED-GAP field names" has the status applied.
+  - kind: evaluator
+    slug: rule-ids
+    title: Each comparison has its own rule ID, and the explained results name real HMDA rules
+    findings: [AUD-F09, AUD-F16]
+    change:
+      - Give each comparison of AUD-PRICING, AUD-DATES and AUD-SHARED-GAP the rule ID of the specification, in `rules.py`, the catalog entries and the tests.
+      - Change `EXPLAINS` in `rules.py:40` to the rule IDs of the specification, and test lines 59-63 to assert that `HMDA-LAR-12` and `HMDA-LAR-10` are absent from the isolated summary.
+      - The entry `HMDA-LAR-FIELDS` of `tests/test_response_catalog.py:26-27` is in a shared test. Name it under "Record" for plan `regaudit`.
+  - kind: evaluator
+    slug: record-facts
+    title: The record has a valid evaluation date, the loan file case ID, the checks that did not run and the authority check
+    findings: [AUD-F07, AUD-F08, AUD-F19]
+    issues: ["Checks that do not run"]
+    change:
+      - Make `adapter.py:49-52` pass `case_information.review_date` as `review_date`, and remove `DATE_KEYS` from `rules.py:224-225`. Add `test_a_bad_date_in_a_case_does_not_stop_the_audit`.
+      - AUD-CASE-ID compares the loan file case ID (`rules.py:179`). Add `test_the_loan_file_case_id_is_compared`.
+      - Record each check that did not run in `auditor_evaluation` (`rules.py`, `pack/decision-record.schema.json`, `adapter.extras`). Add `test_a_check_with_one_value_is_recorded_as_not_run`.
+      - Add the fourth condition of AUD-AUTHORITY (`rules.py:117-139`) and the test of probe A1.
+  - kind: evaluator
+    slug: tests
+    title: The test gaps of the audit are closed
+    findings: [AUD-F14, AUD-F17, AUD-F18]
+    change:
+      - Add the tests of each item of AUD-F18 that an earlier step did not add, and a test that holds `expected_agents` of the pack equal to the registry.
+      - Add tests for the status of each line of the conclusion and the order of the remediation priorities (AUD-F14).
+      - Add rate spread tests at x.xxx5 up and down, and change `rules.py:161` if it does not follow the rounding rule of the specification (AUD-F17).
+  - kind: messages
+    slug: messages
+    title: The rule messages say what the record shows, and the actions do not say which value is correct
+    findings: [AUD-F10, AUD-F11, AUD-F12, AUD-F15, AUD-F16]
+    change:
+      - Remove the Python values and the internal case names from the message of `rules.py:100`. Say "agrees" or "differs" in AUD-RATE-SPREAD and AUD-SCOPE. Show the recorded occupancy type.
+      - Use "HMDA register" in each message. AUD-DEMOGRAPHICS satisfied says "The HMDA register has each item that the VMI case records as provided or declined."
+      - The root causes and recommended actions of `rules.py:163-164`, `189`, `200` and `172-178` use the catalog `action` and neutral words, with the date terms of the specification.
+      - The AUD-AUTHORITY message gives the count of rule results and the first three IDs, so that its paragraph stays in the limit of 110 words.
+  - kind: catalog
+    slug: catalog
+    title: The catalog and the scope note say what the evaluator compares
+    findings: [AUD-F10, AUD-F12]
+    change:
+      - Make the catalog sentences equal to the specification for AUD-AMOUNT, AUD-DATES and AUD-PRICING (lines 23, 31, 39), with the date terms of the specification.
+      - Bring each entry to part F2, with the new rules and rule IDs of this plan, and the cite of the policy file.
+      - Add to the `scope_note` of `compliance_mcp/auditor/regime.yaml` that a check runs only when two or more cases give the value.
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [AUD-F10, AUD-F13]
+    change:
+      - The body uses the definition of "cross-regime finding" of the specification, the date terms of AUD-DATES, and the new rules.

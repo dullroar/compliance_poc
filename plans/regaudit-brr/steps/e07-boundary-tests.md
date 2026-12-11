@@ -1,0 +1,65 @@
+---
+id: e07-boundary-tests
+status: pending
+depends_on: [e06-readings]
+touches:
+  - compliance_mcp/brr/*
+  - tests/test_brr_evaluator.py
+  - tests/fixtures/regimes/brr.json
+  - specs/regimes/issues/brr.md
+  - compliance_common/templates/catalog/brr.yaml
+lane: none
+gate: python3 scripts/check_regime_spec.py brr --current && PYTHONPATH=tests python3 scripts/trace_spec.py brr --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_brr_evaluator
+requirements: [R2]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# The boundary cases of the audit have tests
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit-brr/goal.md` and `plans/regaudit-brr/plan.md`.
+- `plans/regaudit/reference/audits/brr.md`: the findings BRR-F14, BRR-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `specs/regimes/brr.md` and `specs/regimes/issues/brr.md`. The specification decides. Do not change it.
+- `compliance_mcp/brr/` and `tests/test_brr_evaluator.py`.
+- `YBS_CHANGE_CONTROL.md` and `docs/design/versions-live-in-artifacts.md`.
+
+## Change
+
+- Add the tests of BRR-F14 items 4 to 8, with the probes P9, P12, P12b, P15, P17, P23 and P24 that the finding names.
+- Report `application_date` once in `missing_facts` for a date before the pack window (BRR-F15 item 1, probe P12).
+
+## Rules of this kind of step
+
+- Run `python3 scripts/check_regime_spec.py --export brr` first: it writes the authorities of the pack from the specification.
+- Add or change a test for each changed outcome. A test states the facts of a case and the expected rule outcome. Change an expected outcome of an existing test only where the audit finding or the issue file says that the old outcome was wrong.
+- When a new rule or a new input field needs a catalog entry for the tests of this regime to pass, add the entry in the form of `plans/regaudit/reference/formats.md`, part F2.
+- Raise `EVALUATOR_VERSION` and the pack version, and repair the tests of this regime that hold a hash or a decision ID.
+- This is the last evaluator step. Run `PYTHONPATH=tests python3 scripts/trace_spec.py brr --no-catalog`. Each line that it prints is also work of this step: a requirement with no rule, a rule with no requirement, an outcome with no test.
+- Suite convention S-1: make the result mapping of the evaluator equal to the mapping that the specification states, and add one test for a recorded failure with coverage not determined (expected: Potential Issue, status Unable To Determine).
+
+## Do not change
+
+- `specs/regimes/brr.md`. If it is wrong or unclear, add an entry to the issue file, build the more restrictive reading and say so under "Resume notes".
+- A test of another regime, a shared test, `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json`. The closing steps of plan `regaudit` repair the shared files.
+- A file outside `touches`. The gate command.
+
+## Done when
+
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

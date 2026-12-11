@@ -1,0 +1,216 @@
+# Input of the plan regaudit-brr. tools/make_regime_plans.py reads it. The audit report is ../audits/brr.md.
+key: brr
+title: Farm Credit borrower rights at origination (12 CFR part 617)
+verdict: needs-work
+counts: {S1: 4, S2: 4, S3: 5, S4: 2}
+summary: >-
+  The 25 requirements quote the right sentences of the 15 pinned sections of 12 CFR part 617, and no pin is stale. Four wrong answers
+  were found: a paragraph (b) waiver fails for no counsel statement, a recorded "no notice" fails before a decision exists, a notice dated
+  before the decision or the meeting passes, and the rate review notice passes with no fact about its written form. The gaps are the
+  loan sale conditions of 12 CFR 617.7015 (not pinned), three readings that are not recorded as readings, and five small duties with no
+  line. The other findings are about wording: each of the 25 rule messages is one fixed sentence, some words differ from the text, and
+  the scope note does not give the real limits.
+owner_questions:
+  - question: Does 12 CFR 617.7120(a) (in writing, clear and conspicuous, a form the borrower may keep) bind the rate review notice of 12 CFR 617.7200 (BRR-F03)? The pinned files do not show which sections are in subpart C.
+    default: >-
+      Yes. BRR-RATE-REVIEW-NOTICE reads the form facts that BRR-EIR-FORM reads for 617.7120(a). A fact that is not recorded gives
+      `unable_to_determine`. The issue file records the reading for counsel.
+    effect: With the answer "no" the steps spec `rate-review` and evaluator `rate-review` keep only the Truth in Lending part, and the issue entry records the question.
+  - question: Is the rate review notice due on a loan that is subject to the Truth in Lending Act (issue "BRR-RATE-REVIEW-NOTICE and the Truth in Lending Act", probe P11)?
+    default: >-
+      Counsel decides. Until then BRR-RATE-REVIEW-NOTICE gives `review_required` on such a loan in place of `not_satisfied`, as the
+      known issues review of the audit says.
+    effect: With the answer "yes, always due" the outcome stays `not_satisfied`, and the steps spec `rate-review` and evaluator `rate-review` keep only the form facts.
+  - question: Does the regime take on the loan sale conditions, the ban on a loan conditioned on the waiver, and the secondary market designation of 12 CFR 617.7015 (BRR-F05)?
+    default: >-
+      Yes. Pin 617.7015. BRR-WAIVER-PERMITTED decides the loan sale path, and a loan designated for secondary market sale gets no CRC
+      rules. Counsel confirms the list of rules that the designation removes.
+    effect: With the answer "no" the source 617.7015 and the step evaluator `loan-sale` are removed, and spec `waiver` does BRR-F01 only. The issue entry lists the three items.
+  - question: Does BRR-EIR-STOCK-RISK apply when this loan requires no new purchase of stock (BRR-F06)?
+    default: >-
+      Counsel decides. Until then an absent statement on a loan with no new purchase gives `review_required` in place of
+      `does_not_apply`.
+    effect: With the answer "no" the steps spec `readings` and evaluator `readings` keep `does_not_apply`, and the issue entry records the answer.
+  - question: Is the right to an independent collateral evaluation limited to agricultural real estate (12 CFR 617.7310(d)) or does it cover any interest in property, as the Act says (BRR-F07)?
+    default: >-
+      Counsel decides. Add the fact "agricultural real estate secures the loan or is offered as security". When it is recorded as false, a
+      refused request gives `review_required`.
+    effect: With the answer "any interest" the new fact is not added, the present outcome stays, and the steps spec `readings` and evaluator `readings` do BRR-F06 only.
+  - question: Does the CRC review cover the right to appear (617.7310(b)), the copy of each evaluation the lender used (617.7310(c)) and the use of the independent evaluation (617.7310(d)(3)) (issue "Other CRC duties")?
+    default: >-
+      Not in this plan. The Scope sentence is narrowed to the CRC duties that the rules test, and the three duties go to "Out of scope"
+      and the `scope_note`, as the audit proposes.
+    effect: With the answer "yes" a spec step and an evaluator step for the three duties are added after spec `scope-and-wording` and evaluator `readings`.
+  - question: Which sentence governs the rate review notice for a loan with two borrowers, "each borrower" (617.7200) or "only one set of disclosures" (617.7100(b)) (BRR-F08 item 2)?
+    default: Not in this plan. The issue file records the question as kind unclear. The rule reads no recipient.
+    effect: With the answer "each borrower" a spec step and an evaluator step add a recipient fact to BRR-RATE-REVIEW-NOTICE.
+  - question: Does 12 CFR 617.7105(a) (closing as the last day for each loan) also bind a new loan to an existing borrower (BRR-F15 item 3)?
+    default: Not in this plan. The issue entry "BRR-EIR-TIMING for an existing borrower with no recorded event" records the question and probe P13. The code stays.
+    effect: With the answer "yes" the step evaluator `readings` also gives `not_satisfied` for a disclosure after closing.
+sources:
+  - id: ecfr-12-cfr-617-7015
+    citation: 12 CFR 617.7015
+    kind: ecfr_section
+    title: 12
+    part: 617
+    section: "617.7015"
+    reason: loan sale waiver conditions, the ban on a loan conditioned on the waiver, and the secondary market designation (BRR-F05)
+  - id: ecfr-12-cfr-617-7135
+    citation: 12 CFR 617.7135
+    kind: ecfr_section
+    title: 12
+    part: 617
+    section: "617.7135"
+    reason: the "Out of scope" line that answers the issue "Section 617.7135 is not pinned" (known issues review, class 2)
+not_planned:
+  - finding: BRR-F12
+    reason: >-
+      Item 11 only. When `trace_spec.py` needs a repeated `cite` because the specification has two authorities with one citation, the
+      parent plan removes the repeat where the shared code builds the catalog or renders the examiner paragraph.
+  - finding: BRR-F15
+    reason: >-
+      Items 5 to 7 only. The parent plan corrects `docs/suite.md` and `docs/traceability.md` for the loan origination IDs (item 5), checks
+      the `brr_case` of `sample_loan.json` (item 6), and keeps `PYTHONPATH=tests` in the trace command of the audit brief (item 7).
+steps:
+  - kind: spec
+    slug: issues
+    title: The issue file records each new question, gap and reading
+    findings: [BRR-F03, BRR-F05, BRR-F06, BRR-F07, BRR-F08, BRR-F15]
+    change:
+      - Add one entry for each of BRR-F06 and BRR-F07 (kind unclear), one gap entry for items 1 to 4 of BRR-F08 (deferred, with the reason), and one unclear entry for "each borrower" (BRR-F08 item 2). Change `specs/regimes/issues/brr.md` only.
+      - For BRR-F03, record that the pinned files do not show which sections are in subpart C. The audit read 617.7200 as all of subpart C in the fetched part text. Mark it a reading for counsel.
+      - Add the three items of BRR-F05 to the entry "Section 617.7015 is not pinned". Add BRR-F15 item 3 and probe P13 to the entry "BRR-EIR-TIMING for an existing borrower with no recorded event".
+      - Close the class 2 entries "Section 617.7135 is not pinned", "Paper notices for a primary residence" and "Distressed loan rights" with the answer of the audit. Mark that counsel confirms it.
+      - Record the class 2 answers in the entries on the Truth in Lending Act, the rate review on request, and the day counts (add BRR-F15 item 4).
+    done_when:
+      - Each finding of this step and each class 2 heading of the report has an entry or a changed entry, and each answer says that counsel confirms it.
+  - kind: spec
+    slug: waiver
+    title: The counsel statement is required only for a paragraph (c) waiver, and the loan sale path is decided
+    findings: [BRR-F01, BRR-F05]
+    issues: ["BRR-WAIVER-PERMITTED when two paths are open", "Section 617.7015 is not pinned"]
+    change:
+      - Raise `revision` to 4.
+      - BRR-WAIVER-FORM requires the counsel statement only when the waiver rests on 617.7010(c). When the record does not show which path applies, the outcome is `unable_to_determine`. Add the two paragraph (c) sentences on form as an authority.
+      - BRR-WAIVER-PERMITTED takes the loan sale conditions of 617.7015(c)(1)(ii) and (c)(2), and gives `not_satisfied` for a loan conditioned on the consent (617.7015(c)(4)). Write which outcome wins when two paths are open.
+      - Add a coverage fact for 617.7015(b)(1) (a loan designated for secondary market sale) and name the CRC rules that it removes. The issue entry asks counsel to confirm the list.
+    done_when:
+      - Probes P2 and P2b of BRR-F01 have a stated outcome, and each new outcome of 617.7015 quotes the pinned 617.7015.
+  - kind: spec
+    slug: decisions-and-conflicts
+    title: A notice duty starts with a decision, and facts in conflict are not a pass
+    findings: [BRR-F02, BRR-F04, BRR-F09, BRR-F10]
+    issues: ["A disclosure or notice recorded as not provided, with other facts", "BRR-CRC-DECISION with a notice dated before the decision", "BRR-CRC-RECORD when no decision date is recorded"]
+    change:
+      - BRR-CRC-DECISION, BRR-DECISION-NOTICE, BRR-DECISION-RECIPIENT and the three BRR-ADVERSE content rules give `not_satisfied` for "no notice" only when a decision is recorded. Else the outcome is `unable_to_determine` with `decision` as the missing fact.
+      - Add to "Order of the rules" that two recorded facts in conflict give `unable_to_determine` and name both. Apply it to the three cases of BRR-F04. A recorded refusal counts as a request.
+      - Make line 229 and the three BRR-ADVERSE content rules say what line 33 says (BRR-F09). Write the rules of the three issues, also the approved loan recorded as not closed (probe P9).
+      - In BRR-DECISION-RECIPIENT, remove "the designated applicant" and say that the rule does not tell the original from a copy (BRR-F10).
+    done_when:
+      - Each probe of BRR-F02 (P5, P5b, P6) and BRR-F04 (P4, P16, P7c) has a stated outcome in the specification.
+  - kind: spec
+    slug: rate-review
+    title: The rate review notice needs the written form, and a Truth in Lending loan is for review
+    findings: [BRR-F03]
+    change:
+      - Add to BRR-RATE-REVIEW-NOTICE the authority 12 CFR 617.7120(a) and the form facts that BRR-EIR-FORM reads for 617.7120(a). A fact recorded as not met gives `not_satisfied`. A fact not recorded gives `unable_to_determine`.
+      - On a loan that is subject to the Truth in Lending Act, the outcome is `review_required` until counsel decides (issue "BRR-RATE-REVIEW-NOTICE and the Truth in Lending Act").
+    done_when:
+      - Probes P3, P3b and P11 have a stated outcome in the specification.
+  - kind: spec
+    slug: readings
+    title: Three readings for counsel get a safe outcome
+    findings: [BRR-F06, BRR-F07, BRR-F15]
+    issues: ["BRR-EIR-TIMING for an existing borrower with no recorded event"]
+    change:
+      - BRR-EIR-STOCK-RISK gives `review_required` for an absent statement on a loan that requires no new purchase (BRR-F06).
+      - BRR-CRC-EVALUATION reads the new fact "agricultural real estate secures the loan or is offered as security". A refused request gives `review_required` when the fact is recorded as false (BRR-F07).
+      - Write the reading of the code into BRR-EIR-TIMING for an existing borrower with no recorded event, and the open question of BRR-F15 item 3.
+    keep:
+      - The outcome `not_satisfied` of BRR-EIR-TIMING for a disclosure after closing to an existing borrower. Counsel decides it.
+  - kind: spec
+    slug: scope-and-wording
+    title: Scope, "Out of scope" and the wording follow the text
+    findings: [BRR-F12, BRR-F13, BRR-F15]
+    issues: ["Other CRC duties"]
+    change:
+      - Narrow the Scope sentence on the CRC to the duties that the rules test. Add to "Out of scope" the three CRC duties of the issue, the rate review on request (617.7200(a)-(c)), the disclosures of 617.7135 and the other limits that BRR-F13 lists.
+      - Correct the wording of BRR-F12 items 2, 3 and 8 ("easy to read and understand", the party that gives the copy of part 614 subpart F, "for the purposes of this part").
+      - Give the loan origination IDs of line 26 a `los` field, or remove the line (BRR-F15 item 5).
+  - kind: evaluator
+    slug: waiver-form
+    title: A paragraph (b) waiver needs no counsel statement
+    findings: [BRR-F01]
+    change:
+      - Change `_waiver` in `compliance_mcp/brr/rules.py`. The counsel statement is tested only when the waiver rests on 617.7010(c).
+      - Add the rows of probes P2 and P2b (SBA guarantee on a syndicated loan) to `test_waiver_form`.
+  - kind: evaluator
+    slug: decision-start
+    title: A recorded "no notice" fails only after a decision
+    findings: [BRR-F02, BRR-F09]
+    issues: ["A disclosure or notice recorded as not provided, with other facts"]
+    change:
+      - Change `_decision_notice`, `_adverse_notice_content` and `_crc_decision` in `rules.py` (BRR-F02), and the six rules of BRR-F09 that fail when it is not recorded that they apply.
+      - Add rows to `test_decision_notice` and `test_crc_decision`, a test `test_pending_application_has_no_failure` (probe P6), and rows for probes P8, P20 and P9 (approved loan recorded as not closed).
+  - kind: evaluator
+    slug: conflicts
+    title: Facts in conflict give unable_to_determine
+    findings: [BRR-F04]
+    issues: ["BRR-CRC-DECISION with a notice dated before the decision"]
+    change:
+      - In `rules.py`, a decision notice dated before the decision, a CRC decision dated before the meeting, and a refusal with no recorded request give `unable_to_determine` or count as a request, as the specification says. Move the early return of `_crc_evaluation`.
+      - Add one test row for each of probes P4, P16 and P7c.
+  - kind: evaluator
+    slug: rate-review
+    title: The rate review notice reads its written form
+    findings: [BRR-F03]
+    change:
+      - Add the form facts to `rate_review_notice` in `compliance_mcp/brr/pack/input.schema.json`, and read them in `_rate_review_notice`. A Truth in Lending loan gives `review_required`.
+      - Change `case()`, `test_rate_review_notice` (also the row of probe P11) and `tests/fixtures/regimes/brr.json`.
+    keep:
+      - "`sample_loan.json`. If its `brr_case` needs the new facts, write it under \"Resume notes\" for the parent plan."
+  - kind: evaluator
+    slug: loan-sale
+    title: The loan sale waiver and the secondary market designation are decided
+    findings: [BRR-F05]
+    issues: ["Section 617.7015 is not pinned"]
+    change:
+      - Add to `input.schema.json` the facts of 617.7015 that the specification names (the consent, the four disclosed items, the loan conditioned on the consent, the secondary market designation).
+      - Change the waiver rules and the order of the CRC rules in `rules.py`. Add rows to `test_waiver_permitted` and a test for a designated loan.
+  - kind: evaluator
+    slug: readings
+    title: The stock risk and the collateral evaluation follow the readings for counsel
+    findings: [BRR-F06, BRR-F07, BRR-F08]
+    change:
+      - Change the BRR-EIR-STOCK-RISK row of `tests/test_brr_evaluator.py` (probe P10) and the rule in `rules.py`.
+      - Add the fact "agricultural real estate" to the `crc` object of `input.schema.json`, read it in BRR-CRC-EVALUATION, and add the rows of probes P7 and P7b to `test_crc_evaluation`.
+      - Give `crc.evaluator_count` the description "independent evaluators approved by the lender on the list" (BRR-F08 item 5).
+  - kind: evaluator
+    slug: boundary-tests
+    title: The boundary cases of the audit have tests
+    findings: [BRR-F14, BRR-F15]
+    change:
+      - Add the tests of BRR-F14 items 4 to 8, with the probes P9, P12, P12b, P15, P17, P23 and P24 that the finding names.
+      - Report `application_date` once in `missing_facts` for a date before the pack window (BRR-F15 item 1, probe P12).
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case
+    findings: [BRR-F12]
+    change:
+      - Each message names what the record shows - the dates, the number of days, the count of evaluators, the path of the waiver, the fact that is not recorded. Today each of the 25 rules has one fixed sentence (part "Narrative facts" of the report).
+      - BRR-COVERAGE, BRR-EIR-COVERAGE and BRR-ADVERSE-DECISION get a `does_not_apply` message of their own.
+      - Use the terms of the text that BRR-F12 items 1, 3, 5, 6 and 7 list. Item 7 gives the number of days that the record shows.
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries feed the examiner line and the loan-officer sheet
+    findings: [BRR-F11, BRR-F12, BRR-F13]
+    change:
+      - Give the `closing_date` field entry a `rule` that matches BRR-EIR-TIMING and BRR-RATE-REVIEW-NOTICE (BRR-F11). Add a test that the examiner paragraph of BRR-RATE-REVIEW-NOTICE names the closing date.
+      - Correct the wording of BRR-F12 items 1, 2, 4, 5, 6, 7 and 10, and remove the repeated `cite` lines of item 11 where `trace_spec.py` permits it.
+      - Give the `scope_note` of `compliance_mcp/brr/regime.yaml` the limits of the "Out of scope" lines of the specification (BRR-F13).
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [BRR-F05, BRR-F13]
+    change:
+      - The lines of "What You Must Not Do" name the limits of the "Out of scope" lines, also the three CRC duties that the review does not decide and the loan designated for secondary market sale.

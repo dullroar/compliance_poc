@@ -1,0 +1,73 @@
+---
+gist: "Read me when: you run or review the plan that brings the regime `trid` in line with its regulation audit of 2026-12-11."
+---
+
+# Plan: regulation audit of the regime `trid`
+
+Coverage and timing of the integrated disclosures (12 CFR 1026.19(e) and (f)). This plan is one of the series that plan [regaudit](../regaudit/plan.md) drives. Do not start it by hand before the opening steps of `regaudit` are done: its gates need `scripts/check_wording.py` and the tight forms in the shared code. `plans/regaudit/tools/series.py` starts it, on a branch that comes from the plan branch of `regaudit`, and merges the result back.
+
+The requirements and the protected checks are in [spec.md](./spec.md). The audit report is [reference/audits/trid.md](../regaudit/reference/audits/trid.md) of plan `regaudit`.
+
+`plans/regaudit/tools/make_regime_plans.py` wrote this folder from `plans/regaudit/reference/regimes/trid.yaml`. Before the plan starts, change that file and run the generator. After the plan started, change the step files.
+
+## Approach
+
+The steps follow the order "the specification leads": first the specification and the issue file, then the evaluator and its tests, then the wording (rule messages, then the catalog), then the prompt, then one step that runs each check of the regime. Each step is small enough for one worker session. The steps make one chain, so one worker runs at a time.
+
+Verdict of the audit: needs-work. Findings: S1 4, S2 4, S3 7, S4 2.
+
+## Steps
+
+| Step | Goal | Findings | Executor |
+| --- | --- | --- | --- |
+| `s01-issues` | Record the new open questions in the issue file | TRID-F01, TRID-F02, TRID-F03, TRID-F05, TRID-F06, TRID-F07, TRID-F09, TRID-F17, issue "TRID text that is not pinned" | Sonnet |
+| `s02-closing-disclosures` | The receipt rule, the authorities and the corrected Closing Disclosures follow the pinned text | TRID-F01, TRID-F08, TRID-F13 | Sonnet |
+| `s03-business-days` | The specification states the closed dates, the compliance result, the defaults and the definitions that the code uses | TRID-F03, TRID-F04, TRID-F14, TRID-F17, issue "TRID revised Loan Estimates" | Sonnet |
+| `s04-coverage` | TRID-SCOPE tests the borrower and the exemptions of 1026.3, and the title and the window state their limits | TRID-F05, TRID-F07, TRID-F15, TRID-F17 | Sonnet |
+| `s05-good-faith` | TRID-TOLERANCE leaves out services not performed, counts lender credits and does not pass an untested charge | TRID-F02, TRID-F06, TRID-F09, TRID-F12, issue "TRID charges of (e)(3)(iii)" | Sonnet |
+| `e01-receipt-evidence` | A recorded earlier receipt with evidence replaces the three-day presumption | TRID-F01, TRID-F16 | Sonnet |
+| `e02-closed-dates` | A holiday inside the three creditor business days is not guessed | TRID-F03, TRID-F16, TRID-F17 | Sonnet |
+| `e03-services-performed` | The ten percent baseline leaves out services that were not performed | TRID-F02, TRID-F16 | Sonnet |
+| `e04-failed-cure` | A cure that failed on the record is Non-Compliant, and the result follows the stated mapping | TRID-F04, TRID-F14, TRID-F16, TRID-F17 | Sonnet |
+| `e05-coverage` | TRID-SCOPE tests the natural person and the partial exemption of 1026.3(h) | TRID-F05, TRID-F16 | Sonnet |
+| `e06-good-faith` | Lender credits and the charges of (e)(3)(iii) get a result only from recorded facts | TRID-F06, TRID-F17, issue "TRID charges of (e)(3)(iii)" | Sonnet |
+| `e07-corrected-list` | Each corrected Closing Disclosure gets its own limit | TRID-F08, TRID-F16 | Sonnet |
+| `m01-messages` | The rule messages state the fact of the case in the terms of the regulation | TRID-F03, TRID-F11, TRID-F12, TRID-F13, TRID-F15, issue "TRID charges of (e)(3)(iii)" | Sonnet |
+| `c01-catalog` | The catalog entries feed the examiner line and the loan-officer sheet | TRID-F01, TRID-F03, TRID-F07, TRID-F10, TRID-F11, TRID-F13, TRID-F15 | Sonnet |
+| `a01-prompt` | Build the prompt of the agent again from the specification | TRID-F01, TRID-F05, TRID-F07, TRID-F11, TRID-F15 | Sonnet |
+| `v01-verify` | Run each check of the regime | - | script |
+
+## New regulation text
+
+The audit found that the rule pack lacks the text below. The operator pins it in step `a11-pin-sources` of plan `regaudit`, before the series starts.
+
+- 12 CFR 1026.3: exemptions for credit that is not to a natural person and the partial exemption of 1026.3(h) (TRID-F05)
+- Supplement I to 12 CFR part 1026: comments to 1026.19 and 1026.2 that change a result or define a fact - earlier receipt (TRID-F01), services not performed (TRID-F02), lender credits (TRID-F06), corrected disclosures (TRID-F08), documented revisions (TRID-F14), trusts (TRID-F05), holidays (issue "TRID text that is not pinned")
+
+## Owner questions
+
+A finding in this list needs a decision of the owner or of counsel. The plan does the default.
+
+1. **Does the regime pin and follow the official interpretations of Supplement I to part 1026 that change a result: earlier receipt with evidence (TRID-F01), services not performed (TRID-F02) and lender credits (TRID-F06)? The specification puts the commentary out of scope today.** Default of this plan: Yes. The operator pins Supplement I. The specification replaces the Out-of-scope line on the commentary with the comments that the rules use. When a new fact is not recorded, the present outcome or `unable_to_determine` stays. The issue file records the question for counsel. Effect: With the answer "no" the source Supplement I and the steps evaluator `receipt-evidence` and `services-performed` are removed, evaluator `good-faith` does not add lender credits, spec `closing-disclosures` and spec `good-faith` keep the present presumption and baseline, and spec `issues` records the three findings as open questions.
+2. **When the creditor closed dates are not recorded, does a legal public holiday inside the three creditor business days give `unable_to_determine`, or are the pack holidays closed dates by default (TRID-F03)?** Default of this plan: `unable_to_determine`. The evaluator computes the deadline both ways and reports the missing fact `creditor_closed_dates` when the outcome changes. The owner decision of 2026-12-10 on the weekday default stays. Effect: With the answer "closed by default" the steps spec `business-days` and evaluator `closed-dates` make the pack holidays closed dates as a policy value, and no `unable_to_determine` comes from this cause.
+3. **Does TRID-SCOPE test that the credit is extended to a natural person and the partial exemption of 12 CFR 1026.3(h), with 12 CFR 1026.3 pinned (TRID-F05)? This changes the scope of the regime.** Default of this plan: Yes. A recorded false natural-person fact gives `does_not_apply`; a fact that is not recorded gives `unable_to_determine`. Whether the lender is a creditor and whether the lien arises by operation of law go to "Out of scope". Effect: With the answer "no" the source 12 CFR 1026.3 and the step evaluator `coverage` are removed, and spec `coverage` writes out-of-scope lines for the borrower type and for 1026.3.
+4. **Does the application window keep its start 2015-10-03 with the text issued 2026-10-07, or does it start on the date from which the amendments of 2017 and 2018 were mandatory (TRID-F07)? Does the date keep the mark S (TRID-F17 item 8)?** Default of this plan: Keep 2015-10-03 and the mark S in this plan. The specification and the scope note say that an earlier application is judged on the text issued 2026-10-07. The mandatory date rests on Federal Register text that the series does not pin. Effect: With the answer "move the date" the steps spec `coverage` and evaluator `coverage` also change TRID-APPLICATION-WINDOW, `thresholds.yaml` and the test `test_pre_trid_applications_are_not_guessed`, after the operator pins the Federal Register text.
+5. **Is a documented revised estimate below the original estimate a choice of the creditor ("may use"), or does it always replace the disclosed amount (TRID-F09)?** Default of this plan: Not in this plan. The specification states the present reading ("replaces") and marks it "more restrictive". The issue file records the question for counsel. The code does not change. Effect: With the answer "a choice" the step evaluator `good-faith` also uses the larger of the disclosed and the revised amount in `_excess` and adds the probe P15 as a test, and spec `good-faith` states that reading.
+
+## Findings with no step
+
+- TRID-F01: Shared part only. `README.md` (lines 166 to 168) states the receipt presumption as absolute; the parent plan changes it to "is considered to have received" and names the evidence of earlier receipt. The steps hold the rest.
+- TRID-F04: Shared part only. The `trid_case` of `sample_loan.json` has no `review_date`; after evaluator `failed-cure` an uncured excess reports it as a missing fact. The parent plan decides whether the sample case gets a review date.
+- TRID-F05: Shared part only. The `trid_case` of `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` need the new natural-person fact, or TRID-SCOPE gives `unable_to_determine`. The parent plan adds it.
+- TRID-F15: Shared part only. The title of the regime changes; the parent plan changes the row in `docs/suite.md` and the line in `specs/regimes/README.md`.
+- TRID-F17: Item 10 only. Electronic delivery without E-Sign consent does not satisfy 1026.19(e)(1)(i) or (f)(1)(i); the case has no link to the `esign` regime. The parent plan gives it to the cross-regime review (`agents/` or `orchestrator/`).
+
+## Parallelism
+
+None in this plan. The regime plans of the series can run at the same time, because each one changes only the files of its regime.
+
+## Risks
+
+- A fix changes a result of a shared loan file, and a shared test fails. The steps of this plan do not run the shared tests. The closing step `z01-join` of plan `regaudit` repairs them with the full suite.
+- A finding rests on text that the rule pack does not pin, and the fetch fails. The specification step then keeps the more restrictive reading and records the open question.
+- An audit finding is wrong. The worker reads the pinned text first. Where the text does not support the finding, the worker makes no change and records the difference.

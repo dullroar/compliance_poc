@@ -1,0 +1,233 @@
+# Input of the plan regaudit-hvcre. tools/make_regime_plans.py reads it. The audit report is ../audits/hvcre.md.
+key: hvcre
+title: High volatility commercial real estate (12 CFR 628.2)
+verdict: needs-work
+counts: {S1: 1, S2: 1, S3: 9, S4: 6}
+summary: >-
+  The quotes, citations, thresholds and comparison operators of the nine requirements are correct against the pinned text of
+  12 CFR 628.2, and the pin is current. One wrong answer was found: a facility that the institution reclassified with a recorded
+  failed condition of paragraph (6) gives HVCRE / Compliant with no finding, while a condition that is not recorded gives a finding.
+  The evaluator also stops before the exclusions when a part of the definition is not recorded, and "Compliant" is the result of
+  each determined classification. Three known gaps give wrong answers now: any supplied loan-to-value limit is accepted (Appendix A
+  is not pinned), the agricultural fact joins three conditions of the text, and no fact shows whether the value came from an
+  appraisal or a permitted evaluation. The other findings are about wording: the catalog drops words of the definition, sends a fact
+  of the institution to the customer, and the record does not show the source of the limit.
+owner_questions:
+  - question: What is the result when the case records a reclassification and a failed condition of paragraph (6) (HVCRE-F01)?
+    default: Non-Compliant, classification HVCRE, status Determined. The message names the failed condition. The issue file records the question for counsel.
+    effect: With the answer "Potential Issue" the steps spec `reclass-conditions` and evaluator `reclass-conditions` map `not_satisfied` to Potential Issue and Review Required. No step is removed.
+  - question: Which compliance result does each classification of a definition get (HVCRE-F03)?
+    default: >-
+      Not Applicable when HVCRE-EFFECTIVE or HVCRE-DEFINITION is `does_not_apply`. A determined HVCRE, and a Non-HVCRE by exclusion
+      or by reclassification, stay Compliant, and the specification states that Compliant means "the classification is determined
+      and no recorded fact contradicts the text". The issue file records the question.
+    effect: With another mapping the steps spec `scope-and-result` and evaluator `precedence-and-result` follow it. The parent plan repairs the shared test in each case.
+  - question: Does the regime pin Appendix A to part 628 and take the loan-to-value limit from its table (deferred issue "HVCRE-EXCL-CAPITAL Appendix A limit")?
+    default: Yes. The pack pins the appendix, the case records the loan category, and the evaluator takes the limit from the pinned table. This changes the "Out of scope" line.
+    effect: With the answer "no" the source of the appendix is removed, and the steps spec `capital-exclusion` and evaluator `appendix-a-limit` keep the supplied limit and do only HVCRE-F07.
+  - question: Does the regime split the agricultural fact into three supplied facts and pin 12 CFR 619.9025 (deferred issue "HVCRE-EXCL-AGRICULTURAL sections that are not pinned")?
+    default: Yes. The three facts are the land (agricultural land or aquatic real estate), the agricultural or aquatic needs, and the bona fide farmer status under 12 CFR 613.3000.
+    effect: With the answer "no" the sources 12 CFR 619.9025 and 613.3000 are removed, and the step evaluator `agricultural-facts` is removed. The catalog step still routes the one fact to `refer` (HVCRE-F05).
+  - question: Does the regime add supplied facts for the basis of the value and the 12 CFR 614.4260(c) permission (deferred issue "HVCRE-EXCL-CAPITAL appraisal and evaluation rules")?
+    default: Yes. A fact that is not recorded gives `unable_to_determine` for HVCRE-EXCL-CAPITAL.
+    effect: With the answer "no" the source 12 CFR 614.4260 is removed, the issue stays deferred, and the step evaluator `value-basis` does only HVCRE-F11 and HVCRE-F12.
+  - question: What do "farm property construction and land development" ("and" read as "or") and "any loan made prior to January 1, 2025" mean for a renewed or refinanced loan (HVCRE-F13)?
+    default: Not in this plan. The present readings stay ("or"; `loan_date` is the date the loan was made). The step spec `issues` records both readings for counsel.
+    effect: With another answer a later plan changes HVCRE-EXCL-AGRICULTURAL or HVCRE-EFFECTIVE. No step of this plan changes.
+  - question: Do the pack value files that hold regulatory numbers keep the type `institution_policy` (HVCRE-F15)?
+    default: Not in this plan. The type stays, because other packs use the same type. The step spec `issues` records the question. The messages step builds the percent text from the pack value.
+    effect: With the answer "change it" the parent plan changes the type for all packs. No step of this plan changes.
+sources:
+  - id: ecfr-12-cfr-628-appendix-a
+    citation: Appendix A to 12 CFR part 628
+    kind: ecfr_appendix
+    title: 12
+    part: 628
+    appendix: Appendix A to Part 628
+    reason: the loan-to-value limit of each loan category for HVCRE-EXCL-CAPITAL (deferred issue "Appendix A limit", HVCRE-F07)
+  - id: ecfr-12-cfr-619-9025
+    citation: 12 CFR 619.9025
+    kind: ecfr_section
+    title: 12
+    part: 619
+    section: "619.9025"
+    reason: the definition of agricultural land for HVCRE-EXCL-AGRICULTURAL (deferred issue "sections that are not pinned")
+  - id: ecfr-12-cfr-613-3000
+    citation: 12 CFR 613.3000
+    kind: ecfr_section
+    title: 12
+    part: 613
+    section: "613.3000"
+    reason: bona fide farmers for HVCRE-EXCL-AGRICULTURAL (deferred issue "sections that are not pinned"); the `elig` pack already pins the same section
+  - id: ecfr-12-cfr-614-4260
+    citation: 12 CFR 614.4260
+    kind: ecfr_section
+    title: 12
+    part: 614
+    section: "614.4260"
+    reason: evaluations in lieu of appraisals, paragraph (c), for HVCRE-EXCL-CAPITAL (deferred issue "appraisal and evaluation rules"); the `cev` pack already pins the same section
+not_planned:
+  - finding: HVCRE-F03
+    reason: >-
+      Shared part only (the steps do the rest): `tests/test_agent_runner.py:385` expects `("Non-HVCRE", "Compliant")` for the
+      sample loan; the parent plan changes it to the result of the new mapping (Not Applicable with the default).
+  - finding: HVCRE-F05
+    reason: >-
+      Shared part only (the catalog step does the rest): `tests/test_loan_officer_sheet.py:210` holds the old customer sentence of
+      `property.agricultural_land_bona_fide_farmer` as golden text; the parent plan replaces it with the new fields and `route: refer`.
+  - finding: HVCRE-F14
+    reason: >-
+      Shared part only (the step evaluator `test-gaps` does the rest): `sample_loan.json` has `loan_date` 2024-05-01, so the sample
+      run stops at HVCRE-EFFECTIVE, and `hvcre_case` has no agricultural fact; a second sample case after 2025-01-01 is an owner decision of the parent plan.
+  - finding: HVCRE-F15
+    reason: >-
+      Shared part only (the messages step does the rest): the type `institution_policy` of the pack value files is a convention of
+      all packs; the parent plan decides the type name for all regimes.
+steps:
+  - kind: spec
+    slug: issues
+    title: The issue file records the open questions, the readings and the three gaps that the plan closes
+    findings: [HVCRE-F01, HVCRE-F02, HVCRE-F03, HVCRE-F13, HVCRE-F15]
+    issues: ["HVCRE-EXCL-AGRICULTURAL sections that are not pinned", "HVCRE-EXCL-CAPITAL appraisal and evaluation rules", "HVCRE-EXCL-CAPITAL Appendix A limit"]
+    change:
+      - Add one issue entry for each of the findings. Change `specs/regimes/issues/hvcre.md` only; the next steps change the specification.
+      - For HVCRE-F01 and HVCRE-F03 record the owner question and the default of this plan. For HVCRE-F13 record the two readings for counsel. For HVCRE-F15 record the type question for the parent plan.
+      - >-
+        Set the three deferred issues to `Status: open` and add the fix of the part "Known issues review" of the report to each entry.
+      - Add a deferred entry for the comparison of the bona fide farmer fact with the `elig` result. The auditor (`compliance_mcp/auditor/`) is outside this plan.
+    done_when:
+      - The issue file has an entry for each of the five findings, and the three deferred issues have the status open.
+  - kind: spec
+    slug: reclass-conditions
+    title: A recorded reclassification with a failed condition of paragraph (6) is a finding
+    findings: [HVCRE-F01]
+    change:
+      - Add the requirement HVCRE-RECLASS-CONDITIONS (mark V, cite paragraph (6), the quote of HVCRE-RECLASSIFIED) with the outcomes `satisfied`, `not_satisfied` and `unable_to_determine`. It is decided only when the case records a reclassification.
+      - "`not_satisfied` gives the classification HVCRE and the result of the owner question (default: Non-Compliant, status Determined). The outcome names the condition that failed."
+      - Keep HVCRE-RECLASSIFIED for the classification, and change its line at `specs/regimes/hvcre.md:49` to refer to the new requirement.
+    done_when:
+      - The specification states the outcome for each of the four cases (true, true), (true, false), (false, true), (false, false) of the two conditions.
+  - kind: spec
+    slug: scope-and-result
+    title: The exclusions decide an unknown definition, and each classification has a stated compliance result
+    findings: [HVCRE-F02, HVCRE-F03, HVCRE-F17]
+    change:
+      - In "Scope", state that the exclusions are decided when HVCRE-DEFINITION is `applies` or `unable_to_determine`. An exclusion that applies gives Non-HVCRE. Without one, an unknown definition stays Unable To Determine.
+      - In "Scope", state the mapping of each classification to the compliance result, as the owner question of HVCRE-F03 gives it, with one sentence that says what the result means for a definition.
+      - State that a fact with the value `null` is a fact that is not recorded, for numbers as for booleans (HVCRE-F17).
+    done_when:
+      - Each classification in "Scope" has one compliance result, and the path with a reclassification that is not decided agrees with the path without one.
+  - kind: spec
+    slug: capital-exclusion
+    title: HVCRE-EXCL-CAPITAL takes its limit from Appendix A and tests the basis of the value
+    findings: [HVCRE-F07]
+    issues: ["HVCRE-EXCL-CAPITAL Appendix A limit", "HVCRE-EXCL-CAPITAL appraisal and evaluation rules"]
+    change:
+      - Add an authority with a quote of the pinned Appendix A to HVCRE-EXCL-CAPITAL. The case records the loan category, and the limit comes from the table, with the limit of the final phase for a loan that funds more than one phase.
+      - Add the supplied facts for the basis of the value (appraisal or evaluation) and for the permission of 12 CFR 614.4260(c), with `unable_to_determine` when they are not recorded.
+      - The record carries the loan category, the limit that the evaluator used and its source (HVCRE-F07). Remove the line about the supplied limit from "Out of scope".
+    done_when:
+      - HVCRE-EXCL-CAPITAL states the outcome for a missing loan category, a ratio above the table limit, and a missing value basis.
+  - kind: spec
+    slug: facts-and-quotes
+    title: A section "Facts of the case" defines each field in the words of the text
+    findings: [HVCRE-F09, HVCRE-F10, HVCRE-F16]
+    issues: ["HVCRE-EXCL-AGRICULTURAL sections that are not pinned"]
+    change:
+      - Add the section "Facts of the case" with one line for each field of `input.schema.json` and each new field, in the words of the text, and name the field in each requirement (HVCRE-F09).
+      - Split `property.agricultural_land_bona_fide_farmer` into three supplied facts (land, needs, bona fide farmer under 12 CFR 613.3000), each with the quote of its pinned source.
+      - Extend the quote of paragraph (5) to the end of the sentence, and add the condition "in connection with the extension of the credit facility" to the bullet at `specs/regimes/hvcre.md:141` (HVCRE-F10).
+      - State that `facts_used` lists each recorded fact that a rule read (HVCRE-F16).
+    done_when:
+      - Each field of the input schema has one line in "Facts of the case", and the units of `ltv_ratio` and `ltv_limit` are stated (percent).
+  - kind: evaluator
+    slug: reclass-conditions
+    title: A failed condition of a recorded reclassification gives the result of the specification and a finding
+    findings: [HVCRE-F01]
+    change:
+      - Add the rule HVCRE-RECLASS-CONDITIONS in `_reclassification` and the final mapping of `compliance_mcp/hvcre/rules.py`. Its result names the condition that failed.
+      - Change the test at `tests/test_hvcre_evaluator.py:77-82` to assert the compliance result, and add a test for each of the four cases of the two conditions (probe P1 of the finding).
+    done_when:
+      - The probe P1 of HVCRE-F01 gives the classification HVCRE, a finding outcome and the result of the specification.
+  - kind: evaluator
+    slug: precedence-and-result
+    title: An exclusion that applies decides an unknown definition, and each classification gets its stated result
+    findings: [HVCRE-F02, HVCRE-F03]
+    change:
+      - Change `compliance_mcp/hvcre/rules.py:270-284` so that the exclusions run when the definition is `unable_to_determine`, and map each classification to the result of the specification.
+      - Add the tests "definition not recorded, small loan" and "definition not recorded, agricultural exclusion" (probes P2 and P2b), and change the expected result at `tests/test_hvcre_evaluator.py:46`.
+    keep:
+      - "`tests/test_agent_runner.py`. The parent plan changes its expected result for `hvcre`."
+  - kind: evaluator
+    slug: appendix-a-limit
+    title: HVCRE-EXCL-CAPITAL takes the limit from the pinned Appendix A table and the record shows it
+    findings: [HVCRE-F07]
+    issues: ["HVCRE-EXCL-CAPITAL Appendix A limit"]
+    change:
+      - Add the loan category to `capital` in `pack/input.schema.json`, put the six limits of the pinned table in the pack, and take the limit in `rules.py` from the table.
+      - Write the loan category, the limit used and its source to `hvcre_evaluation` and `pack/decision-record.schema.json`.
+      - Add tests for each category, for a missing category, for the limit of the final phase, and for the probe P3 of the "Known issues review" (limit 100, source "x").
+    done_when:
+      - The probe P3 no longer gives `applies`.
+  - kind: evaluator
+    slug: value-basis
+    title: The capital exclusion tests the basis of the value, rejects a zero value and names the missing field
+    findings: [HVCRE-F11, HVCRE-F12]
+    issues: ["HVCRE-EXCL-CAPITAL appraisal and evaluation rules"]
+    change:
+      - Add the facts for the basis of the value and the 614.4260(c) permission to `capital` in the schema and to HVCRE-EXCL-CAPITAL in `rules.py`.
+      - Test `as_completed_value_not_available` with `is None`, and report the one missing field of `ltv_ratio` and `ltv_limit` (`rules.py:148-164`). The catalog patterns `capital.ltv_ratio**` and `capital.as_completed_value**` still match.
+      - Set `exclusiveMinimum` 0 for `as_completed_value`, `as_is_value` and `ltv_limit`. Add one test for each change.
+  - kind: evaluator
+    slug: agricultural-facts
+    title: The agricultural exclusion reads three supplied facts in place of one
+    issues: ["HVCRE-EXCL-AGRICULTURAL sections that are not pinned"]
+    findings: [HVCRE-F05]
+    change:
+      - Replace `property.agricultural_land_bona_fide_farmer` with the three facts of the specification in the schema and in HVCRE-EXCL-AGRICULTURAL of `rules.py`. Each one that is not recorded gives `unable_to_determine`.
+      - >-
+        Add a catalog field entry with `route: refer` for each new fact, and change the tests of the agricultural exclusion.
+    keep:
+      - "`tests/test_loan_officer_sheet.py`. The parent plan changes its golden text."
+  - kind: evaluator
+    slug: record-and-schema
+    title: The schema defines each fact, accepts an unknown number, and the record lists the facts that decided it
+    findings: [HVCRE-F09, HVCRE-F16, HVCRE-F17]
+    change:
+      - Add a `description` from "Facts of the case" to each property of `pack/input.schema.json`, and state the unit (percent) of `ltv_ratio` and `ltv_limit`.
+      - Allow `null` for each number fact, with the outcome of a fact that is not recorded (probe P9 of HVCRE-F17).
+      - Write each recorded fact that a rule read to `facts_used` (`rules.py:255-256`), and add a test for a case that an exclusion decides.
+  - kind: evaluator
+    slug: test-gaps
+    title: The tests cover each case that the audit names as not exercised
+    findings: [HVCRE-F14]
+    change:
+      - Add the cases of HVCRE-F14 to `tests/test_hvcre_evaluator.py`. Assert the compliance result, not only the classification, for Review Required and Unable To Determine cases.
+      - Add tests for the capital rule with `contributions`, `contributed_before_advances` or `contractually_retained_until_reclassified` missing, and for a failed test together with a missing fact (failure wins).
+      - Add the residential case with the property type not recorded and the dwelling under 50 percent, and assert the reason of each `does_not_apply`.
+    keep:
+      - "`sample_loan.json`. A second sample case is an owner decision of the parent plan."
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case
+    findings: [HVCRE-F01, HVCRE-F07, HVCRE-F15]
+    change:
+      - Each `unable_to_determine` message names the missing fact, and each `does_not_apply` message names the condition that failed (part "Narrative facts" of the report, item 1).
+      - HVCRE-EXCL-RESIDENTIAL and HVCRE-EXCL-SMALL-LOAN give a different message for `applies` and for `does_not_apply`. The capital message names the value basis (as completed or as is) and the limit and its source.
+      - Build the percent text ("15%") from the pack value `minimum_capital_fraction`, not from a fixed string (HVCRE-F15).
+  - kind: catalog
+    slug: catalog
+    title: The catalog uses the words of the text and routes each fact of the institution to a referral
+    findings: [HVCRE-F04, HVCRE-F05, HVCRE-F06, HVCRE-F07, HVCRE-F08, HVCRE-F09]
+    change:
+      - Use the words of paragraph (1) at catalog lines 23, 84-85 and 94-95 (HVCRE-F04), and the conditions of the text at lines 15, 47, 55 and 63 (HVCRE-F06). Line 72 says "the amount for which the loan was originated" (HVCRE-F09).
+      - Make each `who` agree with its `why` (HVCRE-F05). Add a field entry for `property.cash_flow_sufficient_for_permanent` that covers HVCRE-RECLASSIFIED, HVCRE-RECLASS-CONDITIONS and the two "existing" exclusions, and a label for each property fact (HVCRE-F08).
+      - Add a rule entry for HVCRE-RECLASS-CONDITIONS and a field entry for each new fact of this plan.
+      - Rewrite the `scope_note` of `compliance_mcp/hvcre/regime.yaml`. It names the facts that the case supplies and the evaluator does not check (HVCRE-F07). Keep the examiner paragraph of HVCRE-EXCL-CAPITAL within `examiner_limit`.
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [HVCRE-F01, HVCRE-F03, HVCRE-F07]
+    change:
+      - The body names the rule HVCRE-RECLASS-CONDITIONS, says what the compliance result means for a definition, and says that the record shows the loan category and the limit used.
+      - Keep the bullet "Say which facts the case supplied and the evaluator did not check" (`prompts/hvcre.md:35`) only if the record now carries those facts; else remove it.

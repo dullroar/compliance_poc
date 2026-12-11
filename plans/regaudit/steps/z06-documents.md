@@ -1,0 +1,57 @@
+---
+id: z06-documents
+status: pending
+depends_on: [z05-release-versions]
+touches:
+  - README.md
+  - docs/*
+  - memory/*
+  - specs/README.md
+lane: none
+gate: test -s docs/audit-2026-12.md && test -s docs/design/point-to-the-regulation.md && grep -q 'point to the regulation' docs/regimes.md && python3 scripts/build_indexes.py --check && python3 scripts/check_context.py
+requirements: [R11]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# The documents say what the audit found, what changed and what is open
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit/goal.md`, `plan.md` and `spec.md`.
+- `plans/regaudit/reference/formats.md`, `why-so-long.md`, `owner-decisions.md` and `open-questions.md`.
+- `plans/regaudit/records/measure-opening.json`, and run `python3 plans/regaudit/tools/measure.py report --no-requests` for the numbers of today.
+- `docs/README.md`, `docs/regimes.md`, `docs/suite.md`, `docs/kickoff.md`, `docs/design/README.md`.
+
+## Change
+
+- `docs/audit-2026-12.md` (new, with a `gist`): for an examiner. What was audited and how (nineteen audits against the pinned text, by a model, read-only, with probes; not a legal review). One table: regime, findings by severity, what the regime plan changed, what stays open. Take the counts from `plans/regaudit/reference/regimes/*.yaml` and the open items from the issue files. Link each audit record in `plans/archive/regaudit/reference/audits/` (the plan folder moves there after the run; write the links for that place and say so under "Record" if the link check needs the present place).
+- `docs/design/point-to-the-regulation.md` (new, one premise): a result points to the regulation and does not explain it; code writes the finding lines and the sheet; a model writes one short narrative; why (the measurement of `why-so-long.md`, in five sentences). Add it to `docs/design/README.md`.
+- `docs/regimes.md`: add a part "The forms of a result" with the rules and the limits of F1 to F6, so that the document stands when the plan folder is archived. Correct `docs/suite.md` (titles, counts, the loan origination IDs that `shared-work.md` names) and `docs/kickoff.md` where a sentence is no longer true.
+- `README.md`: the report example, the sentences on the examiner paragraphs and the sheet, the receipt presumption (TRID-F01), the page limits, Claude-only testing. Add each new document to `docs/README.md` by hand.
+- `memory/`: correct `narrate-only-and-grounding-guards.md` and `model-floor.md` where they describe `templates: model`. Add one memory file for what cost time in this plan, if a thing did. Run `python3 scripts/build_indexes.py`.
+
+## Do not change
+
+- A specification, code and tests.
+- A file outside `touches`. The gate command. A file in `plans/regaudit/acceptance/`, `reference/` or `tools/`.
+
+## Done when
+
+- A reader of `docs/audit-2026-12.md` knows, for each regime, what the audit found and what is still open.
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)
