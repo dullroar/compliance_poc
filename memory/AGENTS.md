@@ -20,17 +20,23 @@ Open only the files whose routing lines match your task.
 * [claude-only-testing.md](./claude-only-testing.md)
   Read me when: you plan or run a live model check, choose a narrator model for a test or a demonstration, or write a plan step that calls a model.
 * [local-model-sizing-and-selection.md](./local-model-sizing-and-selection.md)
-  Read when: choosing or comparing local models, judging pipeline latency, or interpreting model benchmark results.
+  Read when: local models come back into testing and you choose or compare them, judge pipeline latency, or interpret the results in benchmarks/RESULTS.md.
 * [model-floor.md](./model-floor.md)
   Read when: deciding which Claude model or setting a role needs, or before changing agents.yaml models or templates, or when the model floor report may be out of date.
 * [narrate-only-and-grounding-guards.md](./narrate-only-and-grounding-guards.md)
   Read when: a narrative contradicts the decision record, evidence appears fabricated, or the grounding and fact-check guards are changed.
+* [narrative-and-request-size.md](./narrative-and-request-size.md)
+  Read me when: a narrative, a report or a model request is too long, a request guard rejects a request for its size, or you want to raise a byte bound.
 * [ollama-service-and-context-limits.md](./ollama-service-and-context-limits.md)
-  Read when: Ollama output is truncated or plausible-but-wrong, a long run is interrupted, the Ollama service settings need changing, or fit and speed of a loaded model are in question.
-* [reg-b-marital-status-correction.md](./reg-b-marital-status-correction.md)
-  Read when: an agent flags missing marital status or other demographic data under HMDA or ECOA.
+  Read when: local models come back into testing and Ollama output is truncated or plausible-but-wrong, a long run is interrupted, or the Ollama service settings need changing.
+* [owner-standing-decisions.md](./owner-standing-decisions.md)
+  Read me when: a plan, a step or an open question needs a decision of the owner and the owner is not at hand, or you must choose between a wider product and a clearer specification.
+* [plan-run-lessons.md](./plan-run-lessons.md)
+  Read me when: you write, launch, watch or repair a plan that ralph-looper runs in this repository, or a gate fails for a reason that is not the work of the step.
+* [regulation-audit-lessons.md](./regulation-audit-lessons.md)
+  Read me when: you audit a regime against its regulation, review an audit report, act on an audit finding, or want to know which defects the checkers do not find.
 * [regulation-source-access.md](./regulation-source-access.md)
-  Read when: fetching or rebuilding from eCFR, FFIEC, FEMA or FCA sources, or a source returns 403/404/406.
+  Read when: fetching or rebuilding from eCFR, FFIEC, FEMA, FCA, govinfo or Federal Register sources, pinning a new regulation text, or a source returns 403/404/406/429/503.
 * [sdk-migration-quirks.md](./sdk-migration-quirks.md)
   Read when: upgrading or testing against the mcp 2.x or a2a-sdk 1.x libraries, or an A2A task fails with an enqueue-order error.
 * [thinking-tokens-and-benchmark-gotchas.md](./thinking-tokens-and-benchmark-gotchas.md)
