@@ -8,20 +8,29 @@ summary: >-
   Four wrong answers were found: a notice that is not due yet gives Non-Compliant, an unrecorded community property fact is read as "no",
   and on an incomplete application the timing rule and the content rule test different notices, so a notice that does not conform can pass
   and a later closing letter can fail. The gaps are the start date of an adverse action on an application that never became complete, the
-  content of the disclosure of the right to reasons, joint intent for a spouse signature, the capacity proviso of the age rule, and the small
-  business rules of 1002.9(a)(3)(i), which apply to most agricultural credit. The other findings are about wording: messages that cite
-  paragraphs that are not authorities, a 90-day notice limit worded as a response period of the applicant, catalog sentences that are wrong
-  for some outcomes, and a scope note that does not say that most duties of part 1002 are not tested.
+  content of the disclosure of the right to reasons, joint intent for a spouse signature, the capacity proviso of the age rule, an approved
+  application that the creditor can treat as withdrawn (1002.9(e)), and the small business rules of 1002.9(a)(3)(i), which apply to most
+  agricultural credit. The other findings are about wording: messages that cite paragraphs that are not authorities, a 90-day notice limit
+  worded as a response period of the applicant, catalog sentences that are wrong for some outcomes, and a scope note that does not say that
+  most duties of part 1002 are not tested.
 owner_questions:
   - question: >-
       On an application that never became complete, when does the 30-day period start for an action notice: on receipt of the application
       (1002.9(c)(1)) or on the date of the adverse action (1002.9(a)(1)(ii)) (ECOA-F03, ECOA-F05, issue "ECOA oral request for information")?
     default: >-
-      Counsel decides. Until then a notice that is in time by one reading and late by the other gives `review_required`, and the message
-      names both last days. A notice in time by both readings is `satisfied`; late by both is `not_satisfied`.
+      Both periods apply, and no case gives `review_required`. When the application is incomplete on matters that the applicant can complete,
+      a conforming action notice or notice of incompleteness is due within 30 days after receipt (1002.9(c)(1)), and an oral request does not
+      extend this period; an action notice is also due within 30 days after the adverse action (1002.9(a)(1)(ii)). The new fact
+      `incomplete_matters_applicant_can_complete` selects the receipt period; not recorded gives `unable_to_determine` when the notice is in
+      time by one period only.
+    basis:
+      - "https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1002&section=1002.9 - pinned text, 1002.9(c)(1), 'Within 30 days after receiving an application that is incomplete regarding matters that an applicant can complete, the creditor shall notify the applicant either'; 1002.9(a)(1)(ii), '30 days after taking adverse action on an incomplete application, unless notice is provided in accordance with paragraph (c)'."
+      - "https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=1002&appendix=Supplement%20I%20to%20Part%201002 - official interpretation, comment 9(c)(3)-1, after an oral request with no answer 'a creditor must send a written notice to the applicant within the 30-day period' of 1002.9(c)(1) and (2)."
+      - "https://files.consumerfinance.gov/f/documents/cfpb_ecoa-narrative-and-procedures_2026-07.pdf - CFPB, ECOA examination procedures, July 2026 (PDF, not pinned), item 40b, the action notice is due 'unless written notice of incompleteness is provided within 30 days of receipt of the incomplete application'; item 46 tests one of the two notices within 30 days after receipt."
+    confidence: high
     effect: >-
-      With either answer, the start-date bullet of the steps spec `incomplete-application`, evaluator `incomplete-application` and evaluator
-      `start-date-and-fields` uses that one start date, and the `review_required` case is removed.
+      Counsel must confirm that an application that is incomplete only on matters that the applicant cannot complete has the period of
+      1002.9(a)(1)(ii) alone.
   - question: >-
       Does the evaluator apply the small business rules of 1002.9(a)(3)(i)(A) to (C) to business credit with revenue of $1 million or less,
       which includes agricultural credit (1002.2(g)) (issue "ECOA-NOTICE-CONTENT small business exceptions")?
@@ -34,15 +43,58 @@ owner_questions:
   - question: >-
       Is an application closed as incomplete adverse action (owner decision of 2026-12-10, ECOA-F16)?
     default: >-
-      Keep the owner decision. The specification says that it is the reading of the institution and that counsel must confirm it, and the
-      message no longer says that 1002.2(c) defines it.
+      Yes. The owner decision of 2026-12-10 is confirmed. A closed incomplete application is treated as adverse action, and a notice of
+      incompleteness that conforms to 1002.9(c)(2) and is in time ends the duty to notify when the applicant does not respond. The
+      specification states this reading with its basis, and the message does not say that 1002.2(c) defines it.
+    basis:
+      - "https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1002&section=1002.9 - pinned text, 1002.9(a)(1)(ii) names the case and the exception, '30 days after taking adverse action on an incomplete application, unless notice is provided in accordance with paragraph (c)'."
+      - "https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=1002&appendix=Supplement%20I%20to%20Part%201002 - official interpretation, comment 9(a)(1)-3, 'the creditor may deny the application giving as the reason for denial that the application is incomplete', or give a notice of incompleteness."
+      - "https://files.consumerfinance.gov/f/documents/cfpb_ecoa-narrative-and-procedures_2026-07.pdf - CFPB, ECOA examination procedures, July 2026 (PDF, not pinned), the creditor 'may not have to notify an applicant of adverse action if the application was incomplete and the creditor sent the applicant a notice of incompleteness'."
+      - "https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=1003&appendix=Supplement%20I%20to%20Part%201003 - Regulation C, comment 4(a)(8)(i)-6, gives the closing its own report name and, after a notice of adverse action, 'may report the action taken as either file closed for incompleteness or application denied'."
+    confidence: medium
     effect: >-
-      With the answer "no", a new plan changes ECOA-ADVERSE-ACTION and ECOA-NOTICE-CONTENT. The steps of this plan do not change.
-not_planned:
-  - finding: ECOA-F18
+      Counsel must confirm the name only. With the other reading, ECOA-ADVERSE-ACTION gives `does_not_apply` for a closing after a conforming
+      notice of incompleteness, and no notice outcome changes.
+  - question: >-
+      Does the evaluator apply 12 CFR 1002.9(e), an approved application that the creditor can treat as withdrawn (issue "ECOA-NOTICE-TIMING
+      withdrawal of an approved application")?
+    default: >-
+      Yes. ECOA-NOTICE-TIMING gets the facts `status_inquiry.contemplated` and `status_inquiry.applicant_inquired`. An approval with no notice
+      in time gives `does_not_apply` when the parties contemplated an inquiry and the applicant did not inquire within 30 days after applying.
+      A fact that is not recorded gives `unable_to_determine`.
+    basis:
+      - "https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1002&section=1002.9 - pinned text, 1002.9(e), 'the creditor may treat the application as withdrawn and need not comply with paragraph (a)(1) of this section'."
+      - "https://files.consumerfinance.gov/f/documents/cfpb_ecoa-narrative-and-procedures_2026-07.pdf - CFPB, ECOA examination procedures, July 2026 (PDF, not pinned), item 40a, 'unless the parties contemplated that the applicant would inquire about the status, the application was approved, and the applicant failed to inquire within 30 days'."
+    confidence: high
+    effect: >-
+      Counsel must confirm that the date of applying in 1002.9(e) is the date of receipt of the application.
+  - question: >-
+      Which reading of 12 CFR 1002.5(d)(1) do ECOA and VMI share for individual unsecured credit in a community property state (VMI-F18,
+      applied issue "ECOA-MARITAL-INQUIRY terms in a community property state")?
+    default: >-
+      The inquiry is permitted, and each permitted inquiry uses only the terms married, unmarried and separated. ECOA-MARITAL-INQUIRY keeps
+      its outcomes and gets the quote of 1002.2(u), which defines marital status with these three terms for the whole part. The text of
+      1002.5(d)(1) states the three terms only for other credit, so this is the more restrictive reading.
+    basis:
+      - "https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1002&section=1002.2 - pinned text, 1002.2(u), 'Marital status means the state of being unmarried, married, or separated, as defined by applicable state law.'"
+      - "https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=1002&appendix=Supplement%20I%20to%20Part%201002 - official interpretation, comment 5(d)(1)-1 is the only comment on the paragraph and is about indirect disclosure, 'does not bar a creditor from seeking such information'; it does not widen the terms."
+      - "https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=1002&appendix=Appendix%20B%20to%20Part%201002 - Appendix B, paragraph 2, on each changed model form, also the form for community property States, 'the limitation concerning marital status inquiries must be included in the appropriate places'."
+      - "https://files.consumerfinance.gov/f/documents/cfpb_ecoa-narrative-and-procedures_2026-07.pdf - CFPB, ECOA examination procedures, July 2026 (PDF, not pinned), items 11 and 12 test the three terms only 'In the case of applications for other than individual unsecured credit'; so the examiner text does not state this reading."
+    confidence: medium
+    effect: >-
+      Counsel must confirm that the three terms bind a permitted inquiry for individual unsecured credit. With the other reading,
+      ECOA-MARITAL-INQUIRY does not test the terms in that one case, as VMI does today.
+sources:
+  - id: ecfr-12-cfr-1002-supplement-i
+    citation: Supplement I to 12 CFR part 1002
+    kind: ecfr_appendix
+    title: 12
+    part: 1002
+    appendix: Supplement I to Part 1002
     reason: >-
-      One note only (the other notes are in steps): the thresholds source `pack-ecoa-thresholds` has the type `institution_policy` for
-      regulatory numbers, which is the convention of the packs of ten regimes, so the parent plan decides the type for all packs.
+      official interpretation of 1002.9 - comment 9-2 (express withdrawal), comment 9(a)(1)-3 (denial for incompleteness) and comment
+      9(c)(3)-1 (oral request and the 30-day period) (ECOA-F03, ECOA-F05, ECOA-F13, ECOA-F16)
+not_planned:
   - finding: ECOA-F18
     reason: >-
       One note only: the tests and the sample `ecoa_case` use dates of 2024, and the quoted paragraphs are the same in the 2024 text and
@@ -50,7 +102,7 @@ not_planned:
 steps:
   - kind: spec
     slug: issues
-    title: Record the new open questions and the answers of the audit in the issue file
+    title: Record the decided questions and the answers of the audit in the issue file
     findings: [ECOA-F01, ECOA-F02, ECOA-F03, ECOA-F05, ECOA-F06, ECOA-F07, ECOA-F08, ECOA-F16, ECOA-F18]
     issues:
       - ECOA-NOTICE-CONTENT small business exceptions
@@ -59,38 +111,53 @@ steps:
       - ECOA-SPOUSE-SIGNATURE additional party
       - ECOA oral request for information
       - ECOA-NOTICE-TIMING counteroffer notice not sent
+      - ECOA-NOTICE-TIMING withdrawal of an approved application
     change:
-      - Add one issue entry with the status `open` for each of ECOA-F01, ECOA-F02, ECOA-F03, ECOA-F05, ECOA-F06, ECOA-F07 and ECOA-F08. Change `specs/regimes/issues/ecoa.md` only; the next steps change the specification.
-      - Set the six deferred entries of this step to `open`, with the reason of the audit. In "ECOA oral request for information", record the question for counsel of ECOA-F03 and ECOA-F05 on the start date of the 30 days.
-      - Record the answer of the audit (class 2) in the entries on trade credit and factoring, withdrawal of an approved application, the statement of reasons on request and account action exclusions. They stay `deferred`.
-      - In "ECOA-ADVERSE-ACTION incomplete application", add that counsel must confirm the owner decision (ECOA-F16). Add an entry for the question of ECOA-F18 whether 1002.9(f) applies to a notice of incompleteness.
+      - Add one issue entry with the status `open` for each of ECOA-F01, ECOA-F02, ECOA-F03, ECOA-F05, ECOA-F06, ECOA-F07 and ECOA-F08. Change `specs/regimes/issues/ecoa.md` only; the next steps change the specification. Set the seven deferred entries of this step to `open`, with the reason of the audit.
+      - For questions 1, 3, 4 and 5 of `plans/{plan}/plan.md`, write the question, the decision, each basis with its URL, and "decided by the plan author for the owner on 2026-12-11; counsel must confirm". Name the CFPB document; do not quote it (not pinned).
+      - Put question 1 in "ECOA oral request for information", question 3 in "ECOA-ADVERSE-ACTION incomplete application" (it confirms the owner decision of 2026-12-10), question 4 in the withdrawal entry, and question 5 in "ECOA-MARITAL-INQUIRY terms in a community property state".
+      - Record the answer of the audit (class 2) in the entries on trade credit and factoring, the statement of reasons on request and account action exclusions. They stay `deferred`. Add an entry for the question of ECOA-F18 whether 1002.9(f) applies to a notice of incompleteness.
       - In the entry for ECOA-F06, record that oral reasons and their written confirmation (third sentence of 1002.9(a)(2)(ii)) stay with "ECOA statement of reasons on request".
     done_when:
-      - The issue file has an entry for each finding of this step, and each class 2 and class 3 entry of the audit has its new status and answer.
+      - The issue file has an entry for each finding of this step, each decided question has its decision, basis and the sentence on counsel, and each class 2 and class 3 entry of the audit has its new status and answer.
   - kind: spec
     slug: notice-not-due
-    title: A notice that is not sent is a failure only after its period ends
+    title: A notice that is not sent is a failure only after its period ends, and not when 1002.9(e) applies
     findings: [ECOA-F01, ECOA-F10]
+    issues: [ECOA-NOTICE-TIMING withdrawal of an approved application]
     change:
-      - Raise `revision` to 4.
-      - ECOA-NOTICE-CONTENT gives `not_satisfied` for "no notice sent" only when the review date is after the last day of ECOA-NOTICE-TIMING, or of ECOA-NOTICE-TIMING-COUNTEROFFER for a counteroffer that is not accepted. An open period or no review date gives `unable_to_determine`.
+      - Raise `revision` to 4. ECOA-NOTICE-CONTENT gives `not_satisfied` for "no notice sent" only when the review date is after the last day of ECOA-NOTICE-TIMING, or of ECOA-NOTICE-TIMING-COUNTEROFFER for a counteroffer that is not accepted. An open period or no review date gives `unable_to_determine`.
       - Apply the same condition to a `closed_incomplete` case with neither notice sent.
       - In ECOA-ADVERSE-ACTION and ECOA-NOTICE-TIMING-COUNTEROFFER, state that the 90 days of 1002.9(a)(1)(iv) are the last day of the notice of the creditor, not a response period of the applicant (ECOA-F10).
+      - ECOA-NOTICE-TIMING gets the quote of 1002.9(e). For `approved_as_requested` with no notice in time - `status_inquiry.contemplated` true, `status_inquiry.applicant_inquired` false and 30 days ended after `application_received_date` give `does_not_apply`.
+      - One of the two facts not recorded gives `unable_to_determine` with the missing fact, never `satisfied`. `contemplated` false or `applicant_inquired` true keeps the usual outcome. A notice in time is `satisfied` with no use of these facts.
     done_when:
-      - The specification states the outcome of each probe P1, P1b, P1c and P1d of ECOA-F01.
+      - The specification states the outcome of each probe P1, P1b, P1c and P1d of ECOA-F01, and of an approval with no notice (probe P8) for each value of the two facts of 1002.9(e).
   - kind: spec
     slug: incomplete-application
-    title: Each notice on an incomplete application is tested as a whole, with a stated start date
-    findings: [ECOA-F03, ECOA-F04, ECOA-F05, ECOA-F16]
-    issues: [ECOA oral request for information]
+    title: Each notice on an incomplete application is tested as a whole, and the reading of a closed application has its basis
+    findings: [ECOA-F03, ECOA-F04, ECOA-F16]
     change:
       - For `closed_incomplete`, timing and content are `satisfied` only when one notice is in time and has its content. A notice of incompleteness in time with each item of 1002.9(c)(2) gives `satisfied`, and a later notice is not tested.
-      - Add the fact `incompleteness_notice.applicant_responded`. Not recorded gives `unable_to_determine` only where it changes the outcome (ECOA-F04).
-      - For an action notice with no conforming notice of incompleteness, and for a denial with no completed-application date, state both start dates (receipt, 1002.9(c)(1); decision date, 1002.9(a)(1)(ii)). In time by one reading only gives `review_required`.
-      - Add the quote of 1002.2(f) as an authority of ECOA-NOTICE-TIMING. In `compliance_mcp/ecoa/pack/manifest.yaml`, remove the `end` marker of the 1002.2 excerpt so that the agent text holds 1002.2(e) to (p).
-      - In ECOA-ADVERSE-ACTION, add that treating a closed incomplete application as adverse action is the reading of the institution (owner decision 2026-12-10), and that counsel must confirm it.
+      - Add the fact `incompleteness_notice.applicant_responded`. Recorded true - the notice of incompleteness is not sufficient and an action notice is due (third sentence of 1002.9(c)(2)). Not recorded gives `unable_to_determine` only where it changes the outcome (ECOA-F04).
+      - In ECOA-ADVERSE-ACTION, state the confirmed reading - a closed incomplete application is treated as adverse action (1002.2(c)(1)(i); 1002.9(a)(1)(ii) names "adverse action on an incomplete application"), and a conforming notice of incompleteness in time ends the duty to notify.
+      - Add the quote of comment 9(a)(1)-3 of Supplement I to ECOA-ADVERSE-ACTION, with a cite that starts "Supplement I to 12 CFR part 1002, comment". Say that counsel must confirm the reading. Remove the words "owner decision" from the requirement text.
+      - In `compliance_mcp/ecoa/pack/manifest.yaml`, give the Supplement I source an `excerpt` that holds the comments on section 1002.9 only (start "1. Use of the term adverse action.", end "Furnishing of Credit Information"). In the Scope, name it as a pinned source.
     done_when:
-      - The specification states the outcome of each probe P4, P20, P23 and P24.
+      - The specification states the outcome of each probe P20 and P23, and `check_regime_spec.py ecoa` finds the quote of comment 9(a)(1)-3.
+  - kind: spec
+    slug: incomplete-start-date
+    title: An application that never became complete has two stated last days, and one fact selects the receipt period
+    findings: [ECOA-F03, ECOA-F05]
+    issues: [ECOA oral request for information]
+    change:
+      - Add the fact `incomplete_matters_applicant_can_complete`. For `closed_incomplete`, and for `denied` with no completed-application date, state two last days - receipt plus 30 days when the fact is true (1002.9(c)(1)), and decision date plus 30 days for an action notice (1002.9(a)(1)(ii)).
+      - A conforming notice on or before the receipt last day gives `satisfied`. An action notice after the decision last day gives `not_satisfied`. A notice of incompleteness can meet the receipt last day only.
+      - An action notice between the two last days - fact true gives `not_satisfied`, fact false gives `satisfied`, fact not recorded gives `unable_to_determine` with the missing fact. No case gives `review_required` for the start date. A decision date that is not recorded gives `unable_to_determine`.
+      - State that an oral request for information does not move the receipt last day (1002.9(c)(3)), with the quote of comment 9(c)(3)-1 of Supplement I. No fact is necessary for an oral request.
+      - Add the quote of 1002.2(f) as an authority of ECOA-NOTICE-TIMING. In `compliance_mcp/ecoa/pack/manifest.yaml`, remove the `end` marker of the 1002.2 excerpt so that the agent text holds 1002.2(e) to the end of the section.
+    done_when:
+      - The specification states the outcome of each probe P4 and P24 for the fact true, false and not recorded.
   - kind: spec
     slug: prohibitions
     title: The inquiry, signature and age rules fail only on a recorded fact
@@ -98,6 +165,7 @@ steps:
     issues: [ECOA-SPOUSE-SIGNATURE state law flag, ECOA-SPOUSE-SIGNATURE additional party]
     change:
       - ECOA-MARITAL-INQUIRY gives `not_satisfied` only when `community_property` is recorded false; not recorded gives `unable_to_determine`. Remove the sentence that reads it as "no". Define `asked` as asked in the credit decision process (ECOA-F18).
+      - Keep the test of the three terms for each permitted inquiry, also for individual unsecured credit in a community property state. Add the quote of 1002.2(u) as an authority, and say that this case rests on that definition (question 5).
       - ECOA-SPOUSE-SIGNATURE gets a fact that joint intent is shown other than by a joint financial statement (1002.7(d)(1), second sentence). `joint_applicant` true with that fact not recorded gives `unable_to_determine`. Add the quote of 1002.2(e).
       - ECOA-SPOUSE-SIGNATURE gets facts that the credit is secured and the spouse signed only the instrument of 1002.7(d)(4), and whether the creditor required the spouse as the additional party (1002.7(d)(5)). Each not recorded gives `unable_to_determine`.
       - ECOA-AGE-PUBLIC-ASSISTANCE permits the use "capacity to contract" (proviso of 1002.6(b)(2)(i)). Add the quotes of 1002.2(o) and 1002.2(p)(1), and state that `credit_scoring_non_negative` asserts that the system qualifies.
@@ -122,8 +190,8 @@ steps:
     change:
       - Add a section "Classification and result" - the mapping from the decision type and ECOA-ADVERSE-ACTION to `final_classification`, the rule for `determination_status`, and the mapping to `compliance_result`. A counteroffer with `applies` gets "Adverse Action Notice Required".
       - Give one authority to each cite. Join the two quotes of 1002.5(d)(1). Replace each parent cite with its child paragraph. Add 1002.9(a)(2)(i) to ECOA-REASONS-SPECIFIC, 1002.9(c)(1) to ECOA-NOTICE-CONTENT, and 1002.2(c)(2)(iv) and (v) to ECOA-NOTICE-TIMING.
-      - The `does_not_apply` outcome for a withdrawal has no quote. Record this in the issue file with 1002.9(e); do not make a quote from text that does not state it.
-      - In "Out of scope", name 1002.4(d), 1002.12, 1002.14 and Appendix A in the line about other sections of part 1002 (ECOA-F15).
+      - The `does_not_apply` outcome of ECOA-NOTICE-TIMING for an express withdrawal gets the quote of comment 9-2 of Supplement I ("When an applicant expressly withdraws a credit application ..."). Do not use 1002.9(e) for this outcome.
+      - In "Out of scope", name 1002.4(d), 1002.12, 1002.14 and Appendix A in the line about other sections of part 1002 (ECOA-F15). The line says that the pack pins the comments on 1002.9 of Supplement I and no other comment.
     done_when:
       - Each requirement has each cite once, and the classification of probes P3 and P17 is stated.
   - kind: evaluator
@@ -136,21 +204,23 @@ steps:
       - Add `counteroffer.notice_sent` to `pack/input.schema.json` and use the not-sent logic of `_deadline_rule` for the counteroffer notice.
       - Rename the pack key `counteroffer_response_days` to `counteroffer_notice_days` in `pack/thresholds.yaml` and in the code (ECOA-F10).
       - Change `test_no_notice_at_all_on_a_denial`. Add tests for the probes P1, P1b, P1c, P1d and P21.
+    keep:
+      - The outcome of an approval with no notice. The step evaluator `approved-withdrawal` changes it.
   - kind: evaluator
     slug: incomplete-application
     title: On an incomplete application one notice must conform as a whole
     findings: [ECOA-F03, ECOA-F04]
     issues: [ECOA oral request for information]
     change:
-      - In `_timing` and `_content`, test each notice of a `closed_incomplete` case as a whole, with the start dates and the `review_required` case of the specification.
-      - Add `incompleteness_notice.applicant_responded` to `pack/input.schema.json` and to `rules.py`.
-      - Add tests for the probes P20, P23 and P24, and for a `closed_incomplete` case with an action notice only and with both notices.
+      - In `_timing` and `_content`, test each notice of a `closed_incomplete` case as a whole, with the two last days and the outcomes of the specification. No case gives `review_required` for the start date.
+      - Add `incompleteness_notice.applicant_responded` and `incomplete_matters_applicant_can_complete` to `pack/input.schema.json`, to `rules.py` and to the catalog field entries. Not recorded gives `unable_to_determine` where the specification says so, never `satisfied`.
+      - Add tests for the probes P20 and P23, for P24 with the new fact true, false and not recorded, and for a `closed_incomplete` case with an action notice only and with both notices.
   - kind: evaluator
     slug: start-date-and-fields
     title: A denial of an incomplete application has a start date, and each missing fact has one name and a catalog entry
     findings: [ECOA-F05, ECOA-F14]
     change:
-      - In `_timing`, a denial with no `application_complete_date` uses the start dates of the specification. Add a test for the probe P4.
+      - In `_timing`, a denial with no `application_complete_date` uses the two last days of the specification. Add tests for the probe P4 and for a notice between the two last days with `incomplete_matters_applicant_can_complete` true, false and not recorded.
       - Split each combined missing-fact name (for example `notice.date / application_complete_date`) so that the record names the one fact that is absent.
       - Add a test that resolves each field name that `rules.py` can report to a catalog field entry. Add the entries `notice.date` (rule ECOA-NOTICE-TIMING-COUNTEROFFER), `spouse_signature.required` and `incompleteness_notice.sent`.
   - kind: evaluator
@@ -179,6 +249,16 @@ steps:
       - Add the facts of the specification for 1002.9(a)(3)(i)(A) to (C). `business_revenue_over_1m` not recorded gives `unable_to_determine`.
       - Add tests for the probes P5, P5b and P22, each new item absent and not recorded, and `business_credit` true with revenue over $1 million false and not recorded.
   - kind: evaluator
+    slug: approved-withdrawal
+    title: An approval with no notice is not a failure when the creditor can treat the application as withdrawn
+    issues: [ECOA-NOTICE-TIMING withdrawal of an approved application]
+    change:
+      - Add the object `status_inquiry` with the booleans `contemplated` and `applicant_inquired` to `pack/input.schema.json`, and their catalog field entries. Add the pack value `status_inquiry_days` (30, from 1002.9(e)) to `pack/thresholds.yaml`.
+      - In `_timing`, for `approved_as_requested` with no notice in time, give the outcomes of the specification - `does_not_apply`, `unable_to_determine` with the missing fact when a fact is not recorded, or the usual outcome.
+      - Add tests for an approval with no notice and a review date after day 30 (probe P8 of the audit) - both facts as 1002.9(e) needs, `contemplated` false, `applicant_inquired` true, each fact not recorded, and a review date on day 30.
+    done_when:
+      - The probe P8 gives `does_not_apply` with the two facts recorded, and no case with a fact that is not recorded gives `satisfied` or `does_not_apply`.
+  - kind: evaluator
     slug: record-and-tests
     title: The record states the classification, the facts used and the review date, and the test gaps are closed
     findings: [ECOA-F09, ECOA-F17, ECOA-F18]
@@ -188,6 +268,7 @@ steps:
       - "`facts_used` holds each fact that a rule read. `evaluation_date` is the review date when it is recorded (ECOA-F18)."
       - ECOA-NOTICE-RECIPIENT gives `unable_to_determine` when `joint_application` is not recorded. Change the test at lines 32 to 35 and add a test for the probe P19.
       - "Add the test gaps of ECOA-F17 that no earlier step added: the counteroffer notification on day 30 and day 31, a large business approval, the recipient rule with an action notice and a counteroffer notice in one case, and `creditor_applications_prior_year: 0`."
+      - Suite convention S-4 answers the note of ECOA-F18 on `pack/thresholds.yaml` - each value is a number of 12 CFR 1002.9, so `source_type` and the manifest type of `pack-ecoa-thresholds` become `reference_data`, and the citation names the paragraphs.
   - kind: messages
     slug: messages
     title: The rule messages state the fact of the case
@@ -197,6 +278,7 @@ steps:
       - The message of ECOA-ADVERSE-ACTION for `closed_incomplete` says that the application is treated as a refusal, not that 1002.2(c) defines it (ECOA-F16).
       - While a counteroffer is open, the messages name the last day of the notice, and ECOA-NOTICE-CONTENT does not say "No adverse action". The number of days comes from the pack, not fixed text.
       - Each message that the part "Narrative facts" of the report lists states the record, and each "not recorded" message names the facts or the date that are absent.
+      - On an incomplete application the timing message names the last day that decided the outcome (receipt or decision date). For 1002.9(e) the message says that the applicant did not inquire and the application is treated as withdrawn.
   - kind: catalog
     slug: catalog
     title: The catalog entries feed the examiner line and the loan-officer sheet
