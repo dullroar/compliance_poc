@@ -1,6 +1,6 @@
 ---
 id: e05-verify
-status: pending
+status: done
 depends_on: [e04-documents]
 touches:
   - plans/reg-driven-regimes/steps/e05-verify.md
@@ -9,9 +9,9 @@ gate: python3 plans/reg-driven-regimes/tools/plan_tool.py verify && python3 scri
 requirements: [R1, R2, R3, R6, R8, R10]
 agent: script
 run: python3 plans/reg-driven-regimes/tools/plan_tool.py verify
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: script cli-default
+claimed_at: "2026-12-11T07:50:20Z"
+evidence: gate passed 2026-12-11 (driver-verified)
 ---
 
 # Run the combined validation of the plan
