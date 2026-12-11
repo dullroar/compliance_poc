@@ -78,37 +78,33 @@ Keep the work of attempt 1. Run the full gate before you finish.
 
 ## Resume notes
 
-Blocked on 2026-12-10 by the stop condition of change 4: the auditor request is more than `BYTE_BOUND` (100000 bytes). The owner must decide.
+The owner decision after attempt 1 removed the first block. Attempt 2 applied all of it. No live test ran. One old test in a file outside `touches` stops the gate.
 
-- Failing command: `python3 -m unittest tests.test_live_parity_common` (exit 1, `test_no_request_of_a_run_over_all_regimes_is_over_the_input_bound`)
-- Working revision: `94af4ec` (base of the work in progress commit)
-- Observed phase: implementation
-- Saved work: the commit of this note. It is not complete and the gate does not pass.
-- Missing permission or path: `tests/test_openai_live_smoke.py` and `tests/test_live_every_regime.py` are not in `touches`
-- Next verification: `python3 -m unittest tests.test_live_parity_common`
+- Failing command: `python3 plans/reg-driven-regimes/tools/plan_tool.py suite` (exit 1, `test_invalid_cycle_bounds_are_refused_without_writing` in `tests/test_openai_smoke_accounting.py`: `AssertionError: BudgetError not raised` for 81 requests)
+- Working revision: `7db7f96` (base of the commit of this note)
+- Observed phase: gate
+- Saved work: the commit of this note. The change is complete.
+- Missing permission or path: `tests/test_openai_smoke_accounting.py` is not in `touches`
+- Next verification: add the file to `touches`. In line 295, change `81` to `PARITY_MAX_REQUESTS + 1` and import that name from `test_openai_live_smoke`. Then run the gate.
 
-### Largest request of a run (bytes, role `auditor`)
+The test uses 81 as one more than the old limit of 80. The owner decision sets the limit to 116, so 81 is now a valid cycle. A direct offline call shows that 117 requests are refused.
+
+Check results on 2026-12-10:
+
+- `python3 -m unittest tests.test_live_parity_common`: pass.
+- Full suite: 1436 tests, 2 failures and 1 error, all in `tests/test_openai_smoke_accounting.py`. The error was `KeyError: 'released'` from this change. It is repaired.
+- After the repair, `tests.test_openai_smoke_accounting`, `tests.test_openai_cost_estimator` and `tests.test_openai_live_parity_accounting`: 62 tests, only the 81 case fails. The full suite did not run again after the repair.
+
+### Largest request of a run (bytes, role `auditor`, measured offline)
 
 | Provider | `sample_loan.json` | `tests/fixtures/loan_every_regime_fails.json` |
 |---|---|---|
 | anthropic | 171094 | 222629 |
 | openai | 189987 | 243968 |
 
-Each other role is at or below 98513 bytes (`fcra`, openai, every-regime loan).
+Each other role is at or below 98513 bytes (`fcra`, openai, every-regime loan). The largest auditor request is 6032 bytes under the new bound, so a longer loan or a larger case section can pass it. The guard then refuses the request.
 
-### Decision that the owner must make
-
-Choose one:
-
-1. Make the auditor input smaller (production code, outside this step). The bounds and the budget stay.
-2. Give the auditor role its own larger input bound. For Anthropic, `claude-haiku-5-5` costs 5 times more above 100000 input tokens. At a 250000-byte bound for the 7 auditor requests only, the run bound is about USD 6.21. This is more than the per-run ceiling of USD 5. At that bound for all 135 requests, it is about USD 43, which is more than the USD 20 budget.
-
-### Two files must be in `touches`
-
-- `tests/test_openai_live_smoke.py`: `PARITY_MAX_REQUESTS` must change from 80 to 116. `Ledger.start_cycle` refuses a larger cycle, so no OpenAI run can start now.
-- `tests/test_live_every_regime.py`: `test_the_sample_loan_alone_leaves_some_regimes_without_paragraphs` has a fixed list. With all regimes the list is `cev, elig, esign, fcra, fzd, hpml, hvcre, llim, mla, respa, terr, trid, ybs`. The OpenAI fixture test in the same file also fails because of the size bound.
-
-### Constants changed so far
+### Constants changed
 
 | Constant | Provider | Old | New |
 |---|---|---|---|
@@ -117,15 +113,25 @@ Choose one:
 | `LIVE_PARITY_DOMAINS` | both | 8 regimes | all 18, from the registry |
 | `RUN_LIMIT` (derived) | anthropic | 65 | 135 |
 | `RUN_LIMIT` (derived) | openai | 56 | 116 |
-| `PARITY_RUN_CEILING` | openai | USD 5 | USD 8 (116 x 0.0617584 = 7.16) |
-| `PARITY_MAX_REQUESTS` | openai | 80 | not changed (see above) |
-| `RUN_RESERVATION_CEILING` | anthropic | USD 5 | not changed (the run bound is USD 4.19) |
+| `PARITY_RUN_CEILING` | openai | USD 5 | USD 8 (run bound 7.6589744) |
+| `RUN_RESERVATION_CEILING` | anthropic | USD 5 | USD 7 (run bound 6.2098256) |
+| `PARITY_MAX_REQUESTS` | openai | 80 | 116 |
+| `AUDITOR_BYTE_BOUND` | both | none (100000) | 250000 |
+| `AUDITOR_LIMIT` (derived) | anthropic | none | 7 |
+| `OTHER_LIMIT` (derived) | anthropic | none | 128 |
+| `AUDITOR_LIMIT`, `PARITY_MAX_AUDITOR_REQUESTS` | openai | none | 6 |
+| `PARITY_AUDITOR_REQUEST_BOUND` | openai | none | USD 0.1442584 |
 
-### Tests that still fail
+No price, `BUDGET`, `BYTE_BOUND` or `PARITY_REQUEST_BOUND` changed.
 
-Measured with `PARITY_MAX_REQUESTS` set to 116 in memory only. No file outside `touches` changed.
+### How the two bounds are reserved
 
-- `tests.test_anthropic_live_accounting`: 5 failures, 1 error.
-- `tests.test_openai_live_parity_accounting`: 5 failures, 1 error.
+- Anthropic: `estimate` and `reserve` take `extra` groups of requests. One run makes one ledger row for 128 requests at 100000 bytes and 7 auditor requests at 250000 bytes.
+- OpenAI: a cycle can hold auditor slots, each with its own bound. Old ledger rows replay with the same totals.
+- Each guard refuses an auditor request over 250000 bytes, any other request over 100000 bytes, and more auditor requests than the reservation holds.
 
-The oversized auditor request causes some of these. The others have old counts (18 fallbacks, 20 narratives, 4 cycles in the budget, a USD 5 cycle bound). Repair them after the owner decision. `tests.test_floor_bar` was not run in full.
+### Facts for the owner before a live run
+
+- The price check date of both estimators is 2026-11-08. A live run and the OpenAI preflight refuse on another date. Verify the rates first.
+- Anthropic: USD 18.87 of 20 remains in the ledger on 2026-12-10. Three runs at the bound fit, if each stays unsettled.
+- OpenAI: USD 19.36 of 20 remains. Two runs at the bound fit, if each stays unsettled.

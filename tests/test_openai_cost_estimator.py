@@ -9,8 +9,9 @@ from textwrap import dedent
 import unittest
 
 from scripts.openai_cost_estimator import assess
-from test_openai_live_smoke import (BUDGET, MAX_REQUESTS, MODEL, PARITY_INPUT_BOUND_TOKENS, PARITY_MAX_REQUESTS, PARITY_REQUEST_BOUND,
-                                    PRICE_CHECKED, REQUEST_BOUND, Ledger)
+from test_openai_live_smoke import (BUDGET, MAX_REQUESTS, MODEL, PARITY_AUDITOR_INPUT_BOUND_TOKENS, PARITY_AUDITOR_REQUEST_BOUND,
+                                    PARITY_INPUT_BOUND_TOKENS, PARITY_MAX_REQUESTS, PARITY_REQUEST_BOUND,
+                                    PRICE_CHECKED, REQUEST_BOUND, BudgetError, Ledger)
 
 
 class OpenAICostEstimatorTests(unittest.TestCase):
@@ -76,9 +77,14 @@ class ParityProfileTests(unittest.TestCase):
         result = assess(MODEL, 56, self.path, PRICE_CHECKED, 'parity')
         self.assertEqual(result['profile'], 'parity')
         self.assertEqual(result['input_bound_tokens_per_request'], PARITY_INPUT_BOUND_TOKENS)
-        self.assertEqual(result['required_cycle_reservation_usd'], 56 * PARITY_REQUEST_BOUND)
-        self.assertEqual(result['expected_request_bound_usd'], 56 * PARITY_REQUEST_BOUND)
+        full = 50 * PARITY_REQUEST_BOUND + 6 * PARITY_AUDITOR_REQUEST_BOUND          # 6 slots are for the auditor
+        self.assertEqual(result['required_cycle_reservation_usd'], full)
+        self.assertEqual(result['expected_request_bound_usd'], full)
         self.assertEqual(PARITY_REQUEST_BOUND, Decimal('0.0617584'))
+        self.assertEqual(PARITY_AUDITOR_REQUEST_BOUND, Decimal('0.1442584'))
+        self.assertEqual(result['input_bound_tokens_per_auditor_request'], 250_000)
+        self.assertEqual(assess(MODEL, PARITY_MAX_REQUESTS, self.path, PRICE_CHECKED, 'parity')['required_cycle_reservation_usd'],
+                         Decimal('7.6589744'))
         self.assertTrue(result['fits'])
         self.assertLessEqual(result['required_cycle_reservation_usd'], result['per_run_ceiling_usd'])
 
@@ -112,6 +118,57 @@ class ParityProfileTests(unittest.TestCase):
         self.assertEqual(held, 56 * PARITY_REQUEST_BOUND)
         Ledger(self.path).end_cycle('p', {}, 0)
         self.assertEqual(assess(MODEL, 56, self.path, PRICE_CHECKED, 'parity')['outstanding_reservations_usd'], 0)
+
+    def start_mixed(self, cycle_id, requests=3, large=1):
+        Ledger(self.path).start_cycle(cycle_id, requests, PARITY_REQUEST_BOUND, PARITY_INPUT_BOUND_TOKENS, large_requests=large,
+                                      large_request_bound=PARITY_AUDITOR_REQUEST_BOUND,
+                                      large_input_bound_tokens=PARITY_AUDITOR_INPUT_BOUND_TOKENS)
+
+    def held(self):
+        return assess(MODEL, 1, self.path, PRICE_CHECKED, 'parity')['outstanding_reservations_usd']
+
+    def test_a_cycle_holds_each_auditor_slot_at_the_auditor_bound(self):
+        ledger = Ledger(self.path)
+        self.start_mixed('mixed')
+        total = 2 * PARITY_REQUEST_BOUND + PARITY_AUDITOR_REQUEST_BOUND
+        self.assertEqual(self.held(), total)
+        ledger.start_request('mixed', 'model', 'auditor', PARITY_AUDITOR_INPUT_BOUND_TOKENS)
+        ledger.start_request('mixed', 'model', 'ybs', PARITY_INPUT_BOUND_TOKENS)
+        self.assertEqual(self.held(), total)                                    # a started request with no charge stays held
+        with self.assertRaises(BudgetError):                                    # the one auditor slot is used
+            ledger.start_request('mixed', 'seeded', 'auditor', 1)
+        ledger.start_request('mixed', 'seeded', 'ybs', 1)
+        with self.assertRaises(BudgetError):                                    # no slot is left
+            ledger.start_request('mixed', 'seeded', 'ybs', 1)
+        ledger.end_cycle('mixed', {}, 0)
+        self.assertEqual(self.held(), total)
+
+    def test_the_end_of_a_cycle_releases_an_unused_auditor_slot(self):
+        ledger = Ledger(self.path)
+        self.start_mixed('mixed')
+        ledger.start_request('mixed', 'model', 'ybs', 1)
+        ledger.end_cycle('mixed', {}, 0)
+        self.assertEqual(self.held(), PARITY_REQUEST_BOUND)
+
+    def test_an_input_over_the_bound_of_its_slot_is_not_reserved(self):
+        ledger = Ledger(self.path)
+        self.start_mixed('mixed')
+        for role, size in (('auditor', PARITY_AUDITOR_INPUT_BOUND_TOKENS + 1), ('ybs', PARITY_INPUT_BOUND_TOKENS + 1)):
+            with self.subTest(role=role), self.assertRaises(BudgetError):
+                ledger.start_request('mixed', 'model', role, size)
+        ledger.start_cycle('plain', 3, PARITY_REQUEST_BOUND, PARITY_INPUT_BOUND_TOKENS)
+        with self.assertRaises(BudgetError):                                    # a cycle with no auditor slot keeps one bound
+            ledger.start_request('plain', 'model', 'auditor', PARITY_INPUT_BOUND_TOKENS + 1)
+
+    def test_auditor_slot_bounds_fail_closed(self):
+        for large, bound, tokens in ((7, PARITY_AUDITOR_REQUEST_BOUND, PARITY_AUDITOR_INPUT_BOUND_TOKENS),
+                                     (1, PARITY_REQUEST_BOUND / 2, PARITY_AUDITOR_INPUT_BOUND_TOKENS),
+                                     (1, PARITY_AUDITOR_REQUEST_BOUND, PARITY_AUDITOR_INPUT_BOUND_TOKENS + 1),
+                                     (1, None, PARITY_AUDITOR_INPUT_BOUND_TOKENS)):
+            with self.subTest(large=large, bound=bound, tokens=tokens), self.assertRaises(BudgetError):
+                Ledger(self.path).start_cycle('bad', 10, PARITY_REQUEST_BOUND, PARITY_INPUT_BOUND_TOKENS, large_requests=large,
+                                              large_request_bound=bound, large_input_bound_tokens=tokens)
+        self.assertEqual(self.held(), 0)
 
     def run_cli(self, requests, as_of=PRICE_CHECKED):
         # Exercise the real CLI parser and budget logic with offline inputs.

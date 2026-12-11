@@ -20,12 +20,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 from test_openai_live_smoke import (  # noqa: E402
     BUDGET, CONTEXT_LIMIT, LEDGER, MAX_REQUESTS, MODEL, OUTPUT_LIMIT,
-    PARITY_INPUT_BOUND_TOKENS, PARITY_MAX_REQUESTS, PARITY_REQUEST_BOUND, PRICE_CHECKED, PRICING_URL, REQUEST_BOUND,
+    PARITY_AUDITOR_INPUT_BOUND_TOKENS, PARITY_AUDITOR_REQUEST_BOUND, PARITY_INPUT_BOUND_TOKENS, PARITY_MAX_AUDITOR_REQUESTS,
+    PARITY_MAX_REQUESTS, PARITY_REQUEST_BOUND, PRICE_CHECKED, PRICING_URL, REQUEST_BOUND,
     BudgetError, Ledger,
 )
 
 # USD; one conservative reservation per registry-wide run (plans/archive/live-parity R1). Owner decision 2026-12-10:
-# the next whole dollar above 116 requests x 0.0617584 = 7.1639744.
+# one run is 110 requests x 0.0617584 + 6 auditor requests x 0.1442584 = 7.6589744.
 PARITY_RUN_CEILING = 8
 
 
@@ -34,7 +35,8 @@ def assess(model: str, requests: int, ledger_path: Path, checked_date: str, prof
 
     profile "smoke" is the original guarded cycle (1 to 6 requests, each bounded at the model's context limit). Profile
     "parity" is the registry-wide live-parity cycle: up to PARITY_MAX_REQUESTS requests, each bounded at
-    PARITY_INPUT_BOUND_TOKENS of input, and a cycle that reserves exactly `requests` slots."""
+    PARITY_INPUT_BOUND_TOKENS of input, and a cycle that reserves exactly `requests` slots. Up to PARITY_MAX_AUDITOR_REQUESTS
+    of those slots are for the auditor, each bounded at PARITY_AUDITOR_INPUT_BOUND_TOKENS."""
     if model != MODEL:
         raise ValueError(f"Unsupported model {model!r}; extend and validate accounting before calling it")
     if profile not in ("smoke", "parity"):
@@ -55,12 +57,15 @@ def assess(model: str, requests: int, ledger_path: Path, checked_date: str, prof
         _, incurred, reserved = Ledger.state(rows)
     remaining = BUDGET - incurred - reserved
     if profile == "parity":
-        # The parity cycle reserves exactly the requested slots, each at the per-request bound for the input limit.
-        full_cycle = PARITY_REQUEST_BOUND * requests
+        # The parity cycle reserves exactly the requested slots, each at the per-request bound for its input limit.
+        auditor = min(requests, PARITY_MAX_AUDITOR_REQUESTS)
+        full_cycle = PARITY_REQUEST_BOUND * (requests - auditor) + PARITY_AUDITOR_REQUEST_BOUND * auditor
         return {"model": MODEL, "profile": profile, "pricing_url": PRICING_URL, "pricing_checked": PRICE_CHECKED,
                 "request_count": requests, "input_bound_tokens_per_request": PARITY_INPUT_BOUND_TOKENS,
+                "auditor_request_count": auditor,
+                "input_bound_tokens_per_auditor_request": PARITY_AUDITOR_INPUT_BOUND_TOKENS,
                 "output_bound_tokens_per_request": OUTPUT_LIMIT,
-                "expected_request_bound_usd": PARITY_REQUEST_BOUND * requests,
+                "expected_request_bound_usd": full_cycle,
                 "required_cycle_reservation_usd": full_cycle,
                 "per_run_ceiling_usd": PARITY_RUN_CEILING,
                 "budget_usd": BUDGET, "conservative_incurred_usd": incurred,
@@ -99,7 +104,8 @@ def main() -> int:
     print("Preflight only: no reservation was made and no request was sent.")
     print("Supported: standard-tier Responses, no hosted tools, at most 8192 output tokens per request.")
     if profile == "parity":
-        print(f"Parity profile: the guarded client must refuse any request over {PARITY_INPUT_BOUND_TOKENS} UTF-8 bytes of input.")
+        print(f"Parity profile: the guarded client must refuse any auditor request over {PARITY_AUDITOR_INPUT_BOUND_TOKENS} "
+              f"UTF-8 bytes of input and any other request over {PARITY_INPUT_BOUND_TOKENS}.")
     if not result["fits"]:
         print("The full cycle reservation does not fit the remaining budget.", file=sys.stderr)
         return 1

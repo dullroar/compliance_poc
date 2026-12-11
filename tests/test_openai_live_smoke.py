@@ -41,10 +41,23 @@ REQUEST_BOUND = ((Decimal(CONTEXT_LIMIT) * Decimal(RATES['cache_write_12h'])
 COMMAND = 'RUN_LIVE_OPENAI_TESTS=1 python3 -m unittest discover -s tests -p test_openai_live_smoke.py -v'
 # Registry-wide live parity profile (plans/archive/live-parity): a cycle may carry its own request count, per-request bound and input
 # bound. Legacy rows carry the constants above and replay to identical totals.
+# Owner decision 2026-12-10: the auditor role has its own larger input bound, because its request holds each case of the loan.
+# A cycle can hold a number of large request slots for that role. Each of those slots has its own bound.
 PARITY_INPUT_BOUND_TOKENS = 100_000          # UTF-8 bytes bound tokens from above; the guarded client refuses larger requests
-PARITY_MAX_REQUESTS = 80
-PARITY_REQUEST_BOUND = ((Decimal(PARITY_INPUT_BOUND_TOKENS) * Decimal(RATES['cache_write_12h'])
-                         + Decimal(OUTPUT_LIMIT) * Decimal(RATES['output'])) * Decimal(RATES['uplift']) / Decimal(1_000_000))
+PARITY_AUDITOR_INPUT_BOUND_TOKENS = 250_000  # the same, for an auditor request only
+PARITY_LARGE_ROLE = 'auditor'
+PARITY_MAX_REQUESTS = 116                    # one run: 19 tool roles x (4 + 2) + narrative role x 2 phases
+PARITY_MAX_AUDITOR_REQUESTS = 6              # of those, the auditor's: 4 (model phase) + 2 (seeded phase)
+
+
+def parity_bound(input_tokens):
+    """The conservative charge bound of one request with at most `input_tokens` of input."""
+    return ((Decimal(input_tokens) * Decimal(RATES['cache_write_12h'])
+             + Decimal(OUTPUT_LIMIT) * Decimal(RATES['output'])) * Decimal(RATES['uplift']) / Decimal(1_000_000))
+
+
+PARITY_REQUEST_BOUND = parity_bound(PARITY_INPUT_BOUND_TOKENS)
+PARITY_AUDITOR_REQUEST_BOUND = parity_bound(PARITY_AUDITOR_INPUT_BOUND_TOKENS)
 
 
 class BudgetError(Exception):
@@ -146,6 +159,10 @@ class Ledger:
                 if cid in cycles:
                     raise BudgetError('Duplicate cycle in ledger')
                 cycles[cid] = {'bound': Decimal(row['request_bound_usd']), 'slots': row.get('max_requests', MAX_REQUESTS),
+                               'large_bound': Decimal(row.get('large_request_bound_usd', 0)),
+                               'large_slots': row.get('max_large_requests', 0),
+                               'large_input_bound': row.get('large_input_bound_tokens', 0),
+                               'input_bound': row.get('input_bound_tokens', CONTEXT_LIMIT),
                                'starts': {}, 'resolved': {}, 'released': 0, 'ended': False}
             elif kind in ('request_reservation', 'request_outcome', 'cycle_end'):
                 if cid not in cycles:
@@ -153,7 +170,7 @@ class Ledger:
                 c = cycles[cid]
                 if kind == 'request_reservation':
                     seq = row['sequence']
-                    if c['ended'] or seq in c['starts'] or len(c['starts']) >= c['slots']:
+                    if c['ended'] or seq in c['starts'] or not Ledger.has_slot(c, bool(row.get('large'))):
                         raise BudgetError('Invalid request reservation')
                     c['starts'][seq] = row
                 elif kind == 'request_outcome':
@@ -165,45 +182,88 @@ class Ledger:
                     if c['ended']:
                         raise BudgetError('Duplicate cycle end')
                     c['ended'] = True
-                    c['released'] = c['slots'] - len(c['starts'])
+                    c['released'] = c['slots'] - len(c['starts'])        # the count of unused slots
         incurred, reserved = Decimal(0), Decimal(0)
         for c in cycles.values():
             known = [Decimal(x['budget_charge_usd']) for x in c['resolved'].values()
                      if x.get('budget_charge_usd') is not None]
             incurred += sum(known, Decimal(0))
-            reserved += c['bound'] * (c['slots'] - c['released'] - len(known))
+            reserved += sum((Ledger.bound_of(c, seq) for seq in c['starts']
+                             if c['resolved'].get(seq, {}).get('budget_charge_usd') is None), Decimal(0))
+            if not c['ended']:
+                reserved += Ledger.unused(c)
         return cycles, incurred, reserved
 
-    def start_cycle(self, cycle_id, max_requests=None, request_bound=None, input_bound_tokens=None, command=None):
+    @staticmethod
+    def bound_of(c, seq):
+        """The reservation of one started request."""
+        return c['large_bound'] if c['starts'][seq].get('large') else c['bound']
+
+    @staticmethod
+    def large_started(c):
+        return sum(1 for x in c['starts'].values() if x.get('large'))
+
+    @staticmethod
+    def has_slot(c, large):
+        """True when the cycle still holds a reserved slot of this size."""
+        started = Ledger.large_started(c)
+        if large:
+            return started < c['large_slots']
+        return len(c['starts']) - started < c['slots'] - c['large_slots']
+
+    @staticmethod
+    def unused(c):
+        """The reservation of the slots that no request used."""
+        large = c['large_slots'] - Ledger.large_started(c)
+        regular = c['slots'] - c['large_slots'] - (len(c['starts']) - Ledger.large_started(c))
+        return c['bound'] * regular + c['large_bound'] * large
+
+    def start_cycle(self, cycle_id, max_requests=None, request_bound=None, input_bound_tokens=None, command=None,
+                    large_requests=0, large_request_bound=None, large_input_bound_tokens=None):
+        """Reserve one cycle. `large_requests` of the `max_requests` slots are for the large role, each at its own bound."""
         max_requests = MAX_REQUESTS if max_requests is None else max_requests
         request_bound = REQUEST_BOUND if request_bound is None else request_bound
         input_bound_tokens = CONTEXT_LIMIT if input_bound_tokens is None else input_bound_tokens
         if type(max_requests) is not int or not 1 <= max_requests <= PARITY_MAX_REQUESTS or request_bound <= 0 or not 0 < input_bound_tokens <= CONTEXT_LIMIT:
             raise BudgetError('Invalid cycle bounds')
+        large, total = {}, max_requests * request_bound
+        if large_requests:
+            if (type(large_requests) is not int or not 1 <= large_requests <= min(max_requests, PARITY_MAX_AUDITOR_REQUESTS)
+                    or large_request_bound is None or large_request_bound < request_bound or large_input_bound_tokens is None
+                    or not input_bound_tokens <= large_input_bound_tokens <= PARITY_AUDITOR_INPUT_BOUND_TOKENS):
+                raise BudgetError('Invalid large request bounds')
+            total = (max_requests - large_requests) * request_bound + large_requests * large_request_bound
+            large = {'large_role': PARITY_LARGE_ROLE, 'max_large_requests': large_requests,
+                     'large_request_bound_usd': str(large_request_bound), 'large_input_bound_tokens': large_input_bound_tokens}
         with self.locked() as (f, rows):
             cycles, incurred, reserved = self.state(rows)
-            if cycle_id in cycles or incurred + reserved + max_requests * request_bound > BUDGET:
+            if cycle_id in cycles or incurred + reserved + total > BUDGET:
                 raise BudgetError('Cycle reservation would exceed cumulative budget')
             self.append(f, {'event': 'cycle_reservation', 'cycle_id': cycle_id, 'model': MODEL,
                             'service_tier': 'default', 'max_requests': max_requests,
-                            'request_bound_usd': str(request_bound), 'cycle_bound_usd': str(max_requests * request_bound),
+                            'request_bound_usd': str(request_bound), 'cycle_bound_usd': str(total), **large,
                             'input_bound_tokens': input_bound_tokens, 'output_bound_tokens': OUTPUT_LIMIT,
                             'pricing_url': PRICING_URL, 'pricing_checked': PRICE_CHECKED,
                             'short_rates_usd_per_million': SHORT_RATES, 'long_rates_usd_per_million': RATES,
                             'long_context_threshold_input_tokens': 272000,
                             'python_version': sys.version.split()[0], 'sdk_version': importlib.metadata.version('openai'),
                             'command': command or COMMAND, 'cumulative_incurred_usd': str(incurred),
-                            'cumulative_reserved_usd': str(reserved + max_requests * request_bound)})
+                            'cumulative_reserved_usd': str(reserved + total)})
 
-    def start_request(self, cycle_id, mode, role=None):
+    def start_request(self, cycle_id, mode, role=None, input_bytes=None):
+        """Hold one reserved slot. `input_bytes` is checked against the input bound of that slot."""
         with self.locked() as (f, rows):
             cycles, incurred, reserved = self.state(rows)
             c = cycles[cycle_id]
-            if c['ended'] or len(c['starts']) >= c['slots'] or incurred + reserved > BUDGET:
+            large = c['large_slots'] > 0 and role == PARITY_LARGE_ROLE
+            if c['ended'] or not self.has_slot(c, large) or incurred + reserved > BUDGET:
                 raise BudgetError('Request limit or budget exceeded')
+            if input_bytes is not None and input_bytes > (c['large_input_bound'] if large else c['input_bound']):
+                raise BudgetError('Request exceeds the input bound of its reservation')
             seq = len(c['starts']) + 1
             self.append(f, {'event': 'request_reservation', 'cycle_id': cycle_id, 'mode': mode, 'sequence': seq,
-                            'model': MODEL, 'service_tier': 'default', 'reservation_usd': str(c['bound']),
+                            'model': MODEL, 'service_tier': 'default',
+                            'reservation_usd': str(c['large_bound'] if large else c['bound']), **({'large': True} if large else {}),
                             **({'role': role} if role is not None else {})})
             return seq
 
@@ -215,7 +275,7 @@ class Ledger:
         with self.locked() as (f, rows):
             cycles, _, _ = self.state(rows)
             c = cycles[cycle_id]
-            if seq not in c['starts'] or seq in c['resolved'] or (cost is not None and cost > c['bound']):
+            if seq not in c['starts'] or seq in c['resolved'] or (cost is not None and cost > self.bound_of(c, seq)):
                 raise BudgetError('Invalid outcome or charge exceeds reservation')
             self.append(f, {'event': 'request_outcome', 'cycle_id': cycle_id, 'mode': mode, 'sequence': seq,
                             **({'role': role} if role is not None else {}), 'outcome': outcome, 'elapsed_seconds': round(elapsed, 3), 'usage': usage,
@@ -251,7 +311,7 @@ class Ledger:
                                'estimated_cost_usd': str(exact_mode) if exact_mode is not None else None,
                                'unknown_requests': len(starts)-len(known), 'usage_totals': aggregate(results),
                                'outcome': outcomes.get(mode)}
-            released = c['bound'] * (c['slots']-len(c['starts']))
+            released = self.unused(c)
             all_results = [c['resolved'].get(x) for x in c['starts']]
             exact_costs = [x.get('estimated_cost_usd') if x else None for x in all_results]
             exact_total = sum((Decimal(x) for x in exact_costs), Decimal(0)) if exact_costs and all(x is not None for x in exact_costs) else None

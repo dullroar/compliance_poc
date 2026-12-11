@@ -18,10 +18,11 @@ from agent_prompts import AGENTS
 from live_parity_common import PHASES, ScriptedProvider, registry_roles, run_registry, worst_case_requests, worst_case_table
 from scripts.openai_cost_estimator import assess
 from test_agent_parity import SAMPLE
-from test_openai_live_parity import (BYTE_BOUND, RUN_LIMIT, SCHEMA_FORMAT, GuardedOpenAI, GuardRefusal, RunFile, aggregate, expected_outbound,
-                                     live_run, rehearse, request_bytes, validate_outbound)
-from test_openai_live_smoke import (BUDGET, MODEL, OUTPUT_LIMIT, PARITY_INPUT_BOUND_TOKENS, PARITY_REQUEST_BOUND, PRICE_CHECKED, BudgetError,
-                                    Ledger)
+from test_openai_live_parity import (AUDITOR_BYTE_BOUND, AUDITOR_LIMIT, BYTE_BOUND, CYCLE_BOUND, RUN_LIMIT, SCHEMA_FORMAT, GuardedOpenAI,
+                                     GuardRefusal, RunFile, aggregate, expected_outbound, input_bound, live_run, rehearse, request_bytes,
+                                     validate_outbound)
+from test_openai_live_smoke import (BUDGET, MODEL, OUTPUT_LIMIT, PARITY_AUDITOR_INPUT_BOUND_TOKENS, PARITY_AUDITOR_REQUEST_BOUND,
+                                    PARITY_INPUT_BOUND_TOKENS, PARITY_REQUEST_BOUND, PRICE_CHECKED, BudgetError, Ledger)
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY = "sk-OFFLINE-SENTINEL-0000"
@@ -255,6 +256,25 @@ class GuardTests(Base):
             guard.responses.create(**self.request("ybs", tool_choice="none"))
         self.assertEqual(len(other.requests), bound)
 
+    def test_only_the_auditor_has_the_larger_input_bound_and_its_slot_has_the_larger_reservation(self):
+        self.assertEqual((BYTE_BOUND, AUDITOR_BYTE_BOUND), (100_000, 250_000))
+        self.ledger.start_cycle("c1", 3, PARITY_REQUEST_BOUND, PARITY_INPUT_BOUND_TOKENS, large_requests=1,
+                                large_request_bound=PARITY_AUDITOR_REQUEST_BOUND, large_input_bound_tokens=PARITY_AUDITOR_INPUT_BOUND_TOKENS)
+        script = ScriptedProvider(provider="openai", caps=False)
+        guard = self.guard(script, validate=lambda *a: None)             # the size checks alone
+        for role, size, words in (("ybs", BYTE_BOUND, "100000-byte input bound"), ("auditor", AUDITOR_BYTE_BOUND, "250000-byte input bound")):
+            guard.begin_role(role, "model")
+            with self.subTest(role=role), self.assertRaisesRegex(GuardRefusal, words):
+                guard.responses.create(**self.request(role, input=[{"role": "user", "content": "x" * size}]))
+        guard.begin_role("auditor", "model")
+        large = self.request("auditor", input=[{"role": "user", "content": "x" * BYTE_BOUND}])
+        guard.responses.create(**large)
+        row = next(r for r in self.ledger_rows() if r["event"] == "request_reservation")
+        self.assertEqual((row["large"], row["reservation_usd"]), (True, str(PARITY_AUDITOR_REQUEST_BOUND)))
+        with self.assertRaisesRegex(BudgetError, "limit"):                # the one auditor slot of the cycle is used
+            guard.responses.create(**large)
+        self.assertEqual(len(script.requests), 1)
+
     def test_a_failed_request_is_recorded_sanitized_and_keeps_its_reservation(self):
         script = Failing(provider="openai", caps=False)
         guard = self.guard(script)
@@ -274,13 +294,21 @@ class LiveRunAccountingTests(Base):
         result = live_run(sdk_for(script), ledger_path=self.ledger_path, runs_path=self.runs_path, today=PRICE_CHECKED, observer=script.begin_role, **kwargs)
         return script, result
 
+    @staticmethod
+    def retained(result):
+        """The reservation of the requests of a run that report no charge: each auditor request at its own bound."""
+        auditor = sum(c["requests"] for k, c in result["table"]["per_role_phase"].items() if k.startswith("auditor/"))
+        return PARITY_REQUEST_BOUND * (result["table"]["per_run"]["requests"] - auditor) + PARITY_AUDITOR_REQUEST_BOUND * auditor
+
     def test_the_whole_cycle_is_reserved_first_and_every_role_and_phase_is_accounted(self):
         script, result = self.run_live()
         rows = self.ledger_rows()
         cycle = next(r for r in rows if r.get("cycle_id") == result["cycle_id"] and r["event"] == "cycle_reservation")
         self.assertEqual((cycle["max_requests"], cycle["request_bound_usd"], cycle["input_bound_tokens"]),
                          (RUN_LIMIT, str(PARITY_REQUEST_BOUND), PARITY_INPUT_BOUND_TOKENS))
-        self.assertLessEqual(Decimal(cycle["cycle_bound_usd"]), 5)
+        self.assertEqual(Decimal(cycle["cycle_bound_usd"]), Decimal("7.6589744"))
+        self.assertEqual((cycle["max_large_requests"], cycle["large_request_bound_usd"], cycle["large_input_bound_tokens"]),
+                         (AUDITOR_LIMIT, str(PARITY_AUDITOR_REQUEST_BOUND), PARITY_AUDITOR_INPUT_BOUND_TOKENS))
         self.assertEqual(rows[1]["event"], "cycle_end")                                # the prior cycle precedes it untouched
         self.assertEqual(rows.index(cycle), 2)
         cells = result["table"]["per_role_phase"]
@@ -311,14 +339,14 @@ class LiveRunAccountingTests(Base):
         self.assertEqual(summary["cost_table"], json.loads(json.dumps(result["table"])))
         self.assertEqual(aggregate(self.ledger_rows(), result["cycle_id"]), result["table"])                       # identical on replay
         self.assertEqual(aggregate(self.ledger_rows(), "no-such-cycle")["per_run"]["requests"], 0)
-        self.assertEqual((summary["successful_narratives"], summary["fallbacks"], summary["error"]), (20, [], None))
+        self.assertEqual((summary["successful_narratives"], summary["fallbacks"], summary["error"]), (2 * len(ROLES), [], None))
         self.assertTrue(all(r["failed_checks"] == [] for r in summary["roles"]))
         self.assertEqual(summary["requests"], summary["cost_table"]["per_run"]["requests"])
 
     def test_fallbacks_are_reported_and_not_counted_as_narratives(self):
         _, result = self.run_live(ScriptedProvider(provider="openai", caps=False, narrative="ungrounded"))
         summary = self.runs.rows(result["cycle_id"])[-1]
-        self.assertEqual(len(summary["fallbacks"]), 18)
+        self.assertEqual(len(summary["fallbacks"]), 2 * (len(ROLES) - 1))      # each tool role, once per phase
         self.assertEqual(summary["successful_narratives"], 2)
         self.assertIsNone(result["cycle_end"]["cost_per_completed_cycle_usd"])
         self.assertIsNotNone(summary["cost_per_successful_narrative_usd"])
@@ -334,7 +362,7 @@ class LiveRunAccountingTests(Base):
                 self.assertEqual(per_run["unknown_requests"], per_run["requests"])
                 self.assertIsNone(per_run["budget_charge_usd"])
                 self.assertEqual(self.state()[1], 0)
-                self.assertEqual(self.state()[2], PARITY_REQUEST_BOUND * per_run["requests"])         # unused slots released, the rest retained
+                self.assertEqual(self.state()[2], self.retained(result))                              # unused slots released, the rest retained
                 self.assertIsNone(result["cycle_end"]["cost_per_successful_narrative_usd"])
                 self.assertTrue(all(c["budget_charge_usd"] is None for c in result["table"]["per_role_phase"].values()))
 
@@ -342,15 +370,16 @@ class LiveRunAccountingTests(Base):
         script, result = self.run_live(Failing(provider="openai", caps=False))
         per_run = result["table"]["per_run"]
         self.assertTrue(per_run["requests"] > 0 and per_run["unknown_requests"] == per_run["requests"])
-        self.assertEqual(self.state()[2], PARITY_REQUEST_BOUND * per_run["requests"])
+        self.assertEqual(self.state()[2], self.retained(result))
         self.assertEqual(self.runs.rows(result["cycle_id"])[-1]["successful_narratives"], 0)
 
     def test_the_shared_cumulative_cap_blocks_the_run_before_any_request(self):
-        bound, n = PARITY_REQUEST_BOUND, 0
-        while self.state()[1] + self.state()[2] + RUN_LIMIT * bound <= BUDGET:
+        n = 0
+        while self.state()[1] + self.state()[2] + CYCLE_BOUND <= BUDGET:
             n += 1
-            self.ledger.start_cycle(f"fill-{n}", RUN_LIMIT, bound, PARITY_INPUT_BOUND_TOKENS)
-        self.assertGreaterEqual(n, 4)
+            self.ledger.start_cycle(f"fill-{n}", RUN_LIMIT, PARITY_REQUEST_BOUND, PARITY_INPUT_BOUND_TOKENS, large_requests=AUDITOR_LIMIT,
+                                    large_request_bound=PARITY_AUDITOR_REQUEST_BOUND, large_input_bound_tokens=PARITY_AUDITOR_INPUT_BOUND_TOKENS)
+        self.assertEqual(n, 2)                                                  # 2 x 7.66 fits the budget of 20, a third does not
         script = ScriptedProvider(provider="openai", caps=False)
         before = self.ledger_path.read_text()
         with self.assertRaisesRegex(BudgetError, "does not fit"):
@@ -551,7 +580,7 @@ class HygieneTests(Base):
     def test_rehearsal_sends_every_role_through_the_guard_and_the_validator_without_refusals(self):
         result = rehearse(Path(self.temp.name) / "rehearsal")
         self.assertEqual(set(result["sizes"]), set(ROLES))
-        self.assertTrue(all(0 < v <= BYTE_BOUND for v in result["sizes"].values()), result["sizes"])
+        self.assertTrue(all(0 < v <= input_bound(role) for role, v in result["sizes"].items()), result["sizes"])
         self.assertTrue(all(out["summary"]["ok"] for out in result["outputs"].values()))
 
     def test_no_credentials_or_bodies_reach_any_file(self):
@@ -573,8 +602,9 @@ class HygieneTests(Base):
 
     def test_the_derived_total_fits_the_plan_ceiling_and_the_per_run_reservation_ceiling(self):
         self.assertEqual(RUN_LIMIT, worst_case_table("openai")["total"])
-        self.assertLessEqual(RUN_LIMIT, 116)
-        self.assertLessEqual(RUN_LIMIT * PARITY_REQUEST_BOUND, 8)
+        self.assertEqual((RUN_LIMIT, AUDITOR_LIMIT), (116, 6))
+        self.assertLessEqual(CYCLE_BOUND, assess(MODEL, RUN_LIMIT, self.ledger_path, PRICE_CHECKED, "parity")["per_run_ceiling_usd"])
+        self.assertEqual(CYCLE_BOUND, assess(MODEL, RUN_LIMIT, self.ledger_path, PRICE_CHECKED, "parity")["required_cycle_reservation_usd"])
 
 
 if __name__ == "__main__":

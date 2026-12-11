@@ -57,10 +57,13 @@ def amount(value):
     return result
 
 
-def estimate(model, attempts, input_tokens, output_tokens, checked_date, thinking_tokens=0):
+def estimate(model, attempts, input_tokens, output_tokens, checked_date, thinking_tokens=0, extra=()):
     """Conservative bound for `attempts` requests. Thinking tokens are billed as output: `thinking_tokens` per attempt is added to
     `output_tokens` at the output rate. (When thinking shares `max_tokens` with the answer, as on the Claude 5 family, an
-    `output_tokens` bound equal to `max_tokens` already covers it; the extra argument is for a caller that bounds thinking separately.)"""
+    `output_tokens` bound equal to `max_tokens` already covers it; the extra argument is for a caller that bounds thinking separately.)
+
+    `extra` holds more `(attempts, input_tokens)` groups of the same run, for requests with a different input bound. Each group
+    is priced at the tier of its own bound. The output and thinking bounds apply to each group."""
     if model not in RATES:
         raise BudgetError('Unsupported model; verify pricing and extend the estimator before use')
     if checked_date != PRICE_CHECKED:
@@ -71,8 +74,9 @@ def estimate(model, attempts, input_tokens, output_tokens, checked_date, thinkin
             or thinking_tokens < 0 or output_tokens + thinking_tokens > OUTPUT_LIMIT):
         raise BudgetError('Invalid attempt count or token bounds')
     input_rate, output_rate = rates_for(model, input_tokens)
+    more = sum((estimate(model, a, i, output_tokens, checked_date, thinking_tokens) for a, i in extra), Decimal(0))
     return (Decimal(attempts) * (Decimal(input_tokens)*input_rate*2 + Decimal(output_tokens + thinking_tokens)*output_rate)
-            * Decimal('1.1') / Decimal(1_000_000))
+            * Decimal('1.1') / Decimal(1_000_000)) + more
 
 
 @contextmanager
@@ -136,8 +140,14 @@ def baseline(path, prior, source):
         append(f, {'event': 'baseline_verified', 'prior_usd': str(prior), 'source': source})
 
 
-def reserve(path, model, attempts, input_tokens, output_tokens, checked_date, thinking_tokens=0):
-    bound = estimate(model, attempts, input_tokens, output_tokens, checked_date, thinking_tokens)
+def reserve(path, model, attempts, input_tokens, output_tokens, checked_date, thinking_tokens=0, extra=()):
+    """One reservation row for the whole run. See `estimate` for `extra`."""
+    bound = estimate(model, attempts, input_tokens, output_tokens, checked_date, thinking_tokens, extra)
+    groups = []
+    for more_attempts, more_input in extra:
+        more_in, more_out = rates_for(model, more_input)
+        groups.append({'attempts': more_attempts, 'input_tokens_per_attempt': more_input,
+                       'input_rate_usd_per_million': str(more_in), 'output_rate_usd_per_million': str(more_out)})
     input_rate, output_rate = rates_for(model, input_tokens)
     with locked(path) as (f, rows):
         spent, held, _ = state(rows)
@@ -152,7 +162,8 @@ def reserve(path, model, attempts, input_tokens, output_tokens, checked_date, th
                    'pricing_checked': PRICE_CHECKED, 'tier': 'standard', 'geography_bound': 'us-premium',
                    'input_rate_usd_per_million': str(input_rate), 'output_rate_usd_per_million': str(output_rate),
                    'cache_write_multiplier': '2', 'geography_multiplier': '1.1',
-                   **({'thinking_tokens_per_attempt': thinking_tokens} if thinking_tokens else {})})
+                   **({'thinking_tokens_per_attempt': thinking_tokens} if thinking_tokens else {}),
+                   **({'extra_groups': groups} if groups else {})})
     return rid, bound
 
 

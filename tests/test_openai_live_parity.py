@@ -4,8 +4,8 @@ Skipped unless RUN_LIVE_OPENAI_PARITY=1. Every live parity role (`live_parity_co
 narrative role) is exercised in two phases (model-directed, then seeded) on the synthetic sample_loan.json case through the
 production batch and A2A path over in-process ASGI; only api.openai.com is contacted.
 `GuardedOpenAI` enforces the limits inside the client: zero SDK retries, a finite timeout, `store: false`, the standard tier,
-`max_output_tokens=8192`, one model, one function per role, a request cap per run and per role, a 100000-byte input bound, and the
-outbound-payload validation of the smoke test applied to every role. The whole cycle is reserved in the shared ledger
+`max_output_tokens=8192`, one model, one function per role, a request cap per run and per role, a 100000-byte input bound (250000
+bytes for the auditor only, owner decision 2026-12-10), and the outbound-payload validation of the smoke test applied to every role. The whole cycle is reserved in the shared ledger
 (plans/archive/openai-smoketest/runs.jsonl) before the first request; run metadata (never bodies) goes to
 plans/archive/live-parity/runs-openai.jsonl.
 """
@@ -37,14 +37,18 @@ from compliance_mcp.registry import adapter as domain_adapter
 from live_parity_common import PHASES, RUN_REQUEST_LIMITS, RoleScoped, registry_roles, role_failures, run_registry, worst_case_requests, worst_case_table
 from scripts.openai_cost_estimator import assess
 from test_agent_parity import SAMPLE
-from test_openai_live_smoke import (LEDGER, MODEL, OUTPUT_LIMIT, PARITY_INPUT_BOUND_TOKENS, PARITY_REQUEST_BOUND, PRICE_CHECKED, BudgetError,
+from test_openai_live_smoke import (LEDGER, MODEL, OUTPUT_LIMIT, PARITY_AUDITOR_INPUT_BOUND_TOKENS, PARITY_AUDITOR_REQUEST_BOUND,
+                                    PARITY_INPUT_BOUND_TOKENS, PARITY_LARGE_ROLE, PARITY_REQUEST_BOUND, PRICE_CHECKED, BudgetError,
                                     Ledger, LiveRequestError, get, read_usage)
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "plans/archive/live-parity/runs-openai.jsonl"
 BYTE_BOUND = PARITY_INPUT_BOUND_TOKENS          # UTF-8 bytes bound tokens from above
+AUDITOR_BYTE_BOUND = PARITY_AUDITOR_INPUT_BOUND_TOKENS          # the auditor role only
 TIMEOUT = 120.0
 RUN_LIMIT = worst_case_table("openai")["total"]
+AUDITOR_LIMIT = sum(rows[PARITY_LARGE_ROLE] for rows in worst_case_table("openai")["per_role"].values())          # 4 + 2
+CYCLE_BOUND = PARITY_REQUEST_BOUND * (RUN_LIMIT - AUDITOR_LIMIT) + PARITY_AUDITOR_REQUEST_BOUND * AUDITOR_LIMIT
 COMMAND = "RUN_LIVE_OPENAI_PARITY=1 python3 -m unittest discover -s tests -p test_openai_live_parity.py -v"
 ALLOWED_KEYS = frozenset({"model", "instructions", "input", "max_output_tokens", "store", "tools", "tool_choice", "parallel_tool_calls", "text"})
 SCHEMA_FORMAT = {"format": {"type": "json_schema", "name": "compliance_narrative", "strict": True, "schema": NARRATIVE_SCHEMA}}
@@ -212,6 +216,11 @@ def validate_outbound(request: dict, role: str, phase: str) -> None:
 
 
 # --- the guarded client -------------------------------------------------------------------------------------------------------
+def input_bound(role: str) -> int:
+    """The largest request, in UTF-8 bytes, that a role can send."""
+    return AUDITOR_BYTE_BOUND if role == PARITY_LARGE_ROLE else BYTE_BOUND
+
+
 class _GuardedResponses:
     def __init__(self, guard: "GuardedOpenAI") -> None:
         self.guard = guard
@@ -227,13 +236,14 @@ class GuardedOpenAI(RoleScoped):
     `self.lock`; the request itself does not hold it. Each calling chain has its own role."""
 
     def __init__(self, sdk, ledger: Ledger, cycle_id: str, runs: RunFile, *, limit: int = RUN_LIMIT, byte_bound: int = BYTE_BOUND,
-                 validate=validate_outbound, observer=None) -> None:
+                 auditor_byte_bound: int = AUDITOR_BYTE_BOUND, validate=validate_outbound, observer=None) -> None:
         if getattr(sdk, "max_retries", None) != 0:
             raise GuardRefusal("SDK retries must be disabled (max_retries=0)")
         if not _finite_timeout(getattr(sdk, "timeout", None)):
             raise GuardRefusal("the SDK timeout must be finite")
         self._sdk, self.ledger, self.cycle_id, self.runs = sdk, ledger, cycle_id, runs
         self.limit, self.byte_bound, self.validate, self.observer = limit, byte_bound, validate, observer
+        self.auditor_byte_bound = auditor_byte_bound
         self.responses = _GuardedResponses(self)
         self._init_scope()
 
@@ -259,14 +269,15 @@ class GuardedOpenAI(RoleScoped):
             except GuardRefusal as exc:
                 self.refuse(str(exc))
             size = request_bytes(request)
-            if size > self.byte_bound:
-                self.refuse(f"request exceeds the {self.byte_bound}-byte input bound")
+            bound = self.auditor_byte_bound if context.role == PARITY_LARGE_ROLE else self.byte_bound
+            if size > bound:
+                self.refuse(f"request exceeds the {bound}-byte input bound")
             if self.sent >= self.limit:
                 self.refuse("run request cap reached")
             if context.sent >= worst_case_requests("openai", context.phase, context.role):
                 self.refuse("role request cap reached")
             request = {**request, "service_tier": "default"}
-            seq = self.ledger.start_request(self.cycle_id, context.phase, context.role)         # durable reservation before the request leaves
+            seq = self.ledger.start_request(self.cycle_id, context.phase, context.role, size)   # durable reservation before the request leaves
             self.sent += 1
             context.sent += 1
             self.runs.append({"event": "request_start", "run_id": self.cycle_id, "sequence": seq, "role": context.role, "phase": context.phase,
@@ -337,9 +348,12 @@ def live_run(sdk, *, ledger_path: Path | str = LEDGER, runs_path: Path | str = R
     if not pre["fits"]:
         raise BudgetError("the cycle reservation does not fit the remaining cumulative budget or the per-run ceiling")
     ledger, runs, cycle_id = Ledger(ledger_path), RunFile(runs_path), uuid.uuid4().hex
-    ledger.start_cycle(cycle_id, RUN_LIMIT, PARITY_REQUEST_BOUND, PARITY_INPUT_BOUND_TOKENS, COMMAND)
+    ledger.start_cycle(cycle_id, RUN_LIMIT, PARITY_REQUEST_BOUND, PARITY_INPUT_BOUND_TOKENS, COMMAND, large_requests=AUDITOR_LIMIT,
+                       large_request_bound=PARITY_AUDITOR_REQUEST_BOUND, large_input_bound_tokens=PARITY_AUDITOR_INPUT_BOUND_TOKENS)
     runs.append({"event": "run_reservation", "run_id": cycle_id, "model": MODEL, "request_limit": RUN_LIMIT,
-                 "request_bound_usd": str(PARITY_REQUEST_BOUND), "cycle_bound_usd": str(PARITY_REQUEST_BOUND * RUN_LIMIT),
+                 "request_bound_usd": str(PARITY_REQUEST_BOUND), "cycle_bound_usd": str(CYCLE_BOUND),
+                 "auditor_request_limit": AUDITOR_LIMIT, "auditor_request_bound_usd": str(PARITY_AUDITOR_REQUEST_BOUND),
+                 "auditor_input_bound_bytes": AUDITOR_BYTE_BOUND,
                  "input_bound_bytes": BYTE_BOUND, "max_output_tokens": OUTPUT_LIMIT, "timeout_seconds": TIMEOUT,
                  "pricing_checked": PRICE_CHECKED, "python_version": sys.version.split()[0], "sdk_version": importlib.metadata.version("openai"),
                  "command": COMMAND, "worst_case": worst_case_table("openai")["per_role"]})
@@ -408,7 +422,8 @@ class OpenAILiveParity(unittest.TestCase):
         self.assertTrue(key, "OPENAI_API_KEY is required")
         with tempfile.TemporaryDirectory() as temp:
             rehearsal = rehearse(Path(temp))
-        self.assertTrue(all(0 < size <= BYTE_BOUND for size in rehearsal["sizes"].values()), f"outbound payload over the bound: {rehearsal['sizes']}")
+        self.assertTrue(all(0 < size <= input_bound(role) for role, size in rehearsal["sizes"].items()),
+                        f"outbound payload over the bound: {rehearsal['sizes']}")
         old_disable = logging.root.manager.disable
         logging.disable(logging.CRITICAL)
         sdk = openai.OpenAI(api_key=key, base_url="https://api.openai.com/v1", timeout=TIMEOUT, max_retries=0)

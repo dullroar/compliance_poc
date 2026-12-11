@@ -10,7 +10,8 @@ from live_parity_common import (GOOD_SOURCES, LIVE_PARITY_DOMAINS, PHASES, RUN_R
 from orchestrator.batch import domain_keys
 from orchestrator.config import load_agents
 from test_agent_parity import SAMPLE, FakeModel
-from test_anthropic_live_parity import BYTE_BOUND
+from test_anthropic_live_parity import input_bound as anthropic_input_bound
+from test_openai_live_parity import input_bound as openai_input_bound
 from test_every_regime_fixture import load as load_every_regime
 
 ROLES = registry_roles()
@@ -265,11 +266,13 @@ class ScriptedProviderTests(unittest.TestCase):
     def test_outbound_requests_are_measured_in_bytes_and_stay_under_the_anthropic_bound(self):
         script, _ = self.run_scenario("anthropic", "model")
         sizes = {role: max(r["bytes"] for r in script.requests if r["role"] == role) for role in ROLES}
-        self.assertTrue(all(0 < size <= 100_000 for size in sizes.values()), sizes)
+        self.assertTrue(all(0 < size <= anthropic_input_bound(role) for role, size in sizes.items()), sizes)
 
     def test_no_request_of_a_run_over_all_regimes_is_over_the_input_bound(self):
         # The auditor request holds each case of the loan. The every-regime loan is the largest case that the repository has.
-        for provider in ("anthropic", "openai"):
+        for provider, input_bound in (("anthropic", anthropic_input_bound), ("openai", openai_input_bound)):
+            self.assertEqual({input_bound(role) for role in ROLES if role != "auditor"}, {100_000})
+            self.assertEqual(input_bound("auditor"), 250_000)
             for name, loan in (("sample", SAMPLE), ("every_regime", load_every_regime())):
                 script = ScriptedProvider(provider=provider, caps=False)
                 for phase in PHASES:
@@ -277,7 +280,7 @@ class ScriptedProviderTests(unittest.TestCase):
                 sizes = {role: max(r["bytes"] for r in script.requests if r["role"] == role) for role in ROLES}
                 with self.subTest(provider=provider, loan=name):
                     print(f"\nlargest request {provider}/{name}: {max(sizes.items(), key=lambda item: item[1])}")
-                    self.assertTrue(all(0 < size <= BYTE_BOUND for size in sizes.values()), sizes)
+                    self.assertTrue(all(0 < size <= input_bound(role) for role, size in sizes.items()), sizes)
 
 
 class BoundsTests(unittest.TestCase):
