@@ -1,6 +1,6 @@
 # Regulation audit - specification and execution agreement
 
-Status: draft (2026-12-11). The owner asked for the work on that date. The owner has not read this file yet. The approval of this file is the approval of the series: each regime plan (`plans/regaudit-<key>/spec.md`) points here.
+Status: approved (by the owner, 2026-12-11). The owner asked for the work on that date, read the decisions and the questions, and wrote: "I accept your recommendations and for those left open, do your best based on your understanding of the regs, interpretations from trusted sources". The approval of this file is the approval of the series: each regime plan (`plans/regaudit-<key>/spec.md`) points here.
 
 Each rule is marked **documented** (with its source) or **inferred** (the judgement of the author; the owner can change it). The decisions of the owner and the defaults of the author are in [reference/owner-decisions.md](./reference/owner-decisions.md).
 
@@ -15,7 +15,7 @@ The audience is an examiner first (owner, 2026-12-11). When a step must choose, 
 This work does NOT:
 
 - give a legal review. An audit report is the reading of a model;
-- reverse a decision of the owner without approval;
+- change an answer that the decision files record (`reference/owner-decisions.md`, `reference/regime-decisions.md`);
 - add a regime, change the default batch engine, or add a stop for human review;
 - touch funds pricing, loan servicing or the general ledger (owner, 2026-12-09);
 - audit the loan origination proof of concept (`reg-driven-los-poc`);
@@ -81,7 +81,8 @@ This work does NOT:
 ### R8. Each regime follows its audit, in a plan of its own
 
 - Basis: documented (owner, 2026-12-11: "Write a SERIES of plans, one for each reg that needs tweaking work in the repo, plus one for any overall changes and to drive the plans as a loop-of-loops").
-- Rule: each regime that did not pass has a plan `plans/regaudit-<key>/`, written by `tools/make_regime_plans.py` from `reference/regimes/<key>.yaml`. Each finding of severity S1, S2 or S3 of its report is in a step, in the list "not in this plan" with a reason, or in an owner question.
+- Rule: each regime that did not pass has a plan `plans/regaudit-<key>/`, written by `tools/make_regime_plans.py` from `reference/regimes/<key>.yaml`. Each finding of severity S1, S2 or S3 of its report is in a step, or in the list "Findings with no step" with a reason.
+- Rule: each question that an audit raised has an answer in `reference/regime-decisions.md`, and a step builds it. An answer that the plan author decided for the owner has its basis (the sources, with a URL) and a confidence, and the issue file of the regime records it with the words "counsel must confirm".
 - Rule: a regime plan changes only the files of its regime. Its requirements are in its own `spec.md`.
 - Rule: `tools/series.py` runs the plans and merges each finished plan into the branch of this plan.
 - Acceptance check: `python3 plans/regaudit/tools/make_regime_plans.py --check`; `python3 plans/regaudit/tools/series.py verify`.
@@ -90,7 +91,7 @@ This work does NOT:
 
 - Basis: documented (`AGENTS.md`: after parallel steps merge, run the combined validation; owner preference: each plan ends with a specification revision).
 - Rule: the shared loan files, the shared tests and the shared code follow the changed regimes. [reference/shared-work.md](./reference/shared-work.md) holds what the author found before the run.
-- Rule: `specs/regimes/README.md` holds the suite conventions S-1 and S-2 (see the owner decisions) and the current counts. `docs/traceability.md` is written again.
+- Rule: `docs/regimes.md` holds the suite conventions S-1 to S-4 (see the owner decisions), and `specs/regimes/README.md` holds the current counts. `docs/traceability.md` is written again.
 - Acceptance check: `python3 plans/regaudit/tools/plan_tool.py suite`; `PYTHONPATH=tests python3 scripts/trace_spec.py --matrix --check`.
 
 ### R10. The release has the version 1.0.0
@@ -123,23 +124,25 @@ This work does NOT:
 - A rule pack, an evaluator, a prompt and the builders are under change control (`YBS_CHANGE_CONTROL.md`). Every pack stays at the status `draft_engineering_review`.
 - A new source in a manifest changes the hash of each decision record of that regime. The regime plan updates the tests that hold a hash.
 - Assumption (author): the page is about 500 words of text for a regime. (The owner can change the numbers in `tools/measure.py` and `formats.md` before the run.)
-- Assumption (author): the suite conventions S-1 and S-2 are right for an examiner. (The owner confirms; see the owner decisions.)
+- The suite conventions S-1 and S-2 are accepted by the owner (2026-12-11). S-3 and S-4 are decisions of the plan author for the owner. (Counsel can confirm.)
+- An answer that the plan author decided rests on sources that the author read on 2026-12-11. A source can change. (Counsel confirms each answer.)
 - The cumulative budget for the Anthropic API is USD 20, and the ledger showed about USD 18.87 open on 2026-12-11. Step `z08-live-check` stops if its reservation does not fit.
 
 ## Domain challenge
 
 - *A regime with one fixed message for each rule cannot say what the record shows.* Suspicious - explain it: ten regimes are so today, and that is why "Condition" repeats "Requirement". Answer (author): the messages step of a regime plan writes a message for each outcome.
 - *A short line hides the reason from the examiner.* Suspicious - explain it. Answer (author): the line names the paragraph and the rule ID, and the decision record holds the quote and the facts. An examiner who wants the text opens the record.
-- *A failure that is recorded, in a file whose coverage is not determined.* Contradicts a method that the owner accepted for the regime `atr` on 2026-12-10 (Non-Compliant). Answer (author, default): Potential Issue, because the regime does not know that the duty applies. The owner decides (convention S-1).
+- *A failure that is recorded, in a file whose coverage is not determined.* Contradicts a method that the owner accepted for the regime `atr` on 2026-12-10 (Non-Compliant). Answer: Potential Issue, because the regime does not know that the duty applies (convention S-1; the owner accepted it on 2026-12-11).
 - *A duty whose time limit has not passed.* Suspicious - explain it: six regimes report Non-Compliant. Answer (author): Unable To Determine, because no failure exists yet (convention S-2).
-- *An audit finding that rests on agency guidance and reverses an owner decision* (the regime `ybs`). Contradicts a confirmed rule. Answer: not in the plan; an owner question.
+- *An audit finding that rests on agency guidance and reverses an owner decision of 2026-12-10* (the regime `ybs`, and others). Contradicts a confirmed rule. Answer (owner, 2026-12-11): the plan author decides from the regulation text and trusted sources. A rule that rests on guidance is institution policy (mark P), and the issue file names the document.
+- *A failed institution policy rule gives Non-Compliant.* Suspicious - explain it: an examiner reads Non-Compliant as a breach of the regulation. Answer (author, for the owner): Potential Issue when only policy rules fail (convention S-3).
 - *The request guard of the auditor at 100 000 bytes rejects a real file with many findings.* Suspicious - explain it. Answer (author): the request holds the findings in compact form and has a count above which it holds the totals for a regime. `tools/measure.py` measures the loan in which each regime fails.
 
 ## Delegated authority
 
-- The executor MAY: change the files in the `touches` of its step; add an issue entry; raise the versions of the artifacts that it changes; update the hashes and the tests that its change affects; make no change for a finding that the pinned text does not support, with a record; build the default of an owner question that waits.
+- The executor MAY: change the files in the `touches` of its step; add an issue entry; raise the versions of the artifacts that it changes; update the hashes and the tests that its change affects; make no change for a finding that the pinned text does not support, with a record; build the more restrictive reading for a new question, with an issue entry.
 - The orchestrator MAY: start and stop the drivers; correct a step file of this plan or of a regime plan on its plan branch when the step cannot be done as written; run the generator again before the run starts.
-- The executor and the orchestrator MUST NOT: weaken, skip or delete a protected check; change a requirement of this file; change a gate to get a pass; reverse an owner decision; answer an owner question; push or publish; call a model from the loop; use a local model or another provider; reset or replace a spending ledger.
+- The executor and the orchestrator MUST NOT: weaken, skip or delete a protected check; change a requirement of this file; change a gate to get a pass; change an answer that the decision files record; push or publish; call a model from the loop; use a local model or another provider; reset or replace a spending ledger.
 
 ## Acceptance and evidence
 
@@ -156,4 +159,4 @@ Contradictory requirements; scope expansion; an action outside delegated authori
 1. Incorrect test - fix or remove the test. (None recorded.)
 2. Incorrect or outdated documentation - correct the documentation. (Step `z03-spec-revision` and step `z06-documents` hold the known items.)
 3. Requirement withdrawn. The catalog option `templates: model` is retired by R3 (author default; the owner confirms with the approval of this file). The bound of 250 000 bytes for the auditor request is retired by R4.
-4. Valid requirement with a tolerated violation. (None recorded. A finding that the plan does not act on is in `reference/open-questions.md` with its reason.)
+4. Valid requirement with a tolerated violation. (None recorded. A finding that no regime plan acts on is in `reference/regime-decisions.md`, part "Findings with no step", with its reason.)

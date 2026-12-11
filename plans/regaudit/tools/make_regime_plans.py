@@ -54,6 +54,10 @@ LAST_EVALUATOR = ["This is the last evaluator step. Run `" + ENV + " python3 scr
 SUITE_S1 = True
 S1_SPEC = ["Suite convention S-1 (`plans/regaudit/reference/owner-decisions.md`): the specification states the mapping from the rule outcomes to the classification, the status and the compliance result. A recorded failure is a violation only when the record shows that the duty exists. When a rule is `not_satisfied` and the rule or the fact that decides whether the regime covers the transaction is `unable_to_determine`, the compliance result is Potential Issue and the status is Unable To Determine, not Non-Compliant. If the specification states another mapping, change it and add an issue entry that names the old mapping. If the regime has no coverage rule, state that S-1 does not apply."]
 S1_EVALUATOR = ["Suite convention S-1: make the result mapping of the evaluator equal to the mapping that the specification states, and add one test for a recorded failure with coverage not determined (expected: Potential Issue, status Unable To Determine)."]
+# Suite conventions S-3 and S-4 (reference/owner-decisions.md), decided by the plan author for the owner on 2026-12-11.
+S3_SPEC = ["Suite convention S-3: when each `not_satisfied` rule of a record has the basis `institution_policy` (mark P or S), the compliance result is Potential Issue, not Non-Compliant. Non-Compliant needs one `not_satisfied` rule with the basis `regulatory`. State this in the mapping. If the regime has no requirement with the mark P or S, state that S-3 does not apply."]
+S3_EVALUATOR = ["Suite convention S-3: if the regime has a rule with the basis `institution_policy`, add one test in which only such a rule is `not_satisfied` (expected: Potential Issue)."]
+S4_EVALUATOR = ["Suite convention S-4: a pack value file that holds only numbers that the regulation prints has the source type `reference_data` in the manifest, not `institution_policy`, and its citation names the paragraphs. A value that the institution chooses keeps `institution_policy`. If the regime has no such file, change nothing."]
 EARLY_EVALUATOR = ["A later evaluator step does the other changes of the specification. Do the findings of this step only. A rule or an outcome that the specification has and the code lacks can stay open, if no finding of this step names it."]
 
 READ = {
@@ -122,9 +126,11 @@ def step_file(data: dict, step: dict, step_id: str, previous: str | None, last_o
     _, requirement, touches, gate = KINDS[kind]
     standard = STANDARD[kind]
     if kind == "evaluator":
-        gate, standard = (gate, standard + LAST_EVALUATOR + (S1_EVALUATOR if SUITE_S1 else [])) if last_of_kind else (EARLY_EVALUATOR_GATE, standard + EARLY_EVALUATOR)
+        gate, standard = (gate, standard + LAST_EVALUATOR + (S1_EVALUATOR if SUITE_S1 else []) + S3_EVALUATOR + S4_EVALUATOR) if last_of_kind else (EARLY_EVALUATOR_GATE, standard + EARLY_EVALUATOR)
     if kind == "spec" and last_of_kind and SUITE_S1:
         standard = standard + S1_SPEC
+    if kind == "spec" and last_of_kind:
+        standard = standard + S3_SPEC
     agent = "script" if kind == "verify" else "claude"
     front = ["---", f"id: {step_id}", "status: pending", f"depends_on: [{previous or ''}]", "touches:"]
     front += [f"  - {fill(t, key, plan)}" for t in touches + (step.get("touches") or [])]
@@ -197,7 +203,7 @@ def files(data: dict) -> dict[Path, str]:
     table = "\n".join(f"| `{step_id}` | {step['title']} | {', '.join((step.get('findings') or []) + [f'issue "{i}"' for i in step.get('issues') or []]) or '-'} | "
                       f"{'script' if step['kind'] == 'verify' else 'Sonnet'} |" for step, step_id in zip(steps, ids))
     questions = data.get("owner_questions") or []
-    question_text = "\n".join(f"{n}. **{q['question']}** Default of this plan: {q['default']} Effect: {q['effect']}" for n, q in enumerate(questions, 1)) or "None."
+    question_text = "\n".join(answer(n, q) for n, q in enumerate(questions, 1)) or "None."
     template = (PLAN / "reference" / "regime-plan-template.txt").read_text(encoding="utf-8")
     parts = template.split("\n=====FILE ")
     for part in parts[1:]:
@@ -211,17 +217,30 @@ def files(data: dict) -> dict[Path, str]:
     return out
 
 
+def answer(number: int, q: dict) -> str:
+    """One question with the answer that the plan builds. `basis` is present when the plan author decided it from sources."""
+    text = f"{number}. **{q['question']}** Answer: {q['default']}"
+    if q.get("basis"):
+        text += " Decided by the plan author for the owner (2026-12-11). Basis: " + " ".join(f"({i}) {b}" for i, b in enumerate(q["basis"], 1))
+        text += f" Confidence: {q.get('confidence', 'not stated')}."
+    else:
+        text += " The owner accepted this default (2026-12-11)."
+    if q.get("effect"):
+        text += f" Note: {q['effect']}"
+    return text
+
+
 def open_questions(inputs: list[dict]) -> str:
-    out = ["---", 'gist: "Read me when: you are the owner and decide the open questions of the regulation audit, or a closing step of plan regaudit needs the findings that no regime plan does."',
-           "---", "", "# Open questions and findings with no step", "",
+    out = ["---", 'gist: "Read me when: you want the answer to a question of the regulation audit for one regime, with its basis, or a closing step of plan regaudit needs the findings that no regime plan does."',
+           "---", "", "# Decisions by regime, and findings with no step", "",
            "`tools/make_regime_plans.py` wrote this file from the input files in `regimes/`. Do not edit it: change the input file and run the generator.", "",
-           "## Owner questions, by regime", "",
-           "Each regime plan does the default. To change an answer before the run, change `owner_questions` and the steps in the input file of the regime, and run the generator. The suite questions are in [owner-decisions.md](./owner-decisions.md).", ""]
+           "## Decisions, by regime", "",
+           "Each regime plan builds the answer. The owner accepted the defaults of the plan author on 2026-12-11. The owner gave the questions that were left open to the plan author, who decided them from the regulation text and from trusted sources; those answers have a basis and a confidence. No lawyer reviewed an answer: counsel must confirm each one. The suite decisions are in [owner-decisions.md](./owner-decisions.md).", ""]
     for data in inputs:
         questions = data.get("owner_questions") or []
         if questions:
             out += [f"### `{data['key']}`: {data['title']}", ""]
-            out += [f"{n}. **{q['question']}** Default: {q['default']} Effect: {q['effect']}" for n, q in enumerate(questions, 1)] + [""]
+            out += [answer(n, q) for n, q in enumerate(questions, 1)] + [""]
     out += ["## Findings with no step", "", "A regime plan does not do these: each one needs a shared file, or needs no change. Step `z01-join` of plan `regaudit` reads this part.", ""]
     for data in inputs:
         for item in data.get("not_planned") or []:
@@ -286,7 +305,7 @@ def main(argv: list[str] | None = None) -> int:
     order = {k: n for n, k in enumerate(sorted((p.parent.name for p in (ROOT / "compliance_mcp").glob("*/regime.yaml")),
                                                key=lambda k: (yaml.safe_load((ROOT / "compliance_mcp" / k / "regime.yaml").read_text())["order"], k)))}
     inputs.sort(key=lambda d: order.get(d["key"], 99))
-    wanted: dict[Path, str] = {SERIES: series(inputs), PLAN / "reference" / "open-questions.md": open_questions(inputs)}
+    wanted: dict[Path, str] = {SERIES: series(inputs), PLAN / "reference" / "regime-decisions.md": open_questions(inputs)}
     for data in inputs:
         if data["verdict"] != "pass" and (not args.keys or data["key"] in args.keys):
             wanted.update(files(data))

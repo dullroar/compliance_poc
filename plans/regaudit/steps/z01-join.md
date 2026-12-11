@@ -33,7 +33,7 @@ Write for an agent with no chat history.
 - `plans/regaudit/goal.md`, `plan.md` and `spec.md`.
 - `plans/regaudit/reference/shared-work.md`: the shared work that the audit and the plan author found before the run.
 - The "Record" and "Resume notes" of each step file in `plans/regaudit-*/steps/`: the shared tests and the shared files that the regime workers named.
-- `plans/regaudit/reference/open-questions.md`, part "Findings with no step".
+- `plans/regaudit/reference/regime-decisions.md`, part "Findings with no step".
 
 ## Change
 

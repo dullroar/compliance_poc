@@ -13,7 +13,7 @@ Use this prompt for each loop iteration. It has no chat history, so keep it comp
 > The audit reports in `plans/regaudit/reference/audits/` are the reading of a model. They are a pointer to the pinned text, not a source. Verify a finding in the pinned text before you act on it.
 > The protected checks are `scripts/check_wording.py`, `scripts/check_regime_spec.py`, `scripts/trace_spec.py`, `tests/test_regime_method.py`, the four `tests/test_graph_*.py` files and `tests/test_batch_concurrency.py`. Do not change, skip or delete them. Do not change `plans/regaudit/acceptance/`, `reference/` or `tools/`. If a protected check cannot pass as written, write the exact check and the reason under "Resume notes" and stop. Do not work around it.
 > Code decides and models narrate. A model never decides a result, a citation or a quote. Absence of a fact is never compliance.
-> Do not reverse a decision of the owner. `plans/regaudit/reference/owner-decisions.md` and `plans/regaudit/reference/open-questions.md` hold the decisions and the questions that wait for the owner. For a question that waits, build the default that the step names and record the question.
+> Each question of the audit has an answer. `plans/regaudit/reference/owner-decisions.md` holds the decisions of the owner and the suite conventions. `plans/regaudit/reference/regime-decisions.md` holds the answers for each regime, with their basis. Build the answer that your step names. Do not change an answer. If your step needs a decision that neither file holds, build the more restrictive reading, write the question in the issue file of the regime and under "Resume notes", and continue.
 > Make no model call and no provider API call. All tests use fakes. Do not set a `RUN_LIVE_*` variable. Do not use a local model. Do not install or upgrade a package. Do not fetch from the network.
 > A rule pack, an evaluator, a prompt, `agents.yaml` and the builders are under change control (`YBS_CHANGE_CONTROL.md`). Update the hashes, schemas and regression tests that your change affects in the same step. Do not weaken a test to get a pass. Keep every pack at the status `draft_engineering_review`.
 > Run the `gate` command from the repository root, with `PYTHONPATH=tests` in the environment. If it fails, find the cause and fix it. Do not weaken or delete the gate.
@@ -38,7 +38,8 @@ When this plan and its series are done:
 5. Each regime follows the findings of its audit: the specification holds what the pinned regulation text says, the evaluator follows the specification, and each changed outcome has a test.
 6. The builder agents know the tight forms. Each agent prompt is built again. Each built agent and each builder has the agent version 1.0.0.
 7. Testing uses Claude only. No local model is in a test, a live check or a benchmark until the owner says so.
-8. The documents, the traceability file and the specification index are current. The questions that the audit found and no step answered are one list for the owner.
+8. Each question that the audit raised has an answer with its basis, and the regime plans build the answers. The owner accepted the defaults of the plan author and gave the open questions to the plan author, who decided them from the regulation text and from trusted sources (2026-12-11). Counsel must confirm each answer.
+9. The documents, the traceability file and the specification index are current.
 
 This plan is a loop of loops. Plan `regaudit` holds the shared work. One plan for each regime (`regaudit-<key>`, 19 plans) holds the work of that regime. The opening steps of this plan run first, because they change what each regime plan builds on. Then the regime plans run. Then the closing steps of this plan join the results.
 
@@ -53,7 +54,7 @@ This plan is a loop of loops. Plan `regaudit` holds the shared work. One plan fo
 ## Out of scope
 
 - A legal review. An audit report is the reading of a model, and no lawyer reviewed it. The documents say this plainly.
-- A reversal of an owner decision. A finding that reverses one is in `reference/open-questions.md` with the default "not in the plan".
+- A change of an answer that `reference/owner-decisions.md` or `reference/regime-decisions.md` records. A new question gets the more restrictive reading and an issue entry.
 - A new regime, a new engine, and a change of the default batch engine.
 - Funds pricing, loan servicing and the general ledger (owner, 2026-12-09).
 - The loan origination proof of concept (`reg-driven-los-poc`). This plan does not audit it.
@@ -64,8 +65,8 @@ This plan is a loop of loops. Plan `regaudit` holds the shared work. One plan fo
 
 The operator is a person, or Claude Opus with the owner at hand. The workers are Claude Sonnet at medium effort. No other provider and no local model is used.
 
-1. Read `reference/owner-decisions.md`. Part 1 holds what the owner said. Part 2 holds the defaults of the author: the owner can change each of them before the run. Read the first part of `reference/open-questions.md`: each question has a default, and the run builds the default.
-2. Approve `spec.md` (set its status), and merge the branch that holds the plans into `master`.
+1. Read `reference/owner-decisions.md` and the memories that the memory index routes to a plan run (`memory/plan-run-lessons.md`, `memory/owner-standing-decisions.md`, `memory/claude-only-testing.md`). The owner approved `spec.md` on 2026-12-11. No question waits for the owner.
+2. Start from `master`, which holds the plans.
 3. Use the Python environment of the repository (`requirements.txt`, `requirements-langgraph.txt`). Give its `bin` folder in the variable `REGAUDIT_VENV_BIN`. Docker must be available for step `z07-verify`.
 4. Start the driver of this plan: `python3 plans/regaudit/tools/series.py parent`. It runs `ralph-looper` for plan `regaudit` with Claude Sonnet, sets `PYTHONPATH=tests`, and removes each `RUN_LIVE_*` variable, each tracing variable and each variable of another provider from the environment.
 5. The driver stops at step `a11-pin-sources` with exit code 12. On a machine with network access, run `python3 plans/regaudit/tools/fetch_sources.py fetch` in the plan worktree, as the step says. Commit, and start the driver again.

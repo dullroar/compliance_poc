@@ -10,6 +10,8 @@ This file is the high-level plan. See [spec.md](./spec.md) for requirements and 
 
 **What the owner asked for (2026-12-11).** An audit of each regime against its regulation, by a frontier model, with an eye toward completeness, accuracy and language. A series of plans: one for each regime that needs work, and one for the overall changes that also drives the others as a loop of loops. Claude only, with Opus as the orchestrator and Sonnet as the workers. No local model in testing. An explanation of why the narratives are long, and both narratives of a regime on a printed page. A full step of the release version. The audience is an examiner first.
 
+**What the owner decided next (2026-12-11).** The owner accepted each default of the plan author. For the questions that were left open, the owner told the plan author to decide them from the regulation text and from trusted sources: federal sites, the Farm Credit Administration, Farm Credit System institutions and legal review sites. The answers are in [reference/owner-decisions.md](./reference/owner-decisions.md) (the suite) and [reference/regime-decisions.md](./reference/regime-decisions.md) (each regime), with the basis of each. No lawyer reviewed an answer.
+
 **What the audit found.** Claude Fable 5.2 at high effort audited the 18 regimes and the cross-regime auditor: one agent for each, with the pinned regulation text, the specification, the evaluator, the tests, the catalog and the prompt, and with probe inputs that ran against the evaluator. Each report is in [reference/audits/](./reference/audits/). The brief of the audit is [reference/audit-brief.md](./reference/audit-brief.md). No regime passed. The reports hold 65 findings of the highest severity (a wrong answer for a record that an examiner can meet), 65 of the second (a duty or an exception inside the scope of the regime that no requirement holds), and 146 on a wrong term, a wrong citation or a misleading message. The most frequent wrong answer: a regime reports a failure before the time limit of the duty has passed.
 
 **Why the texts are long.** The measurement is in [reference/why-so-long.md](./reference/why-so-long.md). In short: a finding states the requirement of the regulation again, then the condition in almost the same words, then a fixed sentence on the basis and one on the effect. The loan-officer text does the same. The request to the model carries the full record: each satisfied rule and each authority with its quote. The texts that a model writes are a small part of it. So the cure is in the forms and in the request, not in the model.
@@ -26,8 +28,8 @@ This file is the high-level plan. See [spec.md](./spec.md) for requirements and 
 
 ## Who does what
 
-- **The owner** approves `spec.md`, decides the questions of `reference/owner-decisions.md` and `reference/open-questions.md` before or after the run, and puts the tag on the release.
-- **The orchestrator** is Claude Opus, in a session with the owner. It starts the drivers, does the operator steps or hands them to the owner, reads the log and the step file when a plan stops, and corrects a step file. It does not change a gate to get a pass. It does not answer an owner question.
+- **The owner** approved `spec.md` and the answers on 2026-12-11, and puts the tag on the release.
+- **The orchestrator** is Claude Opus, in a session with the owner. It starts the drivers, does the operator steps or hands them to the owner, reads the log and the step file when a plan stops, and corrects a step file. It does not change a gate to get a pass. It does not change an answer that the decision files record: a new question gets the more restrictive reading and an issue entry, and the orchestrator tells the owner at the end of the run.
 - **The workers** are Claude Sonnet at medium effort, one for each agent step, started by `ralph-looper`. Each step has `agent: claude` and `fallback: claude`.
 - **Scripts** do the steps that need no judgement.
 
@@ -104,11 +106,11 @@ The regime plans have 300 steps in total. S1 is a wrong answer: the evaluator ca
 ## Risks
 
 - **An audit finding is wrong.** The reports are the reading of a model. A worker verifies each finding in the pinned text before it acts. When the pinned text does not support a finding, the worker makes no change and records it. The specification step is the first step of a regime plan, so a wrong finding stops there.
-- **A finding rests on text that is not pinned.** The plan inputs name 35 sources. The operator pins them before the series. A source that the operator waives leaves an open question and the more restrictive reading.
+- **A finding rests on text that is not pinned.** The plan inputs name 35 sources. The operator pins them before the series. A source that the operator waives leaves the more restrictive reading and an issue entry.
 - **Three sources are large.** Supplement I to 12 CFR parts 1002, 1003 and 1026 are official interpretations of a whole part. Two regimes (`hpml`, `trid`) pin the supplement of part 1026, each in its own pack. The owner can waive one (`fetch_sources.py waive`).
 - **The eCFR service refuses requests at some times.** It did so during the audit. `fetch_sources.py fetch` can run again for the sources that failed.
 - **A changed rule changes the result of the sample loan.** The regime plans do not change the shared loan files. Step `z01-join` repairs them and records each expected result that changed.
-- **A suite convention reverses the method of a regime.** Convention S-1 (a recorded failure with coverage that is not determined is a Potential Issue) changes the regimes `atr` and `fcra`. It is a default of the author. If the owner rejects it, set `SUITE_S1 = False` in `tools/make_regime_plans.py` and run the generator again before the run starts.
+- **A suite convention reverses the method of a regime.** Convention S-1 (a recorded failure with coverage that is not determined is a Potential Issue) changes the regimes `atr` and `fcra`. The owner accepted it on 2026-12-11.
 - **The page limit fails for a real regime.** The limits are measured on the two shared loans by `tools/measure.py`. A regime with many findings prints the line `over_page` and the full list stays in the record. The limit for a model request (60 000 bytes) is a hard gate of step `a06-request-content`.
 - **The gates are slow.** Many gates run the full offline suite (about 35 minutes). The run settings give a gate 150 minutes.
 - **A usage limit stops a driver.** The drivers run with `--on-limit wait`. The series can be started again at any time.
@@ -117,6 +119,6 @@ The regime plans have 300 steps in total. S1 is a wrong answer: the evaluator ca
 ## After the run
 
 1. Read `plans/regaudit/results.md` and `docs/audit-2026-12.md`.
-2. Decide the questions that remain in `reference/open-questions.md`. Each is an agenda item for counsel or for the lender.
+2. Give `reference/regime-decisions.md` to counsel. Each answer with a basis is a reading that counsel must confirm, and an agenda item for the lender.
 3. Move the 20 plan folders to `plans/archive/`, run `python3 scripts/build_indexes.py`, and merge the plan branch.
 4. Put the tag `v1.0.0` on the merge commit.
