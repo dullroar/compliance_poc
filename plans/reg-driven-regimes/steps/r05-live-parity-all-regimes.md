@@ -13,6 +13,8 @@ touches:
   - tests/test_openai_cost_estimator.py
   - tests/test_anthropic_cost_estimator.py
   - tests/test_floor_bar.py
+  - tests/test_openai_live_smoke.py
+  - tests/test_live_every_regime.py
   - scripts/anthropic_cost_estimator.py
   - scripts/openai_cost_estimator.py
 lane: none
@@ -50,7 +52,7 @@ Do not run a live test. Live runs cost money, and the owner starts them.
 ## Do not change
 
 - The protected checks (see `goal.md`).
-- A price, `BUDGET`, `BYTE_BOUND` or a per-request bound.
+- A price or `BUDGET`. `BYTE_BOUND` and the per-request bounds change only as the owner decision of attempt 1 says.
 
 ## Done when
 
@@ -59,6 +61,20 @@ Do not run a live test. Live runs cost money, and the owner starts them.
 ## Record
 
 The driver records the evidence when the gate passes. Under "Resume notes", list the old and new value of each constant that changed, for each provider.
+
+## Owner decision (2026-12-10, after attempt 1)
+
+Attempt 1 measured the auditor request of a run over all regimes: 171 094 to 243 968 bytes. Every other role stays under 100 000 bytes. The owner approved:
+
+1. A separate input bound for the auditor role only: 250 000 bytes, in both live parity tests (Anthropic and OpenAI). Every other role keeps `BYTE_BOUND` = 100 000. The guarded client refuses an auditor request over 250 000 bytes and any other request over 100 000 bytes.
+2. The worst-case estimate of one run uses 100 000 bytes for each request of the other roles and 250 000 bytes for each auditor request, with the price tier that each bound selects (`rates_for`).
+3. The Anthropic per-run reservation ceiling goes from $5 to $7. If the worst-case estimate of one run is more than $7, stop and write the figure under "Resume notes".
+4. The OpenAI per-run ceiling of attempt 1 ($8) stays, if the OpenAI worst case with item 1 fits it. If not, stop and write the figure.
+5. `BUDGET` (the total, $20 for Anthropic) and every price do not change.
+6. `tests/test_openai_live_smoke.py` is now in `touches`: make its parity cycle limit follow the new OpenAI request limit (`PARITY_MAX_REQUESTS`), and add the auditor bound if the OpenAI estimate reads its bounds there. `tests/test_live_every_regime.py` is now in `touches`: make its list of regimes come from the registry.
+7. The test `test_no_request_of_a_run_over_all_regimes_is_over_the_input_bound` checks the auditor against the auditor bound and every other role against `BYTE_BOUND`.
+
+Keep the work of attempt 1. Run the full gate before you finish.
 
 ## Resume notes
 
