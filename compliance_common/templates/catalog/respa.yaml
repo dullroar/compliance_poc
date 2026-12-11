@@ -1,0 +1,654 @@
+# Real Estate Settlement Procedures Act, Regulation X, at origination (specs/regimes/respa.md). The institution records
+# the facts. The applicant is asked only for the purpose of the credit and the plans for the property.
+rules:
+  - match: RESPA-COVERAGE-SECURITY
+    kind: G
+    basis: regulation
+    cite: '12 CFR 1024.2(b) (Federally related mortgage loan)(1)(i); 12 CFR 1024.2(b) (Federally related mortgage loan)(1)(i)(A); 12 CFR 1024.2(b) (Federally related mortgage loan)(1)(i)(B); 12 CFR 1024.2(b) (Federally related mortgage loan)(2)'
+    requirement: The regime covers a loan that a lien on residential real property with a home secures.
+    action: Record the lien, the kind of property, the structure and any land contract.
+    who: loan operations
+    refer: The facts that show whether a home secures the loan are missing.
+  - match: RESPA-COVERAGE-LENDER
+    kind: G
+    basis: regulation
+    cite: '12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(A); 12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(B); 12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(C); 12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(D); 12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(E); 12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(F)'
+    requirement: The regime covers a loan that is made, backed, sold or originated in a way that the definition names.
+    action: Record each lender fact of the definition and whether the loan is a reverse mortgage.
+    who: compliance reviewer
+    refer: The facts about the lender that show whether the regime covers the loan are missing.
+  - match: RESPA-COVERAGE-STATE
+    kind: G
+    basis: regulation
+    cite: '12 CFR 1024.2(b) (Federally related mortgage loan)(3); 12 CFR 1024.2(b) (State)'
+    requirement: The regime covers a loan only when the property is in a State, which includes the District of Columbia and the territories.
+    action: Record the location of the property.
+    who: loan operations
+    refer: The location of the property is not recorded.
+  - match: RESPA-EXEMPT-BUSINESS-PURPOSE
+    kind: G
+    basis: regulation
+    cite: '12 CFR 1024.5(b)(2); 12 CFR 1024.5(a)'
+    requirement: Credit primarily for a business, commercial or agricultural purpose is outside the regime.
+    action: Record the primary purpose of the credit.
+    who: loan officer
+    refer: The primary purpose of the credit is not recorded.
+  - match: RESPA-EXEMPT-TEMPORARY-FINANCING
+    kind: G
+    basis: regulation
+    cite: '12 CFR 1024.5(b)(3); 12 CFR 1024.5(b)(3); 12 CFR 1024.5(b)(3); 12 CFR 1024.5(b)(3)'
+    requirement: Temporary financing and bridge loans are outside the regime, unless the text keeps a construction loan inside it.
+    action: Record the temporary financing, bridge loan, construction loan, permanent financing, term and builder facts.
+    who: loan operations
+    refer: The facts that show whether this is temporary financing are missing.
+  - match: RESPA-EXEMPT-VACANT-LAND
+    kind: G
+    basis: regulation
+    cite: '12 CFR 1024.5(b)(4); 12 CFR 1024.5(b)(4)'
+    requirement: A loan on vacant land is outside the regime unless a home is to be built or placed there with the loan proceeds.
+    action: Record whether the land is vacant, the plans for a home, the planned time and the lien.
+    who: loan officer
+    refer: The facts about vacant land and the plans for a home are missing.
+  - match: RESPA-EXEMPT-TRANSACTION
+    kind: G
+    basis: regulation
+    cite: '12 CFR 1024.5(b)(5); 12 CFR 1024.5(b)(6); 12 CFR 1024.5(b)(7); 12 CFR 1024.5(b)(7)'
+    requirement: Certain assumptions, conversions and secondary market transfers do not make a new covered loan.
+    action: Record the kind of transaction and the facts for that kind.
+    who: loan operations
+    refer: The kind of transaction is not shown.
+  - match: RESPA-REFERRAL-FEE
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.14(b); 12 CFR 1024.14(e); 12 CFR 1024.14(g)(2)'
+    requirement: No person can give or accept a thing of value for a referral of settlement service business.
+    action: Record each thing of value for a referral, its permitted kind and its relation to market value.
+    who: compliance reviewer
+    refer: A referral payment is not shown as a permitted payment.
+  - match: RESPA-UNEARNED-FEE
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.14(c); 12 CFR 1024.14(c); 12 CFR 1024.14(g)(3)'
+    requirement: Each settlement charge and each split must be for a service that was performed and not paid twice.
+    action: Record the service for each charge and split, and correct a charge that has no service.
+    who: closing staff
+    refer: A settlement charge is not shown as earned.
+  - match: RESPA-AFBA-DISCLOSURE
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.15(b)(1); 12 CFR 1024.15(b)(1); 12 CFR 1024.15(b)(1)(iii)'
+    requirement: A referral to an affiliated provider needs a written disclosure in the required format on a separate paper.
+    action: Record the disclosure, its format and any claim of a bona fide error with its procedures.
+    who: compliance reviewer
+    refer: The affiliated business disclosure is not shown as given in the required way.
+  - match: RESPA-AFBA-DISCLOSURE-CONTENT
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.15(b)(1)'
+    requirement: The disclosure states the relationship, the ownership and financial interest, and an estimated charge or range.
+    action: Record both items of the disclosure, and correct a disclosure that lacks one.
+    who: closing staff
+    refer: The content of the affiliated business disclosure is not shown as complete.
+  - match: RESPA-AFBA-DISCLOSURE-TIMING
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.15(b)(1); 12 CFR 1024.15(b)(1)(i); 12 CFR 1024.15(b)(1)(ii)'
+    requirement: The disclosure is due no later than the referral, or at the other time that the text sets for the referrer.
+    action: Record the disclosure date, the referrer and the date that sets the last time.
+    who: loan operations
+    refer: The affiliated business disclosure is not shown as given in time.
+  - match: RESPA-AFBA-REQUIRED-USE
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.15(b)(2)'
+    requirement: The person who refers must not require the use of the affiliated provider, unless an exception applies.
+    action: Record whether use was required, who required it, the kind of provider and the exception.
+    who: compliance reviewer
+    refer: A required use of an affiliated provider is not shown as permitted.
+  - match: RESPA-AFBA-RETURN
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.15(b)(3); 12 CFR 1024.15(b)(3)(ii)(B)'
+    requirement: Beyond permitted payments, only a return on ownership or franchise can come from the arrangement.
+    action: Record each payment of the arrangement, its basis and whether it varies with referrals.
+    who: compliance reviewer
+    refer: A payment from the affiliated business arrangement is not shown as permitted.
+  - match: RESPA-RECORD-RETENTION
+    kind: P
+    basis: regulation
+    cite: '12 CFR 1024.14(h); 12 CFR 1024.15(d)'
+    requirement: Documents of the referral and affiliated business rules are kept for 5 years from execution.
+    action: Record each document, whether it is kept and its retention period.
+    who: loan operations
+    refer: The retention of the referral or affiliated business documents is not shown.
+  - match: RESPA-ESCROW-ANALYSIS
+    kind: P
+    basis: regulation
+    cite: '12 CFR 1024.17(c)(2); 12 CFR 1024.17(c)(4)'
+    requirement: An escrow account analysis with the aggregate method comes before the account is established.
+    action: Record the analysis date, the method and the date the account was established.
+    who: closing staff
+    refer: An aggregate escrow analysis before the account was established is not shown.
+  - match: RESPA-ESCROW-CUSHION
+    kind: V
+    basis: regulation
+    cite: 12 CFR 1024.17(c)(5); 12 CFR 1024.17(c)(8); 12 CFR 1024.17(d)(2)(ii); 12 CFR 1024.17(c)
+    requirement: The cushion is not more than one-sixth of the annual disbursements, or a lower recorded limit.
+    action: Record the cushion, the annual disbursements and any lower limit, and reduce an excess.
+    who: closing staff
+    refer: The escrow cushion is not shown to be within the limit.
+  - match: RESPA-ESCROW-SETTLEMENT-DEPOSIT
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.17(c)(1)(i); 12 CFR 1024.17(c)(1)(i)'
+    requirement: The escrow charge at settlement is not more than the amount sufficient for the charges and the cushion.
+    action: Record the amount charged, the sufficient amount and the annual payments.
+    who: closing staff
+    refer: The escrow charge at settlement is not shown to be within the limit.
+  - match: RESPA-ESCROW-MONTHLY-PAYMENT
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.17(c)(1)(ii); 12 CFR 1024.17(c)(1)(ii)'
+    requirement: The monthly escrow payment is one-twelfth of the annual payments, with a limited amount for the cushion.
+    action: Record the monthly payment, the annual payments and any amount that maintains the cushion.
+    who: closing staff
+    refer: The monthly escrow payment needs review against the limit.
+  - match: RESPA-ESCROW-PREACCRUAL
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.17(c)(6); 12 CFR 1024.17(b) (Pre-accrual)'
+    requirement: The escrow account must not use pre-accrual.
+    action: Record whether the analysis uses pre-accrual, and remove it.
+    who: closing staff
+    refer: The escrow account is not shown to be free of pre-accrual.
+  - match: RESPA-ESCROW-STATEMENT-TIMING
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.17(g)(1)'
+    requirement: For an account that is a loan condition, the initial statement is due at settlement or within 45 calendar days.
+    action: Record the settlement date and the delivery date of the initial statement.
+    who: closing staff
+    refer: The initial escrow account statement is not shown as given in time.
+  - match: RESPA-ESCROW-STATEMENT-CONTENT
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.17(g)(1)(i); 12 CFR 1024.17(g)(1)(i); 12 CFR 1024.17(l)'
+    requirement: The initial escrow account statement has each item that the text names.
+    action: Record each item of the statement, and correct a statement that lacks one.
+    who: closing staff
+    refer: The content of the initial escrow account statement is not shown as complete.
+  - match: RESPA-COUNSELING-LIST-TIMING
+    kind: V
+    basis: regulation
+    cite: 12 CFR 1024.20(a)(1); 12 CFR 1024.20(a)(5); 12 CFR 1024.20(b); 12 CFR 1024.20(c)(1); 12 CFR 1024.20(c)(2); 12 CFR 1024.20(a)
+    requirement: The homeownership counseling list is due by the third business day after the application.
+    action: Record the third business day, the date the list was provided and who provided it.
+    who: loan operations
+    refer: The counseling list is not shown as provided in time.
+  - match: RESPA-COUNSELING-LIST-SOURCE
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.20(a)(1); 12 CFR 1024.20(a)(1)(ii)'
+    requirement: The list comes from a permitted Bureau or HUD source and is obtained 30 days or less before it is provided.
+    action: Record the source of the list, how the data was used and the date it was obtained.
+    who: loan operations
+    refer: The source or the age of the counseling list is not shown as permitted.
+  - match: RESPA-COUNSELING-LIST-FORM
+    kind: V
+    basis: regulation
+    cite: '12 CFR 1024.20(a)(1); 12 CFR 1024.20(a)(4)'
+    requirement: The list is written, clear and conspicuous, serves the applicant's location and is delivered in a permitted way.
+    action: Record the form of the list, its delivery method and any electronic consent.
+    who: loan operations
+    refer: The form or delivery of the counseling list is not shown as permitted.
+fields:
+  - match: property.residential
+    rule: RESPA-COVERAGE-SECURITY
+    route: customer
+    label: whether the property is residential
+    why: This tells us whether this federal home loan law covers the loan.
+  - match: property.one_to_four_family_structure
+    rule: RESPA-COVERAGE-SECURITY
+    route: customer
+    label: the home on the property
+    why: This tells us whether this federal home loan law covers the loan.
+  - match: property.manufactured_home
+    rule: RESPA-COVERAGE-SECURITY
+    route: customer
+    label: any manufactured home on the property
+    why: This tells us whether this federal home loan law covers the loan.
+  - match: security.lien_position
+    rule: RESPA-COVERAGE-SECURITY
+    route: refer
+    label: the lien position
+    why: Loan operations must record the lien that secures the loan.
+  - match: security.installment_land_contract
+    rule: RESPA-COVERAGE-SECURITY
+    route: refer
+    label: whether this is a land contract
+    why: Loan operations must record whether the loan is a land contract or contract for deed.
+  - match: security.contract_funded_by_maker_of_mortgage_loans
+    rule: RESPA-COVERAGE-SECURITY
+    route: refer
+    label: how the land contract is funded
+    why: Loan operations must record whether a mortgage lender funds the contract.
+  - match: lender.federally_regulated_or_insured
+    rule: RESPA-COVERAGE-LENDER
+    route: refer
+    label: federal regulation or deposit insurance of the lender
+    why: A compliance reviewer must record this lender fact.
+  - match: lender.federal_agency_or_program_assisted
+    rule: RESPA-COVERAGE-LENDER
+    route: refer
+    label: federal assistance to the loan
+    why: Loan operations must record whether a federal agency or program assists the loan.
+  - match: lender.intends_to_sell_to_named_agency
+    rule: RESPA-COVERAGE-LENDER
+    route: refer
+    label: the planned sale of the loan
+    why: Loan operations must record whether the lender intends to sell the loan to a named agency.
+  - match: lender.annual_residential_real_estate_loans
+    rule: RESPA-COVERAGE-LENDER
+    route: refer
+    label: yearly residential real estate lending
+    why: A compliance reviewer must record the yearly volume of the lender.
+  - match: lender.originated_by_dealer_or_mortgage_broker
+    rule: RESPA-COVERAGE-LENDER
+    route: refer
+    label: dealer or broker origination
+    why: Loan operations must record whether a dealer or mortgage broker originated the loan.
+  - match: reverse_mortgage
+    rule: RESPA-COVERAGE-LENDER
+    route: refer
+    label: whether this is a reverse mortgage
+    why: Loan operations must record whether the loan is a reverse mortgage.
+  - match: pack_values_for_review_date
+    rule: RESPA-COVERAGE-LENDER
+    route: refer
+    label: rule pack values for the review date
+    why: The rule pack has no values for this review date, so a compliance reviewer must check it.
+  - match: property.location
+    rule: RESPA-COVERAGE-STATE
+    route: refer
+    label: the location of the property
+    why: Loan operations must record where the property is.
+  - match: primary_purpose
+    rule: RESPA-EXEMPT-BUSINESS-PURPOSE
+    route: customer
+    label: the main purpose of the loan
+    why: This tells us whether this federal home loan law covers the loan.
+  - match: temporary.temporary_financing
+    rule: RESPA-EXEMPT-TEMPORARY-FINANCING
+    route: refer
+    label: whether this is temporary financing
+    why: Loan operations must record whether the loan is temporary financing.
+  - match: temporary.convertible_to_permanent_by_same_lender
+    rule: RESPA-EXEMPT-TEMPORARY-FINANCING
+    route: refer
+    label: conversion to permanent financing
+    why: Loan operations must record whether the loan can become permanent financing of the same lender.
+  - match: temporary.finances_transfer_to_first_user
+    rule: RESPA-EXEMPT-TEMPORARY-FINANCING
+    route: refer
+    label: transfer of title to the first user
+    why: Loan operations must record whether the loan finances the transfer of title to the first user.
+  - match: temporary.permanent_financing_commitment
+    rule: RESPA-EXEMPT-TEMPORARY-FINANCING
+    route: refer
+    label: a commitment for permanent financing
+    why: Loan operations must record whether the lender gave a commitment for permanent financing.
+  - match: temporary.term_months
+    rule: RESPA-EXEMPT-TEMPORARY-FINANCING
+    route: refer
+    label: the term of the loan
+    why: Loan operations must record the term in months.
+  - match: temporary.borrower_is_bona_fide_builder
+    rule: RESPA-EXEMPT-TEMPORARY-FINANCING
+    route: refer
+    label: whether the borrower is a builder
+    why: Loan operations must record whether the borrower is a bona fide builder.
+  - match: vacant_land.property_is_vacant
+    rule: RESPA-EXEMPT-VACANT-LAND
+    route: customer
+    label: whether the land is vacant
+    why: This tells us whether this federal home loan law covers the loan.
+  - match: vacant_land.proceeds_will_construct_or_place_home
+    rule: RESPA-EXEMPT-VACANT-LAND
+    route: customer
+    label: your plans for a home
+    why: This tells us whether this federal home loan law covers the loan.
+  - match: vacant_land.months_from_settlement_to_home
+    rule: RESPA-EXEMPT-VACANT-LAND
+    route: customer
+    label: when the home will be built or placed
+    why: This tells us whether this federal home loan law covers the loan.
+  - match: vacant_land.lien_on_that_property
+    rule: RESPA-EXEMPT-VACANT-LAND
+    route: refer
+    label: the lien on the vacant property
+    why: Loan operations must record whether the lien is on that property.
+  - match: transaction.kind
+    rule: RESPA-EXEMPT-TRANSACTION
+    route: refer
+    label: the kind of transaction
+    why: Loan operations must record the kind of transaction.
+  - match: transaction.lender_has_right_to_approve_assumption
+    rule: RESPA-EXEMPT-TRANSACTION
+    route: refer
+    label: the right to approve an assumption
+    why: Loan operations must record whether the lender can approve the new borrower.
+  - match: transaction.consistent_with_original_instrument
+    rule: RESPA-EXEMPT-TRANSACTION
+    route: refer
+    label: the terms of the original instrument
+    why: Loan operations must record whether the new terms agree with the original instrument.
+  - match: transaction.new_note_required
+    rule: RESPA-EXEMPT-TRANSACTION
+    route: refer
+    label: whether a new note is required
+    why: Loan operations must record whether a new note is required.
+  - match: transaction.bona_fide_transfer
+    rule: RESPA-EXEMPT-TRANSACTION
+    route: refer
+    label: the secondary market transfer
+    why: Loan operations must record whether the transfer is bona fide.
+  - match: referral_payments
+    rule: RESPA-REFERRAL-FEE
+    route: refer
+    label: payments for referrals
+    why: A compliance reviewer must record each thing of value for a referral, or that there is none.
+  - match: referral_payments.permitted_kind
+    rule: RESPA-REFERRAL-FEE
+    route: refer
+    label: the kind of each referral payment
+    why: A compliance reviewer must record the permitted kind of each payment.
+  - match: settlement_charges
+    rule: RESPA-UNEARNED-FEE
+    route: refer
+    label: settlement charges
+    why: Closing staff must record each charge and split.
+  - match: settlement_charges.service
+    rule: RESPA-UNEARNED-FEE
+    route: refer
+    label: the service for each charge
+    why: Closing staff must record the service performed for each charge.
+  - match: settlement_charges.duplicate_of_another_charge
+    rule: RESPA-UNEARNED-FEE
+    route: refer
+    label: duplicate charges
+    why: Closing staff must record whether another charge pays for the same service.
+  - match: settlement_charges.actual_necessary_and_distinct
+    rule: RESPA-UNEARNED-FEE
+    route: refer
+    label: the added service of a referral source
+    why: A reviewer must record whether the added service is actual, necessary and distinct.
+  - match: referral_to_affiliated_provider
+    rule: RESPA-AFBA-DISCLOSURE
+    route: refer
+    label: referrals to affiliated providers
+    why: Loan operations must record whether there is a referral to an affiliated provider.
+  - match: affiliated_business.disclosure.given
+    rule: RESPA-AFBA-DISCLOSURE
+    route: refer
+    label: whether the affiliated business disclosure was given
+    why: Closing staff must record whether the disclosure was given.
+  - match: affiliated_business.disclosure.written
+    rule: RESPA-AFBA-DISCLOSURE
+    route: refer
+    label: the written form of the disclosure
+    why: Closing staff must record whether the disclosure is written.
+  - match: affiliated_business.disclosure.appendix_d_format
+    rule: RESPA-AFBA-DISCLOSURE
+    route: refer
+    label: the format of the disclosure
+    why: Closing staff must record whether the disclosure has the required format.
+  - match: affiliated_business.disclosure.separate_paper
+    rule: RESPA-AFBA-DISCLOSURE
+    route: refer
+    label: the separate paper of the disclosure
+    why: Closing staff must record whether the disclosure is on a separate paper.
+  - match: affiliated_business.disclosure.states_relationship_and_interest
+    rule: RESPA-AFBA-DISCLOSURE-CONTENT
+    route: refer
+    label: the relationship stated in the disclosure
+    why: Closing staff must record whether the disclosure explains the relationship and interest.
+  - match: affiliated_business.disclosure.states_estimated_charge
+    rule: RESPA-AFBA-DISCLOSURE-CONTENT
+    route: refer
+    label: the estimated charge in the disclosure
+    why: Closing staff must record whether the disclosure gives an estimated charge or range.
+  - match: affiliated_business.disclosure.date
+    rule: RESPA-AFBA-DISCLOSURE-TIMING
+    route: refer
+    label: the disclosure date
+    why: Loan operations must record the date of the disclosure.
+  - match: affiliated_business.referred_by
+    rule: RESPA-AFBA-DISCLOSURE-TIMING
+    route: refer
+    label: who made the referral
+    why: Loan operations must record who made the referral.
+  - match: affiliated_business.attorney_requires_title_agent
+    rule: RESPA-AFBA-DISCLOSURE-TIMING
+    route: refer
+    label: a title agent required by an attorney
+    why: Loan operations must record whether an attorney requires a title insurance agent.
+  - match: affiliated_business.attorney_engagement_date
+    rule: RESPA-AFBA-DISCLOSURE-TIMING
+    route: refer
+    label: the date the attorney was engaged
+    why: Loan operations must record the date of the engagement.
+  - match: affiliated_business.lender_requires_provider
+    rule: RESPA-AFBA-DISCLOSURE-TIMING
+    route: refer
+    label: whether the lender requires the provider
+    why: Loan operations must record whether the lender requires the provider.
+  - match: application_date
+    rule: RESPA-AFBA-DISCLOSURE-TIMING
+    route: refer
+    label: the application date
+    why: Loan operations must record the date of the application.
+  - match: affiliated_business.referral_date
+    rule: RESPA-AFBA-DISCLOSURE-TIMING
+    route: refer
+    label: the referral date
+    why: Loan operations must record the date of the referral.
+  - match: affiliated_business.use_required
+    rule: RESPA-AFBA-REQUIRED-USE
+    route: refer
+    label: whether use of the provider was required
+    why: A compliance reviewer must record whether use was required.
+  - match: affiliated_business.provider_kind
+    rule: RESPA-AFBA-REQUIRED-USE
+    route: refer
+    label: the kind of provider
+    why: Loan operations must record the kind of provider.
+  - match: affiliated_business.required_by
+    rule: RESPA-AFBA-REQUIRED-USE
+    route: refer
+    label: who required the provider
+    why: Loan operations must record who required the use.
+  - match: affiliated_business.chosen_by_lender_to_represent_lender
+    rule: RESPA-AFBA-REQUIRED-USE
+    route: refer
+    label: whether the provider represents the lender
+    why: Loan operations must record whether the lender chose the provider to represent its interest.
+  - match: affiliated_business.arranged_as_part_of_representation
+    rule: RESPA-AFBA-REQUIRED-USE
+    route: refer
+    label: how the title policy was arranged
+    why: Loan operations must record whether the attorney arranged the policy as part of the representation.
+  - match: affiliated_business.payments
+    rule: RESPA-AFBA-RETURN
+    route: refer
+    label: payments of the affiliated arrangement
+    why: A compliance reviewer must record each payment of the arrangement.
+  - match: affiliated_business.payments.kind
+    rule: RESPA-AFBA-RETURN
+    route: refer
+    label: the basis of each payment
+    why: A compliance reviewer must record the basis of each payment.
+  - match: affiliated_business.payments.varies_with_referrals
+    rule: RESPA-AFBA-RETURN
+    route: refer
+    label: whether a payment varies with referrals
+    why: A compliance reviewer must record whether each return varies with referrals.
+  - match: section_8_documents
+    rule: RESPA-RECORD-RETENTION
+    route: refer
+    label: referral and affiliated business documents
+    why: Loan operations must record the documents provided, or that there are none.
+  - match: section_8_documents.kept
+    rule: RESPA-RECORD-RETENTION
+    route: refer
+    label: whether each document is kept
+    why: Loan operations must record whether each document is kept.
+  - match: section_8_documents.retention_years
+    rule: RESPA-RECORD-RETENTION
+    route: refer
+    label: the retention period of each document
+    why: Loan operations must record the retention period from execution.
+  - match: escrow.account_established
+    rule: RESPA-ESCROW-ANALYSIS
+    route: refer
+    label: whether an escrow account is established
+    why: Closing staff must record whether an escrow account is established.
+  - match: escrow.condition_of_loan
+    rule: RESPA-ESCROW-STATEMENT-TIMING
+    route: refer
+    label: whether escrow is a loan condition
+    why: Closing staff must record whether the account is a condition of the loan.
+  - match: escrow.analysis_date
+    rule: RESPA-ESCROW-ANALYSIS
+    route: refer
+    label: the escrow analysis date
+    why: Closing staff must record the date of the analysis.
+  - match: escrow.analysis_method
+    rule: RESPA-ESCROW-ANALYSIS
+    route: refer
+    label: the escrow analysis method
+    why: Closing staff must record the method of the analysis.
+  - match: escrow.established_date
+    rule: RESPA-ESCROW-ANALYSIS
+    route: refer
+    label: the date the account was established
+    why: Closing staff must record the date the account was established.
+  - match: escrow.annual_disbursements
+    rule: RESPA-ESCROW-CUSHION
+    route: refer
+    label: estimated yearly escrow disbursements
+    why: Closing staff must record the estimated total for the year.
+  - match: escrow.cushion
+    rule: RESPA-ESCROW-CUSHION
+    route: refer
+    label: the escrow cushion
+    why: Closing staff must record the cushion amount.
+  - match: escrow.charged_at_settlement
+    rule: RESPA-ESCROW-SETTLEMENT-DEPOSIT
+    route: refer
+    label: the escrow charge at settlement
+    why: Closing staff must record the amount charged at settlement.
+  - match: escrow.sufficient_amount_to_initial_payment
+    rule: RESPA-ESCROW-SETTLEMENT-DEPOSIT
+    route: refer
+    label: the amount sufficient to the initial payment date
+    why: Closing staff must record the amount that pays the charges to the initial payment date.
+  - match: escrow.monthly_payment
+    rule: RESPA-ESCROW-MONTHLY-PAYMENT
+    route: refer
+    label: the monthly escrow payment
+    why: Closing staff must record the monthly escrow payment.
+  - match: escrow.uses_pre_accrual
+    rule: RESPA-ESCROW-PREACCRUAL
+    route: refer
+    label: use of pre-accrual
+    why: Closing staff must record whether the analysis uses pre-accrual.
+  - match: settlement_date
+    rule: RESPA-ESCROW-STATEMENT-TIMING
+    route: refer
+    label: the settlement date
+    why: Closing staff must record the settlement date.
+  - match: escrow.initial_statement_delivered
+    rule: RESPA-ESCROW-STATEMENT-TIMING
+    route: refer
+    label: whether the initial escrow statement was delivered
+    why: Closing staff must record whether the statement was delivered.
+  - match: escrow.initial_statement_date
+    rule: RESPA-ESCROW-STATEMENT-TIMING
+    route: refer
+    label: the delivery date of the initial escrow statement
+    why: Closing staff must record the delivery date.
+  - match: escrow.statement_prepared
+    rule: RESPA-ESCROW-STATEMENT-CONTENT
+    route: refer
+    label: whether the initial escrow statement was prepared
+    why: Closing staff must record whether a statement was prepared.
+  - match: escrow.discretionary_payment_in_monthly_payment
+    rule: RESPA-ESCROW-STATEMENT-CONTENT
+    route: refer
+    label: discretionary payments in the monthly payment
+    why: Closing staff must record whether the monthly payment has a discretionary payment.
+  - match: escrow.statement_content.*
+    rule: RESPA-ESCROW-STATEMENT-CONTENT
+    route: refer
+    label: an item of the initial escrow statement
+    why: 'Closing staff must record whether the statement has this item: {1}.'
+  - match: counseling_list.third_business_day
+    rule: RESPA-COUNSELING-LIST-TIMING
+    route: refer
+    label: the third business day after the application
+    why: Loan operations must record this date from the business calendar.
+  - match: counseling_list.provided
+    rule: RESPA-COUNSELING-LIST-TIMING
+    route: refer
+    label: whether the counseling list was provided
+    why: Loan operations must record whether the list was provided.
+  - match: counseling_list.provided_date
+    rule: RESPA-COUNSELING-LIST-TIMING
+    route: refer
+    label: the date the counseling list was provided
+    why: Loan operations must record the date.
+  - match: counseling_list.provided_by
+    rule: RESPA-COUNSELING-LIST-TIMING
+    route: refer
+    label: who provided the counseling list
+    why: Loan operations must record who provided the list.
+  - match: counseling_list.source
+    rule: RESPA-COUNSELING-LIST-SOURCE
+    route: refer
+    label: the source of the counseling list
+    why: Loan operations must record the source of the list.
+  - match: counseling_list.data_used_per_instructions
+    rule: RESPA-COUNSELING-LIST-SOURCE
+    route: refer
+    label: use of the data by its instructions
+    why: Loan operations must record whether the data was used by its instructions.
+  - match: counseling_list.obtained_date
+    rule: RESPA-COUNSELING-LIST-SOURCE
+    route: refer
+    label: the date the counseling list was obtained
+    why: Loan operations must record a date on or before the date the list was provided.
+  - match: counseling_list.written
+    rule: RESPA-COUNSELING-LIST-FORM
+    route: refer
+    label: the written form of the list
+    why: Loan operations must record whether the list is written.
+  - match: counseling_list.clear_and_conspicuous
+    rule: RESPA-COUNSELING-LIST-FORM
+    route: refer
+    label: whether the list is clear and conspicuous
+    why: Loan operations must record whether the list is clear and conspicuous.
+  - match: counseling_list.serves_applicant_location
+    rule: RESPA-COUNSELING-LIST-FORM
+    route: refer
+    label: whether the list serves the applicant's location
+    why: Loan operations must record whether the organizations serve that location.
+  - match: counseling_list.delivery_method
+    rule: RESPA-COUNSELING-LIST-FORM
+    route: refer
+    label: how the list was delivered
+    why: Loan operations must record the delivery method.
+  - match: counseling_list.electronic_consent_recorded
+    rule: RESPA-COUNSELING-LIST-FORM
+    route: refer
+    label: electronic delivery consent
+    why: Loan operations must record whether the consumer consent was recorded.

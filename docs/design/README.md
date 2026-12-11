@@ -24,6 +24,10 @@ One durable design decision per file: the constraint, the choice, why, and what 
   Read when: adding or changing a domain agent, the registry (agents.yaml), A2A servers/Agent Cards, batch concurrency, or the auditor and narrative stages.
 * [scope-and-repository-boundary.md](./scope-and-repository-boundary.md).
   Read when: deciding whether a change belongs in specs/prompts versus orchestrator/agents, or whether the tool may make compliance determinations on its own.
+* [the-record-carries-its-authority.md](./the-record-carries-its-authority.md).
+  Read when: changing which regulation text a narrator or auditor gets, the authorities of a decision record, or the citation checks.
+* [the-regime-specification-leads-the-evaluator.md](./the-regime-specification-leads-the-evaluator.md).
+  Read when: changing a regime specification, an evaluator rule, a rule ID, or one of the two specification checkers.
 * [versions-live-in-artifacts.md](./versions-live-in-artifacts.md).
   Read when: bumping or naming a prompt, evaluator, or pack version, or tempted to put a version in a file or directory name.
 

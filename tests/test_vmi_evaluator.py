@@ -6,6 +6,7 @@ from evaluator_contract import contract_tests, outcomes
 
 PROVIDED = {"requested": True, "provided": True}
 ITEMS = {k: dict(PROVIDED) for k in ("ethnicity", "race", "sex", "marital_status", "age")}
+ITEMS["marital_status"]["terms_valid"] = True
 FIREWALL = {"underwriting_access_restricted": True, "decision_makers_without_access": True, "audit_logging": True}
 
 
@@ -36,7 +37,7 @@ class VMIRequirementTests(unittest.TestCase):
 
     def test_not_required_is_permitted_when_hmda_reportable_else_not_required(self):
         self.assertEqual(evaluate_vmi(case(principal_residence=False))["final_classification"], "VMI Permitted")
-        r = evaluate_vmi(case(principal_residence=False, hmda_reportable=False))
+        r = evaluate_vmi(case(principal_residence=False, hmda_reportable=False, monitoring={}))
         self.assertEqual((r["final_classification"], r["compliance_result"]), ("VMI Not Required", "Not Applicable"))
 
     def test_marital_status_for_individual_unsecured_credit_is_prohibited(self):
@@ -109,6 +110,82 @@ class VMIPolicyRuleTests(unittest.TestCase):
             self.assertEqual(outcomes(evaluate_vmi(broken))["VMI-FIREWALL"], "not_satisfied", key)
         unknown = case(firewall={"underwriting_access_restricted": True})
         self.assertEqual(outcomes(evaluate_vmi(unknown))["VMI-FIREWALL"], "unable_to_determine")
+
+
+def not_required(**changes):
+    changes.setdefault("principal_residence", False)
+    changes.setdefault("hmda_reportable", False)
+    return case(**changes)
+
+
+def only_marital(**changes):
+    return not_required(monitoring={"items": {"marital_status": {"requested": True, "terms_valid": True}}}, **changes)
+
+
+class VMILimitTests(unittest.TestCase):
+    def test_ethnicity_race_or_sex_without_a_permission_is_a_deficiency(self):
+        for name in ("ethnicity", "race", "sex"):
+            with self.subTest(name=name):
+                r = evaluate_vmi(not_required(monitoring={"items": {name: dict(PROVIDED)}}))
+                self.assertEqual((outcomes(r)["VMI-INQUIRY-LIMIT"], r["final_classification"], r["compliance_result"]), ("not_satisfied", "VMI Collection Deficiency", "Non-Compliant"))
+        self.assertNotIn("VMI-INQUIRY-LIMIT", outcomes(evaluate_vmi(not_required(monitoring={"items": {"age": dict(PROVIDED)}}))))
+
+    def test_another_permission_needs_a_reviewer(self):
+        for key in ("self_test", "special_purpose_credit_program", "court_or_agency_requirement", "excluded_transaction_permission"):
+            with self.subTest(key=key):
+                r = evaluate_vmi(not_required(inquiry_permissions={key: True}))
+                self.assertEqual((outcomes(r)["VMI-INQUIRY-LIMIT"], r["final_classification"]), ("review_required", "Potential Issue"))
+
+    def test_unrecorded_reportability_is_unable_to_determine(self):
+        value = not_required()
+        del value["hmda_reportable"]
+        r = evaluate_vmi(value)
+        self.assertEqual((outcomes(r)["VMI-INQUIRY-LIMIT"], r["compliance_result"]), ("unable_to_determine", "Potential Issue"))
+        self.assertIn("hmda_reportable", [m["field"] for m in r["missing_facts"]])
+
+    def test_unrecorded_unsecured_credit_is_unable_to_determine_and_other_rules_still_apply(self):
+        value = only_marital(hmda_reportable=True)
+        del value["secured_by_dwelling"]
+        r = evaluate_vmi(value)
+        self.assertEqual((outcomes(r)["VMI-PROHIBITED"], outcomes(r)["VMI-PERMITTED"], r["final_classification"]), ("unable_to_determine", "applies", "Potential Issue"))
+        self.assertNotIn("VMI-MARITAL-TERMS", outcomes(r))
+
+    def test_a_prohibited_request_does_not_stop_the_other_rules(self):
+        r = evaluate_vmi(not_required(individual_unsecured=True))
+        self.assertEqual({"VMI-PROHIBITED", "VMI-INQUIRY-LIMIT", "VMI-USE", "VMI-FIREWALL"} - set(outcomes(r)), set())
+
+    def test_marital_terms_apply_to_each_request_for_other_than_unsecured_credit(self):
+        for value in (with_item("marital_status", **{**PROVIDED, "terms_valid": True}), only_marital()):
+            self.assertEqual(outcomes(evaluate_vmi(value))["VMI-MARITAL-TERMS"], "satisfied")
+        self.assertEqual(outcomes(evaluate_vmi(with_item("marital_status", requested=True, declined=True, declination_noted=True, terms_valid=False)))["VMI-MARITAL-TERMS"], "not_satisfied")
+        r = evaluate_vmi(with_item("marital_status", **PROVIDED))
+        self.assertEqual((outcomes(r)["VMI-MARITAL-TERMS"], r["final_classification"]), ("unable_to_determine", "Potential Issue"))
+        self.assertNotIn("VMI-MARITAL-TERMS", outcomes(evaluate_vmi(only_marital(individual_unsecured=True))))
+
+    def test_both_an_answer_and_a_declination_are_unable_to_determine(self):
+        r = evaluate_vmi(with_item("age", requested=True, provided=True, declined=True, declination_noted=True))
+        self.assertEqual(outcomes(r)["VMI-REQUEST-AGE"], "unable_to_determine")
+
+    def test_unrecorded_observation_is_unable_to_determine(self):
+        r = evaluate_vmi(with_item("race", requested=True, declined=True, declination_noted=True))
+        self.assertEqual(outcomes(r)["VMI-OBSERVATION-RACE"], "unable_to_determine")
+
+    def test_policy_rules_apply_with_a_substitute_program_without_a_record_or_after_a_request(self):
+        used = {"used_in_underwriting": True}
+        no_coverage = case(data_use=used)
+        del no_coverage["principal_residence"]
+        values = (case(substitute_monitoring_program=True, data_use=used), case(monitoring={}, data_use=used), not_required(data_use=used), no_coverage)
+        for value in values:
+            r = evaluate_vmi(value)
+            self.assertEqual((outcomes(r)["VMI-USE"], r["final_classification"]), ("not_satisfied", "VMI Collection Deficiency"))
+        unknown = evaluate_vmi(case(data_use={}))
+        self.assertEqual((outcomes(unknown)["VMI-USE"], unknown["final_classification"]), ("unable_to_determine", "Potential Issue"))
+
+    def test_the_record_carries_the_authorities_and_the_hash_of_their_file(self):
+        r = evaluate_vmi(case())
+        self.assertIn("authorities", r["rule_pack"]["file_sha256"])
+        self.assertTrue(r["authorities"])
+        self.assertTrue(all(x["authority"] for x in r["rule_results"]))
 
 
 Contract = contract_tests("vmi", evaluate_vmi, validate_vmi_rule_pack, validate_vmi_decision_record, server, case,

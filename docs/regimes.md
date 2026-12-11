@@ -1,0 +1,61 @@
+---
+gist: "Read me when: you want to know what a regime is in this repository, or you add one."
+---
+
+# Regimes
+
+## What is proven and what is not
+
+A script proved that each quote is in the pinned regulation text. Nothing proves that a rule reads the regulation correctly. No lawyer reviewed the specifications.
+
+## What a regime is
+
+A regime is one set of compliance rules, for example the Military Lending Act. The repository has 18 domain regimes and one cross-regime audit (`auditor`). Each regime has these parts:
+
+| Part | Location |
+| --- | --- |
+| Registry entry | `compliance_mcp/<key>/regime.yaml`. A folder of `compliance_mcp/` is a regime only when it has this file. |
+| Regime specification | `specs/regimes/<key>.md`. It leads the code. |
+| Issues and open questions | `specs/regimes/issues/<key>.md` |
+| Rule pack | `compliance_mcp/<key>/pack/`: pinned sources, manifest, schemas, pack values and `authorities.yaml` |
+| Evaluator and MCP server | `compliance_mcp/<key>/` |
+| Evaluator tests | `tests/test_<key>_evaluator.py` |
+| Response templates | `compliance_common/templates/catalog/<key>.yaml` |
+| Prompt | `prompts/<key>.md` |
+| Agent | one entry in `agents.yaml` |
+
+The batch, the auditor input and the tests take the list of regimes from the registry. See [the premise](./design/the-regime-specification-leads-the-evaluator.md).
+
+## Add a regime
+
+Do the steps in this order.
+
+1. **Pin the sources.** Put the fetched text of each regulation section in `compliance_mcp/<key>/pack/sources/`. List each file with its sha256 and issue date in `compliance_mcp/<key>/pack/manifest.yaml`. Use the text of the regulation. A summary that a person wrote is not a source. Add the sources to `builders/sources.yaml`.
+2. **Write the specification.** `specs/regimes/<key>.md` has the front matter `regime`, `prefix`, `title` and `revision`, the sections "Scope", "Out of scope" and "Requirements", and one requirement for each rule. The requirement ID is the rule ID. A regulatory requirement has the mark V and a quote of 30 to 1500 characters from a pinned source. A policy requirement has the mark P, or S for a value that was made up for a demonstration. If the pinned files do not hold the text that a rule needs, do not write the rule. Write the gap in the issue file.
+3. **Build the evaluator.** Write the evaluator, its adapter, its MCP server, the input and decision-record schemas and `regime.yaml`. The fields of `regime.yaml` are `key`, `prefix`, `title`, `order`, `scope_note` and `examiner_limit`. Add a test for each outcome of each requirement. A fact that is not recorded is never compliance. Export the authorities and list `authorities.yaml` in the manifest.
+4. **Write the templates and the prompt.** The template catalog has one entry for each requirement, with its basis and its citations, and one entry for each fact that the evaluator can report as missing. Write the prompt body as [the builder contract](../builders/agent_builder.md) says. Then run `python3 -m builders.build body --domain <key> --file <body file>`.
+5. **Register the agent.** Add one entry to `agents.yaml`. Add the new key to the expected agents of the auditor pack. Add a case to `sample_loan.json` and to the every-regime test loan. Add the regime to [the specification index](../specs/regimes/README.md), the [README](../README.md) and [the suite table](./suite.md).
+
+Rule packs, evaluators, prompts, `agents.yaml` and the builders are under change control. See [YBS_CHANGE_CONTROL.md](../YBS_CHANGE_CONTROL.md).
+
+## The two checkers
+
+```bash
+python3 scripts/check_regime_spec.py <key>        # or --all
+python3 scripts/check_regime_spec.py --export <key>
+python3 scripts/trace_spec.py <key>               # or --all
+python3 scripts/trace_spec.py --matrix            # writes docs/traceability.md
+```
+
+| Checker | What it proves | What it does not prove |
+| --- | --- | --- |
+| `check_regime_spec.py` | The format and the marks are valid. Each source is in the pack manifest and has the recorded hash. Each quote is in the pinned text. With `--current`, `authorities.yaml` is equal to a new export. | That the quote is the right sentence, that the rule reads it correctly, or that the specification holds each duty. |
+| `trace_spec.py` | The evaluator, its tests, its template catalog and the specification agree: each rule ID has a requirement, each outcome of each requirement is produced by a test, and the basis and citations match. | That the tests have the right expected answers. |
+
+The mark V means that a script verified the quote. It does not mean that a person verified the legal reading. Counsel must review each reading before use. Each pack stays at `draft_engineering_review`.
+
+Also run `python3 -m builders.build verify-prompts`. It fails when a prompt has a citation that its specification does not have, a regulatory number or old standard blocks.
+
+## Change a regime
+
+The regulation text decides the specification, and the specification decides the code. When the code and the text differ, write an issue, change the specification from the text, increase its `revision`, and then change the code. Do not change a specification to match the code.

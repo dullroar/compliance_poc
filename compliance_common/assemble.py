@@ -98,6 +98,7 @@ def assemble(agent: dict[str, Any], decision: dict[str, Any], model_output: dict
         "compliance_determination_summary": {key: narrative.get(key, [] if key == "data_gaps_followups" else "")
                                              for key in _NARRATIVE_FIELDS},
         "missing_facts": decision.get("missing_facts", []),
+        "authorities": decision.get("authorities", []),          # the regulation text of the rules; the report and the auditor read it
         "narrative_source": narrative_source,
     }
     if response_templates is not None:

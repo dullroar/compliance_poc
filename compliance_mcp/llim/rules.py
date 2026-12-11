@@ -1,0 +1,633 @@
+"""Deterministic evaluator of the lending and leasing limit of a direct lender association (12 CFR part 614 subpart J).
+
+It follows the regime specification `specs/regimes/llim.md`. Each rule ID is a requirement ID of that file.
+
+Each rule reads recorded facts. A fact that is not recorded is never compliance.
+"""
+from __future__ import annotations
+
+import calendar
+from dataclasses import dataclass
+from datetime import date, timedelta
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, Iterable
+
+from compliance_common.decision import base_record, finalize, rule
+from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
+
+EVALUATOR_VERSION = "0.1.0"
+PACK_DIR = Path(__file__).resolve().parent / "pack"
+
+PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
+APPLIES, REVIEW = "applies", "review_required"
+NEW = "new"  # The item ID of the new amount in an exclusion claim.
+ZERO = Decimal(0)
+
+# A condition is (value, names of the unrecorded facts). True is met, False is recorded as not met, None is not known.
+Condition = tuple[bool | None, list[str]]
+# A verdict is (outcome, names of the unrecorded facts).
+Verdict = tuple[str, list[str]]
+Case = dict[str, Any]
+Limits = dict[str, Any] | None
+
+_LOAN_AMOUNTS = ("unpaid_balance", "undisbursed_commitment", "charged_off_uncollected")
+_INTEREST_AMOUNTS = ("amount", "undisbursed_commitment")
+_US_OBLIGATIONS = ("us_bonds", "us_notes", "us_certificates_of_indebtedness", "us_treasury_bills",
+                   "us_guaranteed_obligations")
+_LEASE_INTERESTS = ("all_lease_payments", "residual_value_of_all_leased_property", "fractional_total_transaction")
+_EXCLUSIONS = {
+    "us_guaranty": "LLIM-EXCLUSION-US-GUARANTY",
+    "system_guaranty": "LLIM-EXCLUSION-SYSTEM-GUARANTY",
+    "us_obligations": "LLIM-EXCLUSION-US-OBLIGATIONS",
+    "loan_sale": "LLIM-EXCLUSION-LOAN-SALE",
+    "lease_sale": "LLIM-EXCLUSION-LEASE-SALE",
+    "pooler_sale": "LLIM-EXCLUSION-POOLER-SALE",
+}
+
+
+def _pack() -> Pack:
+    return load_pack("llim", PACK_DIR, ("thresholds", "authorities"))
+
+
+def validate_llim_rule_pack() -> None:
+    _pack()
+
+
+def validate_llim_decision_record(record: dict[str, Any]) -> None:
+    validate_instance(record, _pack().decision_schema, "LLIM decision record")
+
+
+# --- Conditions -----------------------------------------------------------------------------------------------------
+
+def _is(record: dict[str, Any], name: str, *allowed: Any) -> Condition:
+    """A recorded fact. With `allowed`, the condition is met when the value is one of them."""
+    value = record.get(name)
+    if value is None:
+        return None, [name]
+    return (value in allowed if allowed else bool(value)), []
+
+
+def _at_least(record: dict[str, Any], name: str, limits: Limits, limit: str) -> Condition:
+    value = record.get(name)
+    if value is None:
+        return None, [name]
+    if limits is None:
+        return None, ["loan_date"]
+    return _money(value) >= _money(limits[limit]), []
+
+
+def _all(*conditions: Condition) -> Condition:
+    if any(value is False for value, _ in conditions):
+        return False, []
+    gaps = [name for value, names in conditions if value is None for name in names]
+    return (None, gaps) if any(value is None for value, _ in conditions) else (True, [])
+
+
+def _any(conditions: Iterable[Condition]) -> Condition:
+    found = list(conditions)
+    if any(value is True for value, _ in found):
+        return True, []
+    gaps = [name for value, names in found if value is None for name in names]
+    return (None, gaps) if any(value is None for value, _ in found) else (False, [])
+
+
+def _not(condition: Condition) -> Condition:
+    value, gaps = condition
+    return (None if value is None else not value), gaps
+
+
+def _verdict(condition: Condition) -> Verdict:
+    value, gaps = condition
+    if value is None:
+        return UNKNOWN, gaps
+    return (PASS if value else FAIL), []
+
+
+def _duty(failed: bool, gaps: list[str]) -> Verdict:
+    if failed:
+        return FAIL, []
+    return (UNKNOWN, gaps) if gaps else (PASS, [])
+
+
+def _applies(condition: Condition) -> Verdict:
+    value, gaps = condition
+    if value is None:
+        return UNKNOWN, gaps
+    return (APPLIES if value else NA), []
+
+
+def _money(value: Any) -> Decimal:
+    return Decimal(str(value))
+
+
+# --- Applicability and the limit base -------------------------------------------------------------------------------
+
+def _coverage(case: Case) -> Verdict:
+    lender, kind, borrower = case.get("lender_kind"), case.get("transaction_kind"), case.get("borrower_kind")
+    system_borrower = borrower == "system_association_or_other_financing_institution"
+    complies = case.get("borrower_complies_with_system_borrower_criteria")
+    if (lender not in (None, "direct_lender_association") or kind == "none_of_these"
+            or (system_borrower and complies is True)):
+        return NA, []
+    gaps = [name for name in ("lender_kind", "transaction_kind", "borrower_kind") if case.get(name) is None]
+    if system_borrower and complies is None:
+        gaps.append("borrower_complies_with_system_borrower_criteria")
+    return (UNKNOWN, gaps) if gaps else (APPLIES, [])
+
+
+def _limit_base(case: Case) -> Verdict:
+    gaps = [name for name in ("limit_base_amount", "limit_base_as_of_date", "loan_date") if case.get(name) is None]
+    if gaps:
+        return UNKNOWN, gaps
+    preceding_month_end = as_date(case["loan_date"], "loan_date").replace(day=1) - timedelta(days=1)
+    return (PASS if as_date(case["limit_base_as_of_date"], "limit_base_as_of_date") == preceding_month_end else FAIL), []
+
+
+# --- Amounts and exclusions -----------------------------------------------------------------------------------------
+
+def _loan_amount(item: dict[str, Any]) -> tuple[Decimal, list[str]]:
+    """The recorded amount of a loan or lease that counts, and the amounts that are not recorded."""
+    gaps = [name for name in _LOAN_AMOUNTS if item.get(name) is None]
+    total = sum((_money(item.get(name) or 0) for name in _LOAN_AMOUNTS), ZERO)
+    # Only an amount that is recorded as not legally collectible leaves the total.
+    removed = min(_money(item.get("charged_off_not_legally_collectible", 0)),
+                  _money(item.get("charged_off_uncollected") or 0))
+    return total - removed, gaps
+
+
+def _interest_amount(item: dict[str, Any]) -> tuple[Decimal, list[str]]:
+    gaps = [name for name in _INTEREST_AMOUNTS if item.get(name) is None]
+    return sum((_money(item.get(name) or 0) for name in _INTEREST_AMOUNTS), ZERO), gaps
+
+
+def _claim_condition(claim: dict[str, Any]) -> Condition:
+    """The conditions of one exclusion claim (12 CFR 614.4358(b))."""
+    kind = claim["type"]
+    common = [_is(claim, "documented_in_loan_file"),
+              (True, []) if claim.get("amount") is not None else (None, ["amount"])]
+    if kind == "us_guaranty":
+        own = [_is(claim, "full_faith_and_credit_us_agency_guaranty"),
+               _not(_is(claim, "evidence_guaranty_unenforceable")), _is(claim, "can_demonstrate_guaranty_compliance")]
+    elif kind == "system_guaranty":
+        own = [_is(claim, "guarantor_is_system_institution"), _is(claim, "agreement_under_614_4345"),
+               _not(_is(claim, "reviewing_institution_is_guarantor"))]
+    elif kind == "us_obligations":
+        value, amount = claim.get("current_market_value"), claim.get("amount")
+        gaps = [name for name, found in (("current_market_value", value), ("amount", amount)) if found is None]
+        covered: Condition = (None, gaps) if gaps else (_money(value) >= _money(amount), [])
+        own = [_is(claim, "collateral_kind", *_US_OBLIGATIONS), covered]
+    elif kind == "loan_sale":
+        own = [_is(claim, "sold_without_recourse"), _is(claim, "agreement_shares_pro_rata")]
+    elif kind == "lease_sale":
+        own = [_is(claim, "lease_interest_kind", *_LEASE_INTERESTS), _is(claim, "sold_without_recourse"),
+               _is(claim, "lease_payments_shared_pro_rata")]
+    else:  # pooler_sale; the schema permits no other type.
+        own = [_is(claim, "sold_in_entirety"), _is(claim, "pooler_certified_by_farmer_mac"),
+               _is(claim, "subordinated_interest_purchased_for_title_viii")]
+    return _all(*own, *common)
+
+
+@dataclass(frozen=True)
+class Claim:
+    kind: str
+    item: str | None
+    amount: Decimal | None
+    verdict: Verdict
+
+
+def _claims(case: Case, item_ids: set[str]) -> list[Claim]:
+    found = []
+    for claim in case.get("exclusion_claims") or []:
+        verdict = _verdict(_claim_condition(claim))
+        item = claim.get("loan_id")
+        if item not in item_ids and verdict[0] != FAIL:
+            verdict = UNKNOWN, [*verdict[1], "loan_id"]  # No recorded amount can take this exclusion.
+        amount = None if claim.get("amount") is None else _money(claim["amount"])
+        found.append(Claim(claim["type"], item, amount, verdict))
+    return found
+
+
+def _exclusion_rule(claims: list[Claim], kind: str) -> Verdict:
+    found = [claim.verdict for claim in claims if claim.kind == kind]
+    if not found:
+        return NA, []
+    return _duty(any(outcome == FAIL for outcome, _ in found), [name for _, names in found for name in names])
+
+
+def _excluded(claims: list[Claim], item: str, amount: Decimal, *, with_unknown: bool = False) -> Decimal:
+    """The amount that leaves one item. Claims on one item can overlap, so only the largest claim counts."""
+    outcomes = (PASS, UNKNOWN) if with_unknown else (PASS,)
+    taken = [amount if claim.amount is None else claim.amount
+             for claim in claims if claim.item == item and claim.verdict[0] in outcomes]
+    return min(max(taken, default=ZERO), amount)
+
+
+# --- Related borrowers (12 CFR 614.4359) ----------------------------------------------------------------------------
+
+def _abundance(loan: dict[str, Any]) -> Verdict:
+    if loan.get("abundance_of_caution_claimed") is not True:
+        return NA, []
+    return _verdict(_all(_is(loan, "guarantee_analysis_in_file"), _is(loan, "loan_supports_decision_without_guarantee")))
+
+
+def _liability(loan: dict[str, Any]) -> Condition:
+    """The borrower is liable on the loan and no documented exception removes it."""
+    liable = _is(loan, "borrower_liable")
+    if liable[0] is True and _abundance(loan)[0] == PASS:
+        return False, []
+    return liable
+
+
+def _interdependence(related: dict[str, Any], limits: Limits) -> Condition:
+    supplier = _all(_at_least(related, "gross_receipts_percent_supplied_by_borrower", limits,
+                              "interdependence_receipts_percent"),
+                    _is(related, "debt_service_depends_on_borrower_income"))
+    return _any([supplier, _is(related, "assets_or_operations_commingled")])
+
+
+def _control(related: dict[str, Any], limits: Limits) -> Condition:
+    ownership = _at_least(related, "borrower_stock_percent", limits, "control_stock_percent")
+    influence = _any(_is(related, name) for name in (
+        "common_directorate", "common_management", "borrower_controls_director_election",
+        "borrower_has_controlling_influence"))
+    voting = _all(_at_least(related, "borrower_voting_stock_percent", limits, "control_voting_percent"), influence)
+    return _any([ownership, voting])
+
+
+@dataclass(frozen=True)
+class RelatedLoan:
+    loan: dict[str, Any] | None  # None: the loans of this related borrower are not recorded.
+    full: Condition  # Control or interdependence attributes the full loan.
+    liable: Condition
+
+
+def _related_loans(case: Case, limits: Limits) -> list[RelatedLoan]:
+    found = []
+    for related in case.get("related_borrowers") or []:
+        full = _any([_control(related, limits), _interdependence(related, limits)])
+        loans = related.get("loans")
+        if loans is None:
+            found.append(RelatedLoan(None, full, (None, ["loans"])))
+        else:
+            found += [RelatedLoan(loan, full, _liability(loan)) for loan in loans]
+    return found
+
+
+def _attribution(case: Case, test: Any) -> Verdict:
+    related = case.get("related_borrowers")
+    if related is None:
+        return UNKNOWN, ["related_borrowers"]
+    return _applies(_any(test(item) for item in related))
+
+
+def _liability_of(related: dict[str, Any]) -> Condition:
+    loans = related.get("loans")
+    return (None, ["loans"]) if loans is None else _any(_liability(loan) for loan in loans)
+
+
+def _attributed(entry: RelatedLoan, net: Decimal) -> tuple[Decimal, Decimal, list[str]]:
+    """The attributed amount of one related loan: (recorded, possible, the facts that can raise it)."""
+    if entry.full[0] is True:
+        return net, net, []
+    liable, gaps = entry.liable
+    limit = entry.loan.get("liability_amount") if entry.loan else None
+    recorded, possible, raising = ZERO, ZERO, []
+    if liable is True and limit is None:
+        possible, raising = net, ["liability_amount"]
+    elif liable is True:
+        recorded = possible = min(_money(limit), net)
+    elif liable is None:
+        possible, raising = net, [*gaps]
+    if entry.full[0] is None:
+        possible, raising = net, [*raising, *entry.full[1]]
+    return recorded, possible, raising if possible > recorded else []
+
+
+# --- The total of the borrower --------------------------------------------------------------------------------------
+
+@dataclass
+class Totals:
+    recorded: Decimal = ZERO  # Recorded amounts minus each `satisfied` exclusion.
+    low: Decimal = ZERO  # Also minus each exclusion that is `unable_to_determine`.
+    high: Decimal = ZERO  # Also with each amount that an unrecorded attribution fact can add.
+    excluded: Decimal = ZERO
+
+
+@dataclass
+class Level:
+    """The items that one inclusion rule tests."""
+    amount: Decimal = ZERO  # The part of the total in the file that these items need.
+    omitted: bool = False
+    gaps: list[str] | None = None
+
+    def __post_init__(self) -> None:
+        self.gaps = []
+
+    def hold(self, item: dict[str, Any], needed: Decimal) -> None:
+        self.amount += needed
+        if needed > ZERO and item.get("in_total") is False:
+            self.omitted = True
+        if needed > ZERO and item.get("in_total") is None:
+            self.gaps.append("in_total")
+
+
+def _count(totals: Totals, claims: list[Claim], item: str, amount: Decimal) -> Decimal:
+    excluded = _excluded(claims, item, amount)
+    totals.excluded += excluded
+    totals.recorded += amount - excluded
+    totals.high += amount - excluded
+    totals.low += amount - _excluded(claims, item, amount, with_unknown=True)
+    return amount - excluded
+
+
+def _totals(case: Case, claims: list[Claim], related: list[RelatedLoan]) -> tuple[Totals, list[Level], list[str]]:
+    """The total, the three levels (own loans, purchased interests, related loans) and the facts that can raise it."""
+    totals, own, bought, attributed = Totals(), Level(), Level(), Level()
+    raising: list[str] = []
+
+    new = case.get("new_amount")
+    if new is None:
+        own.gaps.append("new_amount")
+        raising.append("new_amount")
+    else:
+        own.amount += _count(totals, claims, NEW, _money(new))
+
+    for key, level, measure in (("borrower_loans", own, _loan_amount), ("purchased_interests", bought, _interest_amount)):
+        if case.get(key) is None:
+            level.gaps.append(key)
+            raising.append(key)
+        for item in case.get(key) or []:
+            amount, gaps = measure(item)
+            level.gaps += gaps
+            raising += gaps
+            level.hold(item, _count(totals, claims, item["id"], amount))
+
+    if case.get("related_borrowers") is None:
+        attributed.gaps.append("related_borrowers")
+        raising.append("related_borrowers")
+    for entry in related:
+        if entry.loan is None:
+            if entry.full[0] is not False:
+                attributed.gaps.append("loans")
+                raising.append("loans")
+            continue
+        loan = entry.loan
+        amount, gaps = _loan_amount(loan)
+        net = amount - _excluded(claims, loan["id"], amount)
+        recorded, possible, why = _attributed(entry, net)
+        least = _attributed(entry, amount - _excluded(claims, loan["id"], amount, with_unknown=True))[0]
+        totals.recorded += recorded
+        totals.low += least
+        totals.high += possible
+        totals.excluded += amount - net
+        raising += why
+        if entry.full[0] is True or entry.liable[0] is True:
+            attributed.gaps += gaps
+            raising += gaps
+            attributed.hold(loan, recorded)
+        elif entry.full[0] is None or entry.liable[0] is None:
+            raising += gaps
+    return totals, [own, bought, attributed], raising
+
+
+def _held(case: Case, levels: list[Level], number: int) -> Verdict:
+    """Does the total in the file hold the amounts of a level? It must also be large enough for the levels before it."""
+    level, file_total = levels[number], case.get("total_in_file")
+    short = file_total is not None and _money(file_total) < sum((item.amount for item in levels[:number + 1]), ZERO)
+    gaps = [*level.gaps, *([] if file_total is not None else ["total_in_file"])]
+    return _duty(level.omitted or short, gaps)
+
+
+def _purchased(case: Case, levels: list[Level]) -> Verdict:
+    interests = case.get("purchased_interests")
+    if interests is None:
+        return UNKNOWN, ["purchased_interests"]
+    if not interests:
+        # A purchase transaction makes a purchased interest, so an empty list is in conflict with it.
+        return (UNKNOWN, ["purchased_interests"]) if case.get("transaction_kind") == "purchase" else (NA, [])
+    return _held(case, levels, 1)
+
+
+def _designation(case: Case, rules: list[Verdict], related: list[RelatedLoan], levels: list[Level]) -> Verdict:
+    if all(outcome == NA for outcome, _ in rules):
+        return NA, []
+    attributed = [entry for entry in related if entry.loan is not None
+                  and (entry.full[0] is True or entry.liable[0] is True)]
+    gaps = [name for outcome, names in rules if outcome == UNKNOWN for name in names]
+    failed = False
+    if any(outcome == APPLIES for outcome, _ in rules):
+        held = _held(case, levels, 2)
+        failed = held[0] == FAIL or any(entry.loan.get("designated_related") is False for entry in attributed)
+        gaps += held[1]
+        gaps += ["designated_related" for entry in attributed if entry.loan.get("designated_related") is None]
+    unknown = any(outcome == UNKNOWN for outcome, _ in rules)
+    if failed:
+        return FAIL, []
+    return (UNKNOWN, gaps) if gaps or unknown else (PASS, [])
+
+
+# --- Limit, merger and violation plan -------------------------------------------------------------------------------
+
+def _add_years(day: date, years: int) -> date:
+    year = day.year + years
+    return day.replace(year=year, day=min(day.day, calendar.monthrange(year, day.month)[1]))
+
+
+def _merger(case: Case, limits: Limits) -> Verdict:
+    cause = case.get("excess_from_merger_or_acquisition")
+    if cause is None:
+        return UNKNOWN, ["excess_from_merger_or_acquisition"]
+    if cause is False:
+        return NA, []
+
+    merged, made = case.get("merger_or_acquisition_date"), case.get("loan_date")
+    gaps = [name for name, value in (("merger_or_acquisition_date", merged), ("loan_date", made)) if value is None]
+    in_time: Condition = (None, gaps or ["loan_date"])
+    if not gaps and limits is not None:
+        start, when = as_date(merged, "merger_or_acquisition_date"), as_date(made, "loan_date")
+        # A merger after the date of the loan is in conflict with the recorded cause.
+        in_time = ((None, ["merger_or_acquisition_date"]) if start > when
+                   else (when <= _add_years(start, limits["merger_period_years"]), []))
+
+    advances = case.get("advances_in_merger_period")
+    years = [case.get(name) for name in
+             ("advances_prior_year", "advances_second_prior_year", "advances_third_prior_year")]
+    year_gaps = [name for name, value in zip(
+        ("advances_prior_year", "advances_second_prior_year", "advances_third_prior_year"), years) if value is None]
+    within: Condition = (None, [*(["advances_in_merger_period"] if advances is None else []), *year_gaps])
+    if advances is not None and limits is not None:
+        growth = _money(limits["merger_advance_percent"]) / 100
+        permitted = [growth * _money(years[0])] if years[0] is not None else []
+        if not year_gaps:
+            permitted.append(growth * sum((_money(value) for value in years), ZERO) / len(years))
+        if permitted and _money(advances) <= max(permitted):
+            within = True, []
+        elif not year_gaps:
+            within = False, []
+    return _verdict(_all(_is(case, "extension_or_renewal"), in_time, within))
+
+
+def _limit(base: str, merger: str, totals: Totals, ceiling: Decimal | None, raising: list[str]) -> Verdict:
+    if base != PASS:
+        return UNKNOWN, ["limit_base_as_of_date"] if base == FAIL else []
+    if ceiling is None:
+        return UNKNOWN, ["loan_date"]
+    if merger == PASS and totals.recorded > ceiling:
+        return REVIEW, []
+    if totals.low > ceiling and merger != PASS:
+        return FAIL, []
+    if not raising and totals.high <= ceiling:
+        return PASS, []
+    return UNKNOWN, raising or ["exclusion_claims"]
+
+
+def _violation_plan(case: Case, limit: str, merger: str, limits: Limits) -> Verdict:
+    if merger == PASS:
+        return NA, []
+    identified, found_on = case.get("violation_identified"), case.get("violation_identified_date")
+    if identified is not True:
+        if found_on is not None:
+            return UNKNOWN, ["violation_identified"]  # The date is in conflict with the missing or negative fact.
+        if limit == PASS:
+            return NA, []
+        return UNKNOWN, ["violation_identified"]
+    if found_on is None:
+        return UNKNOWN, ["violation_identified_date"]
+    if limits is None:
+        return UNKNOWN, ["loan_date"]
+    deadline = as_date(found_on, "violation_identified_date") + timedelta(days=limits["violation_plan_days"])
+    ended = as_date(case["review_date"], "review_date") > deadline
+    filed = case.get("violation_plan_in_loan_file")
+    if filed is None:
+        return UNKNOWN, ["violation_plan_in_loan_file"]
+    if filed is False:
+        return (FAIL, []) if ended else (UNKNOWN, ["violation_plan_in_loan_file"])
+    written, actions = case.get("violation_plan_date"), case.get("violation_plan_has_specific_actions")
+    if written is not None and as_date(written, "violation_plan_date") > deadline:
+        return FAIL, []
+    if actions is False:
+        return (FAIL, []) if ended else (UNKNOWN, ["violation_plan_has_specific_actions"])
+    gaps = [name for name, value in (("violation_plan_date", written), ("violation_plan_has_specific_actions", actions))
+            if value is None]
+    return (UNKNOWN, gaps) if gaps else (PASS, [])
+
+
+# --- Record ---------------------------------------------------------------------------------------------------------
+
+_MESSAGES = {
+    "LLIM-COVERAGE": "The limit applies to a loan or lease transaction of a direct lender association.",
+    "LLIM-LIMIT-BASE": "The limit base must be calculated as of the preceding month end.",
+    "LLIM-TOTAL-INCLUSIONS": "The total must hold each principal, balance and undisbursed commitment of the borrower.",
+    "LLIM-PURCHASED-INTERESTS": "The total must hold each purchased interest in a loan to the borrower.",
+    "LLIM-ATTRIBUTION-LIABILITY": "Loans to a related borrower are attributed when the borrower is liable on them.",
+    "LLIM-ABUNDANCE-OF-CAUTION": "A claimed abundance of caution exception must be documented in the loan file.",
+    "LLIM-ATTRIBUTION-INTERDEPENDENCE": "Loans of financially interdependent operations are attributed.",
+    "LLIM-ATTRIBUTION-CONTROL": "Loans to a related borrower that the borrower controls are attributed.",
+    "LLIM-RELATED-DESIGNATION": "Attributed loans must be designated and combined with the loans of the borrower.",
+    "LLIM-EXCLUSION-US-GUARANTY": "A portion with a United States government guaranty can be excluded.",
+    "LLIM-EXCLUSION-SYSTEM-GUARANTY": "A portion with a guaranty of another System institution can be excluded.",
+    "LLIM-EXCLUSION-US-OBLIGATIONS": "A portion fully secured by United States obligations can be excluded.",
+    "LLIM-EXCLUSION-LOAN-SALE": "A sold interest with no recourse and pro rata sharing can be excluded.",
+    "LLIM-EXCLUSION-LEASE-SALE": "A sold interest in a lease with no recourse and pro rata sharing can be excluded.",
+    "LLIM-EXCLUSION-POOLER-SALE": "A loan sold in its entirety to a certified pooler can be excluded.",
+    "LLIM-LIMIT": "The total of the borrower must not exceed 15 percent of the limit base.",
+    "LLIM-MERGER-ADVANCE": "Debt that a merger put over the limit can be extended for a limited period and amount.",
+    "LLIM-VIOLATION-PLAN": "The loan file must hold a written plan within 90 days of an identified violation.",
+}
+
+
+def _item_ids(case: Case) -> set[str]:
+    """One amount is counted one time, so each loan and interest has its own ID."""
+    ids = [item["id"] for key in ("borrower_loans", "purchased_interests") for item in case.get(key) or []]
+    ids += [loan["id"] for related in case.get("related_borrowers") or [] for loan in related.get("loans") or []]
+    repeated = sorted({item for item in ids if ids.count(item) > 1 or item == NEW})
+    if repeated:
+        raise EvaluatorValidationError(f"LLIM loan IDs must be unique and not {NEW!r}: {', '.join(repeated)}")
+    return {NEW, *ids}
+
+
+def evaluate_llim(case: Case) -> dict[str, Any]:
+    """Evaluate a canonical lending limit case without network or model calls."""
+    if not isinstance(case, dict):
+        raise EvaluatorValidationError("LLIM input must be an object")
+    pack = _pack()
+    validate_instance(case, pack.input_schema, "canonical LLIM input")
+    item_ids = _item_ids(case)
+    review_date = as_date(case["review_date"], "review_date")
+    # The date of the loan selects the pack values. Without it, the limit base rule is not satisfied in any case.
+    when = as_date(case["loan_date"], "loan_date") if case.get("loan_date") else review_date
+    base = base_record("llim", EVALUATOR_VERSION, pack, case, review_date)
+    limits = threshold_record(pack.files["thresholds"], when)
+    base["threshold_record"] = limits
+    base["facts_used"] += [{"field": k, "value": v} for k, v in case.items() if k not in ("case_id", "evidence")]
+    missing, rules = base["missing_facts"], base["rule_results"]
+    summary: dict[str, Any] = {}
+
+    def add(rule_id: str, verdict: Verdict) -> str:
+        outcome, gaps = verdict
+        rules.append(rule(rule_id, outcome, "regulatory", _MESSAGES[rule_id]))
+        if outcome == UNKNOWN:
+            # One entry for each unrecorded fact; the first rule that needs it names it.
+            for name in gaps:
+                if not any(m["field"] == name for m in missing):
+                    missing.append({"field": name, "reason": f"needed for {rule_id}"})
+        return outcome
+
+    def done(classification: str, compliance: str, status: str) -> dict[str, Any]:
+        base["llim_evaluation"] = summary
+        finalize(base, classification, status, compliance)
+        validate_instance(base, pack.decision_schema, "LLIM decision record")
+        return base
+
+    coverage = add("LLIM-COVERAGE", _coverage(case))
+    if coverage == NA:
+        return done("Not Covered", "Not Applicable", "Determined")
+
+    claims = _claims(case, item_ids)
+    related = _related_loans(case, limits)
+    totals, levels, raising = _totals(case, claims, related)
+
+    limit_base = add("LLIM-LIMIT-BASE", _limit_base(case))
+    add("LLIM-TOTAL-INCLUSIONS", _held(case, levels, 0))
+    add("LLIM-PURCHASED-INTERESTS", _purchased(case, levels))
+    attribution = [
+        _attribution(case, _liability_of),
+        _attribution(case, lambda item: _interdependence(item, limits)),
+        _attribution(case, lambda item: _control(item, limits)),
+    ]
+    add("LLIM-ATTRIBUTION-LIABILITY", attribution[0])
+    exceptions = [_abundance(entry.loan) for entry in related if entry.loan is not None]
+    exceptions = [verdict for verdict in exceptions if verdict[0] != NA]
+    add("LLIM-ABUNDANCE-OF-CAUTION",
+        _duty(any(outcome == FAIL for outcome, _ in exceptions), [n for _, names in exceptions for n in names])
+        if exceptions else (NA, []))
+    add("LLIM-ATTRIBUTION-INTERDEPENDENCE", attribution[1])
+    add("LLIM-ATTRIBUTION-CONTROL", attribution[2])
+    add("LLIM-RELATED-DESIGNATION", _designation(case, attribution, related, levels))
+    for kind, rule_id in _EXCLUSIONS.items():
+        add(rule_id, _exclusion_rule(claims, kind))
+
+    amount = case.get("limit_base_amount")
+    ceiling = None if amount is None or limits is None else _money(amount) * _money(limits["limit_percent"]) / 100
+    merger_verdict = _merger(case, limits)
+    limit_verdict = _limit(limit_base, merger_verdict[0], totals, ceiling, raising)
+    limit = add("LLIM-LIMIT", limit_verdict)
+    merger = add("LLIM-MERGER-ADVANCE", merger_verdict)
+    add("LLIM-VIOLATION-PLAN", _violation_plan(case, limit, merger, limits))
+
+    summary.update(
+        limit_amount=None if ceiling is None else float(ceiling),
+        recorded_total=float(totals.recorded),
+        recorded_total_less_unproven_exclusions=float(totals.low),
+        possible_total=float(totals.high),
+        excluded_amount=float(totals.excluded),
+        all_amounts_recorded=not raising,
+    )
+
+    if coverage == UNKNOWN:
+        return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
+    outcomes = {r["outcome"] for r in rules}
+    compliance = ("Non-Compliant" if FAIL in outcomes
+                  else "Potential Issue" if outcomes & {UNKNOWN, REVIEW} else "Compliant")
+    return done("Covered", compliance, "Review Required" if REVIEW in outcomes else "Determined")

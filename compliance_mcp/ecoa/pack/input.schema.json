@@ -69,6 +69,12 @@
             "null"
           ],
           "description": "true: applicant expressly accepted or used the credit; false: expressly declined; null: no response"
+        },
+        "delivered_to": {
+          "enum": [
+            "primary",
+            "other"
+          ]
         }
       }
     },
@@ -155,6 +161,12 @@
         "date": {
           "type": "string",
           "format": "date"
+        },
+        "written": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "specifies_info_needed": {
           "type": [

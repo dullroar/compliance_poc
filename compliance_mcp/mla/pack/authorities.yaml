@@ -1,0 +1,526 @@
+# Generated from specs/regimes/mla.md by scripts/check_regime_spec.py --export mla. Do not edit.
+regime: mla
+spec_revision: 4
+rules:
+  MLA-COVERAGE-PURPOSE:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-3-2026-12-07:e782a829
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(f)(1)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: 'Consumer credit means credit offered or extended to a covered borrower primarily for personal,
+        family, or household purposes, and that is: (i) Subject to a finance charge; or (ii) Payable by
+        a written agreement in more than four installments.'
+    - id: ecfr-32-cfr-232-3-2026-12-07:34e3684c
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(e)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: Consumer means a natural person.
+  MLA-COVERAGE-EXCEPTION:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-3-2026-12-07:3db6a370
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(f)(2)(i)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: A residential mortgage, which is any credit transaction secured by an interest in a dwelling,
+        including a transaction to finance the purchase or initial construction of the dwelling, any refinance
+        transaction, home equity loan or line of credit, or reverse mortgage;
+    - id: ecfr-32-cfr-232-3-2026-12-07:61bff0f1
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(f)(2)(ii)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: Any credit transaction that is expressly intended to finance the purchase of a motor vehicle
+        when the credit is secured by the vehicle being purchased;
+    - id: ecfr-32-cfr-232-3-2026-12-07:c797958e
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(f)(2)(iii)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: Any credit transaction that is expressly intended to finance the purchase of personal property
+        when the credit is secured by the property being purchased;
+    - id: ecfr-32-cfr-232-3-2026-12-07:93680b15
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(f)(2)(iv)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: Any credit transaction that is an exempt transaction for the purposes of Regulation Z (other
+        than a transaction exempt under 12 CFR 1026.29) or otherwise is not subject to disclosure requirements
+        under Regulation Z; and
+    - id: ecfr-32-cfr-232-3-2026-12-07:e377516b
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(k)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: Dwelling means a residential structure that contains one to four units, whether or not the
+        structure is attached to real property.
+    - id: ecfr-32-cfr-232-3-2026-12-07:a6d84056
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(f)(2)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: '(2) Exceptions. Notwithstanding paragraph (f)(1) of this section, consumer credit does not
+        mean:'
+  MLA-COVERAGE-BORROWER:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-5-2026-12-07:41b6897a
+      source: ecfr-32-cfr-232-5-2026-12-07
+      cite: 32 CFR 232.5(b)(1)
+      source_sha256: face90c2c5ecb5b464e59c4730f90b5fa9ee7e2583ddb41729253f55c2c3341f
+      issue_date: '2026-12-07'
+      quote: A creditor may conclusively determine whether credit is offered or extended to a covered
+        borrower
+    - id: ecfr-32-cfr-232-3-2026-12-07:93f5e270
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(g)(1)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: Covered borrower means a consumer who, at the time the consumer becomes obligated on a consumer
+        credit transaction or establishes an account for consumer credit, is a covered member (as defined
+        in paragraph (g)(2) of this section) or a dependent (as defined in paragraph (g)(3) of this section)
+        of a covered member.
+    - id: ecfr-32-cfr-232-3-2026-12-07:719250a5
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(g)(2)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: (i) Active duty pursuant to title 10, title 14, or title 32, United States Code, under a
+        call or order that does not specify a period of 30 days or fewer; or (ii) Active Guard and Reserve
+        duty, as that term is defined in 10 U.S.C. 101(d)(6).
+    - id: ecfr-32-cfr-232-3-2026-12-07:25c156c1
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(g)(3)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: with respect to a covered member means a person described in subparagraph (A), (D), (E),
+        or (I) of 10 U.S.C. 1072(2).
+    - id: ecfr-32-cfr-232-2-2026-12-07:92b48150
+      source: ecfr-32-cfr-232-2-2026-12-07
+      cite: 32 CFR 232.2(a)(1)
+      source_sha256: 57a252f1b524d33ffbfbf94e038e6a16a1f2d9ef280d117eccfa57023ff45238
+      issue_date: '2026-12-07'
+      quote: Nothing in this part applies to a credit transaction or account relating to a consumer who
+        is not a covered borrower at the time he or she becomes obligated on a credit transaction or establishes
+        an account for credit.
+    - id: ecfr-32-cfr-232-3-2026-12-07:a28ffa68
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(f)(2)(v)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: Any credit transaction or account for credit for which a creditor determines that a consumer
+        is not a covered borrower by using a method and by complying with the recordkeeping requirement
+        set forth in § 232.5(b).
+    - id: ecfr-32-cfr-232-3-2026-12-07:c39bd8ea
+      source: ecfr-32-cfr-232-3-2026-12-07
+      cite: 32 CFR 232.3(g)
+      source_sha256: 697f6cf8aad8a4d44c0f84793458a6f24f1c7c11ce06f970f8fc1715f3ce71d5
+      issue_date: '2026-12-07'
+      quote: (g)(1) Covered borrower means a consumer who, at the time the consumer becomes obligated
+        on a consumer credit transaction or establishes an account for consumer credit, is a covered member
+        (as defined in paragraph (g)(2) of this section) or a dependent (as defined in paragraph (g)(3)
+        of this section) of a covered member.
+  MLA-STATUS-SAFE-HARBOR:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-5-2026-12-07:d9c8d760
+      source: ecfr-32-cfr-232-5-2026-12-07
+      cite: 32 CFR 232.5(b)(2)(i)(A)
+      source_sha256: face90c2c5ecb5b464e59c4730f90b5fa9ee7e2583ddb41729253f55c2c3341f
+      issue_date: '2026-12-07'
+      quote: a creditor may verify the status of a consumer by using information relating to that consumer,
+        if any, obtained directly or indirectly from the database maintained by the Department
+    - id: ecfr-32-cfr-232-5-2026-12-07:73688cb9
+      source: ecfr-32-cfr-232-5-2026-12-07
+      cite: 32 CFR 232.5(b)(2)(ii)
+      source_sha256: face90c2c5ecb5b464e59c4730f90b5fa9ee7e2583ddb41729253f55c2c3341f
+      issue_date: '2026-12-07'
+      quote: a creditor may verify the status of a consumer by using a statement, code, or similar indicator
+        describing that status, if any, contained in a consumer report obtained from a consumer reporting
+        agency that compiles and maintains files on consumers on a nationwide basis
+    - id: ecfr-32-cfr-232-5-2026-12-07:4909a476
+      source: ecfr-32-cfr-232-5-2026-12-07
+      cite: 32 CFR 232.5(b)(3)
+      source_sha256: face90c2c5ecb5b464e59c4730f90b5fa9ee7e2583ddb41729253f55c2c3341f
+      issue_date: '2026-12-07'
+      quote: shall be deemed to be conclusive with respect to that transaction or account involving consumer
+        credit between the creditor and that consumer, so long as that creditor timely creates and thereafter
+        maintains a record of the information so obtained.
+    - id: ecfr-32-cfr-232-5-2026-12-07:c1c9f694
+      source: ecfr-32-cfr-232-5-2026-12-07
+      cite: 32 CFR 232.5(b)(3)
+      source_sha256: face90c2c5ecb5b464e59c4730f90b5fa9ee7e2583ddb41729253f55c2c3341f
+      issue_date: '2026-12-07'
+      quote: (i) A consumer initiates the transaction or 30 days prior to that time; (ii) A consumer applies
+        to establish the account or 30 days prior to that time; or
+    - id: ecfr-32-cfr-232-5-2026-12-07:0cb5f827
+      source: ecfr-32-cfr-232-5-2026-12-07
+      cite: 32 CFR 232.5(b)(3)(iii)
+      source_sha256: face90c2c5ecb5b464e59c4730f90b5fa9ee7e2583ddb41729253f55c2c3341f
+      issue_date: '2026-12-07'
+      quote: so long as the consumer responds to that offer not later than 60 days after the time that
+        the creditor had provided that offer to the consumer.
+    - id: ecfr-32-cfr-232-5-2026-12-07:7b4fcda7
+      source: ecfr-32-cfr-232-5-2026-12-07
+      cite: 32 CFR 232.5(b)
+      source_sha256: face90c2c5ecb5b464e59c4730f90b5fa9ee7e2583ddb41729253f55c2c3341f
+      issue_date: '2026-12-07'
+      quote: (b) Safe harbor —(1) In general. A creditor may conclusively determine whether credit is
+        offered or extended to a covered borrower, and thus may be subject to 10 U.S.C. 987 and the requirements
+        of this part, by assessing the status of a consumer in accordance with this paragraph (b).
+  MLA-STATUS-NO-LOOKBACK:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-5-2026-12-07:65f2db53
+      source: ecfr-32-cfr-232-5-2026-12-07
+      cite: 32 CFR 232.5(b)(2)(i)(B)
+      source_sha256: face90c2c5ecb5b464e59c4730f90b5fa9ee7e2583ddb41729253f55c2c3341f
+      issue_date: '2026-12-07'
+      quote: a creditor (including an assignee) may not, directly or indirectly, obtain any information
+        from any database maintained by the Department to ascertain whether a consumer had been a covered
+        borrower as of the date of that transaction or as of the date that account was established.
+  MLA-RATE-CAP:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-4-2026-12-07:26b1b24b
+      source: ecfr-32-cfr-232-4-2026-12-07
+      cite: 32 CFR 232.4(b)
+      source_sha256: ee979d32d3b4c05587bf0f792e8bb106266d24fdeea4a6e7067297267b612696
+      issue_date: '2026-12-07'
+      quote: A creditor may not impose an MAPR greater than 36 percent in connection with an extension
+        of consumer credit that is closed-end credit or in any billing cycle for open-end credit.
+    - id: usc-10-987-2024:214c8b6f
+      source: usc-10-987-2024
+      cite: 10 U.S.C. 987(b)
+      source_sha256: 3002a24732c9549782462aceccd9a2631a7d99c591d5592bce9c106751d8720d
+      issue_date: 2024 edition of the United States Code
+      quote: percentage rate of interest greater than 36 percent with respect to the consumer credit extended
+        to a covered member or a dependent of a covered member.
+  MLA-MAPR-CHARGES:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-4-2026-12-07:4ccb58b5
+      source: ecfr-32-cfr-232-4-2026-12-07
+      cite: 32 CFR 232.4(c)(1)(i)
+      source_sha256: ee979d32d3b4c05587bf0f792e8bb106266d24fdeea4a6e7067297267b612696
+      issue_date: '2026-12-07'
+      quote: Any credit insurance premium or fee, any charge for single premium credit insurance, any
+        fee for a debt cancellation contract, or any fee for a debt suspension agreement;
+    - id: ecfr-32-cfr-232-4-2026-12-07:4a84f731
+      source: ecfr-32-cfr-232-4-2026-12-07
+      cite: 32 CFR 232.4(c)(1)(ii)
+      source_sha256: ee979d32d3b4c05587bf0f792e8bb106266d24fdeea4a6e7067297267b612696
+      issue_date: '2026-12-07'
+      quote: Any fee for a credit-related ancillary product sold in connection with the credit transaction
+        for closed-end credit or an account for open-end credit; and
+    - id: ecfr-32-cfr-232-4-2026-12-07:79978232
+      source: ecfr-32-cfr-232-4-2026-12-07
+      cite: 32 CFR 232.4(c)(1)(iii)
+      source_sha256: ee979d32d3b4c05587bf0f792e8bb106266d24fdeea4a6e7067297267b612696
+      issue_date: '2026-12-07'
+      quote: (A) Finance charges associated with the consumer credit; (B) Any application fee charged
+        to a covered borrower who applies for consumer credit, other than an application fee charged by
+        a Federal credit union or an insured depository institution when making a short-term, small amount
+        loan, provided that the application fee is charged to the covered borrower not more than once
+        in any rolling 12-month period; and
+    - id: ecfr-32-cfr-232-4-2026-12-07:1ac0b882
+      source: ecfr-32-cfr-232-4-2026-12-07
+      cite: 32 CFR 232.4(c)(1)(iii)(C)
+      source_sha256: ee979d32d3b4c05587bf0f792e8bb106266d24fdeea4a6e7067297267b612696
+      issue_date: '2026-12-07'
+      quote: Any fee imposed for participation in any plan or arrangement for consumer credit
+    - id: ecfr-32-cfr-232-4-2026-12-07:42820a86
+      source: ecfr-32-cfr-232-4-2026-12-07
+      cite: 32 CFR 232.4(c)(1)(iv)
+      source_sha256: ee979d32d3b4c05587bf0f792e8bb106266d24fdeea4a6e7067297267b612696
+      issue_date: '2026-12-07'
+      quote: shall be included in the calculation of the MAPR even if that charge would be excluded from
+        the finance charge under Regulation Z.
+    - id: ecfr-32-cfr-232-4-2026-12-07:54e24e57
+      source: ecfr-32-cfr-232-4-2026-12-07
+      cite: 32 CFR 232.4(d)(1)
+      source_sha256: ee979d32d3b4c05587bf0f792e8bb106266d24fdeea4a6e7067297267b612696
+      issue_date: '2026-12-07'
+      quote: For consumer credit extended in a credit card account under an open-end (not home-secured)
+        consumer credit plan, a bona fide fee, other than a periodic rate, is not a charge required to
+        be included in the MAPR
+    - id: ecfr-32-cfr-232-4-2026-12-07:b1e1d7d3
+      source: ecfr-32-cfr-232-4-2026-12-07
+      cite: 32 CFR 232.4(c)
+      source_sha256: ee979d32d3b4c05587bf0f792e8bb106266d24fdeea4a6e7067297267b612696
+      issue_date: '2026-12-07'
+      quote: '(c) Calculation of the MAPR. —(1) Charges included in the MAPR. The charges for the MAPR
+        shall include, as applicable to the extension of consumer credit:'
+    - id: ecfr-32-cfr-232-4-2026-12-07:c4b82c62
+      source: ecfr-32-cfr-232-4-2026-12-07
+      cite: 32 CFR 232.4(d)
+      source_sha256: ee979d32d3b4c05587bf0f792e8bb106266d24fdeea4a6e7067297267b612696
+      issue_date: '2026-12-07'
+      quote: (d) Bona fide fee charged to a credit card account —(1) In general. For consumer credit extended
+        in a credit card account under an open-end (not home-secured) consumer credit plan, a bona fide
+        fee, other than a periodic rate, is not a charge required to be included in the MAPR pursuant
+        to paragraph (c)(1) of this section. The exclusion provided for any bona fide fee under this paragraph
+        (d) applies only to the extent that the charge by the creditor is a bona fide fee, and must be
+        reasonable for that type of fee.
+  MLA-CHARGES-AGREED:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-4-2026-12-07:b1f16075
+      source: ecfr-32-cfr-232-4-2026-12-07
+      cite: 32 CFR 232.4(a)
+      source_sha256: ee979d32d3b4c05587bf0f792e8bb106266d24fdeea4a6e7067297267b612696
+      issue_date: '2026-12-07'
+      quote: 'may not require the covered borrower to pay an MAPR for the credit with respect to such
+        extension of credit, except as: (1) Agreed to under the terms of the credit agreement or promissory
+        note; (2) Authorized by applicable State or Federal law; and (3) Not specifically prohibited by
+        this part.'
+  MLA-DISCLOSURE-MAPR-STATEMENT:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-6-2026-12-07:bf31fef3
+      source: ecfr-32-cfr-232-6-2026-12-07
+      cite: 32 CFR 232.6(a)(1)
+      source_sha256: 981af9d36a747b62b33090f0376a087e32ebba95a434414a2e40d99ec54ba2c1
+      issue_date: '2026-12-07'
+      quote: A statement of the MAPR applicable to the extension of consumer credit;
+    - id: ecfr-32-cfr-232-6-2026-12-07:71979728
+      source: ecfr-32-cfr-232-6-2026-12-07
+      cite: 32 CFR 232.6(c)(1)
+      source_sha256: 981af9d36a747b62b33090f0376a087e32ebba95a434414a2e40d99ec54ba2c1
+      issue_date: '2026-12-07'
+      quote: A creditor may satisfy the requirement of paragraph (a)(1) of this section by describing
+        the charges the creditor may impose, in accordance with this part and subject to the terms and
+        conditions of the agreement, relating to the consumer credit to calculate the MAPR.
+    - id: ecfr-32-cfr-232-6-2026-12-07:5c798bf0
+      source: ecfr-32-cfr-232-6-2026-12-07
+      cite: 32 CFR 232.6(b)(2)
+      source_sha256: 981af9d36a747b62b33090f0376a087e32ebba95a434414a2e40d99ec54ba2c1
+      issue_date: '2026-12-07'
+      quote: If a transaction involves more than one creditor, then only one of those creditors must provide
+        the disclosures in accordance with this section.
+  MLA-DISCLOSURE-PAYMENT-OBLIGATION:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-6-2026-12-07:4fb12cb5
+      source: ecfr-32-cfr-232-6-2026-12-07
+      cite: 32 CFR 232.6(a)(3)
+      source_sha256: 981af9d36a747b62b33090f0376a087e32ebba95a434414a2e40d99ec54ba2c1
+      issue_date: '2026-12-07'
+      quote: A clear description of the payment obligation of the covered borrower, as applicable. A payment
+        schedule (in the case of closed-end credit) or account-opening disclosure (in the case of open-end
+        credit) provided pursuant to paragraph (a)(2) of this section satisfies this requirement.
+  MLA-DISCLOSURE-TIMING:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-6-2026-12-07:9e8a8dbe
+      source: ecfr-32-cfr-232-6-2026-12-07
+      cite: 32 CFR 232.6(a)
+      source_sha256: 981af9d36a747b62b33090f0376a087e32ebba95a434414a2e40d99ec54ba2c1
+      issue_date: '2026-12-07'
+      quote: 'a creditor shall provide to the covered borrower the following information before or at
+        the time the borrower becomes obligated on the transaction or establishes an account for the consumer
+        credit:'
+  MLA-DISCLOSURE-WRITTEN:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-6-2026-12-07:9a9b0058
+      source: ecfr-32-cfr-232-6-2026-12-07
+      cite: 32 CFR 232.6(d)(1)
+      source_sha256: 981af9d36a747b62b33090f0376a087e32ebba95a434414a2e40d99ec54ba2c1
+      issue_date: '2026-12-07'
+      quote: The creditor shall provide the information required by paragraphs (a)(1) and (3) of this
+        section in writing in a form the covered borrower can keep.
+  MLA-DISCLOSURE-ORAL:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-6-2026-12-07:ebe237ea
+      source: ecfr-32-cfr-232-6-2026-12-07
+      cite: 32 CFR 232.6(d)(2)(i)
+      source_sha256: 981af9d36a747b62b33090f0376a087e32ebba95a434414a2e40d99ec54ba2c1
+      issue_date: '2026-12-07'
+      quote: The creditor also shall orally provide the information required by paragraphs (a)(1) and
+        (3) of this section.
+    - id: ecfr-32-cfr-232-6-2026-12-07:6b66a404
+      source: ecfr-32-cfr-232-6-2026-12-07
+      cite: 32 CFR 232.6(d)(2)(ii)
+      source_sha256: 981af9d36a747b62b33090f0376a087e32ebba95a434414a2e40d99ec54ba2c1
+      issue_date: '2026-12-07'
+      quote: (A) The information to the covered borrower in person; or (B) A toll-free telephone number
+        in order to deliver the oral disclosures to a covered borrower when the covered borrower contacts
+        the creditor for this purpose.
+    - id: usc-10-987-2024:3031595a
+      source: usc-10-987-2024
+      cite: 10 U.S.C. 987(c)(1)
+      source_sha256: 3002a24732c9549782462aceccd9a2631a7d99c591d5592bce9c106751d8720d
+      issue_date: 2024 edition of the United States Code
+      quote: 'a creditor shall provide to the member or dependent the following information orally and
+        in writing before the issuance of the credit:'
+    - id: ecfr-32-cfr-232-6-2026-12-07:3e13bae0
+      source: ecfr-32-cfr-232-6-2026-12-07
+      cite: 32 CFR 232.6(d)(2)
+      source_sha256: 981af9d36a747b62b33090f0376a087e32ebba95a434414a2e40d99ec54ba2c1
+      issue_date: '2026-12-07'
+      quote: (2) Oral disclosures. (i) In general. The creditor also shall orally provide the information
+        required by paragraphs (a)(1) and (3) of this section.
+  MLA-DISCLOSURE-TOLL-FREE-NUMBER:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-6-2026-12-07:e82e40b6
+      source: ecfr-32-cfr-232-6-2026-12-07
+      cite: 32 CFR 232.6(d)(2)(iii)
+      source_sha256: 981af9d36a747b62b33090f0376a087e32ebba95a434414a2e40d99ec54ba2c1
+      issue_date: '2026-12-07'
+      quote: If applicable, the toll-free telephone number must be included on— (A) A form the creditor
+        directs the consumer to use to apply for the transaction or account involving consumer credit;
+        or (B) A written disclosure the creditor provides to the covered borrower, pursuant to paragraph
+        (d)(1) of this section.
+  MLA-PROHIBIT-ROLLOVER:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-8-2026-12-07:380949d6
+      source: ecfr-32-cfr-232-8-2026-12-07
+      cite: 32 CFR 232.8(a)
+      source_sha256: 5da1e6b0132c0ac7bb2236a065e3aad64a52a79375c66465999804dc296331b6
+      issue_date: '2026-12-07'
+      quote: The creditor rolls over, renews, repays, refinances, or consolidates any consumer credit
+        extended to the covered borrower by the same creditor with the proceeds of other consumer credit
+        extended by that creditor to the same covered borrower. This paragraph shall not apply to a transaction
+        when the same creditor extends consumer credit to a covered borrower to refinance or renew an
+        extension of credit that was not covered by this paragraph because the consumer was not a covered
+        borrower at the time of the original transaction.
+    - id: ecfr-32-cfr-232-8-2026-12-07:75c566a6
+      source: ecfr-32-cfr-232-8-2026-12-07
+      cite: 32 CFR 232.8(a)
+      source_sha256: 5da1e6b0132c0ac7bb2236a065e3aad64a52a79375c66465999804dc296331b6
+      issue_date: '2026-12-07'
+      quote: means a person engaged in the business of extending consumer credit subject to applicable
+        law to engage in deferred presentment transactions or similar payday loan transactions (as described
+        in the relevant law), provided however, that the term does not include a person that is chartered
+        or licensed under Federal or State law as a bank, savings association, or credit union.
+  MLA-PROHIBIT-WAIVER:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-8-2026-12-07:a41cbe97
+      source: ecfr-32-cfr-232-8-2026-12-07
+      cite: 32 CFR 232.8(b)
+      source_sha256: 5da1e6b0132c0ac7bb2236a065e3aad64a52a79375c66465999804dc296331b6
+      issue_date: '2026-12-07'
+      quote: The covered borrower is required to waive the covered borrower's right to legal recourse
+        under any otherwise applicable provision of State or Federal law, including any provision of the
+        Servicemembers Civil Relief Act
+  MLA-PROHIBIT-ARBITRATION:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-8-2026-12-07:143345bc
+      source: ecfr-32-cfr-232-8-2026-12-07
+      cite: 32 CFR 232.8(c)
+      source_sha256: 5da1e6b0132c0ac7bb2236a065e3aad64a52a79375c66465999804dc296331b6
+      issue_date: '2026-12-07'
+      quote: The creditor requires the covered borrower to submit to arbitration or imposes other onerous
+        legal notice provisions in the case of a dispute.
+    - id: usc-10-987-2024:899520f9
+      source: usc-10-987-2024
+      cite: 10 U.S.C. 987(f)(4)
+      source_sha256: 3002a24732c9549782462aceccd9a2631a7d99c591d5592bce9c106751d8720d
+      issue_date: 2024 edition of the United States Code
+      quote: no agreement to arbitrate any dispute involving the extension of consumer credit shall be
+        enforceable against any covered member or dependent of such a member
+  MLA-PROHIBIT-NOTICE-PROVISIONS:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-8-2026-12-07:143345bc
+      source: ecfr-32-cfr-232-8-2026-12-07
+      cite: 32 CFR 232.8(c)
+      source_sha256: 5da1e6b0132c0ac7bb2236a065e3aad64a52a79375c66465999804dc296331b6
+      issue_date: '2026-12-07'
+      quote: The creditor requires the covered borrower to submit to arbitration or imposes other onerous
+        legal notice provisions in the case of a dispute.
+    - id: ecfr-32-cfr-232-8-2026-12-07:72a8925b
+      source: ecfr-32-cfr-232-8-2026-12-07
+      cite: 32 CFR 232.8(d)
+      source_sha256: 5da1e6b0132c0ac7bb2236a065e3aad64a52a79375c66465999804dc296331b6
+      issue_date: '2026-12-07'
+      quote: The creditor demands unreasonable notice from the covered borrower as a condition for legal
+        action.
+  MLA-PROHIBIT-ACCOUNT-ACCESS:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-8-2026-12-07:f903c61a
+      source: ecfr-32-cfr-232-8-2026-12-07
+      cite: 32 CFR 232.8(e)
+      source_sha256: 5da1e6b0132c0ac7bb2236a065e3aad64a52a79375c66465999804dc296331b6
+      issue_date: '2026-12-07'
+      quote: 'The creditor uses a check or other method of access to a deposit, savings, or other financial
+        account maintained by the covered borrower, except that, in connection with a consumer credit
+        transaction with an MAPR consistent with § 232.4(b), the creditor may:'
+    - id: ecfr-32-cfr-232-8-2026-12-07:2c6d3f56
+      source: ecfr-32-cfr-232-8-2026-12-07
+      cite: 32 CFR 232.8(e)
+      source_sha256: 5da1e6b0132c0ac7bb2236a065e3aad64a52a79375c66465999804dc296331b6
+      issue_date: '2026-12-07'
+      quote: (1) Require an electronic fund transfer to repay a consumer credit transaction, unless otherwise
+        prohibited by law; (2) Require direct deposit of the consumer's salary as a condition of eligibility
+        for consumer credit, unless otherwise prohibited by law; or (3) If not otherwise prohibited by
+        applicable law, take a security interest in funds deposited after the extension of credit in an
+        account established in connection with the consumer credit transaction.
+  MLA-PROHIBIT-VEHICLE-TITLE:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-8-2026-12-07:df76dfc7
+      source: ecfr-32-cfr-232-8-2026-12-07
+      cite: 32 CFR 232.8(f)
+      source_sha256: 5da1e6b0132c0ac7bb2236a065e3aad64a52a79375c66465999804dc296331b6
+      issue_date: '2026-12-07'
+      quote: The creditor uses the title of a vehicle as security for the obligation involving the consumer
+        credit, provided however, that for the purposes of this paragraph, the term “creditor” does not
+        include a person that is chartered or licensed under Federal or State law as a bank, savings association,
+        or credit union.
+  MLA-PROHIBIT-ALLOTMENT:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-8-2026-12-07:90c2d4e6
+      source: ecfr-32-cfr-232-8-2026-12-07
+      cite: 32 CFR 232.8(g)
+      source_sha256: 5da1e6b0132c0ac7bb2236a065e3aad64a52a79375c66465999804dc296331b6
+      issue_date: '2026-12-07'
+      quote: The creditor requires as a condition for the extension of consumer credit that the covered
+        borrower establish an allotment to repay the obligation. For the purposes of this paragraph only,
+        the term “creditor” shall not include a “military welfare society,” as defined in 10 U.S.C. 1033(b)(2),
+        or a “service relief society,” as defined in 37 U.S.C. 1007(h)(4).
+  MLA-PROHIBIT-PREPAYMENT:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-32-cfr-232-8-2026-12-07:5cd4c93a
+      source: ecfr-32-cfr-232-8-2026-12-07
+      cite: 32 CFR 232.8(h)
+      source_sha256: 5da1e6b0132c0ac7bb2236a065e3aad64a52a79375c66465999804dc296331b6
+      issue_date: '2026-12-07'
+      quote: The covered borrower is prohibited from prepaying the consumer credit or is charged a penalty
+        fee for prepaying all or part of the consumer credit.

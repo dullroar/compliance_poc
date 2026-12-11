@@ -55,6 +55,66 @@ sources:
     domain_snapshot: compliance_mcp/hmda/pack/sources/12-cfr-1003-appendix-c.xml
     normalized_sha256: f56021f77904e5d2c1247c019493cd24ccdaa5b046ad575e0025c43af1b2c468
     url: https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1003&appendix=Appendix%20C%20to%20Part%201003
+  ecfr-12-cfr-1022-70:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/fcra/pack/sources/12-cfr-1022-70.xml
+    normalized_sha256: 806c19b643ee56ee6457021104ef0384fdd31d4ad41d91a837289e2f2ddfee27
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1022&section=1022.70
+  ecfr-12-cfr-1022-71:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/fcra/pack/sources/12-cfr-1022-71.xml
+    normalized_sha256: 97a25bcd5b7e2222cd8a04a6142dde1abbe4243142c106e0892a3186814dac3d
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1022&section=1022.71
+  ecfr-12-cfr-1022-72:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/fcra/pack/sources/12-cfr-1022-72.xml
+    normalized_sha256: 3c4e45acf11d5d3812429eb4fadfb692dbb211f656dee44b47545952f13f9d11
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1022&section=1022.72
+  ecfr-12-cfr-1022-73:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/fcra/pack/sources/12-cfr-1022-73.xml
+    normalized_sha256: 1e47b1cb23558ec57e7a052cddf4f682fa62dd65a322e051aa39564c468e1246
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1022&section=1022.73
+  ecfr-12-cfr-1022-74:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/fcra/pack/sources/12-cfr-1022-74.xml
+    normalized_sha256: a2a61191ea5dea607428da21fa45de4ebf0801ad113a5fe861792de8ce1bd201
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1022&section=1022.74
+  ecfr-12-cfr-1022-75:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/fcra/pack/sources/12-cfr-1022-75.xml
+    normalized_sha256: 0fe3ae9fd2eda61b345bd5c8f43f731968d256055d5a81a2c8850b2731e36ab8
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1022&section=1022.75
+  ecfr-12-cfr-1024-14:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/respa/pack/sources/12-cfr-1024-14.xml
+    normalized_sha256: 10e585b449cd0190a381ddb65ded50c6ef11e0a9be1271b14fb18af8e2aad3c3
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1024&section=1024.14
+  ecfr-12-cfr-1024-15:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/respa/pack/sources/12-cfr-1024-15.xml
+    normalized_sha256: 81f7ab77e1f036a161a24f89e7bc12a7c84ac39d8edbf2537bdb9293e810d369
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1024&section=1024.15
+  ecfr-12-cfr-1024-17:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/respa/pack/sources/12-cfr-1024-17.xml
+    normalized_sha256: f3fbace004b54f4fab88fc85005a11678b6df0753ec50967dc769a6db5c4ccb8
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1024&section=1024.17
+  ecfr-12-cfr-1024-2:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/respa/pack/sources/12-cfr-1024-2.xml
+    normalized_sha256: 1416f186c03b40e7f8cfe822831cf00ad379393f105473ad7012be711f04d404
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1024&section=1024.2
+  ecfr-12-cfr-1024-20:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/respa/pack/sources/12-cfr-1024-20.xml
+    normalized_sha256: 81f5e0b3d488bbc75b1264e82b49928c710078c5f5ad50fbcd8ad5d55e014de2
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1024&section=1024.20
+  ecfr-12-cfr-1024-5:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/respa/pack/sources/12-cfr-1024-5.xml
+    normalized_sha256: 6855fb939461da2ec706a5d11d880e913eea75ffae4b4b231cd4bfc6d27841a7
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1024&section=1024.5
   ecfr-12-cfr-1026-19:
     as_of: '2026-10-07'
     domain_snapshot: compliance_mcp/trid/pack/sources/12-cfr-1026-19.xml
@@ -65,16 +125,121 @@ sources:
     domain_snapshot: compliance_mcp/trid/pack/sources/12-cfr-1026-2.xml
     normalized_sha256: fafa7b752c82532c07a1f5144ff66c3de707e4b03a9fbc4409b3ed4e1a062ef1
     url: https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1026&section=1026.2
+  ecfr-12-cfr-1026-3:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/atr/pack/sources/12-cfr-1026-3.xml
+    normalized_sha256: eecefa6ccdeda0245f410e3ba16ed99b8544289832185550e58c2776e51126a1
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1026&section=1026.3
   ecfr-12-cfr-1026-35:
     as_of: '2026-10-07'
     domain_snapshot: compliance_mcp/hpml/pack/sources/12-cfr-1026-35.xml
     normalized_sha256: 1f9e8fc4d944512f1e659ad01d54dd2e54f84793a40b45ac36c7fde615876933
     url: https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1026&section=1026.35
+  ecfr-12-cfr-1026-43:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/atr/pack/sources/12-cfr-1026-43.xml
+    normalized_sha256: 06ace5c776118e3d2a110456c047dca01434eb53700c77fb5b2d2d031dc5c807
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1026&section=1026.43
+  ecfr-12-cfr-613-3000:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/elig/pack/sources/12-cfr-613-3000.xml
+    normalized_sha256: c53ad68a8acad5150baa4cdfc44c04c0b1abb5ad34be626a8d2d911677d22dc0
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=613&section=613.3000
+  ecfr-12-cfr-613-3005:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/elig/pack/sources/12-cfr-613-3005.xml
+    normalized_sha256: d6a774b7869f4efe09d9be293df57639bace6d10b93c55e9d7fadd13b0825d4c
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=613&section=613.3005
+  ecfr-12-cfr-613-3010:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/elig/pack/sources/12-cfr-613-3010.xml
+    normalized_sha256: e466136e8eca4d15897e7b8963ae71bcecc39b83fa0f2eeb03c383f869e75ed4
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=613&section=613.3010
+  ecfr-12-cfr-613-3020:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/elig/pack/sources/12-cfr-613-3020.xml
+    normalized_sha256: 237fd7e6f5891afe767101062df79a98e9c6f9ae43c1e44daf9cb09ba4c16e84
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=613&section=613.3020
+  ecfr-12-cfr-613-3030:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/elig/pack/sources/12-cfr-613-3030.xml
+    normalized_sha256: 96474ae891164ca331b2d639a49fc4df4807d5dc6a9e2ae2fd1cfd25eb31c429
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=613&section=613.3030
+  ecfr-12-cfr-614-4070:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/terr/pack/sources/12-cfr-614-4070.xml
+    normalized_sha256: 08bb7adeb53c8e894208c2abf8dd1c9e08348091ed9a2ddd39bd77435609cc7b
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4070
   ecfr-12-cfr-614-4165:
-    as_of: '2026-10-07'
+    as_of: '2026-12-07'
     domain_snapshot: compliance_mcp/ybs/pack/sources/12-cfr-614-4165.xml
     normalized_sha256: ae381e017551d6fb6371c2025023124f9504936e677c3038278c24a1027c39ca
-    url: https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=614&section=614.4165
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4165
+  ecfr-12-cfr-614-4240:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/cev/pack/sources/12-cfr-614-4240.xml
+    normalized_sha256: e20ec19d0cdf95b5f00e8fa2e70bff82a9f4f3464892c2535792b53e2f689b11
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4240
+  ecfr-12-cfr-614-4245:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/cev/pack/sources/12-cfr-614-4245.xml
+    normalized_sha256: 3a16c449312ad976621af04337750f33d642f9a2a312272efab97dbac49fbf18
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4245
+  ecfr-12-cfr-614-4250:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/cev/pack/sources/12-cfr-614-4250.xml
+    normalized_sha256: e6f70f8b661c19efc0a08bbe9634c1fc547ddb24dad54a6388eef6503d1dbcf1
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4250
+  ecfr-12-cfr-614-4255:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/cev/pack/sources/12-cfr-614-4255.xml
+    normalized_sha256: f2ef8dec3670bf7c3a12db3b4f884565482669a957c8f473f0cbd501c8380c71
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4255
+  ecfr-12-cfr-614-4260:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/cev/pack/sources/12-cfr-614-4260.xml
+    normalized_sha256: b28c2b34b453cd534e173f1bab94801e018be27e0517e2c89bd3ab6a0e1fba0c
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4260
+  ecfr-12-cfr-614-4265:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/cev/pack/sources/12-cfr-614-4265.xml
+    normalized_sha256: e655c66481bba075a66e93e9803ee3c79482638b783455db4574e8839c2c9ede
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4265
+  ecfr-12-cfr-614-4266:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/cev/pack/sources/12-cfr-614-4266.xml
+    normalized_sha256: 28d0609a553fe710138b7bf5ff3a2c51fe08e42df5ef7ea0d203a414bc83c35b
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4266
+  ecfr-12-cfr-614-4350:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/llim/pack/sources/12-cfr-614-4350.xml
+    normalized_sha256: a70cbddeba26cfc8de9023906d98f60112b60a9fd12373d567813dfea62f53cd
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4350
+  ecfr-12-cfr-614-4351:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/llim/pack/sources/12-cfr-614-4351.xml
+    normalized_sha256: 42b1c5f077d4e6d7f95f95d7afe450c46b18e2e81ee9390a3f0617f241c4c7dd
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4351
+  ecfr-12-cfr-614-4353:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/llim/pack/sources/12-cfr-614-4353.xml
+    normalized_sha256: e98c5d9ee0499d80340c4b9d823851d0f8006c1703864a816847dc200bcb2d1a
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4353
+  ecfr-12-cfr-614-4358:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/llim/pack/sources/12-cfr-614-4358.xml
+    normalized_sha256: 9578d8a0fdc9c76632c7707aefaf08fb1817c731459bb0af33e13877ac3ed5c4
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4358
+  ecfr-12-cfr-614-4359:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/llim/pack/sources/12-cfr-614-4359.xml
+    normalized_sha256: 49104f8a845d823774eed77ec8c58b58a1323da5f78adb542d94796f79142a78
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4359
+  ecfr-12-cfr-614-4360:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/llim/pack/sources/12-cfr-614-4360.xml
+    normalized_sha256: 4d4215518d952814c8085fd07ccb260ea6316db0adfc62676e48a3fb9244fc49
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=614&section=614.4360
   ecfr-12-cfr-614-4925:
     as_of: '2026-10-07'
     domain_snapshot: compliance_mcp/fzd/pack/sources/12-cfr-614-4925.xml
@@ -105,13 +270,143 @@ sources:
     domain_snapshot: compliance_mcp/fzd/pack/sources/12-cfr-614-4955.xml
     normalized_sha256: 5f3b3eed70027ef7409f4343648a761c22414a304113fa639b9b3d12e14574bd
     url: https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=614&section=614.4955
+  ecfr-12-cfr-617-7000:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7000.xml
+    normalized_sha256: 3741d965038cc9720541eb2800c1a6ea3a83c7d6f0872a31b739f5456cf6f8f7
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7000
+  ecfr-12-cfr-617-7005:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7005.xml
+    normalized_sha256: 9cd3a92bc207ab8761f0f6af5c4d1ac9ad175c4379119dd62f1115fa3358c5db
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7005
+  ecfr-12-cfr-617-7010:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7010.xml
+    normalized_sha256: 1ae9db2e85810a2a3167a5764672a6af6a58c69b1de4924d6b5b3562ebda60a4
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7010
+  ecfr-12-cfr-617-7100:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7100.xml
+    normalized_sha256: d31364a40184f2ceeb9c55f9c2627a4b327beed7e15e73a2cf152887461ad54a
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7100
+  ecfr-12-cfr-617-7105:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7105.xml
+    normalized_sha256: 83edfa1a12028c184887529cd95e0c3af1f60722696847a73627df547b59fede
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7105
+  ecfr-12-cfr-617-7110:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7110.xml
+    normalized_sha256: 1a65cd0e8ee4161482cf51d4ea9f596d5cc19ad4f764704432a3e78f0b719d5c
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7110
+  ecfr-12-cfr-617-7115:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7115.xml
+    normalized_sha256: f20502015878b5e4e761c7e5864a8de25b92a2a1fe1cbfbc4b4ed4ef80183e82
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7115
+  ecfr-12-cfr-617-7120:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7120.xml
+    normalized_sha256: e4d1228f60e912f68b026d1cb7909a4abed40347e53edb5659b78dddfb6e510d
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7120
+  ecfr-12-cfr-617-7125:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7125.xml
+    normalized_sha256: f506472b2a58e25a0de8eb2e263dc2fd8b3013f27192476d3940b5684a50ab3e
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7125
+  ecfr-12-cfr-617-7130:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7130.xml
+    normalized_sha256: ba5eaf273675193a2eb961ec943080b6739445b1e34bd405628a1ee02c0ba98d
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7130
+  ecfr-12-cfr-617-7200:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7200.xml
+    normalized_sha256: 05bcc0c9fe49658e64eb3d49679b9f1a520a5a3ecc596d1ed624230e3149c675
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7200
+  ecfr-12-cfr-617-7300:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7300.xml
+    normalized_sha256: cb4fdeb6c9f53a903f45b002862c1b3816893d5270215aaec1436a7dd63b10df
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7300
+  ecfr-12-cfr-617-7305:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7305.xml
+    normalized_sha256: 7d60dd9bc7f1e869caa8f5a9e2018d090aac9d79587636b1d53d2e1ffa04e229
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7305
+  ecfr-12-cfr-617-7310:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7310.xml
+    normalized_sha256: df51a4b9eb0c79a4b9ae429d0fe47da94a395118f90b4ec6ede48c6db019cc1d
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7310
+  ecfr-12-cfr-617-7315:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/brr/pack/sources/12-cfr-617-7315.xml
+    normalized_sha256: b397918480fb88813d1acc0aba9b5f99be4358edcec21bdfa1704f357948c0ad
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617&section=617.7315
   ecfr-12-cfr-628-2:
     as_of: '2026-10-07'
     domain_snapshot: compliance_mcp/hvcre/pack/sources/12-cfr-628-2.xml
     normalized_sha256: 04bac2dc6823f96228ab7fb549616a62008408f721559e875ab5d1ff3b492a59
     url: https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=628&section=628.2
+  ecfr-32-cfr-232-1:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/mla/pack/sources/32-cfr-232-1.xml
+    normalized_sha256: 22ea1acfb4ae88f20c9e8410051074ef8e78dc8b42decedcc6cd695c45ffd5b5
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.1
+  ecfr-32-cfr-232-2:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/mla/pack/sources/32-cfr-232-2.xml
+    normalized_sha256: 8e9bd5e239feecc99f031c70773eeddea5848c6e02bf9d238e8b4c8560fe7bb8
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.2
+  ecfr-32-cfr-232-3:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/mla/pack/sources/32-cfr-232-3.xml
+    normalized_sha256: 0a403ee26249236f4b5c49b440e179c626a4aae51d63a9a879132745cacf2cfa
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.3
+  ecfr-32-cfr-232-4:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/mla/pack/sources/32-cfr-232-4.xml
+    normalized_sha256: b6ef296639ed6ad82a8547719dce2239fee9afa5a1df964be23f7b3ef8797e04
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.4
+  ecfr-32-cfr-232-5:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/mla/pack/sources/32-cfr-232-5.xml
+    normalized_sha256: 12de2bd780556f9725c2bd0070c9c7081935114853ed29691005457131117769
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.5
+  ecfr-32-cfr-232-6:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/mla/pack/sources/32-cfr-232-6.xml
+    normalized_sha256: 05bd2560e1b052d76aec548ca7c6970e64f96233ffc076fb04e9e4fe9f0ee869
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.6
+  ecfr-32-cfr-232-7:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/mla/pack/sources/32-cfr-232-7.xml
+    normalized_sha256: 04ec87b378f98d142a731ed9a7016800634fb0986376eddec7eacf2e7054a7b9
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.7
+  ecfr-32-cfr-232-8:
+    as_of: '2026-12-07'
+    domain_snapshot: compliance_mcp/mla/pack/sources/32-cfr-232-8.xml
+    normalized_sha256: 534a7f75e69580798cdeac414fae95fc55b96253d597cea630f75e88cfef43f4
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.8
   fhfa-conforming-limit-2026:
     as_of: ''
     domain_snapshot: compliance_mcp/hpml/pack/sources/fhfa-2026-cll-release.html
     normalized_sha256: 1d0732b786f9d4e77cb7fb1c94c2bff90a140aa7ba5bf96c008d3434eecc838b
     url: https://www.fhfa.gov/news/news-release/fhfa-announces-conforming-loan-limit-values-for-2026
+  usc-10-987:
+    as_of: ''
+    domain_snapshot: compliance_mcp/mla/pack/sources/10-usc-987.htm
+    normalized_sha256: 80a74eb584422c4237b10e0f7a661639a817a6bda66371848f0279f128cdcb31
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title10/html/USCODE-2024-title10-subtitleA-partII-chap49-sec987.htm
+  usc-15-1681m:
+    as_of: ''
+    domain_snapshot: compliance_mcp/fcra/pack/sources/15-usc-1681m.htm
+    normalized_sha256: 2f05b1de9e7f30cd61a5171e352c6ab95553345c5616c413bf8b7159457c6ea2
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681m.htm
+  usc-15-7001:
+    as_of: ''
+    domain_snapshot: compliance_mcp/esign/pack/sources/15-usc-7001.htm
+    normalized_sha256: 79ff282c51344c836783560e522385933619cb03a9301c4b13996dc684ae30d5
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap96-subchapI-sec7001.htm

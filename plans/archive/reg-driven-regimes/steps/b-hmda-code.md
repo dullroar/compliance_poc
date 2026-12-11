@@ -1,0 +1,62 @@
+---
+id: b-hmda-code
+status: done
+depends_on: [b-hmda-spec-2]
+touches:
+  - compliance_mcp/hmda/*
+  - tests/test_hmda_evaluator.py
+  - compliance_common/templates/catalog/hmda.yaml
+  - specs/regimes/issues/hmda.md
+lane: none
+gate: python3 scripts/trace_spec.py hmda
+requirements: [R2, R3]
+claimed_by: claude sonnet
+claimed_at: "2026-12-10T00:03:30Z"
+evidence: gate passed 2026-12-10 (driver-verified)
+---
+
+# Make the hmda evaluator, its tests and its templates follow the regime specification
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/reg-driven-regimes/reference/method.md`, all of it. It has the format of a specification and the rules of the checkers.
+- `specs/regimes/hmda.md` and `specs/regimes/issues/hmda.md`. The specification decides. Do not change it.
+- `compliance_mcp/hmda/`, `tests/test_hmda_evaluator.py` and `compliance_common/templates/catalog/hmda.yaml`.
+- `YBS_CHANGE_CONTROL.md`: the change control of each evaluator.
+
+## Change
+
+- Run `python3 scripts/trace_spec.py hmda`. Each line that it prints is work of this step.
+- The evaluator: each rule has the ID, the basis and the outcomes of its requirement. Apply each open entry of the issue file, and set its `Status:` to `applied`. Raise the evaluator version and the pack version as `docs/design/versions-live-in-artifacts.md` says.
+- The tests: add a test for each outcome of a requirement that no test produces. A test states the facts of a case and the expected rule outcome.
+- The template catalog: each rule entry has the basis of its requirement, and its `cite` is the citations of the requirement, joined with "; ".
+- The pack: run `python3 scripts/check_regime_spec.py --export hmda`. List the file under `files:` in `manifest.yaml` as `authorities: authorities.yaml`, and make the evaluator load it with the pack, so that its hash is in each record.
+- Repair the tests of this regime that hold a hash or a decision ID.
+
+## Do not change
+
+- `specs/regimes/hmda.md`. If it is wrong or unclear, add an entry to the issue file, build the more restrictive reading, and say so under "Resume notes".
+- A test of another regime or a shared test. Step `b90-existing-join` repairs the shared tests.
+- An expected outcome of an existing test, unless an entry of the issue file says that the old outcome was wrong.
+
+## Done when
+
+- The gate passes: the trace of the regime has no finding.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- 2026-12-09: `python3 scripts/trace_spec.py hmda` gave `ok   hmda: 58 requirements traced (stage code)`, exit 0.
+
+## Resume notes
+
+No work remains in this step. Notes for step `b90-existing-join`:
+
+- `tests/test_auditor_evaluator.py` has one failure: `test_all_clear_with_a_missing_agent_is_unable_to_determine_not_pass`. The cause is the ECOA result `ECOA-NOTICE-RECIPIENT`, not HMDA. The HMDA result of that case is `Compliant`.
+- The HMDA input has new facts: `exclusions.ny_consolidation_same_year`, and in `lar_context` the facts `applicant_is_natural_person`, `co_applicant_is_natural_person` and `subject_to_cra_data_reporting`. `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` do not record them.
+- The HMDA examiner word limit is now 200, because the citation of item 10 is long.
+- The issue file has four new entries with the status `applied`. Step `e02-spec-revision` can put them into the specification.

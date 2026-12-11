@@ -1,0 +1,305 @@
+---
+gist: "Read me when: you change the TRID evaluator, its tests, its response templates or its prompt."
+regime: trid
+prefix: TRID
+title: Regulation Z coverage and the timing of the integrated disclosures
+revision: 3
+---
+
+# Regulation Z coverage and the timing of the integrated disclosures - regime specification
+
+## Scope
+
+The evaluator reviews one mortgage transaction. It decides:
+
+- whether 12 CFR 1026.19(e) and (f) cover the transaction;
+- whether the creditor delivered the Loan Estimate in time;
+- whether the consumer received the Closing Disclosure, and each corrected Closing Disclosure, in time;
+- whether the charges are within the good faith limits, or the creditor cured an excess.
+
+The facts come from the case. The evaluator does not read documents. It does not calculate the annual percentage rate (APR). A fact that is not recorded is never compliance.
+
+Two kinds of business day apply:
+
+- The three business days to deliver the Loan Estimate count the days on which the offices of the creditor are open.
+- All other periods in this specification count each calendar day except Sundays and legal public holidays. This specification calls these days specific business days.
+
+A disclosure that is delivered in person is received on its delivery date. A disclosure that is delivered in another way is received three specific business days after it is delivered or placed in the mail.
+
+A recorded waiver (`waiver_documented`) means a dated written statement that describes a bona fide personal financial emergency, modifies or waives the waiting period, and has the signature of each consumer who is primarily liable. A waiver counts only if the consumer received the related disclosure on or before consummation.
+
+The evaluator tests the application window first (TRID-APPLICATION-WINDOW), and then coverage (TRID-SCOPE). For a transaction that is not covered, the evaluator decides no other rule.
+
+The pinned regulation text is 12 CFR 1026.19 and 12 CFR 1026.2 in `compliance_mcp/trid/pack/sources/`, as issued on 2026-10-07. The pack file `thresholds.yaml` repeats the numbers of days and the percentage of the quoted text. They are not institution policy requirements.
+
+## Out of scope
+
+- Funds pricing, loan servicing and the general ledger.
+- The timing of revised Loan Estimates (1026.19(e)(4)).
+- The content and accuracy of the forms, the written list of settlement service providers, and the fee and document restrictions before an intent to proceed.
+- Corrected disclosures for events after consummation and for clerical errors, the seller disclosures, average charges and the special information booklet.
+- Reverse mortgage disclosures (1026.19(a)) and variable-rate disclosures (1026.19(b)).
+- The official commentary, 12 CFR 1026.22 and the other sections of part 1026. The pack does not pin them.
+- The issue file `specs/regimes/issues/trid.md` lists each gap.
+
+## Requirements
+
+### TRID-APPLICATION-WINDOW
+
+The pack covers applications received on or after 2015-10-03. `unable_to_determine` means that the application date is before that date. The evaluator then decides no other rule. This rule gives no result for a later date.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-trid-thresholds
+    cite: "TRID pack thresholds.yaml, authority_note"
+    quote: "TRID integrated disclosures apply to applications received on or after 2015-10-03, which is the start of this pack's window."
+outcomes: [unable_to_determine]
+```
+
+### TRID-CREDITOR-OPEN-DAYS
+
+Which days are the offices of the creditor open? The evaluator uses this value for TRID-LE-3DAY. The default is a demonstration value for a lender whose offices are open from Monday to Friday. A creditor that opens on Saturday must supply its open days in the case, because the default gives it a later deadline.
+
+- `applies`: the case does not supply the open days. The evaluator uses the pack default, Monday to Friday.
+- `does_not_apply`: the case supplies the open days.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-trid-thresholds
+    cite: "TRID pack thresholds.yaml, authority_note"
+    quote: "The default creditor open days are institution policy and are used only when the case does not supply creditor_open_days."
+outcomes: [applies, does_not_apply]
+```
+
+### TRID-HOLIDAY-CALENDAR
+
+The evaluator takes the legal public holidays from the pack calendar. It takes each holiday on its calendar date. `applies` means that the transaction is covered and the evaluator used this calendar.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-trid-calendar
+    cite: "TRID pack calendar.yaml, authority_note"
+    quote: "Holidays are taken on their own calendar date; a holiday on a Saturday is NOT moved to the observed Friday. That reading is an engineering interpretation awaiting compliance review."
+outcomes: [applies]
+```
+
+### TRID-SCOPE
+
+Is the transaction closed-end consumer credit that real property or a cooperative unit secures, other than a reverse mortgage?
+
+- `applies`: the credit is for a consumer purpose and closed-end, real property or a cooperative unit secures it, and it is not a reverse mortgage.
+- `does_not_apply`: the case records that one of these conditions is false.
+- `unable_to_determine`: no condition is recorded as false, and the consumer purpose is not recorded. The evaluator then decides the other rules as for a covered transaction.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(1)(i)"
+    quote: "In a closed-end consumer credit transaction secured by real property or a cooperative unit, other than a reverse mortgage subject to § 1026.33, the creditor shall provide the consumer with good faith estimates of the disclosures in § 1026.37."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(1)(i)"
+    quote: "In a transaction subject to paragraph (e)(1)(i) of this section, the creditor shall provide the consumer with the disclosures required under § 1026.38 reflecting the actual terms of the transaction."
+  - source: ecfr-12-cfr-1026-2-2026-10-07
+    cite: "12 CFR 1026.2(a)(12)"
+    quote: "means credit offered or extended to a consumer primarily for personal, family, or household purposes."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### TRID-LE-3DAY
+
+Did the creditor deliver the Loan Estimate, or place it in the mail, no later than the third business day after the creditor received the application? The business days are the days on which the offices of the creditor are open. This rule also applies to a timeshare.
+
+- `satisfied`: the delivery date is on or before the third business day.
+- `not_satisfied`: the delivery date is after the third business day.
+- `unable_to_determine`: the delivery of the Loan Estimate is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(1)(iii)(A)"
+    quote: "The creditor shall deliver or place in the mail the disclosures required under paragraph (e)(1)(i) of this section not later than the third business day after the creditor receives the consumer's application, as defined in § 1026.2(a)(3)."
+  - source: ecfr-12-cfr-1026-2-2026-10-07
+    cite: "12 CFR 1026.2(a)(3)(ii)"
+    quote: "an application consists of the submission of the consumer's name, the consumer's income, the consumer's social security number to obtain a credit report, the property address, an estimate of the value of the property, and the mortgage loan amount sought."
+  - source: ecfr-12-cfr-1026-2-2026-10-07
+    cite: "12 CFR 1026.2(a)(6)"
+    quote: "means a day on which the creditor's offices are open to the public for carrying on substantially all of its business functions."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### TRID-LE-7DAY
+
+Did the creditor deliver the Loan Estimate, or place it in the mail, no later than the seventh specific business day before consummation?
+
+- `does_not_apply`: a timeshare plan interest secures the transaction; or a waiver is recorded and the consumer received the Loan Estimate on or before consummation.
+- `satisfied`: the delivery date is on or before the seventh specific business day before consummation.
+- `not_satisfied`: the delivery date is later, and no waiver counts.
+- `unable_to_determine`: the delivery of the Loan Estimate is not recorded, and the transaction is not a timeshare.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(1)(iii)(B)"
+    quote: "the creditor shall deliver or place in the mail the disclosures required under paragraph (e)(1)(i) of this section not later than the seventh business day before consummation of the transaction."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(1)(iii)(C)"
+    quote: "For a transaction secured by a consumer's interest in a timeshare plan described in 11 U.S.C. 101(53D), paragraph (e)(1)(iii)(B) of this section does not apply."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(1)(iv)"
+    quote: "the consumer is considered to have received the disclosures three business days after they are delivered or placed in the mail."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(1)(v)"
+    quote: "the consumer may modify or waive the seven-business-day waiting period for early disclosures required under paragraph (e)(1)(iii)(B) of this section, after receiving the disclosures required under paragraph (e)(1)(i) of this section."
+  - source: ecfr-12-cfr-1026-2-2026-10-07
+    cite: "12 CFR 1026.2(a)(6)"
+    quote: "the term means all calendar days except Sundays and the legal public holidays specified in 5 U.S.C. 6103(a)"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### TRID-CD-3DAY
+
+Did the consumer receive the Closing Disclosure in time? The limit is three specific business days before consummation. For a timeshare, the limit is consummation.
+
+- `satisfied`: the receipt date is on or before the limit.
+- `not_satisfied`: the receipt date is after the limit, and no waiver counts.
+- `unable_to_determine`: the delivery of the Closing Disclosure is not recorded.
+- `does_not_apply`: a waiver is recorded for a transaction that is not a timeshare, and the consumer received the Closing Disclosure on or before consummation.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(1)(ii)(A)"
+    quote: "the creditor shall ensure that the consumer receives the disclosures required under paragraph (f)(1)(i) of this section no later than three business days before consummation."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(1)(ii)(B)"
+    quote: "For transactions secured by a consumer's interest in a timeshare plan described in 11 U.S.C. 101(53D), the creditor shall ensure that the consumer receives the disclosures required under paragraph (f)(1)(i) of this section no later than consummation."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(1)(iii)"
+    quote: "If any disclosures required under paragraph (f)(1)(i) of this section are not provided to the consumer in person, the consumer is considered to have received the disclosures three business days after they are delivered or placed in the mail."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(1)(iv)"
+    quote: "the consumer may modify or waive the three-business-day waiting period under paragraph (f)(1)(ii)(A) or (f)(2)(ii) of this section, after receiving the disclosures required under paragraph (f)(1)(i) of this section."
+  - source: ecfr-12-cfr-1026-2-2026-10-07
+    cite: "12 CFR 1026.2(a)(6)"
+    quote: "the term means all calendar days except Sundays and the legal public holidays specified in 5 U.S.C. 6103(a)"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### TRID-CD-REVISED-3DAY
+
+Did a change need a new waiting period, and did the consumer receive the corrected Closing Disclosure at least three specific business days before consummation? Three changes need a new waiting period: the disclosed APR becomes inaccurate, the loan product changes, or a prepayment penalty is added. The case records them in `cd_changes_requiring_new_waiting_period`. An empty list records that no such change occurred. This rule then gives no result. The limit also applies to a timeshare.
+
+- `satisfied`: the corrected disclosure was received on or before the limit. This is also the outcome when the list is not recorded and a corrected disclosure was received by the limit.
+- `not_satisfied`: a change is recorded, the corrected disclosure was received after the limit, and no waiver counts.
+- `unable_to_determine`: a change is recorded and no corrected disclosure is recorded; or the list is not recorded and no corrected disclosure was received by the limit.
+- `does_not_apply`: a change is recorded, a waiver is recorded, and the consumer received the corrected disclosure on or before consummation.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(2)(ii)"
+    quote: "the creditor shall ensure that the consumer receives corrected disclosures containing all changed terms in accordance with the requirements of paragraph (f)(1)(ii)(A) of this section:"
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(2)(ii)(A)"
+    quote: "The annual percentage rate disclosed under § 1026.38(o)(4) becomes inaccurate, as defined in § 1026.22."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(2)(ii)(B)"
+    quote: "The loan product is changed, causing the information disclosed under § 1026.38(a)(5)(iii) to become inaccurate."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(2)(ii)(C)"
+    quote: "A prepayment penalty is added, causing the statement regarding a prepayment penalty required under § 1026.38(b) to become inaccurate."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(1)(iv)"
+    quote: "the consumer may modify or waive the three-business-day waiting period under paragraph (f)(1)(ii)(A) or (f)(2)(ii) of this section, after receiving the disclosures required under paragraph (f)(1)(i) of this section."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### TRID-CD-CORRECTED
+
+For a corrected Closing Disclosure with no recorded change that needs a new waiting period, did the consumer receive it at or before consummation? The rule gives a result only when the case records a corrected disclosure and records no change of TRID-CD-REVISED-3DAY. A waiver does not change this limit.
+
+- `satisfied`: the receipt date is on or before the consummation date.
+- `not_satisfied`: the receipt date is after the consummation date.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(2)(i)"
+    quote: "the creditor shall provide corrected disclosures reflecting any changed terms to the consumer so that the consumer receives the corrected disclosures at or before consummation."
+outcomes: [satisfied, not_satisfied]
+```
+
+### TRID-TOLERANCE
+
+Are the charges that the consumer paid within the good faith limits, or did the creditor cure the excess?
+
+The evaluator tests the charges in these groups:
+
+- Zero tolerance: a charge must not exceed the disclosed amount. A charge is in this group unless the case records that it belongs to another group.
+- Ten percent: a recording fee; or a charge for a third-party service that is not paid to the creditor or an affiliate, for which the creditor permits the consumer to shop. The total of these charges must not exceed the total of their disclosed amounts by more than 10 percent.
+- Not limited: a charge that the case records as a charge of 1026.19(e)(3)(iii). The evaluator does not test its good faith.
+
+A revised amount replaces the disclosed amount only if the case records a reason of 1026.19(e)(3)(iv) and records that the revision is documented. For a changed circumstance that affects settlement charges, the revised amounts of ten percent charges count only if they increase the total of that group by more than 10 percent.
+
+An excess is cured only if both of these are on or before the 60th day after consummation: a refund of at least the excess, and the delivery or mailing of corrected disclosures that show the refund.
+
+Outcomes:
+
+- `satisfied`: one charge or more is recorded and there is no excess; or the excess is cured.
+- `not_satisfied`: there is an excess, and the refund is not recorded, is too small or is late, or the corrected disclosures are late.
+- `unable_to_determine`: no charge is recorded; or the case does not record the facts of the group of a ten percent charge, and the zero tolerance test of that charge changes the result; or a sufficient refund is on time and the delivery of the corrected disclosures is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(3)(i)"
+    quote: "An estimated closing cost disclosed pursuant to paragraph (e) of this section is in good faith if the charge paid by or imposed on the consumer does not exceed the amount originally disclosed under paragraph (e)(1)(i) of this section"
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(3)(ii)(A)"
+    quote: "The aggregate amount of charges for third-party services and recording fees paid by or imposed on the consumer does not exceed the aggregate amount of such charges disclosed under paragraph (e)(1)(i) of this section by more than 10 percent;"
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(3)(ii)(B)"
+    quote: "The charge for the third-party service is not paid to the creditor or an affiliate of the creditor; and"
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(3)(ii)(C)"
+    quote: "The creditor permits the consumer to shop for the third-party service, consistent with paragraph (e)(1)(vi) of this section."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(3)(iii)"
+    quote: "An estimate of any of the charges specified in this paragraph (e)(3)(iii) is in good faith if it is consistent with the best information reasonably available to the creditor at the time it is disclosed"
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(3)(iv)"
+    quote: "a creditor may use a revised estimate of a charge instead of the estimate of the charge originally disclosed under paragraph (e)(1)(i) of this section if the revision is due to any of the following reasons:"
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(3)(iv)(A)"
+    quote: "Changed circumstances cause the estimated charges to increase or, in the case of estimated charges identified in paragraph (e)(3)(ii) of this section, cause the aggregate amount of such charges to increase by more than 10 percent."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(2)(v)"
+    quote: "the creditor complies with paragraph (e)(1)(i) of this section if the creditor refunds the excess to the consumer no later than 60 days after consummation, and the creditor complies with paragraph (f)(1)(i) of this section if the creditor delivers or places in the mail corrected disclosures that reflect such refund no later than 60 days after consummation."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(3)"
+    quote: "(3) Good faith determination for estimates of closing costs —(i) General rule. An estimated closing cost disclosed pursuant to paragraph (e) of this section is in good faith if the charge paid by or imposed on the consumer does not exceed the amount originally disclosed under paragraph (e)(1)(i) of this section, except as otherwise provided in paragraphs (e)(3)(ii) through (iv) of this section."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(3)(ii)"
+    quote: "(ii) Limited increases permitted for certain charges. An estimate of a charge for a third-party service or a recording fee is in good faith if:"
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```

@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from datetime import UTC, datetime
 from typing import Any
 
+from . import authority
 from .pack import EvaluatorValidationError, Pack
 
 # Eligibility-style outcomes (YBS) and obligation-style outcomes (HPML, TRID, ...).
@@ -25,6 +27,11 @@ def rule(rule_id: str, outcome: str, basis: str, message: str, **extra: Any) -> 
         raise EvaluatorValidationError(f"Invalid outcome {outcome!r}")
     if basis not in BASES:
         raise EvaluatorValidationError(f"Invalid basis {basis!r}")
+    # The trace checker reads which rules, outcomes and bases the tests produce.
+    trace_path = os.environ.get("COMPLIANCE_RULE_TRACE")
+    if trace_path:
+        with open(trace_path, "a", encoding="utf-8") as trace:
+            trace.write(json.dumps({"rule_id": rule_id, "outcome": outcome, "basis": basis}) + "\n")
     return {"rule_id": rule_id, "outcome": outcome, "basis": basis, "message": message, **extra}
 
 
@@ -64,7 +71,10 @@ COMPLIANCE_RESULTS = {"Compliant", "Non-Compliant", "Potential Issue", "Not Appl
 
 
 def seal(record: dict[str, Any], *, timestamp: bool = True) -> dict[str, Any]:
-    """Compute decision_id over the substantive content (excluding timestamp) and stamp the time."""
+    """Add the authorities, compute decision_id over the substantive content (excluding timestamp) and stamp the time."""
+    # Each record passes here, so no evaluator adds the authorities itself. A record with no pack has none.
+    domain = record.get("rule_pack", {}).get("id")
+    authority.attach(record, authority.table(domain) if domain else {})
     substantive = {k: v for k, v in record.items() if k not in {"evaluation_timestamp", "decision_id"}}
     record["decision_id"] = hashlib.sha256(
         json.dumps(substantive, sort_keys=True, default=str, separators=(",", ":")).encode()

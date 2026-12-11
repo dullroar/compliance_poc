@@ -22,6 +22,7 @@ from a2a.helpers.proto_helpers import new_data_part
 from agent_prompts import AGENTS
 from agents.a2a_server import PAYLOAD_JSON, ComplianceExecutor, build_app
 from agents.runner import run, run_agent
+from compliance_common import regimes
 from compliance_common.mcp_client import call_tool, list_tool_specs, stdio_target
 from compliance_common.narrative import deterministic_narrative
 from compliance_common.narrative_schema import NARRATIVE_SCHEMA
@@ -30,9 +31,21 @@ from orchestrator.a2a_client import AgentTaskError, send
 from orchestrator.config import load_agents
 
 from test_auditor_evaluator import SAMPLE as AUDIT_SAMPLE, assembled
+from test_esign_evaluator import case as consent_case
+from test_mla_evaluator import good_case as military_case
+from test_fzd_evaluator import case as flood_case
+from test_hpml_evaluator import case as higher_priced_case
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = json.loads((ROOT / "sample_loan.json").read_text(encoding="utf-8"))
+# These tests, and the live-parity tests that import SAMPLE, need a model call for each role. In seeded mode a regime that does
+# not apply gets no model call (test_not_applicable_skip). sample_loan.json is outside HPML and flood insurance, so here both
+# regimes apply, with everything in order: the good-order loan of each evaluator test.
+SAMPLE["hpml_case"] = higher_priced_case(case_id=SAMPLE["hpml_case"]["case_id"])
+SAMPLE["fzd_case"] = flood_case(case_id=SAMPLE["fzd_case"]["case_id"])
+# The sample loan is outside the military lending and E-SIGN rules too.
+SAMPLE["mla_case"] = {**military_case(), "case_id": SAMPLE["mla_case"]["case_id"]}
+SAMPLE["esign_case"] = consent_case(case_id=SAMPLE["esign_case"]["case_id"])
 REGISTRY = load_agents()
 DOMAINS = [k for k in REGISTRY if AGENTS[k].get("tool") and k != "auditor"]
 URL = "http://parity.test/"
@@ -133,7 +146,7 @@ class RegistryCoverageTests(unittest.TestCase):
         self.assertTrue(set(REGISTRY) <= set(AGENTS), "an agents.yaml entry has no prompt")
         self.assertEqual({k for k in REGISTRY if AGENTS[k].get("tool")}, set(DOMAINS) | {"auditor"})
         self.assertIsNone(AGENTS["narrative"].get("tool"))
-        self.assertEqual(len(DOMAINS), 8)
+        self.assertEqual(set(DOMAINS), set(regimes.keys()) - {"auditor"}, "agents.yaml and the regime registry differ")
 
     def test_every_evaluator_backed_domain_has_a_synthetic_canonical_case(self):
         for key in DOMAINS:
@@ -371,7 +384,7 @@ class NarrativeGuardTests(unittest.TestCase):
             with self.subTest(role=key):
                 server, _, _ = parts(key)
                 payload, direct = role_input(key)
-                given = run_agent(key, payload, FakeModel(key, direct), tool_target=server)["regulations_given"]
+                given = run_agent(key, payload, FakeModel(key, direct), tool_target=server, options={"include_regulations": True})["regulations_given"]
                 off = run_agent(key, payload, FakeModel(key, direct), tool_target=server, options={"include_regulations": False})["regulations_given"]
                 self.assertEqual(off, [])
                 if key == "auditor":

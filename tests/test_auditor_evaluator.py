@@ -5,14 +5,17 @@ import unittest
 from pathlib import Path
 
 from agent_prompts import AGENTS
+from compliance_common import regimes
 from compliance_common.assemble import assemble
+from compliance_common.narrative import deterministic_narrative
 from compliance_mcp.auditor import evaluate_auditor, validate_auditor_decision_record, validate_auditor_rule_pack
 from compliance_mcp.auditor.adapter import tool_arguments
 from compliance_mcp.auditor.server import server
 from evaluator_contract import contract_tests, outcomes
+from orchestrator.config import load_agents
 
 SAMPLE = json.loads((Path(__file__).resolve().parents[1] / "sample_loan.json").read_text(encoding="utf-8"))
-DOMAINS = ("hmda", "ecoa", "hvcre", "hpml", "trid", "fzd", "ybs", "vmi")
+DOMAINS = tuple(key for key in load_agents() if key in regimes.keys() and key != "auditor")      # the order of agents.yaml
 
 
 def assembled(loan):
@@ -113,6 +116,115 @@ class AuditorChecksTests(unittest.TestCase):
         self.assertNotIn("AUD-OCCUPANCY", cross_ids(r))
 
 
+def small_case(cases=None, results=None, **extra):
+    """A canonical audit case with only the facts that one check needs."""
+    base = {key: {"classification": "Covered", "compliance_result": "Compliant", "rules": []} for key in DOMAINS}
+    base.update(results or {})
+    return evaluate_auditor({"results": base, "cases": cases or {}, **extra})
+
+
+class AuditorSpecificationTests(unittest.TestCase):
+    def test_a_fact_missing_in_two_agents_is_a_shared_gap(self):
+        result = {"classification": "Covered", "compliance_result": "Compliant", "rules": [], "missing_facts": [{"field": "loan.income"}]}
+        r = small_case(results={"hmda": result, "ecoa": dict(result)})
+        self.assertEqual(outcomes(r)["AUD-SHARED-GAP"], "not_satisfied")
+        self.assertEqual(cross_ids(r), ["AUD-SHARED-GAP"])
+
+    def test_pricing_compares_the_apor_table_date_and_product(self):
+        for item, other in (("table_date", "2024-04-01"), ("product", "adjustable 5-year")):
+            with self.subTest(item=item):
+                reference = {"table_date": "2024-04-08", "product": "fixed 30-year"}
+                r = small_case({"hpml_case": {"apor_reference": reference}, "hmda_case": {"apor_reference": {**reference, item: other}}})
+                self.assertEqual(cross_ids(r), ["AUD-PRICING"])
+
+    def test_a_case_cannot_remove_an_expected_agent(self):
+        r = evaluate_auditor({"results": {"hmda": {"classification": "Covered", "compliance_result": "Compliant", "rules": []}}, "expected_agents": ["hmda"]})
+        self.assertEqual(outcomes(r)["AUD-AGENTS"], "unable_to_determine")
+        self.assertIn("ecoa", r["auditor_evaluation"]["agents_missing"])
+
+    def test_a_case_can_add_an_expected_agent(self):
+        r = small_case(expected_agents=["added"])
+        self.assertEqual(r["auditor_evaluation"]["agents_missing"], ["added"])
+
+    def test_no_monitoring_item_gives_no_demographics_result(self):
+        r = small_case({"vmi_case": {"monitoring": {"items": {"race": {"requested": True}}}}, "hmda_case": {"lar": {}}})
+        self.assertNotIn("AUD-DEMOGRAPHICS", outcomes(r))
+
+    def test_the_compliance_result_with_a_missing_agent_and_no_finding(self):
+        for worst, expected in (("Compliant", "Potential Issue"), ("Non-Compliant", "Non-Compliant")):
+            with self.subTest(worst=worst):
+                r = small_case(results={"hmda": {"classification": "Covered", "compliance_result": worst, "rules": []}}, expected_agents=["added"])
+                self.assertEqual((r["final_classification"], r["compliance_result"]), ("Unable To Determine", expected))
+
+    def test_the_record_carries_the_authorities_of_its_rules(self):
+        r = small_case()
+        self.assertEqual([a["cite"] for a in r["authorities"]], ["Auditor pack: expected agents", "Institution audit policy"])
+        self.assertTrue(r["rule_results"][0]["authority"])
+        self.assertIn("authorities", r["rule_pack"]["file_sha256"])
+
+
+class AuditorAuthorityTests(unittest.TestCase):
+    """AUD-AUTHORITY: one test for each outcome and for each cause of not_satisfied."""
+
+    def setUp(self):
+        loan = copy.deepcopy(SAMPLE)
+        self.results = assembled(loan)
+        for key in DOMAINS:             # the narrative that code writes; it repeats the wording of the record
+            decision = getattr(importlib.import_module(f"compliance_mcp.{key}"), f"evaluate_{key}")(loan[f"{key}_case"])
+            self.results[key]["compliance_determination_summary"] = deterministic_narrative(decision, key)
+
+    def evaluate(self):
+        args, why = tool_arguments({"loan_data": SAMPLE, "agent_results": self.results})
+        self.assertTrue(args, why)
+        return evaluate_auditor(args["case"])
+
+    def assert_not_satisfied(self, agent, condition):
+        record = self.evaluate()
+        self.assertEqual(outcomes(record)["AUD-AUTHORITY"], "not_satisfied")
+        finding = [c for c in record["auditor_evaluation"]["cross_regime_findings"] if c["id"] == "AUD-AUTHORITY"]
+        self.assertEqual([(c["severity"], c["affected_agents"]) for c in finding], [("High", [agent])])
+        self.assertIn(f"{agent}: ", finding[0]["impact_summary"])
+        self.assertIn(condition, finding[0]["impact_summary"])
+
+    def test_records_inside_their_authorities_are_satisfied(self):
+        record = self.evaluate()
+        self.assertEqual(outcomes(record)["AUD-AUTHORITY"], "satisfied")
+        self.assertNotIn("AUD-AUTHORITY", cross_ids(record))
+
+    def test_a_regulatory_rule_with_no_authority(self):
+        self.results["ecoa"]["authorities"] = []
+        self.assert_not_satisfied("ecoa", "no authority")
+
+    def test_a_rule_of_a_subject_with_no_authority(self):
+        # The assembled trace holds the rules of each subject. The sample has only policy rules, so one is made regulatory.
+        trace = self.results["ybs"]["determination_trace"]
+        self.assertIn("YBS-PERSON-YOUNG-AGE", [step["step"] for step in trace])
+        next(step for step in trace if step["step"] == "YBS-PERSON-YOUNG-AGE")["basis"] = "regulatory"
+        self.results["ybs"]["authorities"] = []
+        self.assert_not_satisfied("ybs", "no authority")
+
+    def test_a_source_hash_that_the_pack_does_not_list(self):
+        self.results["trid"]["authorities"][0]["source_sha256"] = "0" * 64
+        self.assert_not_satisfied("trid", "source hash")
+
+    def test_a_narrative_that_cites_a_paragraph_the_record_lacks(self):
+        for field, value in (("reasoning", "See 12 CFR 1002.999(z)."), ("examiner_narrative", "See § 1002.999."),
+                             ("status_change_narrative", "See section 1002.999."), ("data_gaps_followups", ["Read 12 CFR 1002.999."])):
+            with self.subTest(field=field):
+                self.results["ecoa"]["compliance_determination_summary"] = {field: value}
+                self.assert_not_satisfied("ecoa", "cites a paragraph")
+
+    def test_a_copy_of_code_wording_is_not_judged(self):
+        reason = "the value is not given, see 12 CFR 1002.999(z)"
+        result = self.results["ecoa"]
+        result["data_quality"]["issues"] = [f"loan.fact: {reason}"]
+        result["compliance_determination_summary"] = {"reasoning": reason}
+        self.assertEqual(outcomes(self.evaluate())["AUD-AUTHORITY"], "satisfied")
+
+    def test_no_domain_result_gives_no_authority_result(self):
+        self.assertNotIn("AUD-AUTHORITY", outcomes(evaluate_auditor({"results": {}})))
+
+
 class AuditorCompletenessTests(unittest.TestCase):
     def test_a_missing_agent_is_never_assumed_to_pass(self):
         r = audit(drop=("fzd",))
@@ -130,6 +242,15 @@ class AuditorCompletenessTests(unittest.TestCase):
             loan["vmi_case"]["monitoring"]["items"]["marital_status"] = {"requested": True, "provided": True}
             loan["vmi_case"]["firewall"]["audit_logging"] = True
             loan["ecoa_case"]["spouse_signature"] = {"required": False}
+            loan["ecoa_case"]["notice"]["delivered_to"] = "primary"
+            loan["trid_case"]["consumer_purpose"] = True
+            loan["trid_case"]["cd_changes_requiring_new_waiting_period"] = []
+            for charge in loan["trid_case"]["charges"]:
+                if charge["category"] == "ten_percent_tolerance":
+                    charge.update(paid_to_creditor_or_affiliate=False, consumer_permitted_to_shop=True)
+            loan["vmi_case"]["monitoring"]["items"]["marital_status"]["terms_valid"] = True
+            loan["atr_case"]["consummation_date"] = "2026-05-01"          # the ATR pack amounts cover 2026 only
+            loan["brr_case"]["decision_notice"]["date"] = "2024-04-10"    # sent on the date of the decision
         full = audit(mutate=clean)
         self.assertEqual((full["final_classification"], full["compliance_result"]), ("Pass", "Compliant"))
         partial = audit(mutate=clean, drop=("ybs",))

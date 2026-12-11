@@ -1,0 +1,574 @@
+"""The lending and leasing limit evaluator against specs/regimes/llim.md. A test states the facts and the expected outcome."""
+import json
+import unittest
+from pathlib import Path
+
+import yaml
+
+from builders.contract import regime_spec
+from compliance_common.pack import EvaluatorValidationError
+from compliance_common.templates import examiner
+from compliance_common.templates.catalog import resolve_field, resolve_rule
+from compliance_mcp.llim import evaluate_llim, validate_llim_decision_record, validate_llim_rule_pack
+from compliance_mcp.llim.adapter import tool_arguments, unavailable
+from compliance_mcp.llim.server import server as llim_server
+from evaluator_contract import contract_tests, outcomes
+
+SAT, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
+APPLIES, REVIEW = "applies", "review_required"
+DROP = object()  # A change with this value removes the fact.
+
+
+def change(base, **changes):
+    value = {**base, **changes}
+    return {k: v for k, v in value.items() if v is not DROP}
+
+
+def loan(**changes):
+    base = dict(id="L1", unpaid_balance=400, undisbursed_commitment=100, charged_off_uncollected=0, in_total=True)
+    return change(base, **changes)
+
+
+def interest(**changes):
+    return change(dict(id="P1", amount=100, undisbursed_commitment=20, in_total=True), **changes)
+
+
+def related_loan(**changes):
+    """A loan of a related borrower. The borrower is not liable on it."""
+    base = dict(id="R1", unpaid_balance=300, undisbursed_commitment=0, charged_off_uncollected=0, borrower_liable=False,
+                designated_related=True, in_total=True)
+    return change(base, **changes)
+
+
+def related(*loans, **changes):
+    """A related borrower with no attribution condition."""
+    base = dict(id="B2", gross_receipts_percent_supplied_by_borrower=0, debt_service_depends_on_borrower_income=False,
+                assets_or_operations_commingled=False, borrower_stock_percent=0, borrower_voting_stock_percent=0,
+                common_directorate=False, common_management=False, borrower_controls_director_election=False,
+                borrower_has_controlling_influence=False, loans=list(loans) or [related_loan()])
+    return change(base, **changes)
+
+
+def case(**changes):
+    """A base of 10000 gives a limit of 1500. The total is 600."""
+    base = dict(case_id="llim-1", review_date="2026-06-20", loan_date="2026-06-15",
+                lender_kind="direct_lender_association", transaction_kind="commitment", borrower_kind="other",
+                limit_base_amount=10000, limit_base_as_of_date="2026-05-31", new_amount=100, total_in_file=5000,
+                borrower_loans=[loan()], purchased_interests=[], related_borrowers=[],
+                excess_from_merger_or_acquisition=False)
+    return change(base, **changes)
+
+
+def claim(kind, **changes):
+    """A claim on 200 of loan L1 that meets each condition."""
+    facts = {
+        "us_guaranty": dict(full_faith_and_credit_us_agency_guaranty=True, evidence_guaranty_unenforceable=False,
+                            can_demonstrate_guaranty_compliance=True),
+        "system_guaranty": dict(guarantor_is_system_institution=True, agreement_under_614_4345=True,
+                                reviewing_institution_is_guarantor=False),
+        "us_obligations": dict(collateral_kind="us_treasury_bills", current_market_value=200),
+        "loan_sale": dict(sold_without_recourse=True, agreement_shares_pro_rata=True),
+        "lease_sale": dict(lease_interest_kind="all_lease_payments", sold_without_recourse=True,
+                           lease_payments_shared_pro_rata=True),
+        "pooler_sale": dict(sold_in_entirety=True, pooler_certified_by_farmer_mac=True,
+                            subordinated_interest_purchased_for_title_viii=True),
+    }[kind]
+    return change(dict(type=kind, loan_id="L1", amount=200, documented_in_loan_file=True, **facts), **changes)
+
+
+def merger(**changes):
+    base = dict(excess_from_merger_or_acquisition=True, merger_or_acquisition_date="2025-06-15",
+                extension_or_renewal=True, advances_in_merger_period=110, advances_prior_year=100,
+                advances_second_prior_year=100, advances_third_prior_year=100)
+    return change(base, **changes)
+
+
+def violation(**changes):
+    """Identified 90 days before the review date plus one day."""
+    base = dict(violation_identified=True, violation_identified_date="2026-03-21", violation_plan_in_loan_file=True,
+                violation_plan_date="2026-04-01", violation_plan_has_specific_actions=True)
+    return change(base, **changes)
+
+
+def missing(record):
+    return {m["field"] for m in record["missing_facts"]}
+
+
+Contract = contract_tests("llim", evaluate_llim, validate_llim_rule_pack, validate_llim_decision_record, llim_server,
+                          case, ["15 percent of the association", "50 percent or more", "25 percent or more",
+                                 "110 percent", "within 90 days"])
+
+
+class RuleTest(unittest.TestCase):
+    def check(self, rule_id, expected, facts):
+        self.assertEqual(outcomes(evaluate_llim(facts))[rule_id], expected)
+
+
+class RecordTests(RuleTest):
+    def test_a_clean_case_is_compliant_with_each_rule_one_time(self):
+        record = evaluate_llim(case(total_in_file=600))
+        ids = [r["rule_id"] for r in record["rule_results"]]
+        self.assertEqual(len(ids), 18)
+        self.assertEqual(len(set(ids)), 18)
+        self.assertEqual(record["compliance_result"], "Compliant")
+        self.assertEqual(record["final_classification"], "Covered")
+        self.assertEqual(record["llim_evaluation"]["recorded_total"], 600)
+        self.assertEqual(record["llim_evaluation"]["limit_amount"], 1500)
+        self.assertTrue(record["authorities"])
+
+    def test_a_failed_rule_is_non_compliant(self):
+        self.assertEqual(evaluate_llim(case(new_amount=2000))["compliance_result"], "Non-Compliant")
+
+    def test_a_loan_outside_the_regime_is_not_applicable(self):
+        record = evaluate_llim(case(lender_kind="bank_for_cooperatives"))
+        self.assertEqual(list(outcomes(record)), ["LLIM-COVERAGE"])
+        self.assertEqual(record["compliance_result"], "Not Applicable")
+
+    def test_unknown_coverage_gives_the_other_rules_and_no_result(self):
+        record = evaluate_llim(case(lender_kind=DROP))
+        self.assertEqual(len(record["rule_results"]), 18)
+        self.assertEqual(record["compliance_result"], "Unable To Determine")
+
+    def test_a_loan_id_is_used_one_time(self):
+        with self.assertRaisesRegex(EvaluatorValidationError, "unique"):
+            evaluate_llim(case(borrower_loans=[loan(), loan()]))
+
+    def test_the_adapter_needs_the_case(self):
+        self.assertEqual(tool_arguments({"llim_case": case()})[0], {"case": case()})
+        arguments, reason = tool_arguments({})
+        self.assertIsNone(arguments)
+        self.assertEqual(unavailable(reason, {})["compliance_result"], "Unable To Determine")
+
+    def test_a_loan_date_before_the_pack_values_gives_no_limit(self):
+        record = evaluate_llim(case(loan_date="2020-06-15", limit_base_as_of_date="2020-05-31"))
+        self.assertEqual(outcomes(record)["LLIM-LIMIT"], UNKNOWN)
+        self.assertIsNone(record["threshold_record"])
+
+
+class CoverageTests(RuleTest):
+    ID = "LLIM-COVERAGE"
+
+    def test_applies(self):
+        for kind in ("commitment", "new_advance", "borrower_substitution", "added_liability", "purchase"):
+            self.check(self.ID, APPLIES, case(transaction_kind=kind))
+        self.check(self.ID, APPLIES, case(borrower_kind="system_association_or_other_financing_institution",
+                                          borrower_complies_with_system_borrower_criteria=False))
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case(lender_kind="other"))
+        self.check(self.ID, NA, case(transaction_kind="none_of_these", lender_kind=DROP))
+        self.check(self.ID, NA, case(borrower_kind="system_association_or_other_financing_institution",
+                                     borrower_complies_with_system_borrower_criteria=True))
+
+    def test_unable_to_determine(self):
+        for name in ("lender_kind", "transaction_kind", "borrower_kind"):
+            self.check(self.ID, UNKNOWN, case(**{name: DROP}))
+        self.check(self.ID, UNKNOWN, case(borrower_kind="system_association_or_other_financing_institution"))
+
+
+class LimitBaseTests(RuleTest):
+    ID = "LLIM-LIMIT-BASE"
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT, case())
+        self.check(self.ID, SAT, case(loan_date="2026-03-01", limit_base_as_of_date="2026-02-28"))
+
+    def test_not_satisfied(self):
+        self.check(self.ID, FAIL, case(limit_base_as_of_date="2026-04-30"))
+        self.check(self.ID, FAIL, case(limit_base_as_of_date="2026-06-14"))
+
+    def test_unable_to_determine(self):
+        for name in ("limit_base_amount", "limit_base_as_of_date", "loan_date"):
+            self.check(self.ID, UNKNOWN, case(**{name: DROP}))
+
+
+class TotalInclusionTests(RuleTest):
+    ID = "LLIM-TOTAL-INCLUSIONS"
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT, case(total_in_file=600))
+        charged = loan(charged_off_uncollected=50, charged_off_not_legally_collectible=50)
+        self.check(self.ID, SAT, case(total_in_file=600, borrower_loans=[charged]))
+
+    def test_not_satisfied(self):
+        self.check(self.ID, FAIL, case(total_in_file=599))
+        self.check(self.ID, FAIL, case(borrower_loans=[loan(in_total=False)]))
+        self.check(self.ID, FAIL, case(total_in_file=600, borrower_loans=[loan(charged_off_uncollected=50)]))
+
+    def test_unable_to_determine(self):
+        self.check(self.ID, UNKNOWN, case(borrower_loans=DROP))
+        self.check(self.ID, UNKNOWN, case(borrower_loans=[loan(undisbursed_commitment=DROP)]))
+        self.check(self.ID, UNKNOWN, case(borrower_loans=[loan(in_total=DROP)]))
+        self.check(self.ID, UNKNOWN, case(total_in_file=DROP))
+        self.check(self.ID, UNKNOWN, case(new_amount=DROP))
+
+
+class PurchasedInterestTests(RuleTest):
+    ID = "LLIM-PURCHASED-INTERESTS"
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT, case(total_in_file=720, purchased_interests=[interest()]))
+
+    def test_not_satisfied(self):
+        self.check(self.ID, FAIL, case(total_in_file=719, purchased_interests=[interest()]))
+        self.check(self.ID, FAIL, case(purchased_interests=[interest(in_total=False)]))
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case())
+
+    def test_unable_to_determine(self):
+        self.check(self.ID, UNKNOWN, case(purchased_interests=DROP))
+        self.check(self.ID, UNKNOWN, case(purchased_interests=[interest(amount=DROP)]))
+        self.check(self.ID, UNKNOWN, case(transaction_kind="purchase"))
+
+
+class LiabilityTests(RuleTest):
+    ID = "LLIM-ATTRIBUTION-LIABILITY"
+
+    def liable(self, **changes):
+        return case(related_borrowers=[related(related_loan(borrower_liable=True, liability_amount=100, **changes))])
+
+    def test_applies_and_attributes_the_liability_only(self):
+        self.check(self.ID, APPLIES, self.liable())
+        self.assertEqual(evaluate_llim(self.liable())["llim_evaluation"]["recorded_total"], 700)
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case())
+        self.check(self.ID, NA, case(related_borrowers=[related()]))
+        self.check(self.ID, NA, self.liable(abundance_of_caution_claimed=True, guarantee_analysis_in_file=True,
+                                            loan_supports_decision_without_guarantee=True))
+
+    def test_unable_to_determine(self):
+        self.check(self.ID, UNKNOWN, case(related_borrowers=DROP))
+        self.check(self.ID, UNKNOWN, case(related_borrowers=[related(related_loan(borrower_liable=DROP))]))
+        self.check(self.ID, UNKNOWN, case(related_borrowers=[related(loans=DROP)]))
+
+
+class AbundanceOfCautionTests(RuleTest):
+    ID = "LLIM-ABUNDANCE-OF-CAUTION"
+
+    def claimed(self, **facts):
+        entry = related_loan(borrower_liable=True, liability_amount=100, abundance_of_caution_claimed=True, **facts)
+        return case(related_borrowers=[related(entry)])
+
+    def test_satisfied(self):
+        facts = self.claimed(guarantee_analysis_in_file=True, loan_supports_decision_without_guarantee=True)
+        self.check(self.ID, SAT, facts)
+        self.assertEqual(evaluate_llim(facts)["llim_evaluation"]["recorded_total"], 600)
+
+    def test_not_satisfied_keeps_the_amount(self):
+        for facts in (self.claimed(guarantee_analysis_in_file=False),
+                      self.claimed(loan_supports_decision_without_guarantee=False)):
+            self.check(self.ID, FAIL, facts)
+            self.assertEqual(evaluate_llim(facts)["llim_evaluation"]["recorded_total"], 700)
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case())
+        self.check(self.ID, NA, case(related_borrowers=[related()]))
+
+    def test_unable_to_determine(self):
+        self.check(self.ID, UNKNOWN, self.claimed())
+        self.check(self.ID, UNKNOWN, self.claimed(guarantee_analysis_in_file=True))
+
+
+class InterdependenceTests(RuleTest):
+    ID = "LLIM-ATTRIBUTION-INTERDEPENDENCE"
+
+    def facts(self, **changes):
+        return case(related_borrowers=[related(**changes)])
+
+    def test_applies(self):
+        supplier = self.facts(gross_receipts_percent_supplied_by_borrower=50,
+                              debt_service_depends_on_borrower_income=True)
+        self.check(self.ID, APPLIES, supplier)
+        self.check(self.ID, APPLIES, self.facts(assets_or_operations_commingled=True))
+        self.assertEqual(evaluate_llim(supplier)["llim_evaluation"]["recorded_total"], 900)
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, self.facts(gross_receipts_percent_supplied_by_borrower=49.9,
+                                           debt_service_depends_on_borrower_income=True))
+        self.check(self.ID, NA, self.facts(gross_receipts_percent_supplied_by_borrower=90))
+        self.check(self.ID, NA, case())
+
+    def test_unable_to_determine(self):
+        self.check(self.ID, UNKNOWN, case(related_borrowers=DROP))
+        self.check(self.ID, UNKNOWN, self.facts(assets_or_operations_commingled=DROP))
+        self.check(self.ID, UNKNOWN, self.facts(gross_receipts_percent_supplied_by_borrower=DROP,
+                                                debt_service_depends_on_borrower_income=True))
+
+
+class ControlTests(RuleTest):
+    ID = "LLIM-ATTRIBUTION-CONTROL"
+
+    def facts(self, **changes):
+        return case(related_borrowers=[related(**changes)])
+
+    def test_applies(self):
+        self.check(self.ID, APPLIES, self.facts(borrower_stock_percent=50))
+        for name in ("common_directorate", "common_management", "borrower_controls_director_election",
+                     "borrower_has_controlling_influence"):
+            self.check(self.ID, APPLIES, self.facts(borrower_voting_stock_percent=25, **{name: True}))
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, self.facts(borrower_stock_percent=49, borrower_voting_stock_percent=24,
+                                           common_management=True))
+        self.check(self.ID, NA, self.facts(borrower_voting_stock_percent=40))
+        self.check(self.ID, NA, case())
+
+    def test_unable_to_determine(self):
+        self.check(self.ID, UNKNOWN, case(related_borrowers=DROP))
+        self.check(self.ID, UNKNOWN, self.facts(borrower_stock_percent=DROP))
+        self.check(self.ID, UNKNOWN, self.facts(borrower_voting_stock_percent=30, common_directorate=DROP))
+
+
+class DesignationTests(RuleTest):
+    ID = "LLIM-RELATED-DESIGNATION"
+
+    def facts(self, total=900, **changes):
+        entry = related(related_loan(**changes), borrower_stock_percent=60)
+        return case(total_in_file=total, related_borrowers=[entry])
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT, self.facts())
+
+    def test_not_satisfied(self):
+        self.check(self.ID, FAIL, self.facts(designated_related=False))
+        self.check(self.ID, FAIL, self.facts(in_total=False))
+        self.check(self.ID, FAIL, self.facts(total=899))
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case())
+        self.check(self.ID, NA, case(related_borrowers=[related()]))
+
+    def test_unable_to_determine(self):
+        self.check(self.ID, UNKNOWN, self.facts(designated_related=DROP))
+        self.check(self.ID, UNKNOWN, self.facts(unpaid_balance=DROP))
+        self.check(self.ID, UNKNOWN, case(related_borrowers=DROP))
+
+
+class ExclusionTests:
+    """The shared tests of the six exclusion rules. `FAILS` and `UNRECORDED` are changes of the claim."""
+
+    def facts(self, **changes):
+        return case(exclusion_claims=[claim(self.KIND, **changes)])
+
+    def total(self, facts):
+        return evaluate_llim(facts)["llim_evaluation"]["recorded_total"]
+
+    def test_satisfied_subtracts_the_claimed_portion(self):
+        self.check(self.ID, SAT, self.facts())
+        self.assertEqual(self.total(self.facts()), 400)
+
+    def test_not_satisfied_subtracts_nothing(self):
+        for changes in [*self.FAILS, dict(documented_in_loan_file=False)]:
+            with self.subTest(changes=changes):
+                self.check(self.ID, FAIL, self.facts(**changes))
+                self.assertEqual(self.total(self.facts(**changes)), 600)
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case())
+        self.check(self.ID, NA, case(exclusion_claims=[]))
+
+    def test_unable_to_determine_subtracts_nothing(self):
+        for name in [*self.UNRECORDED, "documented_in_loan_file", "amount", "loan_id"]:
+            with self.subTest(name=name):
+                self.check(self.ID, UNKNOWN, self.facts(**{name: DROP}))
+                self.assertEqual(self.total(self.facts(**{name: DROP})), 600)
+
+
+class UsGuarantyTests(ExclusionTests, RuleTest):
+    ID, KIND = "LLIM-EXCLUSION-US-GUARANTY", "us_guaranty"
+    FAILS = [dict(full_faith_and_credit_us_agency_guaranty=False), dict(evidence_guaranty_unenforceable=True),
+             dict(can_demonstrate_guaranty_compliance=False)]
+    UNRECORDED = ["full_faith_and_credit_us_agency_guaranty", "evidence_guaranty_unenforceable",
+                  "can_demonstrate_guaranty_compliance"]
+
+
+class SystemGuarantyTests(ExclusionTests, RuleTest):
+    ID, KIND = "LLIM-EXCLUSION-SYSTEM-GUARANTY", "system_guaranty"
+    FAILS = [dict(guarantor_is_system_institution=False), dict(agreement_under_614_4345=False),
+             dict(reviewing_institution_is_guarantor=True)]
+    UNRECORDED = ["guarantor_is_system_institution", "agreement_under_614_4345", "reviewing_institution_is_guarantor"]
+
+
+class UsObligationTests(ExclusionTests, RuleTest):
+    ID, KIND = "LLIM-EXCLUSION-US-OBLIGATIONS", "us_obligations"
+    FAILS = [dict(collateral_kind="other"), dict(current_market_value=199)]
+    UNRECORDED = ["collateral_kind", "current_market_value"]
+
+
+class LoanSaleTests(ExclusionTests, RuleTest):
+    ID, KIND = "LLIM-EXCLUSION-LOAN-SALE", "loan_sale"
+    FAILS = [dict(sold_without_recourse=False), dict(agreement_shares_pro_rata=False)]
+    UNRECORDED = ["sold_without_recourse", "agreement_shares_pro_rata"]
+
+
+class LeaseSaleTests(ExclusionTests, RuleTest):
+    ID, KIND = "LLIM-EXCLUSION-LEASE-SALE", "lease_sale"
+    FAILS = [dict(lease_interest_kind="other"), dict(sold_without_recourse=False),
+             dict(lease_payments_shared_pro_rata=False)]
+    UNRECORDED = ["lease_interest_kind", "sold_without_recourse", "lease_payments_shared_pro_rata"]
+
+
+class PoolerSaleTests(ExclusionTests, RuleTest):
+    ID, KIND = "LLIM-EXCLUSION-POOLER-SALE", "pooler_sale"
+    FAILS = [dict(sold_in_entirety=False), dict(pooler_certified_by_farmer_mac=False),
+             dict(subordinated_interest_purchased_for_title_viii=False)]
+    UNRECORDED = ["sold_in_entirety", "pooler_certified_by_farmer_mac",
+                  "subordinated_interest_purchased_for_title_viii"]
+
+
+class LimitTests(RuleTest):
+    ID = "LLIM-LIMIT"
+
+    def test_satisfied_includes_a_total_equal_to_the_limit(self):
+        self.check(self.ID, SAT, case(new_amount=1000))
+
+    def test_not_satisfied(self):
+        self.check(self.ID, FAIL, case(new_amount=1000.01))
+        # The recorded amounts alone are over the limit, so a missing list cannot help.
+        self.check(self.ID, FAIL, case(new_amount=2000, related_borrowers=DROP))
+
+    def test_review_required(self):
+        self.check(self.ID, REVIEW, case(new_amount=2000, **merger()))
+        record = evaluate_llim(case(new_amount=2000, **merger()))
+        self.assertEqual(record["determination_status"], "Review Required")
+
+    def test_unable_to_determine(self):
+        self.check(self.ID, UNKNOWN, case(limit_base_as_of_date="2026-04-30"))
+        self.check(self.ID, UNKNOWN, case(limit_base_amount=DROP))
+        for name in ("new_amount", "borrower_loans", "purchased_interests", "related_borrowers"):
+            self.check(self.ID, UNKNOWN, case(**{name: DROP}))
+        unproven = claim("us_guaranty", documented_in_loan_file=DROP)
+        self.check(self.ID, UNKNOWN, case(new_amount=1100, exclusion_claims=[unproven]))
+        control_unknown = related(related_loan(unpaid_balance=2000), borrower_stock_percent=DROP)
+        self.check(self.ID, UNKNOWN, case(related_borrowers=[control_unknown]))
+        unmeasured = related(related_loan(unpaid_balance=2000, borrower_liable=True))
+        self.check(self.ID, UNKNOWN, case(related_borrowers=[unmeasured]))
+        self.assertIn("liability_amount", missing(evaluate_llim(case(related_borrowers=[unmeasured]))))
+
+    def test_only_a_fact_that_can_raise_the_total_blocks_satisfied(self):
+        small = related(related_loan(), borrower_stock_percent=DROP)
+        self.check(self.ID, UNKNOWN, case(related_borrowers=[small]))
+        self.check(self.ID, SAT, case(related_borrowers=[related(related_loan(unpaid_balance=DROP))]))
+
+    def test_claims_on_one_loan_do_not_add(self):
+        claims = [claim("us_guaranty"), claim("loan_sale")]
+        self.assertEqual(evaluate_llim(case(exclusion_claims=claims))["llim_evaluation"]["recorded_total"], 400)
+
+
+class MergerAdvanceTests(RuleTest):
+    ID = "LLIM-MERGER-ADVANCE"
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT, case(**merger()))
+        self.check(self.ID, SAT, case(**merger(advances_second_prior_year=DROP, advances_third_prior_year=DROP)))
+        self.check(self.ID, SAT, case(**merger(advances_in_merger_period=220, advances_second_prior_year=200,
+                                              advances_third_prior_year=300)))
+
+    def test_not_satisfied(self):
+        self.check(self.ID, FAIL, case(**merger(advances_in_merger_period=111)))
+        self.check(self.ID, FAIL, case(**merger(extension_or_renewal=False)))
+        self.check(self.ID, FAIL, case(**merger(merger_or_acquisition_date="2025-06-14")))
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case())
+
+    def test_unable_to_determine(self):
+        self.check(self.ID, UNKNOWN, case(excess_from_merger_or_acquisition=DROP))
+        for name in ("merger_or_acquisition_date", "extension_or_renewal", "advances_in_merger_period",
+                     "advances_prior_year"):
+            with self.subTest(name=name):
+                self.check(self.ID, UNKNOWN, case(**merger(advances_second_prior_year=DROP, **{name: DROP})))
+        self.check(self.ID, UNKNOWN, case(**merger(merger_or_acquisition_date="2026-07-01")))
+
+
+class ViolationPlanTests(RuleTest):
+    ID = "LLIM-VIOLATION-PLAN"
+
+    def facts(self, **changes):
+        return case(new_amount=2000, **violation(**changes))
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT, self.facts())
+        self.check(self.ID, SAT, self.facts(violation_plan_date="2026-06-19"))
+
+    def test_not_satisfied(self):
+        self.check(self.ID, FAIL, self.facts(violation_plan_in_loan_file=False))
+        self.check(self.ID, FAIL, self.facts(violation_plan_date="2026-06-20"))
+        self.check(self.ID, FAIL, self.facts(violation_plan_has_specific_actions=False))
+
+    def test_does_not_apply(self):
+        self.check(self.ID, NA, case())
+        self.check(self.ID, NA, case(new_amount=2000, **merger()))
+
+    def test_unable_to_determine(self):
+        for name in ("violation_identified_date", "violation_plan_in_loan_file", "violation_plan_date",
+                     "violation_plan_has_specific_actions"):
+            with self.subTest(name=name):
+                self.check(self.ID, UNKNOWN, self.facts(**{name: DROP}))
+        self.check(self.ID, UNKNOWN, self.facts(violation_identified_date="2026-06-01",
+                                                violation_plan_in_loan_file=False))
+        self.check(self.ID, UNKNOWN, case(new_amount=2000))
+        self.check(self.ID, UNKNOWN, case(violation_identified_date="2026-06-01"))
+
+CATALOG = Path(__file__).parents[1] / "compliance_common" / "templates" / "catalog" / "llim.yaml"
+
+
+class SampleCaseTests(unittest.TestCase):
+    """The sample cases of the fixture. The shared loan files get them in a later step."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = json.loads((Path(__file__).parent / "fixtures" / "regimes" / "llim.json").read_text(encoding="utf-8"))
+
+    def test_the_failing_case(self):
+        record = evaluate_llim(self.cases["fails"])
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        found = outcomes(record)
+        # Coverage and the three attribution rules cannot fail.
+        self.assertEqual(found.pop("LLIM-COVERAGE"), APPLIES)
+        for name in ("LIABILITY", "INTERDEPENDENCE", "CONTROL"):
+            self.assertEqual(found.pop(f"LLIM-ATTRIBUTION-{name}"), APPLIES)
+        # The limit base has the wrong date, so the limit has no result.
+        self.assertEqual(found.pop("LLIM-LIMIT"), UNKNOWN)
+        self.assertEqual(found, {rule_id: FAIL for rule_id in found})
+        self.assertEqual(len(found), 13)
+        self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("llim", m["field"]).generic], [])
+        self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
+        examiner.render(record, "llim")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
+
+    def test_the_case_that_is_not_covered(self):
+        record = evaluate_llim(self.cases["not_applicable"])
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+
+    def test_the_catalog_follows_the_specification(self):
+        data = yaml.safe_load(CATALOG.read_text(encoding="utf-8"))
+        spec = regime_spec(Path(__file__).parents[1], "llim")
+        self.assertEqual({entry["match"]: entry["cite"] for entry in data["rules"]},
+                         {item["id"]: "; ".join(item["citations"]) for item in spec})
+        for entry in data["rules"]:
+            self.assertLessEqual(len(entry["refer"].split()), 20, entry["match"])
+        for entry in data["fields"]:
+            self.assertLessEqual(len(entry["label"].split()), 8, entry["match"])
+            self.assertLessEqual(len(entry["why"].split()), 20, entry["match"])
+
+    def test_each_fact_of_the_input_has_a_field_entry(self):
+        def names(node):
+            found = set()
+            if isinstance(node, dict):
+                found |= set(node.get("properties", {}))
+                for value in node.values():
+                    found |= names(value)
+            return found
+
+        schema = json.loads((Path(__file__).parents[1] / "compliance_mcp" / "llim" / "pack" / "input.schema.json")
+                            .read_text(encoding="utf-8"))
+        # These inputs are not facts that the evaluator reports as missing.
+        facts = names(schema) - {"case_id", "review_date", "id", "type", "evidence", "charged_off_not_legally_collectible",
+                                 "abundance_of_caution_claimed"}
+        self.assertEqual(sorted(name for name in facts if resolve_field("llim", name).generic), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

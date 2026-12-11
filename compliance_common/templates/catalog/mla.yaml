@@ -1,0 +1,534 @@
+# Military Lending Act, 32 CFR 232 and 10 U.S.C. 987. The status check and the loan terms are records of the institution, so each missing fact goes to a reviewer.
+rules:
+  - match: MLA-COVERAGE-PURPOSE
+    kind: G
+    basis: regulation
+    cite: 32 CFR 232.3(f)(1); 32 CFR 232.3(e)
+    requirement: Consumer credit is for a natural person and a personal, family or household purpose, with a finance charge or over four installments.
+    action: Record the borrower type, the primary purpose, the finance charge and the number of installments.
+    who: loan operations
+    refer: The facts that show whether this is consumer credit are missing.
+  - match: MLA-COVERAGE-EXCEPTION
+    kind: G
+    basis: regulation
+    cite: 32 CFR 232.3(f)(2)(i); 32 CFR 232.3(f)(2)(ii); 32 CFR 232.3(f)(2)(iii); 32 CFR 232.3(f)(2)(iv); 32 CFR 232.3(k); 32 CFR 232.3(f)(2)
+    requirement: Dwelling-secured credit, certain secured purchase credit and credit outside Regulation Z disclosure are excepted.
+    action: Record the security, the express purpose of a purchase and the Regulation Z result.
+    who: loan operations
+    refer: The facts that show whether an exception removes this credit are missing.
+  - match: MLA-COVERAGE-BORROWER
+    kind: G
+    basis: regulation
+    cite: 32 CFR 232.5(b)(1); 32 CFR 232.3(g)(1); 32 CFR 232.3(g)(2); 32 CFR 232.3(g)(3); 32 CFR 232.2(a)(1); 32 CFR 232.3(f)(2)(v); 32 CFR 232.3(g)
+    requirement: A covered borrower is a covered member or a dependent of one at the time the borrower becomes obligated.
+    action: Record the status of each borrower on the obligation date and the status check.
+    who: loan officer
+    refer: The covered-borrower status of a borrower is not settled.
+  - match: MLA-STATUS-SAFE-HARBOR
+    kind: P
+    basis: regulation
+    cite: 32 CFR 232.5(b)(2)(i)(A); 32 CFR 232.5(b)(2)(ii); 32 CFR 232.5(b)(3); 32 CFR 232.5(b)(3); 32 CFR 232.5(b)(3)(iii); 32 CFR 232.5(b)
+    requirement: A determination that a borrower is not covered is conclusive only with a safe harbor check, made in time and kept.
+    action: Record the check method, its date and the kept record, or check the status again by a safe harbor method.
+    who: loan officer
+    refer: A conclusive determination that a borrower is not covered is not shown.
+  - match: MLA-STATUS-NO-LOOKBACK
+    kind: P
+    basis: regulation
+    cite: 32 CFR 232.5(b)(2)(i)(B)
+    requirement: The lender may not query the Department database to learn the status on an earlier obligation date.
+    action: Record each database query with its date and the date for which it asked the status.
+    who: compliance reviewer
+    refer: A database query that looks back at the borrower status is shown or cannot be ruled out.
+  - match: MLA-RATE-CAP
+    kind: V
+    basis: regulation
+    cite: 32 CFR 232.4(b); 10 U.S.C. 987(b)
+    requirement: The MAPR may not be greater than 36 percent, closed-end or in any open-end billing cycle.
+    action: Record the credit type and the MAPR, or lower the cost of the credit to the limit.
+    who: credit analyst
+    refer: A MAPR within the limit is not shown.
+  - match: MLA-MAPR-CHARGES
+    kind: V
+    basis: regulation
+    cite: 32 CFR 232.4(c)(1)(i); 32 CFR 232.4(c)(1)(ii); 32 CFR 232.4(c)(1)(iii); 32 CFR 232.4(c)(1)(iii)(C); 32 CFR 232.4(c)(1)(iv); 32 CFR 232.4(d)(1); 32 CFR 232.4(c); 32 CFR 232.4(d)
+    requirement: The MAPR must count the listed insurance, debt, ancillary, finance, application and participation charges.
+    action: Record each charge, its type and its MAPR treatment, and correct the MAPR.
+    who: credit analyst
+    refer: A MAPR that counts each listed charge is not shown.
+  - match: MLA-CHARGES-AGREED
+    kind: V
+    basis: regulation
+    cite: 32 CFR 232.4(a)
+    requirement: The borrower pays only a cost that the agreement or note states, that law permits and that is not prohibited.
+    action: Record for each charge whether the agreement states it and whether law permits it, or remove the charge.
+    who: closing staff
+    refer: A charge that is both agreed and permitted by law is not shown.
+  - match: MLA-DISCLOSURE-MAPR-STATEMENT
+    kind: P
+    basis: regulation
+    cite: 32 CFR 232.6(a)(1); 32 CFR 232.6(c)(1); 32 CFR 232.6(b)(2)
+    requirement: The covered borrower gets a statement of the MAPR, which can describe the charges.
+    action: Record the statement of the MAPR, or give it to the covered borrower.
+    who: loan officer
+    refer: A statement of the MAPR to the borrower is not shown.
+  - match: MLA-DISCLOSURE-PAYMENT-OBLIGATION
+    kind: P
+    basis: regulation
+    cite: 32 CFR 232.6(a)(3)
+    requirement: The covered borrower gets a clear description of the payment obligation.
+    action: Record the payment schedule or account-opening disclosure, or give one.
+    who: loan officer
+    refer: A clear description of the payment obligation is not shown.
+  - match: MLA-DISCLOSURE-TIMING
+    kind: V
+    basis: regulation
+    cite: 32 CFR 232.6(a)
+    requirement: The MAPR statement and the payment description come before or when the borrower becomes obligated.
+    action: Record the date and time of each item and of the obligation, or a delivery at closing.
+    who: closing staff
+    refer: Disclosure to the borrower before or at the obligation is not shown.
+  - match: MLA-DISCLOSURE-WRITTEN
+    kind: P
+    basis: regulation
+    cite: 32 CFR 232.6(d)(1)
+    requirement: The MAPR statement and the payment description are written, in a form that the borrower can keep.
+    action: Record the form of each item, or give written copies to keep.
+    who: loan officer
+    refer: Written disclosure that the borrower can keep is not shown.
+  - match: MLA-DISCLOSURE-ORAL
+    kind: P
+    basis: regulation
+    cite: 32 CFR 232.6(d)(2)(i); 32 CFR 232.6(d)(2)(ii); 10 U.S.C. 987(c)(1); 32 CFR 232.6(d)(2)
+    requirement: The MAPR statement and the payment description are also given orally, in person or by a toll-free number.
+    action: Record the oral delivery in person or the toll-free number, or provide one of them.
+    who: loan officer
+    refer: Oral disclosure to the borrower is not shown.
+  - match: MLA-DISCLOSURE-TOLL-FREE-NUMBER
+    kind: P
+    basis: regulation
+    cite: 32 CFR 232.6(d)(2)(iii)
+    requirement: A toll-free number for oral information is on the application form or on a written disclosure.
+    action: Record the oral delivery manner and the documents that show the number, or add the number.
+    who: loan operations
+    refer: The toll-free number on a form or disclosure is not shown.
+  - match: MLA-PROHIBIT-ROLLOVER
+    kind: V
+    basis: regulation
+    cite: 32 CFR 232.8(a); 32 CFR 232.8(a)
+    requirement: A payday-type lender that is not a bank, savings association or credit union may not refinance its covered credit.
+    action: Record the refinance facts and the lender status, or do not refinance the earlier credit.
+    who: compliance reviewer
+    refer: A permitted refinance of the lender's own consumer credit is not shown.
+  - match: MLA-PROHIBIT-WAIVER
+    kind: P
+    basis: regulation
+    cite: 32 CFR 232.8(b)
+    requirement: The covered borrower may not be required to waive a right to legal recourse.
+    action: Record the agreement terms, or remove the waiver.
+    who: compliance reviewer
+    refer: Terms with no waiver of legal recourse are not shown.
+  - match: MLA-PROHIBIT-ARBITRATION
+    kind: P
+    basis: regulation
+    cite: 32 CFR 232.8(c); 10 U.S.C. 987(f)(4)
+    requirement: The covered borrower may not be required to submit to arbitration.
+    action: Record the arbitration terms, or exclude covered borrowers from the clause.
+    who: compliance reviewer
+    refer: Terms with no required arbitration are not shown.
+  - match: MLA-PROHIBIT-NOTICE-PROVISIONS
+    kind: R
+    basis: regulation
+    cite: 32 CFR 232.8(c); 32 CFR 232.8(d)
+    requirement: The terms may not impose onerous legal notice provisions or demand unreasonable notice before legal action.
+    action: Judge each notice term, record the result and remove a term that is not permitted.
+    who: compliance reviewer
+    refer: A reviewer must check the legal notice terms of the agreement.
+  - match: MLA-PROHIBIT-ACCOUNT-ACCESS
+    kind: V
+    basis: regulation
+    cite: 32 CFR 232.8(e); 32 CFR 232.8(e)
+    requirement: Access to a borrower account is permitted only for the listed uses with a MAPR within the limit.
+    action: Record each access method, its facts and other law, or remove the method.
+    who: compliance reviewer
+    refer: Permitted access to the borrower account is not shown.
+  - match: MLA-PROHIBIT-VEHICLE-TITLE
+    kind: P
+    basis: regulation
+    cite: 32 CFR 232.8(f)
+    requirement: A lender that is not a bank, savings association or credit union may not take a vehicle title as security.
+    action: Record the security and the lender charter, or release the vehicle title.
+    who: loan operations
+    refer: Credit with no prohibited vehicle title security is not shown.
+  - match: MLA-PROHIBIT-ALLOTMENT
+    kind: P
+    basis: regulation
+    cite: 32 CFR 232.8(g)
+    requirement: A military allotment to repay may not be a condition of the credit, except for a relief society.
+    action: Record the credit conditions, or remove the allotment condition.
+    who: loan officer
+    refer: Credit with no required military allotment is not shown.
+  - match: MLA-PROHIBIT-PREPAYMENT
+    kind: P
+    basis: regulation
+    cite: 32 CFR 232.8(h)
+    requirement: The covered borrower can prepay all or part of the credit with no penalty fee.
+    action: Record the prepayment terms, or remove the prohibition or the penalty fee.
+    who: compliance reviewer
+    refer: Prepayment with no penalty fee is not shown.
+fields:
+  - match: pack_values_for_review_date
+    rule: MLA-*
+    route: refer
+    label: rule values for review date
+    why: The rule pack has no values for this review date, so a reviewer must check it.
+  - match: borrower_is_natural_person
+    rule: MLA-COVERAGE-PURPOSE
+    route: refer
+    label: the borrower type
+    why: Loan operations must record whether the borrower is a natural person.
+  - match: primary_purpose
+    rule: MLA-COVERAGE-PURPOSE
+    route: refer
+    label: the primary purpose
+    why: Loan operations must record the primary purpose of the credit.
+  - match: has_finance_charge
+    rule: MLA-COVERAGE-PURPOSE
+    route: refer
+    label: the finance charge status
+    why: Loan operations must record whether the credit has a finance charge.
+  - match: installments
+    rule: MLA-COVERAGE-PURPOSE
+    route: refer
+    label: the number of installments
+    why: Loan operations must record the number of installments of the written agreement.
+  - match: secured_by_dwelling
+    rule: MLA-COVERAGE-EXCEPTION
+    route: refer
+    label: dwelling security
+    why: Loan operations must record whether a dwelling secures the credit.
+  - match: regulation_z_exempt_or_not_subject
+    rule: MLA-COVERAGE-EXCEPTION
+    route: refer
+    label: the Regulation Z result
+    why: Loan operations must record whether the credit is outside Regulation Z disclosure.
+  - match: vehicle_purchase_express
+    rule: MLA-COVERAGE-EXCEPTION
+    route: refer
+    label: vehicle purchase purpose
+    why: Loan operations must record whether the credit expressly finances a vehicle purchase.
+  - match: secured_by_purchased_vehicle
+    rule: MLA-COVERAGE-EXCEPTION
+    route: refer
+    label: purchased vehicle security
+    why: Loan operations must record whether the purchased vehicle secures the credit.
+  - match: property_purchase_express
+    rule: MLA-COVERAGE-EXCEPTION
+    route: refer
+    label: property purchase purpose
+    why: Loan operations must record whether the credit expressly finances a property purchase.
+  - match: secured_by_purchased_property
+    rule: MLA-COVERAGE-EXCEPTION
+    route: refer
+    label: purchased property security
+    why: Loan operations must record whether the purchased property secures the credit.
+  - match: purchase_credit_has_other_money
+    rule: MLA-COVERAGE-EXCEPTION
+    route: refer
+    label: other money in the credit
+    why: Loan operations must record whether the purchase credit also gives money for another purpose.
+  - match: borrowers
+    rule: MLA-COVERAGE-BORROWER
+    route: refer
+    label: the list of borrowers
+    why: Loan operations must record each borrower and their status.
+  - match: borrowers.active_duty
+    rule: MLA-COVERAGE-BORROWER
+    route: refer
+    label: active duty status
+    why: The loan officer must record whether the borrower was on active duty on the obligation date.
+  - match: borrowers.active_duty_order_30_days_or_fewer
+    rule: MLA-COVERAGE-BORROWER
+    route: refer
+    label: the active duty order period
+    why: The loan officer must record whether the call or order specifies a short period.
+  - match: borrowers.active_guard_reserve
+    rule: MLA-COVERAGE-BORROWER
+    route: refer
+    label: Guard and Reserve duty status
+    why: The loan officer must record whether the borrower was on Active Guard and Reserve duty.
+  - match: borrowers.dependent_of_covered_member
+    rule: MLA-COVERAGE-BORROWER
+    route: refer
+    label: dependent status
+    why: The loan officer must record whether the borrower was a dependent of a covered member.
+  - match: borrowers.conclusive_status_determination
+    rule: MLA-COVERAGE-BORROWER
+    route: refer
+    label: a conclusive status determination
+    why: The recorded status and the status check disagree, so make a conclusive determination.
+  - match: borrowers.status_check.result
+    rule: MLA-STATUS-SAFE-HARBOR
+    route: refer
+    label: the status check result
+    why: The loan officer must record the result of the status check.
+  - match: borrowers.status_check.method
+    rule: MLA-STATUS-SAFE-HARBOR
+    route: refer
+    label: the status check method
+    why: The loan officer must record the method of the status check.
+  - match: borrowers.status_check.date
+    rule: MLA-STATUS-SAFE-HARBOR
+    route: refer
+    label: the status check date
+    why: The loan officer must record the date of the status check.
+  - match: borrowers.status_check.record_kept
+    rule: MLA-STATUS-SAFE-HARBOR
+    route: refer
+    label: the status check record
+    why: The loan officer must record whether the lender made and keeps the record of the check.
+  - match: application_date
+    rule: MLA-STATUS-SAFE-HARBOR
+    route: refer
+    label: the application date
+    why: Loan operations must record when the consumer initiated the transaction or applied.
+  - match: firm_offer_response_date
+    rule: MLA-STATUS-SAFE-HARBOR
+    route: refer
+    label: the firm offer response date
+    why: Loan operations must record when the consumer responded to the firm offer.
+  - match: database_queries
+    rule: MLA-STATUS-NO-LOOKBACK
+    route: refer
+    label: the database query history
+    why: The institution must record each query of the Department database, or that there was none.
+  - match: database_queries.query_date
+    rule: MLA-STATUS-NO-LOOKBACK
+    route: refer
+    label: the query date
+    why: The institution must record the date of each database query.
+  - match: database_queries.status_as_of_date
+    rule: MLA-STATUS-NO-LOOKBACK
+    route: refer
+    label: the status date of a query
+    why: The institution must record the date for which each query asked the status.
+  - match: obligation_date
+    rule: MLA-DISCLOSURE-TIMING
+    route: refer
+    label: the obligation date
+    why: Closing staff must record the date the borrower became obligated or opened the account.
+  - match: credit_type
+    rule: MLA-RATE-CAP
+    route: refer
+    label: the credit type
+    why: Loan operations must record whether the credit is closed-end or open-end.
+  - match: mapr
+    rule: MLA-RATE-CAP
+    route: refer
+    label: the MAPR
+    why: The institution must record the MAPR, which is not the annual percentage rate.
+  - match: billing_cycle_maprs
+    rule: MLA-RATE-CAP
+    route: refer
+    label: billing cycle MAPR values
+    why: The institution must record the MAPR of each billing cycle.
+  - match: charges
+    rule: MLA-MAPR-CHARGES
+    route: refer
+    label: the list of charges
+    why: Loan operations must record each charge of the loan, or that there is none.
+  - match: charges.type
+    rule: MLA-MAPR-CHARGES
+    route: refer
+    label: the charge type
+    why: Loan operations must record the type of each charge.
+  - match: charges.included_in_mapr
+    rule: MLA-MAPR-CHARGES
+    route: refer
+    label: MAPR treatment of a charge
+    why: The institution must record whether the MAPR includes each charge.
+  - match: charges.charged_not_more_than_once_in_12_months
+    rule: MLA-MAPR-CHARGES
+    route: refer
+    label: application fee frequency
+    why: Loan operations must record how often the application fee was charged.
+  - match: charges.periodic_rate
+    rule: MLA-MAPR-CHARGES
+    route: refer
+    label: periodic rate status
+    why: Loan operations must record whether the excluded fee is a periodic rate.
+  - match: charges.stated_in_agreement
+    rule: MLA-CHARGES-AGREED
+    route: refer
+    label: charges stated in agreement
+    why: Closing staff must record whether the agreement or note states each charge.
+  - match: charges.permitted_by_law
+    rule: MLA-CHARGES-AGREED
+    route: refer
+    label: the legal permission check
+    why: A reviewer must record whether law permits each charge.
+  - match: lender_is_federal_credit_union_or_insured_depository
+    rule: MLA-MAPR-CHARGES
+    route: refer
+    label: the lender institution type
+    why: The institution must record whether the lender is a Federal credit union or insured depository institution.
+  - match: short_term_small_amount_loan
+    rule: MLA-MAPR-CHARGES
+    route: refer
+    label: short-term small loan status
+    why: Loan operations must record whether this is a short-term, small amount loan.
+  - match: credit_card_account
+    rule: MLA-MAPR-CHARGES
+    route: refer
+    label: credit card account status
+    why: Loan operations must record whether this is a credit card account.
+  - match: disclosures.mapr_statement.provided
+    rule: MLA-DISCLOSURE-MAPR-STATEMENT
+    route: refer
+    label: delivery of the MAPR statement
+    why: The loan officer must record whether a statement of the MAPR was given.
+  - match: disclosures.payment_obligation.provided
+    rule: MLA-DISCLOSURE-PAYMENT-OBLIGATION
+    route: refer
+    label: delivery of the payment description
+    why: The loan officer must record whether the payment obligation description was given.
+  - match: disclosures.mapr_statement.date
+    rule: MLA-DISCLOSURE-TIMING
+    route: refer
+    label: the MAPR statement date
+    why: Closing staff must record when the statement of the MAPR was given.
+  - match: disclosures.payment_obligation.date
+    rule: MLA-DISCLOSURE-TIMING
+    route: refer
+    label: the payment description date
+    why: Closing staff must record when the payment description was given.
+  - match: disclosures.mapr_statement.given_at_closing
+    rule: MLA-DISCLOSURE-TIMING
+    route: refer
+    label: the MAPR statement order
+    why: Closing staff must record whether the statement came at the closing, or the times.
+  - match: disclosures.payment_obligation.given_at_closing
+    rule: MLA-DISCLOSURE-TIMING
+    route: refer
+    label: the payment description order
+    why: Closing staff must record whether the description came at the closing, or the times.
+  - match: disclosures.mapr_statement.in_writing
+    rule: MLA-DISCLOSURE-WRITTEN
+    route: refer
+    label: the written MAPR statement
+    why: The loan officer must record whether the statement of the MAPR was written.
+  - match: disclosures.payment_obligation.in_writing
+    rule: MLA-DISCLOSURE-WRITTEN
+    route: refer
+    label: the written payment description
+    why: The loan officer must record whether the payment description was written.
+  - match: disclosures.mapr_statement.consumer_can_keep
+    rule: MLA-DISCLOSURE-WRITTEN
+    route: refer
+    label: a keepable MAPR statement
+    why: The loan officer must record whether the borrower can keep the statement.
+  - match: disclosures.payment_obligation.consumer_can_keep
+    rule: MLA-DISCLOSURE-WRITTEN
+    route: refer
+    label: a keepable payment description
+    why: The loan officer must record whether the borrower can keep the description.
+  - match: disclosures.oral.in_person
+    rule: MLA-DISCLOSURE-ORAL
+    route: refer
+    label: oral delivery in person
+    why: The loan officer must record whether the information was given in person.
+  - match: disclosures.oral.toll_free_number_provided
+    rule: MLA-DISCLOSURE-ORAL
+    route: refer
+    label: use of a toll-free number
+    why: The loan officer must record whether a toll-free number for the oral information was given.
+  - match: disclosures.oral.number_on_application_form
+    rule: MLA-DISCLOSURE-TOLL-FREE-NUMBER
+    route: refer
+    label: the number on the application
+    why: Loan operations must record whether the application form shows the number.
+  - match: disclosures.oral.number_on_written_disclosure
+    rule: MLA-DISCLOSURE-TOLL-FREE-NUMBER
+    route: refer
+    label: the number on a disclosure
+    why: Loan operations must record whether a written disclosure shows the number.
+  - match: refinance.refinances_same_lender_credit
+    rule: MLA-PROHIBIT-ROLLOVER
+    route: refer
+    label: refinance of own credit
+    why: Loan operations must record whether the credit refinances credit of the same lender.
+  - match: refinance.borrower_covered_at_original_transaction
+    rule: MLA-PROHIBIT-ROLLOVER
+    route: refer
+    label: status at the original transaction
+    why: Loan operations must record whether the borrower was covered at the original transaction.
+  - match: refinance.lender_subject_to_payday_law
+    rule: MLA-PROHIBIT-ROLLOVER
+    route: refer
+    label: payday law status
+    why: The institution must record whether payday loan law applies to the lender.
+  - match: lender_chartered_bank_savings_or_credit_union
+    rule: MLA-PROHIBIT-ROLLOVER
+    route: refer
+    label: the lender charter
+    why: The institution must record whether the lender is a bank, savings association or credit union.
+  - match: terms.requires_waiver_of_legal_recourse
+    rule: MLA-PROHIBIT-WAIVER
+    route: refer
+    label: the waiver terms
+    why: A reviewer must record whether the terms require a waiver of legal recourse.
+  - match: terms.requires_arbitration
+    rule: MLA-PROHIBIT-ARBITRATION
+    route: refer
+    label: the arbitration terms
+    why: A reviewer must record whether the terms require arbitration.
+  - match: terms.notice_provision_review
+    rule: MLA-PROHIBIT-NOTICE-PROVISIONS
+    route: refer
+    label: the notice term review
+    why: A reviewer must record the result of the review of the legal notice terms.
+  - match: terms.prepayment_permitted
+    rule: MLA-PROHIBIT-PREPAYMENT
+    route: refer
+    label: the prepayment right
+    why: Loan operations must record whether prepayment is permitted.
+  - match: terms.prepayment_penalty_fee
+    rule: MLA-PROHIBIT-PREPAYMENT
+    route: refer
+    label: any prepayment penalty
+    why: Loan operations must record whether prepayment has a penalty fee.
+  - match: account_access
+    rule: MLA-PROHIBIT-ACCOUNT-ACCESS
+    route: refer
+    label: the account access methods
+    why: Loan operations must record each method of access to a borrower account, or that there is none.
+  - match: account_access.type
+    rule: MLA-PROHIBIT-ACCOUNT-ACCESS
+    route: refer
+    label: the access method type
+    why: Loan operations must record the type of each access method.
+  - match: account_access.other_law_prohibits
+    rule: MLA-PROHIBIT-ACCOUNT-ACCESS
+    route: refer
+    label: the check of other law
+    why: Loan operations must record whether other law prohibits the use of each access method.
+  - match: account_access.funds_deposited_after_credit
+    rule: MLA-PROHIBIT-ACCOUNT-ACCESS
+    route: refer
+    label: timing of secured deposits
+    why: Loan operations must record whether the funds were deposited after the credit.
+  - match: account_access.account_established_for_credit
+    rule: MLA-PROHIBIT-ACCOUNT-ACCESS
+    route: refer
+    label: purpose of the secured account
+    why: Loan operations must record whether the account was established for the credit.
+  - match: vehicle_title_secures_credit
+    rule: MLA-PROHIBIT-VEHICLE-TITLE
+    route: refer
+    label: vehicle title security
+    why: Loan operations must record whether a vehicle title secures the credit.
+  - match: allotment_required
+    rule: MLA-PROHIBIT-ALLOTMENT
+    route: refer
+    label: the allotment condition
+    why: Loan operations must record whether an allotment to repay is a condition of the credit.

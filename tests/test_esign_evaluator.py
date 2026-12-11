@@ -1,0 +1,431 @@
+"""Tests of the ESIGN evaluator against specs/regimes/esign.md: one test for each outcome of each requirement."""
+import json
+import unittest
+from pathlib import Path
+
+import yaml
+
+from builders.sourcing import normalize
+from compliance_common.pack import EvaluatorValidationError
+from compliance_common.templates import examiner
+from compliance_common.templates.catalog import resolve_field, resolve_rule
+from compliance_mcp.esign import evaluate_esign, validate_esign_decision_record, validate_esign_rule_pack
+from compliance_mcp.esign.adapter import TOOL, tool_arguments
+from compliance_mcp.esign.server import server
+from evaluator_contract import contract_tests, outcomes
+
+SAT, NOT, UNABLE, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
+APPLIES, REVIEW = "applies", "review_required"
+DROP = object()  # A change to this value removes the fact.
+SOURCE = Path(__file__).resolve().parents[1] / "compliance_mcp" / "esign" / "pack" / "sources" / "15-usc-7001.htm"
+CHANGE = ("ESIGN-CHANGE-REQUIREMENTS-STATEMENT", "ESIGN-CHANGE-WITHDRAWAL-TERMS", "ESIGN-CHANGE-NEW-DEMONSTRATION")
+ABOUT_STATEMENT = (
+    "TIMING", "CONSPICUOUS", "PAPER-OPTION", "WITHDRAWAL-RIGHT", "CONSENT-SCOPE", "WITHDRAWAL-PROCEDURE",
+    "CONTACT-UPDATE", "PAPER-COPY", "PAPER-COPY-FEE")
+
+
+def merge(base, changes):
+    """Change a case. A dict value changes the named keys of that part only."""
+    value = dict(base)
+    for key, change in changes.items():
+        if change is DROP:
+            value.pop(key, None)
+        elif isinstance(change, dict) and isinstance(value.get(key), dict):
+            value[key] = merge(value[key], change)
+        else:
+            value[key] = change
+    return value
+
+
+def item(**changes):
+    value = {"id": "r1", "date": "2026-03-05", "required_record": True, "electronic_only": True, "form": "document",
+             "electronic_form": "pdf", "retainable": True}
+    return merge(value, changes)
+
+
+def case(**changes):
+    """A consumer loan with each duty met, no withdrawal and no change of the requirements."""
+    base = dict(
+        case_id="esign-1", review_date="2026-06-01", recipient_is_consumer=True, writing_required=True,
+        electronic_record_used=True, in_interstate_commerce=True, electronic_records=[item()],
+        consent={"given": True, "affirmative": True, "date": "2026-03-02", "manner": "electronic", "form_used": "pdf"},
+        withdrawal={"withdrew": False}, withdrawal_terms=[{"id": "paper-fee", "kind": "fee"}],
+        statement={"provided": True, "date": "2026-03-01", "clear_and_conspicuous": True, "states_paper_option": True,
+                   "states_withdrawal_right": True, "withdrawal_terms_stated": ["paper-fee"],
+                   "consent_scope": "identified_categories", "categories_identified": True,
+                   "describes_withdrawal_procedure": True, "describes_contact_update": True,
+                   "states_paper_copy_method": True, "states_paper_copy_fee": True},
+        hardware_statement={"provided": True, "date": "2026-03-01", "states_access_requirements": True,
+                            "states_retention_requirements": True},
+        change={"occurred": False}, receipt_acknowledgment={"required_by_prior_law": False})
+    return merge(base, changes)
+
+
+def changed(**changes):
+    """A change of the requirements after consent, with each duty met."""
+    value = {"occurred": True, "date": "2026-03-04",
+             "revised_statement": {"provided": True, "date": "2026-03-04", "states_access_requirements": True,
+                                   "states_retention_requirements": True, "states_withdrawal_right": True},
+             "applied_withdrawal_terms": [],
+             "new_confirmation": {"given_electronically": True, "date": "2026-03-05", "shows_access": True}}
+    return case(change=merge(value, changes))
+
+
+def run(**changes):
+    return outcomes(evaluate_esign(case(**changes)))
+
+
+def run_changed(**changes):
+    return outcomes(evaluate_esign(changed(**changes)))
+
+
+class RuleTests(unittest.TestCase):
+    def check(self, rule_id, expected, **changes):
+        self.assertEqual(run(**changes).get(rule_id), expected, changes)
+
+    def check_change(self, rule_id, expected, **changes):
+        self.assertEqual(run_changed(**changes).get(rule_id), expected, changes)
+
+
+class ResultTests(unittest.TestCase):
+    def test_a_loan_with_each_duty_met_is_compliant(self):
+        record = evaluate_esign(case())
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Compliant"))
+        self.assertEqual(record["missing_facts"], [])
+
+    def test_a_loan_with_a_change_and_each_duty_met_is_compliant(self):
+        self.assertEqual(evaluate_esign(changed())["compliance_result"], "Compliant")
+
+    def test_a_loan_that_is_not_covered_is_not_applicable(self):
+        record = evaluate_esign(case(recipient_is_consumer=False))
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+        self.assertEqual(list(outcomes(record)), ["ESIGN-COVERAGE"])
+
+    def test_an_empty_case_never_passes(self):
+        record = evaluate_esign({"review_date": "2026-06-01"})
+        self.assertEqual(record["compliance_result"], "Unable To Determine")
+        self.assertNotIn(SAT, outcomes(record).values())
+        self.assertIn("recipient_is_consumer", [m["field"] for m in record["missing_facts"]])
+
+    def test_a_failure_and_a_review_give_the_results(self):
+        self.assertEqual(evaluate_esign(case(consent={"affirmative": False}))["compliance_result"], "Non-Compliant")
+        record = evaluate_esign(case(consent={"form_used": "html"}))
+        self.assertEqual((record["compliance_result"], record["determination_status"]), ("Potential Issue", "Review Required"))
+
+    def test_the_pack_date_is_in_the_pinned_text(self):
+        self.assertIn("shall be effective on October 1, 2000", normalize(SOURCE.read_bytes()))
+
+    def test_the_adapter_reads_the_esign_case(self):
+        self.assertEqual(TOOL, "esign_evaluate")
+        self.assertEqual(tool_arguments({"esign_case": case()})[0], {"case": case()})
+        self.assertIsNone(tool_arguments({})[0])
+
+
+class CoverageTests(RuleTests):
+    ID = "ESIGN-COVERAGE"
+
+    def test_applies(self):
+        self.check(self.ID, APPLIES)
+        self.check(self.ID, APPLIES, in_interstate_commerce=DROP)
+        self.check(self.ID, APPLIES, prior_consent={"date": "2000-10-01", "permitted_by_law": True})
+        self.check(self.ID, APPLIES, prior_consent={"date": "1999-01-04"})
+
+    def test_does_not_apply(self):
+        for changes in ({"recipient_is_consumer": False}, {"writing_required": False}, {"electronic_record_used": False},
+                        {"in_interstate_commerce": False},
+                        {"prior_consent": {"date": "2000-09-30", "permitted_by_law": True}}):
+            self.check(self.ID, NA, **changes)
+
+    def test_unable(self):
+        for name in ("recipient_is_consumer", "writing_required", "electronic_record_used"):
+            result = run(**{name: DROP})
+            self.assertEqual(result[self.ID], UNABLE)
+            self.assertIn("ESIGN-CONSENT-AFFIRMATIVE", result)
+
+
+class ConsentTests(RuleTests):
+    ID = "ESIGN-CONSENT-AFFIRMATIVE"
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT)
+        self.check(self.ID, SAT, consent={"date": "2026-03-05"})
+
+    def test_not_satisfied(self):
+        self.check(self.ID, NOT, consent={"affirmative": False})
+        self.check(self.ID, NOT, consent={"date": "2026-03-06"})
+
+    def test_no_consent_removes_the_rules_that_need_it(self):
+        without = run(consent={"given": False})
+        self.assertEqual(without[self.ID], NOT)
+        for rule_id in ("ESIGN-CONSENT-NOT-WITHDRAWN", "ESIGN-ACCESS-DEMONSTRATION") + CHANGE:
+            self.assertNotIn(rule_id, without)
+        self.assertEqual(without["ESIGN-STATEMENT-TIMING"], UNABLE)
+
+    def test_unable(self):
+        for name in ("given", "affirmative", "date"):
+            self.check(self.ID, UNABLE, consent={name: DROP})
+        self.check(self.ID, UNABLE, electronic_records=DROP)
+        self.check(self.ID, UNABLE, electronic_records=[item(date=DROP)])
+        self.check(self.ID, UNABLE, electronic_records=[item(date="2026-03-01", required_record=DROP)])
+
+
+class WithdrawalTests(RuleTests):
+    ID = "ESIGN-CONSENT-NOT-WITHDRAWN"
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT)
+        self.check(self.ID, SAT, withdrawal={"withdrew": True, "received_date": "2026-03-06"})
+        self.check(self.ID, SAT, withdrawal={"withdrew": True, "received_date": "2026-03-04"},
+                   electronic_records=[item(electronic_only=False)])
+
+    def test_not_satisfied(self):
+        self.check(self.ID, NOT, withdrawal={"withdrew": True, "received_date": "2026-03-03",
+                                             "effective_date": "2026-03-05"})
+
+    def test_review_required(self):
+        self.check(self.ID, REVIEW, withdrawal={"withdrew": True, "received_date": "2026-03-04"})
+        self.check(self.ID, REVIEW, withdrawal={"withdrew": True, "received_date": "2026-03-05",
+                                                "effective_date": "2026-03-10"})
+        self.check(self.ID, REVIEW, withdrawal={"withdrew": False, "elected_after_change_failure": True,
+                                                "received_date": "2026-03-04"})
+
+    def test_unable(self):
+        self.check(self.ID, UNABLE, withdrawal=DROP)
+        self.check(self.ID, UNABLE, withdrawal={"withdrew": True})
+        received = {"withdrew": True, "received_date": "2026-03-04"}
+        self.check(self.ID, UNABLE, withdrawal=received, electronic_records=DROP)
+        self.check(self.ID, UNABLE, withdrawal=received, electronic_records=[item(date=DROP)])
+
+
+class StatementTests(RuleTests):
+    def test_each_rule_is_satisfied_with_the_full_statement(self):
+        result = run()
+        for name in ABOUT_STATEMENT:
+            self.assertEqual(result[f"ESIGN-STATEMENT-{name}"], SAT, name)
+
+    def test_no_statement_fails_each_rule(self):
+        result = run(statement={"provided": False})
+        for name in ABOUT_STATEMENT:
+            self.assertEqual(result[f"ESIGN-STATEMENT-{name}"], NOT, name)
+        self.assertEqual(result["ESIGN-HARDWARE-SOFTWARE-STATEMENT"], NOT)
+
+    def test_an_unrecorded_statement_meets_no_rule(self):
+        result = run(statement=DROP)
+        for name in ABOUT_STATEMENT:
+            self.assertEqual(result[f"ESIGN-STATEMENT-{name}"], UNABLE, name)
+
+    def test_timing(self):
+        rule_id = "ESIGN-STATEMENT-TIMING"
+        self.check(rule_id, NOT, statement={"date": "2026-03-03"})
+        self.check(rule_id, NOT, statement={"given_before_consent": False})
+        self.check(rule_id, UNABLE, statement={"date": "2026-03-02"})
+        self.check(rule_id, UNABLE, statement={"date": DROP})
+        self.check(rule_id, SAT, statement={"date": "2026-03-02", "given_before_consent": True})
+        self.check(rule_id, SAT, statement={"date": "2026-03-02", "time": "09:00"}, consent={"time": "10:00"})
+        self.check(rule_id, NOT, statement={"date": "2026-03-02", "time": "11:00"}, consent={"time": "10:00"})
+
+    def test_content_flags(self):
+        for name, field in (("CONSPICUOUS", "clear_and_conspicuous"), ("PAPER-OPTION", "states_paper_option"),
+                            ("WITHDRAWAL-PROCEDURE", "describes_withdrawal_procedure"),
+                            ("CONTACT-UPDATE", "describes_contact_update"), ("PAPER-COPY", "states_paper_copy_method"),
+                            ("PAPER-COPY-FEE", "states_paper_copy_fee")):
+            rule_id = f"ESIGN-STATEMENT-{name}"
+            self.check(rule_id, NOT, statement={field: False})
+            self.check(rule_id, UNABLE, statement={field: DROP})
+
+    def test_withdrawal_right(self):
+        rule_id = "ESIGN-STATEMENT-WITHDRAWAL-RIGHT"
+        self.check(rule_id, SAT, withdrawal_terms=[], statement={"withdrawal_terms_stated": DROP})
+        self.check(rule_id, NOT, statement={"states_withdrawal_right": False})
+        self.check(rule_id, NOT, statement={"withdrawal_terms_stated": []})
+        self.check(rule_id, UNABLE, statement={"states_withdrawal_right": DROP})
+        self.check(rule_id, UNABLE, statement={"withdrawal_terms_stated": DROP})
+        self.check(rule_id, UNABLE, withdrawal_terms=DROP)
+
+    def test_consent_scope(self):
+        rule_id = "ESIGN-STATEMENT-CONSENT-SCOPE"
+        self.check(rule_id, SAT, statement={"consent_scope": "one_transaction", "categories_identified": DROP})
+        self.check(rule_id, NOT, statement={"consent_scope": "not_stated"})
+        self.check(rule_id, NOT, statement={"categories_identified": False})
+        self.check(rule_id, UNABLE, statement={"consent_scope": DROP})
+        self.check(rule_id, UNABLE, statement={"categories_identified": DROP})
+
+
+class HardwareStatementTests(RuleTests):
+    ID = "ESIGN-HARDWARE-SOFTWARE-STATEMENT"
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT)
+
+    def test_not_satisfied(self):
+        for changes in ({"provided": False}, {"date": "2026-03-03"}, {"states_access_requirements": False},
+                        {"states_retention_requirements": False}):
+            self.check(self.ID, NOT, hardware_statement=changes)
+
+    def test_unable(self):
+        for changes in ({"provided": DROP}, {"date": "2026-03-02"}, {"date": DROP},
+                        {"states_access_requirements": DROP}):
+            self.check(self.ID, UNABLE, hardware_statement=changes)
+
+
+class AccessTests(RuleTests):
+    ID = "ESIGN-ACCESS-DEMONSTRATION"
+    PAPER = {"manner": "paper", "electronic_confirmation": True, "confirmation_date": "2026-03-03"}
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT)
+        self.check(self.ID, SAT, consent=self.PAPER)
+
+    def test_not_satisfied(self):
+        self.check(self.ID, NOT, consent={"manner": "paper", "electronic_confirmation": False})
+        self.check(self.ID, NOT, consent={"manner": "oral", "electronic_confirmation": False})
+        self.check(self.ID, NOT, consent={"shows_access": False})
+
+    def test_review_required(self):
+        self.check(self.ID, REVIEW, consent={"form_used": "web-portal"})
+        self.check(self.ID, REVIEW, consent=merge(self.PAPER, {"confirmation_date": "2026-03-06"}))
+
+    def test_unable(self):
+        self.check(self.ID, UNABLE, consent={"manner": DROP})
+        self.check(self.ID, UNABLE, consent={"form_used": DROP})
+        self.check(self.ID, UNABLE, consent={"given": DROP})
+        self.check(self.ID, UNABLE, consent={"manner": "paper"})
+        self.check(self.ID, UNABLE, consent=merge(self.PAPER, {"confirmation_date": DROP}))
+        self.check(self.ID, UNABLE, electronic_records=[item(electronic_form=DROP)])
+        self.check(self.ID, UNABLE, electronic_records=[])
+
+
+class ChangeTests(RuleTests):
+    def test_does_not_apply(self):
+        result = run()
+        for rule_id in CHANGE:
+            self.assertEqual(result[rule_id], NA)
+
+    def test_unable_when_the_change_is_not_recorded(self):
+        result = run(change=DROP)
+        for rule_id in CHANGE:
+            self.assertEqual(result[rule_id], UNABLE)
+
+    def test_satisfied(self):
+        result = run_changed()
+        for rule_id in CHANGE:
+            self.assertEqual(result[rule_id], SAT)
+
+    def test_requirements_statement(self):
+        rule_id = CHANGE[0]
+        for changes in ({"provided": False}, {"states_access_requirements": False}, {"date": "2026-03-06"}):
+            self.check_change(rule_id, NOT, revised_statement=changes)
+        for changes in ({"provided": DROP}, {"date": DROP}, {"states_retention_requirements": DROP}):
+            self.check_change(rule_id, UNABLE, revised_statement=changes)
+        self.check_change(rule_id, UNABLE, date=DROP)
+
+    def test_withdrawal_terms(self):
+        rule_id = CHANGE[1]
+        self.check_change(rule_id, SAT, applied_withdrawal_terms=[{"id": "paper-fee", "kind": "condition"}])
+        self.check_change(rule_id, NOT, revised_statement={"states_withdrawal_right": False})
+        self.check_change(rule_id, NOT, applied_withdrawal_terms=[{"id": "paper-fee", "kind": "fee"}])
+        self.check_change(rule_id, NOT, applied_withdrawal_terms=[{"id": "new", "kind": "consequence"}])
+        self.check_change(rule_id, UNABLE, revised_statement={"states_withdrawal_right": DROP})
+        self.check_change(rule_id, UNABLE, applied_withdrawal_terms=DROP)
+
+    def test_new_demonstration(self):
+        rule_id = CHANGE[2]
+        for changes in ({"given_electronically": False}, {"shows_access": False}, {"date": "2026-03-06"}):
+            self.check_change(rule_id, NOT, new_confirmation=changes)
+        for changes in ({"given_electronically": DROP}, {"shows_access": DROP}, {"date": DROP}):
+            self.check_change(rule_id, UNABLE, new_confirmation=changes)
+
+
+class ReceiptTests(RuleTests):
+    ID = "ESIGN-RECEIPT-ACKNOWLEDGMENT"
+
+    def test_outcomes(self):
+        self.check(self.ID, NA)
+        needed = {"required_by_prior_law": True}
+        self.check(self.ID, SAT, receipt_acknowledgment=merge(needed, {"method_provided_it": True}))
+        self.check(self.ID, NOT, receipt_acknowledgment=merge(needed, {"method_provided_it": False}))
+        self.check(self.ID, UNABLE, receipt_acknowledgment=needed)
+        self.check(self.ID, UNABLE, receipt_acknowledgment=DROP)
+
+
+class OralTests(RuleTests):
+    ID = "ESIGN-ORAL-COMMUNICATION"
+
+    def test_satisfied(self):
+        self.check(self.ID, SAT)
+        self.check(self.ID, SAT, electronic_records=[item(form="oral_recording", electronic_only=False)])
+
+    def test_not_satisfied_and_review(self):
+        oral = item(form="oral_recording", oral_permitted_by_other_law=False)
+        self.check(self.ID, NOT, electronic_records=[oral])
+        self.check(self.ID, REVIEW, electronic_records=[merge(oral, {"oral_permitted_by_other_law": True})])
+
+    def test_unable(self):
+        self.check(self.ID, UNABLE, electronic_records=DROP)
+        self.check(self.ID, UNABLE, electronic_records=[item(form=DROP)])
+        self.check(self.ID, UNABLE, electronic_records=[item(form="oral_communication")])
+        self.check(self.ID, UNABLE, electronic_records=[
+            item(form="oral_communication", required_record=DROP, oral_permitted_by_other_law=False)])
+
+
+class RetainableTests(RuleTests):
+    ID = "ESIGN-RECORD-RETAINABLE"
+
+    def test_outcomes(self):
+        self.check(self.ID, SAT)
+        self.check(self.ID, NOT, electronic_records=[item(retainable=False)])
+        self.check(self.ID, UNABLE, electronic_records=[item(retainable=DROP)])
+        self.check(self.ID, UNABLE, electronic_records=[item(retainable=False, required_record=DROP)])
+        self.check(self.ID, UNABLE, electronic_records=DROP)
+
+
+class SampleCaseTests(unittest.TestCase):
+    """The sample cases of the fixture. The shared loan files get them in a later step."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = json.loads((Path(__file__).parent / "fixtures" / "regimes" / "esign.json").read_text(encoding="utf-8"))
+
+    def test_the_failing_case(self):
+        record = evaluate_esign(self.cases["fails"])
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        found = outcomes(record)
+        self.assertEqual(found.pop("ESIGN-COVERAGE"), APPLIES)
+        self.assertEqual(len(found), 19)  # Each requirement other than the coverage rule.
+        self.assertEqual({rule_id: o for rule_id, o in found.items() if o not in (NOT, UNABLE)}, {})
+        self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("esign", m["field"]).generic], [])
+        self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
+        examiner.render(record, "esign")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
+
+    def test_the_case_that_is_not_covered(self):
+        record = evaluate_esign(self.cases["not_applicable"])
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+
+    def test_each_missing_fact_has_words(self):
+        """A case with the parts present and their facts absent reports the facts. Each has a catalog entry."""
+        empty_parts = {"review_date": "2026-06-01", "electronic_records": [{}], "consent": {"manner": "paper"},
+                       "withdrawal": {"withdrew": True}, "change": {"occurred": True}}
+        for sample in ({"review_date": "2026-06-01"}, empty_parts):
+            record = evaluate_esign(sample)
+            self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("esign", m["field"]).generic], [])
+            examiner.render(record, "esign")
+
+    def test_each_catalog_cite_is_the_citations_of_the_requirement(self):
+        spec = (Path(__file__).parents[1] / "specs" / "regimes" / "esign.md").read_text(encoding="utf-8")
+        for section in spec.split("\n### ")[1:]:
+            rule_id = section.split("\n", 1)[0]
+            block = yaml.safe_load(section.split("```yaml\n", 1)[1].split("```", 1)[0])
+            self.assertEqual(resolve_rule(rule_id).cite, "; ".join(a["cite"] for a in block["authority"]), rule_id)
+
+
+class SchemaTests(unittest.TestCase):
+    def test_an_unknown_value_is_rejected(self):
+        with self.assertRaises(EvaluatorValidationError):
+            evaluate_esign(case(consent={"manner": "silence"}))
+
+
+ContractTests = contract_tests("esign", evaluate_esign, validate_esign_rule_pack, validate_esign_decision_record,
+                               server, case, [])
+
+if __name__ == "__main__":
+    unittest.main()

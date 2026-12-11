@@ -1,78 +1,83 @@
-# High volatility commercial real estate, 12 CFR 628.2. Pinned definition paragraphs only; the Appendix A loan-to-value limit is not pinned.
+# High volatility commercial real estate, 12 CFR 628.2. Follows specs/regimes/hvcre.md; the Appendix A loan-to-value limit is not pinned.
 rules:
   - match: HVCRE-EFFECTIVE
     kind: G
     basis: regulation
     cite: 12 CFR 628.2, HVCRE exposure paragraph (3)
-    requirement: An HVCRE exposure does not include a loan made before the effective date of the definition.
+    requirement: An HVCRE exposure does not include a loan made before January 1, 2025.
     action: Record the date the loan was made.
     who: credit analyst
     refer: The date the loan was made is missing.
   - match: HVCRE-RECLASSIFIED
     kind: R
     basis: regulation
-    cite: 12 CFR 628.2, HVCRE exposure paragraphs (4), (6)
-    requirement: A facility reclassified by the institution as a non-HVCRE exposure is no longer treated as HVCRE.
-    action: Record the reclassification and the evidence that supports it.
+    cite: 12 CFR 628.2, HVCRE exposure paragraph (4); 12 CFR 628.2, HVCRE exposure paragraph (6)
+    requirement: A reclassified facility is not HVCRE when the development is substantially complete and the cash flow supports permanent financing.
+    action: Record the reclassification, the substantial completion and the cash flow evidence.
     who: compliance reviewer
     refer: A reclassification of the facility needs a reviewer check.
   - match: HVCRE-DEFINITION
     kind: G
     basis: regulation
     cite: 12 CFR 628.2, HVCRE exposure paragraph (1)
-    requirement: A facility is HVCRE when it finances acquisition, development or construction, aims at income-producing property, and depends on future income for repayment.
-    action: Record the answer to each of the three prongs.
+    requirement: A facility secured by land or improved real property is HVCRE when it finances acquisition, development or construction, aims at income-producing property, and depends on future income for repayment.
+    action: Record the security and the answer to each of the three prongs.
     who: credit analyst
-    refer: One of the three prongs of the HVCRE test is not recorded.
+    refer: The security or one of the three prongs of the HVCRE test is not recorded.
   - match: HVCRE-EXCL-RESIDENTIAL
     kind: G
     basis: regulation
     cite: 12 CFR 628.2, HVCRE exposure paragraph (2)(i)(A)
-    requirement: A loan for a one- to four-family residential property is excluded when the dwelling is at least 50 percent of the collateral value.
-    action: Record the property type and the dwelling share of the appraised collateral value.
+    requirement: A loan for a one- to four-family residential property is excluded when the dwelling is at least 50 percent of the collateral value and the loan does not solely finance land improvements.
+    action: Record the property type, the dwelling share of the appraised collateral value, and whether the loan solely finances land improvements.
     who: credit analyst
-    refer: The property type or the dwelling share of collateral value is not recorded.
+    refer: The property type, the dwelling share of collateral value or the land improvement purpose is not recorded.
   - match: HVCRE-EXCL-AGRICULTURAL
     kind: G
     basis: regulation
     cite: 12 CFR 628.2, HVCRE exposure paragraph (2)(i)(C)
-    requirement: Financing for the agricultural needs of a bona fide farmer, rancher or producer is excluded.
-    action: Record whether the loan finances agricultural land for a bona fide farmer, rancher or producer.
+    requirement: Financing of agricultural land or an aquatic operation for the needs of a bona fide farmer, rancher, or producer or harvester of aquatic products is excluded, but not farm construction or land development.
+    action: Record the farm or aquatic financing purpose and any construction.
     who: loan officer
-    refer: Whether the loan finances a bona fide farmer's needs is not recorded.
+    refer: Whether the loan finances the farm or aquatic needs of a bona fide farmer, or farm construction, is not recorded.
   - match: HVCRE-EXCL-EXISTING-INCOME
     kind: G
     basis: regulation
     cite: 12 CFR 628.2, HVCRE exposure paragraph (2)(ii)
-    requirement: A loan to acquire or refinance existing income-producing property is excluded when cash flow supports permanent financing.
-    action: Record whether the property already produces income and whether cash flow meets permanent-financing criteria.
+    requirement: A loan to acquire or refinance existing income-producing property is excluded when a mortgage on the property secures it and cash flow supports permanent financing.
+    action: Record whether the property already produces income, the mortgage, and whether cash flow meets permanent-financing criteria.
     who: credit analyst
-    refer: Whether the property already produces income, or its cash flow, is not recorded.
+    refer: Whether the property already produces income, its mortgage or its cash flow is not recorded.
   - match: HVCRE-EXCL-EXISTING-IMPROVEMENTS
     kind: G
     basis: regulation
     cite: 12 CFR 628.2, HVCRE exposure paragraph (2)(iii)
-    requirement: A loan for improvements to existing income-producing property is excluded when cash flow supports permanent financing.
-    action: Record whether this is an improvement to income-producing property and whether cash flow meets the criteria.
+    requirement: A loan for improvements to existing income-producing property is excluded when a mortgage on the property secures it and cash flow supports permanent financing.
+    action: Record whether this is an improvement to income-producing property, the mortgage, and whether cash flow meets the criteria.
     who: credit analyst
-    refer: Whether this improves an income-producing property, or its cash flow, is not recorded.
+    refer: Whether this improves an income-producing property, its mortgage or its cash flow is not recorded.
   - match: HVCRE-EXCL-CAPITAL
     kind: G
     basis: regulation
-    cite: 12 CFR 628.2, HVCRE exposure paragraph (2)(iv)
-    requirement: A project is excluded when loan-to-value is within the limit and the borrower contributed and kept 15 percent capital.
-    action: Record the loan-to-value ratio and limit, the as-completed value, the contributions, and the timing and retention of the capital.
+    cite: 12 CFR 628.2, HVCRE exposure paragraph (2)(iv)(A); 12 CFR 628.2, HVCRE exposure paragraph (2)(iv)(B); 12 CFR 628.2, HVCRE exposure paragraph (2)(iv)(C); 12 CFR 628.2, HVCRE exposure paragraph (5)
+    requirement: A commercial real property project is excluded when loan-to-value is within the limit and the borrower contributed 15 percent capital before advances and keeps it in the project.
+    action: Record the project, value, capital and loan-to-value facts.
     who: credit analyst
-    refer: The capital test cannot be done because a value, a contribution or the loan-to-value limit is missing.
+    refer: The capital test lacks the project type, a value, a contribution or the sourced loan-to-value limit.
   - match: HVCRE-EXCL-SMALL-LOAN
     kind: G
     basis: regulation
     cite: 12 CFR 628.2, HVCRE exposure paragraph (2)(v)
-    requirement: A loan under the pinned small-loan amount is excluded.
+    requirement: A loan originated for less than $500,000 is excluded.
     action: Record the amount of the credit facility.
     who: credit analyst
     refer: The amount of the credit facility is missing.
 fields:
+  - match: secured_by_land_or_improved_real_property
+    rule: HVCRE-DEFINITION
+    route: refer
+    label: security by real property
+    why: The credit analyst must record whether land or improved real property secures the facility.
   - match: primarily_finances_adc
     rule: HVCRE-DEFINITION
     route: refer
@@ -88,6 +93,11 @@ fields:
     route: refer
     label: repayment from future income
     why: The credit analyst must record whether repayment depends on future income or sales.
+  - match: development_substantially_complete
+    rule: HVCRE-RECLASSIFIED
+    route: refer
+    label: substantial completion
+    why: The credit analyst must record whether the development or construction is substantially complete.
   - match: credit_facility_amount
     rule: HVCRE-EXCL-SMALL-LOAN
     route: refer
@@ -98,6 +108,16 @@ fields:
     route: customer
     label: farm use of the land
     why: To check an exclusion, we need to know if the land is for the farmer's own farm needs.
+  - match: property.farm_property_construction_or_land_development
+    rule: HVCRE-EXCL-AGRICULTURAL
+    route: refer
+    label: farm construction purpose
+    why: The credit analyst must record whether the loan is for farm construction or land development.
+  - match: property.secured_by_mortgage_on_property
+    rule: HVCRE-EXCL-EXISTING-*
+    route: refer
+    label: mortgage on the property
+    why: The credit analyst must record whether a mortgage on the property secures the facility.
   - match: property.*
     rule: HVCRE-EXCL-*
     route: refer
@@ -117,4 +137,9 @@ fields:
     rule: HVCRE-EXCL-CAPITAL
     route: refer
     label: as-completed value and contributions
-    why: The credit analyst must record the as-completed value and the borrower's capital contributions.
+    why: The credit analyst must record the as-completed value, or that it is not available.
+  - match: capital.contributions
+    rule: HVCRE-EXCL-CAPITAL
+    route: refer
+    label: borrower capital contributions
+    why: The credit analyst must record the borrower's capital contributions.

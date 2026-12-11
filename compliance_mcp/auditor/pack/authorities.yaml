@@ -1,0 +1,92 @@
+# Generated from specs/regimes/auditor.md by scripts/check_regime_spec.py --export auditor. Do not edit.
+regime: auditor
+spec_revision: 2
+rules:
+  AUD-AGENTS:
+    basis: institution_policy
+    mark: S
+    authority:
+    - id: pack-auditor-thresholds:65479669
+      source: pack-auditor-thresholds
+      cite: 'Auditor pack: expected agents'
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
+  AUD-RATE-SPREAD:
+    basis: institution_policy
+    mark: S
+    authority:
+    - id: pack-auditor-thresholds:beb3dfcb
+      source: pack-auditor-thresholds
+      cite: Institution audit policy
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
+  AUD-PRICING:
+    basis: institution_policy
+    mark: S
+    authority:
+    - id: pack-auditor-thresholds:beb3dfcb
+      source: pack-auditor-thresholds
+      cite: Institution audit policy
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
+  AUD-AMOUNT:
+    basis: institution_policy
+    mark: S
+    authority:
+    - id: pack-auditor-thresholds:beb3dfcb
+      source: pack-auditor-thresholds
+      cite: Institution audit policy
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
+  AUD-DATES:
+    basis: institution_policy
+    mark: S
+    authority:
+    - id: pack-auditor-thresholds:beb3dfcb
+      source: pack-auditor-thresholds
+      cite: Institution audit policy
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
+  AUD-CASE-ID:
+    basis: institution_policy
+    mark: S
+    authority:
+    - id: pack-auditor-thresholds:beb3dfcb
+      source: pack-auditor-thresholds
+      cite: Institution audit policy
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
+  AUD-DEMOGRAPHICS:
+    basis: institution_policy
+    mark: S
+    authority:
+    - id: pack-auditor-thresholds:beb3dfcb
+      source: pack-auditor-thresholds
+      cite: Institution audit policy
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
+  AUD-OCCUPANCY:
+    basis: institution_policy
+    mark: S
+    authority:
+    - id: pack-auditor-thresholds:beb3dfcb
+      source: pack-auditor-thresholds
+      cite: Institution audit policy
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
+  AUD-SCOPE:
+    basis: institution_policy
+    mark: S
+    authority:
+    - id: pack-auditor-thresholds:beb3dfcb
+      source: pack-auditor-thresholds
+      cite: Institution audit policy
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
+  AUD-SHARED-GAP:
+    basis: institution_policy
+    mark: S
+    authority:
+    - id: pack-auditor-thresholds:beb3dfcb
+      source: pack-auditor-thresholds
+      cite: Institution audit policy
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d
+  AUD-AUTHORITY:
+    basis: institution_policy
+    mark: P
+    authority:
+    - id: pack-auditor-thresholds:beb3dfcb
+      source: pack-auditor-thresholds
+      cite: Institution audit policy
+      source_sha256: 35280c8d1d886e7731d65c91a43a41de192d4d9ca8b0c9777fe227953ccf080d

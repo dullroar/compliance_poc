@@ -71,6 +71,30 @@
           },
           "evaluation": {
             "type": "object"
+          },
+          "authorities": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "source_hashes": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "narrative": {
+            "type": "object"
+          },
+          "validation_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

@@ -82,6 +82,26 @@ class AnthropicCostEstimatorTests(unittest.TestCase):
         self.assertEqual(bound, estimate('claude-sonnet-5-5', 2, 10000, 1500, PRICE_CHECKED))
         self.assertGreater(bound, Decimal(plain['bound_usd']))
 
+    def test_each_request_group_of_a_run_is_priced_at_the_tier_of_its_own_bound(self):
+        group = ((7, 250_000),)
+        bound = estimate('claude-haiku-5-5', 128, 100_000, 16384, PRICE_CHECKED, extra=group)
+        self.assertEqual(bound, Decimal('6.2098256'))
+        self.assertEqual(bound, estimate('claude-haiku-5-5', 128, 100_000, 16384, PRICE_CHECKED)
+                         + estimate('claude-haiku-5-5', 7, 250_000, 16384, PRICE_CHECKED))
+        baseline(self.path, '0', 'owner-confirmed')
+        rid, held = reserve(self.path, 'claude-haiku-5-5', 128, 100_000, 16384, PRICE_CHECKED, extra=group)
+        row = json.loads(self.path.read_text().splitlines()[-1])
+        self.assertEqual((held, Decimal(row['bound_usd'])), (bound, bound))
+        self.assertEqual(row['extra_groups'], [{'attempts': 7, 'input_tokens_per_attempt': 250_000,
+                                                'input_rate_usd_per_million': '0.50', 'output_rate_usd_per_million': '2.50'}])
+        self.assertEqual(self.state()[1], bound)
+        self.assertIn(rid, self.state()[2])
+
+    def test_a_bad_request_group_is_refused(self):
+        for group in (((0, 1000),), ((1, 1_000_001),), ((1.5, 1000),)):
+            with self.subTest(group=group), self.assertRaises(BudgetError):
+                estimate('claude-haiku-5-5', 1, 1000, 100, PRICE_CHECKED, extra=group)
+
     def test_unverified_baseline_refuses_reservation_without_changing_ledger(self):
         before = self.path.read_text()
         with self.assertRaisesRegex(BudgetError, 'unknown'):

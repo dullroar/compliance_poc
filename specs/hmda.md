@@ -1,5 +1,7 @@
 # Home Mortgage Disclosure Act (HMDA) Compliance Agent v0.2
 
+For regulation content, [regimes/hmda.md](./regimes/hmda.md) replaces this file.
+
 Agent Version: 0.2
 Specification Version: 0.2
 Compliance Track: Home Mortgage Disclosure Act (HMDA)

@@ -20,6 +20,7 @@
     {
       "id": "green-acres-llc",
       "type": "entity",
+      "attribution_documented": true,
       "attribution": [
         {"subject_id": "alex-smith", "role": "managing_member", "ownership_percentage": 100}
       ]

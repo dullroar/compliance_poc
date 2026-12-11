@@ -77,8 +77,10 @@ def build(loan_data: Any = None, config: dict | None = None, gates: dict | None 
         payload = batch.auditor_input(loan_data, results)
         basis = digest(payload)
         if not failed(state.get("auditor")) and state.get("auditor_basis") == basis:
+            batch.report_code_answered(results)     # a resume that calls no role still names the roles that code answered
             return {}
         batch.report_rate_limits(results)
+        batch.report_code_answered(results)
         return {"auditor": await batch._one("auditor", config, payload, verbose), "auditor_basis": basis}
 
     async def narrative_node(state: State) -> dict:

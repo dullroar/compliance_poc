@@ -18,11 +18,13 @@ from typing import Any
 
 import yaml
 
+from .. import regimes
+
 CATALOG_DIR = Path(__file__).resolve().parent / "catalog"
 KINDS = ("G", "V", "R", "P")
 ROUTES = ("customer", "refer")
-DOMAINS = ("ybs", "hpml", "trid", "hmda", "ecoa", "vmi", "fzd", "hvcre", "auditor")
-_PREFIX = {"YBS": "ybs", "HPML": "hpml", "TRID": "trid", "HMDA": "hmda", "ECOA": "ecoa", "VMI": "vmi", "FZD": "fzd", "HVCRE": "hvcre", "AUD": "auditor"}
+DOMAINS = regimes.keys()
+_PREFIX = regimes.prefixes()
 GENERIC_REFER = "A reviewer must check this item in the record."
 
 
@@ -89,7 +91,8 @@ def _load() -> dict[str, dict[str, list[tuple[re.Pattern[str], dict[str, Any]]]]
     loaded: dict[str, dict[str, list]] = {}
     for domain in DOMAINS:
         path = CATALOG_DIR / f"{domain}.yaml"
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        # A new regime can have its evaluator before its catalog file. Its ids and fields then get the generic entries.
+        data = (yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None) or {}
         rules, fields = data.get("rules") or [], data.get("fields") or []
         for entry in rules:
             where = f"{path.name} rule {entry.get('match')}"

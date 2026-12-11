@@ -5,10 +5,14 @@ import unittest
 from agent_prompts import AGENTS
 from agents.backends import Backend
 from compliance_common.narrative import deterministic_narrative
-from live_parity_common import (GOOD_SOURCES, PHASES, RUN_REQUEST_LIMIT, ScriptedProvider, registry_roles, role_failures, run_registry,
-                                violation_kind, paragraph_failures, worst_case_requests, worst_case_table)
+from live_parity_common import (GOOD_SOURCES, LIVE_PARITY_DOMAINS, PHASES, RUN_REQUEST_LIMITS, ScriptedProvider, registry_roles, role_failures,
+                                run_registry, violation_kind, paragraph_failures, worst_case_requests, worst_case_table)
+from orchestrator.batch import domain_keys
 from orchestrator.config import load_agents
 from test_agent_parity import SAMPLE, FakeModel
+from test_anthropic_live_parity import input_bound as anthropic_input_bound
+from test_openai_live_parity import input_bound as openai_input_bound
+from test_every_regime_fixture import load as load_every_regime
 
 ROLES = registry_roles()
 DOMAINS = ROLES[:-2]
@@ -54,9 +58,10 @@ class RoleFake:
 
 class RegistryTests(unittest.TestCase):
     def test_roles_are_derived_from_the_registry_in_execution_order(self):
-        self.assertEqual(ROLES, [k for k in load_agents() if k not in ("auditor", "narrative")] + ["auditor", "narrative"])
-        self.assertEqual(len(ROLES), 10)
-        self.assertEqual(set(DOMAINS), {k for k, v in AGENTS.items() if v.get("tool") and k != "auditor"})
+        self.assertEqual(ROLES, domain_keys(load_agents()) + ["auditor", "narrative"])   # each domain regime, in registry order
+        self.assertEqual(len(ROLES), 20)
+        self.assertEqual(DOMAINS, list(LIVE_PARITY_DOMAINS))
+        self.assertLessEqual(set(DOMAINS), {k for k, v in AGENTS.items() if v.get("tool") and k != "auditor"})
 
     def test_a_changed_registry_changes_the_roles(self):
         config = {k: {"url": "http://x/"} for k in ("ybs", "auditor", "narrative")}
@@ -261,14 +266,28 @@ class ScriptedProviderTests(unittest.TestCase):
     def test_outbound_requests_are_measured_in_bytes_and_stay_under_the_anthropic_bound(self):
         script, _ = self.run_scenario("anthropic", "model")
         sizes = {role: max(r["bytes"] for r in script.requests if r["role"] == role) for role in ROLES}
-        self.assertTrue(all(0 < size <= 100_000 for size in sizes.values()), sizes)
+        self.assertTrue(all(0 < size <= anthropic_input_bound(role) for role, size in sizes.items()), sizes)
+
+    def test_no_request_of_a_run_over_all_regimes_is_over_the_input_bound(self):
+        # The auditor request holds each case of the loan. The every-regime loan is the largest case that the repository has.
+        for provider, input_bound in (("anthropic", anthropic_input_bound), ("openai", openai_input_bound)):
+            self.assertEqual({input_bound(role) for role in ROLES if role != "auditor"}, {100_000})
+            self.assertEqual(input_bound("auditor"), 250_000)
+            for name, loan in (("sample", SAMPLE), ("every_regime", load_every_regime())):
+                script = ScriptedProvider(provider=provider, caps=False)
+                for phase in PHASES:
+                    run_registry(script.backend(), phase, payload=loan)
+                sizes = {role: max(r["bytes"] for r in script.requests if r["role"] == role) for role in ROLES}
+                with self.subTest(provider=provider, loan=name):
+                    print(f"\nlargest request {provider}/{name}: {max(sizes.items(), key=lambda item: item[1])}")
+                    self.assertTrue(all(0 < size <= input_bound(role) for role, size in sizes.items()), sizes)
 
 
 class BoundsTests(unittest.TestCase):
     def test_totals_fit_the_plan_ceiling(self):
         for provider in ("anthropic", "openai"):
             table = worst_case_table(provider)
-            self.assertLessEqual(table["total"], RUN_REQUEST_LIMIT, provider)
+            self.assertEqual(table["total"], RUN_REQUEST_LIMITS[provider], provider)
             self.assertEqual(set(table["per_role"]), set(PHASES))
             self.assertEqual(set(table["per_role"]["model"]), set(ROLES))
 
@@ -277,7 +296,7 @@ class BoundsTests(unittest.TestCase):
         self.assertEqual(worst_case_requests("anthropic", "seeded", "ybs"), 3)
         self.assertEqual(worst_case_requests("openai", "seeded", "ybs"), 2)
         self.assertEqual(worst_case_requests("openai", "model", "narrative"), 1)
-        self.assertEqual((worst_case_table("anthropic")["total"], worst_case_table("openai")["total"]), (65, 56))
+        self.assertEqual((worst_case_table("anthropic")["total"], worst_case_table("openai")["total"]), (135, 116))
 
     def test_unknown_provider_or_phase_is_refused(self):
         with self.assertRaises(ValueError):

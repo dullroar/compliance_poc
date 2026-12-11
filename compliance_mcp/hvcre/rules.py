@@ -1,15 +1,19 @@
 """Deterministic HVCRE evaluator (FCA capital rule, 12 CFR 628.2, definition of HVCRE exposure).
 
-Follows the pinned text of the definition:
-  (1) the three-prong test: primarily finances ADC, purpose of income-producing real property, repayment
-      dependent on future income, sales proceeds or refinancing;
-  (2) exclusions: (i)(A) 1-4 family residential with the dwelling >= 50% of collateral value (not pure land
-      improvements), (i)(C) agricultural land for bona fide farmers (not farm construction / land development),
-      (ii) acquisition or refinance of existing income-producing property with sufficient cash flow,
-      (iii) improvements to existing income-producing property with sufficient cash flow,
-      (iv) projects with LTV <= the Appendix A limit AND borrower capital >= 15% of the "as completed" value
-      contributed before advances and contractually retained, (v) loans originated under $500,000;
-  (3) loans made before 2025-01-01 are not HVCRE exposures; (4)/(6) reclassified credit facilities are not.
+It follows the regime specification `specs/regimes/hvcre.md`. Each rule ID is a requirement ID of that file.
+
+The rules follow the pinned text of the definition:
+  (1) the facility is secured by land or improved real property, primarily finances ADC, has the purpose of
+      income-producing real property, and depends on future income, sales proceeds or refinancing;
+  (2) exclusions: (i)(A) 1-4 family residential with the dwelling >= 50% of collateral value (not solely land
+      improvements), (i)(C) agricultural land or aquatic operations (not farm construction / land development),
+      (ii) acquisition or refinance of existing income-producing property with a mortgage and sufficient cash flow,
+      (iii) improvements to existing income-producing property with a mortgage and sufficient cash flow,
+      (iv) commercial real property projects with LTV <= the Appendix A limit AND borrower capital >= 15% of the
+      "as completed" value, contributed before advances and contractually retained,
+      (v) loans originated under $500,000;
+  (3) loans made before 2025-01-01 are not HVCRE exposures; (4)/(6) reclassified credit facilities are not, when the
+      development is substantially complete and the cash flow is sufficient.
 The Appendix A LTV limit is NOT pinned in this pack; it is a supplied input with its source, and the capital
 exclusion is Unable To Determine without it. The evaluator does not assign capital or judge appraisals.
 """
@@ -22,17 +26,19 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.2.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
-PRONGS = (
+DEFINITION_PARTS = (
+    ("secured_by_land_or_improved_real_property", "is secured by land or improved real property (1)"),
     ("primarily_finances_adc", "primarily finances, has financed or refinances the acquisition, development or construction of real property (1)(i)"),
     ("purpose_income_producing", "has the purpose of providing financing to acquire, develop or improve the property into income-producing real property (1)(ii)"),
     ("dependent_on_future_income_or_sales", "is dependent upon future income, sales proceeds or refinancing of the property for repayment (1)(iii)"),
 )
+CONTRIBUTION_FORMS = ("cash", "marketable_assets", "paid_development_expenses", "contributed_real_property_appraised")
 
 
 def _pack() -> Pack:
-    return load_pack("hvcre", PACK_DIR, ("thresholds",))
+    return load_pack("hvcre", PACK_DIR, ("thresholds", "authorities"))
 
 
 def validate_hvcre_rule_pack() -> None:
@@ -43,103 +49,177 @@ def validate_hvcre_decision_record(record: dict[str, Any]) -> None:
     validate_instance(record, _pack().decision_schema, "HVCRE decision record")
 
 
-def _exclusions(case: dict[str, Any], t: dict[str, Any], missing: list, ev: dict) -> list[dict[str, Any]]:
-    prop, cap = case.get("property") or {}, case.get("capital") or {}
-    out = []
+def _conditions(values: list[tuple[str, Any, bool]], reason: str, missing: list) -> str:
+    """Decide a rule from (field, recorded value, needed value). A recorded value that is not the needed one defeats
+    the rule. A value that is not recorded is never taken as met."""
+    if any(value is not None and bool(value) is not needed for _, value, needed in values):
+        return "does_not_apply"
+    unrecorded = [field for field, value, _ in values if value is None]
+    missing.extend({"field": field, "reason": reason} for field in unrecorded)
+    return "unable_to_determine" if unrecorded else "applies"
 
-    def add(rid: str, state: str, text: str, **extra: Any) -> None:
-        out.append(rule(rid, state, "regulatory", text, **extra))
 
-    # (2)(i)(A) one- to four-family residential
+def _residential(prop: dict[str, Any], t: dict[str, Any], missing: list) -> dict[str, Any]:
+    """Exclusion (2)(i)(A), one- to four-family residential property."""
     one4 = prop.get("one_to_four_family_residential")
-    if one4 is None:
-        missing.append({"field": "property.one_to_four_family_residential", "reason": "needed for exclusion (2)(i)(A)"})
-        add("HVCRE-EXCL-RESIDENTIAL", "unable_to_determine", "Whether the property is one- to four-family residential is not recorded.")
-    elif not one4:
-        add("HVCRE-EXCL-RESIDENTIAL", "does_not_apply", "Not a one- to four-family residential property (2)(i)(A).")
-    elif prop.get("finances_only_land_improvements"):
-        add("HVCRE-EXCL-RESIDENTIAL", "does_not_apply", "The facility solely finances land improvements such as sewers and water pipes, which do not qualify for the residential exclusion (2)(i)(A).")
-    elif prop.get("dwelling_percent_of_collateral_value") is None:
-        missing.append({"field": "property.dwelling_percent_of_collateral_value", "reason": "the dwelling must be at least 50% of total appraised collateral value (2)(i)(A)"})
-        add("HVCRE-EXCL-RESIDENTIAL", "unable_to_determine", "The dwelling's share of the appraised collateral value is not recorded.")
+    land_only = prop.get("finances_only_land_improvements")
+    pct = prop.get("dwelling_percent_of_collateral_value")
+    minimum = t["dwelling_minimum_percent"]
+    extra: dict[str, Any] = {}
+    enough = None
+    if pct is not None:
+        pct = Decimal(str(pct))
+        enough = pct >= minimum
+        extra = {"value": str(pct), "threshold": str(minimum), "operator": "gte"}
+    state = _conditions([("property.one_to_four_family_residential", one4, True),
+                         ("property.finances_only_land_improvements", land_only, False),
+                         ("property.dwelling_percent_of_collateral_value", enough, True)],
+                        "needed for exclusion (2)(i)(A): a one- to four-family residential property, the dwelling at least "
+                        f"{minimum}% of total appraised collateral value, and not solely land improvements", missing)
+    if state == "unable_to_determine":
+        message = "The residential exclusion cannot be tested: a necessary fact is not recorded (2)(i)(A)."
+    elif state == "applies":
+        message = f"Dwelling is {pct}% of appraised collateral value; the exclusion needs at least {minimum}% (2)(i)(A)."
+    elif one4 is False:
+        message = "Not a one- to four-family residential property (2)(i)(A)."
+    elif land_only:
+        message = "The facility solely finances land improvements such as sewers and water pipes, which do not qualify for the residential exclusion (2)(i)(A)."
     else:
-        pct = Decimal(str(prop["dwelling_percent_of_collateral_value"]))
-        ok = pct >= t["dwelling_minimum_percent"]
-        add("HVCRE-EXCL-RESIDENTIAL", "applies" if ok else "does_not_apply",
-            f"Dwelling is {pct}% of appraised collateral value; the exclusion needs at least {t['dwelling_minimum_percent']}% (2)(i)(A).", value=str(pct), threshold=str(t["dwelling_minimum_percent"]), operator="gte")
-    # (2)(i)(C) agricultural land
+        message = f"Dwelling is {pct}% of appraised collateral value; the exclusion needs at least {minimum}% (2)(i)(A)."
+    return rule("HVCRE-EXCL-RESIDENTIAL", state, "regulatory", message, **extra)
+
+
+def _agricultural(prop: dict[str, Any], missing: list) -> dict[str, Any]:
+    """Exclusion (2)(i)(C), agricultural land or aquatic operations."""
     agri = prop.get("agricultural_land_bona_fide_farmer")
-    if agri is None:
-        missing.append({"field": "property.agricultural_land_bona_fide_farmer", "reason": "needed for exclusion (2)(i)(C)"})
-        add("HVCRE-EXCL-AGRICULTURAL", "unable_to_determine", "Whether this finances agricultural land for a bona fide farmer, rancher or producer is not recorded.")
-    elif not agri:
-        add("HVCRE-EXCL-AGRICULTURAL", "does_not_apply", "Not financing for the agricultural needs of a bona fide farmer (2)(i)(C).")
-    elif prop.get("farm_property_construction_or_land_development"):
-        add("HVCRE-EXCL-AGRICULTURAL", "does_not_apply", "The agricultural exclusion does not apply to loans for farm property construction and land development (2)(i)(C).")
+    construction = prop.get("farm_property_construction_or_land_development")
+    state = _conditions([("property.agricultural_land_bona_fide_farmer", agri, True),
+                         ("property.farm_property_construction_or_land_development", construction, False)],
+                        "needed for exclusion (2)(i)(C)", missing)
+    if state == "unable_to_determine":
+        message = "Not recorded: agricultural or aquatic financing for a bona fide farmer, or farm construction (2)(i)(C)."
+    elif state == "applies":
+        message = ("Financing for the agricultural or aquatic needs of a bona fide farmer, rancher, or producer or harvester of aquatic "
+                   "products, not farm construction or land development (2)(i)(C).")
+    elif agri is False:
+        message = ("Not financing of agricultural land or an aquatic operation for the needs of a bona fide farmer, rancher, or producer "
+                   "or harvester of aquatic products (2)(i)(C).")
     else:
-        add("HVCRE-EXCL-AGRICULTURAL", "applies", "Financing for the agricultural needs of a bona fide farmer, not farm construction or land development (2)(i)(C).")
-    # (2)(ii) / (iii) existing income-producing property
-    for rid, key, cite, label in (("HVCRE-EXCL-EXISTING-INCOME", "existing_income_producing", "(2)(ii)", "acquisition or refinance of existing income-producing property"),
-                                  ("HVCRE-EXCL-EXISTING-IMPROVEMENTS", "improvement_to_existing_income_producing", "(2)(iii)", "improvements to existing income-producing improved property")):
-        flag, cash = prop.get(key), prop.get("cash_flow_sufficient_for_permanent")
-        if flag is None:
-            missing.append({"field": f"property.{key}", "reason": f"needed for exclusion {cite}"})
-            add(rid, "unable_to_determine", f"Whether this is {label} is not recorded.")
-        elif not flag:
-            add(rid, "does_not_apply", f"Not {label} {cite}.")
-        elif cash is None:
-            missing.append({"field": "property.cash_flow_sufficient_for_permanent", "reason": f"exclusion {cite} needs cash flow sufficient under permanent-financing underwriting criteria"})
-            add(rid, "unable_to_determine", f"This is {label} but cash-flow sufficiency is not recorded {cite}.")
-        else:
-            add(rid, "applies" if cash else "does_not_apply", f"{label.capitalize()}; cash flow {'is' if cash else 'is NOT'} sufficient to support debt service under permanent-financing criteria {cite}.")
-    # (2)(iv) commercial real property project: LTV, 15% capital, timing, retention
+        message = "The agricultural exclusion does not apply to loans for farm property construction and land development (2)(i)(C)."
+    return rule("HVCRE-EXCL-AGRICULTURAL", state, "regulatory", message)
+
+
+def _existing(rid: str, key: str, cite: str, label: str, prop: dict[str, Any], missing: list) -> dict[str, Any]:
+    """Exclusions (2)(ii) and (2)(iii), existing income-producing property."""
+    mortgage, cash = prop.get("secured_by_mortgage_on_property"), prop.get("cash_flow_sufficient_for_permanent")
+    state = _conditions([(f"property.{key}", prop.get(key), True),
+                         ("property.secured_by_mortgage_on_property", mortgage, True),
+                         ("property.cash_flow_sufficient_for_permanent", cash, True)],
+                        f"needed for exclusion {cite}: the purpose, a mortgage on the property, and cash flow sufficient under "
+                        "permanent-financing underwriting criteria", missing)
+    if state == "applies":
+        message = f"{label.capitalize()}, secured by a mortgage on the property; cash flow is sufficient to support debt service under permanent-financing criteria {cite}."
+    elif state == "unable_to_determine":
+        message = f"The exclusion for {label} cannot be tested: a necessary fact is not recorded {cite}."
+    elif prop.get(key) is False:
+        message = f"Not {label} {cite}."
+    elif mortgage is False:
+        message = f"No mortgage on the property secures the facility {cite}."
+    else:
+        message = f"Cash flow is NOT sufficient to support debt service under permanent-financing criteria {cite}."
+    return rule(rid, state, "regulatory", message)
+
+
+def _capital(prop: dict[str, Any], cap: dict[str, Any], t: dict[str, Any], missing: list, ev: dict) -> dict[str, Any]:
+    """Exclusion (2)(iv), commercial real property project: LTV, 15% capital, timing, retention."""
+    rid = "HVCRE-EXCL-CAPITAL"
+    project = prop.get("commercial_real_property_project")
+    if project is False:
+        return rule(rid, "does_not_apply", "regulatory", "Project exclusion (2)(iv) not met: the facility does not finance a commercial real property project.")
     unknown, failed, notes = [], [], []
+
+    def need(field: str, reason: str) -> None:
+        unknown.append({"field": field, "reason": reason})
+        missing.append(unknown[-1])
+
+    if project is None:
+        need("property.commercial_real_property_project", "needed for exclusion (2)(iv)")
     ltv, limit = cap.get("ltv_ratio"), cap.get("ltv_limit")
     if ltv is None or limit is None:
-        unknown.append("capital.ltv_ratio / capital.ltv_limit")
-        missing.append({"field": "capital.ltv_ratio / capital.ltv_limit", "reason": "the Appendix A loan-to-value limit (with its source) is needed for exclusion (2)(iv)(A); it is not pinned in this pack"})
+        need("capital.ltv_ratio / capital.ltv_limit", "the Appendix A loan-to-value limit (with its source) is needed for exclusion (2)(iv)(A); it is not pinned in this pack")
     elif Decimal(str(ltv)) > Decimal(str(limit)):
         failed.append(f"LTV {ltv}% exceeds the limit {limit}% (2)(iv)(A)")
+    elif not str(cap.get("ltv_limit_source") or "").strip():
+        need("capital.ltv_limit_source", "a limit without a source cannot show that it is the Appendix A loan-to-value limit (2)(iv)(A)")
     else:
         notes.append(f"LTV {ltv}% is within the limit {limit}%")
-    value = cap.get("as_completed_value") if cap.get("as_completed_value") is not None else cap.get("as_is_value")
+
+    value, as_is = cap.get("as_completed_value"), False
+    if value is None:
+        if cap.get("as_is_value") is not None and cap.get("as_completed_value_not_available"):
+            value, as_is = cap["as_is_value"], True
+        elif cap.get("as_is_value") is not None:
+            need("capital.as_completed_value_not_available", "the as-is value is permitted only when an as-completed value is not available (2)(iv)(B)")
+        else:
+            need("capital.as_completed_value", "needed to test the 15% borrower capital contribution (2)(iv)(B)")
     contrib = cap.get("contributions") or {}
-    if value is None or not contrib:
-        unknown.append("capital.as_completed_value/contributions")
-        missing.append({"field": "capital.as_completed_value / capital.contributions", "reason": "needed to test the 15% borrower capital contribution (2)(iv)(B)"})
-    else:
+    if not contrib:
+        need("capital.contributions", "needed to test the 15% borrower capital contribution (2)(iv)(B)")
+    if value is not None and contrib:
         required = (Decimal(str(value)) * Decimal(str(t["minimum_capital_fraction"]))).quantize(Decimal("0.01"))
-        actual = sum((Decimal(str(contrib.get(k, 0))) for k in ("cash", "marketable_assets", "paid_development_expenses", "contributed_real_property_appraised")), Decimal(0))
+        actual = sum((Decimal(str(contrib.get(k, 0))) for k in CONTRIBUTION_FORMS), Decimal(0))
         ev["capital_required"], ev["capital_contributed"] = str(required), str(actual)
-        if cap.get("as_completed_value") is None:
-            notes.append("as-is value used because no as-completed value was supplied (permitted when unavailable)")
+        if as_is:
+            notes.append("as-is value used because an as-completed value is not available")
         if actual < required:
             failed.append(f"contributed capital {actual} is below 15% of value = {required} (2)(iv)(B)")
         else:
             notes.append(f"contributed capital {actual} meets 15% of value = {required}")
-    for key, cite, text in (("contributed_before_advances", "(2)(iv)(C)", "capital was contributed before advances other than a nominal sum"),
-                            ("contractually_retained_until_reclassified", "(2)(iv)(C)", "the minimum capital is contractually required to remain until reclassification")):
+    for key, text in (("contributed_before_advances", "capital was contributed before advances other than a nominal sum"),
+                      ("contractually_retained_until_reclassified", "the minimum capital is contractually required to remain until reclassification")):
         if cap.get(key) is None:
-            unknown.append(f"capital.{key}")
-            missing.append({"field": f"capital.{key}", "reason": f"needed for exclusion {cite}"})
+            need(f"capital.{key}", "needed for exclusion (2)(iv)(C)")
         elif not cap[key]:
-            failed.append(f"not true that {text} {cite}")
+            failed.append(f"not true that {text} (2)(iv)(C)")
     if failed:
-        add("HVCRE-EXCL-CAPITAL", "does_not_apply", "Project exclusion (2)(iv) not met: " + "; ".join(failed) + ".")
-    elif unknown:
-        add("HVCRE-EXCL-CAPITAL", "unable_to_determine", "Project exclusion (2)(iv) cannot be tested; missing: " + ", ".join(unknown) + ".")
-    else:
-        add("HVCRE-EXCL-CAPITAL", "applies", "Project exclusion (2)(iv) met: " + "; ".join(notes) + ".")
+        return rule(rid, "does_not_apply", "regulatory", "Project exclusion (2)(iv) not met: " + "; ".join(failed) + ".")
+    if unknown:
+        return rule(rid, "unable_to_determine", "regulatory", "Project exclusion (2)(iv) cannot be tested: necessary facts are not recorded.")
+    return rule(rid, "applies", "regulatory", "Project exclusion (2)(iv) met: " + "; ".join(notes) + ".")
+
+
+def _exclusions(case: dict[str, Any], t: dict[str, Any], missing: list, ev: dict) -> list[dict[str, Any]]:
+    prop, cap = case.get("property") or {}, case.get("capital") or {}
+    out = [_residential(prop, t, missing), _agricultural(prop, missing)]
+    out.append(_existing("HVCRE-EXCL-EXISTING-INCOME", "existing_income_producing", "(2)(ii)",
+                         "acquisition or refinance of existing income-producing property", prop, missing))
+    out.append(_existing("HVCRE-EXCL-EXISTING-IMPROVEMENTS", "improvement_to_existing_income_producing", "(2)(iii)",
+                         "improvements to existing income-producing improved property", prop, missing))
+    out.append(_capital(prop, cap, t, missing, ev))
     # (2)(v) small loans
     amount = case.get("credit_facility_amount")
     if amount is None:
         missing.append({"field": "credit_facility_amount", "reason": "needed for exclusion (2)(v)"})
-        add("HVCRE-EXCL-SMALL-LOAN", "unable_to_determine", "The amount originated is not recorded.")
+        out.append(rule("HVCRE-EXCL-SMALL-LOAN", "unable_to_determine", "regulatory", "The amount originated is not recorded."))
     else:
         small = Decimal(str(amount)) < t["small_loan_limit"]
-        add("HVCRE-EXCL-SMALL-LOAN", "applies" if small else "does_not_apply",
-            f"Loan originated for {amount}; loans under {t['small_loan_limit']} are excluded (2)(v).", value=str(amount), threshold=str(t["small_loan_limit"]), operator="lt")
+        out.append(rule("HVCRE-EXCL-SMALL-LOAN", "applies" if small else "does_not_apply", "regulatory",
+                        f"Loan originated for {amount}; loans under {t['small_loan_limit']} are excluded (2)(v).",
+                        value=str(amount), threshold=str(t["small_loan_limit"]), operator="lt"))
     return out
+
+
+def _reclassification(case: dict[str, Any], missing: list) -> dict[str, Any]:
+    """Paragraphs (4) and (6). Decide only when the case says that the institution reclassified the facility."""
+    state = _conditions([("development_substantially_complete", case.get("development_substantially_complete"), True),
+                         ("property.cash_flow_sufficient_for_permanent", (case.get("property") or {}).get("cash_flow_sufficient_for_permanent"), True)],
+                        "reclassification needs substantial completion and sufficient cash flow (definition paragraph (6))", missing)
+    message = {
+        "applies": "The institution reclassified the facility as a non-HVCRE exposure; the development is substantially complete and the cash flow is sufficient (definition paragraphs (4), (6)).",
+        "does_not_apply": "The facility is not treated as reclassified: the development is not substantially complete or the cash flow is not sufficient (definition paragraph (6)).",
+        "unable_to_determine": "The facility is not treated as reclassified: substantial completion or sufficient cash flow is not recorded (definition paragraph (6)).",
+    }[state]
+    return rule("HVCRE-RECLASSIFIED", state, "regulatory", message)
 
 
 def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
@@ -165,30 +245,40 @@ def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
         rules.append(rule("HVCRE-EFFECTIVE", "does_not_apply", "regulatory", f"Loan made {loan_date}: an HVCRE exposure does not include any loan made before {start} (definition paragraph (3)).", value=loan_date.isoformat(), threshold=start.isoformat(), operator="gte"))
         return done("Non-HVCRE", "Determined", "Compliant")
     rules.append(rule("HVCRE-EFFECTIVE", "applies", "regulatory", f"Loan made {loan_date}, on or after {start} (definition paragraph (3)).", value=loan_date.isoformat(), threshold=start.isoformat(), operator="gte"))
+    reclassification_unknown = False
     if case.get("reclassified_to_non_hvcre"):
-        rules.append(rule("HVCRE-RECLASSIFIED", "applies", "regulatory", "The credit facility was reclassified by the institution as a non-HVCRE exposure (definition paragraphs (4), (6))."))
-        return done("Non-HVCRE", "Determined", "Compliant")
-    prong_values = {key: case.get(key) for key, _ in PRONGS}
-    for key, text in PRONGS:
-        if prong_values[key] is None:
-            missing.append({"field": key, "reason": "needed for the three-prong HVCRE test (1)"})
-        else:
-            facts.append({"field": key, "value": prong_values[key]})
-    failed = [text for key, text in PRONGS if prong_values[key] is False]
+        reclassified = _reclassification(case, missing)
+        rules.append(reclassified)
+        if reclassified["outcome"] == "applies":
+            return done("Non-HVCRE", "Determined", "Compliant")
+        reclassification_unknown = reclassified["outcome"] == "unable_to_determine"
+    values = {key: case.get(key) for key, _ in DEFINITION_PARTS}
+    facts.extend({"field": key, "value": value} for key, value in values.items() if value is not None)
+    failed = [text for key, text in DEFINITION_PARTS if values[key] is False]
     if failed:
-        rules.append(rule("HVCRE-DEFINITION", "does_not_apply", "regulatory", "The facility does not meet the HVCRE definition: it does not satisfy: " + "; ".join(failed) + "."))
+        definition = "does_not_apply"
+        message = "The facility does not meet the HVCRE definition: it does not satisfy: " + "; ".join(failed) + "."
+    else:
+        unrecorded = [key for key, value in values.items() if value is None]
+        missing.extend({"field": key, "reason": "needed for the HVCRE definition (1)"} for key in unrecorded)
+        definition = "unable_to_determine" if unrecorded else "applies"
+        message = ("The HVCRE definition cannot be tested from the facts supplied." if unrecorded
+                   else "All parts of the HVCRE definition are met (1).")
+    rules.append(rule("HVCRE-DEFINITION", definition, "regulatory", message))
+    # Only an HVCRE exposure can be reclassified. So a facility that does not meet the definition is Non-HVCRE, also when
+    # the reclassification is not decided.
+    if definition == "does_not_apply":
         return done("Non-HVCRE", "Determined", "Compliant")
-    if any(v is None for v in prong_values.values()):
-        rules.append(rule("HVCRE-DEFINITION", "unable_to_determine", "regulatory", "The three-prong test cannot be completed from the facts supplied."))
+    # With a reclassification that is not decided, the exclusions still run.
+    if definition == "unable_to_determine" and not reclassification_unknown:
         return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
-    rules.append(rule("HVCRE-DEFINITION", "applies", "regulatory", "All three prongs of the HVCRE definition are met (1)."))
     exclusions = _exclusions(case, t, missing, ev)
     rules.extend(exclusions)
     states = {r["outcome"] for r in exclusions}
     if "applies" in states:
-        names = ", ".join(r["rule_id"].replace("HVCRE-EXCL-", "") for r in exclusions if r["outcome"] == "applies")
-        ev["exclusions_applied"] = names
+        ev["exclusions_applied"] = ", ".join(r["rule_id"].replace("HVCRE-EXCL-", "") for r in exclusions if r["outcome"] == "applies")
         return done("Non-HVCRE", "Determined", "Compliant")
-    if "unable_to_determine" in states:
-        return done("Potential HVCRE", "Review Required", "Potential Issue")
+    potential = "unable_to_determine" in states or (reclassification_unknown and definition != "applies")
+    if potential or reclassification_unknown:
+        return done("Potential HVCRE" if potential else "HVCRE", "Review Required", "Potential Issue")
     return done("HVCRE", "Determined", "Compliant")

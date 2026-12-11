@@ -1,14 +1,18 @@
 """Deterministic HPML evaluator (12 CFR 1026.35).
 
+It follows the regime specification `specs/regimes/hpml.md`. Each rule ID is a requirement ID of that file.
+
 Coverage: a closed-end consumer credit transaction secured by the principal dwelling
 whose APR exceeds the APOR by the spread for its lien/size (first lien within the Freddie
 Mac limit 1.5, first lien above it 2.5, subordinate lien 3.5; "or more" = inclusive).
-Obligations for an HPML: escrow (first lien, 1026.35(b)) and appraisal (1026.35(c)).
-Exemption eligibility is a documented input fact; this evaluator never infers it.
+Duties for an HPML: escrow (first lien, 1026.35(b)), appraisal, second appraisal,
+appraisal disclosure and appraisal copy (1026.35(c)).
+An exemption is a documented input fact; this evaluator never infers it. A fact that is
+not recorded is never compliance.
 """
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -16,13 +20,15 @@ from typing import Any
 from compliance_common.decision import base_record, fact, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.2.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ESCROW_EXEMPT_KINDS = {"cooperative", "initial_construction", "bridge_loan_12_months_or_less", "reverse_mortgage", "pace"}
+# The 1026.35(c)(4)(i) price conditions: (most days since the seller acquired, price increase that must be exceeded).
+_FLIP_CONDITIONS = ((90, Decimal("0.10")), (180, Decimal("0.20")))
 
 
 def _pack() -> Pack:
-    return load_pack("hpml", PACK_DIR, ("thresholds", "conforming_limits"))
+    return load_pack("hpml", PACK_DIR, ("thresholds", "conforming_limits", "authorities"))
 
 
 def validate_hpml_rule_pack() -> None:
@@ -37,44 +43,343 @@ def _dec(value: Any) -> Decimal:
     return Decimal(str(value))
 
 
+def _d(source: dict[str, Any], key: str) -> date | None:
+    value = source.get(key)
+    return as_date(value, key) if value else None
+
+
+def _verdict(failed: bool, unknown: dict[str, str], missing: list) -> str:
+    """A recorded failure wins. Else each unrecorded fact is reported and the duty is not shown as met."""
+    if failed:
+        return "not_satisfied"
+    for field, reason in unknown.items():
+        missing.append({"field": field, "reason": reason})
+    return "unable_to_determine" if unknown else "satisfied"
+
+
 def _limit(case: dict[str, Any], pack: Pack, rate_set: date, facts: list, missing: list) -> tuple[Decimal | None, str]:
     """The conforming limit usable for this loan, and where it came from."""
-    if case.get("applicable_conforming_limit") is not None:
-        facts.append({"field": "applicable_conforming_limit", "value": case["applicable_conforming_limit"]})
-        return _dec(case["applicable_conforming_limit"]), "supplied"
     baseline = next((r["one_unit_baseline"] for r in pack.files["conforming_limits"]["records"] if r["year"] == rate_set.year), None)
     amount = _dec(case["principal_obligation"])
     if baseline is not None and amount <= _dec(baseline):
-        # Every Freddie Mac limit (any unit count, any county) is >= the one-unit baseline.
+        # Every Freddie Mac limit (any unit count, any county) is >= the one-unit baseline, so a supplied limit changes nothing.
         facts.append({"field": "pinned_one_unit_baseline", "value": baseline})
         return _dec(baseline), "pinned_baseline"
-    reason = (f"principal obligation exceeds the pinned {rate_set.year} baseline; the applicable Freddie Mac limit must be supplied"
-              if baseline is not None else f"no pinned conforming-limit baseline for {rate_set.year}; the applicable limit must be supplied")
-    missing.append({"field": "applicable_conforming_limit", "reason": reason})
-    return None, "missing"
+    supplied = case.get("applicable_conforming_limit")
+    if supplied is None:
+        reason = (f"principal obligation exceeds the pinned {rate_set.year} baseline; the applicable Freddie Mac limit must be supplied"
+                  if baseline is not None else f"no pinned conforming-limit baseline for {rate_set.year}; the applicable limit must be supplied")
+        missing.append({"field": "applicable_conforming_limit", "reason": reason})
+        return None, "missing"
+    facts.append({"field": "applicable_conforming_limit", "value": supplied})
+    if not case.get("conforming_limit_source"):
+        missing.append({"field": "conforming_limit_source", "reason": "the supplied Freddie Mac limit needs a recorded source"})
+        return None, "missing"
+    facts.append({"field": "conforming_limit_source", "value": case["conforming_limit_source"]})
+    return _dec(supplied), "supplied"
+
+
+def _apor(case: dict[str, Any], rate_set: date, missing: list) -> bool:
+    """True if the case records an APOR that can be used for the rate-set date."""
+    reference = case.get("apor_reference")
+    if case.get("apor") is None or reference is None or not reference["product"] or not reference["source"]:
+        missing.append({"field": "apor", "reason": "APOR and its apor_reference (table date, product, source) are required"})
+        return False
+    age = (rate_set - as_date(reference["table_date"], "apor_reference.table_date")).days
+    if not 0 <= age < 7:
+        missing.append({"field": "apor_reference.table_date",
+                        "reason": "the APOR table date must be on or before the rate-set date and less than 7 days before it"})
+        return False
+    return True
+
+
+def _exemption(case: dict[str, Any], lien: str) -> str:
+    """Whether a 1026.35(c)(2) exemption removes the appraisal duties: "exempt", "not_exempt" or "unknown"."""
+    name, documented = case.get("appraisal_exemption", "none"), case.get("appraisal_exemption_documented")
+    if documented is False:
+        return "not_exempt"
+    if name == "none":
+        return "unknown" if documented else "not_exempt"
+    if name == "new_manufactured_home_and_land":  # Removes only the interior visit (1026.35(c)(2)(viii)(A)).
+        return "not_exempt"
+    if name == "manufactured_home_without_land":  # Conditional on the copy to the consumer (1026.35(c)(2)(viii)(B)).
+        copied = case.get("manufactured_home_value_copy_timely")
+        if copied is None:
+            return "unknown"
+        return "exempt" if copied else "not_exempt"
+    if name == "refinance" and lien != "first":  # The refinancing must be secured by a first lien (1026.35(c)(2)(vii)).
+        return "not_exempt"
+    return "exempt"
+
+
+def _escrow(case: dict[str, Any], lien: str, facts: list, missing: list) -> dict[str, Any]:
+    def result(outcome: str, message: str) -> dict[str, Any]:
+        return rule("HPML-ESCROW", outcome, "regulatory", message)
+
+    if lien != "first":
+        return result("does_not_apply", "Escrow requirement applies to first-lien HPMLs only (1026.35(b)(1)).")
+    if case.get("escrow_exemption", "none") in _ESCROW_EXEMPT_KINDS:
+        facts.append({"field": "escrow_exemption", "value": case["escrow_exemption"]})
+        return result("does_not_apply", f"Escrow exempt: {case['escrow_exemption']} (1026.35(b)(2)(i)).")
+    documented = case.get("escrow_exemption_documented") is True
+    commitment = case.get("escrow_commitment_to_nonexempt_acquirer") if documented else None
+    if documented:
+        facts.append({"field": "escrow_exemption_documented", "value": True})
+    if commitment is not None:
+        facts.append({"field": "escrow_commitment_to_nonexempt_acquirer", "value": commitment})
+    if documented and commitment is False:
+        return result("does_not_apply", "Creditor documented eligibility for the 1026.35(b)(2)(iii) exemption and no commitment applies.")
+    established = fact(case, "escrow_established_before_consummation", facts, missing)
+    message = "Escrow for property taxes and required insurance must be established before consummation (1026.35(b)(1))."
+    if established:
+        return result("satisfied", message)
+    if documented and commitment is None:
+        missing.append({"field": "escrow_commitment_to_nonexempt_acquirer",
+                        "reason": "a commitment to a non-exempt acquirer removes the exemption (1026.35(b)(2)(v))"})
+        return result("unable_to_determine", "It is not recorded whether a commitment removes the escrow exemption (1026.35(b)(2)(v)).")
+    return result("unable_to_determine" if established is None else "not_satisfied", message)
+
+
+def _appraisal(case: dict[str, Any], exemption: str, facts: list, missing: list) -> dict[str, Any]:
+    def result(outcome: str, message: str) -> dict[str, Any]:
+        return rule("HPML-APPRAISAL", outcome, "regulatory", message)
+
+    if exemption == "exempt":
+        return result("does_not_apply", f"A 1026.35(c)(2) exemption is recorded: {case['appraisal_exemption']}.")
+    message = "HPML appraisal requirements of 1026.35(c)(3)(i) must be met."
+    met = case.get("appraisal_requirements_met")
+    if met is not None:
+        facts.append({"field": "appraisal_requirements_met", "value": met})
+    if met:
+        return result("satisfied", message)
+    if exemption == "unknown":
+        if case.get("appraisal_exemption") == "manufactured_home_without_land":
+            missing.append({"field": "manufactured_home_value_copy_timely",
+                            "reason": "the exemption of 1026.35(c)(2)(viii)(B) needs a timely copy to the consumer"})
+        else:
+            missing.append({"field": "appraisal_exemption", "reason": "a 1026.35(c)(2) exemption counts only if the case names it"})
+        return result("unable_to_determine", "An exemption is recorded without its name or a necessary condition (1026.35(c)(2)).")
+    if met is None:
+        missing.append({"field": "appraisal_requirements_met", "reason": "required fact is absent"})
+        return result("unable_to_determine", message)
+    return result("not_satisfied", message)
+
+
+def _two_needed(second: dict[str, Any], missing: dict[str, str]) -> bool | None:
+    """Whether 1026.35(c)(4)(i) needs two appraisals. None when the case cannot show it."""
+    reason = "needed to know if two appraisals are necessary (1026.35(c)(4)(i))"
+    finances = second.get("finances_acquisition")
+    needed: bool | None = None
+    if second.get("prior_sale_undeterminable_after_diligence"):
+        needed = True
+    else:
+        bought, agreed = _d(second, "seller_acquisition_date"), _d(second, "consumer_agreement_date")
+        paid, price = second.get("seller_acquisition_price"), second.get("consumer_agreement_price")
+        days = (agreed - bought).days if bought and agreed else None
+        rise = (_dec(price) - _dec(paid)) / _dec(paid) if paid is not None and price is not None else None
+        if (days is not None and days > _FLIP_CONDITIONS[-1][0]) or (rise is not None and rise <= _FLIP_CONDITIONS[0][1]):
+            needed = False
+        elif days is not None and rise is not None:
+            needed = rise > next(limit for most, limit in _FLIP_CONDITIONS if days <= most)
+        else:
+            for field in ("seller_acquisition_date", "consumer_agreement_date", "seller_acquisition_price", "consumer_agreement_price"):
+                if second.get(field) is None:
+                    missing[f"second_appraisal.{field}"] = reason
+    if needed is False:
+        return False
+    if finances is None:
+        missing["second_appraisal.finances_acquisition"] = reason
+        return None
+    return needed
+
+
+def _two_appraisals(case: dict[str, Any], second: dict[str, Any]) -> tuple[bool, dict[str, str]]:
+    """Test the two appraisals of 1026.35(c)(4): (a condition is recorded as not met, unrecorded facts)."""
+    reason = "needed to test the two appraisals (1026.35(c)(4))"
+    items = second.get("appraisals")
+    if items is None:
+        return False, {"second_appraisal.appraisals": reason}
+    failed, unknown = len(items) < 2, {}
+    consummated = _d(case, "consummation_date")
+    not_consummated = _d(case.get("appraisal_copy") or {}, "not_consummated_determination_date")
+    for item in items:
+        for key in ("written", "requirements_met"):
+            if item.get(key) is None:
+                unknown[f"second_appraisal.appraisals.{key}"] = reason
+            failed = failed or item.get(key) is False
+        obtained = _d(item, "date")
+        if obtained is None:
+            unknown["second_appraisal.appraisals.date"] = reason
+        elif consummated is None:
+            if not_consummated is None:
+                unknown["consummation_date"] = reason
+        elif obtained > consummated:
+            failed = True
+        elif obtained == consummated:
+            unknown["second_appraisal.appraisals.date"] = "the date alone does not show that the appraisal came before consummation"
+    appraisers = [item.get("appraiser") for item in items]
+    if len(items) == 2:
+        if not all(appraisers):
+            unknown["second_appraisal.appraisals.appraiser"] = reason
+        elif appraisers[0] == appraisers[1]:
+            failed = True
+        analysis = [item.get("price_analysis_included") for item in items]
+        if not any(analysis):
+            if None in analysis:
+                unknown["second_appraisal.appraisals.price_analysis_included"] = reason
+            else:
+                failed = True
+        charges = [item.get("consumer_charged") for item in items]
+        if charges.count(True) >= 2:
+            failed = True
+        elif charges.count(True) + charges.count(None) >= 2:
+            unknown["second_appraisal.appraisals.consumer_charged"] = reason
+    return failed, unknown
+
+
+def _second_appraisal(case: dict[str, Any], exemption: str, facts: list, missing: list) -> dict[str, Any]:
+    def result(outcome: str, message: str) -> dict[str, Any]:
+        return rule("HPML-APPRAISAL-SECOND", outcome, "regulatory", message)
+
+    if exemption == "exempt":
+        return result("does_not_apply", "A 1026.35(c)(2) exemption is recorded.")
+    second = case.get("second_appraisal") or {}
+    if second:
+        facts.append({"field": "second_appraisal", "value": second})
+    if second.get("finances_acquisition") is False:
+        return result("does_not_apply", "The loan does not finance the acquisition of the principal dwelling (1026.35(c)(4)(i)).")
+    named = second.get("exemption", "none")
+    if named != "none":
+        return result("does_not_apply", f"A 1026.35(c)(4)(vii) exemption is recorded: {named}.")
+    unshown: dict[str, str] = {}
+    needed = _two_needed(second, unshown)
+    if needed is False:
+        return result("does_not_apply", "The recorded dates and prices meet neither price condition of 1026.35(c)(4)(i).")
+    failed, unknown = _two_appraisals(case, second)
+    if not failed and not unknown:
+        return result("satisfied", "Two appraisals are recorded that meet 1026.35(c)(4).")
+    if needed:
+        outcome = _verdict(failed, unknown, missing)
+        return result(outcome, "Two appraisals are necessary and must meet 1026.35(c)(4)(i) to (v).")
+    _verdict(False, unshown | unknown, missing)
+    return result("unable_to_determine", "The case cannot show whether two appraisals are necessary (1026.35(c)(4)(i)).")
+
+
+def _disclosure(case: dict[str, Any], exemption: str, facts: list, missing: list) -> dict[str, Any]:
+    def result(outcome: str, message: str) -> dict[str, Any]:
+        return rule("HPML-APPRAISAL-DISCLOSURE", outcome, "regulatory", message)
+
+    if exemption == "exempt":
+        return result("does_not_apply", "A 1026.35(c)(2) exemption is recorded.")
+    message = "The written appraisal statement is due by the third business day (1026.35(c)(5))."
+    notice = case.get("appraisal_disclosure") or {}
+    applied = _d(case, "application_date")
+    if notice:
+        facts.append({"field": "appraisal_disclosure", "value": notice})
+    if applied:
+        facts.append({"field": "application_date", "value": case["application_date"]})
+    if notice.get("provided") is False:
+        return result("not_satisfied", "The written appraisal statement is recorded as not given (1026.35(c)(5)(i)).")
+    reason = "needed to test the appraisal disclosure (1026.35(c)(5))"
+    failed, unknown = notice.get("in_writing") is False, {}
+    if notice.get("in_writing") is None:
+        unknown["appraisal_disclosure.in_writing"] = reason
+    sent, determined = _d(notice, "date"), _d(notice, "higher_priced_determination_date")
+    # The period starts on the determination date only when the loan became higher-priced after the application.
+    start = determined if determined and (applied is None or determined > applied) else applied
+    if sent is None:
+        unknown["appraisal_disclosure.date"] = reason
+        if notice.get("provided") is None:
+            unknown["appraisal_disclosure.provided"] = reason
+    if start is None:
+        unknown["application_date"] = reason
+    if sent and applied and sent < applied:
+        unknown["appraisal_disclosure.date"] = "the delivery or mailing date is before the application date"
+    elif sent and start and sent >= start:
+        count, calendar = notice.get("business_days"), (sent - start).days
+        if count is not None and count > calendar:
+            unknown["appraisal_disclosure.business_days"] = "more business days than calendar days between the two dates"
+        elif calendar:
+            if count is None:
+                unknown["appraisal_disclosure.business_days"] = reason
+            elif count > 3:
+                failed = True
+    return result(_verdict(failed, unknown, missing), message)
+
+
+def _copy(case: dict[str, Any], exemption: str, facts: list, missing: list) -> dict[str, Any]:
+    def result(outcome: str, message: str) -> dict[str, Any]:
+        return rule("HPML-APPRAISAL-COPY", outcome, "regulatory", message)
+
+    if exemption == "exempt":
+        return result("does_not_apply", "A 1026.35(c)(2) exemption is recorded.")
+    record = case.get("appraisal_copy") or {}
+    if record:
+        facts.append({"field": "appraisal_copy", "value": record})
+    reason = "needed to test the copy of each appraisal (1026.35(c)(6))"
+    performed, met = record.get("appraisal_performed"), case.get("appraisal_requirements_met")
+    if performed is False:
+        if met:
+            missing.append({"field": "appraisal_copy.appraisal_performed",
+                            "reason": "the case records both no appraisal and an appraisal that met the requirements"})
+            return result("unable_to_determine", "The record is in conflict about whether a written appraisal was performed.")
+        return result("does_not_apply", "No written appraisal was performed; HPML-APPRAISAL reports the missing appraisal.")
+    copies = record.get("copies")
+    failed, unknown = False, {}
+    appraisals = (case.get("second_appraisal") or {}).get("appraisals") or []
+    expected = max(1, sum(a.get("written") is not False for a in appraisals))
+    if not copies or len(copies) < expected:
+        unknown["appraisal_copy.copies"] = "a copy record is needed for each written appraisal"
+        if performed is None:
+            unknown["appraisal_copy.appraisal_performed"] = reason
+    consummated, abandoned = _d(case, "consummation_date"), _d(record, "not_consummated_determination_date")
+    if consummated:
+        facts.append({"field": "consummation_date", "value": case["consummation_date"]})
+    review = _d(case, "review_date")
+    if consummated and abandoned:
+        unknown["consummation_date"] = "the case records both consummation and no consummation"
+        consummated = abandoned = None
+    for item in copies or []:
+        if item.get("consumer_charged"):
+            failed = True
+        elif item.get("consumer_charged") is None:
+            unknown["appraisal_copy.copies.consumer_charged"] = reason
+        sent = _d(item, "date")
+        if item.get("provided") is False:
+            # Not provided is a failure only after the due date.
+            if consummated or (abandoned and review and review > abandoned + timedelta(days=30)):
+                failed = True
+            else:
+                unknown["review_date" if abandoned else "consummation_date"] = reason
+        elif sent is None:
+            unknown["appraisal_copy.copies.date"] = reason
+        elif consummated:
+            count, calendar = item.get("business_days_before_consummation"), (consummated - sent).days
+            if calendar < 0:
+                failed = True
+            elif count is None or count > calendar:
+                unknown["appraisal_copy.copies.business_days_before_consummation"] = reason
+            elif count < 3:
+                failed = True
+        elif abandoned:
+            failed = failed or sent > abandoned + timedelta(days=30)
+        else:
+            unknown.setdefault("consummation_date", reason)
+    return result(_verdict(failed, unknown, missing),
+                  "A free copy of each written appraisal is due to the consumer in time (1026.35(c)(6)).")
 
 
 def _obligations(case: dict[str, Any], lien: str, facts: list, missing: list) -> list[dict[str, Any]]:
-    rules = []
-    # Escrow: first-lien HPMLs only, unless exempt.
-    if lien != "first":
-        rules.append(rule("HPML-ESCROW", "does_not_apply", "regulatory", "Escrow requirement applies to first-lien HPMLs only (1026.35(b)(1))."))
-    elif case.get("escrow_exemption", "none") in _ESCROW_EXEMPT_KINDS:
-        rules.append(rule("HPML-ESCROW", "does_not_apply", "regulatory", f"Escrow exempt: {case['escrow_exemption']} (1026.35(b)(2)(i))."))
-    elif case.get("escrow_exemption_documented") is True:
-        rules.append(rule("HPML-ESCROW", "does_not_apply", "regulatory", "Creditor documented eligibility for the 1026.35(b)(2)(iii) exemption."))
-    else:
-        established = fact(case, "escrow_established_before_consummation", facts, missing)
-        outcome = "unable_to_determine" if established is None else ("satisfied" if established else "not_satisfied")
-        rules.append(rule("HPML-ESCROW", outcome, "regulatory", "Escrow for property taxes and required insurance must be established before consummation (1026.35(b)(1))."))
-    # Appraisal.
-    if case.get("appraisal_exemption_documented") is True:
-        rules.append(rule("HPML-APPRAISAL", "does_not_apply", "regulatory", "A 1026.35(c)(2) exemption is documented."))
-    else:
-        met = fact(case, "appraisal_requirements_met", facts, missing)
-        outcome = "unable_to_determine" if met is None else ("satisfied" if met else "not_satisfied")
-        rules.append(rule("HPML-APPRAISAL", outcome, "regulatory", "HPML appraisal requirements of 1026.35(c) must be met."))
-    return rules
+    exemption = _exemption(case, lien)
+    if case.get("appraisal_exemption", "none") != "none":
+        facts.append({"field": "appraisal_exemption", "value": case["appraisal_exemption"]})
+    return [
+        _escrow(case, lien, facts, missing),
+        _appraisal(case, exemption, facts, missing),
+        _second_appraisal(case, exemption, facts, missing),
+        _disclosure(case, exemption, facts, missing),
+        _copy(case, exemption, facts, missing),
+    ]
 
 
 def _result(classification: str, obligations: list[dict[str, Any]]) -> str:
@@ -109,6 +414,8 @@ def evaluate_hpml(case: dict[str, Any]) -> dict[str, Any]:
 
     if threshold is None:
         missing.append({"field": "rate_set_date", "reason": "no effective threshold record for this rate-set date"})
+        rules.append(rule("HPML-RATE-WINDOW", "unable_to_determine", "institution_policy",
+                          "No threshold record of the pack covers the rate-set date."))
         return done("Unable To Determine")
 
     scope = {k: case[k] for k in ("consumer_purpose", "closed_end", "secured_by_principal_dwelling")}
@@ -120,24 +427,22 @@ def evaluate_hpml(case: dict[str, Any]) -> dict[str, Any]:
         return done("Not Covered")
     rules.append(rule("HPML-SCOPE", "applies", "regulatory", "Closed-end consumer credit secured by the principal dwelling."))
 
-    apor_ref = case.get("apor_reference")
-    if case.get("apor") is None or apor_ref is None:
-        missing.append({"field": "apor", "reason": "APOR and its apor_reference (table date, product, source) are required"})
+    lien = case["lien_position"]
+    usable = _apor(case, rate_set, missing)
+    limit, limit_source = _limit(case, pack, rate_set, facts, missing) if lien == "first" else (None, "n/a")
+    if not usable or limit_source == "missing":
+        rules.append(rule("HPML-SPREAD", "unable_to_determine", "regulatory",
+                          "The comparison of the APR with the APOR cannot be made: a necessary fact or its source is not recorded or cannot be used."))
         return done("Unable To Determine")
-    apr, apor = _dec(case["apr"]), _dec(case["apor"])
+    apr, apor, apor_ref = _dec(case["apr"]), _dec(case["apor"]), case["apor_reference"]
     facts.extend([{"field": "apr", "value": case["apr"]}, {"field": "apor", "value": case["apor"]},
-                  {"field": "apor_reference", "value": apor_ref}, {"field": "lien_position", "value": case["lien_position"]},
+                  {"field": "apor_reference", "value": apor_ref}, {"field": "lien_position", "value": lien},
                   {"field": "principal_obligation", "value": case["principal_obligation"]}])
 
-    lien = case["lien_position"]
     if lien == "first":
-        limit, limit_source = _limit(case, pack, rate_set, facts, missing)
-        if limit is None:
-            return done("Unable To Determine")
         jumbo = _dec(case["principal_obligation"]) > limit
         key, label = ("first_lien_jumbo_spread", "first lien above the Freddie Mac limit") if jumbo else ("first_lien_conforming_spread", "first lien within the Freddie Mac limit")
     else:
-        limit, limit_source = None, "n/a"
         key, label = "subordinate_lien_spread", "subordinate lien"
     required = _dec(threshold[key])
     spread = apr - apor

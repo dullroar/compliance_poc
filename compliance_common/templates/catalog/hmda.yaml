@@ -1,9 +1,9 @@
-# HMDA, Regulation C (12 CFR part 1003). The 38 LAR item entries follow the pinned item table (compliance_mcp/hmda/pack/lar_items.yaml).
+# HMDA, Regulation C (12 CFR part 1003). Follows specs/regimes/hmda.md. The 38 LAR item entries follow the pinned item table (compliance_mcp/hmda/pack/lar_items.yaml).
 rules:
   - match: HMDA-INSTITUTION
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.2(g)
+    cite: 12 CFR 1003.2(g); 12 CFR 1003.3(a)(1)
     requirement: Regulation C applies only to a financial institution as defined in 1003.2(g).
     action: Record whether the institution meets the financial institution definition.
     who: loan operations
@@ -11,7 +11,7 @@ rules:
   - match: HMDA-DWELLING
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.2(d), (o)
+    cite: 12 CFR 1003.2(d); 12 CFR 1003.2(o); 12 CFR 1003.2(f)
     requirement: A covered loan is a closed-end mortgage loan or open-end line of credit secured by a lien on a dwelling.
     action: Record whether a lien on a dwelling secures the loan.
     who: loan operations
@@ -19,7 +19,7 @@ rules:
   - match: HMDA-COVERAGE
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.3(c)
+    cite: 12 CFR 1003.2(e); 12 CFR 1003.3(c); 12 CFR 1003.3(c)(1); 12 CFR 1003.3(c)(4); 12 CFR 1003.3(c)(5); 12 CFR 1003.3(c)(6); 12 CFR 1003.3(c)(8); 12 CFR 1003.3(c)(9); 12 CFR 1003.3(c)(10); 12 CFR 1003.3(c)(11); 12 CFR 1003.3(c)(13); 12 CFR 1003.3(c)(3)
     requirement: A transaction is covered unless an exclusion in 1003.3(c) applies, so each exclusion must be tested and the purpose settled.
     action: Record each exclusion flag, the farm or business purpose, and the prior-year origination counts.
     who: loan officer
@@ -27,7 +27,7 @@ rules:
   - match: HMDA-EXCL-VOLUME
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.3(c)(11), (12)
+    cite: 12 CFR 1003.3(c)(11); 12 CFR 1003.3(c)(12)
     requirement: A loan is excluded when the institution made fewer than the minimum number of originations in one of the two preceding calendar years.
     action: Record the origination counts for the two preceding calendar years.
     who: loan operations
@@ -35,7 +35,7 @@ rules:
   - match: HMDA-EXCL-AMOUNT
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.3(c)(7)
+    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(7)
     requirement: A transaction with a total dollar amount under the pinned minimum is an excluded transaction.
     action: Record the total dollar amount of the transaction.
     who: loan operations
@@ -43,7 +43,7 @@ rules:
   - match: HMDA-EXCL-AGRICULTURAL
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.3(c)(9)
+    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(9)
     requirement: A loan used primarily for agricultural purposes is excluded from Regulation C.
     action: Record whether the loan is used primarily for agricultural purposes.
     who: loan officer
@@ -51,23 +51,79 @@ rules:
   - match: HMDA-EXCL-BUSINESS
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.3(c)(10)
+    cite: 12 CFR 1003.3(c)(10); 12 CFR 1003.2(p)
     requirement: A loan primarily for business or commercial purposes is excluded, unless it is a home purchase, home improvement or refinancing.
     action: Record the business or commercial purpose and the loan purpose.
     who: loan officer
     refer: Whether the loan is mainly for business purposes is not decided.
-  - match: HMDA-EXCL-*
+  - match: HMDA-EXCL-FIDUCIARY-CAPACITY
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.3(c)
-    requirement: A transaction of the type "{1}" is an excluded transaction under 1003.3(c).
-    action: Record whether this excluded-transaction type applies.
+    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(1)
+    requirement: A loan that the institution originated or purchased in a fiduciary capacity is an excluded transaction.
+    action: Record whether the institution acted in a fiduciary capacity.
     who: loan operations
-    refer: Whether this excluded-transaction type applies is not recorded.
+    refer: Whether the institution acted in a fiduciary capacity is not recorded.
+  - match: HMDA-EXCL-UNIMPROVED-LAND
+    kind: G
+    basis: regulation
+    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(2)
+    requirement: A loan secured by a lien on unimproved land is an excluded transaction.
+    action: Record whether a lien on unimproved land secures the loan.
+    who: loan operations
+    refer: Whether the loan is secured by unimproved land is not recorded.
+  - match: HMDA-EXCL-TEMPORARY-FINANCING
+    kind: G
+    basis: regulation
+    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(3)
+    requirement: Temporary financing is an excluded transaction.
+    action: Record whether the loan is temporary financing.
+    who: loan operations
+    refer: Whether the loan is temporary financing is not recorded.
+  - match: HMDA-EXCL-POOL-INTEREST-PURCHASE
+    kind: G
+    basis: regulation
+    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(4)
+    requirement: The purchase of an interest in a pool of loans is an excluded transaction.
+    action: Record whether the transaction is the purchase of an interest in a pool.
+    who: loan operations
+    refer: Whether the transaction buys an interest in a pool is not recorded.
+  - match: HMDA-EXCL-SERVICING-RIGHTS-PURCHASE
+    kind: G
+    basis: regulation
+    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(5)
+    requirement: The purchase of only the right to service loans is an excluded transaction.
+    action: Record whether the transaction buys only servicing rights.
+    who: loan operations
+    refer: Whether the transaction buys only servicing rights is not recorded.
+  - match: HMDA-EXCL-MERGER-ACQUISITION-PURCHASE
+    kind: G
+    basis: regulation
+    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(6)
+    requirement: A loan purchased as part of a merger or an acquisition is an excluded transaction.
+    action: Record whether the purchase is part of a merger or an acquisition.
+    who: loan operations
+    refer: Whether the purchase is part of a merger or acquisition is not recorded.
+  - match: HMDA-EXCL-PARTIAL-INTEREST-PURCHASE
+    kind: G
+    basis: regulation
+    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(8)
+    requirement: The purchase of a partial interest in a loan is an excluded transaction.
+    action: Record whether the transaction buys a partial interest.
+    who: loan operations
+    refer: Whether the transaction buys a partial interest is not recorded.
+  - match: HMDA-EXCL-NY-SUPPLEMENTAL-CONSOLIDATION
+    kind: G
+    basis: regulation
+    cite: 12 CFR 1003.3(c)(13)
+    requirement: New funds ahead of a New York consolidation agreement are excluded only if both final actions are in the same calendar year.
+    action: Record the consolidation and whether both final actions are in the same calendar year.
+    who: loan operations
+    refer: The New York consolidation facts or the year of its final action are not recorded.
   - match: HMDA-ACTION
     kind: V
     basis: regulation
-    cite: 12 CFR 1003.4(a)(8)
+    cite: 12 CFR 1003.4(a)(8)(i); 12 CFR 1003.4(a)(8)(ii); 12 CFR 1003.4(a)(1)(ii); 12 CFR 1003.4(a)(8)
     requirement: The action taken and its date must be recorded, and the action date may not come before the application date.
     action: Correct the action date or the application date, and record both from the loan file.
     who: loan operations
@@ -75,7 +131,7 @@ rules:
   - match: HMDA-RATE-SPREAD
     kind: V
     basis: regulation
-    cite: 12 CFR 1003.4(a)(12)
+    cite: 12 CFR 1003.4(a)(12)(i); 12 CFR 1003.2(b)(2); 12 CFR 1003.3(d)(1)(iii); 12 CFR 1003.4(a)(12)
     requirement: The reported rate spread must equal the APR minus the APOR for a loan that is subject to Regulation Z.
     action: Record the APR and the APOR, and report the rate spread they give.
     who: loan operations
@@ -83,7 +139,7 @@ rules:
   - match: HMDA-PARTIAL-EXEMPTION
     kind: R
     basis: regulation
-    cite: 12 CFR 1003.3(d)
+    cite: 12 CFR 1003.3(d)(2); 12 CFR 1003.3(d)(3); 12 CFR 1003.3(d)(6); 12 CFR 1003.3(d)(1)(iii); 12 CFR 1003.3(d)
     requirement: An institution may omit optional data only with a valid partial exemption, based on its type, its volume and its CRA rating.
     action: Record the institution type, the origination volume and the CRA rating that support the exemption, or report the optional data.
     who: compliance reviewer
@@ -91,7 +147,7 @@ rules:
   - match: HMDA-LAR-ITEMS
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)
+    cite: 12 CFR 1003.4(a); 12 CFR 1003.4(a)
     requirement: The register must report all 38 items of 1003.4(a) that apply; this roll-up counts the items that fail.
     action: Resolve the failing items listed with this roll-up.
     who: loan operations
@@ -99,7 +155,7 @@ rules:
   - match: HMDA-LAR-01
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(1)
+    cite: 12 CFR 1003.4(a)(1)(i); 12 CFR 1003.4(a)(1)(i)(B); 12 CFR 1003.4(a)(1)(i)(C); 12 CFR part 1003 Appendix C; 12 CFR part 1003 Appendix C; 12 CFR 1003.3(d)(5); 12 CFR 1003.4(a)(1)
     requirement: The register must report universal loan identifier and application date for a covered loan, with an allowed value.
     action: Record universal loan identifier and application date from the file, or correct the value that was reported.
     who: loan operations
@@ -155,7 +211,7 @@ rules:
   - match: HMDA-LAR-08
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(8)
+    cite: 12 CFR 1003.4(a)(8)(i); 12 CFR 1003.4(a)(8)(ii); 12 CFR 1003.4(a)(8)
     requirement: The register must report action taken and date for a covered loan, with an allowed value.
     action: Record action taken and date from the file, or correct the value that was reported.
     who: loan operations
@@ -163,7 +219,7 @@ rules:
   - match: HMDA-LAR-09
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(9)
+    cite: 12 CFR 1003.4(a)(9)(ii); 12 CFR 1003.4(a)(9)(ii)(C); 12 CFR 1003.4(a)(9); 12 CFR 1003.4(e); 12 CFR 1003.4(a)(9)(ii)(A)
     requirement: The register must report property location for a covered loan, with an allowed value.
     action: Record property location from the file, or correct the value that was reported.
     who: loan officer
@@ -171,7 +227,7 @@ rules:
   - match: HMDA-LAR-10
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(10)
+    cite: 12 CFR 1003.4(a)(10)(i); 12 CFR 1003.4(a)(10)(iii); 12 CFR 1003.4(b)(2); 12 CFR part 1003 Appendix B, paragraph 5; 12 CFR part 1003 Appendix B, paragraph 6; 12 CFR part 1003 Appendix B, paragraph 7; 12 CFR part 1003 Appendix B, paragraph 9.i; 12 CFR part 1003 Appendix B, paragraph 9.ii; 12 CFR part 1003 Appendix B, paragraph 9.iii; 12 CFR part 1003 Appendix B, paragraph 10; 12 CFR part 1003 Appendix B, paragraph 11; 12 CFR 1003.4(a)(10)(ii); 12 CFR 1003.4(a)(10)
     requirement: The register must report applicant ethnicity, race, sex, age and income for a covered loan, with an allowed value.
     action: Record applicant ethnicity, race, sex, age and income from the file, or correct the value that was reported.
     who: loan officer
@@ -187,7 +243,7 @@ rules:
   - match: HMDA-LAR-12
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(12)
+    cite: 12 CFR 1003.4(a)(12)(i); 12 CFR 1003.4(a)(12)
     requirement: The register must report rate spread for a covered loan, with an allowed value.
     action: Record rate spread from the file, or correct the value that was reported.
     who: loan operations
@@ -211,7 +267,7 @@ rules:
   - match: HMDA-LAR-15
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(15)
+    cite: 12 CFR 1003.4(a)(15)(i); 12 CFR 1003.4(a)(15)
     requirement: The register must report credit score and scoring model for a covered loan, with an allowed value.
     action: Record credit score and scoring model from the file, or correct the value that was reported.
     who: credit analyst
@@ -224,10 +280,18 @@ rules:
     action: Record denial reasons from the file, or correct the value that was reported.
     who: credit operations
     refer: The register value for denial reasons is missing or not valid.
+  - match: HMDA-LAR-DENIAL-REASON-LIMIT
+    kind: V
+    basis: institution policy
+    cite: "HMDA pack thresholds: max_denial_reasons"
+    requirement: The institution reports no more reasons for denial than the limit of its rule pack.
+    action: Report only the principal reasons, within the limit of the rule pack.
+    who: credit operations
+    refer: More reasons for denial are reported than the limit permits.
   - match: HMDA-LAR-17
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(17)
+    cite: 12 CFR 1003.4(a)(17); 12 CFR 1003.4(a)(17)(i); 12 CFR 1003.4(a)(17)(ii)
     requirement: The register must report total loan costs or total points and fees for a covered loan, with an allowed value.
     action: Record total loan costs or total points and fees from the file, or correct the value that was reported.
     who: closing staff
@@ -307,7 +371,7 @@ rules:
   - match: HMDA-LAR-27
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(27)
+    cite: 12 CFR 1003.4(a)(27); 12 CFR 1003.4(a)(27)(iv)
     requirement: The register must report non-amortizing features for a covered loan, with an allowed value.
     action: Record non-amortizing features from the file, or correct the value that was reported.
     who: loan operations
@@ -331,7 +395,7 @@ rules:
   - match: HMDA-LAR-30
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(30)
+    cite: 12 CFR 1003.4(a)(30)(i); 12 CFR 1003.4(a)(30)(ii); 12 CFR 1003.4(a)(30)
     requirement: The register must report manufactured home land property interest for a covered loan, with an allowed value.
     action: Record manufactured home land property interest from the file, or correct the value that was reported.
     who: loan officer
@@ -355,7 +419,7 @@ rules:
   - match: HMDA-LAR-33
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(33)
+    cite: 12 CFR 1003.4(a)(33)(i); 12 CFR 1003.4(a)(33)(ii); 12 CFR 1003.4(a)(33)
     requirement: The register must report application channel for a covered loan, with an allowed value.
     action: Record application channel from the file, or correct the value that was reported.
     who: loan operations
@@ -371,7 +435,7 @@ rules:
   - match: HMDA-LAR-35
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(35)
+    cite: 12 CFR 1003.4(a)(35)(i); 12 CFR 1003.4(a)(35)
     requirement: The register must report automated underwriting system and result for a covered loan, with an allowed value.
     action: Record automated underwriting system and result from the file, or correct the value that was reported.
     who: credit analyst
@@ -411,6 +475,11 @@ fields:
     route: customer
     label: business use of the loan
     why: Regulation C may not cover a business loan. We need to know if the customer will use this loan mainly for business purposes.
+  - match: business_commercial_purpose.register
+    rule: HMDA-LAR-38
+    route: customer
+    label: business use of the loan
+    why: The register needs to know if the loan is mainly for business. We need the customer's answer.
   - match: loan_purpose
     rule: HMDA-COVERAGE
     route: customer
@@ -421,6 +490,16 @@ fields:
     route: refer
     label: excluded-transaction check
     why: The institution must record whether the transaction type "{1}" applies.
+  - match: exclusions.ny_consolidation_same_year
+    rule: HMDA-EXCL-NY-SUPPLEMENTAL-CONSOLIDATION
+    route: refer
+    label: year of the consolidation
+    why: Loan operations must record whether both final actions are in the same year.
+  - match: lar.co_applicant.none
+    rule: HMDA-LAR-10
+    route: refer
+    label: report of no co-applicant
+    why: Loan operations must report that there is no co-applicant.
   - match: prior_year_originations.*
     rule: HMDA-EXCL-VOLUME
     route: refer
@@ -662,7 +741,7 @@ fields:
     rule: HMDA-LAR-16
     route: refer
     label: denial reasons
-    why: Credit operations must record one to four principal reasons for the denial.
+    why: Credit operations must record the principal reasons for the denial.
   - match: lar_context.*
     rule: HMDA-LAR-*
     route: refer

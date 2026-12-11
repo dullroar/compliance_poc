@@ -148,9 +148,9 @@ class ToolModeAndRegulationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tool_mode"):
             run_agent("ybs", loan([person()]), FakeBackend(NARRATIVE), tool_target=ybs_server, options={"tool_mode": "psychic"})
 
-    def test_the_pinned_regulation_text_is_given_to_the_model_and_its_provenance_recorded(self):
+    def test_the_pinned_regulation_text_is_given_to_the_model_when_asked_and_its_provenance_recorded(self):
         backend = self.Recorder(NARRATIVE)
-        result = run_agent("ybs", loan([person()]), backend, tool_target=ybs_server)
+        result = run_agent("ybs", loan([person()]), backend, tool_target=ybs_server, options={"include_regulations": True})
         system = backend.systems[0]
         self.assertIn("## Regulations As Given", system)
         self.assertIn("Do no outside research", system)
@@ -322,7 +322,7 @@ class FactCheckTests(unittest.TestCase):
         self.assertGreaterEqual(len(result["narrative_guard"]["violations"]), 3)
 
     def test_figures_from_the_record_the_case_and_the_regulation_pass(self):
-        ok = dict(NARRATIVE["narrative"], reasoning=GOOD_TEXT + " Case TEST-2024-001 was reviewed under 12 CFR 614.4165.")
+        ok = dict(NARRATIVE["narrative"], reasoning=GOOD_TEXT + " Case TEST-2024-001 was reviewed under the YBS pilot threshold schedule v0.1, young age limit.")
         result = self.run_with(ok)
         self.assertEqual(result["parsed"]["narrative_source"], "model")
         self.assertEqual(result["narrative_guard"]["violations"], [])
@@ -383,6 +383,16 @@ class AllToolBackedAgentsTests(unittest.TestCase):
             "vmi": ("VMI Collection Deficiency", "Non-Compliant", "vmi_evaluation"),
             "fzd": ("Flood Insurance Not Required", "Not Applicable", "fzd_evaluation"),
             "hvcre": ("Non-HVCRE", "Compliant", "hvcre_evaluation"),
+            "atr": ("Covered", "Potential Issue", "atr_evaluation"),
+            "respa": ("Covered", "Compliant", "respa_evaluation"),
+            "mla": ("Not Covered", "Not Applicable", "mla_evaluation"),
+            "fcra": ("Covered", "Compliant", "fcra_evaluation"),
+            "esign": ("Not Covered", "Not Applicable", "esign_evaluation"),
+            "brr": ("Covered", "Potential Issue", "brr_evaluation"),
+            "elig": ("Covered", "Compliant", "elig_evaluation"),
+            "terr": ("Covered", "Compliant", "terr_evaluation"),
+            "cev": ("Covered", "Compliant", "cev_evaluation"),
+            "llim": ("Covered", "Compliant", "llim_evaluation"),
         }
         self.assertEqual({k for k, a in AGENTS.items() if a.get("tool")} - {"auditor"}, set(expected))     # no tool-backed agent is left untested
         for key, (classification, status, extra) in expected.items():
@@ -401,7 +411,12 @@ class AllToolBackedAgentsTests(unittest.TestCase):
                 self.assertIn(extra, parsed)
                 self.assertTrue(parsed["determination_trace"])
                 self.assertEqual(parsed["agent_metadata"]["decision_id"], result["decision"]["decision_id"])
-                self.assertEqual(result["tool_calls"], [{"name": f"{key}_evaluate", "by": "model"}])
+                # R8: code answers for a regime that does not apply to the sample loan; the model makes each other call.
+                by, source = ("code", "deterministic_not_applicable") if status == "Not Applicable" else ("model", result["narrative_guard"]["source"])
+                self.assertEqual(result["tool_calls"], [{"name": f"{key}_evaluate", "by": by}])
+                self.assertEqual(result["narrative_guard"]["source"], source)
+                if by == "model":
+                    self.assertNotEqual(source, "deterministic_not_applicable")
 
 
 if __name__ == "__main__":

@@ -112,12 +112,194 @@
     "escrow_established_before_consummation": {
       "type": "boolean"
     },
+    "escrow_commitment_to_nonexempt_acquirer": {
+      "type": "boolean",
+      "description": "At consummation the loan is subject to a commitment to be acquired by a person that does not meet the exemption conditions, 12 CFR 1026.35(b)(2)(v)"
+    },
     "appraisal_exemption_documented": {
       "type": "boolean",
-      "description": "A 12 CFR 1026.35(c)(2) exemption is documented"
+      "description": "A 12 CFR 1026.35(c)(2) exemption is documented. It counts only with appraisal_exemption"
+    },
+    "appraisal_exemption": {
+      "enum": [
+        "none",
+        "qualified_mortgage",
+        "small_credit_amount",
+        "mobile_home_boat_trailer",
+        "initial_construction",
+        "bridge_loan_12_months_or_less",
+        "reverse_mortgage",
+        "refinance",
+        "new_manufactured_home_and_land",
+        "manufactured_home_without_land"
+      ],
+      "description": "The named exemption of 12 CFR 1026.35(c)(2)"
+    },
+    "manufactured_home_value_copy_timely": {
+      "type": "boolean",
+      "description": "The consumer got a copy of the invoice, cost estimate or valuation of 12 CFR 1026.35(c)(2)(viii)(B) no later than three business days before consummation"
     },
     "appraisal_requirements_met": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "The appraisal met 12 CFR 1026.35(c)(3)(i). For a new manufactured home with land, the interior visit is not included"
+    },
+    "second_appraisal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "finances_acquisition": {
+          "type": "boolean",
+          "description": "The loan finances the acquisition of the principal dwelling"
+        },
+        "seller_acquisition_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "seller_acquisition_price": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "consumer_agreement_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "consumer_agreement_price": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "prior_sale_undeterminable_after_diligence": {
+          "type": "boolean",
+          "description": "Reasonable diligence could not determine whether a price condition of 1026.35(c)(4)(i) is true"
+        },
+        "exemption": {
+          "enum": [
+            "none",
+            "government_agency",
+            "foreclosure_acquirer",
+            "nonprofit_program",
+            "inheritance_or_court_order",
+            "relocation",
+            "servicemember_orders",
+            "disaster_area",
+            "rural_county"
+          ],
+          "description": "The named exemption of 12 CFR 1026.35(c)(4)(vii)"
+        },
+        "appraisals": {
+          "type": "array",
+          "maxItems": 2,
+          "description": "The written appraisals that the creditor obtained",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date",
+                "description": "Date the creditor obtained the appraisal"
+              },
+              "appraiser": {
+                "type": "string",
+                "description": "Identifier of the certified or licensed appraiser"
+              },
+              "written": {
+                "type": "boolean"
+              },
+              "requirements_met": {
+                "type": "boolean",
+                "description": "The appraisal met 12 CFR 1026.35(c)(3)(i)"
+              },
+              "price_analysis_included": {
+                "type": "boolean",
+                "description": "The analysis of 1026.35(c)(4)(iv), to the extent that the information can be determined"
+              },
+              "consumer_charged": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "application_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the creditor received the application"
+    },
+    "appraisal_disclosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provided": {
+          "type": "boolean"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "Delivery or mailing date of the appraisal statement"
+        },
+        "in_writing": {
+          "type": "boolean"
+        },
+        "business_days": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Business days from the start of the period to the delivery or mailing date"
+        },
+        "higher_priced_determination_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Only when the loan became higher-priced after the application"
+        }
+      }
+    },
+    "appraisal_copy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "appraisal_performed": {
+          "type": "boolean",
+          "description": "A written appraisal was performed"
+        },
+        "not_consummated_determination_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Date the creditor determined that the loan will not be consummated"
+        },
+        "copies": {
+          "type": "array",
+          "description": "One record for each written appraisal",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "provided": {
+                "type": "boolean"
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "business_days_before_consummation": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "consumer_charged": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "consummation_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "review_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of this review; shows whether a due date has passed"
     },
     "evidence": {
       "type": "array",

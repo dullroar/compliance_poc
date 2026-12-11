@@ -104,14 +104,17 @@ class CatalogIntegrityTests(unittest.TestCase):
                         self.assertIn(entry["rule"], matches, "a field entry must name the rule entry it belongs to")
 
     def test_regulation_entries_cite_a_section_pinned_in_a_rule_pack_snapshot(self):
-        pinned = {re.sub(r"-extract$", "", p.stem.replace("12-cfr-", "")).replace("-", ".") for p in
-                  (ROOT / "compliance_mcp").glob("*/pack/sources/12-cfr-*")}
+        pinned = {re.sub(r"^\d+-cfr-|-extract$", "", p.stem).replace("-", ".") for p in
+                  (ROOT / "compliance_mcp").glob("*/pack/sources/*-cfr-*")}
+        pinned |= {p.stem.partition("-usc-")[2] for p in (ROOT / "compliance_mcp").glob("*/pack/sources/*-usc-*")}   # statutes
         self.assertIn("1026.19", pinned)
         self.assertIn("614.4940", pinned)
+        self.assertIn("232.4", pinned)
+        self.assertIn("7001", pinned)
         for domain, rules, _ in self.entries():
             for entry in rules:
                 with self.subTest(domain=domain, rule=entry["match"]):
-                    sections = set(re.findall(r"\b(\d{3,4}\.\d+)", entry["cite"]))
+                    sections = set(re.findall(r"\b(\d{3,4}\.\d+)", entry["cite"])) | set(re.findall(r"U\.S\.C\. (?:§ ?)?(\d+[a-z]?)", entry["cite"]))
                     if entry["basis"] == "regulation":
                         self.assertTrue(sections, "a regulation entry must cite a section")
                         self.assertLessEqual(sections, pinned, "cites a section that has no pinned snapshot")

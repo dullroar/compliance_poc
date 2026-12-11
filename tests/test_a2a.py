@@ -136,7 +136,11 @@ class EveryRegisteredRoleTests(unittest.TestCase):
                 data = {a.name: MessageToDict(a.parts[0].data) for a in task.artifacts}
                 self.assertEqual(data["decision"]["final_classification"], data["agent_result"]["decision"]["final_classification"])
                 self.assertEqual(data["agent_result"]["parsed"]["agent_metadata"]["decision_id"], data["decision"]["decision_id"])
-                self.assertTrue(data["agent_result"]["raw_text"])               # raw model text retained beside the parsed result
+                if key == "hpml":   # HPML does not apply to the sample loan, so code answers and no model writes text
+                    self.assertEqual((data["agent_result"]["raw_text"], data["agent_result"]["parsed"]["narrative_source"]),
+                                     ("", "deterministic_not_applicable"))
+                else:
+                    self.assertTrue(data["agent_result"]["raw_text"])           # raw model text retained beside the parsed result
 
         app = build_app("narrative", URL, ComplianceExecutor("narrative", backend=_PlainBackend("# Report\n\nAll findings explained.")))
         task = asyncio.run(raw_task(app, {"hpml": {"classification": "Not HPML"}}))

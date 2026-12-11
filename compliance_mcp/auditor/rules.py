@@ -5,29 +5,34 @@ extras) and the canonical cases from the loan payload, and applies explicit chec
 regime: it looks for places where regimes disagree about the same fact, share a root cause, or are missing.
 
 Checks (each a rule; a failed check is a cross-regime finding):
-  AUD-AGENTS        expected agents present (a missing agent is never assumed to pass)
-  AUD-RATE-SPREAD   HMDA's reported rate spread vs the spread HPML and HMDA compute from APR - APOR
-  AUD-PRICING       APR / APOR / rate-set evidence equal across the HPML and HMDA cases
-  AUD-AMOUNT        loan amount equal across the HPML, HMDA, TRID-adjacent and flood cases
-  AUD-DATES         application, decision and closing dates consistent across cases
+  AUD-AGENTS        expected agents present (a missing agent is never assumed to pass; a case can only add agents)
+  AUD-RATE-SPREAD   HMDA's reported rate spread vs the spread HPML computed from APR - APOR
+  AUD-PRICING       APR, APOR, APOR table date and APOR product equal across the HPML and HMDA cases
+  AUD-AMOUNT        loan amount equal across the HPML, HMDA, flood and HVCRE cases
+  AUD-DATES         application and closing dates consistent across cases
   AUD-CASE-ID       one loan, one case id
   AUD-DEMOGRAPHICS  VMI says monitoring data was provided/declined-and-noted while HMDA's LAR lacks it
   AUD-OCCUPANCY     principal-residence facts agree across VMI, HPML and HMDA
   AUD-SCOPE         VMI's HMDA-reportable flag agrees with HMDA coverage
   AUD-SHARED-GAP    the same missing fact reported by two or more agents
+  AUD-AUTHORITY     each domain record stays inside its authorities: every regulatory rule has one, each source hash is
+                    one that the pack of the record lists, and the narrative cites no other paragraph
 Per-agent problems that no check links across regimes are reported as isolated findings.
+The regime specification is specs/regimes/auditor.md.
 """
 from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
-from compliance_common.pack import EvaluatorValidationError, Pack, load_pack, validate_instance
+from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.3.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
 DEMOGRAPHIC_ITEMS = ("ethnicity", "race", "sex", "age")
@@ -37,7 +42,7 @@ DATE_KEYS = ("action_taken_date", "consummation_date", "transaction_date", "loan
 
 
 def _pack() -> Pack:
-    return load_pack("auditor", PACK_DIR, ("thresholds",))
+    return load_pack("auditor", PACK_DIR, ("thresholds", "authorities"))
 
 
 def validate_auditor_rule_pack() -> None:
@@ -96,6 +101,57 @@ def _compare(f: _Findings, rule_id: str, label: str, values: dict[str, Any], age
             severity=severity, root_cause=f"{label} is recorded differently in different regimes' inputs", action=action)
 
 
+@lru_cache(maxsize=None)
+def _pack_of(key: str) -> tuple[frozenset[str], dict[str, Any]]:
+    """(the source hashes that the rule pack of a domain record lists, its authority table). Empty for no regime."""
+    if key not in regimes.keys():                      # the key comes from the case; never make a path from other text
+        return frozenset(), {}
+    manifest = load_yaml(REPO_ROOT / "compliance_mcp" / key / "pack" / "manifest.yaml")
+    return frozenset(source["sha256"] for source in manifest["sources"]), authority.table(key)
+
+
+def _authority_conditions(key: str, result: dict[str, Any]) -> list[str]:
+    """The conditions of AUD-AUTHORITY that are true for one domain record. The text has no citation, so that the
+    narrative of the auditor can repeat it."""
+    found: list[str] = []
+    authorities = result.get("authorities") or []
+    held = {a.get("id") for a in authorities}
+    # The assembled result of an agent does not link a rule result to its authority IDs. Code derives the IDs with the
+    # table of the pack and requires one of them in the record. The rules of a subject are in the same list.
+    regulatory = [{"rule_id": str(x["rule_id"])} for x in result.get("rules", []) if x.get("basis") != "institution_policy"]
+    listed, table = _pack_of(key)
+    authority.attach({"rule_results": regulatory}, table)
+    without = sorted({x["rule_id"] for x in regulatory if not held.intersection(x["authority"])})
+    if without:
+        found.append(f"regulatory rule results have no authority in the record ({', '.join(without)})")
+    hashes = result.get("source_hashes") or []              # each different source hash of the authorities, one time
+    if (authorities and not hashes) or any(h not in listed for h in hashes):
+        found.append("an authority names a source hash that the rule pack does not list")
+    summary = result.get("narrative") or {}
+    parts = [summary.get(k) for k in ("reasoning", "examiner_narrative", "status_change_narrative")]
+    parts += summary.get("data_gaps_followups") or []
+    wording = {"rule_results": result.get("rules", []), "missing_facts": result.get("missing_facts", []),
+               "validation_errors": [{"reason": reason} for reason in result.get("validation_reasons", [])]}
+    # The same test that the runner uses: verbatim copies of code wording are not judged.
+    own = narrative._without_code_wording("\n".join(str(p) for p in parts if p), wording)
+    # An authority with no `cite` names no paragraph, so a citation of its paragraph is flagged.
+    if narrative.citation_violations(own, narrative.record_citations([a for a in authorities if a.get("cite")])):
+        found.append("the narrative cites a paragraph that the record lacks")
+    return found
+
+
+def _authority_check(f: _Findings, results: dict[str, Any]) -> None:
+    domains = {key: r for key, r in sorted(results.items()) if key not in ("auditor", "narrative")}
+    if not domains:
+        return
+    bad = {key: found for key, r in domains.items() if (found := _authority_conditions(key, r))}
+    message = ("Records outside their authorities: " + " ".join(f"{key}: {'; '.join(found)}." for key, found in bad.items())
+               if bad else "Each domain record stays inside its authorities.")
+    f.check("AUD-AUTHORITY", not bad, message, agents=list(bad), severity="High",
+            root_cause="A domain record or its narrative relies on text that is not an authority of the record",
+            action="Run the named agent again with the current rule pack and correct its record or narrative.")
+
+
 def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, Any]) -> _Findings:
     f = _Findings()
     hmda_rs = _get(cases, "hmda_case", "reported_rate_spread")
@@ -108,6 +164,8 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
                 action="Recompute the HMDA rate spread as APR minus the APOR for the rate-set date and correct the LAR entry.")
     _compare(f, "AUD-PRICING", "APR", {"hpml_case": _get(cases, "hpml_case", "apr"), "hmda_case": _get(cases, "hmda_case", "apr")}, {"hpml_case": "hpml", "hmda_case": "hmda"}, "High", "Reconcile the APR between the HPML and HMDA inputs.")
     _compare(f, "AUD-PRICING", "APOR", {"hpml_case": _get(cases, "hpml_case", "apor"), "hmda_case": _get(cases, "hmda_case", "apor")}, {"hpml_case": "hpml", "hmda_case": "hmda"}, "High", "Use one APOR lookup (apor_reference) for both regimes.")
+    for item, label in (("table_date", "APOR table date"), ("product", "APOR product")):
+        _compare(f, "AUD-PRICING", label, {"hpml_case": _get(cases, "hpml_case", "apor_reference", item), "hmda_case": _get(cases, "hmda_case", "apor_reference", item)}, {"hpml_case": "hpml", "hmda_case": "hmda"}, "High", "Use one APOR lookup (apor_reference) for both regimes.")
     _compare(f, "AUD-AMOUNT", "Loan amount",
              {"hpml_case": _get(cases, "hpml_case", "principal_obligation"), "hmda_case": _get(cases, "hmda_case", "amount"), "fzd_case": _get(cases, "fzd_case", "loan_balance"), "hvcre_case": _get(cases, "hvcre_case", "credit_facility_amount")},
              {"hpml_case": "hpml", "hmda_case": "hmda", "fzd_case": "fzd", "hvcre_case": "hvcre"}, "Moderate", "Confirm the loan amount at closing and correct the inputs that differ.")
@@ -126,7 +184,7 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
     if vmi_items and lar is not None and results.get("hmda", {}).get("classification") in ("Covered", "Potentially Covered"):
         have = [i for i in DEMOGRAPHIC_ITEMS if (vmi_items.get(i) or {}).get("provided") or (vmi_items.get(i) or {}).get("declined")]
         absent = [i for i in have if not _lar_has(lar, i)]
-        f.check("AUD-DEMOGRAPHICS", not absent,
+        f.check("AUD-DEMOGRAPHICS", not absent if have else None,      # no recorded item: nothing to compare, no result
                 (f"VMI records {', '.join(have)} as provided or declined, but the HMDA LAR is missing {', '.join(absent)}." if absent else "VMI's monitoring data and HMDA's LAR demographics are consistent."),
                 agents=["vmi", "hmda"], severity="High", root_cause="Monitoring information collected under Regulation B did not reach the HMDA loan/application register",
                 action="Transfer the collected ethnicity, race, sex and age (and how each was collected) to the LAR, or correct the VMI record.")
@@ -151,6 +209,7 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
         if len(agents) >= 2:
             f.check("AUD-SHARED-GAP", False, f"The fact '{name}' is missing in {', '.join(sorted(agents))}.", agents=sorted(agents), severity="Moderate",
                     root_cause=f"A single missing fact ('{name}') blocks more than one regime", action=f"Obtain '{name}' once and supply it to every regime.")
+    _authority_check(f, results)
     return f
 
 
@@ -165,7 +224,7 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
     dates = sorted(str(v) for c in cases.values() if isinstance(c, dict) for k, v in c.items() if k in DATE_KEYS and isinstance(v, str))
     base = base_record("auditor", EVALUATOR_VERSION, pack, case, date.fromisoformat(dates[-1] if dates else "1970-01-01"))
     rules, missing = base["rule_results"], base["missing_facts"]
-    expected = case.get("expected_agents") or t["expected_agents"]
+    expected = list(dict.fromkeys([*t["expected_agents"], *case.get("expected_agents", [])]))      # a case can add, never remove
     absent = [k for k in expected if k not in results]
     failed = case.get("failed_agents") or []
     for k in absent:
@@ -211,7 +270,7 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
         classification = "Isolated Findings"
     else:
         classification = "Pass"
-    if absent and classification == "Pass":
-        return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
     result = "Non-Compliant" if worst else ("Potential Issue" if problems or absent else "Compliant")
+    if absent and classification == "Pass":
+        return done("Unable To Determine", "Unable To Determine", result)
     return done(classification, "Determined", result)

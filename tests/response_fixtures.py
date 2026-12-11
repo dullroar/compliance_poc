@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import importlib
 import json
 import re
 import sys
@@ -22,23 +23,14 @@ sys.path.insert(0, str(ROOT))
 
 import yaml  # noqa: E402
 
+from compliance_common import regimes  # noqa: E402
 from compliance_common.pack import EvaluatorValidationError  # noqa: E402
 
-DOMAINS = ("ybs", "hpml", "trid", "hmda", "ecoa", "vmi", "fzd", "hvcre", "auditor")
+DOMAINS = regimes.keys()
 
 
 def _evaluators() -> dict[str, Any]:
-    from compliance_mcp.ecoa import evaluate_ecoa
-    from compliance_mcp.fzd import evaluate_fzd
-    from compliance_mcp.hmda import evaluate_hmda
-    from compliance_mcp.hpml import evaluate_hpml
-    from compliance_mcp.hvcre import evaluate_hvcre
-    from compliance_mcp.trid import evaluate_trid
-    from compliance_mcp.vmi import evaluate_vmi
-    from compliance_mcp.ybs import evaluate_ybs
-    from compliance_mcp.auditor import evaluate_auditor
-    return {"ybs": evaluate_ybs, "hpml": evaluate_hpml, "trid": evaluate_trid, "hmda": evaluate_hmda, "ecoa": evaluate_ecoa,
-            "vmi": evaluate_vmi, "fzd": evaluate_fzd, "hvcre": evaluate_hvcre, "auditor": evaluate_auditor}
+    return {key: getattr(importlib.import_module(f"compliance_mcp.{key}"), f"evaluate_{key}") for key in DOMAINS}
 
 
 def _leaf_paths(value: Any, prefix: tuple = ()) -> list[tuple]:
@@ -80,7 +72,7 @@ def _mutations(base: dict[str, Any]):
 
 
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-VALUE_DOMAINS = ("hpml", "trid", "ecoa", "vmi", "fzd", "hvcre", "auditor", "hmda")
+VALUE_DOMAINS = tuple(key for key in DOMAINS if key != "ybs")
 
 
 def _value_mutations(base: dict[str, Any], hmda: bool):
@@ -104,6 +96,21 @@ def _value_mutations(base: dict[str, Any], hmda: bool):
                 yield f"scale {factor} " + ".".join(map(str, path)), changed
 
 
+def _complete_trid(case: dict[str, Any]) -> dict[str, Any]:
+    """The sample TRID case with the facts that the specification needs and the sample does not record."""
+    changed = copy.deepcopy(case)
+    changed.update(consumer_purpose=True, cd_changes_requiring_new_waiting_period=[])
+    for charge in changed["charges"]:
+        if charge["category"] == "ten_percent_tolerance":
+            charge.update(paid_to_creditor_or_affiliate=False, consumer_permitted_to_shop=True)
+    return changed
+
+
+# The function of each later regime suite that gives its compliant base case.
+NEW_BUILDERS = {"atr": "good_case", "respa": "good_case", "mla": "good_case", "fcra": "good_case", "esign": "case",
+                "brr": "case", "elig": "farmer", "terr": "case", "cev": "case", "llim": "case"}
+
+
 def _base_cases() -> dict[str, list[dict[str, Any]]]:
     import test_auditor_evaluator as auditor
     import test_ecoa_evaluator as ecoa
@@ -118,11 +125,15 @@ def _base_cases() -> dict[str, list[dict[str, Any]]]:
     scenarios = json.loads((ROOT / "tests/fixtures/ybs/scenarios.json").read_text(encoding="utf-8"))
     bases = {
         "ybs": [s["case"] for s in scenarios] + [sample["ybs_case"]],
-        "hpml": [hpml.case(), sample["hpml_case"]], "trid": [trid.case(), sample["trid_case"]],
+        "hpml": [hpml.case(), sample["hpml_case"]], "trid": [trid.case(), _complete_trid(sample["trid_case"])],
         "hmda": [hmda.case(), sample["hmda_case"]], "ecoa": [ecoa.case(), sample["ecoa_case"]],
         "vmi": [vmi.case(), sample["vmi_case"]], "fzd": [fzd.case(), sample["fzd_case"]],
         "hvcre": [hvcre.case(), sample["hvcre_case"]], "auditor": [auditor.good_case()],
     }
+    for key, builder in NEW_BUILDERS.items():
+        module = importlib.import_module(f"test_{key}_evaluator")
+        regime_cases = json.loads((ROOT / f"tests/fixtures/regimes/{key}.json").read_text(encoding="utf-8"))
+        bases[key] = [getattr(module, builder)(), sample[f"{key}_case"], regime_cases["fails"]]
     return bases
 
 
@@ -133,8 +144,10 @@ def records() -> dict[str, list[tuple[str, dict[str, Any]]]]:
         seen: set[str] = set()
         found = []
         for number, base in enumerate(cases):
-            variants = list(_mutations(base))
-            if domain in VALUE_DOMAINS and number < 2:
+            # A later regime has a large case: sweep its compliant case only, and use its sample and failing cases as they are.
+            swept = domain not in NEW_BUILDERS or number == 0
+            variants = list(_mutations(base)) if swept else [("base", base)]
+            if domain in VALUE_DOMAINS and number < 2 and swept:
                 variants += list(_value_mutations(base, domain == "hmda"))
             for label, case in variants:
                 try:
@@ -155,8 +168,7 @@ def failing_findings(decision: dict[str, Any]) -> list[dict[str, Any]]:
 
 # --- ids and fields read from the evaluator source, so a rule no fixture happens to trigger is still covered --------------
 
-_ID = re.compile(r"^(?:YBS|HPML|TRID|HMDA|ECOA|VMI|FZD|HVCRE|AUD)-[A-Z0-9]+(?:-[A-Z0-9]+)*$")
-_PREFIXES = ("YBS-", "HPML-", "TRID-", "HMDA-", "ECOA-", "VMI-", "FZD-", "HVCRE-", "AUD-")
+_ID = re.compile(rf"^(?:{'|'.join(map(re.escape, regimes.prefixes()))})-[A-Z0-9]+(?:-[A-Z0-9]+)*$")
 
 
 def _sources() -> list[Path]:

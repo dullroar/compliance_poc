@@ -2,8 +2,12 @@
 
   python -m builders.build check [--domain D ...]      fetch sources, report what changed (writes nothing)
   python -m builders.build lock  [--domain D ...]      record current source hashes as reviewed/accepted
-  python -m builders.build run   [--domain D ...] [--apply] [--provider P] [--model M]
+  python -m builders.build run   [--domain D ...] [--apply] [--provider P] [--model M] [--reservation-id R]
+  python -m builders.build body  --domain D --file F   build prompts/D.md from a prompt body in a file (no model call)
+  python -m builders.build verify-prompts [--domain D ...]   check the committed prompts against their regime specifications
+  python -m builders.build prompts [--domain D ...]    apply the standard blocks to the prompts again
 
+`run` with the Anthropic API needs a reservation (builders/spending.py). A local Ollama model needs none.
 `run` rebuilds ONLY domains whose sources changed (or are new). Without --apply it stages the
 builders' proposed files under builds/<domain>/<run_id>/ for review. With --apply it also writes
 snapshots, syncs the pack manifest's sources, writes the files, bumps only the versions of
@@ -29,16 +33,19 @@ from typing import Any, Callable
 import yaml
 
 from agent_prompts import load_agent
+from agents.backends import Backend, default_provider, model_name
 from agents.runner import extract_json
 from compliance_common.obs import get_logger
 from compliance_common.versioning import (
     bump, evaluator_version, pack_version, prompt_version, set_evaluator_version, set_pack_version, set_prompt_version,
 )
 
+from .contract import body_violations, extras_keys, regime_spec, rule_ids, spec_text, verify_prompts
 from .prompts import inject_tool_blocks
 from .sourcing import (
     BUILDERS_DIR, DomainStatus, Fetcher, LiveFetcher, ManualSource, check, load_lock, load_registry, lock_entry, normalize, save_lock,
 )
+from .spending import ReservedAnthropicBackend, SpendingRefused
 
 REPO = Path(__file__).resolve().parent.parent
 MAX_SNAPSHOT_CHARS = 30000
@@ -54,8 +61,8 @@ def allowed_mcp_path(domain: str, rel: str) -> bool:
     if ".." in parts or Path(rel).is_absolute():
         return False
     posix = Path(rel).as_posix()
-    if posix.startswith(f"compliance_mcp/{domain}/pack/sources/"):
-        return False
+    if posix.startswith(f"compliance_mcp/{domain}/pack/sources/") or posix == f"compliance_mcp/{domain}/pack/authorities.yaml":
+        return False                      # the harness owns the snapshots; the regime specification owns the authorities
     return bool(
         re.fullmatch(rf"compliance_mcp/{re.escape(domain)}/.+", posix)
         or posix == f"tests/test_{domain}_evaluator.py"
@@ -75,7 +82,51 @@ def assemble_prompt(header_fields: dict[str, str], body: str) -> str:
     header = (f"Agent: {header_fields['key']} | Name: {header_fields['name']} | Agent Version: {header_fields['version']} | "
               f"Track: {header_fields['track']} | Tool: {header_fields['tool']} | Output: json")
     text = header + "\n\n" + body.strip() + "\n\n" + narrative_contract()
-    return inject_tool_blocks(text, header_fields["tool"], header_fields["case_key"] if "case_key" in header_fields else f"{header_fields['key']}_case")
+    case_key = None if header_fields["key"] == "auditor" else header_fields.get("case_key", f"{header_fields['key']}_case")
+    return inject_tool_blocks(text, header_fields["tool"], case_key)
+
+
+def compose_prompt(repo: Path, domain: str, entry: dict, body: str) -> str:
+    """The prompt of a domain from its body: the header, the standard blocks and the version. A model build and `body` use it.
+
+    The version is that of the prompt that exists, with a patch bump when the text changes. A new prompt has 0.1.0."""
+    key = entry.get("agent_key", domain)
+    path = repo / "prompts" / f"{key}.md"
+    old = _read(path)
+    existing = load_agent(path) if old else {}
+    header = {"key": key, "name": entry.get("agent_name") or existing.get("name"),
+              "version": existing.get("version", "0.1.0"), "track": entry.get("agent_track") or existing.get("compliance_track"),
+              "tool": f"{domain}_evaluate"}
+    if not header["name"] or not header["track"]:
+        raise ValueError(f"{domain}: no agent name and track; add them to builders/sources.yaml")
+    text = assemble_prompt(header, body)
+    if old and text != old:
+        text = assemble_prompt({**header, "version": bump(header["version"], "patch")}, body)
+    return text
+
+
+class BodyRefused(ValueError):
+    def __init__(self, violations: list[str]) -> None:
+        super().__init__("; ".join(violations))
+        self.violations = violations
+
+
+def build_body(domain: str, body_file: Path, repo: Path = REPO, registry: dict | None = None) -> Path:
+    """Put a prompt body from a file through the steps of a model build, with no model call, and write the prompt."""
+    entry = (registry or load_registry())["domains"].get(domain, {})
+    if not entry and not (repo / "prompts" / f"{domain}.md").is_file():
+        raise ValueError(f"{domain}: no entry in builders/sources.yaml and no prompt")
+    body = body_file.read_text(encoding="utf-8")
+    violations = body_violations(body, domain, repo)
+    if not spec_text(repo, domain):
+        violations.insert(0, f"specs/regimes/{domain}.md does not exist")
+    if violations:
+        raise BodyRefused(violations)
+    path = repo / "prompts" / f"{entry.get('agent_key', domain)}.md"
+    text = compose_prompt(repo, domain, entry, body)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
 
 
 def run_unittests(domain: str, repo: Path) -> tuple[bool, str]:
@@ -95,6 +146,7 @@ class DomainReport:
     versions: dict[str, str] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
     needs_human_review: list[str] = field(default_factory=list)
+    proposed_issues: list[str] = field(default_factory=list)    # entries for specs/regimes/issues/<domain>.md; a person applies them
     test_output: str = ""
     stage_dir: str = ""
 
@@ -132,6 +184,7 @@ def _context(repo: Path, domain: str, entry: dict, registry: dict, status: Domai
                 examples[p.relative_to(repo).as_posix()] = _read(p)
     common = registry.get("common", {})
     return {"domain": domain, "agent_key": entry["agent_key"], "authority": entry["authority"], "registry_entry": entry,
+            "regime_spec": regime_spec(repo, domain), "regime_spec_text": spec_text(repo, domain),
             "spec_sites": {"mcp": entry.get("spec_sites", {}).get("mcp", []), "agent": entry.get("spec_sites", {}).get("agent", []), "common": common},
             "snapshots": snapshots, "diffs": diffs, "existing_files": existing, "reference_examples": examples}
 
@@ -197,11 +250,12 @@ def build_domain(domain: str, status: DomainStatus, registry: dict, lock: dict, 
             report.rejected_paths.append(rel)
     report.notes += [str(n) for n in mcp.get("notes", [])]
     report.needs_human_review += [str(n) for n in mcp.get("needs_human_review", [])]
+    report.proposed_issues = [str(n) for n in mcp.get("proposed_issues", [])]
 
     # Agent prompt: needs the post-change schemas/rules, so stage the MCP files first.
     prompt_rel = f"prompts/{entry['agent_key']}.md"
     existing_prompt = _read(repo / prompt_rel)
-    existing_header = load_agent(repo / prompt_rel) if existing_prompt else None
+    existing_version = load_agent(repo / prompt_rel)["version"] if existing_prompt else None
     overlay = lambda rel: files.get(rel) if rel in files else _read(repo / rel)  # noqa: E731
     pack_dir = f"compliance_mcp/{domain}/pack"
     agent_payload = {
@@ -209,8 +263,8 @@ def build_domain(domain: str, status: DomainStatus, registry: dict, lock: dict, 
         "registry_entry": entry, "spec_sites": context["spec_sites"],
         "decision_schema": overlay(f"{pack_dir}/decision-record.schema.json"), "input_contract": overlay(f"{pack_dir}/input.schema.json"),
         "rules_source": overlay(f"compliance_mcp/{domain}/rules.py"), "adapter_source": overlay(f"compliance_mcp/{domain}/adapter.py"),
-        "existing_prompt": existing_prompt, "long_form_spec": _read(repo / "specs" / f"{entry['agent_key']}.md")[:12000],
-        "snapshots": context["snapshots"],
+        "existing_prompt": existing_prompt, "regime_spec": context["regime_spec"],
+        "rule_ids": rule_ids(repo, domain), "extras_keys": extras_keys(domain),
     }
     agent_out = _ask(backend, "agent_builder.md", agent_payload)
     body = agent_out.get("prompt_body")
@@ -218,10 +272,12 @@ def build_domain(domain: str, status: DomainStatus, registry: dict, lock: dict, 
         raise ValueError("agent_builder returned no prompt_body")
     report.notes += [str(n) for n in agent_out.get("notes", [])]
     report.needs_human_review += [str(n) for n in agent_out.get("needs_human_review", [])]
-    header = {"key": entry["agent_key"], "name": entry.get("agent_name") or (existing_header or {}).get("name", entry["agent_key"]),
-              "version": (existing_header or {}).get("version", "0.1.0"), "track": entry.get("agent_track") or (existing_header or {}).get("compliance_track", ""),
-              "tool": f"{domain}_evaluate"}
-    new_prompt = assemble_prompt(header, body)
+    violations = body_violations(body, domain, repo)
+    if violations:
+        report.state = "failed"
+        report.notes += [f"prompt body refused: {v}" for v in violations]
+        return report
+    new_prompt = compose_prompt(repo, domain, entry, body)
     stage_files = dict(files)
     stage_files[prompt_rel] = new_prompt
     for rel, content in stage_files.items():
@@ -229,6 +285,8 @@ def build_domain(domain: str, status: DomainStatus, registry: dict, lock: dict, 
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
     (stage / "report.json").parent.mkdir(parents=True, exist_ok=True)
+    if report.proposed_issues:
+        (stage / "proposed_issues.md").write_text("\n\n".join(report.proposed_issues) + "\n", encoding="utf-8")
     report.state = "staged"
     if not apply:
         (stage / "report.json").write_text(json.dumps(report.__dict__, indent=2), encoding="utf-8")
@@ -269,8 +327,8 @@ def build_domain(domain: str, status: DomainStatus, registry: dict, lock: dict, 
         if old_pack_version and pack_version(manifest_path) == old_pack_version:
             set_pack_version(manifest_path, bump(old_pack_version, "patch"))
         prompt_path = repo / prompt_rel
-        if existing_header and prompt_version(prompt_path) == existing_header["version"] and _read(prompt_path) != existing_prompt:
-            set_prompt_version(prompt_path, bump(existing_header["version"], "patch"))
+        if existing_version and prompt_version(prompt_path) == existing_version and _read(prompt_path) != existing_prompt:
+            set_prompt_version(prompt_path, bump(existing_version, "patch"))
         report.versions = {"pack": pack_version(manifest_path) if manifest_path.exists() else "",
                            "evaluator": evaluator_version(rules_path) if rules_path.exists() else "",
                            "agent": prompt_version(prompt_path)}
@@ -335,22 +393,59 @@ def _print_status(statuses: list[DomainStatus]) -> None:
             print(f"    {s.state:<9} {s.source_id}  {s.detail}")
 
 
+def run_backend(provider: str | None, model: str | None, reservation_id: str | None) -> Any:
+    """The model of a build. Local Ollama needs no reservation; the Anthropic API needs one; no other provider is covered."""
+    provider = (provider or default_provider()).lower()
+    if provider == "ollama":
+        return Backend(provider, model)
+    if provider == "anthropic":
+        return ReservedAnthropicBackend(reservation_id, model_name(provider, model))
+    raise SpendingRefused(f"the build has no spending guard for the provider {provider!r}; use ollama or anthropic")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Source-driven builder for MCP evaluators and agent prompts")
     sub = parser.add_subparsers(dest="mode", required=True)
-    for name in ("check", "lock", "run", "prompts"):
+    for name in ("check", "lock", "run", "prompts", "verify-prompts"):
         p = sub.add_parser(name)
         p.add_argument("--domain", nargs="+")
     run_p = sub.choices["run"]
     run_p.add_argument("--apply", action="store_true")
     run_p.add_argument("--provider", choices=["anthropic", "ollama"])
     run_p.add_argument("--model")
+    run_p.add_argument("--reservation-id", help="an outstanding reservation of scripts/anthropic_cost_estimator.py")
+    body_p = sub.add_parser("body")
+    body_p.add_argument("--domain", required=True)
+    body_p.add_argument("--file", required=True, type=Path)
     args = parser.parse_args(argv)
 
+    if args.mode == "body":
+        try:
+            path = build_body(args.domain, args.file, REPO)
+        except BodyRefused as exc:
+            print("\n".join(f"FAIL {args.domain}: {v}" for v in exc.violations))
+            return 1
+        except (OSError, ValueError) as exc:
+            print(f"FAIL {args.domain}: {exc}")
+            return 1
+        print(f"ok   {args.domain}: prompts/{path.name} version {prompt_version(path)}")
+        return 0
+    if args.mode == "verify-prompts":
+        found = verify_prompts(args.domain, REPO)
+        for key, violations in found.items():
+            print("\n".join(f"FAIL {key}: {v}" for v in violations) or f"ok   {key}")
+        return 1 if any(found.values()) else 0
     if args.mode == "prompts":
         changed = rebuild_prompts(args.domain)
         print("\n".join(f"{k}: prompt updated ({v})" for k, v in changed.items()) or "prompts already up to date")
         return 0
+    backend = None
+    if args.mode == "run":              # before any fetch: a refused run does nothing
+        try:
+            backend = run_backend(args.provider, args.model, args.reservation_id)
+        except (SpendingRefused, ValueError) as exc:
+            print(f"REFUSED: {exc}", file=sys.stderr)
+            return 1
     registry, lock, fetcher = load_registry(), load_lock(), LiveFetcher()
     if args.mode == "check":
         statuses = check(registry, lock, fetcher, args.domain)
@@ -368,12 +463,24 @@ def main(argv: list[str] | None = None) -> int:
         save_lock(lock)
         print("lock updated: accepts the current upstream text as reviewed")
         return 0
-    from agents.backends import Backend
-    reports = run_builds(args.domain, Backend(args.provider, args.model), fetcher, args.apply, registry, lock)
+    try:
+        reports = run_builds(args.domain, backend, fetcher, args.apply, registry, lock)
+    except SpendingRefused as exc:
+        print(f"REFUSED: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        if getattr(backend, "calls", 0):
+            print(f"{backend.calls} provider request(s). The reservation stays held until you settle it from usage or billing data "
+                  "(scripts/anthropic_cost_estimator.py settle).")
     for r in reports:
         print(f"{r.domain}: {r.state}" + (f" -> {r.stage_dir}" if r.stage_dir else ""))
         for n in r.needs_human_review:
             print(f"    REVIEW: {n}")
+        for n in r.proposed_issues:
+            print(f"    PROPOSED ISSUE for specs/regimes/issues/{r.domain}.md: {n}")
+        if r.state == "failed":
+            for n in r.notes:
+                print(f"    NOTE: {n}")
     return 0 if all(r.state in ("skipped", "staged", "applied") for r in reports) else 1
 
 

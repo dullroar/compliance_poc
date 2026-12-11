@@ -1,0 +1,662 @@
+---
+gist: "Read me when: you change the RESPA evaluator, its tests, its response templates or its prompt."
+regime: respa
+prefix: RESPA
+title: Real Estate Settlement Procedures Act (Regulation X), origination
+revision: 4
+---
+
+# Real Estate Settlement Procedures Act (Regulation X), origination - regime specification
+
+## Scope
+
+The evaluator reviews one loan file at origination. It decides:
+
+- whether the loan is a federally related mortgage loan that Regulation X covers;
+- whether the recorded fees and referral arrangements stay in the limits of section 8;
+- whether an affiliated business arrangement meets the conditions of its exemption;
+- whether the escrow account that is set up at settlement stays in the limits and has an initial statement;
+- whether the applicant got the list of homeownership counseling organizations in time and in the required form.
+
+The facts come from the case. The evaluator does not read documents and does not calculate an escrow account analysis. It compares the amounts that the file records. A fact that is not recorded is never compliance.
+
+The pinned sources are 12 CFR 1024.2, 1024.5, 1024.14, 1024.15, 1024.17 and 1024.20 in `compliance_mcp/respa/pack/sources/`.
+
+The numbers (5 years, 45 calendar days, three business days, 30 days, one-sixth, one-twelfth, two years, $1,000,000) are in the quoted regulation text or in the pinned definition that the rule quotes. This specification has no institution policy value.
+
+The partial exemption of 12 CFR 1024.5(d) removes sections 1024.6, 1024.7, 1024.8, 1024.10 and 1024.33(a) for some loans. It does not remove a duty of this specification.
+
+The loan origination specification has this regime under AR-20 (reserved). It is not a source.
+
+### How the requirements work together
+
+- The coverage rules are RESPA-COVERAGE-SECURITY, RESPA-COVERAGE-LENDER, RESPA-COVERAGE-STATE and the four RESPA-EXEMPT rules. In each of them, `applies` means that the rule does not remove the loan from the regime. `does_not_apply` means that the loan is outside the regime.
+- When one coverage rule is `does_not_apply`, the evaluator gives the coverage rules only.
+- When a coverage rule is `unable_to_determine` and no coverage rule is `does_not_apply`, the evaluator gives all other rules that the facts reach.
+- The affiliated business arrangement rules are `does_not_apply` when the file records that there is no referral to an affiliated provider.
+- The escrow rules are `does_not_apply` when the file records that no escrow account is established as a condition of the loan or at settlement.
+- When the file does not record whether an arrangement or an account exists, the rules that depend on it are `unable_to_determine`.
+
+## Out of scope
+
+- Mortgage servicing (12 CFR part 1024 subpart C).
+- Each escrow duty after the loan closes. The one exception is the initial escrow account statement of an account that is a condition of the loan, which the text permits within 45 calendar days of settlement.
+- The special information booklet, the good faith estimate and the settlement statement. The pack does not pin their sections.
+- The calculation of an escrow account analysis.
+- Funds pricing, loan servicing and the general ledger.
+- Duties of the pinned sections that the evaluator does not decide. The issue file `specs/regimes/issues/respa.md` lists them.
+
+## Requirements
+
+### RESPA-COVERAGE-SECURITY
+
+Does a lien on residential real property with a home secure the loan? The rule reads the lien, the kind of property and the structure that is on the property or that the loan proceeds will construct or place.
+
+- `applies`: a first or subordinate lien on residential real property secures the loan, and a structure for one to four families or a manufactured home is on the property or will be there after settlement with the loan proceeds. An installment sales contract, land contract or contract for deed on such property also `applies` when a maker of mortgage loans of the definition funds it in whole or in part.
+- `does_not_apply`: the file records that no such lien secures the loan, and that it is no such contract or that no maker of mortgage loans funds the contract, or that no such structure and no manufactured home is or will be on the property.
+- `unable_to_determine`: one of these facts is not recorded and no recorded fact removes the loan.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(i)"
+    quote: "That is secured by a first or subordinate lien on residential real property, including a refinancing of any secured loan on residential real property, upon which there is either:"
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(i)(A)"
+    quote: "Located or, following settlement, will be constructed using proceeds of the loan, a structure or structures designed principally for occupancy of from one to four families"
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(i)(B)"
+    quote: "Located or, following settlement, will be placed using proceeds of the loan, a manufactured home; and"
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(2)"
+    quote: "Any installment sales contract, land contract, or contract for deed on otherwise qualifying residential property is a federally related mortgage loan if the contract is funded in whole or in part by proceeds of a loan made by any maker of mortgage loans"
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### RESPA-COVERAGE-LENDER
+
+Is the loan made, backed, sold or originated in one of the ways that the definition names? The rule reads whether a federal agency regulates the lender or insures its deposits, whether a federal agency or program assists the loan, whether the lender intends to sell it to a named agency, the yearly residential real estate loans of the lender, whether a dealer or a mortgage broker originates it, and whether it is a reverse mortgage.
+
+- `applies`: the file records one of these facts as true.
+- `does_not_apply`: the file records each of these facts as false.
+- `unable_to_determine`: no fact is recorded as true, and one or more is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(A)"
+    quote: "Is made in whole or in part by any lender that is either regulated by or whose deposits or accounts are insured by any agency of the Federal Government;"
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(B)"
+    quote: "Is made in whole or in part, or is insured, guaranteed, supplemented, or assisted in any way:"
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(C)"
+    quote: "Is intended to be sold by the originating lender to the Federal National Mortgage Association, the Government National Mortgage Association, the Federal Home Loan Mortgage Corporation"
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(D)"
+    quote: "that makes or invests in residential real estate loans aggregating more than $1,000,000 per year."
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(E)"
+    quote: "Is originated either by a dealer or, if the obligation is to be assigned to any maker of mortgage loans specified in paragraphs (1)(ii)(A) through (D) of this definition, by a mortgage broker; or"
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(F)"
+    quote: "Is the subject of a home equity conversion mortgage, also frequently called a “reverse mortgage,” issued by any maker of mortgage loans specified in paragraphs (1)(ii)(A) through (D) of this definition."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### RESPA-COVERAGE-STATE
+
+Is the property in a State? The rule reads the location of the property that secures the loan. A territory or possession and the District of Columbia are States for this regime.
+
+- `applies`: the property is in a State.
+- `does_not_apply`: the property is not in a State.
+- `unable_to_determine`: the location is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(3)"
+    quote: "If the residential real property securing a mortgage loan is not located in a State, the loan is not a federally related mortgage loan."
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (State)"
+    quote: "any state of the United States, the District of Columbia, the Commonwealth of Puerto Rico, and any territory or possession of the United States."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### RESPA-EXEMPT-BUSINESS-PURPOSE
+
+Is the credit primarily for a business, commercial or agricultural purpose? The rule reads the primary purpose of the credit. A lien on a farm home does not change an agricultural primary purpose. The lender finds the primary purpose from the use of the largest part of the proceeds and records it. The evaluator does not derive it from the collateral.
+
+- `applies`: the primary purpose is not business, commercial or agricultural.
+- `does_not_apply`: the primary purpose is business, commercial or agricultural.
+- `unable_to_determine`: the primary purpose is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(b)(2)"
+    quote: "An extension of credit primarily for a business, commercial, or agricultural purpose, as defined by 12 CFR 1026.3(a)(1) of Regulation Z."
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(a)"
+    quote: "RESPA and this part apply to federally related mortgage loans, except as provided in paragraphs (b) and (d) of this section."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### RESPA-EXEMPT-TEMPORARY-FINANCING
+
+Is the loan temporary financing? The rule reads whether the loan is temporary or a bridge loan, whether it can become permanent financing of the same lender, whether it finances the transfer of title to the first user, whether the lender gave a commitment for permanent financing, the term, and whether the borrower is a bona fide builder.
+
+- `applies`: the loan is not temporary financing and not a bridge loan. A construction loan also `applies` when it can become permanent financing of the same lender, finances the transfer of title to the first user, has a commitment for permanent financing, or has a term of two years or more and the borrower is not a bona fide builder.
+- `does_not_apply`: the loan is a bridge or swing loan, or it is temporary financing and the file records that none of the conditions in `applies` exists. It is also `does_not_apply` when the file records that a temporary loan does not finance construction of 1- to 4-family residential property and that the lender gave no commitment for permanent financing.
+- `unable_to_determine`: the file does not record whether the loan is temporary, or it is temporary, no condition is recorded as true, and one condition or more is not recorded.
+
+The conditions on conversion, transfer of title and term are for construction loans. A temporary loan that the file does not record as another kind of loan gets them. This is the more restrictive reading.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(b)(3)"
+    quote: "The exemption for temporary financing does not apply to a loan made to finance construction of 1- to 4-family residential property if the loan is used as, or may be converted to, permanent financing by the same lender or is used to finance transfer of title to the first user."
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(b)(3)"
+    quote: "If a lender issues a commitment for permanent financing, with or without conditions, the loan is covered by this part."
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(b)(3)"
+    quote: "other than a loan to a bona fide builder (a person who regularly constructs 1- to 4-family residential structures for sale or lease), is subject to this part if its term is for two years or more."
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(b)(3)"
+    quote: "in which a lender takes a security interest in otherwise covered 1- to 4-family residential property is not covered by RESPA and this part."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### RESPA-EXEMPT-VACANT-LAND
+
+Is the loan secured by vacant or unimproved property with no home to follow? The rule reads whether the property is vacant, whether the loan proceeds will construct or place a structure or a manufactured home on it, the planned time, and whether the lien is on that property.
+
+- `applies`: the property is not vacant, or the loan proceeds will construct or place a structure or a manufactured home on it within two years of settlement. It also `applies` when the loan is for such a structure or home and the lien is on that property, with any planned time.
+- `does_not_apply`: the property is vacant and the file records that the loan proceeds will construct or place no structure and no manufactured home on it. It is also `does_not_apply` when the home comes more than two years after settlement and the file records no lien on that property.
+- `unable_to_determine`: the facts that decide this are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(b)(4)"
+    quote: "Any loan secured by vacant or unimproved property, unless within two years from the date of the settlement of the loan, a structure or a manufactured home will be constructed or placed on the real property using the loan proceeds."
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(b)(4)"
+    quote: "If a loan for a structure or manufactured home to be placed on vacant or unimproved property will be secured by a lien on that property, the transaction is covered by this part."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### RESPA-EXEMPT-TRANSACTION
+
+Is the transaction one that does not make a new covered loan? The rule reads the kind of transaction: a new loan, an assumption, a conversion or a secondary market transfer.
+
+- `applies`: the transaction is a new loan or a refinancing, or an assumption for which the lender's permission is required and obtained, or a table-funded broker transaction.
+- `does_not_apply`: the transaction is an assumption that the lender has no right to approve, a conversion to terms of the original instrument with no new note, or a bona fide secondary market transfer.
+- `unable_to_determine`: the kind of transaction is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(b)(5)"
+    quote: "Any assumption in which the lender does not have the right expressly to approve a subsequent person as the borrower on an existing federally related mortgage loan."
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(b)(6)"
+    quote: "Any conversion of a federally related mortgage loan to different terms that are consistent with provisions of the original mortgage instrument, as long as a new note is not required"
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(b)(7)"
+    quote: "A bona fide transfer of a loan obligation in the secondary market is not covered by RESPA and this part"
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(b)(7)"
+    quote: "Mortgage broker transactions that are table-funded are not secondary market transactions."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### RESPA-REFERRAL-FEE
+
+Did a person give or accept a thing of value for a referral of settlement service business? The rule reads the referral arrangements and payments that the file records. A payment that section 1024.14(g)(1) permits does not break the rule. An employer's payment to its own employees is one of them.
+
+- `satisfied`: the file records that no thing of value was given or accepted for a referral, or each recorded payment is of a permitted kind.
+- `not_satisfied`: the file records a thing of value for a referral that is not of a permitted kind.
+- `review_required`: the file records repeated receipt of a thing of value that is connected with the volume or value of referred business, or a payment of a permitted kind with a price that the file records as not reasonably related to the market value.
+- `unable_to_determine`: the referral payments are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(b)"
+    quote: "No person shall give and no person shall accept any fee, kickback or other thing of value pursuant to any agreement or understanding, oral or otherwise, that business incident to or part of a settlement service involving a federally related mortgage loan shall be referred to any person."
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(e)"
+    quote: "When a thing of value is received repeatedly and is connected in any way with the volume or value of the business referred, the receipt of the thing of value is evidence that it is made pursuant to an agreement or understanding for the referral of business."
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(g)(2)"
+    quote: "If the payment of a thing of value bears no reasonable relationship to the market value of the goods or services provided, then the excess is not for services or goods actually performed or provided."
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
+```
+
+### RESPA-UNEARNED-FEE
+
+Is each settlement charge, and each split of a charge, for a service that was performed? The rule reads each charge and each split that the file records, the service for it and whether another charge pays for the same service. A person who can refer business and gets a payment for an added service must perform a service that is actual, necessary and distinct.
+
+- `satisfied`: each recorded charge and split has a performed service and no charge is a duplicate.
+- `not_satisfied`: a charge or split has no or nominal service, is a duplicate, or pays for an added service that is not actual, necessary and distinct.
+- `unable_to_determine`: the charges are not recorded, or the service of one charge or split, or whether it is a duplicate, is not recorded. An empty list of charges records that there is no charge.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(c)"
+    quote: "No person shall give and no person shall accept any portion, split, or percentage of any charge made or received for the rendering of a settlement service in connection with a transaction involving a federally related mortgage loan other than for services actually performed."
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(c)"
+    quote: "A charge by a person for which no or nominal services are performed or for which duplicative fees are charged is an unearned fee and violates this section."
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(g)(3)"
+    quote: "such payment must be for services that are actual, necessary and distinct from the primary services provided by such person."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### RESPA-AFBA-DISCLOSURE
+
+Did the person who referred business to an affiliated provider give a written disclosure on a separate paper? The rule reads the referral, the disclosure, its format and whether it was a separate paper. A claim of a bona fide error is a matter for a reviewer.
+
+- `does_not_apply`: there is no referral to an affiliated provider.
+- `satisfied`: a written disclosure in the format of the Affiliated Business Arrangement Disclosure Statement was given on a separate paper.
+- `not_satisfied`: no disclosure was given, or it was not written, not in the format or not separate, and the file claims no bona fide error.
+- `review_required`: one of these failures exists and the file claims an unintentional bona fide error with procedures to comply.
+- `unable_to_determine`: the facts of the disclosure are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(1)"
+    quote: "The person making each referral has provided to each person whose business is referred a written disclosure, in the format of the Affiliated Business Arrangement Disclosure Statement set forth in appendix D of this part"
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(1)"
+    quote: "The disclosures must be provided on a separate piece of paper no later than the time of each referral"
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(1)(iii)"
+    quote: "Failure to comply with the disclosure requirements of this section may be overcome if the person making a referral can prove by a preponderance of the evidence that procedures reasonably adopted to result in compliance with these conditions have been maintained"
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
+```
+
+### RESPA-AFBA-DISCLOSURE-CONTENT
+
+Does the disclosure state the relationship and the charge? The rule reads whether the disclosure explains the nature of the relationship, with the ownership and financial interest, and gives an estimated charge or range of charges of the provider.
+
+- `does_not_apply`: there is no referral to an affiliated provider.
+- `satisfied`: both items are recorded as present.
+- `not_satisfied`: one item is recorded as absent, or no disclosure was given.
+- `unable_to_determine`: no item is recorded as absent, and one item or more is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(1)"
+    quote: "of the nature of the relationship (explaining the ownership and financial interest) between the provider of settlement services (or business incident thereto) and the person making the referral and of an estimated charge or range of charges generally made by such provider"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-AFBA-DISCLOSURE-TIMING
+
+Was the disclosure given in time? The rule reads the disclosure date, the referral date, who made the referral, whether the lender requires the provider, the application date, and the date of a good faith estimate or of a statement under section 1024.7(d).
+
+The last time is the time of the referral. When the lender requires the provider, it is the time of the loan application. When a lender refers the borrower, the date of the good faith estimate or of the statement can also meet the rule. When an attorney requires the client to use a title insurance agent, it is the time of the engagement. A loan with no good faith estimate and no such statement gets no later date. The date of a loan estimate gives no later date, because the quoted text does not name the loan estimate.
+
+- `does_not_apply`: there is no referral to an affiliated provider.
+- `satisfied`: the disclosure date is on or before the last time.
+- `not_satisfied`: the disclosure date is after the last time, or no disclosure was given.
+- `unable_to_determine`: the disclosure date or the date that sets the last time is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(1)"
+    quote: "no later than the time of each referral or, if the lender requires use of a particular provider, the time of loan application"
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(1)(i)"
+    quote: "may be satisfied at the time that the good faith estimate or a statement under § 1024.7(d) is provided; and"
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(1)(ii)"
+    quote: "the attorney or law firm shall provide the disclosures no later than the time the attorney or law firm is engaged by the client."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-AFBA-REQUIRED-USE
+
+Did the person who referred require the use of the affiliated provider? The rule reads whether the use was required, who required it and the kind of provider. A lender can require the borrower or seller to pay for an attorney, a credit reporting agency or a real estate appraiser that the lender chose to represent the lender's interest. An attorney can arrange a title insurance policy for a client as part of the representation.
+
+- `does_not_apply`: there is no referral to an affiliated provider.
+- `satisfied`: the use was not required, or one of the two exceptions applies.
+- `not_satisfied`: the use was required and no exception applies.
+- `unable_to_determine`: whether the use was required, or the kind of provider of a required use, is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(2)"
+    quote: "No person making a referral has required (as defined in § 1024.2, “required use”) any person to use any particular provider of settlement services or business incident thereto, except if such person is a lender, for requiring a buyer, borrower or seller to pay for the services of an attorney, credit reporting agency, or real estate appraiser chosen by the lender to represent the lender's interest in a real estate transaction"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-AFBA-RETURN
+
+Is the return on ownership or franchise the only thing of value from the arrangement, other than the permitted payments? The rule reads the payments of the arrangement and the basis of each payment.
+
+- `does_not_apply`: there is no referral to an affiliated provider.
+- `satisfied`: each recorded thing of value is a permitted payment or a bona fide return on an ownership interest or franchise relationship.
+- `not_satisfied`: a recorded payment is of another kind, or it varies with the number or amount of referrals.
+- `unable_to_determine`: the payments of the arrangement or the basis of one payment are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(3)"
+    quote: "The only thing of value that is received from the arrangement other than payments listed in § 1024.14(g) is a return on an ownership interest or franchise relationship."
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(3)(ii)(B)"
+    quote: "Any payment which varies according to the relative amount of referrals by the different recipients of similar payments; or"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-RECORD-RETENTION
+
+Are the documents of section 8 and of the affiliated business arrangement kept for 5 years? The rule reads whether the file holds the documents that were provided under sections 1024.14 and 1024.15 and the retention period that the file records, counted from the date of execution.
+
+- `does_not_apply`: the file records that no document was provided under either section.
+- `satisfied`: each document is kept, with a retention period of 5 years or more.
+- `not_satisfied`: a document is not kept, or its retention period is less than 5 years.
+- `unable_to_determine`: the documents or the retention period are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(h)"
+    quote: "Any documents provided pursuant to this section shall be retained for five (5) years from the date of execution."
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(d)"
+    quote: "Any documents provided pursuant to this section shall be retained for 5 years after the date of execution."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-ESCROW-ANALYSIS
+
+Did the lender make an escrow account analysis with the aggregate method before it established the account? The rule reads the analysis date, the method and the date on which the account was established.
+
+- `does_not_apply`: no escrow account is established.
+- `satisfied`: an aggregate analysis has a date on or before the date of the account.
+- `not_satisfied`: no analysis was made, it was made after the account was established, or it used another method.
+- `unable_to_determine`: a date or the method is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(2)"
+    quote: "Before establishing an escrow account, the servicer must conduct an escrow account analysis to determine the amount the borrower must deposit into the escrow account"
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(4)"
+    quote: "All servicers must use the aggregate accounting method in conducting escrow account analyses."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-ESCROW-CUSHION
+
+Is the cushion within the limit? The rule reads the cushion, the estimated total annual disbursements, and a lower limit of the loan documents or of State law when the file records one.
+
+The limit is one-sixth of the estimated total annual disbursements, or the lower recorded limit.
+
+- `does_not_apply`: no escrow account is established.
+- `satisfied`: the cushion is not more than the limit. A cushion of zero is satisfied.
+- `not_satisfied`: the cushion is more than the limit.
+- `unable_to_determine`: the cushion or the annual disbursements are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(5)"
+    quote: "The cushion must be no greater than one-sixth"
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(8)"
+    quote: "If any such documents provide for lower cushion limits, then the terms of the loan documents apply."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(d)(2)(ii)"
+    quote: "the lowest monthly target balance for the account shall be less than or equal to one-sixth of the estimated total annual escrow account disbursements or a lesser amount specified by state law or the mortgage document."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)"
+    quote: "(c) Limits on payments to escrow accounts. (1) A lender or servicer (hereafter servicer) shall not require a borrower to deposit into any escrow account, created in connection with a federally related mortgage loan, more than the following amounts:"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-ESCROW-SETTLEMENT-DEPOSIT
+
+Is the escrow charge at settlement within the limit? The rule reads the amount charged at settlement, the amount that the file records as sufficient to pay the charges from the date of last payment to the initial payment date, the cushion limit of RESPA-ESCROW-CUSHION and the estimated total annual payments.
+
+- `does_not_apply`: no escrow account is established.
+- `satisfied`: the amount charged is not more than the sufficient amount plus the cushion limit.
+- `not_satisfied`: the amount charged is more than that sum.
+- `unable_to_determine`: the amount charged, the sufficient amount or the annual payments are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(1)(i)"
+    quote: "At the time a servicer creates an escrow account for a borrower, the servicer may charge the borrower an amount sufficient to pay the charges respecting the mortgaged property, such as taxes and insurance, which are attributable to the period from the date such payment(s) were last paid until the initial payment date."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(1)(i)"
+    quote: "In addition, the servicer may charge the borrower a cushion that shall be no greater than one-sixth"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-ESCROW-MONTHLY-PAYMENT
+
+Is the monthly escrow payment that the loan sets within the limit? The rule reads the monthly escrow payment, the estimated total annual escrow payments and a recorded amount that is added to maintain the cushion.
+
+- `does_not_apply`: no escrow account is established.
+- `satisfied`: the monthly payment is not more than one-twelfth of the annual payments, rounded up to the next whole cent.
+- `review_required`: the monthly payment is more than that amount, and the file records the whole excess as an amount to maintain a cushion.
+- `not_satisfied`: the monthly payment is more than that amount, and the file records no such amount for the whole excess.
+- `unable_to_determine`: the monthly payment or the annual payments are not recorded.
+
+A payment is an amount in whole cents. One-twelfth of a total is often not a whole number of cents, so the limit is one-twelfth rounded up to the next whole cent. A payment that is one cent or more above that amount is more than the limit.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(1)(ii)"
+    quote: "Throughout the life of an escrow account, the servicer may charge the borrower a monthly sum equal to one-twelfth"
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(1)(ii)"
+    quote: "In addition, the servicer may add an amount to maintain a cushion no greater than one-sixth"
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
+```
+
+### RESPA-ESCROW-PREACCRUAL
+
+Does the account require funds before the disbursement date needs them? The rule reads whether the analysis uses pre-accrual.
+
+- `does_not_apply`: no escrow account is established.
+- `satisfied`: the file records that the analysis uses no pre-accrual.
+- `not_satisfied`: the file records pre-accrual.
+- `unable_to_determine`: it is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(6)"
+    quote: "A servicer must not practice pre-accrual."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(b) (Pre-accrual)"
+    quote: "is a practice some servicers use to require borrowers to deposit funds, needed for disbursement and maintenance of a cushion, in the escrow account some period before the disbursement date."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-ESCROW-STATEMENT-TIMING
+
+Did the borrower get the initial escrow account statement in time? The rule reads the settlement date, the delivery date of the statement and the review date. This rule is for an account that is a condition of the loan.
+
+The last day is 45 calendar days after settlement.
+
+- `does_not_apply`: no escrow account is established as a condition of the loan.
+- `satisfied`: the delivery date is on or before the last day. A statement at settlement is satisfied.
+- `not_satisfied`: the delivery date is after the last day, or the file records no delivery and the review date is after the last day.
+- `unable_to_determine`: the settlement date or the delivery is not recorded, or no delivery is recorded and the last day has not passed.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(g)(1)"
+    quote: "the servicer shall submit an initial escrow account statement to the borrower at settlement or within 45 calendar days of settlement for escrow accounts that are established as a condition of the loan."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-ESCROW-STATEMENT-CONTENT
+
+Does the initial escrow account statement have the required content? The rule reads each of these items: the monthly mortgage payment, the part that goes into escrow, the itemized estimated charges, their anticipated disbursement dates, the cushion, the trial running balance, and each discretionary payment that is part of the monthly payment.
+
+- `does_not_apply`: no escrow account is established.
+- `satisfied`: each required item is recorded as present.
+- `not_satisfied`: one item or more is recorded as absent, or the file records that no statement was prepared.
+- `unable_to_determine`: no item is recorded as absent, and one item or more, or the statement, is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(g)(1)(i)"
+    quote: "The initial escrow account statement shall include the amount of the borrower's monthly mortgage payment and the portion of the monthly payment going into the escrow account and shall itemize the estimated taxes, insurance premiums, and other charges that the servicer reasonably anticipates to be paid from the escrow account during the escrow account computation year and the anticipated disbursement dates of those charges."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(g)(1)(i)"
+    quote: "The initial escrow account statement shall indicate the amount that the servicer selects as a cushion. The statement shall include a trial running balance for the account."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(l)"
+    quote: "Any borrower's discretionary payment (such as credit life or disability insurance) made as part of a monthly mortgage payment is to be noted on the initial and annual statements."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-COUNSELING-LIST-TIMING
+
+Did the applicant get the list of homeownership counseling organizations in time? The rule reads the date of the application, the date of the list, the date of a denial or withdrawal, the review date, whether the loan is a reverse mortgage, a timeshare loan or a home equity line of credit, and who provided the list. A mortgage broker or dealer can provide the list.
+
+The last day is the third business day after the lender, broker or dealer received the application or information sufficient to complete it. The business days are those of the business entity. The case records the last day.
+
+The text names the lender, a mortgage broker and a dealer. A list that another person provided counts as no list. A list with no recorded provider is not a pass. An exemption that is not recorded does not remove a recorded late list.
+
+- `does_not_apply`: the loan is a reverse mortgage or is secured by a timeshare, or the lender denied the application or the applicant withdrew it before the end of the last day.
+- `satisfied`: the list was provided on or before the last day.
+- `review_required`: the loan is a home equity line of credit and the list was provided after the last day or not at all. Regulation Z gives a second timing that the pinned files do not hold.
+- `not_satisfied`: the list was provided after the last day, or none was provided and the review date is after the last day.
+- `unable_to_determine`: the last day or the list is not recorded, or no list was provided and the last day has not passed.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(a)(1)"
+    quote: "not later than three business days after a lender, mortgage broker, or dealer receives an application, or information sufficient to complete an application, the lender must provide the loan applicant with a clear and conspicuous written list of homeownership counseling organizations"
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(a)(5)"
+    quote: "if, before the end of the three-business-day period provided in paragraph (a)(1) of this section, the lender denies the application or the loan applicant withdraws the application."
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(b)"
+    quote: "may comply with the timing and delivery requirements set out in either paragraph (a) of this section or 12 CFR 1026.40(b)."
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(c)(1)"
+    quote: "A lender is not required to provide an applicant for a reverse mortgage transaction subject to 12 CFR 1026.33(a) the list of homeownership counseling organizations required under this section."
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(c)(2)"
+    quote: "A lender is not required to provide an applicant for a mortgage loan secured by a timeshare, as described under 11 U.S.C. 101(53D)"
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(a)"
+    quote: "(a) Provision of list. (1) Except as otherwise provided in this section, not later than three business days after a lender, mortgage broker, or dealer receives an application, or information sufficient to complete an application, the lender must provide the loan applicant with a clear and conspicuous written list of homeownership counseling organizations that provide relevant counseling services in the loan applicant's location. The list of homeownership counseling organizations distributed to each loan applicant under this section shall be obtained no earlier than 30 days prior to the time when the list is provided to the loan applicant from either:"
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
+```
+
+### RESPA-COUNSELING-LIST-SOURCE
+
+Did the list come from a permitted source and was it recent? The rule reads the source of the list, the date on which it was obtained and the date on which it was provided.
+
+- `does_not_apply`: RESPA-COUNSELING-LIST-TIMING is `does_not_apply`.
+- `satisfied`: the source is the Bureau web site, or data of the Bureau or HUD used by its instructions, and the list was obtained 30 days or less before it was provided.
+- `not_satisfied`: the source is another one, the data was not used by its instructions, the list was obtained more than 30 days before, or the file records that no list was provided.
+- `unable_to_determine`: the source or one of the two dates is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(a)(1)"
+    quote: "shall be obtained no earlier than 30 days prior to the time when the list is provided to the loan applicant from either:"
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(a)(1)(ii)"
+    quote: "Data made available by the Bureau or HUD for lenders to use in complying with the requirements of this section, provided that the data is used in accordance with instructions provided with the data."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-COUNSELING-LIST-FORM
+
+Does the list have the required form and delivery? The rule reads whether the list is written, clear and conspicuous, whether it gives organizations that serve the applicant's location, how it was delivered, and for electronic delivery whether the consumer consent was recorded.
+
+- `does_not_apply`: RESPA-COUNSELING-LIST-TIMING is `does_not_apply`.
+- `satisfied`: the list is written, clear and conspicuous, serves the applicant's location, and was given in person, mailed or delivered, with consent when it was electronic.
+- `not_satisfied`: one of these items is recorded as absent, or the file records that no list was provided.
+- `unable_to_determine`: no item is recorded as absent, and one item or more is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(a)(1)"
+    quote: "the lender must provide the loan applicant with a clear and conspicuous written list of homeownership counseling organizations that provide relevant counseling services in the loan applicant's location."
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(a)(4)"
+    quote: "The list may be provided in electronic form, subject to compliance with the consumer consent and other applicable provisions of the Electronic Signatures in Global and National Commerce Act"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```

@@ -1,0 +1,461 @@
+"""Tests of the MLA evaluator: each requirement of specs/regimes/mla.md, each outcome."""
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from compliance_common.templates import examiner
+from compliance_common.templates.catalog import resolve_field, resolve_rule
+from compliance_mcp.mla import evaluate_mla, validate_mla_decision_record, validate_mla_rule_pack
+from compliance_mcp.mla.server import server
+from evaluator_contract import contract_tests, outcomes
+
+DROP = object()
+COVERAGE = {"MLA-COVERAGE-PURPOSE", "MLA-COVERAGE-EXCEPTION", "MLA-COVERAGE-BORROWER"}
+STATUS = {"MLA-STATUS-SAFE-HARBOR", "MLA-STATUS-NO-LOOKBACK"}
+
+
+def good_case():
+    """A covered borrower on active duty, with a loan that meets each duty."""
+    disclosure = {"provided": True, "date": "2026-11-02", "in_writing": True, "consumer_can_keep": True}
+    return {
+        "case_id": "MLA-TEST-1", "review_date": "2026-11-30", "obligation_date": "2026-11-10", "obligation_time": "14:00",
+        "borrower_is_natural_person": True, "primary_purpose": "consumer", "has_finance_charge": True, "installments": 24,
+        "secured_by_dwelling": False, "vehicle_purchase_express": False, "property_purchase_express": False,
+        "regulation_z_exempt_or_not_subject": False,
+        "borrowers": [{
+            "id": "b1", "active_duty": True, "active_duty_order_30_days_or_fewer": False, "active_guard_reserve": False,
+            "dependent_of_covered_member": False,
+            "status_check": {"method": "dod_database", "result": "covered", "date": "2026-11-01", "record_kept": True},
+        }],
+        "application_date": "2026-11-01",
+        "database_queries": [{"query_date": "2026-11-01", "status_as_of_date": "2026-11-01"}],
+        "credit_type": "closed_end", "mapr": 18.5,
+        "lender_is_federal_credit_union_or_insured_depository": False, "short_term_small_amount_loan": False,
+        "credit_card_account": False,
+        "charges": [{"id": "interest", "type": "finance_charge", "included_in_mapr": True, "stated_in_agreement": True,
+                     "permitted_by_law": True}],
+        "disclosures": {
+            "mapr_statement": dict(disclosure), "payment_obligation": dict(disclosure),
+            "oral": {"in_person": False, "toll_free_number_provided": True, "number_on_application_form": True,
+                     "number_on_written_disclosure": False},
+        },
+        "refinance": {"refinances_same_lender_credit": False},
+        "lender_chartered_bank_savings_or_credit_union": False,
+        "terms": {
+            "requires_waiver_of_legal_recourse": False, "requires_arbitration": False, "notice_provision_review": "none",
+            "prepayment_permitted": True, "prepayment_penalty_fee": False},
+        "account_access": [],
+        "vehicle_title_secures_credit": False,
+        "lender_is_military_welfare_or_relief_society": False, "allotment_required": False,
+    }
+
+
+def make(base=None, **changes):
+    """The base case with changes. A double underscore goes down into an object. DROP removes a fact."""
+    value = copy.deepcopy(base or good_case())
+    for path, change in changes.items():
+        *parents, name = path.split("__")
+        target = value
+        for part in parents:
+            target = target.setdefault(part, {})
+        if change is DROP:
+            target.pop(name, None)
+        else:
+            target[name] = change
+    return value
+
+
+def borrower(check=None, **changes):
+    """The good case with changes to its one borrower and to the status check of that borrower."""
+    value = good_case()
+    item = value["borrowers"][0]
+    for target, updates in ((item, changes), (item["status_check"], check or {})):
+        for name, change in updates.items():
+            if change is DROP:
+                target.pop(name, None)
+            else:
+                target[name] = change
+    return value
+
+
+def civilian(check=None, **changes):
+    """A borrower who is not covered, with a safe harbor determination."""
+    return borrower({"result": "not_covered", **(check or {})},
+                    **{"active_duty": False, "active_guard_reserve": False, "dependent_of_covered_member": False, **changes})
+
+
+def charge(**changes):
+    value = {"id": "c", "type": "finance_charge", "included_in_mapr": False, "stated_in_agreement": True,
+             "permitted_by_law": True}
+    value.update(changes)
+    return {name: item for name, item in value.items() if item is not DROP}
+
+
+class CaseTest(unittest.TestCase):
+    def check(self, case, rule_id, expected):
+        record = evaluate_mla(case)
+        self.assertEqual(outcomes(record).get(rule_id), expected, rule_id)
+        return record
+
+    def table(self, rule_id, rows):
+        for number, (case, expected) in enumerate(rows):
+            with self.subTest(row=number, expected=expected):
+                self.check(case, rule_id, expected)
+
+
+class CoverageTests(CaseTest):
+    def test_the_good_case_is_covered_and_compliant(self):
+        record = evaluate_mla(good_case())
+        self.assertEqual(record["final_classification"], "Covered")
+        self.assertEqual(record["compliance_result"], "Compliant")
+        self.assertEqual(record["determination_status"], "Determined")
+        self.assertEqual(len(record["rule_results"]), 22)
+
+    def test_purpose(self):
+        self.table("MLA-COVERAGE-PURPOSE", (
+            (good_case(), "applies"),
+            (make(has_finance_charge=False, installments=5), "applies"),
+            (make(installments=DROP), "applies"),
+            (make(borrower_is_natural_person=False), "does_not_apply"),
+            (make(primary_purpose="agricultural"), "does_not_apply"),
+            (make(has_finance_charge=False, installments=4), "does_not_apply"),
+            (make(primary_purpose=DROP), "unable_to_determine"),
+            (make(has_finance_charge=False, installments=DROP), "unable_to_determine"),
+        ))
+
+    def test_a_loan_for_another_purpose_gets_one_rule_only(self):
+        record = evaluate_mla(make(primary_purpose="business"))
+        self.assertEqual(set(outcomes(record)), {"MLA-COVERAGE-PURPOSE"})
+        self.assertEqual(record["final_classification"], "Not Covered")
+        self.assertEqual(record["compliance_result"], "Not Applicable")
+
+    def test_exception(self):
+        purchase = {"vehicle_purchase_express": True, "secured_by_purchased_vehicle": True}
+        self.table("MLA-COVERAGE-EXCEPTION", (
+            (good_case(), "applies"),
+            (make(vehicle_purchase_express=True, secured_by_purchased_vehicle=False), "applies"),
+            (make(secured_by_dwelling=True), "does_not_apply"),
+            (make(regulation_z_exempt_or_not_subject=True), "does_not_apply"),
+            (make(**purchase, purchase_credit_has_other_money=False), "does_not_apply"),
+            (make(property_purchase_express=True, secured_by_purchased_property=True,
+                  purchase_credit_has_other_money=False), "does_not_apply"),
+            (make(**purchase, purchase_credit_has_other_money=True), "unable_to_determine"),
+            (make(**purchase), "unable_to_determine"),
+            (make(secured_by_dwelling=DROP), "unable_to_determine"),
+            (make(vehicle_purchase_express=True), "unable_to_determine"),
+        ))
+        record = evaluate_mla(make(secured_by_dwelling=True))
+        self.assertEqual(set(outcomes(record)), {"MLA-COVERAGE-PURPOSE", "MLA-COVERAGE-EXCEPTION"})
+        self.assertEqual(record["compliance_result"], "Not Applicable")
+
+    def test_borrower(self):
+        two = civilian()
+        two["borrowers"].append({"id": "b2", "dependent_of_covered_member": True})
+        self.table("MLA-COVERAGE-BORROWER", (
+            (good_case(), "applies"),
+            (borrower(active_duty=False, active_guard_reserve=True), "applies"),
+            (borrower(active_duty=False, dependent_of_covered_member=True), "applies"),
+            (two, "applies"),
+            (civilian(), "does_not_apply"),
+            (borrower({"result": "inconclusive"}, active_duty_order_30_days_or_fewer=True), "does_not_apply"),
+            # A conclusive determination wins over a recorded status.
+            (borrower({"result": "not_covered"}), "does_not_apply"),
+            (make(borrowers=DROP), "unable_to_determine"),
+            (borrower({"method": "own_method"}, active_duty=DROP), "unable_to_determine"),
+            (civilian({"method": "own_method"}, dependent_of_covered_member=DROP), "unable_to_determine"),
+            # A check that is not conclusive disagrees with the recorded status.
+            (borrower({"method": "own_method"}, active_duty=False), "unable_to_determine"),
+        ))
+
+    def test_a_borrower_who_is_not_covered_gets_no_cost_or_term_rule(self):
+        record = evaluate_mla(civilian())
+        self.assertEqual(set(outcomes(record)), COVERAGE | STATUS)
+        self.assertEqual(record["final_classification"], "Not Covered")
+        self.assertEqual(record["compliance_result"], "Not Applicable")
+
+    def test_a_lookback_fails_also_when_the_borrower_is_not_covered(self):
+        record = evaluate_mla(make(civilian(), database_queries=[
+            {"query_date": "2026-11-20", "status_as_of_date": "2026-11-10"}]))
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_an_unknown_coverage_gives_each_rule(self):
+        record = evaluate_mla(make(primary_purpose=DROP))
+        self.assertEqual(len(record["rule_results"]), 22)
+        self.assertEqual(record["final_classification"], "Unable To Determine")
+        self.assertEqual(record["compliance_result"], "Unable To Determine")
+        self.assertIn("primary_purpose", {m["field"] for m in record["missing_facts"]})
+
+    def test_a_review_date_before_the_pack_values_is_never_a_pass(self):
+        record = evaluate_mla(make(review_date="2025-12-01"))
+        self.assertEqual(outcomes(record)["MLA-RATE-CAP"], "unable_to_determine")
+        self.assertNotEqual(record["compliance_result"], "Compliant")
+
+
+class StatusTests(CaseTest):
+    def test_safe_harbor(self):
+        offer = {"application_date": DROP, "firm_offer_date": "2026-09-01"}
+        self.table("MLA-STATUS-SAFE-HARBOR", (
+            (good_case(), "does_not_apply"),
+            (borrower({"method": "none", "result": DROP}), "does_not_apply"),
+            (civilian(), "satisfied"),
+            (civilian({"method": "consumer_report_indicator", "date": "2026-10-02"}), "satisfied"),
+            (make(civilian({"date": "2026-09-01"}), **offer, firm_offer_response_date="2026-10-31"), "satisfied"),
+            (make(civilian({"date": "2026-09-01"}), **offer, firm_offer_response_date="2026-11-01"), "review_required"),
+            (civilian({"method": "own_method"}), "review_required"),
+            (civilian({"date": "2026-10-01"}), "review_required"),
+            (civilian({"date": "2026-11-02"}), "review_required"),
+            (civilian({"record_kept": False}), "review_required"),
+            (civilian({"method": DROP}), "unable_to_determine"),
+            (civilian({"date": DROP}), "unable_to_determine"),
+            (civilian({"record_kept": DROP}), "unable_to_determine"),
+            (make(civilian(), application_date=DROP), "unable_to_determine"),
+            (make(civilian({"date": "2026-09-01"}), **offer), "unable_to_determine"),
+            (borrower({"result": DROP}), "unable_to_determine"),
+        ))
+
+    def test_no_lookback(self):
+        def queries(*pairs):
+            return make(database_queries=[dict(zip(("query_date", "status_as_of_date"), pair)) for pair in pairs])
+
+        self.table("MLA-STATUS-NO-LOOKBACK", (
+            (good_case(), "satisfied"),
+            (make(database_queries=[]), "satisfied"),
+            (queries(("2026-11-20", "2026-11-20")), "satisfied"),
+            (queries(("2026-11-20", "2026-11-10")), "not_satisfied"),
+            (make(database_queries=DROP), "unable_to_determine"),
+            (queries(("2026-11-20",)), "unable_to_determine"),
+            (make(obligation_date=DROP), "unable_to_determine"),
+            (make(database_queries=[{"status_as_of_date": "2026-11-01"}]), "unable_to_determine"),
+        ))
+
+
+class CostTests(CaseTest):
+    def test_rate_cap(self):
+        open_end = make(credit_type="open_end", mapr=DROP, billing_cycle_maprs=[20, 36])
+        self.table("MLA-RATE-CAP", (
+            (make(mapr=36), "satisfied"),
+            (open_end, "satisfied"),
+            (make(mapr=36.01), "not_satisfied"),
+            (make(open_end, billing_cycle_maprs=[20, 37]), "not_satisfied"),
+            (make(mapr=DROP), "unable_to_determine"),
+            (make(open_end, billing_cycle_maprs=[20, None]), "unable_to_determine"),
+            (make(credit_type=DROP), "unable_to_determine"),
+        ))
+
+    def test_mapr_charges(self):
+        small = {"lender_is_federal_credit_union_or_insured_depository": True, "short_term_small_amount_loan": True}
+        fee = charge(type="application_fee", charged_not_more_than_once_in_12_months=True)
+        bona_fide = charge(type="participation_fee", excluded_as_bona_fide_fee=True, periodic_rate=False)
+        self.table("MLA-MAPR-CHARGES", (
+            (good_case(), "satisfied"),
+            (make(charges=[]), "satisfied"),
+            (make(charges=[charge(type="other")]), "satisfied"),
+            (make(**small, charges=[fee]), "satisfied"),
+            (make(charges=[charge()]), "not_satisfied"),
+            (make(charges=[charge(type="credit_insurance", excluded_as_bona_fide_fee=True)]), "not_satisfied"),
+            (make(charges=[charge(type="ancillary_product")]), "not_satisfied"),
+            (make(charges=[fee]), "not_satisfied"),
+            (make(**small, charges=[dict(fee, charged_not_more_than_once_in_12_months=False)]), "not_satisfied"),
+            (make(charges=[bona_fide]), "not_satisfied"),
+            (make(credit_card_account=True, charges=[dict(bona_fide, periodic_rate=True)]), "not_satisfied"),
+            (make(credit_card_account=True, charges=[bona_fide]), "review_required"),
+            (make(charges=DROP), "unable_to_determine"),
+            (make(charges=[charge(type=DROP)]), "unable_to_determine"),
+            (make(charges=[charge(included_in_mapr=DROP)]), "unable_to_determine"),
+            (make(credit_card_account=DROP, charges=[bona_fide]), "unable_to_determine"),
+            (make(**small, charges=[charge(type="application_fee")]), "unable_to_determine"),
+        ))
+        record = evaluate_mla(make(credit_card_account=True, charges=[bona_fide]))
+        self.assertEqual(record["determination_status"], "Review Required")
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+
+    def test_charges_agreed(self):
+        self.table("MLA-CHARGES-AGREED", (
+            (good_case(), "satisfied"),
+            (make(charges=[charge(stated_in_agreement=False)]), "not_satisfied"),
+            (make(charges=[charge(permitted_by_law=False)]), "not_satisfied"),
+            (make(charges=[charge(permitted_by_law=DROP)]), "unable_to_determine"),
+            (make(charges=DROP), "unable_to_determine"),
+        ))
+
+
+class DisclosureTests(CaseTest):
+    def test_mapr_statement_and_payment_obligation(self):
+        for rule_id, name in (("MLA-DISCLOSURE-MAPR-STATEMENT", "mapr_statement"),
+                              ("MLA-DISCLOSURE-PAYMENT-OBLIGATION", "payment_obligation")):
+            self.table(rule_id, (
+                (good_case(), "satisfied"),
+                (make(**{f"disclosures__{name}__provided": False}), "not_satisfied"),
+                (make(**{f"disclosures__{name}__provided": DROP}), "unable_to_determine"),
+            ))
+
+    def test_timing(self):
+        same = {"disclosures__mapr_statement__date": "2026-11-10"}
+        self.table("MLA-DISCLOSURE-TIMING", (
+            (good_case(), "satisfied"),
+            (make(**same, disclosures__mapr_statement__time="14:00"), "satisfied"),
+            (make(**same, disclosures__mapr_statement__given_at_closing=True), "satisfied"),
+            (make(**same, disclosures__mapr_statement__time="14:01"), "not_satisfied"),
+            (make(disclosures__mapr_statement__date="2026-11-11"), "not_satisfied"),
+            (make(disclosures__payment_obligation__provided=False), "not_satisfied"),
+            (make(**same), "unable_to_determine"),
+            (make(disclosures__mapr_statement__date=DROP), "unable_to_determine"),
+            (make(obligation_date=DROP), "unable_to_determine"),
+        ))
+
+    def test_written(self):
+        self.table("MLA-DISCLOSURE-WRITTEN", (
+            (good_case(), "satisfied"),
+            (make(disclosures__mapr_statement__in_writing=False), "not_satisfied"),
+            (make(disclosures__payment_obligation__consumer_can_keep=False), "not_satisfied"),
+            (make(disclosures__mapr_statement__provided=False), "not_satisfied"),
+            (make(disclosures__mapr_statement__in_writing=DROP), "unable_to_determine"),
+        ))
+
+    def test_oral(self):
+        self.table("MLA-DISCLOSURE-ORAL", (
+            (good_case(), "satisfied"),
+            (make(disclosures__oral={"in_person": True}), "satisfied"),
+            (make(disclosures__oral={"in_person": False, "toll_free_number_provided": False}), "not_satisfied"),
+            (make(disclosures__oral={"in_person": False}), "unable_to_determine"),
+        ))
+
+    def test_toll_free_number(self):
+        self.table("MLA-DISCLOSURE-TOLL-FREE-NUMBER", (
+            (make(disclosures__oral={"in_person": True, "toll_free_number_provided": False}), "does_not_apply"),
+            (good_case(), "satisfied"),
+            (make(disclosures__oral__number_on_application_form=False,
+                  disclosures__oral__number_on_written_disclosure=True), "satisfied"),
+            (make(disclosures__oral__number_on_application_form=False), "not_satisfied"),
+            (make(disclosures__oral__number_on_application_form=DROP), "unable_to_determine"),
+            (make(disclosures__oral__toll_free_number_provided=DROP), "unable_to_determine"),
+            (make(disclosures__oral={"toll_free_number_provided": False}), "unable_to_determine"),
+        ))
+
+
+class ProhibitionTests(CaseTest):
+    def test_rollover(self):
+        payday = make(refinance={"refinances_same_lender_credit": True, "borrower_covered_at_original_transaction": True,
+                                 "lender_subject_to_payday_law": True})
+        self.table("MLA-PROHIBIT-ROLLOVER", (
+            (good_case(), "does_not_apply"),
+            (make(payday, refinance__lender_subject_to_payday_law=False), "does_not_apply"),
+            (make(payday, refinance__borrower_covered_at_original_transaction=False), "does_not_apply"),
+            (make(payday, lender_chartered_bank_savings_or_credit_union=True), "does_not_apply"),
+            (payday, "not_satisfied"),
+            (make(payday, refinance__lender_subject_to_payday_law=DROP), "unable_to_determine"),
+            (make(refinance=DROP), "unable_to_determine"),
+        ))
+
+    def test_terms(self):
+        for rule_id, name, bad in (("MLA-PROHIBIT-WAIVER", "terms__requires_waiver_of_legal_recourse", True),
+                                   ("MLA-PROHIBIT-ARBITRATION", "terms__requires_arbitration", True),
+                                   ("MLA-PROHIBIT-NOTICE-PROVISIONS", "terms__notice_provision_review",
+                                    "onerous_or_unreasonable")):
+            self.table(rule_id, (
+                (good_case(), "satisfied"),
+                (make(**{name: bad}), "not_satisfied"),
+                (make(**{name: DROP}), "unable_to_determine"),
+            ))
+        self.check(make(terms__requires_arbitration=True, terms__arbitration_clause_excludes_covered_borrowers=True),
+                   "MLA-PROHIBIT-ARBITRATION", "satisfied")
+        self.check(make(terms__notice_provision_review="not_judged"), "MLA-PROHIBIT-NOTICE-PROVISIONS", "review_required")
+
+    def test_account_access(self):
+        transfer = {"type": "electronic_fund_transfer_repayment", "other_law_prohibits": False}
+        deposit = {"type": "security_interest_in_deposits", "funds_deposited_after_credit": True,
+                   "account_established_for_credit": True, "other_law_prohibits": False}
+        self.table("MLA-PROHIBIT-ACCOUNT-ACCESS", (
+            (good_case(), "satisfied"),
+            (make(account_access=[transfer, dict(transfer, type="direct_deposit_salary"), deposit]), "satisfied"),
+            (make(account_access=[{"type": "electronic_fund_transfer_repayment"}]), "unable_to_determine"),
+            (make(account_access=[{"type": "check_or_other"}]), "not_satisfied"),
+            (make(account_access=[transfer], mapr=37), "not_satisfied"),
+            (make(account_access=[dict(deposit, account_established_for_credit=False)]), "not_satisfied"),
+            (make(account_access=[dict(transfer, other_law_prohibits=True)]), "review_required"),
+            (make(account_access=DROP), "unable_to_determine"),
+            (make(account_access=[{}]), "unable_to_determine"),
+            (make(account_access=[transfer], mapr=DROP), "unable_to_determine"),
+            (make(account_access=[{"type": "security_interest_in_deposits"}]), "unable_to_determine"),
+        ))
+
+    def test_vehicle_title(self):
+        self.table("MLA-PROHIBIT-VEHICLE-TITLE", (
+            (make(lender_chartered_bank_savings_or_credit_union=True), "does_not_apply"),
+            (good_case(), "satisfied"),
+            (make(vehicle_title_secures_credit=True), "not_satisfied"),
+            (make(vehicle_title_secures_credit=DROP), "unable_to_determine"),
+            (make(vehicle_title_secures_credit=True, lender_chartered_bank_savings_or_credit_union=DROP),
+             "unable_to_determine"),
+        ))
+
+    def test_allotment(self):
+        self.table("MLA-PROHIBIT-ALLOTMENT", (
+            (make(lender_is_military_welfare_or_relief_society=True), "does_not_apply"),
+            (good_case(), "satisfied"),
+            (make(allotment_required=True), "not_satisfied"),
+            (make(allotment_required=DROP), "unable_to_determine"),
+        ))
+
+    def test_prepayment(self):
+        self.table("MLA-PROHIBIT-PREPAYMENT", (
+            (good_case(), "satisfied"),
+            (make(terms__prepayment_permitted=False), "not_satisfied"),
+            (make(terms__prepayment_penalty_fee=True), "not_satisfied"),
+            (make(terms__prepayment_penalty_fee=DROP), "unable_to_determine"),
+        ))
+
+
+MLAContractTests = contract_tests(
+    "mla", evaluate_mla, validate_mla_rule_pack, validate_mla_decision_record, server, good_case,
+    ("MAPR greater than 36 percent", "more than four installments", "30 days prior to that time",
+     "later than 60 days after the time", "30 days or fewer"))
+
+
+class SampleCaseTests(unittest.TestCase):
+    """The sample cases of the fixture. The shared loan files get them in a later step."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = json.loads((Path(__file__).parent / "fixtures" / "regimes" / "mla.json").read_text(encoding="utf-8"))
+
+    def test_the_failing_case(self):
+        record = evaluate_mla(self.cases["fails"])
+        validate_mla_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        found = outcomes(record)
+        # The three coverage rules say what applies. The safe harbor rule has no outcome that fails.
+        self.assertEqual([found.pop(rule_id) for rule_id in sorted(COVERAGE)], ["applies"] * 3)
+        self.assertEqual(found.pop("MLA-STATUS-SAFE-HARBOR"), "review_required")
+        self.assertEqual({r: o for r, o in found.items() if o not in ("not_satisfied", "unable_to_determine")}, {})
+        self.assertEqual(len(record["rule_results"]), 22)
+        self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("mla", m["field"]).generic], [])
+        self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
+        examiner.render(record, "mla")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
+
+    def test_the_case_that_is_not_covered(self):
+        record = evaluate_mla(self.cases["not_applicable"])
+        validate_mla_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+
+    def test_the_catalog_names_each_fact_and_fits_each_finding(self):
+        bare = {"case_id": "MLA-TEST-2", "review_date": "2026-11-30"}
+        open_rules = make(borrowers=[{"id": "b1", "status_check": {}}], charges=[{}], database_queries=[{}], mapr=DROP,
+                          disclosures={"mapr_statement": {}, "payment_obligation": {}, "oral": {}}, refinance={}, terms={},
+                          account_access=[{}, {"type": "security_interest_in_deposits"}], vehicle_title_secures_credit=DROP,
+                          lender_chartered_bank_savings_or_credit_union=DROP, allotment_required=DROP)
+        dated = make(obligation_date=DROP, disclosures__mapr_statement={"provided": True, "date": "2026-11-10"},
+                     database_queries=[{"query_date": "2026-11-20"}], application_date=DROP,
+                     borrowers=[{"id": "b1", "status_check": {"method": "dod_database", "result": "not_covered"}}])
+        fee = make(charges=[charge(type="application_fee", excluded_as_bona_fide_fee=True)],
+                   lender_is_federal_credit_union_or_insured_depository=DROP, short_term_small_amount_loan=DROP,
+                   credit_card_account=DROP)
+        for case in (bare, open_rules, dated, fee, make(review_date="2000-01-01"), self.cases["fails"]):
+            record = evaluate_mla(case)
+            self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("mla", m["field"]).generic], [])
+            examiner.render(record, "mla")
+
+
+if __name__ == "__main__":
+    unittest.main()

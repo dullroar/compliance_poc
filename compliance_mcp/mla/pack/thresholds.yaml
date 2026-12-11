@@ -1,0 +1,13 @@
+source_type: regulatory_values
+citation: "MLA pack values: the numbers that the pinned text prints"
+authority_note: >-
+  Each number below is in the pinned text of 32 CFR 232.3, 232.4 or 232.5, and the quote of its requirement states it.
+  The start date is made up for the demonstration: the pinned regulation text was issued on 2026-12-07, and the pack
+  does not show its earlier versions.
+records:
+  - id: mla-demo-2026
+    effective_start: "2026-01-01"
+    mapr_cap_percent: 36
+    installments_without_finance_charge_maximum: 4
+    safe_harbor_days_before: 30
+    firm_offer_response_days: 60

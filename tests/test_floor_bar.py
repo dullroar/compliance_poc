@@ -16,6 +16,8 @@ sys.path.insert(0, str(ROOT))
 from benchmarks import floor_bar as bar  # noqa: E402
 from benchmarks import floor_sweep as sweep  # noqa: E402
 from compliance_common.templates import examiner  # noqa: E402
+from live_parity_common import LIVE_PARITY_DOMAINS  # noqa: E402
+from orchestrator.config import load_agents  # noqa: E402
 
 SCENARIOS = ["sample", "fail:ybs", "gap:ybs"]
 
@@ -371,18 +373,22 @@ class SweepTests(unittest.TestCase):
         self.assertEqual(result["ladder"]["ybs"]["lowest_passing_rung"], 0)
 
     def test_the_run_width_is_respected_and_runs_really_overlap(self):
-        lock, state = threading.Lock(), {"now": 0, "peak": 0}
+        lock, state = threading.Condition(), {"now": 0, "peak": 0}
 
         def hold():
             with lock:
                 state["now"] += 1
                 state["peak"] = max(state["peak"], state["now"])
+                lock.notify_all()
+                # Code runs the evaluator before each model call. So a short sleep does not make the calls overlap.
+                lock.wait_for(lambda: state["peak"] >= width, timeout=2)
             time.sleep(0.01)
             with lock:
                 state["now"] -= 1
         for width in (1, 3):
             state.update(now=0, peak=0)
-            self.small(sweep.DryBackends(hold=hold), roles=("hvcre",), width=width)
+            # YBS applies in each scenario, so no run is answered by code and each run holds a model backend.
+            self.small(sweep.DryBackends(hold=hold), roles=("ybs",), width=width)
             self.assertEqual(state["peak"], width)
 
     def test_the_default_width_is_the_committed_remote_width(self):
@@ -594,7 +600,8 @@ class ConstantsTests(unittest.TestCase):
     def test_limits_are_the_response_templates_limits_not_copies(self):
         self.assertIs(bar.PARAGRAPH_LIMITS, examiner.LIMITS)
         self.assertEqual(bar.PARAGRAPH_FLOOR, examiner.FLOOR)
-        self.assertEqual(set(bar.PARAGRAPH_LIMITS), {"ybs", "vmi", "hpml", "fzd", "hvcre", "ecoa", "trid", "auditor", "hmda"})
+        self.assertEqual(set(bar.PARAGRAPH_LIMITS), set(load_agents()) - {"narrative"})        # one limit for each agent of agents.yaml
+        self.assertLessEqual({*LIVE_PARITY_DOMAINS, "auditor"}, set(bar.PARAGRAPH_LIMITS))
 
     def test_every_sheet_the_real_renderer_writes_for_the_fixture_records_is_inside_the_item_limits(self):
         sys.path.insert(0, str(ROOT / "tests"))

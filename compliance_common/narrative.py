@@ -2,8 +2,9 @@
 
 * `deterministic_narrative`  a complete narrative written from the decision record alone (the fallback, and ground truth);
 * `derived_assessments`      the evidence / data-quality / change blocks, derived from the record and the case, never the model;
-* `check_narrative`          verifies a model narrative adds no fact the record, the case or the regulation text lacks, does not
-                              contradict the code-decided result, and is not empty. Violations drive one retry, then the fallback.
+* `check_narrative`          verifies a model narrative adds no fact the record, the case or the regulation text lacks, cites only
+                              the authorities of the record, does not contradict the code-decided result, and is not empty.
+                              Violations drive one retry, then the fallback.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import re
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from . import regimes
 from .assemble import contradicts_result
 from .templates import examiner
 
@@ -23,19 +25,7 @@ _ID = re.compile(r"\b[A-Za-z]+(?:-[A-Za-z0-9]+)+\b")
 
 # What each evaluator deliberately does NOT decide. Code-owned (it used to be an open-ended prompt list that invited the model to
 # opine from outside knowledge); the narrative states it as a plain limit of the review.
-SCOPE_NOTES: dict[str, str] = {
-    "hmda": "This review does not check the Filing Instructions Guide code lists or file format, the correctness of the context flags supplied, "
-            "quarterly recording or annual submission timing, preapproval requests, purchased loans, assumptions, or construction-to-permanent loans.",
-    "ecoa": "This review does not decide whether discrimination occurred, whether stated reasons match the true reasons, policy exceptions or overrides, "
-            "or statistical patterns; monitoring-information collection under 12 CFR 1002.13 is reviewed separately under VMI.",
-    "vmi": "This review does not check the form wording against Appendix B to part 1003, co-applicants beyond the first, or system conversions and data migrations.",
-    "fzd": "This review does not make a flood-zone determination, and does not assess map revisions (LOMA/LOMR), multiple structures or parcels, or life-of-loan tracking systems.",
-    "hvcre": "This review does not validate any appraisal, assign regulatory capital or a risk rating, or apply the Appendix A loan-to-value limit unless one is supplied.",
-    "hpml": "This review does not decide ability-to-repay, the timing or content of disclosures, or HOEPA high-cost status.",
-    "trid": "This review does not decide the timing of revised Loan Estimates, the accuracy of form contents, or the settlement service provider list.",
-    "ybs": "This review applies the institution's pilot policy for the thresholds and the entity-attribution method; 12 CFR 614.4165 requires the program but does not supply those values.",
-    "auditor": "This audit applies explicit consistency checks across the regimes' inputs and results; it does not re-decide any single regime.",
-}
+SCOPE_NOTES: dict[str, str] = regimes.scope_notes()      # `scope_note` in each `regime.yaml`
 
 
 def _bad_rules(decision: dict[str, Any]) -> list[dict[str, Any]]:
@@ -51,8 +41,8 @@ def deterministic_narrative(decision: dict[str, Any], domain: str) -> dict[str, 
              f"with the result '{result}' (determination status: {status})."]
     if bad:
         lines.append("These rules were not satisfied or could not be completed: " + " ".join(f"{r['rule_id']}: {r['message']}" for r in bad))
-    if fine:
-        lines.append(f"{len(fine)} other rule(s) were satisfied or did not apply: " + ", ".join(r["rule_id"] for r in fine) + ".")
+    if fine:                    # no count: no fact of the record holds it, so the grounding check would refuse it
+        lines.append(("The other rules" if bad else "The rules") + " were satisfied or did not apply: " + ", ".join(r["rule_id"] for r in fine) + ".")
     reasoning = " ".join(lines)
     examiner = " ".join([lines[0]] + ([f"The following need follow-up: {', '.join(r['rule_id'] for r in bad)}."] if bad else ["No rule is outstanding."]) + [SCOPE_NOTES.get(domain, "")]).strip()
     followups = [f"Obtain {m['field']}: {m['reason']}" for m in decision.get("missing_facts", [])]
@@ -91,13 +81,96 @@ def allowed_numbers(*sources: str) -> set[str]:
     return found
 
 
-def grounding_violations(text: str, decision: dict[str, Any], case: Any, regulations: str, cross_regime: bool = False, extra: str = "") -> list[str]:
+_PARAS = r"(?:\([A-Za-z0-9]{1,5}\))"
+_NUM = r"\d+[a-z]?(?:\.\d+)?(?:-\d+)?"
+# A citation of a regulation or a statute: "12 CFR 1002.9(b)(2)", "15 U.S.C. 1691(a)", "§ 1002.9", "section 701(a)", "1002.9(b)".
+_CITATION = re.compile(
+    r"(?:\b(?P<code>\d{1,2}\s*(?:C\.?\s?F\.?\s?R\b\.?|U\.?\s?S\.?\s?C\b\.?))\s*(?:§§?\s*|[Ss]ections?\s+)?(?P<part>[Pp]art\s+)?(?P<num>" + _NUM + r")"
+    r"|(?:§§?\s*|\b[Ss]ections?\s+)(?P<snum>\d+[a-z]?\.\d+|\d{3,}[a-z]?|\d+[a-z]?(?=\())"
+    r"|\bRegulation\s+[A-Z]{1,2},?\s+(?P<rnum>\d{3,4}\.\d+)"
+    r"|(?<![\w.,$])(?P<bnum>\d{3,4}\.\d+)(?=\())"
+    r"(?P<paras>" + _PARAS + r"*)"
+    r"(?:\s+[Aa]ppendix\s+(?P<appendix>[A-Z])\b(?:,?\s*(?:paragraph|¶)\s*(?P<item>\d+(?:\.[ivx]+)?))?"
+    r"|,?\s*(?:HVCRE exposure\s+)?paragraph\s*(?P<more>" + _PARAS + r"+))?"
+    r"(?P<also>(?:\s*(?:,\s*(?:and\s+|or\s+)?|and\s+|or\s+)" + _PARAS + r"+)*)")
+
+
+def _kind(group: str) -> str:
+    inner = group[1:-1]
+    if inner.isdigit():
+        return "number"
+    if inner and set(inner) <= set("ivx"):
+        return "roman"
+    return "upper" if inner.isupper() else "lower"
+
+
+def _citations(text: str) -> list[tuple[str, str, str]]:
+    """[(matched text, title and code or "", paragraph named)]. "(a)(1), (4)" names (a)(1) and (a)(4)."""
+    found: list[tuple[str, str, str]] = []
+    for match in _CITATION.finditer(text):
+        code = re.sub(r"[\s.]", "", match["code"] or "").upper()
+        number = match["num"] or match["snum"] or match["rnum"] or match["bnum"]
+        if match["appendix"]:
+            body = f"part {number} appendix {match['appendix']} {match['item'] or ''}".strip()
+            found.append((match[0].strip(), code, body))
+            continue
+        head = f"part {number}" if match["part"] else number
+        paragraphs = re.findall(_PARAS, (match["paras"] or "") + (match["more"] or ""))
+        found.append((match[0].strip(), code, head + "".join(paragraphs)))
+        for sibling in re.findall(_PARAS + r"+", match["also"] or ""):
+            parts = re.findall(_PARAS, sibling)
+            level = next((i for i in range(len(paragraphs) - 1, -1, -1) if _kind(paragraphs[i]) == _kind(parts[0])), max(len(paragraphs) - 1, 0))
+            paragraphs = paragraphs[:level] + parts
+            found.append((match[0].strip(), code, head + "".join(paragraphs)))
+    return found
+
+
+def record_citations(authorities: list[dict[str, Any]]) -> list[str]:
+    """The `cite` of each authority, once each, in the order of the record."""
+    return list(dict.fromkeys(str(a["cite"]) for a in authorities))
+
+
+def citation_violations(text: str, cites: list[str], wording: str = "") -> list[str]:
+    """Citations in `text` that name a paragraph which no `cite` of an authority (and no code-written `wording`) names.
+
+    A shorter form is accepted when it names the same paragraph: "§ 1002.5(d)(1)" for "12 CFR 1002.5(d)(1)". A parent
+    paragraph or a whole section is a different paragraph."""
+    allowed = [found for source in [*cites, wording] for found in _citations(source)]
+    return list(dict.fromkeys(
+        f"the citation '{shown}' is not a citation of an authority in the decision record"
+        for shown, code, body in _citations(text)
+        if not any(body == other and (not code or not theirs or code == theirs) for _, theirs, other in allowed)))
+
+
+def _without_code_wording(text: str, decision: dict[str, Any]) -> str:
+    """`text` without its verbatim copies of wording that code wrote: the record's rule messages and reasons, and the scope notes.
+
+    The contract tells the model to repeat the record's own words, and that wording can name a paragraph that no authority has."""
+    results = list(decision.get("rule_results", []))
+    for subject in decision.get("subject_results", []):
+        results += subject.get("rule_results", [])
+    wording = [r.get("message", "") for r in results]
+    wording += [f.get("reason", "") for key in ("missing_facts", "validation_errors") for f in decision.get(key, [])]
+    wording += SCOPE_NOTES.values()
+    for phrase in sorted({str(w).strip().rstrip(".") for w in wording}, key=len, reverse=True):
+        if phrase:
+            text = text.replace(phrase, " ")
+    return text
+
+
+def grounding_violations(text: str, decision: dict[str, Any], case: Any, regulations: str, cross_regime: bool = False, extra: str = "",
+                         cites: list[str] | None = None, wording: str = "") -> list[str]:
     """Numbers, dates and identifiers in `text` that the decision record, the case, the regulation text (and `extra`, wording the catalog
-    supplies) do not contain, and a claim that contradicts the code-decided result."""
+    supplies) do not contain, a citation that no authority has, and a claim that contradicts the code-decided result.
+
+    The citations allowed are `cites` (default: those of the record's authorities) and those in `extra` and `wording`, which code wrote."""
     source = json.dumps(decision, default=str) + json.dumps(case, default=str) + regulations + extra
-    violations = []
+    if cites is None:
+        cites = record_citations(decision.get("authorities") or [])
+    own = _without_code_wording(text, decision)
+    violations = citation_violations(own, cites, extra + "\n" + wording)
     known = allowed_numbers(source)
-    for token in dict.fromkeys(_NUMBER.findall(text)):
+    for token in dict.fromkeys(_NUMBER.findall(_CITATION.sub(" ", own))):          # citations are judged above
         n = _normal(token)
         if n is not None and (len(n.replace(".", "").replace("-", "")) > 1 or "." in token) and n not in known:
             violations.append(f"the number '{token.rstrip('.')}' does not appear in the decision record, the case, or the regulation text")
@@ -150,13 +223,16 @@ def check_paragraphs(reply: Any, expected: list[dict[str, Any]], decision: dict[
             continue
         problems = examiner.check_paragraph(texts[0], paragraph, decision, domain)
         if isinstance(texts[0], str) and texts[0].strip():
-            problems += grounding_violations(texts[0], decision, case, regulations, domain == "auditor", examiner.catalog_text(paragraph))
+            problems += grounding_violations(texts[0], decision, case, regulations, domain == "auditor", examiner.catalog_text(paragraph),
+                                             wording=paragraph["text"])          # the draft: the model rephrases it
         out[key] = problems
     return out
 
 
-def retry_message(violations: list[str]) -> str:
+def retry_message(violations: list[str], cites: list[str]) -> str:
+    named = ("Cite a regulation or a statute only with these citations of the authorities in the decision record: " + "; ".join(cites) + ". "
+             if cites else "The decision record has no authority, so cite no regulation and no statute. ")
     return ("Your narrative cannot be accepted:\n" + "\n".join(f"- {v}" for v in violations[:8]) +
-            "\n\nRewrite it. Use ONLY facts, numbers, dates and names that appear in the decision record (the tool result) or the regulation text. "
+            "\n\nRewrite it. Use ONLY facts, numbers, dates and names that appear in the decision record (the tool result). " + named +
             "Do not add, infer, compute or round anything. State the classification and result exactly as the record gives them. "
             "If something is not in the record, leave it out. Reply with the same JSON object.")

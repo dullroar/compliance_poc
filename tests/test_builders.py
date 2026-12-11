@@ -49,7 +49,10 @@ class FakeBackend:
                 files[f"compliance_mcp/{domain}/pack/thresholds.yaml"] = payload["existing_files"][f"compliance_mcp/{domain}/pack/thresholds.yaml"] + "# touched\n"
             return json.dumps({"files": files, "notes": ["adjusted for source diff"], "needs_human_review": ["confirm interpretation"]})
         self.calls.append(("agent", domain))
-        return json.dumps({"prompt_body": f"You are the {domain} agent. You explain deterministic results; you do not decide them.\n\n## How You Work\nCall {payload['tool']} first.", "notes": [], "needs_human_review": []})
+        body = (f"You are the {domain} agent. You explain deterministic results; you do not decide them.\n\n"
+                f"## Purpose\nExplain the record of {payload['tool']}.\n\n## Terminology (use exactly these)\nNever invent expansions.\n\n"
+                "## What You Must Not Do\nDo not decide.")
+        return json.dumps({"prompt_body": body, "notes": [], "needs_human_review": []})
 
 
 def make_repo(tmp: Path, domains=("hpml",)):
@@ -133,6 +136,7 @@ class ScopedRebuildTests(unittest.TestCase):
         pack_before = {d: versioning.pack_version(self.repo / f"compliance_mcp/{d}/pack/manifest.yaml") for d in ("hpml", "trid")}
         agent_before = {d: versioning.prompt_version(self.repo / f"prompts/{d}.md") for d in ("hpml", "trid")}
         self.fetcher.texts["ecfr-12-cfr-1026-19"] = "amended TRID text"
+        evaluator_before = versioning.evaluator_version(self.repo / "compliance_mcp/trid/rules.py")
         backend = FakeBackend()
         reports = {r.domain: r for r in self.run_builds(backend, apply=True)}
 
@@ -145,7 +149,7 @@ class ScopedRebuildTests(unittest.TestCase):
         # trid: each changed component bumped independently
         self.assertEqual(reports["trid"].versions["pack"], versioning.bump(pack_before["trid"], "patch"))
         self.assertEqual(reports["trid"].versions["agent"], versioning.bump(agent_before["trid"], "patch"))
-        self.assertEqual(versioning.evaluator_version(self.repo / "compliance_mcp/trid/rules.py"), "0.2.0")
+        self.assertEqual(versioning.evaluator_version(self.repo / "compliance_mcp/trid/rules.py"), versioning.bump(evaluator_before, "minor"))
         self.assertIn("touched by builder", (self.repo / "compliance_mcp/trid/rules.py").read_text())
 
     def test_apply_writes_snapshot_syncs_manifest_and_updates_the_lock(self):
@@ -261,8 +265,9 @@ class ToolInHandPromptTests(unittest.TestCase):
 
     def test_every_tool_backed_prompt_opens_with_the_tool_then_the_role(self):
         from builders.prompts import HARNESS_SECTIONS
+        from compliance_common import regimes
         tool_backed = {k: a for k, a in AGENTS.items() if a.get("tool")}
-        self.assertEqual(set(tool_backed), {"ybs", "hpml", "trid", "hmda", "ecoa", "vmi", "fzd", "hvcre", "auditor"})
+        self.assertEqual(set(tool_backed), set(regimes.keys()))
         for key, agent in tool_backed.items():
             with self.subTest(agent=key):
                 prompt = agent["system_prompt"]
@@ -274,7 +279,8 @@ class ToolInHandPromptTests(unittest.TestCase):
                 self.assertIn(f"call `{agent['tool']}`", prompt)
                 self.assertIn("narrator, not an investigator", prompt)
                 self.assertIn("no independent research".replace("no ", "").replace("independent", "independent"), prompt.replace("You do no independent", "independent"))
-                self.assertIn("Regulations As Given", prompt)
+                self.assertIn("the authorities in the decision record", prompt)
+                self.assertNotIn("Regulations As Given", prompt)
                 self.assertEqual(headings.count("Your Tool"), 1)
 
     def test_blocks_are_idempotent_and_replace_the_old_how_you_work_steps(self):

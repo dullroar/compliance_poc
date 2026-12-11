@@ -5,6 +5,8 @@ The harness forces the tool arguments to the canonical input taken from the loan
 payload, so the model triggers the call but cannot alter the facts. If the model
 never calls the tool, the harness calls it and injects the result (WARNING logged).
 The final result is assembled from the decision plus the model's narrative.
+In both tool modes, a regime that code finds not applicable gets a code-written
+narrative and no model call (option skip_model_when_not_applicable).
 """
 from __future__ import annotations
 
@@ -16,7 +18,7 @@ from typing import Any
 
 from agent_prompts import AGENTS
 from compliance_common.assemble import DECISION_OWNED, assemble, narrative_guard
-from compliance_common.narrative import check_narrative, check_paragraphs, deterministic_narrative, retry_message
+from compliance_common.narrative import check_narrative, check_paragraphs, deterministic_narrative, record_citations, retry_message
 from compliance_common.narrative_schema import schema_for
 from compliance_common.templates import examiner, loan_officer, report
 from compliance_common.mcp_client import call_tool, list_tool_specs, stdio_target
@@ -71,15 +73,18 @@ def _user_content(agent: dict, loan_data: Any) -> str:
     return str(loan_data)
 
 
-DEFAULT_OPTIONS = {"tool_mode": "model", "include_regulations": True, "max_regulation_chars": 60000, "max_retries": 1, "templates": "model"}
+DEFAULT_OPTIONS = {"tool_mode": "model", "include_regulations": False,"max_regulation_chars": 60000, "max_retries": 1, "templates": "model",
+                   "skip_model_when_not_applicable": True}
+_OPEN_OUTCOMES = ("unable_to_determine", "review_required")
 TOOL_MODES = ("model", "seeded")
 TEMPLATE_MODES = ("model", "code")
 DRAFTS_KEY = "examiner_paragraph_drafts"
 REGULATIONS_HEADER = (
     "## Regulations As Given\n"
     "This is the pinned regulation text for your domain (eCFR as issued on the date shown, identified by hash). It and the tool's\n"
-    "decision record are your only sources. Quote or cite only from them. Do no outside research and do not rely on remembered law,\n"
-    "case law or guidance; if something is not here, say it is not in the material you were given.\n\n"
+    "decision record are your only sources. Quote only from them, and cite only the citations of the authorities in the record.\n"
+    "Do no outside research and do not rely on remembered law, case law or guidance; if something is not here, say it is not in\n"
+    "the material you were given.\n\n"
 )
 
 
@@ -98,10 +103,18 @@ def _narration_input(agent: dict, domain: str, loan_data: Any, canonical: dict |
     return prefix + "\n\n" + json.dumps({"case_id": case_id, f"{domain}_case": canonical["case"]}, indent=2)
 
 
+def _needs_no_model(decision: dict[str, Any]) -> bool:
+    """True only for a closed "does not apply": absence of a fact, or an open judgment, is never a reason to skip the model."""
+    return (decision.get("compliance_result") == "Not Applicable" and decision.get("determination_status") == "Determined"
+            and not decision.get("missing_facts") and not decision.get("validation_errors")
+            and not any(r.get("outcome") in _OPEN_OUTCOMES for r in decision.get("rule_results", [])))
+
+
 def _verified_narrative(raw_text: str, decision: dict[str, Any], case: Any, reg_text: str, domain: str, *, backend: Backend, system: str,
                         base_messages: list[dict], max_retries: int, log: Any, expected: list[dict[str, Any]] | None = None,
                         prompt_decision: dict[str, Any] | None = None, schema: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Accept the model's narrative only if it adds no fact the record, the case or the regulation text lacks.
+    """Accept the model's narrative only if it adds no fact the record, the case or the regulation text lacks, and cites only
+    the authorities of the record.
 
     One retry with the specific violations fed back; if that also fails (or the reply is unusable), code writes the narrative.
     With `expected` (the code-written examiner paragraphs; templates: model) each paragraph is judged separately in the same replies:
@@ -131,7 +144,7 @@ def _verified_narrative(raw_text: str, decision: dict[str, Any], case: Any, reg_
             return {"narrative": narrative, "source": "model" if tries == 0 else "model_retry", "attempts": attempts, "output": output, "raw_text": text}
         feedback = violations + [f"examiner paragraph {key}: {found}" for key, items in bad.items() for found in items]
         retry_messages = [*base_messages[:-1], {"role": "user", "content": base_messages[-1]["content"] + _decision_block(shown)},
-                          {"role": "assistant", "content": text}, {"role": "user", "content": retry_message(feedback)}]
+                          {"role": "assistant", "content": text}, {"role": "user", "content": retry_message(feedback, record_citations(decision.get("authorities") or []))}]
         text = backend.complete(system, retry_messages, json_mode=True, schema=schema or schema_for("model"))
         log.trace("raw model text (retry)", extra={"decision_id": decision["decision_id"]}, payload=text)
         tries += 1
@@ -157,11 +170,16 @@ def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[di
 
     options (from agents.yaml): tool_mode "model" (the model calls the tool; Anthropic's first call is forced; if a model
     still does not call it the harness does) or "seeded" (the harness makes the call and places it in the conversation as
-    the agent's own first step, in the provider's native tool-call format); include_regulations (default True);
+    the agent's own first step, in the provider's native tool-call format); include_regulations (default False: the model reads
+    the `authorities` of the decision record; True also puts the full pinned text into the prompt, for a comparison run);
     max_retries (default 1): how many times a rejected narrative is sent back before code writes it;
     templates "model" (default: the same narrative call also rephrases a code-written draft of each examiner paragraph, shown to the
     model in the tool result; a paragraph that fails the checks is retried once, then written by code) or "code" (nothing extra is
-    asked of the model; code writes every paragraph). The loan-officer sheet is always written by code."""
+    asked of the model; code writes every paragraph). The loan-officer sheet is always written by code;
+    skip_model_when_not_applicable (default True; both tool modes): when the record is a determined Not Applicable with no missing
+    fact, validation error or open rule outcome, no model is called and code writes the narrative and every paragraph
+    (narrative_source "deterministic_not_applicable"). In tool_mode "model" code runs the evaluator before the first model request;
+    its call is listed as by "code". For any other record that result is dropped and the model makes its own call."""
     opts = {**DEFAULT_OPTIONS, **(options or {})}
     if opts["tool_mode"] not in TOOL_MODES:
         raise ValueError(f"tool_mode must be one of {TOOL_MODES}, got {opts['tool_mode']!r}")
@@ -197,6 +215,7 @@ def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[di
     log.trace("system prompt", payload=system)
 
     raw_text = ""
+    skipped = False
     if canonical is None:
         decision = adapt.unavailable(reason, loan_data)
         log.warning("no canonical input for %s: %s; the narrative is written by code, no model call", agent["tool"], reason)
@@ -207,14 +226,22 @@ def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[di
         if opts["tool_mode"] == "seeded":
             seeded_result = execute(adapt.TOOL, canonical)
             calls.append({"name": adapt.TOOL, "arguments": canonical, "result": seeded_result, "by": "seeded"})
-            raw_text = backend.complete_seeded(system, messages, spec, execute, calls, canonical, seeded_result, schema=schema_for(opts["templates"]))
+            skipped = opts["skip_model_when_not_applicable"] and _needs_no_model(seeded_result)
+            if not skipped:
+                raw_text = backend.complete_seeded(system, messages, spec, execute, calls, canonical, seeded_result, schema=schema_for(opts["templates"]))
         else:
-            try:
-                raw_text = (backend.complete_with_tool(system, messages, spec, execute, calls) if opts["templates"] == "model"
-                            else backend.complete_with_tool(system, messages, spec, execute, calls, schema=schema_for("code")))
-            except RuntimeError as exc:        # e.g. Ollama HTTP 500 when a small model emits a malformed tool call
-                log.warning("tool-calling turn failed (%s); falling back to the harness", str(exc)[:200])
-                calls.clear()
+            # Code looks first. A result that is not a closed "does not apply" is dropped: the model then makes its own call.
+            checked = execute(adapt.TOOL, canonical) if opts["skip_model_when_not_applicable"] else None
+            skipped = checked is not None and _needs_no_model(checked)
+            if skipped:
+                calls.append({"name": adapt.TOOL, "arguments": canonical, "result": checked, "by": "code"})
+            else:
+                try:
+                    raw_text = (backend.complete_with_tool(system, messages, spec, execute, calls) if opts["templates"] == "model"
+                                else backend.complete_with_tool(system, messages, spec, execute, calls, schema=schema_for("code")))
+                except RuntimeError as exc:    # e.g. Ollama HTTP 500 when a small model emits a malformed tool call
+                    log.warning("tool-calling turn failed (%s); falling back to the harness", str(exc)[:200])
+                    calls.clear()
         if not calls:
             log.warning("model did not call %s; harness calling it", adapt.TOOL)
             decision = execute(adapt.TOOL, canonical)
@@ -228,10 +255,16 @@ def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[di
         if reasoning:
             log.trace("model reasoning (inline)", extra={"decision_id": decision["decision_id"]}, payload=reasoning)
         expected = examiner.render(decision, domain, strict=False)
-        verdict = _verified_narrative(raw_text, decision, canonical["case"], reg_text, domain, backend=backend, system=system,
-                                      base_messages=messages, max_retries=opts["max_retries"], log=log,
-                                      expected=expected if opts["templates"] == "model" else None, prompt_decision=prompt_decision,
-                                      schema=schema_for(opts["templates"]))
+        if skipped:
+            log.info("%s does not apply; the narrative is written by code, no model call", domain, extra={"decision_id": decision["decision_id"]})
+            regulation_provenance = []                     # no model was given any text
+            verdict = {"narrative": deterministic_narrative(decision, domain), "source": "deterministic_not_applicable", "attempts": [],
+                       "output": None, "raw_text": ""}
+        else:
+            verdict = _verified_narrative(raw_text, decision, canonical["case"], reg_text, domain, backend=backend, system=system,
+                                          base_messages=messages, max_retries=opts["max_retries"], log=log,
+                                          expected=expected if opts["templates"] == "model" else None, prompt_decision=prompt_decision,
+                                          schema=schema_for(opts["templates"]))
     raw_text = verdict["raw_text"] or raw_text
     first = verdict["attempts"][0] if verdict["attempts"] else {"violations": [], "stripped_fields": []}
     guard = narrative_guard(verdict["output"], decision)
@@ -246,7 +279,7 @@ def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[di
     guard["paragraphs"] = {source: sources.count(source) for source in ("model", "model_retry", "code") if sources.count(source)}
     parsed = assemble(agent, decision, {"narrative": verdict["narrative"]}, extras, canonical["case"] if canonical else None, verdict["source"], templates)
     warnings = []
-    if opts["templates"] == "model" and canonical is not None and "code" in sources:
+    if opts["templates"] == "model" and canonical is not None and not skipped and "code" in sources:
         warnings.append("examiner paragraphs the model did not write acceptably were written by code: " + ", ".join(p["rule_id"] for p in templates["examiner"] if p["source"] == "code"))
     if first["stripped_fields"]:
         warnings.append(f"the model tried to author decision-owned fields ({', '.join(first['stripped_fields'])}); they were discarded")
@@ -263,6 +296,8 @@ def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[di
         "raw_text": raw_text, "parsed": parsed, "parse_error": None if verdict["source"] in ("model", "model_retry") else (first["violations"][0] if first["violations"] else None),
         "decision": decision, "tool_calls": [{"name": c["name"], "by": c.get("by", "model")} for c in calls],
         "narrative_guard": guard, "tool_mode": opts["tool_mode"], "regulations_given": regulation_provenance,
+        "authorities_given": [] if canonical is None or skipped else [{k: a[k] for k in ("id", "cite", "source_sha256") if k in a}
+                                                           for a in decision.get("authorities", [])],
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -286,7 +321,7 @@ def run_narrative_agent(agent_key: str, results: dict[str, Any], backend: Backen
     raw_text = backend.complete(agent["system_prompt"], messages, json_mode=False)
     log.trace("raw model text", payload=raw_text)
     summary = report.clean_summary(raw_text)
-    violations = report.check_summary(summary, shown)
+    violations = report.check_summary(summary, shown, report.batch_authorities(results))
     source = "model" if not violations else "code"
     if violations:
         log.warning("summary rejected, code writes it: %s", "; ".join(violations[:3]))

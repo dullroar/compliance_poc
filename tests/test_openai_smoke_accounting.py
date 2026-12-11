@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from test_openai_live_smoke import (BUDGET, MAX_REQUESTS, REQUEST_BOUND, BudgetError,
+from test_openai_live_smoke import (BUDGET, MAX_REQUESTS, PARITY_MAX_REQUESTS, REQUEST_BOUND, BudgetError,
     GuardedResponses, Ledger, LiveRequestError, actual_estimate, estimate, read_usage, MODEL, OUTPUT_LIMIT)
 
 
@@ -292,7 +292,7 @@ class GeneralizedLedgerTests(unittest.TestCase):
         self.assertIsNotNone(self.rows()[-1]['cost_per_completed_cycle_usd'])
 
     def test_invalid_cycle_bounds_are_refused_without_writing(self):
-        for args in ((0, Decimal('0.06'), 100_000), (81, Decimal('0.06'), 100_000), (5, Decimal(0), 100_000),
+        for args in ((0, Decimal('0.06'), 100_000), (PARITY_MAX_REQUESTS + 1, Decimal('0.06'), 100_000), (5, Decimal(0), 100_000),
                      (5, Decimal('0.06'), 0), (5, Decimal('0.06'), 2_000_000), (True, Decimal('0.06'), 100_000), (2.5, Decimal('0.06'), 100_000)):
             with self.subTest(args=args), self.assertRaises(BudgetError):
                 self.ledger.start_cycle('bad', *args)

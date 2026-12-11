@@ -1,0 +1,457 @@
+"""Tests of the BRR evaluator against specs/regimes/brr.md: one test for each outcome of each requirement."""
+import json
+import unittest
+from pathlib import Path
+
+from compliance_common.pack import EvaluatorValidationError
+from compliance_mcp.brr import evaluate_brr, validate_brr_decision_record, validate_brr_rule_pack
+from compliance_mcp.brr.adapter import TOOL, tool_arguments
+from compliance_mcp.brr.server import server
+from evaluator_contract import contract_tests, outcomes
+
+SAT, NOT, UNABLE, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
+APPLIES, REVIEW = "applies", "review_required"
+DROP = object()  # A change to this value removes the fact.
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "regimes" / "brr.json"
+FORM = ("clear_and_conspicuous", "in_writing", "easy_to_read", "keepable", "not_combined_with_unrelated")
+CRC_IDS = ("BRR-CRC-MEMBERS", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-EVALUATION", "BRR-CRC-DECISION", "BRR-CRC-RECORD")
+
+
+def merge(base, changes):
+    """Change a case. A dict value changes the named keys of that part only."""
+    value = dict(base)
+    for key, change in changes.items():
+        if change is DROP:
+            value.pop(key, None)
+        elif isinstance(change, dict) and isinstance(value.get(key), dict):
+            value[key] = merge(value[key], change)
+        else:
+            value[key] = change
+    return value
+
+
+def case(**changes):
+    """A new loan that closed, with each duty met and no waiver and no review."""
+    disclosure = {name: True for name in FORM}
+    disclosure.update(
+        provided=True, date="2026-03-01", recipients=["a"], states_interest_rate=True, states_effective_interest_rate=True,
+        states_stock_amount=True, states_origination_charges=True, stock_risk_statement="complete",
+        loan_options_explained=True, adjustment_circumstances=True, adjustment_limits=True, adjustment_frequency=True,
+        adjustment_amount_or_frequency_limitations=True, adjustment_factors=True, index_information_source=True,
+        index_notice_timing=True)
+    base = dict(
+        case_id="brr-1", application_date="2026-02-01", review_date="2026-06-01", lender_kind="system_institution",
+        borrower_farmer_rancher_or_aquatic=True, subject_to_tila=False, decision="approved", decision_date="2026-02-20",
+        requested_amount=100000, approved_amount=100000, loan_closed=True, closing_date="2026-03-05",
+        existing_borrower=False, borrower_count=2, recipient_designation={"in_writing_by_all_borrowers": False},
+        primarily_liable_borrowers=["a"], stock_purchase_required=True, origination_charges_exist=True,
+        rate_can_change=True, tied_to_external_index=True, eir_disclosure=disclosure,
+        eir_calculation={"method": "discounted_cash_flow", "includes_principal_and_interest": True,
+                         "includes_stock_cost": True, "includes_origination_charges": True},
+        more_than_one_rate_offered=True, rate_review_notice={"provided": True, "date": "2026-03-05"},
+        waiver_obtained=False, electronic_delivery_used=True, electronic_delivery_agreed=True, primary_applicants=["a", "b"],
+        decision_notice={"sent": True, "date": "2026-02-20", "in_writing": True, "recipients": ["a", "b"]})
+    return merge(base, changes)
+
+
+def denied(**changes):
+    """A refused application with a full notice and a review that met each duty."""
+    base = case(
+        decision="denied", approved_amount=DROP, loan_closed=False, closing_date=DROP, review_requested=True,
+        decision_notice={"reasons": "specific", "states_review_right": True, "states_written_request_period": True,
+                         "review_request_days": 30, "explains_process": True, "explains_collateral_review": True,
+                         "names_contact": True, "explains_right_to_appear": True},
+        crc={"farmer_elected_board_member_served": True, "loan_officer_served": False, "meeting_date": "2026-04-01",
+             "applicant_informed": True, "applicant_informed_date": "2026-03-17", "collateral_evaluation_requested": True,
+             "evaluation_request_date": "2026-03-10", "evaluator_list_date": "2026-04-09", "evaluator_count": 3,
+             "part_614_subpart_f_copy_provided": True, "decision_date": "2026-05-01", "notice_sent": True,
+             "notice_date": "2026-05-01", "notice_in_writing": True, "notice_has_reasons": True, "request_in_file": True,
+             "minutes_in_file": True, "disposition_in_file": True})
+    return merge(base, changes)
+
+
+def syndication(**changes):
+    value = {"with_non_system_lenders": True, "each_lender_direct_contract": True,
+             "created_to_avoid_borrower_rights": False, "act_otherwise_requires_borrower_rights": False}
+    value.update(changes)
+    return value
+
+
+def waiver(**changes):
+    value = {"rights_waived": ["credit_review"], "relies_on_loan_sale": False, "voluntary": True, "in_writing": True,
+             "clearly_explains_rights": True, "states_legal_counsel": True}
+    return merge(value, changes)
+
+
+def existing(**changes):
+    value = {"advance_under_future_advance_contract": False, "new_note": True, "new_note_date": "2026-03-02",
+             "new_stock_purchase": False, "added_origination_charge": False}
+    value.update(changes)
+    return value
+
+
+class BRRTests(unittest.TestCase):
+    def check(self, rule_id, rows, build=case):
+        for changes, expected in rows:
+            with self.subTest(rule=rule_id, changes=changes):
+                self.assertEqual(outcomes(evaluate_brr(build(**changes))).get(rule_id), expected)
+
+    def test_good_cases_are_compliant(self):
+        for value in (case(), denied()):
+            record = evaluate_brr(value)
+            self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Compliant"))
+            self.assertEqual(record["missing_facts"], [])
+            self.assertTrue(record["authorities"])
+
+    def test_empty_file_is_never_compliance(self):
+        record = evaluate_brr({"application_date": "2026-02-01", "review_date": "2026-06-01"})
+        self.assertEqual(record["compliance_result"], "Unable To Determine")
+        self.assertTrue(record["missing_facts"])
+        self.assertNotIn(SAT, outcomes(record).values())
+
+    def test_a_covered_loan_with_no_other_fact_has_no_pass(self):
+        record = evaluate_brr({"application_date": "2026-02-01", "review_date": "2026-06-01",
+                               "lender_kind": "system_institution", "borrower_farmer_rancher_or_aquatic": True})
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.assertNotIn(SAT, outcomes(record).values())
+
+    def test_coverage(self):
+        ofi = "other_financing_institution"
+        self.check("BRR-COVERAGE", [
+            ({}, APPLIES),
+            ({"lender_kind": ofi, "discounted_or_pledged_under_1_7_b_1": True}, APPLIES),
+            ({"lender_kind": ofi, "discounted_or_pledged_under_1_7_b_1": False}, NA),
+            ({"lender_kind": "bank_for_cooperatives"}, NA),
+            ({"lender_kind": "not_qualified_lender"}, NA),
+            ({"borrower_farmer_rancher_or_aquatic": False, "lender_kind": DROP}, NA),
+            ({"lender_kind": ofi}, UNABLE),
+            ({"borrower_farmer_rancher_or_aquatic": DROP}, UNABLE),
+        ])
+        record = evaluate_brr(case(lender_kind="bank_for_cooperatives"))
+        self.assertEqual((record["compliance_result"], list(outcomes(record))), ("Not Applicable", ["BRR-COVERAGE"]))
+        record = evaluate_brr(case(lender_kind=DROP))
+        self.assertEqual(record["final_classification"], "Unable To Determine")
+        self.assertIn("BRR-EIR-TIMING", outcomes(record))
+
+    def test_eir_coverage(self):
+        self.check("BRR-EIR-COVERAGE", [({}, APPLIES), ({"subject_to_tila": True}, NA), ({"subject_to_tila": DROP}, UNABLE)])
+        self.assertNotIn("BRR-EIR-TIMING", outcomes(evaluate_brr(case(subject_to_tila=True))))
+        self.assertIn("BRR-EIR-TIMING", outcomes(evaluate_brr(case(subject_to_tila=DROP))))
+        self.assertNotIn("BRR-EIR-TIMING", outcomes(evaluate_brr(denied())))
+
+    def test_eir_timing(self):
+        advance = existing(advance_under_future_advance_contract=True, new_note=False)
+        old = {"existing_borrower": True}
+        self.check("BRR-EIR-TIMING", [
+            ({}, SAT),
+            ({"eir_disclosure": {"date": "2026-03-05"}}, SAT),
+            ({"eir_disclosure": {"date": "2026-03-06"}}, NOT),
+            ({"eir_disclosure": {"in_writing": False}}, NOT),
+            ({"eir_disclosure": {"provided": False}}, NOT),
+            ({"eir_disclosure": {"date": DROP}}, UNABLE),
+            ({"closing_date": DROP}, UNABLE),
+            ({"existing_borrower": DROP}, UNABLE),
+            ({**old, "transaction": existing()}, SAT),
+            ({**old, "transaction": existing(new_note_date="2026-02-28")}, NOT),
+            ({**old, "transaction": existing(new_stock_purchase=True, new_stock_purchase_date="2026-02-27")}, NOT),
+            ({**old, "transaction": existing(added_origination_charge=True)}, UNABLE),
+            ({**old, "transaction": existing(new_note=False)}, SAT),
+            ({**old, "transaction": advance}, NA),
+            ({**old, "transaction": DROP}, UNABLE),
+        ])
+        found = outcomes(evaluate_brr(case(existing_borrower=True, transaction=advance)))
+        self.assertEqual([i for i in found if i.startswith("BRR-EIR-")], ["BRR-EIR-COVERAGE", "BRR-EIR-TIMING"])
+
+    def test_closed_with_no_disclosure(self):
+        found = outcomes(evaluate_brr(case(eir_disclosure={"provided": False})))
+        for name in ("TIMING", "RECIPIENT", "FORM", "CONTENT", "STOCK-RISK", "LOAN-OPTIONS", "ADJUSTABLE"):
+            self.assertEqual(found[f"BRR-EIR-{name}"], NOT, name)
+
+    def test_eir_recipient(self):
+        named = {"in_writing_by_all_borrowers": True, "person": "b"}
+        self.check("BRR-EIR-RECIPIENT", [
+            ({}, SAT),
+            ({"borrower_count": 1}, NA),
+            ({"recipient_designation": named, "eir_disclosure": {"recipients": ["b"]}}, SAT),
+            ({"recipient_designation": named}, NOT),
+            ({"eir_disclosure": {"recipients": ["c"]}}, NOT),
+            ({"borrower_count": DROP}, UNABLE),
+            ({"eir_disclosure": {"recipients": DROP}}, UNABLE),
+            ({"recipient_designation": DROP}, UNABLE),
+        ])
+
+    def test_eir_form(self):
+        self.check("BRR-EIR-FORM", [
+            ({}, SAT), ({"eir_disclosure": {"keepable": False}}, NOT), ({"eir_disclosure": {"easy_to_read": DROP}}, UNABLE)])
+
+    def test_eir_content(self):
+        self.check("BRR-EIR-CONTENT", [
+            ({}, SAT),
+            ({"stock_purchase_required": False, "eir_disclosure": {"states_stock_amount": DROP}}, SAT),
+            ({"eir_disclosure": {"states_effective_interest_rate": False}}, NOT),
+            ({"eir_disclosure": {"states_interest_rate": DROP}}, UNABLE),
+        ])
+
+    def test_eir_stock_risk(self):
+        self.check("BRR-EIR-STOCK-RISK", [
+            ({}, SAT),
+            ({"stock_purchase_required": False}, NA),
+            ({"eir_disclosure": {"stock_risk_statement": "incomplete"}}, NOT),
+            ({"eir_disclosure": {"stock_risk_statement": "absent"}}, NOT),
+            ({"eir_disclosure": {"stock_risk_statement": DROP}}, UNABLE),
+            ({"stock_purchase_required": DROP}, UNABLE),
+        ])
+
+    def test_eir_loan_options(self):
+        self.check("BRR-EIR-LOAN-OPTIONS", [
+            ({}, SAT), ({"eir_disclosure": {"loan_options_explained": False}}, NOT),
+            ({"eir_disclosure": {"loan_options_explained": DROP}}, UNABLE)])
+
+    def test_eir_adjustable(self):
+        self.check("BRR-EIR-ADJUSTABLE", [
+            ({}, SAT),
+            ({"rate_can_change": False}, NA),
+            ({"tied_to_external_index": False, "eir_disclosure": {"index_notice_timing": False}}, SAT),
+            ({"eir_disclosure": {"index_notice_timing": False}}, NOT),
+            ({"eir_disclosure": {"adjustment_limits": False}}, NOT),
+            ({"rate_can_change": DROP}, UNABLE),
+            ({"tied_to_external_index": DROP}, UNABLE),
+            ({"eir_disclosure": {"adjustment_factors": DROP}}, UNABLE),
+        ])
+
+    def test_eir_calculation(self):
+        later = {"existing_borrower": True, "transaction": existing()}
+        left_out = {"eir_calculation": {"includes_stock_cost": False}}
+        self.check("BRR-EIR-CALCULATION", [
+            ({}, SAT),
+            ({**later, **left_out}, SAT),
+            (left_out, NOT),
+            ({"eir_calculation": {"method": "other"}}, NOT),
+            ({"origination_charges_exist": False, "eir_calculation": {"includes_origination_charges": DROP}}, SAT),
+            ({"eir_calculation": {"method": DROP}}, UNABLE),
+            ({"eir_calculation": {"includes_principal_and_interest": DROP}}, UNABLE),
+        ])
+
+    def test_rate_review_notice(self):
+        self.check("BRR-RATE-REVIEW-NOTICE", [
+            ({}, SAT),
+            ({"subject_to_tila": True}, SAT),
+            ({"more_than_one_rate_offered": False}, NA),
+            ({"rate_review_notice": {"date": "2026-03-06"}}, NOT),
+            ({"rate_review_notice": {"provided": False}}, NOT),
+            ({"more_than_one_rate_offered": DROP}, UNABLE),
+            ({"rate_review_notice": DROP}, UNABLE),
+            ({"closing_date": DROP}, UNABLE),
+        ])
+
+    def test_waiver_permitted(self):
+        obtained = {"waiver_obtained": True, "waiver": waiver(), "syndication": {"with_non_system_lenders": False},
+                    "sba_guaranteed": False}
+        every = {"waiver": waiver(rights_waived=["other"])}
+        self.check("BRR-WAIVER-PERMITTED", [
+            ({}, NA),
+            ({**obtained, **every, "syndication": syndication()}, SAT),
+            ({**obtained, "sba_guaranteed": True}, SAT),
+            ({**obtained, "waiver": waiver(relies_on_loan_sale=True)}, REVIEW),
+            (obtained, NOT),
+            ({**obtained, **every, "sba_guaranteed": True}, NOT),
+            ({**obtained, **every, "syndication": syndication(created_to_avoid_borrower_rights=True)}, NOT),
+            ({"waiver_obtained": DROP}, UNABLE),
+            ({**obtained, "sba_guaranteed": DROP}, UNABLE),
+        ])
+        record = evaluate_brr(case(**{**obtained, "waiver": waiver(relies_on_loan_sale=True)}))
+        self.assertEqual((record["compliance_result"], record["determination_status"]),
+                         ("Potential Issue", "Review Required"))
+
+    def test_waiver_form(self):
+        plain = {"waiver_obtained": True, "syndication": {"with_non_system_lenders": False}}
+        syndicated = {"waiver_obtained": True, "syndication": syndication()}
+        self.check("BRR-WAIVER-FORM", [
+            ({}, NA),
+            ({**plain, "waiver": waiver(states_legal_counsel=DROP)}, SAT),
+            ({**syndicated, "waiver": waiver()}, SAT),
+            ({**plain, "waiver": waiver(voluntary=False)}, NOT),
+            ({**syndicated, "waiver": waiver(states_legal_counsel=False)}, NOT),
+            ({**syndicated, "waiver": waiver(states_legal_counsel=DROP)}, UNABLE),
+            ({**plain, "waiver": waiver(in_writing=DROP)}, UNABLE),
+            ({"waiver_obtained": DROP}, UNABLE),
+        ])
+
+    def test_electronic_delivery(self):
+        self.check("BRR-ELECTRONIC-DELIVERY", [
+            ({}, SAT),
+            ({"electronic_delivery_used": False}, NA),
+            ({"electronic_delivery_agreed": False}, NOT),
+            ({"electronic_delivery_agreed": DROP}, UNABLE),
+            ({"electronic_delivery_used": DROP}, UNABLE),
+        ])
+
+    def test_adverse_decision(self):
+        self.check("BRR-ADVERSE-DECISION", [
+            ({"decision": "denied"}, APPLIES),
+            ({"approved_amount": 90000}, APPLIES),
+            ({}, NA),
+            ({"decision": "withdrawn_before_decision"}, NA),
+            ({"decision": DROP}, UNABLE),
+            ({"requested_amount": DROP}, UNABLE),
+        ])
+        self.assertNotIn("BRR-ADVERSE-REASONS", outcomes(evaluate_brr(case())))
+        self.assertIn("BRR-CRC-MEMBERS", outcomes(evaluate_brr(case(decision=DROP))))
+
+    def test_decision_notice(self):
+        self.check("BRR-DECISION-NOTICE", [
+            ({}, SAT),
+            ({"decision": "withdrawn_before_decision"}, NA),
+            ({"decision_notice": {"date": "2026-02-25"}}, REVIEW),
+            ({"decision_notice": {"sent": False}}, NOT),
+            ({"decision_notice": {"in_writing": False}}, NOT),
+            ({"decision_date": DROP}, UNABLE),
+            ({"decision_notice": {"date": DROP}}, UNABLE),
+        ])
+
+    def test_decision_recipient(self):
+        self.check("BRR-DECISION-RECIPIENT", [
+            ({}, SAT),
+            ({"decision": "withdrawn_before_decision"}, NA),
+            ({"decision_notice": {"recipients": ["a"]}}, NOT),
+            ({"decision_notice": {"sent": False}}, NOT),
+            ({"primary_applicants": DROP}, UNABLE),
+            ({"decision_notice": {"recipients": DROP}}, UNABLE),
+        ])
+
+    def test_adverse_reasons(self):
+        self.check("BRR-ADVERSE-REASONS", [
+            ({}, SAT),
+            ({"decision_notice": {"reasons": "none"}}, NOT),
+            ({"decision_notice": {"reasons": "not_specific"}}, NOT),
+            ({"decision_notice": {"sent": False}}, NOT),
+            ({"decision_notice": {"reasons": DROP}}, UNABLE),
+        ], denied)
+
+    def test_adverse_review_right(self):
+        self.check("BRR-ADVERSE-REVIEW-RIGHT", [
+            ({}, SAT),
+            ({"decision_notice": {"states_review_right": False}}, NOT),
+            ({"decision_notice": {"review_request_days": 15}}, NOT),
+            ({"decision_notice": {"sent": False}}, NOT),
+            ({"decision_notice": {"review_request_days": DROP}}, UNABLE),
+            ({"decision_notice": {"states_written_request_period": DROP}}, UNABLE),
+        ], denied)
+
+    def test_adverse_review_process(self):
+        self.check("BRR-ADVERSE-REVIEW-PROCESS", [
+            ({}, SAT),
+            ({"decision_notice": {"names_contact": False}}, NOT),
+            ({"decision_notice": {"sent": False}}, NOT),
+            ({"decision_notice": {"explains_process": DROP}}, UNABLE),
+        ], denied)
+
+    def test_no_review_requested(self):
+        found = outcomes(evaluate_brr(denied(review_requested=False, crc=DROP)))
+        self.assertEqual([found[i] for i in CRC_IDS], [NA] * len(CRC_IDS))
+
+    def test_crc_members(self):
+        self.check("BRR-CRC-MEMBERS", [
+            ({}, SAT),
+            ({"review_requested": False}, NA),
+            ({"crc": {"farmer_elected_board_member_served": False}}, NOT),
+            ({"crc": {"loan_officer_served": True}}, NOT),
+            ({"crc": {"loan_officer_served": DROP}}, UNABLE),
+            ({"review_requested": DROP}, UNABLE),
+        ], denied)
+
+    def test_crc_meeting_notice(self):
+        self.check("BRR-CRC-MEETING-NOTICE", [
+            ({}, SAT),
+            ({"review_requested": False}, NA),
+            ({"crc": {"applicant_informed_date": "2026-03-18"}}, NOT),
+            ({"crc": {"applicant_informed": False}}, NOT),
+            ({"crc": {"applicant_informed_date": DROP}}, UNABLE),
+            ({"crc": {"meeting_date": DROP}}, UNABLE),
+        ], denied)
+
+    def test_crc_evaluation(self):
+        open_list = {"evaluator_list_date": DROP}
+        self.check("BRR-CRC-EVALUATION", [
+            ({}, SAT),
+            ({"review_requested": False}, NA),
+            ({"crc": {"collateral_evaluation_requested": False}}, NA),
+            ({"crc": {"evaluator_list_date": "2026-04-10"}}, NOT),
+            ({"crc": {"evaluator_count": 2}}, NOT),
+            ({"crc": {"evaluation_request_refused": True}}, NOT),
+            ({"crc": {"part_614_subpart_f_copy_provided": False}}, NOT),
+            ({"crc": open_list}, NOT),
+            ({"crc": open_list, "review_date": "2026-04-01"}, UNABLE),
+            ({"crc": {"collateral_evaluation_requested": DROP}}, UNABLE),
+        ], denied)
+
+    def test_crc_decision(self):
+        none_yet = {"decision_date": DROP, "notice_date": DROP, "notice_sent": DROP}
+        self.check("BRR-CRC-DECISION", [
+            ({}, SAT),
+            ({"review_requested": False}, NA),
+            ({"crc": {"notice_date": "2026-05-04"}}, REVIEW),
+            ({"crc": {"decision_date": "2026-05-02", "notice_date": "2026-05-02"}}, NOT),
+            ({"crc": none_yet}, NOT),
+            ({"crc": {"notice_has_reasons": False}}, NOT),
+            ({"crc": {"notice_in_writing": False}}, NOT),
+            ({"crc": {"notice_sent": False}}, NOT),
+            ({"crc": none_yet, "review_date": "2026-04-15"}, UNABLE),
+            ({"crc": {"notice_date": "2026-04-30"}}, UNABLE),
+            ({"crc": {"meeting_date": DROP}}, UNABLE),
+        ], denied)
+
+    def test_crc_record(self):
+        before = {"minutes_in_file": DROP, "disposition_in_file": DROP, "decision_date": DROP}
+        self.check("BRR-CRC-RECORD", [
+            ({}, SAT),
+            ({"review_requested": False}, NA),
+            ({"crc": before, "review_date": "2026-03-20"}, SAT),
+            ({"crc": {"minutes_in_file": False}}, NOT),
+            ({"crc": {"disposition_in_file": False}}, NOT),
+            ({"crc": {"request_in_file": DROP}}, UNABLE),
+            ({"crc": {"decision_date": DROP}}, UNABLE),
+            ({"review_requested": DROP}, UNABLE),
+        ], denied)
+
+    def test_a_date_before_the_pack_window_gives_no_pass_for_a_day_count(self):
+        record = evaluate_brr(denied(application_date="2009-01-01"))
+        for rule_id in ("BRR-ADVERSE-REVIEW-RIGHT", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-EVALUATION", "BRR-CRC-DECISION"):
+            self.assertEqual(outcomes(record)[rule_id], UNABLE, rule_id)
+        self.assertIn("application_date", {m["field"] for m in record["missing_facts"]})
+
+    def test_adapter_reads_brr_case(self):
+        self.assertEqual(TOOL, "brr_evaluate")
+        self.assertEqual(tool_arguments({"brr_case": case()})[0], {"case": case()})
+        self.assertIsNone(tool_arguments({})[0])
+
+    def test_sample_cases_of_the_agent(self):
+        cases = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        record = evaluate_brr(cases["fails"])
+        validate_brr_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
+        # Each requirement that can fail does fail in this case. The other three only say what applies.
+        found = outcomes(record)
+        applies = {"BRR-COVERAGE", "BRR-EIR-COVERAGE", "BRR-ADVERSE-DECISION"}
+        self.assertEqual({found.pop(i) for i in applies}, {APPLIES})
+        self.assertEqual(len(found), 22)
+        self.assertEqual({k: v for k, v in found.items() if v not in (NOT, UNABLE, REVIEW)}, {})
+        record = evaluate_brr(cases["not_applicable"])
+        validate_brr_decision_record(record)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+        self.assertEqual((list(outcomes(record)), record["missing_facts"]), (["BRR-COVERAGE"], []))
+
+    def test_input_must_be_an_object(self):
+        with self.assertRaises(EvaluatorValidationError):
+            evaluate_brr([])
+
+
+BRRContractTests = contract_tests(
+    "brr", evaluate_brr, validate_brr_rule_pack, validate_brr_decision_record, server, case,
+    ("within 30 days after the applicant receives", "15 days in advance of the CRC meeting",
+     "list of three independent evaluators", "within 30 days of the request for an independent collateral evaluation",
+     "not later than 30 days after the meeting"))
+
+
+if __name__ == "__main__":
+    unittest.main()

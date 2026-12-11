@@ -49,7 +49,7 @@ class LiveFetcher:
 
     def __init__(self, timeout: float = 60.0) -> None:
         self.timeout = timeout
-        self._ecfr_date: str | None = None
+        self._ecfr_dates: dict[int, str] = {}
 
     def _get(self, url: str) -> bytes:
         request = Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"})
@@ -60,24 +60,25 @@ class LiveFetcher:
                 body = gzip.decompress(body)
             return body
 
-    def ecfr_date(self) -> str:
-        if self._ecfr_date is None:
+    def ecfr_date(self, title: int = 12) -> str:
+        """Each title of the eCFR has its own "up to date" date."""
+        if not self._ecfr_dates:
             titles = json.loads(self._get(f"{ECFR}/titles.json"))["titles"]
-            self._ecfr_date = next(t for t in titles if t["number"] == 12)["up_to_date_as_of"]
-        return self._ecfr_date
+            self._ecfr_dates = {t["number"]: t.get("up_to_date_as_of") for t in titles}
+        return self._ecfr_dates[title]
 
     def fetch(self, source: dict[str, Any]) -> Fetched:
         kind = source["kind"]
         if kind == "manual":
             raise ManualSource(source.get("note", "refresh manually"))
         if kind == "ecfr_section":
-            date = self.ecfr_date()
+            date = self.ecfr_date(source["title"])
             url = f"{ECFR}/full/{date}/title-{source['title']}.xml?part={source['part']}&section={source['section']}"
             raw = self._get(url)
             return Fetched(raw, normalize(raw), date, url)
         if kind == "ecfr_appendix":
             from urllib.parse import quote
-            date = self.ecfr_date()
+            date = self.ecfr_date(source["title"])
             url = f"{ECFR}/full/{date}/title-{source['title']}.xml?part={source['part']}&appendix={quote(source['appendix'])}"
             raw = self._get(url)
             return Fetched(raw, normalize(raw), date, url)

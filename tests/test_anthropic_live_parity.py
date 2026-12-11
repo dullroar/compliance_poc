@@ -1,9 +1,10 @@
 """Opt-in live registry-wide parity run on claude-haiku-5-5 (plans/archive/live-parity, steps 02 and 04).
 
-Skipped unless RUN_LIVE_ANTHROPIC_PARITY=1. When it runs, every role in agents.yaml is exercised in two phases (model-directed,
-then seeded) on the synthetic sample_loan.json case through the production batch and A2A path over in-process ASGI, and only
-api.anthropic.com is contacted. `GuardedAnthropic` enforces the limits inside the client: zero SDK retries, a finite timeout, a
-request cap per run and per role, an input-byte bound, `max_tokens`, one model, one tool per role and the standard tier.
+Skipped unless RUN_LIVE_ANTHROPIC_PARITY=1. When it runs, every live parity role (`live_parity_common.LIVE_PARITY_DOMAINS`, the
+auditor and the narrative role) is exercised in two phases (model-directed, then seeded) on the synthetic sample_loan.json case
+through the production batch and A2A path over in-process ASGI, and only api.anthropic.com is contacted. `GuardedAnthropic` enforces the limits inside the client: zero SDK retries, a finite timeout, a
+request cap per run and per role, an input-byte bound (100000, and 250000 for the auditor only, owner
+decision 2026-12-10), `max_tokens`, one model, one tool per role and the standard tier.
 `live_run` reserves the run's worst case once in usage/anthropic-api-ledger.jsonl before the first request, settles from
 reported usage, or retains the whole reservation when any usage is missing. Run metadata (never bodies) goes to
 plans/archive/live-parity/runs-anthropic.jsonl.
@@ -29,7 +30,7 @@ from zoneinfo import ZoneInfo
 from agent_prompts import AGENTS
 from agents.backends import Backend
 from compliance_common.tools import rejects_forced_tool_choice
-from live_parity_common import PHASES, RUN_REQUEST_LIMIT, RoleScoped, registry_roles, role_failures, run_registry, worst_case_requests, worst_case_table
+from live_parity_common import PHASES, RUN_REQUEST_LIMITS, RoleScoped, registry_roles, role_failures, run_registry, worst_case_requests, worst_case_table
 from scripts import anthropic_cost_estimator as estimator
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,14 +39,20 @@ MODEL = "claude-haiku-5-5"
 ALLOWED_MODELS = (MODEL, "claude-sonnet-5-5")          # plans/archive/tune-ais: the two rungs of the ladder; nothing else is admitted
 MAX_TOKENS = 16384       # the Anthropic default (agents.backends.ANTHROPIC_MAX_TOKENS); asserted equal by the accounting tests
 BYTE_BOUND = 100_000                    # UTF-8 bytes bound tokens from above; Haiku costs 5x above 100k input tokens
+AUDITOR_BYTE_BOUND = 250_000            # the auditor role only: its request holds each case of the loan; 5x price at this size
+AUDITOR_ROLE = "auditor"
 TIMEOUT = 120.0
 RUN_LIMIT = worst_case_table("anthropic")["total"]
-RUN_RESERVATION_CEILING = Decimal(5)    # spec R1: one conservative reservation of at most USD 5 per run
+AUDITOR_LIMIT = sum(rows[AUDITOR_ROLE] for rows in worst_case_table("anthropic")["per_role"].values())          # 4 + 3
+OTHER_LIMIT = RUN_LIMIT - AUDITOR_LIMIT
+# Owner decision 2026-12-10: one conservative reservation of at most USD 7 per run. The bound of one run is
+# 128 requests x 0.0310112 (100000 bytes) + 7 auditor requests x 0.320056 (250000 bytes) = 6.2098256.
+RUN_RESERVATION_CEILING = Decimal(7)
 COMMAND = "RUN_LIVE_ANTHROPIC_PARITY=1 python3 -m unittest discover -s tests -p test_anthropic_live_parity.py -v"
 ALLOWED_KEYS = frozenset({"model", "max_tokens", "system", "messages", "tools", "tool_choice", "output_config"})
 OUTPUT_CONFIG = {"effort": "low"}              # the repository default for Claude 5-family narration (compliance_common.tools)
 USAGE_KEYS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
-assert RUN_LIMIT <= RUN_REQUEST_LIMIT
+assert RUN_LIMIT <= RUN_REQUEST_LIMITS["anthropic"]
 
 
 class GuardRefusal(Exception):
@@ -127,6 +134,11 @@ def _finite_timeout(timeout) -> bool:
     return all(isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v and math.isfinite(v) for v in values)
 
 
+def input_bound(role: str) -> int:
+    """The largest request, in UTF-8 bytes, that a role can send."""
+    return AUDITOR_BYTE_BOUND if role == AUDITOR_ROLE else BYTE_BOUND
+
+
 class _GuardedMessages:
     def __init__(self, guard: "GuardedAnthropic") -> None:
         self.guard = guard
@@ -142,7 +154,8 @@ class GuardedAnthropic(RoleScoped):
     request itself and its slow wait do not hold it; the outcome is recorded under it again. Each calling chain has its own role."""
 
     def __init__(self, sdk, *, run_id: str, reservation_id: str | None, runs: RunFile, limit: int = RUN_LIMIT,
-                 byte_bound: int = BYTE_BOUND, model: str = MODEL, max_tokens: int = MAX_TOKENS, observer=None) -> None:
+                 byte_bound: int = BYTE_BOUND, auditor_byte_bound: int = AUDITOR_BYTE_BOUND, auditor_limit: int = AUDITOR_LIMIT,
+                 other_limit: int = OTHER_LIMIT, model: str = MODEL, max_tokens: int = MAX_TOKENS, observer=None) -> None:
         if getattr(sdk, "max_retries", None) != 0:
             raise GuardRefusal("SDK retries must be disabled (max_retries=0)")
         if not _finite_timeout(getattr(sdk, "timeout", None)):
@@ -151,6 +164,8 @@ class GuardedAnthropic(RoleScoped):
             raise GuardRefusal(f"{model!r} is not an allowed model")
         self._sdk, self.run_id, self.reservation_id, self.runs = sdk, run_id, reservation_id, runs
         self.limit, self.byte_bound, self.model, self.max_tokens, self.observer = limit, byte_bound, model, max_tokens, observer
+        self.auditor_byte_bound, self.auditor_limit, self.other_limit = auditor_byte_bound, auditor_limit, other_limit
+        self.auditor_sent = 0               # the reservation holds a count for the auditor and a count for the other roles
         self.messages = _GuardedMessages(self)
         self._init_scope()
         self.unknown_cost = False           # a request was sent whose cost is not known: keep the whole reservation
@@ -205,10 +220,16 @@ class GuardedAnthropic(RoleScoped):
         if not isinstance(messages, list) or not messages or not isinstance(messages[0], dict) or messages[0].get("role") != "user":
             self.refuse("unexpected message structure")
         size = request_bytes(request)
-        if size > self.byte_bound:
-            self.refuse(f"request exceeds the {self.byte_bound}-byte input bound")
+        auditor = context.role == AUDITOR_ROLE
+        bound = self.auditor_byte_bound if auditor else self.byte_bound
+        if size > bound:
+            self.refuse(f"request exceeds the {bound}-byte input bound")
         if self.sent >= self.limit:
             self.refuse("run request cap reached")
+        if auditor and self.auditor_sent >= self.auditor_limit:
+            self.refuse("auditor request cap of the reservation reached")
+        if not auditor and self.sent - self.auditor_sent >= self.other_limit:
+            self.refuse("non-auditor request cap of the reservation reached")
         if context.sent >= worst_case_requests("anthropic", context.phase, context.role):
             self.refuse("role request cap reached")
         return size
@@ -218,6 +239,7 @@ class GuardedAnthropic(RoleScoped):
         with self.lock:                  # check, count and the durable start row are one step, so a cap cannot be passed by a race
             size = self.check(request)
             self.sent += 1
+            self.auditor_sent += context.role == AUDITOR_ROLE
             context.sent += 1
             seq, row = self.sent, {"run_id": self.run_id, "sequence": self.sent, "role": context.role, "phase": context.phase, "model": self.model,
                                    "bytes": size, "max_tokens": request["max_tokens"], "tools": bool(request.get("tools")),
@@ -300,13 +322,16 @@ def live_run(sdk, *, ledger: Path | str = estimator.LEDGER, runs_path: Path | st
              observer=None, drive=run_registry) -> dict:
     """Reserve, run both phases, settle or retain, write the metadata. Fails closed before any request on any precondition."""
     today = today or today_denver()
-    bound = estimator.estimate(MODEL, RUN_LIMIT, BYTE_BOUND, MAX_TOKENS, today)   # a stale price date or bad bounds raise here
+    auditor_group = ((AUDITOR_LIMIT, AUDITOR_BYTE_BOUND),)
+    bound = estimator.estimate(MODEL, OTHER_LIMIT, BYTE_BOUND, MAX_TOKENS, today, extra=auditor_group)   # stale price or bad bounds raise
     if bound > RUN_RESERVATION_CEILING:
         raise estimator.BudgetError("the run's worst-case bound exceeds the per-run reservation ceiling")
     runs, run_id = RunFile(runs_path), uuid.uuid4().hex
-    reservation_id, bound = estimator.reserve(Path(ledger), MODEL, RUN_LIMIT, BYTE_BOUND, MAX_TOKENS, today)      # raises when unknown or short
+    reservation_id, bound = estimator.reserve(Path(ledger), MODEL, OTHER_LIMIT, BYTE_BOUND, MAX_TOKENS, today,
+                                              extra=auditor_group)                                                # raises when unknown or short
     runs.append({"event": "run_reservation", "run_id": run_id, "reservation_id": reservation_id, "model": MODEL, "bound_usd": str(bound),
-                 "request_limit": RUN_LIMIT, "input_bound_bytes": BYTE_BOUND, "max_tokens": MAX_TOKENS, "timeout_seconds": TIMEOUT,
+                 "request_limit": RUN_LIMIT, "input_bound_bytes": BYTE_BOUND, "auditor_request_limit": AUDITOR_LIMIT,
+                 "auditor_input_bound_bytes": AUDITOR_BYTE_BOUND, "max_tokens": MAX_TOKENS, "timeout_seconds": TIMEOUT,
                  "pricing_url": estimator.PRICE_URL, "pricing_checked": estimator.PRICE_CHECKED, "python_version": sys.version.split()[0],
                  "sdk_version": importlib.metadata.version("anthropic"), "command": COMMAND, "worst_case": worst_case_table("anthropic")["per_role"]})
     guard = GuardedAnthropic(sdk, run_id=run_id, reservation_id=reservation_id, runs=runs, observer=observer)
@@ -364,7 +389,7 @@ class AnthropicLiveParity(unittest.TestCase):
         key = os.getenv("ANTHROPIC_API_KEY") or dotenv_values(ROOT / ".env").get("ANTHROPIC_API_KEY")
         self.assertTrue(key, "ANTHROPIC_API_KEY is required")
         sizes = offline_payload_inspection()
-        self.assertTrue(all(0 < size <= BYTE_BOUND for size in sizes.values()), f"outbound payload over the bound: {sizes}")
+        self.assertTrue(all(0 < size <= input_bound(role) for role, size in sizes.items()), f"outbound payload over the bound: {sizes}")
         old_disable = logging.root.manager.disable
         logging.disable(logging.CRITICAL)
         sdk = anthropic.Anthropic(api_key=key, base_url="https://api.anthropic.com", timeout=TIMEOUT, max_retries=0)

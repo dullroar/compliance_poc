@@ -1,0 +1,59 @@
+{
+  "fails": {
+    "case_id": "esign-fails-1",
+    "review_date": "2026-06-01",
+    "recipient_is_consumer": true,
+    "writing_required": true,
+    "electronic_record_used": true,
+    "in_interstate_commerce": true,
+    "electronic_records": [
+      {
+        "id": "record-1",
+        "date": "2026-03-06",
+        "required_record": true,
+        "electronic_only": true,
+        "form": "oral_recording",
+        "oral_permitted_by_other_law": false,
+        "electronic_form": "audio",
+        "retainable": false
+      }
+    ],
+    "consent": {
+      "given": true,
+      "affirmative": false,
+      "date": "2026-03-02",
+      "manner": "paper",
+      "electronic_confirmation": false
+    },
+    "withdrawal": {"withdrew": true, "received_date": "2026-03-03", "effective_date": "2026-03-04"},
+    "withdrawal_terms": [{"id": "paper-fee", "kind": "fee"}],
+    "statement": {
+      "provided": true,
+      "date": "2026-03-03",
+      "clear_and_conspicuous": false,
+      "states_paper_option": false,
+      "states_withdrawal_right": false,
+      "withdrawal_terms_stated": [],
+      "consent_scope": "not_stated",
+      "describes_withdrawal_procedure": false,
+      "states_paper_copy_method": false,
+      "states_paper_copy_fee": false
+    },
+    "hardware_statement": {"provided": false},
+    "change": {
+      "occurred": true,
+      "date": "2026-03-05",
+      "revised_statement": {"provided": false},
+      "applied_withdrawal_terms": [{"id": "closing-fee", "kind": "fee"}],
+      "new_confirmation": {"given_electronically": false}
+    },
+    "receipt_acknowledgment": {"required_by_prior_law": true}
+  },
+  "not_applicable": {
+    "case_id": "esign-agricultural-operating-loan-to-a-company",
+    "review_date": "2026-06-01",
+    "recipient_is_consumer": false,
+    "writing_required": true,
+    "electronic_record_used": true
+  }
+}

@@ -1,0 +1,294 @@
+---
+gist: "Read me when: you change the VMI evaluator, its tests, its response templates or its prompt."
+regime: vmi
+prefix: VMI
+title: Voluntary monitoring information (Regulation B)
+revision: 4
+---
+
+# Voluntary monitoring information (Regulation B) - regime specification
+
+## Scope
+
+The evaluator reviews the collection of monitoring information for one credit application and one applicant. It decides:
+
+- whether the creditor must request the information;
+- whether each item was requested and a declination was noted;
+- whether the creditor noted ethnicity, race and sex after a declination;
+- whether the applicant got the disclosure;
+- whether a claimed substitute monitoring program needs review;
+- whether a collection that is not required was permitted;
+- whether marital status used only the permitted terms;
+- whether the information stayed out of the credit decision and apart from underwriting.
+
+The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
+
+Results of one record:
+
+- One `not_satisfied` rule makes the record a collection deficiency.
+- Without a `not_satisfied` rule, one `unable_to_determine` or `review_required` rule makes the record a potential issue.
+- These two rules also apply when collection is not required.
+- A claimed substitute program gives the determination status "Review Required" when no rule is `not_satisfied`.
+
+The pinned sources are 12 CFR 1002.13 and 12 CFR 1002.5 in `compliance_mcp/vmi/pack/sources/`.
+
+The limit of one to four units is in the quoted regulation text. The pack file `thresholds.yaml` repeats it. It is not an institution policy requirement.
+
+## Out of scope
+
+- Whether unlawful discrimination occurred.
+- The report of the data under Regulation C (the HMDA evaluator). The pinned sources do not hold 12 CFR part 1003.
+- Information requests about a spouse, income from alimony, childbearing and immigration status (12 CFR 1002.5(c), (d)(2), (d)(3) and (e)).
+- Funds pricing, loan servicing and the general ledger.
+- Duties of the pinned sections that the evaluator does not decide. The issue file `specs/regimes/issues/vmi.md` lists them.
+
+## Requirements
+
+### VMI-COVERAGE
+
+Must the creditor request monitoring information?
+
+The creditor must request it when all of these facts are true: the application is primarily for the purchase or refinancing of a dwelling, the applicant occupies or will occupy the dwelling as a principal residence, the dwelling secures the credit, and the dwelling has one to four units.
+
+- `applies`: all of the facts are recorded as true, and the number of units is four or fewer.
+- `does_not_apply`: one of the facts is recorded as false, or the dwelling has more than four units.
+- `unable_to_determine`: no fact is recorded as false, and one fact or more is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(a)(1)"
+    quote: "A creditor that receives an application for credit primarily for the purchase or refinancing of a dwelling occupied or to be occupied by the applicant as a principal residence, where the extension of credit will be secured by the dwelling, shall request as part of the application the following information regarding the applicant(s):"
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(a)(2)"
+    quote: "Dwelling means a residential structure that contains one to four units, whether or not that structure is attached to real property."
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(a)"
+    quote: "(a) Information to be requested. (1) A creditor that receives an application for credit primarily for the purchase or refinancing of a dwelling occupied or to be occupied by the applicant as a principal residence, where the extension of credit will be secured by the dwelling, shall request as part of the application the following information regarding the applicant(s):"
+outcomes: [applies, does_not_apply, unable_to_determine]
+los: [MI-1]
+```
+
+### VMI-REQUEST
+
+Is there a record of the request? This rule applies only when collection is required and the case records no monitoring information.
+
+- `unable_to_determine`: the case has no record of the request.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(a)(1)"
+    quote: "A creditor that receives an application for credit primarily for the purchase or refinancing of a dwelling occupied or to be occupied by the applicant as a principal residence, where the extension of credit will be secured by the dwelling, shall request as part of the application the following information regarding the applicant(s):"
+outcomes: [unable_to_determine]
+```
+
+### VMI-REQUEST-*
+
+Was the item requested, and was a declination noted? There is one rule for each item: ethnicity, race, sex, marital status and age. This rule applies when collection is required and the case has a monitoring record.
+
+- `satisfied`: the item was requested, and the applicant provided it. Or the applicant declined, and the declination is noted on the form.
+- `not_satisfied`: the item was not requested, or the applicant declined and the declination is not noted.
+- `unable_to_determine`: the request is not recorded; or neither an answer nor a declination is recorded; or the note of a declination is not recorded; or the case records both an answer and a declination for the item.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(a)(1)"
+    quote: "A creditor that receives an application for credit primarily for the purchase or refinancing of a dwelling occupied or to be occupied by the applicant as a principal residence, where the extension of credit will be secured by the dwelling, shall request as part of the application the following information regarding the applicant(s):"
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(a)(1)(i)(A)"
+    quote: "For ethnicity, the aggregate categories Hispanic or Latino and not Hispanic or Latino; and, for race, the aggregate categories American Indian or Alaska Native, Asian, Black or African American, Native Hawaiian or Other Pacific Islander, and White; or"
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(a)(1)(iii)"
+    quote: "Marital status, using the categories married, unmarried, and separated; and"
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(b)"
+    quote: "The applicant(s) shall be asked but not required to supply the requested information. If the applicant(s) chooses not to provide the information or any part of it, that fact shall be noted on the form."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### VMI-OBSERVATION-*
+
+After a declination, did the creditor note the item by visual observation or surname? There is one rule for each of ethnicity, race and sex. This rule applies when collection is required, the item was requested and the applicant declined.
+
+- `satisfied`: the item is noted by visual observation or surname.
+- `not_satisfied`: the item is not noted, and the application was taken face to face.
+- `review_required`: the item is not noted, and the application was not taken face to face or the channel is not recorded. The text says "to the extent possible". A reviewer judges whether a note was possible.
+- `unable_to_determine`: the note is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(b)"
+    quote: "The creditor shall then also note on the form, to the extent possible, the ethnicity, race, and sex of the applicant(s) on the basis of visual observation or surname."
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
+```
+
+### VMI-MARITAL-TERMS
+
+Did the marital status question use only the terms married, unmarried and separated? This rule applies when the case records that marital status was requested, and either collection is required or the case records that the application is not for individual unsecured credit. An answer from the applicant is not necessary for this rule.
+
+- `satisfied`: the case records that only the permitted terms were used.
+- `not_satisfied`: the case records that other terms were used.
+- `unable_to_determine`: the terms are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(a)(1)(iii)"
+    quote: "Marital status, using the categories married, unmarried, and separated; and"
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(d)(1)"
+    quote: "If an application is for other than individual unsecured credit, a creditor may inquire about the applicant's marital status, but shall use only the terms married, unmarried, and separated."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### VMI-DISCLOSURE
+
+Was the applicant told why the information is requested? The creditor must say that the Federal Government requests it to monitor compliance with the statutes against discrimination. The creditor must also say that, after a declination, it must note ethnicity, race and sex by visual observation or surname. This rule applies when collection is required and the case has a monitoring record.
+
+- `satisfied`: the case records that the disclosure was given.
+- `not_satisfied`: the case records that it was not given.
+- `unable_to_determine`: the disclosure is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(c)"
+    quote: "The creditor shall inform the applicant(s) that the information regarding ethnicity, race, sex, marital status, and age is being requested by the Federal Government for the purpose of monitoring compliance with Federal statutes that prohibit creditors from discriminating against applicants on those bases."
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(c)"
+    quote: "The creditor shall also inform the applicant(s) that if the applicant(s) chooses not to provide the information, the creditor is required to note the ethnicity, race and sex on the basis of visual observation or surname."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### VMI-SUBSTITUTE
+
+Is a substitute monitoring program claimed? This rule applies when collection is required and the case claims a substitute program. It replaces the rules for the request, the declination, the observation and the disclosure. It does not replace the institution policy rules.
+
+- `review_required`: a program is claimed. A reviewer confirms that an agency with enforcement authority under section 704 of the Act requires it.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(d)"
+    quote: "A monitoring program required by an agency charged with administrative enforcement under section 704 of the Act may be substituted for the requirements contained in paragraphs (a), (b), and (c) of this section."
+outcomes: [review_required]
+```
+
+### VMI-PERMITTED
+
+Is the collection permitted although 12 CFR 1002.13 does not require it? This rule applies when collection is not required and the case records that the loan is reportable under Regulation C.
+
+- `applies`: the loan is reportable. A creditor may obtain information that a regulation requires. The evaluator takes the reportability as a fact and does not decide it.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(a)(2)"
+    quote: "In addition, a creditor may obtain information required by a regulation, order, or agreement issued by, or entered into with, a court or an enforcement agency (including the Attorney General of the United States or a similar state official) to monitor or enforce compliance with the Act, this part, or other Federal or state statutes or regulations."
+outcomes: [applies]
+```
+
+### VMI-PROHIBITED
+
+Did the creditor request marital status where it must not? This rule applies when collection is not required, the case records that marital status was requested, and the application is individual unsecured credit or the case does not record whether it is. A dwelling that secures the credit shows that the credit is not unsecured. When the case also records that the application is for individual unsecured credit, the two facts contradict each other, and the recorded fact `individual_unsecured` has priority. This is the more restrictive reading. The dwelling answers the question only when that fact is not recorded. The contradiction does not send the case to a reviewer.
+
+- `not_satisfied`: the application is individual unsecured credit, and the case does not record that the applicant resides in a community property state or relies on property in such a state.
+- `unable_to_determine`: the case does not record whether the application is individual unsecured credit.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(d)(1)"
+    quote: "If an applicant applies for individual unsecured credit, a creditor shall not inquire about the applicant's marital status unless the applicant resides in a community property state or is relying on property located in such a state as a basis for repayment of the credit requested."
+outcomes: [not_satisfied, unable_to_determine]
+```
+
+### VMI-INQUIRY-LIMIT
+
+Did the creditor request ethnicity, race or sex without a permission? This rule applies when collection is not required, the case records that one of these items was requested, and VMI-PERMITTED does not apply. The evaluator reads ethnicity as part of national origin.
+
+A request for a title (Ms., Miss, Mr. or Mrs.) is not a request that this rule tests. The text permits it when the application form says that it is optional. That is a property of the form, which the institution reviews one time for all applications, and not a fact of one loan file.
+
+The other permissions are: a self-test, a special purpose credit program, a requirement of a court or an enforcement agency, and a collection that 12 CFR 1002.5(a)(4) permits.
+
+- `not_satisfied`: the case records that the loan is not reportable under Regulation C, and it records no other permission.
+- `review_required`: the case records one of the other permissions. A reviewer confirms its conditions.
+- `unable_to_determine`: the case does not record whether the loan is reportable, and it records no other permission.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(b)"
+    quote: "A creditor shall not inquire about the race, color, religion, national origin, or sex of an applicant or any other person in connection with a credit transaction, except as provided in paragraphs (b)(1) and (b)(2) of this section."
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(a)(2)"
+    quote: "In addition, a creditor may obtain information required by a regulation, order, or agreement issued by, or entered into with, a court or an enforcement agency (including the Attorney General of the United States or a similar state official) to monitor or enforce compliance with the Act, this part, or other Federal or state statutes or regulations."
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(b)(2)"
+    quote: "An applicant may be requested to designate a title on an application form (such as Ms., Miss, Mr., or Mrs.) if the form discloses that the designation of a title is optional."
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(a)"
+    quote: "(a) General rules —(1) Requests for information. Except as provided in paragraphs (b) through (d) of this section, a creditor may request any information in connection with a credit transaction. This paragraph does not limit or abrogate any Federal or state law regarding privacy, privileged information, credit reporting limitations, or similar restrictions on obtainable information."
+outcomes: [not_satisfied, review_required, unable_to_determine]
+```
+
+### VMI-USE
+
+Did the monitoring information stay out of the credit decision? This rule is institution policy of the demonstration. It applies when collection is required, when collection is permitted, or when the case records that an item was requested.
+
+- `satisfied`: the case records that the information was not used in underwriting.
+- `not_satisfied`: the case records that it was used.
+- `unable_to_determine`: the use is not recorded.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-vmi-thresholds
+    cite: "VMI pack policy: non-use of monitoring information"
+    quote: "Firewall and non-use controls are institution policy."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+los: [MI-2]
+```
+
+### VMI-FIREWALL
+
+Is the monitoring information kept apart from underwriting? This rule is institution policy of the demonstration. The three controls are: restricted access for underwriting, no access for decision makers, and a log of access. It applies in the same cases as VMI-USE.
+
+- `satisfied`: the case records all three controls as in place.
+- `not_satisfied`: the case records that one control or more is not in place.
+- `unable_to_determine`: no control is recorded as not in place, and one control or more is not recorded.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-vmi-thresholds
+    cite: "VMI pack policy: firewall for monitoring information"
+    quote: "Firewall and non-use controls are institution policy."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+los: [MI-2]
+```

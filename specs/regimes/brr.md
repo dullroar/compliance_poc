@@ -1,0 +1,591 @@
+---
+gist: "Read me when: you change the BRR evaluator, its tests, its response templates or its prompt."
+regime: brr
+prefix: BRR
+title: Farm Credit borrower rights at origination
+revision: 3
+---
+
+# Farm Credit borrower rights at origination - regime specification
+
+## Scope
+
+The evaluator reviews one loan file at origination: one application, the decision on it, and the loan closing when there is one. It decides:
+
+- whether the borrower rights rules apply to the loan;
+- whether the effective interest rate disclosure was made, was made in time, and had the required form and content;
+- whether the borrower got notice of the right to a review of the interest rate;
+- whether a waiver of borrower rights was permitted;
+- whether the notice of the decision on the application was given and had the required content;
+- whether a requested review of an adverse credit decision followed the credit review committee (CRC) duties that a loan file can show.
+
+The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
+
+The pinned sources are 12 CFR 617.7000, 617.7005, 617.7010, 617.7100, 617.7105, 617.7110, 617.7115, 617.7120, 617.7125, 617.7130, 617.7200, 617.7300, 617.7305, 617.7310 and 617.7315 in `compliance_mcp/brr/pack/sources/`.
+
+The loan origination specification has this regime under AR-09, DL-18, N-04, N-05 and N-09. It is not a source.
+
+Order of the rules:
+
+- When BRR-COVERAGE is `does_not_apply`, the evaluator gives no other rule. When it is `unable_to_determine`, the evaluator gives all other rules that the facts reach.
+- The effective interest rate rules after BRR-EIR-COVERAGE are given only when the loan was approved or closed. They are not given when BRR-EIR-COVERAGE is `does_not_apply`. They are given when it is `unable_to_determine`.
+- When BRR-EIR-TIMING is `does_not_apply`, no new disclosure is due, and the evaluator gives no other effective interest rate rule.
+- When the case records that the loan closed with no disclosure, BRR-EIR-RECIPIENT, BRR-EIR-FORM, BRR-EIR-CONTENT, BRR-EIR-STOCK-RISK, BRR-EIR-LOAN-OPTIONS and BRR-EIR-ADJUSTABLE are `not_satisfied` where the rule applies to the loan.
+- BRR-RATE-REVIEW-NOTICE is given only when the loan was approved or closed.
+- The decision notice rules for an adverse credit decision are given when BRR-ADVERSE-DECISION is `applies` or `unable_to_determine`.
+- The CRC rules are given when BRR-ADVERSE-DECISION is `applies` or `unable_to_determine`.
+
+All periods are in calendar days.
+
+## Out of scope
+
+- Distressed loan restructuring, restructuring directives and the right of first refusal. They are loan servicing.
+- The notices of default, acceleration, repossession, foreclosure, eviction and the right to cure.
+- The cost of funds of the lender. Funds pricing, loan servicing and the general ledger are always out of scope.
+- The value of the effective interest rate. The evaluator does not calculate it again. It reads what the case records about the method and the inputs.
+- Duties of the board and of the institution that one loan file cannot show. The issue file `specs/regimes/issues/brr.md` lists them with the other duties that this specification leaves out.
+
+## Requirements
+
+### BRR-COVERAGE
+
+Is this a loan of a qualified lender? The rule reads the kind of lender, whether the borrower is a farmer, rancher, or producer or harvester of aquatic products, and, for another financing institution, whether the loan is discounted or pledged under section 1.7(b)(1) of the Act.
+
+A loan of a covered borrower also covers the other credit needs of the borrower. A non-agricultural purpose does not remove the loan from the regime. The pinned definition of a loan names these borrowers only, so the regime gives no rights under this subpart to another borrower, for example a rural homeowner.
+
+- `applies`: the lender is a System institution other than a bank for cooperatives, or another financing institution and the loan is discounted or pledged, and the borrower is of a covered kind.
+- `does_not_apply`: the case records that the lender is not a qualified lender, or that the borrower is not of a covered kind.
+- `unable_to_determine`: one of these facts is not recorded and no recorded fact removes the loan.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7000-2026-12-07
+    cite: "12 CFR 617.7000 (Loan)"
+    quote: "Loan means an extension of credit made to a farmer, rancher, or producer or harvester of aquatic products, for any agricultural or aquatic purpose and other credit needs of the borrower"
+  - source: ecfr-12-cfr-617-7000-2026-12-07
+    cite: "12 CFR 617.7000 (Qualified lender)(1)"
+    quote: "A System institution, except a bank for cooperatives, that makes loans as defined in this section; and"
+  - source: ecfr-12-cfr-617-7000-2026-12-07
+    cite: "12 CFR 617.7000 (Qualified lender)(2)"
+    quote: "commonly referred to as an other financing institution), but only with respect to loans discounted or pledged under section 1.7(b)(1)."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### BRR-EIR-COVERAGE
+
+Do the effective interest rate disclosure duties apply? The rule reads whether the loan is subject to the Truth in Lending Act.
+
+- `applies`: the loan is not subject to the Truth in Lending Act.
+- `does_not_apply`: the loan is subject to the Truth in Lending Act.
+- `unable_to_determine`: it is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7100-2026-12-07
+    cite: "12 CFR 617.7100(a)"
+    quote: "A qualified lender must make the disclosures required by subparts B and C of this part to borrowers for all loans not subject to the Truth in Lending Act."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### BRR-EIR-TIMING
+
+Was the written effective interest rate disclosure provided in time? The rule reads the disclosure date, the closing date, whether the borrower is an existing borrower, and the events of the transaction.
+
+The last day is the closing date. For an existing borrower it is the date of a new note, of a purchase of more stock or participation certificates as a condition of new funds, or of an added origination charge as a condition of new funds. The earliest of these dates applies.
+
+- `does_not_apply`: the transaction is an advance to an existing borrower under a contract that provides for future advances, and none of the three events occurred.
+- `satisfied`: the written disclosure date is on or before the last day.
+- `not_satisfied`: the disclosure date is after the last day, or it is not in writing, or the case records that the loan closed with no disclosure.
+- `unable_to_determine`: the disclosure date or the last day is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7105-2026-12-07
+    cite: "12 CFR 617.7105(a)"
+    quote: "A qualified lender must provide written effective interest rate disclosure for each loan no later than the time of loan closing."
+  - source: ecfr-12-cfr-617-7105-2026-12-07
+    cite: "12 CFR 617.7105(b)(1)"
+    quote: "A qualified lender must provide a new effective interest rate disclosure to an existing borrower on or before the date:"
+  - source: ecfr-12-cfr-617-7105-2026-12-07
+    cite: "12 CFR 617.7105(b)(2)"
+    quote: "A qualified lender is not required to provide a new effective interest rate disclosure when it advances new funds to an existing borrower if none of the conditions of paragraph (b)(1) of this section apply and the advance is made pursuant to a preexisting contract that specifically provides for future advances."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-EIR-RECIPIENT
+
+When a loan has more than one borrower, did the disclosure go to a permitted recipient? The rule reads the number of borrowers, a written designation by all borrowers, and who received the disclosure.
+
+- `does_not_apply`: the loan has one borrower.
+- `satisfied`: the designated person received it. With no designation, a borrower who is primarily liable received it.
+- `not_satisfied`: another person received it and the designated person did not. With no designation, no primarily liable borrower received it.
+- `unable_to_determine`: the number of borrowers, the recipient or the designation is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7100-2026-12-07
+    cite: "12 CFR 617.7100(b)"
+    quote: "All borrowers may designate, in writing, one person who will receive the effective interest rate disclosure. If the borrowers do not designate a particular recipient, the lender may provide the disclosure to at least one of the borrowers who is primarily liable for repayment of the loan."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-EIR-FORM
+
+Did the disclosure have the required form? The rule reads whether it is clear and conspicuous, in writing, easy to read, in a form that the borrower can keep, and not combined with information that is not directly related.
+
+- `satisfied`: each of these facts is recorded as met.
+- `not_satisfied`: one or more is recorded as not met.
+- `unable_to_determine`: none is recorded as not met, and one or more is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7120-2026-12-07
+    cite: "12 CFR 617.7120(a)"
+    quote: "clearly and conspicuously in writing, in a form that is easy to read and understand and that the borrower may keep; and"
+  - source: ecfr-12-cfr-617-7120-2026-12-07
+    cite: "12 CFR 617.7120(b)"
+    quote: "Not combine the disclosures with any information not directly related to the information required by §§ 617.7130 and 617.7135."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### BRR-EIR-CONTENT
+
+Did the disclosure give the rates and the costs? The rule reads whether it states the interest rate, the effective interest rate, the amount of required stock or participation certificates, and all included origination charges.
+
+An amount of stock or a charge that does not exist for the loan counts as stated.
+
+- `satisfied`: each item is recorded as present.
+- `not_satisfied`: one or more is recorded as absent.
+- `unable_to_determine`: none is recorded as absent, and one or more is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7130-2026-12-07
+    cite: "12 CFR 617.7130(a)(1)"
+    quote: "A qualified lender must disclose in writing: (1) The interest rate on the loan;"
+  - source: ecfr-12-cfr-617-7130-2026-12-07
+    cite: "12 CFR 617.7130(a)(2)-(4)"
+    quote: "(2) The effective interest rate of the loan; (3) The amount of stock or participation certificates that a borrower is required to purchase in connection with the loan and included in the calculation of the effective interest rate of the loan; (4) All loan origination charges included in the effective interest rate;"
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### BRR-EIR-STOCK-RISK
+
+Did the disclosure say that required stock or participation certificates are at risk? The rule reads whether the statement is present and whether the loan requires a purchase.
+
+- `does_not_apply`: the case records that the loan requires no stock and no participation certificates.
+- `satisfied`: the statement is present, with both parts: at risk, and retired only at the discretion of the board.
+- `not_satisfied`: the statement is recorded as absent or incomplete.
+- `unable_to_determine`: the statement or the purchase requirement is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7130-2026-12-07
+    cite: "12 CFR 617.7130(a)(5)"
+    quote: "That stock or participation certificates that borrowers are required to purchase are at risk and may only be retired at the discretion of the board of the institution; and"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-EIR-LOAN-OPTIONS
+
+Did the disclosure give the types of loans, with the terms and the borrower rights of each type?
+
+- `satisfied`: the case records the explanation as present.
+- `not_satisfied`: the case records it as absent or incomplete.
+- `unable_to_determine`: it is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7130-2026-12-07
+    cite: "12 CFR 617.7130(a)(6)"
+    quote: "The various types of loan options available to borrowers, with an explanation of the terms and borrower rights that apply to each type of loan."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### BRR-EIR-ADJUSTABLE
+
+For an adjustable rate loan, did the disclosure give the adjustment information? The rule reads whether the rate can change, whether it is tied to a widely publicized external index, and each item below.
+
+The items are: the circumstances of an adjustment; the limit of one adjustment and of the term; how often; limits on amount or frequency; and the specific factors. With an external index they are also: how and where to get information on the index, and when the lender gives written notice of rate changes.
+
+- `does_not_apply`: the rate cannot change.
+- `satisfied`: each required item is recorded as present.
+- `not_satisfied`: one or more required item is recorded as absent.
+- `unable_to_determine`: none is recorded as absent, and the rate type, the index fact or a required item is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7000-2026-12-07
+    cite: "12 CFR 617.7000 (Adjustable rate loan)"
+    quote: "Adjustable rate loan means a loan where the interest rate payable over the term of the loan may change."
+  - source: ecfr-12-cfr-617-7130-2026-12-07
+    cite: "12 CFR 617.7130(b)(1)-(5)"
+    quote: "(1) The circumstances under which the rate can be adjusted; (2) How much the rate can be adjusted at any one time and how much the rate can be adjusted during the term of the loan; (3) How often the rate can be adjusted; (4) Any limitations on the amount or frequency of adjustments; (5) The specific factors that the qualified lender may take into account in making adjustments to the interest rate on the loan; and"
+  - source: ecfr-12-cfr-617-7130-2026-12-07
+    cite: "12 CFR 617.7130(b)(6)"
+    quote: "If the borrower's interest rate is directly tied to a widely publicized external index: (i) How and where the borrower may obtain information on changes to the index; and (ii) When the qualified lender will provide written notice of changes to the borrower's interest rate."
+  - source: ecfr-12-cfr-617-7130-2026-12-07
+    cite: "12 CFR 617.7130(b)"
+    quote: "(b) Adjustable rate loans. A qualified lender must provide the following information for adjustable rate loans in addition to the requirements of paragraph (a) of this section:"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-EIR-CALCULATION
+
+Does the effective interest rate use the required method and inputs? The rule reads the method, and whether the cash flow includes principal and interest, the cost of required stock, and each one-time origination charge, also points.
+
+For a later loan to an existing borrower, only the cost of newly bought stock is included. A cost that does not exist for the loan counts as included.
+
+- `satisfied`: the method is discounted cash flow and each input is recorded as included.
+- `not_satisfied`: another method is recorded, or an input is recorded as left out.
+- `unable_to_determine`: no failure is recorded, and the method or an input is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7125-2026-12-07
+    cite: "12 CFR 617.7125(a)"
+    quote: "A qualified lender must calculate the effective interest rate on a loan using the discounted cash flow method showing the effect of the time value of money."
+  - source: ecfr-12-cfr-617-7125-2026-12-07
+    cite: "12 CFR 617.7125(b)"
+    quote: "For all loans, the cash flow stream used for calculating the effective interest rate of a loan must include: (1) Principal and interest; (2) The cost of stock or participation certificates that a borrower is required to purchase in connection with the loan; and (3) Loan origination charges described in § 617.7115."
+  - source: ecfr-12-cfr-617-7115-2026-12-07
+    cite: "12 CFR 617.7115"
+    quote: "Any one-time charge paid by a borrower to a qualified lender in consideration for making a loan must be included in the effective interest rate as a loan origination charge."
+  - source: ecfr-12-cfr-617-7110-2026-12-07
+    cite: "12 CFR 617.7110"
+    quote: "For subsequent loans to existing borrowers, only the cost of new stock or participation certificates, if any, purchased in connection with a new loan or advance of new funds must be included in the effective interest rate calculation for the transaction."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### BRR-RATE-REVIEW-NOTICE
+
+When the lender offers more than one rate of interest, did the borrower get notice of the right to a review of the rate no later than closing? The rule reads whether the lender offers more than one rate, the notice date and the closing date. It applies also to a loan that is subject to the Truth in Lending Act. See the issue file.
+
+- `does_not_apply`: the lender offers one rate only.
+- `satisfied`: the notice date is on or before the closing date.
+- `not_satisfied`: the notice date is after the closing date, or the case records that the loan closed with no notice.
+- `unable_to_determine`: the number of rates, the notice date or the closing date is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7200-2026-12-07
+    cite: "12 CFR 617.7200"
+    quote: "A qualified lender that offers more than one rate of interest to borrowers must notify each borrower of the right to request a review of the interest rate charged on his or her loan no later than the time of loan closing."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-WAIVER-PERMITTED
+
+Is a waiver of borrower rights in the file a permitted waiver? The rule reads whether a waiver was obtained, which rights it waives, whether the Small Business Administration guarantees the loan, whether it is connected with a loan sale, and whether the transaction is a loan syndication with non-System lenders.
+
+- `does_not_apply`: the case records that no waiver was obtained.
+- `satisfied`: the transaction is a loan syndication in which each lender has a direct contract with the borrower, it was not made to avoid borrower rights, and the Act does not otherwise require borrower rights. Or the loan has an SBA guarantee and the waiver covers only distressed loan restructuring, credit reviews and the right of first refusal.
+- `review_required`: the waiver covers only those three rights and relies on a loan sale. The conditions of the loan sale are not pinned.
+- `not_satisfied`: a waiver was obtained and none of these cases applies.
+- `unable_to_determine`: it is not recorded whether a waiver was obtained, or a fact that decides the case is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7010-2026-12-07
+    cite: "12 CFR 617.7010(a)"
+    quote: "A qualified lender may not obtain a waiver of borrower rights, except as indicated in paragraphs (b) and (c) of this section."
+  - source: ecfr-12-cfr-617-7010-2026-12-07
+    cite: "12 CFR 617.7010(b)"
+    quote: "A borrower may waive rights relating to distressed loan restructuring, credit reviews, and the right of first refusal when a loan is guaranteed by the Small Business Administration or in connection with a loan sale as provided in § 617.7015."
+  - source: ecfr-12-cfr-617-7010-2026-12-07
+    cite: "12 CFR 617.7010(c)"
+    quote: "A borrower may waive all borrower rights provided for in part 617 of these regulations in connection with a loan syndication transaction with non-System lenders that are otherwise not required by section 4.14A(a)(6) of the Act to provide borrower rights."
+  - source: ecfr-12-cfr-617-7010-2026-12-07
+    cite: "12 CFR 617.7010(c)"
+    quote: "a “loan syndication” is a multi-lender transaction in which each member of the lending syndicate has a direct contractual relationship with the borrower, but does not include a transaction created for the primary purpose of avoiding borrower rights."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply, review_required]
+```
+
+### BRR-WAIVER-FORM
+
+Does a waiver have the required form? The rule reads whether it is voluntary, in writing and clear about the rights, and, for a syndication, whether it states that legal counsel represented the borrower.
+
+- `does_not_apply`: the case records that no waiver was obtained.
+- `satisfied`: each required item is recorded as met.
+- `not_satisfied`: one or more required item is recorded as not met.
+- `unable_to_determine`: none is recorded as not met, and the waiver fact or a required item is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7010-2026-12-07
+    cite: "12 CFR 617.7010(b)"
+    quote: "Waivers obtained pursuant to this paragraph must be voluntary and in writing. The document evidencing the waiver must clearly explain the rights the borrower is being asked to waive."
+  - source: ecfr-12-cfr-617-7010-2026-12-07
+    cite: "12 CFR 617.7010(c)"
+    quote: "Additionally, the borrower's written waiver must contain a statement that the borrower was represented by legal counsel in connection with execution of the waiver."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-ELECTRONIC-DELIVERY
+
+When a borrower rights disclosure or notice went by electronic communication, did the parties agree to it? The rule reads the delivery method and the recorded agreement.
+
+- `does_not_apply`: each disclosure and notice was on paper.
+- `satisfied`: the agreement of the parties is recorded.
+- `not_satisfied`: the case records that there was no agreement.
+- `unable_to_determine`: the delivery method or the agreement is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7005-2026-12-07
+    cite: "12 CFR 617.7005"
+    quote: "Qualified lenders may use, with the parties' agreement, electronic commerce (E-commerce), including electronic communications for borrower rights disclosures."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-ADVERSE-DECISION
+
+Is the decision on the application an adverse credit decision? The rule reads the decision, the requested amount and the approved amount.
+
+- `applies`: the lender decided not to make the loan, or approved less than the applicant requested. A later acceptance of the lower amount does not change this.
+- `does_not_apply`: the lender approved the requested amount or more, or the applicant withdrew before a decision.
+- `unable_to_determine`: the decision or an amount is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7000-2026-12-07
+    cite: "12 CFR 617.7000 (Adverse credit decision)(1)-(2)"
+    quote: "Adverse credit decision means a credit decision where a qualified lender: (1) Decides not to make a loan to an applicant; (2) Approves a loan in an amount less than the applicant requested; or"
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### BRR-DECISION-NOTICE
+
+Did the lender give prompt written notice of its decision? The rule reads the decision date, the notice date and the form of the notice. The text gives no number of days. A reviewer judges a later notice.
+
+- `does_not_apply`: the applicant withdrew before a decision.
+- `satisfied`: a written notice is dated on or before the decision date.
+- `review_required`: a written notice is dated after the decision date.
+- `not_satisfied`: the case records that no notice was sent, or that the notice was not in writing.
+- `unable_to_determine`: the decision date, the notice date or the form is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7300-2026-12-07
+    cite: "12 CFR 617.7300"
+    quote: "Each qualified lender must make its decision on a loan application as quickly as possible. The qualified lender must provide prompt written notice of its decision to the applicant."
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
+```
+
+### BRR-DECISION-RECIPIENT
+
+Did the notice of the decision reach all primary applicants? The rule reads the primary applicants, the designated applicant, and who received the original and the copies.
+
+- `does_not_apply`: the applicant withdrew before a decision.
+- `satisfied`: each primary applicant received the notice or a copy.
+- `not_satisfied`: one or more primary applicant received no notice and no copy.
+- `unable_to_determine`: the primary applicants or the recipients are not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7300-2026-12-07
+    cite: "12 CFR 617.7300"
+    quote: "The qualified lender is required to notify all primary applicants. If a loan application has more than one primary applicant, the qualified lender may send the original notice to the applicant designated to receive notices and may send copies to all other applicants."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-ADVERSE-REASONS
+
+Does the notice of an adverse credit decision give the specific reasons?
+
+- `satisfied`: the reasons are recorded as present and specific.
+- `not_satisfied`: the case records no reasons, reasons that are not specific, or no notice.
+- `unable_to_determine`: it is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7300-2026-12-07
+    cite: "12 CFR 617.7300(a)"
+    quote: "If the qualified lender makes an adverse credit decision on a loan application, the notice must include: (a) The specific reasons for the qualified lender's decision;"
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### BRR-ADVERSE-REVIEW-RIGHT
+
+Does the notice state the right to a review and the time to request it? The rule reads the statement of the right, the statement of the period and the number of days that the notice states.
+
+- `satisfied`: the notice states that the applicant can request a review, and that a written request must be made within 30 days after the applicant receives the notice.
+- `not_satisfied`: one of the two statements is absent, the notice states another number of days, or no notice was sent.
+- `unable_to_determine`: no failure is recorded, and a statement or the number of days is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7300-2026-12-07
+    cite: "12 CFR 617.7300(b)"
+    quote: "A statement that the applicant may request a review of the decision;"
+  - source: ecfr-12-cfr-617-7300-2026-12-07
+    cite: "12 CFR 617.7300(c)"
+    quote: "A statement that a written request for review must be made within 30 days after the applicant receives the qualified lender's notice; and"
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### BRR-ADVERSE-REVIEW-PROCESS
+
+Does the notice explain the review process? The rule reads four items: the process, the independent collateral evaluation review, whom to contact for access to information, and the right to appear in person before the CRC.
+
+- `satisfied`: each item is recorded as present.
+- `not_satisfied`: one or more item is recorded as absent, or no notice was sent.
+- `unable_to_determine`: none is recorded as absent, and one or more is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7300-2026-12-07
+    cite: "12 CFR 617.7300(d)"
+    quote: "A brief explanation of the process for seeking review of the decision, including the independent collateral evaluation review process, whom to contact for access to information, and the applicant's right to appear in person before the credit review committee (CRC)."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### BRR-CRC-MEMBERS
+
+Did a permitted committee review the decision? The rule reads whether the applicant requested a review, whether the committee included a farmer-elected board member, and whether the loan officer of the decision served on it.
+
+- `does_not_apply`: the case records that no review was requested.
+- `satisfied`: a farmer-elected board member served and the loan officer of the decision did not.
+- `not_satisfied`: no farmer-elected board member served, or the loan officer served.
+- `unable_to_determine`: the request, or a membership fact, is not recorded, and no failure is recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7305-2026-12-07
+    cite: "12 CFR 617.7305"
+    quote: "CRC members are selected by the board of directors of each qualified lender and must include at least one of the qualified lender's farmer-elected board members."
+  - source: ecfr-12-cfr-617-7305-2026-12-07
+    cite: "12 CFR 617.7305"
+    quote: "The loan officer involved in the adverse credit decision being reviewed may not serve on the CRC when it reviews that loan."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-CRC-MEETING-NOTICE
+
+Did the lender tell the applicant of the committee meeting 15 days in advance? The rule reads the date of the information and the meeting date.
+
+- `does_not_apply`: the case records that no review was requested.
+- `satisfied`: the applicant was informed 15 days or more before the meeting.
+- `not_satisfied`: the applicant was informed less than 15 days before the meeting, or the meeting occurred and the case records that the applicant was not informed.
+- `unable_to_determine`: the request or a date is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(a)"
+    quote: "The qualified lender must inform the applicant or borrower 15 days in advance of the CRC meeting where the applicant or borrower's request will be reviewed."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-CRC-EVALUATION
+
+When the applicant requested an independent collateral evaluation in the review, did the committee provide the required list and the copy of part 614, subpart F? The rule reads the request date, the list date, the number of independent evaluators on the list, and the copy.
+
+- `does_not_apply`: the case records that no review, or no independent collateral evaluation, was requested.
+- `satisfied`: a list of three or more independent evaluators was provided within 30 days of the request, and the copy was provided.
+- `not_satisfied`: the list was late or had less than three names, the request was refused, the copy was not provided, or the period ended with no list.
+- `unable_to_determine`: no failure is recorded, and a needed fact is not recorded or the period has not ended.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(d)"
+    quote: "As part of a CRC review, an applicant may request an independent collateral evaluation of the agricultural real estate securing the loan or being offered as security, regardless of whether collateral was an identified reason for the adverse credit decision."
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(d)(1)"
+    quote: "The CRC must provide the applicant or borrower with a list of three independent evaluators approved by the qualified lender within 30 days of the request for an independent collateral evaluation."
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(d)(1)"
+    quote: "The qualified lender must provide the applicant or borrower a copy of part 614, subpart F, for presentation to the selected independent evaluator."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-CRC-DECISION
+
+Did the committee decide in time and notify the applicant in writing with the reasons? The rule reads the meeting date, the decision date, the notice date, the form of the notice, the reasons, and the review date of the file.
+
+The text says to notify promptly and gives no number of days for the notice.
+
+- `does_not_apply`: the case records that no review was requested.
+- `satisfied`: the decision is 30 days or less after the meeting, and a written notice with the reasons is dated on the decision date.
+- `review_required`: the decision is in time, and a written notice with the reasons is dated after the decision date.
+- `not_satisfied`: the decision is more than 30 days after the meeting, no decision exists after that period, the notice was not in writing or has no reasons, or the case records that no notice was sent.
+- `unable_to_determine`: no failure is recorded, and a needed fact is not recorded or the period has not ended.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(e)"
+    quote: "The CRC must reach a decision, and it must be the final decision of the qualified lender, not later than 30 days after the meeting on the request under review."
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(e)"
+    quote: "After making its decision, the committee must promptly notify the applicant or borrower in writing of the decision and the reasons for the decision."
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
+```
+
+### BRR-CRC-RECORD
+
+Does the lender keep the record of the review? The rule reads whether the file has the request, the minutes of the meeting and the disposition of the review.
+
+- `does_not_apply`: the case records that no review was requested.
+- `satisfied`: each of the records that is due is recorded as present. Minutes are due after a meeting. A disposition is due after a decision.
+- `not_satisfied`: a record that is due is recorded as absent.
+- `unable_to_determine`: the request or a record that is due is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7315-2026-12-07
+    cite: "12 CFR 617.7315"
+    quote: "A qualified lender must maintain a complete file of all requests for CRC reviews, including participation in state mediation programs, the minutes of each CRC meeting, and the disposition of each review by the CRC."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```

@@ -16,6 +16,10 @@
     "decision_id"
   ],
   "properties": {
+    "authorities": {"type": "array", "items": {
+      "type": "object", "required": ["id", "source", "cite", "source_sha256"], "additionalProperties": false,
+      "properties": {"id": {"type": "string"}, "source": {"type": "string"}, "cite": {"type": "string"},
+        "source_sha256": {"type": "string"}, "issue_date": {"type": "string"}, "quote": {"type": "string"}}}},
     "final_classification": {
       "enum": [
         "Flood Insurance Required",
@@ -55,6 +59,7 @@
           "message"
         ],
         "properties": {
+          "authority": {"type": "array", "items": {"type": "string"}},
           "rule_id": {
             "type": "string"
           },

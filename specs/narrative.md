@@ -1,5 +1,7 @@
 # Compliance Narrative Agent v0.2
 
+For regulation content, the specifications in [regimes/](./regimes/README.md) replace this file. The narrative role has no regime specification of its own.
+
 Agent Version: 0.2
 Specification Version: 0.2
 Compliance Track: Enterprise Compliance Narrative Generation
