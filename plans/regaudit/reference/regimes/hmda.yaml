@@ -28,13 +28,28 @@ owner_questions:
       not recorded gives `unable_to_determine`. The applied entry "HMDA-LAR-09 not applicable text" is marked superseded, and the issue
       file records the question for counsel.
     effect: With the answer "no", the steps spec `not-applicable` and evaluator `not-applicable` are removed, and the present outcomes stay.
-  - question: Is a negative gross annual income a valid report for item 10 (HMDA-F02)? The reading rests on the Filing Instructions Guide, which is not pinned and was not verified.
+  - question: Is a negative gross annual income a valid report for item 10 (HMDA-F02)? The audit did not verify the Filing Instructions Guide; the plan author verified it on 2026-12-11.
     default: >-
-      Yes. The pinned text of 1003.4(a)(10)(iii) has no lower limit, so the specification removes "zero or more" and states the unit
-      (thousands of dollars) from comment 4(a)(10)(iii)-10. The issue file records the question for counsel.
+      Yes, confirmed. Income is a number of thousands of dollars, rounded, with no lower limit, so a negative number is a valid
+      report. The specification removes "zero or more" and states the unit from comment 4(a)(10)(iii)-10. The requirement keeps the
+      basis `regulatory` (1003.4(a)(10)(iii)); the issue entry names the Filing Instructions Guide as the confirmation.
+    basis:
+      - >-
+        https://ffiec.cfpb.gov/documentation/fig/2026/overview - the FFIEC Filing Instructions Guide for data collected in 2026,
+        data field Income: "The HMDA Platform can accept negative numbers for Income."
+      - >-
+        https://ffiec.cfpb.gov/documentation/fig/2026/overview - edit V654 of the same guide: "Income must be either a positive or
+        negative integer rounded to the nearest thousand or NA, and cannot be left blank."
+      - >-
+        https://files.ffiec.cfpb.gov/documentation/2024-hmda-fig.pdf - the guide for data collected in 2024 (November 2023) has
+        the same two sentences (paragraph 4(a)(10)(iii) and edit V654).
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1003&section=1003.4 - 1003.4(a)(10)(iii) gives no lower limit: "the gross annual income relied on in making the credit
+        decision".
+    confidence: high
     effect: >-
-      With the answer "no", spec `not-applicable` keeps "zero or more" as a recorded restrictive reading in the issue file, and evaluator
-      `item-ten` changes only the unit and the message.
+      Counsel confirms that the institution adopts the reading. The Filing Instructions Guide is guidance and is not pinned; no text
+      of the regulation or of Supplement I gives a lower limit.
   - question: Does the agricultural-purpose exclusion hold the second prong of comment 3(c)(9)-1, a dwelling on real property used primarily for agricultural purposes (HMDA-F05)?
     default: >-
       Yes. It follows the official interpretation, and it changes the scope of the regime: more transactions are excluded. The property
@@ -42,14 +57,50 @@ owner_questions:
     effect: With the answer "no", the steps spec `supplement-i` and evaluator `agricultural` hold only the schema description of the use of the funds, and the issue entry records the comment.
   - question: Is an ACA a for-profit mortgage-lending institution under 1003.2(c)(2) and 1003.2(g)(2), so that the deemed branch office decides when State, county and census tract are reported (HMDA-F07)?
     default: >-
-      The plan does not decide the class of the ACA. Spec `citations` adds the authority 1003.2(c)(2) and one sentence on the deemed
-      office to HMDA-LAR-09 as a condition of a nondepository institution. The schema description tells the recorder. No code change.
-    effect: With the answer "no", spec `citations` adds no 1003.2(c)(2) authority, and the descriptions in evaluator `descriptions-and-tests` and in the catalog step say that the deemed office does not apply.
+      Yes, when Regulation C applies to it. An ACA is not a bank, a savings association or a credit union, so it can be a financial
+      institution only under 1003.2(g)(2). HMDA-LAR-09 states that the deemed branch office of 1003.2(c)(2) counts for
+      `property_in_msa_with_office`, and that 1003.4(e) does not apply. The case fact `financial_institution` still records whether
+      the tests of 1003.2(g)(2) are met. No code change.
+    basis:
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1003&section=1003.2 - 1003.2(g)(1): "Depository financial institution means a bank, savings association, or credit union
+        that"
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1003&section=1003.2 - 1003.2(g)(2): "Nondepository financial institution means a for-profit mortgage-lending institution
+        (other than a bank, savings association, or credit union)"
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1003&section=1003.4 - 1003.4(e) names only "Banks and savings associations that are required to report data on small
+        business, small farm, and community development lending".
+    confidence: high
+    effect: >-
+      Counsel confirms that the association is a "for-profit mortgage-lending institution" and meets the tests of 1003.2(g)(2). The
+      plan does not test that: the case fact `financial_institution` records the answer.
   - question: Does the fiduciary exclusion of 1003.3(c)(1) reach an application that the institution took as a fiduciary (HMDA-F15)?
     default: >-
-      Not in this plan. The present reading ("originated or purchased" is a limit, so the application is Covered) stays. Spec `issues`
-      records the entry "HMDA-EXCL-FIDUCIARY-CAPACITY and applications" for counsel.
-    effect: With the answer "yes", a later plan changes HMDA-EXCL-FIDUCIARY-CAPACITY. No step of this plan changes.
+      Yes. A request for a loan that the institution would originate as a fiduciary is a request for an excluded transaction, so it is
+      not an application for a covered loan. HMDA-EXCL-FIDUCIARY-CAPACITY gives `applies` for each action when the case records the
+      fiduciary capacity. The purchase exclusions of 1003.3(c)(4), (5), (6) and (8) keep their limit to a purchase.
+    basis:
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1003&section=1003.2 - 1003.2(b)(1) and (e): "Application means an oral or written request for a covered loan", and a
+        covered loan is one "that is not an excluded transaction under" 1003.3(c).
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1003&appendix=Supplement%20I%20to%20Part%201003 - comment 3(c)(1)-1 does not speak of applications. Comment 3(c)(11)-1
+        reads a loan exclusion to hold them: "closed-end mortgage loans that the bank originated or purchased, or for which it
+        received applications, during 2018 are excluded transactions".
+      - >-
+        https://www.federalreserve.gov/supervisionreg/caletters/CA%2024-3%20attachment.pdf - FFIEC, "A Guide to HMDA Reporting:
+        Getting It Right!", 2024 edition: "Regulation C does not apply to transactions that are specifically excluded from coverage.
+        12 CFR 1003.3(c). Therefore, an excluded transaction is not a covered loan."
+      - >-
+        https://files-prod.consumerfinance.gov/f/documents/cfpb_hmda-transactional-coverage_2023.pdf - CFPB chart, version 5.0: "a
+        transaction is reportable only if it is an Application for, an origination of, or a purchase of a Covered Loan"; its step 4
+        asks the fiduciary question of each transaction.
+    confidence: medium
+    effect: >-
+      Counsel confirms the reading. No source speaks of an application that an institution took as a fiduciary, and 1003.3(c)(7)
+      names an application where 1003.3(c)(1) does not. The decision reverses the fiduciary sentence of the applied issue entry
+      "HMDA exclusions that are purchases".
 sources:
   - id: ecfr-12-cfr-1003-supplement-i
     citation: Supplement I to 12 CFR part 1003
@@ -87,23 +138,25 @@ steps:
     title: The issue file records each open question of the audit and the answers of the known issues review
     findings: [HMDA-F01, HMDA-F02, HMDA-F05, HMDA-F06, HMDA-F07, HMDA-F08, HMDA-F15]
     change:
-      - Add one issue entry for HMDA-F05, HMDA-F06, HMDA-F07 (with the question whether an ACA is a nondepository institution), HMDA-F08 (appendix B paragraphs 1, 2 and 4, deferred, with the reason) and HMDA-F15. Change `specs/regimes/issues/hmda.md` only; the next steps change the specification.
-      - Record the questions for counsel of HMDA-F01 and HMDA-F02. Mark the applied entry "HMDA-LAR-09 not applicable text" as superseded by HMDA-F01.
+      - Add one issue entry for HMDA-F05, HMDA-F06 and HMDA-F08 (appendix B paragraphs 1, 2 and 4, deferred, with the reason), and record the question for counsel of HMDA-F01. Mark the applied entry "HMDA-LAR-09 not applicable text" as superseded by HMDA-F01. Change only the issue file.
+      - Add one entry for each decided question (HMDA-F02, HMDA-F07, HMDA-F15). Each entry has the question, the decision and the basis with its URLs from part "Decisions" of `plans/regaudit-hmda/plan.md`, and the words "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
+      - The HMDA-F15 entry "HMDA-EXCL-FIDUCIARY-CAPACITY and applications" states that it reverses the fiduciary sentence of the applied entry "HMDA exclusions that are purchases"; mark that sentence superseded. The HMDA-F02 entry names the 2026 Filing Instructions Guide, its URL, the field Income and edit V654.
       - Record the class 2 answers of part "Known issues review" in their entries, and mark that counsel confirms each one. Add the lower limits of items 23 and 24 and the upper age to "HMDA-LAR value formats with no pinned text".
       - Add the NULI duties of 1003.3(d)(5)(ii) and (iii) to the entry "HMDA identifier duties not tested". Keep the class 1 entries open.
     done_when:
       - Each finding of this step and each class 2 entry of the review has an entry or an answer in the issue file.
   - kind: spec
     slug: supplement-i
-    title: Supplement I is a pinned source, and the exclusions and the limit of four denial reasons quote it
-    findings: [HMDA-F05, HMDA-F06, HMDA-F09]
+    title: Supplement I is a pinned source, the exclusions and the limit of four denial reasons quote it, and the fiduciary exclusion reaches an application
+    findings: [HMDA-F05, HMDA-F06, HMDA-F09, HMDA-F15]
     change:
       - Raise `revision` to 3. In the Scope, name Supplement I to part 1003 as a pinned source. In "Out of scope", name only the FFIEC Filing Instructions Guide.
       - HMDA-EXCL-AGRICULTURAL states both prongs of comment 3(c)(9)-1 (use of the funds, or a dwelling on real property used primarily for agricultural purposes), with that quote, and names the facts. Either prong excludes; a prong not recorded gives `unable_to_determine`.
       - HMDA-EXCL-UNIMPROVED-LAND and HMDA-EXCL-TEMPORARY-FINANCING quote comments 3(c)(2)-1, 3(c)(3)-1 and 3(c)(3)-2 (a construction loan that converts to permanent financing is not temporary financing).
       - HMDA-LAR-DENIAL-REASON-LIMIT gets the basis `regulatory`, mark V and the authority comment 4(a)(16)-1 with its quote. Update the applied issue "HMDA-LAR-DENIAL-REASON-LIMIT value with no pinned text".
+      - HMDA-EXCL-FIDUCIARY-CAPACITY gives `applies` for each action; remove `does_not_apply`. Add the authorities 1003.2(b)(1), 1003.2(e) and comment 3(c)(1)-1 with quotes. State the reading - a request for an excluded loan is not an application - and name comment 3(c)(11)-1 as the parallel.
     done_when:
-      - "`check_regime_spec.py hmda` passes, and each new quote is in the pinned Supplement I file."
+      - "`check_regime_spec.py hmda` passes, and each new quote is in the pinned Supplement I file or in the pinned 1003.2 file."
   - kind: spec
     slug: not-applicable
     title: Items 9, 10, 22, 25, 33 and 34 state when "not applicable" is the valid report
@@ -113,7 +166,7 @@ steps:
       - In HMDA-LAR-09, -10 (income), -22, -25, -33 and -34, state when "not applicable" is the valid report, each with a quote of its comment (HMDA-F01 and the two issues list them). Change the general rule at the "not applicable" sentence of HMDA-LAR-ITEMS to match.
       - Name the new `lar_context` facts that decide it (for example `property_address_known`, `property_location_known`, `has_prepayment_penalty`, `has_definite_term`, `initially_payable_determined`, `loan_to_employee`, `mlo_has_nmlsr_id`). A fact not recorded with the value "not applicable" leaves the item open.
       - HMDA-LAR-10 states that age and income of an applicant who is not a natural person are "not applicable", and that the age of the first co-applicant is reported (comment 4(a)(10)(ii)-2).
-      - HMDA-LAR-10 states that income is a number in thousands of dollars, rounded (comment 4(a)(10)(iii)-10), with no lower limit.
+      - HMDA-LAR-10 states that income is a number in thousands of dollars, rounded (comment 4(a)(10)(iii)-10), with no lower limit - a negative number is a valid report. The basis stays `regulatory`. Do not quote the Filing Instructions Guide; the issue entry names it.
     done_when:
       - Each probe case of HMDA-F01 and of the two issues has a stated outcome in the specification.
   - kind: spec
@@ -135,7 +188,7 @@ steps:
     issues: ["HMDA-LAR-10 appendix B duties not tested"]
     change:
       - HMDA-COVERAGE gets the authorities 1003.3(c)(2), (c)(7) and (c)(12) with their own quotes; drop the mixed quote. HMDA-EXCL-TEMPORARY-FINANCING quotes the lead-in of 1003.3(c) or comment 3(c)(3)-1, not the words of (c)(4).
-      - HMDA-LAR-09 gets the authorities 1003.4(a)(9)(i), (a)(9)(ii)(B) and 1003.2(c)(2), with one sentence on the deemed branch office of a nondepository institution.
+      - HMDA-LAR-09 gets the authorities 1003.4(a)(9)(i), (a)(9)(ii)(B), 1003.2(c)(2) and 1003.2(g)(2). State that the institution is not a bank, savings association or credit union, so the deemed branch office of 1003.2(c)(2) counts for `property_in_msa_with_office`, and 1003.4(e) does not apply.
       - HMDA-LAR-10 gets the authorities 1003.4(b)(1) and appendix B paragraphs 3, 9.iv and 9.v. State that an application by video is in person and one by facsimile is by mail (paragraph 3).
       - HMDA-LAR-10 states the report for an absent co-applicant (appendix B paragraph 5) for each application mode. Paragraphs 12 and 13 stay open in the issue entry.
       - HMDA-ACTION states that its date order is a consistency check that the specification derives (class 1 answer of "HMDA-ACTION date order").
@@ -186,12 +239,14 @@ steps:
       - Add the six probe cases and the action `preapproval_denied` on an open-end line to `test_preapproval_values`.
   - kind: evaluator
     slug: agricultural
-    title: Either prong of the agricultural-purpose exclusion excludes the loan
-    findings: [HMDA-F05]
+    title: Either prong of the agricultural-purpose exclusion excludes the loan, and the fiduciary exclusion reaches an application
+    findings: [HMDA-F05, HMDA-F15]
     change:
       - Add the property prong fact (for example `dwelling_on_agricultural_property`, values `yes`, `no`, `undetermined`) to `input.schema.json`, with a `description`, and give `agricultural_purpose` a `description` of the use of the funds.
       - "`rules.py` (lines 107-117): either prong excludes; a prong not recorded gives `unable_to_determine`. Add the catalog field entry of the new fact with route `refer`."
       - Add `test_a_dwelling_on_agricultural_property_is_excluded` and one test for each prong not recorded.
+      - "`rules.py` (`_EXCLUSION_ACTIONS`, lines 30-35): remove the entry `fiduciary_capacity`, so that HMDA-EXCL-FIDUCIARY-CAPACITY gives `applies` and Not Covered for each action. The purchase exclusions keep their limit. A flag that is not recorded stays as now: the rule does not run, and the transaction is not excluded."
+      - Give `exclusions.fiduciary_capacity` of `input.schema.json` a `description` - the institution takes the application, or originates or purchases the loan, as a fiduciary, for example as a trustee. The fiduciary case of the test at lines 81-82 expects Not Covered and `applies`; add the action `withdrawn`.
   - kind: evaluator
     slug: small-differences
     title: The code, the pack files and the specification agree on the denial limit, the unit count, the numbers and the NMLSR name
@@ -206,7 +261,7 @@ steps:
     title: The schema descriptions name the legal tests, and the test gaps of the audit are closed
     findings: [HMDA-F07, HMDA-F08, HMDA-F13, HMDA-F18, HMDA-F19]
     change:
-      - Add a `description` to `property_in_msa_with_office` and `subject_to_cra_data_reporting` (HMDA-F07), to `application_mode` (appendix B paragraph 3), and to `loan_purpose`, the loan counts and `amount` (class 2 answers of part "Known issues review").
+      - Add a `description` to `property_in_msa_with_office` (it counts the deemed branch office of 1003.2(c)(2)) and `subject_to_cra_data_reporting` (false - the institution is not a bank or savings association), to `application_mode` (appendix B paragraph 3), and to `loan_purpose`, the loan counts and `amount` (class 2 answers).
       - Check that each missing-fact reason of HMDA-COVERAGE (`rules.py` lines 82 and 130-132) and of item 9 cites an authority of its rule (HMDA-F13).
       - Add the tests that HMDA-F18 lists and that no earlier step added, among them an open-end line through the register items, age 0 and 150, and a ULI of 46 characters.
       - Make the county facts of `LAR` and `CTX` in the test file agree with the address (HMDA-F19).
@@ -215,21 +270,21 @@ steps:
   - kind: messages
     slug: messages
     title: The rule messages state the fact of the case
-    findings: [HMDA-F02, HMDA-F14]
+    findings: [HMDA-F02, HMDA-F14, HMDA-F15]
     change:
-      - Messages of HMDA-INSTITUTION, HMDA-DWELLING and HMDA-EXCL-AGRICULTURAL start with "The case records that ...". Use "partially exempt transaction", not "partially exempt institution" (`rules.py`, `lar.py`).
+      - Messages of HMDA-INSTITUTION, HMDA-DWELLING, HMDA-EXCL-AGRICULTURAL and HMDA-EXCL-FIDUCIARY-CAPACITY start with "The case records that ...". Use "partially exempt transaction", not "partially exempt institution" (`rules.py`, `lar.py`).
       - Remove the developer command from the missing-fact reason of `apr`/`apor` (`rules.py` line 178), and shorten the item reason that ends with "absence from the input is not proof it is absent from the register".
       - Each of the 22 fixed messages of `rules.py` and the 22 fixed `not_satisfied` messages of `lar.py` names the reported value or the fact of the case (part "Narrative facts" of the report).
   - kind: catalog
     slug: catalog
     title: The catalog entries feed the examiner line and the loan-officer sheet
-    findings: [HMDA-F05, HMDA-F07, HMDA-F09, HMDA-F10, HMDA-F11, HMDA-F12, HMDA-F13, HMDA-F14]
+    findings: [HMDA-F05, HMDA-F07, HMDA-F09, HMDA-F10, HMDA-F11, HMDA-F12, HMDA-F13, HMDA-F14, HMDA-F15]
     change:
       - Write the `scope_note` of `compliance_mcp/hmda/regime.yaml` from "Out of scope" and the deferred issues. Say what is not checked for purchased loans and preapproval requests, not that they are not checked (HMDA-F10).
       - The 38 item `requirement` sentences keep the capitals of the item name and state the condition of each conditional item. Use "NMLSR identifier". Remove the repeated cites (HMDA-F11, HMDA-F13).
       - One field entry for each ethnicity, race and sex field and for each `lar_context` fact, with its own rule ID and the legal test. Route `lar.income` and `lar.preapproval` to `refer` (HMDA-F12, HMDA-F07).
       - The text of `lar.applicant` and `lar.co_applicant` names the in-person rule of appendix B paragraph 10. The `apr`/`apor` entry may name the intake command (HMDA-F14).
-      - HMDA-LAR-DENIAL-REASON-LIMIT gets basis `regulation` and the cite of comment 4(a)(16)-1. `loan_purpose` says "in whole or in part". The agricultural fields have two entries (HMDA-F09, HMDA-F05).
+      - HMDA-LAR-DENIAL-REASON-LIMIT gets basis `regulation` and the cite of comment 4(a)(16)-1. `loan_purpose` says "in whole or in part". The agricultural fields have two entries. The HMDA-EXCL-FIDUCIARY-CAPACITY entry names an application that the institution takes as a fiduciary, and cites 1003.2(b)(1) (HMDA-F09, HMDA-F05, HMDA-F15).
     done_when:
       - A grep for "hOEPA", "nMLS" and "register context flag" in the catalog finds nothing, and a record with one missing context fact adds no label to a finding of another item.
   - kind: prompt
