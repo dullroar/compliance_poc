@@ -9,7 +9,8 @@ summary: >-
   and on an incomplete application the timing rule and the content rule test different notices, so a notice that does not conform can pass
   and a later closing letter can fail. The gaps are the start date of an adverse action on an application that never became complete, the
   content of the disclosure of the right to reasons, joint intent for a spouse signature, the capacity proviso of the age rule, an approved
-  application that the creditor can treat as withdrawn (1002.9(e)), and the small business rules of 1002.9(a)(3)(i), which apply to most
+  application that the creditor can treat as withdrawn (1002.9(e)), a recorded use of race, color, religion, national origin or sex
+  (1002.6(b)(9)), and the small business rules of 1002.9(a)(3)(i), which apply to most
   agricultural credit. The other findings are about wording: messages that cite paragraphs that are not authorities, a 90-day notice limit
   worded as a response period of the applicant, catalog sentences that are wrong for some outcomes, and a scope note that does not say that
   most duties of part 1002 are not tested.
@@ -83,7 +84,20 @@ owner_questions:
     confidence: medium
     effect: >-
       Counsel must confirm that the three terms bind a permitted inquiry for individual unsecured credit. With the other reading,
-      ECOA-MARITAL-INQUIRY does not test the terms in that one case, as VMI does today.
+      ECOA-MARITAL-INQUIRY does not test the terms in that one case.
+  - question: >-
+      Does ECOA get a regulatory requirement for 12 CFR 1002.6(b)(9), the use of race, color, religion, national origin or sex in a credit
+      transaction (issue "ECOA evaluation duties not decided"; VMI-USE is institution policy only)?
+    default: >-
+      Yes. The new requirement ECOA-PROHIBITED-BASIS-USE reads the recorded fact `prohibited_basis_use.considered`. Recorded true gives
+      `not_satisfied`, or `review_required` when the case records that a law permits the use; not recorded gives `unable_to_determine`.
+      The rule reads a record only, so "whether unlawful discrimination occurred" stays out of scope.
+    basis:
+      - "https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1002&section=1002.6 - pinned text, 1002.6(b)(9), 'Except as otherwise permitted or required by law, a creditor shall not consider race, color, religion, national origin, or sex' in 'any aspect of a credit transaction'."
+      - "https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=1002&appendix=Supplement%20I%20to%20Part%201002 - the official interpretation has no comment on paragraph 6(b)(9), so the words of the paragraph decide."
+    confidence: high
+    effect: >-
+      Counsel must confirm that a use that a law permits goes to a reviewer (`review_required`) and is not a pass.
 sources:
   - id: ecfr-12-cfr-1002-supplement-i
     citation: Supplement I to 12 CFR part 1002
@@ -114,8 +128,8 @@ steps:
       - ECOA-NOTICE-TIMING withdrawal of an approved application
     change:
       - Add one issue entry with the status `open` for each of ECOA-F01, ECOA-F02, ECOA-F03, ECOA-F05, ECOA-F06, ECOA-F07 and ECOA-F08. Change `specs/regimes/issues/ecoa.md` only; the next steps change the specification. Set the seven deferred entries of this step to `open`, with the reason of the audit.
-      - For questions 1, 3, 4 and 5 of `plans/{plan}/plan.md`, write the question, the decision, each basis with its URL, and "decided by the plan author for the owner on 2026-12-11; counsel must confirm". Name the CFPB document; do not quote it (not pinned).
-      - Put question 1 in "ECOA oral request for information", question 3 in "ECOA-ADVERSE-ACTION incomplete application" (it confirms the owner decision of 2026-12-10), question 4 in the withdrawal entry, and question 5 in "ECOA-MARITAL-INQUIRY terms in a community property state".
+      - For questions 1, 3, 4, 5 and 6 of `plans/{plan}/plan.md`, write the question, the decision, each basis with its URL, and "decided by the plan author for the owner on 2026-12-11; counsel must confirm". Name the CFPB document; do not quote it (not pinned).
+      - Put question 1 in "ECOA oral request for information", question 3 in "ECOA-ADVERSE-ACTION incomplete application" (it confirms the owner decision of 2026-12-10), question 4 in the withdrawal entry, question 5 in "ECOA-MARITAL-INQUIRY terms in a community property state", and question 6 in "ECOA evaluation duties not decided".
       - Record the answer of the audit (class 2) in the entries on trade credit and factoring, the statement of reasons on request and account action exclusions. They stay `deferred`. Add an entry for the question of ECOA-F18 whether 1002.9(f) applies to a notice of incompleteness.
       - In the entry for ECOA-F06, record that oral reasons and their written confirmation (third sentence of 1002.9(a)(2)(ii)) stay with "ECOA statement of reasons on request".
     done_when:
@@ -165,12 +179,22 @@ steps:
     issues: [ECOA-SPOUSE-SIGNATURE state law flag, ECOA-SPOUSE-SIGNATURE additional party]
     change:
       - ECOA-MARITAL-INQUIRY gives `not_satisfied` only when `community_property` is recorded false; not recorded gives `unable_to_determine`. Remove the sentence that reads it as "no". Define `asked` as asked in the credit decision process (ECOA-F18).
-      - Keep the test of the three terms for each permitted inquiry, also for individual unsecured credit in a community property state. Add the quote of 1002.2(u) as an authority, and say that this case rests on that definition (question 5).
+      - Keep the test of the three terms for each permitted inquiry, also for individual unsecured credit in a community property state. Add the quote of 1002.2(u) as an authority, and say that this case rests on that definition and is the more restrictive reading (question 5).
       - ECOA-SPOUSE-SIGNATURE gets a fact that joint intent is shown other than by a joint financial statement (1002.7(d)(1), second sentence). `joint_applicant` true with that fact not recorded gives `unable_to_determine`. Add the quote of 1002.2(e).
       - ECOA-SPOUSE-SIGNATURE gets facts that the credit is secured and the spouse signed only the instrument of 1002.7(d)(4), and whether the creditor required the spouse as the additional party (1002.7(d)(5)). Each not recorded gives `unable_to_determine`.
       - ECOA-AGE-PUBLIC-ASSISTANCE permits the use "capacity to contract" (proviso of 1002.6(b)(2)(i)). Add the quotes of 1002.2(o) and 1002.2(p)(1), and state that `credit_scoring_non_negative` asserts that the system qualifies.
     done_when:
       - Each new fact has a name and an outcome for recorded true, recorded false and not recorded.
+  - kind: spec
+    slug: prohibited-basis-use
+    title: A recorded use of race, color, religion, national origin or sex is a failure with a regulatory basis
+    change:
+      - Add the requirement ECOA-PROHIBITED-BASIS-USE (basis `regulatory`, mark V) with the quote of 1002.6(b)(9) from the pinned file of 1002.6. Add its line to the Scope. It reads recorded facts only; "whether unlawful discrimination occurred" stays out of scope.
+      - The fact `prohibited_basis_use.considered` records that race, color, religion, national origin or sex, or a decision not to provide that information, was considered in an aspect of the credit transaction. The fact `prohibited_basis_use.permitted_by_law` records that a law permits or requires the use.
+      - Outcomes - `satisfied` when `considered` is recorded false; `not_satisfied` when it is true and `permitted_by_law` is not recorded true; `review_required` when both are true (a reviewer confirms the law); `unable_to_determine` when `considered` is not recorded.
+      - In the issue "ECOA evaluation duties not decided", record that 1002.6(b)(9) is now a requirement and that 1002.6(b)(1) and (3) to (8) stay `deferred`. State in the requirement that VMI-USE is the policy control and this rule is the duty of the regulation.
+    done_when:
+      - "`check_regime_spec.py ecoa` finds the quote of 1002.6(b)(9), and each of the two facts has an outcome for recorded true, recorded false and not recorded."
   - kind: spec
     slug: notice-content
     title: The notice rules hold the disclosure content, the small business rules, the recipients and an unsent counteroffer notice
@@ -248,6 +272,16 @@ steps:
       - Add `notice.contents.right_disclosure_terms` and `notice.contents.right_disclosure_contact` to `pack/input.schema.json` and to `_content`.
       - Add the facts of the specification for 1002.9(a)(3)(i)(A) to (C). `business_revenue_over_1m` not recorded gives `unable_to_determine`.
       - Add tests for the probes P5, P5b and P22, each new item absent and not recorded, and `business_credit` true with revenue over $1 million false and not recorded.
+  - kind: evaluator
+    slug: prohibited-basis-use
+    title: The evaluator has the rule for 12 CFR 1002.6(b)(9), and silence on the use is never a pass
+    change:
+      - Add the object `prohibited_basis_use` with the booleans `considered` and `permitted_by_law` to `pack/input.schema.json`. Add the rule ECOA-PROHIBITED-BASIS-USE to `rules.py` after ECOA-AGE-PUBLIC-ASSISTANCE, with the outcomes of the specification.
+      - Add the catalog rule entry and the two field entries. Each fact is about what the institution did, so its route is not a request to the customer.
+      - Add one test for each outcome, and one test in which only this rule is `not_satisfied` (expected - Non-Compliant). A case with no `prohibited_basis_use` gives `unable_to_determine`, never `satisfied`.
+      - Each existing test and each case of `tests/fixtures/regimes/ecoa.json` that expects Compliant gets `considered` false. The issue entry of question 6 is the reason for this change of the test inputs; do not change an expected outcome for it.
+    done_when:
+      - A case that records a use with no law that permits it gives Non-Compliant, and a case that does not record the fact gives Potential Issue.
   - kind: evaluator
     slug: approved-withdrawal
     title: An approval with no notice is not a failure when the creditor can treat the application as withdrawn

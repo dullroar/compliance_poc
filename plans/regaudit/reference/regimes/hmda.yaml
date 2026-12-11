@@ -77,9 +77,9 @@ owner_questions:
       plan does not test that: the case fact `financial_institution` records the answer.
   - question: Does the fiduciary exclusion of 1003.3(c)(1) reach an application that the institution took as a fiduciary (HMDA-F15)?
     default: >-
-      Yes. A request for a loan that the institution would originate as a fiduciary is a request for an excluded transaction, so it is
-      not an application for a covered loan. HMDA-EXCL-FIDUCIARY-CAPACITY gives `applies` for each action when the case records the
-      fiduciary capacity. The purchase exclusions of 1003.3(c)(4), (5), (6) and (8) keep their limit to a purchase.
+      The sources do not settle it, so the plan builds `review_required`. With the fiduciary capacity recorded, an origination or a
+      purchase gives `applies` (Not Covered) as today. Each other action gives `review_required` for HMDA-EXCL-FIDUCIARY-CAPACITY:
+      Potentially Covered, status Review Required, result Potential Issue, and the register checks run. The message names both readings.
     basis:
       - >-
         https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1003&section=1003.2 - 1003.2(b)(1) and (e): "Application means an oral or written request for a covered loan", and a
@@ -98,9 +98,10 @@ owner_questions:
         asks the fiduciary question of each transaction.
     confidence: medium
     effect: >-
-      Counsel confirms the reading. No source speaks of an application that an institution took as a fiduciary, and 1003.3(c)(7)
-      names an application where 1003.3(c)(1) does not. The decision reverses the fiduciary sentence of the applied issue entry
-      "HMDA exclusions that are purchases".
+      Counsel decides between the two readings. The structural reading (1003.2(b)(1), 1003.2(e), comment 3(c)(11)-1) excludes the
+      application. The textual limit of 1003.3(c)(1) ("originated or purchased", where 1003.3(c)(7) names an application) keeps it
+      covered. The decision changes the fiduciary sentence of the applied issue entry "HMDA exclusions that are purchases" from
+      `does_not_apply` to `review_required`.
 sources:
   - id: ecfr-12-cfr-1003-supplement-i
     citation: Supplement I to 12 CFR part 1003
@@ -140,21 +141,22 @@ steps:
     change:
       - Add one issue entry for HMDA-F05, HMDA-F06 and HMDA-F08 (appendix B paragraphs 1, 2 and 4, deferred, with the reason), and record the question for counsel of HMDA-F01. Mark the applied entry "HMDA-LAR-09 not applicable text" as superseded by HMDA-F01. Change only the issue file.
       - Add one entry for each decided question (HMDA-F02, HMDA-F07, HMDA-F15). Each entry has the question, the decision and the basis with its URLs from part "Decisions" of `plans/regaudit-hmda/plan.md`, and the words "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
-      - The HMDA-F15 entry "HMDA-EXCL-FIDUCIARY-CAPACITY and applications" states that it reverses the fiduciary sentence of the applied entry "HMDA exclusions that are purchases"; mark that sentence superseded. The HMDA-F02 entry names the 2026 Filing Instructions Guide, its URL, the field Income and edit V654.
+      - The HMDA-F15 entry "HMDA-EXCL-FIDUCIARY-CAPACITY and applications" states both readings, and that it changes the fiduciary sentence of the applied entry "HMDA exclusions that are purchases" to `review_required`. The HMDA-F02 entry names the 2026 Filing Instructions Guide, its URL, the field Income and edit V654.
       - Record the class 2 answers of part "Known issues review" in their entries, and mark that counsel confirms each one. Add the lower limits of items 23 and 24 and the upper age to "HMDA-LAR value formats with no pinned text".
       - Add the NULI duties of 1003.3(d)(5)(ii) and (iii) to the entry "HMDA identifier duties not tested". Keep the class 1 entries open.
     done_when:
       - Each finding of this step and each class 2 entry of the review has an entry or an answer in the issue file.
   - kind: spec
     slug: supplement-i
-    title: Supplement I is a pinned source, the exclusions and the limit of four denial reasons quote it, and the fiduciary exclusion reaches an application
+    title: Supplement I is a pinned source, the exclusions and the limit of four denial reasons quote it, and a fiduciary application needs review
     findings: [HMDA-F05, HMDA-F06, HMDA-F09, HMDA-F15]
     change:
       - Raise `revision` to 3. In the Scope, name Supplement I to part 1003 as a pinned source. In "Out of scope", name only the FFIEC Filing Instructions Guide.
       - HMDA-EXCL-AGRICULTURAL states both prongs of comment 3(c)(9)-1 (use of the funds, or a dwelling on real property used primarily for agricultural purposes), with that quote, and names the facts. Either prong excludes; a prong not recorded gives `unable_to_determine`.
       - HMDA-EXCL-UNIMPROVED-LAND and HMDA-EXCL-TEMPORARY-FINANCING quote comments 3(c)(2)-1, 3(c)(3)-1 and 3(c)(3)-2 (a construction loan that converts to permanent financing is not temporary financing).
       - HMDA-LAR-DENIAL-REASON-LIMIT gets the basis `regulatory`, mark V and the authority comment 4(a)(16)-1 with its quote. Update the applied issue "HMDA-LAR-DENIAL-REASON-LIMIT value with no pinned text".
-      - HMDA-EXCL-FIDUCIARY-CAPACITY gives `applies` for each action; remove `does_not_apply`. Add the authorities 1003.2(b)(1), 1003.2(e) and comment 3(c)(1)-1 with quotes. State the reading - a request for an excluded loan is not an application - and name comment 3(c)(11)-1 as the parallel.
+      - HMDA-EXCL-FIDUCIARY-CAPACITY - an origination or a purchase gives `applies`; each other action gives `review_required`, not `does_not_apply`. Add the authorities 1003.2(b)(1), 1003.2(e) and comment 3(c)(1)-1 with quotes, and state both readings (structural, with comment 3(c)(11)-1; textual limit of 1003.3(c)(1)).
+      - With that `review_required`, HMDA-COVERAGE gives `review_required` and the classification is Potentially Covered (status Review Required, result Potential Issue), unless another exclusion applies (Not Covered) or a coverage fact is not recorded (Unable To Determine). The register checks run.
     done_when:
       - "`check_regime_spec.py hmda` passes, and each new quote is in the pinned Supplement I file or in the pinned 1003.2 file."
   - kind: spec
@@ -239,14 +241,14 @@ steps:
       - Add the six probe cases and the action `preapproval_denied` on an open-end line to `test_preapproval_values`.
   - kind: evaluator
     slug: agricultural
-    title: Either prong of the agricultural-purpose exclusion excludes the loan, and the fiduciary exclusion reaches an application
+    title: Either prong of the agricultural-purpose exclusion excludes the loan, and a fiduciary application needs review
     findings: [HMDA-F05, HMDA-F15]
     change:
       - Add the property prong fact (for example `dwelling_on_agricultural_property`, values `yes`, `no`, `undetermined`) to `input.schema.json`, with a `description`, and give `agricultural_purpose` a `description` of the use of the funds.
       - "`rules.py` (lines 107-117): either prong excludes; a prong not recorded gives `unable_to_determine`. Add the catalog field entry of the new fact with route `refer`."
       - Add `test_a_dwelling_on_agricultural_property_is_excluded` and one test for each prong not recorded.
-      - "`rules.py` (`_EXCLUSION_ACTIONS`, lines 30-35): remove the entry `fiduciary_capacity`, so that HMDA-EXCL-FIDUCIARY-CAPACITY gives `applies` and Not Covered for each action. The purchase exclusions keep their limit. A flag that is not recorded stays as now: the rule does not run, and the transaction is not excluded."
-      - Give `exclusions.fiduciary_capacity` of `input.schema.json` a `description` - the institution takes the application, or originates or purchases the loan, as a fiduciary, for example as a trustee. The fiduciary case of the test at lines 81-82 expects Not Covered and `applies`; add the action `withdrawn`.
+      - "`rules.py` (lines 30-35 and 95-96): with `fiduciary_capacity` true and an action other than `originated` or `purchased`, HMDA-EXCL-FIDUCIARY-CAPACITY gives `review_required`, and the result is as the specification states (Potentially Covered). A flag that is not recorded stays as now: the rule does not run."
+      - Give `exclusions.fiduciary_capacity` of `input.schema.json` a `description` (the institution acts as a fiduciary, for example as a trustee). The fiduciary case of the test at lines 81-82 expects Potentially Covered, `review_required` and Potential Issue; add the actions `withdrawn`, `incomplete` and `approved_not_accepted`.
   - kind: evaluator
     slug: small-differences
     title: The code, the pack files and the specification agree on the denial limit, the unit count, the numbers and the NMLSR name
@@ -273,6 +275,7 @@ steps:
     findings: [HMDA-F02, HMDA-F14, HMDA-F15]
     change:
       - Messages of HMDA-INSTITUTION, HMDA-DWELLING, HMDA-EXCL-AGRICULTURAL and HMDA-EXCL-FIDUCIARY-CAPACITY start with "The case records that ...". Use "partially exempt transaction", not "partially exempt institution" (`rules.py`, `lar.py`).
+      - The `review_required` message of HMDA-EXCL-FIDUCIARY-CAPACITY names the action and both readings in one sentence - 1003.2(b)(1), 1003.2(e) and comment 3(c)(11)-1 exclude the request; 1003.3(c)(1) names only a loan "originated or purchased".
       - Remove the developer command from the missing-fact reason of `apr`/`apor` (`rules.py` line 178), and shorten the item reason that ends with "absence from the input is not proof it is absent from the register".
       - Each of the 22 fixed messages of `rules.py` and the 22 fixed `not_satisfied` messages of `lar.py` names the reported value or the fact of the case (part "Narrative facts" of the report).
   - kind: catalog
@@ -284,7 +287,7 @@ steps:
       - The 38 item `requirement` sentences keep the capitals of the item name and state the condition of each conditional item. Use "NMLSR identifier". Remove the repeated cites (HMDA-F11, HMDA-F13).
       - One field entry for each ethnicity, race and sex field and for each `lar_context` fact, with its own rule ID and the legal test. Route `lar.income` and `lar.preapproval` to `refer` (HMDA-F12, HMDA-F07).
       - The text of `lar.applicant` and `lar.co_applicant` names the in-person rule of appendix B paragraph 10. The `apr`/`apor` entry may name the intake command (HMDA-F14).
-      - HMDA-LAR-DENIAL-REASON-LIMIT gets basis `regulation` and the cite of comment 4(a)(16)-1. `loan_purpose` says "in whole or in part". The agricultural fields have two entries. The HMDA-EXCL-FIDUCIARY-CAPACITY entry names an application that the institution takes as a fiduciary, and cites 1003.2(b)(1) (HMDA-F09, HMDA-F05, HMDA-F15).
+      - HMDA-LAR-DENIAL-REASON-LIMIT gets basis `regulation` and the cite of comment 4(a)(16)-1. `loan_purpose` says "in whole or in part". The agricultural fields have two entries. The HMDA-EXCL-FIDUCIARY-CAPACITY entry has a `refer` text for an application that the institution took as a fiduciary - counsel decides if it is reported - and cites 1003.2(b)(1) (HMDA-F09, HMDA-F05, HMDA-F15).
     done_when:
       - A grep for "hOEPA", "nMLS" and "register context flag" in the catalog finds nothing, and a record with one missing context fact adds no label to a finding of another item.
   - kind: prompt
