@@ -63,6 +63,8 @@ Do not run a live test. Live runs cost money, and the owner starts them.
 
 The driver records the evidence when the gate passes. Under "Resume notes", list the old and new value of each constant that changed, for each provider.
 
+Gate run on 2026-12-10, command `python3 -m unittest tests.test_live_parity_common && python3 plans/reg-driven-regimes/tools/plan_tool.py suite`: exit 0. The first command ran 24 tests. The suite ran 1436 tests with 8 skipped.
+
 ## Owner decision (2026-12-10, after attempt 1)
 
 Attempt 1 measured the auditor request of a run over all regimes: 171 094 to 243 968 bytes. Every other role stays under 100 000 bytes. The owner approved:
@@ -83,22 +85,9 @@ Keep the work of attempt 1. Run the full gate before you finish.
 
 ## Resume notes
 
-The owner decision after attempt 1 removed the first block. Attempt 2 applied all of it. No live test ran. One old test in a file outside `touches` stops the gate.
+No work remains. No live test ran. Attempt 2 applied the owner decision after attempt 1. Attempt 3 applied the orchestrator decision: the old test now uses `PARITY_MAX_REQUESTS + 1`.
 
-- Failing command: `python3 plans/reg-driven-regimes/tools/plan_tool.py suite` (exit 1, `test_invalid_cycle_bounds_are_refused_without_writing` in `tests/test_openai_smoke_accounting.py`: `AssertionError: BudgetError not raised` for 81 requests)
-- Working revision: `7db7f96` (base of the commit of this note)
-- Observed phase: gate
-- Saved work: the commit of this note. The change is complete.
-- Missing permission or path: `tests/test_openai_smoke_accounting.py` is not in `touches`
-- Next verification: add the file to `touches`. In line 295, change `81` to `PARITY_MAX_REQUESTS + 1` and import that name from `test_openai_live_smoke`. Then run the gate.
-
-The test uses 81 as one more than the old limit of 80. The owner decision sets the limit to 116, so 81 is now a valid cycle. A direct offline call shows that 117 requests are refused.
-
-Check results on 2026-12-10:
-
-- `python3 -m unittest tests.test_live_parity_common`: pass.
-- Full suite: 1436 tests, 2 failures and 1 error, all in `tests/test_openai_smoke_accounting.py`. The error was `KeyError: 'released'` from this change. It is repaired.
-- After the repair, `tests.test_openai_smoke_accounting`, `tests.test_openai_cost_estimator` and `tests.test_openai_live_parity_accounting`: 62 tests, only the 81 case fails. The full suite did not run again after the repair.
+The full suite takes about 35 minutes. Give the gate a time limit of 60 minutes or more.
 
 ### Largest request of a run (bytes, role `auditor`, measured offline)
 
