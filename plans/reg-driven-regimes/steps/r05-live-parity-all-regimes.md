@@ -14,6 +14,7 @@ touches:
   - tests/test_anthropic_cost_estimator.py
   - tests/test_floor_bar.py
   - tests/test_openai_live_smoke.py
+  - tests/test_openai_smoke_accounting.py
   - tests/test_live_every_regime.py
   - scripts/anthropic_cost_estimator.py
   - scripts/openai_cost_estimator.py
@@ -75,6 +76,10 @@ Attempt 1 measured the auditor request of a run over all regimes: 171 094 to 243
 7. The test `test_no_request_of_a_run_over_all_regimes_is_over_the_input_bound` checks the auditor against the auditor bound and every other role against `BYTE_BOUND`.
 
 Keep the work of attempt 1. Run the full gate before you finish.
+
+## Orchestrator decision (2026-12-10, after attempt 2)
+
+`tests/test_openai_smoke_accounting.py` is now in `touches`, for one change only: line 295 uses `81`, the old cycle limit plus one. Change it to `PARITY_MAX_REQUESTS + 1`, with the name imported from `test_openai_live_smoke`. Then run the full gate.
 
 ## Resume notes
 
