@@ -1,6 +1,6 @@
 ---
 id: e06-live-check
-status: pending
+status: done
 depends_on: [e05-verify]
 touches:
   - plans/reg-driven-regimes/results.md
@@ -9,9 +9,9 @@ lane: none
 gate: test -s plans/reg-driven-regimes/results.md && python3 scripts/check_context.py
 requirements: [R4]
 agent: operator
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: operator
+claimed_at: "2026-12-11T08:50:04Z"
+evidence: gate passed 2026-12-11 (operator step, driver-verified)
 ---
 
 # The operator runs one batch with a real model and records how the narrators did
