@@ -1,6 +1,6 @@
 ---
 id: a05-officer-sheet
-status: pending
+status: done
 depends_on: [a04-examiner-lines]
 touches:
   - compliance_common/*
@@ -14,9 +14,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T14:58:34Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The loan-officer sheet says what to get, from where, and why
