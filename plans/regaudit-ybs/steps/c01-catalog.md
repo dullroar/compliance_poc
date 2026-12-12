@@ -1,6 +1,6 @@
 ---
 id: c01-catalog
-status: pending
+status: done
 depends_on: [m01-messages]
 touches:
   - compliance_common/templates/catalog/ybs.yaml
@@ -13,9 +13,9 @@ requirements: [R3]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:03:27Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The catalog entries feed the examiner line and the loan-officer sheet
