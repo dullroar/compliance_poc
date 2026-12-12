@@ -1,6 +1,6 @@
 ---
 id: e06-appraisal-exemptions
-status: pending
+status: done
 depends_on: [e05-prior-sale-source]
 touches:
   - compliance_mcp/hpml/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:45:04Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A small credit amount or refinance exemption counts only with its amount or criteria
@@ -59,6 +59,11 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py hpml --current && PYTHONPATH=tests python3 -m unittest tests.test_hpml_evaluator`
+Result: both parts passed (59 tests OK), 2026-12-12.
+Version: EVALUATOR_VERSION and pack 0.3.5. Pack file `appraisal_exemption_amounts.yaml` (2015 to 2026, comment 35(c)(2)(ii)-3).
+New facts: `refinance_credit_risk_criterion_met`, `refinance_payment_criterion_met`, `refinance_proceeds_criterion_met`.
 
 ## Resume notes
 

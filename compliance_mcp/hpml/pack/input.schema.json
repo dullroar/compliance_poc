@@ -19,7 +19,7 @@
     "rate_set_date": {
       "type": "string",
       "format": "date",
-      "description": "Date the interest rate is set; fixes the threshold record and conforming limit year"
+      "description": "The last date the interest rate is set before consummation (comment 35(a)(1)-2); fixes the threshold record and conforming limit year"
     },
     "consumer_purpose": {
       "type": "boolean"
@@ -44,7 +44,8 @@
     "units": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 4
+      "maximum": 4,
+      "description": "Number of dwelling units. The evaluator does not read it"
     },
     "apr": {
       "type": "number",
@@ -110,7 +111,8 @@
       "description": "Creditor documented eligibility under 12 CFR 1026.35(b)(2)(iii)"
     },
     "escrow_established_before_consummation": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "An escrow account is established before consummation for property taxes and for the premiums for mortgage-related insurance that the creditor requires, less premiums for insurance under a master policy of a condominium, planned unit development or similar association (12 CFR 1026.35(b)(1) and (b)(2)(ii))"
     },
     "escrow_commitment_to_nonexempt_acquirer": {
       "type": "boolean",
@@ -134,6 +136,18 @@
         "manufactured_home_without_land"
       ],
       "description": "The named exemption of 12 CFR 1026.35(c)(2)"
+    },
+    "refinance_credit_risk_criterion_met": {
+      "type": "boolean",
+      "description": "The refinancing meets criterion (A) of 12 CFR 1026.35(c)(2)(vii): the credit risk is retained with no commitment to transfer it, or the same Federal agency insures or guarantees the loan"
+    },
+    "refinance_payment_criterion_met": {
+      "type": "boolean",
+      "description": "The refinancing meets criterion (B) of 12 CFR 1026.35(c)(2)(vii): the regular periodic payments do not increase the principal balance, defer principal, or result in a balloon payment"
+    },
+    "refinance_proceeds_criterion_met": {
+      "type": "boolean",
+      "description": "The refinancing meets criterion (C) of 12 CFR 1026.35(c)(2)(vii): the proceeds are used solely to satisfy the existing obligation and the costs of the refinancing"
     },
     "manufactured_home_value_copy_timely": {
       "type": "boolean",
@@ -166,6 +180,10 @@
         "consumer_agreement_price": {
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "prior_sale_source_documents": {
+          "type": "boolean",
+          "description": "The prior sale date and price come from written source documents (1026.35(c)(4)(vi)(A)). An oral statement of an interested party is not a written source document"
         },
         "prior_sale_undeterminable_after_diligence": {
           "type": "boolean",
@@ -211,7 +229,7 @@
               },
               "price_analysis_included": {
                 "type": "boolean",
-                "description": "The analysis of 1026.35(c)(4)(iv), to the extent that the information can be determined"
+                "description": "The appraisal has the analysis of 1026.35(c)(4)(iv), to the extent that the information can be determined: (A) the difference between the price in the seller's acquisition and the consumer's agreement, (B) changes in market conditions, and (C) any improvements made to the property"
               },
               "consumer_charged": {
                 "type": "boolean"
@@ -244,7 +262,7 @@
         "business_days": {
           "type": "integer",
           "minimum": 0,
-          "description": "Business days from the start of the period to the delivery or mailing date"
+          "description": "Optional check. The evaluator counts the business days from creditor_open_days; a different count gives unable_to_determine"
         },
         "higher_priced_determination_date": {
           "type": "string",
@@ -278,11 +296,20 @@
               },
               "date": {
                 "type": "string",
-                "format": "date"
+                "format": "date",
+                "description": "Delivery date of the copy, or the date of mailing when delivery_basis is mailed"
+              },
+              "delivery_basis": {
+                "enum": [
+                  "actual_receipt",
+                  "mailed"
+                ],
+                "description": "What the date records: actual_receipt is the date on which the consumer received the copy; mailed is the date of mailing or of delivery to the last-known address (1026.35(c)(6)(ii), comment 35(c)(6)(ii)-1)"
               },
               "business_days_before_consummation": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Optional check. The evaluator counts the business days from creditor_open_days; a different count gives unable_to_determine"
               },
               "consumer_charged": {
                 "type": "boolean"
@@ -295,6 +322,23 @@
     "consummation_date": {
       "type": "string",
       "format": "date"
+    },
+    "creditor_open_days": {
+      "type": "array",
+      "description": "Days of the week on which the creditor's offices are open to the public for substantially all business functions (12 CFR 1026.2(a)(6)); the evaluator counts business days from them",
+      "items": {
+        "enum": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
     },
     "review_date": {
       "type": "string",

@@ -1,6 +1,6 @@
 ---
 id: e03-conflicting-facts
-status: pending
+status: done
 depends_on: [e02-open-periods]
 touches:
   - compliance_mcp/hpml/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:40:59Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Conflicting appraisal facts and a limit below the baseline give unable_to_determine
@@ -59,6 +59,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py hpml --current && PYTHONPATH=tests python3 -m unittest tests.test_hpml_evaluator`. Result: both parts passed (55 tests). Date: 2026-12-12. Evaluator and pack version are 0.3.2.
 
 ## Resume notes
 

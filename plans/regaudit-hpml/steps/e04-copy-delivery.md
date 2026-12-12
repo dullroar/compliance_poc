@@ -1,6 +1,6 @@
 ---
 id: e04-copy-delivery
-status: pending
+status: done
 depends_on: [e03-conflicting-facts]
 touches:
   - compliance_mcp/hpml/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:42:08Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A mailed copy counts from its delivery date
@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py hpml --current && PYTHONPATH=tests python3 -m unittest tests.test_hpml_evaluator`. Result: ok, 58 tests OK. Date: 2026-12-12.
+
+Note: `tests/fixtures/regimes/hpml.json` does not exist, so it is unchanged. The shared `sample_loan.json` copy records have no `delivery_basis`; a shared test that reads them may now see `unable_to_determine`. The closing steps of plan `regaudit` repair them.
 
 ## Resume notes
 
