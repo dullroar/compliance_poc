@@ -134,11 +134,12 @@ Status: deferred
 ## HPML-APPRAISAL exemption amounts and criteria
 
 Kind: gap
-Status: deferred
+Status: applied
 
-- Text: the small credit amount of 1026.35(c)(2)(ii) is in the official commentary, which is not pinned. The qualified mortgage and refinancing exemptions have their own criteria.
-- Code: the input records only a documented exemption.
-- Specification: the named exemption is a fact of the case. A reviewer must confirm that its criteria are met.
+- Text: 12 CFR 1026.35(c)(2)(ii) exempts a loan whose amount of credit is "equal to or less than the applicable threshold amount". Comment 35(c)(2)(ii)-3 states the amount for each year (for example $34,200 for 2026), and comment 35(c)(2)(ii)-4 says that the transaction is exempt if the extension of credit at consummation is equal to or below the threshold amount in effect at consummation. Paragraph (c)(2)(vii) exempts a refinancing only if it meets the criteria (A) to (C). Comment 35(c)(2)(iii)-1 says that a mobile home does not include a manufactured home. (HPML-F15, probes P2 and P3)
+- Code: the input records only a documented exemption. A named `small_credit_amount` with a principal obligation of 400000, and a named `refinance` with no criteria, both give `does_not_apply` and Compliant.
+- Specification: `small_credit_amount` counts only when the principal obligation is not more than the threshold of the year of consummation. The amounts by year are in a new pack value file, `compliance_mcp/hpml/pack/appraisal_exemption_amounts.yaml`, from comment 35(c)(2)(ii)-3. `refinance` counts only when the case records that criteria (A), (B) and (C) of (c)(2)(vii) are met. An amount, a year with no recorded amount, or a criterion that is not recorded gives `unable_to_determine`. A criterion that is recorded as not met, or an amount above the threshold, removes the exemption. A mobile home is not a manufactured home: the exemption `mobile_home_boat_trailer` does not cover a manufactured home. The exemption `qualified_mortgage` stays a named fact that a reviewer confirms, because the test of 15 U.S.C. 1639c is not pinned. The code step adds the pack file, the facts, the tests and the version change.
+- Counsel confirms: counsel must confirm that the year of consummation decides the threshold, and that the qualified mortgage exemption needs no more than the named fact.
 
 ## HPML-APPRAISAL-SECOND missing rule
 
@@ -170,11 +171,12 @@ Status: applied
 ## HPML business day
 
 Kind: gap
-Status: deferred
+Status: applied
 
-- Text: the disclosure and the copy periods use business days. The pinned section does not define "business day".
-- Code: no rule uses it.
-- Specification: the case supplies the number of business days. A reviewer must confirm the count. A pinned definition lets the evaluator count the days.
+- Text: the disclosure and the copy periods use business days. 12 CFR 1026.2(a)(6) says: "Business day means a day on which the creditor's offices are open to the public for carrying on substantially all of its business functions." The second sentence of the definition (all days except Sundays and legal public holidays) lists sections of part 1026, and 1026.35 is not one of them. The pack pins 12 CFR 1026.2. (HPML-F15, probes P4, P4b, P5b)
+- Code: the case supplies each business-day count, and the evaluator does not check it. A statement 30 calendar days after the application with a count of 3 gives `satisfied`. When the calendar days alone decide the result, the evaluator still asks for the count.
+- Specification: the general definition applies. The evaluator counts the business days from the open days of the creditor, which the case records. Without the open days, the outcome follows from the calendar days when they alone decide it: a disclosure delivered or mailed no more than 3 calendar days after the start date is on time, and a copy delivered less than 3 calendar days before consummation is late. Otherwise the outcome is `unable_to_determine`. The code step makes the evaluator count the days, with `compliance_common/calendar.py` as the TRID evaluator does, and removes the supplied count.
+- Counsel confirms: counsel must confirm that the general definition applies to 1026.35(c)(5) and (c)(6).
 
 ## HPML-APPRAISAL-COPY electronic copy
 
