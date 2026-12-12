@@ -68,6 +68,8 @@ The text refers to 12 CFR 619.9025 (agricultural land) and 613.3000 (eligible bo
 
 Fix (audit "Known issues review"): split the fact into three supplied facts: the land (agricultural land or aquatic real estate), the agricultural or aquatic needs, and the bona fide farmer status under 12 CFR 613.3000. The pack now pins 12 CFR 619.9025 and 613.3000. The catalog routes the facts to `refer` (HVCRE-F05). Decided by the plan author for the owner on 2026-12-11 (plan decision 4); counsel must confirm.
 
+Specification (step s06): the section "Facts of the case" defines three supplied facts: `property.agricultural_or_aquatic_land`, `property.agricultural_or_aquatic_needs` and `property.bona_fide_farmer`. The old fact `property.agricultural_land_bona_fide_farmer` is replaced. HVCRE-EXCL-AGRICULTURAL cites 12 CFR 619.9025 and 12 CFR 613.3000 with their quotes. The evaluator, the schema and the catalog change in steps e06, e07 and c01. Open for counsel: the evaluator does not test the three definitions. The case supplies each fact. The pinned 12 CFR 613.3000(a)(1) defines a bona fide farmer or rancher only. The aquatic producer or harvester is defined in paragraph (a)(4) of the same section.
+
 ## HVCRE-EXCL-AGRICULTURAL bona fide farmer and the eligibility result
 
 Kind: gap
@@ -185,6 +187,15 @@ Basis:
 2. https://www.govinfo.gov/content/pkg/FR-2019-12-13/html/2019-26544.htm - 84 FR 68019, the banking agencies (secondary): farmland "excludes loans for farm property construction and land development purposes".
 
 Confidence: high. Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+Specification (step s06): HVCRE-EXCL-AGRICULTURAL adds an authority from the pinned 89 FR 25117 (page 25122) with the two sentences that define the two purposes. The fact `property.farm_property_construction_or_land_development` is defined in those words. The preamble also says that "construction" includes additions, alterations and the demolition of existing structures to make way for new structures. Three examples of the pinned FCA page are policy notes of that fact: center pivot irrigation is not land development; new vines are crop production; a demolition with no new structure keeps the exclusion. The examples are FCA guidance, not regulation text.
+
+## HVCRE-EXCL-CAPITAL paragraph (5) quote and the appraisal "in connection with" the credit (HVCRE-F10)
+
+Kind: error
+Status: applied
+
+The quote of paragraph (5) stopped before the last condition of the sentence. The text ties the appraised value of contributed real property to the standards of subpart F of part 614 "in connection with the extension of the credit facility or loan to such borrower". Step s06 extends the quote to the end of the sentence and adds the condition to the definition of `capital.contributions.contributed_real_property_appraised`. The evaluator does not test it. The case supplies the value. An old appraisal or a purchase price is not that value.
 
 ## HVCRE-EFFECTIVE day a loan is made and material change (HVCRE-F13)
 
