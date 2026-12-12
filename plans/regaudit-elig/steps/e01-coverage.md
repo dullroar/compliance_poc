@@ -1,6 +1,6 @@
 ---
 id: e01-coverage
-status: pending
+status: done
 depends_on: [s05-rural-home]
 touches:
   - compliance_mcp/elig/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:36:07Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Title III removes the regime only for the lenders that lend under it
