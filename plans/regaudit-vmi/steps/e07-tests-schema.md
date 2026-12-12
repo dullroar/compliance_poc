@@ -1,6 +1,6 @@
 ---
 id: e07-tests-schema
-status: pending
+status: done
 depends_on: [e06-results-missing-facts]
 touches:
   - compliance_mcp/vmi/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:30:41Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The input schema defines each field, and the tests cover each open case
