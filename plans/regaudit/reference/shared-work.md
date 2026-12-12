@@ -15,19 +15,20 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 | Regime | What the shared loans need |
 | --- | --- |
 | `atr` | the monthly payment fact; the verification records; the new name of the field for a dwelling value that is counted as an asset. The consummation date 2024-05-01 is now tested against the amounts of 2024: check each ATR-QM result |
-| `cev` | the date of value; a second evaluator record (a loan officer and a fee appraiser); the transaction date |
-| `ecoa` | the facts of the notice time limit (convention S-2) |
+| `brr` | the form and the recipients of the rate review notice; the stock or participation certificates that the borrower holds; the facts of the three new credit review committee rules, if a review is recorded |
+| `cev` | the date of value; a second evaluator record (a loan officer and a fee appraiser; the pair `is_officer_or_employee` and `fee_appraiser` both true is no longer valid); the transaction date (the date of the credit decision). `business_loan` is true for the sample loan, because the farm purchase finances the farming enterprise: the appraisal rule then gives `does_not_apply` and the result stays Compliant. Check `lien_statutorily_required: false` on the primary security against the statutory first lien of a long-term real estate loan |
+| `ecoa` | the facts of the notice time limit (convention S-2); `incomplete_matters_applicant_can_complete`; the two `status_inquiry` facts of 12 CFR 1002.9(e); `incompleteness_notice.applicant_responded` |
 | `elig` | the fact that gives the basis of the part-time farmer decision |
 | `esign` | the case reaches only the coverage rule today; add the consent facts |
-| `fcra` | a score below the cutoff, so that the risk-based pricing rules are reached |
+| `fcra` | a score below the cutoff, so that the risk-based pricing rules are reached; one fact for each item of the score disclosure in place of `score_information_complete`; the fact on terms set after a prescreened offer; the top group of tiers |
 | `fzd` | Decided (plan author, 2026-12-11): the one sample loan becomes a designated loan, and no second case is added. The facts are below the table |
 | `hmda` | the prepayment penalty term; the reverse mortgage, Regulation Z and assumption facts; the farm dwelling fact; the county facts |
 | `hpml` | the open days of the creditor |
-| `hvcre` | the loan date 2024 stops the sample loan at the effective-date rule. The owner decides if a second sample is necessary |
-| `mla` | the facts of the covered borrower check |
+| `hvcre` | Decided (plan author, 2026-12-11): no third loan file. The sample loan (closed 2024-05-01) gets `material_change_after_closing: false` and the three agricultural facts, and shows the date rules (expected: Non-HVCRE, Not Applicable). The loan in which each regime fails moves its `hvcre_case` closing date from 2025-06-01 to 2026-01-01 or later, so that it reaches the definition and still fails |
+| `mla` | the facts of the covered borrower check. In the loan in which each regime fails (near line 812), `account_access.type: check_or_other` becomes `remotely_created_check_or_payment_order` |
 | `respa` | the amounts of the case; the list of the documents for section 8 |
 | `trid` | the review date; the natural-person fact. The application window now starts on 2018-10-01; both loans use 2024-03-15, so no date changes |
-| `vmi` | the natural-person fact of the applicant; the written application fact; the co-applicant fact |
+| `vmi` | the natural-person fact of the applicant; the written application fact; the co-applicant fact; `inquiry_permissions.self_test_disclosure_given` if a case claims a self-test |
 | `ybs` | a second borrower |
 
 `sample_loan_results.json` holds old output. Write it again or remove it.
@@ -36,7 +37,7 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 
 ## Step `z01-join`: the shared tests and the shared code
 
-- `tests/test_agent_runner.py` (near lines 259 and 383 to 386): expected texts of the old forms.
+- `tests/test_agent_runner.py` (near lines 259 and 383 to 386): expected texts of the old forms. The expected classifications change too: `vmi` gets "Prohibited Information Request" and "Policy Exception"; `hvcre` gets Non-HVCRE with Not Applicable for the sample loan.
 - `tests/test_loan_officer_sheet.py` (near line 210) and `tests/test_examiner_finding.py`: the old line formats.
 - `tests/test_response_catalog.py` (lines 26 and 27): the list `NEVER_EMITTED` names `HMDA-LAR-FIELDS`. Check it against the new HMDA rules.
 - `tests/test_code_wording_citations.py`: each citation of a new message must be an authority of its record.
@@ -55,7 +56,15 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 
 - `specs/regimes/README.md`: the counts of the requirements and the titles; the suite conventions S-1 and S-2; the question on the pack value type (owner decisions, part 3, item 6).
 - `docs/regimes.md`: the trace command needs `PYTHONPATH=tests`. Each audit agent found this the hard way.
-- `specs/vmi.md`: the name of a classification differs from the regime specification.
+- `specs/vmi.md`: the names of the classifications differ from the regime specification (three names after the plan of `vmi`).
+- Each document outside a regime that names a start date that a regime plan changed: `cev` 1995-01-04 (was 2010-06-24), `fcra` 2011-12-30 (was 2026-01-01), `trid` 2018-10-01 (was 2015-10-03).
+- `docs/suite.md` and `docs/traceability.md`: `brr` goes from 25 to 28 requirements.
+
+## For the auditor and for the documents: readings that two regimes share
+
+- `ecoa` and `vmi` build one reading of 12 CFR 1002.5(d)(1). For individual unsecured credit, a marital status inquiry is `not_satisfied` only when the case records that the applicant does not reside in a community property state and does not rely on property in one. Each permitted inquiry uses only the terms married, unmarried and separated. It is the more restrictive reading; the examination procedures of the agencies test the three terms only for other credit.
+- `ecoa` keeps `applies` for an application that is closed as incomplete. That alone does not make a notice duty of `fcra`, which needs an action that is based on a consumer report.
+- Three packs pin Supplement I to 12 CFR part 1026, and two pin Supplement I to part 1002.
 
 ## Step `z06-documents`
 
