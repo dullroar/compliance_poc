@@ -1,6 +1,6 @@
 ---
 id: e06-good-faith
-status: pending
+status: done
 depends_on: [e05-coverage]
 touches:
   - compliance_mcp/trid/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T16:09:06Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Lender credits and the charges of (e)(3)(iii) get a result only from recorded facts
@@ -63,6 +63,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py trid --current && PYTHONPATH=tests python3 -m unittest tests.test_trid_evaluator`. Result: passed (63 tests). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- Evaluator and pack version are 0.2.6. `tests/fixtures/regimes/trid.json` does not exist, so it was not changed.
+- Charges of `no_tolerance_bona_fide` need the facts `estimate_best_information` and `bona_fide`, as the specification says (`bona_fide` is not needed when `paid_to_creditor_or_affiliate` is false).
+- A lender credit baseline follows the specification line on lender credits: a rate lock replaces the disclosed total; another documented revision lowers it.
+- A recording fee with the category `zero_tolerance` is tried in both groups. It gives `unable_to_determine` when the result would be `satisfied`. A firm `not_satisfied` stays.

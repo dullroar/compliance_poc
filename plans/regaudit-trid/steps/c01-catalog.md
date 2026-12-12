@@ -1,6 +1,6 @@
 ---
 id: c01-catalog
-status: pending
+status: done
 depends_on: [m01-messages]
 touches:
   - compliance_common/templates/catalog/trid.yaml
@@ -13,9 +13,9 @@ requirements: [R3]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T16:17:51Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The catalog entries feed the examiner line and the loan-officer sheet
@@ -56,6 +56,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate parts run on 2026-12-12: `scripts/check_wording.py trid --marker` ok; `scripts/trace_spec.py trid` ok (10 requirements traced); `python3 -m unittest tests.test_trid_evaluator` ok (73 tests). The `PYTHONPATH=tests` prefix was refused by the shell in this session, so the full gate string was not run as one command.
+The field entry `revised_closing_disclosure` became `corrected_closing_disclosures`, the name that the evaluator reports.
 
 ## Resume notes
 

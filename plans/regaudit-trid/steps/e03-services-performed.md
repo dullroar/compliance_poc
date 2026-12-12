@@ -1,6 +1,6 @@
 ---
 id: e03-services-performed
-status: pending
+status: done
 depends_on: [e02-closed-dates]
 touches:
   - compliance_mcp/trid/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T16:04:37Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The ten percent baseline leaves out services that were not performed
@@ -59,6 +59,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py trid --current && PYTHONPATH=tests python3 -m unittest tests.test_trid_evaluator`. Result: `ok trid: 10 requirements`; 53 tests, OK. Date: 2026-12-12. Evaluator and pack version: 0.2.3.
 
 ## Resume notes
 

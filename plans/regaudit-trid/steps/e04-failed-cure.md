@@ -1,6 +1,6 @@
 ---
 id: e04-failed-cure
-status: pending
+status: done
 depends_on: [e03-services-performed]
 touches:
   - compliance_mcp/trid/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T16:05:53Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A cure that failed on the record is Non-Compliant, and the result follows the stated mapping
@@ -60,6 +60,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py trid --current && PYTHONPATH=tests python3 -m unittest tests.test_trid_evaluator`
+Result: pass (spec check ok, 56 tests OK). Date: 2026-12-12.
+Changes: `EVALUATOR_VERSION` and pack version 0.2.4. A refund or corrected-disclosure date after day 60 gives "Non-Compliant". An uncured excess with no `review_date` reports the missing fact `review_date`. Schema descriptions and a catalog field entry added. Three new tests.
 
 ## Resume notes
 

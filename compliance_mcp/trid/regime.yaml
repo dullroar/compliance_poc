@@ -1,7 +1,7 @@
 key: trid
 prefix: TRID
-title: "TILA-RESPA Integrated Disclosure (Regulation Z)"
+title: "Coverage and timing of the integrated disclosures (12 CFR 1026.19(e) and (f))"
 order: 3
-scope_note: "This review does not decide the timing of revised Loan Estimates, the accuracy of form contents, or the settlement service provider list."
-examiner_limit: 120
-narrative_contract: 1
+scope_note: "This review does not decide the good faith of charges, the reason of a revised estimate, whether an APR is inaccurate, the content of a waiver statement, the revised Loan Estimate timing, the form contents, or whether the institution is a creditor. An application received before 2018-10-01 gets no result."
+examiner_limit: 60
+narrative_contract: 2
