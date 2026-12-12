@@ -3,7 +3,7 @@ gist: "Read me when: you change the CEV evaluator, its tests, its response templ
 regime: cev
 prefix: CEV
 title: Collateral evaluation
-revision: 3
+revision: 4
 ---
 
 # Collateral evaluation - regime specification
@@ -27,7 +27,9 @@ The loan origination specification has this regime under AR-13. It is not a sour
 Terms and order of the rules:
 
 - The transaction value is the amount of the loan, loan commitment or other extension of credit.
-- An exempt real property transaction is a transaction with real property collateral for which CEV-APPRAISAL-REQUIRED is `does_not_apply`.
+- An exempt real property item is a real property item that meets exception 3 or exception 4 of CEV-APPRAISAL-REQUIRED. An exempt real property transaction is a transaction with real property collateral for which CEV-APPRAISAL-REQUIRED is `does_not_apply`.
+- Exceptions 3 and 4 are read for each real property item. The two exceptions give `does_not_apply` only when each real property item is exempt. An exempt item needs a valuation (614.4260(a)).
+- When another item makes the appraisal necessary, CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED, CEV-APPRAISER-INTERSTATE and CEV-APPRAISER-INDEPENDENCE read only the items that are not exempt. CEV-EXCEPTION-DOCUMENTED applies to an exempt item with no appraisal.
 - When CEV-COVERAGE is `does_not_apply`, the evaluator gives no other rule. When it is `unable_to_determine`, the evaluator gives all other rules that the facts reach.
 - The evaluator gives each rule one time for a loan. With more than one collateral item or evaluation, the outcome is `not_satisfied` when one fails. If none fails, it is `unable_to_determine` when one is not known.
 - A rule that is about one kind of property is `does_not_apply` when the case records no collateral of that kind. It is `unable_to_determine` when the kind of an item is not recorded, also when another item of that kind meets the rule. The exception for a lien that is not statutorily required is not met when an item has no recorded kind.
@@ -76,7 +78,7 @@ An exception is met only when the case records each of its conditions as met. Th
 
 1. The transaction value is $250,000 or less.
 2. A business loan of $1,000,000 or less that does not depend on income from the sale or cash rental of real estate as the primary source of repayment.
-3. A lien taken in an abundance of caution, when the five basic credit factors support the decision without the real estate.
+3. A lien taken in an abundance of caution, when the five basic credit factors support the decision without the real estate. The item must record `lien_taken_in_abundance_of_caution: true` and `lien_statutorily_required: false`. The case must record `five_credit_factors_support_without_real_estate: true`. The case fact is read without each item that is recorded as taken in an abundance of caution. A lien that statute requires is not taken in an abundance of caution (614.4240(a)(1)). The first lien of a long-term real estate loan is statutorily required (FCA reading, see the issue file). A fact that is not recorded does not meet the exception.
 4. A lien that is not statutorily required and was taken for purposes other than the value of the real estate.
 5. A subsequent loan transaction with no new funds other than for reasonable closing costs, or with no obvious and material change that threatens the collateral protection.
 6. A purchase of a loan or interest whose appraisal met the standards at origination, with no obvious and material change that would threaten the collateral position.
@@ -84,8 +86,8 @@ An exception is met only when the case records each of its conditions as met. Th
 
 Outcomes:
 
-- `applies`: real property is collateral, the transaction value is more than $250,000, and no exception is met.
-- `does_not_apply`: the case records no real property collateral, or one exception is met.
+- `applies`: real property is collateral, the transaction value is more than $250,000, and no exception is met. It also applies when exceptions 3 and 4 exempt some real property items and not each item.
+- `does_not_apply`: the case records no real property collateral, or one of exceptions 1, 2, 5, 6 and 7 is met, or each real property item is exempt under exception 3 or 4.
 - `unable_to_determine`: the transaction value or the kind of collateral is not recorded, and no exception is met.
 
 ```yaml
@@ -107,6 +109,12 @@ authority:
   - source: ecfr-12-cfr-614-4240-2026-12-07
     cite: "12 CFR 614.4240(u)(1)"
     quote: "(1) For loans or other extensions of credit, the amount of the loan, loan commitment, or other extensions of credit;"
+  - source: ecfr-12-cfr-614-4240-2026-12-07
+    cite: "12 CFR 614.4240(a)"
+    quote: "Abundance of caution, when used to describe decisions to require collateral, means that the collateral is taken in circumstances in which: (1) It is not required by statute, regulation, or the institution's policies; and (2) A prudent lender would extend credit based on a borrower's income and/or other collateral, absent the real estate, and the decision to extend credit was, in fact, based on other sources of revenue or collateral."
+  - source: ecfr-12-cfr-614-4260-2026-12-07
+    cite: "12 CFR 614.4260(a)"
+    quote: "Valuations of personal and intangible property, as well as real property exempted under paragraph (c) of this section, shall be performed by qualified individuals who meet the established standards of this subpart and the Farm Credit System institution obtaining the collateral valuation."
 outcomes: [applies, does_not_apply, unable_to_determine]
 los: [AR-13]
 ```
@@ -115,7 +123,7 @@ los: [AR-13]
 
 When the lender relies on an exception from the appraisal, does the loan file document why? The rule reads the exception, the justification in the loan file and, for the business loan exception, the record that repayment does not depend on income from the sale or cash rental of real estate.
 
-- `does_not_apply`: there is no real property collateral, an appraisal is required, or the file has an appraisal by a State licensed or State certified appraiser.
+- `does_not_apply`: there is no real property collateral, an appraisal is required for each real property item, or the file has an appraisal by a State licensed or State certified appraiser. An exempt item with no appraisal is tested even when another item makes the appraisal necessary.
 - `satisfied`: the justification is in the loan file. For the business loan exception, the repayment record is there too.
 - `not_satisfied`: one of these records is recorded as absent.
 - `unable_to_determine`: CEV-APPRAISAL-REQUIRED is `unable_to_determine`, or a needed record fact is not recorded.
@@ -139,7 +147,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 When an appraisal is required, did a State licensed or State certified real estate appraiser do it? The rule reads the kind of evaluation and the credential of the appraiser.
 
-- `does_not_apply`: CEV-APPRAISAL-REQUIRED is `does_not_apply`.
+- `does_not_apply`: CEV-APPRAISAL-REQUIRED is `does_not_apply`. When it is `applies`, the rule reads only the real property items that are not exempt.
 - `satisfied`: the evaluation is an appraisal, and the appraiser is State licensed or State certified.
 - `not_satisfied`: the case records a valuation in place of the appraisal, an appraiser with no such credential, or no evaluation.
 - `unable_to_determine`: CEV-APPRAISAL-REQUIRED is `unable_to_determine`, or the kind of evaluation or the credential is not recorded.
@@ -158,7 +166,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 When a required appraisal is for more than $1,000,000, did a State certified real estate appraiser do it? The rule reads the transaction value and the credential of the appraiser.
 
-- `does_not_apply`: CEV-APPRAISAL-REQUIRED is `does_not_apply`, or the transaction value is $1,000,000 or less.
+- `does_not_apply`: CEV-APPRAISAL-REQUIRED is `does_not_apply`, or the transaction value is $1,000,000 or less. When it is `applies`, the rule reads only the real property items that are not exempt.
 - `satisfied`: the appraiser is State certified.
 - `not_satisfied`: the appraiser is not State certified, or there is no appraisal.
 - `unable_to_determine`: the transaction value, the need for the appraisal or the credential is not recorded.
@@ -177,7 +185,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 When the appraiser of a required appraisal has the permanent certification or license of another State, are the conditions for that use met? The rule reads the State of the property, the State of the credential, the qualification of the appraiser, the institution's policy for interstate appraisals and the recognition by the State agency.
 
-- `does_not_apply`: no appraisal is required, or the case records that the credential is not from another State.
+- `does_not_apply`: no appraisal is required, or the case records that the credential is not from another State. When an appraisal is required, the rule reads only the real property items that are not exempt.
 - `satisfied`: the appraiser is qualified, the policy provides for interstate appraisals, and the State agency recognizes the credential.
 - `not_satisfied`: one of these three conditions is recorded as not met.
 - `unable_to_determine`: none is recorded as not met, and a needed fact is not recorded.
@@ -502,7 +510,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Is the appraiser of the real property that is the primary security independent? The rule reads the interest of the appraiser and whether the appraiser is engaged in marketing, lending, collection or credit decisions of the originating institution, of an institution under common management with it, or of an institution that buys an interest in the loan.
 
-- `does_not_apply`: there is no real property that is the primary security, or the transaction is an exempt real property transaction.
+- `does_not_apply`: there is no real property that is the primary security, or the transaction is an exempt real property transaction. When another item makes the appraisal necessary, the rule reads only the primary security items that are not exempt.
 - `satisfied`: a qualified real estate appraiser has no interest and no such role.
 - `not_satisfied`: the appraiser has an interest or such a role, is not a qualified real estate appraiser, or there is no evaluation.
 - `unable_to_determine`: no failure is recorded, and a needed fact is not recorded.
