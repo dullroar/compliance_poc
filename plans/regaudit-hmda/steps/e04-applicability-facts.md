@@ -1,6 +1,6 @@
 ---
 id: e04-applicability-facts
-status: pending
+status: done
 depends_on: [e03-item-ten]
 touches:
   - compliance_mcp/hmda/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:21:26Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A reverse mortgage, Regulation Z or assumption fact that is not recorded leaves the item open
