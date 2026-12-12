@@ -123,11 +123,21 @@ fields:
     route: refer
     label: credit facility amount
     why: The credit analyst must record the amount of the credit facility.
-  - match: property.agricultural_land_bona_fide_farmer
+  - match: property.agricultural_or_aquatic_land
     rule: HVCRE-EXCL-AGRICULTURAL
-    route: customer
-    label: farm use of the land
-    why: To check an exclusion, we need to know if the land is for the farmer's own farm needs.
+    route: refer
+    label: agricultural or aquatic land
+    why: The credit analyst must record whether the property is agricultural land or real estate used as an integral part of an aquatic operation.
+  - match: property.agricultural_or_aquatic_needs
+    rule: HVCRE-EXCL-AGRICULTURAL
+    route: refer
+    label: agricultural or aquatic needs
+    why: The credit analyst must record whether the financing is for the agricultural and aquatic needs of the borrower.
+  - match: property.bona_fide_farmer
+    rule: HVCRE-EXCL-AGRICULTURAL
+    route: refer
+    label: bona fide farmer status
+    why: The credit analyst must record whether the borrower is a bona fide farmer, rancher, or producer or harvester of aquatic products.
   - match: property.farm_property_construction_or_land_development
     rule: HVCRE-EXCL-AGRICULTURAL
     route: refer
