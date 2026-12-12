@@ -1,6 +1,6 @@
 ---
 id: a10-baseline
-status: pending
+status: done
 depends_on: [a09-claude-only-testing]
 touches:
   - plans/regaudit/records/measure-opening.json
@@ -9,9 +9,9 @@ gate: test -s plans/regaudit/records/measure-opening.json && python3 plans/regau
 requirements: [R1]
 agent: script
 run: python3 plans/regaudit/tools/measure.py record plans/regaudit/records/measure-opening.json
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: script cli-default
+claimed_at: "2026-12-12T15:24:42Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Record the sizes after the opening steps
