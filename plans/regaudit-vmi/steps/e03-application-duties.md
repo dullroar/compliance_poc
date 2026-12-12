@@ -1,6 +1,6 @@
 ---
 id: e03-application-duties
-status: pending
+status: done
 depends_on: [e02-coverage-exceptions]
 touches:
   - compliance_mcp/vmi/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:25:30Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The evaluator tests the written application and the first co-applicant
