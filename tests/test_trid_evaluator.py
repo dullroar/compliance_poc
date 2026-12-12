@@ -330,7 +330,7 @@ class TRIDScopeAndToleranceTests(unittest.TestCase):
     def test_natural_person_decides_scope(self):
         corporation = evaluate_trid(case(consumer_natural_person=False))
         self.assertEqual((outcomes(corporation), corporation["compliance_result"]), ({"TRID-SCOPE": "does_not_apply"}, "Not Applicable"))
-        self.assertIn("consumer_natural_person", corporation["rule_results"][0]["message"])
+        self.assertIn("the borrower is not a natural person", corporation["rule_results"][0]["message"])
         self.assertEqual(corporation["final_classification"], "Not Covered")
         value = case()
         del value["consumer_natural_person"]
@@ -353,7 +353,7 @@ class TRIDScopeAndToleranceTests(unittest.TestCase):
     def test_partial_exemption_of_1026_3h_decides_scope(self):
         exempt = evaluate_trid(case(partial_exemption_1026_3h=True))
         self.assertEqual((outcomes(exempt), exempt["compliance_result"]), ({"TRID-SCOPE": "does_not_apply"}, "Not Applicable"))
-        self.assertIn("not_partial_exemption_1026_3h", exempt["rule_results"][0]["message"])
+        self.assertIn("the case records a partial exemption", exempt["rule_results"][0]["message"])
         for changes in ({"partial_exemption_1026_3h": False}, {}):
             with self.subTest(changes=changes):
                 result = evaluate_trid(case(**changes))
@@ -403,7 +403,7 @@ class TRIDScopeAndToleranceTests(unittest.TestCase):
         documented = dict(credits, revised_total=500, revision_reason="consumer_requested", revision_documented=True)
         self.assertEqual(outcomes(evaluate_trid(case(lender_credits=documented)))["TRID-TOLERANCE"], "satisfied")
         unrecorded = evaluate_trid(case())
-        self.assertIn("Lender credits are not tested", [r for r in unrecorded["rule_results"] if r["rule_id"] == "TRID-TOLERANCE"][0]["message"])
+        self.assertIn("lender credits are untested", [r for r in unrecorded["rule_results"] if r["rule_id"] == "TRID-TOLERANCE"][0]["message"])
 
     def test_recording_fee_with_zero_tolerance_category_is_conflicting_evidence(self):
         # Probe P10.

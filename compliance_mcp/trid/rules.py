@@ -23,7 +23,16 @@ from compliance_common.calendar import add_business_days, creditor_business_day,
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.8"
+EVALUATOR_VERSION = "0.2.9"
+_SCOPE_FALSE = {
+    "closed_end": "the credit is not closed-end",
+    "secured_by_real_property_or_cooperative_unit": "the credit is not secured by real property or a cooperative unit",
+    "not_reverse_mortgage": "the credit is a reverse mortgage",
+    "not_partial_exemption_1026_3h": "the case records a partial exemption",
+    "consumer_purpose": "the credit is not for a consumer purpose",
+    "consumer_natural_person": "the borrower is not a natural person",
+}
+_SCOPE_UNRECORDED = {"consumer_purpose": "the credit purpose", "consumer_natural_person": "whether the borrower is a natural person"}
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _SETTLEMENT_CHANGE = "changed_circumstance_settlement"
 _VALID_REVISION_REASONS = {
@@ -85,17 +94,33 @@ class _Ctx:
         return subtract_business_days(self.consummation, self.t["cd_business_days_before_consummation"], self.specific)
 
 
+_WAIVER = ("the case records a written waiver statement for a bona fide personal financial emergency; "
+           "the evaluator does not test its content")
+_NEW_WAIT_UNKNOWN = "the record does not show whether a change needs a new waiting period"
+_BUSINESS_DAYS_BEFORE = "3 specific business days before consummation"
+_TIMESHARE_NO_7DAY = "The transaction is a timeshare; the seven-business-day wait does not apply."
+
+
 def _timing_rule(rule_id: str, ok: bool, message: str, **extra: Any) -> dict[str, Any]:
     return rule(rule_id, "satisfied" if ok else "not_satisfied", "regulatory", message, **extra)
 
 
-def _receipt_rule(ctx: _Ctx, rule_id: str, label: str, disclosure: dict[str, Any], limit: date, limit_text: str,
+def _receipt_text(label: str, disclosure: dict[str, Any], receipt: date) -> str:
+    """The delivery date and method of a disclosure, and the date on which the consumer is considered to have received it."""
+    delivered, method = disclosure["delivery_date"], disclosure["delivery_method"]
+    if method == "in_person":
+        return f"{label} delivered in person {delivered}"
+    documented = disclosure.get("receipt_evidence_documented") is True and disclosure.get("receipt_date") == receipt.isoformat()
+    return f"{label} delivered {delivered} by {method.replace('_', ' ')}, {'received' if documented else 'considered received'} {receipt.isoformat()}"
+
+
+def _receipt_rule(ctx: _Ctx, rule_id: str, label: str, disclosure: dict[str, Any], limit: date, limit_words: str,
                   facts: list, ev: dict) -> dict[str, Any]:
     receipt = ctx.receipt(disclosure)
     ev[f"{rule_id}_receipt_date"], ev[f"{rule_id}_deadline"] = receipt.isoformat(), limit.isoformat()
     facts.append({"field": label, "value": disclosure})
     return _timing_rule(rule_id, receipt <= limit,
-                        f"{label} received {receipt.isoformat()}; must be received on or before {limit.isoformat()} ({limit_text}).",
+                        f"{_receipt_text(label, disclosure, receipt)}; the limit is {limit.isoformat()} ({limit_words}).",
                         value=receipt.isoformat(), threshold=limit.isoformat(), operator="lte")
 
 
@@ -103,11 +128,11 @@ def _loan_estimate(ctx: _Ctx, application: date, rules: list, facts: list, missi
     le = ctx.case.get("loan_estimate")
     if le is None:
         missing.append({"field": "loan_estimate", "reason": "Loan Estimate delivery date and method are required"})
-        rules.append(rule("TRID-LE-3DAY", "unable_to_determine", "regulatory", "No Loan Estimate delivery supplied."))
+        rules.append(rule("TRID-LE-3DAY", "unable_to_determine", "regulatory", "No Loan Estimate delivery is recorded."))
         if ctx.timeshare:
-            rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", "The seven-business-day rule does not apply to a timeshare (1026.19(e)(1)(iii)(C))."))
+            rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", _TIMESHARE_NO_7DAY))
         else:
-            rules.append(rule("TRID-LE-7DAY", "unable_to_determine", "regulatory", "No Loan Estimate delivery supplied."))
+            rules.append(rule("TRID-LE-7DAY", "unable_to_determine", "regulatory", "No Loan Estimate delivery is recorded."))
         return
     facts.append({"field": "loan_estimate", "value": le})
     delivered = as_date(le["delivery_date"], "loan_estimate.delivery_date")
@@ -117,12 +142,12 @@ def _loan_estimate(ctx: _Ctx, application: date, rules: list, facts: list, missi
     ev["loan_estimate"] = {"delivered": delivered.isoformat(), "three_day_deadline": d3.isoformat(), "seven_day_deadline": d7.isoformat(),
                            "presumed_receipt": ctx.receipt(le).isoformat()}
     if delivered < application:
-        reason = (f"Loan Estimate delivery date {delivered.isoformat()} is before the application date {application.isoformat()}: "
-                  "conflicting evidence (1026.19(e)(1)(iii)).")
+        reason = (f"Loan Estimate delivery date {delivered.isoformat()} is before the application date {application.isoformat()}; "
+                  "the evidence conflicts.")
         missing.append({"field": "loan_estimate.delivery_date", "reason": "conflicting evidence: the Loan Estimate is dated before the application; confirm both dates"})
         rules.append(rule("TRID-LE-3DAY", "unable_to_determine", "regulatory", reason))
         if ctx.timeshare:
-            rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", "The seven-business-day rule does not apply to a timeshare (1026.19(e)(1)(iii)(C))."))
+            rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", _TIMESHARE_NO_7DAY))
         else:
             rules.append(rule("TRID-LE-7DAY", "unable_to_determine", "regulatory", reason))
         return
@@ -130,19 +155,19 @@ def _loan_estimate(ctx: _Ctx, application: date, rules: list, facts: list, missi
         ev["loan_estimate"]["three_day_deadline_if_holidays_closed"] = d3_closed.isoformat()
         missing.append({"field": "creditor_closed_dates", "reason": "a legal public holiday is inside the three creditor business days; record the dates on which the offices were closed (1026.2(a)(6))"})
         rules.append(rule("TRID-LE-3DAY", "unable_to_determine", "regulatory",
-                          f"Loan Estimate delivered {delivered.isoformat()}; due by {d3.isoformat()} if the creditor was open on each legal public holiday, "
-                          f"or by {d3_closed.isoformat()} if it was closed. The creditor closed dates are not recorded (1026.19(e)(1)(iii)(A), 1026.2(a)(6))."))
+                          f"Loan Estimate delivered {delivered.isoformat()}; the limit is {d3.isoformat()} if the creditor was open on holidays, "
+                          f"{d3_closed.isoformat()} if closed; the closed dates are not recorded."))
     else:
         rules.append(_timing_rule("TRID-LE-3DAY", delivered <= d3,
-                                  f"Loan Estimate delivered {delivered.isoformat()}; due by {d3.isoformat()} (3rd creditor business day after application, 1026.19(e)(1)(iii)(A)).",
+                                  f"Loan Estimate delivered {delivered.isoformat()}; the limit is {d3.isoformat()} (3rd creditor business day after the application).",
                                   value=delivered.isoformat(), threshold=d3.isoformat(), operator="lte"))
     if ctx.timeshare:
-        rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", "The seven-business-day rule does not apply to a timeshare (1026.19(e)(1)(iii)(C))."))
+        rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", _TIMESHARE_NO_7DAY))
     elif ctx.waived(le):
-        rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", "Seven-business-day wait waived by a documented bona fide emergency (1026.19(e)(1)(v))."))
+        rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", f"Loan Estimate: {_WAIVER}."))
     else:
         rules.append(_timing_rule("TRID-LE-7DAY", delivered <= d7,
-                                  f"Loan Estimate delivered {delivered.isoformat()}; must be delivered on or before {d7.isoformat()} (7th business day before consummation, 1026.19(e)(1)(iii)(B)).",
+                                  f"Loan Estimate delivered {delivered.isoformat()}; the limit is {d7.isoformat()} (7th specific business day before consummation).",
                                   value=delivered.isoformat(), threshold=d7.isoformat(), operator="lte"))
 
 
@@ -150,16 +175,16 @@ def _closing_disclosure(ctx: _Ctx, rules: list, facts: list, missing: list, ev: 
     cd = ctx.case.get("closing_disclosure")
     if cd is None:
         missing.append({"field": "closing_disclosure", "reason": "Closing Disclosure delivery date and method are required"})
-        rules.append(rule("TRID-CD-3DAY", "unable_to_determine", "regulatory", "No Closing Disclosure delivery supplied."))
+        rules.append(rule("TRID-CD-3DAY", "unable_to_determine", "regulatory", "No Closing Disclosure delivery is recorded."))
     elif ctx.timeshare:
         rules.append(_receipt_rule(ctx, "TRID-CD-3DAY", "Closing Disclosure", cd, ctx.consummation,
-                                   "consummation, for a timeshare, 1026.19(f)(1)(ii)(B)", facts, ev))
+                                   "consummation of a timeshare", facts, ev))
     elif ctx.waived(cd):
         facts.append({"field": "Closing Disclosure", "value": cd})
-        rules.append(rule("TRID-CD-3DAY", "does_not_apply", "regulatory", "Closing Disclosure: three-business-day wait waived by a documented bona fide emergency (1026.19(f)(1)(iv))."))
+        rules.append(rule("TRID-CD-3DAY", "does_not_apply", "regulatory", f"Closing Disclosure: {_WAIVER}."))
     else:
         rules.append(_receipt_rule(ctx, "TRID-CD-3DAY", "Closing Disclosure", cd, ctx.waiting_limit(),
-                                   "3 business days before consummation, 1026.19(f)(1)(ii)(A)", facts, ev))
+                                   _BUSINESS_DAYS_BEFORE, facts, ev))
 
 
 _OUTCOME_ORDER = ("not_satisfied", "unable_to_determine", "satisfied", "does_not_apply")
@@ -170,7 +195,7 @@ def _worst(results: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _entry_name(number: int, entry: dict[str, Any]) -> str:
-    return f"Corrected Closing Disclosure {number} (delivered {entry['delivery_date']}, {entry['delivery_method']})"
+    return f"Corrected Closing Disclosure {number}"
 
 
 def _corrected_disclosure(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> None:
@@ -184,7 +209,6 @@ def _corrected_disclosure(ctx: _Ctx, rules: list, facts: list, missing: list, ev
     if top:
         facts.append({"field": "cd_changes_requiring_new_waiting_period", "value": top})
     limit = ctx.waiting_limit()
-    limit_text = "3 business days before consummation, 1026.19(f)(2)(ii)"
     three, plain, detail = [], [], []
     for number, entry in enumerate(entries, 1):
         changes = entry.get("changes")
@@ -203,18 +227,18 @@ def _corrected_disclosure(ctx: _Ctx, rules: list, facts: list, missing: list, ev
         if kind in ("corrects", "unknown"):
             if kind == "corrects" and ctx.waived(entry):
                 three.append(rule("TRID-CD-REVISED-3DAY", "does_not_apply", "regulatory",
-                                  f"{name}: three-business-day wait waived by a documented bona fide emergency (1026.19(f)(1)(iv))."))
+                                  f"{name}: {_WAIVER}."))
             elif kind == "unknown" and receipt > limit:
                 missing.append({"field": "cd_changes_requiring_new_waiting_period", "reason": "record each change that needs a new waiting period, or an empty list when none occurred"})
                 three.append(rule("TRID-CD-REVISED-3DAY", "unable_to_determine", "regulatory",
-                                  f"{name} received {receipt.isoformat()}; whether a change needs a new waiting period is not recorded (1026.19(f)(2)(ii))."))
+                                  f"{_receipt_text(name, entry, receipt)}; {_NEW_WAIT_UNKNOWN}."))
             else:
                 three.append(_timing_rule("TRID-CD-REVISED-3DAY", receipt <= limit,
-                                          f"{name} received {receipt.isoformat()}; must be received on or before {limit.isoformat()} ({limit_text}).",
+                                          f"{_receipt_text(name, entry, receipt)}; the limit is {limit.isoformat()} ({_BUSINESS_DAYS_BEFORE}).",
                                           value=receipt.isoformat(), threshold=limit.isoformat(), operator="lte"))
         if kind in ("none", "unknown"):
             plain.append(_timing_rule("TRID-CD-CORRECTED", receipt <= ctx.consummation,
-                                      f"{name} received {receipt.isoformat()}; must be received at or before consummation {ctx.consummation.isoformat()} (1026.19(f)(2)(i)).",
+                                      f"{_receipt_text(name, entry, receipt)}; the limit is consummation on {ctx.consummation.isoformat()}.",
                                       value=receipt.isoformat(), threshold=ctx.consummation.isoformat(), operator="lte"))
     if entries:
         ev["corrected_closing_disclosures"] = detail
@@ -227,10 +251,10 @@ def _corrected_disclosure(ctx: _Ctx, rules: list, facts: list, missing: list, ev
         if uncovered:
             missing.append({"field": "corrected_closing_disclosures", "reason": f"changes {uncovered} require corrected disclosures and a new 3-business-day wait"})
             three.append(rule("TRID-CD-REVISED-3DAY", "unable_to_determine", "regulatory",
-                              f"A change requiring a new waiting period was recorded ({', '.join(uncovered)}) and no corrected Closing Disclosure corrects it (1026.19(f)(2)(ii))."))
+                              f"A change that needs a new waiting period is recorded ({', '.join(uncovered)}) and no corrected Closing Disclosure covers it."))
     elif top is None and not three:
         missing.append({"field": "cd_changes_requiring_new_waiting_period", "reason": "record each change that needs a new waiting period, or an empty list when none occurred"})
-        three.append(rule("TRID-CD-REVISED-3DAY", "unable_to_determine", "regulatory", "Whether a change needs a new waiting period is not recorded (1026.19(f)(2)(ii))."))
+        three.append(rule("TRID-CD-REVISED-3DAY", "unable_to_determine", "regulatory", "The record does not show whether a change needs a new waiting period."))
     for results in (three, plain):
         if results:
             rules.append(_worst(results))
@@ -318,6 +342,7 @@ def _excess(charges: list[dict[str, Any]], groups: list[str], fraction: Decimal,
     zero_excess = extra_zero
     ten_disclosed = ten_revised = ten_actual = Decimal(0)
     notes: list[str] = []
+    unused: list[str] = []  # the charges whose revised amount is not the baseline
     for index, (charge, group) in enumerate(zip(charges, groups)):
         disclosed = _dec(charge["disclosed_amount"])
         revised_baseline = disclosed  # the baseline when the revision counts
@@ -331,13 +356,17 @@ def _excess(charges: list[dict[str, Any]], groups: list[str], fraction: Decimal,
                     revised_baseline = _dec(revised)
                 else:
                     notes.append(f"{charge['id']}: revised amount {revised} ignored (below the disclosed amount, no recorded reason, 1026.19(e)(3)(iv))")
+                    unused.append(charge["id"])
             elif not _documented_revision(charge):
                 notes.append(f"{charge['id']}: revised amount ignored (no documented permitted reason, 1026.19(e)(3)(iv))")
+                unused.append(charge["id"])
             elif group == "ten" and charge["revision_reason"] == _SETTLEMENT_CHANGE and not settlement_counts:
                 notes.append(f"{charge['id']}: revised amount ignored (the changed circumstance does not increase the ten percent total by more than 10 percent, 1026.19(e)(3)(iv)(A))")
+                unused.append(charge["id"])
             elif group == "zero":
                 revised_baseline = max(disclosed, _dec(revised))
                 if lower:
+                    unused.append(charge["id"])
                     notes.append(f"{charge['id']}: revised amount {revised} not used (below the disclosed amount {disclosed}; the creditor does not have to use it, comment 19(e)(3)(iv)-1)")
             else:
                 revised_baseline = _dec(revised)
@@ -358,7 +387,7 @@ def _excess(charges: list[dict[str, Any]], groups: list[str], fraction: Decimal,
     ten_excess = max(Decimal(0), ten_actual - allowed)
     return {"zero_tolerance_excess": zero_excess, "ten_percent_baseline": ten_base, "ten_percent_allowed": allowed,
             "ten_percent_actual": ten_actual, "ten_percent_excess": ten_excess, "total_excess": zero_excess + ten_excess,
-            "notes": notes}
+            "notes": notes, "unused_revised": unused}
 
 
 def _cure(total: Decimal, refund: dict[str, Any] | None, due: date) -> str:
@@ -382,12 +411,47 @@ def _cure_failed_on_record(refund: dict[str, Any] | None, due: date) -> bool:
     return disclosed is not None and as_date(disclosed, "tolerance_refund.corrected_disclosure_delivery_date") > due
 
 
+_MESSAGE_WORDS = 25
+
+
+def _with_tails(message: str, *tails: str) -> str:
+    """Add each tail sentence part that keeps the message within the word limit of the message form."""
+    for tail in tails:
+        if tail and len((message + " " + tail).split()) <= _MESSAGE_WORDS:
+            message = f"{message.rstrip('.')}; {tail[0].lower()}{tail[1:]}"
+    return message
+
+
+def _cure_message(total: Decimal, refund: dict[str, Any] | None, due: date) -> str:
+    """What the record shows about the cure of an excess: one message for each state of the cure."""
+    head = f"Charges exceed their good faith limits by {total}"
+    if not refund:
+        return f"{head}; no refund is recorded; day 60 after consummation is {due.isoformat()}."
+    amount, paid = refund["amount"], refund["date"]
+    if _dec(amount) < total:
+        return f"{head}; the refund of {amount} dated {paid} is lower than the excess; day 60 is {due.isoformat()}."
+    if as_date(paid, "tolerance_refund.date") > due:
+        return f"{head}; the refund of {amount} is dated {paid}, after day 60 ({due.isoformat()})."
+    disclosed = refund.get("corrected_disclosure_delivery_date")
+    if disclosed is None:
+        return f"Excess of {total} was refunded {paid}; the delivery of the corrected Closing Disclosure is not recorded; day 60 is {due.isoformat()}."
+    if as_date(disclosed, "tolerance_refund.corrected_disclosure_delivery_date") > due:
+        return f"{head}; the refund is dated {paid}, but the corrected Closing Disclosure is dated {disclosed}, after day 60 ({due.isoformat()})."
+    return f"Excess of {total} was refunded {paid} and the corrected Closing Disclosure was delivered {disclosed}, by day 60 ({due.isoformat()})."
+
+
+def _range_text(scenarios: list[dict[str, Any]], exhaustive: bool) -> str:
+    low = min(s["total_excess"] for s in scenarios)
+    high = max(s["total_excess"] for s in scenarios)
+    return f"the excess ranges from {low} to {high}" if exhaustive else f"the excess is at least {high}"
+
+
 def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> bool:
     """Evaluate good-faith tolerances. Returns True when an uncured excess exists."""
     charges = ctx.case.get("charges")
     if not charges:
         missing.append({"field": "charges", "reason": "charge-level disclosed and actual amounts are required for the tolerance test"})
-        rules.append(rule("TRID-TOLERANCE", "unable_to_determine", "regulatory", "No charges supplied; good-faith tolerance cannot be tested."))
+        rules.append(rule("TRID-TOLERANCE", "unable_to_determine", "regulatory", "No charges are recorded, so the good faith limits are not tested."))
         return False
     groups = [_group(c) for c in charges]
     shortfall, credit_notes = _lender_credit_shortfall(ctx.case.get("lender_credits"))
@@ -425,7 +489,12 @@ def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> 
     worst = max(scenarios, key=lambda s: s["total_excess"])
     total = worst["total_excess"]
     worst["notes"] = worst["notes"] + credit_notes
+    unused = list(worst.pop("unused_revised"))
+    untested = [c["id"] for c, g in zip(charges, groups) if g == "unlimited"]
     ev["tolerance"] = {k: v if k == "notes" else str(v) for k, v in worst.items()} | {"cure_due_by": due.isoformat()}
+    ev["tolerance"]["charges_not_tested"], ev["tolerance"]["revised_amounts_not_used"] = untested, unused
+    tails = (f"Not tested against a limit: {', '.join(untested)}." if untested else "",
+             f"Revised amounts not used: {', '.join(unused)}." if unused else "")
     if ctx.case.get("lender_credits"):
         ev["tolerance"]["lender_credit_shortfall"] = str(shortfall)
     facts.append({"field": "charges", "value": len(charges)})
@@ -451,21 +520,18 @@ def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> 
             missing.append({"field": "service_performed", "reason": "record whether the service of each ten percent charge with an actual amount of 0 was performed (comment 19(e)(3)(ii)-5)"})
         if lower_matters:
             missing.append({"field": "revision_reason", "reason": "record the reason of each revised amount that is below the disclosed amount; after a rate lock (interest_rate_dependent) the revised amount is the baseline (comment 19(e)(3)(iv)(D)-1)"})
+        spread = _range_text(scenarios, exhaustive)
         if group_matters:
-            message = "The facts do not show the good faith group of each ten percent charge, and the group changes the result (1026.19(e)(3)(ii))."
+            message = f"The record does not show the good faith group of a ten percent charge; {spread}."
         elif service_matters:
-            message = "The record does not show that the service of a ten percent charge with an actual amount of 0 was performed, and the result depends on it (1026.19(e)(3)(ii)(A))."
+            message = f"The record does not show that a service with an actual amount of 0 was performed; {spread}."
         else:
-            message = "A revised amount below the disclosed amount has no recorded reason, and the result depends on whether it is the baseline (1026.19(e)(3)(iv), comment 19(e)(3)(iv)(D)-1)."
-    elif outcome == "unable_to_determine":
-        message = f"Excess of {total} was refunded, but the delivery of corrected disclosures that show the refund is not recorded (1026.19(f)(2)(v))."
-    elif outcome == "not_satisfied":
-        message = (f"Charges exceed tolerance by {total}; a refund and corrected disclosures no later than {due.isoformat()} "
-                   "are required (1026.19(f)(2)(v)).")
-    elif total == 0:
-        message = "Charges are within the zero and 10% tolerances (1026.19(e)(3))."
+            message = f"A revised amount below the disclosed amount has no recorded reason; {spread}."
+        message = _with_tails(message, *tails)
     else:
-        message = f"Excess of {total} was refunded {refund['date']} and corrected disclosures were delivered, within 60 days of consummation (1026.19(f)(2)(v))."
+        base_message = "No charge exceeds its good faith limit." if outcome == "satisfied" and total == 0 else _cure_message(total, refund, due)
+        credit_tail = "Lender credits are untested; no totals are recorded." if outcome == "satisfied" and not ctx.case.get("lender_credits") else ""
+        message = _with_tails(base_message, credit_tail, *tails)
     if conflicting:
         missing.append({"field": "charges.recording_fee", "reason": f"conflicting evidence: {', '.join(conflicting)} is a recording fee (ten percent group, 1026.19(e)(3)(ii)) with the category zero_tolerance; confirm the category"})
     if bona_unrecorded:
@@ -473,11 +539,9 @@ def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> 
     if outcome == "satisfied" and (conflicting or bona_unrecorded):
         outcome = "unable_to_determine"
         if conflicting:
-            message = f"Conflicting evidence: {', '.join(conflicting)} is a recording fee with the category zero_tolerance (1026.19(e)(3)(ii))."
+            message = f"Conflicting evidence: {', '.join(conflicting)} is a recording fee but has the category zero_tolerance."
         else:
-            message = f"These facts of charges of 1026.19(e)(3)(iii) are not recorded: {', '.join(bona_unrecorded)}."
-    elif outcome == "satisfied" and not ctx.case.get("lender_credits"):
-        message += " Lender credits are not tested: no totals are recorded (comment 19(e)(3)(i)-5)."
+            message = f"The bona fide estimate facts of these charges are not recorded: {', '.join(bona_unrecorded)}."
     if refund and total and _cure(total, refund, due) == "unable_to_determine":
         missing.append({"field": "tolerance_refund.corrected_disclosure_delivery_date", "reason": "corrected disclosures that show the refund are due within 60 days of consummation"})
     extra = {} if outcome == "unable_to_determine" else {"value": str(total), "threshold": "0", "operator": "lte"}
@@ -508,11 +572,10 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
         return base
 
     if threshold is None:
-        period = ("before 2015-10-03, the effective date of the integrated disclosure rule" if application < date(2015, 10, 3)
-                  else "from 2015-10-03 to 2018-09-30, when the amendments of 2017 were optional")
+        period = ("before 2015-10-03" if application < date(2015, 10, 3) else "from 2015-10-03 to 2018-09-30")
         missing.append({"field": "application_received_date", "reason": "application is before the window of the rule pack, which starts on 2018-10-01"})
         rules.append(rule("TRID-APPLICATION-WINDOW", "unable_to_determine", "regulatory",
-                          f"The application date {application.isoformat()} is {period}. The pack window starts on 2018-10-01."))
+                          f"The application date {application.isoformat()} is {period}; the pack window starts on 2018-10-01."))
         return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
 
     purpose = case.get("consumer_purpose")
@@ -526,9 +589,8 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
         scope["consumer_natural_person"] = natural
     facts.extend({"field": k, "value": v} for k, v in scope.items())
     if not all(scope.values()):
-        false_facts = ", ".join(k for k, v in scope.items() if not v)
-        rules.append(rule("TRID-SCOPE", "does_not_apply", "regulatory",
-                          f"The record shows that these scope facts are false: {false_facts} (1026.19(e)(1)(i), 1026.3(a), 1026.3(h))."))
+        false_facts = "; ".join(_SCOPE_FALSE[k] for k, v in scope.items() if not v)
+        rules.append(rule("TRID-SCOPE", "does_not_apply", "regulatory", f"The record shows that {false_facts}."))
         return done("Not Covered", "Determined", "Not Applicable")
     unrecorded = [name for name, value in (("consumer_purpose", purpose), ("consumer_natural_person", natural)) if value is None]
     if unrecorded:
@@ -536,23 +598,25 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
                    "consumer_natural_person": "the credit must be extended to a natural person (1026.2(a)(11), 1026.3(a)(2))"}
         for name in unrecorded:
             missing.append({"field": name, "reason": reasons[name]})
+        shown = " or ".join(_SCOPE_UNRECORDED[k] for k in unrecorded)
         rules.append(rule("TRID-SCOPE", "unable_to_determine", "regulatory",
-                          f"These scope facts are not recorded: {', '.join(unrecorded)}; the other rules are decided as for a covered transaction (1026.2(a)(11), 1026.2(a)(12))."))
+                          f"The record does not show {shown}; the other rules are decided as for a covered transaction."))
     else:
-        rules.append(rule("TRID-SCOPE", "applies", "regulatory", "Closed-end consumer credit secured by real property or a cooperative unit (1026.19(e)(1)(i))."))
+        rules.append(rule("TRID-SCOPE", "applies", "regulatory",
+                          "The record shows closed-end credit to a natural person for a consumer purpose, secured by real property or a cooperative unit."))
 
     ctx = _Ctx(case, pack, threshold)
     if ctx.timeshare:
         facts.append({"field": "timeshare", "value": True})
-    holiday_note = ("The recorded creditor closed dates are not open days." if ctx.closed_recorded else
-                    "Legal public holidays count as open days unless creditor_closed_dates records them; a holiday inside the count that changes the result gives unable_to_determine.")
+    holiday_note = ("the recorded closed dates are not open days" if ctx.closed_recorded else
+                    "legal public holidays count as open days, as no closed dates are recorded")
     if ctx.open_days_supplied:
         rules.append(rule("TRID-CREDITOR-OPEN-DAYS", "does_not_apply", "institution_policy",
-                          f"The case supplies the creditor open days: {', '.join(ctx.open_days)}. {holiday_note}"))
+                          f"The case open days are {', '.join(ctx.open_days)}; {holiday_note}."))
     else:
         facts.append({"field": "creditor_open_days", "value": ctx.open_days, "source": "pack default (institution policy)"})
         rules.append(rule("TRID-CREDITOR-OPEN-DAYS", "applies", "institution_policy",
-                          f"The pack default creditor open days apply: {', '.join(ctx.open_days)}. {holiday_note}"))
+                          f"The pack default open days are {', '.join(ctx.open_days)}; {holiday_note}."))
     if any(case.get(k) is not None for k in ("loan_estimate", "closing_disclosure", "revised_closing_disclosure", "corrected_closing_disclosures")):
         rules.append(rule("TRID-HOLIDAY-CALENDAR", "applies", "institution_policy",
                           "Legal public holidays come from the pack calendar, each on its calendar date."))
