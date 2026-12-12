@@ -44,7 +44,9 @@ def valid_uli(uli: str) -> list[str]:
     problems = []
     if not re.fullmatch(r"[A-Za-z0-9]+", uli):
         return ["a ULI may contain only letters and numerals"]
-    if not 23 <= len(uli) <= 45:
+    if not uli[-2:].isdigit():
+        problems.append("the check digit is the last two characters and must be two numerals (1003.4(a)(1)(i)(C))")
+    elif not 23 <= len(uli) <= 45:
         problems.append(f"a ULI is the 20-character LEI plus up to 23 characters plus a 2-digit check digit (23-45 characters); this one has {len(uli)}")
     elif int("".join(str(int(c, 36)) if c.isalpha() else c for c in uli.upper())) % 97 != 1:
         problems.append("the check digit is wrong (Appendix C validation does not yield 1)")
@@ -251,6 +253,8 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
     if meta[1]["optional"] == "partial" and exempt and _absent(uli) and not _absent(nuli):
         bad = [] if isinstance(nuli, str) and re.fullmatch(r"[A-Za-z0-9]{1,22}", nuli) else ["a NULI is up to 22 letters and numerals (1003.3(d)(5))"]
         put(1, "not_satisfied" if bad else "satisfied", "; ".join(bad))
+    elif meta[1]["optional"] == "partial" and not exempt and _absent(uli) and not _absent(nuli):
+        put(1, "not_satisfied", "The record gives a NULI and no ULI, and no valid partial exemption applies (1003.4(a)(1)(i)).")
     else:
         judge(1, True, uli, lambda v: valid_uli(v) if isinstance(v, str) else ["must be text"], field_name="uli")
     # 2-3

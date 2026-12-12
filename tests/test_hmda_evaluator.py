@@ -293,6 +293,15 @@ class HMDAULITests(unittest.TestCase):
         self.assertIn("23-45", valid_uli("10Bx939c5543TqA1144M99")[0])
         self.assertIn("letters and numerals", valid_uli("10Bx939c5543TqA1144M999143X-8")[0])
         self.assertEqual(items(evaluate_hmda(with_lar(uli="10Bx939c5543TqA1144M999143X39")))["1"], "not_satisfied")
+        # HMDA-F03: the validation procedure gives remainder 1, but the last two characters are letters.
+        self.assertIn("two numerals", valid_uli("10Bx939c5543TqA1144M999143XQY")[0])
+        self.assertEqual(items(evaluate_hmda(with_lar(uli="10Bx939c5543TqA1144M999143XQY")))["1"], "not_satisfied")
+
+    def test_a_nuli_with_no_uli_and_no_valid_partial_exemption_is_not_satisfied(self):
+        c = case()
+        del c["lar"]["uli"]
+        c["lar"]["nuli"] = "LOAN2024001"
+        self.assertEqual(items(evaluate_hmda(c))["1"], "not_satisfied")
 
     def test_any_generated_uli_validates(self):
         for base in ("549300ABCDEF12345678LOAN0001", "5493001KJTIIGC8Y1R12" + "A" * 23):
