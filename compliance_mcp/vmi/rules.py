@@ -13,7 +13,10 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.7.0"
+EVALUATOR_VERSION = "0.8.0"
+PROHIBITED_RULES = frozenset({"VMI-PROHIBITED", "VMI-INQUIRY-LIMIT", "VMI-SELF-TEST-DISCLOSURE"})
+POLICY_RULES = frozenset({"VMI-USE", "VMI-FIREWALL"})
+UNTESTED_RULES = POLICY_RULES | {"VMI-COVERAGE", "VMI-PERMITTED"}
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 ITEMS = ("ethnicity", "race", "sex", "marital_status", "age")
 OBSERVED = ("ethnicity", "race", "sex")
@@ -38,10 +41,10 @@ def validate_vmi_decision_record(record: dict[str, Any]) -> None:
 
 def _required(case: dict[str, Any], t: dict[str, Any], missing: list) -> bool | None:
     absent = [k for k in COVERAGE_FACTS if case.get(k) is None]
+    if any(case.get(k) is False for k in COVERAGE_FACTS if k != "dwelling_units") or (case.get("dwelling_units") is not None and case["dwelling_units"] > t["max_dwelling_units"]):
+        return False  # a recorded fact settles the result; an absent fact is not asked for
     for k in absent:
         missing.append({"field": k, "reason": "needed to decide whether monitoring-information collection is required (1002.13(a))"})
-    if any(case.get(k) is False for k in COVERAGE_FACTS if k != "dwelling_units") or (case.get("dwelling_units") is not None and case["dwelling_units"] > t["max_dwelling_units"]):
-        return False
     return None if absent else True
 
 
@@ -71,7 +74,7 @@ def _item_rules(case: dict[str, Any], rules: list, missing: list) -> None:
             rules.append(rule(f"VMI-REQUEST-{rid}", "unable_to_determine", "regulatory", f"It is not recorded whether {label} was requested."))
             continue
         if item.get("provided") and item.get("declined"):
-            missing.append({"field": f"monitoring.items.{name}", "reason": "both an answer and a declination are recorded"})
+            missing.append({"field": f"monitoring.items.{name}.answer_or_declination", "reason": "both an answer and a declination are recorded"})
             outcome, text = "unable_to_determine", f"Both an answer and a declination are recorded for {label}."
         elif item.get("provided"):
             outcome, text = "satisfied", f"{label.capitalize()} was requested and the applicant provided it."
@@ -238,8 +241,16 @@ def evaluate_vmi(case: dict[str, Any]) -> dict[str, Any]:
 
     outcomes = {r["outcome"] for r in rules}
     open_item = bool(outcomes & {"unable_to_determine", "review_required"})
-    if "not_satisfied" in outcomes:
+    failed = {r["rule_id"] for r in rules if r["outcome"] == "not_satisfied"}
+    tested = [r for r in rules if r["rule_id"] not in UNTESTED_RULES]
+    if failed and required is None:
+        verdict = ("Unable To Determine", "Unable To Determine", "Potential Issue")
+    elif failed & PROHIBITED_RULES:
+        verdict = ("Prohibited Information Request", "Determined", "Non-Compliant")
+    elif failed - POLICY_RULES:
         verdict = ("VMI Collection Deficiency", "Determined", "Non-Compliant")
+    elif failed:
+        verdict = ("Policy Exception", "Determined", "Potential Issue")
     elif required is None:
         verdict = ("Unable To Determine", "Unable To Determine", "Unable To Determine")
     elif substitute or exception:
@@ -251,7 +262,8 @@ def evaluate_vmi(case: dict[str, Any]) -> dict[str, Any]:
     elif required:
         verdict = ("VMI Collected Properly", "Determined", "Compliant")
     elif permitted:
-        verdict = ("VMI Permitted", "Determined", "Compliant")
+        # A permission is not a duty. With no other tested duty, no compliance is shown.
+        verdict = ("VMI Permitted", "Determined", "Compliant" if tested else "Not Applicable")
     else:
         verdict = ("VMI Not Required", "Determined", "Not Applicable")
 

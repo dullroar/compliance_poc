@@ -42,8 +42,41 @@ class VMIRequirementTests(unittest.TestCase):
 
     def test_marital_status_for_individual_unsecured_credit_is_prohibited(self):
         r = evaluate_vmi(case(principal_residence=False, individual_unsecured=True, community_property=False))
-        self.assertEqual((r["final_classification"], r["compliance_result"]), ("VMI Collection Deficiency", "Non-Compliant"))
+        self.assertEqual((r["final_classification"], r["compliance_result"]), ("Prohibited Information Request", "Non-Compliant"))
         self.assertEqual(evaluate_vmi(case(principal_residence=False, individual_unsecured=True, community_property=True))["final_classification"], "VMI Permitted")
+
+    def test_a_permitted_collection_with_no_other_tested_duty_is_not_applicable(self):
+        r = evaluate_vmi(case(principal_residence=False, monitoring={}))
+        self.assertEqual((outcomes(r)["VMI-PERMITTED"], r["final_classification"], r["compliance_result"]), ("applies", "VMI Permitted", "Not Applicable"))
+
+    def test_a_failed_rule_gives_one_of_three_classifications(self):
+        prohibited = evaluate_vmi(not_required(monitoring={"items": {"sex": dict(PROVIDED)}}))
+        self.assertEqual((prohibited["final_classification"], prohibited["determination_status"], prohibited["compliance_result"]), ("Prohibited Information Request", "Determined", "Non-Compliant"))
+        deficiency = evaluate_vmi(with_item("age", requested=False))
+        self.assertEqual((deficiency["final_classification"], deficiency["determination_status"], deficiency["compliance_result"]), ("VMI Collection Deficiency", "Determined", "Non-Compliant"))
+        policy = evaluate_vmi(case(firewall={**FIREWALL, "audit_logging": False}))
+        self.assertEqual((outcomes(policy)["VMI-FIREWALL"], policy["final_classification"], policy["determination_status"], policy["compliance_result"]), ("not_satisfied", "Policy Exception", "Determined", "Potential Issue"))
+        both = evaluate_vmi(case(data_use={"used_in_underwriting": True}, monitoring={**case()["monitoring"], "items": {**case()["monitoring"]["items"], "age": {"requested": False}}}))
+        self.assertEqual(both["final_classification"], "VMI Collection Deficiency")
+
+    def test_a_failed_rule_with_coverage_not_determined_is_potential_issue_and_unable_to_determine(self):
+        value = case(firewall={**FIREWALL, "audit_logging": False})
+        del value["principal_residence"]
+        r = evaluate_vmi(value)
+        self.assertEqual((outcomes(r)["VMI-COVERAGE"], outcomes(r)["VMI-FIREWALL"]), ("unable_to_determine", "not_satisfied"))
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine", "Potential Issue"))
+
+    def test_a_conflict_in_an_item_has_its_own_missing_field(self):
+        r = evaluate_vmi(with_item("race", requested=True, provided=True, declined=True, declination_noted=True))
+        self.assertIn("monitoring.items.race.answer_or_declination", [m["field"] for m in r["missing_facts"]])
+        self.assertNotIn("monitoring.items.race", [m["field"] for m in r["missing_facts"]])
+
+    def test_a_coverage_that_does_not_apply_asks_for_no_coverage_fact(self):
+        value = case(dwelling_units=5)
+        del value["primarily_purchase_or_refinance"]
+        r = evaluate_vmi(value)
+        self.assertEqual(outcomes(r)["VMI-COVERAGE"], "does_not_apply")
+        self.assertEqual([m["field"] for m in r["missing_facts"] if m["field"] in ("primarily_purchase_or_refinance", "principal_residence")], [])
 
     def test_an_applicant_that_is_not_a_natural_person_has_no_duty_to_request(self):
         r = evaluate_vmi(case(applicant_natural_person=False, monitoring={"items": {"marital_status": {"requested": False}}}))
@@ -181,7 +214,7 @@ class VMIPolicyRuleTests(unittest.TestCase):
     def test_use_in_underwriting_and_firewall_are_policy_rules(self):
         used = case(data_use={"used_in_underwriting": True})
         r = evaluate_vmi(used)
-        self.assertEqual((outcomes(r)["VMI-USE"], r["final_classification"]), ("not_satisfied", "VMI Collection Deficiency"))
+        self.assertEqual((outcomes(r)["VMI-USE"], r["final_classification"]), ("not_satisfied", "Policy Exception"))
         self.assertEqual({x["basis"] for x in r["rule_results"] if x["rule_id"] in ("VMI-USE", "VMI-FIREWALL")}, {"institution_policy"})
         for key in FIREWALL:
             broken = case(firewall={**FIREWALL, key: False})
@@ -205,7 +238,7 @@ class VMILimitTests(unittest.TestCase):
         for name in ("ethnicity", "race", "sex"):
             with self.subTest(name=name):
                 r = evaluate_vmi(not_required(monitoring={"items": {name: dict(PROVIDED)}}))
-                self.assertEqual((outcomes(r)["VMI-INQUIRY-LIMIT"], r["final_classification"], r["compliance_result"]), ("not_satisfied", "VMI Collection Deficiency", "Non-Compliant"))
+                self.assertEqual((outcomes(r)["VMI-INQUIRY-LIMIT"], r["final_classification"], r["compliance_result"]), ("not_satisfied", "Prohibited Information Request", "Non-Compliant"))
         self.assertNotIn("VMI-INQUIRY-LIMIT", outcomes(evaluate_vmi(not_required(monitoring={"items": {"age": dict(PROVIDED)}}))))
 
     def test_another_permission_needs_a_reviewer(self):
@@ -236,7 +269,7 @@ class VMILimitTests(unittest.TestCase):
 
     def test_recorded_no_community_property_is_a_violation(self):
         r = evaluate_vmi(only_marital(secured_by_dwelling=False, individual_unsecured=True, community_property=False))
-        self.assertEqual((outcomes(r)["VMI-PROHIBITED"], r["final_classification"], r["compliance_result"]), ("not_satisfied", "VMI Collection Deficiency", "Non-Compliant"))
+        self.assertEqual((outcomes(r)["VMI-PROHIBITED"], r["final_classification"], r["compliance_result"]), ("not_satisfied", "Prohibited Information Request", "Non-Compliant"))
         self.assertNotIn("community_property", [m["field"] for m in r["missing_facts"]])
 
     def test_recorded_community_property_permits_the_inquiry(self):
@@ -305,7 +338,9 @@ class VMILimitTests(unittest.TestCase):
         values = (case(substitute_monitoring_program=True, data_use=used), case(monitoring={}, data_use=used), not_required(data_use=used), no_coverage)
         for value in values:
             r = evaluate_vmi(value)
-            self.assertEqual((outcomes(r)["VMI-USE"], r["final_classification"]), ("not_satisfied", "VMI Collection Deficiency"))
+            self.assertEqual(outcomes(r)["VMI-USE"], "not_satisfied")
+            expected = "Unable To Determine" if value is no_coverage else "Prohibited Information Request" if value is values[2] else "Policy Exception"
+            self.assertEqual(r["final_classification"], expected)
         unknown = evaluate_vmi(case(data_use={}))
         self.assertEqual((outcomes(unknown)["VMI-USE"], unknown["final_classification"]), ("unable_to_determine", "Potential Issue"))
 

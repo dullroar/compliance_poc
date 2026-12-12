@@ -210,6 +210,11 @@ fields:
     route: refer
     label: declination note for {1}
     why: The loan officer must record whether the declination of {1} was noted on the form.
+  - match: monitoring.items.*.answer_or_declination
+    rule: VMI-REQUEST-*
+    route: refer
+    label: answer or declination for {1}
+    why: The loan officer must correct the record of {1}. It shows both an answer and a declination.
   - match: monitoring.items.*.observation_or_surname_noted
     rule: VMI-OBSERVATION-*
     route: refer
