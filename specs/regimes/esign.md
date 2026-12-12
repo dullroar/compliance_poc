@@ -3,7 +3,7 @@ gist: "Read me when: you change the ESIGN evaluator, its tests, its response tem
 regime: esign
 prefix: ESIGN
 title: Consumer consent to electronic records (E-SIGN Act)
-revision: 3
+revision: 4
 ---
 
 # Consumer consent to electronic records (E-SIGN Act) - regime specification
@@ -41,7 +41,7 @@ Order of the rules:
 - The validity, legal effect or enforceability of a signature or a contract.
 - Record retention after the loan closes (15 U.S.C. 7001(d)).
 - The content and the time of each disclosure under other law. The regime of that law decides them.
-- The definitions of 15 U.S.C. 7006. The pack does not pin that section.
+- The agreement of a party that is not a consumer to electronic records (15 U.S.C. 7001(b)(2)). The regime has no rule for it. See the issue "ESIGN-COVERAGE: no exemption for an agricultural or business purpose" in `specs/regimes/issues/esign.md`.
 - Funds pricing, loan servicing and the general ledger.
 - The other duties and provisions that the issue file `specs/regimes/issues/esign.md` lists.
 
@@ -49,13 +49,13 @@ Order of the rules:
 
 ### ESIGN-COVERAGE
 
-Do the consumer consent rules apply to the loan? The rule reads whether the recipient is a consumer, whether a law requires information about the transaction to be given in writing, whether the lender used an electronic record to give it, whether the case records that the transaction is not in or affecting interstate or foreign commerce, and the date of an earlier consent.
+Do the consumer consent rules apply to the loan? The rule reads whether the recipient is an individual (or the legal representative of one), the primary purpose of the loan, whether a law requires information about the transaction to be given in writing, whether the lender used an electronic record to give it, whether the case records that the transaction is not in or affecting interstate or foreign commerce, and the date of an earlier consent.
 
-A loan purpose that is agricultural or business does not remove the loan by itself. The pinned text has no such exemption and no definition of a consumer. The institution of this demonstration records each natural person who borrows as a consumer, also on an agricultural or business loan.
+A consumer is an individual with a loan that is primarily for personal, family or household purposes (15 U.S.C. 7006(1)). The case records two facts in place of one: `recipient_is_individual` (an individual or the legal representative of one) and `primary_purpose` (`personal_family_household`, `agricultural` or `business`). A reviewer records the main purpose of the loan. The regime does not review a loan with an agricultural or business purpose. A natural person who borrows for such a purpose is not a consumer.
 
-- `applies`: the recipient is a consumer, and the lender used an electronic record to give a required record. A transaction counts as in commerce unless the case records that it is not.
-- `does_not_apply`: the case records that no recipient is a consumer, that no law requires the information in writing, that the lender used no electronic record for a required record, that the transaction is not in commerce, or that the consumer consented before October 1, 2000 to receive these records in electronic form as a law permitted.
-- `unable_to_determine`: one of the first three facts is not recorded, and no recorded fact removes the loan.
+- `applies`: the recipient is an individual, the primary purpose is `personal_family_household`, and the lender used an electronic record to give a required record. A transaction counts as in commerce unless the case records that it is not.
+- `does_not_apply`: the case records that no recipient is an individual, that the primary purpose is `agricultural` or `business`, that no law requires the information in writing, that the lender used no electronic record for a required record, that the transaction is not in commerce, or that the consumer consented before October 1, 2000 to receive these records in electronic form as a law permitted.
+- `unable_to_determine`: the individual, the primary purpose, or one of the next two facts (the written requirement and the electronic record) is not recorded, and no recorded fact removes the loan.
 
 ```yaml
 basis: regulatory
@@ -70,6 +70,9 @@ authority:
   - source: usc-15-7001-2024
     cite: "15 U.S.C. 7001 note (Effective Date)"
     quote: "this title [enacting this subchapter] shall be effective on October 1, 2000."
+  - source: usc-15-7006
+    cite: "15 U.S.C. 7006(1)"
+    quote: "means an individual who obtains, through a transaction, products or services which are used primarily for personal, family, or household purposes"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
