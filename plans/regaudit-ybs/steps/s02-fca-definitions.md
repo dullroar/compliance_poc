@@ -1,6 +1,6 @@
 ---
 id: s02-fca-definitions
-status: blocked
+status: pending
 depends_on: [s01-issues]
 touches:
   - specs/regimes/ybs.md
@@ -78,4 +78,5 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 
 ## Resume notes
 
-(none)
+- 2026-12-12, orchestrator: the first run of this step blocked after three attempts, because the old step could not change the evaluator. This step now holds the evaluator work too (see "Rules of this kind of step").
+- The specification work of the first run is saved at the tag `keep/regaudit-ybs-s02-partial` (revision 3 of `specs/regimes/ybs.md`, the issue entries, the record `ybs-fca-2024` in `thresholds.yaml`, the sha256 in `manifest.yaml`; `check_regime_spec.py ybs` passed). Start from it: `git checkout keep/regaudit-ybs-s02-partial -- specs/regimes/ybs.md specs/regimes/issues/ybs.md compliance_mcp/ybs/pack/thresholds.yaml compliance_mcp/ybs/pack/manifest.yaml`. Read it again against this step before you continue. Do not take the step file from the tag.
