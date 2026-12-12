@@ -1,6 +1,6 @@
 ---
 id: s04-scope-and-result
-status: pending
+status: done
 depends_on: [s03-exposure-date]
 touches:
   - specs/regimes/hvcre.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:10:55Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The exclusions decide an unknown definition, and each classification has a stated compliance result
