@@ -21,7 +21,7 @@ The evaluator reviews one credit application or one action on an existing accoun
 
 The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
 
-The pinned sources are 12 CFR 1002.2, 1002.5, 1002.6, 1002.7 and 1002.9 in `compliance_mcp/ecoa/pack/sources/`.
+The pinned sources are 12 CFR 1002.2, 1002.5, 1002.6, 1002.7 and 1002.9 in `compliance_mcp/ecoa/pack/sources/`. Supplement I to 12 CFR part 1002 is also a pinned source. The pack reads only its comments on section 1002.9 (the `excerpt` in `manifest.yaml`).
 
 The day counts (30 and 90) and the small-volume limit (150) are in the quoted regulation text. The pack file `thresholds.yaml` repeats them. They are not institution policy requirements.
 
@@ -45,10 +45,18 @@ Is the recorded action adverse action?
 
 The 90 days of 1002.9(a)(1)(iv) are the last day on which the creditor can send the notice of adverse action. They are not a period in which the applicant must respond. The applicant can accept or use the credit offered at any time, and until then adverse action is not established.
 
+Application closed as incomplete: the evaluator treats a closed incomplete application as adverse action. This is a refusal to grant credit as requested (1002.2(c)(1)(i)). Section 1002.9(a)(1)(ii) names "adverse action on an incomplete application" and gives the period for the notice. Comment 9(a)(1)-3 of Supplement I lets the creditor deny the application for incompleteness. A notice of incompleteness that conforms to 1002.9(c)(2) and is in time ends the duty to notify when the applicant does not respond. Counsel must confirm this reading. The regulation text does not define the closing as adverse action in so many words.
+
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1002-9-2026-10-07
+    cite: "12 CFR 1002.9(a)(1)(ii)"
+    quote: "30 days after taking adverse action on an incomplete application, unless notice is provided in accordance with paragraph (c) of this section;"
+  - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1002, comment 9(a)(1)-3"
+    quote: "When an application is incomplete regarding information that the applicant can provide and the creditor lacks sufficient data for a credit decision, the creditor may deny the application giving as the reason for denial that the application is incomplete. The creditor has the option, alternatively, of providing a notice of incompleteness under § 1002.9(c)."
   - source: ecfr-12-cfr-1002-2-2026-10-07
     cite: "12 CFR 1002.2(c)(1)(i)"
     quote: "A refusal to grant credit in substantially the amount or on substantially the terms requested in an application unless the creditor makes a counteroffer (to grant credit in a different amount or on other terms) and the applicant uses or expressly accepts the credit offered;"
@@ -75,6 +83,15 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 Did the creditor notify the applicant in time?
 
 The period is 30 days. It starts on the date of the completed application for an approval, a counteroffer or a denial. It starts on the decision date for adverse action on an existing account. It starts on the date of receipt for an application closed as incomplete, and the action notice or the notice of incompleteness can meet it.
+
+Application closed as incomplete: the evaluator tests each notice as a whole. A notice meets the rule only when it is in time and has its content. ECOA-NOTICE-CONTENT states the content of each notice. The outcome of timing is `satisfied` only when one notice is in time and has its content. A notice of incompleteness in time with each item of 1002.9(c)(2) gives `satisfied`, and a later notice is not tested. The evaluator never meets the period with one notice and the content with the other. The start date of an action notice on an application that never became complete is not in this step.
+
+The fact `incompleteness_notice.applicant_responded` states whether the applicant responded in the designated period. Recorded true: the notice of incompleteness is not sufficient, and an action notice is due (the release in 1002.9(c)(2) applies only when the applicant fails to respond). The action notice is then tested as a whole. Not recorded: the outcome is `unable_to_determine` only where the answer changes the outcome. This is the case where a notice of incompleteness is in time with all items and no action notice is in time with its content. The reason names the missing fact. Probes:
+
+- P20: `closed_incomplete`, a written notice of incompleteness in time with all three items, a later action notice that lacks the ECOA notice, the agency name and the reasons or the right to them, and `applicant_responded` false. ECOA-NOTICE-TIMING is `satisfied`, and ECOA-NOTICE-CONTENT is `satisfied`. The later notice is not tested.
+- P20b: the same case with `applicant_responded` true. The later action notice is tested as a whole. It lacks content, so ECOA-NOTICE-TIMING and ECOA-NOTICE-CONTENT are `not_satisfied`.
+- P20c: the same case with `applicant_responded` not recorded. Both outcomes are `unable_to_determine`, with the missing fact `incompleteness_notice.applicant_responded`.
+- P23: `closed_incomplete`, a notice of incompleteness in time that is not written and has no warning, and an action notice with all content sent after the period. No notice is in time and has its content. ECOA-NOTICE-TIMING and ECOA-NOTICE-CONTENT are `not_satisfied`.
 
 Withdrawal of an approved application (1002.9(e)): the creditor can treat an approved application as withdrawn when the parties contemplated that the applicant would inquire about its status and the applicant did not inquire within 30 days after applying. The evaluator reads the date of applying as `application_received_date`. It uses two facts: `status_inquiry.contemplated` and `status_inquiry.applicant_inquired`. The rule for these facts applies only to the decision type `approved_as_requested` with no notice in time. No notice in time means that a notice was sent after the last day of the period, or that the case records that no notice was sent and the review date is after the last day.
 
@@ -147,7 +164,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Does the notice have the required form and content?
 
-The rule applies to adverse action. An adverse action notice must be in writing. It must state the action, the creditor's name and address, the ECOA notice, the agency's name and address, and either the specific reasons or the right to a statement of reasons. For an application closed as incomplete with no action notice, the rule tests the notice of incompleteness. That notice must be in writing, specify the information, designate a reasonable period and warn that no further consideration will be given. When the applicant does not respond in that period, the closing is still adverse action, and a notice of incompleteness with all the items is sufficient. The creditor has no further duty to notify, so the evaluator does not ask for a second notice.
+The rule applies to adverse action. An adverse action notice must be in writing. It must state the action, the creditor's name and address, the ECOA notice, the agency's name and address, and either the specific reasons or the right to a statement of reasons. For an application closed as incomplete with no action notice, the rule tests the notice of incompleteness. That notice must be in writing, specify the information, designate a reasonable period and warn that no further consideration will be given. When the applicant does not respond in that period, the closing is still adverse action, and a notice of incompleteness in time with all the items is sufficient. The creditor has no further duty to notify, so the evaluator does not test a later notice. When the applicant responded (`incompleteness_notice.applicant_responded` true), the notice of incompleteness is not sufficient, and the action notice is tested as a whole. The outcome is `satisfied` only when one notice is in time and has its content (probes P20, P20b, P20c and P23 in ECOA-NOTICE-TIMING).
 
 A creditor that received 150 applications or fewer in the preceding calendar year can notify orally. The rule then does not require writing. It still tests each content item. If the number of applications is not recorded, the rule requires writing.
 

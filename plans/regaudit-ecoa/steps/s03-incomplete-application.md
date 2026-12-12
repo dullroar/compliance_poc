@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py ecoa && PYTHONPATH=tests python3 scripts/trace_spec.py ecoa --stage spec`. Result: both parts exit 0 (`ok   ecoa: 9 requirements`; `ok   ecoa: 9 requirements traced (stage spec)`). Date: 2026-12-12. I ran the two parts as separate commands.
+
+Note: `touches` does not include this step file. The Record is here as the step asks.
+
 ## Resume notes
 
 (none)
