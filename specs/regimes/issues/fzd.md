@@ -398,3 +398,33 @@ The specification states this as a reading of 614.4960(a) from guidance (Servici
 - `notice.institution_is_servicer` true and an NFIP policy in force: `satisfied`, with no `fema_servicer_notice.given` necessary.
 - Each other case: the fact `fema_servicer_notice.given` is necessary. Given gives `satisfied`, not given gives `not_satisfied`, not recorded gives `unable_to_determine`.
 - A private policy in force does not make the notice. The institution gives notice to the provider, and the case must record `fema_servicer_notice.given`.
+
+## FZD-ESCROW necessary facts and duplicate authority
+
+Kind: error
+Status: applied
+
+Raised on 2026-12-12 (audit findings FZD-F05 and FZD-F11). The code reads an absent `term_months`, `lien_position` or `senior_lien_flood_insured` as "no exception" and gives `not_satisfied`. The specification now names these facts as necessary: `term_months`, `lien_position`, and `senior_lien_flood_insured` when the lien is subordinate. An absent necessary fact gives `unable_to_determine`. An absent `heloc` or `nonperforming_90_days` means false (see "FZD-ESCROW absent heloc and nonperforming_90_days facts").
+
+The requirement had a second authority with the cite "12 CFR 614.4935(c)" and a quote from the first line of (c)(1). That authority is a duplicate of 614.4935(c)(1). The specification removes it and keeps the authority of 614.4935(c)(1). The old code message that cites the parent 614.4935(c) must cite 614.4935(c)(1). A later step changes the code.
+
+## FZD-FORCE-PLACEMENT force placement date before the notification date
+
+Kind: gap
+Status: applied
+
+Raised on 2026-12-12 (audit finding FZD-F12). 614.4945(a) says that the institution buys insurance if the borrower fails to obtain it "within 45 days after notification". A force placement date before the notification date cannot be a purchase that follows the notification. The code accepts each recorded date, and its message says that the purchase came after the 45-day period. The specification now gives `review_required` for a force placement date before the notification date. A reviewer decides if the record is wrong or if an earlier purchase was a different event. This is a reading of this specification: the text gives no outcome for this case.
+
+## Mapping of the outcomes to the result (S-1 and S-3)
+
+Kind: error
+Status: applied
+
+Raised on 2026-12-12 (suite conventions S-1 and S-3). The old mapping (see "FZD-APPLICABILITY result when a notice duty is broken") gave the classification Unable To Determine and the result Non-Compliant when the designation could not be decided and FZD-NOTICE was `not_satisfied`. The specification now states the mapping: when a rule is `not_satisfied` and the coverage rule FZD-APPLICABILITY is `unable_to_determine`, the result is Potential Issue and the status is Unable To Determine. FZD-NOTICE stays a violation when `sfha.in_sfha` is true. S-3 does not apply, because no requirement has the mark P or S. A later step changes the code to follow this mapping.
+
+## Quotes that stop before a condition
+
+Kind: error
+Status: applied
+
+Raised on 2026-12-12 (audit finding FZD-F16). Four quotes ended before a condition that the rule tests or states. The specification extends each one with pinned text, and each stays under 1500 characters: 614.4935(c)(1) (conditions (ii)(A) and (B)), 614.4930(c)(3)(ii) (the surplus lines clause), 614.4930(c)(3)(iii) (the common expense condition) and 614.4955(c) (the servicer time limit "no later than the time the System institution provides other similar notices to the servicer"). The specification also gives each authority of a requirement its own cite, where two authorities had the same cite. Only the cite changed for those.
