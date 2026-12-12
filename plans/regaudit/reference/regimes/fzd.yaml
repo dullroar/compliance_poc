@@ -1,0 +1,269 @@
+# Input of the plan regaudit-fzd. tools/make_regime_plans.py reads it. The audit report is ../audits/fzd.md.
+key: fzd
+title: Flood zone determination and flood insurance (12 CFR part 614, subpart S)
+verdict: needs-work
+counts: {S1: 5, S2: 3, S3: 8, S4: 4}
+summary: >-
+  The seven requirements read the pinned paragraphs of 12 CFR 614.4925 to 614.4955 correctly for the usual designated loan, and each
+  rule has tests. Five wrong answers were found: an exempt small loan (614.4932, not pinned) gets Non-Compliant; a gap in the record
+  of the determination form hides a recorded failure of the insurance rule; the amount is tested two times when personal property also
+  secures the loan; a seller or lessor assurance still needs a record of receipt by the borrower; and an unrecorded escrow exception
+  fact gives Non-Compliant. The notice of the servicer identity to FEMA (614.4960), the start date of the pinned text and several parts
+  of subpart S have no requirement and no out-of-scope line. The other findings are about wording: messages, catalog terms, routing and quotes.
+owner_questions:
+  - question: Does one required amount, the lesser of the outstanding principal balance and the sum of the two maximum limits, cover the building and the personal property together (FZD-F03)?
+    default: >-
+      Yes. FZD-INSURANCE tests one required amount. The building cover plus the personal property cover must reach it, and each cover
+      must be more than zero. The rule does not judge the division. Each supplied maximum limit is the lesser of the NFIP limit and
+      the insurable value. This replaces the reading of 2026-12-10 in the issue entry "FZD-INSURANCE amount for personal property".
+    basis:
+      - "https://www.govinfo.gov/content/pkg/FR-2022-05-31/html/2022-10414.htm - Interagency Questions and Answers Regarding Flood Insurance (87 FR 32826, 2022-05-31, guidance that the FCA joined), Other Security Interests 7: cover is sufficient 'so long as some reasonable amount of insurance is allocated to each category'. Its example: a loan of 200,000 is met by 150,000 on the building and 50,000 on the contents."
+      - "https://www.govinfo.gov/content/pkg/FR-2022-05-31/html/2022-10414.htm - the same document, Amount 6: 'The amount of total required flood insurance can be allocated among the secured buildings in varying amounts'. The maximum available is the lesser of the limit for the type of structure and the insurable value."
+      - "https://www.fca.gov/bank-oversight/guidance-faqs/flood-insurance - the FCA publishes the same questions and answers as examination guidance: 'Flood insurance is required for the building located in the SFHA and any personal property securing the loan.'"
+      - "compliance_mcp/fzd/pack/sources/12-cfr-614-4930.xml (pinned 12 CFR 614.4930(a)) - one amount: 'at least equal to the lesser of the outstanding principal balance of the designated loan or the maximum limit of coverage available'."
+    confidence: high
+    effect: Counsel must confirm that a cover of more than zero for each of the building and the personal property is a sufficient test of "some reasonable amount".
+  - question: Does an absent `heloc` or `nonperforming_90_days` fact mean "no exception" for FZD-ESCROW (FZD-F05)?
+    default: Yes. The specification states this reading. An absent `term_months`, `lien_position`, or `senior_lien_flood_insured` for a subordinate lien gives `unable_to_determine`.
+    effect: With the answer "no" the steps spec `escrow-force` and evaluator `escrow` add the two facts to the necessary facts, and the step catalog adds two field entries.
+  - question: Does the regime test the notice of the servicer identity to FEMA (614.4960(a)) as a new requirement, or name it only as out of scope (FZD-F06)?
+    default: >-
+      A new requirement FZD-SERVICER-IDENTITY, due when the property is in an SFHA. Paragraph (b), a change of servicer, is out of
+      scope. Added on 2026-12-11: when the institution services the loan itself and an NFIP policy is in force, the purchase of the
+      policy is the notice, and the outcome is `satisfied`.
+    basis:
+      - "https://www.govinfo.gov/content/pkg/FR-2022-05-31/html/2022-10414.htm - Interagency Questions and Answers Regarding Flood Insurance (guidance), Servicing 2: the purchase of an NFIP policy 'will constitute notice to the Administrator of FEMA when the lender is servicing that loan'. For a private policy 'the lender should provide notice to the flood insurance provider'."
+    confidence: high
+    effect: With the answer "out of scope only" the step evaluator `servicer-duties` does F12 only, the steps spec and evaluator `own-servicer` do the notice part only, the step spec `scope` writes one Out of scope line, and the step prompt adds no subject. Counsel must confirm the reading for a loan that the institution services.
+  - question: From which transaction date does the pinned text apply (FZD-F07)?
+    default: From 2019-07-01, the effective date of the amendment at 84 FR 4953 (the paragraphs are printed at 84 FR 4973; not pinned). An earlier transaction date gives Unable To Determine.
+    basis:
+      - "https://www.govinfo.gov/content/pkg/FR-2019-02-20/html/2019-02650.htm - joint final rule on private flood insurance, 84 FR 4953 (2019-02-20), DATES: 'This rule is effective on July 1, 2019.'"
+    confidence: high
+    effect: With another date the steps spec `scope` and evaluator `escrow` use that date; no step is removed.
+  - question: Does an absent written sufficiency conclusion or FCA determination give `not_satisfied` (FZD-F09)?
+    default: >-
+      Yes. The written conclusion and the FCA determination are conditions of acceptance in the text. A file that does not show one
+      does not meet the condition, so the outcome is `not_satisfied`. The step spec `insurance` states this in the requirement; the
+      code does not change.
+    basis:
+      - "compliance_mcp/fzd/pack/sources/12-cfr-614-4930.xml (pinned 12 CFR 614.4930(c)(3)(iv) and (c)(4)) - a policy can be accepted 'if' each condition is met, and one is that 'the System institution documents its conclusion regarding sufficiency of the protection of the loan in writing'."
+      - "https://www.govinfo.gov/content/pkg/FR-2022-05-31/html/2022-10414.htm - Interagency Questions and Answers Regarding Flood Insurance (guidance), Discretionary 2: 'The Regulation requires the lender to document its conclusion in writing that the policy provides sufficient protection of the loan'."
+      - "https://www.govinfo.gov/content/pkg/FR-2022-05-31/html/2022-10414.htm - the same document, Private Flood Compliance 11: 'If the policy does not meet the mandatory acceptance, discretionary acceptance, or mutual aid plan criteria, the lender may not accept the policy.'"
+      - "https://www.govinfo.gov/content/pkg/FR-2019-02-20/html/2019-02650.htm - preamble of the final rule, 84 FR 4953: 'the OCC and FCA will conduct their own evaluations of mutual aid societies', so a plan with no FCA determination cannot be accepted."
+    confidence: high
+    effect: Counsel must confirm that a fact that is not recorded is the same as a document that does not exist (the insurer status and the loss payees still give `unable_to_determine` when they are not recorded).
+  - question: How many days before the transaction is "a reasonable time" for the notice to the borrower (issue "FZD-NOTICE reasonable time")?
+    default: A pack value of 10 calendar days with the mark P (an institution method; the number comes from interagency guidance, not pinned). Fewer days give `review_required`.
+    basis:
+      - "https://www.govinfo.gov/content/pkg/FR-2022-05-31/html/2022-10414.htm - Interagency Questions and Answers Regarding Flood Insurance (guidance), Notice 2: 'The Agencies generally regard 10 calendar days as a ``reasonable'' time interval.'"
+    confidence: high
+    effect: With another number the steps spec `form-and-notice` and evaluator `notice-terms` use it. With "no number" the issue stays deferred and evaluator `notice-terms` does (b)(3) only.
+  - question: When the institution is its own servicer, is a separate servicer notice and record of receipt necessary (FZD-F19 item 1)?
+    default: >-
+      No separate notice, but the record stays. The plan adds the fact `notice.institution_is_servicer`. When it is true, no
+      `notice.servicer_date` is necessary, and `notice.servicer_receipt_retained` means that the loan file holds the copy of the
+      notice or the assurance. When it is false or not recorded, an absent servicer date gives `unable_to_determine`.
+    basis:
+      - "compliance_mcp/fzd/pack/sources/ (pinned 12 CFR 614.4925 and 614.4955(c)) - 'Servicer means the person responsible for' the receipt of the payments; 'Notice to the servicer may ... take the form of a copy of the notice to the borrower.' The text has no exception and no words for this case."
+      - "https://www.govinfo.gov/content/pkg/FR-2022-05-31/html/2022-10414.htm - Interagency Questions and Answers Regarding Flood Insurance (guidance), Notice 3 and 4: the notice goes with the loan data that 'the lender transmits' to the servicer; 'Neither the Act nor the Regulation contains an exception for affiliates.' No answer names a lender that services its own loan."
+      - "https://www.govinfo.gov/content/pkg/FR-1996-08-29/html/96-21860.htm - preamble of the joint final rule, 61 FR 45684 (1996-08-29): the affiliate needs the notice because 'the lender would ordinarily transmit a file to the servicer'. The reason assumes a servicer that is another person."
+      - "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap50-subchapIII-sec4104a.htm - 42 U.S.C. 4104a(a)(1): the lender must notify the purchaser or lessee 'and the servicer of the loan of such special flood hazards, in writing'."
+    confidence: medium
+    effect: No agency text decides this case, so counsel must confirm that the retained copy in the loan file of the institution meets 614.4955(a) and (d) for the servicer.
+sources:
+  - id: ecfr-12-cfr-614-4920
+    citation: 12 CFR 614.4920
+    kind: ecfr_section
+    title: 12
+    part: 614
+    section: "614.4920"
+    reason: scope of subpart S; 614.4940 and 614.4950 apply regardless of location (FZD-F08)
+  - id: ecfr-12-cfr-614-4932
+    citation: 12 CFR 614.4932
+    kind: ecfr_section
+    title: 12
+    part: 614
+    section: "614.4932"
+    reason: exemptions from the flood insurance requirement (FZD-F01)
+  - id: ecfr-12-cfr-614-4950
+    citation: 12 CFR 614.4950
+    kind: ecfr_section
+    title: 12
+    part: 614
+    section: "614.4950"
+    reason: determination fees, an Out of scope line (FZD-F08)
+  - id: ecfr-12-cfr-614-4960
+    citation: 12 CFR 614.4960
+    kind: ecfr_section
+    title: 12
+    part: 614
+    section: "614.4960"
+    reason: notice of the servicer identity to FEMA (FZD-F06)
+not_planned:
+  - finding: FZD-F18
+    reason: >-
+      Shared file. Recommended by the plan author on 2026-12-11: the one sample loan in `sample_loan.json` becomes a designated loan
+      (`fzd_case`: SFHA, NFIP policy, notice, escrow, own servicer), with the flood premium in the escrow and payment amounts of the
+      other `*_case` objects. No second case. The closing steps of plan `regaudit` change the shared loan.
+steps:
+  - kind: spec
+    slug: issues
+    title: The issue file holds each open question and reading of the audit
+    findings: [FZD-F03, FZD-F04, FZD-F05, FZD-F07, FZD-F09, FZD-F19]
+    change:
+      - Take the answer, the basis and the URLs of each question from the part "Decisions" of the `plan.md` of this plan. Each decided entry says "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
+      - Open the entry "FZD-INSURANCE amount for personal property" again as decided (FZD-F03) - one required amount, each cover more than zero, the maximum limit and the insurable value. Say that this replaces the reading of 2026-12-10.
+      - Add entries for the content facts of a notice that a seller or lessor wrote (FZD-F04), the absent `heloc` and `nonperforming_90_days` facts (FZD-F05), and the start date 2019-07-01 with its Federal Register basis (FZD-F07).
+      - Change the entry "FZD-INSURANCE written conclusion or FCA determination not recorded" to decided - `not_satisfied` stays, and the requirement states it (FZD-F09). Add the basis to the entry "FZD-NOTICE reasonable time".
+      - Add entries for FZD-F19 items 1, 2 and 3 (own servicer as decided, the appendix A form, assurance only in a sale or lease) and for the NFIP reading of FZD-SERVICER-IDENTITY. Link item 1 to "FZD-NOTICE time of the servicer notice".
+    done_when:
+      - Each owner question of this plan has an entry with the answer of the plan. Each decided entry names its documents with date and URL, and says that the questions and answers of 2022 (87 FR 32826) are guidance.
+  - kind: spec
+    slug: scope
+    title: Scope and Out of scope give every limit of the regime, and the FEMA servicer notice is a requirement
+    findings: [FZD-F06, FZD-F07, FZD-F08, FZD-F15]
+    change:
+      - Raise `revision` to 3. Scope says that the pinned text applies to transactions from 2019-07-01, that an earlier date gives Unable To Determine, and which sections of subpart S are not pinned.
+      - Add Out of scope lines for escrow payment frequency, the compliance aid of 614.4930(c)(2), fees of 614.4950, more than one building or parcel, map revisions, life-of-loan tracking, and a refused compliant private policy.
+      - Add Out of scope lines for 614.4960(b) (change of servicer) and for 614.4932(c) (detached structures; the reviewer applies it by hand). Say why FZD-FORCE-PLACEMENT stays although loan servicing is out of scope.
+      - Add the requirement FZD-SERVICER-IDENTITY (mark V, authority 614.4960(a), fact `fema_servicer_notice.given`, outcomes `satisfied`, `not_satisfied`, `unable_to_determine`, due when `sfha.in_sfha` is true). Add its subject to the Scope list.
+    done_when:
+      - Out of scope is one list that holds each limit that FZD-F15 names, so the `scope_note` can be taken from it.
+  - kind: spec
+    slug: insurance
+    title: FZD-INSURANCE states the exemptions, one required amount and the reading of an absent document
+    findings: [FZD-F01, FZD-F03, FZD-F09]
+    issues: ["FZD-INSURANCE with no insurance record"]
+    change:
+      - Add the outcome `does_not_apply` with authorities 614.4932(a) and (b) and the facts `original_principal_balance` and `collateral.state_owned_self_insured`. State that FZD-DETERMINATION and FZD-NOTICE stay due, and that escrow and force placement do not apply.
+      - State the outcome when the term is 12 months or less and `original_principal_balance` is not recorded (`unable_to_determine`).
+      - Required amount is the lesser of the outstanding principal balance and the sum of the building and personal property maximum limits. The sum of the two covers must reach it, and each cover is more than zero. The rule does not judge the division.
+      - State that each supplied maximum limit is the lesser of the NFIP limit for the type of property and the insurable value. This is a reading of the third sentence of 614.4930(a); the issue entry names the guidance (Amount 6).
+      - State in the last paragraph that an absent written conclusion or FCA determination gives `not_satisfied`, because the text makes each a condition of acceptance. With no recorded insurance type the outcome stays `not_satisfied`, with the missing fact `insurance.type`.
+  - kind: spec
+    slug: form-and-notice
+    title: A form record gap fails only FZD-DETERMINATION, and FZD-NOTICE reads receipt, (b)(3) and timing as the text gives them
+    findings: [FZD-F02, FZD-F04, FZD-F13]
+    issues: ["FZD-NOTICE element (b)(3)", "FZD-NOTICE reasonable time"]
+    change:
+      - FZD-APPLICABILITY gives `review_required` or `unable_to_determine` from the form only when `completed` or `standard_form_used` is false or not recorded. A form that is not retained or has a late or absent date fails FZD-DETERMINATION only.
+      - FZD-NOTICE uses two facts, `notice.borrower_receipt_retained` and `notice.servicer_receipt_retained`. With a retained seller or lessor assurance and no notice of the institution, only the servicer record and the assurance are necessary.
+      - Element (b)(3) is necessary only when `sfha.flood_insurance_available` is true. Extend the quote of 614.4955(b)(5) to its second statement (FZD-F13 item 2).
+      - A notice dated at least the pack value of days (mark P, default 10) before the transaction is `satisfied`; a later notice is `review_required`. Update the two issue entries.
+  - kind: spec
+    slug: own-servicer
+    title: FZD-NOTICE and FZD-SERVICER-IDENTITY state what is necessary when the institution services its own loan
+    findings: [FZD-F06, FZD-F19]
+    change:
+      - FZD-NOTICE gets the fact `notice.institution_is_servicer`. When it is true, `notice.servicer_date` is not necessary, because the institution holds the notice that it gives. State this as a reading of this specification (FZD-F19 item 1).
+      - When it is true, `notice.servicer_receipt_retained` stays necessary. It then means that the loan file holds the copy of the notice, or the assurance. False gives `not_satisfied`; not recorded gives `unable_to_determine`.
+      - When `notice.institution_is_servicer` is false or not recorded, an absent `notice.servicer_date` gives `unable_to_determine`, and the missing facts name the two facts. An absent fact never gives `satisfied`.
+      - Add to FZD-NOTICE two authority quotes from the pinned text - the definition of Servicer in 614.4925 to the end of its item (1), and the last sentence of 614.4955(c) ("Notice to the servicer may be made electronically ...").
+      - FZD-SERVICER-IDENTITY is `satisfied` with no `fema_servicer_notice.given` when `notice.institution_is_servicer` is true and an NFIP policy is in force. State it as a reading of 614.4960(a) from guidance (question and answer Servicing 2). Each other case needs the fact.
+    done_when:
+      - "`python3 scripts/check_regime_spec.py fzd` passes, and each new sentence has an outcome that a test can state."
+    keep:
+      - The basis `regulatory` and the mark V of the two requirements. The questions and answers of 2022 are guidance; quote only pinned text.
+  - kind: spec
+    slug: escrow-force
+    title: FZD-ESCROW names its necessary facts, FZD-FORCE-PLACEMENT orders its dates, and each quote holds its conditions
+    findings: [FZD-F05, FZD-F11, FZD-F12, FZD-F16]
+    change:
+      - FZD-ESCROW names its necessary facts - `term_months`, `lien_position`, and `senior_lien_flood_insured` when the lien is subordinate - and states that absent `heloc` and `nonperforming_90_days` mean false.
+      - Remove the duplicate FZD-ESCROW authority "12 CFR 614.4935(c)" (FZD-F11) and keep the authority of 614.4935(c)(1).
+      - FZD-FORCE-PLACEMENT gives `review_required` for a force placement date before the notification date.
+      - Extend the four quotes that FZD-F16 names (614.4935(c)(1), 614.4930(c)(3)(ii) and (c)(3)(iii), 614.4955(c)). Each stays under 1500 characters.
+    done_when:
+      - "`python3 scripts/check_regime_spec.py --export fzd` and `python3 scripts/check_regime_spec.py fzd` pass."
+  - kind: evaluator
+    slug: exemptions
+    title: Exempt small loans and State-owned self-insured property get does_not_apply from FZD-INSURANCE
+    findings: [FZD-F01, FZD-F17]
+    issues: ["FZD-INSURANCE with no insurance record"]
+    change:
+      - Add `original_principal_balance` and `collateral.state_owned_self_insured` to `pack/input.schema.json`. Change `_insurance`, `_escrow` and `_monitoring` in `rules.py` as the specification says.
+      - Add `test_small_loan_and_state_property_are_exempt` - exempt at 5,000 and 12 months, not exempt at 5,000.01 or 13 months - and a case with `in_force` false and valid dates.
+      - With no `insurance` object, list the missing fact `insurance.type` (probe P7); the outcome stays `not_satisfied`.
+  - kind: evaluator
+    slug: form-gate
+    title: A gap in the record of the form does not hide a recorded insurance failure
+    findings: [FZD-F02, FZD-F17]
+    change:
+      - Let the form test in `rules.py` (lines 60-79) also return whether the SFHA status is usable, and run the later rules at lines 327-336 when it is.
+      - Add `test_form_retention_gap_does_not_hide_missing_insurance` with the probes P2a, P2b and P2c (each expects FZD-INSURANCE `not_satisfied` and Non-Compliant), and a form dated on the transaction date (P8).
+  - kind: evaluator
+    slug: amount
+    title: Building and personal property covers together reach one required amount
+    findings: [FZD-F03, FZD-F17]
+    change:
+      - Change the amount test in `rules.py` lines 121-133 to one required amount for both covers, with each cover more than zero.
+      - In `test_personal_property_that_secures_the_loan_needs_cover`, change the case of line 110 and add P5 and P5b as `satisfied`, a personal property cover of 0 as `not_satisfied`, and a policy that ends on the transaction date (P11b).
+      - Write the schema descriptions of `insurance.max_available_coverage` and `insurance.personal_property_max_available_coverage` (the lesser of the NFIP limit for the type of property and the insurable value) and of `loan_balance` (the outstanding principal balance).
+  - kind: evaluator
+    slug: receipt
+    title: A retained seller or lessor assurance needs no record of receipt by the borrower
+    findings: [FZD-F04, FZD-F19]
+    change:
+      - Replace `notice.record_retained` with `notice.borrower_receipt_retained` and `notice.servicer_receipt_retained` in `pack/input.schema.json` and `rules.py` lines 149-185, and replace the catalog field entry.
+      - The schema description says that an assurance applies to a sale or lease transaction. An assurance recorded as not retained gives a message about the assurance, not "No borrower notice date" (FZD-F19 item 3, probe P16).
+      - Add `test_assurance_needs_no_borrower_receipt` (probe P4), change the case of line 181, and add a case with a notice of the institution and an assurance.
+  - kind: evaluator
+    slug: notice-terms
+    title: FZD-NOTICE requires (b)(3) only where insurance is available and judges a short lead time
+    findings: [FZD-F13, FZD-F17]
+    issues: ["FZD-NOTICE element (b)(3)", "FZD-NOTICE reasonable time"]
+    change:
+      - Require element (b)(3) only when `sfha.flood_insurance_available` is true. Add `test_b3_statement_only_where_insurance_is_available` (probe P3).
+      - Add the pack value of the notice days to `pack/thresholds.yaml` with the mark of the specification. Add `test_notice_days_before_the_transaction` with the probe P10.
+      - Write the schema descriptions of `compare_policies_statement` (both statements of (b)(5)) and of `notice.borrower_date` (the date of mailing or delivery) (FZD-F13 items 2 and 9).
+  - kind: evaluator
+    slug: escrow
+    title: An unrecorded escrow exception fact gives unable_to_determine, and a date before the pack start is not judged
+    findings: [FZD-F05, FZD-F07, FZD-F19]
+    change:
+      - In `rules.py` lines 222-233, when escrow is recorded as not set up and a necessary fact is absent, give `unable_to_determine` with the missing fact. Add tests for the probes P6a, P6b and P6c.
+      - Set `effective_start` and `authority_note` in `pack/thresholds.yaml` as the specification says, and `source_type` of the two regulatory values (FZD-F19 item 5). Test the result of `threshold_record` at `rules.py:296`.
+      - Change or remove the test of 2015-12-31 (lines 154-156); add the probes P12 and P12b. Write the description of `senior_lien_flood_insured` (FZD-F19 item 4).
+  - kind: evaluator
+    slug: servicer-duties
+    title: The FEMA servicer notice is tested, and a force placement before the notification goes to review
+    findings: [FZD-F06, FZD-F12, FZD-F17]
+    change:
+      - Add the rule FZD-SERVICER-IDENTITY to `rules.py`, the fact `fema_servicer_notice.given` to `pack/input.schema.json`, its catalog rule and field entries, and tests for each outcome. Add the rule ID to `pack/decision-record.schema.json` if it lists rule IDs.
+      - FZD-FORCE-PLACEMENT gives `review_required` for a force placement date before the notification (probe P11e). Add that test and a cover restored on day 46 (P11d).
+  - kind: evaluator
+    slug: own-servicer
+    title: A loan that the institution services itself needs no servicer notice date, and its NFIP policy is the notice to FEMA
+    findings: [FZD-F06, FZD-F19]
+    change:
+      - Add `notice.institution_is_servicer` to `pack/input.schema.json`, to the notice rule in `rules.py` as the specification says, and to the catalog fields (route refer). Its description names the definition of Servicer in 614.4925.
+      - Add `test_own_servicer_needs_no_servicer_date` - true with the record retained (`satisfied`), true with the record false (`not_satisfied`), true with no record, and not recorded with no servicer date (probe P15; both `unable_to_determine`).
+      - FZD-SERVICER-IDENTITY is `satisfied` with no `fema_servicer_notice.given` when the institution is its own servicer and an NFIP policy is in force. Add that test, and the same case with a private policy (`unable_to_determine`).
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case
+    findings: [FZD-F10, FZD-F11, FZD-F12, FZD-F13, FZD-F19, FZD-F20]
+    issues: ["FZD-INSURANCE with no insurance record"]
+    change:
+      - Each of the 12 fixed finding messages and the FZD-ESCROW message for three outcomes (`rules.py:237-238`) names the recorded fact (part "Narrative facts" of the report).
+      - The form message says "not after the transaction date" (FZD-F10). The force placement message states the two dates and no order of events, and takes 45 days from the pack (FZD-F12).
+      - Remove each citation from the messages, and the `.capitalize()` join at `rules.py:140` (FZD-F11).
+      - Use the regulation terms of FZD-F13 items 2, 9 and 11, and "No flood insurance policy is recorded" when no policy is recorded.
+      - The FZD-NOTICE and FZD-SERVICER-IDENTITY messages say that the institution services the loan itself when that fact decides the outcome, and name the NFIP policy as the notice (FZD-F19 item 1).
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries feed the examiner line and the loan-officer sheet
+    findings: [FZD-F06, FZD-F10, FZD-F13, FZD-F14, FZD-F15, FZD-F19]
+    issues: ["Repeated citations in the catalog"]
+    change:
+      - Use the regulation terms of FZD-F13 items 1 and 3 to 10 in `fzd.yaml`, and the title of the specification in `regime.yaml`. Write "not dated after the transaction" for FZD-DETERMINATION (FZD-F10).
+      - Set `collateral.personal_property` to `route` refer, and make `who` and each field sentence agree, or write the sentence with no role (FZD-F14). The field `notice.institution_is_servicer` has the route refer, and its sentence fits a loan with no other servicer (FZD-F19).
+      - Take the `scope_note` from the Out of scope list of the specification, with the FEMA servicer notice and the exemptions (FZD-F15).
+      - Each `cite` has no repeat. Lower `examiner_limit` from 115 when the examiner paragraphs fit. If the shared citation join still repeats, write that under "Resume notes" for plan `regaudit`.
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [FZD-F01, FZD-F06, FZD-F07, FZD-F19]
+    change:
+      - Add the FEMA servicer notice to the Purpose sentence, and say that exempt loans of 614.4932, transactions before the start date and a loan that the institution services itself are handled as the specification says. The audit found no other fault in the body.

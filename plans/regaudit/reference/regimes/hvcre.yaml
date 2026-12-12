@@ -1,0 +1,414 @@
+# Input of the plan regaudit-hvcre. tools/make_regime_plans.py reads it. The audit report is ../audits/hvcre.md.
+key: hvcre
+title: High volatility commercial real estate (12 CFR 628.2)
+verdict: needs-work
+counts: {S1: 1, S2: 1, S3: 9, S4: 6}
+summary: >-
+  The quotes, citations, thresholds and comparison operators of the nine requirements are correct against the pinned text of
+  12 CFR 628.2, and the pin is current. One wrong answer was found: a facility that the institution reclassified with a recorded
+  failed condition of paragraph (6) gives HVCRE / Compliant with no finding, while a condition that is not recorded gives a finding.
+  The evaluator also stops before the exclusions when a part of the definition is not recorded, and "Compliant" is the result of
+  each determined classification. Three known gaps give wrong answers now: any supplied loan-to-value limit is accepted (Appendix A
+  is not pinned), the agricultural fact joins three conditions of the text, and no fact shows whether the value came from an
+  appraisal or a permitted evaluation. The date rule does not know the implementation date of 2026-01-01 that the FCA announced,
+  and does not treat a loan with a material change as a new exposure. The other findings are about wording: the catalog drops
+  words of the definition, sends a fact of the institution to the customer, and the record does not show the source of the limit.
+owner_questions:
+  - question: What is the result when the case records a reclassification and a failed condition of paragraph (6) (HVCRE-F01)?
+    default: >-
+      Non-Compliant, classification HVCRE, status Determined. The message names the failed condition. Paragraph (6) permits the
+      reclassification only upon both conditions, and 12 CFR 628.32(j) gives an HVCRE exposure the 150 percent risk weight.
+    basis:
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=628&section=628.2 - the pinned text, paragraph (6):
+        "a System institution may reclassify an HVCRE exposure as a non-HVCRE exposure upon" substantial completion and sufficient cash flow.
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2024-04-10/html/2024-07060.htm - 89 FR 25117, 25130, 12 CFR 628.32(j) as adopted:
+        "A System institution must assign a 150-percent risk weight to an HVCRE exposure."
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2024-04-10/html/2024-07060.htm - preamble II.C.3: the institution "would be allowed to
+        reclassify" when completion "has occurred" and the cash flow "covered the debt service and expenses".
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/risk-weighting-hvcre-exposures - FCA page of questions and answers:
+        "You should ensure that your decisions are well-supported and that you can provide appropriate documentation if requested during supervisory review."
+    confidence: medium
+    effect: >-
+      Counsel confirms that a recorded reclassification with a failed condition is a violation and not only an error of the
+      record, because the case does not hold the risk weight that the institution assigned.
+  - question: Which compliance result does each classification of a definition get (HVCRE-F03)?
+    default: >-
+      Not Applicable when HVCRE-EFFECTIVE or HVCRE-DEFINITION is `does_not_apply`. A determined HVCRE, and a Non-HVCRE by exclusion
+      or by reclassification, stay Compliant, and the specification states that Compliant means "the classification is determined
+      and no recorded fact contradicts the text". The issue file records the question.
+    effect: With another mapping the steps spec `scope-and-result` and evaluator `precedence-and-result` follow it. The parent plan repairs the shared test in each case.
+  - question: Does the regime pin Appendix A to part 628 and take the loan-to-value limit from its table (deferred issue "HVCRE-EXCL-CAPITAL Appendix A limit")?
+    default: Yes. The pack pins the appendix, the case records the loan category, and the evaluator takes the limit from the pinned table. This changes the "Out of scope" line.
+    effect: With the answer "no" the source of the appendix is removed, and the steps spec `capital-exclusion` and evaluator `appendix-a-limit` keep the supplied limit and do only HVCRE-F07.
+  - question: Does the regime split the agricultural fact into three supplied facts and pin 12 CFR 619.9025 (deferred issue "HVCRE-EXCL-AGRICULTURAL sections that are not pinned")?
+    default: Yes. The three facts are the land (agricultural land or aquatic real estate), the agricultural or aquatic needs, and the bona fide farmer status under 12 CFR 613.3000.
+    effect: With the answer "no" the sources 12 CFR 619.9025 and 613.3000 are removed, and the step evaluator `agricultural-facts` is removed. The catalog step still routes the one fact to `refer` (HVCRE-F05).
+  - question: Does the regime add supplied facts for the basis of the value and the 12 CFR 614.4260(c) permission (deferred issue "HVCRE-EXCL-CAPITAL appraisal and evaluation rules")?
+    default: Yes. A fact that is not recorded gives `unable_to_determine` for HVCRE-EXCL-CAPITAL.
+    effect: With the answer "no" the source 12 CFR 614.4260 is removed, the issue stays deferred, and the step evaluator `value-basis` does only HVCRE-F11 and HVCRE-F12.
+  - question: What do "farm property construction and land development" ("and" read as "or") and "any loan made prior to January 1, 2025" mean for a renewed or refinanced loan (HVCRE-F13)?
+    default: >-
+      "And" means "or": each of the two purposes alone defeats the agricultural exclusion, and the specification defines each in
+      the words of the preamble. A loan is made on the day it closes, so a refinancing by a new loan has its own date. A loan that
+      closed before the date is a new exposure when a later modification or project alteration materially changes the underwriting;
+      when the case does not record that fact, the date rule is `unable_to_determine`.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2024-04-10/html/2024-07060.htm - 89 FR 25117, 25122, the FCA restates the sentence with "or" and
+        defines both purposes: "It did not apply to loans for farm property construction or land development purposes."
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2024-04-10/html/2024-07060.htm - 89 FR 25117, 25128, after a material change
+        "the institution must treat the loan as a new exposure and reevaluate the exposure to determine whether or not it is an HVCRE exposure".
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/risk-weighting-hvcre-exposures - FCA page of questions and answers
+        (updated 2026-03-05): "A loan is considered to be made when it closes."
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2019-12-13/html/2019-26544.htm - 84 FR 68019, the banking agencies (secondary):
+        farmland "excludes loans for farm property construction and land development purposes".
+    confidence: high
+    effect: >-
+      Counsel confirms that a renewal or an extension with no other change is not a material change of the underwriting. The plan
+      leaves that judgment to the recorded fact.
+  - question: Do the pack value files that hold regulatory numbers keep the type `institution_policy` (HVCRE-F15)?
+    default: >-
+      No. Suite convention S-4 decides it: `thresholds.yaml` holds only values that 12 CFR 628.2 and Appendix A print, so its type
+      is `reference_data` and its citation names the paragraphs. The FCA implementation date is guidance, so it goes into a
+      separate pack file with the type `institution_policy`.
+    basis:
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=628&section=628.2 - the pinned text prints each of the
+        four values: "at least 50 percent", "at least 15 percent", "less than $500,000", "prior to January 1, 2025".
+    confidence: high
+  - question: Which date starts the HVCRE treatment, January 1, 2025 of paragraph (3) or the implementation date January 1, 2026 that the FCA announced (found in the research for HVCRE-F13)?
+    default: >-
+      Both are tested. HVCRE-EFFECTIVE keeps 2025-01-01 from the text (mark V). A new requirement HVCRE-IMPLEMENTATION (basis
+      `institution_policy`, mark P) adopts the FCA informational memorandum of 2024-10-16: an exposure made before 2026-01-01 is
+      Non-HVCRE with the result Not Applicable, and the record shows that the basis is FCA guidance.
+    basis:
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/risk-weighting-hvcre-exposures - FCA page (updated 2026-03-05):
+        "The final rule is effective Jan. 1, 2025, but we extended the implementation date until Jan. 1, 2026".
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/risk-weighting-hvcre-exposures - the same page, on paragraph (3):
+        "Only loans made after the implementation date of this rule are subject to the HVCRE risk-weighting requirements."
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=628&section=628.2 - the pinned text was not amended:
+        "An HVCRE exposure does not include any loan made prior to January 1, 2025."
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2026-01-26/html/2026-01368.htm - 91 FR 3027, the only later FCA rule that names HVCRE,
+        changes Appendix A only: "FCA is correcting a mistake in the printing of part 628, Appendix A, Table A."
+    confidence: medium
+    effect: >-
+      Counsel confirms that the memorandum defers paragraph (3) for a loan made in 2025. The memorandum is a PDF that the plan
+      author did not fetch; the FCA page reports it. With the answer "text only" the requirement HVCRE-IMPLEMENTATION is removed.
+sources:
+  - id: ecfr-12-cfr-628-appendix-a
+    citation: Appendix A to 12 CFR part 628
+    kind: ecfr_appendix
+    title: 12
+    part: 628
+    appendix: Appendix A to Part 628
+    reason: the loan-to-value limit of each loan category for HVCRE-EXCL-CAPITAL (deferred issue "Appendix A limit", HVCRE-F07)
+  - id: ecfr-12-cfr-619-9025
+    citation: 12 CFR 619.9025
+    kind: ecfr_section
+    title: 12
+    part: 619
+    section: "619.9025"
+    reason: the definition of agricultural land for HVCRE-EXCL-AGRICULTURAL (deferred issue "sections that are not pinned")
+  - id: ecfr-12-cfr-613-3000
+    citation: 12 CFR 613.3000
+    kind: ecfr_section
+    title: 12
+    part: 613
+    section: "613.3000"
+    reason: bona fide farmers for HVCRE-EXCL-AGRICULTURAL (deferred issue "sections that are not pinned"); the `elig` pack already pins the same section
+  - id: ecfr-12-cfr-614-4260
+    citation: 12 CFR 614.4260
+    kind: ecfr_section
+    title: 12
+    part: 614
+    section: "614.4260"
+    reason: evaluations in lieu of appraisals, paragraph (c), for HVCRE-EXCL-CAPITAL (deferred issue "appraisal and evaluation rules"); the `cev` pack already pins the same section
+  - id: fr-89-25117
+    citation: 89 FR 25117
+    kind: url
+    url: https://www.govinfo.gov/content/pkg/FR-2024-04-10/html/2024-07060.htm
+    file: 89-fr-25117.htm
+    issue_date: "2024-04-10"
+    must_contain: must treat the loan as a new exposure
+    reason: >-
+      the FCA final rule on HVCRE exposures with its preamble: the material change that makes a new exposure, the meaning of farm
+      property construction and land development, and 12 CFR 628.32(j) as adopted (HVCRE-F01, HVCRE-F13)
+  - id: fca-hvcre-faq
+    citation: FCA examination guidance, questions and answers on risk-weighting HVCRE exposures (page updated 2026-03-05)
+    kind: url
+    type: institution_policy
+    url: https://www.fca.gov/bank-oversight/guidance-faqs/risk-weighting-hvcre-exposures
+    file: fca-hvcre-faq.html
+    issue_date: "2026-03-05"
+    must_contain: A loan is considered to be made when it closes
+    reason: >-
+      FCA guidance, not regulation text: the implementation date 2026-01-01, the day a loan is made, and examples of land
+      development; the authority of the policy requirement HVCRE-IMPLEMENTATION (HVCRE-F13)
+not_planned:
+  - finding: HVCRE-F03
+    reason: >-
+      Shared part only (the steps do the rest): `tests/test_agent_runner.py:385` expects `("Non-HVCRE", "Compliant")` for the
+      sample loan; the parent plan changes it to Not Applicable, and adds `material_change_after_closing: false` to `hvcre_case`
+      of `sample_loan.json` (closed 2024-05-01), or HVCRE-EFFECTIVE becomes `unable_to_determine` for the sample.
+  - finding: HVCRE-F05
+    reason: >-
+      Shared part only (the catalog step does the rest): `tests/test_loan_officer_sheet.py:210` holds the old customer sentence of
+      `property.agricultural_land_bona_fide_farmer` as golden text; the parent plan replaces it with the new fields and `route: refer`.
+  - finding: HVCRE-F13
+    reason: >-
+      Shared part only (the steps do the rest): `hvcre_case` of `tests/fixtures/loan_every_regime_fails.json` has the closing date
+      2025-06-01, which is before the FCA implementation date; the parent plan moves it to 2026-01-01 or later, or the case is
+      Non-HVCRE by HVCRE-IMPLEMENTATION and no longer fails.
+  - finding: HVCRE-F14
+    reason: >-
+      Shared part only (the step evaluator `test-gaps` does the rest): `sample_loan.json` has `loan_date` 2024-05-01, so the sample
+      run stops at the date rule, and `hvcre_case` has no agricultural fact. Recommendation of the plan author: the parent plan adds
+      a second sample case that closed on or after 2026-01-01 (not 2025-01-01, because of HVCRE-IMPLEMENTATION).
+steps:
+  - kind: spec
+    slug: issues
+    title: The issue file records each decided question with its basis, and the three gaps that the plan closes
+    findings: [HVCRE-F01, HVCRE-F02, HVCRE-F03, HVCRE-F13, HVCRE-F15]
+    issues: ["HVCRE-EXCL-AGRICULTURAL sections that are not pinned", "HVCRE-EXCL-CAPITAL appraisal and evaluation rules", "HVCRE-EXCL-CAPITAL Appendix A limit"]
+    change:
+      - Add one issue entry for each of the findings. Change `specs/regimes/issues/hvcre.md` only; the next steps change the specification.
+      - >-
+        For each question of `plan.md` that has a basis (questions 1, 6, 7 and 8), the entry holds the question, the decision, the
+        basis with its URLs, and the sentence "Decided by the plan author for the owner on 2026-12-11; counsel must confirm."
+      - >-
+        HVCRE-F13 gets three entries: "and" read as "or"; the day a loan is made and the material change; the implementation date.
+        The third names the FCA informational memorandum of 2024-10-16, a PDF that was not fetched:
+        https://ww3.fca.gov/readingrm/infomemo/Lists/InformationMemorandums/Attachments/303/ImplementationDateHVCREFinalRuleInfoMemo.pdf
+      - For HVCRE-F03 record the question and the accepted answer of `plan.md`. For HVCRE-F15 record that suite convention S-4 decides the type, and that the FCA date is a policy value.
+      - >-
+        Set the three deferred issues to `Status: open` and add the fix of the part "Known issues review" of the report to each.
+        Add an entry for the comparison of the bona fide farmer fact with the `elig` result: plan `regaudit-auditor` builds it in stage 2 (rule `AUD-FARMER-HVCRE`).
+    done_when:
+      - The issue file has an entry with the basis for each of the questions 1, 6, 7 and 8, and the three deferred issues have the status open.
+  - kind: spec
+    slug: reclass-conditions
+    title: A recorded reclassification with a failed condition of paragraph (6) is a finding
+    findings: [HVCRE-F01]
+    change:
+      - Add the requirement HVCRE-RECLASS-CONDITIONS (mark V, cite paragraph (6), the quote of HVCRE-RECLASSIFIED) with the outcomes `satisfied`, `not_satisfied` and `unable_to_determine`. It is decided only when the case records a reclassification.
+      - >-
+        Add a second authority from the pinned 89 FR 25117 (page 25130, 12 CFR 628.32(j) as adopted) with the quote
+        "A System institution must assign a 150-percent risk weight to an HVCRE exposure."
+      - "`not_satisfied` gives the classification HVCRE, the result Non-Compliant and the status Determined. The outcome names the condition that failed. A condition that is not recorded gives `unable_to_determine`, with Potential Issue as now."
+      - Keep HVCRE-RECLASSIFIED for the classification, and change its line at `specs/regimes/hvcre.md:49` to refer to the new requirement.
+    done_when:
+      - The specification states the outcome for each of the four cases (true, true), (true, false), (false, true), (false, false) of the two conditions.
+  - kind: spec
+    slug: exposure-date
+    title: The date rules test the day of closing or of a material change, and the FCA implementation date is a policy requirement
+    findings: [HVCRE-F13]
+    change:
+      - >-
+        HVCRE-EFFECTIVE tests the exposure date: the closing day, or the later day of a material change. Add an authority
+        from the pinned 89 FR 25117 (page 25128) with the quote "the institution must treat the loan as a new exposure and
+        reevaluate the exposure".
+      - >-
+        Define the facts `material_change_after_closing` and `material_change_date`: a modification of the loan or an alteration of
+        the project that materially changes the underwriting (an increase of the loan amount, a change of the size and scope of
+        the project, removal of the 15 percent capital).
+      - >-
+        Add the outcome `unable_to_determine` to HVCRE-EFFECTIVE: the loan closed before 2025-01-01, and the case does not record
+        whether a material change occurred, or records one with no date. A fact that is not recorded never gives `does_not_apply`.
+      - >-
+        Add the requirement HVCRE-IMPLEMENTATION (basis `institution_policy`, mark P, the same three outcomes, the same test with
+        2026-01-01). Its authority is the pinned FCA page, with the quote "we extended the implementation date until Jan. 1, 2026".
+        `does_not_apply` gives Non-HVCRE.
+      - >-
+        State in "Scope" that paragraph (3) still names January 1, 2025, that the later date is FCA guidance which the institution
+        adopts as policy, and that `loan_date` is the day of closing (FCA page: "A loan is considered to be made when it closes").
+    done_when:
+      - The specification states the outcome of both date rules for a loan that closed in 2024, in 2025 and in 2026, each with no material change, with one in 2026, and with the fact not recorded.
+  - kind: spec
+    slug: scope-and-result
+    title: The exclusions decide an unknown definition, and each classification has a stated compliance result
+    findings: [HVCRE-F02, HVCRE-F03, HVCRE-F17]
+    change:
+      - In "Scope", state that the exclusions are decided when HVCRE-DEFINITION is `applies` or `unable_to_determine`. An exclusion that applies gives Non-HVCRE. Without one, an unknown definition stays Unable To Determine.
+      - In "Scope", state the mapping of each classification to the compliance result, as question 2 of `plan.md` gives it, with one sentence that says what the result means for a definition.
+      - >-
+        `does_not_apply` of HVCRE-IMPLEMENTATION gives Not Applicable, as for HVCRE-EFFECTIVE. When a date rule is
+        `unable_to_determine`, the other rules are decided, and a facility that none of them makes Non-HVCRE is not classified
+        more favorably than Potential HVCRE.
+      - State that a fact with the value `null` is a fact that is not recorded, for numbers as for booleans (HVCRE-F17).
+    done_when:
+      - Each classification in "Scope" has one compliance result, and the path with a reclassification that is not decided agrees with the path without one.
+  - kind: spec
+    slug: capital-exclusion
+    title: HVCRE-EXCL-CAPITAL takes its limit from Appendix A and tests the basis of the value
+    findings: [HVCRE-F07]
+    issues: ["HVCRE-EXCL-CAPITAL Appendix A limit", "HVCRE-EXCL-CAPITAL appraisal and evaluation rules"]
+    change:
+      - Add an authority with a quote of the pinned Appendix A to HVCRE-EXCL-CAPITAL. The case records the loan category, and the limit comes from the table, with the limit of the final phase for a loan that funds more than one phase.
+      - Add the supplied facts for the basis of the value (appraisal or evaluation) and for the permission of 12 CFR 614.4260(c), with `unable_to_determine` when they are not recorded.
+      - The record carries the loan category, the limit that the evaluator used and its source (HVCRE-F07). Remove the line about the supplied limit from "Out of scope".
+    done_when:
+      - HVCRE-EXCL-CAPITAL states the outcome for a missing loan category, a ratio above the table limit, and a missing value basis.
+  - kind: spec
+    slug: facts-and-quotes
+    title: A section "Facts of the case" defines each field in the words of the text
+    findings: [HVCRE-F09, HVCRE-F10, HVCRE-F13, HVCRE-F16]
+    issues: ["HVCRE-EXCL-AGRICULTURAL sections that are not pinned"]
+    change:
+      - >-
+        Add the section "Facts of the case" with one line for each field of `input.schema.json` and each new field, in the words of
+        the text, and name the field in each requirement (HVCRE-F09). State that `facts_used` lists each recorded fact that a rule
+        read (HVCRE-F16).
+      - Split `property.agricultural_land_bona_fide_farmer` into three supplied facts (land, needs, bona fide farmer under 12 CFR 613.3000), each with the quote of its pinned source.
+      - Extend the quote of paragraph (5) to the end of the sentence, and add the condition "in connection with the extension of the credit facility" to the bullet at `specs/regimes/hvcre.md:141` (HVCRE-F10).
+      - >-
+        In HVCRE-EXCL-AGRICULTURAL, each purpose alone defeats the exclusion. Add an authority from the pinned 89 FR 25117
+        (page 25122) with the sentences that start "Loans made for land development purposes" and "Loans made for farm property
+        construction", and define the fact in those words.
+      - >-
+        Add three examples of the pinned FCA page to that fact as policy notes: center pivot irrigation is not land development;
+        new vines are crop production; a demolition with no new structure keeps the exclusion.
+    done_when:
+      - Each field of the input schema has one line in "Facts of the case", and the units of `ltv_ratio` and `ltv_limit` are stated (percent).
+  - kind: evaluator
+    slug: reclass-conditions
+    title: A failed condition of a recorded reclassification gives the result of the specification and a finding
+    findings: [HVCRE-F01]
+    change:
+      - Add the rule HVCRE-RECLASS-CONDITIONS in `_reclassification` and the final mapping of `compliance_mcp/hvcre/rules.py`. Its result names the condition that failed.
+      - Change the test at `tests/test_hvcre_evaluator.py:77-82` to assert the compliance result, and add a test for each of the four cases of the two conditions (probe P1 of the finding).
+    done_when:
+      - The probe P1 of HVCRE-F01 gives the classification HVCRE, a finding outcome and the result Non-Compliant.
+  - kind: evaluator
+    slug: precedence-and-result
+    title: An exclusion that applies decides an unknown definition, and each classification gets its stated result
+    findings: [HVCRE-F02, HVCRE-F03]
+    change:
+      - Change `compliance_mcp/hvcre/rules.py:270-284` so that the exclusions run when the definition is `unable_to_determine`, and map each classification to the result of the specification.
+      - Add the tests "definition not recorded, small loan" and "definition not recorded, agricultural exclusion" (probes P2 and P2b), and change the expected result at `tests/test_hvcre_evaluator.py:46`.
+    keep:
+      - "`tests/test_agent_runner.py`. The parent plan changes its expected result for `hvcre`."
+  - kind: evaluator
+    slug: exposure-date
+    title: The date rules read the exposure date, and the FCA implementation date is a policy rule of the pack
+    findings: [HVCRE-F13]
+    change:
+      - >-
+        Add `material_change_after_closing` (boolean or null) and `material_change_date` (date or null) to `pack/input.schema.json`.
+        In `rules.py`, compute the exposure date and give HVCRE-EFFECTIVE the three outcomes of the specification.
+      - >-
+        Add the pack file `policy.yaml` (source type `institution_policy`, listed in `pack/manifest.yaml`) with
+        `implementation_date: '2026-01-01'` and the name, the date and the URL of the FCA memorandum from the issue file.
+      - >-
+        Add the rule HVCRE-IMPLEMENTATION (basis `institution_policy`) after HVCRE-EFFECTIVE. `does_not_apply` gives Non-HVCRE and
+        Not Applicable. When a date rule is `unable_to_determine`, the other rules run, and the classification is not more
+        favorable than Potential HVCRE.
+      - >-
+        Add tests: the closing dates 2024-12-31, 2025-01-01, 2025-12-31 and 2026-01-01 with no material change; a loan of 2024 with
+        a material change in 2026 (both rules `applies`); the same loan with the fact not recorded, and with no date
+        (`unable_to_determine`).
+      - >-
+        Change the base case of `tests/test_hvcre_evaluator.py` from the closing date 2025-06-01 to 2026-06-01, so that the other
+        tests still reach the definition. The catalog field entries of the two new facts have `route: refer`.
+    keep:
+      - "`sample_loan.json`, `tests/fixtures/loan_every_regime_fails.json` and the shared tests. The parent plan adds the new fact and moves the closing date there."
+    done_when:
+      - A loan that closed on 2025-06-30 with no material change is Non-HVCRE by HVCRE-IMPLEMENTATION, and its rule result has the basis `institution_policy`.
+  - kind: evaluator
+    slug: appendix-a-limit
+    title: HVCRE-EXCL-CAPITAL takes the limit from the pinned Appendix A table and the record shows it
+    findings: [HVCRE-F07, HVCRE-F15]
+    issues: ["HVCRE-EXCL-CAPITAL Appendix A limit"]
+    change:
+      - Add the loan category to `capital` in `pack/input.schema.json`, put the six limits of the pinned table in `pack/thresholds.yaml`, and take the limit in `rules.py` from the table.
+      - Write the loan category, the limit used and its source to `hvcre_evaluation` and `pack/decision-record.schema.json`.
+      - Add tests for each category, for a missing category, for the limit of the final phase, and for the probe P3 of the "Known issues review" (limit 100, source "x").
+      - >-
+        Suite convention S-4 (HVCRE-F15): set `source_type` in `thresholds.yaml` and the type of `pack-hvcre-thresholds` in the manifest
+        to `reference_data`. The citation names paragraphs (2)(i)(A), (2)(iv)(B), (2)(v) and (3) of the definition and Table A of
+        Appendix A.
+    done_when:
+      - The probe P3 no longer gives `applies`.
+  - kind: evaluator
+    slug: value-basis
+    title: The capital exclusion tests the basis of the value, rejects a zero value and names the missing field
+    findings: [HVCRE-F11, HVCRE-F12]
+    issues: ["HVCRE-EXCL-CAPITAL appraisal and evaluation rules"]
+    change:
+      - Add the facts for the basis of the value and the 614.4260(c) permission to `capital` in the schema and to HVCRE-EXCL-CAPITAL in `rules.py`.
+      - Test `as_completed_value_not_available` with `is None`, and report the one missing field of `ltv_ratio` and `ltv_limit` (`rules.py:148-164`). The catalog patterns `capital.ltv_ratio**` and `capital.as_completed_value**` still match.
+      - Set `exclusiveMinimum` 0 for `as_completed_value`, `as_is_value` and `ltv_limit`. Add one test for each change.
+  - kind: evaluator
+    slug: agricultural-facts
+    title: The agricultural exclusion reads three supplied facts in place of one
+    issues: ["HVCRE-EXCL-AGRICULTURAL sections that are not pinned"]
+    findings: [HVCRE-F05]
+    change:
+      - Replace `property.agricultural_land_bona_fide_farmer` with the three facts of the specification in the schema and in HVCRE-EXCL-AGRICULTURAL of `rules.py`. Each one that is not recorded gives `unable_to_determine`.
+      - >-
+        Add a catalog field entry with `route: refer` for each new fact, and change the tests of the agricultural exclusion.
+    keep:
+      - "`tests/test_loan_officer_sheet.py`. The parent plan changes its golden text."
+  - kind: evaluator
+    slug: record-and-schema
+    title: The schema defines each fact, accepts an unknown number, and the record lists the facts that decided it
+    findings: [HVCRE-F09, HVCRE-F16, HVCRE-F17]
+    change:
+      - Add a `description` from "Facts of the case" to each property of `pack/input.schema.json`, and state the unit (percent) of `ltv_ratio` and `ltv_limit`.
+      - Allow `null` for each number fact, with the outcome of a fact that is not recorded (probe P9 of HVCRE-F17).
+      - Write each recorded fact that a rule read to `facts_used` (`rules.py:255-256`), and add a test for a case that an exclusion decides.
+  - kind: evaluator
+    slug: test-gaps
+    title: The tests cover each case that the audit names as not exercised
+    findings: [HVCRE-F14]
+    change:
+      - Add the cases of HVCRE-F14 to `tests/test_hvcre_evaluator.py`. Assert the compliance result, not only the classification, for Review Required and Unable To Determine cases.
+      - Add tests for the capital rule with `contributions`, `contributed_before_advances` or `contractually_retained_until_reclassified` missing, and for a failed test together with a missing fact (failure wins).
+      - Add the residential case with the property type not recorded and the dwelling under 50 percent, and assert the reason of each `does_not_apply`.
+    keep:
+      - "`sample_loan.json`. A second sample case is work of the parent plan."
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case
+    findings: [HVCRE-F01, HVCRE-F07, HVCRE-F13, HVCRE-F15]
+    change:
+      - Each `unable_to_determine` message names the missing fact, and each `does_not_apply` message names the condition that failed (part "Narrative facts" of the report, item 1).
+      - HVCRE-EXCL-RESIDENTIAL and HVCRE-EXCL-SMALL-LOAN give a different message for `applies` and for `does_not_apply`. The capital message names the value basis (as completed or as is) and the limit and its source.
+      - Build the percent text ("15%") from the pack value `minimum_capital_fraction`, not from a fixed string (HVCRE-F15).
+      - >-
+        The messages of HVCRE-EFFECTIVE and HVCRE-IMPLEMENTATION name the closing date and the date of a recorded material change.
+        The HVCRE-IMPLEMENTATION message names the FCA implementation date from `policy.yaml`, not a fixed string.
+  - kind: catalog
+    slug: catalog
+    title: The catalog uses the words of the text and routes each fact of the institution to a referral
+    findings: [HVCRE-F04, HVCRE-F05, HVCRE-F06, HVCRE-F07, HVCRE-F08, HVCRE-F09, HVCRE-F13]
+    change:
+      - Use the words of paragraph (1) at catalog lines 23, 84-85 and 94-95 (HVCRE-F04), and the conditions of the text at lines 15, 47, 55 and 63 (HVCRE-F06). Line 72 says "the amount for which the loan was originated" (HVCRE-F09).
+      - Make each `who` agree with its `why` (HVCRE-F05). Add a field entry for `property.cash_flow_sufficient_for_permanent` that covers HVCRE-RECLASSIFIED, HVCRE-RECLASS-CONDITIONS and the two "existing" exclusions, and a label for each property fact (HVCRE-F08).
+      - >-
+        Add a rule entry for HVCRE-RECLASS-CONDITIONS and for HVCRE-IMPLEMENTATION (`basis: institution policy`, the FCA page as
+        `cite`), and a field entry for each new fact of this plan. The agricultural sentence says "construction or land development".
+      - >-
+        Rewrite the `scope_note` of `compliance_mcp/hvcre/regime.yaml`. It names the facts that the case supplies and the evaluator
+        does not check (HVCRE-F07), and says that the date 2026-01-01 is FCA guidance. Keep the examiner paragraph of
+        HVCRE-EXCL-CAPITAL within `examiner_limit`.
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [HVCRE-F01, HVCRE-F03, HVCRE-F07, HVCRE-F13]
+    change:
+      - The body names the rule HVCRE-RECLASS-CONDITIONS, says what the compliance result means for a definition, and says that the record shows the loan category and the limit used.
+      - >-
+        The body names HVCRE-IMPLEMENTATION as a policy rule from FCA guidance. The narrative says so when a Non-HVCRE result rests
+        on that rule, and it names a material change that makes a loan of an earlier date a new exposure.
+      - Keep the bullet "Say which facts the case supplied and the evaluator did not check" (`prompts/hvcre.md:35`) only if the record now carries those facts; else remove it.

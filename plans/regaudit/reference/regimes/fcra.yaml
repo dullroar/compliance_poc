@@ -1,0 +1,423 @@
+# Input of the plan regaudit-fcra. tools/make_regime_plans.py reads it. The audit report is ../audits/fcra.md.
+key: fcra
+title: FCRA adverse action and risk-based pricing notices (15 U.S.C. 1681m, 12 CFR 1022.70 to 1022.75)
+verdict: needs-work
+counts: {S1: 3, S2: 2, S3: 8, S4: 4}
+summary: >-
+  The 22 requirements quote the right passages of 15 U.S.C. 1681m and of subpart H of 12 CFR part 1022, and no pin is stale.
+  Three wrong answers were found: a credit score disclosure on the day of the first transaction of an open-end plan passes, although the text
+  says "before"; a recorded "no risk-based pricing notice" fails the lender also when the file holds a complete credit score disclosure; and with
+  five or more pricing tiers the evaluator uses only the smallest top group that the text permits, so a lawful top group gives Non-Compliant.
+  A recorded "no notice" also gives Non-Compliant when the file does not show that a notice was due; under the suite convention S-1 this
+  becomes `unable_to_determine` and Potential Issue. The gaps are the definitions of 12 CFR 1022.71, two conditions of 15 U.S.C. 1681m(b), a lender with no pricing
+  method and the items of 15 U.S.C. 1681g(f)(1); the other findings are about wording, citations in messages and the scope note.
+  For the decisions of 2026-12-11 the plan pins 15 U.S.C. 1681g, 1681a and 1691, 12 CFR 1002.2 and the preamble of the final rule on
+  risk-based pricing (75 FR 2724).
+owner_questions:
+  - question: >-
+      Does a recorded "no notice" stay `not_satisfied` and Non-Compliant when the coverage rule of the duty is `unable_to_determine`
+      (FCRA-F02, issue "A recorded failure while the duty is open")?
+    default: >-
+      Yes, change it (suite convention S-1). When the coverage rule of the duty is `unable_to_determine`, the rule that reads the recorded
+      failure gives `unable_to_determine`, and the result is Potential Issue with the status Unable To Determine, not Non-Compliant.
+    effect: >-
+      With the answer "keep the present method", the steps spec `open-duty` and evaluator `open-duty` are removed, and only the issue entry
+      of the step spec `issues` stays.
+  - question: >-
+      Does the prescreened exception of 12 CFR 1022.74(c) cover a later use of a full consumer report that sets the terms (FCRA-F07)?
+    default: >-
+      No. The exception covers only the use of the prescreened list to make the firm offer. FCRA-RBP-REQUIRED gives `does_not_apply` for it
+      only when the case also records that the lender set no material term from a consumer report after the consumer responded. In each
+      other case the notice stays due by the method.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2010-01-15/html/E9-30678.htm - 75 FR 2724, at 2739 (preamble of the final rule): the
+        exception "did not eliminate the requirement to provide a risk-based pricing notice later in connection with the credit extension".
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2010-01-15/html/E9-30678.htm - the example at 2739: when the consumer "does not receive
+        the lowest rate, the creditor generally would be required to provide a risk-based pricing notice". Paragraph (c) was "adopted as proposed".
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2008-05-19/html/E8-10640.htm - 73 FR 28966 (proposed rule): the same statement, that the
+        exception "applies only when a consumer report is used to set the terms offered in a prescreened solicitation".
+      - >-
+        Pinned text of 12 CFR 1022.74(c)(1) (`12-cfr-1022-74.xml`) - both conditions: the report "is a prescreened list" and the person
+        uses it "for the purpose of making a firm offer of credit to the consumer".
+    confidence: high
+    effect: >-
+      Counsel confirms the reading. The two conditions are in the rule text; the statement on the later credit extension is in the preamble.
+  - question: >-
+      Does a lender that gives each consumer a credit score disclosure and records the credit score proxy method have the duty to
+      recalculate its cutoff score (FCRA-F06, probe P4b)?
+    default: >-
+      No, when the file shows the disclosure. FCRA-RBP-CUTOFF-RECALCULATION is `does_not_apply` when the notice approach of the credit is
+      the credit score disclosure and the case records that the disclosure was provided. When the disclosure is not recorded or was not
+      provided, the present outcome stays. This changes the first default of this input ("yes, the present outcome stays").
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2010-01-15/html/E9-30678.htm - 75 FR 2724, at 2740: with the disclosure to each consumer,
+        "a creditor would not need to apply a test to determine which consumers likely were offered or received materially less favorable material terms".
+      - >-
+        Pinned text of 12 CFR 1022.72(b)(1)(i) (`12-cfr-1022-72.xml`) - the credit score proxy method is a way in which a person
+        "may comply with the requirements of paragraph (a) of this section".
+      - >-
+        Pinned text of 12 CFR 1022.74(d)(1) and (e)(1) (`12-cfr-1022-74.xml`) - with the disclosure, "A person is not required to provide
+        a risk-based pricing notice to a consumer" under paragraph (a) of section 1022.72.
+    confidence: medium
+    effect: >-
+      Counsel confirms that the recalculation duty of 12 CFR 1022.72(b)(1)(iii)(C) does not reach a credit for which the lender gives the
+      disclosure. The rule text does not say this in those words.
+  - question: >-
+      With five or more tiers and no whole number of tiers from 30 to 40 percent (for example seven tiers), which top group does the
+      lender use (issue "Tiered pricing with five or more tiers")?
+    default: >-
+      The two top tiers. Seven is the only number of tiers with no whole number in the range. A recorded top group of three tiers is then
+      outside the text, and a consumer in tier 3 is due a notice. For the other numbers of tiers the lender's top group is a recorded
+      fact that the rule tests against the range.
+    basis:
+      - >-
+        Pinned text of 12 CFR 1022.72(b)(2)(iii) (`12-cfr-1022-72.xml`) - the two top tiers are always in the top group; another tier is
+        in it only when the group is "no less than the top 30 percent but no more than the top 40 percent". Two of seven tiers are 28.6 percent
+        and three of seven are 42.9 percent.
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2010-01-15/html/E9-30678.htm - 75 FR 2724, at 2735: "the top two (lowest-priced) tiers,
+        plus any other tier that represents at least the top 30 percent but no more than the top 40 percent". The preamble does not name seven tiers.
+    confidence: medium
+    effect: >-
+      Counsel confirms the reading for seven tiers. The text and the preamble do not name that case, and the plan builds the reading that
+      gives more notices.
+  - question: >-
+      Does the start date of the pack values move from 2026-01-01 to the date from which the pinned text is in force (FCRA-F15)?
+    default: >-
+      Yes, to 2011-12-30. That is the effective date of the interim final rule that made 12 CFR part 1022 (76 FR 79308). Sections 1022.70
+      to 1022.75 have no later amendment, and the pinned 15 U.S.C. 1681m has no amendment after 2010. This reverses the owner direction
+      of 2026-12-10, which kept 2026-01-01. The audit named 2017-01-01; that date is only the start of the eCFR history.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2011-12-21/html/2011-31728.htm - 76 FR 79308 (2011-12-21): "This interim final rule is
+        effective December 30, 2011." It "does not impose any new substantive obligations".
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1022 - the source note of part 1022 is "76 FR 79312,
+        Dec. 21, 2011, unless otherwise noted", and no section of subpart H has an amendment note.
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/versions/title-12.json?part=1022&section=1022.72 - the version list of each section from
+        1022.70 to 1022.75 has no substantive version after 2017-01-01, the first date of the eCFR history.
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2011-07-15/html/2011-17649.htm - 76 FR 41602, on the last amendments of 15 U.S.C. 1681m
+        (Public Law 111-203): "The effective date of these amendments is July 21, 2011."
+    confidence: high
+    effect: >-
+      Counsel confirms that a file with a decision date before 2011-12-30 is outside this pack. Before that date the same duties were in
+      12 CFR part 222 and 16 CFR part 640, which the pack does not pin.
+  - question: >-
+      Does the regime pin 15 U.S.C. 1681g, so that FCRA-ADVERSE-SCORE tests each item of section 1681g(f)(1)(B) to (E)
+      (issue "Content of 15 U.S.C. 1681g(f)(1)", class 3)?
+    default: >-
+      Yes. The plan pins 15 U.S.C. 1681g (2024 edition, govinfo.gov). FCRA-ADVERSE-SCORE tests each item: the range, the key factors (at
+      most 4, or 5 when the number of enquiries is a key factor), the date and the name of the provider. An item that is not recorded
+      gives `unable_to_determine`.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681g.htm - the URL returns
+        the section as HTML. (f)(1)(C): "the key factors that adversely affected the credit score of the consumer in the model used, the total
+        number of which shall not exceed 4".
+      - >-
+        https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681g.htm - (f)(9): the
+        enquiries factor "shall be included in the disclosure pursuant to paragraph (1)(C) without regard to the numerical limitation".
+      - >-
+        Pinned text of 15 U.S.C. 1681m(a)(2)(B) (`15-usc-1681m.htm`) - the notice holds "the information set forth in subparagraphs (B)
+        through (E) of section 1681g(f)(1) of this title".
+    confidence: high
+    effect: >-
+      Counsel confirms the maximum of 5 key factors when the number of enquiries is a key factor. The text says only that the limit of 4
+      does not count that factor.
+  - question: >-
+      Does the regime pin 15 U.S.C. 1681a, so that the classifications "consumer" and "adverse action" of "Scope" have quotes (FCRA-F17)?
+    default: >-
+      Yes. The plan pins 15 U.S.C. 1681a, 15 U.S.C. 1691 and 12 CFR 1002.2, and "Scope" and FCRA-COVERAGE-ADVERSE-ACTION quote them. For
+      credit, the institution classifies adverse action by 1681a(k)(1)(A), the meaning of the Equal Credit Opportunity Act. It reads
+      clause (k)(1)(B)(iv) as the clause for transactions other than credit, and adopts that reading as its policy.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681a.htm - (c): the term
+        consumer "means an individual". (k)(1)(A): adverse action "has the same meaning as in section 1691(d)(6) of this title".
+      - >-
+        https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIV-sec1691.htm - (d)(6): adverse
+        action is also "a refusal to grant credit in substantially the amount or on substantially the terms requested".
+      - >-
+        https://www.ftc.gov/sites/default/files/documents/reports/40-years-experience-fair-credit-reporting-act-ftc-staff-report-summary-interpretations/110720fcrareport.pdf
+        - staff report of the Federal Trade Commission, "40 Years of Experience with the Fair Credit Reporting Act" (July 2011; a PDF, guidance,
+        not pinned), comment 603(k)(1)(B)(iv)-1: the clause is for "consumer transactions other than those involving credit, insurance,
+        employment or government benefits".
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2010-01-15/html/E9-30678.htm - 75 FR 2724, at 2730: the risk-based pricing notice "was
+        designed to be a substitute for adverse action notices when a consumer received less favorable credit terms".
+    confidence: medium
+    effect: >-
+      Counsel confirms the reading of 15 U.S.C. 1681a(k)(1)(B)(iv). It rests on a staff report, which is guidance and not law, and on
+      the structure of the definition.
+sources:
+  - id: usc-15-1681g-2024
+    citation: 15 U.S.C. 1681g
+    kind: url
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681g.htm
+    file: 15-usc-1681g.htm
+    issue_date: 2024 edition of the United States Code
+    must_contain: the range of possible credit scores under the model used
+    reason: >-
+      the items of 1681g(f)(1)(B) to (E) and the enquiries rule of (f)(9) for FCRA-ADVERSE-SCORE (issue "Content of 15 U.S.C. 1681g(f)(1)");
+      the section also holds 1681g(g), which the issue "Section 609(g) disclosure" names
+  - id: usc-15-1681a-2024
+    citation: 15 U.S.C. 1681a
+    kind: url
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681a.htm
+    file: 15-usc-1681a.htm
+    issue_date: 2024 edition of the United States Code
+    must_contain: adverse to the interests of the consumer
+    reason: the definitions of "consumer" in 1681a(c) and of "adverse action" in 1681a(k) for "Scope" and FCRA-COVERAGE-ADVERSE-ACTION (FCRA-F17)
+  - id: usc-15-1691-2024
+    citation: 15 U.S.C. 1691
+    kind: url
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIV-sec1691.htm
+    file: 15-usc-1691.htm
+    issue_date: 2024 edition of the United States Code
+    must_contain: refusal to grant credit in substantially the amount
+    reason: the meaning of adverse action in 1691(d)(6), which 15 U.S.C. 1681a(k)(1)(A) takes over (FCRA-F17)
+  - id: ecfr-12-cfr-1002-2
+    citation: 12 CFR 1002.2
+    kind: ecfr_section
+    title: 12
+    part: 1002
+    section: "1002.2"
+    reason: >-
+      1002.2(c)(1)(i) says when a counteroffer is adverse action; 15 U.S.C. 1681a(k)(2) makes the findings and commentary under
+      section 1691(d)(6) apply (FCRA-F17)
+  - id: fr-75-2724-2010-01-15
+    citation: 75 FR 2724
+    kind: url
+    url: https://www.govinfo.gov/content/pkg/FR-2010-01-15/html/E9-30678.htm
+    file: fr-75-2724.htm
+    issue_date: "2010-01-15"
+    must_contain: at the pre-application stage
+    reason: >-
+      the preamble of the final rule on risk-based pricing: the official reading of the prescreened exception (FCRA-F07, at 2739), of the
+      credit score disclosure exceptions (FCRA-F06, at 2740), of the tiered method (at 2735) and of the relation to adverse action (FCRA-F17, at 2730)
+not_planned:
+  - finding: FCRA-F13
+    reason: >-
+      Only the part about the sample loan: `sample_loan.json` object `fcra_case` and `tests/fixtures/loan_every_regime_fails.json` need a
+      case with a score below the cutoff score, so that the sample exercises the disclosure rules. The specification part is in the step spec `scope-and-cites`.
+      The two shared loans also need the new facts of this plan: the items of the score information of the adverse action notice, the fact of
+      the terms after a prescreened offer and the top group of the tiers.
+steps:
+  - kind: spec
+    slug: issues
+    title: Record the decisions of 2026-12-11 and the answers of the audit in the issue file
+    findings: [FCRA-F02, FCRA-F04, FCRA-F06, FCRA-F07, FCRA-F15, FCRA-F17]
+    issues: ["Content of 15 U.S.C. 1681g(f)(1)"]
+    change:
+      - Change `specs/regimes/issues/fcra.md` and, through the command above, the manifest only. Add or update one entry for each finding.
+      - For each decision 2 to 7 of part "Decisions" of `plans/regaudit-fcra/plan.md`, write an entry with the question, the decision, the basis with each URL, and the sentence "Decided by the plan author for the owner on 2026-12-11; counsel must confirm."
+      - In "Start date of the pack values", say that decision 5 reverses the owner direction of 2026-12-10. Correct "issued on 2026-12-07" to the date of the eCFR snapshot (FCRA-F15). In the P4b entry, say that decision 3 changes the first default (FCRA-F06).
+      - Record in the applied entry "A recorded failure while the duty is open" that the suite convention S-1 reverses it, with the probes Q1, Q2 and P3 (FCRA-F02).
+      - Extend "Definitions that the pack does not pin" with 1022.71(b), (c), (e), (m), (n), (o) and (p) (FCRA-F04). Say that 15 U.S.C. 1681a and 1691 and 12 CFR 1002.2 are now pinned, and name the staff report of decision 7 (FCRA-F17).
+      - Set "Content of 15 U.S.C. 1681g(f)(1)", "Section 609(g) disclosure" and "Tiered pricing with five or more tiers" to open, with the decision; a later step applies each one.
+      - Close "No deadline for the adverse action notice", "One notice for each credit extension" and "Timing in the statute and in the regulation" with the answers of "Known issues review".
+    done_when:
+      - Each finding of this step, each decision 2 to 7 and each class 2 answer of "Known issues review" has an entry or a changed entry.
+      - Each decided entry holds the URLs of its basis and the words "counsel must confirm".
+  - kind: spec
+    slug: open-end-timing
+    title: A credit score disclosure for an open-end plan comes before the first transaction
+    findings: [FCRA-F01, FCRA-F16]
+    change:
+      - Raise `revision` to 5.
+      - In FCRA-CSD-TIMING, a (d) or (e) notice on an open-end plan comes before the first transaction. A notice on that day is in time only when the case records that it came before the transaction.
+      - For the (f) notice and for closed-end credit, a notice on the day of consummation or of the first transaction is in time.
+      - Mark as choices of the product the points of FCRA-F16 in FCRA-CSD-TIMING, FCRA-RBP-NOTICE-TIMING and FCRA-RBP-CUTOFF-RECALCULATION.
+    done_when:
+      - FCRA-CSD-TIMING states the outcome for each kind of notice on the day of the first transaction and on the day of consummation.
+  - kind: spec
+    slug: open-duty
+    title: A recorded failure is a violation only when the record shows that the duty exists
+    findings: [FCRA-F02]
+    change:
+      - In "Scope", a recorded failure gives `not_satisfied` only when the coverage rule of the duty is `applies`. When the coverage rule or its fact is `unable_to_determine`, the rule gives `unable_to_determine` and names the missing coverage fact.
+      - Change the outcome lines of each notice, disclosure and timing rule to agree. State that the result is then Potential Issue with the status Unable To Determine (suite convention S-1).
+    done_when:
+      - The specification states the outcome and the result for the probes Q1, Q2 and P3.
+  - kind: spec
+    slug: who-is-due
+    title: The rules on who is due a notice follow the tiers and the documents in the file
+    findings: [FCRA-F03, FCRA-F16]
+    issues: ["Tiered pricing with five or more tiers"]
+    change:
+      - In FCRA-RBP-REQUIRED the top group of the lender is a recorded fact. The text permits each group with two tiers or more and 30 to 40 percent of the tiers. With seven tiers it permits only the two top tiers (decision 4).
+      - A consumer in a tier of the smallest permitted group is due no notice. A consumer below the largest permitted group is due a notice. Between them, the recorded top group decides; when it is not recorded, the rule is `unable_to_determine` and names the fact.
+      - A recorded top group that is larger than the text permits does not remove a notice. Set the issue entry "Tiered pricing with five or more tiers" to applied, with decision 4.
+      - In FCRA-RBP-NOTICE-TIMING, "no notice" fails only when the case also records no credit score disclosure. State the outcome when the recorded approach and the document in the file differ (FCRA-F03).
+      - State the conflict of the credit score proxy method with a recorded "no score in the terms" (FCRA-F16).
+    done_when:
+      - FCRA-RBP-REQUIRED states the outcome for 7, 10, 13, 15 and 20 tiers, with and without a recorded top group.
+  - kind: spec
+    slug: prescreened-and-cutoff
+    title: The prescreened exception and the cutoff duty follow the preamble of the final rule
+    findings: [FCRA-F06, FCRA-F07]
+    change:
+      - In FCRA-RBP-REQUIRED, the prescreened exception applies only when the case records a prescreened firm offer and records that the lender set no material term from a consumer report after the response (decision 2). With that fact not recorded, the notice stays due.
+      - Add to FCRA-RBP-REQUIRED the quote of 12 CFR 1022.74(c)(1)(i) and, with the cite "75 FR 2724, at 2739", the sentence of the pinned preamble that starts "The Agencies noted that this exception applied only when".
+      - Name the fact "the lender uses no method to find who is due a notice"; FCRA-RBP-CUTOFF-RECALCULATION is `does_not_apply` for it (FCRA-F06).
+      - FCRA-RBP-CUTOFF-RECALCULATION is also `does_not_apply` when the notice approach is the credit score disclosure and the case records that the disclosure was provided (decision 3, probe P4b). When the disclosure is not recorded or was not provided, the present outcomes stay.
+      - Add to FCRA-RBP-CUTOFF-RECALCULATION, with the cite "75 FR 2724, at 2740", the sentence of the pinned preamble that starts "Thus, a creditor would not need to apply a test". Set the two issue entries to applied.
+    done_when:
+      - The specification states the outcome of FCRA-RBP-REQUIRED for the probe P5 with the new fact true, false and not recorded, and the outcome of FCRA-RBP-CUTOFF-RECALCULATION for the probes P4 and P4b.
+    keep:
+      - The other exceptions of FCRA-RBP-REQUIRED and the tier text of the step before this one.
+  - kind: spec
+    slug: affiliate-conditions
+    title: The third party and affiliate rules hold the conditions of 15 U.S.C. 1681m(b)
+    findings: [FCRA-F05, FCRA-F11]
+    change:
+      - Add to FCRA-AFFILIATE-NOTICE the condition "in a transaction that the consumer started" and the "bears on" condition, with quotes of 1681m(b)(2)(B), (C)(i)(II) and (C)(ii)(II).
+      - Add the "bearing upon" words of 1681m(b)(1) to the reading of FCRA-THIRD-PARTY-NOTICE.
+      - In FCRA-ADVERSE-AGENCY, the statement names both halves of 1681m(a)(3)(B) (FCRA-F11).
+  - kind: spec
+    slug: adverse-score-items
+    title: FCRA-ADVERSE-SCORE names each item of 15 U.S.C. 1681g(f)(1)(B) to (E)
+    issues: ["Content of 15 U.S.C. 1681g(f)(1)"]
+    change:
+      - FCRA-ADVERSE-SCORE reads one recorded fact for each item - the range of possible scores (B), the key factors (C), the date on which the score was created (D), the name of the person that provided the score or the file (E). Keep one requirement ID.
+      - It also reads the number of key factors and whether the number of enquiries is a key factor. The maximum is 4, or 5 with the enquiries factor (1681g(f)(1)(C) and (f)(9)); the pack values `key_factors_maximum` and `key_factors_maximum_with_enquiries` hold the numbers.
+      - Add one authority with a quote of the pinned `15-usc-1681g.htm` for each of (f)(1)(B), (C), (D), (E) and (f)(9). An item that the case records as absent gives `not_satisfied`. An item that is not recorded gives `unable_to_determine`, never `satisfied`.
+      - Set the issue entry "Content of 15 U.S.C. 1681g(f)(1)" to applied. In "Section 609(g) disclosure", say that the pinned section holds 1681g(g) and that the content rule keeps its one fact; close the entry.
+    done_when:
+      - FCRA-ADVERSE-SCORE has an authority for each of the four items and for the enquiries rule, and `scripts/check_regime_spec.py fcra` finds each quote.
+    keep:
+      - FCRA-RBP-NOTICE-SCORE and its authorities of 12 CFR 1022.73.
+  - kind: spec
+    slug: scope-and-cites
+    title: The Scope names the definitions and the result of a loan with no notice due, and each authority cites its own paragraph
+    findings: [FCRA-F04, FCRA-F09, FCRA-F13]
+    change:
+      - In "Scope", say that the case records the classifications of 1022.71, and that 1022.71(n) and (o) give the meaning of the direct comparison fact (FCRA-F04).
+      - In "Scope", the result is `Not Applicable` only when no rule is `satisfied`, `not_satisfied` or open. Update the issue entry "A loan with no duty to test" (FCRA-F13).
+      - Change the four parent cites of FCRA-F09 to the child paragraph, and remove the duplicate authorities that step r04 added. Update the issue entry "Citations in code-written wording with no authority".
+      - Extend the quote of the graph item in the two content rules past "a minimum of six bars" (issue "Graphs of score distribution"), and close that entry.
+  - kind: spec
+    slug: consumer-and-start-date
+    title: The Scope quotes the definitions of consumer and adverse action and gives the date from which the pinned text is in force
+    findings: [FCRA-F15, FCRA-F17]
+    change:
+      - Add to FCRA-COVERAGE-ADVERSE-ACTION authorities with quotes of 15 U.S.C. 1681a(c), 1681a(k)(1)(A), 15 U.S.C. 1691(d)(6) and 12 CFR 1002.2(c)(1)(i). In "Scope", put each classification of the institution next to the paragraph that supports it.
+      - In "Scope", quote 15 U.S.C. 1681a(k)(1)(B)(iv) and say that the institution reads it as the clause for transactions other than credit. Name this as a policy of the institution, with the staff report of decision 7, its date and its URL.
+      - In "Scope", say that credit on less favorable terms that the consumer accepts is not adverse action and that the risk-based pricing rules cover it. Cite "75 FR 2724, at 2730" and 12 CFR 1002.2(c)(1)(i).
+      - In "Scope", the pack values apply from 2011-12-30, the effective date of 76 FR 79308 (decision 5); the date is not made up. When the review date or the decision date is before it, a rule that reads a pack value is `unable_to_determine`.
+      - Set the issue entry "Start date of the pack values" to applied with decision 5, and update "Definitions that the pack does not pin".
+    done_when:
+      - The section "Scope" holds no sentence that says that the start date is made up, and `scripts/check_regime_spec.py fcra` finds each new quote.
+    keep:
+      - The outcomes of FCRA-COVERAGE-ADVERSE-ACTION. The case still records `applicant_is_consumer` and `action_is_adverse`.
+  - kind: evaluator
+    slug: open-end-timing
+    title: A credit score disclosure on the day of the first transaction of an open-end plan needs a recorded order
+    findings: [FCRA-F01]
+    change:
+      - Add a fact such as `credit_score_disclosure.provided_before_first_transaction` to `pack/input.schema.json` and its field entry to the catalog.
+      - Change `_disclosure_timing` in `rules.py` as the specification says.
+      - Add `DisclosureTests.test_timing_open_end` with open-end cases for the (d), (e) and (f) notices, and a closed-end case on the day of consummation.
+  - kind: evaluator
+    slug: open-duty
+    title: A recorded failure on an open duty gives unable_to_determine and Potential Issue
+    findings: [FCRA-F02]
+    change:
+      - Change `verdict`, the early returns that read a recorded failure and `_compliance_result` in `compliance_mcp/fcra/rules.py` as the specification says.
+      - Change the tests that expect `not_satisfied` on an open duty, and add tests for the probes Q1, Q2 and P3.
+    done_when:
+      - No case gives the status Unable To Determine with the result Non-Compliant.
+  - kind: evaluator
+    slug: notice-or-disclosure
+    title: No risk-based pricing notice fails only when the file also holds no credit score disclosure
+    findings: [FCRA-F03]
+    change:
+      - Change `_notice_timing` in `rules.py` as the specification says.
+      - Add tests for the probes P7 and P7b.
+  - kind: evaluator
+    slug: tiered-top-group
+    title: The tiered method tests the lender's top group against the range of the text
+    findings: [FCRA-F16]
+    issues: ["Tiered pricing with five or more tiers"]
+    change:
+      - Add the fact of the top group to `pack/input.schema.json` and its field entry to the catalog. Add `top_group_minimum_tiers` with the value 2 to `pack/thresholds.yaml` (FCRA-F16).
+      - Change the tier test in `rules.py` as the specification says. A tier between the smallest and the largest permitted group with no recorded top group gives `unable_to_determine`, not `applies` and not `does_not_apply`.
+      - Change `RequiredTests.test_tiered_pricing` to cases with 7, 10, 13, 15 and 20 tiers (probe P2). Seven tiers - tier 2 is due no notice, and tier 3 is due a notice also with a recorded top group of three.
+  - kind: evaluator
+    slug: prescreened-exception
+    title: The prescreened exception needs the recorded fact that no consumer report set the terms after the response
+    findings: [FCRA-F07]
+    change:
+      - Add a fact such as `prescreened_terms_set_from_report_after_response` to `pack/input.schema.json`, with a description, and its field entry to the catalog. Add a description to `prescreened_firm_offer` that names both conditions of 1022.74(c)(1).
+      - Change the exception in `rules.py` (near `_method_due`) - it applies only when `prescreened_firm_offer` is true and the new fact is false. When the new fact is true or not recorded, the notice stays due by the method.
+      - Change `RequiredTests.test_exceptions`, and add tests for probe P5 with the new fact true, false and not recorded. Expected for true and for not recorded - `FCRA-RBP-REQUIRED` is `applies`.
+    done_when:
+      - Probe P5 with the new fact true or not recorded does not give `Compliant`.
+  - kind: evaluator
+    slug: pricing-method
+    title: A lender that gives the disclosure has no cutoff duty for that credit, and the proxy method conflicts with no score in the terms
+    findings: [FCRA-F06, FCRA-F16]
+    change:
+      - Add the value `none` to `pricing.method` in `pack/input.schema.json`. `_cutoff` and `_method_due` give `does_not_apply` for it when the approach is the disclosure. Add a test for probe P4 that expects `Compliant`.
+      - "`_cutoff` also gives `does_not_apply` when `notice_approach` is the credit score disclosure and `credit_score_disclosure.provided` is true. When that fact is false or not recorded, the present outcomes stay."
+      - Add tests for probe P4b - a cutoff score of 2020-01-01 with a provided disclosure gives `does_not_apply`; the same with `credit_score_disclosure.provided` not recorded gives the present outcome.
+      - Report `credit_score_used_in_terms` false with the proxy method and a recorded score as a conflict (probe P14).
+  - kind: evaluator
+    slug: affiliate-conditions
+    title: The affiliate and third party rules test the conditions of 15 U.S.C. 1681m(b)
+    findings: [FCRA-F05, FCRA-F11]
+    change:
+      - Add the facts of the new conditions, such as `affiliate_information.transaction_initiated_by_consumer`, to `pack/input.schema.json`, with field entries in the catalog.
+      - Change the `facts` table of the affiliate rule and the third party rule in `rules.py`. Add the cases to `AffiliateTests` and `ThirdPartyTests`.
+      - Add a description to `agency_did_not_decide_statement` that names both halves of 1681m(a)(3)(B) (FCRA-F11).
+  - kind: evaluator
+    slug: adverse-score-items
+    title: FCRA-ADVERSE-SCORE tests each item of 15 U.S.C. 1681g(f)(1)(B) to (E)
+    issues: ["Content of 15 U.S.C. 1681g(f)(1)"]
+    change:
+      - In `pack/input.schema.json`, replace `adverse_action_notice.score_information_complete` with one fact for each item, in the form of `risk_based_pricing_notice.score` - `range`, `key_factors`, `date`, `provider_name`, `key_factor_count`, `enquiries_is_key_factor`. Add the field entries to the catalog.
+      - Change `_adverse_score` in `rules.py` - an item recorded as absent, or more key factors than the pack value permits, gives `not_satisfied`; an item that is not recorded gives `unable_to_determine` and names the item.
+      - Name 15 U.S.C. 1681g in the `authority_note` of `pack/thresholds.yaml`. Change `AdverseTests.test_score` to one case for each item, a case with 5 key factors with and without the enquiries factor, and a case with one item not recorded.
+      - Update the builders and the `fails` case of `tests/fixtures/regimes/fcra.json` to the new facts.
+    done_when:
+      - No test and no schema entry names `score_information_complete`.
+  - kind: evaluator
+    slug: definitions-and-boundaries
+    title: The schema names the definitions, the pack values start on 2011-12-30, and the tests hold the boundary days
+    findings: [FCRA-F04, FCRA-F13, FCRA-F14, FCRA-F15, FCRA-F17]
+    change:
+      - Add descriptions that name the definitions of 1022.71 to `pricing.terms_materially_less_favorable`, `credit_type` and `consummation_date`, and descriptions that name 15 U.S.C. 1681a(c) and (k)(1)(A) to `applicant_is_consumer` and `action_is_adverse` in `pack/input.schema.json` (FCRA-F04, FCRA-F17).
+      - "Set `effective_start` to \"2011-12-30\" in `pack/thresholds.yaml` and correct its `authority_note`: the date is the effective date of 76 FR 79308 (FCRA-F15). A decision date before `effective_start` gives the same outcome as a review date before it."
+      - Change `test_a_review_date_outside_the_pack_values_is_not_a_pass` to the review date 2011-12-29. Add a test of probe P13 (review date 2025-12-31) that expects no missing pack value, and a test of a decision date of 2011-12-29.
+      - Add the boundary tests of FCRA-F14 - a request on day 60 and day 61 (third party, affiliate), the two-year limit of an external cutoff score.
+      - Add a test of a covered loan with no notice due and a current cutoff score, with the result of the specification (FCRA-F13, probe P6).
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case
+    findings: [FCRA-F01, FCRA-F08, FCRA-F09, FCRA-F11]
+    change:
+      - Each of the 22 rules gets a message for each outcome that names what the record shows - which item is absent, which date is late, which fact is missing. Today each message is one fixed sentence (part "Narrative facts").
+      - Remove each citation from the messages (FCRA-F09).
+      - Use the words of the text that FCRA-F11 lists - "not earlier than" the approval, "at the time the action is communicated", the first transaction of an open-end plan (FCRA-F01).
+      - The messages of FCRA-ADVERSE-SCORE name the item of the score information that is absent or not recorded. The message of the prescreened exception names the fact of the terms after the response.
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries feed the examiner line and the loan-officer sheet
+    findings: [FCRA-F09, FCRA-F10, FCRA-F11, FCRA-F12]
+    change:
+      - Use "consummation" for the date in each `action`, `label` and `why`; the `who` value "closing staff" stays (FCRA-F10).
+      - Correct the loose `requirement` and `why` lines that FCRA-F11 lists, and remove the repeated cites that part "Narrative facts" lists (FCRA-F09).
+      - Add to the `scope_note` of `compliance_mcp/fcra/regime.yaml` each limit that FCRA-F12 lists, but not the items of section 1681g(f)(1) - an earlier step tests them. Add the limit that the pack holds the text in force from 2011-12-30.
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [FCRA-F12]
+    change:
+      - The last bullet of the Purpose names the limits of FCRA-F12, as the changed `scope_note` gives them. The body states the open-end timing, the top group of the lender and the conditions of 15 U.S.C. 1681m(b).
+      - The body also states the two conditions of the prescreened exception, the items of the score information of an adverse action notice, and that an accepted counteroffer is not adverse action.

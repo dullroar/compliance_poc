@@ -1,0 +1,23 @@
+# The regime plans of the series. Written by tools/make_regime_plans.py. `series.py` reads it.
+# Stage 1: the regimes, in the order of the registry. Stage 2: the cross-regime auditor, after each plan of stage 1 is merged,
+# because its rules read the case facts of the other regimes.
+plan	key	stage
+regaudit-ybs	ybs	1
+regaudit-hpml	hpml	1
+regaudit-trid	trid	1
+regaudit-hmda	hmda	1
+regaudit-ecoa	ecoa	1
+regaudit-vmi	vmi	1
+regaudit-fzd	fzd	1
+regaudit-hvcre	hvcre	1
+regaudit-auditor	auditor	2
+regaudit-atr	atr	1
+regaudit-respa	respa	1
+regaudit-mla	mla	1
+regaudit-fcra	fcra	1
+regaudit-esign	esign	1
+regaudit-brr	brr	1
+regaudit-elig	elig	1
+regaudit-terr	terr	1
+regaudit-cev	cev	1
+regaudit-llim	llim	1

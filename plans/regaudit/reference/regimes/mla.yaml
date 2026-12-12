@@ -1,0 +1,492 @@
+# Input of the plan regaudit-mla. tools/make_regime_plans.py reads it. The audit report is ../audits/mla.md.
+key: mla
+title: Military Lending Act (32 CFR 232, 10 U.S.C. 987)
+verdict: needs-work
+counts: {S1: 5, S2: 2, S3: 8, S4: 6}
+summary: >-
+  Each of the 22 requirements quotes the right sentence of 32 CFR 232.1 to 232.8 or 10 U.S.C. 987, and the pins of the regulation are current.
+  Four wrong answers were found: a status check with the result "inconclusive" makes a borrower on active duty Not Covered; a failed rule gives
+  Non-Compliant when the coverage is not determined; an open lookback rule gives Not Applicable for a borrower who is not covered; and the rate
+  limit passes a closed-end loan with no MAPR. The gaps are the time of the oral information, the Regulation Z disclosures of 232.6(a)(2), new
+  disclosures on a refinance, and the interpretive rules of the Department of Defense, which are not pinned and which contradict two rules.
+  The wording findings: each of the 22 rule messages is one fixed sentence that states the compliant condition, cite lists repeat, and the
+  texts use "lender", "closing" and "borrower" for the defined terms "creditor", "obligation" and "covered borrower".
+owner_questions:
+  - question: >-
+      When the coverage is not determined and a cost, information or term rule is `not_satisfied`, is the compliance result Non-Compliant, as the
+      shared convention of the suite gives it (MLA-F03)?
+    default: >-
+      No, for this regime. 32 CFR 232.2(a)(1) applies the part only to a covered borrower, so the result is `Potential Issue` and the status stays
+      `Unable To Determine`. A `not_satisfied` status rule stays Non-Compliant. The issue file records the question for the suite.
+    effect: >-
+      With the answer "yes", the step spec `results` records Non-Compliant as a more restrictive reading, and the step evaluator `result-mapping`
+      does MLA-F04 only.
+  - question: >-
+      Does 32 CFR 232.2(a)(1) remove the lookback ban of 232.5(b)(2)(i)(B) for a consumer who is not covered (MLA-F04, MLA-F16 item 3, issue
+      "MLA-STATUS-NO-LOOKBACK: a failure on a loan that the regime does not cover")?
+    default: >-
+      No. The owner direction of 2026-12-10 stays: the ban binds for each consumer, and an open lookback rule for a borrower who is not covered
+      gives `Potential Issue` and the status `Unable To Determine`. The rule does not run for a credit that MLA-COVERAGE-PURPOSE or
+      MLA-COVERAGE-EXCEPTION removes, because only a consumer credit transaction can have a covered borrower.
+    basis:
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.5 - 232.5(b)(2)(i)(B) names a consumer, not a
+        covered borrower: "At any time after a consumer has entered into a transaction or established an account involving an extension of credit"
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, answer 10, reads the ban as a ban on the query:
+        it "prohibits a creditor from accessing the DMDC database after the time a consumer entered into a transaction"
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.3 - 232.3(g)(1) ties the status to consumer
+        credit: "a consumer who, at the time the consumer becomes obligated on a consumer credit transaction"
+    confidence: medium
+    effect: >-
+      Counsel must confirm that 232.2(a)(1) does not remove the ban for a consumer who is not covered, and that the ban does not reach a credit
+      that is not consumer credit.
+  - question: >-
+      Does the regime pin and apply the interpretive rules of the Department of Defense (81 FR 58840, 82 FR 58739, 85 FR 11842) (MLA-F02,
+      MLA-F06, issue "MLA-COVERAGE-EXCEPTION: purchase credit with other money")?
+    default: >-
+      Yes. The plan pins the three rules and applies answers 2 (as 85 FR 11842 restores it), 10, 13, 14, 15, 16, 19 and 20, and answers 17 and 18
+      as 82 FR 58739 amends them. Purchase credit that finances another amount is consumer credit; a security interest in an account and a payment
+      that the borrower authorizes are not prohibited; a status check up to the obligation date is in time.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840 states official interpretations. Answer 16:
+        "In no case does paragraph (e) prevent covered borrowers from tendering a check or authorizing access"
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2017-12-14/html/2017-26974.htm - 82 FR 58739, answer 17: 232.8(e) "does not prohibit covered
+        borrowers from granting a security interest"; answer 20: a check is in time "during the course of the creditor's processing of that
+        application"
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2020-02-28/html/2020-04041.htm - 85 FR 11842 withdraws the 2017 answer 2 and restores the 2016
+        answer: "a loan must finance only the acquisition of personal property"
+    confidence: high
+    effect: >-
+      Counsel must confirm the weight of an interpretive rule against the words of 232.8(e)(3), and the reading for a motor vehicle with other
+      money, on which the Department takes no position after the withdrawal (confidence medium for that part).
+  - question: >-
+      Does MLA-CHARGES-AGREED test each charge, as 10 U.S.C. 987(a) and (i)(3) read "interest", or only the charges of the MAPR, as
+      32 CFR 232.4(a) reads (MLA-F11)?
+    default: >-
+      Each charge. 32 CFR 232.4(a) follows 10 U.S.C. 987(a), and 987(i)(3) gives "interest" the meaning of each cost of the credit. The step spec
+      `citations` adds 987(a) and 987(i)(3) as authorities, and the outcomes stay.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/USCODE-2024-title10/html/USCODE-2024-title10-subtitleA-partII-chap49-sec987.htm - 987(i)(3): interest
+        "includes all cost elements associated with the extension of credit, including fees, service charges, renewal charges"
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2015-07-22/html/2015-17480.htm - preamble of the 2015 final rule, 80 FR 43560, 43580: "the
+        Department adopts Sec. 232.4(a), which tracks the restrictions under 10 U.S.C. 987(a)"
+    confidence: medium
+    effect: >-
+      Counsel must confirm that the statute decides for a charge that is not in the MAPR, for example a late fee.
+  - question: >-
+      Is "the use of the largest part of the proceeds" the test of the primary purpose of a loan with a farm part and a household part (MLA-F12)?
+    default: >-
+      No. Regulation Z decides the primary purpose, as 32 CFR 232.3(s) says. The step spec `scope-and-terms` moves the proceeds test of the owner
+      direction of 2026-12-10 into a note: it is an institution aid, and it does not override the factors of comment 3(a)-3 of Regulation Z.
+      No outcome changes.
+    basis:
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.3 - 232.3(s): "Words that are not defined in this
+        part have the same meanings given to them in Regulation Z"
+      - >-
+        https://www.consumerfinance.gov/rules-policy/regulations/1026/interp-3/ - comment 3(a)-1: "A creditor must determine in each case if the
+        transaction is primarily for an exempt purpose." Comment 3(a)-3 lists five factors and no proceeds test.
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, footnote 4: "this part should wherever possible be
+        interpreted consistently with Regulation Z as it evolves"
+    confidence: high
+    effect: >-
+      This narrows the owner direction of 2026-12-10. Counsel must confirm the institution aid for a loan with a farm part and a household part.
+  - question: >-
+      Does "if applicable" in 32 CFR 232.6(d)(2)(iii) mean "if the creditor relies on the toll-free number", so that the rule does not apply when
+      the oral information was given in person (MLA-F14)?
+    default: >-
+      Yes. The words mean: if the creditor elects the toll-free number as its means to give the oral information. When the case records that the
+      creditor gave the information in person, MLA-DISCLOSURE-TOLL-FREE-NUMBER is `does_not_apply`. When that fact is not recorded and the number
+      is on neither document, the outcome is `unable_to_determine`.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2015-07-22/html/2015-17480.htm - preamble of the 2015 final rule, 80 FR 43560, 43588: "if a
+        creditor elects to provide the toll-free number, then the creditor must include that number"
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, answer 13: "If the creditor decides to provide the
+        borrower with a toll-free telephone number", the number must be on the form or the disclosure
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.6 - 232.6(d)(2)(ii) gives two means joined by
+        "or": the information in person, or a toll-free telephone number
+    confidence: medium
+    effect: >-
+      Counsel must confirm the case in which the creditor gave the information in person and also gave a number that is on neither document.
+  - question: >-
+      Does the regime add a requirement for the Regulation Z disclosures of 32 CFR 232.6(a)(2), because no other regime tests them for a loan that
+      this regime covers (issue "Regulation Z disclosures under 232.6(a)(2)")?
+    default: >-
+      Yes. A new requirement reads two recorded facts: the Regulation Z disclosures were given, and they were given before or at the obligation.
+      It does not test their content.
+    effect: >-
+      With the answer "no", the steps spec `disclosures` and evaluator `disclosures` add no rule, and correct only the out-of-scope line and
+      the issue entry with the true reason of the gap.
+sources:
+  - id: ecfr-32-cfr-232-12
+    citation: 32 CFR 232.12
+    kind: ecfr_section
+    title: 32
+    part: 232
+    section: "232.12"
+    reason: effective dates, for the start date of the pack values (MLA-F17)
+  - id: ecfr-32-cfr-232-13
+    citation: 32 CFR 232.13
+    kind: ecfr_section
+    title: 32
+    part: 232
+    section: "232.13"
+    reason: compliance dates, for the start date of the pack values (MLA-F17)
+  - id: fr-81-58840
+    citation: 81 FR 58840
+    kind: url
+    url: https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm
+    file: 81-fr-58840.htm
+    issue_date: "2016-08-26"
+    must_contain: "FR Doc No: 2016-20486"
+    reason: >-
+      interpretive rule of the Department of 2016, answers 10, 13, 14, 15, 16 and 19 (MLA-F02, MLA-F07, MLA-F14, MLA-F16, MLA-F18, MLA-F21)
+  - id: fr-82-58739
+    citation: 82 FR 58739
+    kind: url
+    url: https://www.govinfo.gov/content/pkg/FR-2017-12-14/html/2017-26974.htm
+    file: 82-fr-58739.htm
+    issue_date: "2017-12-14"
+    must_contain: "FR Doc No: 2017-26974"
+    reason: >-
+      interpretive rule of 2017, answers 17 and 18 as amended and answer 20 (MLA-F02, MLA-F06); its answer 2 is withdrawn
+  - id: fr-85-11842
+    citation: 85 FR 11842
+    kind: url
+    url: https://www.govinfo.gov/content/pkg/FR-2020-02-28/html/2020-04041.htm
+    file: 85-fr-11842.htm
+    issue_date: "2020-02-28"
+    must_contain: "FR Doc No: 2020-04041"
+    reason: >-
+      interpretive rule of 2020, answer 2 as restored (issue "MLA-COVERAGE-EXCEPTION: purchase credit with other money")
+not_planned:
+  - finding: MLA-F02
+    reason: >-
+      The steps do the finding. One line of the shared file `tests/fixtures/loan_every_regime_fails.json` stays for the parent plan: change
+      `account_access.type: check_or_other` to `remotely_created_check_or_payment_order` after the step evaluator `account-access`.
+steps:
+  - kind: spec
+    slug: issues
+    title: Record the decided questions and the audit answers in the issue file
+    findings: [MLA-F02, MLA-F03, MLA-F04, MLA-F06, MLA-F11, MLA-F12, MLA-F14, MLA-F16]
+    issues:
+      - "Interpretations of the Department of Defense"
+      - "MLA-COVERAGE-EXCEPTION: purchase credit with other money"
+      - "MLA-PROHIBIT-ACCOUNT-ACCESS: exceptions that the statute does not have"
+      - "Regulation Z disclosures under 232.6(a)(2)"
+      - "New disclosures on a refinance or renewal"
+    change:
+      - >-
+        Add one issue entry for each finding. For each answer in "Decisions" of `plans/{plan}/plan.md` that has a basis, the entry states the
+        question, the decision, the basis with its URLs, and "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
+      - >-
+        The entry for MLA-F12 says that the decision narrows the owner direction of 2026-12-10, and names comments 3(a)-1 and 3(a)-3 of
+        Supplement I to 12 CFR part 1026 (not pinned) with the URL of the basis. Change `specs/regimes/issues/mla.md` only.
+      - >-
+        Set the three entries on the interpretations, purchase credit and account access to `open`, and name the steps `interpretations` and
+        `access-and-terms`. Record that 85 FR 11842 withdrew answer 2 of 82 FR 58739, and that a search on 2026-12-11 found no later interpretive rule.
+      - >-
+        Record the class 2 answers of "Known issues review" for the split word in the statute and for the paragraph reference in 232.3(g)(4),
+        and close them. Record the class 2 answer for MLA-PROHIBIT-ROLLOVER; the step `citations` adds the authority.
+      - >-
+        In "MLA-STATUS-NO-LOOKBACK: a failure on a loan that the regime does not cover", record the decision of question 2 with item 3 of
+        MLA-F16: the rule does not run for a credit that a coverage rule removes.
+    done_when:
+      - The issue file has an entry for each finding of this step and for each decided question, and each of the five class 3 entries has a new status and the sentence of the audit.
+  - kind: spec
+    slug: results
+    title: The specification states the result mapping, the rate limit by type of credit and the lookback readings
+    findings: [MLA-F03, MLA-F04, MLA-F05, MLA-F16]
+    change:
+      - Raise `revision` to 5. Add a section "Results" that maps rule outcomes to the classification, the compliance result and the status. With the classification `Unable To Determine`, a `not_satisfied` cost, information or term rule gives `Potential Issue`.
+      - In "Results", a status rule with `unable_to_determine` gives `Potential Issue` and the status `Unable To Determine`, also when the classification is `Not Covered`. A `not_satisfied` status rule stays Non-Compliant.
+      - "MLA-RATE-CAP: closed-end credit needs `mapr`; open-end credit needs `mapr` at the opening and tests each recorded billing cycle; a missing necessary value is `unable_to_determine`. Correct the out-of-scope line about billing cycles."
+      - >-
+        In MLA-STATUS-NO-LOOKBACK, record items 1 and 2 of MLA-F16 as readings, and add the quote of 81 FR 58840, answer 10: a query for
+        another purpose, such as the present status, is not a lookback.
+      - >-
+        In "Order of the rules", state the decision of question 2: the two status rules do not run for a credit that a coverage rule removes,
+        because 232.3(g)(1) defines a covered borrower only for a consumer credit transaction.
+    done_when:
+      - The probes G1, G2, P2, P2b, P4, P4b and P4c each have one outcome and one result that the specification states.
+  - kind: spec
+    slug: interpretations
+    title: The coverage exception, the safe harbor time and the vehicle follow the interpretive rules
+    findings: [MLA-F06, MLA-F21]
+    issues:
+      - "Interpretations of the Department of Defense"
+      - "MLA-COVERAGE-EXCEPTION: purchase credit with other money"
+    change:
+      - >-
+        In "Scope", name 81 FR 58840, 82 FR 58739 and 85 FR 11842 as pinned sources: official interpretations of the Department, not
+        regulation text. An authority cites one as, for example, "81 FR 58840, Q&A 16".
+      - >-
+        Copy each quote from the pinned file as the checker reads it: a word split at a line end keeps its hyphen and a space, and no
+        quote crosses a page mark. Never quote answer 2 of 82 FR 58739: it is withdrawn.
+      - >-
+        MLA-COVERAGE-EXCEPTION: a purchase credit that also finances an amount that is not the acquisition of the property is `applies`
+        (85 FR 11842, answer 2). For a motor vehicle, state the same outcome as the more restrictive reading. A fact that is not recorded
+        stays `unable_to_determine`.
+      - >-
+        MLA-STATUS-SAFE-HARBOR: a check is in time from 30 days before the initiation or application up to the obligation date (82 FR 58739,
+        answer 20; 81 FR 58840, answer 10). A later check is `review_required`. With no obligation date, a check after the application
+        is `unable_to_determine`.
+      - >-
+        Item 5 of MLA-F21: add the quote of 81 FR 58840, answer 19, to MLA-PROHIBIT-VEHICLE-TITLE and to the motor vehicle exception. The case
+        records a vehicle with this meaning: self-propelled, for on-road personal use; not a motor home, recreational vehicle, golf cart or
+        motor scooter.
+    done_when:
+      - The probes P3, P12, P12b and G9 each have one outcome that the specification states, and `check_regime_spec.py mla` finds each new quote.
+  - kind: spec
+    slug: access-and-terms
+    title: The account access rule and the four term rules follow the interpretive rules
+    findings: [MLA-F02, MLA-F18]
+    issues:
+      - "MLA-PROHIBIT-ACCOUNT-ACCESS: exceptions that the statute does not have"
+    change:
+      - >-
+        MLA-PROHIBIT-ACCOUNT-ACCESS, `not_satisfied`: a remotely created check or payment order; a post-dated check taken at or near the
+        time of the credit; a use that other law prohibits; a required transfer, a required direct deposit or a security interest with a
+        MAPR greater than the limit.
+      - >-
+        `satisfied`: no method, or only these uses, each with a record that other law does not prohibit it: a payment that the covered
+        borrower tenders or authorizes; a required electronic fund transfer; a required direct deposit; a security interest or statutory
+        lien in an account.
+      - >-
+        `review_required`: other law may prohibit a use, or the method is none of the named ones. `unable_to_determine`: the methods, the
+        other-law fact or a necessary MAPR are not recorded. Remove the conditions on the time of the deposit and the purpose of the account.
+      - >-
+        Add the quotes of 81 FR 58840, answer 16, and of 82 FR 58739, answers 17 and 18, as authorities. Do not quote answers 17 and 18 of
+        81 FR 58840: the 2017 rule amended them.
+      - >-
+        Item 5 of MLA-F18 (quote 81 FR 58840, answer 15): the waiver, arbitration, notice and prepayment rules are `satisfied` when the
+        case records a savings clause that limits the prohibited term to borrowers who are not covered. With no such record, each outcome
+        stays.
+    done_when:
+      - The probes P14, P14b and P18 each have one outcome that the specification states.
+  - kind: spec
+    slug: scope-and-terms
+    title: One term for each defined thing, and the scope lines that the text needs
+    findings: [MLA-F12, MLA-F13, MLA-F21]
+    change:
+      - >-
+        Move the sentence "The lender finds it from the use of the largest part of the proceeds" out of MLA-COVERAGE-PURPOSE into a note.
+        The note says that Regulation Z decides the primary purpose (232.3(s), 232.2(b)), in each case (comment 3(a)-1; not pinned, no
+        quote).
+      - >-
+        The note lists the factors of comment 3(a)-3: the relation of the primary occupation to the acquisition; how far the
+        borrower manages it; its income against the total income; the size of the transaction; the stated purpose. The proceeds test
+        is an aid only.
+      - In "Terms", define "lender" once as the creditor of 232.3(i). Use "obligation", never "closing"; use "covered borrower" in each duty of 232.6 and 232.8; use one name for the database.
+      - Extend the quote of 232.3(k) to its second sentence. Add a note on 232.3(t) and the institution, and an out-of-scope line for 32 CFR 232.9 to 232.13.
+      - Add issue entries for items 4 and 6 of MLA-F21 (987(e)(7) "penalty or fee", the statute edition). The steps `interpretations` and `disclosures` do item 5.
+  - kind: spec
+    slug: disclosures
+    title: The time of the oral information, the toll-free number, the Regulation Z disclosures and a refinance
+    findings: [MLA-F07, MLA-F14, MLA-F21]
+    issues:
+      - "Regulation Z disclosures under 232.6(a)(2)"
+      - "New disclosures on a refinance or renewal"
+    change:
+      - >-
+        Extend MLA-DISCLOSURE-TIMING to the oral information given in person, with its date and time or "given at the obligation", and the
+        same outcomes as the written items. A toll-free number is in time when the document that shows it was in time.
+      - Add a requirement for 232.6(a)(2) that reads two recorded facts (the Regulation Z disclosures were given; they were given before or at the obligation). Correct the out-of-scope line about Regulation Z.
+      - From 232.6(e), the five disclosure rules give `does_not_apply` when the case records that a refinance is not a new transaction under Regulation Z. When the fact is not recorded, the rules stay as today.
+      - >-
+        MLA-DISCLOSURE-TOLL-FREE-NUMBER: `does_not_apply` when the case records that the creditor gave the information in person, also when a
+        number exists. With that fact not recorded and the number on neither document: `unable_to_determine`. Add the quote of 81 FR 58840,
+        answer 13.
+      - >-
+        Item 5 of MLA-F21 (quote 81 FR 58840, answer 14): an item given after the obligation is `review_required` in MLA-DISCLOSURE-TIMING
+        and the new rule when the case records that Regulation Z permits a later time (12 CFR 1026.17(g)). With no such record,
+        `not_satisfied` stays.
+  - kind: spec
+    slug: edge-cases
+    title: The specification states each edge case where the code and the text differ
+    findings: [MLA-F17, MLA-F18, MLA-F19]
+    change:
+      - State each case of items 1 to 4 and 6 of MLA-F18. A society fact that is not recorded is `unable_to_determine`, as the charter fact is. The step `access-and-terms` did item 5 and the other-law cases of item 4.
+      - Correct "reads the recorded content of the statement" (item 6 of MLA-F18).
+      - "MLA-MAPR-CHARGES and MLA-CHARGES-AGREED: a credit with a finance charge and no charge of the type `finance_charge` is `unable_to_determine` (conflict)."
+      - State that the pack values start on the compliance date of the pinned 32 CFR 232.13, and which date selects them.
+  - kind: spec
+    slug: citations
+    title: Each authority cites the paragraph of its quote, once
+    findings: [MLA-F09, MLA-F11]
+    change:
+      - Give each quote its own paragraph (232.5(b)(3)(i) and (ii); 232.8(a) once; 232.8(e) and 232.8(e)(1) to (3)). Remove the five parent authorities that MLA-F09 lists.
+      - Add 10 U.S.C. 987(e)(3) to MLA-PROHIBIT-ARBITRATION and MLA-PROHIBIT-NOTICE-PROVISIONS, and 987(i)(5)(A)(ii) and 987(h)(2)(D) to MLA-PROHIBIT-ROLLOVER.
+      - Add 10 U.S.C. 987(a) and 987(i)(3) to MLA-CHARGES-AGREED, and say that the rule follows the statute for a charge that is not in the MAPR. Use "authorized", not "permits".
+    keep:
+      - The rule outcomes. This step changes authorities and words only.
+  - kind: evaluator
+    slug: inconclusive-check
+    title: An inconclusive status check is not a determination that the borrower is not covered
+    findings: [MLA-F01, MLA-F20]
+    change:
+      - In `_borrower_status` of `compliance_mcp/mla/rules.py`, a determination is conclusive only when `result` is `covered` or `not_covered`. An `inconclusive` result goes to the recorded facts.
+      - "In `test_borrower`: P1 expects `applies`, P1b `unable_to_determine`, P1c `applies` (item 1 of MLA-F20). The row at line 161 keeps `does_not_apply`."
+  - kind: evaluator
+    slug: result-mapping
+    title: The compliance result and the status follow the section "Results"
+    findings: [MLA-F03, MLA-F04, MLA-F20]
+    change:
+      - Change `_compliance_result` and the status code of `evaluate_mla` in `compliance_mcp/mla/rules.py` to the section "Results" of the specification.
+      - Add tests for the probes G1, G2, P2 and P2b (item 3 of MLA-F20).
+  - kind: evaluator
+    slug: cost-rules
+    title: MLA-RATE-CAP uses the type of credit, and the charge rules find a list with no finance charge
+    findings: [MLA-F05, MLA-F19, MLA-F20]
+    change:
+      - Change `_rate_cap` and `_maprs` in `compliance_mcp/mla/rules.py` to use `credit_type`, as the changed MLA-RATE-CAP says.
+      - Add rows to `test_rate_cap` for the probes P4, P4b and P4c (item 6 of MLA-F20).
+      - Change `_mapr_charges` and `_charges_agreed` for a finance charge with no charge of the type `finance_charge` (probe P5, test row at line 252).
+      - Add tests for `debt_cancellation` and `debt_suspension` (item 7 of MLA-F20).
+  - kind: evaluator
+    slug: safe-harbor-time
+    title: A status check up to the obligation date is in time
+    findings: [MLA-F06, MLA-F20]
+    change:
+      - >-
+        In `_conclusive_timing` of `compliance_mcp/mla/rules.py`, a check is in time from `safe_harbor_days_before` days before the
+        initiation or application date up to the obligation date. A check after the obligation date is out of time.
+      - >-
+        When the check is after the initiation or application date and the obligation date is not recorded, the outcome is
+        `unable_to_determine` with the missing fact `obligation_date`. Never `satisfied`.
+      - >-
+        Change the test row at line 207 (probe G9) to `satisfied`. Add rows for probe P12, for a check on the obligation date (`satisfied`)
+        and for a check one day after it (`review_required`) (item 2 of MLA-F20).
+    keep:
+      - The firm offer branch. The check is in time only on the date of the firm offer (owner direction 2026-12-10).
+  - kind: evaluator
+    slug: status-cases
+    title: The status rules follow the specification for a firm offer, a dependent and the lookback readings
+    findings: [MLA-F16, MLA-F18, MLA-F20]
+    change:
+      - Items 1 and 2 of MLA-F18. A firm offer with no application date gives `unable_to_determine`. A dependent with no `status_check` gives `does_not_apply` in MLA-STATUS-SAFE-HARBOR.
+      - Add the tests of items 4 and 5 of MLA-F20, including a query on the obligation date and a status date before the obligation date (MLA-F16 items 1 and 2).
+  - kind: evaluator
+    slug: coverage-exception
+    title: Purchase credit that finances another amount is consumer credit
+    findings: [MLA-F10, MLA-F21]
+    issues:
+      - "MLA-COVERAGE-EXCEPTION: purchase credit with other money"
+    change:
+      - >-
+        In `_purchase_exception`, a purchase credit with `purchase_credit_has_other_money: true` is not an exception. With no other
+        exception, MLA-COVERAGE-EXCEPTION is `applies`, and the field is not in `missing_facts` (MLA-F10 part 1). A fact that is not recorded
+        stays `unable_to_determine`.
+      - Change the test row at line 143 to `applies`. Add a row for probe P3 for a motor vehicle and a row for other personal property.
+      - >-
+        Change the schema text of `purchase_credit_has_other_money` (the credit finances an amount that is not the acquisition of the
+        property), of the vehicle facts (a vehicle as the specification defines it) and of 232.3(k) (item 1 of MLA-F21). Change the catalog
+        field entries to match.
+  - kind: evaluator
+    slug: account-access
+    title: The account access rule fails only the uses that the Department reads as prohibited
+    findings: [MLA-F02, MLA-F18, MLA-F20]
+    issues:
+      - "MLA-PROHIBIT-ACCOUNT-ACCESS: exceptions that the statute does not have"
+    change:
+      - >-
+        Set the values of `account_access.type` in `input.schema.json`: `electronic_fund_transfer_repayment`, `direct_deposit_salary`,
+        `security_interest_in_deposits`, `borrower_authorized_payment`, `remotely_created_check_or_payment_order`, `post_dated_check`,
+        `other_method`. Remove `check_or_other`, `funds_deposited_after_credit` and `account_established_for_credit`.
+      - >-
+        Replace the boolean `other_law_prohibits` with `other_law` (`does_not_prohibit`, `prohibits`, `may_prohibit`) (item 4 of MLA-F18).
+        Change `_account_access` to the outcomes of the changed MLA-PROHIBIT-ACCOUNT-ACCESS. A `type` or an `other_law` that is not recorded
+        is `unable_to_determine`.
+      - The MAPR limit applies to the required transfer, the required direct deposit and the security interest, not to `borrower_authorized_payment`.
+      - >-
+        Change the test rows at lines 373 and 375 and add probes P14 and P14b, with a row for each new value and each value of `other_law`.
+        In `tests/fixtures/regimes/mla.json`, replace `check_or_other` with `remotely_created_check_or_payment_order`. Change the catalog
+        field entries.
+    done_when:
+      - Probe P14 gives `satisfied`, and the fixture case `fails` still gives `not_satisfied` for MLA-PROHIBIT-ACCOUNT-ACCESS.
+  - kind: evaluator
+    slug: disclosure-time
+    title: The evaluator tests the time of the oral information and reads a later time that Regulation Z permits
+    findings: [MLA-F07, MLA-F13, MLA-F21]
+    change:
+      - Add `disclosures.oral.date`, `time` and `given_at_obligation` to `compliance_mcp/mla/pack/input.schema.json`. Rename `given_at_closing` to `given_at_obligation` in the schema, `rules.py`, the tests, the regime fixture and the catalog.
+      - Add the test of probe G6 of MLA-F07 with an oral date after the obligation. An oral date that is not recorded is `unable_to_determine`.
+      - >-
+        Add `disclosures.regulation_z_permits_later_time` (boolean). In MLA-DISCLOSURE-TIMING, an item given after the obligation is
+        `review_required` when the fact is true, and `not_satisfied` when it is false or not recorded. Add a test row for each case and the
+        catalog field entry.
+  - kind: evaluator
+    slug: disclosures
+    title: The evaluator tests the Regulation Z disclosures, the refinance fact and the toll-free rule
+    findings: [MLA-F07, MLA-F14]
+    issues:
+      - "Regulation Z disclosures under 232.6(a)(2)"
+      - "New disclosures on a refinance or renewal"
+    change:
+      - Add the new rule for 232.6(a)(2), with its schema fields, catalog entries and tests. A fact that is not recorded is `unable_to_determine`. The fact `regulation_z_permits_later_time` gives `review_required`, as in MLA-DISCLOSURE-TIMING.
+      - Add the refinance fact of 232.6(e), with its schema field, catalog entry and tests. When the fact is not recorded, the five disclosure rules stay as today.
+      - >-
+        `_toll_free`: `does_not_apply` when `disclosures.oral.in_person` is true. With `in_person` not recorded and the number on neither
+        document: `unable_to_determine`. Probe P6 of MLA-F14 expects `does_not_apply`; add the two test rows.
+  - kind: evaluator
+    slug: term-rules
+    title: The allotment rule and the savings clause follow the specification
+    findings: [MLA-F18]
+    change:
+      - Item 3 of MLA-F18. In `_allotment`, a society fact that is not recorded gives `unable_to_determine`.
+      - >-
+        Replace `terms.arbitration_clause_excludes_covered_borrowers` with `terms.savings_clause_excludes_covered_borrowers` in the schema,
+        `rules.py`, the tests, the fixture and the catalog. With the value true, the waiver, arbitration, notice and prepayment rules give
+        `satisfied`.
+      - >-
+        With the clause false or not recorded, each of the four rules gives its present outcome from the recorded term. Add one test row
+        for each of the four rules with a prohibited term and the clause. Probe P18 keeps `satisfied`.
+  - kind: evaluator
+    slug: missing-facts
+    title: The record names the right missing fact, and the pack values cover the whole compliance period
+    findings: [MLA-F10, MLA-F17]
+    change:
+      - For a fact that two rules need, `rules.py` reports a rule-specific field name for the second rule, as for `borrowers.conclusive_status_determination` (MLA-F10 part 2). Add the catalog field entries.
+      - Set `effective_start` in `compliance_mcp/mla/pack/thresholds.yaml` to the date that the specification states, and add the test of probe P13.
+    done_when:
+      - A test in `SampleCaseTests` shows that each `unable_to_determine` paragraph names one missing fact.
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case
+    findings: [MLA-F08, MLA-F09, MLA-F13, MLA-F17]
+    change:
+      - Each of the 22 rules has a message for each outcome with the facts of the record, for example "The recorded MAPR of 48.0 percent is greater than the limit of 36 percent." Today each message is one fixed sentence (part "Narrative facts").
+      - Take the numbers (36 percent, four installments) from the pack values, and pass `value` and `threshold` to `rule()`.
+      - Remove the cites from the messages (lines 272, 287, 376, 492). Use "covered borrower" and the one name of the database that the specification uses.
+    done_when:
+      - The examiner text of the fixture case `fails` states the recorded MAPR of 48.0, and `SampleCaseTests` passes within `examiner_limit`.
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries feed the examiner line and the loan-officer sheet
+    findings: [MLA-F09, MLA-F10, MLA-F11, MLA-F13, MLA-F15]
+    change:
+      - Remove the repeated cites (`mla.yaml` lines 30, 118, 150) so that each `cite` list equals the changed specification.
+      - Give each shared fact of MLA-F10 part 2 a field entry for each rule. Use "authorized" in the entry and the label of `permitted_by_law` (MLA-F11).
+      - Use the terms of MLA-F13 at catalog lines 39, 71, 87, 88, 95, 119, 167, 254, 409 and 414.
+      - >-
+        The `scope_note` of `compliance_mcp/mla/regime.yaml` says that the review takes the Regulation Z result and the status of each
+        borrower from the case, does not judge a contract term or other law, and applies the interpretive rules of the Department of 2016,
+        2017 and 2020.
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [MLA-F12, MLA-F13, MLA-F15]
+    change:
+      - The body uses the terms of the specification ("creditor", "obligation", "covered borrower", one name of the database) at prompt lines 34, 40 and 46.
+      - The body states the same limits as the `scope_note`. It says that Regulation Z decides the primary purpose and that the proceeds test is an institution aid.

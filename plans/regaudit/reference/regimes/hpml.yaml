@@ -1,0 +1,258 @@
+# Input of the plan regaudit-hpml. tools/make_regime_plans.py reads it. The audit report is ../audits/hpml.md.
+key: hpml
+title: Higher-priced mortgage loans (12 CFR 1026.35)
+verdict: needs-work
+counts: {S1: 2, S2: 3, S3: 7, S4: 3}
+summary: >-
+  The pinned text of 12 CFR 1026.35 is current, the spread, escrow and appraisal rules follow their specification, and no test expects an answer
+  that the text contradicts. Two wrong answers were found: a written appraisal statement recorded as not given is Non-Compliant before the third
+  business day has ended, and the copy rule gives "does not apply" when the case records written appraisals. Two deferred issues give a false
+  Compliant now: a named appraisal exemption counts without its amount or criteria, and the case supplies each business-day count with no check.
+  The gaps are the date of an appraisal copy (delivery, not mailing), the reasonable diligence of (c)(4)(vi)(A), and the use of the 2026 text
+  for each rate-set date from 2014. The other findings are about wording: parent-paragraph citations, catalog sentences and terms that the text
+  does not use, a scope note that omits the real limits, and fixed rule messages.
+owner_questions:
+  - question: >-
+      Does the regime state that it applies the text of 12 CFR 1026.35 issued 2026-10-07 to each rate-set date (option a), or does it start the
+      window of HPML-RATE-WINDOW at 2026-03-01, the date of the pinned version (option b) (HPML-F05)?
+    default: >-
+      Option a. The specification, the issue file, the scope note and the prompt state the limit. The window stays at 2014-01-10. A PACE
+      exemption on a rate-set date before 2026-03-01 stays a known limit, recorded in the issue file for counsel.
+    effect: >-
+      With option b, the step spec `scope-and-authorities` moves the start of HPML-RATE-WINDOW instead of writing the "Out of scope" line, the step
+      evaluator `test-gaps` also changes `pack/thresholds.yaml` and the window tests, and the parent plan moves `sample_loan.json` and
+      `tests/fixtures/loan_every_regime_fails.json` to 2026 rate-set dates.
+  - question: >-
+      May the evaluator decide outcomes on the official interpretation in Supplement I to part 1026: comment 35(c)(6)(ii)-1 for the date of a
+      copy (HPML-F03), and comment 35(c)(2)(ii)-3 for the small credit amount (issue "HPML-APPRAISAL exemption amounts and criteria")?
+    default: >-
+      Yes. The plan pins Supplement I and uses the two comments. Each replaces a false satisfied or a false Compliant. The issue file records
+      for counsel whether comment 35(c)(6)(ii)-1 also decides the copy of 1026.35(c)(2)(viii)(B).
+    effect: >-
+      With the answer "no", the source Supplement I is removed, the step evaluator `copy-delivery` is removed and the issue file keeps the date
+      of a copy as an open reading, and the step evaluator `appraisal-exemptions` gives `unable_to_determine` for each `small_credit_amount` exemption.
+  - question: >-
+      Does the case record that the prior sale date and price come from written source documents, as 1026.35(c)(4)(vi)(A) requires for the
+      reasonable diligence of the creditor (HPML-F04)?
+    default: >-
+      Yes. Without that fact, HPML-APPRAISAL-SECOND gives `unable_to_determine` instead of `does_not_apply` by dates and prices, unless two
+      appraisals that meet all conditions are recorded.
+    effect: >-
+      With the answer "no", the step spec `copy-and-diligence` writes an issue entry and an "Out of scope" line for (c)(4)(vi)(A) and appendix O,
+      and the step evaluator `prior-sale-source` does HPML-F08 only.
+  - question: >-
+      Does the evaluator count the business days of 1026.35(c)(5)(ii) and (c)(6)(ii) from the open days of the creditor, as the TRID evaluator
+      does, or does it keep the count that the case supplies (issue "HPML business day")?
+    default: >-
+      Count them with `compliance_common/calendar.py` from the recorded open days of the creditor. When the open days are not recorded and the
+      calendar days alone do not decide, the outcome is `unable_to_determine`.
+    effect: >-
+      With the answer "keep the supplied count", the step evaluator `business-days` only refuses a count that is larger than the calendar days
+      and uses the calendar days when they alone decide; the issue file keeps probe P4 (30 calendar days, count 3) as an open case.
+sources:
+  - id: ecfr-12-cfr-1026-supplement-i
+    citation: Supplement I to 12 CFR part 1026
+    kind: ecfr_appendix
+    title: 12
+    part: 1026
+    appendix: Supplement I to Part 1026
+    reason: >-
+      comments 35(c)(6)(ii)-1 and -2 (date of a copy, HPML-F03), 35(c)(2)(ii)-3 and 35(c)(2)(iii)-1 (appraisal exemptions, class 3 issue),
+      35(c)(4)(vi)(A)-2 (written source documents, HPML-F04) and 35(a)(1)-2 (rate-set date, HPML-F15)
+  - id: ecfr-12-cfr-1026-2
+    citation: 12 CFR 1026.2
+    kind: ecfr_section
+    title: 12
+    part: 1026
+    section: "1026.2"
+    reason: the general definition of business day in 1026.2(a)(6) (class 3 issue "HPML business day") and consummation in 1026.2(a)(13)
+not_planned: []
+steps:
+  - kind: spec
+    slug: issues
+    title: Record the new open questions and the answers of the audit in the issue file
+    findings: [HPML-F03, HPML-F04, HPML-F05, HPML-F06]
+    change:
+      - >-
+        Add one issue entry for each of HPML-F03 (with the question for counsel about the copy of (c)(2)(viii)(B), and the entry "HPML-APPRAISAL-COPY
+        electronic copy"), HPML-F04 and HPML-F05 (option a, and the PACE exemption before 2026-03-01). Change `specs/regimes/issues/hpml.md` only.
+      - >-
+        Record the class 2 answers of part "Known issues review" for "HPML-SPREAD baseline method", "HPML-ESCROW insured depository exemption",
+        "HPML-ESCROW contents of the account" and "HPML loan origination pointers". Mark that counsel confirms each one.
+      - >-
+        For "HPML loan origination pointers", record AR-05 as a candidate pointer that a person confirms against the sibling repository. Do not add a
+        pointer in this plan. Record that DL-15, DL-16 and DL-17 were not checked.
+      - >-
+        Update "Citations in code-written wording with no authority": its decision produced the parent authorities of HPML-F06. Record the audit
+        answer of the two class 3 entries; the next steps apply them.
+    done_when:
+      - The issue file has an entry for the date of a copy, for reasonable diligence and for the version of the text, and each class 2 entry has the audit answer.
+  - kind: spec
+    slug: open-periods
+    title: A duty whose period has not ended, or whose facts conflict, is not a failure
+    findings: [HPML-F01, HPML-F02, HPML-F11, HPML-F13]
+    change:
+      - Raise `revision` to 3.
+      - >-
+        HPML-APPRAISAL-DISCLOSURE: `not_satisfied` only when the statement is recorded as not given and the period has ended (consummation
+        recorded, or more than 3 business days from the start date to `review_date`). This also applies to a later determination date.
+      - >-
+        HPML-APPRAISAL-COPY: a recorded written appraisal together with `appraisal_performed: false` gives `unable_to_determine`. A copy not yet due
+        (review date inside the 30 days of (c)(6)(ii)(B)) gives `unable_to_determine` with no missing fact.
+      - HPML-SPREAD reading - a supplied limit lower than the pinned baseline of the year cannot be used for a loan above the baseline; the outcome is `unable_to_determine`.
+    done_when:
+      - Each of the four findings has an outcome line that a test can state (the probes of HPML-F01, HPML-F02, P7 and HPML-F13).
+  - kind: spec
+    slug: copy-and-diligence
+    title: The date of a copy is the delivery date, and prior sale facts need written source documents
+    findings: [HPML-F03, HPML-F04]
+    change:
+      - >-
+        HPML-APPRAISAL-COPY: the date of a copy is the delivery date. A mailed copy is delivered three business days after mailing, or at
+        actual receipt if earlier. No waiver exists. Add an authority that quotes comment 35(c)(6)(ii)-1 of the pinned Supplement I.
+      - Name the new fact for the basis of the date of a copy (for example `delivery_basis` with the values `actual_receipt` and `mailed`).
+      - >-
+        HPML-APPRAISAL-SECOND: add the authority 12 CFR 1026.35(c)(4)(vi)(A) with its first sentence as the quote, and the fact "the prior sale
+        date and price come from written source documents". Without it, `does_not_apply` by dates and prices becomes `unable_to_determine`.
+    done_when:
+      - The specification names both new facts and the outcome for each of their values.
+  - kind: spec
+    slug: exemptions-and-days
+    title: An appraisal exemption counts only with its amount or criteria, and business days follow 12 CFR 1026.2(a)(6)
+    findings: [HPML-F15]
+    issues: ["HPML-APPRAISAL exemption amounts and criteria", "HPML business day"]
+    change:
+      - >-
+        `small_credit_amount` counts only when the amount is not more than the threshold of comment 35(c)(2)(ii)-3 for the consummation year. Name
+        a new pack value file of the amounts by year. `refinance` counts only when the three criteria of (c)(2)(vii)(A) to (C) are recorded as met.
+      - >-
+        An unrecorded amount or criterion gives `unable_to_determine`. State comment 35(c)(2)(iii)-1 (a mobile home is not a manufactured home). The
+        qualified mortgage exemption stays a named fact that a reviewer confirms; say so in the issue entry.
+      - >-
+        Business day: the general definition of 1026.2(a)(6), quoted from the pinned 12 CFR 1026.2, counted from the recorded open days of the
+        creditor. When the calendar days alone decide the outcome, the business-day count is not necessary (HPML-F15, probes P4b and P5b).
+      - Close the two class 3 issue entries as applied.
+    done_when:
+      - The specification states the outcome for a named exemption with and without its amount or criteria, and for a period with and without the open days of the creditor.
+  - kind: spec
+    slug: scope-and-authorities
+    title: Each authority cites the paragraph that states the duty, and the scope lines state the limits
+    findings: [HPML-F05, HPML-F06, HPML-F07, HPML-F08]
+    change:
+      - >-
+        Remove the parent authorities (c)(4), (c)(5) and (c)(6). Join the two (c)(5)(i) quotes into one authority and the two (c)(5)(ii) quotes
+        into one authority (HPML-F06).
+      - >-
+        Add the (c)(2) introduction to HPML-APPRAISAL-SECOND, HPML-APPRAISAL-DISCLOSURE and HPML-APPRAISAL-COPY, and (c)(4)(iii) to
+        HPML-APPRAISAL-SECOND (HPML-F07). Extend the quote of (c)(4)(iv) through (C), and name the three parts of the required analysis (HPML-F08).
+      - Add the pinned FHFA release as a reference authority of HPML-SPREAD, with the words that the audit quotes (issue "HPML-SPREAD baseline method").
+      - >-
+        Add the "Out of scope" lines - the evaluator applies the text issued 2026-10-07 to each rate-set date (HPML-F05, option a); paragraph
+        (b)(2)(vi) applies only to an insured depository institution or insured credit union.
+    done_when:
+      - No authority cites a parent paragraph, and each paragraph that a rule uses for an outcome is an authority of that rule.
+  - kind: evaluator
+    slug: business-days
+    title: The evaluator counts the business days from the open days of the creditor
+    findings: [HPML-F15]
+    issues: ["HPML business day"]
+    change:
+      - >-
+        In `_disclosure` and `_copy` of `compliance_mcp/hpml/rules.py`, count the days with `creditor_business_day` and `add_business_days` of
+        `compliance_common/calendar.py`, as `compliance_mcp/trid/rules.py` does. Add `creditor_open_days` to `input.schema.json` with the TRID description.
+      - When the open days are not recorded, use the calendar days where they alone decide (probes P4b and P5b), else give `unable_to_determine`. A supplied count that differs from the computed count gives `unable_to_determine`.
+      - Add a test for probe P4 (30 calendar days, supplied count 3), P4b and P5b, and for a period that crosses a closed day.
+    keep:
+      - The appraisal exemptions and the outcomes of HPML-F01 and HPML-F02. Later steps change them.
+  - kind: evaluator
+    slug: open-periods
+    title: A statement or copy that is not yet due gives unable_to_determine, not a failure
+    findings: [HPML-F01, HPML-F11]
+    change:
+      - "`_disclosure`: a statement recorded as not given is `not_satisfied` only when the period has ended, as the specification states. Add two cases to `HPMLDisclosureTests`, one of them the probe of HPML-F01."
+      - "`_copy`: when the review date is recorded and the 30 days of (c)(6)(ii)(B) have not ended, give `unable_to_determine` with no missing fact (probe P7)."
+      - >-
+        HPML-APPRAISAL-SECOND records `consummation_date` as a missing fact that the catalog does not route to it; let the catalog entries of
+        `consummation_date` and `review_date` resolve to each rule that reports them (probe Q3).
+  - kind: evaluator
+    slug: conflicting-facts
+    title: Conflicting appraisal facts and a limit below the baseline give unable_to_determine
+    findings: [HPML-F02, HPML-F13]
+    change:
+      - "`_copy`: `appraisal_performed: false` together with a written appraisal in `second_appraisal.appraisals` gives `unable_to_determine`. Add the probe of HPML-F02 to `HPMLCopyTests`."
+      - "`_limit`: a supplied limit lower than the pinned baseline of the year gives `unable_to_determine` for a loan above the baseline. Add the probe of HPML-F13 to `HPMLSpreadFactTests`."
+    keep:
+      - "`test_supplied_limit_below_the_baseline_changes_nothing`: a loan at or below the baseline still uses the pinned baseline."
+  - kind: evaluator
+    slug: copy-delivery
+    title: A mailed copy counts from its delivery date
+    findings: [HPML-F03]
+    change:
+      - "`input.schema.json`: describe `appraisal_copy.copies[].date` as the delivery or mailing date, and add the fact for its basis that the specification names."
+      - "`_copy`: a mailed copy is delivered three business days after mailing, before the three business days of (c)(6)(ii)(A) start. An unrecorded basis gives `unable_to_determine`."
+      - Add one test in `HPMLCopyTests` for each basis, one of them the probe of HPML-F03 (mailed 2026-06-26, consummation 2026-07-01).
+  - kind: evaluator
+    slug: prior-sale-source
+    title: Two appraisals are not needed only when written source documents show it
+    findings: [HPML-F04, HPML-F08]
+    change:
+      - "`input.schema.json`: add the fact for the written source documents of the prior sale facts. `_two_needed`: `does_not_apply` by dates and prices only when the fact is true, as the specification states."
+      - Add tests in `HPMLSecondAppraisalTests` for the fact true, false and not recorded, and for two appraisals that meet all conditions with the fact not recorded.
+      - Keep the field `price_analysis_included`, and name the three parts of (c)(4)(iv) in its schema description (HPML-F08).
+  - kind: evaluator
+    slug: appraisal-exemptions
+    title: A small credit amount or refinance exemption counts only with its amount or criteria
+    findings: []
+    issues: ["HPML-APPRAISAL exemption amounts and criteria"]
+    change:
+      - >-
+        Add the pack value file of the small credit amounts by year that the specification names, from the pinned comment 35(c)(2)(ii)-3, with its
+        manifest entry. `_exemption` compares the principal obligation with the amount of the consummation year.
+      - "`input.schema.json`: add the three refinance criteria of (c)(2)(vii)(A) to (C) as facts. An unrecorded amount or criterion gives `unable_to_determine`."
+      - "Add tests for probes P2 (`small_credit_amount` on a 400,000 loan) and P3 (`refinance` with no criteria), and extend `HPMLObligationTests.test_exemption_conditions`."
+  - kind: evaluator
+    slug: test-gaps
+    title: The tests cover each boundary and the pack notes agree with the pack
+    findings: [HPML-F14, HPML-F15]
+    issues: ["HPML-ESCROW contents of the account"]
+    change:
+      - Add the cases of HPML-F14 to `tests/test_hpml_evaluator.py`, and a test that the constants 90, 180, 10 percent, 20 percent, 3 business days and 30 days of `rules.py` match the pinned text.
+      - >-
+        `input.schema.json`: describe `rate_set_date` (comment 35(a)(1)-2), `escrow_established_before_consummation` (the contents of the account
+        from (b)(1) and (b)(2)(ii)) and `units` (not read by the evaluator).
+      - >-
+        Repair `pack/APOR.md` (the sample APOR and the quote of (a)(2)), add `issue_date` 2025-11-25 to the FHFA source of `pack/manifest.yaml`, and
+        make the code read `operator` of `pack/thresholds.yaml` or add a test that it equals `gte`.
+  - kind: messages
+    slug: messages
+    title: The rule messages state the fact of the case
+    findings: [HPML-F06, HPML-F07]
+    change:
+      - >-
+        Each finding message names what the record shows - the date, the count, the appraiser, or the condition that failed. Today 10 of the 17
+        finding paths repeat the rule sentence (part "Narrative facts" of the report).
+      - Messages do not print enum values ("bridge_loan_12_months_or_less"), and "Escrow exempt" says what is recorded, as the appraisal rules do.
+      - Each reason of a missing fact cites the sub-paragraph that it uses, not (c)(4), (c)(5), (c)(6) or (c)(2) alone.
+  - kind: catalog
+    slug: catalog
+    title: The catalog and the scope note use the terms of the text and state the real limits
+    findings: [HPML-F03, HPML-F04, HPML-F05, HPML-F06, HPML-F07, HPML-F08, HPML-F09, HPML-F10, HPML-F11, HPML-F12]
+    change:
+      - Change the `cite` lines to the specification (HPML-F06, HPML-F07), and the requirement sentences of HPML-SPREAD, HPML-APPRAISAL-SECOND and HPML-APPRAISAL (HPML-F09).
+      - >-
+        Use "consummation", "consumer", "higher-priced mortgage loan" and "commitment to a person that does not meet the exemption conditions"
+        (HPML-F10). Give `appraisal_copy.not_consummated_determination_date` its own entry.
+      - >-
+        Field entries: `appraisal_copy.copies.*` and the new delivery basis (HPML-F03), the required analysis (HPML-F08), `consummation_date` and
+        `review_date` for each rule that reports them, with a `why` that agrees with `who` (HPML-F11). The `action` of HPML-APPRAISAL-SECOND names written source documents (HPML-F04).
+      - >-
+        `scope_note` of `compliance_mcp/hpml/regime.yaml` (HPML-F12): the APR, the APOR and each exemption are facts that the review does not
+        verify; it applies the text issued 2026-10-07 to each rate-set date (HPML-F05); no ability to repay, high-cost mortgage status or other disclosures.
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [HPML-F05, HPML-F06]
+    change:
+      - >-
+        The body names the new "Out of scope" lines (the text version, the insured depository exemption), cites the sub-paragraph of each duty
+        and not a parent paragraph, and uses "consummation", "consumer" and "higher-priced mortgage loan".

@@ -1,0 +1,61 @@
+---
+id: m01-messages
+status: pending
+depends_on: [e07-test-gaps]
+touches:
+  - compliance_mcp/hpml/*
+  - tests/test_hpml_evaluator.py
+  - tests/fixtures/regimes/hpml.json
+  - compliance_common/templates/catalog/hpml.yaml
+lane: none
+gate: python3 scripts/check_wording.py hpml --messages && PYTHONPATH=tests python3 scripts/trace_spec.py hpml --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_hpml_evaluator
+requirements: [R3]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# The rule messages state the fact of the case
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit-hpml/goal.md` and `plans/regaudit-hpml/plan.md`.
+- `plans/regaudit/reference/audits/hpml.md`: the findings HPML-F06, HPML-F07. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/formats.md`, part F1: what a rule message says.
+- `compliance_mcp/hpml/rules.py` and `tests/test_hpml_evaluator.py`.
+
+## Change
+
+- Each finding message names what the record shows - the date, the count, the appraiser, or the condition that failed. Today 10 of the 17 finding paths repeat the rule sentence (part "Narrative facts" of the report).
+- Messages do not print enum values ("bridge_loan_12_months_or_less"), and "Escrow exempt" says what is recorded, as the appraisal rules do.
+- Each reason of a missing fact cites the sub-paragraph that it uses, not (c)(4), (c)(5), (c)(6) or (c)(2) alone.
+
+## Rules of this kind of step
+
+- Bring each rule message of this evaluator to part F1: one sentence of at most 25 words that says what the record shows (the value, the date, the party, the fact that is not recorded, or what a reviewer judges). No "must", no "shall", no citation. A rule gives different messages for a finding outcome and for another outcome.
+- The sentence of a requirement stays in the catalog and the specification. Do not put it in a message.
+- Do not change an outcome, a classification or a result. Raise `EVALUATOR_VERSION` and repair the tests of this regime that hold a message, a hash or a decision ID.
+
+## Do not change
+
+- An outcome, the order of the rules, the specification and the catalog.
+- A shared test or a shared loan file.
+- A file outside `touches`. The gate command.
+
+## Done when
+
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

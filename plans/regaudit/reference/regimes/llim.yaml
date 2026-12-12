@@ -1,0 +1,296 @@
+# Input of the plan regaudit-llim. tools/make_regime_plans.py reads it. The audit report is ../audits/llim.md.
+key: llim
+title: Lending and leasing limit of a direct lender association (12 CFR 614.4353)
+verdict: needs-work
+counts: {S1: 7, S2: 3, S3: 5, S4: 3}
+summary: >-
+  The reading of the percentages and of the operators at the boundaries (15, 50, 25 and 110 percent, 90 days, 1 year) is correct against
+  the pinned text of 12 CFR 614.4350 to 614.4360, and the pins are current. Seven wrong answers were found: a file total over the limit
+  gives Compliant, a recorded violation with no plan gives Not Applicable when the transaction makes no loan, a total is reported short
+  against an exclusion that is not known, a failed merger or exclusion permission gives Non-Compliant when the total is within the limit,
+  two unrecorded related amounts give `satisfied`, and the end of the merger extension period is not tested. The gaps are the transition
+  section 614.4361, the guarantee condition of the abundance of caution exception, and the definitions of loan and commitment. The other
+  findings are about wording: missing authorities, defined terms recorded as bare facts, a scope note that does not state the real limits,
+  recorded facts reported as missing, and rule messages that restate the rule.
+owner_questions:
+  - question: Does the review give LLIM-VIOLATION-PLAN for a recorded violation when the present transaction makes no loan (LLIM-F02)?
+    default: >-
+      Yes. 12 CFR 614.4360(c) has the duty for all violations. LLIM-COVERAGE stops the other rules only for a lender that is not a direct
+      lender association and for an excluded borrower. The preamble of the final rule of the subpart supports this reading.
+    basis:
+      - "https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf - final rule 58 FR 40311 (1993-07-28, PDF only), preamble at 40317: the board uses the plan 'to monitor both the level of loans in excess of the lending limit and the length of time such loans remain on its books'."
+    confidence: high
+    effect: >-
+      Counsel confirms that the review of a transaction that makes no loan reports the plan duty for a violation that the file records.
+  - question: Must the period of an extension or renewal after a merger end not later than 1 year after the merger or acquisition (LLIM-F07)?
+    default: >-
+      Yes, as 12 CFR 614.4360(b)(3) reads. LLIM-MERGER-ADVANCE reads a new fact, the end date of the extension or renewal. The preamble
+      of the final rule of the subpart says the same: the new maturity is within the year, and after the year the excess is a violation.
+    basis:
+      - "https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf - final rule 58 FR 40311 (1993-07-28, PDF only), preamble at 40317: the institution can 'renew or extend the maturity of a loan for a period of not more than 1 year from the date of the merger'."
+      - "https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf - the same page, on the end of the 1-year waiver: 'any remaining balances and undisbursed commitments in excess of the applicable lending limit will be considered lending limit violations'."
+    confidence: high
+    effect: >-
+      Counsel confirms which year is "the prior calendar year" and that the cap is for all advances of the period; the issue
+      "Extension after a merger" keeps these two questions.
+  - question: Is the abundance of caution exception only for a guarantee, as 614.4359(a)(1)(ii) says, or for each liability, as Table 1 says (LLIM-F09)?
+    default: >-
+      Only for a guarantee. The rule is `satisfied` only when the case records that the liability is a guarantee, and `unable_to_determine`
+      when the kind of liability is not recorded. The preamble of the final rule of the subpart speaks of guarantees only.
+    basis:
+      - "https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf - final rule 58 FR 40311 (1993-07-28, PDF only), preamble at 40314: 'guarantees are presumed to be taken in support of the credit decision and not out of an abundance of caution'."
+      - "https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf - the same page: with no documentation, 'the portion of the loan that is guaranteed must be combined with the borrower's other debt for lending limit purposes'."
+    confidence: high
+    effect: >-
+      Counsel confirms that Table 1 of 614.4359(c) does not widen the exception to a liability that is not a guarantee.
+  - question: Does the evaluator apply the transition exception of 12 CFR 614.4361(b) to an advance on a commitment made before the effective date of the subpart, and which effective date applies (LLIM-F08)?
+    default: >-
+      Yes, and the date is 2012-07-01, the start of the 15 percent limit; this reverses the owner decision of 2026-12-10 in the issue
+      "Grandfathered loans". A new permission rule LLIM-TRANSITION-COMMITMENT tests a recorded commitment made before that date; when
+      it is `satisfied` and the total is over the limit, LLIM-LIMIT is `review_required`. With no recorded commitment date the outcome
+      stays `not_satisfied`, and an old loan stays in the total of a new loan.
+    basis:
+      - "https://www.govinfo.gov/content/pkg/FR-2010-08-18/html/2010-20367.htm - proposed rule 75 FR 50936, part III.H, on how the FCA reads 614.4361: 'nonconforming loans (including commitments) made or attributed to a borrower prior to the effective date of existing subpart J, or the amendments proposed herein'; the condition is 'provided such loans complied with the regulatory lending limit when made'."
+      - "https://www.govinfo.gov/content/pkg/FR-2011-05-24/html/2011-12771.htm - final rule 76 FR 29992 at 29994 (25 to 15 percent; 614.4361 not amended): 'all existing loans are grandfathered under the transition provisions of this regulation', unless changed terms make a new loan."
+      - "https://www.govinfo.gov/content/pkg/FR-2012-07-03/html/2012-16318.htm - notice 77 FR 39387: 'the regulation amending 12 CFR part 614 published on May 24, 2011 (76 FR 29992) is effective July 1, 2012'."
+      - "https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf - final rule 58 FR 40311 (PDF only), effective January 1, 1994; at 40320: 'loans or commitments which exceed the lending limits because of a regulatory change in the lending limits will be grandfathered until the current contract expires'."
+    confidence: medium
+    effect: >-
+      Counsel confirms the reading of the second sentence of 614.4361(b) (no plan under 614.4360(c) for an advance within a transition
+      commitment) and that compliance with the limit when the commitment was made is a condition.
+sources:
+  - id: ecfr-12-cfr-614-4361
+    citation: 12 CFR 614.4361
+    kind: ecfr_section
+    title: 12
+    part: 614
+    section: "614.4361"
+    reason: >-
+      the transition section that 614.4360(a) names; the authority of the new rule LLIM-TRANSITION-COMMITMENT (paragraph (b)) and of
+      the term that an old loan stays in the total of a new loan (paragraph (a)) (LLIM-F08, LLIM-F14)
+  - id: ecfr-12-cfr-614-4362
+    citation: 12 CFR 614.4362
+    kind: ecfr_section
+    title: 12
+    part: 614
+    section: "614.4362"
+    reason: the board policy on concentration risk, named in the Out of scope section and the issue "Institution limits" (LLIM-F14)
+  - id: ecfr-12-cfr-614-4345
+    citation: 12 CFR 614.4345
+    kind: ecfr_section
+    title: 12
+    part: 614
+    section: "614.4345"
+    reason: the guaranty agreements that 614.4358(b)(2) names; the answer of the issue "Guaranty agreements"
+  - id: fr-77-39387
+    citation: 77 FR 39387 (2012-07-03), notice of the effective date of the final rule 76 FR 29992
+    kind: url
+    url: https://www.govinfo.gov/content/pkg/FR-2012-07-03/html/2012-16318.htm
+    file: fr-2012-16318.htm
+    type: regulatory
+    issue_date: "2012-07-03"
+    must_contain: 29992) is effective July 1, 2012
+    reason: >-
+      the DATES line gives 2012-07-01 as the effective date of the amendment that set the 15 percent limit: the date of
+      LLIM-TRANSITION-COMMITMENT and the start of the pack values (LLIM-F08, LLIM-F16)
+  - id: fr-76-29992
+    citation: 76 FR 29992 (2011-05-24), final rule, lending and leasing limits and risk management
+    kind: url
+    url: https://www.govinfo.gov/content/pkg/FR-2011-05-24/html/2011-12771.htm
+    file: fr-2011-12771.htm
+    type: regulatory
+    issue_date: "2011-05-24"
+    must_contain: all existing loans are grandfathered under
+    reason: >-
+      the preamble at 29994 says that existing loans are grandfathered under the transition provisions unless changed terms make a
+      new loan; the amendment of 614.4353 from 25 to 15 percent is at 29997 (LLIM-F08)
+  - id: fr-75-50936
+    citation: 75 FR 50936 (2010-08-18), proposed rule, lending and leasing limits and risk management
+    kind: url
+    url: https://www.govinfo.gov/content/pkg/FR-2010-08-18/html/2010-20367.htm
+    file: fr-2010-20367.htm
+    type: regulatory
+    issue_date: "2010-08-18"
+    must_contain: provided such loans complied with the regulatory lending limit
+    reason: >-
+      part III.H of the preamble says how the FCA reads 614.4361: it covers loans and commitments made before the effective date of
+      the subpart or of the amendments, during the existing contract terms, if they complied with the limit when made (LLIM-F08)
+not_planned: []
+steps:
+  - kind: spec
+    slug: issues
+    title: Record the decisions of the plan, the open questions and the answers of the audit in the issue file
+    findings: [LLIM-F02, LLIM-F07, LLIM-F08, LLIM-F09, LLIM-F10, LLIM-F11, LLIM-F14]
+    change:
+      - Add one issue entry for LLIM-F02, LLIM-F10 and LLIM-F11 (the per-loan reading of 614.4359(b) is the reading of the specification). Add the answer of LLIM-F07 to "Extension after a merger" and the notes on LLIM-F09 and LLIM-F13 to "Attribution table and text differ".
+      - "For each of the four questions of the plan, the issue entry gives the question, the decision, the basis with its URLs as the plan gives them, and the words: decided by the plan author for the owner on 2026-12-11; counsel must confirm."
+      - "In \"Grandfathered loans\", write that the decision of 2026-12-11 reverses the owner decision of 2026-12-10. Add the pinned text of 614.4361, the dates 1994-01-01 (original subpart) and 2012-07-01 (15 percent limit), and the question for counsel on the second sentence of 614.4361(b)."
+      - "The final rule 58 FR 40311 (1993-07-28, `https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf`) is a PDF and is not pinned. Name it in the four entries and do not quote it. Its preamble at 40320 says that the plan of 614.4360(c) does not apply to a grandfathered loan."
+      - Name 614.4362 in the issue "Institution limits" (LLIM-F14); that owner decision stays. Record the class 2 answers of part "Known issues review" of the report. Close the entries that the report closes. Mark that counsel confirms each answer.
+    done_when:
+      - The issue file has an entry or a note for each finding of this step, for each of the four questions of the plan and for each class 2 issue of the report.
+  - kind: spec
+    slug: file-total
+    title: The specification gives the method of the total and uses a file total that conflicts
+    findings: [LLIM-F01, LLIM-F03]
+    issues: ["LLIM-TOTAL-INCLUSIONS", "Purchase with no purchased interest"]
+    change:
+      - Raise `revision` to 3.
+      - In LLIM-LIMIT and the term "The total is the sum", a file total more than the gross recorded total gives `unable_to_determine` that names `total_in_file`, unless the recorded amounts alone are over the limit. LLIM-TOTAL-INCLUSIONS gets the same case.
+      - Write the method of the total (the fact `in_total` and the comparison of sums). In LLIM-TOTAL-INCLUSIONS, LLIM-PURCHASED-INTERESTS and LLIM-RELATED-DESIGNATION, a shortfall that depends on an exclusion that is `unable_to_determine` is `unable_to_determine`, not `not_satisfied`.
+      - For a transaction of the kind `purchase`, the new amount holds the purchased amount, so an empty recorded list of purchased interests gives `does_not_apply`.
+      - Write the answer of the issue "Charged-off amount with no recorded collectibility" in LLIM-TOTAL-INCLUSIONS. With no recorded uncollectible amount, the full charged-off amount stays in the total.
+    done_when:
+      - Each of the probes P1, P3 and P3b of the report has one outcome that the specification states, and it is not `satisfied` or `not_satisfied` against an unknown fact.
+  - kind: spec
+    slug: coverage-and-plan
+    title: A recorded violation needs its plan for each transaction, and a plan dated before the identification is not known
+    findings: [LLIM-F02, LLIM-F18]
+    issues: ["LLIM-COVERAGE"]
+    change:
+      - LLIM-COVERAGE stops the other rules only for a lender that is not a direct lender association and for an excluded borrower. For a transaction that makes no loan, the evaluator gives LLIM-VIOLATION-PLAN when the case records `violation_identified` or `violation_identified_date`.
+      - Limit the Out of scope words "the treatment of a violating loan" to 12 CFR 615.5090, so that the Scope and the Out of scope section agree.
+      - Add "or of borrower" to the `unable_to_determine` line of LLIM-COVERAGE.
+      - In LLIM-VIOLATION-PLAN, a plan date before the identification date is `unable_to_determine` (the dates conflict).
+    done_when:
+      - Probe P4 of the report gives LLIM-VIOLATION-PLAN `not_satisfied` by the specification, and probe P12 gives `unable_to_determine`.
+  - kind: spec
+    slug: permission-rules
+    title: A failed permission is not a violation by itself, and the merger and abundance of caution permissions have their full conditions
+    findings: [LLIM-F04, LLIM-F07, LLIM-F09]
+    issues: ["Failed exception or exclusion claim", "More than one exclusion claim on one loan"]
+    change:
+      - The permission rules are the six exclusion rules, LLIM-ABUNDANCE-OF-CAUTION and LLIM-MERGER-ADVANCE. When a failed permission rule is the only finding, the compliance result is Potential Issue. LLIM-TOTAL-INCLUSIONS and LLIM-LIMIT carry a violation.
+      - When the case records a merger excess and the total without the permission is not over the limit, LLIM-MERGER-ADVANCE is `unable_to_determine` (the facts conflict), not `not_satisfied`.
+      - Add the fact "end date of the extension or renewal" to LLIM-MERGER-ADVANCE. A date later than 1 year after the merger or acquisition is `not_satisfied`; an unrecorded date is `unable_to_determine`.
+      - LLIM-ABUNDANCE-OF-CAUTION is `satisfied` only when the case records that the liability is a guarantee, `not_satisfied` for another kind, `unable_to_determine` when not recorded. Quote the first sentence of 614.4359(a)(1)(ii).
+      - Two exclusion claims on one loan count as separate portions only when the case records it. Otherwise, when the sum of the claims changes the outcome of LLIM-LIMIT, LLIM-LIMIT is `unable_to_determine`.
+    done_when:
+      - The probes P7, P8, P21 and P50 of the report do not give Non-Compliant by the specification, and probe P5 does not give `satisfied`.
+  - kind: spec
+    slug: transition
+    title: An advance on a commitment made before 1 July 2012 has the transition rule of 614.4361(b)
+    findings: [LLIM-F08]
+    change:
+      - "Add the permission rule LLIM-TRANSITION-COMMITMENT (basis `regulatory`, mark V). Quote 614.4361(b), the DATES sentence of the source `fr-77-39387` (effective July 1, 2012) and the sentence of part III.H of `fr-75-50936` that ends \"complied with the regulatory lending limit when made\"."
+      - "`does_not_apply`: no advance of new funds, no recorded commitment date (no claim), a commitment date of 2012-07-01 or later, or a total within the limit. The date is a pack value. It also serves a lease: the lease date of 614.4360(d) is earlier."
+      - "`satisfied` needs each fact: a commitment date before 2012-07-01, a funded amount (with this advance) not more than the legal commitment amount, the commitment within the limit when made, and contract terms with no change, renewal, expiry or new obligor since 2012-07-01."
+      - "A false fact is `not_satisfied`; an unrecorded fact, or a commitment date after the loan date, is `unable_to_determine`, and LLIM-LIMIT is then `unable_to_determine`. When the rule is `satisfied`, LLIM-LIMIT is `review_required`. With no recorded commitment date, a total over the limit stays `not_satisfied`."
+      - "LLIM-VIOLATION-PLAN is `does_not_apply` when LLIM-TRANSITION-COMMITMENT is `satisfied` and the case records no violation. Replace the Scope term \"No loan is excepted as grandfathered\": an old loan stays in the total of a new loan. Quote \"A new loan must conform\" of 614.4361(a) in LLIM-LIMIT."
+    done_when:
+      - LLIM-TRANSITION-COMMITMENT has each of its four outcomes, and no outcome of LLIM-LIMIT is `satisfied` for a total over the limit.
+      - Each quote is in a pinned file, and `check_regime_spec.py llim` passes.
+    keep:
+      - "The outcome of an advance on a commitment that the case does not record as made before 2012-07-01. The issue \"Advance on an earlier commitment\" keeps its answer."
+  - kind: spec
+    slug: authorities-terms
+    title: The requirements cite the sentences they rest on, and the defined terms and the real limits of the review are stated
+    findings: [LLIM-F10, LLIM-F11, LLIM-F12, LLIM-F13, LLIM-F14]
+    change:
+      - Put the definitions of 614.4350(b) (commitment) and 614.4350(c) (loan) in the Scope terms, and add the sentence of 614.4350(c) as an authority of LLIM-TOTAL-INCLUSIONS (LLIM-F10).
+      - Add 614.4358(a)(3) and the lead-in of 614.4359(a) as authorities of LLIM-RELATED-DESIGNATION (LLIM-F11). Add the first sentence of 614.4350(c) as an authority of LLIM-COVERAGE (LLIM-F12).
+      - Add the sentence of 614.4359(a)(2)(i) on gross receipts to LLIM-ATTRIBUTION-INTERDEPENDENCE (LLIM-F13).
+      - In the Out of scope section, name 614.4362 in the line on a stricter limit. Add a line that the review does not decide if an old loan alone is a violation under 614.4361(a) (LLIM-F14).
+      - Add the Out of scope lines that the class 2 answers ask for, 12 CFR 615.5090 and 614.4360(e), and close those issue entries.
+    done_when:
+      - Each quote is in a pinned file, and `check_regime_spec.py llim` passes.
+  - kind: evaluator
+    slug: file-total
+    title: The evaluator uses the file total and gives no shortfall against an unknown exclusion
+    findings: [LLIM-F01, LLIM-F03]
+    issues: ["LLIM-TOTAL-INCLUSIONS", "Purchase with no purchased interest"]
+    change:
+      - Change `_limit`, `_held`, `_count` and `Level` in `compliance_mcp/llim/rules.py` to the method of the specification.
+      - Change the base case of `tests/test_llim_evaluator.py` to `total_in_file=600`, and add tests for the probes P1, P3, P3b and P35.
+      - After the export, set the `cite` of each rule whose authorities changed in `compliance_common/templates/catalog/llim.yaml`, so that the catalog test passes.
+    done_when:
+      - Probe P1 gives LLIM-LIMIT `unable_to_determine` with `total_in_file` named, and probe P3 does not give Non-Compliant.
+  - kind: evaluator
+    slug: related-amounts
+    title: An unrecorded list of related loans or liability amount blocks the limit and the designation
+    findings: [LLIM-F05, LLIM-F06]
+    change:
+      - In `rules.py`, add `loans` to `raising` for each related borrower with no recorded list (LLIM-F05), and give `liability_amount` and each other fact of `why` in `_attributed` to `attributed.gaps` (LLIM-F06).
+      - Add the tests `test_unrecorded_related_loans_block_the_limit` and `test_unrecorded_liability_amount_blocks_the_designation`.
+    done_when:
+      - Probe P2 gives LLIM-LIMIT `unable_to_determine` and `all_amounts_recorded` false; probe P31 gives LLIM-RELATED-DESIGNATION `unable_to_determine`.
+  - kind: evaluator
+    slug: coverage-and-plan
+    title: The coverage gate keeps the violation plan, and the plan dates are checked
+    findings: [LLIM-F02, LLIM-F18]
+    issues: ["LLIM-COVERAGE"]
+    change:
+      - Change `evaluate_llim` and `_coverage` in `rules.py` so that a transaction that makes no loan still gives LLIM-VIOLATION-PLAN when a violation is recorded.
+      - A plan date before the identification date gives `unable_to_determine`.
+      - Add tests for the probes P4 and P12, and change `tests/fixtures/regimes/llim.json` only if a case of it changes.
+  - kind: evaluator
+    slug: permission-rules
+    title: A failed permission rule alone gives Potential Issue, and overlapping exclusion claims are not counted against the file
+    findings: [LLIM-F04]
+    issues: ["Failed exception or exclusion claim", "More than one exclusion claim on one loan"]
+    change:
+      - Change the mapping from outcomes to the compliance result in `rules.py` (near the line that the finding names), and the `does_not_apply` case of LLIM-MERGER-ADVANCE.
+      - Add the fact for a separate portion to the exclusion claims in `compliance_mcp/llim/pack/input.schema.json`, and use it in `_count`.
+      - Change the tests of `MergerAdvanceTests` that the finding names, and add tests for the probes P7, P8, P21 and P50.
+  - kind: evaluator
+    slug: new-facts
+    title: The schema holds the merger end date and the kind of liability, and each defined term has its definition
+    findings: [LLIM-F07, LLIM-F09, LLIM-F10, LLIM-F13]
+    change:
+      - Add to `input.schema.json` the end date of the extension or renewal (LLIM-F07) and the kind of liability of the borrower (LLIM-F09). Use them in `_merger`, `_abundance` and `_liability`, and add the tests.
+      - Give the schema fields of LLIM-F13 a `description` with the defining words of the regulation, and the field `borrower_loans` the items of the definition of loan (LLIM-F10).
+      - Put the words of the pinned 614.4345 in the description of `agreement_under_614_4345` (class 2 answer "Guaranty agreements").
+    keep:
+      - "`sample_loan.json`. If a new fact is required, the parent plan repairs the shared loan files."
+  - kind: evaluator
+    slug: transition
+    title: The evaluator gives LLIM-TRANSITION-COMMITMENT, and a permitted advance on an old commitment is not Non-Compliant
+    findings: [LLIM-F08]
+    change:
+      - "Add to `input.schema.json` the optional facts `commitment_date`, `commitment_amount`, `commitment_funded_amount` (with this advance), `commitment_within_limit_when_made` and `commitment_terms_unchanged`. Give each a `description` with the words of the specification."
+      - "Add `transition_effective_date: '2012-07-01'` to the record of `compliance_mcp/llim/pack/thresholds.yaml`. The rule reads the date from the pack. Add a function `_transition` to `rules.py` and give its result to `_limit` and `_violation_plan`, as the specification says."
+      - LLIM-TRANSITION-COMMITMENT is a permission rule. When it is the only `not_satisfied` rule, the compliance result is Potential Issue.
+      - "Add tests: each fact met gives `satisfied` and LLIM-LIMIT `review_required`; no `commitment_date` gives `does_not_apply` and LLIM-LIMIT `not_satisfied`; one fact not recorded gives `unable_to_determine` for both rules; a funded amount over the commitment gives `not_satisfied`; the date 2012-07-01 gives `does_not_apply`."
+    done_when:
+      - A total over the limit never gives LLIM-LIMIT `satisfied`, with or without the new facts.
+    keep:
+      - "`sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json`. Their LLIM cases are of the kind `commitment`, so the new rule is `does_not_apply` and no new fact is required."
+  - kind: evaluator
+    slug: missing-reasons
+    title: A recorded fact is never reported as missing, and the pack values have the right label and start date
+    findings: [LLIM-F15, LLIM-F16]
+    change:
+      - Give each entry of `missing_facts` that LLIM-F15 names a `reason` that states the condition (a conflict, a wrong value, a duty not yet due, no pack values for the date). Add one test for each reason. No outcome changes.
+      - "In `compliance_mcp/llim/pack/thresholds.yaml`, set the source type to `reference_data` (suite convention S-4; the file holds only numbers that the regulation prints). Set `effective_start` to '2012-07-01', the effective date of the 15 percent limit in the pinned source `fr-77-39387`; the other values are older. Write this answer in the issue \"Date of the pack values\"."
+      - A test for "no pack values for the date" uses a date of the loan before 2012-07-01.
+  - kind: evaluator
+    slug: boundary-tests
+    title: Each boundary and rule of the specification that the report lists has a test
+    findings: [LLIM-F17]
+    change:
+      - Add to `tests/test_llim_evaluator.py` a test for each item of LLIM-F17 that an earlier step did not cover, with the probes P40, P40b, P51, P52 and P53.
+  - kind: messages
+    slug: messages
+    title: The rule messages state the figures of the case
+    findings: [LLIM-F04, LLIM-F08, LLIM-F16]
+    change:
+      - Each message names what the record shows. Today each of the 18 rules has one fixed sentence (part "Narrative facts" of the report). Give the total, the limit, the base, the dates and the advances from the record.
+      - A failed permission rule says which condition failed. It does not state the permission.
+      - Take the numbers 15 percent and 90 days from the pack values, not from fixed text (LLIM-F16).
+      - The message of LLIM-TRANSITION-COMMITMENT names the commitment date, the commitment amount and the funded amount. The message of LLIM-LIMIT for `review_required` names the permission rule that applies (LLIM-F08).
+  - kind: catalog
+    slug: catalog
+    title: The catalog entries carry the definitions and the scope note states the real limits
+    findings: [LLIM-F08, LLIM-F10, LLIM-F11, LLIM-F12, LLIM-F13, LLIM-F14]
+    change:
+      - Put the test of each defined term in the `why` of its field (LLIM-F13), and the items of the definitions of loan and commitment in the `why` of `borrower_loans` and `undisbursed_commitment` (LLIM-F10).
+      - Add field entries for the new facts of the evaluator steps, and the rule entry of LLIM-TRANSITION-COMMITMENT with its five fields (LLIM-F08), if an earlier step did not add them.
+      - "Add to the `scope_note` of `compliance_mcp/llim/regime.yaml`: the review applies the transition rule only to a recorded commitment made before the 15 percent limit started, keeps each old loan in the total, and does not test a limit of the institution's own policy (LLIM-F08, LLIM-F14)."
+  - kind: prompt
+    slug: prompt
+    title: Build the prompt of the agent again from the specification
+    findings: [LLIM-F02, LLIM-F08, LLIM-F09, LLIM-F14]
+    change:
+      - The sentence on LLIM-COVERAGE says that a recorded violation still needs its plan (LLIM-F02). The abundance of caution sentence concerns a guarantee of the borrower (LLIM-F09).
+      - Add LLIM-TRANSITION-COMMITMENT. An advance on a recorded commitment made before the 15 percent limit started can be permitted; a reviewer confirms it. An old loan stays in the total of a new loan (LLIM-F08).
+      - The last bullet of the Purpose adds that the agent does not decide if an old loan alone is a violation, and does not test a limit of the institution's own policy (LLIM-F14).

@@ -1,0 +1,81 @@
+---
+gist: "Read me when: you run or review the plan that brings the regime `mla` in line with its regulation audit of 2026-12-11."
+---
+
+# Plan: regulation audit of the regime `mla`
+
+Military Lending Act (32 CFR 232, 10 U.S.C. 987). This plan is one of the series that plan [regaudit](../regaudit/plan.md) drives. Do not start it by hand before the opening steps of `regaudit` are done: its gates need `scripts/check_wording.py` and the tight forms in the shared code. `plans/regaudit/tools/series.py` starts it, on a branch that comes from the plan branch of `regaudit`, and merges the result back.
+
+The requirements and the protected checks are in [spec.md](./spec.md). The audit report is [reference/audits/mla.md](../regaudit/reference/audits/mla.md) of plan `regaudit`.
+
+`plans/regaudit/tools/make_regime_plans.py` wrote this folder from `plans/regaudit/reference/regimes/mla.yaml`. Before the plan starts, change that file and run the generator. After the plan started, change the step files.
+
+## Approach
+
+The steps follow the order "the specification leads": first the specification and the issue file, then the evaluator and its tests, then the wording (rule messages, then the catalog), then the prompt, then one step that runs each check of the regime. Each step is small enough for one worker session. The steps make one chain, so one worker runs at a time.
+
+Verdict of the audit: needs-work. Findings: S1 5, S2 2, S3 8, S4 6.
+
+## Steps
+
+| Step | Goal | Findings | Executor |
+| --- | --- | --- | --- |
+| `s01-issues` | Record the decided questions and the audit answers in the issue file | MLA-F02, MLA-F03, MLA-F04, MLA-F06, MLA-F11, MLA-F12, MLA-F14, MLA-F16, issue "Interpretations of the Department of Defense", issue "MLA-COVERAGE-EXCEPTION: purchase credit with other money", issue "MLA-PROHIBIT-ACCOUNT-ACCESS: exceptions that the statute does not have", issue "Regulation Z disclosures under 232.6(a)(2)", issue "New disclosures on a refinance or renewal" | Sonnet |
+| `s02-results` | The specification states the result mapping, the rate limit by type of credit and the lookback readings | MLA-F03, MLA-F04, MLA-F05, MLA-F16 | Sonnet |
+| `s03-interpretations` | The coverage exception, the safe harbor time and the vehicle follow the interpretive rules | MLA-F06, MLA-F21, issue "Interpretations of the Department of Defense", issue "MLA-COVERAGE-EXCEPTION: purchase credit with other money" | Sonnet |
+| `s04-access-and-terms` | The account access rule and the four term rules follow the interpretive rules | MLA-F02, MLA-F18, issue "MLA-PROHIBIT-ACCOUNT-ACCESS: exceptions that the statute does not have" | Sonnet |
+| `s05-scope-and-terms` | One term for each defined thing, and the scope lines that the text needs | MLA-F12, MLA-F13, MLA-F21 | Sonnet |
+| `s06-disclosures` | The time of the oral information, the toll-free number, the Regulation Z disclosures and a refinance | MLA-F07, MLA-F14, MLA-F21, issue "Regulation Z disclosures under 232.6(a)(2)", issue "New disclosures on a refinance or renewal" | Sonnet |
+| `s07-edge-cases` | The specification states each edge case where the code and the text differ | MLA-F17, MLA-F18, MLA-F19 | Sonnet |
+| `s08-citations` | Each authority cites the paragraph of its quote, once | MLA-F09, MLA-F11 | Sonnet |
+| `e01-inconclusive-check` | An inconclusive status check is not a determination that the borrower is not covered | MLA-F01, MLA-F20 | Sonnet |
+| `e02-result-mapping` | The compliance result and the status follow the section "Results" | MLA-F03, MLA-F04, MLA-F20 | Sonnet |
+| `e03-cost-rules` | MLA-RATE-CAP uses the type of credit, and the charge rules find a list with no finance charge | MLA-F05, MLA-F19, MLA-F20 | Sonnet |
+| `e04-safe-harbor-time` | A status check up to the obligation date is in time | MLA-F06, MLA-F20 | Sonnet |
+| `e05-status-cases` | The status rules follow the specification for a firm offer, a dependent and the lookback readings | MLA-F16, MLA-F18, MLA-F20 | Sonnet |
+| `e06-coverage-exception` | Purchase credit that finances another amount is consumer credit | MLA-F10, MLA-F21, issue "MLA-COVERAGE-EXCEPTION: purchase credit with other money" | Sonnet |
+| `e07-account-access` | The account access rule fails only the uses that the Department reads as prohibited | MLA-F02, MLA-F18, MLA-F20, issue "MLA-PROHIBIT-ACCOUNT-ACCESS: exceptions that the statute does not have" | Sonnet |
+| `e08-disclosure-time` | The evaluator tests the time of the oral information and reads a later time that Regulation Z permits | MLA-F07, MLA-F13, MLA-F21 | Sonnet |
+| `e09-disclosures` | The evaluator tests the Regulation Z disclosures, the refinance fact and the toll-free rule | MLA-F07, MLA-F14, issue "Regulation Z disclosures under 232.6(a)(2)", issue "New disclosures on a refinance or renewal" | Sonnet |
+| `e10-term-rules` | The allotment rule and the savings clause follow the specification | MLA-F18 | Sonnet |
+| `e11-missing-facts` | The record names the right missing fact, and the pack values cover the whole compliance period | MLA-F10, MLA-F17 | Sonnet |
+| `m01-messages` | The rule messages state the fact of the case | MLA-F08, MLA-F09, MLA-F13, MLA-F17 | Sonnet |
+| `c01-catalog` | The catalog entries feed the examiner line and the loan-officer sheet | MLA-F09, MLA-F10, MLA-F11, MLA-F13, MLA-F15 | Sonnet |
+| `a01-prompt` | Build the prompt of the agent again from the specification | MLA-F12, MLA-F13, MLA-F15 | Sonnet |
+| `v01-verify` | Run each check of the regime | - | script |
+
+## New regulation text
+
+The audit found that the rule pack lacks the text below. The operator pins it in step `a11-pin-sources` of plan `regaudit`, before the series starts.
+
+- 32 CFR 232.12: effective dates, for the start date of the pack values (MLA-F17)
+- 32 CFR 232.13: compliance dates, for the start date of the pack values (MLA-F17)
+- 81 FR 58840: interpretive rule of the Department of 2016, answers 10, 13, 14, 15, 16 and 19 (MLA-F02, MLA-F07, MLA-F14, MLA-F16, MLA-F18, MLA-F21)
+- 82 FR 58739: interpretive rule of 2017, answers 17 and 18 as amended and answer 20 (MLA-F02, MLA-F06); its answer 2 is withdrawn
+- 85 FR 11842: interpretive rule of 2020, answer 2 as restored (issue "MLA-COVERAGE-EXCEPTION: purchase credit with other money")
+
+## Decisions
+
+Each question of the audit has an answer, and the plan builds it. The owner accepted the defaults of the plan author on 2026-12-11. The owner gave the questions that were left open to the plan author, who decided them from the regulation text and from trusted sources (`plans/regaudit/reference/owner-decisions.md`). An answer of that kind has a basis and a confidence. No lawyer reviewed an answer: the issue file records each one for counsel to confirm.
+
+1. **When the coverage is not determined and a cost, information or term rule is `not_satisfied`, is the compliance result Non-Compliant, as the shared convention of the suite gives it (MLA-F03)?** Answer: No, for this regime. 32 CFR 232.2(a)(1) applies the part only to a covered borrower, so the result is `Potential Issue` and the status stays `Unable To Determine`. A `not_satisfied` status rule stays Non-Compliant. The issue file records the question for the suite. The owner accepted this default (2026-12-11). Note: With the answer "yes", the step spec `results` records Non-Compliant as a more restrictive reading, and the step evaluator `result-mapping` does MLA-F04 only.
+2. **Does 32 CFR 232.2(a)(1) remove the lookback ban of 232.5(b)(2)(i)(B) for a consumer who is not covered (MLA-F04, MLA-F16 item 3, issue "MLA-STATUS-NO-LOOKBACK: a failure on a loan that the regime does not cover")?** Answer: No. The owner direction of 2026-12-10 stays: the ban binds for each consumer, and an open lookback rule for a borrower who is not covered gives `Potential Issue` and the status `Unable To Determine`. The rule does not run for a credit that MLA-COVERAGE-PURPOSE or MLA-COVERAGE-EXCEPTION removes, because only a consumer credit transaction can have a covered borrower. Decided by the plan author for the owner (2026-12-11). Basis: (1) https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.5 - 232.5(b)(2)(i)(B) names a consumer, not a covered borrower: "At any time after a consumer has entered into a transaction or established an account involving an extension of credit" (2) https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, answer 10, reads the ban as a ban on the query: it "prohibits a creditor from accessing the DMDC database after the time a consumer entered into a transaction" (3) https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.3 - 232.3(g)(1) ties the status to consumer credit: "a consumer who, at the time the consumer becomes obligated on a consumer credit transaction" Confidence: medium. Note: Counsel must confirm that 232.2(a)(1) does not remove the ban for a consumer who is not covered, and that the ban does not reach a credit that is not consumer credit.
+3. **Does the regime pin and apply the interpretive rules of the Department of Defense (81 FR 58840, 82 FR 58739, 85 FR 11842) (MLA-F02, MLA-F06, issue "MLA-COVERAGE-EXCEPTION: purchase credit with other money")?** Answer: Yes. The plan pins the three rules and applies answers 2 (as 85 FR 11842 restores it), 10, 13, 14, 15, 16, 19 and 20, and answers 17 and 18 as 82 FR 58739 amends them. Purchase credit that finances another amount is consumer credit; a security interest in an account and a payment that the borrower authorizes are not prohibited; a status check up to the obligation date is in time. Decided by the plan author for the owner (2026-12-11). Basis: (1) https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840 states official interpretations. Answer 16: "In no case does paragraph (e) prevent covered borrowers from tendering a check or authorizing access" (2) https://www.govinfo.gov/content/pkg/FR-2017-12-14/html/2017-26974.htm - 82 FR 58739, answer 17: 232.8(e) "does not prohibit covered borrowers from granting a security interest"; answer 20: a check is in time "during the course of the creditor's processing of that application" (3) https://www.govinfo.gov/content/pkg/FR-2020-02-28/html/2020-04041.htm - 85 FR 11842 withdraws the 2017 answer 2 and restores the 2016 answer: "a loan must finance only the acquisition of personal property" Confidence: high. Note: Counsel must confirm the weight of an interpretive rule against the words of 232.8(e)(3), and the reading for a motor vehicle with other money, on which the Department takes no position after the withdrawal (confidence medium for that part).
+4. **Does MLA-CHARGES-AGREED test each charge, as 10 U.S.C. 987(a) and (i)(3) read "interest", or only the charges of the MAPR, as 32 CFR 232.4(a) reads (MLA-F11)?** Answer: Each charge. 32 CFR 232.4(a) follows 10 U.S.C. 987(a), and 987(i)(3) gives "interest" the meaning of each cost of the credit. The step spec `citations` adds 987(a) and 987(i)(3) as authorities, and the outcomes stay. Decided by the plan author for the owner (2026-12-11). Basis: (1) https://www.govinfo.gov/content/pkg/USCODE-2024-title10/html/USCODE-2024-title10-subtitleA-partII-chap49-sec987.htm - 987(i)(3): interest "includes all cost elements associated with the extension of credit, including fees, service charges, renewal charges" (2) https://www.govinfo.gov/content/pkg/FR-2015-07-22/html/2015-17480.htm - preamble of the 2015 final rule, 80 FR 43560, 43580: "the Department adopts Sec. 232.4(a), which tracks the restrictions under 10 U.S.C. 987(a)" Confidence: medium. Note: Counsel must confirm that the statute decides for a charge that is not in the MAPR, for example a late fee.
+5. **Is "the use of the largest part of the proceeds" the test of the primary purpose of a loan with a farm part and a household part (MLA-F12)?** Answer: No. Regulation Z decides the primary purpose, as 32 CFR 232.3(s) says. The step spec `scope-and-terms` moves the proceeds test of the owner direction of 2026-12-10 into a note: it is an institution aid, and it does not override the factors of comment 3(a)-3 of Regulation Z. No outcome changes. Decided by the plan author for the owner (2026-12-11). Basis: (1) https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.3 - 232.3(s): "Words that are not defined in this part have the same meanings given to them in Regulation Z" (2) https://www.consumerfinance.gov/rules-policy/regulations/1026/interp-3/ - comment 3(a)-1: "A creditor must determine in each case if the transaction is primarily for an exempt purpose." Comment 3(a)-3 lists five factors and no proceeds test. (3) https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, footnote 4: "this part should wherever possible be interpreted consistently with Regulation Z as it evolves" Confidence: high. Note: This narrows the owner direction of 2026-12-10. Counsel must confirm the institution aid for a loan with a farm part and a household part.
+6. **Does "if applicable" in 32 CFR 232.6(d)(2)(iii) mean "if the creditor relies on the toll-free number", so that the rule does not apply when the oral information was given in person (MLA-F14)?** Answer: Yes. The words mean: if the creditor elects the toll-free number as its means to give the oral information. When the case records that the creditor gave the information in person, MLA-DISCLOSURE-TOLL-FREE-NUMBER is `does_not_apply`. When that fact is not recorded and the number is on neither document, the outcome is `unable_to_determine`. Decided by the plan author for the owner (2026-12-11). Basis: (1) https://www.govinfo.gov/content/pkg/FR-2015-07-22/html/2015-17480.htm - preamble of the 2015 final rule, 80 FR 43560, 43588: "if a creditor elects to provide the toll-free number, then the creditor must include that number" (2) https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, answer 13: "If the creditor decides to provide the borrower with a toll-free telephone number", the number must be on the form or the disclosure (3) https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.6 - 232.6(d)(2)(ii) gives two means joined by "or": the information in person, or a toll-free telephone number Confidence: medium. Note: Counsel must confirm the case in which the creditor gave the information in person and also gave a number that is on neither document.
+7. **Does the regime add a requirement for the Regulation Z disclosures of 32 CFR 232.6(a)(2), because no other regime tests them for a loan that this regime covers (issue "Regulation Z disclosures under 232.6(a)(2)")?** Answer: Yes. A new requirement reads two recorded facts: the Regulation Z disclosures were given, and they were given before or at the obligation. It does not test their content. The owner accepted this default (2026-12-11). Note: With the answer "no", the steps spec `disclosures` and evaluator `disclosures` add no rule, and correct only the out-of-scope line and the issue entry with the true reason of the gap.
+
+## Findings with no step
+
+- MLA-F02: The steps do the finding. One line of the shared file `tests/fixtures/loan_every_regime_fails.json` stays for the parent plan: change `account_access.type: check_or_other` to `remotely_created_check_or_payment_order` after the step evaluator `account-access`.
+
+## Parallelism
+
+None in this plan. The regime plans of the series can run at the same time, because each one changes only the files of its regime.
+
+## Risks
+
+- A fix changes a result of a shared loan file, and a shared test fails. The steps of this plan do not run the shared tests. The closing step `z01-join` of plan `regaudit` repairs them with the full suite.
+- A finding rests on text that the rule pack does not pin, and the fetch fails. The specification step then keeps the more restrictive reading and records the open question.
+- An audit finding is wrong. The worker reads the pinned text first. Where the text does not support the finding, the worker makes no change and records the difference.

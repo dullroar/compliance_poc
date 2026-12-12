@@ -1,0 +1,59 @@
+---
+id: a05-officer-sheet
+status: pending
+depends_on: [a04-examiner-lines]
+touches:
+  - compliance_common/*
+  - agents/*
+  - orchestrator/*
+  - tests/*
+  - benchmarks/*
+lane: none
+gate: python3 plans/regaudit/tools/measure.py check --stage opening --part sheet && python3 plans/regaudit/tools/plan_tool.py suite
+requirements: [R1]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# The loan-officer sheet says what to get, from where, and why
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit/goal.md`, `plan.md` and `spec.md`.
+- `plans/regaudit/reference/formats.md`, part F4.
+- `compliance_common/templates/loan_officer.py`, `compliance_common/templates/report.py`, `tests/test_loan_officer_sheet.py`.
+
+## Change
+
+- `loan_officer.py`: build the three parts of F4 for one regime: "Get", "Do" and "With others". A part with no line is not printed, and a regime with no line prints no sheet.
+- A "Get" line is `- <label> (from <source>): <why> [<RULE-ID>]`. When a catalog entry has no `source` yet (marker 1), print the line without the words in parentheses.
+- "With others" has one line for each other `who`, with the rule IDs only. The sheet does not print `refer` text. A catalog can still hold the key.
+- Keep the routing rule exactly: a finding about what the institution did never becomes a request to the customer. Keep the decline sentence for a fact that the applicant may decline.
+- `report.py`: `regime_view` gives the printed sheet lines in `sheet`, and `build_report` prints them.
+- Repair the tests that hold the old sheet text. `tests/test_loan_officer_sheet.py` keeps each routing test.
+
+## Do not change
+
+- A catalog file and a rule message.
+- The examiner lines of step `a04-examiner-lines`.
+- A file outside `touches`. The gate command. A file in `plans/regaudit/acceptance/`, `reference/` or `tools/`.
+
+## Done when
+
+- Each printed sheet line is the title, a part heading or a line that starts with a hyphen.
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

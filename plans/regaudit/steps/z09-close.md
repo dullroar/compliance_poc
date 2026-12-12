@@ -1,0 +1,51 @@
+---
+id: z09-close
+status: pending
+depends_on: [z08-live-check]
+touches:
+  - plans/regaudit/spec.md
+  - plans/regaudit/plan.md
+  - plans/AGENTS.md
+lane: none
+gate: grep -q '^Status: complete' plans/regaudit/spec.md && python3 scripts/check_context.py
+requirements: [R12]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# Close the plan specification
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit/goal.md`, `plan.md` and `spec.md`.
+- `plans/regaudit/spec.md` and the "Record" of each step of this plan.
+
+## Change
+
+- `plans/regaudit/spec.md`: set the status line to `Status: complete (<date>)` with two sentences on the result. Fill "Exceptions and retirements": each test whose expected outcome changed in this plan or in a regime plan, with the case that applies (the steps recorded them). Say which requirements were met with a limit, if one was.
+- `plans/regaudit/plan.md`: add a part "After the run" with the numbers of `records/measure-opening.json` and `records/measure-final.json` in one small table, and the items that wait for the owner.
+- Do not change a requirement or a protected check. This step records; it does not decide.
+
+## Do not change
+
+- A file outside `touches`. The gate command. A file in `plans/regaudit/acceptance/`, `reference/` or `tools/`.
+
+## Done when
+
+- The status of the specification is complete, and the open items for the owner are in one list.
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)
