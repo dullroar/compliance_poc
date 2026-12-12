@@ -58,6 +58,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate parts run on 2026-12-12 (the env-var prefix `PYTHONPATH=tests` was refused by the shell; each part ran alone):
+- `python3 scripts/check_regime_spec.py hvcre`: ok, 10 requirements.
+- `python3 scripts/trace_spec.py hvcre --stage spec`: ok, 10 requirements traced.
+
+The manifest already pins 89 FR 25117 (`fr-89-25117`), so `manifest.yaml` has no change.
+
 ## Resume notes
 
 (none)
