@@ -1,6 +1,6 @@
 ---
 id: e04-other-credit
-status: pending
+status: done
 depends_on: [e03-pm-file-duties]
 touches:
   - compliance_mcp/elig/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:38:55Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A preferred part-time farmer passes only for a mortgage or family needs
