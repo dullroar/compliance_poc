@@ -233,6 +233,15 @@ Basis: https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=6
 
 Confidence: high. Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 
+## HVCRE-SCOPE a number fact with the value null (HVCRE-F17)
+
+Kind: gap
+Status: open
+
+Question: the schema accepts `null` for each boolean fact, but not for `dwelling_percent_of_collateral_value` or a number of `capital`. A caller that sends `null` for an unknown number gets a validation error and no record.
+
+Decision: the specification says in "Scope" that a fact with the value `null` is a fact that is not recorded, for numbers as for booleans. The evaluator and the schema follow it in step e07. This is a rule of the record, not a decision of a person.
+
 ## Examiner word limit
 
 Kind: error
