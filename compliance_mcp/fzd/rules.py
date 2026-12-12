@@ -26,7 +26,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.9.0"
+EVALUATOR_VERSION = "0.10.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 NOTICE_ITEMS = {
     "warning": "the FEMA-approved warning (614.4955(b)(1))",
@@ -218,8 +218,11 @@ def _notice(case: dict[str, Any], transaction, t: dict[str, Any], rules: list, m
     unknown = [f"notice.contents.{k}" for k in items if contents.get(k) is None]
     if sent > transaction:
         problems.append("delivered after the transaction")
-    if n.get("servicer_date") is None:
+    own_servicer = n.get("institution_is_servicer")
+    if own_servicer is not True and n.get("servicer_date") is None:
+        # An institution that services the loan itself needs no servicer date (a reading of the specification, 614.4925 definition of Servicer).
         unknown.append("notice.servicer_date")
+        unknown.append("notice.institution_is_servicer")
     # With a retained assurance and no notice of the institution, the assurance is the record for the borrower side (614.4955(d), (e)).
     receipts = [("servicer", "notice.servicer_receipt_retained")]
     if own is not None:
@@ -250,6 +253,12 @@ def _notice(case: dict[str, Any], transaction, t: dict[str, Any], rules: list, m
 def _servicer_identity(case: dict[str, Any], rules: list, missing: list) -> None:
     """The notice to FEMA of the identity of the servicer is due for each loan with property in an SFHA (614.4960(a))."""
     given = (case.get("fema_servicer_notice") or {}).get("given")
+    ins = case.get("insurance") or {}
+    if (case.get("notice") or {}).get("institution_is_servicer") is True and ins.get("type") == "nfip" and ins.get("in_force") is True:
+        # The purchase of an NFIP policy is the notice to FEMA when the institution services the loan (a reading of 614.4960(a)).
+        rules.append(rule("FZD-SERVICER-IDENTITY", "satisfied", "regulatory",
+                          "The institution services the loan itself and an NFIP policy is in force, so the policy is the notice to FEMA (614.4960(a))."))
+        return
     if given is None:
         _need(missing, "fema_servicer_notice.given", "needed to test the notice to FEMA of the identity of the servicer (614.4960(a))")
         rules.append(rule("FZD-SERVICER-IDENTITY", "unable_to_determine", "regulatory",
@@ -414,9 +423,12 @@ def evaluate_fzd(case: dict[str, Any]) -> dict[str, Any]:
         return base
 
     def undetermined() -> dict[str, Any]:
-        # A broken notice duty stays a finding when the designation of the loan cannot be decided.
-        broken = any(r["outcome"] == "not_satisfied" for r in rules)
-        return done("Unable To Determine", "Unable To Determine", "Non-Compliant" if broken else "Unable To Determine")
+        # Only a duty that exists with the SFHA status (the notices) stays a violation when the designation cannot be decided (S-1).
+        broken = any(r["outcome"] == "not_satisfied" and r["rule_id"] in ("FZD-NOTICE", "FZD-SERVICER-IDENTITY") for r in rules)
+        if broken:
+            return done("Unable To Determine", "Unable To Determine", "Non-Compliant")
+        failed = any(r["outcome"] == "not_satisfied" for r in rules)
+        return done("Unable To Determine", "Unable To Determine", "Potential Issue" if failed else "Unable To Determine")
 
     structure = (case.get("collateral") or {}).get("structure")
     if structure is None:
