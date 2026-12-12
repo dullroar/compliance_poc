@@ -1,6 +1,6 @@
 ---
 id: s04-exemptions-and-days
-status: pending
+status: done
 depends_on: [s03-copy-and-diligence]
 touches:
   - specs/regimes/hpml.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:35:27Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # An appraisal exemption counts only with its amount or criteria, and business days follow 12 CFR 1026.2(a)(6)
