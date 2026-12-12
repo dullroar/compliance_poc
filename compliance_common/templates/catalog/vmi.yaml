@@ -32,6 +32,14 @@ rules:
     action: Record whether the loan is reportable under Regulation C and any other permission, and stop a request that has none.
     who: compliance reviewer
     refer: Ethnicity, race or sex was requested, and the record does not show that this was permitted.
+  - match: VMI-SELF-TEST-DISCLOSURE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1002.5(b)(1)
+    requirement: A creditor that requests information for a self-test must give four disclosures, orally or in writing, when it requests the information.
+    action: Give the four disclosures when you request the information, and record that you did.
+    who: compliance reviewer
+    refer: The record does not show that the self-test disclosures were given.
   - match: VMI-SUBSTITUTE
     kind: R
     basis: regulation
@@ -152,6 +160,11 @@ fields:
     route: refer
     label: Regulation C reporting status
     why: Loan operations must record whether this loan is reportable under Regulation C.
+  - match: inquiry_permissions.self_test_disclosure_given
+    rule: VMI-SELF-TEST-DISCLOSURE
+    route: refer
+    label: self-test disclosures
+    why: Compliance must record whether the four self-test disclosures were given when the information was requested.
   - match: individual_unsecured
     rule: VMI-PROHIBITED
     route: refer

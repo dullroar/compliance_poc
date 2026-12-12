@@ -256,6 +256,40 @@ class VMILimitTests(unittest.TestCase):
         self.assertEqual((outcomes(r)["VMI-MARITAL-TERMS"], r["final_classification"]), ("unable_to_determine", "Potential Issue"))
         self.assertNotIn("VMI-MARITAL-TERMS", outcomes(evaluate_vmi(only_marital(individual_unsecured=True))))
 
+    def test_self_test_disclosure_has_an_outcome_for_true_false_and_not_recorded(self):
+        for given, expected in ((True, "satisfied"), (False, "not_satisfied"), (None, "unable_to_determine")):
+            with self.subTest(given=given):
+                permissions = {"self_test": True} if given is None else {"self_test": True, "self_test_disclosure_given": given}
+                r = evaluate_vmi(not_required(inquiry_permissions=permissions))
+                self.assertEqual((outcomes(r)["VMI-INQUIRY-LIMIT"], outcomes(r)["VMI-SELF-TEST-DISCLOSURE"]), ("review_required", expected))
+                self.assertEqual("inquiry_permissions.self_test_disclosure_given" in [m["field"] for m in r["missing_facts"]], given is None)
+        failed = evaluate_vmi(not_required(inquiry_permissions={"self_test": True, "self_test_disclosure_given": False}))
+        self.assertEqual(failed["compliance_result"], "Non-Compliant")
+
+    def test_no_self_test_disclosure_result_without_a_self_test(self):
+        for permissions in ({}, {"self_test": False, "self_test_disclosure_given": False}, {"special_purpose_credit_program": True}):
+            with self.subTest(permissions=permissions):
+                self.assertNotIn("VMI-SELF-TEST-DISCLOSURE", outcomes(evaluate_vmi(not_required(inquiry_permissions=permissions))))
+        self.assertNotIn("VMI-SELF-TEST-DISCLOSURE", outcomes(evaluate_vmi(not_required())))
+
+    def test_marital_terms_apply_under_the_community_property_exception(self):
+        def unsecured(valid):
+            item = {"requested": True} if valid is None else {"requested": True, "terms_valid": valid}
+            return not_required(monitoring={"items": {"marital_status": item}}, secured_by_dwelling=False, individual_unsecured=True, community_property=True)
+        for valid, expected in ((True, "satisfied"), (False, "not_satisfied"), (None, "unable_to_determine")):
+            with self.subTest(valid=valid):
+                r = evaluate_vmi(unsecured(valid))
+                self.assertEqual(outcomes(r)["VMI-MARITAL-TERMS"], expected)
+                self.assertNotIn("VMI-PROHIBITED", outcomes(r))
+                self.assertEqual("monitoring.items.marital_status.terms_valid" in [m["field"] for m in r["missing_facts"]], valid is None)
+
+    def test_no_marital_terms_result_when_community_property_is_false_or_not_recorded(self):
+        for changes in ({"community_property": False}, {}):
+            with self.subTest(changes=changes):
+                r = evaluate_vmi(only_marital(secured_by_dwelling=False, individual_unsecured=True, **changes))
+                self.assertNotIn("VMI-MARITAL-TERMS", outcomes(r))
+                self.assertIn("VMI-PROHIBITED", outcomes(r))
+
     def test_both_an_answer_and_a_declination_are_unable_to_determine(self):
         r = evaluate_vmi(with_item("age", requested=True, provided=True, declined=True, declination_noted=True))
         self.assertEqual(outcomes(r)["VMI-REQUEST-AGE"], "unable_to_determine")

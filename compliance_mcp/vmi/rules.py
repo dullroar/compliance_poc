@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.6.0"
+EVALUATOR_VERSION = "0.7.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 ITEMS = ("ethnicity", "race", "sex", "marital_status", "age")
 OBSERVED = ("ethnicity", "race", "sex")
@@ -155,6 +155,15 @@ def _not_required_rules(case: dict[str, Any], requested: set[str], rules: list, 
         missing.append({"field": "hmda_reportable", "reason": "needed to decide whether ethnicity, race or sex may be requested (1002.5(b))"})
         outcome, text = "unable_to_determine", "Ethnicity, race or sex was requested, and it is not recorded whether the loan is reportable under Regulation C (1002.5(b))."
     rules.append(rule("VMI-INQUIRY-LIMIT", outcome, "regulatory", text))
+    if permissions.get("self_test"):
+        given = permissions.get("self_test_disclosure_given")
+        if given is None:
+            missing.append({"field": "inquiry_permissions.self_test_disclosure_given", "reason": "needed under 1002.5(b)(1)"})
+            rules.append(rule("VMI-SELF-TEST-DISCLOSURE", "unable_to_determine", "regulatory", "The case records a self-test, and it does not record whether the four disclosures were given (1002.5(b)(1))."))
+        elif given:
+            rules.append(rule("VMI-SELF-TEST-DISCLOSURE", "satisfied", "regulatory", "The case records that the four disclosures were given when the self-test information was requested (1002.5(b)(1))."))
+        else:
+            rules.append(rule("VMI-SELF-TEST-DISCLOSURE", "not_satisfied", "regulatory", "The case records no disclosure for the self-test inquiry (1002.5(b)(1))."))
 
 
 def _marital_terms_rule(case: dict[str, Any], rules: list, missing: list) -> None:
@@ -222,7 +231,7 @@ def evaluate_vmi(case: dict[str, Any]) -> dict[str, Any]:
     else:
         rules.append(rule("VMI-COVERAGE", "does_not_apply", "regulatory", "Not a natural person, or not primarily a purchase or refinancing of a 1-4 unit principal-residence dwelling secured by that dwelling; 1002.13 does not require collection."))
         _not_required_rules(case, requested, rules, missing)
-    if "marital_status" in requested and (required is True or _unsecured(case) is False):
+    if "marital_status" in requested and (required is True or _unsecured(case) is False or (_unsecured(case) is True and case.get("community_property") is True)):
         _marital_terms_rule(case, rules, missing)
     if required is True or permitted or requested:
         _policy_rules(case, rules, missing)
