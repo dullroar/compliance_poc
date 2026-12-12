@@ -1,11 +1,12 @@
 ---
 id: s05-transition
-status: blocked
+status: pending
 depends_on: [s04-permission-rules]
 touches:
   - specs/regimes/llim.md
   - specs/regimes/issues/llim.md
   - compliance_mcp/llim/pack/manifest.yaml
+  - compliance_common/templates/catalog/llim.yaml
 lane: none
 gate: python3 scripts/check_regime_spec.py llim && PYTHONPATH=tests python3 scripts/trace_spec.py llim --stage spec
 requirements: [R1]
@@ -39,13 +40,14 @@ Write for an agent with no chat history.
 
 ## Rules of this kind of step
 
+- Orchestrator, 2026-12-12: `tests/test_llim_evaluator.py` (`test_the_catalog_follows_the_specification`) checks that the rule IDs and the cites of `compliance_common/templates/catalog/llim.yaml` follow the specification, and the gate of this step runs it. When you add a requirement, add its catalog entry in the tight form of `plans/regaudit/reference/formats.md`, like the entries next to it. When you add, remove or change an authority, change the `cite` of that entry to match. Change nothing else in the catalog: the step `c01-catalog` does the rest.
 - Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
 - Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
 - If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
 
 ## Do not change
 
-- Code, tests, the catalog and the prompt. A later step changes them.
+- Code, tests, the prompt, and the catalog except the rule above. A later step changes them.
 - A requirement that no finding of this step names.
 - The outcome of an advance on a commitment that the case does not record as made before 2012-07-01. The issue "Advance on an earlier commitment" keeps its answer.
 - A file outside `touches`. The gate command.
