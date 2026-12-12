@@ -1,6 +1,6 @@
 ---
 id: s03-pm-file-duties
-status: pending
+status: done
 depends_on: [s02-coverage]
 touches:
   - specs/regimes/elig.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:32:20Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The three processing and marketing file rules keep each duty of 613.3010(d)
