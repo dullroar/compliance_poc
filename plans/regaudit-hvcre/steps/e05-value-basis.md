@@ -1,6 +1,6 @@
 ---
 id: e05-value-basis
-status: pending
+status: done
 depends_on: [e04-appendix-a-limit]
 touches:
   - compliance_mcp/hvcre/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:20:07Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The capital exclusion tests the basis of the value, rejects a zero value and names the missing field
