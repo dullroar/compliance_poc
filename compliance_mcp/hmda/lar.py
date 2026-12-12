@@ -283,12 +283,28 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
     def preapproval(v: Any) -> list[str]:
         if v not in ("requested", "not_requested"):
             return ["must be requested or not_requested"]
-        if v == "requested" and case.get("loan_purpose") not in (None, "home_purchase"):
-            return [f"a preapproval is for a home purchase loan, but the case records the loan purpose '{case['loan_purpose']}'"]
+        if v == "requested":
+            bad = []
+            if case.get("loan_purpose") not in (None, "home_purchase"):
+                bad.append(f"a preapproval is for a home purchase loan, but the case records the loan purpose '{case['loan_purpose']}'")
+            if case.get("credit_structure") == "open_end":
+                bad.append("a request for a preapproval of an open-end line of credit is not a preapproval request (1003.2(b)(2))")
+            if case.get("reverse_mortgage") is True:
+                bad.append("a request for a preapproval of a reverse mortgage is not a preapproval request (1003.2(b)(2))")
+            if ctx.flags.get("is_multifamily") is True:
+                bad.append("a request for a preapproval of a loan secured by a multifamily dwelling is not a preapproval request (1003.2(b)(2))")
+            if taken in ("purchased", "denied", "withdrawn", "closed_incomplete"):
+                bad.append(f"the action {taken} is not a preapproval request that the register holds (1003.4(a); comment 4(a)(4)-2)")
+            return bad
         if v == "not_requested" and taken in PREAPPROVAL_ACTIONS:
             return [f"the action {taken} is the result of a preapproval request"]
         return []
-    judge(4, True, lar.get("preapproval"), preapproval, field_name="preapproval")
+    pre_value = lar.get("preapproval")
+    pre_unknown = [n for n, known in (("reverse_mortgage", case.get("reverse_mortgage")), ("lar_context.is_multifamily", ctx.flags.get("is_multifamily"))) if known is None]
+    if pre_value == "requested" and pre_unknown and not preapproval(pre_value):
+        put(4, "unable", f"Item 4 ({meta[4]['name']}) is reported requested, and a fact that decides it is not recorded: {', '.join(pre_unknown)}.", pre_unknown)
+    else:
+        judge(4, True, pre_value, preapproval, field_name="preapproval")
 
     # 5 construction method, which must agree with the manufactured home fact
     def construction(v: Any) -> list[str]:
