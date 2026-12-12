@@ -52,6 +52,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 -m builders.build verify-prompts --domain vmi && PYTHONPATH=tests python3 scripts/trace_spec.py vmi`
+Result: `ok vmi` and `ok vmi: 16 requirements traced (stage code)`. The two parts ran as separate commands. Prompt version 0.3.8. Date: 2026-12-12.
+
 ## Resume notes
 
 (none)
