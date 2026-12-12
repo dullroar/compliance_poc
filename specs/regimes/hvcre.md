@@ -18,6 +18,24 @@ The only pinned regulatory source is 12 CFR 628.2, as issued on 2026-10-07. The 
 
 The classification follows from the rules. A loan before the effective date, a reclassified facility, a facility that does not meet the definition and a facility with an exclusion that applies are Non-HVCRE. A facility that meets the definition, with each exclusion `does_not_apply`, is HVCRE. If no exclusion applies and one exclusion is `unable_to_determine`, the facility is Potential HVCRE and needs review. If the definition is `unable_to_determine`, the classification is Unable To Determine. When the definition and a recorded reclassification are both not decided, the exclusions still run, and without one that applies the classification is Potential HVCRE.
 
+Paragraph (3) of the definition still names January 1, 2025. The FCA extended the implementation date to January 1, 2026. That later date is FCA guidance, which the institution adopts as policy (HVCRE-IMPLEMENTATION). `loan_date` is the day of closing. The FCA page says: "A loan is considered to be made when it closes." A refinancing by a new loan has its own date. A material change after closing makes the loan a new exposure, with the date of the change.
+
+For a loan that closed in 2024, 2025 or 2026, the outcomes of the two date rules are:
+
+| Case | HVCRE-EFFECTIVE | HVCRE-IMPLEMENTATION |
+| --- | --- | --- |
+| Closed in 2024, no material change | does_not_apply | does_not_apply |
+| Closed in 2024, material change in 2026 | applies | applies |
+| Closed in 2024, material change not recorded | unable_to_determine | unable_to_determine |
+| Closed in 2025, no material change | applies | does_not_apply |
+| Closed in 2025, material change in 2026 | applies | applies |
+| Closed in 2025, material change not recorded | applies | unable_to_determine |
+| Closed in 2026, no material change | applies | applies |
+| Closed in 2026, material change in 2026 | applies | applies |
+| Closed in 2026, material change not recorded | applies | applies |
+
+A loan that closed on or after the date needs no material-change fact. `does_not_apply` of either rule gives Non-HVCRE and the result Not Applicable.
+
 Only an HVCRE exposure can be reclassified (paragraph (6)). So a facility that does not meet the definition is Non-HVCRE, also when the file records a reclassification that is not decided.
 
 ## Out of scope
@@ -32,7 +50,16 @@ Only an HVCRE exposure can be reclassified (paragraph (6)). So a facility that d
 
 ### HVCRE-EFFECTIVE
 
-The definition does not include a loan made before January 1, 2025. `applies` means that the loan was made on or after that date, and the review continues. `does_not_apply` means that the loan was made before that date, and the facility is Non-HVCRE. The loan date is a required fact of the case.
+The definition does not include a loan made before January 1, 2025. The evaluator tests the exposure date. The exposure date is `loan_date` (the day of closing), or `material_change_date` when the case records a material change after closing. A material change makes the loan a new exposure that the institution reevaluates.
+
+- `applies`: the exposure date is on or after 2025-01-01, and the review continues. The loan closed on or after that date, or a material change with a date on or after that date made it a new exposure.
+- `does_not_apply`: the loan closed before 2025-01-01, and the case records `material_change_after_closing` as false. The facility is Non-HVCRE.
+- `unable_to_determine`: the loan closed before 2025-01-01, and the case does not record `material_change_after_closing`, or records it as true with no `material_change_date`. A fact that is not recorded never gives `does_not_apply`.
+
+If the case records a material change with a date before 2025-01-01, the loan is not a new exposure on or after that date, and the result is `does_not_apply`. The loan date is a required fact of the case. The two facts of the material change are:
+
+- `material_change_after_closing`: true when a modification of the loan or an alteration of the project materially changes the underwriting. Examples: an increase of the loan amount, a change of the size and scope of the project, the removal of all or part of the 15 percent capital.
+- `material_change_date`: the day of that change.
 
 ```yaml
 basis: regulatory
@@ -41,7 +68,28 @@ authority:
   - source: ecfr-12-cfr-628-2-2026-10-07
     cite: "12 CFR 628.2, HVCRE exposure paragraph (3)"
     quote: "An HVCRE exposure does not include any loan made prior to January 1, 2025."
-outcomes: [applies, does_not_apply]
+  - source: fr-89-25117
+    cite: "89 FR 25117, 25128, preamble on a material change"
+    quote: "After January 1, 2025, when a System institution modifies a loan or if a project is altered in a manner that materially changes the underwriting of the credit facility (such as increases to the loan amount, changes to the size and scope of the project, or removing all or part of the 15 percent minimum capital contribution in a project), the institution must treat the loan as a new exposure and reevaluate the exposure to determine whether or not it is an HVCRE exposure."
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### HVCRE-IMPLEMENTATION
+
+The FCA extended the implementation date of the final rule to January 1, 2026. This is FCA guidance, not regulation text. The institution adopts the later date as its policy. The evaluator tests the exposure date of HVCRE-EFFECTIVE against 2026-01-01 in the same way.
+
+- `applies`: the exposure date is on or after 2026-01-01, and the review continues.
+- `does_not_apply`: the loan closed before 2026-01-01, and the case records `material_change_after_closing` as false, or records a material change with a date before 2026-01-01. The facility is Non-HVCRE.
+- `unable_to_determine`: the loan closed before 2026-01-01, and the case does not record `material_change_after_closing`, or records it as true with no `material_change_date`. A fact that is not recorded never gives `does_not_apply`.
+
+```yaml
+basis: institution_policy
+mark: P
+authority:
+  - source: fca-hvcre-faq
+    cite: "FCA examination guidance, questions and answers on risk-weighting HVCRE exposures"
+    quote: "The final rule is effective Jan. 1, 2025, but we extended the implementation date until Jan. 1, 2026"
+outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
 ### HVCRE-RECLASSIFIED
