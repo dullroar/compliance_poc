@@ -42,6 +42,7 @@ Decision (orchestrator, owner direction 2026-12-10): the closing is adverse acti
 - Basis (4): https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=1003&appendix=Supplement%20I%20to%20Part%201003 - Regulation C, comment 4(a)(8)(i)-6. It gives the closing its own report name, "file closed for incompleteness".
 - Confidence: medium. Counsel must confirm the name only. With the other reading, ECOA-ADVERSE-ACTION gives `does_not_apply` for a closing after a conforming notice of incompleteness, and no notice outcome changes.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+- Specification (revision 4, step s03): ECOA-ADVERSE-ACTION states the confirmed reading and quotes comment 9(a)(1)-3 of Supplement I. The text says that counsel must confirm the reading. The code message step removes the claim that 1002.2(c) defines the closing.
 
 ## ECOA-NOTICE-TIMING notice recorded as not sent
 
@@ -369,6 +370,8 @@ Status: open
 - Specification: the period of an application that never became complete starts on the decision date (1002.9(a)(1)(ii)), and the period of 1002.9(c)(1) starts on receipt. The decision of question 1 is in "ECOA oral request for information". The quote of 1002.2(f) becomes an authority.
 - Also (ECOA-F03): the timing rule takes the earlier date of two notices, and the content rule tests the action notice. One notice can meet the period and the other can meet the content. For a closed incomplete application, each notice is tested as a whole. The outcome is `satisfied` only when one notice is in time and has its content.
 - Also (ECOA-F04): a notice of incompleteness that is in time and has all items of 1002.9(c)(2) ends the duty when the applicant does not respond. A later closing letter is not tested as an action notice. The input gets the fact `incompleteness_notice.applicant_responded`.
+- Specification (revision 4, step s03): ECOA-NOTICE-TIMING and ECOA-NOTICE-CONTENT test each notice of a closed incomplete application as a whole, and state the probes P20, P20b, P20c and P23. Recorded `applicant_responded` true makes the notice of incompleteness not sufficient. Not recorded gives `unable_to_determine` only where it changes the outcome. ECOA-ADVERSE-ACTION states the reading of the closing with the quote of comment 9(a)(1)-3 of Supplement I. The start date of an action notice on an application that never became complete is for step s04. The code and the tests are not changed yet.
+- Pack (step s03): the Supplement I source has an `excerpt` of the comments on section 1002.9 only. The Scope names it as a pinned source.
 
 ## ECOA-NOTICE-CONTENT right to reasons disclosure
 

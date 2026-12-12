@@ -70,3 +70,6 @@ sources:
   issue_date: '2026-12-10'
   local_path: compliance_mcp/ecoa/pack/sources/12-cfr-1002-supplement-i.xml
   sha256: dab059c075b7cd9bf42780b37e0d84c2ccd39d89b582a24cd0f704c92ebdb00d
+  excerpt:
+    start: 1. Use of the term adverse action.
+    end: Furnishing of Credit Information
