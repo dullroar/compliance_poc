@@ -1,6 +1,6 @@
 ---
 id: s03-scope-and-terms
-status: pending
+status: done
 depends_on: [s02-open-condition]
 touches:
   - specs/regimes/terr.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:36:41Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Leases, loan purchases, the limit of the notice, the result mapping and what the record names
