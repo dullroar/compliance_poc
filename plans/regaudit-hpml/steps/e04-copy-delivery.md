@@ -1,6 +1,6 @@
 ---
 id: e04-copy-delivery
-status: pending
+status: done
 depends_on: [e03-conflicting-facts]
 touches:
   - compliance_mcp/hpml/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:42:08Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A mailed copy counts from its delivery date
