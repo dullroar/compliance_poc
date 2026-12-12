@@ -61,6 +61,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py fzd && PYTHONPATH=tests python3 scripts/trace_spec.py fzd --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions fzd`
+Result: each part passed on 2026-12-12 (8 requirements; no repeated cite; S-1 and S-3 stated).
+Note: `check_regime_spec.py --export fzd` passes. It rewrites `compliance_mcp/fzd/pack/authorities.yaml`, which is outside `touches`. I did not commit that file. A later code step must export it. The manifest needs no change.
+
 ## Resume notes
 
 (none)
