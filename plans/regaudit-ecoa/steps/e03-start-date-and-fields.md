@@ -1,6 +1,6 @@
 ---
 id: e03-start-date-and-fields
-status: pending
+status: done
 depends_on: [e02-incomplete-application]
 touches:
   - compliance_mcp/ecoa/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:59:55Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A denial of an incomplete application has a start date, and each missing fact has one name and a catalog entry
