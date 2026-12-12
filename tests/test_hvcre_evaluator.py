@@ -432,6 +432,142 @@ class HVCRECapitalExclusionTests(unittest.TestCase):
         self.assertEqual(_pack().files["thresholds"]["source_type"], "reference_data")
 
 
+def message_of(record, rule_id):
+    return next(x["message"] for x in record["rule_results"] if x["rule_id"] == rule_id)
+
+
+class HVCRETestGapTests(unittest.TestCase):
+    """HVCRE-F14: cases that the audit names as not exercised."""
+
+    def capital_case(self, **changes):
+        return {**CAPITAL, "contributions": {"cash": 150000}, **changes}
+
+    def test_review_required_cases_give_a_potential_issue(self):
+        r = evaluate_hvcre(without(case(), "credit_facility_amount"))
+        self.assertEqual((verdict(r), r["compliance_result"]), (("Potential HVCRE", "Review Required"), "Potential Issue"))
+        prop = {**PROPERTY, **AGRI}
+        r = evaluate_hvcre(case(property=prop))
+        self.assertEqual((verdict(r), r["compliance_result"]), (("Potential HVCRE", "Review Required"), "Potential Issue"))
+        r = evaluate_hvcre(case(reclassified_to_non_hvcre=True, property={**PROPERTY, "cash_flow_sufficient_for_permanent": True}))
+        self.assertEqual((verdict(r), r["compliance_result"]), (("HVCRE", "Review Required"), "Potential Issue"))
+
+    def test_unable_to_determine_cases_give_the_unable_to_determine_result(self):
+        r = evaluate_hvcre(without(case(), "primarily_finances_adc"))
+        self.assertEqual((verdict(r), r["compliance_result"]), (("Unable To Determine", "Unable To Determine"), "Unable To Determine"))
+        self.assertEqual(outcomes(r)["HVCRE-DEFINITION"], "unable_to_determine")
+
+    def test_a_recorded_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        # Suite convention S-1.
+        r = evaluate_hvcre(without(case(reclassified_to_non_hvcre=True, development_substantially_complete=False,
+                                         property={**PROPERTY, "cash_flow_sufficient_for_permanent": True}), "primarily_finances_adc"))
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]),
+                         ("Unable To Determine", "Unable To Determine", "Potential Issue"))
+
+    def test_a_missing_capital_fact_makes_the_capital_exclusion_unable_to_determine(self):
+        for field, path in (("contributions", "capital.contributions"), ("contributed_before_advances", "capital.contributed_before_advances"),
+                            ("contractually_retained_until_reclassified", "capital.contractually_retained_until_reclassified")):
+            with self.subTest(field=field):
+                capital = self.capital_case()
+                del capital[field]
+                r = evaluate_hvcre(case(capital=capital))
+                self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "unable_to_determine")
+                self.assertIn(path, missing_fields(r))
+                self.assertEqual((verdict(r), r["compliance_result"]), (("Potential HVCRE", "Review Required"), "Potential Issue"))
+
+    def test_a_failed_test_wins_over_a_missing_fact_in_the_capital_rule(self):
+        capital = self.capital_case(contributed_before_advances=False)
+        del capital["contractually_retained_until_reclassified"]
+        r = evaluate_hvcre(case(capital=capital))
+        self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "does_not_apply")
+        self.assertIn("contributed before advances", message_of(r, "HVCRE-EXCL-CAPITAL"))
+        self.assertEqual(r["final_classification"], "HVCRE")
+        capital = self.capital_case(contributions={"cash": 100000})
+        del capital["ltv_ratio"]
+        r = evaluate_hvcre(case(capital=capital))
+        self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "does_not_apply")
+        self.assertIn("below 15%", message_of(r, "HVCRE-EXCL-CAPITAL"))
+        self.assertEqual((r["final_classification"], r["determination_status"]), ("HVCRE", "Determined"))
+        capital = self.capital_case(ltv_ratio=90)
+        del capital["contributed_before_advances"]
+        r = evaluate_hvcre(case(capital=capital))
+        self.assertEqual((outcomes(r)["HVCRE-EXCL-CAPITAL"], r["final_classification"]), ("does_not_apply", "HVCRE"))
+
+    def test_the_reason_of_each_capital_failure_is_named(self):
+        for changes, text in (({"ltv_ratio": 81}, "exceeds the Appendix A limit"), ({"contributions": {"cash": 1}}, "below 15%"),
+                              ({"contributed_before_advances": False}, "contributed before advances"),
+                              ({"contractually_retained_until_reclassified": False}, "remain until reclassification")):
+            with self.subTest(text=text):
+                r = evaluate_hvcre(case(capital=self.capital_case(**changes)))
+                self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "does_not_apply")
+                self.assertIn(text, message_of(r, "HVCRE-EXCL-CAPITAL"))
+        r = evaluate_hvcre(case(property={**PROPERTY, "commercial_real_property_project": False}))
+        self.assertIn("commercial real property project", message_of(r, "HVCRE-EXCL-CAPITAL"))
+
+    def test_residential_with_the_property_type_not_recorded(self):
+        prop = {**PROPERTY, "finances_only_land_improvements": False}
+        prop.pop("one_to_four_family_residential")
+        under = evaluate_hvcre(case(property={**prop, "dwelling_percent_of_collateral_value": 40}))
+        self.assertEqual(outcomes(under)["HVCRE-EXCL-RESIDENTIAL"], "does_not_apply")
+        self.assertIn("Dwelling is 40%", message_of(under, "HVCRE-EXCL-RESIDENTIAL"))
+        r = evaluate_hvcre(case(property={**prop, "dwelling_percent_of_collateral_value": 80}))
+        self.assertEqual(outcomes(r)["HVCRE-EXCL-RESIDENTIAL"], "unable_to_determine")
+        self.assertIn("property.one_to_four_family_residential", missing_fields(r))
+        self.assertEqual((verdict(r), r["compliance_result"]), (("Potential HVCRE", "Review Required"), "Potential Issue"))
+
+    def test_the_dwelling_under_50_percent_is_named_in_the_reason(self):
+        prop = {**PROPERTY, "one_to_four_family_residential": True, "finances_only_land_improvements": False}
+        r = evaluate_hvcre(case(property={**prop, "dwelling_percent_of_collateral_value": 49}))
+        self.assertEqual((outcomes(r)["HVCRE-EXCL-RESIDENTIAL"], r["final_classification"]), ("does_not_apply", "HVCRE"))
+        self.assertIn("Dwelling is 49%", message_of(r, "HVCRE-EXCL-RESIDENTIAL"))
+
+    def test_the_reason_of_each_residential_does_not_apply(self):
+        r = evaluate_hvcre(case())
+        self.assertIn("Not a one- to four-family", message_of(r, "HVCRE-EXCL-RESIDENTIAL"))
+        r = evaluate_hvcre(case(property={**PROPERTY, "one_to_four_family_residential": True, "dwelling_percent_of_collateral_value": 80,
+                                         "finances_only_land_improvements": True}))
+        self.assertIn("solely finances land improvements", message_of(r, "HVCRE-EXCL-RESIDENTIAL"))
+
+    def test_the_reason_of_each_agricultural_does_not_apply(self):
+        base = {**PROPERTY, **AGRI, "farm_property_construction_or_land_development": False}
+        for changes, text in (({"agricultural_or_aquatic_land": False}, "not agricultural land"),
+                              ({"agricultural_or_aquatic_needs": False}, "not for the agricultural"),
+                              ({"bona_fide_farmer": False}, "not a bona fide"),
+                              ({"farm_property_construction_or_land_development": True}, "construction and land development")):
+            with self.subTest(text=text):
+                r = evaluate_hvcre(case(property={**base, **changes}))
+                self.assertEqual(outcomes(r)["HVCRE-EXCL-AGRICULTURAL"], "does_not_apply")
+                self.assertIn(text, message_of(r, "HVCRE-EXCL-AGRICULTURAL"))
+
+    def test_the_reason_of_each_existing_property_does_not_apply(self):
+        for rid, key, text_key in (("HVCRE-EXCL-EXISTING-INCOME", "existing_income_producing", "Not acquisition"),
+                                   ("HVCRE-EXCL-EXISTING-IMPROVEMENTS", "improvement_to_existing_income_producing", "Not improvements")):
+            good = {key: True, "secured_by_mortgage_on_property": True, "cash_flow_sufficient_for_permanent": True}
+            for changes, text in (({key: False}, text_key), ({"secured_by_mortgage_on_property": False}, "No mortgage"),
+                                  ({"cash_flow_sufficient_for_permanent": False}, "NOT sufficient")):
+                with self.subTest(rule=rid, text=text):
+                    r = evaluate_hvcre(case(property={**PROPERTY, **good, **changes}))
+                    self.assertEqual(outcomes(r)[rid], "does_not_apply")
+                    self.assertIn(text, message_of(r, rid))
+
+    def test_the_reason_of_the_small_loan_and_date_rules(self):
+        r = evaluate_hvcre(case())
+        self.assertIn("loans under", message_of(r, "HVCRE-EXCL-SMALL-LOAN"))
+        r = evaluate_hvcre(case(loan_date="2024-12-31", material_change_after_closing=False))
+        self.assertIn("before 2025-01-01", message_of(r, "HVCRE-EFFECTIVE"))
+        r = evaluate_hvcre(case(loan_date="2025-06-30", material_change_after_closing=False))
+        self.assertIn("before 2026-01-01", message_of(r, "HVCRE-IMPLEMENTATION"))
+
+    def test_the_policy_rule_never_gives_a_violation_by_itself(self):
+        # Suite convention S-3: the only rule with the basis institution_policy is the implementation date.
+        # It gives applies, does_not_apply or unable_to_determine, never not_satisfied.
+        for changes in ({}, {"loan_date": "2025-06-30", "material_change_after_closing": False}, {"loan_date": "2025-06-30"}):
+            r = evaluate_hvcre(case(**changes))
+            for result in r["rule_results"]:
+                if result["basis"] == "institution_policy":
+                    self.assertNotEqual(result["outcome"], "not_satisfied")
+                    self.assertEqual(result["rule_id"], "HVCRE-IMPLEMENTATION")
+
+
 class HVCREAuthorityTests(unittest.TestCase):
     def test_the_record_carries_the_authorities_and_the_pack_file_hash(self):
         r = evaluate_hvcre(case())
