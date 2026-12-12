@@ -60,6 +60,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py elig --current` (ok, 23 requirements) and `PYTHONPATH=tests python3 -m unittest tests.test_elig_evaluator` (55 tests, OK). Date: 2026-12-12.
+New fact: `finances_processing_marketing`. Versions raised to 0.1.5 (evaluator and pack). Shared tests and `sample_loan.json` are not run: the closing steps of plan `regaudit` add the new fact there.
+
 ## Resume notes
 
 (none)

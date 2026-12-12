@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.4"
+EVALUATOR_VERSION = "0.1.5"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -206,6 +206,11 @@ def _paths(case: Case, limits: Limits) -> list[Condition]:
     ]
 
 
+def _pm_basis(case: Case) -> Verdict:
+    """613.3010(a): financing of a processing or marketing operation needs a path, so it is not given under another basis."""
+    return _verdict(_not(_fact(case, "finances_processing_marketing")))
+
+
 def _dated(case: Case, flag: str, date_field: str) -> Verdict:
     """A file record that must exist at or before the time of the loan."""
     exists, written = case.get(flag), case.get(date_field)
@@ -353,6 +358,7 @@ _MESSAGES = {
     "ELIG-TOTAL-AGRICULTURAL": "Credit to a less than full-time farmer must be primarily agricultural in total.",
     "ELIG-NONFARM-PURPOSE": "A business that is essentially other than farming gets credit for agricultural needs only.",
     "ELIG-PM-ELIGIBILITY": "A processing or marketing borrower must meet one of the five paths of eligibility.",
+    "ELIG-PM-BASIS": "A loan that finances a processing or marketing operation needs a path of 613.3010(a).",
     "ELIG-PM-DOCUMENTATION": "The file must document the eligibility of a legal entity at or before the loan.",
     "ELIG-PM-INTENT": "The file must document the plan of a legal entity to keep its eligibility during the loan.",
     "ELIG-PM-INTEGRATION": "The determination of functional integration must consider the required factors.",
@@ -418,8 +424,10 @@ def evaluate_elig(case: Case) -> dict[str, Any]:
     if basis in ("farmer", "aquatic"):
         add("ELIG-TOTAL-AGRICULTURAL", _total_agricultural(case))
         add("ELIG-NONFARM-PURPOSE", _nonfarm_purpose(case))
+    if basis in ("farmer", "aquatic", "farm_related_service", "rural_home"):
+        add("ELIG-PM-BASIS", _pm_basis(case))
     if basis == "processing_marketing":
-        paths = _paths(case, limits)
+        paths =_paths(case, limits)
         met_here = [number for number, (value, _) in enumerate(paths, 1) if value]
         paths_met += met_here
         add("ELIG-PM-ELIGIBILITY", _verdict(_any(*paths)))
