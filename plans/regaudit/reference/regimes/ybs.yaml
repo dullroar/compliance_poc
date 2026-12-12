@@ -6,31 +6,62 @@ counts: {S1: 0, S2: 5, S3: 9, S4: 2}
 summary: >-
   12 CFR 614.4165 puts duties on the bank and on the association and no duty on one loan file, and the specification says so
   correctly: no gap against the pinned text was found. The words "young", "beginning" and "small" are defined in FCA guidance
-  (Bookletter BL-040, revised 2023, and the YBS FAQ of 2025), which is not pinned. The demonstration values of the pack differ
-  from that guidance in the Young age, the Small limit and measure, the measurement date and the entity rule (YBS-F02 to YBS-F05).
-  These five findings rest on guidance, not regulation text, and reverse owner decisions of 2026-12-10, so this plan records them
-  for the owner and does not change the evaluator for them. The plan states what the result "Compliant" and the label "Not Eligible"
-  mean, adds a rule for joint subjects with different results, requires the entity kind, and makes the messages, the catalog, the
-  scope note and the prompt say what the record shows and what the review does not test.
+  (Bookletter BL-040, revised 2023-12-29, and the YBS FAQ of 2025-08-21), not in the regulation. The demonstration values of the
+  pack differ from that guidance in the Young age, the Small limit and measure, the measurement date and the entity rule (YBS-F02
+  to YBS-F05). The owner delegated these questions on 2026-12-11. This plan adopts the FCA definitions, the FCA entity rule and
+  the FCA rule for primary obligors as the policy of the institution (mark P), and pins the FAQ page and 12 CFR 613.3000. This
+  reverses two owner decisions of 2026-12-10, and counsel must confirm each reading. The plan also states what the result
+  "Compliant" and the label "Not Eligible" mean, requires the entity kind, and makes the messages, the catalog, the scope note and
+  the prompt say what the record shows and what the review does not test.
 owner_questions:
   - question: >-
       Does the institution adopt the FCA definitions of young, beginning and small of Bookletter BL-040 (revised 2023), with the
       measurement date "the date the loan is originally made" (YBS-F01, YBS-F02, YBS-F03, YBS-F04)?
     default: >-
-      Not in this plan. It reverses the owner decision of 2026-12-10 and rests on guidance, not regulation text. The first spec step
-      records one issue entry for each finding with the evidence of the report, and the specification Scope and the scope note say
-      that the demonstration values differ from that guidance. No evaluator step changes a threshold, an operator or a date.
+      Yes, as institution policy (mark P). Young is age 35 or younger and Beginning is 10 years or less of experience, each on the
+      date the loan is originally made. Small is normal annual gross cash farm income less than 350000 USD, from 2024-01-01. A date
+      or an income that is not recorded gives `unable_to_determine`. This reverses the owner decision of 2026-12-10.
+    basis:
+      - >-
+        https://web.archive.org/web/20251105234942id_/https://ww3.fca.gov/readingrm/Handbook/FCA%20Bookletters/BL-040%20REVISED.pdf
+        - FCA Bookletter BL-040 (revised), 2023-12-29, archive copy with the sha256 of the audit report: "who is 35 years old or
+        younger as of the date the loan is originally made"
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-farmers-and-ranchers - FCA FAQ, question 8: "A
+        small farmer is defined as normally generating less than $350,000 in annual gross cash farm income (GCFI) from agricultural
+        or aquatic products."
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2023-12-27/html/2023-27929.htm - preamble of the final rule (88 FR 89280), part B:
+        the definition of a beginning farmer "is not defined in regulatory text", so the definitions are guidance
+      - >-
+        https://farmcredit.com/news/farm-credit-continues-delivering-on-mission-to-support-young-beginning-and-small-farmers/ - the
+        Farm Credit Council states the same limits: "young producers who are 35 years old or younger"
+    confidence: high
     effect: >-
-      With the answer "yes", the FCA bookletter and the FAQ become sources of the pack (the report gives their URLs and hashes), and
-      new spec and evaluator steps change the thresholds, the measure of Small and the measurement date (report steps 1, 2 and 4).
-      The disclosure in the steps spec `scope-and-terms`, catalog `catalog` and prompt `prompt` then says that the values follow BL-040.
+      Counsel confirms that the institution adopts BL-040 as its policy, and decides the definition for a loan made before 2024-01-01
+      (this plan gives "Unable To Determine", because no fetched text holds the earlier definition in full).
   - question: Does the entity rule follow question 4 of the FCA YBS FAQ of 2025 in place of "all attributable people must qualify" (YBS-F05)?
     default: >-
-      Not in this plan. It reverses the owner decision of 2026-12-10 and rests on guidance. The first spec step records the issue
-      entry and the evidence; the entity rule stays, and the steps spec `entity-rules` and evaluator `entity-rules` build on it.
+      Yes, as institution policy (mark P). An entity recorded as not closely held is `not_eligible`. A closely held entity is Young
+      or Beginning when one owner with a recorded material ownership interest qualifies, and Small by its own gross cash farm income.
+      A fact that is not recorded gives `unable_to_determine`. This reverses the owner decision of 2026-12-10.
+    basis:
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-farmers-and-ranchers - FCA FAQ, question 4: "A
+        loan to a publicly held entity or other entity that is not closely held will not qualify for YBS coding."
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-farmers-and-ranchers - question 4: "If at least
+        one of the entity owners has a material ownership interest and meets the definition for young or beginning"
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-farmers-and-ranchers - question 4: "If only the
+        entity is signed on the note, use only the entity's GCFI."
+      - >-
+        https://www.fca.gov/template-fca/bank/YBS_FAQs_Final.pdf - the same FAQ as a PDF, dated 2025-08-21, sha256 as the audit
+        report gives it: "should be used by institutions beginning Jan.1, 2026"
+    confidence: medium
     effect: >-
-      With the answer "yes", the steps spec `entity-rules` and evaluator `entity-rules` rewrite YBS-ENTITY-*-ATTRIBUTION with the
-      new facts of the finding (closely held, material ownership interest, primary obligor), and the mixed-outcome answer changes.
+      Counsel confirms the criteria of the institution for "closely held" and "material ownership interest" (the FAQ leaves them to
+      the policy of the institution), and the use of the FAQ rule for a loan made before 2026-01-01.
   - question: Does a determined classification give the compliance result "Compliant", or "Not Applicable" (YBS-F07)?
     default: >-
       Keep "Compliant", as the code does today. The step spec `scope-and-terms` states the mapping and says that "Compliant" means
@@ -49,30 +80,83 @@ owner_questions:
       Does the producer rule take the definition "bona fide farmer or rancher" of 12 CFR 613.3000(a)(1) and (a)(4) as its reading
       (YBS-F06)? Section 613.3000(a) applies "for purposes of this subpart", and only FCA FAQ question 9 makes the link.
     default: >-
-      Not in this plan. The producer fact means "a farmer, a rancher, or a producer or harvester of aquatic products" in the words of
-      12 CFR 614.4165(b)(1)(i). The first spec step records the reading of 613.3000 for counsel. No source is added.
+      Yes. The producer fact means a bona fide farmer or rancher of 12 CFR 613.3000(a)(1) (a person who owns agricultural land or
+      produces agricultural products) or a producer or harvester of aquatic products of (a)(4). 12 CFR 613.3000 becomes a source of
+      the pack. A fact that is not recorded gives `unable_to_determine`.
+    basis:
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-farmers-and-ranchers - FCA FAQ, question 9: "If
+        a borrower is eligible for Farm Credit System financing under [section] 613.3000 and meets the definitions of a young,
+        beginning, and/or small farmer"
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-farmers-and-ranchers - question 5: "If the minor
+        is a bona fide farmer as defined in [section] 613.3000(a)(1)"
+      - >-
+        https://web.archive.org/web/20251105234942id_/https://ww3.fca.gov/readingrm/Handbook/FCA%20Bookletters/BL-040%20REVISED.pdf
+        - BL-040 (revised), example 5, a beginning farmer who does not produce: "likely eligible for this loan as a bona fide farmer
+        due to his purchase of agricultural land"
+      - >-
+        https://www.ecfr.gov/current/title-12/section-613.3000 - read in the copy that the `elig` pack pins (issue date 2026-12-07;
+        a new fetch gave HTTP 503): "a person owning agricultural land or engaged in the production of agricultural products"
+    confidence: high
     effect: >-
-      With the answer "yes", 12 CFR 613.3000 becomes a source of the pack, the step spec `scope-and-terms` adds it as an authority
-      of YBS-PERSON-*-PRODUCER, and the step evaluator `hygiene` adds a test of a landowner who does not produce.
+      Counsel confirms the link from 12 CFR 613.3000(a), which says "For purposes of this subpart", to 12 CFR 614.4165: FCA guidance
+      makes the link, and the regulation text does not.
   - question: >-
       Does the rule for requested subjects with different classifications follow FCA FAQ questions 3 and 7 (any primary obligor for
       Young and Beginning, combined income for Small)? This is the deferred issue "YBS different results for requested subjects".
     default: >-
-      Not in this plan, because it rests on guidance. The steps spec `joint-subjects` and evaluator `joint-subjects` give the present
-      behavior a requirement and a rule ID, so that "Review Required" always has a finding that names the subjects.
+      Yes, as institution policy (mark P). The record classifies the loan from its primary obligors (`primary_obligor_ids`): Young
+      or Beginning when one primary obligor qualifies, Small when the combined gross cash farm income of all primary obligors is
+      less than the limit. A guarantor does not count. No recorded primary obligor gives `unable_to_determine`.
+    basis:
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-farmers-and-ranchers - FCA FAQ, question 7: "A
+        loan in which any of the primary obligors are bona fide farmers who meet the definition of young or beginning"
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-farmers-and-ranchers - question 3: "the loan
+        should not be coded small if the aggregated GCFI of all borrowers exceeds $350,000"
+      - >-
+        https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-farmers-and-ranchers - question 1: "Only the
+        person(s) or entity(s) primarily obligated by signature on the promissory note should be considered for YBS coding."
+    confidence: high
     effect: >-
-      With the answer "yes", the steps spec `joint-subjects` and evaluator `joint-subjects` derive the categories of the case from the
-      primary obligors, with new facts for the primary obligors and their combined income.
+      Counsel confirms the result for a combined income of exactly 350000 USD (this plan gives not Small: question 3 says "under
+      $350,000" and also "exceeds $350,000"), and the use of the FAQ rule for a loan made before 2026-01-01.
+sources:
+  - id: fca-ybs-faq
+    citation: FCA Frequently Asked Questions, Young, beginning, and small farmers and ranchers (PDF dated 2025-08-21)
+    kind: url
+    url: https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-farmers-and-ranchers
+    file: fca-ybs-faq.htm
+    type: institution_policy
+    issue_date: "2026-03-22"
+    must_contain: material ownership interest
+    reason: >-
+      FCA guidance that the institution adopts as its policy: questions 1, 3 and 7 (primary obligors), 4 (entities), 5 and 9
+      (12 CFR 613.3000), 6 and 8 (Beginning and Small), 10 (origination date). Owner questions 1, 2, 5 and 6. The page says
+      "Page updated: March 22, 2026".
+  - id: ecfr-12-cfr-613-3000
+    citation: 12 CFR 613.3000
+    kind: ecfr_section
+    title: 12
+    part: 613
+    section: "613.3000"
+    reason: >-
+      the definitions "bona fide farmer or rancher" in (a)(1) and "producer or harvester of aquatic products" in (a)(4), the
+      reading of the producer fact (YBS-F06, owner question 5)
 not_planned:
   - finding: YBS-F11
     reason: >-
       Part only: the agent name and track ("FCA ... Eligibility") come from `agent_track` in `builders/sources.yaml`, a shared file.
-      The parent plan renames it to a name without "FCA" and "Eligibility" and builds the prompt again. The prompt step does the body.
+      Owner question 1 makes "FCA" true. The parent plan changes "Eligibility" to "Classification" (see YBS-F10) and builds the
+      prompt again. The prompt step does the body.
   - finding: YBS-F14
     reason: >-
-      The YBS case of `sample_loan.json` names one subject for a joint loan. The parent plan adds the second borrower (with facts, or
-      without them so that the result is "Unable To Determine") after the step evaluator `joint-subjects` of this plan, and updates
-      `tests/fixtures/loan_every_regime_fails.json` the same way.
+      The YBS case of `sample_loan.json` names one subject for a joint loan and uses facts that this plan replaces. After this plan,
+      the parent plan adds the second borrower, `loan_origination_date` (the closing date), `primary_obligor_ids` and
+      `annual_gross_cash_farm_income` (in place of `annual_gross_ag_sales`), and updates `tests/fixtures/loan_every_regime_fails.json`
+      the same way.
   - finding: YBS-F15
     reason: >-
       Part only: `sample_loan_results.json` holds an old YBS output written by a model that disagrees with the present evaluator.
@@ -80,114 +164,223 @@ not_planned:
 steps:
   - kind: spec
     slug: issues
-    title: Record the FCA guidance differences and the open questions in the issue file
+    title: Record each decided question, its basis and the open points for counsel in the issue file
     findings: [YBS-F01, YBS-F02, YBS-F03, YBS-F04, YBS-F05, YBS-F06, YBS-F07, YBS-F10]
     change:
       - >-
-        Add one issue entry with the status `deferred` for each of YBS-F01 to YBS-F05. Give the quote of the FCA guidance, its URL,
-        date and sha256 as the report gives them, the probe results, and the fixtures that would change.
+        Add one issue entry with the status `open` for each of YBS-F01 to YBS-F05: the question, the decision (`plans/regaudit-ybs/plan.md`,
+        part "Decisions", questions 1 and 2), the probe results and the fixtures that change.
       - >-
-        Each of these entries says that the fix rests on FCA guidance that is not pinned and reverses the owner decision of 2026-12-10.
-        Keep the decisions in "YBS definitions of young, beginning and small" and "YBS entity producer status"; refer to the new entries.
+        Each entry names its basis: FCA Bookletter BL-040 (revised), 2023-12-29,
+        `https://ww3.fca.gov/readingrm/Handbook/FCA%20Bookletters/BL-040%20REVISED.pdf` (a PDF, not pinned; sha256 in the report),
+        and the pinned FCA FAQ page (PDF dated 2025-08-21), with the URLs of the plan.
       - >-
-        Add entries for the owner questions of YBS-F07 ("Compliant") and YBS-F10 ("Not Eligible"). Update "YBS-PERSON-*-PRODUCER meaning
-        of producer" with the class 2 answer and the reading of 12 CFR 613.3000 for counsel, and the difference from the facts of `elig`.
+        Each entry of a decided question says "decided by the plan author for the owner on 2026-12-11; counsel must confirm". The
+        entries of YBS-F01 to YBS-F05 and the two old entries with a decision of 2026-12-10 say that the new decision reverses it.
       - >-
-        Record the class 2 answers of "YBS entity mixed outcomes" (status `open`) and "YBS covered credit and territory" (the owner
-        decides on a check in `auditor`). Set "YBS entity kind not recorded" and "YBS different results for requested subjects" to `open`.
+        Update "YBS-PERSON-*-PRODUCER meaning of producer" with the decision of question 5 and "YBS different results for requested
+        subjects" with the decision of question 6, each with its basis. Add entries for YBS-F07 ("Compliant") and YBS-F10 ("Not Eligible").
+      - >-
+        For counsel: the institution defines "closely held" and "material ownership interest"; no threshold record before
+        2024-01-01; the FAQ applies from 2026-01-01. Set "YBS entity kind not recorded" and "YBS entity mixed outcomes" to `open`.
+        Record the class 2 answer of "YBS covered credit and territory".
     done_when:
-      - The issue file has an entry for each of YBS-F01 to YBS-F05 with the status `deferred` and the evidence of the report.
+      - The issue file has an entry for each of the owner questions 1, 2, 5 and 6 with the decision, the URLs of its basis and the sentence for counsel.
+  - kind: spec
+    slug: fca-definitions
+    title: The person rules use the FCA definitions and the date the loan is originally made
+    findings: [YBS-F01, YBS-F02, YBS-F03, YBS-F04, YBS-F08]
+    touches: [compliance_mcp/ybs/pack/thresholds.yaml]
+    read:
+      - "The pinned FAQ page in `compliance_mcp/ybs/pack/sources/`: questions 6, 8 and 10."
+    change:
+      - >-
+        Raise `revision` to 3. `thresholds.yaml`: replace the two records with one record `ybs-fca-2024`, effective from 2024-01-01
+        with no end: `young_age_limit: 35`, `young_operator: lte`, `beginning_years_limit: 10`, `beginning_operator: lte`,
+        `small_farmer_income_limit: 350000`, `small_operator: lt`. Update its sha256 in `pack/manifest.yaml`.
+      - >-
+        `authority_note` and `authority_reference` of the file name FCA Bookletter BL-040 (revised 2023-12-29) as the policy that the
+        institution adopts. YBS-PERSON-YOUNG-DOB, YBS-PERSON-YOUNG-AGE and YBS-PERSON-BEGINNING-EXPERIENCE get the mark P and quote
+        the new values.
+      - >-
+        YBS-PERSON-SMALL-SALES becomes YBS-PERSON-SMALL-INCOME, mark P, one authority (YBS-F08). It compares the fact
+        `annual_gross_cash_farm_income`: the normal annual total of crop and livestock sales, government payments, receipts from
+        custom work, and other farm-related income (BL-040, footnote 2).
+      - >-
+        Scope: the measurement date is the new fact `loan_origination_date` of the case, with the meaning of FAQ question 10. The age
+        and `years_farming` are as of that date. The threshold record is the one effective on that date. Remove "No FCA guidance is pinned".
+      - >-
+        `loan_origination_date` not recorded: YOUNG-DOB, BEGINNING-EXPERIENCE and SMALL-INCOME give `unable_to_determine`, never a
+        pass. A date before 2024-01-01 has no record: "Unable To Determine". Add an authority of the FAQ source to
+        BEGINNING-EXPERIENCE (question 6) and SMALL-INCOME (question 8).
+    done_when:
+      - Each person requirement other than YBS-PERSON-*-PRODUCER has the mark P and a quote of the record `ybs-fca-2024`.
+      - The Scope names `loan_origination_date` and the outcome when it is not recorded.
     keep:
-      - The thresholds, the entity rule and the measurement date. The owner decides them (owner questions of the plan).
+      - YBS-PERSON-*-PRODUCER and the entity requirements. Later steps change them.
   - kind: spec
     slug: scope-and-terms
-    title: The Scope states the result mapping, the meaning of the labels and what the review does not test
-    findings: [YBS-F06, YBS-F07, YBS-F08, YBS-F10, YBS-F12, YBS-F15]
+    title: The Scope states the result mapping, the meaning of the labels, the meaning of a farmer and what the review does not test
+    findings: [YBS-F06, YBS-F07, YBS-F10, YBS-F12]
     change:
-      - Raise `revision` to 3.
       - >-
-        Scope: state the mapping from the classification to the compliance result and what "Compliant" means (YBS-F07); that "Not Eligible"
-        means "in none of the three categories" and is not eligibility to borrow (YBS-F10); the default of the requested subjects (YBS-F15).
+        Scope: state the mapping from the classification to the compliance result and what "Compliant" means (YBS-F07), and that
+        "Not Eligible" means "in none of the three categories" and is not eligibility to borrow (YBS-F10).
       - >-
         Scope: the review does not test program credit or the territory, a classification is not a finding on the program duties, and
-        the demonstration values differ from FCA guidance that is not pinned (YBS-F12).
+        the definitions follow FCA Bookletter BL-040 (revised 2023-12-29) and the FCA FAQ as the policy of the institution (YBS-F12).
       - >-
-        YBS-PERSON-*-PRODUCER: the fact means "a farmer, a rancher, or a producer or harvester of aquatic products", and the outcome lines
-        use these words in place of "agricultural producer" (YBS-F06).
+        YBS-PERSON-*-PRODUCER: the fact means a bona fide farmer or rancher (a person who owns agricultural land or produces
+        agricultural products) or a producer or harvester of aquatic products. Add 12 CFR 613.3000(a)(1) and (a)(4) as authorities
+        with quotes (YBS-F06).
       - >-
-        YBS-PERSON-SMALL-SALES: put the effective dates of its threshold record in the `cite` of each of the two authorities, so that a
-        reader can tell which limit applies (YBS-F08).
+        Scope: FCA FAQ questions 5 and 9 link 12 CFR 613.3000 to the YBS definitions; section 613.3000(a) says "For purposes of
+        this subpart". The outcome lines say "farmer, rancher, or producer or harvester of aquatic products", not "agricultural
+        producer". A status not recorded stays `unable_to_determine`.
     done_when:
-      - The Scope holds each of the points, and each `cite` of YBS-PERSON-SMALL-SALES names the dates of its record.
+      - The Scope holds each of the points, and YBS-PERSON-*-PRODUCER quotes 12 CFR 613.3000(a)(1) and (a)(4).
     keep:
-      - The values, operators and dates of `thresholds.yaml` (owner question of YBS-F01).
+      - The values of `thresholds.yaml` and the name of the fact `is_agricultural_producer`.
   - kind: spec
     slug: entity-rules
-    title: An entity with no recorded kind is never compliance, and one person who does not qualify decides the entity
-    findings: [YBS-F10, YBS-F15]
+    title: The entity rules follow FCA FAQ question 4, and an entity with a fact that is not recorded is never compliance
+    findings: [YBS-F05, YBS-F10, YBS-F15]
     issues: ["YBS entity kind not recorded", "YBS entity mixed outcomes"]
     touches: [compliance_mcp/ybs/pack/entity_policy.yaml]
+    read:
+      - "The pinned FAQ page in `compliance_mcp/ybs/pack/sources/`: question 4."
     change:
       - >-
         An entity with no recorded `entity_kind` gets `review_required` from YBS-ENTITY-*-ATTRIBUTION before the TRUST and SUCCESSION
         rules. Put the case in the order of the entity rules in the Scope and in the outcome lines.
       - >-
-        YBS-ENTITY-*-ATTRIBUTION: `not_eligible` when one attributed person or more is `not_eligible`, whatever the other persons are;
-        `unable_to_determine` only when none is `not_eligible`. Remove the clause "an attributed person needs review" (YBS-F15).
+        New requirement YBS-ENTITY-*-CLOSELY-HELD, mark P, with a quote of FAQ question 4. New fact `closely_held`: recorded false
+        gives `not_eligible`, first in the order; not recorded gives `unable_to_determine`, after the review rules and before the
+        derived categories.
       - >-
-        Use one term for the trust role, "controlling person" (the role of the schema): change `trust_handling` in `entity_policy.yaml`,
-        the quote and the text of YBS-ENTITY-*-TRUST, and the sha256 of the policy file in `pack/manifest.yaml` (YBS-F10).
+        YBS-ENTITY-*-ATTRIBUTION, mark P, Young and Beginning: `eligible` when one attributed person or more with
+        `material_ownership_interest: true` is eligible; else `unable_to_determine` when a person who is not determined, or whose
+        interest is not recorded, can decide it; else `not_eligible`.
+      - >-
+        Small for an entity: compare its own `annual_gross_cash_farm_income` with the limit of the threshold record; not recorded
+        gives `unable_to_determine`. Remove the clause "an attributed person needs review" (YBS-F15). State that the institution
+        records `closely_held` and `material_ownership_interest` by its own criteria.
+      - >-
+        `entity_policy.yaml`: `entity_category_rule: one_owner_with_material_interest_qualifies`, keys for the closely-held rule and
+        the entity income, `trust_handling` with "controlling person" (YBS-F10), `authority_note` names the FAQ. Update the sha256
+        in `pack/manifest.yaml`. Quote the new keys and the FAQ.
     done_when:
-      - The specification and the policy file use "controlling person" only, and YBS-ENTITY-*-ATTRIBUTION states the outcome of each case.
+      - YBS-ENTITY-*-CLOSELY-HELD and YBS-ENTITY-*-ATTRIBUTION state the outcome of each case and quote FAQ question 4.
+      - The specification and the policy file use "controlling person" only.
     keep:
-      - The value `all_attributable_people_must_qualify` (owner question of YBS-F05).
+      - The mark S and the outcomes of YBS-ENTITY-*-CONFLICT, YBS-ENTITY-*-TRUST and YBS-ENTITY-*-SUCCESSION. The FAQ does not hold them.
   - kind: spec
-    slug: joint-subjects
-    title: Requested subjects with different classifications give a finding with a rule ID
-    findings: [YBS-F07]
+    slug: primary-obligors
+    title: The record classifies the loan from its primary obligors, and each "Review Required" has a rule ID
+    findings: [YBS-F07, YBS-F15]
     issues: ["YBS different results for requested subjects"]
     touches: [compliance_mcp/ybs/pack/entity_policy.yaml]
+    read:
+      - "The pinned FAQ page in `compliance_mcp/ybs/pack/sources/`: questions 1, 3 and 7."
     change:
       - >-
-        Add a policy key to `entity_policy.yaml` for requested subjects with different classifications (today's behavior: review), and
-        update its sha256 in `pack/manifest.yaml`.
+        Scope: the record gives the classification of the loan from its primary obligors. The new fact `primary_obligor_ids` lists
+        the subjects who signed the note as primary obligors. It replaces `determination_subject_ids` and has no default (YBS-F15).
+        A guarantor is not a primary obligor.
       - >-
-        Add a requirement with one rule ID (for example `YBS-CASE-SUBJECTS-DIFFER`), basis `institution_policy`, mark S, that quotes the
-        new key. Outcome `review_required` when the requested subjects have different classifications.
-      - Change the Scope sentence on requested subjects so that it names the new rule.
+        New requirement YBS-CASE-*-OBLIGORS, basis `institution_policy`, mark P, one rule for each category, with quotes of FAQ
+        questions 1, 3 and 7. `unable_to_determine` when `primary_obligor_ids` is not recorded. `not_eligible` when a primary obligor
+        is an entity recorded as not closely held.
+      - >-
+        Young and Beginning: `eligible` when one primary obligor or more is eligible for the category; else `review_required` when
+        one needs review; else `unable_to_determine` when one is not determined; else `not_eligible`.
+      - >-
+        Small: the sum of `annual_gross_cash_farm_income` of all primary obligors against the limit. `not_eligible`: the recorded
+        sum is at or above the limit, or no primary obligor is a farmer. Else `review_required`: an entity needs review. Else
+        `unable_to_determine`: an income is not recorded. Else `eligible`.
+      - >-
+        The classification of the record comes from the three outcomes of YBS-CASE-*-OBLIGORS, by the rules that the Scope gives
+        for a subject. Add a policy key for this rule to `entity_policy.yaml` and update its sha256 in `pack/manifest.yaml`.
     done_when:
-      - A record "Review Required" for different requested subjects has a requirement that gives it.
+      - A record "Review Required" always has a requirement that gives it, and the Scope does not name requested subjects.
+  - kind: evaluator
+    slug: fca-thresholds
+    title: The person rules use the FCA limits and the gross cash farm income
+    findings: [YBS-F02, YBS-F03, YBS-F16]
+    touches: [tests/fixtures/ybs/scenarios.json, tests/fixtures/ybs/representative_loan_cases.json, sample_ybs_case.json]
+    change:
+      - >-
+        `input.schema.json`: `annual_gross_cash_farm_income` (with a description) replaces `annual_gross_ag_sales`. `rules.py`
+        `_person_categories`: the rule YBS-PERSON-SMALL-INCOME reads this fact and `small_farmer_income_limit`. Add its catalog entry
+        and remove the entry of YBS-PERSON-SMALL-SALES.
+      - >-
+        Rename the fact in each fixture and in `sample_ybs_case.json`. `young-at-2026-boundary` now expects `eligible` (probe P1).
+        Replace `small-at-2026-boundary`, `2025-threshold-before-transition` and `2026-threshold-after-transition` with cases at
+        349999 (eligible) and 350000 (not eligible).
+      - >-
+        Add the tests: age 35 and 364 days is Young, the 36th birthday is not; 10 years is Beginning, 10.5 years is not; 300000 in
+        2025 is Small (probe P2b), 375000 in 2026 is not (probe P2d).
     keep:
-      - The rule of FCA FAQ questions 3 and 7 (owner question of the plan). Record it in the issue entry only.
+      - The date that the age uses. The step `origination-date` changes it.
+  - kind: evaluator
+    slug: origination-date
+    title: The age, the experience and the threshold record use the date the loan is originally made
+    findings: [YBS-F04]
+    touches: [tests/fixtures/ybs/scenarios.json, tests/fixtures/ybs/representative_loan_cases.json, sample_ybs_case.json]
+    change:
+      - >-
+        `input.schema.json`: add `loan_origination_date` (a date or null, with a description from the Scope). `rules.py`:
+        `_person_categories` calculates the age to this date, and `evaluate_ybs` takes the threshold record of this date.
+      - >-
+        Date not recorded: the rules that the specification names give `unable_to_determine`, the missing fact is
+        `loan_origination_date`, and no category is `eligible`. A date before 2024-01-01: "Unable To Determine", as for no threshold record.
+      - >-
+        Add `loan_origination_date` to each fixture and to `sample_ybs_case.json`, so that their results do not change. Add a
+        catalog field entry for the fact.
+      - >-
+        Add the tests `test_age_is_measured_at_the_date_the_loan_is_made` (probe M3: age 34 on the origination date, 35 or more on
+        the evaluation date), a case with the date not recorded, and the cases 2023-12-31 and 2024-01-01.
   - kind: evaluator
     slug: entity-rules
-    title: The evaluator follows the new entity rules
-    findings: [YBS-F16]
+    title: The evaluator follows the entity rules of FCA FAQ question 4
+    findings: [YBS-F05, YBS-F16]
     issues: ["YBS entity kind not recorded", "YBS entity mixed outcomes"]
     touches: [tests/fixtures/ybs/scenarios.json, tests/fixtures/ybs/representative_loan_cases.json, sample_ybs_case.json]
     change:
       - >-
-        Change `_entity_categories` and the entity order in `compliance_mcp/ybs/rules.py`: no recorded `entity_kind` gives `review_required`;
-        one attributed person `not_eligible` gives `not_eligible` (probe P7).
+        `input.schema.json`: add `closely_held` to an entity and `material_ownership_interest` to an attribution, each a boolean or
+        null with a description. `rules.py` `_entity_categories`: the order and the outcomes of the specification, with
+        YBS-ENTITY-*-CLOSELY-HELD; no recorded `entity_kind` gives `review_required`.
       - >-
-        Add `entity_kind` to each entity of the fixtures in `tests/fixtures/ybs/` and to the entity of `sample_ybs_case.json`, so that
-        their results do not change.
+        Young and Beginning follow `entity_category_rule` of the policy file (probe P3 now gives Young and Beginning). Small compares
+        the income of the entity (probe P10 now gives `not_eligible`). Add the catalog entries of the new rule and the new facts.
       - >-
-        Add the tests `test_entity_kind_not_recorded_is_never_compliance` and `test_one_person_not_eligible_decides_the_entity`, and the
-        tests of YBS-F16 for an attributed subject that is unknown or is an entity.
+        Add `entity_kind`, `closely_held` and `material_ownership_interest` to each entity of the fixtures and of `sample_ybs_case.json`.
+        Change the expected result of `joint-operating-llc-renewal` and `ownership-control-divergence` only where the new rule gives
+        another answer.
+      - >-
+        Add the tests `test_entity_kind_not_recorded_is_never_compliance`, `test_entity_not_closely_held_is_not_eligible`,
+        `test_closely_held_not_recorded_is_never_compliance`, `test_one_owner_with_material_interest_decides_the_entity`, a case with
+        the interest not recorded, and the tests of YBS-F16 for an attributed subject that is unknown or is an entity.
   - kind: evaluator
-    slug: joint-subjects
-    title: Requested subjects with different classifications give a rule result
+    slug: primary-obligors
+    title: The record classifies the loan from its primary obligors
     findings: [YBS-F07]
     issues: ["YBS different results for requested subjects"]
-    touches: [tests/fixtures/ybs/scenarios.json]
+    touches: [tests/fixtures/ybs/scenarios.json, tests/fixtures/ybs/representative_loan_cases.json, sample_ybs_case.json]
     change:
       - >-
-        Add the rule of the new requirement to `compliance_mcp/ybs/rules.py`, so that a record "Review Required" and "Potential Issue" always
-        has one finding or more (probes P4, P8, P12). Add its catalog entry.
+        `input.schema.json`: `primary_obligor_ids` replaces `determination_subject_ids`. `rules.py` `evaluate_ybs`: add the rules
+        YBS-CASE-*-OBLIGORS and take the classification of the record from them. An unknown ID is a validation error. Add the
+        catalog entries.
       - >-
-        Add the fixture `joint-borrowers-different-results` to `tests/fixtures/ybs/scenarios.json` and a test that each record with the
-        result "Potential Issue" has one finding or more.
+        Rename the field in each fixture and in `sample_ybs_case.json`. Give a list to each fixture that has none. A list that is not
+        recorded gives "Unable To Determine", never a category.
+      - >-
+        Add the fixtures `joint-borrowers-one-young` (the loan is Young), `joint-borrowers-combined-income` (each income under the
+        limit, the sum is not: not Small), `guarantor-not-counted` and `primary-obligors-not-recorded`.
+      - >-
+        Add a test that each record with the result "Potential Issue" has one finding or more (probes P4, P8, P12).
   - kind: evaluator
     slug: hygiene
     title: The evaluator rejects bad input, reports each missing fact once and its tests cover each boundary
@@ -198,51 +391,62 @@ steps:
         `rules.py`: a duplicate subject ID is a validation error; a date of birth that gives no age is not in `facts_used`; an unknown
         attributed subject adds its missing fact once (YBS-F15, probes P9, P6, P14).
       - >-
-        Assert `compliance_result` in `tests/test_ybs_evaluator.py` for each kind of classification (YBS-F07). Add the missing tests of
-        YBS-F16: 250000 and 250001 in the 2024 record, 2024-01-01, conflicting date of birth and producer status, 29 February, 10.5 years.
+        Assert `compliance_result` in `tests/test_ybs_evaluator.py` for each kind of classification (YBS-F07). Add the missing tests
+        of YBS-F16: conflicting date of birth and producer status, a 29 February date of birth, and the rule IDs of one fixture of
+        each rule family.
       - >-
         Delete `compliance_mcp/ybs/pack/sources/12-cfr-614-4165-extract.md`, and correct `effective_date` of `pack/manifest.yaml` with a
         comment that says what the field means (YBS-F13).
     done_when:
       - "`test_rule_pack_sources_and_contracts_validate` passes and the sources folder holds only pinned files."
-    keep:
-      - The tests that expect an answer that FCA guidance contradicts (YBS-F16, last item). The owner questions of the plan decide them.
   - kind: messages
     slug: messages
     title: The rule messages state the fact of the case
     findings: [YBS-F06, YBS-F08, YBS-F09, YBS-F10]
     change:
       - >-
-        PRODUCER: "recorded as not a farmer, rancher, or producer or harvester of aquatic products" for `not_eligible`, a different sentence
-        for `unable_to_determine`. Add a description with these words to `is_agricultural_producer` in `input.schema.json` (YBS-F06).
+        PRODUCER: "recorded as not a farmer, rancher, or producer or harvester of aquatic products" for `not_eligible`, a different
+        sentence for `unable_to_determine`. Add a description to `is_agricultural_producer` in `input.schema.json` that names the
+        owner of agricultural land and each other group (YBS-F06).
       - >-
-        `rules.py:139`: one message for each outcome of YBS-ENTITY-*-ATTRIBUTION that names the attributed person or the unknown subject
-        (YBS-F09). The TRUST message uses "controlling person" (YBS-F10).
-      - The SMALL comparison message names the threshold record ID (YBS-F08). Bring the other ten messages of part "Narrative facts" to part F1.
+        One message for each outcome of YBS-ENTITY-*-ATTRIBUTION and YBS-ENTITY-*-CLOSELY-HELD that names the attributed person, the
+        unknown subject or the fact that is not recorded (YBS-F09). The TRUST message uses "controlling person" (YBS-F10).
+      - >-
+        The SMALL-INCOME comparison message names the threshold record ID (YBS-F08). The messages of YBS-CASE-*-OBLIGORS name the
+        primary obligor that decides, or the combined income. Bring the other messages of part "Narrative facts" to part F1.
   - kind: catalog
     slug: catalog
     title: The catalog entries feed the examiner line and the loan-officer sheet
-    findings: [YBS-F06, YBS-F08, YBS-F09, YBS-F10, YBS-F12, YBS-F15]
+    findings: [YBS-F02, YBS-F03, YBS-F04, YBS-F05, YBS-F06, YBS-F08, YBS-F09, YBS-F10, YBS-F12, YBS-F15]
     change:
       - >-
         YBS-PERSON-*-PRODUCER: requirement "The YBS program is for farmers, ranchers, and producers or harvesters of aquatic products."
-        with no "only"; the `why` names each group (YBS-F06). The `cite` of YBS-PERSON-SMALL-SALES follows the specification (YBS-F08).
+        with no "only"; the `why` names each group and the owner of agricultural land (YBS-F06).
       - >-
-        The `action` of YBS-ENTITY-*-ATTRIBUTION covers a missing fact of an attributed person; the field `attribution` matches each entity
-        rule family (YBS-F09). The trust entries use "controlling person" (YBS-F10).
+        Requirements: "Young means 35 years old or younger on the date the loan is originally made" (YBS-F02); Small names the normal
+        annual gross cash farm income under the limit (YBS-F03). The `why` texts name the policy of the institution, not an FCA limit.
       - >-
-        `scope_note` of `regime.yaml`: the review does not test program credit or the territory, a classification is not a finding on the
-        program duties, and the values are demonstration values that differ from FCA Bookletter BL-040 (YBS-F12). No paragraph cite.
+        The field entries of `loan_origination_date`, `annual_gross_cash_farm_income`, `closely_held`, `material_ownership_interest`
+        and `primary_obligor_ids` meet part F2 (YBS-F04, YBS-F05). The `action` of YBS-ENTITY-*-ATTRIBUTION covers a missing fact of
+        an attributed person (YBS-F09).
+      - >-
+        The field `attribution` matches each entity rule family (YBS-F09). The trust entries use "controlling person" (YBS-F10). Each
+        `cite` follows the specification (YBS-F08).
+      - >-
+        `scope_note` of `regime.yaml`: the review does not test program credit or the territory, a classification is not a finding on
+        the program duties, and the definitions follow FCA Bookletter BL-040 (revised 2023) and the FCA FAQ as institution policy
+        (YBS-F12). No paragraph cite.
   - kind: prompt
     slug: prompt
     title: Build the prompt of the agent again from the specification
     findings: [YBS-F07, YBS-F10, YBS-F11, YBS-F12]
     change:
       - >-
-        The body says that the age, experience, sales and entity rules are institution policy with demonstration values (line 35, "are
-        such rules"), and that the evaluator reads recorded facts and no evidence (line 48 against the catalog) (YBS-F11).
+        The body says that the age, experience, income, entity and primary-obligor rules are institution policy that follows FCA
+        Bookletter BL-040 and the FCA FAQ (line 35), and that the evaluator reads recorded facts and no evidence (line 48 against
+        the catalog) (YBS-F11).
       - >-
         The body says what "Compliant" and "Not Eligible" mean for this regime, and that the review does not test program credit, the
         territory or the program duties (YBS-F07, YBS-F10, YBS-F12).
     keep:
-      - "`agent_track` in `builders/sources.yaml`. The parent plan renames the agent (see \"Not planned\")."
+      - "`agent_track` in `builders/sources.yaml`. The parent plan changes the name of the agent (see \"Not planned\")."
