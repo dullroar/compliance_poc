@@ -23,7 +23,7 @@ from compliance_common.calendar import add_business_days, creditor_business_day,
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.6"
+EVALUATOR_VERSION = "0.2.7"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _SETTLEMENT_CHANGE = "changed_circumstance_settlement"
 _VALID_REVISION_REASONS = {
@@ -250,38 +250,66 @@ def _bona_fide_check(charge: dict[str, Any]) -> tuple[Decimal, list[str]]:
     return excess, unrecorded
 
 
+def _lower_revision_open(charge: dict[str, Any]) -> bool:
+    """A revised amount below the disclosed amount with no recorded reason: it is not known which baseline applies."""
+    revised = charge.get("revised_amount")
+    return revised is not None and charge.get("revision_reason") is None and _dec(revised) < _dec(charge["disclosed_amount"])
+
+
 def _excess(charges: list[dict[str, Any]], groups: list[str], fraction: Decimal,
-            not_performed: frozenset[int] = frozenset(), extra_zero: Decimal = Decimal(0)) -> dict[str, Any]:
+            not_performed: frozenset[int] = frozenset(), extra_zero: Decimal = Decimal(0),
+            lower_used: frozenset[int] = frozenset()) -> dict[str, Any]:
     """The excess over the good faith limits for one assignment of each charge to a group.
 
     A ten percent charge for a service that was not performed leaves the disclosed total (comment 19(e)(3)(ii)-5).
     It is not performed when `service_performed` is false, or when its index is in `not_performed`.
+    The creditor may use a revised amount; it does not have to (comment 19(e)(3)(iv)-1). A documented revision gives the
+    larger of the disclosed and the revised amount. After a rate lock the revised amount replaces the disclosed amount.
+    A lower revised amount with no recorded reason is used only when its index is in `lower_used`.
     """
     ten = [c for c, g in zip(charges, groups) if g == "ten"]
     increase = sum((_dec(c["revised_amount"]) - _dec(c["disclosed_amount"]) for c in ten
                     if _documented_revision(c) and c["revision_reason"] == _SETTLEMENT_CHANGE), Decimal(0))
     settlement_counts = increase > sum((_dec(c["disclosed_amount"]) for c in ten), Decimal(0)) * fraction
     zero_excess = extra_zero
-    ten_base = ten_actual = Decimal(0)
+    ten_disclosed = ten_revised = ten_actual = Decimal(0)
     notes: list[str] = []
     for index, (charge, group) in enumerate(zip(charges, groups)):
-        baseline = _dec(charge["disclosed_amount"])
-        if charge.get("revised_amount") is not None:
-            if not _documented_revision(charge):
+        disclosed = _dec(charge["disclosed_amount"])
+        revised_baseline = disclosed  # the baseline when the revision counts
+        revised = charge.get("revised_amount")
+        if revised is not None:
+            lower = _dec(revised) < disclosed
+            if charge.get("revision_reason") == "interest_rate_dependent":
+                revised_baseline = _dec(revised)  # rate lock: the revised amount replaces the disclosed amount
+            elif _lower_revision_open(charge):
+                if index in lower_used:
+                    revised_baseline = _dec(revised)
+                else:
+                    notes.append(f"{charge['id']}: revised amount {revised} ignored (below the disclosed amount, no recorded reason, 1026.19(e)(3)(iv))")
+            elif not _documented_revision(charge):
                 notes.append(f"{charge['id']}: revised amount ignored (no documented permitted reason, 1026.19(e)(3)(iv))")
             elif group == "ten" and charge["revision_reason"] == _SETTLEMENT_CHANGE and not settlement_counts:
                 notes.append(f"{charge['id']}: revised amount ignored (the changed circumstance does not increase the ten percent total by more than 10 percent, 1026.19(e)(3)(iv)(A))")
+            elif group == "zero":
+                revised_baseline = max(disclosed, _dec(revised))
+                if lower:
+                    notes.append(f"{charge['id']}: revised amount {revised} not used (below the disclosed amount {disclosed}; the creditor does not have to use it, comment 19(e)(3)(iv)-1)")
             else:
-                baseline = _dec(charge["revised_amount"])
+                revised_baseline = _dec(revised)
         actual = _dec(charge["actual_amount"])
         if group == "zero":
-            zero_excess += max(Decimal(0), actual - baseline)
+            zero_excess += max(Decimal(0), actual - revised_baseline)
         elif group == "ten":
             if charge.get("service_performed") is False or index in not_performed:
                 notes.append(f"{charge['id']}: estimate left out of the ten percent total (service not performed, comment 19(e)(3)(ii)-5)")
             else:
-                ten_base += baseline
+                ten_disclosed += revised_baseline if charge.get("revision_reason") == "interest_rate_dependent" and revised is not None else disclosed
+                ten_revised += revised_baseline
             ten_actual += actual
+    ten_base = max(ten_disclosed, ten_revised)
+    if ten_base == ten_disclosed and ten_revised < ten_disclosed:
+        notes.append(f"ten percent group: the revised total {ten_revised} is below the disclosed total {ten_disclosed} and is not used (comment 19(e)(3)(iv)-1)")
     allowed = ten_base * (1 + fraction)
     ten_excess = max(Decimal(0), ten_actual - allowed)
     return {"zero_tolerance_excess": zero_excess, "ten_percent_baseline": ten_base, "ten_percent_allowed": allowed,
@@ -329,20 +357,24 @@ def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> 
     unconfirmed = [i for i, g in enumerate(groups) if g == "unconfirmed"]
     # A charge of the ten percent group, or of a group not confirmed, with no recorded service fact and an actual amount of 0.
     service_open = [i for i, c in enumerate(charges) if groups[i] in ("ten", "unconfirmed") and _service_unrecorded(c)]
-    exhaustive = len(unconfirmed) + len(service_open) <= _MAX_UNCONFIRMED
+    # A revised amount below the disclosed amount with no recorded reason: both baselines are tried.
+    lower_open = [i for i, c in enumerate(charges) if groups[i] != "unlimited" and _lower_revision_open(c)]
+    exhaustive = len(unconfirmed) + len(service_open) + len(lower_open) <= _MAX_UNCONFIRMED
     scenarios = []
     keys = []
     if exhaustive:
-        picks = product(product(("ten", "zero"), repeat=len(unconfirmed)), product((False, True), repeat=len(service_open)))
+        picks = product(product(("ten", "zero"), repeat=len(unconfirmed)), product((False, True), repeat=len(service_open)),
+                        product((False, True), repeat=len(lower_open)))
     else:
-        picks = [(("ten",) * len(unconfirmed), (False,) * len(service_open))]
-    for group_choice, service_choice in picks:
+        picks = [(("ten",) * len(unconfirmed), (False,) * len(service_open), (False,) * len(lower_open))]
+    for group_choice, service_choice, lower_choice in picks:
         assigned = list(groups)
         for index, group in zip(unconfirmed, group_choice):
             assigned[index] = group
         skipped = frozenset(i for i, not_done in zip(service_open, service_choice) if not_done)
-        scenarios.append(_excess(charges, assigned, _dec(ctx.t["ten_percent_tolerance"]), skipped, shortfall + bona_excess))
-        keys.append((group_choice, service_choice))
+        lower_used = frozenset(i for i, used in zip(lower_open, lower_choice) if used)
+        scenarios.append(_excess(charges, assigned, _dec(ctx.t["ten_percent_tolerance"]), skipped, shortfall + bona_excess, lower_used))
+        keys.append((group_choice, service_choice, lower_choice))
     due = ctx.consummation + timedelta(days=ctx.t["refund_calendar_days_after_consummation"])
     refund = ctx.case.get("tolerance_refund")
     states = {_cure(s["total_excess"], refund, due) for s in scenarios}
@@ -356,24 +388,31 @@ def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> 
     if refund:
         facts.append({"field": "tolerance_refund", "value": refund})
     undecided = len(states) > 1 or (not exhaustive and states == {"satisfied"})
-    by_group: dict[Any, set[str]] = {}
-    by_service: dict[Any, set[str]] = {}
+    # A fact matters when the cure state changes with that fact while the other two facts stay the same.
+    varies: list[dict[Any, set[str]]] = [{}, {}, {}]
     for key, scenario in zip(keys, scenarios):
         state = _cure(scenario["total_excess"], refund, due)
-        by_group.setdefault(key[1], set()).add(state)
-        by_service.setdefault(key[0], set()).add(state)
-    service_matters = not exhaustive and bool(service_open) or any(len(v) > 1 for v in by_service.values())
-    group_matters = not exhaustive and bool(unconfirmed) or any(len(v) > 1 for v in by_group.values())
+        for position in range(3):
+            others = tuple(key[p] for p in range(3) if p != position)
+            varies[position].setdefault(others, set()).add(state)
+    group_matters, service_matters, lower_matters = (
+        not exhaustive and bool(open_list) or any(len(v) > 1 for v in table.values())
+        for open_list, table in zip((unconfirmed, service_open, lower_open), varies))
     outcome = "unable_to_determine" if undecided else states.pop()
     if undecided:
-        if group_matters or not service_matters:
+        group_matters = group_matters or not (service_matters or lower_matters)
+        if group_matters:
             missing.append({"field": "charges.group_facts", "reason": "record whether each ten percent charge is a recording fee, is paid to the creditor or an affiliate, and whether the consumer is permitted to shop"})
         if service_matters:
             missing.append({"field": "service_performed", "reason": "record whether the service of each ten percent charge with an actual amount of 0 was performed (comment 19(e)(3)(ii)-5)"})
-        if group_matters or not service_matters:
+        if lower_matters:
+            missing.append({"field": "revision_reason", "reason": "record the reason of each revised amount that is below the disclosed amount; after a rate lock (interest_rate_dependent) the revised amount is the baseline (comment 19(e)(3)(iv)(D)-1)"})
+        if group_matters:
             message = "The facts do not show the good faith group of each ten percent charge, and the group changes the result (1026.19(e)(3)(ii))."
-        else:
+        elif service_matters:
             message = "The record does not show that the service of a ten percent charge with an actual amount of 0 was performed, and the result depends on it (1026.19(e)(3)(ii)(A))."
+        else:
+            message = "A revised amount below the disclosed amount has no recorded reason, and the result depends on whether it is the baseline (1026.19(e)(3)(iv), comment 19(e)(3)(iv)(D)-1)."
     elif outcome == "unable_to_determine":
         message = f"Excess of {total} was refunded, but the delivery of corrected disclosures that show the refund is not recorded (1026.19(f)(2)(v))."
     elif outcome == "not_satisfied":
