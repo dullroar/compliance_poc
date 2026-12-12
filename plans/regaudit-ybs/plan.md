@@ -25,11 +25,8 @@ Verdict of the audit: needs-work. Findings: S1 0, S2 5, S3 9, S4 2.
 | `s03-scope-and-terms` | The Scope states the result mapping, the meaning of the labels, the meaning of a farmer and what the review does not test | YBS-F06, YBS-F07, YBS-F10, YBS-F12 | Sonnet |
 | `s04-entity-rules` | The entity rules follow FCA FAQ question 4, and an entity with a fact that is not recorded is never compliance | YBS-F05, YBS-F10, YBS-F15, issue "YBS entity kind not recorded", issue "YBS entity mixed outcomes" | Sonnet |
 | `s05-primary-obligors` | The record classifies the loan from its primary obligors, and each "Review Required" has a rule ID | YBS-F07, YBS-F15, issue "YBS different results for requested subjects" | Sonnet |
-| `e01-fca-thresholds` | The person rules use the FCA limits and the gross cash farm income | YBS-F02, YBS-F03, YBS-F16 | Sonnet |
-| `e02-origination-date` | The age, the experience and the threshold record use the date the loan is originally made | YBS-F04 | Sonnet |
-| `e03-entity-rules` | The evaluator follows the entity rules of FCA FAQ question 4 | YBS-F05, YBS-F16, issue "YBS entity kind not recorded", issue "YBS entity mixed outcomes" | Sonnet |
-| `e04-primary-obligors` | The record classifies the loan from its primary obligors | YBS-F07, issue "YBS different results for requested subjects" | Sonnet |
-| `e05-hygiene` | The evaluator rejects bad input, reports each missing fact once and its tests cover each boundary | YBS-F07, YBS-F13, YBS-F15, YBS-F16 | Sonnet |
+| `e01-origination-date` | The age, the experience and the threshold record use the date the loan is originally made | YBS-F04 | Sonnet |
+| `e02-hygiene` | The evaluator rejects bad input, reports each missing fact once and its tests cover each boundary | YBS-F07, YBS-F13, YBS-F15, YBS-F16 | Sonnet |
 | `m01-messages` | The rule messages state the fact of the case | YBS-F06, YBS-F08, YBS-F09, YBS-F10 | Sonnet |
 | `c01-catalog` | The catalog entries feed the examiner line and the loan-officer sheet | YBS-F02, YBS-F03, YBS-F04, YBS-F05, YBS-F06, YBS-F08, YBS-F09, YBS-F10, YBS-F12, YBS-F15 | Sonnet |
 | `a01-prompt` | Build the prompt of the agent again from the specification | YBS-F07, YBS-F10, YBS-F11, YBS-F12 | Sonnet |

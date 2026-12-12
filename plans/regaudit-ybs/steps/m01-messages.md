@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e05-hygiene]
+depends_on: [e02-hygiene]
 touches:
   - compliance_mcp/ybs/*
   - tests/test_ybs_evaluator.py

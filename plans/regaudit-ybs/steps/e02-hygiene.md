@@ -1,7 +1,7 @@
 ---
-id: e05-hygiene
+id: e02-hygiene
 status: pending
-depends_on: [e04-primary-obligors]
+depends_on: [e01-origination-date]
 touches:
   - compliance_mcp/ybs/*
   - tests/test_ybs_evaluator.py

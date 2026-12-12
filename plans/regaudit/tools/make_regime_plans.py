@@ -11,7 +11,10 @@ Input file (YAML): key, title, verdict (pass | needs-work), counts {S1..S4}, sum
 [{question, default (the answer that the plan builds), optional basis [..] and confidence (an answer that the plan author decided
 from sources), optional effect}], optional sources [{id, citation, kind: ecfr_section|ecfr_appendix|url, title, part, section,
 appendix, url, file, reason, optional must_contain, optional type}], steps [{kind, slug, title, optional findings, optional issues, change, optional read,
-optional keep, optional done_when, optional tier, optional touches}]. The kinds and their order are in KINDS.
+optional keep, optional done_when, optional tier, optional touches, optional with_evaluator}]. The kinds and their order are in KINDS.
+`with_evaluator: <slug>` on a spec step folds the evaluator step <slug> into it: use it when the spec step changes a pinned policy
+file of the pack that the evaluator reads (thresholds.yaml, entity_policy.yaml). The quotes of the specification must be in that
+file, and the evaluator tests break when it changes, so the two cannot be separate steps (orchestrator, 2026-12-12).
 A plan always gets a step of the kinds messages, catalog, prompt and verify: the generator adds the ones that the input does not have.
 """
 from __future__ import annotations
@@ -104,6 +107,14 @@ KEEP = {
 }
 
 
+# A spec step with `with_evaluator`: it changes a pinned policy file of the pack that the evaluator reads.
+COUPLED = ["This step changes a policy file of the pack that is also a pinned source of the specification and that the evaluator reads. "
+           "The quotes of the specification must be in the new file, and the evaluator tests must pass with it. So this step changes the "
+           "specification first, then the policy file, then the evaluator, the input schema, the catalog entries, the fixtures and the "
+           "tests, in that order. The specification still leads: the code follows it, never the reverse."]
+KEEP_COUPLED = ["The prompt. A later step changes it.", "A requirement that no finding of this step names."]
+
+
 def fill(text: str, key: str, plan: str) -> str:
     return text.replace("{key}", key).replace("{plan}", plan)
 
@@ -132,9 +143,17 @@ def step_file(data: dict, step: dict, step_id: str, previous: str | None, last_o
         standard = standard + S1_SPEC
     if kind == "spec" and last_of_kind:
         standard = standard + S3_SPEC
+    merged = step.get("merged")
+    extra_touches, merged_change, merged_keep = [], [], []
+    if merged:
+        extra_touches = [t for t in KINDS["evaluator"][2] + (merged.get("touches") or []) if t not in touches + (step.get("touches") or [])]
+        gate = gate + " && " + EARLY_EVALUATOR_GATE
+        standard = standard + COUPLED + EARLY_EVALUATOR
+        merged_change = ["Evaluator work of this step (it cannot wait for a later step: see the rules of this step): " + str(c) for c in merged.get("change") or []]
+        merged_keep = merged.get("keep") or []
     agent = "script" if kind == "verify" else "claude"
     front = ["---", f"id: {step_id}", "status: pending", f"depends_on: [{previous or ''}]", "touches:"]
-    front += [f"  - {fill(t, key, plan)}" for t in touches + (step.get("touches") or [])]
+    front += [f"  - {fill(t, key, plan)}" for t in touches + (step.get("touches") or []) + extra_touches]
     front += ["lane: none", f"gate: {fill(gate, key, plan)}", f"requirements: [{requirement}]", f"agent: {agent}"]
     if agent == "claude":
         front += ["fallback: claude", f"tier: {step.get('tier', 'standard')}"]
@@ -151,10 +170,10 @@ def step_file(data: dict, step: dict, step_id: str, previous: str | None, last_o
                     + ", ".join(f'\"{i}\"' for i in issues) + ". The audit says that each one gives a wrong answer now.")
     read += [fill(r, key, plan) for r in READ[kind]] + (step.get("read") or [])
     body += ["## Read first", "", bullets(read), ""]
-    body += ["## Change", "", bullets([fill(c, key, plan) for c in (step.get("change") or [])] or ["Do what the title says, for the whole regime."]), ""]
+    body += ["## Change", "", bullets([fill(c, key, plan) for c in (step.get("change") or []) + merged_change] or ["Do what the title says, for the whole regime."]), ""]
     if standard:
         body += ["## Rules of this kind of step", "", bullets([fill(c, key, plan) for c in standard]), ""]
-    keep = [fill(k, key, plan) for k in KEEP.get(kind, [])] + (step.get("keep") or [])
+    keep = [fill(k, key, plan) for k in (KEEP_COUPLED if merged else KEEP.get(kind, []))] + (step.get("keep") or []) + merged_keep
     if keep:
         body += ["## Do not change", "", bullets(keep + ["A file outside `touches`. The gate command."]), ""]
     body += ["## Done when", "", bullets((step.get("done_when") or []) + ["The gate passes."]), ""]
@@ -188,6 +207,12 @@ def files(data: dict) -> dict[Path, str]:
     if "spec" in kinds and "evaluator" not in kinds:        # the authorities of the pack follow each change of the specification
         steps.append({"kind": "evaluator", "slug": "follow-specification", "title": "The evaluator follows the changed specification"})
     steps += [dict(DEFAULTS[kind], kind=kind) for kind in DEFAULTS if kind not in kinds]
+    for step in [s for s in steps if s.get("with_evaluator")]:
+        found = [s for s in steps if s["kind"] == "evaluator" and s["slug"] == step["with_evaluator"]]
+        if step["kind"] != "spec" or len(found) != 1:
+            raise SystemExit(f"{key}: with_evaluator {step['with_evaluator']!r} must be on a spec step and name one evaluator step")
+        step["merged"] = found[0]
+        steps.remove(found[0])
     steps = ordered(steps)
     if data.get("sources"):
         if "spec" not in kinds:

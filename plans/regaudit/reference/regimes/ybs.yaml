@@ -188,6 +188,7 @@ steps:
       - The issue file has an entry for each of the owner questions 1, 2, 5 and 6 with the decision, the URLs of its basis and the sentence for counsel.
   - kind: spec
     slug: fca-definitions
+    with_evaluator: fca-thresholds
     title: The person rules use the FCA definitions and the date the loan is originally made
     findings: [YBS-F01, YBS-F02, YBS-F03, YBS-F04, YBS-F08]
     touches: [compliance_mcp/ybs/pack/thresholds.yaml]
@@ -243,6 +244,7 @@ steps:
       - The values of `thresholds.yaml` and the name of the fact `is_agricultural_producer`.
   - kind: spec
     slug: entity-rules
+    with_evaluator: entity-rules
     title: The entity rules follow FCA FAQ question 4, and an entity with a fact that is not recorded is never compliance
     findings: [YBS-F05, YBS-F10, YBS-F15]
     issues: ["YBS entity kind not recorded", "YBS entity mixed outcomes"]
@@ -276,6 +278,7 @@ steps:
       - The mark S and the outcomes of YBS-ENTITY-*-CONFLICT, YBS-ENTITY-*-TRUST and YBS-ENTITY-*-SUCCESSION. The FAQ does not hold them.
   - kind: spec
     slug: primary-obligors
+    with_evaluator: primary-obligors
     title: The record classifies the loan from its primary obligors, and each "Review Required" has a rule ID
     findings: [YBS-F07, YBS-F15]
     issues: ["YBS different results for requested subjects"]
