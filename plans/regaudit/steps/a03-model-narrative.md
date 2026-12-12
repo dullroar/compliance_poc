@@ -62,9 +62,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate: `python3 plans/regaudit/tools/plan_tool.py suite`
+- Result: exit 0 (full offline suite passed).
+- Date: 2026-12-12
+
 ## Resume notes
 
-- Work is written: schema, guard, runner, contract, prompts rebuilt, tests, benchmarks, README, agents.yaml.
-- Targeted tests pass (agent_runner, response_runtime, live_parity_common, floor_bar and others).
-- Remaining: the full gate `python3 plans/regaudit/tools/plan_tool.py suite` was still running when this note was written. Run it again and repair any failure (likely a test that holds a prompt version or hash).
-- Next verification: `python3 plans/regaudit/tools/plan_tool.py suite`
+(none)
