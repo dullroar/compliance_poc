@@ -1,6 +1,6 @@
 ---
 id: s01-issues
-status: pending
+status: done
 depends_on: []
 touches:
   - specs/regimes/elig.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:29:39Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Record each decided question in the issue file
@@ -61,6 +61,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py elig && PYTHONPATH=tests python3 scripts/trace_spec.py elig --stage spec`
+Result (run as two commands): `ok elig: 22 requirements` and `ok elig: 22 requirements traced (stage spec)`. Date: 2026-12-12.
+The manifest command added 10 sources; none was reported as not fetched.
+
 ## Resume notes
 
-(none)
+- The pinned 62 FR 4429 file is binary to grep. The quote "will continue to govern the scope of financing for both agricultural..." wraps over lines, so I only checked its first words. The other quotes of the entries come from the plan decisions.
+- Open for counsel (recorded in the issue file): FCA Examination Bulletin FCA 2006-2 (question 4), the FCA informational memorandum on moderately priced rural housing (question 9), and the subpart B text of part 613 (question 3, not pinned).
+- `Status: open` marks the entries that later steps build: questions 1 to 7 and 9, except that the three class 2 entries are `applied`.

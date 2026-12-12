@@ -1,6 +1,6 @@
 ---
 id: s03-pm-file-duties
-status: pending
+status: done
 depends_on: [s02-coverage]
 touches:
   - specs/regimes/elig.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:32:20Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The three processing and marketing file rules keep each duty of 613.3010(d)
@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py elig && PYTHONPATH=tests python3 scripts/trace_spec.py elig --stage spec`. Result: both commands exit 0 ("ok elig: 22 requirements", "22 requirements traced (stage spec)"). Date: 2026-12-12.
+
+Changes: issue file (path 1 entry now applied; "A loan that did not close" gives the absent-flag outcome; new entry for the (d) lead-in and conflicting path 4 facts). Specification: ELIG-PM-DOCUMENTATION, ELIG-PM-INTENT (legal entity on each path, `does_not_apply` only for an individual, no-closing outcome, reading of "made", lead-in authority), ELIG-PM-INTEGRATION (applies when path 5 is the only path met), ELIG-PM-ELIGIBILITY (conflict gives `unable_to_determine`). The manifest needed no change: `fr-73-30460` was pinned already.
 
 ## Resume notes
 

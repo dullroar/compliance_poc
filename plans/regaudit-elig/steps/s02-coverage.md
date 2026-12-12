@@ -1,6 +1,6 @@
 ---
 id: s02-coverage
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/elig.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:30:59Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # ELIG-COVERAGE separates the lenders of title III, and the defined terms of part 619 are quoted
@@ -59,6 +59,11 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py elig && PYTHONPATH=tests python3 scripts/trace_spec.py elig --stage spec`
+Result: `ok elig: 22 requirements` and `ok elig: 22 requirements traced (stage spec)`.
+Date: 2026-12-12.
+Notes: no `los` field added. The prose line for AR-10 and AR-11 is deleted (issue entry "Result mapping and the pointers AR-10 and AR-11"). `manifest.yaml` needed no change: it already pins the part 619 and 614.4050 sources.
 
 ## Resume notes
 

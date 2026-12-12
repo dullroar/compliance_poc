@@ -1,6 +1,6 @@
 ---
 id: e06-rural-home
-status: pending
+status: done
 depends_on: [e05-pm-basis]
 touches:
   - compliance_mcp/elig/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:40:42Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The rural home rules give Unable To Determine or Review Required where the fact is not recorded or not settled
@@ -59,6 +59,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py elig --current && PYTHONPATH=tests python3 -m unittest tests.test_elig_evaluator`. Result: both pass (55 tests OK). Date: 2026-12-12. Evaluator and pack version are 0.1.6.
 
 ## Resume notes
 
