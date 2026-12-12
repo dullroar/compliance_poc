@@ -23,7 +23,7 @@ The text (614.4930(a)) requires cover of the building or mobile home and of any 
 ## FZD-INSURANCE exemptions of 614.4932
 
 Kind: gap
-Status: open
+Status: applied
 
 Raised on 2026-12-12 (audit finding FZD-F01). 614.4932 (pinned on 2026-12-12 in compliance_mcp/fzd/pack/sources/12-cfr-614-4932.xml) says that the flood insurance requirement of 614.4930 does not apply to (a) State-owned property under a policy of self-insurance that satisfies the Administrator of FEMA, and (b) property that secures a loan with an original principal balance of $5,000 or less and a repayment term of one year or less. The specification had no exemption. A loan of 4,000 with a term of 12 months and no insurance gave `not_satisfied`.
 

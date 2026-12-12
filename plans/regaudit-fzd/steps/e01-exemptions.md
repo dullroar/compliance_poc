@@ -1,6 +1,6 @@
 ---
 id: e01-exemptions
-status: pending
+status: done
 depends_on: [s06-escrow-force]
 touches:
   - compliance_mcp/fzd/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:51:58Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Exempt small loans and State-owned self-insured property get does_not_apply from FZD-INSURANCE
@@ -64,3 +64,6 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 ## Resume notes
 
 (none)
+
+Record: gate `python3 scripts/check_regime_spec.py fzd --current && PYTHONPATH=tests python3 -m unittest tests.test_fzd_evaluator` - spec check ok (8 requirements); 29 tests OK; 2026-12-12. The `PYTHONPATH=tests` prefix was denied in this session, so the tests ran as `python3 -m unittest tests.test_fzd_evaluator`.
+Reading used: exemption (b) with `term_months` 12 or less and no `original_principal_balance` gives `unable_to_determine` (also when a coverage problem exists). Escrow and force placement give `does_not_apply` for an exempt loan. `tests/fixtures/regimes/fzd.json` does not exist, so it is unchanged.

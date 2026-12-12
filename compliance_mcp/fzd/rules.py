@@ -26,7 +26,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.0"
+EVALUATOR_VERSION = "0.3.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 NOTICE_ITEMS = {
     "warning": "the FEMA-approved warning (614.4955(b)(1))",
@@ -101,11 +101,40 @@ def _private_and_mutual_aid(ins: dict[str, Any], problems: list, unknown: list) 
             problems.append("a mutual aid plan needs a written sufficiency conclusion (614.4930(c)(4)(iv))")
 
 
+def _exemption(case: dict[str, Any]) -> str | None:
+    """Return 'state_owned' or 'small_loan' when 614.4932(a) or (b) applies, 'unknown' when (b) cannot be tested, else None.
+
+    An absent state-owned fact is no exemption (the more restrictive reading).
+    """
+    if (case.get("collateral") or {}).get("state_owned_self_insured") is True:
+        return "state_owned"
+    term = case.get("term_months")
+    if term is None or term > 12:
+        return None
+    original = case.get("original_principal_balance")
+    if original is None:
+        return "unknown"
+    return "small_loan" if Decimal(str(original)) <= Decimal("5000") else None
+
+
 def _insurance(case: dict[str, Any], transaction, rules: list, missing: list, ev: dict) -> str:
     """Add the FZD-INSURANCE result and return its outcome (the escrow association exception uses it)."""
     ins = case.get("insurance") or {}
     balance, cap, coverage = case.get("loan_balance"), ins.get("max_available_coverage"), ins.get("coverage_amount")
+    exemption = _exemption(case)
+    if exemption in ("state_owned", "small_loan"):
+        text = ("The property is State-owned and self-insured (614.4932(a))." if exemption == "state_owned"
+                else "The original principal balance is 5000 or less and the term is 12 months or less (614.4932(b)).")
+        rules.append(rule("FZD-INSURANCE", "does_not_apply", "regulatory", text))
+        return "does_not_apply"
+    if exemption == "unknown":
+        _need(missing, "original_principal_balance", "needed to test the exemption of a loan with a term of 12 months or less (614.4932(b))")
     if ins.get("type") in (None, "none") or ins.get("in_force") is False:
+        if ins.get("type") is None:
+            _need(missing, "insurance.type", "needed to test the flood insurance of a designated loan (614.4930(a))")
+        if exemption == "unknown":
+            rules.append(rule("FZD-INSURANCE", "unable_to_determine", "regulatory", "No flood insurance is recorded and the exemption of a small loan cannot be tested (614.4932(b))."))
+            return "unable_to_determine"
         rules.append(rule("FZD-INSURANCE", "not_satisfied", "regulatory", "No flood insurance is in force on a designated loan (614.4930(a))."))
         return "not_satisfied"
     personal = (case.get("collateral") or {}).get("personal_property")
@@ -136,7 +165,9 @@ def _insurance(case: dict[str, Any], transaction, rules: list, missing: list, ev
     _private_and_mutual_aid(ins, problems, unknown)
     for field in unknown:
         _need(missing, field, "needed to test the flood insurance amount, term and policy conditions (614.4930)")
-    if problems:
+    if problems and exemption == "unknown":
+        outcome, text = "unable_to_determine", "A condition of coverage is not met and the exemption of a small loan cannot be tested (614.4932(b))."
+    elif problems:
         outcome, text = "not_satisfied", "; ".join(problems).capitalize() + " (614.4930)."
     elif unknown:
         outcome, text = "unable_to_determine", "Facts needed to test the amount, term and conditions of coverage are missing."
@@ -201,6 +232,9 @@ def _escrow(case: dict[str, Any], transaction, t: dict[str, Any], insurance: str
     if scope is False:
         rules.append(rule("FZD-ESCROW", "does_not_apply", "regulatory", "Escrow applies to residential improved real estate or a mobile home for transactions on or after 2016-01-01 (614.4935(a)(1))."))
         return
+    if insurance == "does_not_apply":
+        rules.append(rule("FZD-ESCROW", "does_not_apply", "regulatory", "No flood insurance is required under 614.4930 for this loan (614.4932), so no premium is escrowed (614.4935(a)(1))."))
+        return
     reasons = []
     if case.get("credit_purpose") in ESCROW_EXCEPTION_PURPOSES:
         reasons.append("business, commercial or agricultural purpose (614.4935(a)(2)(i))")
@@ -260,8 +294,11 @@ def _escrow_notice(case: dict[str, Any], transaction, t: dict[str, Any], rules: 
     rules.append(rule("FZD-ESCROW-NOTICE", outcome, "regulatory", text))
 
 
-def _monitoring(case: dict[str, Any], t: dict[str, Any], rules: list, missing: list) -> None:
+def _monitoring(case: dict[str, Any], t: dict[str, Any], insurance: str, rules: list, missing: list) -> None:
     m = case.get("monitoring") or {}
+    if insurance == "does_not_apply":
+        rules.append(rule("FZD-FORCE-PLACEMENT", "does_not_apply", "regulatory", "No flood insurance is required under 614.4930 for this loan (614.4932), so force placement does not apply (614.4945(a))."))
+        return
     if not m.get("lapse_or_shortfall_detected"):
         rules.append(rule("FZD-FORCE-PLACEMENT", "does_not_apply", "regulatory", "No lapse or coverage shortfall is recorded."))
         return
@@ -353,7 +390,7 @@ def evaluate_fzd(case: dict[str, Any]) -> dict[str, Any]:
         insurance = _insurance(case, transaction, rules, missing, ev)
         _escrow(case, transaction, t, insurance, rules, missing)
         _escrow_notice(case, transaction, t, rules, missing)
-        _monitoring(case, t, rules, missing)
+        _monitoring(case, t, insurance, rules, missing)
     outcomes = {r["outcome"] for r in rules}
     result = "Non-Compliant" if "not_satisfied" in outcomes else ("Potential Issue" if outcomes & {"unable_to_determine", "review_required"} else "Compliant")
     classification = "Flood Insurance Required" if designated else "Flood Insurance Not Required"
