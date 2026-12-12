@@ -21,7 +21,7 @@ Status: applied
 ## Plan violation for a transaction that makes no loan
 
 Kind: gap
-Status: open
+Status: applied
 
 - Question (LLIM-F02): does the review give LLIM-VIOLATION-PLAN for a recorded violation when the present transaction makes no loan?
 - Text: 12 CFR 614.4360(c): "For all lending and leasing limit violations except those exempted under § 614.4360(b)(3), within 90 days of the identification of the violation, the institution must develop a written plan". The duty does not depend on the kind of the present transaction.
@@ -218,11 +218,13 @@ Decision (orchestrator, owner direction 2026-12-10): none below the regulation l
 ## LLIM-COVERAGE
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 614.4350(a) excludes some associations and institutions from the definition of borrower.
 - Code: when the case does not record the kind of borrower, the outcome is `unable_to_determine`.
-- Specification: the list of `unable_to_determine` does not name an unrecorded kind of borrower. The code builds the reading that an absent fact is not a finding.
+- Specification: the `unable_to_determine` line of LLIM-COVERAGE now names the kind of borrower ("of lender, of transaction or of borrower"). Step `s03-coverage-and-plan` wrote it.
+- Plan dates: in LLIM-VIOLATION-PLAN, a plan date before the identification date is `unable_to_determine` (LLIM-F18). The dates conflict, or the plan is for another violation.
+- Scope: the Out of scope line on a violating loan is limited to 12 CFR 615.5090, so that it agrees with the Scope section (LLIM-F02).
 
 ## LLIM-TOTAL-INCLUSIONS
 
