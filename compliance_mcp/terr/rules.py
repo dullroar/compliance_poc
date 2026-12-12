@@ -13,14 +13,14 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.2.0"
+EVALUATOR_VERSION = "0.3.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
 APPLIES = "applies"
 
 WITHIN, PARTLY, WHOLLY = "wholly_within", "partly_outside", "wholly_outside"
-_NOT_COVERED_TRANSACTIONS = ("loan_participation", "loan_sale", "loan_purchase")
+_NOT_COVERED_TRANSACTIONS = ("loan_participation", "loan_sale", "loan_purchase", "lease")
 _INSTITUTIONS = "similar_credit_institutions"
 
 # A verdict is (outcome, names of the unrecorded facts).
