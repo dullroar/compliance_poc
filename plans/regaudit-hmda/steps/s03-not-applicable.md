@@ -1,6 +1,6 @@
 ---
 id: s03-not-applicable
-status: pending
+status: done
 depends_on: [s02-supplement-i]
 touches:
   - specs/regimes/hmda.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:10:08Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Items 9, 10, 22, 25, 33 and 34 state when "not applicable" is the valid report
