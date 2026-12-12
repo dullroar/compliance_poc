@@ -34,7 +34,7 @@ def case(**changes):
     value = dict(financial_institution=True, credit_structure="closed_end", secured_by_dwelling=True, amount=425000, loan_purpose="home_purchase",
                  agricultural_purpose="not_primarily", business_commercial_purpose="not_primarily", exclusions=dict(EXCL),
                  prior_year_originations={"closed_end": [300, 320]}, action_taken="originated", action_taken_date="2024-05-01",
-                 application_date="2024-03-15", apr=8.12, apor=6.86, reported_rate_spread=1.26, lar=copy.deepcopy(LAR), lar_context=dict(CTX))
+                 application_date="2024-03-15", subject_to_reg_z=True, assumption=False, reverse_mortgage=False, apr=8.12, apor=6.86, reported_rate_spread=1.26, lar=copy.deepcopy(LAR), lar_context=dict(CTX))
     value.update(changes)
     return value
 
@@ -622,6 +622,35 @@ class HMDASpecificationTests(unittest.TestCase):
         del c["lar_context"]["subject_to_1026_19f"]
         r = self.check(c, 17, "unable_to_determine")
         self.assertIn("lar_context.subject_to_1026_19f", [m["field"] for m in r["missing_facts"]])
+
+    def test_applicability_facts_not_recorded_leave_the_items_open(self):
+        for fact in ("subject_to_reg_z", "assumption", "reverse_mortgage"):
+            with self.subTest(fact=fact):
+                c = case()
+                del c[fact]
+                r = evaluate_hmda(c)
+                self.assertEqual((outcomes(r)["HMDA-RATE-SPREAD"], items(r)["12"]), ("unable_to_determine", "unable"))
+                self.assertIn(fact, [m["field"] for m in r["missing_facts"]])
+                if fact != "assumption":                       # items 22 and 36 do not read the assumption fact
+                    self.assertEqual(items(r)["22" if fact == "subject_to_reg_z" else "36"], "unable")
+        r = evaluate_hmda(case(subject_to_reg_z=True, business_commercial_purpose="primarily"))
+        self.assertEqual((outcomes(r)["HMDA-RATE-SPREAD"], items(r)["12"], items(r)["22"]), ("unable_to_determine", "unable", "unable"))
+        self.assertIn("business_commercial_purpose", [m["field"] for m in r["missing_facts"]])
+        # the probe of the deferred issue: a business-purpose loan with no `subject_to_reg_z` is never `satisfied`
+        c = case(business_commercial_purpose="primarily")
+        del c["subject_to_reg_z"]
+        r = evaluate_hmda(c)
+        self.assertNotEqual(outcomes(r)["HMDA-RATE-SPREAD"], "satisfied")
+        self.assertEqual(items(r)["22"], "unable")
+
+    def test_a_valid_partial_exemption_with_a_wrong_rate_spread_is_not_satisfied(self):
+        exempt = HMDAPartialExemptionTests().exempt_case()
+        exempt["reported_rate_spread"] = 2.37
+        r = evaluate_hmda(exempt)
+        self.assertEqual((outcomes(r)["HMDA-PARTIAL-EXEMPTION"], outcomes(r)["HMDA-RATE-SPREAD"], items(r)["12"]), ("satisfied", "not_satisfied", "not_satisfied"))
+        exempt["reported_rate_spread"] = None
+        r = evaluate_hmda(exempt)
+        self.assertEqual((outcomes(r)["HMDA-RATE-SPREAD"], items(r)["12"]), ("does_not_apply", "exempt"))
 
 
 class HMDAContractAndSampleTests(unittest.TestCase):

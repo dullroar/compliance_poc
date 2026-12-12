@@ -1,6 +1,6 @@
 ---
 id: e04-applicability-facts
-status: pending
+status: done
 depends_on: [e03-item-ten]
 touches:
   - compliance_mcp/hmda/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:21:26Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A reverse mortgage, Regulation Z or assumption fact that is not recorded leaves the item open
@@ -60,6 +60,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py hmda --current && PYTHONPATH=tests python3 -m unittest tests.test_hmda_evaluator`. Result: spec check ok (58 requirements); 64 tests OK. Date: 2026-12-12.
+Version raised to 0.3.4 (evaluator and manifest). No catalog change was needed: no new rule or input field.
 
 ## Resume notes
 
