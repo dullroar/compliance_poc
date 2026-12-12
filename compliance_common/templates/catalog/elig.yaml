@@ -490,6 +490,11 @@ fields:
     route: refer
     label: the value of the home
     why: The lender must record the value that it compared with the housing data.
+  - match: lender_determined_moderately_priced
+    rule: ELIG-RURAL-PRICE
+    route: refer
+    label: the lender determination of the price
+    why: The lender must record whether it determined that the home above the benchmark is moderately priced.
   - match: housing_data_75th_percentile_value
     rule: ELIG-RURAL-PRICE
     route: refer

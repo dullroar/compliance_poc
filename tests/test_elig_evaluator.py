@@ -445,7 +445,11 @@ class RuralHomeTests(EligCase):
         rule = "ELIG-RURAL-HOMEOWNER"
         self.check(rule, SAT, rural())
         self.check(rule, FAIL, rural(borrower_type="legal_entity"))
-        self.check(rule, FAIL, rural(resides_in_rural_area=False))
+        occupy = "borrower_will_occupy_as_principal_residence"
+        self.check(rule, REVIEW, rural(resides_in_rural_area=False, **{occupy: True}))
+        self.check(rule, FAIL, rural(resides_in_rural_area=False, **{occupy: False}))
+        self.check(rule, UNKNOWN, rural(resides_in_rural_area=False, **{occupy: DROP}))
+        self.check(rule, FAIL, rural(resides_in_rural_area=False, borrower_type="legal_entity", **{occupy: True}))
         self.check(rule, FAIL, rural(owns_agricultural_land=True))
         self.check(rule, UNKNOWN, rural(owns_agricultural_land=DROP))
         self.check(rule, UNKNOWN, rural(resides_in_rural_area=DROP))
@@ -474,7 +478,7 @@ class RuralHomeTests(EligCase):
         self.assertEqual((record["determination_status"], record["compliance_result"]),
                          ("Review Required", "Potential Issue"))
         self.check(rule, REVIEW, rural(home_value=250001, lender_determined_moderately_priced=True))
-        self.check(rule, FAIL, rural(home_value=250001))
+        self.check(rule, UNKNOWN, rural(home_value=250001))
         self.check(rule, FAIL, rural(home_value=250001, lender_determined_moderately_priced=False))
         self.check(rule, FAIL, rural(price_determination_basis="none"))
         self.check(rule, FAIL, rural(price_data_source_credible_independent_recognized=False))
@@ -547,7 +551,7 @@ class SampleCaseTests(unittest.TestCase):
         schema = json.loads((Path(__file__).parents[1] / "compliance_mcp" / "elig" / "pack" / "input.schema.json")
                             .read_text(encoding="utf-8"))
         # These two inputs are not facts that the evaluator reports as missing.
-        facts = set(schema["properties"]) - {"case_id", "evidence", "lender_determined_moderately_priced"}
+        facts = set(schema["properties"]) - {"case_id", "evidence"}
         self.assertEqual(sorted(name for name in facts if resolve_field("elig", name).generic), [])
 
 
