@@ -208,9 +208,17 @@
           "format": "date",
           "description": "Date on which the institution mailed or delivered the notice of special flood hazards to the borrower (614.4955(a), (c))"
         },
+        "institution_is_servicer": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "True if the institution itself is the servicer of the loan: the person responsible for the receipt of the scheduled periodic payments and for the escrow (Servicer, 614.4925). Then no servicer notice date is necessary"
+        },
         "servicer_date": {
           "type": "string",
-          "format": "date"
+          "format": "date",
+          "description": "Date on which the notice of special flood hazards was given to the servicer. Not necessary when the institution is the servicer"
         },
         "borrower_receipt_retained": {
           "type": [

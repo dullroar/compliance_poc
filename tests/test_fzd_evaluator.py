@@ -394,6 +394,51 @@ class FZDNoticeEscrowAndMonitoringTests(unittest.TestCase):
         self.assertEqual(lapse(review_date="2024-08-01", force_placed_date="2024-01-01"), "review_required")
         self.assertEqual(lapse(review_date="2024-08-01", force_placed_date="2024-06-01"), "satisfied")   # on the notification date
 
+    def test_own_servicer_needs_no_servicer_date(self):
+        def notice(drop_date=True, **changes):
+            n = {k: v for k, v in case()["notice"].items() if not (drop_date and k == "servicer_date")}
+            n.update(changes)
+            r = evaluate_fzd(case(notice=n))
+            return outcomes(r)["FZD-NOTICE"], r
+
+        self.assertEqual(notice(institution_is_servicer=True)[0], "satisfied")
+        self.assertEqual(notice(institution_is_servicer=True, servicer_receipt_retained=False)[0], "not_satisfied")
+        self.assertEqual(notice(institution_is_servicer=True, servicer_receipt_retained=None)[0], "unable_to_determine")
+        # P15: not recorded, or false, with no servicer date.
+        for value in ({}, {"institution_is_servicer": None}, {"institution_is_servicer": False}):
+            with self.subTest(value=value):
+                outcome, r = notice(**value)
+                self.assertEqual(outcome, "unable_to_determine")
+                fields = [m["field"] for m in r["missing_facts"]]
+                self.assertIn("notice.servicer_date", fields)
+                self.assertIn("notice.institution_is_servicer", fields)
+
+    def test_own_servicer_with_an_nfip_policy_is_the_notice_to_fema(self):
+        no_given = {}
+        private = {**case()["insurance"], "type": "private_discretionary"}
+
+        def run(own=True, **changes):
+            n = {**case()["notice"], "institution_is_servicer": own}
+            return evaluate_fzd(case(notice=n, **changes))
+
+        r = run(fema_servicer_notice=no_given)
+        self.assertEqual(outcomes(r)["FZD-SERVICER-IDENTITY"], "satisfied")
+        self.assertNotIn("fema_servicer_notice.given", [m["field"] for m in r["missing_facts"]])
+        # A private policy is not the notice to FEMA.
+        self.assertEqual(outcomes(run(fema_servicer_notice=no_given, insurance=private))["FZD-SERVICER-IDENTITY"], "unable_to_determine")
+        self.assertEqual(outcomes(run(fema_servicer_notice={"given": True}, insurance=private))["FZD-SERVICER-IDENTITY"], "satisfied")
+        # Another servicer: the fact is necessary.
+        self.assertEqual(outcomes(run(own=False, fema_servicer_notice=no_given))["FZD-SERVICER-IDENTITY"], "unable_to_determine")
+        self.assertEqual(outcomes(run(own=None, fema_servicer_notice={"given": False}))["FZD-SERVICER-IDENTITY"], "not_satisfied")
+
+    def test_recorded_failure_with_open_coverage_is_a_potential_issue(self):
+        """S-1: a failed form retention with unrecorded availability is not a violation, because the duty is not shown."""
+        form = {"completed": True, "standard_form_used": True, "retained": False, "date": "2024-03-20"}
+        r = evaluate_fzd(case(determination=form, sfha={"in_sfha": True}))
+        self.assertEqual(outcomes(r)["FZD-DETERMINATION"], "not_satisfied")
+        self.assertEqual(outcomes(r)["FZD-APPLICABILITY"], "unable_to_determine")
+        self.assertEqual((r["determination_status"], r["compliance_result"]), ("Unable To Determine", "Potential Issue"))
+
     def test_notice_of_the_servicer_to_fema(self):
         def run(**changes):
             return outcomes(evaluate_fzd(case(**changes)))

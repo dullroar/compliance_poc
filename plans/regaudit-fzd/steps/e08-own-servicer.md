@@ -1,6 +1,6 @@
 ---
 id: e08-own-servicer
-status: pending
+status: done
 depends_on: [e07-servicer-duties]
 touches:
   - compliance_mcp/fzd/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:00:30Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A loan that the institution services itself needs no servicer notice date, and its NFIP policy is the notice to FEMA

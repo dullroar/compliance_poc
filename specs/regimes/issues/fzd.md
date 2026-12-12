@@ -428,3 +428,10 @@ Kind: error
 Status: applied
 
 Raised on 2026-12-12 (audit finding FZD-F16). Four quotes ended before a condition that the rule tests or states. The specification extends each one with pinned text, and each stays under 1500 characters: 614.4935(c)(1) (conditions (ii)(A) and (B)), 614.4930(c)(3)(ii) (the surplus lines clause), 614.4930(c)(3)(iii) (the common expense condition) and 614.4955(c) (the servicer time limit "no later than the time the System institution provides other similar notices to the servicer"). The specification also gives each authority of a requirement its own cite, where two authorities had the same cite. Only the cite changed for those.
+
+## FZD-SERVICER-IDENTITY with the S-1 mapping
+
+Kind: unclear
+Status: open
+
+Raised on 2026-12-12 (step e08-own-servicer). The Mapping section names FZD-NOTICE as the only rule that stays a violation when FZD-APPLICABILITY is `unable_to_determine`. FZD-SERVICER-IDENTITY is also due when `sfha.in_sfha` is true, whether or not insurance is available. The evaluator builds the more restrictive reading: a `not_satisfied` FZD-SERVICER-IDENTITY gives Non-Compliant like FZD-NOTICE. Each other failed rule gives Potential Issue with the status Unable To Determine. The specification must name FZD-SERVICER-IDENTITY in the exception, or the evaluator changes.

@@ -130,6 +130,11 @@ fields:
     route: refer
     label: flood notice date
     why: Closing staff must record the date the borrower got the flood hazard notice.
+  - match: notice.institution_is_servicer
+    rule: FZD-NOTICE
+    route: refer
+    label: own servicer status
+    why: Servicing must record whether the institution services the loan itself.
   - match: notice.servicer_date
     rule: FZD-NOTICE
     route: refer
