@@ -274,6 +274,30 @@ class TRIDScopeAndToleranceTests(unittest.TestCase):
         self.assertEqual(evaluate_trid(case(charges=charges, review_date="2026-08-12"))["compliance_result"], "Non-Compliant")
 
 
+    def test_failed_cure_on_the_record_is_non_compliant(self):
+        charges = [dict(id="orig", category="zero_tolerance", disclosed_amount=1000, actual_amount=1100)]   # day 60: 2026-08-11
+        p5a = evaluate_trid(case(charges=charges, tolerance_refund=dict(
+            amount=100, date="2026-08-12", corrected_disclosure_delivery_date="2026-08-12")))
+        p5b = evaluate_trid(case(charges=charges, tolerance_refund=dict(
+            amount=100, date="2026-07-01", corrected_disclosure_delivery_date="2026-08-12")))
+        for result in (p5a, p5b):
+            self.assertEqual((outcomes(result)["TRID-TOLERANCE"], result["compliance_result"]), ("not_satisfied", "Non-Compliant"))
+            self.assertNotIn("review_date", [m["field"] for m in result["missing_facts"]])
+
+    def test_uncured_excess_with_no_review_date_reports_the_missing_fact(self):
+        charges = [dict(id="orig", category="zero_tolerance", disclosed_amount=1000, actual_amount=1100)]
+        p5c = evaluate_trid(case(charges=charges))
+        self.assertEqual(p5c["compliance_result"], "Potential Issue")
+        self.assertIn("review_date", [m["field"] for m in p5c["missing_facts"]])
+        dated = evaluate_trid(case(charges=charges, review_date="2026-08-11"))
+        self.assertNotIn("review_date", [m["field"] for m in dated["missing_facts"]])
+
+    def test_late_refund_without_corrected_disclosure_date_is_non_compliant(self):
+        charges = [dict(id="orig", category="zero_tolerance", disclosed_amount=1000, actual_amount=1100)]
+        result = evaluate_trid(case(charges=charges, tolerance_refund=dict(amount=100, date="2026-08-12")))
+        self.assertEqual(result["compliance_result"], "Non-Compliant")
+
+
 class TRIDSpecificationTests(unittest.TestCase):
     def test_creditor_open_days_rule_shows_which_days_were_used(self):
         self.assertEqual(outcomes(evaluate_trid(case()))["TRID-CREDITOR-OPEN-DAYS"], "applies")

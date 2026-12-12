@@ -31,16 +31,18 @@
     },
     "application_received_date": {
       "type": "string",
-      "format": "date"
+      "format": "date",
+      "description": "The date on which the creditor received the sixth item of the application: the consumer's name, income, Social Security number to obtain a credit report, the property address, an estimate of the value of the property, and the mortgage loan amount sought (1026.2(a)(3)(ii))"
     },
     "consummation_date": {
       "type": "string",
-      "format": "date"
+      "format": "date",
+      "description": "The date on which the consumer becomes contractually obligated on the credit (1026.2(a)(13))"
     },
     "review_date": {
       "type": "string",
       "format": "date",
-      "description": "As-of date for judging whether a refund cure period has run"
+      "description": "The date of the review. Day 60 after consummation has passed when this date is later (1026.19(f)(2)(v)). Not recorded: an uncured excess reports it as a missing fact"
     },
     "creditor_open_days": {
       "description": "Days of the week on which the creditor's offices are open to the public for carrying on substantially all of its business functions (12 CFR 1026.2(a)(6)). Not recorded: the pack default Monday to Friday applies",
@@ -231,7 +233,8 @@
             ]
           },
           "revision_documented": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "The record shows the original estimate, the reason for the revision and its effect on the settlement costs, an increase only as far as the reason raised the cost, and that the timing requirements of 1026.19(e)(4) were satisfied (comment 19(e)(3)(iv)-3)"
           },
           "recording_fee": {
             "type": "boolean",
