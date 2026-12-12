@@ -12,25 +12,55 @@ summary: >-
   consent provision (12 CFR 1002.4(d)(2)), 15 U.S.C. 7003, the FCA rules of 12 CFR part 609, and a loan with two or more consumers.
   The wording findings: each rule message is a fixed sentence that states the compliant condition, "the statement" names three
   different statements, six cites name a parent clause, and the catalog makes a "must" from the "may be denied" of 7001(e).
+  The plan author decided the open questions for the owner on 2026-12-11: the coverage follows 7006(1), a case holds each consumer
+  who got a required record only in electronic form, and a record that is not retainable needs a review.
 owner_questions:
   - question: >-
       Does ESIGN-COVERAGE follow 15 U.S.C. 7006(1) (a consumer by purpose), or does the institution keep each natural person who
       borrows as a consumer as institution policy (ESIGN-F01)? The fix reverses the owner decision of 2026-12-10.
     default: >-
-      Not in this plan. The coverage and its outcomes stay. The first spec step records the pinned quote of 7006(1), probe P13 and
-      the two answers in the issue file, and corrects the sentences that say that 7006 is not pinned.
+      ESIGN-COVERAGE follows 15 U.S.C. 7006(1): a consumer is an individual, or the legal representative of one, with a loan that is
+      primarily for personal, family or household purposes. A loan to a natural person with a primary purpose that is agricultural or
+      business gives `does_not_apply` (Not Covered). A purpose that is not recorded gives `unable_to_determine`. This reverses the
+      owner decision of 2026-12-10.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap96-subchapI-sec7006.htm - 15 U.S.C. 7006(1):
+        a consumer is "an individual who obtains, through a transaction, products or services which are used primarily for personal,
+        family, or household purposes".
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2002-04-08/html/02-8212.htm - FCA final rule, 67 FR 16627 (2002-04-08), preamble:
+        "some System loans qualify as consumer transactions, while others are business transactions. System institutions will need to
+        distinguish between the two types".
+      - >-
+        https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=609&section=609.950 - 12 CFR 609.950(c): the consumer
+        disclosure requirements of E-SIGN "do not apply to your communications with parties other than consumers".
+      - >-
+        https://www.fdic.gov/consumer-compliance-examination-manual/x-3-electronic-signatures-global-and-national-commerce-act-e - FDIC
+        examination manual, chapter X-3 (January 2014), Definitions: the words of 7006(1), "used primarily for personal, family, or
+        household purposes".
+    confidence: high
     effect: >-
-      With the answer "follow 7006(1)", add a spec step and an evaluator step `consumer-purpose` that make the fix of the finding,
-      and ESIGN-F01 joins the catalog step and the prompt step. With the answer "institution policy", add a policy source and a spec
-      step that moves the wider class into a requirement with the mark P or S.
+      Counsel confirms the reading, and says if the institution wants the consent process for each natural person as an institution
+      policy (a requirement with the mark P). The agreement of a party that is not a consumer (12 CFR 609.950(a)) has no rule.
   - question: >-
       Is a consent, a confirmation or a change duty on the same day as the electronic record, with no recorded order, a pass (ESIGN-F03)?
     default: >-
-      No. It gives `unable_to_determine`, because a fact that is not recorded is never compliance. The issue file records the question
-      for counsel.
+      No. It gives `unable_to_determine`, because a fact that is not recorded is never compliance. The text puts the consent and
+      the statements before the use of the electronic record, and a date gives no order within one day.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap96-subchapI-sec7001.htm - 15 U.S.C.
+        7001(c)(1)(A) and (B): the electronic record meets the writing requirement if "the consumer has affirmatively consented to
+        such use", and the statement comes "prior to consenting".
+      - >-
+        https://www.fdic.gov/consumer-compliance-examination-manual/x-3-electronic-signatures-global-and-national-commerce-act-e - FDIC
+        examination manual, chapter X-3 (January 2014): "Prior to consenting to the use of an electronic record, a consumer must be
+        provided with a statement".
+    confidence: medium
     effect: >-
-      With the answer "yes, on or before", spec `time-order` records the less restrictive reading in the issue file, and evaluator
-      `time-order` keeps only the order fixes of ESIGN-F02.
+      Counsel confirms that a consent on the day of the first electronic record needs a recorded order. No agency text that was
+      read speaks of the same day.
   - question: Does a case record that a regulation exempts a required record from the consent provision (ESIGN-F05)?
     default: >-
       Yes. The plan pins 12 CFR 1002.4 and adds an exemption fact on a record. 15 U.S.C. 7004(d)(1) and 12 CFR 1026.17(a)(1) stay
@@ -48,16 +78,53 @@ owner_questions:
       "must" with that cite for ESIGN-RECORD-RETAINABLE.
   - question: Does a case hold one consumer, or a list with one entry for each consumer of a joint loan (ESIGN-F07)?
     default: >-
-      One consumer. The Scope and the `scope_note` say so, and the issue file records the joint loan as a gap. A list of consumers
-      is not in this plan.
+      A list. A case holds the consent facts of each consumer to whom the lender gave a required record only in electronic form, and
+      the worst outcome of a consumer is the outcome of the rule. When the number of these consumers is not recorded,
+      ESIGN-CONSENT-AFFIRMATIVE gives `unable_to_determine`. Other law decides which consumer of a joint loan gets a record.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap96-subchapI-sec7001.htm - 15 U.S.C.
+        7001(c)(1)(A): the condition is on the consumer who gets the record, "the consumer has affirmatively consented to such use
+        and has not withdrawn such consent".
+      - >-
+        https://www.govinfo.gov/content/pkg/CFR-2025-title12-vol9/xml/CFR-2025-title12-vol9-sec1026-17.xml - 12 CFR 1026.17(d): for a
+        rescindable loan "the disclosures shall be made to each consumer who has the right to rescind"; in other cases to one
+        consumer who is primarily liable.
+      - >-
+        https://www.govinfo.gov/content/pkg/CFR-2025-title12-vol8/xml/CFR-2025-title12-vol8-sec1002-9.xml - 12 CFR 1002.9(f):
+        "notification need only be given to one of them but must be given to the primary applicant where one is readily apparent".
+      - >-
+        https://www.fdic.gov/consumer-compliance-examination-manual/x-3-electronic-signatures-global-and-national-commerce-act-e - FDIC
+        examination manual, chapter X-3: silent on a joint loan; each procedure tests "the consumer", for example "Determine that
+        the consumer provides affirmative consent electronically".
+    confidence: medium
     effect: >-
-      With the answer "a list", add an evaluator step that makes the consent facts a list, and spec `scope-and-exemptions` states
-      that the worst outcome of a consumer is the outcome of the rule.
+      Counsel confirms that the consent of one consumer does not serve for a second consumer who gets a required record only
+      in electronic form. No agency text that was read decides it, so the plan builds the more restrictive reading.
   - question: Does a `not_satisfied` ESIGN-RECORD-RETAINABLE give Non-Compliant or Potential Issue (ESIGN-F10)?
     default: >-
-      Not in this plan. The outcome and the result stay. The specification and the catalog say that the legal effect "may be denied",
-      and the issue file records the question for counsel.
-    effect: With the answer "Potential Issue", evaluator `missing-facts` changes the result of that rule and adds its test.
+      Potential Issue. A required record that the case records as not retainable gives `review_required` in place of `not_satisfied`,
+      because 15 U.S.C. 7001(e) states a consequence ("may be denied") and no duty. The result is Potential Issue with the status
+      Review Required. A result that is not recorded stays `unable_to_determine`.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap96-subchapI-sec7001.htm - 15 U.S.C.
+        7001(e): "the legal effect, validity, or enforceability of an electronic record of such contract or other record may be denied".
+      - >-
+        https://www.fdic.gov/consumer-compliance-examination-manual/x-3-electronic-signatures-global-and-national-commerce-act-e - FDIC
+        examination manual, chapter X-3: its record procedure tests section 101(d), the records that the institution "maintains";
+        no procedure tests 101(e).
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2023-12-11/html/2023-27102.htm - FCA final rule, 88 FR 85825, preamble on 12 CFR
+        609.945: it holds "institutions accountable for records retention in general". It is a rule for stored records, not for
+        the form that a borrower gets.
+      - >-
+        https://www.govinfo.gov/content/pkg/CFR-2025-title12-vol9/xml/CFR-2025-title12-vol9-sec1026-17.xml - the duty to give a form
+        that a person can keep is in other law, for example 12 CFR 1026.17(a)(1): "in writing, in a form that the consumer may keep".
+    confidence: medium
+    effect: >-
+      Counsel confirms that 7001(e) gives no duty of its own. A record that a consumer cannot keep can break a rule of other law
+      (12 CFR 1026.17(a)(1), 12 CFR 1002.4(d)(1)); the regime of that law decides it.
   - question: >-
       What does ESIGN-CONSENT-AFFIRMATIVE give when each required record was also given on paper (ESIGN-F12, part 1)?
     default: >-
@@ -68,8 +135,18 @@ owner_questions:
     default: >-
       Yes, the more restrictive reading. The rule keeps two values. The description of `states_paper_option` says that a lender with
       no paper option records `true` only when the consent statement says that no such option exists.
+    basis:
+      - >-
+        https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap96-subchapI-sec7001.htm - 15 U.S.C.
+        7001(c)(1)(B)(i)(I): the statement tells of "any right or option of the consumer to have the record provided or made
+        available on paper or in nonelectronic form". The text does not say what a lender with no option states.
+      - >-
+        https://www.govinfo.gov/content/pkg/FR-2001-10-22/html/01-26305.htm - FCA proposed rule, 66 FR 53348 (2001-10-22), preamble,
+        on the customers of a System institution: "A customer may always choose to receive paper copies."
+    confidence: medium
     effect: >-
-      With the answer "nothing to state", evaluator `record-facts` adds a fact for "no paper option" and a `satisfied` case for it.
+      Counsel confirms what a lender with no paper option states. The FCA text of 2001 is the preamble of a proposed rule, and
+      the FCA removed its E-SIGN summary sections from part 609 in 2025.
   - question: >-
       What is the result when ESIGN-COVERAGE is `unable_to_determine` and a rule is `not_satisfied` (ESIGN-F16, probe P7)?
     default: >-
@@ -84,9 +161,11 @@ sources:
     kind: url
     url: https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap96-subchapI-sec7006.htm
     file: 15-usc-7006.htm
+    issue_date: 2024 edition of the United States Code
+    must_contain: "personal, family, or household purposes"
     reason: >-
-      the definition of a consumer in 7006(1) (ESIGN-F01 and the deferred issue "Definitions in 15 U.S.C. 7006 are not pinned");
-      the report names the govinfo path of the pinned 7001 with `sec7006.htm`
+      the definition of a consumer in 7006(1), which decides ESIGN-COVERAGE (ESIGN-F01 and the deferred issue "Definitions in
+      15 U.S.C. 7006 are not pinned")
   - id: ecfr-12-cfr-1002-4
     citation: 12 CFR 1002.4
     kind: ecfr_section
@@ -95,6 +174,11 @@ sources:
     section: "1002.4"
     reason: the exemption from the E-SIGN consent provision in 1002.4(d)(2) for disclosures with an electronic application (ESIGN-F05)
 not_planned:
+  - finding: ESIGN-F01
+    reason: >-
+      Only the shared part: the `esign_case` of `sample_loan.json` and of `tests/fixtures/loan_every_regime_fails.json` holds
+      `recipient_is_consumer`. Step `z01-join` puts `recipient_is_individual: true` and `primary_purpose: personal_family_household`
+      in its place.
   - finding: ESIGN-F05
     reason: >-
       Only the shared part: the report names `builders/sources.yaml` for each new pin (15 U.S.C. 7006 and 12 CFR 1002.4). No step
@@ -103,10 +187,17 @@ not_planned:
     reason: >-
       Only the shared part: `specs/regimes/README.md` holds the count of deferred issues. The new issue entries of this plan change
       that count, and no spec step may touch that file.
+  - finding: ESIGN-F07
+    reason: >-
+      Only the shared part: the `esign_case` of `tests/fixtures/loan_every_regime_fails.json` and each shared case that reaches the
+      consent rules needs `electronic_recipient_count` (1 for one consumer). Step `z01-join` adds it.
+  - finding: ESIGN-F10
+    reason: >-
+      Only the shared part: the `esign_case` of `tests/fixtures/loan_every_regime_fails.json` has `retainable: false`. After this
+      plan ESIGN-RECORD-RETAINABLE gives `review_required` there, so a shared test that expects `not_satisfied` for that rule changes.
   - finding: ESIGN-F17
     reason: >-
-      Only the shared part: `docs/traceability.md` (`scripts/trace_spec.py --matrix`) changes after the new tests. The test of an
-      agricultural loan to an individual waits for the owner answer on ESIGN-F01.
+      Only the shared part: `docs/traceability.md` (`scripts/trace_spec.py --matrix`) changes after the new tests.
   - finding: ESIGN-F18
     reason: >-
       Only the sample part: the `esign_case` of `sample_loan.json` has `electronic_record_used: false` and reaches ESIGN-COVERAGE
@@ -114,29 +205,58 @@ not_planned:
 steps:
   - kind: spec
     slug: issues
-    title: The issue file records each open question, reading for counsel and gap of the audit
+    title: The issue file records each decision, reading for counsel and gap of the audit
     findings: [ESIGN-F01, ESIGN-F03, ESIGN-F05, ESIGN-F06, ESIGN-F07, ESIGN-F10, ESIGN-F15, ESIGN-F16]
     issues: ["Definitions in 15 U.S.C. 7006 are not pinned", "No institution policy file"]
     change:
       - >-
-        Add one issue entry for each finding of this step, with the question, the default of the plan (plan.md, owner questions)
-        and the evidence. For ESIGN-F05 and ESIGN-F06, name the texts that the pack does not pin and give the quotes of the report.
+        Add one issue entry for each finding of this step: the question, the answer of the plan (plan.md, owner questions), its basis
+        with each URL, and the evidence. Quote only pinned text or the audit report.
       - >-
-        Reopen "ESIGN-COVERAGE: no exemption for an agricultural or business purpose" for the owner: quote the pinned 15 U.S.C.
-        7006(1), give probe P13 and the two answers. Close "Definitions in 15 U.S.C. 7006 are not pinned" with a pointer to it.
+        Where plan.md says "Decided by the plan author" (ESIGN-F01, ESIGN-F03, ESIGN-F07, ESIGN-F10, ESIGN-F15), the entry also says:
+        "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
       - >-
-        In "No institution policy file", record that ESIGN-COVERAGE holds an institution policy (each natural person who borrows
-        is a consumer) inside a requirement with the mark V.
+        Revise "ESIGN-COVERAGE: no exemption for an agricultural or business purpose": the coverage follows 15 U.S.C. 7006(1), and
+        this reverses the owner decision of 2026-12-10. Name the FCA final rule 67 FR 16627 (2002-04-08). Close "Definitions in
+        15 U.S.C. 7006 are not pinned" with a pointer.
       - >-
-        Raise `revision` to 3. In `specs/regimes/esign.md`, change only the sentences that say that 7006 is not pinned or that the
-        pinned text has no definition of a consumer (Scope, ESIGN-COVERAGE, Out of scope).
+        For ESIGN-F05 and ESIGN-F06, name the texts that the pack does not pin and give the quotes of the report. For 12 CFR 609.950,
+        record that the eCFR of 2026-12-09 holds it, and that 88 FR 85825 prints part 609 with 609.905 to 609.945 only.
+      - >-
+        In "No institution policy file", record that ESIGN-COVERAGE held an institution policy (each natural person who borrows
+        is a consumer) inside a requirement with the mark V, and that the decision of 2026-12-11 removes it.
       - >-
         Record the class 2 answers of part "Known issues review": "ESIGN-RECORD-RETAINABLE reaches more than consumer records"
-        gets the status `applied` with its note, and the six other class 2 entries close.
+        gets the status `applied` with its note, and the six other class 2 entries close. Raise `revision` to 3.
     keep:
-      - The outcomes of ESIGN-COVERAGE. The owner decides ESIGN-F01.
+      - The requirements of `specs/regimes/esign.md`. This step changes only `revision` there. The next steps change the requirements.
     done_when:
       - Each finding of this step has an issue entry, and each class 2 and class 3 entry of "Known issues review" has its new status.
+  - kind: spec
+    slug: consumer-purpose
+    title: ESIGN-COVERAGE takes the consumer from 15 U.S.C. 7006(1), an individual with a personal, family or household purpose
+    findings: [ESIGN-F01]
+    issues: ["Definitions in 15 U.S.C. 7006 are not pinned"]
+    change:
+      - >-
+        ESIGN-COVERAGE gets the authority 15 U.S.C. 7006(1) from the new pinned source. Quote from "means an individual who obtains"
+        to "household purposes". Replace the paragraph that records each natural person who borrows as a consumer. Remove 7006
+        from "Out of scope".
+      - >-
+        The rule reads two facts in place of `recipient_is_consumer`: `recipient_is_individual` (an individual or the legal
+        representative of one) and `primary_purpose` (`personal_family_household`, `agricultural` or `business`). A reviewer
+        records the main purpose of the loan.
+      - >-
+        `applies` needs an individual and the purpose `personal_family_household`. `does_not_apply`: the case records no individual, or
+        the purpose `agricultural` or `business`. `unable_to_determine`: one of the two facts is not recorded, and no recorded
+        fact removes the loan.
+      - >-
+        Scope says that the regime does not review a loan with an agricultural or business purpose. Add an "Out of scope" line: the
+        agreement of a party that is not a consumer to electronic records (15 U.S.C. 7001(b)(2)) has no rule. Name the issue entry.
+    done_when:
+      - >-
+        The specification gives probe P13 the outcome `does_not_apply` for ESIGN-COVERAGE with the purpose `agricultural`, and
+        `unable_to_determine` when the purpose is not recorded.
   - kind: spec
     slug: time-order
     title: The consent, the confirmation and the change rules need a recorded order of events
@@ -183,8 +303,8 @@ steps:
         withdrawn such consent" in place of "the lender stops electronic delivery".
   - kind: spec
     slug: scope-and-exemptions
-    title: The specification names exempt records, the texts it does not pin, one consumer for each case and receipt facts for each record
-    findings: [ESIGN-F05, ESIGN-F06, ESIGN-F07, ESIGN-F18]
+    title: The specification names exempt records, the texts it does not pin and receipt facts for each record
+    findings: [ESIGN-F05, ESIGN-F06, ESIGN-F18]
     change:
       - >-
         Add the term "exempt record" and the pinned 12 CFR 1002.4(d)(2), with its quote, as an authority of
@@ -193,26 +313,58 @@ steps:
       - >-
         Add "Out of scope" lines for the notices of 15 U.S.C. 7003(b)(2)(B) after origination and for 7004(d)(1) and 12 CFR 1026.17,
         each with a pointer to its issue entry.
-      - Scope says that a case holds the facts of one consumer, and points to the issue entry for a loan with two or more consumers.
       - >-
         ESIGN-RECEIPT-ACKNOWLEDGMENT reads the receipt facts of each record, because 7001(c)(2)(B) is a rule for each record.
         `consent.given` means a consent to the use of that record.
     done_when:
       - The specification gives probe P14 the outcome `satisfied` when the case records the appraisal notice as exempt.
   - kind: spec
+    slug: each-consumer
+    title: A case holds each consumer who got a required record only in electronic form, and the worst outcome of a consumer decides
+    findings: [ESIGN-F07]
+    change:
+      - >-
+        Scope and Terms say that a case holds the consent facts of each consumer to whom the lender gave a required record only in
+        electronic form. The fact `electronic_recipient_count` records the number of these consumers.
+      - >-
+        Name the facts: a list `consumers` with one entry for each such consumer (`id`, `consent`, `statement`, `hardware_statement`,
+        `withdrawal`, `change`), and `recipients` on a record. A record with no `recipients` counts for each consumer. The single
+        objects of today stay valid for one consumer.
+      - >-
+        Each rule that reads these objects is decided for each consumer. The outcome of the rule is the worst one, in the order
+        `not_satisfied`, `review_required`, `unable_to_determine`, `satisfied`, `does_not_apply`. The rule result names each consumer
+        with that outcome.
+      - >-
+        When `electronic_recipient_count` is not recorded, or the case holds fewer consumers than the count, ESIGN-CONSENT-AFFIRMATIVE
+        is `unable_to_determine`, unless a recorded consumer gives `not_satisfied`. The consent of one consumer never serves for
+        a second consumer.
+      - >-
+        Add an "Out of scope" line: other law decides which consumer of a joint loan gets a record (for example 12 CFR 1026.17(d)
+        and 12 CFR 1002.9(f), not pinned). Point to the issue entry.
+    done_when:
+      - >-
+        The specification states the outcome of ESIGN-CONSENT-AFFIRMATIVE for two consumers of whom one did not consent
+        (`not_satisfied`) and for a case with no recorded count (`unable_to_determine`).
+  - kind: spec
     slug: cites-and-result
-    title: Each requirement cites its subclause, ESIGN-RECORD-RETAINABLE states a consequence, and the specification states the result
+    title: Each requirement cites its subclause, ESIGN-RECORD-RETAINABLE asks for a review, and the specification states the result
     findings: [ESIGN-F10, ESIGN-F13, ESIGN-F16]
     change:
       - >-
         Cite (B)(i)(I), (B)(i)(II), (B)(iv)(I), (B)(iv)(II), (D)(i)(I) and (D)(i)(II) of 15 U.S.C. 7001(c)(1) in the six
         requirements that ESIGN-F13 names, each with the quote of its subclause.
       - >-
-        ESIGN-RECORD-RETAINABLE says that 7001(e) states a consequence ("may be denied"), and that the rule tests the condition of that
-        consequence. Its outcomes stay (owner question).
+        ESIGN-RECORD-RETAINABLE says that 7001(e) states a consequence ("may be denied") and no duty. A record that the case records
+        as not retainable gives `review_required` in place of `not_satisfied`: a reviewer judges if the lender gives the record again.
+      - >-
+        The outcomes of ESIGN-RECORD-RETAINABLE are `satisfied`, `review_required` and `unable_to_determine`. A result that is not
+        recorded stays `unable_to_determine`. Update the issue entry of ESIGN-F10.
       - >-
         Add a section "Result" with the mapping from the rule outcomes to the classification, the status and the compliance result.
-        With ESIGN-COVERAGE `unable_to_determine` and a rule `not_satisfied`, the result is Potential Issue and the status is Unable To Determine (suite convention S-1).
+        A `review_required` rule with no `not_satisfied` rule gives Potential Issue with the status Review Required.
+      - >-
+        With ESIGN-COVERAGE `unable_to_determine` and a rule `not_satisfied`, the result is Potential Issue and the status is
+        Unable To Determine (suite convention S-1).
   - kind: evaluator
     slug: hardware-and-cites
     title: The hardware rule reads its own statement, and the catalog cites follow the changed authorities
@@ -224,10 +376,26 @@ steps:
         requirements statement.
       - >-
         Set the catalog `cite` of each requirement whose authorities the spec steps changed (the subclauses of ESIGN-F13, and the new
-        authorities of ESIGN-CHANGE-NEW-DEMONSTRATION and ESIGN-CONSENT-AFFIRMATIVE), so that
+        authorities of ESIGN-COVERAGE, ESIGN-CHANGE-NEW-DEMONSTRATION and ESIGN-CONSENT-AFFIRMATIVE), so that
         `test_each_catalog_cite_is_the_citations_of_the_requirement` passes.
     keep:
       - The catalog keys other than `cite`. The catalog step changes them.
+  - kind: evaluator
+    slug: consumer-purpose
+    title: The coverage rule reads the individual and the primary purpose of the loan
+    findings: [ESIGN-F01, ESIGN-F17]
+    change:
+      - >-
+        Replace `recipient_is_consumer` in `compliance_mcp/esign/pack/input.schema.json` with `recipient_is_individual` and
+        `primary_purpose`, each with a description in the words of 15 U.S.C. 7006(1). Change `_coverage` in
+        `compliance_mcp/esign/rules.py` to the outcomes of the specification.
+      - >-
+        Change CoverageTests and `tests/fixtures/regimes/esign.json`. Add `test_an_agricultural_loan_to_an_individual_is_not_covered`
+        (probe P13: `does_not_apply`, result Not Applicable), `test_a_business_purpose_is_not_covered` and
+        `test_no_recorded_purpose_is_unable`.
+      - >-
+        Replace the catalog field entry `recipient_is_consumer` with entries for the two new facts, so that
+        `test_each_missing_fact_has_words` passes.
   - kind: evaluator
     slug: time-order
     title: The evaluator gives a pass only for a recorded order of events
@@ -256,8 +424,8 @@ steps:
         7001(c)(2)(B) that ESIGN-F14 lists), and `states_paper_option` (a lender with no paper option, as the owner question says).
   - kind: evaluator
     slug: missing-facts
-    title: Each missing fact names the right field, and the result follows the specification
-    findings: [ESIGN-F11, ESIGN-F12, ESIGN-F16, ESIGN-F17]
+    title: Each missing fact names the right field, a record that is not retainable needs a review, and the result follows the specification
+    findings: [ESIGN-F10, ESIGN-F11, ESIGN-F12, ESIGN-F16, ESIGN-F17]
     change:
       - >-
         `_access_demonstration` is `satisfied` only with `shows_access: true`. Equal forms without it give `unable_to_determine`
@@ -265,8 +433,30 @@ steps:
       - >-
         Give the outcomes of the specification for each record also on paper (probe P5), an empty list (probes P4 and P4b), no consent
         (probe P6), and the timing and hardware rules with no consent.
+      - >-
+        `_record_retainable` gives `review_required` for a record with `retainable: false` (result Potential Issue, status Review
+        Required). Change RetainableTests and `test_the_failing_case`, and add `test_a_record_that_is_not_retainable_needs_review`.
       - Change the result mapping in `evaluate_esign` to the section "Result" of the specification. Add a test for probe P7.
       - Add one test for each probe that this step names.
+  - kind: evaluator
+    slug: each-consumer
+    title: The evaluator decides the consumer rules for each consumer of the case
+    findings: [ESIGN-F07, ESIGN-F17]
+    change:
+      - >-
+        Add `electronic_recipient_count`, `consumers` and `recipients` to `compliance_mcp/esign/pack/input.schema.json`, each with a
+        description. A case with `consumers` and one of the single objects is not valid.
+      - >-
+        In `compliance_mcp/esign/rules.py`, decide the consumer rules one time for each consumer and keep the worst outcome, as the
+        specification says. A missing fact names its consumer, for example `consumers.1.consent.date`.
+      - >-
+        With no recorded count, or fewer consumers than the count, ESIGN-CONSENT-AFFIRMATIVE gives `unable_to_determine` with the
+        missing fact `electronic_recipient_count`. Add the count to the base case of the tests and to
+        `tests/fixtures/regimes/esign.json`.
+      - >-
+        Add `test_one_of_two_consumers_without_consent_fails`, `test_two_consumers_who_consented_pass`,
+        `test_no_recipient_count_is_unable` and `test_fewer_consumers_than_the_count_is_unable`. Add the catalog field entries that
+        these tests need.
   - kind: evaluator
     slug: boundary-tests
     title: The tests cover each boundary that the audit found untested
@@ -276,46 +466,57 @@ steps:
         Add the cases of ESIGN-F17 that the earlier steps did not add: the first electronic-only record of several, a withdrawal with
         an effect date and no receipt date, `elected_after_change_failure` with `withdrew: true`, and a requirements statement decided
         by time of day.
-      - Do not add the case of an agricultural loan to an individual. It waits for the owner answer on ESIGN-F01.
   - kind: messages
     slug: messages
     title: The rule messages state the recorded dates and facts of the case
-    findings: [ESIGN-F08, ESIGN-F09, ESIGN-F14]
+    findings: [ESIGN-F01, ESIGN-F07, ESIGN-F08, ESIGN-F09, ESIGN-F10, ESIGN-F14]
     change:
       - >-
         Each message names the dates and the record ID that decided the outcome, for example "The consent is dated 2026-03-06; the
         first electronic-only required record is dated 2026-03-05." Today there are 23 fixed strings and no f-string (part
         "Narrative facts").
       - >-
-        The `does_not_apply` message of ESIGN-COVERAGE names the fact that removed the loan: no consumer, no writing requirement, no
-        electronic record, not in commerce, or a consent before October 1, 2000.
+        The `does_not_apply` message of ESIGN-COVERAGE names the fact that removed the loan: no individual, an agricultural or business
+        purpose, no writing requirement, no electronic record, not in commerce, or a consent before October 1, 2000.
       - >-
         Use the three statement terms of the specification and the words that ESIGN-F14 lists ("has not withdrawn such consent",
         "expressly requires", "by a specified method").
+      - >-
+        A message of a consumer rule names the consumer whose facts gave the outcome, when the case holds two or more. The
+        `review_required` message of ESIGN-RECORD-RETAINABLE names the record that cannot be kept or reproduced.
       - Add a test that the `not_satisfied` message of ESIGN-CONSENT-AFFIRMATIVE has both dates.
   - kind: catalog
     slug: catalog
     title: The catalog entries feed the examiner line and the loan-officer sheet
-    findings: [ESIGN-F05, ESIGN-F07, ESIGN-F08, ESIGN-F09, ESIGN-F10, ESIGN-F11, ESIGN-F12, ESIGN-F14]
+    findings: [ESIGN-F01, ESIGN-F05, ESIGN-F07, ESIGN-F08, ESIGN-F09, ESIGN-F10, ESIGN-F11, ESIGN-F12, ESIGN-F14]
     change:
       - >-
         Use the three statement terms in `requirement`, `action`, `label` and `why`. ESIGN-CHANGE-WITHDRAWAL-TERMS gets the meaning of
         the sentence of ESIGN-F09, and ESIGN-RECORD-RETAINABLE the "may be denied" sentence of ESIGN-F10, each in at most 25 words.
-      - Change the ESIGN-RECEIPT-ACKNOWLEDGMENT `requirement` to the words of ESIGN-F14.
-      - The `action` of each rule fits a recorded failure and a missing fact. Today each starts with "Record" (ESIGN-F08).
       - >-
-        Each field entry names each rule that reads its fact (a glob such as `ESIGN-*` where all rules read it), so that each paragraph
-        names its missing fact. Add field entries for `consent.shows_access` and the new facts of a record.
+        Change the ESIGN-RECEIPT-ACKNOWLEDGMENT `requirement` to the words of ESIGN-F14. The ESIGN-COVERAGE `requirement` names the
+        consumer of 15 U.S.C. 7006(1): an individual with a primarily personal, family or household purpose.
       - >-
-        The `scope_note` of `compliance_mcp/esign/regime.yaml` says that a case holds one consumer and that a record that a
-        regulation exempts from consent is not counted.
+        The `action` of each rule fits a recorded failure and a missing fact. Today each starts with "Record" (ESIGN-F08). The
+        `action` of ESIGN-RECORD-RETAINABLE tells a reviewer to judge if the lender gives the record again.
+      - >-
+        Each field entry names each rule that reads its fact (a glob such as `ESIGN-*` where all rules read it). Add or complete the
+        entries for `consent.shows_access`, `recipient_is_individual`, `primary_purpose`, `electronic_recipient_count` and the new
+        facts of a record and of a consumer.
+      - >-
+        The `scope_note` of `compliance_mcp/esign/regime.yaml` says that a consumer has a personal, family or household purpose, that
+        a case holds each consumer who got a required record only in electronic form, and that an exempt record is not counted.
   - kind: prompt
     slug: prompt
     title: Build the prompt of the agent again from the specification
-    findings: [ESIGN-F05, ESIGN-F07, ESIGN-F09, ESIGN-F14]
+    findings: [ESIGN-F01, ESIGN-F05, ESIGN-F07, ESIGN-F09, ESIGN-F10, ESIGN-F14]
     change:
       - >-
         The Terminology block uses the three statement terms. The body says "has not withdrawn the consent" in place of "the lender
-        stops electronic delivery" (prompt line 34), that a case holds one consumer, and that an exempt record is not counted.
-    keep:
-      - The sentence that each natural person who borrows is a consumer (prompt line 33). The owner decides ESIGN-F01.
+        stops electronic delivery" (prompt line 34), and that an exempt record is not counted.
+      - >-
+        Replace the sentence that each natural person who borrows is a consumer (prompt line 33): a consumer is an individual with a
+        primarily personal, family or household purpose, and a loan with an agricultural or business purpose is not covered.
+      - >-
+        The body says that a case holds each consumer who got a required record only in electronic form, and that a record that is
+        not retainable needs a review and is not a recorded failure.
