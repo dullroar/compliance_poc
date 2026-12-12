@@ -65,6 +65,15 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hmda --current && PYTHONPATH=tests python3 scripts/trace_spec.py hmda --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_hmda_evaluator`
+Result: all three parts pass (80 tests OK). Date: 2026-12-12.
+Version: `EVALUATOR_VERSION` and the pack version are 0.3.8.
+Shared tests: not run. The S-1 change can alter results of shared loan files that have an open coverage fact.
+
 ## Resume notes
 
-(none)
+- S-3: the pack has no rule with the basis `institution_policy`, so no test was added.
+- S-4: the pack has no value file of the kind, so nothing changed.
+- HMDA-COVERAGE has no authority for 1003.3(c)(3). The missing-fact reason for temporary financing cites no paragraph. The issue file records this.
+- The specification states no result for a failure while coverage is open. S-1 is built and recorded in the issue file.
+- `catalog/hmda.yaml` and `tests/fixtures/regimes/hmda.json` needed no change (the latter does not exist).

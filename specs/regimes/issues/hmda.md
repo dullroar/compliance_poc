@@ -577,6 +577,16 @@ Status: applied
 - Code: an old test reported 2 affordable units for a property with 1 unit and expected `satisfied`.
 - Specification: the number cannot be more than the total units. The test now gives 8 units.
 
+## HMDA recorded failure while coverage is open
+
+Kind: unclear
+Status: applied
+
+- Decision needed: the owner of the specification must state the result for a register failure in a case whose coverage is `unable_to_determine`.
+- Text: the specification does not state a result for this case. It says that the register checks run when the loan is covered or potentially covered.
+- Code: suite convention S-1 (step e08). When coverage is `unable_to_determine`, the register checks run on a copy. A `not_satisfied` result adds the register rules to the record, and the result is Potential Issue with the status Unable To Determine. With no failure, the record is unchanged (result Unable To Determine).
+- Specification: no change. The regime does not know that the duty applies, so the result is not Non-Compliant.
+
 ## Citations in code-written wording with no authority
 
 Kind: unclear
@@ -587,3 +597,4 @@ Status: applied
 - Code: rule messages and missing-fact reasons cite: 1003.4(a)(8) (action rule, LAR-08); 1003.3(c)(9) or (10) (coverage rule); 1003.4(a)(1) (LAR-01); 1003.4(a)(9)(ii)(A) (LAR-09); 1003.4(a)(10)(ii) (LAR-10); 1003.4(a)(12) (LAR-12 and the rate spread rule); 1003.4(a)(15), (30), (33) and (35) (LAR-15, LAR-30, LAR-33 and LAR-35); 1003.3(d) (partial exemption rule); 1003.3(c)(1), (3), (4), (5), (6), (8), (9), (11) and (13) and 1003.4(a)(10) (missing-fact reasons).
 - Specification: no change.
 - Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote. When an exclusion already decides, the reason of another open fact cites no paragraph.
+- Step e08 (HMDA-F13): HMDA-COVERAGE now holds an authority for each paragraph that its missing-fact reasons cite, except 1003.3(c)(3). The specification does not quote (c)(3) there, because the quote of the earlier text ran into paragraph (c)(4). The reason for a temporary financing fact that is not recorded names the exclusion and cites no paragraph. The owner of the specification can add a clean (c)(3) quote to HMDA-COVERAGE; the reason can then cite the paragraph again.

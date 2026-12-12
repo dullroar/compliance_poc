@@ -24,7 +24,7 @@ from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load
 
 from .lar import evaluate_items, partial_exemption_status
 
-EVALUATOR_VERSION = "0.3.7"
+EVALUATOR_VERSION = "0.3.8"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 RATE_SPREAD_ACTIONS = {"originated", "approved_not_accepted", "preapproval_approved_not_accepted"}
 # 1003.3(c)(4), (5), (6) and (8) exclude a purchase; (c)(1) excludes a loan that was originated or purchased.
@@ -79,7 +79,9 @@ def _coverage(case: dict[str, Any], t: dict[str, Any], rules: list, facts: list,
     for key, cite in _EXCLUSION_CITES.items():
         value = flags.get(key)
         if value is None:
-            missing.append({"field": f"exclusions.{key}", "reason": f"needed to test excluded transaction {cite}"})
+            # HMDA-COVERAGE holds no authority for 1003.3(c)(3), so its reason names the exclusion and cites no paragraph.
+            what = "the temporary financing exclusion" if key == "temporary_financing" else f"excluded transaction {cite}"
+            missing.append({"field": f"exclusions.{key}", "reason": f"needed to test {what}"})
             unknown = True
         elif value:
             rule_id = f"HMDA-EXCL-{key.upper().replace('_', '-')}"
@@ -265,15 +267,27 @@ def evaluate_hmda(case: dict[str, Any]) -> dict[str, Any]:
     facts, missing, rules = base["facts_used"], base["missing_facts"], base["rule_results"]
     ev: dict[str, Any] = {}
     classification = _coverage(case, t, rules, facts, missing)
+    recorded_failure = False
     if classification in ("Covered", "Potentially Covered"):    # reporting checks apply if coverage is confirmed
         _reporting(case, pack, rules, facts, missing, ev)
+    elif classification == "Unable To Determine":
+        # Suite convention S-1: a failure that the record shows is not hidden while coverage is open.
+        # The register checks run on a copy. Only a failure adds its results to the record.
+        scratch_rules, scratch_facts, scratch_missing, scratch_ev = [], [], [], {}
+        _reporting(case, pack, scratch_rules, scratch_facts, scratch_missing, scratch_ev)
+        if any(r["outcome"] == "not_satisfied" for r in scratch_rules):
+            recorded_failure = True
+            rules.extend(scratch_rules)
+            facts.extend(scratch_facts)
+            missing.extend(scratch_missing)
+            ev.update(scratch_ev)
     outcomes = {r["outcome"] for r in rules}
     if classification == "Not Covered":
         status, result = "Determined", "Not Applicable"
     elif classification == "Potentially Covered":
         status, result = "Review Required", "Potential Issue"      # coverage must be settled first; reporting rule outcomes apply if covered
     elif classification == "Unable To Determine":
-        status, result = "Unable To Determine", "Unable To Determine"
+        status, result = "Unable To Determine", ("Potential Issue" if recorded_failure else "Unable To Determine")
     else:
         status = "Determined"
         result = "Non-Compliant" if "not_satisfied" in outcomes else ("Potential Issue" if "unable_to_determine" in outcomes else "Compliant")

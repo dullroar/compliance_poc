@@ -31,7 +31,7 @@
     "amount": {
       "type": "number",
       "minimum": 0,
-      "description": "Amount of the covered loan or applied for (1003.4(a)(7))"
+      "description": "Amount of the covered loan or applied for (1003.4(a)(7)). The exclusion of 1003.3(c)(7) tests the total dollar amount of the line of credit"
     },
     "loan_purpose": {
       "enum": [
@@ -40,7 +40,8 @@
         "refinance",
         "cash_out_refinance",
         "other"
-      ]
+      ],
+      "description": "Purpose of the loan or application (1003.4(a)(3)). A home purchase, home improvement or refinancing stays covered when the business or commercial purpose is primary (1003.3(c)(10))"
     },
     "agricultural_purpose": {
       "enum": [
@@ -105,6 +106,7 @@
     "prior_year_originations": {
       "type": "object",
       "additionalProperties": false,
+      "description": "Counts of loans that the institution originated in each of the two preceding calendar years, as [year one, year two]. The volume exclusions 1003.3(c)(11) (closed-end) and 1003.3(c)(12) (open-end) apply when the count in either year is below the limit",
       "properties": {
         "closed_end": {
           "type": "array",
@@ -356,7 +358,8 @@
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "True when the institution has a home or branch office in the MSA or MD of the property. A for-profit mortgage-lending institution other than a bank, savings association or credit union is deemed to have a branch office in an MSA or MD if, in the preceding calendar year, it received applications for, originated or purchased five or more covered loans on property in that MSA or MD (1003.2(c)(2)). Count that deemed office here (1003.4(a)(9)(ii))"
         },
         "county_population_over_30000": {
           "type": [
@@ -442,7 +445,8 @@
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "True only for a bank or savings association that must report small business, small farm and community development lending data (1003.4(e)). False for an institution that is neither, so State, county and census tract follow the MSA and branch office test"
         },
         "institution_type": {
           "enum": [
@@ -457,7 +461,8 @@
             "mail",
             "internet",
             "telephone"
-          ]
+          ],
+          "description": "How the application was taken. An application accepted through electronic media with a video component is in_person. An application accepted through electronic media without a video component, for example facsimile, is mail (appendix B, paragraph 3)"
         }
       }
     },
