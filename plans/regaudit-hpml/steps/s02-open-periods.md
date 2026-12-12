@@ -58,6 +58,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hpml && PYTHONPATH=tests python3 scripts/trace_spec.py hpml --stage spec`
+Result: both commands pass (8 requirements). Date: 2026-12-12.
+Note: `revision` was already 3 from step s01-issues. The step file is outside `touches`, so the driver may reject this record line.
+
 ## Resume notes
 
 (none)

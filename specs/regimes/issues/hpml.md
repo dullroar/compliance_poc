@@ -266,6 +266,46 @@ Status: deferred
 - Specification: add the authority 12 CFR 1026.35(c)(4)(vi)(A). Add the fact that the prior sale date and price come from written source documents. The outcome `does_not_apply` by dates and prices needs that fact to be true. When the fact is false or not recorded, the outcome is `unable_to_determine`, unless two appraisals that meet all conditions are recorded. Appendix O is not pinned: the list of its documents is not decided here. A later step makes the change.
 - Counsel confirms: counsel must confirm that this fact is the record of reasonable diligence.
 
+## HPML-APPRAISAL-DISCLOSURE period not ended
+
+Kind: error
+Status: open
+
+- Text: 12 CFR 1026.35(c)(5)(ii) says the statement "shall be delivered or placed in the mail no later than the third business day after the creditor receives the consumer's application". The creditor can still give it until that day. (HPML-F01)
+- Code: `appraisal_disclosure.provided: false` gives `not_satisfied` at once. The rule does not test if the period has ended. The copy rule makes this test.
+- Specification: `not_satisfied` only when the statement is recorded as not given and the period has ended. The period has ended when the case records the consummation date, or when the business days from the start date to `review_date` are more than 3. The same start date rule applies to a later determination date. If the case does not show that the period has ended, the outcome is `unable_to_determine`.
+- Test: probe HPML-F01. Application 2026-06-29, review 2026-06-30, no consummation date, statement `provided: false`: `unable_to_determine`. With a consummation date: `not_satisfied`. A later step makes the code change.
+
+## HPML-APPRAISAL-COPY written appraisal in conflict
+
+Kind: error
+Status: open
+
+- Text: 12 CFR 1026.35(c)(6)(i) says "a creditor shall provide to the consumer a copy of any written appraisal performed in connection with a higher-priced mortgage loan". (HPML-F02)
+- Code: `appraisal_copy.appraisal_performed: false` gives `does_not_apply` unless `appraisal_requirements_met` is true. The code does not compare the fact with `second_appraisal.appraisals`.
+- Specification: `does_not_apply` only when the case records that no written appraisal was performed and no other fact records one. A recorded written appraisal together with `appraisal_performed: false` gives `unable_to_determine`. The copy duty is then unknown, not absent.
+- Test: probe HPML-F02. Two written appraisals in `second_appraisal` and `appraisal_performed: false`: `unable_to_determine`. A later step makes the code change.
+
+## HPML-APPRAISAL-COPY copy not yet due
+
+Kind: error
+Status: open
+
+- Text: 12 CFR 1026.35(c)(6)(ii)(B) says the copy is due "no later than 30 days after the creditor determines that the loan will not be consummated". (HPML-F11)
+- Code: a copy that is recorded as not provided, for a loan that will not be consummated, inside the 30 days, records the missing fact `review_date`, also when the case has a review date.
+- Specification: the outcome is `unable_to_determine` with no missing fact. The record is complete: the copy is not yet due. The rule message says so.
+- Test: probe P7. Review date 2026-06-10, determination 2026-06-01, copy `provided: false`: `unable_to_determine` with an empty list of missing facts. The catalog part of HPML-F11 (the field of HPML-APPRAISAL-SECOND and the wording of `review_date`) is for the catalog step.
+
+## HPML-SPREAD supplied limit below the baseline
+
+Kind: error
+Status: open
+
+- Text: the pinned FHFA release says that in high-cost areas "the applicable loan limit will be higher than the baseline loan limit". No limit is lower than the baseline. (HPML-F13)
+- Code: above the baseline, the code accepts each supplied limit with a source that is not empty. A limit of 300000 for a loan of 900000 moves the loan to the threshold of 2.5 points and gives `does_not_apply`.
+- Specification: a supplied limit that is lower than the pinned baseline of the year cannot be used for a loan above the baseline. The outcome of HPML-SPREAD is `unable_to_determine`.
+- Test: probe HPML-F13. Principal 900000, limit 300000, source "x", APR minus APOR 2.00: `unable_to_determine`. A later step makes the code change.
+
 ## HPML text version for earlier rate-set dates
 
 Kind: gap
