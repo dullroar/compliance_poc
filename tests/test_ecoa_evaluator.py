@@ -29,7 +29,8 @@ class ECOANotificationTests(unittest.TestCase):
 
     def test_approval_notice_30_day_boundary(self):
         ok = evaluate_ecoa(case())                                          # Mar 1 + 30 days = Mar 31
-        late = evaluate_ecoa(case(notice={"sent": True, "date": "2024-04-01", "written": True}))
+        # The facts of 1002.9(e) are not recorded for a late approval notice: that outcome is `unable_to_determine` (see the test for 1002.9(e)).
+        late = evaluate_ecoa(case(notice={"sent": True, "date": "2024-04-01", "written": True}, status_inquiry={"contemplated": False}))
         self.assertEqual((outcomes(ok)["ECOA-NOTICE-TIMING"], ok["final_classification"], ok["compliance_result"]), ("satisfied", "No Adverse Action", "Compliant"))
         self.assertEqual((outcomes(late)["ECOA-NOTICE-TIMING"], late["compliance_result"]), ("not_satisfied", "Non-Compliant"))
 
@@ -114,6 +115,48 @@ class ECOANotificationTests(unittest.TestCase):
         for kind, label in (("withdrawn_by_applicant", "Withdrawal"), ("not_adverse_law_prohibits", "No Adverse Action"), ("not_adverse_product_not_offered", "No Adverse Action")):
             r = evaluate_ecoa(case(decision_type=kind, notice={"sent": False}))
             self.assertEqual((r["final_classification"], outcomes(r)["ECOA-NOTICE-TIMING"], r["compliance_result"]), (label, "does_not_apply", "Compliant"), kind)
+
+    def test_approval_with_no_notice_and_the_exception_of_1002_9_e(self):
+        # Probe P8: received on day 0 (2024-03-01), the last day for the notice is day 30, the status inquiry period ends on day 30.
+        def run(contemplated="unset", inquired="unset", review="2024-04-15", notice=None):
+            inquiry = {}
+            if contemplated != "unset":
+                inquiry["contemplated"] = contemplated
+            if inquired != "unset":
+                inquiry["applicant_inquired"] = inquired
+            value = case(notice=notice or {"sent": False}, review_date=review, status_inquiry=inquiry)
+            if review is None:
+                del value["review_date"]
+            r = evaluate_ecoa(value)
+            return outcomes(r)["ECOA-NOTICE-TIMING"], sorted(m["field"] for m in r["missing_facts"]), r
+        self.assertEqual(run(True, False)[:2], ("does_not_apply", []))
+        self.assertEqual(run(True, False, notice={"sent": True, "date": "2024-04-10", "written": True})[0], "does_not_apply")
+        result = run(True, False)[2]
+        self.assertEqual((result["final_classification"], result["compliance_result"]), ("No Adverse Action", "Compliant"))
+        self.assertEqual(run(False, False)[0], "not_satisfied")
+        self.assertEqual(run(False, "unset")[0], "not_satisfied")
+        self.assertEqual(run(True, True)[0], "not_satisfied")
+        self.assertEqual(run("unset", True)[0], "not_satisfied")
+        self.assertEqual(run(True, "unset")[:2], ("unable_to_determine", ["status_inquiry.applicant_inquired"]))
+        self.assertEqual(run("unset", False)[:2], ("unable_to_determine", ["status_inquiry.contemplated"]))
+        self.assertEqual(run()[:2], ("unable_to_determine", ["status_inquiry.applicant_inquired", "status_inquiry.contemplated"]))
+        self.assertEqual(run(True, None)[0], "unable_to_determine")
+        self.assertEqual(run(None, None)[0], "unable_to_determine")
+        # A review date on day 30 is not after the last day for the inquiry, so the exception is not proven.
+        # The late notice date is after the review date in this case. The case tests the branch for day 30 only.
+        late = {"sent": True, "date": "2024-04-01", "written": True}
+        self.assertEqual(run(True, False, review="2024-03-31", notice=late)[:2], ("unable_to_determine", ["review_date"]))
+        # No notice is sent and the review date is on day 30: the notice period is open too.
+        self.assertEqual(run(True, False, review="2024-03-31")[0], "unable_to_determine")
+        self.assertEqual(run(True, False, review="2024-04-01")[0], "does_not_apply")
+        # A review date that is not recorded is never a pass.
+        self.assertEqual(run(True, False, review=None, notice=late)[:2], ("unable_to_determine", ["review_date"]))
+        # A notice in time keeps its usual outcome and does not read the facts.
+        self.assertEqual(run(True, False, notice={"sent": True, "date": "2024-03-31", "written": True})[0], "satisfied")
+        # The exception does not apply to a denial.
+        denied = evaluate_ecoa({**denial(date="2024-04-10"), "status_inquiry": {"contemplated": True, "applicant_inquired": False}, "review_date": "2024-04-15"})
+        self.assertEqual(outcomes(denied)["ECOA-NOTICE-TIMING"], "not_satisfied")
+        self.assertEqual(outcomes(evaluate_ecoa(case(notice={"sent": False})))["ECOA-NOTICE-CONTENT"], "does_not_apply")
 
     def test_large_business_credit_is_a_reasonable_time_standard(self):
         r = evaluate_ecoa(case(business_credit=True, business_revenue_over_1m=True))
@@ -492,6 +535,7 @@ class ECOASpecificationTests(unittest.TestCase):
         names |= {f"age_public_assistance.{k}" for k in ("age_use", "public_assistance_use")}
         names |= {f"spouse_signature.{k}" for k in ("required", "applicant_qualified_alone", "joint_applicant", "joint_intent_evidenced", "credit_secured",
                                                               "signed_only_instrument_to_reach_collateral", "spouse_required_as_additional_party")}
+        names |= {f"status_inquiry.{k}" for k in ("contemplated", "applicant_inquired")}
         names |= {f"prohibited_basis_use.{k}" for k in ("considered", "permitted_by_law")}
         names |= {"marital_status_inquiry","marital_status_inquiry.asked", "marital_status_inquiry.credit_type", "marital_status_inquiry.terms_valid"}
         self.assertIn("notice.date", names)
