@@ -3,7 +3,7 @@ gist: "Read me when: you change the YBS evaluator, its tests, its response templ
 regime: ybs
 prefix: YBS
 title: Young, beginning and small farmers and ranchers (12 CFR 614.4165)
-revision: 2
+revision: 3
 ---
 
 # Young, beginning and small farmers and ranchers (12 CFR 614.4165) - regime specification
@@ -12,16 +12,18 @@ revision: 2
 
 The evaluator classifies each subject of one case as Young, Beginning and Small. A subject is a person or an entity. The evaluator takes the facts from the case. It does not read documents. A fact that is not recorded is never compliance.
 
-12 CFR 614.4165 requires each direct lender association to have a program for young, beginning and small farmers, ranchers, and producers or harvesters of aquatic products. The pinned text does not define the words "young", "beginning" and "small". It also does not say how to classify an entity. Those rules are institution policy of the demonstration (mark S).
+12 CFR 614.4165 requires each direct lender association to have a program for young, beginning and small farmers, ranchers, and producers or harvesters of aquatic products. The pinned text does not define the words "young", "beginning" and "small". FCA Bookletter BL-040 (revised 2023-12-29) and the pinned FCA YBS FAQ define them. The institution adopts these definitions as its policy (mark P). The entity rules are institution policy that a later step changes (mark S).
 
-The thresholds are in the threshold record of the pack that is effective on the evaluation date. When no record is effective on that date, the evaluator makes no rule result, and the classification is "Unable To Determine".
+The thresholds are in the threshold record of the pack that is effective on the measurement date. The record `ybs-fca-2024` is effective from 2024-01-01 with no end date. It holds: Young is 35 years old or younger, Beginning is 10 years of farming or less, and Small is normal annual gross cash farm income of less than 350000 USD.
 
-The institution sets the limits in the threshold record. They are demonstration values. No FCA guidance is pinned, and the evaluator does not rely on any. The measurement date is the evaluation date of the case. The age is calculated to that date, and the years of farming and the sales are the values that the case records.
+The measurement date is the new fact `loan_origination_date` of the case. It is the date the loan is originally made, with the meaning of FCA FAQ question 10: the date the loan was first originated, or the date it is renewed, renegotiated, refinanced or assumed and commits additional funds, adds a different borrower, has substantially different terms, involves a new credit decision or changes the maturity date. The age and `years_farming` are as of that date. The threshold record is the one that is effective on that date.
+
+When `loan_origination_date` is not recorded, YBS-PERSON-YOUNG-DOB, YBS-PERSON-BEGINNING-EXPERIENCE and YBS-PERSON-SMALL-INCOME give `unable_to_determine`. They never give a pass. When the date is before 2024-01-01, no threshold record is effective. The evaluator makes no rule result, and the classification is "Unable To Determine".
 
 Results for a person:
 
 - A person who is not a recorded agricultural producer gets only the producer rules. There is one rule for each of the three categories.
-- A recorded producer gets the age, experience and sales rules.
+- A recorded producer gets the age, experience and income rules.
 
 Results for an entity: at most one family of entity rules applies to an entity, with one rule for each of the three categories. The evaluator uses this order:
 
@@ -77,73 +79,76 @@ outcomes: [not_eligible, unable_to_determine]
 
 Can the age of a producer be calculated? This rule applies when it cannot.
 
-- `unable_to_determine`: the date of birth is not recorded, the evidence for it conflicts, or the date is after the evaluation date.
+- `unable_to_determine`: the date of birth is not recorded, the evidence for it conflicts, the date is after the loan origination date, or the loan origination date is not recorded.
 
 ```yaml
 basis: institution_policy
-mark: S
+mark: P
 authority:
   - source: institution-ybs-pilot-thresholds
-    cite: "YBS pilot threshold schedule v0.1, young age limit"
-    quote: "young_age_limit: 35 young_operator: lt"
+    cite: "FCA Bookletter BL-040 (revised 2023-12-29), young age limit, record ybs-fca-2024"
+    quote: "young_age_limit: 35 young_operator: lte"
 outcomes: [unable_to_determine]
 ```
 
 ### YBS-PERSON-YOUNG-AGE
 
-Is the producer young? The age is the number of full years from the date of birth to the evaluation date. The evaluator compares it with the young age limit and the operator of the effective threshold record. This rule applies when the date of birth is recorded and is not after the evaluation date.
+Is the producer young? The age is the number of full years from the date of birth to the loan origination date. The evaluator compares it with the young age limit and the operator of the threshold record that is effective on that date. This rule applies when the date of birth and the loan origination date are recorded and the date of birth is not after the loan origination date.
 
 - `eligible`: the comparison is true.
 - `not_eligible`: the comparison is false.
 
 ```yaml
 basis: institution_policy
-mark: S
+mark: P
 authority:
   - source: institution-ybs-pilot-thresholds
-    cite: "YBS pilot threshold schedule v0.1, young age limit"
-    quote: "young_age_limit: 35 young_operator: lt"
+    cite: "FCA Bookletter BL-040 (revised 2023-12-29), young age limit, record ybs-fca-2024"
+    quote: "young_age_limit: 35 young_operator: lte"
 outcomes: [eligible, not_eligible]
 los: [AR-14]
 ```
 
 ### YBS-PERSON-BEGINNING-EXPERIENCE
 
-Is the producer a beginning farmer? The evaluator compares the years of farming with the experience limit and the operator of the effective threshold record.
+Is the producer a beginning farmer? The evaluator compares the years of farming as of the loan origination date with the experience limit and the operator of the threshold record that is effective on that date.
 
 - `eligible`: the comparison is true.
 - `not_eligible`: the comparison is false.
-- `unable_to_determine`: the years of farming are not recorded, or the evidence for them conflicts.
+- `unable_to_determine`: the years of farming are not recorded, the evidence for them conflicts, or the loan origination date is not recorded.
 
 ```yaml
 basis: institution_policy
-mark: S
+mark: P
 authority:
   - source: institution-ybs-pilot-thresholds
-    cite: "YBS pilot threshold schedule v0.1, beginning years limit"
+    cite: "FCA Bookletter BL-040 (revised 2023-12-29), beginning years limit, record ybs-fca-2024"
     quote: "beginning_years_limit: 10 beginning_operator: lte"
+  - source: fca-ybs-faq
+    cite: "FCA YBS FAQ, question 6"
+    quote: "By definition, a beginning farmer has 10 years of farming experience or less."
 outcomes: [eligible, not_eligible, unable_to_determine]
 los: [AR-14]
 ```
 
-### YBS-PERSON-SMALL-SALES
+### YBS-PERSON-SMALL-INCOME
 
-Is the producer a small farmer? The evaluator compares the annual gross agricultural sales with the sales limit and the operator of the effective threshold record.
+Is the producer a small farmer? The evaluator compares the fact `annual_gross_cash_farm_income` with the income limit and the operator of the threshold record that is effective on the loan origination date. The fact is the normal annual total of crop and livestock sales, government payments, receipts from custom work, and other farm-related income (BL-040, footnote 2).
 
 - `eligible`: the comparison is true.
 - `not_eligible`: the comparison is false.
-- `unable_to_determine`: the sales are not recorded, or the evidence for them conflicts.
+- `unable_to_determine`: the income is not recorded, the evidence for it conflicts, or the loan origination date is not recorded.
 
 ```yaml
 basis: institution_policy
-mark: S
+mark: P
 authority:
   - source: institution-ybs-pilot-thresholds
-    cite: "YBS pilot threshold schedule v0.1, small farmer sales limit"
-    quote: "small_farmer_sales_limit: 400000 small_operator: lte"
-  - source: institution-ybs-pilot-thresholds
-    cite: "YBS pilot threshold schedule v0.1, earlier small farmer sales limit"
-    quote: "small_farmer_sales_limit: 250000 small_operator: lte"
+    cite: "FCA Bookletter BL-040 (revised 2023-12-29), small farmer income limit, record ybs-fca-2024"
+    quote: "small_farmer_income_limit: 350000 small_operator: lt"
+  - source: fca-ybs-faq
+    cite: "FCA YBS FAQ, question 8"
+    quote: "A small farmer is defined as normally generating less than $350,000 in annual gross cash farm income (GCFI) from agricultural or aquatic products."
 outcomes: [eligible, not_eligible, unable_to_determine]
 los: [AR-14]
 ```

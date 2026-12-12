@@ -36,7 +36,7 @@ def extras(decision: dict[str, Any]) -> dict[str, Any]:
         "threshold_record_effective_date": record.get("effective_start", ""),
         "young_age_limit": record.get("young_age_limit", ""),
         "beginning_years_limit": record.get("beginning_years_limit", ""),
-        "small_farmer_sales_limit": record.get("small_farmer_sales_limit", ""),
+        "small_farmer_income_limit": record.get("small_farmer_income_limit", ""),
         "authority_reference": record.get("authority_reference", ""),
     }
     subjects = []

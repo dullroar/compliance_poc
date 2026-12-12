@@ -4,6 +4,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -11,7 +12,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-01",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         }
       ],
       "determination_subject_ids": [
@@ -25,10 +26,10 @@
       ]
     },
     "expected": {
-      "classification": "Beginning + Small",
+      "classification": "Young + Beginning + Small",
       "categories": {
         "p1": {
-          "young": "not_eligible",
+          "young": "eligible",
           "beginning": "eligible",
           "small": "eligible"
         }
@@ -40,6 +41,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -47,7 +49,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         }
       ],
       "determination_subject_ids": [
@@ -69,6 +71,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -76,7 +79,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 11,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         }
       ],
       "determination_subject_ids": [
@@ -99,10 +102,11 @@
     }
   },
   {
-    "id": "small-at-2026-boundary",
+    "id": "income-349999-is-small",
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -110,7 +114,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 349999
         }
       ],
       "determination_subject_ids": [
@@ -128,10 +132,11 @@
     }
   },
   {
-    "id": "small-over-2026-boundary",
+    "id": "income-350000-is-not-small",
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -139,7 +144,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400001
+          "annual_gross_cash_farm_income": 350000
         }
       ],
       "determination_subject_ids": [
@@ -162,10 +167,11 @@
     }
   },
   {
-    "id": "2025-threshold-before-transition",
+    "id": "origination-2025-uses-the-fca-record",
     "case": {
       "case_id": "YBS-FIXTURE",
-      "evaluation_date": "2025-12-31",
+      "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2025-12-31",
       "subjects": [
         {
           "id": "p1",
@@ -173,37 +179,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 300000
-        }
-      ],
-      "determination_subject_ids": [
-        "p1"
-      ],
-      "evidence": [
-        {
-          "id": "application",
-          "type": "signed_application"
-        }
-      ]
-    },
-    "expected": {
-      "classification": "Young + Beginning",
-      "threshold_id": "ybs-policy-2024"
-    }
-  },
-  {
-    "id": "2026-threshold-after-transition",
-    "case": {
-      "case_id": "YBS-FIXTURE",
-      "evaluation_date": "2026-01-01",
-      "subjects": [
-        {
-          "id": "p1",
-          "type": "person",
-          "is_agricultural_producer": true,
-          "date_of_birth": "1991-06-02",
-          "years_farming": 10,
-          "annual_gross_ag_sales": 300000
+          "annual_gross_cash_farm_income": 300000
         }
       ],
       "determination_subject_ids": [
@@ -218,14 +194,14 @@
     },
     "expected": {
       "classification": "Young + Beginning + Small",
-      "threshold_id": "ybs-policy-2026"
+      "threshold_id": "ybs-fca-2024"
     }
   },
   {
-    "id": "unsupported-historical-period",
+    "id": "missing-loan-origination-date",
     "case": {
       "case_id": "YBS-FIXTURE",
-      "evaluation_date": "2023-12-31",
+      "evaluation_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -233,7 +209,47 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
+        }
+      ],
+      "determination_subject_ids": [
+        "p1"
+      ],
+      "evidence": [
+        {
+          "id": "application",
+          "type": "signed_application"
+        }
+      ]
+    },
+    "expected": {
+      "classification": "Unable To Determine",
+      "categories": {
+        "p1": {
+          "young": "unable_to_determine",
+          "beginning": "unable_to_determine",
+          "small": "unable_to_determine"
+        }
+      },
+      "missing_fields": [
+        "loan_origination_date"
+      ]
+    }
+  },
+  {
+    "id": "unsupported-historical-period",
+    "case": {
+      "case_id": "YBS-FIXTURE",
+      "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2023-12-31",
+      "subjects": [
+        {
+          "id": "p1",
+          "type": "person",
+          "is_agricultural_producer": true,
+          "date_of_birth": "1991-06-02",
+          "years_farming": 10,
+          "annual_gross_cash_farm_income": 300000
         }
       ],
       "determination_subject_ids": [
@@ -256,6 +272,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -263,7 +280,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": null,
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         }
       ],
       "determination_subject_ids": [
@@ -288,6 +305,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -295,7 +313,7 @@
           "is_agricultural_producer": null,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         }
       ],
       "determination_subject_ids": [
@@ -320,6 +338,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -327,9 +346,9 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000,
+          "annual_gross_cash_farm_income": 300000,
           "conflicting_fields": [
-            "annual_gross_ag_sales"
+            "annual_gross_cash_farm_income"
           ]
         }
       ],
@@ -346,7 +365,7 @@
     "expected": {
       "classification": "Unable To Determine",
       "missing_fields": [
-        "annual_gross_ag_sales"
+        "annual_gross_cash_farm_income"
       ]
     }
   },
@@ -355,6 +374,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -362,7 +382,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "p2",
@@ -370,7 +390,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 11,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         }
       ],
       "determination_subject_ids": [
@@ -398,6 +418,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -405,7 +426,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "p2",
@@ -413,7 +434,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 500000
+          "annual_gross_cash_farm_income": 500000
         },
         {
           "id": "borrower-llc",
@@ -455,6 +476,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -462,7 +484,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "family-trust",
@@ -495,6 +517,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -502,7 +525,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "p2",
@@ -510,7 +533,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "family-trust",
@@ -548,6 +571,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -555,7 +579,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "successor-farm",
@@ -589,6 +613,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -596,7 +621,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "reorg-farm",
@@ -630,6 +655,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -637,7 +663,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "undocumented-llc",
@@ -670,6 +696,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "p1",
@@ -677,7 +704,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "conflicted-llc",

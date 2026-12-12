@@ -28,20 +28,24 @@ def person(subject_id="p1", **changes):
         "is_agricultural_producer": True,
         "date_of_birth": "1991-06-02",
         "years_farming": 10,
-        "annual_gross_ag_sales": 400000,
+        "annual_gross_cash_farm_income": 300000,
     }
     value.update(changes)
     return value
 
 
-def case(subjects, evaluation_date="2026-06-01", target_ids=None):
-    return {
+def case(subjects, evaluation_date="2026-06-01", target_ids=None, origination="same"):
+    value = {
         "case_id": "YBS-TEST",
         "evaluation_date": evaluation_date,
+        "loan_origination_date": evaluation_date if origination == "same" else origination,
         "subjects": subjects,
         "determination_subject_ids": target_ids or [subject["id"] for subject in subjects],
         "evidence": [{"id": "app", "type": "application"}],
     }
+    if value["loan_origination_date"] is None:
+        del value["loan_origination_date"]
+    return value
 
 
 class _ToolUse:
@@ -228,6 +232,53 @@ class YBSSpecificationTests(unittest.TestCase):
         self.assertEqual(self.outcomes(result, "YBS-PERSON-"), {
             f"YBS-PERSON-{name}-PRODUCER": "not_eligible" for name in ("YOUNG", "BEGINNING", "SMALL")})
         self.assertEqual(result["final_classification"], "Not Eligible")
+
+    def categories(self, result):
+        return result["subject_results"][0]["categories"]
+
+    def test_age_35_and_364_days_is_young_and_the_36th_birthday_is_not(self):
+        young = evaluate_ybs(case([person(date_of_birth="1990-06-02")]))
+        self.assertEqual(self.categories(young)["young"], "eligible")
+        old = evaluate_ybs(case([person(date_of_birth="1990-06-01")]))
+        self.assertEqual(self.categories(old)["young"], "not_eligible")
+
+    def test_ten_years_of_farming_is_beginning_and_ten_and_a_half_is_not(self):
+        self.assertEqual(self.categories(evaluate_ybs(case([person(years_farming=10)])))["beginning"], "eligible")
+        self.assertEqual(self.categories(evaluate_ybs(case([person(years_farming=10.5)])))["beginning"], "not_eligible")
+
+    def test_the_record_that_is_effective_on_the_origination_date_sets_the_income_limit(self):
+        # Probe P2b: 300000 in 2025 is Small. Probe P2d: 375000 in 2026 is not.
+        in_2025 = evaluate_ybs(case([person(annual_gross_cash_farm_income=300000)], evaluation_date="2026-06-01", origination="2025-06-01"))
+        self.assertEqual(self.categories(in_2025)["small"], "eligible")
+        self.assertEqual(in_2025["threshold_record"]["id"], "ybs-fca-2024")
+        in_2026 = evaluate_ybs(case([person(annual_gross_cash_farm_income=375000)]))
+        self.assertEqual(self.categories(in_2026)["small"], "not_eligible")
+
+    def test_the_income_limit_is_below_350000(self):
+        for income, outcome in ((349999, "eligible"), (350000, "not_eligible")):
+            with self.subTest(income=income):
+                result = evaluate_ybs(case([person(annual_gross_cash_farm_income=income)]))
+                self.assertEqual(self.outcomes(result, "YBS-PERSON-SMALL"), {"YBS-PERSON-SMALL-INCOME": outcome})
+
+    def test_the_age_is_as_of_the_origination_date(self):
+        result = evaluate_ybs(case([person(date_of_birth="1989-01-01")], evaluation_date="2026-06-01", origination="2024-06-01"))
+        self.assertEqual(self.categories(result)["young"], "eligible")
+
+    def test_origination_date_not_recorded_is_never_a_pass(self):
+        result = evaluate_ybs(case([person()], origination=None))
+        self.assertEqual(self.categories(result), {name: "unable_to_determine" for name in ("young", "beginning", "small")})
+        self.assertEqual(self.outcomes(result, "YBS-PERSON-"), {
+            "YBS-PERSON-YOUNG-DOB": "unable_to_determine",
+            "YBS-PERSON-BEGINNING-EXPERIENCE": "unable_to_determine",
+            "YBS-PERSON-SMALL-INCOME": "unable_to_determine"})
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        validate_ybs_decision_record(result)
+
+    def test_origination_date_before_2024_has_no_threshold_record(self):
+        result = evaluate_ybs(case([person()], origination="2023-12-31"))
+        self.assertIsNone(result["threshold_record"])
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        self.assertEqual(result["rule_results"], [])
 
     def test_years_of_farming_not_recorded_or_in_conflict(self):
         for changes in ({"years_farming": None}, {"conflicting_fields": ["years_farming"]}):

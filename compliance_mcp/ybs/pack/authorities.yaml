@@ -1,6 +1,6 @@
 # Generated from specs/regimes/ybs.md by scripts/check_regime_spec.py --export ybs. Do not edit.
 regime: ybs
-spec_revision: 2
+spec_revision: 3
 rules:
   YBS-PERSON-*-PRODUCER:
     basis: regulatory
@@ -23,45 +23,53 @@ rules:
         sound and constructive credit and services to YBS farmers and ranchers in its territory.
   YBS-PERSON-YOUNG-DOB:
     basis: institution_policy
-    mark: S
+    mark: P
     authority:
-    - id: institution-ybs-pilot-thresholds:0d32bd3c
+    - id: institution-ybs-pilot-thresholds:72bb1d97
       source: institution-ybs-pilot-thresholds
-      cite: YBS pilot threshold schedule v0.1, young age limit
-      source_sha256: e323d3a7c30f0e4d47c78109890c69b496f3ace025652d2b919b3867664eb0e6
-      quote: 'young_age_limit: 35 young_operator: lt'
+      cite: FCA Bookletter BL-040 (revised 2023-12-29), young age limit, record ybs-fca-2024
+      source_sha256: 11bf0522cebb5431ad1318f5fb58f979c73359ca363fb321a1559bd71c2d22c3
+      quote: 'young_age_limit: 35 young_operator: lte'
   YBS-PERSON-YOUNG-AGE:
     basis: institution_policy
-    mark: S
+    mark: P
     authority:
-    - id: institution-ybs-pilot-thresholds:0d32bd3c
+    - id: institution-ybs-pilot-thresholds:72bb1d97
       source: institution-ybs-pilot-thresholds
-      cite: YBS pilot threshold schedule v0.1, young age limit
-      source_sha256: e323d3a7c30f0e4d47c78109890c69b496f3ace025652d2b919b3867664eb0e6
-      quote: 'young_age_limit: 35 young_operator: lt'
+      cite: FCA Bookletter BL-040 (revised 2023-12-29), young age limit, record ybs-fca-2024
+      source_sha256: 11bf0522cebb5431ad1318f5fb58f979c73359ca363fb321a1559bd71c2d22c3
+      quote: 'young_age_limit: 35 young_operator: lte'
   YBS-PERSON-BEGINNING-EXPERIENCE:
     basis: institution_policy
-    mark: S
+    mark: P
     authority:
-    - id: institution-ybs-pilot-thresholds:2c02421c
+    - id: institution-ybs-pilot-thresholds:e747bf7a
       source: institution-ybs-pilot-thresholds
-      cite: YBS pilot threshold schedule v0.1, beginning years limit
-      source_sha256: e323d3a7c30f0e4d47c78109890c69b496f3ace025652d2b919b3867664eb0e6
+      cite: FCA Bookletter BL-040 (revised 2023-12-29), beginning years limit, record ybs-fca-2024
+      source_sha256: 11bf0522cebb5431ad1318f5fb58f979c73359ca363fb321a1559bd71c2d22c3
       quote: 'beginning_years_limit: 10 beginning_operator: lte'
-  YBS-PERSON-SMALL-SALES:
+    - id: fca-ybs-faq:10245413
+      source: fca-ybs-faq
+      cite: FCA YBS FAQ, question 6
+      source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
+      issue_date: '2026-03-22'
+      quote: By definition, a beginning farmer has 10 years of farming experience or less.
+  YBS-PERSON-SMALL-INCOME:
     basis: institution_policy
-    mark: S
+    mark: P
     authority:
-    - id: institution-ybs-pilot-thresholds:2aafa1db
+    - id: institution-ybs-pilot-thresholds:7d0aa18e
       source: institution-ybs-pilot-thresholds
-      cite: YBS pilot threshold schedule v0.1, small farmer sales limit
-      source_sha256: e323d3a7c30f0e4d47c78109890c69b496f3ace025652d2b919b3867664eb0e6
-      quote: 'small_farmer_sales_limit: 400000 small_operator: lte'
-    - id: institution-ybs-pilot-thresholds:91833476
-      source: institution-ybs-pilot-thresholds
-      cite: YBS pilot threshold schedule v0.1, earlier small farmer sales limit
-      source_sha256: e323d3a7c30f0e4d47c78109890c69b496f3ace025652d2b919b3867664eb0e6
-      quote: 'small_farmer_sales_limit: 250000 small_operator: lte'
+      cite: FCA Bookletter BL-040 (revised 2023-12-29), small farmer income limit, record ybs-fca-2024
+      source_sha256: 11bf0522cebb5431ad1318f5fb58f979c73359ca363fb321a1559bd71c2d22c3
+      quote: 'small_farmer_income_limit: 350000 small_operator: lt'
+    - id: fca-ybs-faq:78a2dc7e
+      source: fca-ybs-faq
+      cite: FCA YBS FAQ, question 8
+      source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
+      issue_date: '2026-03-22'
+      quote: A small farmer is defined as normally generating less than $350,000 in annual gross cash
+        farm income (GCFI) from agricultural or aquatic products.
   YBS-ENTITY-*-CONFLICT:
     basis: institution_policy
     mark: S
