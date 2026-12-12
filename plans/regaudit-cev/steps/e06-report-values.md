@@ -1,6 +1,6 @@
 ---
 id: e06-report-values
-status: pending
+status: done
 depends_on: [e05-lease-and-date]
 touches:
   - compliance_mcp/cev/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:59:07Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A subject that is not appropriate and a single approach are recorded as such
