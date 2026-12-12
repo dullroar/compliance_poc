@@ -14,7 +14,7 @@ LAR = {
     "uli": ULI, "loan_type_government_program": "not_insured_or_guaranteed", "loan_purpose": "home_purchase", "preapproval": "not_requested",
     "construction_method": "site_built", "occupancy_type": "principal_residence", "loan_amount": 425000,
     "property_address": "1234 Rural Route 2", "property_state": "IL", "property_county": "Shelby", "property_census_tract": "17173960200",
-    "applicant": dict(PERSON), "co_applicant": {**PERSON, "sex": ["female"]}, "age": 34, "income": 120,
+    "applicant": dict(PERSON), "co_applicant": {**PERSON, "sex": ["female"]}, "age": 34, "co_applicant_age": 36, "income": 120,
     "lien_status": "first_lien", "credit_scores": [{"score": 720, "model": "FICO", "version": "Score 8"}],
     "total_loan_costs": 9500, "total_borrower_paid_charges": 7000, "discount_points": 0, "lender_credits": 0, "interest_rate": 7.85,
     "prepayment_penalty_term_months": "not_applicable", "debt_to_income_ratio": 38.5, "combined_loan_to_value_ratio": 72, "loan_term_months": 360,
@@ -568,12 +568,29 @@ class HMDASpecificationTests(unittest.TestCase):
     def test_an_applicant_who_is_not_a_natural_person(self):
         entity = {"applicant_is_natural_person": False}
         self.check(with_lar(ctx=entity), 10, "not_satisfied")
-        self.check(with_lar(ctx=entity, applicant="not_applicable"), 10, "satisfied")
-        self.check(with_lar(ctx={"co_applicant_is_natural_person": False}, co_applicant="not_applicable"), 10, "satisfied")
+        # Age and income are "not applicable" too (comments 4(a)(10)(ii)-4 and (iii)-7); a number is not valid.
+        self.check(with_lar(ctx=entity, applicant="not_applicable"), 10, "not_satisfied")
+        self.check(with_lar(ctx=entity, applicant="not_applicable", age="not_applicable"), 10, "not_satisfied")
+        self.check(with_lar(ctx=entity, applicant="not_applicable", income="not_applicable"), 10, "not_satisfied")
+        self.check(with_lar(ctx=entity, applicant="not_applicable", age="not_applicable", income="not_applicable"), 10, "satisfied")
+        co_entity = {"co_applicant_is_natural_person": False}
+        self.check(with_lar(ctx=co_entity, co_applicant="not_applicable"), 10, "not_satisfied")       # co-applicant age is a number
+        self.check(with_lar(ctx=co_entity, co_applicant="not_applicable", co_applicant_age="not_applicable"), 10, "satisfied")
+        self.check(with_lar(co_applicant_age="not_applicable"), 10, "not_satisfied")                  # a natural person
+        self.check(with_lar(removes=["co_applicant_age"]), 10, "unable_to_determine")
         c = with_lar(applicant="not_applicable")
         del c["lar_context"]["applicant_is_natural_person"]
         r = self.check(c, 10, "unable_to_determine")
         self.assertIn("lar_context.applicant_is_natural_person", [m["field"] for m in r["missing_facts"]])
+
+    def test_a_negative_income_is_a_valid_report(self):
+        self.check(with_lar(income=-15), 10, "satisfied")
+        self.check(with_lar(income="lots"), 10, "not_satisfied")
+
+    def test_an_absent_co_applicant(self):
+        declined = {"ethnicity": ["information_not_provided"], "race": ["information_not_provided"], "sex": ["information_not_provided"]}
+        for mode in ("in_person", "mail", "internet", "telephone"):
+            self.check(with_lar(co_applicant={**PERSON, **declined}, ctx={"application_mode": mode}), 10, "satisfied")
 
     def test_demographic_reports_that_are_not_recorded(self):
         alone = {"co_applicant_present": False}

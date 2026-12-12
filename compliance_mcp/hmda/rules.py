@@ -24,7 +24,7 @@ from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load
 
 from .lar import evaluate_items, partial_exemption_status
 
-EVALUATOR_VERSION = "0.3.2"
+EVALUATOR_VERSION = "0.3.3"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 RATE_SPREAD_ACTIONS = {"originated", "approved_not_accepted", "preapproval_approved_not_accepted"}
 # 1003.3(c)(4), (5), (6) and (8) exclude a purchase; (c)(1) excludes a loan that was originated or purchased.

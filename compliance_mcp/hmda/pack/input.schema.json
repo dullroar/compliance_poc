@@ -215,6 +215,7 @@
         "applicant": {},
         "co_applicant": {},
         "age": {},
+        "co_applicant_age": {},
         "income": {},
         "purchaser_type": {},
         "hoepa_status": {},
