@@ -1,6 +1,6 @@
 ---
 id: s08-result-and-citations
-status: pending
+status: done
 depends_on: [s07-notice-content]
 touches:
   - specs/regimes/ecoa.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:52:46Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The classification is specified, each cite has one authority, and the out-of-scope line names the sections that are not tested
