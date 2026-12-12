@@ -204,7 +204,8 @@
       "properties": {
         "borrower_date": {
           "type": "string",
-          "format": "date"
+          "format": "date",
+          "description": "Date on which the institution mailed or delivered the notice of special flood hazards to the borrower (614.4955(a), (c))"
         },
         "servicer_date": {
           "type": "string",
@@ -274,7 +275,8 @@
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "True if the notice holds both statements of 614.4955(b)(5): the borrower should compare policies, and the borrower should direct inquiries on the availability, cost and comparison of flood insurance coverage to an insurance agent"
             },
             "disaster_relief_statement": {
               "type": [

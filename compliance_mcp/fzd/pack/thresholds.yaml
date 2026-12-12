@@ -9,4 +9,7 @@ records:
   effective_end: null
   authority_reference: 12 CFR part 614 subpart S, eCFR issued 2026-10-07
 force_placement_days: 45
+# Mark P (institution method): 614.4955(c) gives no number for "a reasonable time". The default of 10 calendar days
+# comes from interagency guidance that is not pinned (see specs/regimes/issues/fzd.md).
+notice_days_before_transaction: 10
 escrow_effective_date: '2016-01-01'

@@ -1,5 +1,5 @@
 id: fzd
-version: 0.6.0
+version: 0.7.0
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-10-09'
@@ -61,7 +61,7 @@ sources:
   type: institution_policy
   citation: FZD pack thresholds (12 CFR 614.4930-4955)
   local_path: compliance_mcp/fzd/pack/thresholds.yaml
-  sha256: 61545125e59c9eb4897ab682b36797bc589eb8e2df3f9523336eaa045c44d2ca
+  sha256: f2ab51a32ec2a02e41b737cbdc34601d05973492be095bd4897ae29c3abece5a
 - id: ecfr-12-cfr-614-4920-2026-12-10
   type: regulatory
   citation: 12 CFR 614.4920
