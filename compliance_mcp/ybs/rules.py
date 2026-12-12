@@ -15,7 +15,7 @@ from compliance_common.pack import (
     EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance,
 )
 
-EVALUATOR_VERSION = "0.5.0"
+EVALUATOR_VERSION = "0.5.1"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 YBSValidationError = EvaluatorValidationError
 
@@ -49,15 +49,18 @@ def _person_categories(
         outcome = "not_eligible" if producer is False else "unable_to_determine"
         for category in ("young", "beginning", "small"):
             categories[category] = outcome
-            rules.append(rule(f"YBS-PERSON-{category.upper()}-PRODUCER", outcome, "regulatory", "Agricultural producer status is required."))
+            message = ("The person is recorded as not a farmer, rancher, or producer or harvester of aquatic products."
+                       if producer is False else
+                       "Whether the person is a farmer, rancher, or producer or harvester of aquatic products is not recorded.")
+            rules.append(rule(f"YBS-PERSON-{category.upper()}-PRODUCER", outcome, "regulatory", message))
         return categories, rules
 
     if origination_date is None:
         missing.append({"subject_id": subject["id"], "field": "loan_origination_date", "reason": "required fact is absent"})
         categories.update(young="unable_to_determine", beginning="unable_to_determine", small="unable_to_determine")
-        rules.append(rule("YBS-PERSON-YOUNG-DOB", "unable_to_determine", "institution_policy", "The loan origination date is required for the age calculation."))
-        rules.append(rule("YBS-PERSON-BEGINNING-EXPERIENCE", "unable_to_determine", "institution_policy", "The loan origination date is required to measure the years of farming."))
-        rules.append(rule("YBS-PERSON-SMALL-INCOME", "unable_to_determine", "institution_policy", "The loan origination date is required to choose the income limit."))
+        rules.append(rule("YBS-PERSON-YOUNG-DOB", "unable_to_determine", "institution_policy", "The loan origination date is not recorded, so no age is calculated."))
+        rules.append(rule("YBS-PERSON-BEGINNING-EXPERIENCE", "unable_to_determine", "institution_policy", "The loan origination date is not recorded, so the years of farming are not measured."))
+        rules.append(rule("YBS-PERSON-SMALL-INCOME", "unable_to_determine", "institution_policy", "The loan origination date is not recorded, so no income limit is chosen."))
         return categories, rules
 
     dob_value = fact(subject, "date_of_birth", facts_used, missing)
@@ -70,31 +73,37 @@ def _person_categories(
         dob = None
     if dob is None:
         categories["young"] = "unable_to_determine"
-        rules.append(rule("YBS-PERSON-YOUNG-DOB", "unable_to_determine", "institution_policy", "A usable date of birth is required for the age calculation."))
+        rules.append(rule("YBS-PERSON-YOUNG-DOB", "unable_to_determine", "institution_policy", "The date of birth is not recorded, or it is after the loan origination date."))
     else:
         age = _age_on(dob, origination_date)
         facts_used.append({"subject_id": subject["id"], "field": "calculated_age", "value": age})
         passes = comparison(age, float(threshold["young_age_limit"]), threshold["young_operator"])
         categories["young"] = "eligible" if passes else "not_eligible"
-        rules.append(rule("YBS-PERSON-YOUNG-AGE", categories["young"], "institution_policy", "Age comparison applied.", value=age, threshold=threshold["young_age_limit"], operator=threshold["young_operator"]))
+        verdict = "meets" if passes else "does not meet"
+        rules.append(rule("YBS-PERSON-YOUNG-AGE", categories["young"], "institution_policy",
+                          f"The age on {origination_date} is {age}, which {verdict} the limit {threshold['young_age_limit']} of record {threshold['id']}.", value=age, threshold=threshold["young_age_limit"], operator=threshold["young_operator"]))
 
     experience = fact(subject, "years_farming", facts_used, missing)
     if experience is None:
         categories["beginning"] = "unable_to_determine"
-        rules.append(rule("YBS-PERSON-BEGINNING-EXPERIENCE", "unable_to_determine", "institution_policy", "Years farming is required."))
+        rules.append(rule("YBS-PERSON-BEGINNING-EXPERIENCE", "unable_to_determine", "institution_policy", "The years farming are not recorded."))
     else:
         passes = comparison(float(experience), float(threshold["beginning_years_limit"]), threshold["beginning_operator"])
         categories["beginning"] = "eligible" if passes else "not_eligible"
-        rules.append(rule("YBS-PERSON-BEGINNING-EXPERIENCE", categories["beginning"], "institution_policy", "Farming-experience comparison applied.", value=experience, threshold=threshold["beginning_years_limit"], operator=threshold["beginning_operator"]))
+        verdict = "meets" if passes else "does not meet"
+        rules.append(rule("YBS-PERSON-BEGINNING-EXPERIENCE", categories["beginning"], "institution_policy",
+                          f"The years farming are {experience}, which {verdict} the limit {threshold['beginning_years_limit']} of record {threshold['id']}.", value=experience, threshold=threshold["beginning_years_limit"], operator=threshold["beginning_operator"]))
 
     income = fact(subject, "annual_gross_cash_farm_income", facts_used, missing)
     if income is None:
         categories["small"] = "unable_to_determine"
-        rules.append(rule("YBS-PERSON-SMALL-INCOME", "unable_to_determine", "institution_policy", "Annual gross cash farm income is required."))
+        rules.append(rule("YBS-PERSON-SMALL-INCOME", "unable_to_determine", "institution_policy", "The annual gross cash farm income is not recorded."))
     else:
         passes = comparison(float(income), float(threshold["small_farmer_income_limit"]), threshold["small_operator"])
         categories["small"] = "eligible" if passes else "not_eligible"
-        rules.append(rule("YBS-PERSON-SMALL-INCOME", categories["small"], "institution_policy", "Gross cash farm income comparison applied.", value=income, threshold=threshold["small_farmer_income_limit"], operator=threshold["small_operator"]))
+        verdict = "meets" if passes else "does not meet"
+        rules.append(rule("YBS-PERSON-SMALL-INCOME", categories["small"], "institution_policy",
+                          f"The gross cash farm income is {income}, which {verdict} the limit {threshold['small_farmer_income_limit']} of record {threshold['id']}.", value=income, threshold=threshold["small_farmer_income_limit"], operator=threshold["small_operator"]))
     return categories, rules
 
 
@@ -128,26 +137,26 @@ def _entity_categories(
         closely_held = None
     if closely_held is False:
         facts_used.append({"subject_id": subject["id"], "field": "closely_held", "value": False})
-        return closely_held_rule("not_eligible", "The case records that the entity is not closely held.")
+        return closely_held_rule("not_eligible", "The entity is recorded as not closely held.")
     if subject.get("attribution_conflict"):
-        return attribution_review("Conflicting ownership, control, or operating-responsibility evidence requires review.", "CONFLICT")
+        return attribution_review("The ownership, control, or operating-responsibility evidence of the entity conflicts.", "CONFLICT")
     if subject.get("attribution_documented") is False:
-        return attribution_review("Required attribution documentation is absent or insufficient.")
+        return attribution_review("The attribution documentation of the entity is recorded as absent or insufficient.")
     related = subject.get("attribution", [])
     relevant_roles = set(policy["attribution"]["required_roles"])
     attributable = [r for r in related if r.get("role") in relevant_roles]
     if not attributable:
-        return attribution_review("No required ownership, control, or operator relationship was supplied.")
+        return attribution_review("No ownership, control, or operator relationship is recorded for the entity.")
     if entity_kind is None:
         missing.append({"subject_id": subject["id"], "field": "entity_kind", "reason": "required fact is absent"})
         return attribution_review("The entity kind is not recorded.")
     roles = {relation.get("role") for relation in attributable}
     if entity_kind == "trust" and not {"trustee", "controlling_person"}.issubset(roles):
-        return attribution_review("A trust requires explicit trustee and beneficial-control attribution.", "TRUST")
+        return attribution_review("The trust has no recorded trustee or no recorded controlling person.", "TRUST")
     if entity_kind in {"successor", "reorganization"} and subject.get("attribution_documented") is not True:
-        return attribution_review("A successor or reorganization requires documented attribution.", "SUCCESSION")
+        return attribution_review("The successor or reorganization has no documented attribution.", "SUCCESSION")
     if subject.get("attribution_documented") is not True:
-        return attribution_review("Attribution documentation is not recorded.")
+        return attribution_review("The attribution documentation of the entity is not recorded.")
 
     if closely_held is None:
         missing.append({"subject_id": subject["id"], "field": "closely_held", "reason": "required fact is absent"})
@@ -169,36 +178,46 @@ def _entity_categories(
             missing.append({"subject_id": subject["id"], "field": "material_ownership_interest", "reason": f"ownership interest of {relation.get('subject_id')!r} is not recorded"})
         owners.append((person, interest))
 
+    owner_ids = [str(relation.get("subject_id")) for relation in attributable]
+    unknown_ids = ", ".join(sorted({oid for oid, (person, _) in zip(owner_ids, owners) if person is None}))
     categories: dict[str, str] = {}
     for category in ("young", "beginning", "small"):
         if any(person is None for person, _ in owners):
             categories[category] = "review_required"
-            rules.append(rule(f"YBS-ENTITY-{category.upper()}-ATTRIBUTION", "review_required", "institution_policy", "An attributed subject is not a known person of the case."))
+            rules.append(rule(f"YBS-ENTITY-{category.upper()}-ATTRIBUTION", "review_required", "institution_policy", f"Attributed subject {unknown_ids} is not a person of the case."))
             continue
         if category == "small":
             income = fact(subject, "annual_gross_cash_farm_income", facts_used, missing)
             if origination_date is None:
                 missing.append({"subject_id": subject["id"], "field": "loan_origination_date", "reason": "required fact is absent"})
                 categories[category] = "unable_to_determine"
-                rules.append(rule("YBS-ENTITY-SMALL-ATTRIBUTION", "unable_to_determine", "institution_policy", "The loan origination date is required to choose the income limit."))
+                rules.append(rule("YBS-ENTITY-SMALL-ATTRIBUTION", "unable_to_determine", "institution_policy", "The loan origination date is not recorded, so no income limit is chosen."))
             elif income is None:
                 categories[category] = "unable_to_determine"
-                rules.append(rule("YBS-ENTITY-SMALL-ATTRIBUTION", "unable_to_determine", "institution_policy", "The annual gross cash farm income of the entity is required."))
+                rules.append(rule("YBS-ENTITY-SMALL-ATTRIBUTION", "unable_to_determine", "institution_policy", "The annual gross cash farm income of the entity is not recorded."))
             else:
                 passes = comparison(float(income), float(threshold["small_farmer_income_limit"]), threshold["small_operator"])
                 categories[category] = "eligible" if passes else "not_eligible"
-                rules.append(rule("YBS-ENTITY-SMALL-ATTRIBUTION", categories[category], "institution_policy", "Gross cash farm income of the entity compared.", value=income, threshold=threshold["small_farmer_income_limit"], operator=threshold["small_operator"]))
+                verdict = "meets" if passes else "does not meet"
+                rules.append(rule("YBS-ENTITY-SMALL-ATTRIBUTION", categories[category], "institution_policy",
+                                  f"The gross cash farm income of the entity is {income}, which {verdict} the limit {threshold['small_farmer_income_limit']} of record {threshold['id']}.", value=income, threshold=threshold["small_farmer_income_limit"], operator=threshold["small_operator"]))
             continue
         outcomes = [person["categories"][category] for person, _ in owners]
-        if any(interest is True and result == "eligible" for result, (_, interest) in zip(outcomes, owners)):
+        qualifying = [oid for oid, result, (_, interest) in zip(owner_ids, outcomes, owners) if interest is True and result == "eligible"]
+        open_ids = [oid for oid, result, (_, interest) in zip(owner_ids, outcomes, owners)
+                    if (interest is not False and result in {"unable_to_determine", "review_required"})
+                    or (interest is None and result == "eligible")]
+        if qualifying:
             outcome = "eligible"
-        elif any(interest is not False and result in {"unable_to_determine", "review_required"} for result, (_, interest) in zip(outcomes, owners)) \
-                or any(interest is None and result == "eligible" for result, (_, interest) in zip(outcomes, owners)):
+            message = f"Owner {qualifying[0]} has a material ownership interest and is {category}."
+        elif open_ids:
             outcome = "unable_to_determine"
+            message = f"The {category} result or the material ownership interest of {', '.join(dict.fromkeys(open_ids))} is not determined."
         else:
             outcome = "not_eligible"
+            message = f"No owner with a material ownership interest is {category}."
         categories[category] = outcome
-        rules.append(rule(f"YBS-ENTITY-{category.upper()}-ATTRIBUTION", outcome, "institution_policy", "Entity category derived from the owners with a material ownership interest.", attributable_outcomes=outcomes, material_ownership_interests=[interest for _, interest in owners]))
+        rules.append(rule(f"YBS-ENTITY-{category.upper()}-ATTRIBUTION", outcome, "institution_policy", message, attributable_outcomes=outcomes, material_ownership_interests=[interest for _, interest in owners]))
     return categories, rules
 
 
@@ -216,24 +235,30 @@ def _obligor_categories(
         return uniform("unable_to_determine", "No primary obligor is recorded.")
     if any(subject["type"] == "entity" and subject.get("closely_held") is False
            and "closely_held" not in set(subject.get("conflicting_fields", [])) for subject, _ in obligors):
-        return uniform("not_eligible", "A primary obligor is an entity that is not closely held.")
+        return uniform("not_eligible", "A primary obligor is an entity that is recorded as not closely held.")
 
     categories: dict[str, str] = {}
     rules: list[dict[str, Any]] = []
     obligor_ids = [subject["id"] for subject, _ in obligors]
     for name in ("young", "beginning"):
         outcomes = [result["categories"][name] for _, result in obligors]
+        def ids_with(value: str) -> str:
+            return ", ".join(oid for oid, result in zip(obligor_ids, outcomes) if result == value)
         if "eligible" in outcomes:
             outcome = "eligible"
+            message = f"Primary obligor {ids_with('eligible').split(', ')[0]} is {name}."
         elif "review_required" in outcomes:
             outcome = "review_required"
+            message = f"The {name} result of primary obligor {ids_with('review_required')} needs review."
         elif "unable_to_determine" in outcomes:
             outcome = "unable_to_determine"
+            message = f"The {name} result of primary obligor {ids_with('unable_to_determine')} is not determined."
         else:
             outcome = "not_eligible"
+            message = f"No primary obligor is {name}."
         categories[name] = outcome
         rules.append(rule(f"YBS-CASE-{name.upper()}-OBLIGORS", outcome, "institution_policy",
-                          "Category of the loan derived from its primary obligors.",
+                          message,
                           primary_obligor_ids=obligor_ids, obligor_outcomes=outcomes))
 
     limit = float(threshold["small_farmer_income_limit"])
@@ -249,15 +274,15 @@ def _obligor_categories(
     extra = {"primary_obligor_ids": obligor_ids, "recorded_income_sum": total, "threshold": threshold["small_farmer_income_limit"],
              "operator": threshold["small_operator"]}
     if no_farmer:
-        outcome, message = "not_eligible", "No primary obligor is a farmer."
+        outcome, message = "not_eligible", "Each primary obligor is recorded as not a farmer."
     elif origination_date is not None and not comparison(total, limit, threshold["small_operator"]):
-        outcome, message = "not_eligible", "The recorded combined income of the primary obligors is not under the limit."
+        outcome, message = "not_eligible", f"The recorded combined income of the primary obligors is {total:g}, which does not meet the limit {limit:g} of record {threshold['id']}."
     elif "review_required" in outcomes:
-        outcome, message = "review_required", "A primary obligor needs review for Small."
+        outcome, message = "review_required", "The small result of a primary obligor needs review."
     elif origination_date is None or any(value is None for value in incomes) or "unable_to_determine" in outcomes:
-        outcome, message = "unable_to_determine", "The combined income of the primary obligors is not fully recorded or a primary obligor is not determined."
+        outcome, message = "unable_to_determine", "The income of a primary obligor is not recorded, or its small result is not determined."
     else:
-        outcome, message = "eligible", "The combined income of the primary obligors is under the limit."
+        outcome, message = "eligible", f"The combined income of the primary obligors is {total:g}, which meets the limit {limit:g} of record {threshold['id']}."
     categories["small"] = outcome
     rules.append(rule("YBS-CASE-SMALL-OBLIGORS", outcome, "institution_policy", message, **extra))
     return categories, rules

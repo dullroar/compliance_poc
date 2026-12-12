@@ -71,6 +71,7 @@
             ]
           },
           "is_agricultural_producer": {
+            "description": "True when the person is a farmer or rancher, which includes an owner of agricultural land, or a producer or harvester of aquatic products. False when the person is none of these. Null when not recorded.",
             "type": [
               "boolean",
               "null"
