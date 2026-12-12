@@ -28,7 +28,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.7.0"
+EVALUATOR_VERSION = "0.8.0"
 LIMIT_SOURCE = "Appendix A to 12 CFR part 628, Table A"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 DEFINITION_PARTS = (
@@ -94,19 +94,26 @@ def _residential(prop: dict[str, Any], t: dict[str, Any], missing: list) -> dict
 
 def _agricultural(prop: dict[str, Any], missing: list) -> dict[str, Any]:
     """Exclusion (2)(i)(C), agricultural land or aquatic operations."""
-    agri = prop.get("agricultural_land_bona_fide_farmer")
+    land = prop.get("agricultural_or_aquatic_land")
+    needs = prop.get("agricultural_or_aquatic_needs")
+    farmer = prop.get("bona_fide_farmer")
     construction = prop.get("farm_property_construction_or_land_development")
-    state = _conditions([("property.agricultural_land_bona_fide_farmer", agri, True),
+    state = _conditions([("property.agricultural_or_aquatic_land", land, True),
+                         ("property.agricultural_or_aquatic_needs", needs, True),
+                         ("property.bona_fide_farmer", farmer, True),
                          ("property.farm_property_construction_or_land_development", construction, False)],
                         "needed for exclusion (2)(i)(C)", missing)
     if state == "unable_to_determine":
-        message = "Not recorded: agricultural or aquatic financing for a bona fide farmer, or farm construction (2)(i)(C)."
+        message = "The agricultural exclusion cannot be tested: a necessary fact is not recorded (2)(i)(C)."
     elif state == "applies":
         message = ("Financing for the agricultural or aquatic needs of a bona fide farmer, rancher, or producer or harvester of aquatic "
                    "products, not farm construction or land development (2)(i)(C).")
-    elif agri is False:
-        message = ("Not financing of agricultural land or an aquatic operation for the needs of a bona fide farmer, rancher, or producer "
-                   "or harvester of aquatic products (2)(i)(C).")
+    elif land is False:
+        message = "The property is not agricultural land or real estate used as an integral part of an aquatic operation (2)(i)(C)."
+    elif needs is False:
+        message = "The financing is not for the agricultural and aquatic needs of the borrower (2)(i)(C)."
+    elif farmer is False:
+        message = "The borrower is not a bona fide farmer, rancher, or producer or harvester of aquatic products (2)(i)(C)."
     else:
         message = "The agricultural exclusion does not apply to loans for farm property construction and land development (2)(i)(C)."
     return rule("HVCRE-EXCL-AGRICULTURAL", state, "regulatory", message)

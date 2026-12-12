@@ -4,8 +4,9 @@ from compliance_mcp.hvcre import evaluate_hvcre, validate_hvcre_decision_record,
 from compliance_mcp.hvcre.server import server
 from evaluator_contract import contract_tests, outcomes
 
-PROPERTY = {"one_to_four_family_residential": False, "agricultural_land_bona_fide_farmer": False, "existing_income_producing": False, "improvement_to_existing_income_producing": False,
+PROPERTY = {"one_to_four_family_residential": False, "agricultural_or_aquatic_land": False, "agricultural_or_aquatic_needs": False, "bona_fide_farmer": False, "existing_income_producing": False, "improvement_to_existing_income_producing": False,
             "commercial_real_property_project": True}
+AGRI = {"agricultural_or_aquatic_land": True, "agricultural_or_aquatic_needs": True, "bona_fide_farmer": True}
 CAPITAL = {"as_completed_value": 1000000, "value_basis": "appraisal", "ltv_ratio": 70, "loan_category": "construction_commercial", "contributions": {"cash": 100000},
            "contributed_before_advances": True, "contractually_retained_until_reclassified": True}
 
@@ -53,7 +54,7 @@ class HVCREDefinitionTests(unittest.TestCase):
         self.assertEqual(outcomes(r)["HVCRE-EXCL-SMALL-LOAN"], "applies")
 
     def test_definition_not_recorded_agricultural_exclusion(self):
-        value = without(case(property={**PROPERTY, "agricultural_land_bona_fide_farmer": True,
+        value = without(case(property={**PROPERTY, **AGRI,
                                        "farm_property_construction_or_land_development": False}), "primarily_finances_adc")
         r = evaluate_hvcre(value)
         self.assertEqual((verdict(r), r["compliance_result"]), (("Non-HVCRE", "Determined"), "Compliant"))
@@ -222,11 +223,23 @@ class HVCREExclusionTests(unittest.TestCase):
 
     def test_agricultural_land_exclusion_not_for_farm_construction_or_land_development(self):
         key = "farm_property_construction_or_land_development"
-        self.assertEqual(evaluate_hvcre(self.prop(agricultural_land_bona_fide_farmer=True, **{key: False}))["final_classification"], "Non-HVCRE")
-        self.assertEqual(evaluate_hvcre(self.prop(agricultural_land_bona_fide_farmer=True, **{key: True}))["final_classification"], "HVCRE")
+        self.assertEqual(evaluate_hvcre(self.prop(**AGRI, **{key: False}))["final_classification"], "Non-HVCRE")
+        self.assertEqual(evaluate_hvcre(self.prop(**AGRI, **{key: True}))["final_classification"], "HVCRE")
+
+    def test_each_agricultural_fact_alone_defeats_the_exclusion(self):
+        for fact in AGRI:
+            r = evaluate_hvcre(self.prop(**{**AGRI, fact: False, "farm_property_construction_or_land_development": False}))
+            self.assertEqual(outcomes(r)["HVCRE-EXCL-AGRICULTURAL"], "does_not_apply", fact)
+            self.assertEqual(r["final_classification"], "HVCRE", fact)
+
+    def test_each_agricultural_fact_not_recorded_is_unable_to_determine(self):
+        for fact in AGRI:
+            r = evaluate_hvcre(self.prop(**{**AGRI, fact: None, "farm_property_construction_or_land_development": False}))
+            self.assertEqual(outcomes(r)["HVCRE-EXCL-AGRICULTURAL"], "unable_to_determine", fact)
+            self.assertIn(f"property.{fact}", missing_fields(r))
 
     def test_farm_construction_not_recorded_is_unable_to_determine(self):
-        r = evaluate_hvcre(self.prop(agricultural_land_bona_fide_farmer=True))
+        r = evaluate_hvcre(self.prop(**AGRI))
         self.assertEqual(outcomes(r)["HVCRE-EXCL-AGRICULTURAL"], "unable_to_determine")
         self.assertEqual(verdict(r), ("Potential HVCRE", "Review Required"))
         self.assertIn("property.farm_property_construction_or_land_development", missing_fields(r))

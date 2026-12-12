@@ -97,7 +97,19 @@
             "null"
           ]
         },
-        "agricultural_land_bona_fide_farmer": {
+        "agricultural_or_aquatic_land": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "agricultural_or_aquatic_needs": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bona_fide_farmer": {
           "type": [
             "boolean",
             "null"
