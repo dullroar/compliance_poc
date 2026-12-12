@@ -70,13 +70,14 @@ Is the loan a higher-priced mortgage loan? The spread is the APR minus the APOR.
 
 - `applies`: the spread is equal to or more than the threshold.
 - `does_not_apply`: the spread is less than the threshold.
-- `unable_to_determine`: the APOR or its reference (table date, product and source) is not recorded or cannot be used, or the necessary conforming limit or its source is not recorded.
+- `unable_to_determine`: the APOR or its reference (table date, product and source) is not recorded or cannot be used, or the necessary conforming limit or its source is not recorded, or the supplied conforming limit is lower than the pinned baseline of the year and the loan is above the baseline.
 
 Readings of this specification:
 
 - An APOR can be used only if its table date is on or before the rate-set date and less than 7 days before it.
 - A first-lien principal obligation that is not more than the pinned one-unit baseline of the rate-set year is within the limit. A supplied limit does not change this.
 - Above the baseline, or when the pack has no baseline for the year, the case must supply the applicable limit and the source of the limit.
+- A supplied limit that is lower than the pinned baseline of the year cannot be used for a loan above the baseline. No limit is lower than the baseline. The outcome is `unable_to_determine`, and the loan does not move to the threshold of 2.5 points.
 
 ```yaml
 basis: regulatory
@@ -218,10 +219,12 @@ Did the creditor give the written appraisal statement in time?
 
 The statement is due no later than the third business day after the creditor receives the application. If the case records that the loan became higher-priced after the application, the period starts on the date of that determination. The disclosure of 12 CFR 1002.14(a)(2) meets this duty. The case supplies the number of business days from the start date to the delivery or mailing date.
 
+The period has ended when the case records the consummation date, or when the number of business days from the start date to `review_date` is more than 3. The start date is the application date, or the later determination date.
+
 - `does_not_apply`: a 1026.35(c)(2) exemption applies.
 - `satisfied`: a written statement was delivered or mailed no later than the third business day.
-- `not_satisfied`: the statement was late, was not in writing or is recorded as not given.
-- `unable_to_determine`: a necessary fact is not recorded, or the number of business days is more than the number of calendar days between the two dates.
+- `not_satisfied`: the statement was late, was not in writing, or is recorded as not given and the period has ended.
+- `unable_to_determine`: a necessary fact is not recorded; or the number of business days is more than the number of calendar days between the two dates; or the statement is recorded as not given and the case does not show that the period has ended.
 
 ```yaml
 basis: regulatory
@@ -251,10 +254,10 @@ Did the consumer get a free copy of each written appraisal in time?
 
 For a loan that is consummated, each copy is due no later than three business days before consummation. For a loan that is not consummated, each copy is due no later than 30 days after the creditor determines that the loan will not be consummated. The case supplies the number of business days from the date of the copy to consummation.
 
-- `does_not_apply`: a 1026.35(c)(2) exemption applies, or the case records that no written appraisal was performed. HPML-APPRAISAL reports the missing appraisal.
+- `does_not_apply`: a 1026.35(c)(2) exemption applies, or the case records that no written appraisal was performed and no other fact records one. HPML-APPRAISAL reports the missing appraisal.
 - `satisfied`: each copy was provided in time and without a charge.
 - `not_satisfied`: a copy was late, is recorded as not provided after the due date, or had a charge.
-- `unable_to_determine`: a necessary fact is not recorded, or the number of business days is more than the number of calendar days between the two dates.
+- `unable_to_determine`: a necessary fact is not recorded; or the number of business days is more than the number of calendar days between the two dates; or the case records `appraisal_performed: false` together with a written appraisal (for example a written appraisal in the second appraisal facts, or an appraisal that met the requirements); or the copy is not yet due, which means that the loan will not be consummated, the review date is inside the 30 days of 1026.35(c)(6)(ii)(B), and the copy is recorded as not provided. A copy that is not yet due has no missing fact.
 
 ```yaml
 basis: regulatory
