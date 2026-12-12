@@ -1,6 +1,6 @@
 ---
 id: e06-results-missing-facts
-status: pending
+status: done
 depends_on: [e05-inquiry-decisions]
 touches:
   - compliance_mcp/vmi/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:28:40Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The classification and the missing facts of a record tell what is wrong and who has the fact
