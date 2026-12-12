@@ -133,6 +133,17 @@ Status: open
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 - Open for counsel: whether the three terms bind an inquiry under the community property exception. The text and the examination manual state them for other credit only. A `not_satisfied` in that case rests on the more restrictive reading.
 
+## VMI authorities cite the paragraph that they quote
+
+Kind: error
+Status: applied
+
+- Findings: VMI-F06, VMI-F07, VMI-F08, VMI-F09, VMI-F17.
+- Text: 12 CFR 1002.13(c) has two adjacent sentences. 12 CFR 1002.13(a)(1)(i) to (iv) lists ethnicity and race, sex, marital status and age. 12 CFR 1002.5(a)(1) is the sentence "Except as provided in paragraphs (b) through (d) of this section, a creditor may request any information".
+- Specification (revision 5, step s05): VMI-DISCLOSURE has one authority for 12 CFR 1002.13(c). VMI-REQUEST-* has one authority for paragraphs (a)(1)(i) to (iv), and keeps (a)(1) and (b). VMI-COVERAGE has no parent authority "12 CFR 1002.13(a)". VMI-INQUIRY-LIMIT has authorities for 12 CFR 1002.5(b)(1), (a)(3), the stem of (a)(4) and 12 CFR 1002.15(b)(1). It cites the general rule as 12 CFR 1002.5(a)(1), and no longer cites (b)(2) or the parent "(a)". The outcome `review_required` names the conditions that the reviewer confirms for each permission. VMI-MARITAL-TERMS quotes the sentence about "unmarried". The section "Out of scope" has lines for color, religion and other persons, sex-neutral terms, the optional answer and the categories of the form.
+- Reading: the title of 12 CFR 1002.5(b)(2) stays a property of the form. Only the prose of VMI-INQUIRY-LIMIT names it. The code, the tests, the catalog and the prompt follow in steps e05, m01, c01 and a01.
+- No difference between the audit and the pinned text.
+
 ## VMI-PERMITTED excluded transactions
 
 Kind: gap

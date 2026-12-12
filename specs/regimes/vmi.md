@@ -42,6 +42,10 @@ The limit of one to four units is in the quoted regulation text. The pack file `
 
 - Whether unlawful discrimination occurred.
 - The report of the data under Regulation C (the HMDA evaluator). The pinned sources do not hold 12 CFR part 1003.
+- Requests about color, religion and other persons than the applicant (12 CFR 1002.5(b)). The evaluator decides ethnicity, race and sex of the applicant.
+- Terms that are neutral as to sex on an application form (12 CFR 1002.5(b)(2)). A review of the form decides this, not one loan file.
+- The rule that the applicant is asked but not required to answer (12 CFR 1002.13(b)). It is a property of the form, like the optional title. A review of the form decides it.
+- The categories of the form for ethnicity and race (12 CFR 1002.13(a)(1)(i)). Either set is permitted for each application. A review of the form decides it.
 - Information requests about a spouse, income from alimony, childbearing and immigration status (12 CFR 1002.5(c), (d)(2), (d)(3) and (e)).
 - Funds pricing, loan servicing and the general ledger.
 - Duties of the pinned sections that the evaluator does not decide. The issue file `specs/regimes/issues/vmi.md` lists them.
@@ -75,9 +79,6 @@ authority:
   - source: ecfr-12-cfr-1002-13-2026-10-07
     cite: "12 CFR 1002.13(a)(2)"
     quote: "Dwelling means a residential structure that contains one to four units, whether or not that structure is attached to real property."
-  - source: ecfr-12-cfr-1002-13-2026-10-07
-    cite: "12 CFR 1002.13(a)"
-    quote: "(a) Information to be requested. (1) A creditor that receives an application for credit primarily for the purchase or refinancing of a dwelling occupied or to be occupied by the applicant as a principal residence, where the extension of credit will be secured by the dwelling, shall request as part of the application the following information regarding the applicant(s):"
   - source: ecfr-12-cfr-1002-13-2026-10-07
     cite: "12 CFR 1002.13(a)(2)"
     quote: "The term includes, but is not limited to, an individual condominium or cooperative unit and a mobile or other manufactured home."
@@ -133,11 +134,8 @@ authority:
     cite: "Supplement I to 12 CFR part 1002, comment 13(b)-4.ii"
     quote: "If an applicant applies through an electronic medium without video capability, the creditor treats the application as if it were received by mail."
   - source: ecfr-12-cfr-1002-13-2026-10-07
-    cite: "12 CFR 1002.13(a)(1)(i)(A)"
-    quote: "For ethnicity, the aggregate categories Hispanic or Latino and not Hispanic or Latino; and, for race, the aggregate categories American Indian or Alaska Native, Asian, Black or African American, Native Hawaiian or Other Pacific Islander, and White; or"
-  - source: ecfr-12-cfr-1002-13-2026-10-07
-    cite: "12 CFR 1002.13(a)(1)(iii)"
-    quote: "Marital status, using the categories married, unmarried, and separated; and"
+    cite: "12 CFR 1002.13(a)(1)(i) to (iv)"
+    quote: "(i) Ethnicity and race using either: (A) For ethnicity, the aggregate categories Hispanic or Latino and not Hispanic or Latino; and, for race, the aggregate categories American Indian or Alaska Native, Asian, Black or African American, Native Hawaiian or Other Pacific Islander, and White; or (B) The categories and subcategories for the collection of ethnicity and race set forth in appendix B to 12 CFR part 1003. (ii) Sex; (iii) Marital status, using the categories married, unmarried, and separated; and (iv) Age."
   - source: ecfr-12-cfr-1002-13-2026-10-07
     cite: "12 CFR 1002.13(b)"
     quote: "The applicant(s) shall be asked but not required to supply the requested information. If the applicant(s) chooses not to provide the information or any part of it, that fact shall be noted on the form."
@@ -174,6 +172,8 @@ Did the marital status question use only the terms married, unmarried and separa
 - `not_satisfied`: the case records that other terms were used.
 - `unable_to_determine`: the terms are not recorded.
 
+A form may explain that the category unmarried includes single, divorced and widowed persons. That explanation does not make the terms invalid. A case with the explanation and the three terms is `satisfied`.
+
 ```yaml
 basis: regulatory
 mark: V
@@ -184,6 +184,9 @@ authority:
   - source: ecfr-12-cfr-1002-5-2026-10-07
     cite: "12 CFR 1002.5(d)(1)"
     quote: "If an application is for other than individual unsecured credit, a creditor may inquire about the applicant's marital status, but shall use only the terms married, unmarried, and separated."
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(d)(1)"
+    quote: "A creditor may explain that the category unmarried includes single, divorced, and widowed persons."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -201,10 +204,7 @@ mark: V
 authority:
   - source: ecfr-12-cfr-1002-13-2026-10-07
     cite: "12 CFR 1002.13(c)"
-    quote: "The creditor shall inform the applicant(s) that the information regarding ethnicity, race, sex, marital status, and age is being requested by the Federal Government for the purpose of monitoring compliance with Federal statutes that prohibit creditors from discriminating against applicants on those bases."
-  - source: ecfr-12-cfr-1002-13-2026-10-07
-    cite: "12 CFR 1002.13(c)"
-    quote: "The creditor shall also inform the applicant(s) that if the applicant(s) chooses not to provide the information, the creditor is required to note the ethnicity, race and sex on the basis of visual observation or surname."
+    quote: "The creditor shall inform the applicant(s) that the information regarding ethnicity, race, sex, marital status, and age is being requested by the Federal Government for the purpose of monitoring compliance with Federal statutes that prohibit creditors from discriminating against applicants on those bases. The creditor shall also inform the applicant(s) that if the applicant(s) chooses not to provide the information, the creditor is required to note the ethnicity, race and sex on the basis of visual observation or surname."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -338,7 +338,11 @@ A request for a title (Ms., Miss, Mr. or Mrs.) is not a request that this rule t
 The other permissions are: a self-test, a special purpose credit program, a requirement of a court or an enforcement agency, and a collection that 12 CFR 1002.5(a)(4) permits.
 
 - `not_satisfied`: the case records that the loan is not reportable under Regulation C, and it records no other permission.
-- `review_required`: the case records one of the other permissions. A reviewer confirms its conditions.
+- `review_required`: the case records one of the other permissions. A reviewer confirms the conditions of that permission:
+  - Self-test (12 CFR 1002.5(b)(1)): the inquiry is for a self-test that meets 12 CFR 1002.15, and the creditor gave the four statements of 12 CFR 1002.5(b)(1)(i) to (iv) when it requested the information. For the self-test, the reviewer confirms 12 CFR 1002.15(b)(1): the program, practice or study is designed and used specifically to determine the extent or effectiveness of the creditor's compliance with the Act or part 1002, and it creates data that the loan and application files cannot give.
+  - Special purpose credit program (12 CFR 1002.5(a)(3)): the information serves to determine eligibility for a program under 12 CFR 1002.8(b), (c) and (d).
+  - Court or agency requirement (12 CFR 1002.5(a)(2)): a regulation, order or agreement of a court or an enforcement agency requires the information.
+  - Other permissible collection (12 CFR 1002.5(a)(4)): the facts of the creditor meet the conditions of the paragraph. The issue "VMI-PERMITTED excluded transactions" is deferred.
 - `unable_to_determine`: the case does not record whether the loan is reportable, and it records no other permission.
 
 ```yaml
@@ -352,11 +356,20 @@ authority:
     cite: "12 CFR 1002.5(a)(2)"
     quote: "In addition, a creditor may obtain information required by a regulation, order, or agreement issued by, or entered into with, a court or an enforcement agency (including the Attorney General of the United States or a similar state official) to monitor or enforce compliance with the Act, this part, or other Federal or state statutes or regulations."
   - source: ecfr-12-cfr-1002-5-2026-10-07
-    cite: "12 CFR 1002.5(b)(2)"
-    quote: "An applicant may be requested to designate a title on an application form (such as Ms., Miss, Mr., or Mrs.) if the form discloses that the designation of a title is optional."
+    cite: "12 CFR 1002.5(b)(1)"
+    quote: "A creditor may inquire about the race, color, religion, national origin, or sex of an applicant or any other person in connection with a credit transaction for the purpose of conducting a self-test that meets the requirements of § 1002.15."
   - source: ecfr-12-cfr-1002-5-2026-10-07
-    cite: "12 CFR 1002.5(a)"
-    quote: "(a) General rules —(1) Requests for information. Except as provided in paragraphs (b) through (d) of this section, a creditor may request any information in connection with a credit transaction. This paragraph does not limit or abrogate any Federal or state law regarding privacy, privileged information, credit reporting limitations, or similar restrictions on obtainable information."
+    cite: "12 CFR 1002.5(a)(3)"
+    quote: "A creditor may obtain information that is otherwise restricted to determine eligibility for a special purpose credit program, as provided in § 1002.8(b), (c), and (d)."
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(a)(4)"
+    quote: "Notwithstanding paragraph (b) of this section, a creditor may collect information under the following circumstances provided that the creditor collects the information in compliance with § 1002.107(a)(18) and (19) and accompanying commentary, or appendix B to 12 CFR part 1003, as applicable:"
+  - source: ecfr-12-cfr-1002-15-2026-12-10
+    cite: "12 CFR 1002.15(b)(1)"
+    quote: "A self-test is any program, practice, or study that: (i) Is designed and used specifically to determine the extent or effectiveness of a creditor's compliance with the Act or this part; and (ii) Creates data or factual information that is not available and cannot be derived from loan or application files or other records related to credit transactions."
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(a)(1)"
+    quote: "Except as provided in paragraphs (b) through (d) of this section, a creditor may request any information in connection with a credit transaction."
 outcomes: [not_satisfied, review_required, unable_to_determine]
 ```
 
