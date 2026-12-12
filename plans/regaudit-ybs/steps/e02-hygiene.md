@@ -1,6 +1,6 @@
 ---
 id: e02-hygiene
-status: pending
+status: done
 depends_on: [e01-origination-date]
 touches:
   - compliance_mcp/ybs/*
@@ -15,9 +15,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T18:55:26Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The evaluator rejects bad input, reports each missing fact once and its tests cover each boundary
