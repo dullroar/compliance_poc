@@ -1,7 +1,7 @@
 key: elig
 prefix: ELIG
-title: "Borrower eligibility and scope of financing"
+title: "Eligibility of the borrower and scope of financing"
 order: 16
-scope_note: "This review does not decide creditworthiness, the amount of credit, the portfolio limits of the institution or title III financing."
-examiner_limit: 130
-narrative_contract: 1
+scope_note: "This review does not decide creditworthiness, the amount of credit or the portfolio limits of the institution. It does not decide title III financing, a loan of an other financing institution or a similar-entity participation. It does not decide if the board adopted the policy and procedures of 12 CFR 613.3010(d) or the reports of 613.3010(c). It does not decide the meaning of a recorded finding of the lender: agricultural land, agricultural products, functional integration or the section 8.0 criteria."
+examiner_limit: 60
+narrative_contract: 2

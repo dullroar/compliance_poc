@@ -58,6 +58,14 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_wording.py elig --marker && PYTHONPATH=tests python3 scripts/trace_spec.py elig && PYTHONPATH=tests python3 -m unittest tests.test_elig_evaluator`
+Result: all three parts pass (wording ok, 23 requirements traced, 74 tests OK). Date: 2026-12-12.
+
+Notes:
+- Each `cite` equals the specification, as `trace_spec.py` requires. ELIG-TOTAL-AGRICULTURAL cites "12 CFR 613.3005" once, followed by the 62 FR 4429 authority that the specification holds.
+- A glob `rule` that covers rules of more than one family (`ELIG-*`, `ELIG-*-*`) can also match a finding of an unrelated rule of the same record. The loan-officer sheet then lists that rule ID with the fact. A test (`SHARED_FIELDS`) proves that each glob matches every reader.
+- The old catalog test `test_the_catalog_text_is_short` read the retired `refer` key. It now checks the tight limits.
+
 ## Resume notes
 
 (none)
