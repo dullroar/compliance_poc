@@ -31,9 +31,9 @@ class RoleFake:
     def _reply(self, role, decision):
         if not AGENTS[role].get("tool"):
             return "# Compliance narrative\n\nSynthetic report."
-        narrative = deterministic_narrative(decision, AGENTS[role]["tool"].removesuffix("_evaluate"))
+        narrative = {"examiner_narrative": deterministic_narrative(decision, AGENTS[role]["tool"].removesuffix("_evaluate"))["examiner_narrative"]}
         if self.ungrounded:
-            narrative["reasoning"] += " The borrower also owes 987654321 dollars."
+            narrative["examiner_narrative"] += " The borrower also owes 987654321 dollars."
         return json.dumps({"narrative": narrative})
 
     def complete_with_tool(self, system, messages, spec, execute, calls_made, force_first=True):

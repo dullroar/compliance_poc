@@ -2,10 +2,10 @@
 
 RUN_LIVE_EVERY_REGIME=openai or =anthropic runs that provider's existing guarded live-parity gate (zero SDK retries, finite timeout,
 whole-run reservation, settlement from usage) once, at the committed `remote_concurrency`, on tests/fixtures/loan_every_regime_fails.json
-instead of sample_loan.json, so the model is asked for examiner paragraphs in the live parity regimes
-(`live_parity_common.LIVE_PARITY_DOMAINS`) and the auditor. It records, per role and
-phase, how many paragraphs came from the model, a retry or code, and which checks the rejected ones failed (labels only, never text).
-A paragraph written by code is a finding to report, not a failure; a role that fails a parity check or a truncated narrative is a failure.
+instead of sample_loan.json, so the model narrates a record with findings in the live parity regimes
+(`live_parity_common.LIVE_PARITY_DOMAINS`) and the auditor. The model writes the examiner narrative only. It records, per role and
+phase, whether the narrative came from the model, a retry or code, and which checks a rejected one failed (labels only, never text).
+A narrative written by code is a finding to report, not a failure; a role that fails a parity check or a truncated narrative is a failure.
 The offline tests below always run against the scripted provider and a temporary ledger.
 """
 from __future__ import annotations
@@ -18,7 +18,6 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from compliance_common.templates import examiner
 from live_parity_common import LIVE_PARITY_DOMAINS, ScriptedProvider, role_failures, run_registry
 from orchestrator.config import load_agents, load_settings
 from test_agent_parity import SAMPLE, parts
@@ -32,50 +31,28 @@ PROVIDERS = ("openai", "anthropic")
 LIVE_DOMAINS = LIVE_PARITY_DOMAINS      # each regime of the registry
 
 
-def without_drafts(loan: dict) -> list[str]:
-    """The regimes of the registry for which code has no examiner paragraph draft on this loan."""
-    names = []
-    for key in LIVE_DOMAINS:
-        _, evaluate, adapter = parts(key)
-        canonical, _ = adapter.tool_arguments(loan)
-        record = dict(evaluate(canonical["case"])) if canonical else {}
-        record.pop("examiner_paragraph_drafts", None)
-        if not record or not examiner.drafts(record, key):
-            names.append(key)
-    return sorted(names)
-
-
 def drive_fixture(backend, phase, width: int = WIDTH, config: dict | None = None):
     return run_registry(backend, phase, payload=load(), remote_concurrency=width, config=config)
 
 
 def summarize(outputs: dict, domains: tuple = LIVE_DOMAINS) -> dict:
-    """Per role and phase: narrative source, paragraph sources, failed-check labels; plus totals. Metadata only."""
-    roles = [{"role": r["role"], "phase": phase, "narrative_source": r["narrative_source"], "paragraph_sources": r["paragraph_sources"],
-              "paragraph_failures": r["paragraph_failures"], "failed_checks": role_failures(r)}
+    """Per role and phase: narrative source and failed-check labels; plus totals. Metadata only."""
+    roles = [{"role": r["role"], "phase": phase, "narrative_source": r["narrative_source"], "violation_kinds": r["violation_kinds"],
+              "failed_checks": role_failures(r)}
              for phase, out in outputs.items() for r in out["records"]]
-    totals = Counter()
-    for r in roles:
-        totals.update(r["paragraph_sources"])
-    asked = {r["role"] for r in roles if sum(r["paragraph_sources"].values())}
-    return {"roles": roles, "paragraph_totals": dict(totals), "roles_asked_for_paragraphs": sorted(asked),
-            "roles_without_paragraphs": sorted(set(domains) - asked), "failed_roles": sorted({f"{r['role']}/{r['phase']}" for r in roles if r["failed_checks"]})}
+    totals = Counter(r["narrative_source"] for r in roles if r["role"] in domains)
+    return {"roles": roles, "narrative_totals": dict(totals), "roles_not_run": sorted(set(domains) - {r["role"] for r in roles}),
+            "failed_roles": sorted({f"{r['role']}/{r['phase']}" for r in roles if r["failed_checks"]})}
 
 
 class SummarizeTests(unittest.TestCase):
-    def test_a_scripted_run_asks_every_domain_role_for_paragraphs_and_all_come_from_the_model(self):
+    def test_a_scripted_run_covers_every_domain_role_and_each_narrative_comes_from_the_model(self):
         outputs = {phase: drive_fixture(ScriptedProvider().backend(), phase, config=load_agents()) for phase in ("model", "seeded")}
         summary = summarize(outputs)                                       # offline: each regime of the registry
-        self.assertEqual(summary["roles_without_paragraphs"], [])
-        self.assertEqual(set(summary["paragraph_totals"]), {"model"})
+        self.assertEqual(summary["roles_not_run"], [])
+        self.assertEqual(set(summary["narrative_totals"]), {"model"})
         self.assertEqual(summary["failed_roles"], [])
         self.assertNotIn("text", json.dumps(summary))                    # labels and counts only
-
-    def test_the_sample_loan_alone_leaves_some_regimes_without_paragraphs(self):
-        outputs = {"model": run_registry(ScriptedProvider().backend(), "model", remote_concurrency=WIDTH)}
-        expected = without_drafts(SAMPLE)
-        self.assertTrue(0 < len(expected) < len(LIVE_DOMAINS), expected)
-        self.assertEqual(summarize(outputs)["roles_without_paragraphs"], expected)
 
     def test_the_openai_outbound_guard_refuses_the_fixture_unless_told_to_use_it(self):
         from test_openai_live_parity import BudgetError, rehearse, use_loan
@@ -152,11 +129,11 @@ class EveryRegimeLive(unittest.TestCase):
             summary = _live_openai() if provider == "openai" else _live_anthropic()
         finally:
             logging.disable(old_disable)
-        print("\n" + json.dumps({k: summary[k] for k in ("provider", "run_id", "width", "paragraph_totals", "roles_without_paragraphs", "failed_roles")} |
-                                {"rejected_paragraphs": [{"role": r["role"], "phase": r["phase"], "attempts": r["paragraph_failures"]}
-                                                         for r in summary["roles"] if any(r["paragraph_failures"])]}, indent=1, sort_keys=True))
+        print("\n" + json.dumps({k: summary[k] for k in ("provider", "run_id", "width", "narrative_totals", "roles_not_run", "failed_roles")} |
+                                {"rejected_narratives": [{"role": r["role"], "phase": r["phase"], "attempts": r["violation_kinds"]}
+                                                         for r in summary["roles"] if any(r["violation_kinds"])]}, indent=1, sort_keys=True))
         self.assertEqual(summary["failed_roles"], [])
-        self.assertEqual(summary["roles_without_paragraphs"], [])
+        self.assertEqual(summary["roles_not_run"], [])
 
 
 if __name__ == "__main__":

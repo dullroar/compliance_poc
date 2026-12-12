@@ -30,7 +30,6 @@ from agents.runner import DEFAULT_OPTIONS
 from compliance_common.assemble import DECISION_OWNED
 from compliance_common.narrative import deterministic_narrative
 from compliance_common.narrative_schema import NARRATIVE_SCHEMA
-from compliance_common.templates import examiner
 from compliance_common.tools import TOOL_FIRST_MARKER, rejects_forced_tool_choice
 from orchestrator import batch
 from orchestrator.a2a_client import send as a2a_send
@@ -204,7 +203,7 @@ def _check(record: dict[str, Any], name: str, passed: bool) -> None:
 def violation_kind(violation: str) -> str:
     """A label for a narrative-guard violation. The text itself can quote model output, so only the kind is ever recorded."""
     for prefix, kind in (("the number", "number"), ("the date", "date"), ("the identifier", "identifier"),
-                         ("the reply was not valid JSON", "invalid_json"), ("the narrative is empty", "empty"),
+                         ("the reply was not valid JSON", "invalid_json"), ("the narrative is empty", "empty"), ("the examiner narrative is empty", "empty"),
                          ("the narrative describes violations", "contradiction"), ("the narrative claims compliance", "contradiction"),
                          ("the reply did not contain", "missing_narrative")):
         if violation.startswith(prefix):
@@ -471,13 +470,10 @@ class ScriptedProvider(RoleScoped):
             return ""
         if decision is None:
             return "I will answer without the tool."
-        narrative = deterministic_narrative(decision, AGENTS[self.role]["tool"].removesuffix("_evaluate"))
+        narrative = {"examiner_narrative": deterministic_narrative(decision, AGENTS[self.role]["tool"].removesuffix("_evaluate"))["examiner_narrative"]}
         if self.narrative == "ungrounded":
-            narrative["reasoning"] += " The borrower also owes 987654321 dollars under file ZZ-987654321."
-        domain = AGENTS[self.role]["tool"].removesuffix("_evaluate")
-        record = {k: v for k, v in decision.items() if k != "examiner_paragraph_drafts"}
-        paragraphs = [{"rule_id": d["rule_id"], "text": d["draft"]} for d in examiner.drafts(record, domain)]     # a faithful model echoes the drafts
-        return json.dumps({"narrative": narrative, "examiner_paragraphs": paragraphs})
+            narrative["examiner_narrative"] += " The borrower also owes 987654321 dollars under file ZZ-987654321."
+        return json.dumps({"narrative": narrative})
 
     @staticmethod
     def _after_marker(body: dict) -> bool:

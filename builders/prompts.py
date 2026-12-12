@@ -41,13 +41,11 @@ If the tool returns Unable To Determine or Review Required, your job is to expla
 
 def output_block() -> str:
     return '''## Your Output
-You write three things, and only these, as the JSON object in the Output Contract:
-- reasoning: walk the decision record in order. For each rule that was not satisfied or could not be completed, say what the rule
-  found, in the record's own words and figures, and cite its rule id in parentheses. Say briefly what was satisfied or did not apply.
-- examiner_narrative: a short, plain-language statement an examiner can read on its own: the classification and result exactly as the
-  record gives them, the decisive findings, and what remains open.
-- data_gaps_followups: one entry per missing fact in the record, naming the field and what is needed.
-Everything else (evidence lists, data-quality scores, the rule trace, provenance) is produced by code; do not write it.
+You write one thing, and only this, as the JSON object in the Output Contract:
+- examiner_narrative: a short, plain-language statement an examiner can read on its own, in two to four sentences and at most 80 words:
+  the classification and result exactly as the record gives them, the decisive findings by rule id, and what remains open.
+Everything else (reasoning, follow-ups, finding lines, the loan-officer sheet, evidence lists, data-quality scores, the rule trace,
+provenance) is produced by code; do not write it.
 
 '''
 

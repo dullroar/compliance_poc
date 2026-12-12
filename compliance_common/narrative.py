@@ -15,9 +15,10 @@ from typing import Any
 
 from . import regimes
 from .assemble import contradicts_result
-from .templates import examiner
+from .narrative_schema import MAX_NARRATIVE_WORDS, MAX_SENTENCES, MIN_SENTENCES
 
-MIN_NARRATIVE_CHARS = 120
+MIN_NARRATIVE_CHARS = 60
+_SENTENCE_END = re.compile(r"[.!?](?=\s|$)")
 _BAD = ("not_satisfied", "unable_to_determine", "review_required", "not_eligible")
 _DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 _NUMBER = re.compile(r"\d[\d,]*\.?\d*")
@@ -32,6 +33,29 @@ def _bad_rules(decision: dict[str, Any]) -> list[dict[str, Any]]:
     return [r for r in decision.get("rule_results", []) if r.get("outcome") in _BAD]
 
 
+def _short_examiner_narrative(decision: dict[str, Any], domain: str, open_rules: list[str]) -> str:
+    """The code-written examiner narrative: at most MAX_NARRATIVE_WORDS words, two or three sentences, built from the record only.
+
+    The rule IDs that do not fit are counted ("and 4 more"); the scope note is kept only when it fits. Nothing is cut in a sentence."""
+    first = (f"The review classified this case as '{decision['final_classification']}' with the result '{decision['compliance_result']}' "
+             f"(determination status: {decision['determination_status']}).")
+    if not open_rules:
+        second = "No rule is outstanding."
+    else:
+        shown = list(open_rules)
+        while True:
+            hidden = len(open_rules) - len(shown)
+            second = f"Follow-up needed: {', '.join(shown)}" + (f" and {hidden} more." if hidden else ".")
+            if len((first + " " + second).split()) <= MAX_NARRATIVE_WORDS or len(shown) <= 1:
+                break
+            shown.pop()
+    text = first + " " + second
+    note = SCOPE_NOTES.get(domain, "").strip()
+    if note and len((text + " " + note).split()) <= MAX_NARRATIVE_WORDS:
+        text += " " + note
+    return text
+
+
 def deterministic_narrative(decision: dict[str, Any], domain: str) -> dict[str, Any]:
     """A complete, accurate narrative assembled from the decision record only (no model)."""
     cls, result, status = decision["final_classification"], decision["compliance_result"], decision["determination_status"]
@@ -44,7 +68,7 @@ def deterministic_narrative(decision: dict[str, Any], domain: str) -> dict[str, 
     if fine:                    # no count: no fact of the record holds it, so the grounding check would refuse it
         lines.append(("The other rules" if bad else "The rules") + " were satisfied or did not apply: " + ", ".join(r["rule_id"] for r in fine) + ".")
     reasoning = " ".join(lines)
-    examiner = " ".join([lines[0]] + ([f"The following need follow-up: {', '.join(r['rule_id'] for r in bad)}."] if bad else ["No rule is outstanding."]) + [SCOPE_NOTES.get(domain, "")]).strip()
+    examiner = _short_examiner_narrative(decision, domain, [r["rule_id"] for r in bad])
     followups = [f"Obtain {m['field']}: {m['reason']}" for m in decision.get("missing_facts", [])]
     return {"reasoning": reasoning, "examiner_narrative": examiner, "status_change_narrative": "", "data_gaps_followups": followups}
 
@@ -193,46 +217,23 @@ def check_narrative(narrative: dict[str, Any] | None, decision: dict[str, Any], 
     only sources of fact; the narrative may restate them, never extend them."""
     if not isinstance(narrative, dict):
         return ["the reply did not contain the required narrative object"]
-    parts = [str(narrative.get(k, "")) for k in ("reasoning", "examiner_narrative", "status_change_narrative")]
-    parts += [str(x) for x in narrative.get("data_gaps_followups") or []]
-    text = "\n".join(p for p in parts if p)
-    if len(text.strip()) < MIN_NARRATIVE_CHARS:
-        return ["the narrative is empty or too short to explain the decision record"]
-    return grounding_violations(text, decision, case, regulations, cross_regime)
-
-
-def check_paragraphs(reply: Any, expected: list[dict[str, Any]], decision: dict[str, Any], case: Any, regulations: str, domain: str) -> dict[str, list[str]]:
-    """{rule_id: violations} for each expected examiner paragraph (empty list = acceptable), judged on the model's `examiner_paragraphs`.
-
-    Each paragraph must have the five parts in order, the rule id and citation, the record's own words, the outcome and result words, an
-    action and a length between the floor and the regime limit (templates.examiner.check_paragraph), add no number, date or identifier that
-    the record, the case, the regulation text or the catalog entry lacks, and not contradict the result. Entries the code did not ask for are ignored."""
-    if not expected:
-        return {}
-    entries = reply.get("examiner_paragraphs") if isinstance(reply, dict) else None
-    found: dict[str, list[Any]] = {}
-    for entry in entries if isinstance(entries, list) else []:
-        if isinstance(entry, dict) and isinstance(entry.get("rule_id"), str):
-            found.setdefault(entry["rule_id"], []).append(entry.get("text"))
-    out: dict[str, list[str]] = {}
-    for paragraph in expected:
-        key = paragraph["rule_id"]
-        texts = found.get(key, [])
-        if len(texts) != 1:
-            out[key] = ["no paragraph was written for this finding" if not texts else "more than one paragraph was written for this finding"]
-            continue
-        problems = examiner.check_paragraph(texts[0], paragraph, decision, domain)
-        if isinstance(texts[0], str) and texts[0].strip():
-            problems += grounding_violations(texts[0], decision, case, regulations, domain == "auditor", examiner.catalog_text(paragraph),
-                                             wording=paragraph["text"])          # the draft: the model rephrases it
-        out[key] = problems
-    return out
+    text = narrative.get("examiner_narrative")
+    if not isinstance(text, str) or len(text.strip()) < MIN_NARRATIVE_CHARS:
+        return ["the examiner narrative is empty or too short to explain the decision record"]
+    problems: list[str] = []
+    words = len(text.split())
+    if words > MAX_NARRATIVE_WORDS:
+        problems.append(f"the examiner narrative has {words} words; the limit is {MAX_NARRATIVE_WORDS}")
+    sentences = len(_SENTENCE_END.findall(text.strip() if text.strip()[-1:] in ".!?" else text.strip() + "."))
+    if not MIN_SENTENCES <= sentences <= MAX_SENTENCES:
+        problems.append(f"the examiner narrative has {sentences} sentences; write {MIN_SENTENCES} to {MAX_SENTENCES}")
+    return problems + grounding_violations(text, decision, case, regulations, cross_regime)
 
 
 def retry_message(violations: list[str], cites: list[str]) -> str:
     named = ("Cite a regulation or a statute only with these citations of the authorities in the decision record: " + "; ".join(cites) + ". "
              if cites else "The decision record has no authority, so cite no regulation and no statute. ")
-    return ("Your narrative cannot be accepted:\n" + "\n".join(f"- {v}" for v in violations[:8]) +
-            "\n\nRewrite it. Use ONLY facts, numbers, dates and names that appear in the decision record (the tool result). " + named +
+    return ("Your examiner narrative cannot be accepted:\n" + "\n".join(f"- {v}" for v in violations[:8]) +
+            f"\n\nRewrite it in two to four sentences and at most {MAX_NARRATIVE_WORDS} words. Use ONLY facts, numbers, dates and names that appear in the decision record (the tool result). " + named +
             "Do not add, infer, compute or round anything. State the classification and result exactly as the record gives them. "
-            "If something is not in the record, leave it out. Reply with the same JSON object.")
+            "If something is not in the record, leave it out. Reply with the same JSON object: {\"narrative\": {\"examiner_narrative\": \"...\"}}.")

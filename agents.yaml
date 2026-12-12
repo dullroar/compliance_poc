@@ -15,10 +15,9 @@
 #              tool call. An agent entry cannot set this option.
 #   include_regulations  false (default): the model reads the regulation text in the `authorities` of the decision record.
 #              true: the full pinned text of the rule pack is also added to the system prompt, for a comparison run.
-#   templates  model | code (default model). Every failing check gets a loan-officer sheet (always written by code) and one examiner
-#              paragraph per finding. model: the narrative call also rephrases a code-written draft of each paragraph; a paragraph
-#              that fails the checks gets one retry, then code writes it. code: no paragraph is requested from the model (no extra
-#              output, no extra request); code writes them all.
+#   templates  retired. It is accepted and has no effect: code writes each loan-officer sheet, each examiner paragraph and each
+#              finding line. `model` logs one warning and acts as `code`. A model writes one text for a regime, the examiner
+#              narrative (at most 80 words, two to four sentences).
 # concurrency: agent calls in flight at once for local (ollama) agents, which share one gate. 1 is right for a single local model.
 #   `--concurrency N` on the command line is different: it caps every agent call at once and, alone, sets both widths.
 # remote_concurrency: agent calls in flight at once for anthropic and openai agents, which share a second gate. A provider that

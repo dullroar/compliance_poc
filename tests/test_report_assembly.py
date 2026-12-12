@@ -43,7 +43,7 @@ def role_results(templates="code", empty_hmda=False):
             payload = {"case_information": {"case_id": "T-1"}, "hmda_case": case}
         server, _, _ = runtime.parity.parts(key)
         model = runtime.Model(key, [])
-        model.script = [lambda drafts, model=model: {"narrative": model.narrative(), "examiner_paragraphs": [{"rule_id": d["rule_id"], "text": d["draft"]} for d in drafts]}]
+        model.script = [lambda model=model: {"narrative": model.narrative()}]
         results[key] = run(key, payload, model, tool_target=server, options={"templates": templates})["parsed"]
     return results
 
