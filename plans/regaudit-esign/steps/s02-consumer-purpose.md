@@ -1,6 +1,6 @@
 ---
 id: s02-consumer-purpose
-status: pending
+status: blocked
 depends_on: [s01-issues]
 touches:
   - specs/regimes/esign.md
