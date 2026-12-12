@@ -167,6 +167,10 @@
           "type": "number",
           "exclusiveMinimum": 0
         },
+        "prior_sale_source_documents": {
+          "type": "boolean",
+          "description": "The prior sale date and price come from written source documents (1026.35(c)(4)(vi)(A)). An oral statement of an interested party is not a written source document"
+        },
         "prior_sale_undeterminable_after_diligence": {
           "type": "boolean",
           "description": "Reasonable diligence could not determine whether a price condition of 1026.35(c)(4)(i) is true"
@@ -211,7 +215,7 @@
               },
               "price_analysis_included": {
                 "type": "boolean",
-                "description": "The analysis of 1026.35(c)(4)(iv), to the extent that the information can be determined"
+                "description": "The appraisal has the analysis of 1026.35(c)(4)(iv), to the extent that the information can be determined: (A) the difference between the price in the seller's acquisition and the consumer's agreement, (B) changes in market conditions, and (C) any improvements made to the property"
               },
               "consumer_charged": {
                 "type": "boolean"
