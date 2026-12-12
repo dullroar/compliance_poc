@@ -56,7 +56,7 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 
 ## Step `z03-spec-revision`
 
-- `specs/regimes/README.md`: the counts of the requirements and the titles; the suite conventions S-1 and S-2; the question on the pack value type (owner decisions, part 3, item 6).
+- `specs/regimes/README.md`: the counts of the requirements and the titles; the suite conventions S-1 and S-2; the suite conventions S-3 and S-4 (owner decisions, items 23 and 24).
 - `docs/regimes.md`: the trace command needs `PYTHONPATH=tests`. Each audit agent found this the hard way.
 - `specs/vmi.md`: the names of the classifications differ from the regime specification (three names after the plan of `vmi`).
 - Each document outside a regime that names a start date that a regime plan changed: `cev` 1995-01-04 (was 2010-06-24), `fcra` 2011-12-30 (was 2026-01-01), `trid` 2018-10-01 (was 2015-10-03).

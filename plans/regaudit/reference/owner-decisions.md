@@ -41,4 +41,47 @@ Decisions of earlier dates that still hold: the purpose of the repository and th
 19. **The cross-regime auditor runs after the regimes** (stage 2 of the series), because its rules read their results.
 20. **The plan folders stay apart.** One folder for each regime plan, so that the driver can run each as a plan. Archive the 20 folders together after the run.
 
-## Part 3. PENDING
+## Part 3. Decided by the plan author for the owner on 2026-12-11
+
+The owner gave each open question to the plan author (item 8). This part holds the method, the decisions for the suite, and the list of the owner decisions of 2026-12-10 that a new decision replaces. The answer to each question of one regime, with its sources and its confidence, is in [regime-decisions.md](./regime-decisions.md) and in the part "Decisions" of the `plan.md` of that regime plan.
+
+### The method
+
+21. **How a question was decided.** One model session for each regime read the question, the audit report and the pinned text. It then read primary sources on the open web: the eCFR, the Federal Register and the United States Code at govinfo.gov, the pages of the Farm Credit Administration, the Consumer Financial Protection Bureau and the other agencies, and pages of the Farm Credit Council. It wrote the answer, each source with its URL and what the source says, and a confidence (high, medium or low). The plan author read each answer and changed one (`hmda`: a fiduciary application that is not originated gives `review_required`, not "Not Covered").
+22. **The rules that each answer follows.**
+    - A statute, a regulation or a final rule in the Federal Register is a regulatory source. A rule that quotes it gets the mark V, and the plan pins the text.
+    - Guidance of an agency (an FCA bookletter, an FCA informational memorandum, a page of questions and answers) is not a regulation. A rule that follows it is institution policy with the mark P, and the issue file names the document, its date and its URL.
+    - When the sources are silent or do not agree, the answer is the more restrictive reading or the outcome `review_required`. Silence of the record is never a pass.
+    - A worker of the loop has no web access. A source that exists only as a PDF is not pinned. Its exact values are in the plan step, and the issue file names the document, the date, the URL and the sha256 of the copy that the author read.
+    - Each answer with the confidence medium or low goes into the part "Decisions that counsel must confirm" of the audit document (step `z06-documents`).
+
+### Decisions for the suite
+
+23. **Suite convention S-3: a failure of institution policy alone is a Potential Issue.** When each rule that is `not_satisfied` has the basis `institution_policy` (mark P or S), and no regulatory rule failed, the classification is "Potential Issue" and not "Non-Compliant". The finding line names the policy. Reason: the regulation does not state the duty, so the suite must not tell an examiner that the regulation was broken. A regime that has its own name for a policy failure keeps it (`vmi`: "Policy Exception").
+24. **Suite convention S-4: a file of numbers that the regulation prints is reference data.** A pack value file that holds only numbers that a regulation, its official commentary or a final rule prints has the source type `reference_data` in the manifest, and each record names its source. It is not `institution_policy`. A value that the institution chose stays in a policy file with the mark P. This answers the open question on the type of the pack value files (`atr`, `ecoa`, `hvcre`, `cev`).
+25. **Regime results next to S-1 and S-3.** `respa`: a failed condition of the affiliated business exemption, with no recorded thing of value outside 12 CFR 1024.14(g), is "Potential Issue" with the status "Review Required"; the texts say that the arrangement has no exemption, not that a referral fee was paid. `vmi`: the classifications are "Prohibited Information Request", "VMI Collection Deficiency" and "Policy Exception". `hvcre`: the rule HVCRE-IMPLEMENTATION (mark P) follows the FCA date of 2026-01-01 for the start of the HVCRE risk weight.
+26. **The shared loans.** The one sample loan becomes a loan on a building in a special flood hazard area (`fzd`); no second flood case is added. No third loan file is added for `hvcre`: the sample loan shows the date rules, and the loan in which each regime fails gets a closing date of 2026-01-01 or later for its HVCRE case. The facts are in [shared-work.md](./shared-work.md).
+27. **A contact block of an agency in a pinned page is public record.** A page of the Federal Register or of an agency can name a public official and an office telephone. The plan pins such a page as fetched. `AGENTS.md` keeps personal data out of tracked files; the author reads that rule as protection for private persons, borrowers and the owner. The checks `security.personal-data` and `secret_guard.py` pass on such a page. The owner can reverse this for one source: `python3 plans/regaudit/tools/fetch_sources.py waive <source> "<reason>"`. The steps of that regime then use the more restrictive reading.
+
+### Owner decisions of 2026-12-10 that a decision of 2026-12-11 replaces
+
+Item 8 permits this. Each issue file keeps the old decision line and adds the new one.
+
+| Regime | Decision of 2026-12-10 | Decision of 2026-12-11 | Main source | Confidence |
+| --- | --- | --- | --- | --- |
+| `atr` | demonstration amounts for the annual dollar thresholds | the amounts of 2024 to 2027 that the commentary prints, as reference data | 91 FR 80837; comments 43(e)(3)(ii)-1 and 43(e)(2)(vi)-3 | high |
+| `cev` | the dollar thresholds start on 2010-06-24 | they start on 1995-01-04 | 59 FR 46725 | high |
+| `esign` | a natural person who borrows is a consumer; no purpose exemption | a consumer by the purpose of the loan; an agricultural or business purpose is Not Covered | 15 U.S.C. 7006(1) | high |
+| `fcra` | the pack values start on 2026-01-01 | they start on 2011-12-30 | 76 FR 79308 | high |
+| `fzd` | a separate amount for personal property (the reading of the specification, an applied issue; not an owner direction) | one required amount for the building and the personal property together | 12 CFR 614.4930; interagency questions and answers of 2022 | high |
+| `llim` | no exception for a grandfathered loan; an advance over the limit is `not_satisfied` | the rule LLIM-TRANSITION-COMMITMENT with the date 2012-07-01; over the limit gives `review_required` | 12 CFR 614.4361(b) | medium |
+| `mla` | the use of the largest part of the proceeds decides the primary purpose | Regulation Z decides it; the proceeds test is an aid of the institution. No outcome changes | 32 CFR 232.3(s); comment 3(a)-3 of Regulation Z | high |
+| `respa` | the date of a Loan Estimate gives a lender no later time; the disclosure is due at the referral | a lender disclosure with the estimates is in time | 12 U.S.C. 2607(c)(4)(A)(iii) | medium |
+| `ybs` | demonstration limits of the pack, measured on the evaluation date; no FCA guidance is relied upon | the FCA definitions as institution policy: age 35 or younger, 10 years or less, gross cash farm income less than 350000, on the date the loan is originally made | FCA Bookletter BL-040 (revised 2023-12-29) | high |
+| `ybs` | each attributed person of an entity must qualify | a closely held entity qualifies through one person with a material ownership interest | FCA questions and answers on YBS, question 4 | medium |
+
+The convention S-1 (item 11) also replaces the method of `atr`, an applied issue of `fcra`, and the result of the `mla` lookback rule for a borrower who is not covered (now "Potential Issue"; the ban itself stays).
+
+### What the author did not verify
+
+28. **Limits of the research.** The host `ww3.fca.gov` (the FCA handbook of bookletters and memoranda) did not answer. The author read BL-040 from an archive copy whose sha256 equals the value in the audit report. The eCFR service refused some requests (HTTP 503 and 406), so some answers quote the pinned copy and do not confirm that it is current; step `a11-pin-sources` fetches each source again. Some sources are PDF files that the plan cannot pin (the FCA bookletter, one consent order of the Bureau, the FCA call report instructions, which the author did not read). The pre-2024 definitions of `ybs` were not read in full, so a loan made before 2024-01-01 gets "Unable To Determine". No answer was checked by a lawyer.
