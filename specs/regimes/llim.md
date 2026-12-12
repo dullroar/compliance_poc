@@ -36,7 +36,7 @@ Terms and order of the rules:
 - A total in the file that is more than the gross recorded total is a conflict. The lists of the case do not hold each amount, or the total in the file is wrong. The evaluator does not use it as compliance. LLIM-LIMIT is `unable_to_determine` and names `total_in_file`, unless the recorded amounts alone are over the limit.
 - A shortfall of the total in the file that holds against the lower recorded total and does not hold against the upper recorded total depends on an exclusion that is `unable_to_determine`. Its outcome is `unable_to_determine`, not `not_satisfied`.
 - For a transaction of the kind `purchase`, the new amount holds the purchased amount. It is not counted a second time as a purchased interest.
-- When LLIM-COVERAGE is `does_not_apply`, the evaluator gives no other rule. When it is `unable_to_determine`, the evaluator gives all other rules that the facts reach.
+- When LLIM-COVERAGE is `does_not_apply` because the lender is not a direct lender association or the borrower is an excluded borrower, the evaluator gives no other rule. When it is `does_not_apply` because the transaction makes no loan, the evaluator gives no other rule except LLIM-VIOLATION-PLAN, and gives that rule when the case records `violation_identified` or `violation_identified_date`. When it is `unable_to_determine`, the evaluator gives all other rules that the facts reach.
 - The evaluator gives each rule one time for a case. With more than one related borrower, loan or claimed amount, an attribution rule is `applies` when one applies. If none applies, it is `unable_to_determine` when one is not known. A duty rule or an exclusion rule is `not_satisfied` when one fails. If none fails, it is `unable_to_determine` when one is not known.
 - The three attribution rules are `does_not_apply` when the case records that there is no related borrower. They are `unable_to_determine` when the case does not record if there is one.
 - An exclusion rule is `does_not_apply` when the case does not record a claim of that exclusion. Then nothing is subtracted.
@@ -45,7 +45,7 @@ Terms and order of the rules:
 
 - The calculation of the lending and leasing limit base from the general ledger. The case gives the base as a fact.
 - The limits of a bank.
-- Compliance after the date of the loan, and the treatment of a violating loan. Funds pricing, loan servicing and the general ledger are always out of scope.
+- Compliance after the date of the loan, and the treatment of a violating loan under 12 CFR 615.5090. Funds pricing, loan servicing and the general ledger are always out of scope.
 - A stricter limit of the institution. The pack has no policy source.
 - The issue file `specs/regimes/issues/llim.md` lists the other duties that this specification leaves out.
 
@@ -59,7 +59,7 @@ The purpose of the loan does not remove it from the regime. An agricultural or b
 
 - `applies`: the lender is a direct lender association, and the transaction is a commitment to lend or lease, an advance of new funds, a substitution of a borrower, an addition of the liability of a person, or a purchase of a loan or interest. The borrower is not an excluded borrower.
 - `does_not_apply`: the case records that the lender is not a direct lender association, that the transaction is none of these, or that the borrower is a Farm Credit System association or other financing institution that complies with the criteria of section 1.7(b) of the Act and subpart P.
-- `unable_to_determine`: the kind of lender or of transaction is not recorded, or the borrower is such an association or institution and its compliance with the criteria is not recorded. No recorded fact removes the transaction.
+- `unable_to_determine`: the kind of lender, of transaction or of borrower is not recorded, or the borrower is such an association or institution and its compliance with the criteria is not recorded. No recorded fact removes the transaction.
 
 ```yaml
 basis: regulatory
@@ -445,8 +445,9 @@ Is the written plan for an identified violation in the loan file in time? The ru
 
 - `does_not_apply`: no violation is recorded and LLIM-LIMIT is `satisfied`, or LLIM-MERGER-ADVANCE is `satisfied`.
 - `satisfied`: the loan file holds a written plan with specific actions to bring the total within the limit, dated not more than 90 days after the identification.
+- The rule is given for a transaction that makes no loan when the case records `violation_identified` or `violation_identified_date`. The duty of 12 CFR 614.4360(c) does not depend on the kind of the present transaction.
 - `not_satisfied`: the 90 days ended before the review date with no such plan in the file, or the plan is dated after the 90 days.
-- `unable_to_determine`: the identification date, a date of the plan or its content is not recorded, or the 90 days did not end and there is no plan. Also when no violation is recorded and LLIM-LIMIT is not `satisfied`.
+- `unable_to_determine`: the identification date, a date of the plan or its content is not recorded, or the 90 days did not end and there is no plan. Also when the plan date is before the identification date (the dates conflict). Also when no violation is recorded and LLIM-LIMIT is not `satisfied`.
 
 ```yaml
 basis: regulatory
