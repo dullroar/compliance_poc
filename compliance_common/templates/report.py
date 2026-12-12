@@ -11,7 +11,7 @@ import json
 from typing import Any
 
 from . import examiner
-from .loan_officer import CUSTOMER_TITLE, REFER_TITLE
+from .loan_officer import sheet_lines
 
 SUMMARY_WORD_LIMIT = 150
 AUDITOR = "auditor"
@@ -94,26 +94,12 @@ def code_summary(results: dict[str, Any]) -> str:
 
 
 def _sheet(results: dict[str, Any]) -> list[str]:
-    needed, refer = ["### " + CUSTOMER_TITLE, ""], ["### " + REFER_TITLE, ""]
-    any_needed = any_refer = False
+    out: list[str] = []
     for key, result in results.items():
-        sheet = (_templates(result) or {}).get("loan_officer") or {}
-        name = _name(key, result) if isinstance(result, dict) else key.upper()
-        if sheet.get("needed_from_customer"):
-            any_needed = True
-            needed += [f"**{name}**", ""]
-            for item in sheet["needed_from_customer"]:
-                subject = f" (subject {item['subject_id']})" if item.get("subject_id") else ""
-                needed.append(f"- **{item['label']}**{subject}: {item['text']}")
-            needed.append("")
-        if sheet.get("refer_to_compliance"):
-            any_refer = True
-            refer += [f"**{name}**", ""]
-            for item in sheet["refer_to_compliance"]:
-                subject = f" (subject {item['subject_id']})" if item.get("subject_id") else ""
-                refer.append(f"- {item['text']}{subject} Who: {item.get('who', 'compliance reviewer')}.")
-            refer.append("")
-    return (needed if any_needed else needed + ["Nothing is needed from the customer.", ""]) + (refer if any_refer else refer + ["Nothing to refer.", ""])
+        if isinstance(result, dict) and _templates(result):
+            lines = regime_view(key, result)["sheet"]
+            out += [*lines, ""] if lines else []
+    return out or ["No regime has a sheet line.", ""]
 
 
 def _narrative(result: dict[str, Any]) -> str:
@@ -125,13 +111,13 @@ def regime_view(key: str, result: dict[str, Any]) -> dict[str, Any]:
     """The printed parts of one regime result (formats.md, F7). `build_report` prints what this gives, so a measurement and the report agree.
 
     heading: "<agent name>: <classification> (<result>)"; narrative: the examiner narrative; findings: the finding lines of F3, after the
-    grouping; finding_count: the findings before the grouping; sheet: the lines of the loan-officer sheet (empty until the sheet of F4 is
-    built); over_page: the finding lines are over the limit of F3."""
+    grouping; finding_count: the findings before the grouping; sheet: the lines of the loan-officer sheet (empty when the regime prints no
+    sheet); over_page: the finding lines are over the limit of F3."""
     paragraphs = (_templates(result) or {}).get("examiner") or []
     lines = [str(p["text"]) for p in paragraphs]
     count = sum(len(p["rule_ids"]) for p in paragraphs)
     return {"heading": f"{_name(key, result)}: {_classification(result)} ({_result(result)})", "narrative": _narrative(result), "findings": lines,
-            "finding_count": count, "sheet": [], "over_page": examiner.over_page(lines, count)}
+            "finding_count": count, "sheet": sheet_lines(_name(key, result), (_templates(result) or {}).get("loan_officer") or {}), "over_page": examiner.over_page(lines, count)}
 
 
 def _examiner(results: dict[str, Any], keys: list[str]) -> list[str]:

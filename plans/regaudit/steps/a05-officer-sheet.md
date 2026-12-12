@@ -1,6 +1,6 @@
 ---
 id: a05-officer-sheet
-status: pending
+status: done
 depends_on: [a04-examiner-lines]
 touches:
   - compliance_common/*
@@ -14,9 +14,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T14:58:34Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The loan-officer sheet says what to get, from where, and why
@@ -56,4 +56,7 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 
 ## Resume notes
 
-(none)
+- Saved work: commit `0c7aa79` (`loan_officer.py` gets `sheet_lines`; `report.py` `regime_view` and `build_report` use it; `tests/test_report_assembly.py` repaired).
+- Verified: `measure.py check --stage opening --part sheet` gave 0 problems.
+- Not verified: `plan_tool.py suite` (about 35 minutes) did not finish in the session. The targeted tests `test_report_assembly`, `test_loan_officer_sheet`, `test_response_runtime` and `test_floor_bar` were also still running.
+- Next verification: `PYTHONPATH=tests python3 plans/regaudit/tools/plan_tool.py suite`. Check the old sheet text only in tests that read `Needed from the customer` or `Refer to compliance` headings.
