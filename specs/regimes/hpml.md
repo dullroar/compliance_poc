@@ -137,12 +137,20 @@ An exemption of 1026.35(c)(2) counts only if the case names it. The same exempti
 - A new manufactured home with land is exempt only from the interior visit. The other duties apply.
 - A manufactured home without land is exempt only if the consumer got a copy of the manufacturer's invoice, the cost estimate or the valuation that 1026.35(c)(2)(viii)(B) names, no later than three business days before consummation.
 
+Three named exemptions have conditions that the case must record:
+
+- `small_credit_amount`: the exemption counts only if the principal obligation is equal to or less than the threshold amount for the year of consummation. The pack value file `appraisal_exemption_amounts.yaml` holds the amounts by year, from comment 35(c)(2)(ii)-3. A principal obligation above the amount removes the exemption. An amount that is not recorded, or a year with no amount in the pack, gives `unable_to_determine`.
+- `refinance`: the exemption counts only if the case records that the three criteria of 1026.35(c)(2)(vii)(A) to (C) are met, and the lien is a first lien. A criterion that is recorded as not met removes the exemption. A criterion that is not recorded gives `unable_to_determine`.
+- `mobile_home_boat_trailer`: a mobile home is not a manufactured home (comment 35(c)(2)(iii)-1). A manufactured home has the exemption of (c)(2)(viii) and not this one.
+
+The exemption `qualified_mortgage` stays a named fact. A reviewer confirms that the loan is a qualified mortgage.
+
 Outcomes:
 
-- `does_not_apply`: the case names an exemption of 1026.35(c)(2) that removes the duty, and its conditions are recorded and met.
+- `does_not_apply`: the case names an exemption of 1026.35(c)(2) that removes the duty, and its conditions, which include the amount or the criteria above, are recorded and met.
 - `satisfied`: the case records that the appraisal met the requirements.
 - `not_satisfied`: the case records that the requirements were not met, and no exemption applies.
-- `unable_to_determine`: the appraisal fact is not recorded; or an exemption is recorded without its name or without a necessary condition, and the appraisal is not recorded as met.
+- `unable_to_determine`: the appraisal fact is not recorded; or an exemption is recorded without its name or without a necessary condition, an amount or a criterion, and the appraisal is not recorded as met.
 
 ```yaml
 basis: regulatory
@@ -157,6 +165,18 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(2)(vii)"
     quote: "An extension of credit that is a refinancing secured by a first lien, with refinancing defined as in § 1026.20(a) (except that the creditor need not be the original creditor or a holder or servicer of the original obligation), provided that the refinancing meets the following criteria:"
+  - source: ecfr-12-cfr-1026-35-2026-10-07
+    cite: "12 CFR 1026.35(c)(2)(vii)(C)"
+    quote: "The proceeds from the refinancing are used solely to satisfy the existing obligation and amounts attributed solely to the costs of the refinancing"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-3"
+    quote: "From January 1, 2026, through December 31, 2026, the threshold amount is $34,200."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-4"
+    quote: "A transaction is exempt under § 1026.35(c)(2)(ii) if the creditor makes an extension of credit at consummation that is equal to or below the threshold amount in effect at the time of consummation."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 35(c)(2)(iii)-1"
+    quote: "For purposes of the exemption in § 1026.35(c)(2)(iii), a mobile home does not include a manufactured home, as defined in § 1026.35(c)(1)(ii)."
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(2)(viii)(A)"
     quote: "A new manufactured home and land, but the exemption shall only apply to the requirement in paragraph (c)(3)(i) of this section that the appraiser conduct a physical visit of the interior of the new manufactured home; or"
@@ -222,14 +242,18 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Did the creditor give the written appraisal statement in time?
 
-The statement is due no later than the third business day after the creditor receives the application. If the case records that the loan became higher-priced after the application, the period starts on the date of that determination. The disclosure of 12 CFR 1002.14(a)(2) meets this duty. The case supplies the number of business days from the start date to the delivery or mailing date.
+The statement is due no later than the third business day after the creditor receives the application. If the case records that the loan became higher-priced after the application, the period starts on the date of that determination. The disclosure of 12 CFR 1002.14(a)(2) meets this duty.
+
+A business day is a day on which the offices of the creditor are open to the public for carrying on substantially all of its business functions (12 CFR 1026.2(a)(6), general definition). 1026.35 is not in the list of sections for the specific definition. The case records the open days of the creditor in the fact `creditor_open_days`. The evaluator counts the business days from the start date to the delivery or mailing date, and to `review_date`, from these open days. The case does not supply a count.
+
+Without `creditor_open_days`, the calendar days decide only when they alone decide the outcome. A business day is a calendar day, so the count of business days is never more than the count of calendar days. A statement delivered or mailed no more than 3 calendar days after the start date is on time. Any other outcome needs the open days.
 
 The period has ended when the case records the consummation date, or when the number of business days from the start date to `review_date` is more than 3. The start date is the application date, or the later determination date.
 
 - `does_not_apply`: a 1026.35(c)(2) exemption applies.
-- `satisfied`: a written statement was delivered or mailed no later than the third business day.
-- `not_satisfied`: the statement was late, was not in writing, or is recorded as not given and the period has ended.
-- `unable_to_determine`: a necessary fact is not recorded; or the number of business days is more than the number of calendar days between the two dates; or the statement is recorded as not given and the case does not show that the period has ended.
+- `satisfied`: a written statement was delivered or mailed no later than the third business day, or no more than 3 calendar days after the start date.
+- `not_satisfied`: the statement was late by the count of business days, was not in writing, or is recorded as not given and the period has ended.
+- `unable_to_determine`: a necessary fact is not recorded; or the calendar days do not decide the outcome and `creditor_open_days` is not recorded; or the statement is recorded as not given and the case does not show that the period has ended.
 
 ```yaml
 basis: regulatory
@@ -247,6 +271,9 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(5)(ii)"
     quote: "the disclosure shall be delivered or placed in the mail not later than the third business day after the creditor determines that the loan is a higher-priced mortgage loan subject to paragraph (c) of this section."
+  - source: ecfr-12-cfr-1026-2-2026-12-10
+    cite: "12 CFR 1026.2(a)(6)"
+    quote: "means a day on which the creditor's offices are open to the public for carrying on substantially all of its business functions."
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(5)"
     quote: "(5) Required disclosure —(i) In general. Except as provided in paragraph (c)(2) of this section, a creditor shall disclose the following statement, in writing, to a consumer who applies for a higher-priced mortgage loan: “We may order an appraisal to determine the property's value and charge you for this appraisal. We will give you a copy of any appraisal, even if your loan does not close. You can pay for an additional appraisal for your own use at your own cost.” Compliance with the disclosure requirement in Regulation B, 12 CFR 1002.14(a)(2), satisfies the requirements of this paragraph."
@@ -257,7 +284,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Did the consumer get a free copy of each written appraisal in time?
 
-For a loan that is consummated, each copy is due no later than three business days before consummation. For a loan that is not consummated, each copy is due no later than 30 days after the creditor determines that the loan will not be consummated. The case supplies the number of business days from the date of the copy to consummation.
+For a loan that is consummated, each copy is due no later than three business days before consummation. For a loan that is not consummated, each copy is due no later than 30 days after the creditor determines that the loan will not be consummated. The evaluator counts the business days from the date of the copy to consummation. A business day is a day on which the offices of the creditor are open to the public for carrying on substantially all of its business functions (12 CFR 1026.2(a)(6), general definition). The case records the open days of the creditor in the fact `creditor_open_days`. The case does not supply a count. Without `creditor_open_days`, the calendar days decide only when they alone decide the outcome: a business day is a calendar day, so a copy delivered less than 3 calendar days before consummation is late. Any other outcome needs the open days.
 
 The date of a copy is the delivery date. To "provide" a copy means to deliver it. The case records the basis of the date in the fact `delivery_basis`:
 
@@ -269,8 +296,8 @@ The consumer cannot waive the timing of a copy. A waiver is not a fact of this r
 
 - `does_not_apply`: a 1026.35(c)(2) exemption applies, or the case records that no written appraisal was performed and no other fact records one. HPML-APPRAISAL reports the missing appraisal.
 - `satisfied`: each copy was delivered in time and without a charge.
-- `not_satisfied`: a copy was delivered late, is recorded as not provided after the due date, or had a charge.
-- `unable_to_determine`: a necessary fact is not recorded, which includes `delivery_basis`; or the number of business days is more than the number of calendar days between the two dates; or the case records `appraisal_performed: false` together with a written appraisal (for example a written appraisal in the second appraisal facts, or an appraisal that met the requirements); or the copy is not yet due, which means that the loan will not be consummated, the review date is inside the 30 days of 1026.35(c)(6)(ii)(B), and the copy is recorded as not provided. A copy that is not yet due has no missing fact.
+- `not_satisfied`: a copy was delivered late by the count of business days, or less than 3 calendar days before consummation; or is recorded as not provided after the due date; or had a charge.
+- `unable_to_determine`: a necessary fact is not recorded, which includes `delivery_basis`; or the calendar days do not decide the outcome and `creditor_open_days` is not recorded; or the case records `appraisal_performed: false` together with a written appraisal (for example a written appraisal in the second appraisal facts, or an appraisal that met the requirements); or the copy is not yet due, which means that the loan will not be consummated, the review date is inside the 30 days of 1026.35(c)(6)(ii)(B), and the copy is recorded as not provided. A copy that is not yet due has no missing fact.
 
 ```yaml
 basis: regulatory
@@ -282,6 +309,9 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(6)(ii)"
     quote: "(A) No later than three business days prior to consummation of the loan; or (B) In the case of a loan that is not consummated, no later than 30 days after the creditor determines that the loan will not be consummated."
+  - source: ecfr-12-cfr-1026-2-2026-12-10
+    cite: "12 CFR 1026.2(a)(6)"
+    quote: "means a day on which the creditor's offices are open to the public for carrying on substantially all of its business functions."
   - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
     cite: "Supplement I to 12 CFR part 1026, comment 35(c)(6)(ii)-1"
     quote: "Delivery occurs three business days after mailing or delivering the copies to the last-known address of the applicant, or when evidence indicates actual receipt by the applicant (which, in the case of electronic receipt, must be based upon consent that complies with the E-Sign Act), whichever is earlier."
