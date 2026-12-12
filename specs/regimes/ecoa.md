@@ -17,7 +17,8 @@ The evaluator reviews one credit application or one action on an existing accoun
 - whether the notice has the required form and content;
 - whether a statement of reasons is specific;
 - whether the notice went to the primary applicant;
-- whether a marital-status inquiry, a spouse signature, and the use of age or public-assistance income stayed in the limits.
+- whether a marital-status inquiry, a spouse signature, and the use of age or public-assistance income stayed in the limits;
+- whether the case records that race, color, religion, national origin or sex was considered in an aspect of the credit transaction (1002.6(b)(9)).
 
 The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
 
@@ -384,4 +385,40 @@ authority:
     cite: "12 CFR 1002.2(p)(1)"
     quote: "A credit scoring system is a system that evaluates an applicant's creditworthiness mechanically, based on key attributes of the applicant and aspects of the transaction, and that determines, alone or in conjunction with an evaluation of additional information about the applicant, whether an applicant is deemed creditworthy."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ECOA-PROHIBITED-BASIS-USE
+
+Did the creditor consider race, color, religion, national origin or sex in an aspect of the credit transaction?
+
+The rule reads recorded facts only. Whether unlawful discrimination occurred is out of scope. VMI-USE is the institution policy control. This requirement is the duty of the regulation (1002.6(b)(9)). Section 1002.6(b)(1) and (3) to (8) stay deferred (see the issue file).
+
+Two facts decide the outcome:
+
+- `prohibited_basis_use.considered` records that race, color, religion, national origin or sex, or a decision not to provide that information, was considered in an aspect of the credit transaction.
+- `prohibited_basis_use.permitted_by_law` records that a law permits or requires the use.
+
+The official interpretation has no comment on paragraph 6(b)(9), so the words of the paragraph decide.
+
+- `satisfied`: `considered` is recorded false.
+- `not_satisfied`: `considered` is recorded true, and `permitted_by_law` is not recorded true (recorded false or not recorded).
+- `review_required`: `considered` is recorded true and `permitted_by_law` is recorded true. A reviewer confirms the law. Counsel must confirm that a use that a law permits is not a pass.
+- `unable_to_determine`: `considered` is not recorded. The reason names the missing fact `prohibited_basis_use.considered`.
+
+| `considered` | `permitted_by_law` | Outcome |
+| --- | --- | --- |
+| false | any value | `satisfied` |
+| true | true | `review_required` |
+| true | false | `not_satisfied` |
+| true | not recorded | `not_satisfied` |
+| not recorded | any value | `unable_to_determine` |
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-6-2026-10-07
+    cite: "12 CFR 1002.6(b)(9)"
+    quote: "Except as otherwise permitted or required by law, a creditor shall not consider race, color, religion, national origin, or sex (or an applicant's or other person's decision not to provide the information) in any aspect of a credit transaction."
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required]
 ```
