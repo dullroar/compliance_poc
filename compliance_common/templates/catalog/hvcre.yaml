@@ -8,6 +8,14 @@ rules:
     action: Record the date the loan was made.
     who: credit analyst
     refer: The date the loan was made is missing.
+  - match: HVCRE-IMPLEMENTATION
+    kind: P
+    basis: institution policy
+    cite: FCA informational memorandum of 2024-10-16 on the implementation date of the HVCRE final rule
+    requirement: The institution treats a loan made before January 1, 2026 as outside the HVCRE rule.
+    action: Record whether a material change followed closing, and its date.
+    who: credit analyst
+    refer: Whether a material change followed closing is not recorded.
   - match: HVCRE-RECLASSIFIED
     kind: R
     basis: regulation
@@ -73,6 +81,18 @@ rules:
     who: credit analyst
     refer: The amount of the credit facility is missing.
 fields:
+  - match: material_change_after_closing
+    rule: HVCRE-*
+    route: refer
+    source: loan file
+    label: material change after closing
+    why: A material change makes the loan a new exposure.
+  - match: material_change_date
+    rule: HVCRE-*
+    route: refer
+    source: loan file
+    label: date of the material change
+    why: The date of the change is the date of the new exposure.
   - match: secured_by_land_or_improved_real_property
     rule: HVCRE-DEFINITION
     route: refer

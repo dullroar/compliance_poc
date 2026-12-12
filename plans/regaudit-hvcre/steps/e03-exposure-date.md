@@ -1,6 +1,6 @@
 ---
 id: e03-exposure-date
-status: pending
+status: done
 depends_on: [e02-precedence-and-result]
 touches:
   - compliance_mcp/hvcre/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:17:42Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The date rules read the exposure date, and the FCA implementation date is a policy rule of the pack
@@ -63,6 +63,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py hvcre --current && PYTHONPATH=tests python3 -m unittest tests.test_hvcre_evaluator`. Result: both parts passed (42 tests OK). Date: 2026-12-12.
+
+Notes: `tests/fixtures/regimes/hvcre.json` does not exist, so it is unchanged. Two old tests changed: a loan of 2024-12-31 now needs `material_change_after_closing=False` to be Non-HVCRE, because the specification says an unrecorded fact never gives `does_not_apply`. Shared tests that use the old closing date can fail until the closing steps of plan `regaudit` run.
 
 ## Resume notes
 

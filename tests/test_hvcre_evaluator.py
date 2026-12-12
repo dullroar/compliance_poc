@@ -12,7 +12,7 @@ CAPITAL = {"as_completed_value": 1000000, "ltv_ratio": 70, "ltv_limit": 80, "ltv
 
 def case(**changes):
     """An ADC project that meets the definition and fails every exclusion (so: HVCRE)."""
-    value = dict(loan_date="2025-06-01", credit_facility_amount=900000, secured_by_land_or_improved_real_property=True, primarily_finances_adc=True,
+    value = dict(loan_date="2026-06-01", credit_facility_amount=900000, secured_by_land_or_improved_real_property=True, primarily_finances_adc=True,
                  purpose_income_producing=True, dependent_on_future_income_or_sales=True, property=dict(PROPERTY), capital=dict(CAPITAL))
     value.update(changes)
     return value
@@ -62,12 +62,74 @@ class HVCREDefinitionTests(unittest.TestCase):
     def test_a_definition_that_does_not_apply_is_not_applicable(self):
         r = evaluate_hvcre(case(primarily_finances_adc=False))
         self.assertEqual((verdict(r), r["compliance_result"]), (("Non-HVCRE", "Determined"), "Not Applicable"))
-        r = evaluate_hvcre(case(loan_date="2024-12-31"))
+        r = evaluate_hvcre(case(loan_date="2024-12-31", material_change_after_closing=False))
         self.assertEqual((verdict(r), r["compliance_result"]), (("Non-HVCRE", "Determined"), "Not Applicable"))
 
     def test_loans_made_before_2025_are_not_hvcre(self):
-        self.assertEqual(cls(loan_date="2024-12-31"), "Non-HVCRE")
-        self.assertEqual(cls(loan_date="2025-01-01"), "HVCRE")
+        self.assertEqual(cls(loan_date="2024-12-31", material_change_after_closing=False), "Non-HVCRE")
+        self.assertEqual(cls(loan_date="2026-01-01"), "HVCRE")
+
+
+class HVCREDateTests(unittest.TestCase):
+    def dates(self, **changes):
+        r = evaluate_hvcre(case(**changes))
+        o = outcomes(r)
+        return r, (o["HVCRE-EFFECTIVE"], o["HVCRE-IMPLEMENTATION"])
+
+    def test_closing_dates_with_no_material_change(self):
+        for day, expected, classification in (("2024-12-31", ("does_not_apply", "does_not_apply"), "Non-HVCRE"),
+                                              ("2025-01-01", ("applies", "does_not_apply"), "Non-HVCRE"),
+                                              ("2025-12-31", ("applies", "does_not_apply"), "Non-HVCRE"),
+                                              ("2026-01-01", ("applies", "applies"), "HVCRE")):
+            with self.subTest(day=day):
+                r, got = self.dates(loan_date=day, material_change_after_closing=False)
+                self.assertEqual(got, expected)
+                self.assertEqual(r["final_classification"], classification)
+                self.assertEqual(r["compliance_result"], "Compliant" if classification == "HVCRE" else "Not Applicable")
+
+    def test_a_loan_of_2025_with_no_material_change_is_not_applicable_by_policy(self):
+        r, got = self.dates(loan_date="2025-06-30", material_change_after_closing=False)
+        self.assertEqual((verdict(r), r["compliance_result"]), (("Non-HVCRE", "Determined"), "Not Applicable"))
+        rule_result = next(x for x in r["rule_results"] if x["rule_id"] == "HVCRE-IMPLEMENTATION")
+        self.assertEqual((rule_result["outcome"], rule_result["basis"]), ("does_not_apply", "institution_policy"))
+
+    def test_a_material_change_makes_a_new_exposure(self):
+        r, got = self.dates(loan_date="2024-06-01", material_change_after_closing=True, material_change_date="2026-03-01")
+        self.assertEqual(got, ("applies", "applies"))
+        self.assertEqual(verdict(r), ("HVCRE", "Determined"))
+        self.assertEqual(self.dates(loan_date="2025-06-01", material_change_after_closing=True, material_change_date="2026-03-01")[1], ("applies", "applies"))
+        # A change before the date does not make the loan a new exposure on or after that date.
+        self.assertEqual(self.dates(loan_date="2024-06-01", material_change_after_closing=True, material_change_date="2024-09-01")[1],
+                         ("does_not_apply", "does_not_apply"))
+        self.assertEqual(self.dates(loan_date="2024-06-01", material_change_after_closing=True, material_change_date="2025-09-01")[1],
+                         ("applies", "does_not_apply"))
+
+    def test_a_material_change_that_is_not_recorded_is_unable_to_determine(self):
+        for day, expected in (("2024-06-01", ("unable_to_determine", "unable_to_determine")), ("2025-06-01", ("applies", "unable_to_determine"))):
+            for changes, field in (({}, "material_change_after_closing"),
+                                   ({"material_change_after_closing": True}, "material_change_date")):
+                with self.subTest(day=day, changes=changes):
+                    r, got = self.dates(loan_date=day, **changes)
+                    self.assertEqual(got, expected)
+                    self.assertEqual(verdict(r), ("Potential HVCRE", "Review Required"))
+                    self.assertEqual(r["compliance_result"], "Potential Issue")
+                    self.assertIn(field, missing_fields(r))
+
+    def test_a_loan_of_2026_needs_no_material_change_fact(self):
+        r, got = self.dates(loan_date="2026-03-01")
+        self.assertEqual((got, verdict(r)), (("applies", "applies"), ("HVCRE", "Determined")))
+
+    def test_an_unknown_date_does_not_stop_the_exclusions(self):
+        r, got = self.dates(loan_date="2025-06-01", credit_facility_amount=400000)
+        self.assertEqual((got[1], verdict(r), r["compliance_result"]), ("unable_to_determine", ("Non-HVCRE", "Determined"), "Compliant"))
+        self.assertEqual(self.dates(loan_date="2025-06-01", primarily_finances_adc=False)[0]["compliance_result"], "Not Applicable")
+
+    def test_a_failed_condition_with_an_unknown_date_is_a_potential_issue(self):
+        value = case(loan_date="2025-06-01", reclassified_to_non_hvcre=True, development_substantially_complete=False,
+                     property={**PROPERTY, "cash_flow_sufficient_for_permanent": True})
+        r = evaluate_hvcre(value)
+        self.assertEqual((r["determination_status"], r["compliance_result"]), ("Unable To Determine", "Potential Issue"))
+        self.assertNotEqual(r["final_classification"], "HVCRE")
 
     def test_each_part_of_the_definition_is_required(self):
         for part in ("secured_by_land_or_improved_real_property", "primarily_finances_adc", "purpose_income_producing", "dependent_on_future_income_or_sales"):

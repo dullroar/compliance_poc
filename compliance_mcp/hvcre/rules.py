@@ -12,7 +12,9 @@ The rules follow the pinned text of the definition:
       (iv) commercial real property projects with LTV <= the Appendix A limit AND borrower capital >= 15% of the
       "as completed" value, contributed before advances and contractually retained,
       (v) loans originated under $500,000;
-  (3) loans made before 2025-01-01 are not HVCRE exposures; (4)/(6) reclassified credit facilities are not, when the
+  (3) loans made before 2025-01-01 are not HVCRE exposures (HVCRE-EFFECTIVE); the institution also adopts the FCA
+      implementation date 2026-01-01 as policy (HVCRE-IMPLEMENTATION, `policy.yaml`). A material change after closing
+      makes the loan a new exposure with the date of the change; (4)/(6) reclassified credit facilities are not, when the
       development is substantially complete and the cash flow is sufficient.
 The Appendix A LTV limit is NOT pinned in this pack; it is a supplied input with its source, and the capital
 exclusion is Unable To Determine without it. The evaluator does not assign capital or judge appraisals.
@@ -26,7 +28,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.4.0"
+EVALUATOR_VERSION = "0.5.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 DEFINITION_PARTS = (
     ("secured_by_land_or_improved_real_property", "is secured by land or improved real property (1)"),
@@ -38,7 +40,7 @@ CONTRIBUTION_FORMS = ("cash", "marketable_assets", "paid_development_expenses", 
 
 
 def _pack() -> Pack:
-    return load_pack("hvcre", PACK_DIR, ("thresholds", "authorities"))
+    return load_pack("hvcre", PACK_DIR, ("thresholds", "authorities", "policy"))
 
 
 def validate_hvcre_rule_pack() -> None:
@@ -209,6 +211,27 @@ def _exclusions(case: dict[str, Any], t: dict[str, Any], missing: list, ev: dict
     return out
 
 
+def _date_rule(rid: str, basis: str, cutoff, cite: str, loan_date, changed: Any, change, missing: list) -> dict[str, Any]:
+    """HVCRE-EFFECTIVE and HVCRE-IMPLEMENTATION. The exposure date is the day of closing, or the day of a material
+    change after closing, which makes the loan a new exposure. A fact that is not recorded never gives `does_not_apply`."""
+    extra = {"threshold": cutoff.isoformat(), "operator": "gte"}
+    if loan_date >= cutoff:
+        return rule(rid, "applies", basis, f"Loan made {loan_date}, on or after {cutoff} ({cite}).", value=loan_date.isoformat(), **extra)
+    if changed is False:
+        return rule(rid, "does_not_apply", basis, f"Loan made {loan_date}, before {cutoff}, with no material change after closing ({cite}).",
+                    value=loan_date.isoformat(), **extra)
+    if changed and change is not None:
+        outcome = "applies" if change >= cutoff else "does_not_apply"
+        side = "on or after" if outcome == "applies" else "before"
+        return rule(rid, outcome, basis, f"Loan made {loan_date}; a material change on {change} made it a new exposure, {side} {cutoff} ({cite}).",
+                    value=change.isoformat(), **extra)
+    for field in ("material_change_after_closing",) if changed is None else ("material_change_date",):
+        missing.append({"field": field, "reason": f"the loan was made before {cutoff}; a material change after closing makes it a new exposure ({cite})"})
+    return rule(rid, "unable_to_determine", basis,
+                f"Loan made {loan_date}, before {cutoff}; a material change after closing is not recorded or has no date ({cite}).",
+                value=loan_date.isoformat(), **extra)
+
+
 def _reclass_conditions(case: dict[str, Any]) -> dict[str, Any]:
     """Paragraph (6). Decide only when the case says that the institution reclassified the facility.
     A recorded false condition gives `not_satisfied`, also when the other condition is not recorded."""
@@ -262,10 +285,19 @@ def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
         return base
 
     start = as_date(t["applies_to_loans_made_on_or_after"], "applies_to_loans_made_on_or_after")
-    if loan_date < start:
-        rules.append(rule("HVCRE-EFFECTIVE", "does_not_apply", "regulatory", f"Loan made {loan_date}: an HVCRE exposure does not include any loan made before {start} (definition paragraph (3)).", value=loan_date.isoformat(), threshold=start.isoformat(), operator="gte"))
+    implementation = as_date(pack.files["policy"]["implementation_date"], "implementation_date")
+    changed, change_date = case.get("material_change_after_closing"), case.get("material_change_date")
+    change = as_date(change_date, "material_change_date") if change_date is not None else None
+    facts.append({"field": "loan_date", "value": loan_date.isoformat()})
+    facts.extend({"field": key, "value": case[key]} for key in ("material_change_after_closing", "material_change_date") if case.get(key) is not None)
+    effective = _date_rule("HVCRE-EFFECTIVE", "regulatory", start, "definition paragraph (3)", loan_date, changed, change, missing)
+    policy = _date_rule("HVCRE-IMPLEMENTATION", "institution_policy", implementation, "the FCA implementation date", loan_date, changed, change, missing)
+    rules.extend([effective, policy])
+    outcomes = {effective["outcome"], policy["outcome"]}
+    if "does_not_apply" in outcomes:
         return done("Non-HVCRE", "Determined", "Not Applicable")
-    rules.append(rule("HVCRE-EFFECTIVE", "applies", "regulatory", f"Loan made {loan_date}, on or after {start} (definition paragraph (3)).", value=loan_date.isoformat(), threshold=start.isoformat(), operator="gte"))
+    # A date rule that is not decided does not stop the other rules. No exclusion may then give a better result than Potential HVCRE.
+    date_unknown = "unable_to_determine" in outcomes
     reclassification_unknown = False
     conditions_failed = False
     if case.get("reclassified_to_non_hvcre"):
@@ -303,7 +335,10 @@ def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
     if definition == "unable_to_determine" and not reclassification_unknown:
         # A recorded failed condition is a finding, but the record does not show an HVCRE exposure (suite convention S-1).
         return done("Unable To Determine", "Unable To Determine", "Potential Issue" if conditions_failed else "Unable To Determine")
-    potential = "unable_to_determine" in states or (reclassification_unknown and definition != "applies")
+    if date_unknown and conditions_failed:
+        # The record does not show an HVCRE exposure, so a failed condition is a finding, not a violation (suite convention S-1).
+        return done("Potential HVCRE", "Unable To Determine", "Potential Issue")
+    potential = "unable_to_determine" in states or date_unknown or (reclassification_unknown and definition != "applies")
     if potential or reclassification_unknown:
         return done("Potential HVCRE" if potential else "HVCRE", "Review Required", "Potential Issue")
     # An HVCRE exposure that the institution reclassified without both conditions of paragraph (6) is a violation.
