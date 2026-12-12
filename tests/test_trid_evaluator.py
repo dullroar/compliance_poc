@@ -305,9 +305,40 @@ class TRIDScopeAndToleranceTests(unittest.TestCase):
         self.assertEqual(outcomes(over)["TRID-TOLERANCE"], "not_satisfied")
         self.assertEqual(over["trid_evaluation"]["tolerance"]["ten_percent_excess"], "0.01")
 
-    def test_no_tolerance_bona_fide_charges_are_not_tested(self):
-        charges = [dict(id="prepaid", category="no_tolerance_bona_fide", disclosed_amount=100, actual_amount=900)]
-        self.assertEqual(outcomes(evaluate_trid(case(charges=charges)))["TRID-TOLERANCE"], "satisfied")
+    def test_no_tolerance_bona_fide_charges_need_recorded_facts(self):
+        # Probe P9: a charge of 100 that became 900, with no recorded facts.
+        charge = dict(id="prepaid", category="no_tolerance_bona_fide", disclosed_amount=100, actual_amount=900)
+        result = evaluate_trid(case(charges=[charge]))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "unable_to_determine")
+        self.assertIn("charges.bona_fide_facts", [m["field"] for m in result["missing_facts"]])
+        self.assertNotEqual(result["compliance_result"], "Compliant")
+        facts = dict(charge, estimate_best_information=True, paid_to_creditor_or_affiliate=False)
+        self.assertEqual(outcomes(evaluate_trid(case(charges=[facts])))["TRID-TOLERANCE"], "satisfied")
+        both = dict(charge, estimate_best_information=True, bona_fide=True)
+        self.assertEqual(outcomes(evaluate_trid(case(charges=[both])))["TRID-TOLERANCE"], "satisfied")
+        failed = evaluate_trid(case(charges=[dict(both, bona_fide=False)]))
+        self.assertEqual(outcomes(failed)["TRID-TOLERANCE"], "not_satisfied")
+        self.assertEqual(failed["trid_evaluation"]["tolerance"]["total_excess"], "800")
+
+    def test_reduced_lender_credit_is_a_zero_tolerance_excess(self):
+        # Probe P4: disclosed 750, received 500.
+        credits = dict(disclosed_total=750, actual_total=500)
+        result = evaluate_trid(case(lender_credits=credits))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "not_satisfied")
+        self.assertEqual(result["trid_evaluation"]["tolerance"]["total_excess"], "250")
+        self.assertEqual(outcomes(evaluate_trid(case(lender_credits=dict(disclosed_total=750, actual_total=900))))["TRID-TOLERANCE"], "satisfied")
+        documented = dict(credits, revised_total=500, revision_reason="consumer_requested", revision_documented=True)
+        self.assertEqual(outcomes(evaluate_trid(case(lender_credits=documented)))["TRID-TOLERANCE"], "satisfied")
+        unrecorded = evaluate_trid(case())
+        self.assertIn("Lender credits are not tested", [r for r in unrecorded["rule_results"] if r["rule_id"] == "TRID-TOLERANCE"][0]["message"])
+
+    def test_recording_fee_with_zero_tolerance_category_is_conflicting_evidence(self):
+        # Probe P10.
+        charges = [dict(id="record", category="zero_tolerance", disclosed_amount=100, actual_amount=100, recording_fee=True)]
+        result = evaluate_trid(case(charges=charges))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "unable_to_determine")
+        reasons = [m["reason"] for m in result["missing_facts"] if m["field"] == "charges.recording_fee"]
+        self.assertTrue(reasons and "conflicting evidence" in reasons[0])
 
     def test_documented_revision_resets_the_baseline_but_undocumented_does_not(self):
         base = dict(id="orig", category="zero_tolerance", disclosed_amount=1000, actual_amount=1200, revised_amount=1200, revision_reason="changed_circumstance_settlement")

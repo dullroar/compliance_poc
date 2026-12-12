@@ -23,7 +23,7 @@ from compliance_common.calendar import add_business_days, creditor_business_day,
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.5"
+EVALUATOR_VERSION = "0.2.6"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _SETTLEMENT_CHANGE = "changed_circumstance_settlement"
 _VALID_REVISION_REASONS = {
@@ -196,6 +196,8 @@ def _group(charge: dict[str, Any]) -> str:
     """The good faith group of a charge: zero, ten, unlimited, or unconfirmed when the facts do not show it."""
     if charge["category"] == "no_tolerance_bona_fide":
         return "unlimited"
+    if charge["category"] == "zero_tolerance" and charge.get("recording_fee") is True:
+        return "unconfirmed"  # conflicting evidence: a recording fee is in the ten percent group
     if charge["category"] == "zero_tolerance":
         return "zero"
     if charge.get("recording_fee") is True:
@@ -216,8 +218,40 @@ def _service_unrecorded(charge: dict[str, Any]) -> bool:
     return charge.get("service_performed") is None and _dec(charge["actual_amount"]) == 0
 
 
+def _lender_credit_shortfall(credits: dict[str, Any] | None) -> tuple[Decimal, list[str]]:
+    """The shortfall of the lender credits that the consumer received (comments 19(e)(3)(i)-5 and -6).
+
+    A shortfall is an increased charge with zero tolerance. A documented revision lowers the baseline to the smaller total.
+    After a rate lock (reason `interest_rate_dependent`) the revised total replaces the disclosed total.
+    """
+    if not credits:
+        return Decimal(0), []
+    baseline, notes = _dec(credits["disclosed_total"]), []
+    revised = credits.get("revised_total")
+    if revised is not None:
+        reason = credits.get("revision_reason")
+        if reason == "interest_rate_dependent":
+            baseline = _dec(revised)
+        elif reason in _VALID_REVISION_REASONS and credits.get("revision_documented") is True:
+            baseline = min(baseline, _dec(revised))
+        else:
+            notes.append("lender credits: revised total ignored (no documented permitted reason, 1026.19(e)(3)(iv))")
+    return max(Decimal(0), baseline - _dec(credits["actual_total"])), notes
+
+
+def _bona_fide_check(charge: dict[str, Any]) -> tuple[Decimal, list[str]]:
+    """The excess of a charge of 1026.19(e)(3)(iii) and its unrecorded facts (comment 19(e)(3)(iii)-4)."""
+    best, bona = charge.get("estimate_best_information"), charge.get("bona_fide")
+    bona_needed = charge.get("paid_to_creditor_or_affiliate") is not False
+    unrecorded = [name for name, value, needed in (("estimate_best_information", best, True), ("bona_fide", bona, bona_needed))
+                  if needed and value is None]
+    failed = best is False or (bona_needed and bona is False)
+    excess = max(Decimal(0), _dec(charge["actual_amount"]) - _dec(charge["disclosed_amount"])) if failed else Decimal(0)
+    return excess, unrecorded
+
+
 def _excess(charges: list[dict[str, Any]], groups: list[str], fraction: Decimal,
-            not_performed: frozenset[int] = frozenset()) -> dict[str, Any]:
+            not_performed: frozenset[int] = frozenset(), extra_zero: Decimal = Decimal(0)) -> dict[str, Any]:
     """The excess over the good faith limits for one assignment of each charge to a group.
 
     A ten percent charge for a service that was not performed leaves the disclosed total (comment 19(e)(3)(ii)-5).
@@ -227,7 +261,8 @@ def _excess(charges: list[dict[str, Any]], groups: list[str], fraction: Decimal,
     increase = sum((_dec(c["revised_amount"]) - _dec(c["disclosed_amount"]) for c in ten
                     if _documented_revision(c) and c["revision_reason"] == _SETTLEMENT_CHANGE), Decimal(0))
     settlement_counts = increase > sum((_dec(c["disclosed_amount"]) for c in ten), Decimal(0)) * fraction
-    zero_excess = ten_base = ten_actual = Decimal(0)
+    zero_excess = extra_zero
+    ten_base = ten_actual = Decimal(0)
     notes: list[str] = []
     for index, (charge, group) in enumerate(zip(charges, groups)):
         baseline = _dec(charge["disclosed_amount"])
@@ -283,6 +318,14 @@ def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> 
         rules.append(rule("TRID-TOLERANCE", "unable_to_determine", "regulatory", "No charges supplied; good-faith tolerance cannot be tested."))
         return False
     groups = [_group(c) for c in charges]
+    shortfall, credit_notes = _lender_credit_shortfall(ctx.case.get("lender_credits"))
+    bona_excess, bona_unrecorded = Decimal(0), []
+    for charge in charges:
+        if charge["category"] == "no_tolerance_bona_fide":
+            excess, unrecorded = _bona_fide_check(charge)
+            bona_excess += excess
+            bona_unrecorded += [f"{charge['id']}.{name}" for name in unrecorded]
+    conflicting = [c["id"] for c in charges if c["category"] == "zero_tolerance" and c.get("recording_fee") is True]
     unconfirmed = [i for i, g in enumerate(groups) if g == "unconfirmed"]
     # A charge of the ten percent group, or of a group not confirmed, with no recorded service fact and an actual amount of 0.
     service_open = [i for i, c in enumerate(charges) if groups[i] in ("ten", "unconfirmed") and _service_unrecorded(c)]
@@ -298,14 +341,17 @@ def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> 
         for index, group in zip(unconfirmed, group_choice):
             assigned[index] = group
         skipped = frozenset(i for i, not_done in zip(service_open, service_choice) if not_done)
-        scenarios.append(_excess(charges, assigned, _dec(ctx.t["ten_percent_tolerance"]), skipped))
+        scenarios.append(_excess(charges, assigned, _dec(ctx.t["ten_percent_tolerance"]), skipped, shortfall + bona_excess))
         keys.append((group_choice, service_choice))
     due = ctx.consummation + timedelta(days=ctx.t["refund_calendar_days_after_consummation"])
     refund = ctx.case.get("tolerance_refund")
     states = {_cure(s["total_excess"], refund, due) for s in scenarios}
     worst = max(scenarios, key=lambda s: s["total_excess"])
     total = worst["total_excess"]
+    worst["notes"] = worst["notes"] + credit_notes
     ev["tolerance"] = {k: v if k == "notes" else str(v) for k, v in worst.items()} | {"cure_due_by": due.isoformat()}
+    if ctx.case.get("lender_credits"):
+        ev["tolerance"]["lender_credit_shortfall"] = str(shortfall)
     facts.append({"field": "charges", "value": len(charges)})
     if refund:
         facts.append({"field": "tolerance_refund", "value": refund})
@@ -337,6 +383,18 @@ def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> 
         message = "Charges are within the zero and 10% tolerances (1026.19(e)(3))."
     else:
         message = f"Excess of {total} was refunded {refund['date']} and corrected disclosures were delivered, within 60 days of consummation (1026.19(f)(2)(v))."
+    if conflicting:
+        missing.append({"field": "charges.recording_fee", "reason": f"conflicting evidence: {', '.join(conflicting)} is a recording fee (ten percent group, 1026.19(e)(3)(ii)) with the category zero_tolerance; confirm the category"})
+    if bona_unrecorded:
+        missing.append({"field": "charges.bona_fide_facts", "reason": f"record the facts of 1026.19(e)(3)(iii) for each charge of the category no_tolerance_bona_fide: {', '.join(bona_unrecorded)} (comment 19(e)(3)(iii)-4)"})
+    if outcome == "satisfied" and (conflicting or bona_unrecorded):
+        outcome = "unable_to_determine"
+        if conflicting:
+            message = f"Conflicting evidence: {', '.join(conflicting)} is a recording fee with the category zero_tolerance (1026.19(e)(3)(ii))."
+        else:
+            message = f"These facts of charges of 1026.19(e)(3)(iii) are not recorded: {', '.join(bona_unrecorded)}."
+    elif outcome == "satisfied" and not ctx.case.get("lender_credits"):
+        message += " Lender credits are not tested: no totals are recorded (comment 19(e)(3)(i)-5)."
     if refund and total and _cure(total, refund, due) == "unable_to_determine":
         missing.append({"field": "tolerance_refund.corrected_disclosure_delivery_date", "reason": "corrected disclosures that show the refund are due within 60 days of consummation"})
     extra = {} if outcome == "unable_to_determine" else {"value": str(total), "threshold": "0", "operator": "lte"}
