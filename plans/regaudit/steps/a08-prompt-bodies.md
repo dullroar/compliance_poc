@@ -54,6 +54,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 -m builders.build verify-prompts && python3 plans/regaudit/tools/plan_tool.py suite`.
+Result: verify-prompts ok for all 20 agents. Suite: 1456 tests in 68 modules, none failed. Date: 2026-12-12.
+Finding: step a07 already rebuilt the 20 prompts. No body names "Basis:", "Effect:" or a paragraph word limit. No prompt or test change was needed. The one use of "paragraph" in `prompts/narrative.md` is the report summary (150 words), not a finding output.
+One first run of the suite failed `test_openai_live_parity_accounting` once under parallel load. The test passes alone and in the second run.
+
 ## Resume notes
 
 (none)
