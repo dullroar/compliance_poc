@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.3"
+EVALUATOR_VERSION = "0.1.4"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -30,7 +30,8 @@ Limits = dict[str, Any] | None
 _CATEGORIES = ("farmer", "aquatic", "processing_marketing", "farm_related_service", "rural_home")
 _PERSON_BASES = ("farmer", "aquatic", "processing_marketing")
 _ADMITTED = ("us_citizen", "permanent_resident", "authorizing_visa")
-_PERMITTED_USES = {"capital_structures", "equipment", "initial_working_capital"}
+_PREFERRED_KINDS = ("mortgage", "family_needs")
+_PERMITTED_USES ={"capital_structures", "equipment", "initial_working_capital"}
 
 
 def _pack() -> Pack:
@@ -145,15 +146,34 @@ def _legal_entity(case: Case) -> Verdict:
     return verdict
 
 
+def _preferred_kinds(case: Case) -> Condition:
+    """Each kind of other credit is a mortgage or family needs. Kinds that are not recorded are not known."""
+    kinds = case.get("other_credit_kinds")
+    if not kinds:
+        return None, ["other_credit_kinds"]
+    return all(kind in _PREFERRED_KINDS for kind in kinds), []
+
+
+def _preferred_position(case: Case) -> Condition:
+    """A preferred part-time farmer whose other credit is only a mortgage or family needs (613.3005)."""
+    return _all(_fact(case, "preferred_part_time_farmer"), _preferred_kinds(case))
+
+
 def _total_agricultural(case: Case) -> Verdict:
-    # A met condition of `satisfied` is enough. `not_satisfied` needs all four facts, each as not met.
+    # A met condition of `satisfied` is enough. `not_satisfied` needs all conditions, each as not met.
     return _verdict(_any(_fact(case, "full_time_farmer"), _not(_fact(case, "includes_nonagricultural_credit")),
-                         _fact(case, "total_credit_primarily_agricultural"), _fact(case, "preferred_part_time_farmer")))
+                         _fact(case, "total_credit_primarily_agricultural"), _preferred_position(case)))
 
 
 def _nonfarm_purpose(case: Case) -> Verdict:
-    return _verdict(_any(_not(_fact(case, "business_essentially_other_than_farming")),
-                         _not(_fact(case, "includes_nonagricultural_credit"))))
+    other = _all(_fact(case, "business_essentially_other_than_farming"), _fact(case, "includes_nonagricultural_credit"))
+    if other[0] is not True:
+        return _verdict(_not(other))
+    # The preferred position covers a mortgage and family needs only. Even then a reviewer judges the case.
+    preferred = _preferred_position(case)
+    if preferred[0] is None:
+        return UNKNOWN, preferred[1]
+    return (REVIEW if preferred[0] else FAIL), []
 
 
 # --- Processing and marketing ---------------------------------------------------------------------------------------

@@ -260,8 +260,13 @@ fields:
   - match: includes_nonagricultural_credit
     rule: ELIG-TOTAL-AGRICULTURAL
     route: refer
-    label: credit for needs that are not agricultural
+    label: credit for needs not agricultural or aquatic
     why: The lender must record whether the loan includes credit for other requirements.
+  - match: other_credit_kinds
+    rule: ELIG-TOTAL-AGRICULTURAL
+    route: refer
+    label: the kinds of the other credit
+    why: A preferred part-time farmer has the preferred position only for a mortgage or family needs.
   - match: total_credit_primarily_agricultural
     rule: ELIG-TOTAL-AGRICULTURAL
     route: refer

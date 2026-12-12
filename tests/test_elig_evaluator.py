@@ -230,11 +230,25 @@ class ProductionPurposeTests(EligCase):
                      total_credit_primarily_agricultural=False, preferred_part_time_farmer=False)
         self.check(rule, FAIL, farmer(**short))
         for name, value in (("full_time_farmer", True), ("includes_nonagricultural_credit", False),
-                            ("total_credit_primarily_agricultural", True), ("preferred_part_time_farmer", True)):
+                            ("total_credit_primarily_agricultural", True)):
             with self.subTest(met=name):
                 self.check(rule, SAT, farmer(**{**short, name: value}))
             with self.subTest(unrecorded=name):
                 self.check(rule, UNKNOWN, farmer(**{**short, name: DROP}))
+        with self.subTest(unrecorded="preferred_part_time_farmer"):
+            self.check(rule, UNKNOWN, farmer(**{**short, "preferred_part_time_farmer": DROP}))
+
+    def test_preferred_position_kinds(self):
+        """ELIG-F04, probe P5: the preferred position covers a mortgage and family needs only."""
+        rule = "ELIG-TOTAL-AGRICULTURAL"
+        short = dict(full_time_farmer=False, includes_nonagricultural_credit=True,
+                     total_credit_primarily_agricultural=False, preferred_part_time_farmer=True)
+        self.check(rule, SAT, farmer(other_credit_kinds=["mortgage", "family_needs"], **short))
+        self.check(rule, FAIL, farmer(other_credit_kinds=["mortgage", "other"], **short))
+        self.check(rule, FAIL, farmer(other_credit_kinds=["other"], **short))
+        record = self.check(rule, UNKNOWN, farmer(**short))
+        self.assertIn("other_credit_kinds", self.missing(record))
+        self.check(rule, UNKNOWN, farmer(other_credit_kinds=[], **short))
 
     def test_nonfarm_purpose(self):
         rule = "ELIG-NONFARM-PURPOSE"
@@ -242,9 +256,20 @@ class ProductionPurposeTests(EligCase):
         self.check(rule, SAT, farmer())
         self.check(rule, SAT, farmer(**{**other, "includes_nonagricultural_credit": False}))
         self.check(rule, FAIL, farmer(**other))
-        self.check(rule, FAIL, farmer(preferred_part_time_farmer=True, **other))
         self.check(rule, UNKNOWN, farmer(**{**other, "business_essentially_other_than_farming": DROP}))
         self.check(rule, UNKNOWN, farmer(**{**other, "includes_nonagricultural_credit": DROP}))
+
+    def test_nonfarm_purpose_preferred_part_time_farmer(self):
+        """Probe P5: the three outcomes for a preferred part-time farmer, and kinds that are not recorded."""
+        rule = "ELIG-NONFARM-PURPOSE"
+        other = dict(business_essentially_other_than_farming=True, includes_nonagricultural_credit=True,
+                     preferred_part_time_farmer=True)
+        self.check(rule, REVIEW, farmer(other_credit_kinds=["mortgage", "family_needs"], **other))
+        self.check(rule, FAIL, farmer(other_credit_kinds=["mortgage", "other"], **other))
+        record = self.check(rule, UNKNOWN, farmer(**other))
+        self.assertIn("other_credit_kinds", self.missing(record))
+        self.check(rule, UNKNOWN, farmer(other_credit_kinds=[], **other))
+        self.check(rule, FAIL, farmer(**{**other, "preferred_part_time_farmer": False}))
 
 
 class ProcessingEligibilityTests(EligCase):
