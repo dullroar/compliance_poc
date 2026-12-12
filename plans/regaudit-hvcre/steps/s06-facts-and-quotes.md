@@ -1,6 +1,6 @@
 ---
 id: s06-facts-and-quotes
-status: pending
+status: done
 depends_on: [s05-capital-exclusion]
 touches:
   - specs/regimes/hvcre.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:13:52Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A section "Facts of the case" defines each field in the words of the text
