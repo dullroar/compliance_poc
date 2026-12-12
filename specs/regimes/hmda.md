@@ -440,11 +440,13 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Is the reported rate spread the APR minus the APOR?
 
-The item exists for an originated loan and for an application that is approved but not accepted. A preapproval request that is approved but not accepted is such an application. The loan must be subject to Regulation Z. Assumptions, purchased loans and reverse mortgages are outside the item. If the case does not record that the loan is outside Regulation Z, an assumption or a reverse mortgage, the item exists.
+The item exists for an originated loan and for an application that is approved but not accepted. A preapproval request that is approved but not accepted is such an application. The loan must be subject to Regulation Z. Assumptions, purchased loans and reverse mortgages are outside the item. The case facts `subject_to_reg_z`, `assumption` and `reverse_mortgage` decide it. A fact that is not recorded leaves the item open: the item is not assumed to exist, and it is not assumed to be absent. The field is in `missing_facts`.
 
-- `satisfied`: the reported rate spread is equal to the APR minus the APOR.
-- `not_satisfied`: the two values are different, or a rate spread is reported where the item does not exist.
-- `unable_to_determine`: the item exists, and the APR, the APOR or the reported rate spread is not recorded.
+A primarily business or commercial purpose with `subject_to_reg_z` true is a conflict. A loan that is primarily for a business or commercial purpose is not subject to Regulation Z (comments 3(c)(10)-2 and 4(a)(22)-1). The item is open, and the reason names both facts.
+
+- `satisfied`: the item exists, and the reported rate spread is equal to the APR minus the APOR.
+- `not_satisfied`: the item exists and the two values are different, or the item does not exist and a rate spread is reported. With a valid partial exemption and a wrong reported rate spread, the result is `not_satisfied` also, and item 12 has the same result.
+- `unable_to_determine`: a fact that decides if the item exists is not recorded, or the facts conflict, or the item exists and the APR, the APOR or the reported rate spread is not recorded.
 - `does_not_apply`: the item does not exist and no rate spread is reported. It also applies when a valid partial exemption removes the item and no rate spread is reported.
 
 ```yaml
@@ -463,6 +465,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(12)"
     quote: "(12)(i) For covered loans and applications that are approved but not accepted, and that are subject to Regulation Z, 12 CFR part 1026, other than assumptions, purchased covered loans, and reverse mortgages, the difference between the covered loan's annual percentage rate and the average prime offer rate for a comparable transaction as of the date the interest rate is set."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(10)-2"
+    quote: "If a closed-end mortgage loan or an open-end line of credit is deemed to be primarily for a business, commercial, or organizational purpose under Regulation Z, 12 CFR 1026.3(a) and its related commentary, then the loan or line of credit also is deemed to be primarily for a business or commercial purpose under § 1003.3(c)(10)."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -534,7 +539,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Item 1, the loan identifier. The date of the application is part of 1003.4(a)(1) also; HMDA-ACTION decides it.
 
-A universal loan identifier (ULI) has only letters and numerals. It is an LEI of 20 characters, then up to 23 more characters, then a check digit of 2 characters. The check digit must be correct by the method of appendix C. When the partial exemption is valid and no ULI is recorded, a non-universal loan identifier (NULI) of 1 to 22 letters and numerals is accepted.
+A universal loan identifier (ULI) has only letters and numerals. It is an LEI of 20 characters, then up to 23 more characters, then a check digit of 2 characters. The check digit is two numerals, and it must be correct by the method of appendix C. A ULI whose last two characters are not both numerals is not valid, also when the validation procedure of appendix C gives 1. When the partial exemption is valid and no ULI is recorded, a non-universal loan identifier (NULI) of 1 to 22 letters and numerals is accepted. A NULI without a valid partial exemption is not valid (`not_satisfied`). When the case does not record whether the partial exemption is valid, the item is open.
 
 ```yaml
 basis: regulatory
@@ -594,7 +599,18 @@ outcomes: [not_satisfied, unable_to_determine]
 
 ### HMDA-LAR-04
 
-Item 4, preapproval. The value is "requested" or "not requested". "Not applicable" is not valid. "Requested" is not valid when the case records a loan purpose that is not home purchase. "Not requested" is not valid when the action taken is a denied preapproval request or a preapproval request approved but not accepted.
+Item 4, preapproval. The value is "requested" or "not requested". "Not applicable" is not valid. "Not requested" is not valid when the action taken is a denied preapproval request or a preapproval request approved but not accepted.
+
+"Requested" is not valid when the case records one of these facts (1003.2(b)(2), the second sentence of 1003.4(a), comment 4(a)(4)-2):
+
+- the loan purpose is not home purchase;
+- the credit structure is an open-end line of credit;
+- the loan is a reverse mortgage (`reverse_mortgage` is true);
+- the dwelling is a multifamily dwelling (`lar_context.is_multifamily` is true);
+- the action taken is `purchased`;
+- the action taken is `denied`, `withdrawn` or `closed_incomplete`. These are actions on an application, not on a preapproval request. A preapproval request is collected only when the action is `preapproval_denied`, `preapproval_approved_not_accepted` or `originated`.
+
+The value "requested" with a fact that is not recorded, and that would make it not valid, leaves the item open. The field is in `missing_facts`.
 
 ```yaml
 basis: regulatory
@@ -603,6 +619,15 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(4)"
     quote: "Whether the application or covered loan involved a request for a preapproval of a home purchase loan under a preapproval program."
+  - source: ecfr-12-cfr-1003-2-2026-10-07
+    cite: "12 CFR 1003.2(b)(2)"
+    quote: "A request for preapproval for a home purchase loan, other than a home purchase loan that will be an open-end line of credit, a reverse mortgage, or secured by a multifamily dwelling, is an application under this section"
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)"
+    quote: "A financial institution shall collect data regarding requests under a preapproval program, as defined in § 1003.2(b)(2), only if the preapproval request is denied, is approved by the financial institution but not accepted by the applicant, or results in the origination of a home purchase loan."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(4)-2"
+    quote: "A financial institution reports that the application or covered loan did not involve a preapproval request for a purchased covered loan; an application or covered loan for any purpose other than a home purchase loan; an application for a home purchase loan or a covered loan that is a home purchase loan secured by a multifamily dwelling; an application or covered loan that is an open-end line of credit or a reverse mortgage; or an application that is denied, withdrawn by the applicant, or closed for incompleteness."
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -832,7 +857,7 @@ outcomes: [not_satisfied, unable_to_determine]
 
 ### HMDA-LAR-12
 
-Item 12, rate spread. The result of the item is the result of HMDA-RATE-SPREAD. When that rule gives `does_not_apply`, the item does not apply.
+Item 12, rate spread. The result of the item is the result of HMDA-RATE-SPREAD. When that rule gives `does_not_apply`, the item does not apply. With a valid partial exemption and a wrong reported rate spread, HMDA-RATE-SPREAD is `not_satisfied`, so item 12 is `not_satisfied` and not `exempt`. With a valid partial exemption and no reported rate spread, item 12 is `exempt`. A fact that decides if the item exists (`subject_to_reg_z`, `assumption`, `reverse_mortgage`) and is not recorded leaves the item open.
 
 ```yaml
 basis: regulatory
@@ -1007,7 +1032,7 @@ outcomes: [not_satisfied, unable_to_determine]
 
 ### HMDA-LAR-22
 
-Item 22, term of the prepayment penalty. It applies to a loan or application that is subject to Regulation Z, except a reverse mortgage and a purchased loan. If the case does not record that the loan is outside Regulation Z or is a reverse mortgage, the item applies. The value is a whole number of months, 0 or more.
+Item 22, term of the prepayment penalty. It applies to a loan or application that is subject to Regulation Z, except a reverse mortgage and a purchased loan. The case facts `subject_to_reg_z` and `reverse_mortgage` decide it. A fact that is not recorded leaves the item open, with the field in `missing_facts`. A primarily business or commercial purpose with `subject_to_reg_z` true is a conflict, and the item is open (comment 3(c)(10)-2). The value is a whole number of months, 0 or more.
 
 "Not applicable" is the valid report when the loan or application has no prepayment penalty (`lar_context.has_prepayment_penalty` is false; comment 4(a)(22)-2). The comment names "not applicable", not 0, as the report for a loan with no penalty. When the fact is true, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
 
@@ -1021,6 +1046,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(22)"
     quote: "For covered loans or applications subject to Regulation Z, 12 CFR part 1026, other than reverse mortgages or purchased covered loans, the term in months of any prepayment penalty"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(22)-1"
+    quote: "Section 1003.4(a)(22) does not require financial institutions to report the term of any prepayment penalty for transactions not subject to Regulation Z, 12 CFR part 1026, such as loans or lines of credit made primarily for business or commercial purposes, or for reverse mortgages or purchased covered loans."
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -1152,7 +1180,7 @@ outcomes: [not_satisfied, unable_to_determine]
 
 ### HMDA-LAR-31
 
-Item 31, total units. The value is a whole number, 1 or more.
+Item 31, total units. The value is a whole number, 1 or more. When the case records a multifamily dwelling (`lar_context.is_multifamily` is true), a total below 5 is not valid, because a multifamily dwelling contains five or more individual dwelling units.
 
 ```yaml
 basis: regulatory
@@ -1161,6 +1189,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(31)"
     quote: "The number of individual dwelling units related to the property securing the covered loan or, in the case of an application, proposed to secure the covered loan."
+  - source: ecfr-12-cfr-1003-2-2026-10-07
+    cite: "12 CFR 1003.2(n)"
+    quote: "Multifamily dwelling means a dwelling, regardless of construction method, that contains five or more individual dwelling units."
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -1249,7 +1280,7 @@ outcomes: [not_satisfied, unable_to_determine]
 
 ### HMDA-LAR-36
 
-Item 36, reverse mortgage. The value is true or false. It must be equal to the reverse mortgage fact of the case. A fact of the case that is not recorded means that the loan is not a reverse mortgage.
+Item 36, reverse mortgage. The value is true or false. It must be equal to the reverse mortgage fact of the case. A `reverse_mortgage` fact that is not recorded leaves the item open, with the field in `missing_facts`. The item does not assume that the loan is not a reverse mortgage.
 
 ```yaml
 basis: regulatory
