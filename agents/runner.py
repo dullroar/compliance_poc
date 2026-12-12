@@ -140,10 +140,12 @@ def _verified_narrative(raw_text: str, decision: dict[str, Any], case: Any, reg_
 
 
 def _response_templates(decision: dict[str, Any], expected: list[dict[str, Any]]) -> dict[str, Any]:
-    """{loan_officer, examiner}: code writes the sheet and each examiner paragraph. A model never writes either."""
+    """{loan_officer, examiner, over_page}: code writes the sheet and each examiner line. A model never writes either.
+    `over_page` is true when the finding lines of the regime are over the page limit."""
     paragraphs = [{"rule_id": p["rule_id"], "rule_ids": p["rule_ids"], "grouped": p["grouped"], "subject_id": p["subject_id"], "text": p["text"],
                    "words": len(p["text"].split()), "source": "code", **({"over_limit": True} if p.get("over_limit") else {})} for p in expected]
-    return {"templates": "code", "loan_officer": loan_officer.render(decision), "examiner": paragraphs}
+    over_page = examiner.over_page([p["text"] for p in paragraphs], sum(len(p["rule_ids"]) for p in paragraphs))
+    return {"templates": "code", "loan_officer": loan_officer.render(decision), "examiner": paragraphs, "over_page": over_page}
 
 
 def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[dict] | None = None,

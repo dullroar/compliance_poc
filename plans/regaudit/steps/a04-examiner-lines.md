@@ -1,6 +1,6 @@
 ---
 id: a04-examiner-lines
-status: pending
+status: done
 depends_on: [a03-model-narrative]
 touches:
   - compliance_common/*
@@ -14,9 +14,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T13:58:49Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The examiner findings of a regime are one line for each finding, and the report prints them from one view
@@ -57,6 +57,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Date: 2026-12-12.
+- `measure.py check --stage opening --part findings` and `--part narrative`: ok, 0 problems.
+- `plan_tool.py suite`: 1451 tests; the only failures were the 19 of `test_response_runtime` (the new `over_page` key). I fixed the test and ran the file again: OK.
+
 ## Resume notes
 
-(none)
+- `benchmarks/floor_bar.py` still holds the 25-word floor for a paragraph. A finding line can be shorter. The live bar is not part of this gate; a later step must set the floor for lines.
+- `compliance_common/narrative.py`: the sibling-paragraph reader now reads a first-level `(i)` as a letter, so `1026.43(i)(2), (b)(15)` names `(b)(15)`.

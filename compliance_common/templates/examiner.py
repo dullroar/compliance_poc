@@ -1,9 +1,10 @@
-"""The examiner finding: one paragraph per failing rule, in a fixed order, under a per-regime word limit. Written by code from the record.
+"""The examiner findings: one line for each finding, written by code from the record (plans/regaudit/reference/formats.md, part F3).
 
-Order (audit convention, mapped to the record): Requirement (the rule and its citation), Condition (what the record shows, in its own
-words and figures), Basis (why this outcome), Effect (the classification and result the record states), Action (what closes it).
-Every number and date comes from the record or the catalog entry. A paragraph over its limit is never cut: the compact form drops the
-requirement sentence and keeps the rule id and citation; if that still does not fit, `LimitError` says so and the caller escalates.
+A line is: `- **<RULE-ID>** (subject <id>) (<citations>) <outcome words>: <message> Action: <action>`.
+The line points to the regulation and does not explain it. It has no requirement sentence and no sentence that says what an
+outcome means. The heading of the regime holds the classification and the result, so a line does not repeat them.
+Every number and date comes from the record or the catalog entry. A line over its limit is never cut: it has `over_limit` true,
+and the result of the regime has `over_page` true when all lines together are over the page limit.
 """
 from __future__ import annotations
 
@@ -14,21 +15,25 @@ from .. import regimes
 from .catalog import _regex, resolve_field, resolve_rule
 
 FLOOR = 25
-# Words per paragraph, set per regime from the number of facts a finding must carry and the density of the regime (spec R4).
-# The value of each regime is `examiner_limit` in its `regime.yaml`.
+# Words in one finding line, per regime (the value of `examiner_limit` in its `regime.yaml`). A regime with the marker 1
+# keeps its present number and may be over it until its regime plan is done.
 LIMITS: dict[str, int] = regimes.examiner_limits()
 FINDING_OUTCOMES = ("not_satisfied", "unable_to_determine", "review_required")
 OUTCOME_WORDS = {"not_satisfied": "not satisfied", "unable_to_determine": "unable to determine", "review_required": "review required"}
-BASIS = {
-    "not_satisfied": "Not satisfied: the facts break the rule.",
-    "unable_to_determine": "Unable to determine: a fact is absent or conflicts.",
-    "review_required": "Review required: a reviewer must judge.",
-}
-MAX_FACTS = 3
 OUTCOME_ORDER = ("not_satisfied", "unable_to_determine", "review_required")
+# Page limits for the finding lines of one regime: one page (with the narrative) up to SMALL findings, two pages in each case.
+SMALL = 12
+PAGE_WORDS_SMALL = 420
+PAGE_WORDS = 900
+# Above this many findings, the findings that only name facts that are not recorded become one line.
+GROUP_MIN = SMALL
+GROUP_ACTION = "Record these facts and run the review again."
 # Above this many findings in one HMDA result, the LAR item findings are grouped by LAR section (decided by Jim, 2026-11-07).
 GROUP_THRESHOLD = 20
 _LAR_ITEM = re.compile(r"^HMDA-LAR-(\d\d)$")
+# One citation that has a title, a section and paragraphs: "12 CFR 1003.4(a)(12)(i)", "15 U.S.C. 1681m(a)(1)".
+_CITE = re.compile(r"^(?P<title>\d+ [A-Z][A-Za-z.]*) (?P<section>\d[\w.\-]*?)(?P<paragraphs>(?:\([A-Za-z0-9]+\))*)$")
+_PARAGRAPH = re.compile(r"\([A-Za-z0-9]+\)")
 
 
 def _section(id_: str, title: str, items: list[int], requirement: str, action: str, who: str) -> dict[str, Any]:
@@ -56,7 +61,51 @@ LAR_SECTIONS: list[dict[str, Any]] = [
 
 
 class LimitError(ValueError):
-    """A finding cannot be written within its regime's word limit without dropping a required element."""
+    """Kept for callers that import it. A finding line over its limit is flagged with `over_limit`; it is never an error."""
+
+
+def compress_citations(cite: str) -> str:
+    """The citations of one `cite`, compressed with no loss (F3): one entry for each section, then its paragraphs.
+
+    `12 CFR 1003.4(a)(12)(i); 12 CFR 1003.4(a)(12); 12 CFR 1003.2(b)(2)` becomes `12 CFR 1003.4(a)(12)(i), (a)(12); 1003.2(b)(2)`.
+    The title (`12 CFR`, `15 U.S.C.`) is written again only when it changes. A repeat of a paragraph is written once. A citation
+    that has no title, section and paragraphs (an appendix, a note about a threshold) stays as it is."""
+    groups: dict[tuple[str, str], list[str]] = {}
+    order: list[tuple[str, str] | str] = []
+    for entry in (part.strip() for part in cite.split(";")):
+        if not entry:
+            continue
+        found = _CITE.match(entry)
+        if not found:
+            if entry not in order:
+                order.append(entry)
+            continue
+        key = (found["title"], found["section"])
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        paragraph = found["paragraphs"]
+        if paragraph not in groups[key]:
+            groups[key].append(paragraph)
+    out: list[str] = []
+    title = ""
+    for item in order:
+        if isinstance(item, str):
+            out.append(item)
+            title = ""
+            continue
+        item_title, section = item
+        paragraphs = groups[item]
+        named = [p for p in paragraphs if p]
+        if not named:
+            body = section
+        elif len(named) < len(paragraphs):                 # the whole section and some paragraphs of it
+            body = section + ", " + ", ".join(named)
+        else:
+            body = section + named[0] + "".join(", " + p for p in named[1:])
+        out.append((item_title + " " if item_title != title else "") + body)
+        title = item_title
+    return "; ".join(out)
 
 
 def findings(decision: dict[str, Any]) -> list[dict[str, Any]]:
@@ -67,97 +116,113 @@ def findings(decision: dict[str, Any]) -> list[dict[str, Any]]:
     return [{**r, "subject_id": r.get("subject_id")} for r in decision.get("rule_results", []) if r["outcome"] in FINDING_OUTCOMES]
 
 
-def _condition(finding: dict[str, Any], decision: dict[str, Any], domain: str) -> str:
-    text = finding["message"].strip().rstrip(".")
-    if "value" in finding and "threshold" in finding and str(finding["value"]) not in text:
-        text += f"; the record shows {finding['value']} against {finding['threshold']}"
+def _sentence(text: str) -> str:
+    return " ".join(str(text).split()).rstrip(".") + "."
+
+
+def not_recorded(finding: dict[str, Any], decision: dict[str, Any], domain: str) -> list[str]:
+    """The labels of the missing facts of the record that belong to this finding (the facts of its subject, or of no subject)."""
     labels: list[str] = []
     for fact in decision.get("missing_facts", []):
         if fact.get("subject_id") not in (None, finding.get("subject_id")):
             continue
         entry = resolve_field(domain, fact["field"])
         label = entry.text(entry.label)
-        if entry.rule and _regex(entry.rule).match(finding["rule_id"]) and label not in labels and label.lower() not in text.lower():
+        if entry.rule and _regex(entry.rule).match(finding["rule_id"]) and label not in labels:
             labels.append(label)
-    if labels:
-        text += "; missing: " + ", ".join(labels[:MAX_FACTS]) + (" and others" if len(labels) > MAX_FACTS else "")
-    return text
+    return labels
 
 
-def _effect(decision: dict[str, Any]) -> str:
-    classification, result = decision["final_classification"], decision["compliance_result"]
-    return f"classification and result {result}" if classification == result else f"classification {classification}, result {result}"
+def _subject(finding: dict[str, Any]) -> str:
+    return f" (subject {finding['subject_id']})" if finding.get("subject_id") else ""
 
 
-def _paragraph(finding: dict[str, Any], decision: dict[str, Any], domain: str, full: bool) -> str:
+def _line(finding: dict[str, Any]) -> str:
     entry = resolve_rule(finding["rule_id"])
-    subject = f" (subject {finding['subject_id']})" if finding.get("subject_id") else ""
-    requirement = f"{finding['rule_id']}{subject}, {entry.cite}" + (f": {entry.text(entry.requirement).rstrip('.')}" if full else "")
-    return (f"Requirement: {requirement}. Condition: {_condition(finding, decision, domain)}. Basis: {BASIS[finding['outcome']]} "
-            f"Effect: {_effect(decision)}. "
-            f"Action: {entry.text(entry.action).rstrip('.')}.")
+    return (f"- **{finding['rule_id']}**{_subject(finding)} ({compress_citations(entry.cite)}) {OUTCOME_WORDS[finding['outcome']]}: {_sentence(finding['message'])} "
+            f"Action: {_sentence(entry.text(entry.action))}")
 
 
-def _grouped_paragraph(section: dict[str, Any], members: list[dict[str, Any]], decision: dict[str, Any], domain: str) -> str:
+def _grouped_line(section: dict[str, Any], members: list[dict[str, Any]], decision: dict[str, Any], domain: str) -> str:
     ids = {outcome: [m["rule_id"] for m in members if m["outcome"] == outcome] for outcome in OUTCOME_ORDER}
-    parts = [f"{OUTCOME_WORDS[outcome]}: {', '.join(found)}" for outcome, found in ids.items() if found]
+    parts = "; ".join(f"{OUTCOME_WORDS[outcome]}: {', '.join(found)}" for outcome, found in ids.items() if found)
     labels: list[str] = []
     for fact in decision.get("missing_facts", []):
         entry = resolve_field(domain, fact["field"])
         label = entry.text(entry.label)
         if entry.rule and any(_regex(entry.rule).match(m["rule_id"]) for m in members) and label not in labels:
             labels.append(label)
-    if labels:
-        parts.append("missing: " + ", ".join(labels[:MAX_FACTS]) + (" and others" if len(labels) > MAX_FACTS else ""))
     numbers = [int(_LAR_ITEM.match(m["rule_id"]).group(1)) for m in members]
-    cite = f"12 CFR 1003.4(a)({numbers[0]})" + "".join(f", ({n})" for n in numbers[1:])        # only the items that fail
-    return (f"Requirement: {section['rule_id']}, {cite}: {section['requirement'].rstrip('.')}. Condition: {'; '.join(parts)}. "
-            f"Basis: Item by item, values break the rules or a fact is absent or conflicts. Effect: {_effect(decision)}. "
-            f"Action: {section['action'].rstrip('.')}.")
+    cite = compress_citations("; ".join(f"12 CFR 1003.4(a)({n})" for n in numbers))        # only the items that fail
+    missing = f" Not recorded: {', '.join(labels)}." if labels else ""
+    return f"- **{section['rule_id']}** ({cite}) {parts}.{missing} Action: {_sentence(section['action'])}"
+
+
+def _unable_line(members: list[dict[str, Any]], labels: list[str]) -> str:
+    named = ", ".join(f"{m['rule_id']}{_subject(m)} ({compress_citations(resolve_rule(m['rule_id']).cite)})" for m in members)
+    return f"- Unable to determine, {len(members)} rules: {named}. Not recorded: {', '.join(labels)}. Action: {GROUP_ACTION}"
+
+
+def page_limit(finding_count: int) -> int:
+    """The most words that the finding lines of one regime may have: one page up to 12 findings, two pages in each case."""
+    return PAGE_WORDS_SMALL if finding_count <= SMALL else PAGE_WORDS
+
+
+def over_page(lines: list[str], finding_count: int) -> bool:
+    """True when the finding lines are over the limit of F3. The lines are never cut."""
+    return sum(len(line.split()) for line in lines) > page_limit(finding_count)
 
 
 def render(decision: dict[str, Any], domain: str, strict: bool = True) -> list[dict[str, Any]]:
-    """One paragraph per finding: {rule_id, rule_ids, subject_id, finding, findings, grouped, text, words, form}. Raises LimitError if a finding cannot fit.
+    """One line for each finding: {rule_id, rule_ids, subject_id, finding, findings, grouped, text, words, form, over_limit}.
 
-    Above GROUP_THRESHOLD findings in one HMDA result, the LAR item findings of one section become one grouped paragraph per section
-    that has two or more failing items (every finding still appears once); other findings keep their own paragraph.
+    `text` is the printed line. `strict` is kept for callers; a line over the limit of the regime is flagged with `over_limit`, not refused.
 
-    With strict=False a paragraph that fits no form is still returned (compact form, `over_limit` true) instead of raising, so the runtime
-    never drops a finding; the caller reports it."""
+    Above GROUP_THRESHOLD findings in one HMDA result, the LAR item findings of one section become one line for each section that
+    has two or more failing items. Above GROUP_MIN findings, the `unable_to_determine` findings that only name facts that are not
+    recorded become one line at the end (two or more are needed). Every finding is in exactly one line."""
     found = findings(decision)
-    members: dict[str, list[dict[str, Any]]] = {}
+    sections: dict[str, list[dict[str, Any]]] = {}
     if domain == "hmda" and len(found) > GROUP_THRESHOLD:
         for finding in found:
             item = _LAR_ITEM.match(finding["rule_id"])
             if item:
                 section = next(sec for sec in LAR_SECTIONS if int(item.group(1)) in sec["items"])
-                members.setdefault(section["id"], []).append(finding)
+                sections.setdefault(section["id"], []).append(finding)
+    sections = {key: group for key, group in sections.items() if len(group) > 1}
+    in_section = {id(m) for group in sections.values() for m in group}
+    unable: list[tuple[dict[str, Any], list[str]]] = []
+    if len(found) > GROUP_MIN:
+        for finding in found:
+            labels = not_recorded(finding, decision, domain) if finding["outcome"] == "unable_to_determine" and id(finding) not in in_section else []
+            if labels:
+                unable.append((finding, labels))
+    if len(unable) < 2:
+        unable = []
+    in_unable = {id(f) for f, _ in unable}
     limit, out, done = LIMITS[domain], [], set()
     for finding in found:
+        if id(finding) in in_unable:
+            continue
         item = _LAR_ITEM.match(finding["rule_id"])
-        section = next((sec for sec in LAR_SECTIONS if item and int(item.group(1)) in sec["items"]), None) if members else None
-        group = members.get(section["id"], []) if section else []
-        if len(group) > 1:
+        section = next((sec for sec in LAR_SECTIONS if item and int(item.group(1)) in sec["items"]), None) if sections else None
+        group = sections.get(section["id"], []) if section else []
+        if group:
             if section["id"] in done:
                 continue
             done.add(section["id"])
-            text = _grouped_paragraph(section, group, decision, domain)
-            count = len(text.split())
-            if count > limit and strict:
-                raise LimitError(f"{section['rule_id']} needs {count} words; the {domain} limit is {limit}")
+            text = _grouped_line(section, group, decision, domain)
             out.append({"rule_id": section["rule_id"], "rule_ids": [m["rule_id"] for m in group], "subject_id": None, "finding": None, "findings": group,
-                        "grouped": True, "section": section["id"], "text": text, "words": count, "form": "full", "over_limit": count > limit})
+                        "grouped": True, "section": section["id"], "text": text, "words": len(text.split()), "form": "line",
+                        "over_limit": len(text.split()) > limit})
             continue
-        for form in ("full", "compact"):
-            text = _paragraph(finding, decision, domain, form == "full")
-            count = len(text.split())
-            if count <= limit:
-                break
-        else:
-            if strict:
-                raise LimitError(f"{finding['rule_id']} needs {count} words in the compact form; the {domain} limit is {limit}")
-        if count < FLOOR and strict:
-            raise LimitError(f"{finding['rule_id']} has {count} words, under the floor of {FLOOR}")
+        text = _line(finding)
         out.append({"rule_id": finding["rule_id"], "rule_ids": [finding["rule_id"]], "subject_id": finding.get("subject_id"), "finding": finding,
-                    "findings": [finding], "grouped": False, "text": text, "words": count, "form": form, "over_limit": count > limit})
+                    "findings": [finding], "grouped": False, "text": text, "words": len(text.split()), "form": "line", "over_limit": len(text.split()) > limit})
+    if unable:
+        members = [f for f, _ in unable]
+        labels = list(dict.fromkeys(label for _, group in unable for label in group))
+        text = _unable_line(members, labels)
+        out.append({"rule_id": "UNABLE-TO-DETERMINE", "rule_ids": [m["rule_id"] for m in members], "subject_id": None, "finding": None, "findings": members,
+                    "grouped": True, "section": None, "text": text, "words": len(text.split()), "form": "line", "over_limit": len(text.split()) > limit})
     return out
