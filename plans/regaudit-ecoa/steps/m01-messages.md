@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e07-record-and-tests]
+depends_on: [e09-record-and-tests]
 touches:
   - compliance_mcp/ecoa/*
   - tests/test_ecoa_evaluator.py
@@ -35,6 +35,7 @@ Write for an agent with no chat history.
 - The message of ECOA-ADVERSE-ACTION for `closed_incomplete` says that the application is treated as a refusal, not that 1002.2(c) defines it (ECOA-F16).
 - While a counteroffer is open, the messages name the last day of the notice, and ECOA-NOTICE-CONTENT does not say "No adverse action". The number of days comes from the pack, not fixed text.
 - Each message that the part "Narrative facts" of the report lists states the record, and each "not recorded" message names the facts or the date that are absent.
+- On an incomplete application the timing message names the last day that decided the outcome (receipt or decision date). For 1002.9(e) the message says that the applicant did not inquire and the application is treated as withdrawn.
 
 ## Rules of this kind of step
 

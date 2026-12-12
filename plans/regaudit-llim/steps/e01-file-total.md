@@ -1,7 +1,7 @@
 ---
 id: e01-file-total
 status: pending
-depends_on: [s05-authorities-terms]
+depends_on: [s06-authorities-terms]
 touches:
   - compliance_mcp/llim/*
   - tests/test_llim_evaluator.py

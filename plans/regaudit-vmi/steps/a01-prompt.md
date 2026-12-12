@@ -23,13 +23,13 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-vmi/goal.md` and `plans/regaudit-vmi/plan.md`.
-- `plans/regaudit/reference/audits/vmi.md`: the findings VMI-F19, VMI-F02, VMI-F04, VMI-F05. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/vmi.md`: the findings VMI-F19, VMI-F02, VMI-F04, VMI-F05, VMI-F08. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `builders/agent_builder.md`: the builder contract. You are the builder.
 - `prompts/vmi.md` and `specs/regimes/vmi.md`.
 
 ## Change
 
-- The body says "whether the marital status question used only the permitted terms" (VMI-F19), and names the exceptions of the interpretation, the written application, the co-applicant fact and the new classifications.
+- The body says "whether the marital status question used only the permitted terms" (VMI-F19), and names the exceptions of the interpretation, the written application, the co-applicant fact, the self-test disclosure and the new classifications.
 
 ## Rules of this kind of step
 

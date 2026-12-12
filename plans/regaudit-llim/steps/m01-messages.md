@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e07-boundary-tests]
+depends_on: [e08-boundary-tests]
 touches:
   - compliance_mcp/llim/*
   - tests/test_llim_evaluator.py
@@ -25,7 +25,7 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-llim/goal.md` and `plans/regaudit-llim/plan.md`.
-- `plans/regaudit/reference/audits/llim.md`: the findings LLIM-F04, LLIM-F16. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/llim.md`: the findings LLIM-F04, LLIM-F08, LLIM-F16. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/formats.md`, part F1: what a rule message says.
 - `compliance_mcp/llim/rules.py` and `tests/test_llim_evaluator.py`.
 
@@ -34,6 +34,7 @@ Write for an agent with no chat history.
 - Each message names what the record shows. Today each of the 18 rules has one fixed sentence (part "Narrative facts" of the report). Give the total, the limit, the base, the dates and the advances from the record.
 - A failed permission rule says which condition failed. It does not state the permission.
 - Take the numbers 15 percent and 90 days from the pack values, not from fixed text (LLIM-F16).
+- The message of LLIM-TRANSITION-COMMITMENT names the commitment date, the commitment amount and the funded amount. The message of LLIM-LIMIT for `review_required` names the permission rule that applies (LLIM-F08).
 
 ## Rules of this kind of step
 

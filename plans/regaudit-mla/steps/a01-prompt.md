@@ -30,7 +30,7 @@ Write for an agent with no chat history.
 ## Change
 
 - The body uses the terms of the specification ("creditor", "obligation", "covered borrower", one name of the database) at prompt lines 34, 40 and 46.
-- The body states the same limits as the `scope_note`, and names the primary purpose test as institution policy.
+- The body states the same limits as the `scope_note`. It says that Regulation Z decides the primary purpose and that the proceeds test is an institution aid.
 
 ## Rules of this kind of step
 

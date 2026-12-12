@@ -51,7 +51,7 @@ Write for an agent with no chat history.
 
 - `specs/regimes/trid.md`. If it is wrong or unclear, add an entry to the issue file, build the more restrictive reading and say so under "Resume notes".
 - A test of another regime, a shared test, `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json`. The closing steps of plan `regaudit` repair the shared files.
-- The reading "a revised amount replaces the disclosed amount" in `_excess` (see the owner question on TRID-F09).
+- The baseline of a revised amount in `_excess`. The step evaluator `revised-estimates` changes it.
 - A file outside `touches`. The gate command.
 
 ## Done when

@@ -19,22 +19,23 @@ claimed_at: ""
 evidence: ""
 ---
 
-# The rate review notice reads its written form
+# The rate review notice reads its written form, its recipients and the Truth in Lending fact
 
 Write for an agent with no chat history.
 
 ## Read first
 
 - `plans/regaudit-brr/goal.md` and `plans/regaudit-brr/plan.md`.
-- `plans/regaudit/reference/audits/brr.md`: the findings BRR-F03. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/brr.md`: the findings BRR-F03, BRR-F08. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `specs/regimes/brr.md` and `specs/regimes/issues/brr.md`. The specification decides. Do not change it.
 - `compliance_mcp/brr/` and `tests/test_brr_evaluator.py`.
 - `YBS_CHANGE_CONTROL.md` and `docs/design/versions-live-in-artifacts.md`.
 
 ## Change
 
-- Add the form facts to `rate_review_notice` in `compliance_mcp/brr/pack/input.schema.json`, and read them in `_rate_review_notice`. A Truth in Lending loan gives `review_required`.
-- Change `case()`, `test_rate_review_notice` (also the row of probe P11) and `tests/fixtures/regimes/brr.json`.
+- Add the form facts and `recipients` to `rate_review_notice` in `compliance_mcp/brr/pack/input.schema.json`, and read them in `_rate_review_notice` as the specification says.
+- A loan recorded as subject to the Truth in Lending Act gives `does_not_apply`. Change the row of probe P11 and the row of `test_rate_review_notice` that expects `not_satisfied` for such a loan (BRR-F14 names it).
+- Add rows for more than one borrower: the designated person, a primarily liable borrower with no designation, no permitted recipient (`not_satisfied`), and recipients not recorded (`unable_to_determine`). Change `case()` and `tests/fixtures/regimes/brr.json`.
 
 ## Rules of this kind of step
 

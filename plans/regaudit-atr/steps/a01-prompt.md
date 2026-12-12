@@ -24,7 +24,7 @@ Write for an agent with no chat history.
 
 - `plans/regaudit-atr/goal.md` and `plans/regaudit-atr/plan.md`.
 - `plans/regaudit/reference/audits/atr.md`: the findings ATR-F14. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
-- `plans/regaudit/reference/audits/atr.md`, part "Known issues review", and `specs/regimes/issues/atr.md`: the deferred issues "Safe harbor and presumption of compliance", "Prepayment penalty offers through a broker or an originator". The audit says that each one gives a wrong answer now.
+- `plans/regaudit/reference/audits/atr.md`, part "Known issues review", and `specs/regimes/issues/atr.md`: the deferred issues "Safe harbor and presumption of compliance", "Refinancing of a non-standard mortgage", "Prepayment penalty offers through a broker or an originator". The audit says that each one gives a wrong answer now.
 - `builders/agent_builder.md`: the builder contract. You are the builder.
 - `prompts/atr.md` and `specs/regimes/atr.md`.
 
@@ -32,6 +32,7 @@ Write for an agent with no chat history.
 
 - The body says that a paragraph (c) finding on a loan that the file calls a general qualified mortgage is a question for a reviewer, and that the evaluator reads the other-law fact of a prepayment penalty and does not decide the other law.
 - The body names the limits of the `scope_note` (ATR-F14).
+- The body says that a debt left out of the total with a recorded reason is a question for a reviewer, and that a refinancing with a payment at least 10 percent lower can be exempt from paragraph (c).
 
 ## Rules of this kind of step
 

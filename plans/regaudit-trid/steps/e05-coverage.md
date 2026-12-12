@@ -19,14 +19,14 @@ claimed_at: ""
 evidence: ""
 ---
 
-# TRID-SCOPE tests the natural person and the partial exemption of 1026.3(h)
+# TRID-SCOPE tests the natural person and the partial exemption of 1026.3(h), and the window starts on 2018-10-01
 
 Write for an agent with no chat history.
 
 ## Read first
 
 - `plans/regaudit-trid/goal.md` and `plans/regaudit-trid/plan.md`.
-- `plans/regaudit/reference/audits/trid.md`: the findings TRID-F05, TRID-F16. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/trid.md`: the findings TRID-F05, TRID-F07, TRID-F16. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `specs/regimes/trid.md` and `specs/regimes/issues/trid.md`. The specification decides. Do not change it.
 - `compliance_mcp/trid/` and `tests/test_trid_evaluator.py`.
 - `YBS_CHANGE_CONTROL.md` and `docs/design/versions-live-in-artifacts.md`.
@@ -35,6 +35,8 @@ Write for an agent with no chat history.
 
 - Add the natural-person fact and the fact of 1026.3(h) to `input.schema.json` and to TRID-SCOPE in `rules.py`, with the outcomes of the specification.
 - Add the catalog field entries, a test for each outcome (recorded true, recorded false, not recorded, a trust), and the test of TRID-F16 item 10. Add the new fact to `tests/fixtures/regimes/trid.json` where a case needs it.
+- `thresholds.yaml`: `effective_start: "2018-10-01"`, and the `authority_note` names both dates; update its hash in `manifest.yaml`. TRID-APPLICATION-WINDOW in `rules.py` has the basis `regulatory`, and its message names the period: before 2015-10-03, or from 2015-10-03 to 2018-09-30.
+- Tests: `test_pre_trid_applications_are_not_guessed` stays; an application of 2018-09-30 gives TRID-APPLICATION-WINDOW `unable_to_determine` and no other rule; an application of 2018-10-01 is decided. Update the catalog entry and the field entry `application_received_date`.
 
 ## Rules of this kind of step
 
@@ -48,7 +50,6 @@ Write for an agent with no chat history.
 
 - `specs/regimes/trid.md`. If it is wrong or unclear, add an entry to the issue file, build the more restrictive reading and say so under "Resume notes".
 - A test of another regime, a shared test, `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json`. The closing steps of plan `regaudit` repair the shared files.
-- `thresholds.yaml` and the date of TRID-APPLICATION-WINDOW (see the owner question on the window).
 - A file outside `touches`. The gate command.
 
 ## Done when

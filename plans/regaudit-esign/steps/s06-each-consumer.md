@@ -1,0 +1,64 @@
+---
+id: s06-each-consumer
+status: pending
+depends_on: [s05-scope-and-exemptions]
+touches:
+  - specs/regimes/esign.md
+  - specs/regimes/issues/esign.md
+  - compliance_mcp/esign/pack/manifest.yaml
+lane: none
+gate: python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec
+requirements: [R1]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# A case holds each consumer who got a required record only in electronic form, and the worst outcome of a consumer decides
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit-esign/goal.md` and `plans/regaudit-esign/plan.md`.
+- `plans/regaudit/reference/audits/esign.md`: the findings ESIGN-F07. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `docs/regimes.md` and `specs/regimes/README.md`: the format of a specification, the marks and the rule "the specification leads".
+- `specs/regimes/esign.md` and `specs/regimes/issues/esign.md`.
+- The pinned text in `compliance_mcp/esign/pack/sources/`. It is your only regulation text.
+
+## Change
+
+- Scope and Terms say that a case holds the consent facts of each consumer to whom the lender gave a required record only in electronic form. The fact `electronic_recipient_count` records the number of these consumers.
+- Name the facts: a list `consumers` with one entry for each such consumer (`id`, `consent`, `statement`, `hardware_statement`, `withdrawal`, `change`), and `recipients` on a record. A record with no `recipients` counts for each consumer. The single objects of today stay valid for one consumer.
+- Each rule that reads these objects is decided for each consumer. The outcome of the rule is the worst one, in the order `not_satisfied`, `review_required`, `unable_to_determine`, `satisfied`, `does_not_apply`. The rule result names each consumer with that outcome.
+- When `electronic_recipient_count` is not recorded, or the case holds fewer consumers than the count, ESIGN-CONSENT-AFFIRMATIVE is `unable_to_determine`, unless a recorded consumer gives `not_satisfied`. The consent of one consumer never serves for a second consumer.
+- Add an "Out of scope" line: other law decides which consumer of a joint loan gets a record (for example 12 CFR 1026.17(d) and 12 CFR 1002.9(f), not pinned). Point to the issue entry.
+
+## Rules of this kind of step
+
+- Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
+- Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
+- If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
+
+## Do not change
+
+- Code, tests, the catalog and the prompt. A later step changes them.
+- A requirement that no finding of this step names.
+- A file outside `touches`. The gate command.
+
+## Done when
+
+- The specification states the outcome of ESIGN-CONSENT-AFFIRMATIVE for two consumers of whom one did not consent (`not_satisfied`) and for a case with no recorded count (`unable_to_determine`).
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

@@ -17,7 +17,7 @@ claimed_at: ""
 evidence: ""
 ---
 
-# Record the new open questions and the answers of the audit in the issue file
+# Record the decisions of the plan, the open questions and the answers of the audit in the issue file
 
 Write for an agent with no chat history.
 
@@ -33,11 +33,11 @@ Write for an agent with no chat history.
 
 - The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest llim`: it adds each new source to `compliance_mcp/llim/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
 - If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
-- Add one issue entry for LLIM-F02, LLIM-F10 and LLIM-F11 (the per-loan reading of 614.4359(b) is the reading of the specification). Add the question of LLIM-F07 to "Extension after a merger" and the notes on LLIM-F09 and LLIM-F13 to "Attribution table and text differ".
-- For LLIM-F08, add the pinned text of 614.4361, the evidence and the question of the effective date to "Grandfathered loans". The owner decision and the outcome stay.
-- In the Scope term of the specification, replace the reason "because 12 CFR 614.4361 is not pinned" with a reference to the owner decision (LLIM-F08).
-- Name 614.4362 in the issue "Institution limits" (LLIM-F14). The owner decision stays.
-- Record the class 2 answers of part "Known issues review" of the report. Close the entries that the report closes. Mark that counsel confirms each answer.
+- Add one issue entry for LLIM-F02, LLIM-F10 and LLIM-F11 (the per-loan reading of 614.4359(b) is the reading of the specification). Add the answer of LLIM-F07 to "Extension after a merger" and the notes on LLIM-F09 and LLIM-F13 to "Attribution table and text differ".
+- For each of the four questions of the plan, the issue entry gives the question, the decision, the basis with its URLs as the plan gives them, and the words: decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+- In "Grandfathered loans", write that the decision of 2026-12-11 reverses the owner decision of 2026-12-10. Add the pinned text of 614.4361, the dates 1994-01-01 (original subpart) and 2012-07-01 (15 percent limit), and the question for counsel on the second sentence of 614.4361(b).
+- The final rule 58 FR 40311 (1993-07-28, `https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf`) is a PDF and is not pinned. Name it in the four entries and do not quote it. Its preamble at 40320 says that the plan of 614.4360(c) does not apply to a grandfathered loan.
+- Name 614.4362 in the issue "Institution limits" (LLIM-F14); that owner decision stays. Record the class 2 answers of part "Known issues review" of the report. Close the entries that the report closes. Mark that counsel confirms each answer.
 
 ## Rules of this kind of step
 
@@ -53,7 +53,7 @@ Write for an agent with no chat history.
 
 ## Done when
 
-- The issue file has an entry or a note for each finding of this step and for each class 2 issue of the report.
+- The issue file has an entry or a note for each finding of this step, for each of the four questions of the plan and for each class 2 issue of the report.
 - The gate passes.
 
 ## Record

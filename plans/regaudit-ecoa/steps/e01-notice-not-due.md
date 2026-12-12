@@ -1,7 +1,7 @@
 ---
 id: e01-notice-not-due
 status: pending
-depends_on: [s06-result-and-citations]
+depends_on: [s08-result-and-citations]
 touches:
   - compliance_mcp/ecoa/*
   - tests/test_ecoa_evaluator.py
@@ -51,6 +51,7 @@ Write for an agent with no chat history.
 
 - `specs/regimes/ecoa.md`. If it is wrong or unclear, add an entry to the issue file, build the more restrictive reading and say so under "Resume notes".
 - A test of another regime, a shared test, `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json`. The closing steps of plan `regaudit` repair the shared files.
+- The outcome of an approval with no notice. The step evaluator `approved-withdrawal` changes it.
 - A file outside `touches`. The gate command.
 
 ## Done when

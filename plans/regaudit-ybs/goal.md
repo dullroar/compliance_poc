@@ -27,7 +27,7 @@ Use this prompt for each loop iteration. It has no chat history, so keep it comp
 
 The regime `ybs` (Young, beginning and small farmers and ranchers (12 CFR 614.4165)) was audited against its regulation text on 2026-12-11 (model Claude Fable 5.2, high effort). The verdict is: needs-work. The findings by severity: S1 0, S2 5, S3 9, S4 2.
 
-12 CFR 614.4165 puts duties on the bank and on the association and no duty on one loan file, and the specification says so correctly: no gap against the pinned text was found. The words "young", "beginning" and "small" are defined in FCA guidance (Bookletter BL-040, revised 2023, and the YBS FAQ of 2025), which is not pinned. The demonstration values of the pack differ from that guidance in the Young age, the Small limit and measure, the measurement date and the entity rule (YBS-F02 to YBS-F05). These five findings rest on guidance, not regulation text, and reverse owner decisions of 2026-12-10, so this plan records them for the owner and does not change the evaluator for them. The plan states what the result "Compliant" and the label "Not Eligible" mean, adds a rule for joint subjects with different results, requires the entity kind, and makes the messages, the catalog, the scope note and the prompt say what the record shows and what the review does not test.
+12 CFR 614.4165 puts duties on the bank and on the association and no duty on one loan file, and the specification says so correctly: no gap against the pinned text was found. The words "young", "beginning" and "small" are defined in FCA guidance (Bookletter BL-040, revised 2023-12-29, and the YBS FAQ of 2025-08-21), not in the regulation. The demonstration values of the pack differ from that guidance in the Young age, the Small limit and measure, the measurement date and the entity rule (YBS-F02 to YBS-F05). The owner delegated these questions on 2026-12-11. This plan adopts the FCA definitions, the FCA entity rule and the FCA rule for primary obligors as the policy of the institution (mark P), and pins the FAQ page and 12 CFR 613.3000. This reverses two owner decisions of 2026-12-10, and counsel must confirm each reading. The plan also states what the result "Compliant" and the label "Not Eligible" mean, requires the entity kind, and makes the messages, the catalog, the scope note and the prompt say what the record shows and what the review does not test.
 
 When this plan is done:
 
@@ -43,6 +43,6 @@ When this plan is done:
 ## Out of scope
 
 - A shared file. The closing steps of plan `regaudit` repair the loan files, the shared tests, the source registry of the builders and the traceability file.
-- A legal review. An audit finding is the reading of a model. A question for counsel stays a question: the issue file records it.
-- A change that reverses an owner decision, unless the list "Owner questions" in `plan.md` says that the owner approved it.
+- A legal review. An audit finding is the reading of a model, and so is each answer in the list "Decisions". The issue file records each answer for counsel to confirm.
+- A change of an answer that the list "Decisions" in `plan.md` records.
 - Live model calls, and local models.

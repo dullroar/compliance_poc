@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e07-corrected-list]
+depends_on: [e08-corrected-list]
 touches:
   - compliance_mcp/trid/*
   - tests/test_trid_evaluator.py
@@ -25,7 +25,7 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-trid/goal.md` and `plans/regaudit-trid/plan.md`.
-- `plans/regaudit/reference/audits/trid.md`: the findings TRID-F03, TRID-F11, TRID-F12, TRID-F13, TRID-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/trid.md`: the findings TRID-F03, TRID-F07, TRID-F09, TRID-F11, TRID-F12, TRID-F13, TRID-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/audits/trid.md`, part "Known issues review", and `specs/regimes/issues/trid.md`: the deferred issues "TRID charges of (e)(3)(iii)". The audit says that each one gives a wrong answer now.
 - `plans/regaudit/reference/formats.md`, part F1: what a rule message says.
 - `compliance_mcp/trid/rules.py` and `tests/test_trid_evaluator.py`.
@@ -34,8 +34,9 @@ Write for an agent with no chat history.
 
 - Use "consummation", "corrected Closing Disclosure" and "good faith limit" in each message, and "creditor business day" or "specific business day" in the timing messages (TRID-F11). The rule IDs and the field names stay.
 - For mail or electronic delivery the message says "considered received", with the delivery date and method. The waiver message says that the case records a written waiver statement and that the evaluator does not test its content.
-- TRID-TOLERANCE: one `not_satisfied` message for each of the four states of the cure, with the recorded refund amount and dates; the range of the excess when the group facts are not recorded; the charges that were not tested.
+- TRID-TOLERANCE: one `not_satisfied` message for each of the four states of the cure, with the recorded refund amount and dates; the range of the excess when the group facts are not recorded; the charges that were not tested; the revised amounts that were not used.
 - TRID-SCOPE `does_not_apply` names the fact that is false (probes P19a, P19b, P19c). TRID-CREDITOR-OPEN-DAYS says how holidays were counted. Remove the citation "1026.19(e)(3)" from the TRID-TOLERANCE message (TRID-F13).
+- TRID-APPLICATION-WINDOW says which period holds the application date: before 2015-10-03, or from 2015-10-03 to 2018-09-30 (TRID-F07).
 
 ## Rules of this kind of step
 

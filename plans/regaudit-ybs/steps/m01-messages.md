@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e03-hygiene]
+depends_on: [e05-hygiene]
 touches:
   - compliance_mcp/ybs/*
   - tests/test_ybs_evaluator.py
@@ -31,9 +31,9 @@ Write for an agent with no chat history.
 
 ## Change
 
-- PRODUCER: "recorded as not a farmer, rancher, or producer or harvester of aquatic products" for `not_eligible`, a different sentence for `unable_to_determine`. Add a description with these words to `is_agricultural_producer` in `input.schema.json` (YBS-F06).
-- `rules.py:139`: one message for each outcome of YBS-ENTITY-*-ATTRIBUTION that names the attributed person or the unknown subject (YBS-F09). The TRUST message uses "controlling person" (YBS-F10).
-- The SMALL comparison message names the threshold record ID (YBS-F08). Bring the other ten messages of part "Narrative facts" to part F1.
+- PRODUCER: "recorded as not a farmer, rancher, or producer or harvester of aquatic products" for `not_eligible`, a different sentence for `unable_to_determine`. Add a description to `is_agricultural_producer` in `input.schema.json` that names the owner of agricultural land and each other group (YBS-F06).
+- One message for each outcome of YBS-ENTITY-*-ATTRIBUTION and YBS-ENTITY-*-CLOSELY-HELD that names the attributed person, the unknown subject or the fact that is not recorded (YBS-F09). The TRUST message uses "controlling person" (YBS-F10).
+- The SMALL-INCOME comparison message names the threshold record ID (YBS-F08). The messages of YBS-CASE-*-OBLIGORS name the primary obligor that decides, or the combined income. Bring the other messages of part "Narrative facts" to part F1.
 
 ## Rules of this kind of step
 

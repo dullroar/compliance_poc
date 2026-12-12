@@ -27,7 +27,7 @@ Use this prompt for each loop iteration. It has no chat history, so keep it comp
 
 The regime `brr` (Farm Credit borrower rights at origination (12 CFR part 617)) was audited against its regulation text on 2026-12-11 (model Claude Fable 5.2, high effort). The verdict is: needs-work. The findings by severity: S1 4, S2 4, S3 5, S4 2.
 
-The 25 requirements quote the right sentences of the 15 pinned sections of 12 CFR part 617, and no pin is stale. Four wrong answers were found: a paragraph (b) waiver fails for no counsel statement, a recorded "no notice" fails before a decision exists, a notice dated before the decision or the meeting passes, and the rate review notice passes with no fact about its written form. The gaps are the loan sale conditions of 12 CFR 617.7015 (not pinned), three readings that are not recorded as readings, and five small duties with no line. The other findings are about wording: each of the 25 rule messages is one fixed sentence, some words differ from the text, and the scope note does not give the real limits.
+The 25 requirements quote the right sentences of the 15 pinned sections of 12 CFR part 617, and no pin is stale. Four wrong answers were found: a paragraph (b) waiver fails for no counsel statement, a recorded "no notice" fails before a decision exists, a notice dated before the decision or the meeting passes, and the rate review notice passes with no fact about its written form. The gaps are the loan sale conditions of 12 CFR 617.7015 (not pinned), three readings that are not recorded as readings, and five small duties with no line. The other findings are about wording: each of the 25 rule messages is one fixed sentence, some words differ from the text, and the scope note does not give the real limits. The plan author decided the eight open questions on 2026-12-11 from the regulation, the Farm Credit Act and the preambles of the Farm Credit Administration. Counsel must confirm each answer.
 
 When this plan is done:
 
@@ -43,6 +43,6 @@ When this plan is done:
 ## Out of scope
 
 - A shared file. The closing steps of plan `regaudit` repair the loan files, the shared tests, the source registry of the builders and the traceability file.
-- A legal review. An audit finding is the reading of a model. A question for counsel stays a question: the issue file records it.
-- A change that reverses an owner decision, unless the list "Owner questions" in `plan.md` says that the owner approved it.
+- A legal review. An audit finding is the reading of a model, and so is each answer in the list "Decisions". The issue file records each answer for counsel to confirm.
+- A change of an answer that the list "Decisions" in `plan.md` records.
 - Live model calls, and local models.

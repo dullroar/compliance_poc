@@ -1,7 +1,7 @@
 ---
 id: e01-escrow-statement
 status: pending
-depends_on: [s06-coverage-result]
+depends_on: [s08-exemption-result]
 touches:
   - compliance_mcp/respa/*
   - tests/test_respa_evaluator.py

@@ -31,11 +31,11 @@ Write for an agent with no chat history.
 
 ## Change
 
-- Raise `revision` to 5.
-- Add a section "Results" that maps rule outcomes to the classification, the compliance result and the status. With the classification `Unable To Determine`, a `not_satisfied` cost, information or term rule gives `Potential Issue`.
+- Raise `revision` to 5. Add a section "Results" that maps rule outcomes to the classification, the compliance result and the status. With the classification `Unable To Determine`, a `not_satisfied` cost, information or term rule gives `Potential Issue`.
 - In "Results", a status rule with `unable_to_determine` gives `Potential Issue` and the status `Unable To Determine`, also when the classification is `Not Covered`. A `not_satisfied` status rule stays Non-Compliant.
 - MLA-RATE-CAP: closed-end credit needs `mapr`; open-end credit needs `mapr` at the opening and tests each recorded billing cycle; a missing necessary value is `unable_to_determine`. Correct the out-of-scope line about billing cycles.
-- In MLA-STATUS-NO-LOOKBACK, record items 1 and 2 of MLA-F16 as readings (a query on the obligation date; a status date before the obligation date).
+- In MLA-STATUS-NO-LOOKBACK, record items 1 and 2 of MLA-F16 as readings, and add the quote of 81 FR 58840, answer 10: a query for another purpose, such as the present status, is not a lookback.
+- In "Order of the rules", state the decision of question 2: the two status rules do not run for a credit that a coverage rule removes, because 232.3(g)(1) defines a covered borrower only for a consumer credit transaction.
 
 ## Rules of this kind of step
 

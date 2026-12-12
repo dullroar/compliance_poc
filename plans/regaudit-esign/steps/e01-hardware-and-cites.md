@@ -1,7 +1,7 @@
 ---
 id: e01-hardware-and-cites
 status: pending
-depends_on: [s05-cites-and-result]
+depends_on: [s07-cites-and-result]
 touches:
   - compliance_mcp/esign/*
   - tests/test_esign_evaluator.py
@@ -35,7 +35,7 @@ Write for an agent with no chat history.
 
 - Remove the second condition of `_hardware_statement` in `compliance_mcp/esign/rules.py` (`run.statement.get("provided") is False`).
 - `test_no_statement_fails_each_rule` expects `satisfied` for ESIGN-HARDWARE-SOFTWARE-STATEMENT (probe P2). Add a case with no requirements statement.
-- Set the catalog `cite` of each requirement whose authorities the spec steps changed (the subclauses of ESIGN-F13, and the new authorities of ESIGN-CHANGE-NEW-DEMONSTRATION and ESIGN-CONSENT-AFFIRMATIVE), so that `test_each_catalog_cite_is_the_citations_of_the_requirement` passes.
+- Set the catalog `cite` of each requirement whose authorities the spec steps changed (the subclauses of ESIGN-F13, and the new authorities of ESIGN-COVERAGE, ESIGN-CHANGE-NEW-DEMONSTRATION and ESIGN-CONSENT-AFFIRMATIVE), so that `test_each_catalog_cite_is_the_citations_of_the_requirement` passes.
 
 ## Rules of this kind of step
 

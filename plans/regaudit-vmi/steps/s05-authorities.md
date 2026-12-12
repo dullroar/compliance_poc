@@ -32,7 +32,7 @@ Write for an agent with no chat history.
 ## Change
 
 - VMI-DISCLOSURE: make the two authorities of 1002.13(c) one. VMI-REQUEST-*: replace (a)(1)(i)(A) and (a)(1)(iii) with one authority that quotes from "(i) Ethnicity and race using either:" to "(iv) Age."; keep (a)(1) and (b).
-- VMI-INQUIRY-LIMIT: add authorities for (b)(1), (a)(3) and the stem of (a)(4); remove (b)(2) and the parent (a). The `review_required` outcome names the conditions that the reviewer confirms for each permission.
+- VMI-INQUIRY-LIMIT: add authorities for sentence 1 of (b)(1), (a)(3) and the stem of (a)(4); remove (b)(2) and the parent (a). The `review_required` outcome names the conditions that the reviewer confirms for each permission; for a self-test, 12 CFR 1002.15(b)(1).
 - VMI-F09: remove the parent authority 12 CFR 1002.13(a) of VMI-COVERAGE, and cite the other one as 12 CFR 1002.5(a)(1).
 - Add out-of-scope lines: color, religion and other persons of 1002.5(b), sex-neutral terms of 1002.5(b)(2), the optional answer, and the categories of the form (the class 2 answers).
 - Add the sentence of 1002.5(d)(1) about "unmarried" to VMI-MARITAL-TERMS.
@@ -42,7 +42,6 @@ Write for an agent with no chat history.
 - Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
 - Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
 - If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
-- Suite convention S-1 (`plans/regaudit/reference/owner-decisions.md`): the specification states the mapping from the rule outcomes to the classification, the status and the compliance result. A recorded failure is a violation only when the record shows that the duty exists. When a rule is `not_satisfied` and the rule or the fact that decides whether the regime covers the transaction is `unable_to_determine`, the compliance result is Potential Issue and the status is Unable To Determine, not Non-Compliant. If the specification states another mapping, change it and add an issue entry that names the old mapping. If the regime has no coverage rule, state that S-1 does not apply.
 
 ## Do not change
 

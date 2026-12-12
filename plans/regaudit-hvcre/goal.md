@@ -27,7 +27,7 @@ Use this prompt for each loop iteration. It has no chat history, so keep it comp
 
 The regime `hvcre` (High volatility commercial real estate (12 CFR 628.2)) was audited against its regulation text on 2026-12-11 (model Claude Fable 5.2, high effort). The verdict is: needs-work. The findings by severity: S1 1, S2 1, S3 9, S4 6.
 
-The quotes, citations, thresholds and comparison operators of the nine requirements are correct against the pinned text of 12 CFR 628.2, and the pin is current. One wrong answer was found: a facility that the institution reclassified with a recorded failed condition of paragraph (6) gives HVCRE / Compliant with no finding, while a condition that is not recorded gives a finding. The evaluator also stops before the exclusions when a part of the definition is not recorded, and "Compliant" is the result of each determined classification. Three known gaps give wrong answers now: any supplied loan-to-value limit is accepted (Appendix A is not pinned), the agricultural fact joins three conditions of the text, and no fact shows whether the value came from an appraisal or a permitted evaluation. The other findings are about wording: the catalog drops words of the definition, sends a fact of the institution to the customer, and the record does not show the source of the limit.
+The quotes, citations, thresholds and comparison operators of the nine requirements are correct against the pinned text of 12 CFR 628.2, and the pin is current. One wrong answer was found: a facility that the institution reclassified with a recorded failed condition of paragraph (6) gives HVCRE / Compliant with no finding, while a condition that is not recorded gives a finding. The evaluator also stops before the exclusions when a part of the definition is not recorded, and "Compliant" is the result of each determined classification. Three known gaps give wrong answers now: any supplied loan-to-value limit is accepted (Appendix A is not pinned), the agricultural fact joins three conditions of the text, and no fact shows whether the value came from an appraisal or a permitted evaluation. The date rule does not know the implementation date of 2026-01-01 that the FCA announced, and does not treat a loan with a material change as a new exposure. The other findings are about wording: the catalog drops words of the definition, sends a fact of the institution to the customer, and the record does not show the source of the limit.
 
 When this plan is done:
 
@@ -43,6 +43,6 @@ When this plan is done:
 ## Out of scope
 
 - A shared file. The closing steps of plan `regaudit` repair the loan files, the shared tests, the source registry of the builders and the traceability file.
-- A legal review. An audit finding is the reading of a model. A question for counsel stays a question: the issue file records it.
-- A change that reverses an owner decision, unless the list "Owner questions" in `plan.md` says that the owner approved it.
+- A legal review. An audit finding is the reading of a model, and so is each answer in the list "Decisions". The issue file records each answer for counsel to confirm.
+- A change of an answer that the list "Decisions" in `plan.md` records.
 - Live model calls, and local models.

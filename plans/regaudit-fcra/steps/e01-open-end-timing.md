@@ -1,7 +1,7 @@
 ---
 id: e01-open-end-timing
 status: pending
-depends_on: [s06-scope-and-cites]
+depends_on: [s09-consumer-and-start-date]
 touches:
   - compliance_mcp/fcra/*
   - tests/test_fcra_evaluator.py

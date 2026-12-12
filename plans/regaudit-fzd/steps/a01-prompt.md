@@ -23,13 +23,13 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-fzd/goal.md` and `plans/regaudit-fzd/plan.md`.
-- `plans/regaudit/reference/audits/fzd.md`: the findings FZD-F01, FZD-F06, FZD-F07. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/fzd.md`: the findings FZD-F01, FZD-F06, FZD-F07, FZD-F19. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `builders/agent_builder.md`: the builder contract. You are the builder.
 - `prompts/fzd.md` and `specs/regimes/fzd.md`.
 
 ## Change
 
-- Add the FEMA servicer notice to the Purpose sentence, and say that exempt loans of 614.4932 and transactions before the start date of the pinned text are handled as the specification says. The audit found no other fault in the body.
+- Add the FEMA servicer notice to the Purpose sentence, and say that exempt loans of 614.4932, transactions before the start date and a loan that the institution services itself are handled as the specification says. The audit found no other fault in the body.
 
 ## Rules of this kind of step
 

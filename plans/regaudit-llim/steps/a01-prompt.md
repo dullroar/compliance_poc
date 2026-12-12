@@ -23,14 +23,15 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-llim/goal.md` and `plans/regaudit-llim/plan.md`.
-- `plans/regaudit/reference/audits/llim.md`: the findings LLIM-F02, LLIM-F09, LLIM-F14. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/llim.md`: the findings LLIM-F02, LLIM-F08, LLIM-F09, LLIM-F14. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `builders/agent_builder.md`: the builder contract. You are the builder.
 - `prompts/llim.md` and `specs/regimes/llim.md`.
 
 ## Change
 
 - The sentence on LLIM-COVERAGE says that a recorded violation still needs its plan (LLIM-F02). The abundance of caution sentence concerns a guarantee of the borrower (LLIM-F09).
-- The last bullet of the Purpose adds that the agent does not apply a transition exception for an old loan or commitment or test a limit of the institution's own policy (LLIM-F14).
+- Add LLIM-TRANSITION-COMMITMENT. An advance on a recorded commitment made before the 15 percent limit started can be permitted; a reviewer confirms it. An old loan stays in the total of a new loan (LLIM-F08).
+- The last bullet of the Purpose adds that the agent does not decide if an old loan alone is a violation, and does not test a limit of the institution's own policy (LLIM-F14).
 
 ## Rules of this kind of step
 

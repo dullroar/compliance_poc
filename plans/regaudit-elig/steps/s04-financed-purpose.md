@@ -32,11 +32,11 @@ Write for an agent with no chat history.
 
 ## Change
 
-- Add a fact for the kinds of the other credit (a mortgage, family needs, another need). ELIG-TOTAL-AGRICULTURAL: the preferred position satisfies the rule only when each kind is a mortgage or family needs; kinds not recorded give `unable_to_determine`.
-- ELIG-NONFARM-PURPOSE gives `review_required` for a preferred part-time farmer whose other credit is a mortgage or family needs.
+- Add the fact `other_credit_kinds` (`mortgage`, `family_needs`, `other`). ELIG-TOTAL-AGRICULTURAL: the preferred position satisfies the rule only when each kind is a mortgage or family needs; kinds not recorded give `unable_to_determine`, never a pass.
+- ELIG-NONFARM-PURPOSE, preferred part-time farmer whose business is essentially other than farming: `review_required` when each kind is a mortgage or family needs, `not_satisfied` with the kind `other`, `unable_to_determine` when the kinds are not recorded.
 - Add ELIG-PM-BASIS (mark V, authority the 613.3010(a) lead-in) and a fact that records whether the loan finances a processing or marketing operation. For each basis except `processing_marketing`: no gives `satisfied`, yes `not_satisfied`, not recorded `unable_to_determine`. Add it to "Order of the rules".
-- ELIG-TOTAL-AGRICULTURAL gets one authority with one joined quote of 613.3005 (ELIG-F16). It states that it reads the "objective" of sentence 1 as a condition (ELIG-F23).
-- ELIG-TOTAL-AGRICULTURAL and ELIG-NONFARM-PURPOSE speak of a need that is not agricultural and not aquatic (ELIG-F19).
+- ELIG-TOTAL-AGRICULTURAL gets one authority with one joined quote of 613.3005 (ELIG-F16). Its text states that 613.3005 is a limit on the scope of financing, not only an objective, and names 62 FR 4429 at 4436 (question 7, ELIG-F23).
+- Both 613.3005 rules state: an aquatic purpose counts with the agricultural purposes, for the bases `farmer` and `aquatic`; other credit is credit for a need that is not agricultural and not aquatic. Name 613.3000(b) and 62 FR 4429 at 4436 (question 6).
 
 ## Rules of this kind of step
 

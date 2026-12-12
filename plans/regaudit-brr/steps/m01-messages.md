@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e07-boundary-tests]
+depends_on: [e09-boundary-tests]
 touches:
   - compliance_mcp/brr/*
   - tests/test_brr_evaluator.py
@@ -34,6 +34,7 @@ Write for an agent with no chat history.
 - Each message names what the record shows - the dates, the number of days, the count of evaluators, the path of the waiver, the fact that is not recorded. Today each of the 25 rules has one fixed sentence (part "Narrative facts" of the report).
 - BRR-COVERAGE, BRR-EIR-COVERAGE and BRR-ADVERSE-DECISION get a `does_not_apply` message of their own.
 - Use the terms of the text that BRR-F12 items 1, 3, 5, 6 and 7 list. Item 7 gives the number of days that the record shows.
+- The three new BRR-CRC rules and the changed rules name their fact - the recipient of the rate review notice, the stock that the borrower holds, the closing date and the event date, the designation and its 180 days.
 
 ## Rules of this kind of step
 

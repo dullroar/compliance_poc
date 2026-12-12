@@ -33,7 +33,7 @@ Write for an agent with no chat history.
 
 ## Change
 
-- Add a `description` to `property_in_msa_with_office` and `subject_to_cra_data_reporting` (HMDA-F07), to `application_mode` (appendix B paragraph 3), and to `loan_purpose`, the loan counts and `amount` (class 2 answers of part "Known issues review").
+- Add a `description` to `property_in_msa_with_office` (it counts the deemed branch office of 1003.2(c)(2)) and `subject_to_cra_data_reporting` (false - the institution is not a bank or savings association), to `application_mode` (appendix B paragraph 3), and to `loan_purpose`, the loan counts and `amount` (class 2 answers).
 - Check that each missing-fact reason of HMDA-COVERAGE (`rules.py` lines 82 and 130-132) and of item 9 cites an authority of its rule (HMDA-F13).
 - Add the tests that HMDA-F18 lists and that no earlier step added, among them an open-end line through the register items, age 0 and 150, and a ULI of 46 characters.
 - Make the county facts of `LAR` and `CTX` in the test file agree with the address (HMDA-F19).
@@ -46,6 +46,8 @@ Write for an agent with no chat history.
 - Raise `EVALUATOR_VERSION` and the pack version, and repair the tests of this regime that hold a hash or a decision ID.
 - This is the last evaluator step. Run `PYTHONPATH=tests python3 scripts/trace_spec.py hmda --no-catalog`. Each line that it prints is also work of this step: a requirement with no rule, a rule with no requirement, an outcome with no test.
 - Suite convention S-1: make the result mapping of the evaluator equal to the mapping that the specification states, and add one test for a recorded failure with coverage not determined (expected: Potential Issue, status Unable To Determine).
+- Suite convention S-3: if the regime has a rule with the basis `institution_policy`, add one test in which only such a rule is `not_satisfied` (expected: Potential Issue).
+- Suite convention S-4: a pack value file that holds only numbers that the regulation prints has the source type `reference_data` in the manifest, not `institution_policy`, and its citation names the paragraphs. A value that the institution chooses keeps `institution_policy`. If the regime has no such file, change nothing.
 
 ## Do not change
 

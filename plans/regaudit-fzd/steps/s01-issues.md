@@ -33,10 +33,11 @@ Write for an agent with no chat history.
 
 - The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest fzd`: it adds each new source to `compliance_mcp/fzd/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
 - If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
-- Open the entry "FZD-INSURANCE amount for personal property" again with the reading of one required amount, and mark the division between building and contents as a question for counsel (FZD-F03).
-- Add entries for the content facts of a notice that a seller or lessor wrote (FZD-F04), the absent `heloc` and `nonperforming_90_days` facts (FZD-F05), and the start date 2019-07-01 for owner confirmation (FZD-F07).
-- Change the entry "FZD-INSURANCE written conclusion or FCA determination not recorded" to say that the requirement now states the more restrictive reading (FZD-F09).
-- Add entries for FZD-F19 items 1, 2 and 3 (own servicer, the appendix A form of 614.4955(f), assurance only in a sale or lease). Link item 1 to the entry "FZD-NOTICE time of the servicer notice".
+- Take the answer, the basis and the URLs of each question from the part "Decisions" of the `plan.md` of this plan. Each decided entry says "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
+- Open the entry "FZD-INSURANCE amount for personal property" again as decided (FZD-F03) - one required amount, each cover more than zero, the maximum limit and the insurable value. Say that this replaces the reading of 2026-12-10.
+- Add entries for the content facts of a notice that a seller or lessor wrote (FZD-F04), the absent `heloc` and `nonperforming_90_days` facts (FZD-F05), and the start date 2019-07-01 with its Federal Register basis (FZD-F07).
+- Change the entry "FZD-INSURANCE written conclusion or FCA determination not recorded" to decided - `not_satisfied` stays, and the requirement states it (FZD-F09). Add the basis to the entry "FZD-NOTICE reasonable time".
+- Add entries for FZD-F19 items 1, 2 and 3 (own servicer as decided, the appendix A form, assurance only in a sale or lease) and for the NFIP reading of FZD-SERVICER-IDENTITY. Link item 1 to "FZD-NOTICE time of the servicer notice".
 
 ## Rules of this kind of step
 
@@ -52,7 +53,7 @@ Write for an agent with no chat history.
 
 ## Done when
 
-- Each owner question of this plan has an entry with the default of the plan, marked for counsel or the owner.
+- Each owner question of this plan has an entry with the answer of the plan. Each decided entry names its documents with date and URL, and says that the questions and answers of 2022 (87 FR 32826) are guidance.
 - The gate passes.
 
 ## Record

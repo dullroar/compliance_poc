@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e07-definitions-and-boundaries]
+depends_on: [e09-definitions-and-boundaries]
 touches:
   - compliance_mcp/fcra/*
   - tests/test_fcra_evaluator.py
@@ -34,6 +34,7 @@ Write for an agent with no chat history.
 - Each of the 22 rules gets a message for each outcome that names what the record shows - which item is absent, which date is late, which fact is missing. Today each message is one fixed sentence (part "Narrative facts").
 - Remove each citation from the messages (FCRA-F09).
 - Use the words of the text that FCRA-F11 lists - "not earlier than" the approval, "at the time the action is communicated", the first transaction of an open-end plan (FCRA-F01).
+- The messages of FCRA-ADVERSE-SCORE name the item of the score information that is absent or not recorded. The message of the prescreened exception names the fact of the terms after the response.
 
 ## Rules of this kind of step
 

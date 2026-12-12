@@ -27,7 +27,7 @@ Use this prompt for each loop iteration. It has no chat history, so keep it comp
 
 The regime `ecoa` (Equal Credit Opportunity Act, Regulation B (12 CFR part 1002)) was audited against its regulation text on 2026-12-11 (model Claude Fable 5.2, high effort). The verdict is: needs-work. The findings by severity: S1 4, S2 4, S3 8, S4 2.
 
-The nine requirements quote the right sentences of 12 CFR 1002.2, 1002.5, 1002.6, 1002.7 and 1002.9, and the pinned text is current. Four wrong answers were found: a notice that is not due yet gives Non-Compliant, an unrecorded community property fact is read as "no", and on an incomplete application the timing rule and the content rule test different notices, so a notice that does not conform can pass and a later closing letter can fail. The gaps are the start date of an adverse action on an application that never became complete, the content of the disclosure of the right to reasons, joint intent for a spouse signature, the capacity proviso of the age rule, and the small business rules of 1002.9(a)(3)(i), which apply to most agricultural credit. The other findings are about wording: messages that cite paragraphs that are not authorities, a 90-day notice limit worded as a response period of the applicant, catalog sentences that are wrong for some outcomes, and a scope note that does not say that most duties of part 1002 are not tested.
+The nine requirements quote the right sentences of 12 CFR 1002.2, 1002.5, 1002.6, 1002.7 and 1002.9, and the pinned text is current. Four wrong answers were found: a notice that is not due yet gives Non-Compliant, an unrecorded community property fact is read as "no", and on an incomplete application the timing rule and the content rule test different notices, so a notice that does not conform can pass and a later closing letter can fail. The gaps are the start date of an adverse action on an application that never became complete, the content of the disclosure of the right to reasons, joint intent for a spouse signature, the capacity proviso of the age rule, an approved application that the creditor can treat as withdrawn (1002.9(e)), a recorded use of race, color, religion, national origin or sex (1002.6(b)(9)), and the small business rules of 1002.9(a)(3)(i), which apply to most agricultural credit. The other findings are about wording: messages that cite paragraphs that are not authorities, a 90-day notice limit worded as a response period of the applicant, catalog sentences that are wrong for some outcomes, and a scope note that does not say that most duties of part 1002 are not tested.
 
 When this plan is done:
 
@@ -43,6 +43,6 @@ When this plan is done:
 ## Out of scope
 
 - A shared file. The closing steps of plan `regaudit` repair the loan files, the shared tests, the source registry of the builders and the traceability file.
-- A legal review. An audit finding is the reading of a model. A question for counsel stays a question: the issue file records it.
-- A change that reverses an owner decision, unless the list "Owner questions" in `plan.md` says that the owner approved it.
+- A legal review. An audit finding is the reading of a model, and so is each answer in the list "Decisions". The issue file records each answer for counsel to confirm.
+- A change of an answer that the list "Decisions" in `plan.md` records.
 - Live model calls, and local models.

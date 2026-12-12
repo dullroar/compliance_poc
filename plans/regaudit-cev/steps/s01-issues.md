@@ -17,7 +17,7 @@ claimed_at: ""
 evidence: ""
 ---
 
-# Record the new open questions in the issue file
+# Record the open questions and the decided questions in the issue file
 
 Write for an agent with no chat history.
 
@@ -33,9 +33,10 @@ Write for an agent with no chat history.
 
 - The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest cev`: it adds each new source to `compliance_mcp/cev/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
 - If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
-- Add one issue entry for each of the findings, except CEV-F14. Change `specs/regimes/issues/cev.md` only; the next steps change the specification.
-- The entries: the reading of 614.4255(b) against (c) (CEV-F01); one case fact for each lien (CEV-F02); leases of real property and pools of loans (CEV-F05); the readings of items 2 and 3 of CEV-F09; a business loan to an individual engaged in farming (CEV-F11).
-- CEV-F14 item 9: correct the evidence of the entry "CEV-APPRAISAL-REQUIRED thresholds before the pinned text" (the amendment note of 614.4260 ends at 60 FR 2687, 1995). Keep its owner decision.
+- Add one issue entry for each of: 614.4255(b) against (c) (CEV-F01); the abundance of caution facts (CEV-F02); leases of real property and pools of loans (CEV-F05); items 2 and 3 of CEV-F09; the business loan (CEV-F11). Change `specs/regimes/issues/cev.md` only.
+- The owner questions 1, 3, 7 and 8 of `plan.md` have a basis. Each of their entries gives the question, the decision, the basis with each URL, and the words "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
+- Question 8 (CEV-F14 item 9): change the entry "CEV-APPRAISAL-REQUIRED thresholds before the pinned text". The decision is now the start date 1995-01-04. The entry says that this reverses the owner decision of 2026-12-10 (start date 2010-06-24).
+- Name the guidance that the pack does not pin, with date and URL as `plan.md` gives them: the FCA proposed rule 86 FR 27308 (2021-05-20), the FCA questions on collateral evaluations (page updated 2026-03-05) and their attachment 2.
 - Close the entries "No consumer purpose exemption" (keep only the question of CEV-F11), "CEV-OFFICER-ROLE" (618.8430 is now pinned) and "Staff evaluator of another institution as fee appraiser", with the answers of part "Known issues review". Mark that counsel confirms each.
 
 ## Rules of this kind of step
@@ -53,6 +54,7 @@ Write for an agent with no chat history.
 ## Done when
 
 - The issue file has an entry for each of CEV-F01, CEV-F02, CEV-F05, CEV-F09 (items 2 and 3) and CEV-F11, and the three class 2 entries are closed.
+- The entries of the questions 1, 3, 7 and 8 name each URL of the basis, and the entry of question 8 names the reversed decision.
 - The gate passes.
 
 ## Record

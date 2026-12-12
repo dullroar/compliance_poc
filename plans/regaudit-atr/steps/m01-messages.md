@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e08-test-gaps]
+depends_on: [e11-test-gaps]
 touches:
   - compliance_mcp/atr/*
   - tests/test_atr_evaluator.py

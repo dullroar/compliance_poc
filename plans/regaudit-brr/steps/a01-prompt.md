@@ -29,7 +29,7 @@ Write for an agent with no chat history.
 
 ## Change
 
-- The lines of "What You Must Not Do" name the limits of the "Out of scope" lines, also the three CRC duties that the review does not decide and the loan designated for secondary market sale.
+- The lines of "What You Must Not Do" name the limits of the "Out of scope" lines. The body names the three new CRC rules, the loan designated for secondary market sale, and that a Truth in Lending loan needs no rate review notice.
 
 ## Rules of this kind of step
 

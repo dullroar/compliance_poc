@@ -25,7 +25,7 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-fzd/goal.md` and `plans/regaudit-fzd/plan.md`.
-- `plans/regaudit/reference/audits/fzd.md`: the findings FZD-F06, FZD-F10, FZD-F13, FZD-F14, FZD-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/fzd.md`: the findings FZD-F06, FZD-F10, FZD-F13, FZD-F14, FZD-F15, FZD-F19. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/audits/fzd.md`, part "Known issues review", and `specs/regimes/issues/fzd.md`: the deferred issues "Repeated citations in the catalog". The audit says that each one gives a wrong answer now.
 - `plans/regaudit/reference/formats.md`, parts F2, F3 and F4: the catalog and the two forms that it feeds.
 - `compliance_common/templates/catalog/fzd.yaml` and the catalog tests in `tests/test_fzd_evaluator.py`.
@@ -33,7 +33,7 @@ Write for an agent with no chat history.
 ## Change
 
 - Use the regulation terms of FZD-F13 items 1 and 3 to 10 in `fzd.yaml`, and the title of the specification in `regime.yaml`. Write "not dated after the transaction" for FZD-DETERMINATION (FZD-F10).
-- Set `collateral.personal_property` to `route` refer, and make `who` and each field sentence agree, or write the sentence with no role (FZD-F14).
+- Set `collateral.personal_property` to `route` refer, and make `who` and each field sentence agree, or write the sentence with no role (FZD-F14). The field `notice.institution_is_servicer` has the route refer, and its sentence fits a loan with no other servicer (FZD-F19).
 - Take the `scope_note` from the Out of scope list of the specification, with the FEMA servicer notice and the exemptions (FZD-F15).
 - Each `cite` has no repeat. Lower `examiner_limit` from 115 when the examiner paragraphs fit. If the shared citation join still repeats, write that under "Resume notes" for plan `regaudit`.
 

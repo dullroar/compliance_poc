@@ -17,7 +17,7 @@ claimed_at: ""
 evidence: ""
 ---
 
-# Three readings for counsel get a safe outcome
+# The stock risk statement, the collateral evaluation and the last day for an existing borrower follow the decided readings
 
 Write for an agent with no chat history.
 
@@ -32,9 +32,11 @@ Write for an agent with no chat history.
 
 ## Change
 
-- BRR-EIR-STOCK-RISK gives `review_required` for an absent statement on a loan that requires no new purchase (BRR-F06).
-- BRR-CRC-EVALUATION reads the new fact "agricultural real estate secures the loan or is offered as security". A refused request gives `review_required` when the fact is recorded as false (BRR-F07).
-- Write the reading of the code into BRR-EIR-TIMING for an existing borrower with no recorded event, and the open question of BRR-F15 item 3.
+- BRR-EIR-STOCK-RISK reads a new fact, "the borrower holds stock or participation certificates of the lender". `does_not_apply` needs no purchase for this loan and that fact recorded as false. Else an absent or incomplete statement is `not_satisfied`. With the fact not recorded it is `unable_to_determine`.
+- Add 12 U.S.C. 2199(a)(5) as a second authority of BRR-EIR-STOCK-RISK. Say that 617.7130(a)(5) does not have the words "in connection with the loan" that (a)(3) has.
+- BRR-CRC-EVALUATION covers any interest in property that secures the loan or is offered as security, except stock or participation certificates of the lender. Add the second sentence of 617.7310(d) and 12 U.S.C. 2202(d)(1) as authorities. A refused request stays `not_satisfied`. Add no fact.
+- BRR-EIR-TIMING, existing borrower - the last day is the earlier of the closing date and the earliest event date. A disclosure after the closing is `not_satisfied` (probe P13). Add 12 U.S.C. 2199(a) as an authority ("not later than the time of the loan closing").
+- Write the reading of the code for an existing borrower with no recorded event. When the loan closed and the closing date is not recorded, a disclosure on or before the event date gives `unable_to_determine`.
 
 ## Rules of this kind of step
 
@@ -46,11 +48,11 @@ Write for an agent with no chat history.
 
 - Code, tests, the catalog and the prompt. A later step changes them.
 - A requirement that no finding of this step names.
-- The outcome `not_satisfied` of BRR-EIR-TIMING for a disclosure after closing to an existing borrower. Counsel decides it.
 - A file outside `touches`. The gate command.
 
 ## Done when
 
+- Probes P7, P10 and P13 have a stated outcome in the specification, and each new authority quotes a pinned file.
 - The gate passes.
 
 ## Record

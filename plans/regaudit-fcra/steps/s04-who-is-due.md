@@ -17,14 +17,14 @@ claimed_at: ""
 evidence: ""
 ---
 
-# The rules on who is due a notice follow the tiers, the method and the exceptions of the text
+# The rules on who is due a notice follow the tiers and the documents in the file
 
 Write for an agent with no chat history.
 
 ## Read first
 
 - `plans/regaudit-fcra/goal.md` and `plans/regaudit-fcra/plan.md`.
-- `plans/regaudit/reference/audits/fcra.md`: the findings FCRA-F03, FCRA-F06, FCRA-F07, FCRA-F16. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/fcra.md`: the findings FCRA-F03, FCRA-F16. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/audits/fcra.md`, part "Known issues review", and `specs/regimes/issues/fcra.md`: the deferred issues "Tiered pricing with five or more tiers". The audit says that each one gives a wrong answer now.
 - `docs/regimes.md` and `specs/regimes/README.md`: the format of a specification, the marks and the rule "the specification leads".
 - `specs/regimes/fcra.md` and `specs/regimes/issues/fcra.md`.
@@ -32,10 +32,11 @@ Write for an agent with no chat history.
 
 ## Change
 
-- In FCRA-RBP-REQUIRED the top group of the lender is a recorded fact; the rule tests that it has two tiers or more and 30 to 40 percent of the tiers. Update the issue entry.
-- Name the fact "the lender uses no method to find who is due a notice"; FCRA-RBP-CUTOFF-RECALCULATION is `does_not_apply` for it (FCRA-F06).
+- In FCRA-RBP-REQUIRED the top group of the lender is a recorded fact. The text permits each group with two tiers or more and 30 to 40 percent of the tiers. With seven tiers it permits only the two top tiers (decision 4).
+- A consumer in a tier of the smallest permitted group is due no notice. A consumer below the largest permitted group is due a notice. Between them, the recorded top group decides; when it is not recorded, the rule is `unable_to_determine` and names the fact.
+- A recorded top group that is larger than the text permits does not remove a notice. Set the issue entry "Tiered pricing with five or more tiers" to applied, with decision 4.
 - In FCRA-RBP-NOTICE-TIMING, "no notice" fails only when the case also records no credit score disclosure. State the outcome when the recorded approach and the document in the file differ (FCRA-F03).
-- Add the quote of 12 CFR 1022.74(c)(1)(i) and say that the prescreened fact means both conditions (FCRA-F07). State the conflict of the proxy method with no score in the terms (FCRA-F16).
+- State the conflict of the credit score proxy method with a recorded "no score in the terms" (FCRA-F16).
 
 ## Rules of this kind of step
 
@@ -51,7 +52,7 @@ Write for an agent with no chat history.
 
 ## Done when
 
-- FCRA-RBP-REQUIRED states the outcome for 7, 10, 13, 15 and 20 tiers.
+- FCRA-RBP-REQUIRED states the outcome for 7, 10, 13, 15 and 20 tiers, with and without a recorded top group.
 - The gate passes.
 
 ## Record

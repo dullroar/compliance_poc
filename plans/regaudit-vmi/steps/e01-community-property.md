@@ -1,7 +1,7 @@
 ---
 id: e01-community-property
 status: pending
-depends_on: [s05-authorities]
+depends_on: [s06-inquiry-decisions]
 touches:
   - compliance_mcp/vmi/*
   - tests/test_vmi_evaluator.py

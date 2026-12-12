@@ -25,7 +25,7 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-hmda/goal.md` and `plans/regaudit-hmda/plan.md`.
-- `plans/regaudit/reference/audits/hmda.md`: the findings HMDA-F05, HMDA-F07, HMDA-F09, HMDA-F10, HMDA-F11, HMDA-F12, HMDA-F13, HMDA-F14. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/hmda.md`: the findings HMDA-F05, HMDA-F07, HMDA-F09, HMDA-F10, HMDA-F11, HMDA-F12, HMDA-F13, HMDA-F14, HMDA-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/formats.md`, parts F2, F3 and F4: the catalog and the two forms that it feeds.
 - `compliance_common/templates/catalog/hmda.yaml` and the catalog tests in `tests/test_hmda_evaluator.py`.
 
@@ -35,7 +35,7 @@ Write for an agent with no chat history.
 - The 38 item `requirement` sentences keep the capitals of the item name and state the condition of each conditional item. Use "NMLSR identifier". Remove the repeated cites (HMDA-F11, HMDA-F13).
 - One field entry for each ethnicity, race and sex field and for each `lar_context` fact, with its own rule ID and the legal test. Route `lar.income` and `lar.preapproval` to `refer` (HMDA-F12, HMDA-F07).
 - The text of `lar.applicant` and `lar.co_applicant` names the in-person rule of appendix B paragraph 10. The `apr`/`apor` entry may name the intake command (HMDA-F14).
-- HMDA-LAR-DENIAL-REASON-LIMIT gets basis `regulation` and the cite of comment 4(a)(16)-1. `loan_purpose` says "in whole or in part". The agricultural fields have two entries (HMDA-F09, HMDA-F05).
+- HMDA-LAR-DENIAL-REASON-LIMIT gets basis `regulation` and the cite of comment 4(a)(16)-1. `loan_purpose` says "in whole or in part". The agricultural fields have two entries. The HMDA-EXCL-FIDUCIARY-CAPACITY entry has a `refer` text for an application that the institution took as a fiduciary - counsel decides if it is reported - and cites 1003.2(b)(1) (HMDA-F09, HMDA-F05, HMDA-F15).
 
 ## Rules of this kind of step
 

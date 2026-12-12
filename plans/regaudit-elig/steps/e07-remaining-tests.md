@@ -1,7 +1,7 @@
 ---
 id: e07-remaining-tests
 status: pending
-depends_on: [e06-rural-price]
+depends_on: [e06-rural-home]
 touches:
   - compliance_mcp/elig/*
   - tests/test_elig_evaluator.py
@@ -33,7 +33,7 @@ Write for an agent with no chat history.
 
 ## Change
 
-- `pack/thresholds.yaml`: `source_type: regulatory_values`. Schema descriptions: `owns_agricultural_land` names the definition of 619.9025 (ELIG-F08); the fact "essentially other than farming" is separate from `full_time_farmer` (ELIG-F12).
+- `pack/thresholds.yaml` follows suite convention S-4: the source type `reference_data`, not `regulatory_values` as ELIG-F18 proposes. Schema descriptions: `owns_agricultural_land` names 619.9025 (ELIG-F08); "essentially other than farming" is separate from `full_time_farmer` (ELIG-F12).
 - Conflicting path 4 facts give `unable_to_determine` (probe B5). The builder `service()` records `act_title` "I" with `lender_operates_under_section_1_7a` (ELIG-F21 item 2).
 - Add the boundary and missing cases of ELIG-F22 (probes B1 to B4, `loan_proceeds_uses=["capital_structures"]`). Correct the docstring at `tests/test_elig_evaluator.py:406`.
 
@@ -45,6 +45,8 @@ Write for an agent with no chat history.
 - Raise `EVALUATOR_VERSION` and the pack version, and repair the tests of this regime that hold a hash or a decision ID.
 - This is the last evaluator step. Run `PYTHONPATH=tests python3 scripts/trace_spec.py elig --no-catalog`. Each line that it prints is also work of this step: a requirement with no rule, a rule with no requirement, an outcome with no test.
 - Suite convention S-1: make the result mapping of the evaluator equal to the mapping that the specification states, and add one test for a recorded failure with coverage not determined (expected: Potential Issue, status Unable To Determine).
+- Suite convention S-3: if the regime has a rule with the basis `institution_policy`, add one test in which only such a rule is `not_satisfied` (expected: Potential Issue).
+- Suite convention S-4: a pack value file that holds only numbers that the regulation prints has the source type `reference_data` in the manifest, not `institution_policy`, and its citation names the paragraphs. A value that the institution chooses keeps `institution_policy`. If the regime has no such file, change nothing.
 
 ## Do not change
 

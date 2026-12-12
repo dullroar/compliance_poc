@@ -1,6 +1,6 @@
 # Regulation audit of the regime `ybs` - specification and execution agreement
 
-Status: draft (2026-12-11). The owner approves the series as a whole: see `plans/regaudit/spec.md`.
+Status: approved (owner, 2026-12-11), with the series as a whole: see `plans/regaudit/spec.md`.
 
 Each rule is marked **documented** (with its source) or **inferred** (the judgement of the author; the owner can change it).
 
@@ -8,7 +8,7 @@ Each rule is marked **documented** (with its source) or **inferred** (the judgem
 
 Bring the regime `ybs` (Young, beginning and small farmers and ranchers (12 CFR 614.4165)) in line with the findings of its regulation audit and with the tight forms of `plans/regaudit/reference/formats.md`.
 
-This plan does not change a shared file, does not make a legal review, does not reverse an owner decision without approval, and makes no model call.
+This plan does not change a shared file, does not make a legal review, does not change an answer that `plan.md` records, and makes no model call.
 
 ## Requirements
 
@@ -54,7 +54,7 @@ The audit report holds the counterexamples: each S1 finding has a probe input an
 ## Delegated authority
 
 - The executor MAY: change the files in the `touches` of its step; add an issue entry; raise the versions of the artifacts that it changes; make no change for a finding that the pinned text does not support, with a record.
-- The executor MUST NOT: weaken, skip or delete a protected check; change a file of `plans/regaudit/`; change a shared file; reverse an owner decision; push, publish or call a model.
+- The executor MUST NOT: weaken, skip or delete a protected check; change a file of `plans/regaudit/`; change a shared file; change an answer that `plan.md` records; push, publish or call a model.
 
 ## Acceptance and evidence
 
@@ -64,7 +64,7 @@ The audit report holds the counterexamples: each S1 finding has a probe input an
 
 ## Escalate when
 
-A finding needs an owner decision that the list in `plan.md` does not hold; a protected check cannot pass as written; a fix needs a shared file to change before the plan can continue.
+A finding needs a decision that the list in `plan.md` does not hold; a protected check cannot pass as written; a fix needs a shared file to change before the plan can continue.
 
 ## Exceptions and retirements
 

@@ -17,7 +17,7 @@ claimed_at: ""
 evidence: ""
 ---
 
-# Record the open questions and the answers of the audit in the issue file
+# Record the decisions of 2026-12-11 and the answers of the audit in the issue file
 
 Write for an agent with no chat history.
 
@@ -32,11 +32,14 @@ Write for an agent with no chat history.
 
 ## Change
 
-- Change `specs/regimes/issues/fcra.md` only. Add or update one entry for each finding. Record each owner question of this plan with its default.
+- The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest fcra`: it adds each new source to `compliance_mcp/fcra/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
+- If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
+- Change `specs/regimes/issues/fcra.md` and, through the command above, the manifest only. Add or update one entry for each finding.
+- For each decision 2 to 7 of part "Decisions" of `plans/regaudit-fcra/plan.md`, write an entry with the question, the decision, the basis with each URL, and the sentence "Decided by the plan author for the owner on 2026-12-11; counsel must confirm."
+- In "Start date of the pack values", say that decision 5 reverses the owner direction of 2026-12-10. Correct "issued on 2026-12-07" to the date of the eCFR snapshot (FCRA-F15). In the P4b entry, say that decision 3 changes the first default (FCRA-F06).
 - Record in the applied entry "A recorded failure while the duty is open" that the suite convention S-1 reverses it, with the probes Q1, Q2 and P3 (FCRA-F02).
-- Extend "Definitions that the pack does not pin" with 1022.71(b), (c), (e), (m), (n), (o) and (p) (FCRA-F04), and with the question of 15 U.S.C. 1681a(k)(1)(B)(iv) (FCRA-F17).
-- Add the open entry for the cutoff duty of a disclosure lender (FCRA-F06, P4b), and correct the sentence "issued on 2026-12-07" (FCRA-F15).
-- Keep "Content of 15 U.S.C. 1681g(f)(1)" open; record the four items of the report and that the text is not pinned.
+- Extend "Definitions that the pack does not pin" with 1022.71(b), (c), (e), (m), (n), (o) and (p) (FCRA-F04). Say that 15 U.S.C. 1681a and 1691 and 12 CFR 1002.2 are now pinned, and name the staff report of decision 7 (FCRA-F17).
+- Set "Content of 15 U.S.C. 1681g(f)(1)", "Section 609(g) disclosure" and "Tiered pricing with five or more tiers" to open, with the decision; a later step applies each one.
 - Close "No deadline for the adverse action notice", "One notice for each credit extension" and "Timing in the statute and in the regulation" with the answers of "Known issues review".
 
 ## Rules of this kind of step
@@ -53,7 +56,8 @@ Write for an agent with no chat history.
 
 ## Done when
 
-- Each finding of this step and each class 2 answer of "Known issues review" has an entry or a changed entry.
+- Each finding of this step, each decision 2 to 7 and each class 2 answer of "Known issues review" has an entry or a changed entry.
+- Each decided entry holds the URLs of its basis and the words "counsel must confirm".
 - The gate passes.
 
 ## Record

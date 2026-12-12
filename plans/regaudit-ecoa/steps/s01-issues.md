@@ -17,7 +17,7 @@ claimed_at: ""
 evidence: ""
 ---
 
-# Record the new open questions and the answers of the audit in the issue file
+# Record the decided questions and the answers of the audit in the issue file
 
 Write for an agent with no chat history.
 
@@ -25,17 +25,19 @@ Write for an agent with no chat history.
 
 - `plans/regaudit-ecoa/goal.md` and `plans/regaudit-ecoa/plan.md`.
 - `plans/regaudit/reference/audits/ecoa.md`: the findings ECOA-F01, ECOA-F02, ECOA-F03, ECOA-F05, ECOA-F06, ECOA-F07, ECOA-F08, ECOA-F16, ECOA-F18. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
-- `plans/regaudit/reference/audits/ecoa.md`, part "Known issues review", and `specs/regimes/issues/ecoa.md`: the deferred issues "ECOA-NOTICE-CONTENT small business exceptions", "ECOA-NOTICE-RECIPIENT facts", "ECOA-SPOUSE-SIGNATURE state law flag", "ECOA-SPOUSE-SIGNATURE additional party", "ECOA oral request for information", "ECOA-NOTICE-TIMING counteroffer notice not sent". The audit says that each one gives a wrong answer now.
+- `plans/regaudit/reference/audits/ecoa.md`, part "Known issues review", and `specs/regimes/issues/ecoa.md`: the deferred issues "ECOA-NOTICE-CONTENT small business exceptions", "ECOA-NOTICE-RECIPIENT facts", "ECOA-SPOUSE-SIGNATURE state law flag", "ECOA-SPOUSE-SIGNATURE additional party", "ECOA oral request for information", "ECOA-NOTICE-TIMING counteroffer notice not sent", "ECOA-NOTICE-TIMING withdrawal of an approved application". The audit says that each one gives a wrong answer now.
 - `docs/regimes.md` and `specs/regimes/README.md`: the format of a specification, the marks and the rule "the specification leads".
 - `specs/regimes/ecoa.md` and `specs/regimes/issues/ecoa.md`.
 - The pinned text in `compliance_mcp/ecoa/pack/sources/`. It is your only regulation text.
 
 ## Change
 
-- Add one issue entry with the status `open` for each of ECOA-F01, ECOA-F02, ECOA-F03, ECOA-F05, ECOA-F06, ECOA-F07 and ECOA-F08. Change `specs/regimes/issues/ecoa.md` only; the next steps change the specification.
-- Set the six deferred entries of this step to `open`, with the reason of the audit. In "ECOA oral request for information", record the question for counsel of ECOA-F03 and ECOA-F05 on the start date of the 30 days.
-- Record the answer of the audit (class 2) in the entries on trade credit and factoring, withdrawal of an approved application, the statement of reasons on request and account action exclusions. They stay `deferred`.
-- In "ECOA-ADVERSE-ACTION incomplete application", add that counsel must confirm the owner decision (ECOA-F16). Add an entry for the question of ECOA-F18 whether 1002.9(f) applies to a notice of incompleteness.
+- The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest ecoa`: it adds each new source to `compliance_mcp/ecoa/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
+- If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
+- Add one issue entry with the status `open` for each of ECOA-F01, ECOA-F02, ECOA-F03, ECOA-F05, ECOA-F06, ECOA-F07 and ECOA-F08. Change `specs/regimes/issues/ecoa.md` only; the next steps change the specification. Set the seven deferred entries of this step to `open`, with the reason of the audit.
+- For questions 1, 3, 4, 5 and 6 of `plans/regaudit-ecoa/plan.md`, write the question, the decision, each basis with its URL, and "decided by the plan author for the owner on 2026-12-11; counsel must confirm". Name the CFPB document; do not quote it (not pinned).
+- Put question 1 in "ECOA oral request for information", question 3 in "ECOA-ADVERSE-ACTION incomplete application" (it confirms the owner decision of 2026-12-10), question 4 in the withdrawal entry, question 5 in "ECOA-MARITAL-INQUIRY terms in a community property state", and question 6 in "ECOA evaluation duties not decided".
+- Record the answer of the audit (class 2) in the entries on trade credit and factoring, the statement of reasons on request and account action exclusions. They stay `deferred`. Add an entry for the question of ECOA-F18 whether 1002.9(f) applies to a notice of incompleteness.
 - In the entry for ECOA-F06, record that oral reasons and their written confirmation (third sentence of 1002.9(a)(2)(ii)) stay with "ECOA statement of reasons on request".
 
 ## Rules of this kind of step
@@ -52,7 +54,7 @@ Write for an agent with no chat history.
 
 ## Done when
 
-- The issue file has an entry for each finding of this step, and each class 2 and class 3 entry of the audit has its new status and answer.
+- The issue file has an entry for each finding of this step, each decided question has its decision, basis and the sentence on counsel, and each class 2 and class 3 entry of the audit has its new status and answer.
 - The gate passes.
 
 ## Record

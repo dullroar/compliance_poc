@@ -33,6 +33,7 @@ Write for an agent with no chat history.
 
 - Bring each `cite` to the specification (RESPA-F14, F15, F16), with no repeat. Today 8 entries repeat a cite (part "Narrative facts").
 - RESPA-F18: state the affiliated business conditions as conditions of an exemption, add "within two years of settlement" to RESPA-EXEMPT-VACANT-LAND, and replace "this federal home loan law" with "the federal settlement procedures law (RESPA)".
+- RESPA-F18: the `action` of each of the five RESPA-AFBA entries tells the loan officer to give the reviewer each thing of value that the person who refers receives from the provider, because the exemption is lost.
 - RESPA-F20 and RESPA-F25: the `scope_note` names the good faith estimate and the facts that the file records (business day, affiliate relationship, kind of payment), and says "after settlement".
 - RESPA-F21: add a test that renders the empty case in strict mode. If RESPA-COVERAGE-LENDER still needs more than 115 words, raise `examiner_limit` to the smallest value that fits.
 

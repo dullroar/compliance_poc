@@ -25,7 +25,7 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-elig/goal.md` and `plans/regaudit-elig/plan.md`.
-- `plans/regaudit/reference/audits/elig.md`: the findings ELIG-F09, ELIG-F11, ELIG-F13, ELIG-F14, ELIG-F15, ELIG-F23. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/elig.md`: the findings ELIG-F09, ELIG-F11, ELIG-F13, ELIG-F14, ELIG-F15, ELIG-F19, ELIG-F23. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/formats.md`, part F1: what a rule message says.
 - `compliance_mcp/elig/rules.py` and `tests/test_elig_evaluator.py`.
 
@@ -33,6 +33,7 @@ Write for an agent with no chat history.
 
 - Each message names what the record shows (value and threshold for a rule that compares a number). Today each of the 22 rules has one fixed sentence for every outcome (part "Narrative facts" of the report).
 - ELIG-COVERAGE gives one message for each reason: title III, bank for cooperatives, not a Farm Credit lender, other financing institution, similar-entity participation, fact not recorded (ELIG-F09). Add tests for probes Q5 and Q6.
+- New messages: title III with an association or a Farm Credit Bank (a wrong record or a participation); ELIG-RURAL-HOMEOWNER `review_required` (the borrower will move to the financed home); other credit is "not agricultural and not aquatic" (ELIG-F19).
 - Use the words of the text of ELIG-F11 (person), F13 (procedures, all relevant facts), F14 item 5 (2,500 persons), F15 (the lender finances) and F23 ("uncontrolled conditions", no "must" for the objective).
 
 ## Rules of this kind of step

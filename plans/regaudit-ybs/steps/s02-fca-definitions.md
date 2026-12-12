@@ -1,0 +1,68 @@
+---
+id: s02-fca-definitions
+status: pending
+depends_on: [s01-issues]
+touches:
+  - specs/regimes/ybs.md
+  - specs/regimes/issues/ybs.md
+  - compliance_mcp/ybs/pack/manifest.yaml
+  - compliance_mcp/ybs/pack/thresholds.yaml
+lane: none
+gate: python3 scripts/check_regime_spec.py ybs && PYTHONPATH=tests python3 scripts/trace_spec.py ybs --stage spec
+requirements: [R1]
+agent: claude
+fallback: claude
+tier: standard
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# The person rules use the FCA definitions and the date the loan is originally made
+
+Write for an agent with no chat history.
+
+## Read first
+
+- `plans/regaudit-ybs/goal.md` and `plans/regaudit-ybs/plan.md`.
+- `plans/regaudit/reference/audits/ybs.md`: the findings YBS-F01, YBS-F02, YBS-F03, YBS-F04, YBS-F08. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `docs/regimes.md` and `specs/regimes/README.md`: the format of a specification, the marks and the rule "the specification leads".
+- `specs/regimes/ybs.md` and `specs/regimes/issues/ybs.md`.
+- The pinned text in `compliance_mcp/ybs/pack/sources/`. It is your only regulation text.
+- The pinned FAQ page in `compliance_mcp/ybs/pack/sources/`: questions 6, 8 and 10.
+
+## Change
+
+- Raise `revision` to 3. `thresholds.yaml`: replace the two records with one record `ybs-fca-2024`, effective from 2024-01-01 with no end: `young_age_limit: 35`, `young_operator: lte`, `beginning_years_limit: 10`, `beginning_operator: lte`, `small_farmer_income_limit: 350000`, `small_operator: lt`. Update its sha256 in `pack/manifest.yaml`.
+- `authority_note` and `authority_reference` of the file name FCA Bookletter BL-040 (revised 2023-12-29) as the policy that the institution adopts. YBS-PERSON-YOUNG-DOB, YBS-PERSON-YOUNG-AGE and YBS-PERSON-BEGINNING-EXPERIENCE get the mark P and quote the new values.
+- YBS-PERSON-SMALL-SALES becomes YBS-PERSON-SMALL-INCOME, mark P, one authority (YBS-F08). It compares the fact `annual_gross_cash_farm_income`: the normal annual total of crop and livestock sales, government payments, receipts from custom work, and other farm-related income (BL-040, footnote 2).
+- Scope: the measurement date is the new fact `loan_origination_date` of the case, with the meaning of FAQ question 10. The age and `years_farming` are as of that date. The threshold record is the one effective on that date. Remove "No FCA guidance is pinned".
+- `loan_origination_date` not recorded: YOUNG-DOB, BEGINNING-EXPERIENCE and SMALL-INCOME give `unable_to_determine`, never a pass. A date before 2024-01-01 has no record: "Unable To Determine". Add an authority of the FAQ source to BEGINNING-EXPERIENCE (question 6) and SMALL-INCOME (question 8).
+
+## Rules of this kind of step
+
+- Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
+- Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
+- If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
+
+## Do not change
+
+- Code, tests, the catalog and the prompt. A later step changes them.
+- A requirement that no finding of this step names.
+- YBS-PERSON-*-PRODUCER and the entity requirements. Later steps change them.
+- A file outside `touches`. The gate command.
+
+## Done when
+
+- Each person requirement other than YBS-PERSON-*-PRODUCER has the mark P and a quote of the record `ybs-fca-2024`.
+- The Scope names `loan_origination_date` and the outcome when it is not recorded.
+- The gate passes.
+
+## Record
+
+When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
+If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+## Resume notes
+
+(none)

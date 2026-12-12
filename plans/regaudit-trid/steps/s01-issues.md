@@ -35,10 +35,10 @@ Write for an agent with no chat history.
 - The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest trid`: it adds each new source to `compliance_mcp/trid/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
 - If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
 - Change `specs/regimes/issues/trid.md` only; the next steps change the specification. Add one entry each for TRID-F01, TRID-F02 and TRID-F06: each rests on a comment of Supplement I, and counsel confirms the reading.
-- Add one entry each for the holiday default (TRID-F03), the window date and its mark S (TRID-F07, TRID-F17 item 8), and the reading "may use" of a revised estimate (TRID-F09). Each entry names the default of `plan.md` and who decides.
-- Add one entry for the limits of TRID-SCOPE (TRID-F05): the evaluator does not decide whether the lender is a creditor (1026.2(a)(17)) or whether the lien arises solely by operation of law (1026.2(a)(25)).
-- TRID-F17: add entries for items 1, 9 and 11, and for item 10 (E-Sign consent, a gap for the cross-regime review). Add 1026.19(f)(1)(v) and the second sentence of 1026.19(e)(3)(iv)(D) to the entry "TRID other duties".
-- Update "TRID text that is not pinned": comment 2(a)(6)-2 confirms the calendar reading; 5 U.S.C. 6103(a) has no source in this series and stays open; the inaccurate APR of 12 CFR 1026.22 stays a fact of the case.
+- Add one entry each for the holiday default (TRID-F03), the window date (TRID-F07, TRID-F17 item 8) and a revised estimate below the original (TRID-F09). Each holds the question, the decision and the basis URLs of `plan.md`.
+- End each of these three entries with "decided by the plan author for the owner on 2026-12-11; counsel must confirm". The TRID-F09 entry says that the reading "replaces" of revision 3 changes; it reverses no owner decision.
+- Add one entry for the limits of TRID-SCOPE (TRID-F05): creditor status (1026.2(a)(17)) and a lien solely by operation of law (1026.2(a)(25)) are not decided. Add 1026.19(f)(1)(v) and the second sentence of 1026.19(e)(3)(iv)(D) to "TRID other duties".
+- TRID-F17: add entries for items 1, 9, 11 and 10 (E-Sign consent, for the cross-regime review). Update "TRID text that is not pinned": comment 2(a)(6)-2 confirms the calendar; 5 U.S.C. 6103(a) stays open; the inaccurate APR stays a case fact.
 
 ## Rules of this kind of step
 
@@ -54,7 +54,8 @@ Write for an agent with no chat history.
 
 ## Done when
 
-- The issue file has an entry for each finding of this step, and each entry names who decides.
+- The issue file has an entry for each finding of this step.
+- Each of the three decided entries holds its decision, its basis URLs and the sentence on counsel.
 - The gate passes.
 
 ## Record

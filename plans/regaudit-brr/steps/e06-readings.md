@@ -19,23 +19,24 @@ claimed_at: ""
 evidence: ""
 ---
 
-# The stock risk and the collateral evaluation follow the readings for counsel
+# The stock risk, the collateral evaluation and the last day for an existing borrower follow the decided readings
 
 Write for an agent with no chat history.
 
 ## Read first
 
 - `plans/regaudit-brr/goal.md` and `plans/regaudit-brr/plan.md`.
-- `plans/regaudit/reference/audits/brr.md`: the findings BRR-F06, BRR-F07, BRR-F08. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/brr.md`: the findings BRR-F06, BRR-F07, BRR-F08, BRR-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/brr.md`, part "Known issues review", and `specs/regimes/issues/brr.md`: the deferred issues "BRR-EIR-TIMING for an existing borrower with no recorded event". The audit says that each one gives a wrong answer now.
 - `specs/regimes/brr.md` and `specs/regimes/issues/brr.md`. The specification decides. Do not change it.
 - `compliance_mcp/brr/` and `tests/test_brr_evaluator.py`.
 - `YBS_CHANGE_CONTROL.md` and `docs/design/versions-live-in-artifacts.md`.
 
 ## Change
 
-- Change the BRR-EIR-STOCK-RISK row of `tests/test_brr_evaluator.py` (probe P10) and the rule in `rules.py`.
-- Add the fact "agricultural real estate" to the `crc` object of `input.schema.json`, read it in BRR-CRC-EVALUATION, and add the rows of probes P7 and P7b to `test_crc_evaluation`.
-- Give `crc.evaluator_count` the description "independent evaluators approved by the lender on the list" (BRR-F08 item 5).
+- Add the fact of the stock that the borrower holds to `input.schema.json`. Change BRR-EIR-STOCK-RISK in `rules.py` and the row of probe P10: an absent statement with no new purchase is `not_satisfied` when the borrower holds stock, and `unable_to_determine` when that fact is not recorded.
+- BRR-CRC-EVALUATION keeps `not_satisfied` for a refused request (probe P7). Add no fact for the kind of collateral (the schema still refuses the input of probe P7b). Give `crc.evaluator_count` the description "independent evaluators approved by the lender on the list" (BRR-F08 item 5).
+- BRR-EIR-TIMING, existing borrower - the last day is the earlier of the closing date and the earliest event date. Add the row of probe P13 (`not_satisfied`) and a row for a closed loan with an event date and no closing date (`unable_to_determine`).
 
 ## Rules of this kind of step
 

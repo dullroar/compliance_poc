@@ -34,7 +34,7 @@ Write for an agent with no chat history.
 - The `requirement` of TRID-CD-REVISED-3DAY: a new wait when the APR becomes inaccurate, the loan product changes or a prepayment penalty is added (TRID-F10). The `action` of TRID-CD-3DAY names the evidence of receipt (TRID-F01).
 - Use "consummation", "corrected Closing Disclosure", "good faith limit", "creditor business day" and "specific business day". The ten percent group "may not exceed the disclosed total by more than 10 percent" (TRID-F11).
 - The `cite` lines follow the authorities of the specification (TRID-F13). The `action` of TRID-CREDITOR-OPEN-DAYS says "open to the public for carrying on substantially all of its business functions" (TRID-F03).
-- `compliance_mcp/trid/regime.yaml`: the title of the specification; the `scope_note` adds the limits of TRID-F15 (a), and that an application from 2015-10-03 is judged on the text issued 2026-10-07 (TRID-F07).
+- `compliance_mcp/trid/regime.yaml`: the title of the specification; the `scope_note` adds the limits of TRID-F15 (a), and that an application received before 2018-10-01 gets no result (TRID-F07).
 
 ## Rules of this kind of step
 

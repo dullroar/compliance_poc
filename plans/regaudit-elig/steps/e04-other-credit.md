@@ -34,9 +34,9 @@ Write for an agent with no chat history.
 
 ## Change
 
-- Add the fact of the kinds of the other credit to `pack/input.schema.json` and `rules.py`, with a catalog field entry. ELIG-TOTAL-AGRICULTURAL and ELIG-NONFARM-PURPOSE follow the specification.
+- Add `other_credit_kinds` (a list of `mortgage`, `family_needs`, `other`) to `pack/input.schema.json` and `rules.py`, with a catalog field entry. Both rules follow the specification. Kinds that are not recorded never give a pass to a preferred part-time farmer.
 - The schema description of `includes_nonagricultural_credit` says "not agricultural and not aquatic" (ELIG-F19).
-- `ProductionPurposeTests`: change the test at `:213-216` and add the probe P5 and the `review_required` case of ELIG-NONFARM-PURPOSE.
+- `ProductionPurposeTests`: change the test at `:213-216`. Add the probe P5, the three outcomes of ELIG-NONFARM-PURPOSE for a preferred part-time farmer, and the case of kinds that are not recorded.
 
 ## Rules of this kind of step
 

@@ -43,6 +43,6 @@ When this plan is done:
 ## Out of scope
 
 - A shared file. The closing steps of plan `regaudit` repair the loan files, the shared tests, the source registry of the builders and the traceability file.
-- A legal review. An audit finding is the reading of a model. A question for counsel stays a question: the issue file records it.
-- A change that reverses an owner decision, unless the list "Owner questions" in `plan.md` says that the owner approved it.
+- A legal review. An audit finding is the reading of a model, and so is each answer in the list "Decisions". The issue file records each answer for counsel to confirm.
+- A change of an answer that the list "Decisions" in `plan.md` records.
 - Live model calls, and local models.

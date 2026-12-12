@@ -25,15 +25,17 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-ybs/goal.md` and `plans/regaudit-ybs/plan.md`.
-- `plans/regaudit/reference/audits/ybs.md`: the findings YBS-F06, YBS-F08, YBS-F09, YBS-F10, YBS-F12, YBS-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/ybs.md`: the findings YBS-F02, YBS-F03, YBS-F04, YBS-F05, YBS-F06, YBS-F08, YBS-F09, YBS-F10, YBS-F12, YBS-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/formats.md`, parts F2, F3 and F4: the catalog and the two forms that it feeds.
 - `compliance_common/templates/catalog/ybs.yaml` and the catalog tests in `tests/test_ybs_evaluator.py`.
 
 ## Change
 
-- YBS-PERSON-*-PRODUCER: requirement "The YBS program is for farmers, ranchers, and producers or harvesters of aquatic products." with no "only"; the `why` names each group (YBS-F06). The `cite` of YBS-PERSON-SMALL-SALES follows the specification (YBS-F08).
-- The `action` of YBS-ENTITY-*-ATTRIBUTION covers a missing fact of an attributed person; the field `attribution` matches each entity rule family (YBS-F09). The trust entries use "controlling person" (YBS-F10).
-- `scope_note` of `regime.yaml`: the review does not test program credit or the territory, a classification is not a finding on the program duties, and the values are demonstration values that differ from FCA Bookletter BL-040 (YBS-F12). No paragraph cite.
+- YBS-PERSON-*-PRODUCER: requirement "The YBS program is for farmers, ranchers, and producers or harvesters of aquatic products." with no "only"; the `why` names each group and the owner of agricultural land (YBS-F06).
+- Requirements: "Young means 35 years old or younger on the date the loan is originally made" (YBS-F02); Small names the normal annual gross cash farm income under the limit (YBS-F03). The `why` texts name the policy of the institution, not an FCA limit.
+- The field entries of `loan_origination_date`, `annual_gross_cash_farm_income`, `closely_held`, `material_ownership_interest` and `primary_obligor_ids` meet part F2 (YBS-F04, YBS-F05). The `action` of YBS-ENTITY-*-ATTRIBUTION covers a missing fact of an attributed person (YBS-F09).
+- The field `attribution` matches each entity rule family (YBS-F09). The trust entries use "controlling person" (YBS-F10). Each `cite` follows the specification (YBS-F08).
+- `scope_note` of `regime.yaml`: the review does not test program credit or the territory, a classification is not a finding on the program duties, and the definitions follow FCA Bookletter BL-040 (revised 2023) and the FCA FAQ as institution policy (YBS-F12). No paragraph cite.
 
 ## Rules of this kind of step
 

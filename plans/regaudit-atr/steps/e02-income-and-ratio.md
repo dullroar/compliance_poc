@@ -33,7 +33,7 @@ Write for an agent with no chat history.
 
 ## Change
 
-- Add the rule ATR-DTI-AGREEMENT. Move the two tolerances out of the dated record of `pack/thresholds.yaml`, so that `_dti` does not read `c.threshold`. Repair the count of duties at `tests/test_atr_evaluator.py:115`.
+- Add the rule ATR-DTI-AGREEMENT. Move the two tolerances out of the dated record to the top level of `pack/thresholds.yaml`, so that `_dti` does not read `c.threshold`. Repair the count of duties at `tests/test_atr_evaluator.py:115`.
 - Add tests for both sides of the tolerance (probes Q1 and P20) and `test_dti_does_not_depend_on_the_pack_year` (probe P14).
 - Rename `relied_on_dwelling_value` to `dwelling_value_counted_as_asset` in the schema, `rules.py` and the fixture.
 

@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e07-test-gaps]
+depends_on: [e08-test-gaps]
 touches:
   - compliance_mcp/hvcre/*
   - tests/test_hvcre_evaluator.py
@@ -25,7 +25,7 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-hvcre/goal.md` and `plans/regaudit-hvcre/plan.md`.
-- `plans/regaudit/reference/audits/hvcre.md`: the findings HVCRE-F01, HVCRE-F07, HVCRE-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/hvcre.md`: the findings HVCRE-F01, HVCRE-F07, HVCRE-F13, HVCRE-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/formats.md`, part F1: what a rule message says.
 - `compliance_mcp/hvcre/rules.py` and `tests/test_hvcre_evaluator.py`.
 
@@ -34,6 +34,7 @@ Write for an agent with no chat history.
 - Each `unable_to_determine` message names the missing fact, and each `does_not_apply` message names the condition that failed (part "Narrative facts" of the report, item 1).
 - HVCRE-EXCL-RESIDENTIAL and HVCRE-EXCL-SMALL-LOAN give a different message for `applies` and for `does_not_apply`. The capital message names the value basis (as completed or as is) and the limit and its source.
 - Build the percent text ("15%") from the pack value `minimum_capital_fraction`, not from a fixed string (HVCRE-F15).
+- The messages of HVCRE-EFFECTIVE and HVCRE-IMPLEMENTATION name the closing date and the date of a recorded material change. The HVCRE-IMPLEMENTATION message names the FCA implementation date from `policy.yaml`, not a fixed string.
 
 ## Rules of this kind of step
 

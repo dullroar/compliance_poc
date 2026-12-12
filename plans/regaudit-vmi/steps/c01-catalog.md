@@ -32,10 +32,10 @@ Write for an agent with no chat history.
 ## Change
 
 - `requirement` of VMI-DISCLOSURE: ethnicity, race and sex are noted by observation or surname, not the declination (VMI-F06). VMI-REQUEST: the creditor requests each item as part of the application (VMI-F10).
-- `cite` of each rule follows the changed authorities, with no repeat (VMI-F06, VMI-F07, VMI-F09). `action` of VMI-INQUIRY-LIMIT fits a claimed permission under review (VMI-F08).
+- `cite` of each rule follows the changed authorities, with no repeat (VMI-F06, VMI-F07, VMI-F09). `action` of VMI-INQUIRY-LIMIT fits a claimed permission under review. The entry of VMI-SELF-TEST-DISCLOSURE tells the officer to give the disclosure and to record it (VMI-F08).
 - The new missing fields and the blank item by mail go to refer, not to the customer (VMI-F12). Removing `refer` closes part 3 of VMI-F12.
 - `who` of VMI-MARITAL-TERMS: compliance reviewer, because the terms are a property of the form (VMI-F17).
-- Write the `scope_note` of `compliance_mcp/vmi/regime.yaml` from the fix of VMI-F13, and name the first co-applicant and the exceptions of the interpretation.
+- Write the `scope_note` of `compliance_mcp/vmi/regime.yaml` from the fix of VMI-F13, and name the first co-applicant and the exceptions of the interpretation. It says that a reviewer, not the evaluator, confirms the conditions of a self-test.
 
 ## Rules of this kind of step
 

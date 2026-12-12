@@ -25,7 +25,7 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-cev/goal.md` and `plans/regaudit-cev/plan.md`.
-- `plans/regaudit/reference/audits/cev.md`: the findings CEV-F01, CEV-F04, CEV-F05, CEV-F07, CEV-F08, CEV-F09, CEV-F10. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/cev.md`: the findings CEV-F01, CEV-F02, CEV-F04, CEV-F05, CEV-F07, CEV-F08, CEV-F09, CEV-F10, CEV-F11. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/formats.md`, parts F2, F3 and F4: the catalog and the two forms that it feeds.
 - `compliance_common/templates/catalog/cev.yaml` and the catalog tests in `tests/test_cev_evaluator.py`.
 
@@ -34,6 +34,7 @@ Write for an agent with no chat history.
 - Each `cite` follows the specification: "614.4260(c)(5)", no repeated cite for CEV-EXCEPTION-DOCUMENTED and CEV-FEE-APPRAISER-ENGAGEMENT, and 614.4260(a) and 614.4267(b) for CEV-EVALUATOR-QUALIFIED (CEV-F07, CEV-F04).
 - CEV-APPRAISAL-REQUIRED and CEV-APPRAISER-CERTIFIED use the terms "real estate-related financial transaction" and "transaction value". CEV-OFFICER-ROLE has no "only" and names its property classes (CEV-F08, CEV-F01).
 - CEV-PERSONAL-CONTENT says that the institution reads quality, condition and date as always necessary (CEV-F09). The `why` of `transaction_value` fits the lease case (CEV-F05).
+- The field `lien_taken_in_abundance_of_caution` is a fact of the collateral item, and the `why` of `business_loan` names the business purpose of the credit (CEV-F02, CEV-F11).
 - The `scope_note` of `compliance_mcp/cev/regime.yaml` is one sentence that parses. It names the FCA-required appraisal, the credential and USPAP checks, the loan-to-value limit, and that the evaluator does not read a report (CEV-F10).
 
 ## Rules of this kind of step

@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e07-missing-facts]
+depends_on: [e11-missing-facts]
 touches:
   - compliance_mcp/mla/*
   - tests/test_mla_evaluator.py

@@ -32,11 +32,11 @@ Write for an agent with no chat history.
 
 ## Change
 
-- Raise `revision` to 3. ELIG-COVERAGE: title III gives `does_not_apply` only for a bank for cooperatives or an agricultural credit bank. Title III with an association or a Farm Credit Bank gives `unable_to_determine`, and the other rules run.
+- Raise `revision` to 3. ELIG-COVERAGE: title III gives `does_not_apply` only for a bank for cooperatives or an agricultural credit bank (619.9060, 619.9020). With an association or a Farm Credit Bank it gives `unable_to_determine`, and the other rules run.
+- State the two causes of that outcome: a wrong record, or a participation in a title III loan. Add 12 CFR 614.4050(b)(2) as an authority, and an "Out of scope" line: such a participation follows the eligibility rules of the originating institution.
 - ELIG-COVERAGE also states that an unrecorded `similar_entity_participation` gives `unable_to_determine`, that a similar-entity participation wins over title III, and why the 613.3005 quote is there. Quote 619.9060 or 619.9140 where the text uses their terms.
 - Add the 619.9025 quote as an authority of ELIG-FARMER and name the definition of agricultural land in its text. In the issue entry, agricultural land is answered; the other terms stay open.
-- Add a short "Result" section: the mapping from the rule outcomes to the classification and the compliance result, as the code does it today (ELIG-F20, probe C1).
-- Scope: state that the case carries one borrower. Give the requirements that AR-10 and AR-11 cover a `los` field, as the specification of `terr` does, or delete the prose line (ELIG-F23).
+- Add a short "Result" section with the mapping from rule outcomes to classification and compliance result, as the code does it (ELIG-F20, probe C1). Scope: one borrower for each case. Give requirements the `los` field for AR-10 and AR-11, or delete the prose line (ELIG-F23).
 
 ## Rules of this kind of step
 

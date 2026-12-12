@@ -25,7 +25,7 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-hvcre/goal.md` and `plans/regaudit-hvcre/plan.md`.
-- `plans/regaudit/reference/audits/hvcre.md`: the findings HVCRE-F04, HVCRE-F05, HVCRE-F06, HVCRE-F07, HVCRE-F08, HVCRE-F09. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/hvcre.md`: the findings HVCRE-F04, HVCRE-F05, HVCRE-F06, HVCRE-F07, HVCRE-F08, HVCRE-F09, HVCRE-F13. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/formats.md`, parts F2, F3 and F4: the catalog and the two forms that it feeds.
 - `compliance_common/templates/catalog/hvcre.yaml` and the catalog tests in `tests/test_hvcre_evaluator.py`.
 
@@ -33,8 +33,8 @@ Write for an agent with no chat history.
 
 - Use the words of paragraph (1) at catalog lines 23, 84-85 and 94-95 (HVCRE-F04), and the conditions of the text at lines 15, 47, 55 and 63 (HVCRE-F06). Line 72 says "the amount for which the loan was originated" (HVCRE-F09).
 - Make each `who` agree with its `why` (HVCRE-F05). Add a field entry for `property.cash_flow_sufficient_for_permanent` that covers HVCRE-RECLASSIFIED, HVCRE-RECLASS-CONDITIONS and the two "existing" exclusions, and a label for each property fact (HVCRE-F08).
-- Add a rule entry for HVCRE-RECLASS-CONDITIONS and a field entry for each new fact of this plan.
-- Rewrite the `scope_note` of `compliance_mcp/hvcre/regime.yaml`. It names the facts that the case supplies and the evaluator does not check (HVCRE-F07). Keep the examiner paragraph of HVCRE-EXCL-CAPITAL within `examiner_limit`.
+- Add a rule entry for HVCRE-RECLASS-CONDITIONS and for HVCRE-IMPLEMENTATION (`basis: institution policy`, the FCA page as `cite`), and a field entry for each new fact of this plan. The agricultural sentence says "construction or land development".
+- Rewrite the `scope_note` of `compliance_mcp/hvcre/regime.yaml`. It names the facts that the case supplies and the evaluator does not check (HVCRE-F07), and says that the date 2026-01-01 is FCA guidance. Keep the examiner paragraph of HVCRE-EXCL-CAPITAL within `examiner_limit`.
 
 ## Rules of this kind of step
 

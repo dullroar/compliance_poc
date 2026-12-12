@@ -34,9 +34,9 @@ Write for an agent with no chat history.
 
 ## Change
 
-- In `_timing` and `_content`, test each notice of a `closed_incomplete` case as a whole, with the start dates and the `review_required` case of the specification.
-- Add `incompleteness_notice.applicant_responded` to `pack/input.schema.json` and to `rules.py`.
-- Add tests for the probes P20, P23 and P24, and for a `closed_incomplete` case with an action notice only and with both notices.
+- In `_timing` and `_content`, test each notice of a `closed_incomplete` case as a whole, with the two last days and the outcomes of the specification. No case gives `review_required` for the start date.
+- Add `incompleteness_notice.applicant_responded` and `incomplete_matters_applicant_can_complete` to `pack/input.schema.json`, to `rules.py` and to the catalog field entries. Not recorded gives `unable_to_determine` where the specification says so, never `satisfied`.
+- Add tests for the probes P20 and P23, for P24 with the new fact true, false and not recorded, and for a `closed_incomplete` case with an action notice only and with both notices.
 
 ## Rules of this kind of step
 

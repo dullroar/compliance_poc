@@ -34,8 +34,9 @@ Write for an agent with no chat history.
 
 ## Change
 
-- Add to `input.schema.json` the facts of 617.7015 that the specification names (the consent, the four disclosed items, the loan conditioned on the consent, the secondary market designation).
-- Change the waiver rules and the order of the CRC rules in `rules.py`. Add rows to `test_waiver_permitted` and a test for a designated loan.
+- Add to `input.schema.json` the facts of 617.7015 that the specification names (the consent, the four disclosed items, the loan conditioned on the consent, the designation, its date and the sale).
+- Change the waiver rules in `rules.py`. Each BRR-CRC rule gives `does_not_apply` for a made loan with a recorded designation that is sold, or whose 180 days have not ended on the review date.
+- Add rows to `test_waiver_permitted`, and CRC tests for a designated loan: sold, inside the 180 days, after the 180 days with no sale (rules given), a denied application (rules given), and no recorded designation (rules given).
 
 ## Rules of this kind of step
 

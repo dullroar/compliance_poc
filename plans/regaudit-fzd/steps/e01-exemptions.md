@@ -1,7 +1,7 @@
 ---
 id: e01-exemptions
 status: pending
-depends_on: [s05-escrow-force]
+depends_on: [s06-escrow-force]
 touches:
   - compliance_mcp/fzd/*
   - tests/test_fzd_evaluator.py

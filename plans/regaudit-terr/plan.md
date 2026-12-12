@@ -37,12 +37,12 @@ The audit found that the rule pack lacks the text below. The operator pins it in
 
 - 12 CFR 616.6200: leases outside the chartered territory (TERR-F02)
 
-## Owner questions
+## Decisions
 
-A finding in this list needs a decision of the owner or of counsel. The plan does the default.
+Each question of the audit has an answer, and the plan builds it. The owner accepted the defaults of the plan author on 2026-12-11. The owner gave the questions that were left open to the plan author, who decided them from the regulation text and from trusted sources (`plans/regaudit/reference/owner-decisions.md`). An answer of that kind has a basis and a confidence. No lawyer reviewed an answer: the issue file records each one for counsel to confirm.
 
-1. **Is a recorded "notice not given" or "concurrence not given" a failure before the loan is made (TERR-F01)?** Default of this plan: No. Before the loan is made the three notice and concurrence rules give `unable_to_determine`, as they do today for a planned date. The issue file records the question for counsel. Effect: With the answer "yes" the steps `s02` and `e01` are removed and the present outcome stays.
-2. **Does the regime pin 12 CFR 616.6200 and report a lease as not covered, or does it only name leases as out of scope (TERR-F02)?** Default of this plan: Pin the section. A lease gets `does_not_apply` from TERR-COVERAGE with the quote of 616.6200. Effect: With the answer "out of scope only" the source and step `e02` are removed, and step `s03` writes one "Out of scope" line.
+1. **Is a recorded "notice not given" or "concurrence not given" a failure before the loan is made (TERR-F01)?** Answer: No. Before the loan is made the three notice and concurrence rules give `unable_to_determine`, as they do today for a planned date. The issue file records the question for counsel. The owner accepted this default (2026-12-11). Note: With the answer "yes" the steps `s02` and `e01` are removed and the present outcome stays.
+2. **Does the regime pin 12 CFR 616.6200 and report a lease as not covered, or does it only name leases as out of scope (TERR-F02)?** Answer: Pin the section. A lease gets `does_not_apply` from TERR-COVERAGE with the quote of 616.6200. The owner accepted this default (2026-12-11). Note: With the answer "out of scope only" the source and step `e02` are removed, and step `s03` writes one "Out of scope" line.
 
 ## Findings with no step
 

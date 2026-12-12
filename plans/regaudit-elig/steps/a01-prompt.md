@@ -30,6 +30,7 @@ Write for an agent with no chat history.
 ## Change
 
 - The last bullet of the body names the limits of the new scope note (ELIG-F17). The body names ELIG-PM-BASIS and the rule of each legal entity, calls the Act "the Farm Credit Act of 1971", and does not define "throughput" (ELIG-F23).
+- The body states that an aquatic purpose counts with the agricultural purposes (question 6) and that a borrower who will move to the financed rural home gives `review_required` (question 5).
 
 ## Rules of this kind of step
 

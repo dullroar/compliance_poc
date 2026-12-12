@@ -26,6 +26,7 @@ Write for an agent with no chat history.
 
 - `plans/regaudit-brr/goal.md` and `plans/regaudit-brr/plan.md`.
 - `plans/regaudit/reference/audits/brr.md`: the findings BRR-F11, BRR-F12, BRR-F13. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/brr.md`, part "Known issues review", and `specs/regimes/issues/brr.md`: the deferred issues "Other CRC duties". The audit says that each one gives a wrong answer now.
 - `plans/regaudit/reference/formats.md`, parts F2, F3 and F4: the catalog and the two forms that it feeds.
 - `compliance_common/templates/catalog/brr.yaml` and the catalog tests in `tests/test_brr_evaluator.py`.
 
@@ -33,7 +34,8 @@ Write for an agent with no chat history.
 
 - Give the `closing_date` field entry a `rule` that matches BRR-EIR-TIMING and BRR-RATE-REVIEW-NOTICE (BRR-F11). Add a test that the examiner paragraph of BRR-RATE-REVIEW-NOTICE names the closing date.
 - Correct the wording of BRR-F12 items 1, 2, 4, 5, 6, 7 and 10, and remove the repeated `cite` lines of item 11 where `trace_spec.py` permits it.
-- Give the `scope_note` of `compliance_mcp/brr/regime.yaml` the limits of the "Out of scope" lines of the specification (BRR-F13).
+- Complete the rule entries of BRR-CRC-APPEARANCE, BRR-CRC-COPIES and BRR-CRC-CONSIDERATION and a field entry for each new input fact. A fact about what the lender or the committee did is not a request to the customer.
+- Give the `scope_note` of `compliance_mcp/brr/regime.yaml` the limits of the "Out of scope" lines of the specification (BRR-F13). It does not name the three CRC duties that are rules now.
 
 ## Rules of this kind of step
 

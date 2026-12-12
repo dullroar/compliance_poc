@@ -23,13 +23,15 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-esign/goal.md` and `plans/regaudit-esign/plan.md`.
-- `plans/regaudit/reference/audits/esign.md`: the findings ESIGN-F05, ESIGN-F07, ESIGN-F09, ESIGN-F14. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/esign.md`: the findings ESIGN-F01, ESIGN-F05, ESIGN-F07, ESIGN-F09, ESIGN-F10, ESIGN-F14. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `builders/agent_builder.md`: the builder contract. You are the builder.
 - `prompts/esign.md` and `specs/regimes/esign.md`.
 
 ## Change
 
-- The Terminology block uses the three statement terms. The body says "has not withdrawn the consent" in place of "the lender stops electronic delivery" (prompt line 34), that a case holds one consumer, and that an exempt record is not counted.
+- The Terminology block uses the three statement terms. The body says "has not withdrawn the consent" in place of "the lender stops electronic delivery" (prompt line 34), and that an exempt record is not counted.
+- Replace the sentence that each natural person who borrows is a consumer (prompt line 33): a consumer is an individual with a primarily personal, family or household purpose, and a loan with an agricultural or business purpose is not covered.
+- The body says that a case holds each consumer who got a required record only in electronic form, and that a record that is not retainable needs a review and is not a recorded failure.
 
 ## Rules of this kind of step
 
@@ -41,7 +43,6 @@ Write for an agent with no chat history.
 
 - `builders/` and the prompt of another agent.
 - A citation or a rule ID that the specification does not have.
-- The sentence that each natural person who borrows is a consumer (prompt line 33). The owner decides ESIGN-F01.
 - A file outside `touches`. The gate command.
 
 ## Done when

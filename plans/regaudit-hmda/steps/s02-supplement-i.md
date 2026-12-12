@@ -17,14 +17,14 @@ claimed_at: ""
 evidence: ""
 ---
 
-# Supplement I is a pinned source, and the exclusions and the limit of four denial reasons quote it
+# Supplement I is a pinned source, the exclusions and the limit of four denial reasons quote it, and a fiduciary application needs review
 
 Write for an agent with no chat history.
 
 ## Read first
 
 - `plans/regaudit-hmda/goal.md` and `plans/regaudit-hmda/plan.md`.
-- `plans/regaudit/reference/audits/hmda.md`: the findings HMDA-F05, HMDA-F06, HMDA-F09. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/hmda.md`: the findings HMDA-F05, HMDA-F06, HMDA-F09, HMDA-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `docs/regimes.md` and `specs/regimes/README.md`: the format of a specification, the marks and the rule "the specification leads".
 - `specs/regimes/hmda.md` and `specs/regimes/issues/hmda.md`.
 - The pinned text in `compliance_mcp/hmda/pack/sources/`. It is your only regulation text.
@@ -35,6 +35,8 @@ Write for an agent with no chat history.
 - HMDA-EXCL-AGRICULTURAL states both prongs of comment 3(c)(9)-1 (use of the funds, or a dwelling on real property used primarily for agricultural purposes), with that quote, and names the facts. Either prong excludes; a prong not recorded gives `unable_to_determine`.
 - HMDA-EXCL-UNIMPROVED-LAND and HMDA-EXCL-TEMPORARY-FINANCING quote comments 3(c)(2)-1, 3(c)(3)-1 and 3(c)(3)-2 (a construction loan that converts to permanent financing is not temporary financing).
 - HMDA-LAR-DENIAL-REASON-LIMIT gets the basis `regulatory`, mark V and the authority comment 4(a)(16)-1 with its quote. Update the applied issue "HMDA-LAR-DENIAL-REASON-LIMIT value with no pinned text".
+- HMDA-EXCL-FIDUCIARY-CAPACITY - an origination or a purchase gives `applies`; each other action gives `review_required`, not `does_not_apply`. Add the authorities 1003.2(b)(1), 1003.2(e) and comment 3(c)(1)-1 with quotes, and state both readings (structural, with comment 3(c)(11)-1; textual limit of 1003.3(c)(1)).
+- With that `review_required`, HMDA-COVERAGE gives `review_required` and the classification is Potentially Covered (status Review Required, result Potential Issue), unless another exclusion applies (Not Covered) or a coverage fact is not recorded (Unable To Determine). The register checks run.
 
 ## Rules of this kind of step
 
@@ -50,7 +52,7 @@ Write for an agent with no chat history.
 
 ## Done when
 
-- `check_regime_spec.py hmda` passes, and each new quote is in the pinned Supplement I file.
+- `check_regime_spec.py hmda` passes, and each new quote is in the pinned Supplement I file or in the pinned 1003.2 file.
 - The gate passes.
 
 ## Record

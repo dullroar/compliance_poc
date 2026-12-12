@@ -17,7 +17,7 @@ claimed_at: ""
 evidence: ""
 ---
 
-# The issue file records the open questions, the readings and the three gaps that the plan closes
+# The issue file records each decided question with its basis, and the three gaps that the plan closes
 
 Write for an agent with no chat history.
 
@@ -35,9 +35,10 @@ Write for an agent with no chat history.
 - The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest hvcre`: it adds each new source to `compliance_mcp/hvcre/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
 - If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
 - Add one issue entry for each of the findings. Change `specs/regimes/issues/hvcre.md` only; the next steps change the specification.
-- For HVCRE-F01 and HVCRE-F03 record the owner question and the default of this plan. For HVCRE-F13 record the two readings for counsel. For HVCRE-F15 record the type question for the parent plan.
-- Set the three deferred issues to `Status: open` and add the fix of the part "Known issues review" of the report to each entry.
-- Add a deferred entry for the comparison of the bona fide farmer fact with the `elig` result. The auditor (`compliance_mcp/auditor/`) is outside this plan.
+- For each question of `plan.md` that has a basis (questions 1, 6, 7 and 8), the entry holds the question, the decision, the basis with its URLs, and the sentence "Decided by the plan author for the owner on 2026-12-11; counsel must confirm."
+- HVCRE-F13 gets three entries: "and" read as "or"; the day a loan is made and the material change; the implementation date. The third names the FCA informational memorandum of 2024-10-16, a PDF that was not fetched: https://ww3.fca.gov/readingrm/infomemo/Lists/InformationMemorandums/Attachments/303/ImplementationDateHVCREFinalRuleInfoMemo.pdf
+- For HVCRE-F03 record the question and the accepted answer of `plan.md`. For HVCRE-F15 record that suite convention S-4 decides the type, and that the FCA date is a policy value.
+- Set the three deferred issues to `Status: open` and add the fix of the part "Known issues review" of the report to each. Add a deferred entry for the comparison of the bona fide farmer fact with the `elig` result (outside this plan).
 
 ## Rules of this kind of step
 
@@ -53,7 +54,7 @@ Write for an agent with no chat history.
 
 ## Done when
 
-- The issue file has an entry for each of the five findings, and the three deferred issues have the status open.
+- The issue file has an entry with the basis for each of the questions 1, 6, 7 and 8, and the three deferred issues have the status open.
 - The gate passes.
 
 ## Record

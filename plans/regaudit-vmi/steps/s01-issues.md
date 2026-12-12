@@ -33,8 +33,9 @@ Write for an agent with no chat history.
 
 - The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest vmi`: it adds each new source to `compliance_mcp/vmi/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
 - If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
-- Add one issue entry for each of the findings. Change `specs/regimes/issues/vmi.md` only; the next steps change the specification.
-- The VMI-F08 entry is deferred and records the self-test disclosure of 1002.5(b)(1)(i) to (iv). The VMI-F18 entry records that VMI and ECOA read 1002.5(d)(1) differently and that the owner decides.
+- Add one issue entry for each of the findings, in `specs/regimes/issues/vmi.md` only. The next steps change the specification.
+- The entries of VMI-F05, VMI-F08 and VMI-F18 hold the question, the decision, the basis with its URLs (part "Decisions" of `plans/regaudit-vmi/plan.md`), and the words "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
+- VMI-F05 entry: record also that 12 CFR 1002.6(b)(9), pinned only in the ECOA pack, limits the use of race, color, religion, national origin and sex. VMI-F18 entry: name the community property model form of appendix B to part 1002, an image; quote nothing from it.
 - Record the class 2 answers of part "Known issues review" in "VMI-OBSERVATION-* channel", "VMI-OBSERVATION-* appendix B restrictions", "VMI answer is optional" and "VMI categories for ethnicity and race". Mark that counsel confirms them.
 - Change the status of "VMI co-applicants" to open, with the answer of the audit. Keep "VMI-PERMITTED excluded transactions" deferred and name the missing authority (class 1).
 
@@ -53,6 +54,7 @@ Write for an agent with no chat history.
 ## Done when
 
 - The issue file has an entry for each of the seven findings, and each class 2 entry holds the answer of the audit.
+- The entries of VMI-F05, VMI-F08 and VMI-F18 each name a decision and one URL or more.
 - The gate passes.
 
 ## Record

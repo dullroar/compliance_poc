@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e07-missing-tests]
+depends_on: [e08-missing-tests]
 touches:
   - compliance_mcp/cev/*
   - tests/test_cev_evaluator.py

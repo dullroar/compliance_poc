@@ -17,7 +17,7 @@ claimed_at: ""
 evidence: ""
 ---
 
-# Record the FCA guidance differences and the open questions in the issue file
+# Record each decided question, its basis and the open points for counsel in the issue file
 
 Write for an agent with no chat history.
 
@@ -31,10 +31,13 @@ Write for an agent with no chat history.
 
 ## Change
 
-- Add one issue entry with the status `deferred` for each of YBS-F01 to YBS-F05. Give the quote of the FCA guidance, its URL, date and sha256 as the report gives them, the probe results, and the fixtures that would change.
-- Each of these entries says that the fix rests on FCA guidance that is not pinned and reverses the owner decision of 2026-12-10. Keep the decisions in "YBS definitions of young, beginning and small" and "YBS entity producer status"; refer to the new entries.
-- Add entries for the owner questions of YBS-F07 ("Compliant") and YBS-F10 ("Not Eligible"). Update "YBS-PERSON-*-PRODUCER meaning of producer" with the class 2 answer and the reading of 12 CFR 613.3000 for counsel, and the difference from the facts of `elig`.
-- Record the class 2 answers of "YBS entity mixed outcomes" (status `open`) and "YBS covered credit and territory" (the owner decides on a check in `auditor`). Set "YBS entity kind not recorded" and "YBS different results for requested subjects" to `open`.
+- The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest ybs`: it adds each new source to `compliance_mcp/ybs/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
+- If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
+- Add one issue entry with the status `open` for each of YBS-F01 to YBS-F05: the question, the decision (`plans/regaudit-ybs/plan.md`, part "Decisions", questions 1 and 2), the probe results and the fixtures that change.
+- Each entry names its basis: FCA Bookletter BL-040 (revised), 2023-12-29, `https://ww3.fca.gov/readingrm/Handbook/FCA%20Bookletters/BL-040%20REVISED.pdf` (a PDF, not pinned; sha256 in the report), and the pinned FCA FAQ page (PDF dated 2025-08-21), with the URLs of the plan.
+- Each entry of a decided question says "decided by the plan author for the owner on 2026-12-11; counsel must confirm". The entries of YBS-F01 to YBS-F05 and the two old entries with a decision of 2026-12-10 say that the new decision reverses it.
+- Update "YBS-PERSON-*-PRODUCER meaning of producer" with the decision of question 5 and "YBS different results for requested subjects" with the decision of question 6, each with its basis. Add entries for YBS-F07 ("Compliant") and YBS-F10 ("Not Eligible").
+- For counsel: the institution defines "closely held" and "material ownership interest"; no threshold record before 2024-01-01; the FAQ applies from 2026-01-01. Set "YBS entity kind not recorded" and "YBS entity mixed outcomes" to `open`. Record the class 2 answer of "YBS covered credit and territory".
 
 ## Rules of this kind of step
 
@@ -46,12 +49,11 @@ Write for an agent with no chat history.
 
 - Code, tests, the catalog and the prompt. A later step changes them.
 - A requirement that no finding of this step names.
-- The thresholds, the entity rule and the measurement date. The owner decides them (owner questions of the plan).
 - A file outside `touches`. The gate command.
 
 ## Done when
 
-- The issue file has an entry for each of YBS-F01 to YBS-F05 with the status `deferred` and the evidence of the report.
+- The issue file has an entry for each of the owner questions 1, 2, 5 and 6 with the decision, the URLs of its basis and the sentence for counsel.
 - The gate passes.
 
 ## Record

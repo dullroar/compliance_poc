@@ -23,13 +23,14 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-respa/goal.md` and `plans/regaudit-respa/plan.md`.
-- `plans/regaudit/reference/audits/respa.md`: the findings RESPA-F20, RESPA-F25. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/respa.md`: the findings RESPA-F18, RESPA-F20, RESPA-F25. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `builders/agent_builder.md`: the builder contract. You are the builder.
 - `prompts/respa.md` and `specs/regimes/respa.md`.
 
 ## Change
 
 - The body names the good faith estimate as out of scope, says that the business day, the affiliate relationship and the kind of payment are recorded facts, and uses "settlement", not "closing".
+- The body says that a failed condition of the affiliated business exemption is the loss of the exemption, and that the narrative names a violation of section 8 only when the record holds a thing of value from the arrangement.
 
 ## Rules of this kind of step
 

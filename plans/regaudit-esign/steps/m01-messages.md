@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e05-boundary-tests]
+depends_on: [e07-boundary-tests]
 touches:
   - compliance_mcp/esign/*
   - tests/test_esign_evaluator.py
@@ -25,15 +25,16 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-esign/goal.md` and `plans/regaudit-esign/plan.md`.
-- `plans/regaudit/reference/audits/esign.md`: the findings ESIGN-F08, ESIGN-F09, ESIGN-F14. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/esign.md`: the findings ESIGN-F01, ESIGN-F07, ESIGN-F08, ESIGN-F09, ESIGN-F10, ESIGN-F14. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/formats.md`, part F1: what a rule message says.
 - `compliance_mcp/esign/rules.py` and `tests/test_esign_evaluator.py`.
 
 ## Change
 
 - Each message names the dates and the record ID that decided the outcome, for example "The consent is dated 2026-03-06; the first electronic-only required record is dated 2026-03-05." Today there are 23 fixed strings and no f-string (part "Narrative facts").
-- The `does_not_apply` message of ESIGN-COVERAGE names the fact that removed the loan: no consumer, no writing requirement, no electronic record, not in commerce, or a consent before October 1, 2000.
+- The `does_not_apply` message of ESIGN-COVERAGE names the fact that removed the loan: no individual, an agricultural or business purpose, no writing requirement, no electronic record, not in commerce, or a consent before October 1, 2000.
 - Use the three statement terms of the specification and the words that ESIGN-F14 lists ("has not withdrawn such consent", "expressly requires", "by a specified method").
+- A message of a consumer rule names the consumer whose facts gave the outcome, when the case holds two or more. The `review_required` message of ESIGN-RECORD-RETAINABLE names the record that cannot be kept or reproduced.
 - Add a test that the `not_satisfied` message of ESIGN-CONSENT-AFFIRMATIVE has both dates.
 
 ## Rules of this kind of step

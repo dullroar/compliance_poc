@@ -34,7 +34,7 @@ Write for an agent with no chat history.
 - Remove the repeated cites (`mla.yaml` lines 30, 118, 150) so that each `cite` list equals the changed specification.
 - Give each shared fact of MLA-F10 part 2 a field entry for each rule. Use "authorized" in the entry and the label of `permitted_by_law` (MLA-F11).
 - Use the terms of MLA-F13 at catalog lines 39, 71, 87, 88, 95, 119, 167, 254, 409 and 414.
-- The `scope_note` of `compliance_mcp/mla/regime.yaml` says that the review takes the Regulation Z result and the status of each borrower from the case, does not judge a contract term or other law, and does not apply the interpretive rules.
+- The `scope_note` of `compliance_mcp/mla/regime.yaml` says that the review takes the Regulation Z result and the status of each borrower from the case, does not judge a contract term or other law, and applies the interpretive rules of the Department of 2016, 2017 and 2020.
 
 ## Rules of this kind of step
 

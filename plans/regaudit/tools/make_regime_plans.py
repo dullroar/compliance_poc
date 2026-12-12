@@ -5,7 +5,7 @@ Run me when: an input file of a regime changed, before the series starts. After 
 
   make_regime_plans.py            write plans/regaudit-<key>/ for each input file, and plans/regaudit/series.tsv
   make_regime_plans.py KEY ...    write the named regimes only (series.tsv is written from all input files)
-  make_regime_plans.py --check    exit 1 if a written file differs from what the input gives
+  make_regime_plans.py --check    exit 1 if a written file differs from what the input gives, or a step file has no input
 
 Input file (YAML): key, title, verdict (pass | needs-work), counts {S1..S4}, summary, optional owner_questions
 [{question, default (the answer that the plan builds), optional basis [..] and confidence (an answer that the plan author decided
@@ -311,10 +311,17 @@ def main(argv: list[str] | None = None) -> int:
         if data["verdict"] != "pass" and (not args.keys or data["key"] in args.keys):
             wanted.update(files(data))
     different = [p for p, text in wanted.items() if not p.is_file() or p.read_text(encoding="utf-8") != text]
+    # A step file that the input no longer gives (a step was renamed or removed). The driver runs each file in `steps/`, so it must go.
+    stale = sorted(p for folder in {q.parent for q in wanted if q.parent.name == "steps"} for p in folder.glob("*.md") if p not in wanted)
     if args.check:
         for path in different:
             print(f"FAIL {path.relative_to(ROOT)} differs from its input", file=sys.stderr)
-        return 1 if different else 0
+        for path in stale:
+            print(f"FAIL {path.relative_to(ROOT)} is a step file that no input gives", file=sys.stderr)
+        return 1 if different or stale else 0
+    for path in stale:
+        path.unlink()
+        print(f"removed {path.relative_to(ROOT)}")
     for path in different:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(wanted[path], encoding="utf-8")

@@ -1,7 +1,7 @@
 ---
 id: e01-reclass-conditions
 status: pending
-depends_on: [s05-facts-and-quotes]
+depends_on: [s06-facts-and-quotes]
 touches:
   - compliance_mcp/hvcre/*
   - tests/test_hvcre_evaluator.py
@@ -52,7 +52,7 @@ Write for an agent with no chat history.
 
 ## Done when
 
-- The probe P1 of HVCRE-F01 gives the classification HVCRE, a finding outcome and the result of the specification.
+- The probe P1 of HVCRE-F01 gives the classification HVCRE, a finding outcome and the result Non-Compliant.
 - The gate passes.
 
 ## Record

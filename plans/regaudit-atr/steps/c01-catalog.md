@@ -33,7 +33,7 @@ Write for an agent with no chat history.
 
 - Change the entries that the findings name (`atr.yaml` lines 7, 62, 88-90, 112, 183, 234-238, 264-268, 354-358 and 482 of the audit) to the terms of the text and to the facts of the changed specification.
 - Each new rule and fact of the evaluator steps has an entry in the form of part F2.
-- Add to the `scope_note` of `compliance_mcp/atr/regime.yaml` the limits that ATR-F14 lists, also that the annual amounts are demonstration values.
+- Add to the `scope_note` of `compliance_mcp/atr/regime.yaml` the limits that ATR-F14 lists, without the line about demonstration values. Say that the annual amounts cover consummation dates from 2024 to 2027.
 
 ## Rules of this kind of step
 

@@ -17,7 +17,7 @@ claimed_at: ""
 evidence: ""
 ---
 
-# The counsel statement is required only for a paragraph (c) waiver, and the loan sale path is decided
+# The counsel statement is required only for a paragraph (c) waiver, and the loan sale path and the designation are decided
 
 Write for an agent with no chat history.
 
@@ -32,10 +32,11 @@ Write for an agent with no chat history.
 
 ## Change
 
-- Raise `revision` to 4.
-- BRR-WAIVER-FORM requires the counsel statement only when the waiver rests on 617.7010(c). When the record does not show which path applies, the outcome is `unable_to_determine`. Add the two paragraph (c) sentences on form as an authority.
+- Raise `revision` to 4. BRR-WAIVER-FORM requires the counsel statement only when the waiver rests on 617.7010(c). When the record does not show which path applies, the outcome is `unable_to_determine`. Add the two paragraph (c) sentences on form as an authority.
 - BRR-WAIVER-PERMITTED takes the loan sale conditions of 617.7015(c)(1)(ii) and (c)(2), and gives `not_satisfied` for a loan conditioned on the consent (617.7015(c)(4)). Write which outcome wins when two paths are open.
-- Add a coverage fact for 617.7015(b)(1) (a loan designated for secondary market sale) and name the CRC rules that it removes. The issue entry asks counsel to confirm the list.
+- Add the facts of 617.7015(b): the loan was designated for secondary market sale when it was made, the designation date, and the sale. For a made loan that is sold, or whose 180 days have not ended, each BRR-CRC rule is `does_not_apply`.
+- The designation removes no other rule. Sections 4.13 and 4.13B of the Act (12 U.S.C. 2199 and 2201 - the disclosures and the decision notice) are not in the list of 617.7015(b)(1). Section 4.14 is 12 U.S.C. 2202, the CRC.
+- A denied application has no loan made, so it keeps the CRC rules. A designation that is not recorded, or one with no recorded sale after the 180 days, removes no rule.
 
 ## Rules of this kind of step
 

@@ -27,7 +27,7 @@ Use this prompt for each loop iteration. It has no chat history, so keep it comp
 
 The regime `esign` (Consumer consent to electronic records (15 U.S.C. 7001(c))) was audited against its regulation text on 2026-12-11 (model Claude Fable 5.2, high effort). The verdict is: needs-work. The findings by severity: S1 4, S2 3, S3 8, S4 3.
 
-The pin of 15 U.S.C. 7001 is current, each quote is in the pinned text, and the 20 requirements hold each paragraph of 7001(c) that a loan file at origination can show. Three wrong answers were found: the time rules accept a new confirmation before the change or before the revised statement, and a consent on the day of the first electronic record with no recorded order; the hardware rule fails when only the other statement is missing; and an agricultural loan to a natural person gets Non-Compliant, although 15 U.S.C. 7006(1) (not pinned) defines a consumer by a personal, family or household purpose. The gaps are records that a regulation exempts from the consent provision (12 CFR 1002.4(d)(2)), 15 U.S.C. 7003, the FCA rules of 12 CFR part 609, and a loan with two or more consumers. The wording findings: each rule message is a fixed sentence that states the compliant condition, "the statement" names three different statements, six cites name a parent clause, and the catalog makes a "must" from the "may be denied" of 7001(e).
+The pin of 15 U.S.C. 7001 is current, each quote is in the pinned text, and the 20 requirements hold each paragraph of 7001(c) that a loan file at origination can show. Three wrong answers were found: the time rules accept a new confirmation before the change or before the revised statement, and a consent on the day of the first electronic record with no recorded order; the hardware rule fails when only the other statement is missing; and an agricultural loan to a natural person gets Non-Compliant, although 15 U.S.C. 7006(1) (not pinned) defines a consumer by a personal, family or household purpose. The gaps are records that a regulation exempts from the consent provision (12 CFR 1002.4(d)(2)), 15 U.S.C. 7003, the FCA rules of 12 CFR part 609, and a loan with two or more consumers. The wording findings: each rule message is a fixed sentence that states the compliant condition, "the statement" names three different statements, six cites name a parent clause, and the catalog makes a "must" from the "may be denied" of 7001(e). The plan author decided the open questions for the owner on 2026-12-11: the coverage follows 7006(1), a case holds each consumer who got a required record only in electronic form, and a record that is not retainable needs a review.
 
 When this plan is done:
 
@@ -43,6 +43,6 @@ When this plan is done:
 ## Out of scope
 
 - A shared file. The closing steps of plan `regaudit` repair the loan files, the shared tests, the source registry of the builders and the traceability file.
-- A legal review. An audit finding is the reading of a model. A question for counsel stays a question: the issue file records it.
-- A change that reverses an owner decision, unless the list "Owner questions" in `plan.md` says that the owner approved it.
+- A legal review. An audit finding is the reading of a model, and so is each answer in the list "Decisions". The issue file records each answer for counsel to confirm.
+- A change of an answer that the list "Decisions" in `plan.md` records.
 - Live model calls, and local models.

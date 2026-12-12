@@ -33,8 +33,9 @@ Write for an agent with no chat history.
 
 - The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest hmda`: it adds each new source to `compliance_mcp/hmda/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
 - If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
-- Add one issue entry for HMDA-F05, HMDA-F06, HMDA-F07 (with the question whether an ACA is a nondepository institution), HMDA-F08 (appendix B paragraphs 1, 2 and 4, deferred, with the reason) and HMDA-F15. Change `specs/regimes/issues/hmda.md` only; the next steps change the specification.
-- Record the questions for counsel of HMDA-F01 and HMDA-F02. Mark the applied entry "HMDA-LAR-09 not applicable text" as superseded by HMDA-F01.
+- Add one issue entry for HMDA-F05, HMDA-F06 and HMDA-F08 (appendix B paragraphs 1, 2 and 4, deferred, with the reason), and record the question for counsel of HMDA-F01. Mark the applied entry "HMDA-LAR-09 not applicable text" as superseded by HMDA-F01. Change only the issue file.
+- Add one entry for each decided question (HMDA-F02, HMDA-F07, HMDA-F15). Each entry has the question, the decision and the basis with its URLs from part "Decisions" of `plans/regaudit-hmda/plan.md`, and the words "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
+- The HMDA-F15 entry "HMDA-EXCL-FIDUCIARY-CAPACITY and applications" states both readings, and that it changes the fiduciary sentence of the applied entry "HMDA exclusions that are purchases" to `review_required`. The HMDA-F02 entry names the 2026 Filing Instructions Guide, its URL, the field Income and edit V654.
 - Record the class 2 answers of part "Known issues review" in their entries, and mark that counsel confirms each one. Add the lower limits of items 23 and 24 and the upper age to "HMDA-LAR value formats with no pinned text".
 - Add the NULI duties of 1003.3(d)(5)(ii) and (iii) to the entry "HMDA identifier duties not tested". Keep the class 1 entries open.
 

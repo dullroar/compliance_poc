@@ -32,11 +32,11 @@ Write for an agent with no chat history.
 
 ## Change
 
-- RESPA-ESCROW-STATEMENT-TIMING applies to each account established at or before settlement, with the (c)(2) and (g)(2) quotes. The last day is 45 calendar days after settlement for a loan-condition account, else 45 calendar days after `escrow.established_date`.
-- Add to RESPA-ESCROW-STATEMENT-CONTENT the separate-document item of 1024.17(g)(1)(ii) and the payee and date items of 1024.17(h)(3), with quotes.
+- RESPA-ESCROW-STATEMENT-TIMING applies to each account established at or before settlement, with quotes of (c)(2), (g)(2) and the pinned 12 U.S.C. 2609(c)(1)(A) and (B). The last day is 45 calendar days after settlement for a loan-condition account, else 45 calendar days after `escrow.established_date`.
+- With an established account that is not a loan condition and no recorded `escrow.established_date`, the rule is `unable_to_determine`. It is `does_not_apply` only when the file records that no account is established.
+- Add to RESPA-ESCROW-STATEMENT-CONTENT the separate-document item of 1024.17(g)(1)(ii) and the payee and date items of 1024.17(h)(3), with quotes. Add the requirement for 1024.17(k)(4) (loan approval does not depend on an agreement about the disbursement basis) that one recorded fact decides.
 - In RESPA-ESCROW-CUSHION, RESPA-ESCROW-SETTLEMENT-DEPOSIT and RESPA-ESCROW-MONTHLY-PAYMENT, an amount above the limit with a recorded voluntary agreement of 1024.17(f)(2)(iii) for one escrow accounting year is `review_required`.
 - Quote 1024.17(a). With a recorded number of escrow payments in a year other than 12, RESPA-ESCROW-MONTHLY-PAYMENT is `review_required`.
-- Add a requirement for 1024.17(k)(4) (loan approval does not depend on an agreement about the disbursement basis) that one recorded fact decides.
 
 ## Rules of this kind of step
 

@@ -17,7 +17,7 @@ claimed_at: ""
 evidence: ""
 ---
 
-# The issue file records each new question, gap and reading
+# The issue file records each decided question, each gap and each reading
 
 Write for an agent with no chat history.
 
@@ -28,16 +28,17 @@ Write for an agent with no chat history.
 - `docs/regimes.md` and `specs/regimes/README.md`: the format of a specification, the marks and the rule "the specification leads".
 - `specs/regimes/brr.md` and `specs/regimes/issues/brr.md`.
 - The pinned text in `compliance_mcp/brr/pack/sources/`. It is your only regulation text.
+- `plans/regaudit-brr/plan.md`, part "Decisions": the 8 answers with the basis of each.
 
 ## Change
 
 - The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest brr`: it adds each new source to `compliance_mcp/brr/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
 - If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
-- Add one entry for each of BRR-F06 and BRR-F07 (kind unclear), one gap entry for items 1 to 4 of BRR-F08 (deferred, with the reason), and one unclear entry for "each borrower" (BRR-F08 item 2). Change `specs/regimes/issues/brr.md` only.
-- For BRR-F03, record that the pinned files do not show which sections are in subpart C. The audit read 617.7200 as all of subpart C in the fetched part text. Mark it a reading for counsel.
-- Add the three items of BRR-F05 to the entry "Section 617.7015 is not pinned". Add BRR-F15 item 3 and probe P13 to the entry "BRR-EIR-TIMING for an existing borrower with no recorded event".
-- Close the class 2 entries "Section 617.7135 is not pinned", "Paper notices for a primary residence" and "Distressed loan rights" with the answer of the audit. Mark that counsel confirms it.
-- Record the class 2 answers in the entries on the Truth in Lending Act, the rate review on request, and the day counts (add BRR-F15 item 4).
+- Write one entry for each of the 8 answers of the part "Decisions" of the plan - the question, the decision, the basis with its URLs, and "decided by the plan author for the owner on 2026-12-11; counsel must confirm". Change `specs/regimes/issues/brr.md` only.
+- Use the existing entry where one exists (the Truth in Lending Act, 617.7015, "Other CRC duties", the existing borrower with no recorded event). The Truth in Lending entry says that the answer replaces the reading of revision 3. Give each the status `open`.
+- Add one gap entry for items 1, 3 and 4 of BRR-F08 (deferred, with the reason). Add the three items of BRR-F05 to the entry "Section 617.7015 is not pinned", and BRR-F15 item 3 with probe P13 to the entry on the existing borrower.
+- Close the class 2 entries "Section 617.7135 is not pinned", "Paper notices for a primary residence" and "Distressed loan rights" with the answer of the audit. Record the class 2 answers on the rate review on request and the day counts (add BRR-F15 item 4).
+- The FCA page of answers 2 and 6 is guidance, not a pinned source. Name it with its date and URL in the entry only. In the Federal Register file a line end can split a word; a quote must not cross such a word.
 
 ## Rules of this kind of step
 
@@ -53,7 +54,7 @@ Write for an agent with no chat history.
 
 ## Done when
 
-- Each finding of this step and each class 2 heading of the report has an entry or a changed entry, and each answer says that counsel confirms it.
+- Each of the 8 answers, each finding of this step and each class 2 heading of the report has an entry or a changed entry, and each answer says that counsel must confirm it.
 - The gate passes.
 
 ## Record

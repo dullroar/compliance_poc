@@ -33,7 +33,8 @@ Write for an agent with no chat history.
 
 - Raise `revision` to 5.
 - VMI-PROHIBITED: `not_satisfied` only when the case records `community_property` as false; `unable_to_determine` with the missing fact `community_property` when it is not recorded.
-- In section "Scope", name the classifications. A failed VMI-PROHIBITED or VMI-INQUIRY-LIMIT gives "Prohibited Information Request". A record where only VMI-USE or VMI-FIREWALL fails gives "Policy Exception".
+- In section "Scope", name the classifications. A failed VMI-PROHIBITED or VMI-INQUIRY-LIMIT gives "Prohibited Information Request". Another failed regulatory rule keeps "VMI Collection Deficiency". The result of both is Non-Compliant, except where suite convention S-1 applies.
+- A record where only VMI-USE or VMI-FIREWALL fails gives "Policy Exception", status Determined, result Potential Issue (suite convention S-3). When VMI-COVERAGE is `unable_to_determine`, the classification and the status of suite convention S-1 have priority.
 - State that a permitted collection with no other tested duty gives the result "Not Applicable", not "Compliant" (VMI-F15).
 
 ## Rules of this kind of step

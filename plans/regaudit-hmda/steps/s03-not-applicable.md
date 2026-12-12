@@ -35,7 +35,7 @@ Write for an agent with no chat history.
 - In HMDA-LAR-09, -10 (income), -22, -25, -33 and -34, state when "not applicable" is the valid report, each with a quote of its comment (HMDA-F01 and the two issues list them). Change the general rule at the "not applicable" sentence of HMDA-LAR-ITEMS to match.
 - Name the new `lar_context` facts that decide it (for example `property_address_known`, `property_location_known`, `has_prepayment_penalty`, `has_definite_term`, `initially_payable_determined`, `loan_to_employee`, `mlo_has_nmlsr_id`). A fact not recorded with the value "not applicable" leaves the item open.
 - HMDA-LAR-10 states that age and income of an applicant who is not a natural person are "not applicable", and that the age of the first co-applicant is reported (comment 4(a)(10)(ii)-2).
-- HMDA-LAR-10 states that income is a number in thousands of dollars, rounded (comment 4(a)(10)(iii)-10), with no lower limit.
+- HMDA-LAR-10 states that income is a number in thousands of dollars, rounded (comment 4(a)(10)(iii)-10), with no lower limit - a negative number is a valid report. The basis stays `regulatory`. Do not quote the Filing Instructions Guide; the issue entry names it.
 
 ## Rules of this kind of step
 

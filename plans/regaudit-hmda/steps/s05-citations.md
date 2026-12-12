@@ -33,7 +33,7 @@ Write for an agent with no chat history.
 ## Change
 
 - HMDA-COVERAGE gets the authorities 1003.3(c)(2), (c)(7) and (c)(12) with their own quotes; drop the mixed quote. HMDA-EXCL-TEMPORARY-FINANCING quotes the lead-in of 1003.3(c) or comment 3(c)(3)-1, not the words of (c)(4).
-- HMDA-LAR-09 gets the authorities 1003.4(a)(9)(i), (a)(9)(ii)(B) and 1003.2(c)(2), with one sentence on the deemed branch office of a nondepository institution.
+- HMDA-LAR-09 gets the authorities 1003.4(a)(9)(i), (a)(9)(ii)(B), 1003.2(c)(2) and 1003.2(g)(2). State that the institution is not a bank, savings association or credit union, so the deemed branch office of 1003.2(c)(2) counts for `property_in_msa_with_office`, and 1003.4(e) does not apply.
 - HMDA-LAR-10 gets the authorities 1003.4(b)(1) and appendix B paragraphs 3, 9.iv and 9.v. State that an application by video is in person and one by facsimile is by mail (paragraph 3).
 - HMDA-LAR-10 states the report for an absent co-applicant (appendix B paragraph 5) for each application mode. Paragraphs 12 and 13 stay open in the issue entry.
 - HMDA-ACTION states that its date order is a consistency check that the specification derives (class 1 answer of "HMDA-ACTION date order").
@@ -44,6 +44,7 @@ Write for an agent with no chat history.
 - Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
 - If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
 - Suite convention S-1 (`plans/regaudit/reference/owner-decisions.md`): the specification states the mapping from the rule outcomes to the classification, the status and the compliance result. A recorded failure is a violation only when the record shows that the duty exists. When a rule is `not_satisfied` and the rule or the fact that decides whether the regime covers the transaction is `unable_to_determine`, the compliance result is Potential Issue and the status is Unable To Determine, not Non-Compliant. If the specification states another mapping, change it and add an issue entry that names the old mapping. If the regime has no coverage rule, state that S-1 does not apply.
+- Suite convention S-3: when each `not_satisfied` rule of a record has the basis `institution_policy` (mark P or S), the compliance result is Potential Issue, not Non-Compliant. Non-Compliant needs one `not_satisfied` rule with the basis `regulatory`. State this in the mapping. If the regime has no requirement with the mark P or S, state that S-3 does not apply.
 
 ## Do not change
 

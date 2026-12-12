@@ -25,13 +25,14 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-hmda/goal.md` and `plans/regaudit-hmda/plan.md`.
-- `plans/regaudit/reference/audits/hmda.md`: the findings HMDA-F02, HMDA-F14. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/hmda.md`: the findings HMDA-F02, HMDA-F14, HMDA-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/formats.md`, part F1: what a rule message says.
 - `compliance_mcp/hmda/rules.py` and `tests/test_hmda_evaluator.py`.
 
 ## Change
 
-- Messages of HMDA-INSTITUTION, HMDA-DWELLING and HMDA-EXCL-AGRICULTURAL start with "The case records that ...". Use "partially exempt transaction", not "partially exempt institution" (`rules.py`, `lar.py`).
+- Messages of HMDA-INSTITUTION, HMDA-DWELLING, HMDA-EXCL-AGRICULTURAL and HMDA-EXCL-FIDUCIARY-CAPACITY start with "The case records that ...". Use "partially exempt transaction", not "partially exempt institution" (`rules.py`, `lar.py`).
+- The `review_required` message of HMDA-EXCL-FIDUCIARY-CAPACITY names the action and both readings in one sentence - 1003.2(b)(1), 1003.2(e) and comment 3(c)(11)-1 exclude the request; 1003.3(c)(1) names only a loan "originated or purchased".
 - Remove the developer command from the missing-fact reason of `apr`/`apor` (`rules.py` line 178), and shorten the item reason that ends with "absence from the input is not proof it is absent from the register".
 - Each of the 22 fixed messages of `rules.py` and the 22 fixed `not_satisfied` messages of `lar.py` names the reported value or the fact of the case (part "Narrative facts" of the report).
 

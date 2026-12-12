@@ -32,7 +32,8 @@ Write for an agent with no chat history.
 ## Change
 
 - Add the requirement HVCRE-RECLASS-CONDITIONS (mark V, cite paragraph (6), the quote of HVCRE-RECLASSIFIED) with the outcomes `satisfied`, `not_satisfied` and `unable_to_determine`. It is decided only when the case records a reclassification.
-- `not_satisfied` gives the classification HVCRE and the result of the owner question (default: Non-Compliant, status Determined). The outcome names the condition that failed.
+- Add a second authority from the pinned 89 FR 25117 (page 25130, 12 CFR 628.32(j) as adopted) with the quote "A System institution must assign a 150-percent risk weight to an HVCRE exposure."
+- `not_satisfied` gives the classification HVCRE, the result Non-Compliant and the status Determined. The outcome names the condition that failed. A condition that is not recorded gives `unable_to_determine`, with Potential Issue as now.
 - Keep HVCRE-RECLASSIFIED for the classification, and change its line at `specs/regimes/hvcre.md:49` to refer to the new requirement.
 
 ## Rules of this kind of step

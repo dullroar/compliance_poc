@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e07-coverage-result]
+depends_on: [e09-exemption-result]
 touches:
   - compliance_mcp/respa/*
   - tests/test_respa_evaluator.py
@@ -25,7 +25,7 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-respa/goal.md` and `plans/regaudit-respa/plan.md`.
-- `plans/regaudit/reference/audits/respa.md`: the findings RESPA-F13, RESPA-F14, RESPA-F25. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/respa.md`: the findings RESPA-F13, RESPA-F14, RESPA-F18, RESPA-F25. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/formats.md`, part F1: what a rule message says.
 - `compliance_mcp/respa/rules.py` and `tests/test_respa_evaluator.py`.
 
@@ -33,6 +33,7 @@ Write for an agent with no chat history.
 
 - Each of the 25 rules gets one message for each outcome, with the recorded amounts, dates and parties. Today each message is one fixed sentence that states compliance (part "Narrative facts" of the report).
 - A coverage message for `does_not_apply` names the recorded fact that puts the loan outside Regulation X. Remove the citations from the messages (RESPA-F14). Use "settlement", not "closing" (RESPA-F25).
+- RESPA-F18: the `not_satisfied` message of each of the five RESPA-AFBA rules says that the arrangement does not have the exemption for the recorded reason. It does not say that a referral fee was paid.
 
 ## Rules of this kind of step
 

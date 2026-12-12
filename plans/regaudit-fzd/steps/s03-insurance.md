@@ -34,9 +34,9 @@ Write for an agent with no chat history.
 
 - Add the outcome `does_not_apply` with authorities 614.4932(a) and (b) and the facts `original_principal_balance` and `collateral.state_owned_self_insured`. State that FZD-DETERMINATION and FZD-NOTICE stay due, and that escrow and force placement do not apply.
 - State the outcome when the term is 12 months or less and `original_principal_balance` is not recorded (`unable_to_determine`).
-- Required amount is the lesser of the outstanding principal balance and the sum of the building and personal property maximum limits. The sum of the two covers must reach it, and each cover is more than zero.
-- State in the last paragraph that an absent written conclusion or FCA determination gives `not_satisfied` as the more restrictive reading.
-- With no recorded insurance type the outcome stays `not_satisfied`, the missing fact is `insurance.type`, and the record says "no flood insurance policy is recorded".
+- Required amount is the lesser of the outstanding principal balance and the sum of the building and personal property maximum limits. The sum of the two covers must reach it, and each cover is more than zero. The rule does not judge the division.
+- State that each supplied maximum limit is the lesser of the NFIP limit for the type of property and the insurable value. This is a reading of the third sentence of 614.4930(a); the issue entry names the guidance (Amount 6).
+- State in the last paragraph that an absent written conclusion or FCA determination gives `not_satisfied`, because the text makes each a condition of acceptance. With no recorded insurance type the outcome stays `not_satisfied`, with the missing fact `insurance.type`.
 
 ## Rules of this kind of step
 

@@ -1,7 +1,7 @@
 ---
 id: e01-debts-total
 status: pending
-depends_on: [s06-citations-and-scope]
+depends_on: [s08-citations-and-scope]
 touches:
   - compliance_mcp/atr/*
   - tests/test_atr_evaluator.py
@@ -34,7 +34,8 @@ Write for an agent with no chat history.
 ## Change
 
 - Change `_debts_considered` and `_dti` in `compliance_mcp/atr/rules.py` (remove the skip of debts that are not stated on the application). Add `payment.monthly_payment` and `simultaneous_loan.monthly_payment` to `input.schema.json` and to the fixture.
-- Add the tests `test_credit_report_debt_left_out_of_the_total_fails` (probe P2) and `test_total_less_than_its_parts_fails` (probe P3), and a test for a part that is not recorded.
+- Add `debts[].exclusion_reason` (the three values of the specification) to the schema and `_debts_considered`. An item left out with a reason gives `review_required`; with no reason it gives `not_satisfied`.
+- Add the tests `test_credit_report_debt_left_out_of_the_total_fails` (probe P2), `test_debt_left_out_with_a_reason_is_review_required` (each value) and `test_total_less_than_its_parts_fails` (probe P3), and a test for a part that is not recorded.
 
 ## Rules of this kind of step
 
@@ -48,7 +49,6 @@ Write for an agent with no chat history.
 
 - `specs/regimes/atr.md`. If it is wrong or unclear, add an entry to the issue file, build the more restrictive reading and say so under "Resume notes".
 - A test of another regime, a shared test, `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json`. The closing steps of plan `regaudit` repair the shared files.
-- No fact `debts[].exclusion_reason`. It is an owner question with the default "not in this plan".
 - A file outside `touches`. The gate command.
 
 ## Done when

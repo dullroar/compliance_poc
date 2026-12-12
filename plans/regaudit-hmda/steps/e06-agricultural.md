@@ -19,14 +19,14 @@ claimed_at: ""
 evidence: ""
 ---
 
-# Either prong of the agricultural-purpose exclusion excludes the loan
+# Either prong of the agricultural-purpose exclusion excludes the loan, and a fiduciary application needs review
 
 Write for an agent with no chat history.
 
 ## Read first
 
 - `plans/regaudit-hmda/goal.md` and `plans/regaudit-hmda/plan.md`.
-- `plans/regaudit/reference/audits/hmda.md`: the findings HMDA-F05. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/hmda.md`: the findings HMDA-F05, HMDA-F15. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `specs/regimes/hmda.md` and `specs/regimes/issues/hmda.md`. The specification decides. Do not change it.
 - `compliance_mcp/hmda/` and `tests/test_hmda_evaluator.py`.
 - `YBS_CHANGE_CONTROL.md` and `docs/design/versions-live-in-artifacts.md`.
@@ -36,6 +36,8 @@ Write for an agent with no chat history.
 - Add the property prong fact (for example `dwelling_on_agricultural_property`, values `yes`, `no`, `undetermined`) to `input.schema.json`, with a `description`, and give `agricultural_purpose` a `description` of the use of the funds.
 - `rules.py` (lines 107-117): either prong excludes; a prong not recorded gives `unable_to_determine`. Add the catalog field entry of the new fact with route `refer`.
 - Add `test_a_dwelling_on_agricultural_property_is_excluded` and one test for each prong not recorded.
+- `rules.py` (lines 30-35 and 95-96): with `fiduciary_capacity` true and an action other than `originated` or `purchased`, HMDA-EXCL-FIDUCIARY-CAPACITY gives `review_required`, and the result is as the specification states (Potentially Covered). A flag that is not recorded stays as now: the rule does not run.
+- Give `exclusions.fiduciary_capacity` of `input.schema.json` a `description` (the institution acts as a fiduciary, for example as a trustee). The fiduciary case of the test at lines 81-82 expects Potentially Covered, `review_required` and Potential Issue; add the actions `withdrawn`, `incomplete` and `approved_not_accepted`.
 
 ## Rules of this kind of step
 

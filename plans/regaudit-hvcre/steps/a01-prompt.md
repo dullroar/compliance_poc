@@ -23,13 +23,14 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-hvcre/goal.md` and `plans/regaudit-hvcre/plan.md`.
-- `plans/regaudit/reference/audits/hvcre.md`: the findings HVCRE-F01, HVCRE-F03, HVCRE-F07. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/hvcre.md`: the findings HVCRE-F01, HVCRE-F03, HVCRE-F07, HVCRE-F13. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `builders/agent_builder.md`: the builder contract. You are the builder.
 - `prompts/hvcre.md` and `specs/regimes/hvcre.md`.
 
 ## Change
 
 - The body names the rule HVCRE-RECLASS-CONDITIONS, says what the compliance result means for a definition, and says that the record shows the loan category and the limit used.
+- The body names HVCRE-IMPLEMENTATION as a policy rule from FCA guidance. The narrative says so when a Non-HVCRE result rests on that rule, and it names a material change that makes a loan of an earlier date a new exposure.
 - Keep the bullet "Say which facts the case supplied and the evaluator did not check" (`prompts/hvcre.md:35`) only if the record now carries those facts; else remove it.
 
 ## Rules of this kind of step

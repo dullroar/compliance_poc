@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e06-tests-schema]
+depends_on: [e07-tests-schema]
 touches:
   - compliance_mcp/vmi/*
   - tests/test_vmi_evaluator.py
@@ -33,6 +33,7 @@ Write for an agent with no chat history.
 
 - VMI-DISCLOSURE, VMI-USE and VMI-FIREWALL get one message for each outcome; VMI-FIREWALL names the failed control. VMI-MARITAL-TERMS `not_satisfied` states the recorded terms, not the rule.
 - VMI-COVERAGE `does_not_apply` names the false fact. VMI-INQUIRY-LIMIT names the requested item and the recorded permission.
+- VMI-SELF-TEST-DISCLOSURE has one message for each outcome. The `not_satisfied` message states that the case records no disclosure for the self-test inquiry, and cites 1002.5(b)(1).
 - Remove the parent citations from the messages and the missing-fact reasons of `rules.py` (VMI-F09).
 - VMI-OBSERVATION-* `review_required`: "A reviewer judges whether a note by observation or surname was possible." (VMI-F11).
 

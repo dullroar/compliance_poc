@@ -25,15 +25,15 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-llim/goal.md` and `plans/regaudit-llim/plan.md`.
-- `plans/regaudit/reference/audits/llim.md`: the findings LLIM-F10, LLIM-F11, LLIM-F12, LLIM-F13, LLIM-F14. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/llim.md`: the findings LLIM-F08, LLIM-F10, LLIM-F11, LLIM-F12, LLIM-F13, LLIM-F14. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/formats.md`, parts F2, F3 and F4: the catalog and the two forms that it feeds.
 - `compliance_common/templates/catalog/llim.yaml` and the catalog tests in `tests/test_llim_evaluator.py`.
 
 ## Change
 
 - Put the test of each defined term in the `why` of its field (LLIM-F13), and the items of the definitions of loan and commitment in the `why` of `borrower_loans` and `undisbursed_commitment` (LLIM-F10).
-- Add field entries for the new facts of the evaluator steps, if an earlier step did not add them.
-- Add to the `scope_note` of `compliance_mcp/llim/regime.yaml`: the review applies no transition exception for an old loan or commitment, and does not test a limit of the institution's own policy (LLIM-F14).
+- Add field entries for the new facts of the evaluator steps, and the rule entry of LLIM-TRANSITION-COMMITMENT with its five fields (LLIM-F08), if an earlier step did not add them.
+- Add to the `scope_note` of `compliance_mcp/llim/regime.yaml`: the review applies the transition rule only to a recorded commitment made before the 15 percent limit started, keeps each old loan in the total, and does not test a limit of the institution's own policy (LLIM-F08, LLIM-F14).
 
 ## Rules of this kind of step
 

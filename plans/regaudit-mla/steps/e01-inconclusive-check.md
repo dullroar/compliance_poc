@@ -1,7 +1,7 @@
 ---
 id: e01-inconclusive-check
 status: pending
-depends_on: [s06-citations]
+depends_on: [s08-citations]
 touches:
   - compliance_mcp/mla/*
   - tests/test_mla_evaluator.py

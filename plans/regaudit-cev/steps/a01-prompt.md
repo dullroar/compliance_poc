@@ -23,7 +23,7 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-cev/goal.md` and `plans/regaudit-cev/plan.md`.
-- `plans/regaudit/reference/audits/cev.md`: the findings CEV-F01, CEV-F04, CEV-F05, CEV-F10. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/cev.md`: the findings CEV-F01, CEV-F02, CEV-F04, CEV-F05, CEV-F10, CEV-F11. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `builders/agent_builder.md`: the builder contract. You are the builder.
 - `prompts/cev.md` and `specs/regimes/cev.md`.
 
@@ -31,6 +31,7 @@ Write for an agent with no chat history.
 
 - The body defines the transaction value as the specification does and says that a lease of real property gives `unable_to_determine`. Remove the sentence "It is not the value of the collateral" where it is false (CEV-F05).
 - The body names the limits of the scope note, says that a credential alone is not qualification, and says that a part in the credit decision fails independence for the primary security (CEV-F10, CEV-F04, CEV-F01).
+- The body says that the abundance of caution exception is read for each real property item, that a statutorily required lien does not meet it, and that a loan with a consumer purpose is not a business loan (CEV-F02, CEV-F11).
 
 ## Rules of this kind of step
 

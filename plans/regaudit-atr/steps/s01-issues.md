@@ -32,11 +32,13 @@ Write for an agent with no chat history.
 
 ## Change
 
-- Add an issue entry for the question of each finding that `plan.md` lists under "Owner questions", with the default of the plan. Change `specs/regimes/issues/atr.md` only; the next steps change the specification.
-- Add the evidence of ATR-F05 to the entry "Annual dollar amounts have no pinned source and no policy source", with the two bands of a false `satisfied`. Do not change the recorded owner decision.
+- The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest atr`: it adds each new source to `compliance_mcp/atr/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
+- If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
+- Add an issue entry for each owner question of `plan.md`, with its answer. For an answer with a basis, write the question, the decision, the URLs and "decided by the plan author for the owner on 2026-12-11; counsel must confirm". Change `specs/regimes/issues/atr.md` only.
+- Set the entry "Annual dollar amounts have no pinned source and no policy source" to `open`. Add the evidence of ATR-F05 and the new decision, and say that it reverses the owner decision of 2026-12-10. Keep the old decision line.
 - Add an entry for the one simultaneous loan of the schema and for the fact `higher_priced_mortgage_loan` that no rule compares with `apr` (ATR-F19).
 - Record the class 2 answers of the report for "Other qualified mortgage types", "Points and fees cure" and "ATR-PREPAY-PERMITTED for a loan that is exempt from repayment ability". Mark that counsel confirms them.
-- Set the three class 3 entries of this step to `open`; (g)(4) and (g)(5) of the prepayment entry stay deferred. In "Refinancing of a non-standard mortgage", record that the 10 percent reading of "materially lower" needs commentary that is not pinned.
+- Set the three class 3 entries of this step to `open`. Record in "Refinancing of a non-standard mortgage" the 10 percent reading of comment 43(d)(2)(ii)-1, and in the prepayment entry that the plan adds requirements for (g)(4) and (g)(5).
 
 ## Rules of this kind of step
 

@@ -33,7 +33,7 @@ Write for an agent with no chat history.
 
 ## Change
 
-- In `_timing`, a denial with no `application_complete_date` uses the start dates of the specification. Add a test for the probe P4.
+- In `_timing`, a denial with no `application_complete_date` uses the two last days of the specification. Add tests for the probe P4 and for a notice between the two last days with `incomplete_matters_applicant_can_complete` true, false and not recorded.
 - Split each combined missing-fact name (for example `notice.date / application_complete_date`) so that the record names the one fact that is absent.
 - Add a test that resolves each field name that `rules.py` can report to a catalog field entry. Add the entries `notice.date` (rule ECOA-NOTICE-TIMING-COUNTEROFFER), `spouse_signature.required` and `incompleteness_notice.sent`.
 

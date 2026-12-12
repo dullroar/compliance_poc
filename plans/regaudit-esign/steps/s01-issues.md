@@ -17,7 +17,7 @@ claimed_at: ""
 evidence: ""
 ---
 
-# The issue file records each open question, reading for counsel and gap of the audit
+# The issue file records each decision, reading for counsel and gap of the audit
 
 Write for an agent with no chat history.
 
@@ -34,11 +34,12 @@ Write for an agent with no chat history.
 
 - The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest esign`: it adds each new source to `compliance_mcp/esign/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
 - If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
-- Add one issue entry for each finding of this step, with the question, the default of the plan (plan.md, owner questions) and the evidence. For ESIGN-F05 and ESIGN-F06, name the texts that the pack does not pin and give the quotes of the report.
-- Reopen "ESIGN-COVERAGE: no exemption for an agricultural or business purpose" for the owner: quote the pinned 15 U.S.C. 7006(1), give probe P13 and the two answers. Close "Definitions in 15 U.S.C. 7006 are not pinned" with a pointer to it.
-- In "No institution policy file", record that ESIGN-COVERAGE holds an institution policy (each natural person who borrows is a consumer) inside a requirement with the mark V.
-- Raise `revision` to 3. In `specs/regimes/esign.md`, change only the sentences that say that 7006 is not pinned or that the pinned text has no definition of a consumer (Scope, ESIGN-COVERAGE, Out of scope).
-- Record the class 2 answers of part "Known issues review": "ESIGN-RECORD-RETAINABLE reaches more than consumer records" gets the status `applied` with its note, and the six other class 2 entries close.
+- Add one issue entry for each finding of this step: the question, the answer of the plan (plan.md, owner questions), its basis with each URL, and the evidence. Quote only pinned text or the audit report.
+- Where plan.md says "Decided by the plan author" (ESIGN-F01, ESIGN-F03, ESIGN-F07, ESIGN-F10, ESIGN-F15), the entry also says: "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
+- Revise "ESIGN-COVERAGE: no exemption for an agricultural or business purpose": the coverage follows 15 U.S.C. 7006(1), and this reverses the owner decision of 2026-12-10. Name the FCA final rule 67 FR 16627 (2002-04-08). Close "Definitions in 15 U.S.C. 7006 are not pinned" with a pointer.
+- For ESIGN-F05 and ESIGN-F06, name the texts that the pack does not pin and give the quotes of the report. For 12 CFR 609.950, record that the eCFR of 2026-12-09 holds it, and that 88 FR 85825 prints part 609 with 609.905 to 609.945 only.
+- In "No institution policy file", record that ESIGN-COVERAGE held an institution policy (each natural person who borrows is a consumer) inside a requirement with the mark V, and that the decision of 2026-12-11 removes it.
+- Record the class 2 answers of part "Known issues review": "ESIGN-RECORD-RETAINABLE reaches more than consumer records" gets the status `applied` with its note, and the six other class 2 entries close. Raise `revision` to 3.
 
 ## Rules of this kind of step
 
@@ -50,7 +51,7 @@ Write for an agent with no chat history.
 
 - Code, tests, the catalog and the prompt. A later step changes them.
 - A requirement that no finding of this step names.
-- The outcomes of ESIGN-COVERAGE. The owner decides ESIGN-F01.
+- The requirements of `specs/regimes/esign.md`. This step changes only `revision` there. The next steps change the requirements.
 - A file outside `touches`. The gate command.
 
 ## Done when

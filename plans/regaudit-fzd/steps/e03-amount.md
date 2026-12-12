@@ -35,6 +35,7 @@ Write for an agent with no chat history.
 
 - Change the amount test in `rules.py` lines 121-133 to one required amount for both covers, with each cover more than zero.
 - In `test_personal_property_that_secures_the_loan_needs_cover`, change the case of line 110 and add P5 and P5b as `satisfied`, a personal property cover of 0 as `not_satisfied`, and a policy that ends on the transaction date (P11b).
+- Write the schema descriptions of `insurance.max_available_coverage` and `insurance.personal_property_max_available_coverage` (the lesser of the NFIP limit for the type of property and the insurable value) and of `loan_balance` (the outstanding principal balance).
 
 ## Rules of this kind of step
 

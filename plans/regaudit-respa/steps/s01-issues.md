@@ -34,9 +34,9 @@ Write for an agent with no chat history.
 
 - The operator pinned new regulation text for this regime (plan `regaudit`, step `a11-pin-sources`). Run `python3 plans/regaudit/tools/fetch_sources.py manifest respa`: it adds each new source to `compliance_mcp/respa/pack/manifest.yaml`. Do not write a manifest entry or a source file by hand.
 - If the command says that a source was not fetched, do not use that text: keep the more restrictive reading, and record the source and the open question in the issue file and under "Resume notes".
-- Raise `revision` of `specs/regimes/respa.md` to 5 and change no other part of it. Add one entry to `specs/regimes/issues/respa.md` for each finding of this step. An entry for counsel states the question and the default of this plan.
-- RESPA-F06: re-open the entry "RESPA-AFBA-DISCLOSURE-TIMING: a loan with no good faith estimate" with the statute words of the finding and the question for counsel. The owner decision stays in force. Say that 12 U.S.C. 2607 and 2604 are not pinned.
-- In the entry "Other definitions and texts that the pinned files lack", record the telephone clause of 12 U.S.C. 2607(c)(4)(A)(ii) as the audit quotes it, the unpinned statute, and the `review_required` reading of this plan.
+- Add an issue entry for each finding of this step and each owner question of `plan.md`. For an answer with a basis, write the question, the decision, the URLs and "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
+- Set the entries "RESPA-AFBA-DISCLOSURE-TIMING: a loan with no good faith estimate" and "Other definitions and texts that the pinned files lack" to `open`, with the decisions of owner questions 2 and 3. Question 2 reverses the owner decision of 2026-12-10: say so and keep the old line.
+- RESPA-F18: the entry for owner question 7 names the consent order 2014-CFPB-0005 of 2014-05-28 with its URL and, as the point against the decision, the words "a violation of the provisions of subsection (c)(4)(A)" of 12 U.S.C. 2607(d)(3).
 - Apply the part "Known issues review": name 12 CFR 1024.3 and 1024.12 in the booklet entry, remove (f)(2)(iii) from "Escrow duties after the loan closes", update the home equity line entry, and close "Counseling list: more than one lender or applicant" with the (a)(6) answer.
 - RESPA-F17: record the proceeds test and the rounding to the next cent as institution readings. RESPA-F25: record that the cross-reference to 1024.7(d) is old (the section is now the content and form of the good faith estimate).
 
@@ -54,7 +54,7 @@ Write for an agent with no chat history.
 
 ## Done when
 
-- The issue file has an entry for each finding of this step and for each owner question of the plan.
+- The issue file has an entry for each finding of this step and for each owner question of `plan.md`.
 - The gate passes.
 
 ## Record

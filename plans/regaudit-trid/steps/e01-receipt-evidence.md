@@ -1,7 +1,7 @@
 ---
 id: e01-receipt-evidence
 status: pending
-depends_on: [s05-good-faith]
+depends_on: [s06-revised-estimates]
 touches:
   - compliance_mcp/trid/*
   - tests/test_trid_evaluator.py

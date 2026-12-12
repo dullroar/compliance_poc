@@ -35,7 +35,8 @@ Write for an agent with no chat history.
 ## Change
 
 - Add the fact of the top group to `pack/input.schema.json` and its field entry to the catalog. Add `top_group_minimum_tiers` with the value 2 to `pack/thresholds.yaml` (FCRA-F16).
-- Change the tier test in `rules.py`. Change `RequiredTests.test_tiered_pricing` to cases with 7, 10, 13, 15 and 20 tiers (probe P2).
+- Change the tier test in `rules.py` as the specification says. A tier between the smallest and the largest permitted group with no recorded top group gives `unable_to_determine`, not `applies` and not `does_not_apply`.
+- Change `RequiredTests.test_tiered_pricing` to cases with 7, 10, 13, 15 and 20 tiers (probe P2). Seven tiers - tier 2 is due no notice, and tier 3 is due a notice also with a recorded top group of three.
 
 ## Rules of this kind of step
 

@@ -29,7 +29,8 @@ Write for an agent with no chat history.
 
 ## Change
 
-- The last bullet of the Purpose names the limits of FCRA-F12. The body states the open-end timing, the top group of the lender and the conditions of 15 U.S.C. 1681m(b).
+- The last bullet of the Purpose names the limits of FCRA-F12, as the changed `scope_note` gives them. The body states the open-end timing, the top group of the lender and the conditions of 15 U.S.C. 1681m(b).
+- The body also states the two conditions of the prescreened exception, the items of the score information of an adverse action notice, and that an accepted counteroffer is not adverse action.
 
 ## Rules of this kind of step
 

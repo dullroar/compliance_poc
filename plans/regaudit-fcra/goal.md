@@ -27,7 +27,7 @@ Use this prompt for each loop iteration. It has no chat history, so keep it comp
 
 The regime `fcra` (FCRA adverse action and risk-based pricing notices (15 U.S.C. 1681m, 12 CFR 1022.70 to 1022.75)) was audited against its regulation text on 2026-12-11 (model Claude Fable 5.2, high effort). The verdict is: needs-work. The findings by severity: S1 3, S2 2, S3 8, S4 4.
 
-The 22 requirements quote the right passages of 15 U.S.C. 1681m and of subpart H of 12 CFR part 1022, and no pin is stale. Three wrong answers were found: a credit score disclosure on the day of the first transaction of an open-end plan passes, although the text says "before"; a recorded "no risk-based pricing notice" fails the lender also when the file holds a complete credit score disclosure; and with five or more pricing tiers the evaluator uses only the smallest top group that the text permits, so a lawful top group gives Non-Compliant. A recorded "no notice" also gives Non-Compliant when the file does not show that a notice was due; under the suite convention S-1 this becomes `unable_to_determine` and Potential Issue. The gaps are the definitions of 12 CFR 1022.71, two conditions of 15 U.S.C. 1681m(b), a lender with no pricing method and the items of 15 U.S.C. 1681g(f)(1); the other findings are about wording, citations in messages and the scope note.
+The 22 requirements quote the right passages of 15 U.S.C. 1681m and of subpart H of 12 CFR part 1022, and no pin is stale. Three wrong answers were found: a credit score disclosure on the day of the first transaction of an open-end plan passes, although the text says "before"; a recorded "no risk-based pricing notice" fails the lender also when the file holds a complete credit score disclosure; and with five or more pricing tiers the evaluator uses only the smallest top group that the text permits, so a lawful top group gives Non-Compliant. A recorded "no notice" also gives Non-Compliant when the file does not show that a notice was due; under the suite convention S-1 this becomes `unable_to_determine` and Potential Issue. The gaps are the definitions of 12 CFR 1022.71, two conditions of 15 U.S.C. 1681m(b), a lender with no pricing method and the items of 15 U.S.C. 1681g(f)(1); the other findings are about wording, citations in messages and the scope note. For the decisions of 2026-12-11 the plan pins 15 U.S.C. 1681g, 1681a and 1691, 12 CFR 1002.2 and the preamble of the final rule on risk-based pricing (75 FR 2724).
 
 When this plan is done:
 
@@ -43,6 +43,6 @@ When this plan is done:
 ## Out of scope
 
 - A shared file. The closing steps of plan `regaudit` repair the loan files, the shared tests, the source registry of the builders and the traceability file.
-- A legal review. An audit finding is the reading of a model. A question for counsel stays a question: the issue file records it.
-- A change that reverses an owner decision, unless the list "Owner questions" in `plan.md` says that the owner approved it.
+- A legal review. An audit finding is the reading of a model, and so is each answer in the list "Decisions". The issue file records each answer for counsel to confirm.
+- A change of an answer that the list "Decisions" in `plan.md` records.
 - Live model calls, and local models.

@@ -32,8 +32,9 @@ Write for an agent with no chat history.
 ## Change
 
 - Each field that two or more rules read gets a `rule` glob that matches each of them (ELIG-F10 item 2). Add the test that each `unable_to_determine` paragraph with a missing fact names it.
-- Use the words of the text: F11 (person), F12 ("essentially other than farming", route `refer`), F13, F14 items 3 to 5, F15, F19 ("not agricultural and not aquatic"), F23 (no "must"), the `why` of `owns_agricultural_land` (F08).
-- The `action` of ELIG-COVERAGE names the review of a loan of an other financing institution and of a similar-entity participation (ELIG-F09). The `cite` of ELIG-TOTAL-AGRICULTURAL is "12 CFR 613.3005" once (ELIG-F16).
+- Use the words of the text: F11 (person), F12 ("essentially other than farming", route `refer`), F13, F14 items 1 and 3 to 5, F15, F19 ("not agricultural and not aquatic"), F23 (no "must"), the `why` of `owns_agricultural_land` (F08).
+- The `action` of ELIG-COVERAGE names the review of a loan of an other financing institution, of a similar-entity participation and of a title III record of an association (ELIG-F09). The `cite` of ELIG-TOTAL-AGRICULTURAL is "12 CFR 613.3005" once (ELIG-F16).
+- The `action` of ELIG-RURAL-HOMEOWNER names the review of a borrower who will move to the financed home. The field `resides_in_rural_area` goes to `refer` or keeps its route with the label "resides" (question 5).
 - `compliance_mcp/elig/regime.yaml`: the `scope_note` names the three limits of ELIG-F17, and `title` is the title of the specification (ELIG-F23).
 
 ## Rules of this kind of step

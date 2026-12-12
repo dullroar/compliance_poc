@@ -36,6 +36,7 @@ Write for an agent with no chat history.
 
 - In `compliance_mcp/elig/rules.py` (lines 105-114), title III gives `does_not_apply` only with `lender_kind` `bank_for_cooperatives` or `agricultural_credit_bank`. Otherwise it gives `unable_to_determine` and the other rules run.
 - Change the test at `tests/test_elig_evaluator.py:135` in `CoverageTests`. Add tests for the probes P1b and P1c, and for a similar-entity participation under title III.
+- The catalog rule entry of ELIG-COVERAGE gets the new `cite` of the specification (`scripts/trace_spec.py` checks it).
 
 ## Rules of this kind of step
 

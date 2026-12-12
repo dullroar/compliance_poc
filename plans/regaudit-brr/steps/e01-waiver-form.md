@@ -1,7 +1,7 @@
 ---
 id: e01-waiver-form
 status: pending
-depends_on: [s06-scope-and-wording]
+depends_on: [s07-scope-and-wording]
 touches:
   - compliance_mcp/brr/*
   - tests/test_brr_evaluator.py

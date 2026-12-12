@@ -9,7 +9,7 @@ touches:
   - specs/regimes/issues/fzd.md
   - compliance_common/templates/catalog/fzd.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py fzd --current && PYTHONPATH=tests python3 scripts/trace_spec.py fzd --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_fzd_evaluator
+gate: python3 scripts/check_regime_spec.py fzd --current && PYTHONPATH=tests python3 -m unittest tests.test_fzd_evaluator
 requirements: [R2]
 agent: claude
 fallback: claude
@@ -42,8 +42,7 @@ Write for an agent with no chat history.
 - Add or change a test for each changed outcome. A test states the facts of a case and the expected rule outcome. Change an expected outcome of an existing test only where the audit finding or the issue file says that the old outcome was wrong.
 - When a new rule or a new input field needs a catalog entry for the tests of this regime to pass, add the entry in the form of `plans/regaudit/reference/formats.md`, part F2.
 - Raise `EVALUATOR_VERSION` and the pack version, and repair the tests of this regime that hold a hash or a decision ID.
-- This is the last evaluator step. Run `PYTHONPATH=tests python3 scripts/trace_spec.py fzd --no-catalog`. Each line that it prints is also work of this step: a requirement with no rule, a rule with no requirement, an outcome with no test.
-- Suite convention S-1: make the result mapping of the evaluator equal to the mapping that the specification states, and add one test for a recorded failure with coverage not determined (expected: Potential Issue, status Unable To Determine).
+- A later evaluator step does the other changes of the specification. Do the findings of this step only. A rule or an outcome that the specification has and the code lacks can stay open, if no finding of this step names it.
 
 ## Do not change
 

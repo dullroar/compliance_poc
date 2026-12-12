@@ -29,7 +29,7 @@ Write for an agent with no chat history.
 
 ## Change
 
-- The body says that the age, experience, sales and entity rules are institution policy with demonstration values (line 35, "are such rules"), and that the evaluator reads recorded facts and no evidence (line 48 against the catalog) (YBS-F11).
+- The body says that the age, experience, income, entity and primary-obligor rules are institution policy that follows FCA Bookletter BL-040 and the FCA FAQ (line 35), and that the evaluator reads recorded facts and no evidence (line 48 against the catalog) (YBS-F11).
 - The body says what "Compliant" and "Not Eligible" mean for this regime, and that the review does not test program credit, the territory or the program duties (YBS-F07, YBS-F10, YBS-F12).
 
 ## Rules of this kind of step
@@ -42,7 +42,7 @@ Write for an agent with no chat history.
 
 - `builders/` and the prompt of another agent.
 - A citation or a rule ID that the specification does not have.
-- `agent_track` in `builders/sources.yaml`. The parent plan renames the agent (see "Not planned").
+- `agent_track` in `builders/sources.yaml`. The parent plan changes the name of the agent (see "Not planned").
 - A file outside `touches`. The gate command.
 
 ## Done when

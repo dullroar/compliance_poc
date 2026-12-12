@@ -33,7 +33,7 @@ Write for an agent with no chat history.
 
 - Use "consummation" for the date in each `action`, `label` and `why`; the `who` value "closing staff" stays (FCRA-F10).
 - Correct the loose `requirement` and `why` lines that FCRA-F11 lists, and remove the repeated cites that part "Narrative facts" lists (FCRA-F09).
-- Add to the `scope_note` of `compliance_mcp/fcra/regime.yaml` each limit that FCRA-F12 lists.
+- Add to the `scope_note` of `compliance_mcp/fcra/regime.yaml` each limit that FCRA-F12 lists, but not the items of section 1681g(f)(1) - an earlier step tests them. Add the limit that the pack holds the text in force from 2011-12-30.
 
 ## Rules of this kind of step
 

@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e07-servicer-duties]
+depends_on: [e08-own-servicer]
 touches:
   - compliance_mcp/fzd/*
   - tests/test_fzd_evaluator.py
@@ -25,7 +25,7 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-fzd/goal.md` and `plans/regaudit-fzd/plan.md`.
-- `plans/regaudit/reference/audits/fzd.md`: the findings FZD-F10, FZD-F11, FZD-F12, FZD-F13, FZD-F20. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/fzd.md`: the findings FZD-F10, FZD-F11, FZD-F12, FZD-F13, FZD-F19, FZD-F20. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `plans/regaudit/reference/audits/fzd.md`, part "Known issues review", and `specs/regimes/issues/fzd.md`: the deferred issues "FZD-INSURANCE with no insurance record". The audit says that each one gives a wrong answer now.
 - `plans/regaudit/reference/formats.md`, part F1: what a rule message says.
 - `compliance_mcp/fzd/rules.py` and `tests/test_fzd_evaluator.py`.
@@ -36,6 +36,7 @@ Write for an agent with no chat history.
 - The form message says "not after the transaction date" (FZD-F10). The force placement message states the two dates and no order of events, and takes 45 days from the pack (FZD-F12).
 - Remove each citation from the messages, and the `.capitalize()` join at `rules.py:140` (FZD-F11).
 - Use the regulation terms of FZD-F13 items 2, 9 and 11, and "No flood insurance policy is recorded" when no policy is recorded.
+- The FZD-NOTICE and FZD-SERVICER-IDENTITY messages say that the institution services the loan itself when that fact decides the outcome, and name the NFIP policy as the notice (FZD-F19 item 1).
 
 ## Rules of this kind of step
 

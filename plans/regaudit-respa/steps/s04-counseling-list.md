@@ -34,6 +34,7 @@ Write for an agent with no chat history.
 - In RESPA-COUNSELING-LIST-SOURCE and RESPA-COUNSELING-LIST-FORM, a recorded "no list provided" is `not_satisfied` only when RESPA-COUNSELING-LIST-TIMING is `not_satisfied`. In each other case it is `unable_to_determine`.
 - RESPA-F23: name two facts, the coverage fact of 1024.2(b) paragraph (1)(ii)(F) and "reverse mortgage transaction subject to 12 CFR 1026.33(a)" for the exemption of 1024.20(c)(1).
 - Quote the pinned 12 CFR 1026.40(b). A late or missing list on a home equity line is `not_satisfied`, not `review_required`. State the answer of 1024.20(a)(6) with its quote in RESPA-COUNSELING-LIST-TIMING.
+- Quote the first sentence of the pinned 12 CFR 1026.2(a)(6) and the business day of 12 CFR 1024.2. State that both use the days on which the offices are open, so one recorded third business day serves both. With no recorded day: `unable_to_determine`.
 
 ## Rules of this kind of step
 
