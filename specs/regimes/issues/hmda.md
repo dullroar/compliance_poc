@@ -122,6 +122,7 @@ Status: deferred
 - Code: an action date before the application date gives `not_satisfied`.
 - Specification: as the code. An action on an application cannot be before the institution has the application, so one of the dates is wrong.
 - Audit answer (class 1): the question stays open. The requirement says that the rule is a consistency check that the specification derives. It is not a duty of the pinned text.
+- Change (s05-citations): HMDA-ACTION now states that its date order is a consistency check that the specification derives.
 
 ## HMDA preapproval requests
 
@@ -370,6 +371,7 @@ Status: deferred
 - Code: no rule.
 - Specification: deferred. Paragraphs 1 and 2 are duties of the institution at the application for one loan file, and the case has no fact of what the institution said to the applicant. Paragraph 4 is not a fact of the case: the case has no guarantor. Paragraph 3 is not deferred: it decides the value of `application_mode`, and a later step adds it to the requirement and to the schema description.
 - Decision: the audit lets the entry stand in place of a rule. Counsel confirms.
+- Change (s05-citations): HMDA-LAR-10 now has the authorities 1003.4(b)(1) and appendix B paragraphs 3, 9.iv and 9.v. It states that an application by video is taken in person and one by facsimile is accepted by mail (paragraph 3).
 
 ## HMDA-LAR-09 deemed branch office
 
@@ -380,6 +382,7 @@ Status: decided
 - Text: 1003.2(c)(2) deems a for-profit mortgage-lending institution (other than a bank, savings association or credit union) to have a branch office in an MSA or MD, if in the preceding calendar year it received applications for, originated or purchased five or more covered loans related to property in that MSA or MD.
 - Code: the fact `property_in_msa_with_office` decides item 9. No code change.
 - Specification: an ACA is not a bank, a savings association or a credit union, so it can be a financial institution only under 1003.2(g)(2). HMDA-LAR-09 states that the deemed branch office counts for `property_in_msa_with_office`, and that 1003.4(e) does not apply. The case fact `financial_institution` records whether the tests of 1003.2(g)(2) are met.
+- Change (s05-citations): HMDA-LAR-09 has the authorities 1003.2(c)(2), 1003.2(g)(2), 1003.4(a)(9)(i) and 1003.4(a)(9)(ii)(B). HMDA-COVERAGE has the authorities 1003.3(c)(2), (c)(7) and (c)(12), and its mixed quote is removed (HMDA-F13). HMDA-EXCL-TEMPORARY-FINANCING no longer quotes the words of (c)(4).
 - Decision: decided by the plan author for the owner on 2026-12-11; counsel must confirm that the association is a "for-profit mortgage-lending institution" and meets the tests of 1003.2(g)(2). Confidence: high.
 - Basis:
   - https://www.ecfr.gov/api/versioner/v1/full/2026-10-07/title-12.xml?part=1003&section=1003.2 - 1003.2(g)(1): "Depository financial institution means a bank, savings association, or credit union that".
@@ -470,7 +473,7 @@ Status: deferred
 
 - Text: appendix B has rules for an absent co-applicant (paragraph 5), the self-selection of subcategories (8), an in-person meeting after another channel (12) and partial information (13). It does not say whether two values of sex can be reported.
 - Code: no rule. A co-applicant "information not provided" fails when the application mode is in person. Two values of sex pass.
-- Specification: as the code. A reviewer must confirm these cases.
+- Specification: paragraph 5 is stated in HMDA-LAR-10 for each application mode (HMDA-F08). The report "information not provided by applicant in mail, internet, or telephone application" is valid for an absent co-applicant in each mode, also in person. The old outcome of the code (Non-Compliant in person) is wrong; the code step `e03-item-ten` builds the specification. The case has no fact that records that the co-applicant is absent, so the review does not test that fact. A reviewer must confirm it. Paragraphs 12 and 13 stay open: the case does not record a change of channel or partial information. Paragraph 8 and the question of two values of sex stay as the code has them.
 
 ## HMDA-LAR-DENIAL-REASON-LIMIT value with no pinned text
 
