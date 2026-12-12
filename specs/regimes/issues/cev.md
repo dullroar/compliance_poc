@@ -227,8 +227,18 @@ Status: open
 - Question: how does the regime read the transaction value of a lease of real property and of a pool of loans? (CEV-F05)
 - Text: 614.4240(u)(2) gives, for sales, leases, purchases, investments in, or exchanges of real property, "the market value of the property interest involved". 614.4240(u)(3) gives, for pools of loans or interests in real property, the transaction value of the individual loans or the market value of the real property interests in the pool.
 - Code: the case carries one `transaction_value`, the amount of the loan. For a lease with real property collateral the evaluator tests the lease amount against the thresholds. A later step changes this.
-- Specification: only 614.4240(u)(1) is quoted.
+- Specification: revision 4 quotes 614.4240(u)(1), (u)(2) and (u)(3) in CEV-APPRAISAL-REQUIRED. "Terms and order of the rules" defines the transaction value of a loan as (u)(1). For a lease with real property collateral CEV-APPRAISAL-REQUIRED is `unable_to_determine`, because the case does not carry the market value of the property interest. "Out of scope" lists pools of loans. The code and the schema follow in a later step (status stays `open` until then).
 Decision (question 4 of plan `regaudit-cev`, owner accepted the default on 2026-12-11; counsel must confirm): CEV-APPRAISAL-REQUIRED gives `unable_to_determine` for a lease with real property collateral, because the case does not carry the market value of the property interest. Pools of loans go under "Out of scope" of the specification.
+
+## Cites of CEV-APPRAISAL-REQUIRED, CEV-EXCEPTION-DOCUMENTED and CEV-FEE-APPRAISER-ENGAGEMENT
+
+Kind: unclear
+Status: applied
+
+- Text: 614.4260(c)(5) holds the subsequent loan exception. 614.4260(c)(6)-(7) hold the purchase and guarantee exceptions. 614.4260(c) and 614.4255(d) each state two duties in two sentences.
+- Code: the catalog prints the cites that the specification gives. A later step changes the catalog.
+- Specification: revision 4 gives the cite "12 CFR 614.4260(c)(5)" to the quote of (c)(5). CEV-EXCEPTION-DOCUMENTED and CEV-FEE-APPRAISER-ENGAGEMENT each have one authority with one cite and one quote that holds both sentences of the pair. (CEV-F07 items 1 and 2)
+Answer (closed in plan `regaudit-cev`, step `s04-transaction-terms`, 2026-12-12): a cite names the paragraph that its quote holds, and one cite has one authority.
 
 ## CEV-REPORT-ANALYSIS and a subject that is not appropriate
 
@@ -260,7 +270,7 @@ Status: open
 - Question: is a loan to an individual engaged in a farming enterprise a business loan under 12 CFR 614.4240(e), also when its purpose is a consumer purpose? (CEV-F11)
 - Text: 614.4240(e) says that a business loan is a loan "to any corporation, ... sole proprietorship, or other business entity (including entities and individuals engaged in farming enterprises)". The words name the borrower and not the purpose. 614.4260(c)(2) is the exception for a business loan.
 - Code: the case records `business_loan` as a fact. The sample loan records `false` for borrowers who are individuals engaged in farming. With `true`, exception 2 is met and CEV-APPRAISAL-REQUIRED changes from `applies` to `does_not_apply`.
-- Specification: no sentence says how the case records a consumer-purpose loan to a farmer. A later step adds one.
+- Specification: revision 4 quotes 614.4240(e) and the purpose sentence of 59 FR 46725 in CEV-APPRAISAL-REQUIRED. `business_loan` is true only when the borrower is named in 614.4240(e) and the credit finances a farming enterprise or another business activity. A consumer purpose (personal, family or household, also a rural home) is not a business loan. The specification names this as the more restrictive reading. A `business_loan` fact that is not recorded does not meet exception 2. The schema description and the sample loan follow in a later step (status stays `open` until then).
 Decision (question 7 of plan `regaudit-cev`, decided by the plan author for the owner on 2026-12-11; counsel must confirm): yes when the credit finances the farming enterprise or another business activity of the borrower. No when the credit has a consumer purpose (personal, family or household, also a rural home): exception 2 is then not met. The specification names this as the more restrictive reading. A `business_loan` fact that is not recorded does not meet exception 2.
 - Basis: (1) https://www.govinfo.gov/content/pkg/FR-1994-09-12/html/94-22220.htm - 59 FR 46725, preamble IV.B: the exemption is for businesses with operational risk. It "is not intended to ease credit requirements for real estate investors or passive landowners". (2) https://www.govinfo.gov/content/pkg/FR-2021-05-20/html/2021-10200.htm - 86 FR 27308, proposed rule, on rural home loans: "a loan made to finance one of these homes would not be a business loan or a commercial transaction". (3) https://www.govinfo.gov/content/pkg/FR-2006-11-08/html/E6-18841.htm - 71 FR 65383, preamble: 614.4260(b)(1) requires "appraisals by a state-certified or licensed appraiser for non-business loan transactions over $250,000". (4) https://www.fca.gov/template-fca/download/BusinessLoanAppraisalExemption.pdf - FCA attachment 2 to the questions on collateral evaluations: a loan qualifies because "a bona fide farming enterprise subject to operational risk will be conducted on the property". Source (1) is pinned in the pack. Sources (2), (3) and (4) are not pinned.
 - Confidence: medium.
