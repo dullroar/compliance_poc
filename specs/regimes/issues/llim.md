@@ -227,11 +227,12 @@ Status: deferred
 ## LLIM-TOTAL-INCLUSIONS
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 614.4358(a) names the amounts of the total. It does not say how a loan file shows that its total holds them.
 - Code: each item has the fact `in_total`. The total in the file must also be not less than the sum of the amounts up to the rule: own loans and the new amount, then purchased interests, then attributed loans. So one short total can fail more than one of these rules. The same applies to LLIM-PURCHASED-INTERESTS and LLIM-RELATED-DESIGNATION. An absent `in_total` is `unable_to_determine`.
-- Specification: it says that the rule reads the list and the total in the file. It does not give a method.
+- Specification (revision 3): the term "The total is the sum" and the three rules give the method. Each amount has the fact `in_total`. The rule compares the total in the file with the sum of the amounts up to the rule, minus each exclusion that is `satisfied` (the lower bound) or `satisfied` or `unable_to_determine` (the upper bound). A shortfall that holds against the lower bound only, and not against the upper bound, is `unable_to_determine` (audit LLIM-F03). A total in the file that is more than the gross recorded total is a conflict: LLIM-LIMIT is `unable_to_determine` and names `total_in_file`, unless the recorded amounts alone are over the limit (audit LLIM-F01). LLIM-TOTAL-INCLUSIONS gives `unable_to_determine` for the same conflict.
+- Closed: answer of the audit report (class 3). The evaluator follows in step `e01-file-total`. Counsel confirms the method.
 
 ## Charged-off amount with no recorded collectibility
 
@@ -240,17 +241,18 @@ Status: applied
 
 - Text: 614.4358(a)(1) leaves a charged-off amount out only to the extent that it is not legally collectible.
 - Code: only a recorded `charged_off_not_legally_collectible` amount leaves the total.
-- Specification: the same rule. With no recorded uncollectible amount, the full charged-off amount stays in the total. Step `s02-file-total` writes this in the specification.
+- Specification (revision 3): the same rule. With no recorded uncollectible amount, the full charged-off amount stays in the total. LLIM-TOTAL-INCLUSIONS says so.
 - Closed: class 2 answer of the audit report. Counsel confirms.
 
 ## Purchase with no purchased interest
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 614.4358(a)(2) puts purchased interests in the total.
-- Code: a transaction of the kind `purchase` with an empty list of interests is `unable_to_determine` for LLIM-PURCHASED-INTERESTS.
-- Specification: `does_not_apply` when the case records no purchased interest. It does not say what to do when the transaction is itself a purchase.
+- Code: a transaction of the kind `purchase` with an empty list of interests is `unable_to_determine` for LLIM-PURCHASED-INTERESTS, while LLIM-LIMIT is `satisfied` on the same facts.
+- Specification (revision 3): for a transaction of the kind `purchase`, the new amount holds the purchased amount. An empty recorded list of purchased interests is then `does_not_apply`, and the interest is not counted two times.
+- Closed: answer of the audit report (class 3). The evaluator follows in step `e01-file-total`. Counsel confirms.
 
 ## More than one exclusion claim on one loan
 

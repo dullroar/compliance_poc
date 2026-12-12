@@ -1,6 +1,6 @@
 ---
 id: s02-file-total
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/llim.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:55:10Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The specification gives the method of the total and uses a file total that conflicts
@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py llim && PYTHONPATH=tests python3 scripts/trace_spec.py llim --stage spec`
+Result: passed (`ok llim: 18 requirements`; `ok llim: 18 requirements traced (stage spec)`), 2026-12-12.
+The manifest needed no change. No pinned text conflicts with the audit findings LLIM-F01 and LLIM-F03.
 
 ## Resume notes
 
