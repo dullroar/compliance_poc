@@ -1,6 +1,6 @@
 ---
 id: e01-abundance-caution
-status: pending
+status: done
 depends_on: [s07-report-content]
 touches:
   - compliance_mcp/cev/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:52:46Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The abundance of caution fact is on each real property item, and a statutorily required lien defeats the exception
