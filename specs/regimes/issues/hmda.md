@@ -336,7 +336,7 @@ Status: superseded
 ## HMDA-LAR not applicable reports
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Question (HMDA-F01): is a "not applicable" report valid for items 9, 10 (income), 22, 25, 33 and 34 in the cases that the official interpretations name?
 - Text: the pinned regulation is silent on "not applicable". Supplement I to part 1003 (now pinned) says: comment 4(a)(9)(i)-3 for the address that is not known; comments 4(a)(9)(ii)(A)-1, (B)-2 and (C)-2 for State, county and census tract of an application; comment 4(a)(9)-5 for a manufactured home site that is not identified; comment 4(a)(22)-2 for a loan with no prepayment penalty; comment 4(a)(25)-5 for a loan with no definite term; comments 4(a)(10)(iii)-3 and -8 for income of an employee loan and of a multifamily dwelling; comment 4(a)(33)(ii)-2 for a loan whose initial payee is not determined.
@@ -515,7 +515,7 @@ Status: applied
 ## HMDA-LAR-34 purchased loans
 
 Kind: unclear
-Status: decided
+Status: applied
 
 - Text: the identifier is reported "as applicable" (1003.4(a)(34)). Comment 4(a)(34)-2 of Supplement I (now pinned) says that the identifier is not required when the originator is not required to obtain one and has none. Comment 4(a)(34)-4 gives "not applicable" for a purchased loan that was originated before 2014 or 2018, by loan type.
 - Code: it requires text for each loan.
