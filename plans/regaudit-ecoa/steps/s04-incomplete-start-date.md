@@ -1,6 +1,6 @@
 ---
 id: s04-incomplete-start-date
-status: pending
+status: done
 depends_on: [s03-incomplete-application]
 touches:
   - specs/regimes/ecoa.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:47:01Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # An application that never became complete has two stated last days, and one fact selects the receipt period
@@ -59,6 +59,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py ecoa && PYTHONPATH=tests python3 scripts/trace_spec.py ecoa --stage spec`. Result: `ok ecoa: 9 requirements` and `ok ecoa: 9 requirements traced (stage spec)`. Date: 2026-12-12. (Run as two separate commands.)
 
 ## Resume notes
 
