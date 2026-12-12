@@ -24,7 +24,7 @@ from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load
 
 from .lar import evaluate_items, partial_exemption_status
 
-EVALUATOR_VERSION = "0.3.5"
+EVALUATOR_VERSION = "0.3.6"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 RATE_SPREAD_ACTIONS = {"originated", "approved_not_accepted", "preapproval_approved_not_accepted"}
 # 1003.3(c)(4), (5), (6) and (8) exclude a purchase; (c)(1) excludes a loan that was originated or purchased.
@@ -74,7 +74,7 @@ def _coverage(case: dict[str, Any], t: dict[str, Any], rules: list, facts: list,
         return "Not Covered"
     rules.append(rule("HMDA-DWELLING", "applies", "regulatory", "Secured by a lien on a dwelling (1003.2(d), (o))."))
 
-    unknown, excluded = False, False
+    unknown, excluded, review = False, False, False
     flags = case.get("exclusions") or {}
     for key, cite in _EXCLUSION_CITES.items():
         value = flags.get(key)
@@ -93,7 +93,14 @@ def _coverage(case: dict[str, Any], t: dict[str, Any], rules: list, facts: list,
                 elif not same_year:
                     outcome, message = "does_not_apply", f"The final action on the consolidation is not in the same calendar year, so the transaction is not excluded ({cite})."
             elif case["action_taken"] not in _EXCLUSION_ACTIONS.get(key, (case["action_taken"],)):
-                outcome, message = "does_not_apply", f"The action is {case['action_taken']}, which the exclusion does not cover ({cite})."
+                if key == "fiduciary_capacity":
+                    outcome, message = "review_required", (
+                        f"The institution acted in a fiduciary capacity and the action is {case['action_taken']}. The sources do not say if {cite} reaches an application. "
+                        "Reading 1: a request for an excluded loan is not an application (1003.2(b)(1), 1003.2(e)), so the application is excluded. "
+                        "Reading 2: the words \"originated or purchased\" limit the exclusion, so the application stays covered. Counsel decides.")
+                    review = True
+                else:
+                    outcome, message = "does_not_apply", f"The action is {case['action_taken']}, which the exclusion does not cover ({cite})."
             rules.append(rule(rule_id, outcome, "regulatory", message))
             excluded = excluded or outcome == "applies"
     amount = Decimal(str(case["amount"]))
@@ -104,16 +111,21 @@ def _coverage(case: dict[str, Any], t: dict[str, Any], rules: list, facts: list,
         return _not_covered(missing)
 
     purpose, agri, business = case.get("loan_purpose"), case.get("agricultural_purpose"), case.get("business_commercial_purpose")
+    prop = case.get("dwelling_on_agricultural_property")
     if agri is None:
-        missing.append({"field": "agricultural_purpose", "reason": "needed to test the agricultural-purpose exclusion (1003.3(c)(9))"})
+        missing.append({"field": "agricultural_purpose", "reason": "needed to test the use-of-funds prong of the agricultural-purpose exclusion (1003.3(c)(9), comment 3(c)(9)-1)"})
+        unknown = True
+    if prop is None:
+        missing.append({"field": "dwelling_on_agricultural_property", "reason": "needed to test the property prong of the agricultural-purpose exclusion (1003.3(c)(9), comment 3(c)(9)-1)"})
         unknown = True
     # The business purpose does not change coverage for a home purchase, home improvement or refinancing (1003.3(c)(10)).
     home_loan = purpose in t["business_purpose_covered_purposes"]
     if business is None and not home_loan:
         missing.append({"field": "business_commercial_purpose", "reason": "needed to test the business-purpose exclusion (1003.3(c)(10))"})
         unknown = True
-    if agri == "primarily":
-        rules.append(rule("HMDA-EXCL-AGRICULTURAL", "applies", "regulatory", "Used primarily for agricultural purposes (1003.3(c)(9))."))
+    if agri == "primarily" or prop == "yes":
+        prong = "The funds are used primarily for agricultural purposes" if agri == "primarily" else "The loan is secured by a dwelling on real property used primarily for agricultural purposes"
+        rules.append(rule("HMDA-EXCL-AGRICULTURAL", "applies", "regulatory", f"{prong} (1003.3(c)(9), comment 3(c)(9)-1)."))
         return _not_covered(missing)
     if business == "primarily":
         if home_loan:
@@ -137,8 +149,8 @@ def _coverage(case: dict[str, Any], t: dict[str, Any], rules: list, facts: list,
     if unknown:
         rules.append(rule("HMDA-COVERAGE", "unable_to_determine", "regulatory", "Coverage cannot be settled from the facts supplied; see missing_facts."))
         return "Unable To Determine"
-    if agri == "undetermined" or (business == "undetermined" and not home_loan):
-        rules.append(rule("HMDA-COVERAGE", "review_required", "regulatory", "The primary agricultural or business purpose is undetermined; an exclusion under 1003.3(c)(9) or (10) may apply."))
+    if review or "undetermined" in (agri, prop) or (business == "undetermined" and not home_loan):
+        rules.append(rule("HMDA-COVERAGE", "review_required", "regulatory", "A coverage question needs review: the fiduciary exclusion of an application, or an agricultural or business purpose that is undetermined (1003.3(c)(1), (9) or (10))."))
         return "Potentially Covered"
     rules.append(rule("HMDA-COVERAGE", "applies", "regulatory", "No exclusion under 1003.3(c) applies; the transaction is a covered loan (1003.2(e))."))
     return "Covered"

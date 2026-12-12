@@ -470,6 +470,11 @@ fields:
     route: customer
     label: farm use of the loan
     why: Regulation C may not cover a farm loan. We need to know if the customer will use this loan mainly for farm purposes.
+  - match: dwelling_on_agricultural_property
+    rule: HMDA-COVERAGE
+    route: refer
+    label: dwelling on farm property
+    why: Regulation C may not cover a loan that a dwelling on a farm secures. The institution must record if the dwelling is on real property used mainly for farm purposes.
   - match: business_commercial_purpose
     rule: HMDA-COVERAGE
     route: customer
