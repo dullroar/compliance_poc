@@ -1,6 +1,6 @@
 ---
 id: s04-channels
-status: pending
+status: done
 depends_on: [s03-coverage-exceptions]
 touches:
   - specs/regimes/vmi.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:20:35Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Mail, online and video applications and an unrecorded channel get the outcome that the interpretation gives
