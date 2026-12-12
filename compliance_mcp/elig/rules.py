@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.1"
+EVALUATOR_VERSION = "0.1.2"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -221,11 +221,12 @@ def _entity_record(case: Case, path_one: Condition, flag: str, date_field: str) 
     return UNKNOWN, gaps or ["pm_relied_path"]
 
 
-def _integration(case: Case) -> Verdict:
+def _integration(case: Case, paths_met: list[int]) -> Verdict:
     relied = case.get("pm_relied_path")
     if relied is None:
         return UNKNOWN, ["pm_relied_path"]
-    if relied != 5:
+    # A loan to a borrower that meets only path 5 is made under paragraph (a)(5), whatever path is recorded.
+    if relied != 5 and paths_met != [5]:
         return NA, []
     return _verdict(_all(*(_fact(case, name) for name in (
         "integration_considered_shared_resources", "integration_considered_coordination_or_reliance",
@@ -395,12 +396,13 @@ def evaluate_elig(case: Case) -> dict[str, Any]:
         add("ELIG-NONFARM-PURPOSE", _nonfarm_purpose(case))
     if basis == "processing_marketing":
         paths = _paths(case, limits)
-        paths_met += [number for number, (value, _) in enumerate(paths, 1) if value]
+        met_here = [number for number, (value, _) in enumerate(paths, 1) if value]
+        paths_met += met_here
         add("ELIG-PM-ELIGIBILITY", _verdict(_any(*paths)))
         add("ELIG-PM-DOCUMENTATION", _entity_record(case, paths[0], "eligibility_documentation_in_file",
                                                     "eligibility_documentation_date"))
         add("ELIG-PM-INTENT", _entity_record(case, paths[0], "maintenance_plan_in_file", "maintenance_plan_date"))
-        add("ELIG-PM-INTEGRATION", _integration(case))
+        add("ELIG-PM-INTEGRATION", _integration(case, met_here))
     if basis == "farm_related_service":
         add("ELIG-SERVICE-BORROWER", _service_borrower(case))
         add("ELIG-SERVICE-PURPOSE", _service_purpose(case, limits))
