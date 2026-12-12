@@ -1,6 +1,6 @@
 ---
 id: e02-lease
-status: pending
+status: done
 depends_on: [e01-open-condition]
 touches:
   - compliance_mcp/terr/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:38:02Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A lease is a transaction that the regime does not cover
@@ -58,6 +58,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- Gate: `python3 scripts/check_regime_spec.py terr --current && PYTHONPATH=tests python3 -m unittest tests.test_terr_evaluator`
+- Result: both parts pass (`ok terr: 9 requirements`; 64 tests OK). Date: 2026-12-12.
+- Change: `lease` is in the `transaction_kind` enum and in the transactions that TERR-COVERAGE does not cover. Evaluator and pack version are 0.3.0. A new test covers a lease.
 
 ## Resume notes
 
