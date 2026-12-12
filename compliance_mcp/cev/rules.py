@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.1.1"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -137,7 +137,11 @@ def _exceptions(case: dict[str, Any], items: list, value: Decimal | None, limits
         if (case.get("business_loan") is True and value <= limits["business_loan_threshold"]
                 and case.get("repayment_depends_on_real_estate_income") is False):
             met.append("business_loan")
-    if case.get("lien_taken_in_abundance_of_caution") is True and case.get("five_credit_factors_support_without_real_estate") is True:
+    # 614.4240(a): a lien that statute requires is not taken in an abundance of caution. Each real property item
+    # must record both facts. A fact that is not recorded does not meet the exception.
+    if (real and all(i.get("kind") for i in items) and case.get("five_credit_factors_support_without_real_estate") is True
+            and all(i.get("lien_taken_in_abundance_of_caution") is True and i.get("lien_statutorily_required") is False
+                    for i in real)):
         met.append("abundance_of_caution")
     if (real and all(i.get("kind") for i in items)
             and all(i.get("lien_statutorily_required") is False and i.get("lien_taken_for_other_purpose") is True for i in real)):
