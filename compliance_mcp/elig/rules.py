@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.1.1"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -106,10 +106,14 @@ def _coverage(case: Case) -> Verdict:
     if case.get("similar_entity_participation") is True:
         return UNKNOWN, []
     lender = case.get("lender_kind")
-    if case.get("act_title") == "III" or lender in ("bank_for_cooperatives", "not_farm_credit"):
+    # Title III removes the regime only for the lenders that lend under it (619.9060, 619.9020).
+    if lender in ("bank_for_cooperatives", "not_farm_credit"):
+        return NA, []
+    if case.get("act_title") == "III" and lender == "agricultural_credit_bank":
         return NA, []
     gaps = [name for name in ("act_title", "lender_kind", "similar_entity_participation") if case.get(name) is None]
-    if gaps or lender == "other_financing_institution":
+    # An association or a Farm Credit Bank does not lend under title III: a wrong record or a participation.
+    if gaps or lender == "other_financing_institution" or case.get("act_title") == "III":
         return UNKNOWN, gaps
     return APPLIES, []
 
@@ -409,9 +413,11 @@ def evaluate_elig(case: Case) -> dict[str, Any]:
         add("ELIG-RURAL-PURPOSE", _rural_purpose(case))
         add("ELIG-RURAL-ONE-HOME", _one_home(case))
 
-    if coverage[0] == UNKNOWN:
-        return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
     outcomes = {r["outcome"] for r in rules}
+    if coverage[0] == UNKNOWN:
+        # A recorded failure stays visible when the coverage is not known (specification, part "Result").
+        return done("Unable To Determine", "Potential Issue" if FAIL in outcomes else "Unable To Determine",
+                    "Unable To Determine")
     compliance = ("Non-Compliant" if FAIL in outcomes
                   else "Potential Issue" if outcomes & {UNKNOWN, REVIEW} else "Compliant")
     return done("Covered", compliance, "Review Required" if REVIEW in outcomes else "Determined")

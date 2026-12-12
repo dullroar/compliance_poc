@@ -132,8 +132,9 @@ class CoverageTests(EligCase):
             self.check(self.rule, "applies", farmer(lender_kind=kind, act_title="I"))
 
     def test_does_not_apply(self):
-        for value in (farmer(act_title="III"), farmer(lender_kind="bank_for_cooperatives"),
-                      farmer(lender_kind="not_farm_credit")):
+        for value in (farmer(act_title="III", lender_kind="agricultural_credit_bank"),
+                      farmer(act_title="III", lender_kind="bank_for_cooperatives"),
+                      farmer(lender_kind="bank_for_cooperatives"), farmer(lender_kind="not_farm_credit")):
             record = evaluate_elig(value)
             self.assertEqual(outcomes(record), {self.rule: NA})
             self.assertEqual((record["final_classification"], record["compliance_result"]),
@@ -146,6 +147,24 @@ class CoverageTests(EligCase):
                 record = self.check(self.rule, UNKNOWN, farmer(**changes))
                 self.assertEqual(record["compliance_result"], "Unable To Determine")
                 self.assertIn("ELIG-FARMER", outcomes(record))
+
+    def test_title_iii_with_an_association_or_a_bank_keeps_the_other_rules(self):
+        # Probes P1b (Farm Credit Bank) and P1c (association): a recorded failure must not be hidden.
+        for kind in ("association", "farm_credit_bank"):
+            with self.subTest(kind=kind):
+                record = evaluate_elig(farmer(act_title="III", lender_kind=kind,
+                                              speculative_appreciation_primary_factor=True))
+                self.assertEqual(outcomes(record)[self.rule], UNKNOWN)
+                self.assertEqual(outcomes(record)["ELIG-SPECULATION"], FAIL)
+                self.assertEqual(record["compliance_result"], "Potential Issue")
+
+    def test_title_iii_with_an_association_gives_unable_to_determine(self):
+        record = self.check(self.rule, UNKNOWN, farmer(act_title="III", lender_kind="association"))
+        self.assertEqual(record["compliance_result"], "Unable To Determine")
+        self.assertIn("ELIG-FARMER", outcomes(record))
+
+    def test_title_iii_with_an_unrecorded_lender_is_not_removed(self):
+        self.check(self.rule, UNKNOWN, farmer(act_title="III", lender_kind=DROP))
 
     def test_a_similar_entity_participation_gives_no_other_rule(self):
         for title in ("II", "III"):
