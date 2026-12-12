@@ -1,6 +1,6 @@
 ---
 id: e03-exposure-date
-status: pending
+status: done
 depends_on: [e02-precedence-and-result]
 touches:
   - compliance_mcp/hvcre/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:17:42Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The date rules read the exposure date, and the FCA implementation date is a policy rule of the pack
