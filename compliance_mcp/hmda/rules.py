@@ -24,7 +24,7 @@ from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load
 
 from .lar import evaluate_items, partial_exemption_status
 
-EVALUATOR_VERSION = "0.3.6"
+EVALUATOR_VERSION = "0.3.7"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 RATE_SPREAD_ACTIONS = {"originated", "approved_not_accepted", "preapproval_approved_not_accepted"}
 # 1003.3(c)(4), (5), (6) and (8) exclude a purchase; (c)(1) excludes a loan that was originated or purchased.
@@ -236,7 +236,7 @@ def _reporting(case: dict[str, Any], pack: Pack, rules: list, facts: list, missi
     names = {m["number"]: m for m in pack.files["lar_items"]["items"]}
     for item in items:
         if item.over_limit:
-            rules.append(rule("HMDA-LAR-DENIAL-REASON-LIMIT", "not_satisfied", "institution_policy", item.over_limit,
+            rules.append(rule("HMDA-LAR-DENIAL-REASON-LIMIT", "not_satisfied", "regulatory", item.over_limit,
                               threshold=max_reasons, operator="lte"))
             if not item.message:                       # the limit is the finding, in place of HMDA-LAR-16
                 continue

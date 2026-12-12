@@ -509,14 +509,20 @@ class HMDASpecificationTests(unittest.TestCase):
             with self.subTest(item=number):
                 self.check(with_lar(ctx=ctx, **sets), number, "not_satisfied")
 
-    def test_more_denial_reasons_than_the_pack_limit_are_an_institution_policy_finding(self):
+    def test_more_than_four_denial_reasons_are_a_regulatory_finding(self):
         r = evaluate_hmda(case(action_taken="denied", denial_reasons=list("abcde"), reported_rate_spread=None))
         found = [x for x in r["rule_results"] if x["rule_id"] == "HMDA-LAR-DENIAL-REASON-LIMIT"]
-        self.assertEqual([(x["outcome"], x["basis"]) for x in found], [("not_satisfied", "institution_policy")])
+        self.assertEqual([(x["outcome"], x["basis"]) for x in found], [("not_satisfied", "regulatory")])
         self.assertNotIn("HMDA-LAR-16", outcomes(r))
         self.assertEqual(items(r)["16"], "not_satisfied")
         r = evaluate_hmda(case(action_taken="denied", denial_reasons=["a", "b", "c", "d", " "], reported_rate_spread=None))
         self.assertEqual((outcomes(r)["HMDA-LAR-16"], outcomes(r)["HMDA-LAR-DENIAL-REASON-LIMIT"]), ("not_satisfied", "not_satisfied"))
+
+    def test_a_multifamily_dwelling_with_fewer_than_five_units_is_not_valid(self):
+        r = evaluate_hmda(with_lar(ctx={"is_multifamily": True}, total_units=1, multifamily_affordable_units=0))
+        self.assertEqual(items(r)["31"], "not_satisfied")
+        r = evaluate_hmda(with_lar(ctx={"is_multifamily": True}, total_units=5, multifamily_affordable_units=0))
+        self.assertEqual(items(r)["31"], "satisfied")
 
     def test_preapproval_approved_but_not_accepted_has_a_rate_spread_and_an_interest_rate(self):
         c = case(action_taken="preapproval_approved_not_accepted")

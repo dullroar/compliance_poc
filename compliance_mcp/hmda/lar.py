@@ -16,6 +16,7 @@ result, scoring model names) are checked for presence, not for membership in a c
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
@@ -39,15 +40,24 @@ def uli_check_digits(base: str) -> str:
     return f"{98 - int(digits) % 97:02d}"
 
 
-def valid_uli(uli: str) -> list[str]:
+def pack_limits() -> dict[str, int]:
+    """The length and range limits of the pack file `lar_items.yaml`."""
+    import yaml
+    with open(Path(__file__).resolve().parent / "pack" / "lar_items.yaml", encoding="utf-8") as handle:
+        return yaml.safe_load(handle)["limits"]
+
+
+def valid_uli(uli: str, limits: dict[str, int] | None = None) -> list[str]:
     """Problems with a ULI under 1003.4(a)(1)(i) and Appendix C; empty when valid."""
+    limits = limits or pack_limits()
+    low, high = limits["uli_min_length"], limits["uli_max_length"]
     problems = []
     if not re.fullmatch(r"[A-Za-z0-9]+", uli):
         return ["a ULI may contain only letters and numerals"]
     if not uli[-2:].isdigit():
         problems.append("the check digit is the last two characters and must be two numerals (1003.4(a)(1)(i)(C))")
-    elif not 23 <= len(uli) <= 45:
-        problems.append(f"a ULI is the 20-character LEI plus up to 23 characters plus a 2-digit check digit (23-45 characters); this one has {len(uli)}")
+    elif not low <= len(uli) <= high:
+        problems.append(f"a ULI is the 20-character LEI plus up to 23 characters plus a 2-digit check digit ({low}-{high} characters); this one has {len(uli)}")
     elif int("".join(str(int(c, 36)) if c.isalpha() else c for c in uli.upper())) % 97 != 1:
         problems.append("the check digit is wrong (Appendix C validation does not yield 1)")
     return problems
@@ -223,6 +233,7 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
     taken = case["action_taken"]
     purchased = taken == "purchased"
     meta = {m["number"]: m for m in items_meta["items"]}
+    limits = items_meta["limits"]
     results: list[Item] = []
 
     def put(number: int, status: str, message: str = "", missing: list[str] | None = None) -> None:
@@ -268,12 +279,12 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
     # 1 ULI (the identifier itself is optional data; a NULI may replace it when partially exempt)
     uli, nuli = lar.get("uli"), lar.get("nuli")
     if meta[1]["optional"] == "partial" and exempt and _absent(uli) and not _absent(nuli):
-        bad = [] if isinstance(nuli, str) and re.fullmatch(r"[A-Za-z0-9]{1,22}", nuli) else ["a NULI is up to 22 letters and numerals (1003.3(d)(5))"]
+        bad = [] if isinstance(nuli, str) and re.fullmatch(r"[A-Za-z0-9]{1,%d}" % limits["nuli_max_length"], nuli) else [f"a NULI is up to {limits['nuli_max_length']} letters and numerals (1003.3(d)(5))"]
         put(1, "not_satisfied" if bad else "satisfied", "; ".join(bad))
     elif meta[1]["optional"] == "partial" and not exempt and _absent(uli) and not _absent(nuli):
         put(1, "not_satisfied", "The record gives a NULI and no ULI, and no valid partial exemption applies (1003.4(a)(1)(i)).")
     else:
-        judge(1, True, uli, lambda v: valid_uli(v) if isinstance(v, str) else ["must be text"], field_name="uli")
+        judge(1, True, uli, lambda v: valid_uli(v, limits) if isinstance(v, str) else ["must be text"], field_name="uli")
     # 2-3
     judge(2, True, lar.get("loan_type_government_program"), enum({"not_insured_or_guaranteed", "fha", "va", "rhs_fsa"}), field_name="loan_type_government_program")
     judge(3, True, lar.get("loan_purpose"), lambda v: enum({"home_purchase", "home_improvement", "refinance", "cash_out_refinance", "other"})(v)
@@ -412,7 +423,7 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
                     invalid.append(f"{label} was reported not applicable, which is allowed only for a purchased loan or a person who is not a natural person (comment 4(a)(10)(ii)-4)")
         elif natural is False:
             invalid.append(f"{label} must be reported not applicable for a person who is not a natural person (comment 4(a)(10)(ii)-4)")
-        elif not (_int(age, 0) and age <= 150):
+        elif not (_int(age, 0) and age <= limits["max_age_years"]):
             invalid.append(f"{label} must be a whole number of years (1003.4(a)(10)(ii))")
     considered, income = ctx.get("income_considered"), lar.get("income")
     if considered is None and not purchased:
@@ -497,7 +508,7 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
     judge(19, in_19f, lar.get("discount_points"), number(0), field_name="discount_points")
     judge(20, in_19f, lar.get("lender_credits"), number(0), field_name="lender_credits")
     # 21-28
-    judge(21, taken in ACTIONS_PRICED, lar.get("interest_rate"), lambda v: [] if _num(v, 0, True) and v < 100 else ["must be a percentage greater than 0 and less than 100"], field_name="interest_rate")
+    judge(21, taken in ACTIONS_PRICED, lar.get("interest_rate"), lambda v: [] if _num(v, 0, True) and v < limits["percentage_upper_bound"] else [f"must be a percentage greater than 0 and less than {limits['percentage_upper_bound']}"], field_name="interest_rate")
     def na_report(fact: str, valid_when: bool) -> Callable[[Any], tuple[Callable[[], bool | None], Any] | None]:
         """A report of "not applicable" is valid when the context fact has the value `valid_when`."""
         def special(v: Any) -> tuple[Callable[[], bool | None], Any] | None:
@@ -542,7 +553,12 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
         return None if manufactured is None or multifamily is None else True
     judge(29, manufactured_home_only, lar.get("manufactured_home_secured_property_type"), enum({"manufactured_home_and_land", "manufactured_home_not_land"}), field_name="manufactured_home_secured_property_type")
     judge(30, manufactured_home_only, lar.get("manufactured_home_land_property_interest"), enum({"direct_ownership", "indirect_ownership", "paid_leasehold", "unpaid_leasehold"}), field_name="manufactured_home_land_property_interest")
-    judge(31, True, lar.get("total_units"), integer(1), field_name="total_units")
+    def total_units(v: Any) -> list[str]:
+        bad = integer(1)(v)
+        if not bad and v < limits["multifamily_minimum_units"] and ctx.get("is_multifamily") is True:
+            return [f"{v} total units are fewer than the {limits['multifamily_minimum_units']} units of a multifamily dwelling (1003.2(n))"]
+        return bad
+    judge(31, True, lar.get("total_units"), total_units, field_name="total_units")
 
     def affordable_units(v: Any) -> list[str]:
         total = lar.get("total_units")

@@ -190,6 +190,7 @@ Status: decided
 - Text: a multifamily dwelling "contains five or more individual dwelling units" (1003.2(n)).
 - Code: with `is_multifamily` true and a total of 1 unit, item 31 is `satisfied`.
 - Specification: when the case records a multifamily dwelling, a total below 5 is not valid (`not_satisfied`). Finding HMDA-F16. Step `e07-small-differences` builds it.
+- Code (evaluator 0.3.7): item 31 gives `not_satisfied` for a multifamily dwelling with fewer than 5 units. The numbers of `lar.py` (ULI length, NULI length, age, percentage bound, multifamily minimum) are now in `limits` of `pack/lar_items.yaml`. The manifest and pack files have the type `regulatory`.
 
 ## HMDA-PARTIAL-EXEMPTION CRA rating and credit unions
 

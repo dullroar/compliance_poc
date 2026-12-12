@@ -1,7 +1,7 @@
 authority_note: Regulatory values from 12 CFR 1003.3(c) and 1003.4(a). The volume and amount exclusions
   are as pinned in the eCFR snapshot issued 2026-10-07.
 citation: HMDA pack thresholds (12 CFR 1003.3(c), 1003.4(a))
-source_type: institution_policy
+source_type: regulatory
 minimum_amount: 500
 closed_end_minimum_originations: 25
 open_end_minimum_originations: 200
