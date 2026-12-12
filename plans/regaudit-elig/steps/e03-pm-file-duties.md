@@ -1,6 +1,6 @@
 ---
 id: e03-pm-file-duties
-status: pending
+status: done
 depends_on: [e02-pm-integration]
 touches:
   - compliance_mcp/elig/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:37:52Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The documentation rules apply to each legal entity and wait for the loan to be made
