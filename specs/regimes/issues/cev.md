@@ -285,3 +285,24 @@ Decision (question 7 of plan `regaudit-cev`, decided by the plan author for the 
 - Basis: (1) https://www.govinfo.gov/content/pkg/FR-1994-09-12/html/94-22220.htm - 59 FR 46725, preamble IV.B: the exemption is for businesses with operational risk. It "is not intended to ease credit requirements for real estate investors or passive landowners". (2) https://www.govinfo.gov/content/pkg/FR-2021-05-20/html/2021-10200.htm - 86 FR 27308, proposed rule, on rural home loans: "a loan made to finance one of these homes would not be a business loan or a commercial transaction". (3) https://www.govinfo.gov/content/pkg/FR-2006-11-08/html/E6-18841.htm - 71 FR 65383, preamble: 614.4260(b)(1) requires "appraisals by a state-certified or licensed appraiser for non-business loan transactions over $250,000". (4) https://www.fca.gov/template-fca/download/BusinessLoanAppraisalExemption.pdf - FCA attachment 2 to the questions on collateral evaluations: a loan qualifies because "a bona fide farming enterprise subject to operational risk will be conducted on the property". Source (1) is pinned in the pack. Sources (2), (3) and (4) are not pinned.
 - Confidence: medium.
 - Note: counsel confirms that the purpose of the credit decides, and not only the kind of borrower. The words of 614.4240(e) name only the borrower.
+
+## Qualification of an evaluator and 12 CFR 614.4267
+
+Kind: gap
+Status: open
+
+- Question: what does 12 CFR 614.4267 add to the rules for one loan file? (CEV-F04, CEV-F07 item 6)
+- Text: 614.4267(b) says that an evaluator "may not be considered competent solely by virtue of being certified, licensed, or accredited". The decision on competency rests on "experience and educational background as they relate to the particular evaluation assignment". 614.4267(a) says that a State certified or State licensed appraiser may not be excluded from an assignment solely because of membership or lack of membership in an appraisal organization.
+- Code: CEV-EVALUATOR-QUALIFIED reads the case fact `qualified_for_property_type` and does not take a credential as qualification. The schema description, the catalog cite and the prompt follow in a later step.
+- Specification: revision 4 lists 614.4267 as a pinned source. CEV-EVALUATOR-QUALIFIED cites 614.4260(a) first and quotes 614.4267(b). It states that a State license or certificate alone is not qualification. No requirement cites 614.4245(a)(3) first, because that paragraph is a duty of the board to adopt policies. 614.4267(a), the selection of appraisers, is under "Out of scope", because one loan file cannot show it.
+- Status stays `open` until the schema, the catalog and the prompt follow.
+
+## Evaluation kind not identified
+
+Kind: gap
+Status: open
+
+- Question: what does CEV-APPRAISER-LICENSED give when the kind of an evaluation is `not_identified`, and how many evaluations does the case hold? (CEV-F14 items 1 and 6)
+- Code: `evaluation.kind: "not_identified"` gives CEV-APPRAISER-LICENSED `not_satisfied`. The schema holds one evaluation for each collateral item.
+- Specification: revision 4 adds the case `not_identified` to `not_satisfied` of CEV-APPRAISER-LICENSED. "Terms and order of the rules" states that the case holds one evaluation for each collateral item. The code already agrees, so no code change is needed.
+- Status stays `open` until a later step checks the catalog text.
