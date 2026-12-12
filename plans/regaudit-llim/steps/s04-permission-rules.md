@@ -1,6 +1,6 @@
 ---
 id: s04-permission-rules
-status: pending
+status: done
 depends_on: [s03-coverage-and-plan]
 touches:
   - specs/regimes/llim.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:56:49Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A failed permission is not a violation by itself, and the merger and abundance of caution permissions have their full conditions
