@@ -326,6 +326,11 @@ Basis:
 
 Confidence: medium. No agency text decides this case. Counsel must confirm that the retained copy in the loan file meets 614.4955(a) and (d) for the servicer.
 
+The specification states this as a reading of this specification, not as text of the regulation. It adds two authority quotes to FZD-NOTICE: the definition of Servicer in 614.4925 (to the end of item (1)), and the last sentence of 614.4955(c) ("Notice to the servicer may be made electronically or may take the form of a copy of the notice to the borrower."). The outcomes are:
+
+- `notice.institution_is_servicer` true: `notice.servicer_date` is not necessary. `notice.servicer_receipt_retained` stays necessary. False gives `not_satisfied`. Not recorded gives `unable_to_determine`.
+- `notice.institution_is_servicer` false or not recorded, and `notice.servicer_date` absent: `unable_to_determine`. The missing facts name both facts. An absent fact never gives `satisfied`.
+
 ## FZD-NOTICE use of the sample form of appendix A
 
 Kind: gap
@@ -387,3 +392,9 @@ Decided on 2026-12-12 (audit finding FZD-F06 and FZD-F19). Decided by the plan a
 Decision: when the institution services the loan itself and an NFIP policy is in force, the purchase of the policy is the notice to FEMA, and the outcome is `satisfied`. For a private policy, the institution gives notice to the flood insurance provider.
 
 Basis: https://www.govinfo.gov/content/pkg/FR-2022-05-31/html/2022-10414.htm (2022-05-31, guidance), Servicing 2: the purchase of an NFIP policy "will constitute notice to the Administrator of FEMA when the lender is servicing that loan". For a private policy "the lender should provide notice to the flood insurance provider". The questions and answers of 2022 (87 FR 32826) are guidance. Confidence: high. Counsel must confirm the reading for a loan that the institution services.
+
+The specification states this as a reading of 614.4960(a) from guidance (Servicing 2). The guidance is not pinned, so the requirement keeps the basis `regulatory` and the mark V, and quotes only the pinned paragraph. The outcomes are:
+
+- `notice.institution_is_servicer` true and an NFIP policy in force: `satisfied`, with no `fema_servicer_notice.given` necessary.
+- Each other case: the fact `fema_servicer_notice.given` is necessary. Given gives `satisfied`, not given gives `not_satisfied`, not recorded gives `unable_to_determine`.
+- A private policy in force does not make the notice. The institution gives notice to the provider, and the case must record `fema_servicer_notice.given`.

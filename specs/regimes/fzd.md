@@ -141,6 +141,8 @@ outcomes: [satisfied, does_not_apply, not_satisfied, unable_to_determine]
 
 When a building or mobile home in an SFHA secures the loan, the institution must give a written notice to the borrower and to the servicer, whether or not insurance is available. The notice has six elements. The borrower must get it within a reasonable time before the completion of the transaction. The servicer must get it as soon as practicable after the borrower, and no later than the other similar notices. The institution must keep a record of the receipt by the borrower and by the servicer. Two facts hold them: `notice.borrower_receipt_retained` and `notice.servicer_receipt_retained`. Instead of its own notice to the borrower, the institution can get and keep a written assurance from the seller or lessor that the seller or lessor gave the notice in a reasonable time before the sale or lease. With a retained assurance and no notice of the institution, only the servicer record and the assurance are necessary. A record of receipt by the borrower is not necessary.
 
+When the institution services the loan itself, the fact `notice.institution_is_servicer` is true. Then `notice.servicer_date` is not necessary, because the institution holds the notice that it gives. This is a reading of this specification: the text has no words for this case, and the issue file records it. `notice.servicer_receipt_retained` stays necessary. It then means that the loan file holds the copy of the notice, or the assurance. False gives `not_satisfied`. Not recorded gives `unable_to_determine`. When `notice.institution_is_servicer` is false or not recorded, an absent `notice.servicer_date` gives `unable_to_determine`, and the missing facts name both facts. An absent fact never gives `satisfied`.
+
 Element (b)(3) is necessary only when `sfha.flood_insurance_available` is true, because the text asks for it "where applicable". When that fact is not recorded, the element is necessary and the outcome is `unable_to_determine`. The other five elements are necessary in each notice. Element (b)(5) has two statements: the comparison of policies, and the direction of inquiries to an insurance agent.
 
 "A reasonable time" is a number of days: the pack value of calendar days (mark P, default 10, from interagency guidance that is not pinned; the issue file records it). The text gives no number.
@@ -178,6 +180,12 @@ authority:
   - source: ecfr-12-cfr-614-4955-2026-10-07
     cite: "12 CFR 614.4955(d)"
     quote: "The System institution shall retain a record of the receipt of the notices by the borrower and the servicer for the period of time it owns the loan."
+  - source: ecfr-12-cfr-614-4925-2026-10-07
+    cite: "12 CFR 614.4925"
+    quote: "Servicer means the person responsible for: (1) Receiving any scheduled, periodic payments from a borrower under the terms of a loan, including amounts for taxes, insurance premiums, and other charges with respect to the property securing the loan; and"
+  - source: ecfr-12-cfr-614-4955-2026-10-07
+    cite: "12 CFR 614.4955(c)"
+    quote: "Notice to the servicer may be made electronically or may take the form of a copy of the notice to the borrower."
   - source: ecfr-12-cfr-614-4955-2026-10-07
     cite: "12 CFR 614.4955(e)"
     quote: "a System institution may obtain satisfactory written assurance from a seller or lessor that, within a reasonable time before the completion of the sale or lease transaction, the seller or lessor has provided such notice to the purchaser or lessee. The System institution shall retain a record of the written assurance from the seller or lessor for the period of time it owns the loan."
@@ -262,7 +270,7 @@ outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
 
 ### FZD-SERVICER-IDENTITY
 
-When the institution makes, increases, extends or renews a loan that a building or mobile home in an SFHA secures, it must notify the Administrator of FEMA, or the designee, in writing of the identity of the servicer. The designee is the insurance provider. The rule is due when `sfha.in_sfha` is true, whether or not insurance is available. When the institution services the loan itself and an NFIP policy is in force, the purchase of the policy is the notice, and the outcome is `satisfied` (the issue file records this reading). A change of servicer (614.4960(b)) is out of scope.
+When the institution makes, increases, extends or renews a loan that a building or mobile home in an SFHA secures, it must notify the Administrator of FEMA, or the designee, in writing of the identity of the servicer. The designee is the insurance provider. The rule is due when `sfha.in_sfha` is true, whether or not insurance is available. When `notice.institution_is_servicer` is true and an NFIP policy is in force, the purchase of the policy is the notice, and the outcome is `satisfied` with no `fema_servicer_notice.given` necessary. This is a reading of 614.4960(a) from guidance (question and answer Servicing 2, not pinned), and the issue file records it. Each other case needs the fact `fema_servicer_notice.given`. A private policy in force is not the notice to FEMA. A change of servicer (614.4960(b)) is out of scope.
 
 `satisfied` means that the notice to FEMA or its designee is recorded as given. `not_satisfied` means that it is recorded as not given. `unable_to_determine` means that a necessary fact is not recorded.
 
