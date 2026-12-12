@@ -19,7 +19,7 @@ sources:
     local_path: "compliance_mcp/hpml/pack/sources/12-cfr-1026-35.xml"
     sha256: aff13c044dacce6294921ab4c80d1383a3a7471ebde23d55086ce7856e88b0f2
   - id: fhfa-2026-cll-release
-    type: reference_data
+    type: regulatory
     citation: "FHFA announces conforming loan limit values for 2026"
     url: "https://www.fhfa.gov/news/news-release/fhfa-announces-conforming-loan-limit-values-for-2026"
     retrieved_date: "2026-10-08"

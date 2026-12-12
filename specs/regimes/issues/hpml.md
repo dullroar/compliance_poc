@@ -71,6 +71,7 @@ Status: deferred
 - Code: the baseline values are reference data in `conforming_limits.yaml`. The statement that no limit is lower than the baseline is a note of the pack. The pack has no institution policy source for this method.
 - Specification: HPML-SPREAD uses the method. An error in it gives the lower threshold of 1.5, which is the more restrictive result. A reviewer must confirm the method and the values.
 - Audit answer (HPML-F audit, class 2): the pinned FHFA release holds the words "the 2026 CLL value for one-unit properties will be $832,750, an increase of $26,250 from 2025" and, for high-cost areas, "the applicable loan limit will be higher than the baseline loan limit". Add the release as a reference authority of HPML-SPREAD. The statement about multi-unit limits is not in the pinned text, so it stays a note of the pack.
+- Applied in the specification: HPML-SPREAD has two reference authorities from the pinned FHFA release, with the words above. The pack manifest gives the source `fhfa-2026-cll-release` the type `regulatory`, because the specification check accepts only a source of that type as the authority of a regulatory requirement. The release is an agency publication of the limit. It is not a rule text. Counsel confirms that this use is correct.
 - Counsel confirms: this answer is the reading of the plan author. Counsel must confirm it before the status changes.
 
 ## HPML-ESCROW commitment to a different acquirer
@@ -100,6 +101,7 @@ Status: deferred
 - Code: no rule and no fact.
 - Specification: the more restrictive reading. The evaluator does not accept this exemption.
 - Audit answer (class 2): paragraph (b)(2)(vi) applies only to "a creditor that is an insured depository institution or insured credit union". An agricultural credit association is neither (from knowledge, not from a pinned file). Move the entry to "Out of scope" with this reason. Keep (vi) in the description of the commitment fact, because (b)(2)(v) names it for the acquirer. A later step makes the change.
+- Applied in the specification: the "Out of scope" section states that paragraph (b)(2)(vi) applies only to an insured depository institution or an insured credit union. The status stays deferred until a later step makes the code and catalog change.
 - Counsel confirms: counsel must confirm that the creditors of this regime are not insured depository institutions or insured credit unions.
 
 ## HPML-ESCROW contents of the account
@@ -246,6 +248,7 @@ Status: applied
 - Specification: no change.
 - Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote.
 - Audit answer: this decision produced the parent authorities "12 CFR 1026.35(c)(4)", "(c)(5)" and "(c)(6)" (HPML-F06). Each quote is the text of sub-paragraph (i), which the requirement already cites. Class 3 answer 1: remove the three parent authorities. Class 3 answer 2: join the two (c)(5)(i) quotes into one authority and the two (c)(5)(ii) quotes into one authority. The next steps apply both answers, and make each rule message and missing-fact reason cite the sub-paragraph that it uses.
+- Applied in the specification (HPML-F06, HPML-F07, HPML-F08): the three parent authorities are removed. HPML-APPRAISAL-DISCLOSURE has one authority for (c)(5)(i) and one for (c)(5)(ii). The introduction of (c)(2) is an authority of HPML-APPRAISAL-SECOND, HPML-APPRAISAL-DISCLOSURE and HPML-APPRAISAL-COPY. Paragraph (c)(4)(iii) is an authority of HPML-APPRAISAL-SECOND. The quote of (c)(4)(iv) holds the three parts (A), (B) and (C) of the required analysis. The rule messages and the catalog `cite` lines follow in later steps.
 - Counsel confirms: counsel confirms that the sub-paragraph citations are the correct authorities.
 
 ## HPML-APPRAISAL-COPY date of a copy
@@ -315,5 +318,5 @@ Status: deferred
 
 - Text: 12 CFR 1026.35(b)(2)(i)(E) says "A PACE transaction, as defined in § 1026.43(b)(15)." The eCFR version of 2025-06-01 does not have this paragraph. The versions API lists changes on 2018-02-13, 2021-02-17, 2025-01-10 and 2026-03-01. (HPML-F05)
 - Code: the pack covers rate-set dates from 2014-01-10 and pins one text, issued 2026-10-07. The evaluator applies that text to each rate-set date. A PACE exemption on an earlier date gives `does_not_apply` and Compliant.
-- Specification: option a. The evaluator applies the text issued 2026-10-07 to each rate-set date. It does not hold earlier versions of the section. The window of HPML-RATE-WINDOW stays at 2014-01-10. A PACE exemption on a rate-set date before 2026-03-01 is a known limit. A later step adds the "Out of scope" line, the scope note and the prompt line.
+- Specification: option a. The evaluator applies the text issued 2026-10-07 to each rate-set date. It does not hold earlier versions of the section. The window of HPML-RATE-WINDOW stays at 2014-01-10. A PACE exemption on a rate-set date before 2026-03-01 is a known limit. The specification now has the "Out of scope" line. A later step adds the scope note and the prompt line.
 - Counsel confirms: counsel must confirm option a, and decide how a PACE exemption on a rate-set date before 2026-03-01 is to be treated.
