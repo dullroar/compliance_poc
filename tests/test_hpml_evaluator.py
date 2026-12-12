@@ -1,11 +1,13 @@
 import asyncio
 import hashlib
 import unittest
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 import yaml
 
 from compliance_common.mcp_client import call_tool
+from compliance_common.templates.catalog import resolve_field
 from compliance_common.pack import EvaluatorValidationError
 from compliance_mcp.hpml import evaluate_hpml, validate_hpml_decision_record, validate_hpml_rule_pack
 from compliance_mcp.hpml.server import server as hpml_server
@@ -257,6 +259,27 @@ class HPMLDisclosureTests(unittest.TestCase):
         self.assertEqual(self.disclosure(in_writing=False), "not_satisfied")
         self.assertEqual(self.disclosure(provided=False, date=None, business_days=None), "not_satisfied")
 
+    def test_probe_hpml_f01_statement_not_given_before_the_period_ends(self):
+        def outcome(**changes):
+            value = case(application_date="2026-06-29", appraisal_disclosure={"provided": False}, **changes)
+            del value["consummation_date"]
+            return evaluate_hpml(value)
+        probe = outcome(review_date="2026-06-30")
+        self.assertEqual(outcomes(probe)["HPML-APPRAISAL-DISCLOSURE"], "unable_to_determine")
+        self.assertNotIn("review_date", missing_fields(probe))
+        self.assertNotEqual(probe["compliance_result"], "Non-Compliant")
+        self.assertEqual(outcomes(outcome())["HPML-APPRAISAL-DISCLOSURE"], "unable_to_determine")
+        self.assertIn("review_date", missing_fields(outcome()))
+
+    def test_statement_not_given_after_the_period_ends(self):
+        def outcome(**changes):
+            value = case(application_date="2026-06-29", appraisal_disclosure={"provided": False}, **changes)
+            del value["consummation_date"]
+            return outcomes(evaluate_hpml(value))["HPML-APPRAISAL-DISCLOSURE"]
+        self.assertEqual(outcome(review_date="2026-07-02"), "unable_to_determine")  # 3 business days: still open
+        self.assertEqual(outcome(review_date="2026-07-03"), "not_satisfied")  # 4 business days
+        self.assertEqual(outcome(review_date="2026-07-03", creditor_open_days=None), "unable_to_determine")
+
     def test_period_starts_at_a_later_determination(self):
         late = dict(date="2026-06-04", higher_priced_determination_date="2026-06-01")
         self.assertEqual(self.disclosure(**late), "satisfied")
@@ -346,6 +369,20 @@ class HPMLCopyTests(unittest.TestCase):
             self.assertEqual(outcomes(evaluate_hpml(value))["HPML-APPRAISAL-COPY"], expected)
         del value["review_date"]
         self.assertEqual(outcomes(evaluate_hpml(value))["HPML-APPRAISAL-COPY"], "unable_to_determine")
+
+    def test_probe_p7_copy_not_yet_due_has_no_missing_fact(self):
+        value = case(review_date="2026-06-10")
+        del value["consummation_date"]
+        value["appraisal_copy"] = {"appraisal_performed": True, "not_consummated_determination_date": "2026-06-01",
+                                   "copies": [copy_record(provided=False, date=None)]}
+        result = evaluate_hpml(value)
+        self.assertEqual(outcomes(result)["HPML-APPRAISAL-COPY"], "unable_to_determine")
+        self.assertNotIn("review_date", missing_fields(result))
+
+    def test_probe_q3_second_appraisal_missing_date_has_a_catalog_route(self):
+        for field in ("consummation_date", "review_date"):
+            for rule_id in ("HPML-APPRAISAL-SECOND", "HPML-APPRAISAL-COPY", "HPML-APPRAISAL-DISCLOSURE"):
+                self.assertTrue(fnmatchcase(rule_id, resolve_field("hpml", field).rule), (field, rule_id))
 
     def test_unrecorded_or_impossible_facts(self):
         for key in ("date", "consumer_charged"):

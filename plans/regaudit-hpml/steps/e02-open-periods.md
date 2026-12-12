@@ -60,6 +60,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hpml --current && PYTHONPATH=tests python3 -m unittest tests.test_hpml_evaluator`. Result: both pass (53 tests OK). Date: 2026-12-12.
+Changes: `_disclosure` gives `unable_to_determine` until the period has ended; `_copy` gives `unable_to_determine` with no missing fact inside the 30 days; the catalog entries of `consummation_date` and `review_date` use `HPML-APPRAISAL-*`. `EVALUATOR_VERSION` and the pack version are 0.3.1.
+
 ## Resume notes
 
 (none)
