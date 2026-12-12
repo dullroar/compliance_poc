@@ -3,7 +3,7 @@ gist: "Read me when: you change the LLIM evaluator, its tests, its response temp
 regime: llim
 prefix: LLIM
 title: Lending and leasing limit of a direct lender association
-revision: 2
+revision: 3
 ---
 
 # Lending and leasing limit of a direct lender association - regime specification
@@ -32,6 +32,10 @@ Terms and order of the rules:
 - No loan is excepted as grandfathered, because 12 CFR 614.4361 is not pinned. An advance on an earlier commitment that takes the total over the limit is `not_satisfied`.
 - When a portion of a loan is excluded and the loan is also attributed to the borrower, the attributed amount is the smaller of the liability and the loan amount minus the excluded portion.
 - The total is the sum of the new amount and each other amount of LLIM-TOTAL-INCLUSIONS, LLIM-PURCHASED-INTERESTS and the attribution rules, minus each amount that an exclusion rule permits. One amount is counted one time.
+- Method of the total. Each recorded amount has the fact `in_total`: whether the total in the file holds it. The gross recorded total is the sum of the recorded amounts before exclusions. The lower recorded total subtracts each exclusion that is `satisfied`. The upper recorded total subtracts each exclusion that is `satisfied` or `unable_to_determine`. A rule of inclusion compares the total in the file with the sum of the amounts up to that rule: own loans and the new amount, then purchased interests, then attributed loans.
+- A total in the file that is more than the gross recorded total is a conflict. The lists of the case do not hold each amount, or the total in the file is wrong. The evaluator does not use it as compliance. LLIM-LIMIT is `unable_to_determine` and names `total_in_file`, unless the recorded amounts alone are over the limit.
+- A shortfall of the total in the file that holds against the lower recorded total and does not hold against the upper recorded total depends on an exclusion that is `unable_to_determine`. Its outcome is `unable_to_determine`, not `not_satisfied`.
+- For a transaction of the kind `purchase`, the new amount holds the purchased amount. It is not counted a second time as a purchased interest.
 - When LLIM-COVERAGE is `does_not_apply`, the evaluator gives no other rule. When it is `unable_to_determine`, the evaluator gives all other rules that the facts reach.
 - The evaluator gives each rule one time for a case. With more than one related borrower, loan or claimed amount, an attribution rule is `applies` when one applies. If none applies, it is `unable_to_determine` when one is not known. A duty rule or an exclusion rule is `not_satisfied` when one fails. If none fails, it is `unable_to_determine` when one is not known.
 - The three attribution rules are `does_not_apply` when the case records that there is no related borrower. They are `unable_to_determine` when the case does not record if there is one.
@@ -94,11 +98,11 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### LLIM-TOTAL-INCLUSIONS
 
-Does the total in the file hold all principal, balances and undisbursed commitments of the borrower? The rule reads the list of the loans and leases of the borrower and the total in the file. A loan that was charged off and not collected stays in the total, unless it is not legally collectible.
+Does the total in the file hold all principal, balances and undisbursed commitments of the borrower? The rule reads the list of the loans and leases of the borrower and the total in the file. A loan that was charged off and not collected stays in the total, unless it is not legally collectible. With no recorded uncollectible amount, the full charged-off amount stays in the total.
 
 - `satisfied`: the total in the file holds each recorded unpaid principal, lease balance, undisbursed commitment and collectible charged-off amount of the borrower, and the new amount.
-- `not_satisfied`: one of these amounts is not in the total, and no exclusion rule permits that.
-- `unable_to_determine`: the list of loans, one of its amounts or the total in the file is not recorded.
+- `not_satisfied`: one of these amounts is not in the total, and no exclusion rule permits that. The shortfall must hold after the subtraction of each exclusion that is `satisfied` or `unable_to_determine`.
+- `unable_to_determine`: the list of loans, one of its amounts or the total in the file is not recorded. Also when the shortfall depends on an exclusion that is `unable_to_determine`, or when the total in the file is more than the gross recorded total (it holds an amount that the lists do not hold).
 
 ```yaml
 basis: regulatory
@@ -114,9 +118,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Does the total hold each purchased interest in a loan to the borrower? The rule reads the purchased interests, with their amounts and undisbursed commitments.
 
-- `does_not_apply`: the case records that the institution holds and buys no purchased interest in a loan to the borrower.
+- `does_not_apply`: the case records that the institution holds and buys no purchased interest in a loan to the borrower. Also when the transaction is of the kind `purchase` and the recorded list of purchased interests is empty, because the new amount holds the purchased amount.
 - `satisfied`: the total holds each purchased amount and its undisbursed commitment.
-- `not_satisfied`: one of these amounts is not in the total, and no exclusion rule permits that.
+- `not_satisfied`: one of these amounts is not in the total, and no exclusion rule permits that. The shortfall must hold after the subtraction of each exclusion that is `satisfied` or `unable_to_determine`; if it depends on an exclusion that is `unable_to_determine`, the outcome is `unable_to_determine`.
 - `unable_to_determine`: the case does not record if there are purchased interests, or an amount of one is not recorded.
 
 ```yaml
@@ -227,8 +231,8 @@ Are the attributed loans designated and combined with the loans of the borrower?
 
 - `does_not_apply`: the three attribution rules are `does_not_apply`.
 - `satisfied`: each attributed loan is designated as a loan of a related borrower, and its attributed amount is in the total.
-- `not_satisfied`: one attribution rule is `applies`, and an attributed loan is not designated or is not in the total.
-- `unable_to_determine`: no failure is recorded, and an attribution rule is `unable_to_determine`, or the designation or the attributed amount is not recorded.
+- `not_satisfied`: one attribution rule is `applies`, and an attributed loan is not designated or is not in the total. A shortfall of the total must hold after the subtraction of each exclusion that is `satisfied` or `unable_to_determine`.
+- `unable_to_determine`: no failure is recorded, and an attribution rule is `unable_to_determine`, or the designation or the attributed amount is not recorded. Also when the shortfall depends on an exclusion that is `unable_to_determine`.
 
 ```yaml
 basis: regulatory
@@ -384,12 +388,12 @@ outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
 
 Is the total of the borrower within the limit on the date of the loan? The rule reads the total of this specification, the base and the results of the other rules. A total equal to the limit is within it.
 
-The evaluator computes the total from the recorded amounts. It does not use the total in the file.
+The evaluator computes the total from the recorded amounts. It compares the total in the file with the gross recorded total only to find a conflict: a total in the file that is more than the gross recorded total gives `unable_to_determine` that names `total_in_file`, unless the recorded amounts alone are over the limit.
 
-- `satisfied`: LLIM-LIMIT-BASE is `satisfied`, all facts that can raise the total are recorded, and the total is not more than 15 percent of the base.
+- `satisfied`: LLIM-LIMIT-BASE is `satisfied`, all facts that can raise the total are recorded, the total in the file is not more than the gross recorded total, and the total is not more than 15 percent of the base.
 - `not_satisfied`: LLIM-LIMIT-BASE is `satisfied`, and the recorded amounts alone, minus each exclusion that is `satisfied` or `unable_to_determine`, are more than 15 percent of the base. LLIM-MERGER-ADVANCE is not `satisfied`.
 - `review_required`: the total is more than the limit, and LLIM-MERGER-ADVANCE is `satisfied`.
-- `unable_to_determine`: LLIM-LIMIT-BASE is not `satisfied`, or a fact that is not recorded can change the result.
+- `unable_to_determine`: LLIM-LIMIT-BASE is not `satisfied`, or a fact that is not recorded can change the result. Also when the total in the file is more than the gross recorded total and the recorded amounts alone are not over the limit. The record names `total_in_file`.
 
 ```yaml
 basis: regulatory
