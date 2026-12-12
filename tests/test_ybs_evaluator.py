@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 
 from compliance_common.mcp_client import call_tool, list_tool_specs, stdio_target
+from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_common.tools import (native_definition, run_anthropic_tool_loop, run_ollama_tool_loop,
                                      run_openai_tool_loop, seed_anthropic, seed_ollama, seed_openai)
 from compliance_mcp.ybs import (
@@ -608,6 +609,34 @@ class YBSSpecificationTests(unittest.TestCase):
         full = evaluate_ybs(case([person()]))
         self.assertEqual({r["rule_id"] for r in full["rule_results"]},
                          {"YBS-PERSON-YOUNG-AGE", "YBS-PERSON-BEGINNING-EXPERIENCE", "YBS-PERSON-SMALL-INCOME"} | family("CASE", "OBLIGORS"))
+
+
+class YBSCatalogTests(unittest.TestCase):
+    def test_each_rule_and_each_missing_fact_has_its_own_words(self):
+        rule_ids = [f"YBS-PERSON-{n}-PRODUCER" for n in ("YOUNG", "BEGINNING", "SMALL")]
+        rule_ids += ["YBS-PERSON-YOUNG-DOB", "YBS-PERSON-YOUNG-AGE", "YBS-PERSON-BEGINNING-EXPERIENCE", "YBS-PERSON-SMALL-INCOME"]
+        for kind in ("CLOSELY-HELD", "CONFLICT", "TRUST", "SUCCESSION", "ATTRIBUTION"):
+            rule_ids.append(f"YBS-ENTITY-YOUNG-{kind}")
+        rule_ids += [f"YBS-CASE-{n}-OBLIGORS" for n in ("YOUNG", "BEGINNING", "SMALL")]
+        self.assertEqual([r for r in rule_ids if resolve_rule(r).generic], [])
+        fields = ["primary_obligor_ids", "is_agricultural_producer", "date_of_birth", "years_farming",
+                  "annual_gross_cash_farm_income", "loan_origination_date", "attribution", "closely_held",
+                  "entity_kind", "material_ownership_interest", "attribution.subject_id"]
+        self.assertEqual([f for f in fields if resolve_field("ybs", f).generic], [])
+
+    def test_the_producer_entry_names_each_group_and_has_no_only(self):
+        rule = resolve_rule("YBS-PERSON-YOUNG-PRODUCER")
+        self.assertEqual(rule.requirement, "The YBS program is for farmers, ranchers, and producers or harvesters of aquatic products.")
+        why = resolve_field("ybs", "is_agricultural_producer").why
+        for group in ("farmers", "ranchers", "owners of agricultural land", "aquatic producers or harvesters"):
+            self.assertIn(group, why)
+
+    def test_the_regime_meets_the_second_narrative_contract(self):
+        regime = yaml.safe_load((Path(__file__).resolve().parents[1] / "compliance_mcp" / "ybs" / "regime.yaml").read_text(encoding="utf-8"))
+        self.assertEqual(regime["narrative_contract"], 2)
+        self.assertLessEqual(regime["examiner_limit"], 60)
+        self.assertIn("BL-040", regime["scope_note"])
+        self.assertIn("territory", regime["scope_note"])
 
 
 class ToolEnforcementFormatTests(unittest.TestCase):
