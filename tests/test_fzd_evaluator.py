@@ -50,11 +50,33 @@ class FZDApplicabilityTests(unittest.TestCase):
         self.assertEqual(evaluate_fzd(case(collateral={}))["final_classification"], "Unable To Determine")
 
     def test_deficient_determination_makes_the_sfha_status_unreliable(self):
-        for change in ({"standard_form_used": False}, {"retained": False}, {"completed": False}, {"date": "2024-05-02"}):
+        for change in ({"standard_form_used": False}, {"completed": False}):
             with self.subTest(change=change):
                 r = evaluate_fzd(case(determination={"completed": True, "standard_form_used": True, "retained": True, "date": "2024-03-20", **change}))
                 self.assertEqual((r["final_classification"], outcomes(r)["FZD-DETERMINATION"], r["compliance_result"]), ("Potential Flood Compliance Issue", "not_satisfied", "Non-Compliant"))
         self.assertEqual(evaluate_fzd(case(determination={}))["final_classification"], "Unable To Determine")
+
+    def test_form_retention_gap_does_not_hide_missing_insurance(self):
+        form = {"completed": True, "standard_form_used": True, "retained": True, "date": "2024-03-20"}
+        probes = {
+            "P2a": {**form, "retained": False},
+            "P2b": {k: v for k, v in form.items() if k != "retained"},
+            "P2c": {k: v for k, v in form.items() if k != "date"},
+            "late": {**form, "date": "2024-05-02"},
+        }
+        for name, det in probes.items():
+            with self.subTest(probe=name):
+                r = evaluate_fzd(case(determination=det, insurance={"type": "none"}, escrow={"escrowed": False}))
+                self.assertEqual(outcomes(r)["FZD-INSURANCE"], "not_satisfied")
+                self.assertNotEqual(outcomes(r)["FZD-DETERMINATION"], "satisfied")
+                self.assertEqual((r["final_classification"], r["compliance_result"]), ("Flood Insurance Required", "Non-Compliant"))
+        # A form that is not retained fails only FZD-DETERMINATION when the insurance is in order.
+        ok = evaluate_fzd(case(determination={**form, "retained": False}))
+        self.assertEqual((outcomes(ok)["FZD-DETERMINATION"], outcomes(ok)["FZD-INSURANCE"], ok["compliance_result"]), ("not_satisfied", "satisfied", "Non-Compliant"))
+
+    def test_form_dated_on_the_transaction_date_is_satisfied(self):
+        r = evaluate_fzd(case(determination={"completed": True, "standard_form_used": True, "retained": True, "date": "2024-05-01"}))
+        self.assertEqual((outcomes(r)["FZD-DETERMINATION"], r["compliance_result"]), ("satisfied", "Compliant"))
 
 
 class FZDInsuranceTests(unittest.TestCase):

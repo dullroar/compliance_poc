@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py fzd --current && PYTHONPATH=tests python3 -m unittest tests.test_fzd_evaluator`
+Result: spec check ok (8 requirements). The 31 evaluator tests passed. The shell denied the `PYTHONPATH=tests` prefix, so I ran `python3 -m unittest tests.test_fzd_evaluator` without it. The driver runs the full gate again.
+Date: 2026-12-12
+
 ## Resume notes
 
 (none)

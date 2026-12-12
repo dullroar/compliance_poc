@@ -26,7 +26,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.3.0"
+EVALUATOR_VERSION = "0.4.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 NOTICE_ITEMS = {
     "warning": "the FEMA-approved warning (614.4955(b)(1))",
@@ -57,8 +57,12 @@ def _need(missing: list, field: str, reason: str) -> None:
         missing.append({"field": field, "reason": reason})
 
 
-def _determination(case: dict[str, Any], transaction, rules: list, missing: list) -> str:
-    """Return 'ok', 'defective' or 'unknown'."""
+def _determination(case: dict[str, Any], transaction, rules: list, missing: list) -> tuple[str, bool]:
+    """Return the verdict ('ok', 'defective' or 'unknown') and whether the SFHA status is usable.
+
+    The SFHA status is usable when `completed` and `standard_form_used` are both true. A form that is not
+    retained, or has a late or absent date, fails FZD-DETERMINATION only.
+    """
     det = case.get("determination") or {}
     keys = ("completed", "standard_form_used", "retained")
     unknown = [k for k in keys if det.get(k) is None] + ([] if det.get("date") else ["date"])
@@ -68,15 +72,16 @@ def _determination(case: dict[str, Any], transaction, rules: list, missing: list
     when = as_date(det["date"], "determination.date") if det.get("date") else None
     if when and when > transaction:
         problems.append("dated after the transaction")
+    usable = det.get("completed") is True and det.get("standard_form_used") is True
     if problems:
         rules.append(rule("FZD-DETERMINATION", "not_satisfied", "regulatory",
                           "The standard flood hazard determination is deficient (" + ", ".join(p.replace("_", " ") for p in problems) + ") (614.4940)."))
-        return "defective"
+        return "defective", usable
     if unknown:
         rules.append(rule("FZD-DETERMINATION", "unable_to_determine", "regulatory", "Determination facts are missing; see missing_facts."))
-        return "unknown"
+        return "unknown", usable
     rules.append(rule("FZD-DETERMINATION", "satisfied", "regulatory", "A completed standard FEMA flood hazard determination was obtained before the transaction and is retained (614.4940)."))
-    return "ok"
+    return "ok", usable
 
 
 def _private_and_mutual_aid(ins: dict[str, Any], problems: list, unknown: list) -> None:
@@ -352,7 +357,7 @@ def evaluate_fzd(case: dict[str, Any]) -> dict[str, Any]:
         rules.append(rule("FZD-APPLICABILITY", "does_not_apply", "regulatory", "No building or mobile home secures the loan, so it is not a designated loan (614.4925)."))
         return done("Flood Insurance Not Required", "Determined", "Not Applicable")
 
-    verdict = _determination(case, transaction, rules, missing)
+    verdict, usable = _determination(case, transaction, rules, missing)
     sfha = case.get("sfha") or {}
     in_sfha, available = sfha.get("in_sfha"), sfha.get("flood_insurance_available")
 
@@ -361,11 +366,12 @@ def evaluate_fzd(case: dict[str, Any]) -> dict[str, Any]:
         if in_sfha:
             _notice(case, transaction, rules, missing)
 
-    if verdict == "defective":
+    form = case.get("determination") or {}
+    if not usable and (form.get("completed") is False or form.get("standard_form_used") is False):
         rules.append(rule("FZD-APPLICABILITY", "review_required", "regulatory", "SFHA status cannot be relied on because the determination is deficient."))
         notice_if_due()
         return done("Potential Flood Compliance Issue", "Review Required", "Non-Compliant")
-    if verdict == "unknown" or in_sfha is None:
+    if not usable or in_sfha is None:
         if in_sfha is None:
             _need(missing, "sfha.in_sfha", "SFHA status from the standard determination form is required")
         rules.append(rule("FZD-APPLICABILITY", "unable_to_determine", "regulatory", "The determination or SFHA status is not available, so flood requirements cannot be decided."))
