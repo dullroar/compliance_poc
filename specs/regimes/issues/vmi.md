@@ -38,6 +38,19 @@ Status: open
 - Code: when the case is silent on the fact, the evaluator gives `not_satisfied` and "Non-Compliant", with no missing fact. The message states "outside a community property context", which the record does not show.
 - Answer of the audit: `not_satisfied` only when the case records `community_property` as false. `unable_to_determine`, with the missing fact `community_property`, when it is not recorded. The owner accepted this default on 2026-12-11. The more restrictive reading is the present outcome. If counsel chooses it, only the message changes.
 - Open for counsel: whether `specs/regimes/ecoa.md` follows. It has the same convention.
+- Specification (revision 5): VMI-PROHIBITED states the outcome for `community_property` false, true and not recorded (probes P1, P1b and P1c). The evaluator follows in step e01 of plan `regaudit-vmi`.
+
+## VMI result when a permitted collection has no other duty
+
+Kind: error
+Status: open
+
+- Finding: VMI-F15.
+- Question: what is the compliance result of a permitted collection with no other tested duty?
+- Text: 12 CFR 1002.5(a)(2) permits the collection. It gives no duty that the evaluator tests.
+- Code: the result is "Compliant" although no duty was tested.
+- Decision: the result is "Not Applicable". Absence of a tested duty is not compliance. Revision 5 of the specification states this in the section "Scope". The evaluator follows in step e06 of plan `regaudit-vmi`.
+- Decided by the plan author for the owner on 2026-12-12; counsel must confirm.
 
 ## VMI exceptions of Supplement I to the duty to request
 
@@ -84,6 +97,7 @@ Status: open
 - Decision: "Potential Issue" for a failed mark S rule alone, by suite convention S-3. A failed VMI-PROHIBITED, VMI-INQUIRY-LIMIT or VMI-SELF-TEST-DISCLOSURE gives "Prohibited Information Request". Another failed regulatory rule keeps "VMI Collection Deficiency". A record where only VMI-USE or VMI-FIREWALL fails gives "Policy Exception".
 - Basis: https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=1002&section=1002.5 (1002.5(b) limits the asking and holds no firewall duty). Confidence: high.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+- Specification (revision 5): the section "Scope" names the three classifications. When VMI-COVERAGE is `unable_to_determine`, the classification and the status of suite convention S-1 have priority. VMI-SELF-TEST-DISCLOSURE does not exist yet. Step s06 adds it and its classification.
 - Open for counsel: whether "Potential Issue" is enough when the case records a use in underwriting, because 12 CFR 1002.6(b)(9) forbids the use of race, color, religion, national origin and sex.
 
 ## VMI-INQUIRY-LIMIT self-test disclosure

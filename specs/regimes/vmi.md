@@ -3,7 +3,7 @@ gist: "Read me when: you change the VMI evaluator, its tests, its response templ
 regime: vmi
 prefix: VMI
 title: Voluntary monitoring information (Regulation B)
-revision: 4
+revision: 5
 ---
 
 # Voluntary monitoring information (Regulation B) - regime specification
@@ -25,10 +25,14 @@ The facts come from the case. The evaluator does not read documents. A fact that
 
 Results of one record:
 
-- One `not_satisfied` rule makes the record a collection deficiency.
+- A failed VMI-PROHIBITED or VMI-INQUIRY-LIMIT gives the classification "Prohibited Information Request". The creditor collected what it must not collect. The result is Non-Compliant, except where suite convention S-1 applies.
+- Another failed regulatory rule gives the classification "VMI Collection Deficiency". The result is Non-Compliant, except where suite convention S-1 applies.
+- A record where only VMI-USE or VMI-FIREWALL fails gives the classification "Policy Exception", the status Determined and the result Potential Issue (suite convention S-3). These two rules are institution policy (mark S). A failed regulatory rule in the same record has priority.
+- When VMI-COVERAGE is `unable_to_determine` and a rule is `not_satisfied`, the classification and the status of suite convention S-1 have priority: the result is Potential Issue and the status is Unable To Determine.
 - Without a `not_satisfied` rule, one `unable_to_determine` or `review_required` rule makes the record a potential issue.
-- These two rules also apply when collection is not required.
+- These rules also apply when collection is not required.
 - A claimed substitute program gives the determination status "Review Required" when no rule is `not_satisfied`.
+- A permitted collection with no other tested duty gives the result "Not Applicable", not "Compliant". No duty was tested, so the record does not show compliance (VMI-F15).
 
 The pinned sources are 12 CFR 1002.13 and 12 CFR 1002.5 in `compliance_mcp/vmi/pack/sources/`.
 
@@ -211,8 +215,15 @@ outcomes: [applies]
 
 Did the creditor request marital status where it must not? This rule applies when collection is not required, the case records that marital status was requested, and the application is individual unsecured credit or the case does not record whether it is. A dwelling that secures the credit shows that the credit is not unsecured. When the case also records that the application is for individual unsecured credit, the two facts contradict each other, and the recorded fact `individual_unsecured` has priority. This is the more restrictive reading. The dwelling answers the question only when that fact is not recorded. The contradiction does not send the case to a reviewer.
 
-- `not_satisfied`: the application is individual unsecured credit, and the case does not record that the applicant resides in a community property state or relies on property in such a state.
-- `unable_to_determine`: the case does not record whether the application is individual unsecured credit.
+- `not_satisfied`: the application is individual unsecured credit, and the case records `community_property` as false.
+- `unable_to_determine`: the case does not record whether the application is individual unsecured credit. Or the application is individual unsecured credit and the case does not record `community_property`. The missing fact is `community_property`. An unrecorded fact is not a violation, because the exception is part of the rule.
+- No outcome: the application is individual unsecured credit and the case records `community_property` as true. The creditor may ask, and VMI-MARITAL-TERMS tests the terms.
+
+Probe P1: individual unsecured credit, marital status requested, `community_property` false. VMI-PROHIBITED is `not_satisfied`.
+
+Probe P1b: the same case with `community_property` true. VMI-PROHIBITED gives no outcome.
+
+Probe P1c: the same case with `community_property` not recorded. VMI-PROHIBITED is `unable_to_determine` and the missing fact is `community_property`.
 
 ```yaml
 basis: regulatory
