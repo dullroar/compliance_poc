@@ -26,10 +26,10 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 | `hpml` | the open days of the creditor |
 | `hvcre` | Decided (plan author, 2026-12-11): no third loan file. The sample loan (closed 2024-05-01) gets `material_change_after_closing: false` and the three agricultural facts, and shows the date rules (expected: Non-HVCRE, Not Applicable). The loan in which each regime fails moves its `hvcre_case` closing date from 2025-06-01 to 2026-01-01 or later, so that it reaches the definition and still fails |
 | `mla` | the facts of the covered borrower check. In the loan in which each regime fails (near line 812), `account_access.type: check_or_other` becomes `remotely_created_check_or_payment_order` |
-| `respa` | the amounts of the case; the list of the documents for section 8 |
+| `respa` | the amounts of the case; the list of the documents for section 8; `affiliated_business.loan_estimate_date` or the date of the good faith estimate; the telephone referral facts; `affiliated_business.payments` (the things of value, each with its kind); the three facts of a change that is not a refinancing; `escrow.established_date`. The steps `disclosure-timing` and `exemption-result` of plan `regaudit-respa` can change the RESPA result of the two loans: a failed exemption condition with no recorded thing of value outside 12 CFR 1024.14(g) is now Potential Issue. Read the "Resume notes" of those steps |
 | `trid` | the review date; the natural-person fact. The application window now starts on 2018-10-01; both loans use 2024-03-15, so no date changes |
 | `vmi` | the natural-person fact of the applicant; the written application fact; the co-applicant fact; `inquiry_permissions.self_test_disclosure_given` if a case claims a self-test |
-| `ybs` | a second borrower |
+| `ybs` | a second borrower; in `ybs_case`: `loan_origination_date` (the closing date), `primary_obligor_ids` (replaces `determination_subject_ids`), `annual_gross_cash_farm_income` (replaces `annual_gross_ag_sales`), and for an entity `closely_held` and `material_ownership_interest`. The input schema has `additionalProperties: false`, so the old fields fail validation after plan `regaudit-ybs` |
 
 `sample_loan_results.json` holds old output. Write it again or remove it.
 
@@ -38,7 +38,7 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 ## Step `z01-join`: the shared tests and the shared code
 
 - `tests/test_agent_runner.py` (near lines 259 and 383 to 386): expected texts of the old forms. The expected classifications change too: `vmi` gets "Prohibited Information Request" and "Policy Exception"; `hvcre` gets Non-HVCRE with Not Applicable for the sample loan.
-- `tests/test_loan_officer_sheet.py` (near line 210) and `tests/test_examiner_finding.py`: the old line formats.
+- `tests/test_loan_officer_sheet.py` (near line 210) and `tests/test_examiner_finding.py`: the old line formats. Each of the two, and `tests/test_agent_runner.py` (near line 378), can hold the old YBS rule IDs and fields (`YBS-PERSON-SMALL-SALES` is now `YBS-PERSON-SMALL-INCOME`).
 - `tests/test_response_catalog.py` (lines 26 and 27): the list `NEVER_EMITTED` names `HMDA-LAR-FIELDS`. Check it against the new HMDA rules.
 - `tests/test_code_wording_citations.py`: each citation of a new message must be an authority of its record.
 - `tests/test_agent_runner.py` (near line 386): the expected ATR result of the sample loan changes to the true result with the amounts of 2024.
@@ -50,7 +50,9 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 
 - `builders/sources.yaml`: one entry for each source that a regime plan added to a manifest. `plans/regaudit/records/fetched-sources.yaml` lists them. Supplement I to 12 CFR part 1026 is in three packs (`atr`, `hpml`, `trid`), about 2.8 MB each.
 - A caution for each step that reads Supplement I to part 1026: the eCFR text of 2026-12-08 prints a wrong amount for one 2025 line of comment 43(e)(3)(ii)-1. The rule of 2026-12-10 (91 FR 80837) corrects it. The plan of `atr` quotes the amounts from that rule, not from the supplement.
-- The entry of `ybs` needs the key `agent_track`.
+- The entry of `ybs` needs the key `agent_track`. The agent name of `ybs` changes only from "Eligibility" to "Classification"; "FCA" stays, because the definitions now follow FCA Bookletter BL-040.
+- Sources of the type `institution_policy` that are a fetched page (`ybs`: the FCA questions and answers page; `hvcre`: the FCA questions and answers page on HVCRE exposures): check that `load_pack` and the test `test_rule_pack_sources_and_contracts_validate` accept an HTML source of that type. If they do not, change the loader, not the type.
+- A fetched page of an agency or of the Federal Register can hold the contact block of the agency (the name and the office telephone of a public official). The plan author decided (2026-12-11) that this is public record and not personal data of the kind that `AGENTS.md` keeps out; the checks `security.personal-data` and `secret_guard.py` pass on such a page. The owner can reverse this for one source with `fetch_sources.py waive`.
 
 ## Step `z03-spec-revision`
 
@@ -64,6 +66,9 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 
 - `ecoa` and `vmi` build one reading of 12 CFR 1002.5(d)(1). For individual unsecured credit, a marital status inquiry is `not_satisfied` only when the case records that the applicant does not reside in a community property state and does not rely on property in one. Each permitted inquiry uses only the terms married, unmarried and separated. It is the more restrictive reading; the examination procedures of the agencies test the three terms only for other credit.
 - `ecoa` keeps `applies` for an application that is closed as incomplete. That alone does not make a notice duty of `fcra`, which needs an action that is based on a consumer report.
+- `ybs` and `elig` share one meaning of a producer: a bona fide farmer or rancher of 12 CFR 613.3000(a)(1) (owns agricultural land or produces agricultural products) or a producer or harvester of aquatic products of (a)(4). Both packs pin 12 CFR 613.3000. The link is the reading of the FCA (questions 5 and 9 of its questions and answers page), because 613.3000(a) says "For purposes of this subpart".
+- `respa` and `trid` use one business day for the counseling list and the estimates: the general business day of 12 CFR 1026.2(a)(6) and 12 CFR 1024.2. One recorded third business day serves both.
+- `respa` has a result mapping of its own next to S-1 and S-3: a failed condition of the affiliated business exemption, with no recorded thing of value outside 12 CFR 1024.14(g), is Potential Issue with the status Review Required. The auditor must not read that result as a recorded referral fee.
 - Three packs pin Supplement I to 12 CFR part 1026, and two pin Supplement I to part 1002.
 
 ## Step `z06-documents`
@@ -72,4 +77,4 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 - `README.md` (near lines 166 to 168): the text on the receipt presumption of the integrated disclosures.
 - `docs/audit-2026-12.md` (new): the method, the result for each regime, the limits. Name what the audit did not verify: the eCFR service refused some requests, so some reports did not confirm that a pin is current; a finding on text outside the pinned files came from the knowledge of the model until the operator pinned the text.
 - The checks across regimes that no plan builds (owner decisions, part 3, item 7).
-- A known wrong answer that no plan fixes: in the regime `ecoa`, the withdrawal of an approved application gives `not_satisfied` for the notice rule (probe P8 of the audit report; 12 CFR 1002.9(e)). The issue entry stays `deferred` in the plan of the regime, because the fix needs a new fact. Say so in the audit document.
+- The withdrawal of an approved application in the regime `ecoa` (probe P8 of the audit report) was a known wrong answer. Plan `regaudit-ecoa` now fixes it with 12 CFR 1002.9(e) and two new facts. Say in the audit document that the fix depends on the reading that counsel must confirm: the 30 days count from the receipt of the application.
