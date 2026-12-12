@@ -10,7 +10,7 @@
     "review_date": {"type": "string", "format": "date", "description": "Date of this review of the loan file"},
     "loan_date": {"type": "string", "format": "date", "description": "Date on which the lender makes the loan"},
     "lender_kind": {"enum": ["farm_credit_bank", "agricultural_credit_bank", "federal_land_bank_association", "federal_land_credit_association", "production_credit_association", "agricultural_credit_association", "other"], "description": "other records that the lender is not a bank or association chartered under title I or II"},
-    "transaction_kind": {"enum": ["loan", "loan_participation", "loan_sale", "loan_purchase"], "description": "loan is the financing of the operations of a borrower"},
+    "transaction_kind": {"enum": ["loan", "loan_participation", "loan_sale", "loan_purchase", "lease"], "description": "loan is the financing of the operations of a borrower"},
     "operations_location": {"enum": ["wholly_within", "partly_outside", "wholly_outside"], "description": "Location of the financed operations against the chartered territory of the lender"},
     "headquarters_location": {"enum": ["within", "outside"], "description": "Headquarters of the borrower against the territory of the lender"},
     "similar_credit_institutions": {

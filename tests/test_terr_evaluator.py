@@ -167,8 +167,11 @@ class CoverageTests(RuleTest):
 
     def test_does_not_apply(self):
         self.check(self.ID, NA, case(lender_kind="other", transaction_kind=DROP))
-        for kind in ("loan_participation", "loan_sale", "loan_purchase"):
+        for kind in ("loan_participation", "loan_sale", "loan_purchase", "lease"):
             self.check(self.ID, NA, case(transaction_kind=kind, lender_kind=DROP))
+
+    def test_a_lease_is_not_a_covered_transaction(self):
+        self.check(self.ID, NA, case(transaction_kind="lease", operations_location="wholly_outside"))
 
     def test_unable_to_determine(self):
         self.check(self.ID, UNKNOWN, case(lender_kind=DROP))
