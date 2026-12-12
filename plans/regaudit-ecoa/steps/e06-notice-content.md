@@ -1,6 +1,6 @@
 ---
 id: e06-notice-content
-status: pending
+status: done
 depends_on: [e05-spouse-signature]
 touches:
   - compliance_mcp/ecoa/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:03:56Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The notice content rule tests the disclosure of the right to reasons and the small business rules
