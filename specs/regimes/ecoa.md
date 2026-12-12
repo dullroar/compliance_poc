@@ -3,7 +3,7 @@ gist: "Read me when: you change the ECOA evaluator, its tests, its response temp
 regime: ecoa
 prefix: ECOA
 title: Equal Credit Opportunity Act (Regulation B)
-revision: 3
+revision: 4
 ---
 
 # Equal Credit Opportunity Act (Regulation B) - regime specification
@@ -43,6 +43,8 @@ Is the recorded action adverse action?
 - `does_not_apply`: the credit was approved as requested, the applicant accepted or used the counteroffer, the applicant withdrew, the law prohibits the credit, or the creditor does not offer the credit type.
 - `unable_to_determine`: a counteroffer has no recorded response, and the 90-day period has not ended or its dates are not recorded.
 
+The 90 days of 1002.9(a)(1)(iv) are the last day on which the creditor can send the notice of adverse action. They are not a period in which the applicant must respond. The applicant can accept or use the credit offered at any time, and until then adverse action is not established.
+
 ```yaml
 basis: regulatory
 mark: V
@@ -74,11 +76,24 @@ Did the creditor notify the applicant in time?
 
 The period is 30 days. It starts on the date of the completed application for an approval, a counteroffer or a denial. It starts on the decision date for adverse action on an existing account. It starts on the date of receipt for an application closed as incomplete, and the action notice or the notice of incompleteness can meet it.
 
-- `does_not_apply`: the applicant withdrew, or the refusal is not adverse action because the law prohibits the credit or the creditor does not offer it.
+Withdrawal of an approved application (1002.9(e)): the creditor can treat an approved application as withdrawn when the parties contemplated that the applicant would inquire about its status and the applicant did not inquire within 30 days after applying. The evaluator reads the date of applying as `application_received_date`. It uses two facts: `status_inquiry.contemplated` and `status_inquiry.applicant_inquired`. The rule for these facts applies only to the decision type `approved_as_requested` with no notice in time. No notice in time means that a notice was sent after the last day of the period, or that the case records that no notice was sent and the review date is after the last day.
+
+- `does_not_apply`: the applicant withdrew, or the refusal is not adverse action because the law prohibits the credit or the creditor does not offer it. Also: the decision type is `approved_as_requested`, there is no notice in time, `status_inquiry.contemplated` is true, `status_inquiry.applicant_inquired` is false, and the 30 days after `application_received_date` ended before the review date.
 - `review_required`: the credit is business credit to a business with gross revenues of more than $1 million, and a notification is due. The period is a reasonable time. A reviewer judges it.
-- `satisfied`: the notice date is on or before the last day of the period.
+- `satisfied`: the notice date is on or before the last day of the period. This outcome does not use the facts of 1002.9(e).
 - `not_satisfied`: the notice date is after the last day, or the case records that no notice was sent and the review date is after the last day.
-- `unable_to_determine`: the start date or the notice date is not recorded.
+- `unable_to_determine`: the start date or the notice date is not recorded. Also: the case records that no notice was sent and the period is open or the review date is not recorded. Also: the decision type is `approved_as_requested` with no notice in time, and one of the two facts of 1002.9(e) is not recorded while the other does not rule out the exception. The reason names the missing fact. The evaluator never gives `satisfied` for this case.
+
+For `approved_as_requested` with no notice in time, the two facts of 1002.9(e) give these outcomes (probe P8):
+
+| `status_inquiry.contemplated` | `status_inquiry.applicant_inquired` | Outcome |
+| --- | --- | --- |
+| true | false | `does_not_apply` |
+| true | not recorded | `unable_to_determine`, missing fact `status_inquiry.applicant_inquired` |
+| not recorded | false | `unable_to_determine`, missing fact `status_inquiry.contemplated` |
+| not recorded | not recorded | `unable_to_determine`, both facts missing |
+| false | any value | the usual outcome (`not_satisfied`) |
+| any value | true | the usual outcome (`not_satisfied`) |
 
 ```yaml
 basis: regulatory
@@ -102,6 +117,9 @@ authority:
   - source: ecfr-12-cfr-1002-9-2026-10-07
     cite: "12 CFR 1002.9(a)(3)(ii)(A)"
     quote: "Notify the applicant, within a reasonable time, orally or in writing, of the action taken; and"
+  - source: ecfr-12-cfr-1002-9-2026-10-07
+    cite: "12 CFR 1002.9(e)"
+    quote: "if the creditor approves the application and the applicant has not inquired within 30 days after applying, the creditor may treat the application as withdrawn and need not comply with paragraph (a)(1) of this section."
 outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
 
@@ -111,7 +129,9 @@ When the applicant did not accept or use a counteroffer, did the creditor send t
 
 - `satisfied`: the notice date is on or before the 90th day.
 - `not_satisfied`: the notice date is after the 90th day, or the case records that no notice was sent and the review date is after the 90th day.
-- `unable_to_determine`: the counteroffer notice date or the notice date is not recorded.
+- `unable_to_determine`: the counteroffer notice date or the notice date is not recorded. Also: the case records that no notice was sent, and the 90 days are open or the review date is not recorded.
+
+The 90 days of 1002.9(a)(1)(iv) are the last day on which the creditor can send the notice of adverse action. They are not a period in which the applicant must respond. The creditor has the full 90 days, and the missing notice is a failure only after the 90th day.
 
 ```yaml
 basis: regulatory
@@ -134,8 +154,16 @@ A creditor that received 150 applications or fewer in the preceding calendar yea
 - `does_not_apply`: the action is not established as adverse action.
 - `review_required`: the credit is business credit to a business with gross revenues of more than $1 million. The text sets different content rules.
 - `satisfied`: each required item is recorded as present.
-- `not_satisfied`: one required item or more is recorded as absent, or the case records that no notice was sent.
-- `unable_to_determine`: no item is recorded as absent, and one item or more, or the notice itself, is not recorded.
+- `not_satisfied`: one required item or more is recorded as absent, or the case records that no notice was sent and the review date is after the last day of the period of ECOA-NOTICE-TIMING. For a counteroffer that the applicant did not accept or use, the period is that of ECOA-NOTICE-TIMING-COUNTEROFFER. For an application closed as incomplete with neither notice sent, the period is the 30 days after receipt.
+- `unable_to_determine`: no item is recorded as absent, and one item or more, or the notice itself, is not recorded. Also: the case records that no notice was sent, and the period is open or the review date is not recorded. A notice that is not sent is a failure only after its period ends.
+
+Probes of a notice that is not sent (finding ECOA-F01). Each has `notice.sent` false:
+
+- P1: a denial, review date on day 9 of 30. ECOA-NOTICE-CONTENT is `unable_to_determine`.
+- P1b: the same denial with no review date. ECOA-NOTICE-CONTENT is `unable_to_determine`.
+- P1c: a closed incomplete application, neither notice sent, review date on day 5 of 30 after receipt. ECOA-NOTICE-CONTENT is `unable_to_determine`. With a review date after day 30, it is `not_satisfied`.
+- P1d: a counteroffer that is not accepted, review date on day 10 of 90. ECOA-NOTICE-CONTENT is `unable_to_determine`. With a review date after day 90, it is `not_satisfied`.
+- P8: an approval with no notice. ECOA-NOTICE-CONTENT is `does_not_apply`, because an approval is not adverse action. The outcome of ECOA-NOTICE-TIMING for each value of the two facts of 1002.9(e) is in the table of that requirement.
 
 ```yaml
 basis: regulatory

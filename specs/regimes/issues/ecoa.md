@@ -217,6 +217,7 @@ Status: open
 - Basis (2): https://files.consumerfinance.gov/f/documents/cfpb_ecoa-narrative-and-procedures_2026-07.pdf - CFPB, ECOA examination procedures, July 2026 (PDF, not pinned), item 40a. The exception holds when the parties contemplated that the applicant would inquire about the status, the application was approved, and the applicant failed to inquire within 30 days.
 - Confidence: high. Counsel must confirm that the date of applying in 1002.9(e) is the date of receipt of the application.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+- Specification (revision 4, step s02): ECOA-NOTICE-TIMING quotes 1002.9(e) and holds the table of outcomes. Only `approved_as_requested` with no notice in time uses the two facts. `contemplated` true and `applicant_inquired` false, with the 30 days ended after `application_received_date`, give `does_not_apply`. One fact not recorded gives `unable_to_determine` and names the missing fact. `contemplated` false or `applicant_inquired` true keeps the usual outcome. A notice in time is `satisfied` with no use of the facts. The code and the tests are not changed yet.
 
 ## ECOA third-party applications
 
@@ -335,6 +336,17 @@ Status: open
 - Code: when `notice.sent` is false, ECOA-NOTICE-CONTENT gives `not_satisfied` at once, with no time condition. ECOA-NOTICE-TIMING gives `unable_to_determine` for the same record. The two rules disagree, and the result is Non-Compliant on a day when the creditor can still send the notice.
 - Specification: `not_satisfied` only when the case records that no notice was sent and the review date is after the last day of the period. `unable_to_determine` when no notice was sent and the period is open, or the review date is not recorded.
 - Change: step s02 of this plan changes the specification. The evaluator steps change the code and the tests.
+- Specification (revision 4, step s02): ECOA-NOTICE-CONTENT states the outcome of the probes P1, P1b, P1c and P1d. The same condition holds for a closed incomplete application with neither notice sent. The last day is that of ECOA-NOTICE-TIMING, or of ECOA-NOTICE-TIMING-COUNTEROFFER for a counteroffer that is not accepted. The code and the tests are not changed yet.
+
+## ECOA-NOTICE-TIMING-COUNTEROFFER 90 days are the last day of the creditor
+
+Kind: error
+Status: open
+
+- Finding: ECOA-F10.
+- Text: 1002.9(a)(1)(iv): "90 days after notifying the applicant of a counteroffer if the applicant does not expressly accept or use the credit offered." The 90 days limit the time in which the creditor sends the notice of adverse action.
+- Code: messages and the catalog call the 90 days a response period of the applicant ("the response period passed"), and the pack key is `counteroffer_response_days`.
+- Specification (revision 4, step s02): ECOA-ADVERSE-ACTION and ECOA-NOTICE-TIMING-COUNTEROFFER state that the 90 days are the last day of the notice of the creditor. They are not a response period of the applicant. The wording steps change the messages, the pack key and the catalog.
 
 ## ECOA-MARITAL-INQUIRY community property fact not recorded
 
