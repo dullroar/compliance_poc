@@ -14,7 +14,7 @@ The evaluator decides whether one credit facility of a System institution is a h
 
 The requirements are for these subjects: the date of the loan, reclassification as a non-HVCRE exposure, the three parts of the definition, and the exclusions for one- to four-family residential property, agricultural land, existing income-producing property, improvements to that property, commercial real property projects with enough borrower capital, and small loans.
 
-The only pinned regulatory source is 12 CFR 628.2, as issued on 2026-10-07. The loan-to-value limit of Appendix A, the definition of agricultural land (12 CFR 619.9025), the eligibility rule of 12 CFR 613.3000, the evaluation rule of 12 CFR 614.4260(c) and the appraisal standards of subpart F of part 614 are not pinned. A fact that depends on them is a supplied fact of the case.
+The pinned regulatory sources are 12 CFR 628.2 (as issued on 2026-10-07), Appendix A to part 628 (loan-to-value limits) and 12 CFR 614.4260 (evaluations in lieu of appraisals). The definition of agricultural land (12 CFR 619.9025), the eligibility rule of 12 CFR 613.3000 and the appraisal standards of subpart F of part 614 are pinned or named, but the evaluator does not test them. A fact that depends on them is a supplied fact of the case.
 
 The classification follows from the rules. A loan before the effective date, a reclassified facility, a facility that does not meet the definition and a facility with an exclusion that applies are Non-HVCRE. A facility that meets the definition, with each exclusion `does_not_apply`, is HVCRE. If no exclusion applies and one exclusion is `unable_to_determine`, the facility is Potential HVCRE and needs review. If the definition is `unable_to_determine`, the classification is Unable To Determine. When the definition and a recorded reclassification are both not decided, the exclusions still run, and without one that applies the classification is Potential HVCRE.
 
@@ -61,7 +61,7 @@ The compliance result follows from the classification:
 - Funds pricing, loan servicing and the general ledger.
 - The assignment of regulatory capital, a risk weight or a loan risk rating.
 - The review of an appraisal or an evaluation.
-- The value of the Appendix A loan-to-value limit. The case supplies it with its source.
+- The review of whether the conditions of 12 CFR 614.4260(c)(1) to (7) are met. The case supplies the permission as a fact.
 - The underwriting criteria of the institution for permanent financings. The case supplies the result: whether the cash flow is sufficient.
 
 ## Requirements
@@ -228,13 +228,25 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 The exclusion applies to a commercial real property project when all of these are true:
 
-- The loan-to-value ratio is not more than the applicable Appendix A limit. The case supplies the limit and its source.
+- The loan-to-value ratio is not more than the applicable Appendix A limit. The case records the loan category (`capital.loan_category`). The evaluator takes the limit from Table A of Appendix A. The case does not supply the limit.
 - The capital that the borrower contributed is at least 15 percent of the appraised "as completed" value of the property. The "as is" value is used only when the case records that an "as completed" value is not available.
+- The value comes from an appraisal. An evaluation is allowed only when 12 CFR 614.4260(c) permits evaluations in lieu of appraisals. The case records the basis of the value (`capital.value_basis`: `appraisal` or `evaluation`) and, for an evaluation, the permission (`capital.evaluation_permitted_by_614_4260c`).
 - The contribution is cash, unencumbered readily marketable assets, development expenses paid out-of-pocket, or contributed real property or improvements. Contributed real property has its appraised value.
 - The borrower contributed that capital before the institution advanced funds, other than a nominal sum to secure the lien.
 - The contract requires that minimum capital to remain in the project until the facility is reclassified.
 
-`applies` means that all are recorded and true. `does_not_apply` means that one is recorded as false or one test fails. `unable_to_determine` means that no test fails and a necessary fact is not recorded. This includes the fact whether the facility finances a commercial real property project, and the source of the limit.
+`applies` means that all are recorded and true. `does_not_apply` means that one is recorded as false or one test fails. `unable_to_determine` means that no test fails and a necessary fact is not recorded. This includes the fact whether the facility finances a commercial real property project, the loan category, and the basis of the value.
+
+The Appendix A limits (percent) by loan category are: `raw_land` 65, `land_development` 75, `construction_commercial` (commercial, multifamily and other non-residential construction) 80, `construction_residential` (1- to 4-family residential construction) 85, `improved_property` 85, `owner_occupied_residential` (owner-occupied 1- to 4-family and home equity) 85. For a loan that funds more than one phase of the same project, the case records the category of the final phase, and the evaluator uses that limit.
+
+The outcomes of the limit test and of the basis of the value:
+
+- The loan category is not recorded, or is not one of the six categories: `unable_to_determine`. The ratio is not compared with a limit that the evaluator cannot take from the table.
+- The loan-to-value ratio is more than the table limit: `does_not_apply`.
+- The basis of the value is not recorded: `unable_to_determine`.
+- The basis is `evaluation` and the permission of 12 CFR 614.4260(c) is recorded as false: `does_not_apply`. The permission is not recorded: `unable_to_determine`. The basis `appraisal` needs no permission fact.
+
+The record carries the loan category, the limit that the evaluator used and its source (Appendix A to 12 CFR part 628, Table A), the basis of the value and the permission. The evaluator does not review how the appraisal or the evaluation was made.
 
 ```yaml
 basis: regulatory
@@ -243,6 +255,15 @@ authority:
   - source: ecfr-12-cfr-628-2-2026-10-07
     cite: "12 CFR 628.2, HVCRE exposure paragraph (2)(iv)(A)"
     quote: "Commercial real property projects in which: (A) The loan-to-value ratio is less than or equal to the applicable loan-to-value limit set forth in Appendix A to this part;"
+  - source: ecfr-12-cfr-628-appendix-a-2026-12-10
+    cite: "Appendix A to 12 CFR part 628, Table A and the note on phases"
+    quote: "Table A sets forth the loan-to-value limits specified in paragraph (2)(iv)(A) of the definition of high volatility commercial real estate exposure in § 628.2."
+  - source: ecfr-12-cfr-628-appendix-a-2026-12-10
+    cite: "Appendix A to 12 CFR part 628, loans that fund multiple phases"
+    quote: "For loans that fund multiple phases of the same real estate project ( e.g., a loan for both land development and construction of an office building), the appropriate loan-to-value limit is the limit applicable to the final phase of the project funded by the loan"
+  - source: ecfr-12-cfr-614-4260-2026-12-10
+    cite: "12 CFR 614.4260(c), appraisals not required"
+    quote: "An appraisal performed by a State certified or State licensed appraiser is not required for any real estate-related financial transaction in which any of the following conditions are met:"
   - source: ecfr-12-cfr-628-2-2026-10-07
     cite: "12 CFR 628.2, HVCRE exposure paragraph (2)(iv)(B)"
     quote: "The borrower has contributed capital of at least 15 percent of the real property's appraised, “as completed” value to the project. The use of an “as is” appraisal is allowed in instances where an “as completed” value appraisal is not available. The use of an evaluation of the real property instead of an appraisal to determine the “as completed” appraised value is allowed if § 614.4260(c) of this chapter permits evaluations to be used in lieu of appraisals. The contribution may be in the form of: ( 1 ) Cash; ( 2 ) Unencumbered readily marketable assets; ( 3 ) Paid development expenses out-of-pocket; or ( 4 ) Contributed real property or improvements; and"

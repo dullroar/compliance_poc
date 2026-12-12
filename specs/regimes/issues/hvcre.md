@@ -112,6 +112,8 @@ The text refers to 12 CFR 614.4260(c) (evaluations in lieu of appraisals) and su
 
 Fix (audit "Known issues review"): add supplied facts for the basis of the value (appraisal or evaluation) and for the 12 CFR 614.4260(c) permission. A fact that is not recorded gives `unable_to_determine`. The pack now pins 12 CFR 614.4260. Decided by the plan author for the owner on 2026-12-11 (plan decision 5); counsel must confirm.
 
+Specification (step s05): HVCRE-EXCL-CAPITAL adds the facts `capital.value_basis` (`appraisal` or `evaluation`) and `capital.evaluation_permitted_by_614_4260c`. An evaluation with a permission recorded as false is `does_not_apply`. The evaluator change stays open for step e05. Open for counsel: the permission is a supplied fact, because paragraph (c) lists seven conditions that the case does not hold. The evaluator does not test them.
+
 ## HVCRE-EXCL-CAPITAL Appendix A limit
 
 Kind: gap
@@ -120,6 +122,8 @@ Status: open
 The pack did not pin Appendix A to part 628. The evaluator cannot check the value of the supplied limit. Any supplied limit is accepted: `ltv_ratio: 99` with `ltv_limit: 100` and a source gives `HVCRE-EXCL-CAPITAL applies`, but the appendix has six categories (65, 75, 80, 85, 85, 85 percent) and no such limit.
 
 Fix (audit "Known issues review"): pin the appendix (source note "as amended at 91 FR 3029, Jan. 26, 2026"; the pack now pins it). Add a fact for the loan category. Take the limit from the pinned table, or check the supplied limit against it. For a loan that funds more than one phase, use "the limit applicable to the final phase". Decided by the plan author for the owner on 2026-12-11 (plan decision 3); counsel must confirm.
+
+Specification (step s05): HVCRE-EXCL-CAPITAL takes the limit from Table A by the fact `capital.loan_category` (six categories), with the category of the final phase for a multi-phase loan. A category that is not recorded gives `unable_to_determine`. A ratio above the table limit gives `does_not_apply`. The record carries the category, the limit used and its source. The supplied limit is no longer an input, and the line about it is removed from "Out of scope". The evaluator change stays open for step e04. Open for counsel: footnote 2 of Table A (private mortgage insurance above 85 percent, and the 97 percent limit for a government guarantee) is not modeled. The evaluator uses 85 percent for the owner-occupied category, which is the more restrictive reading.
 
 ## Template catalog and old specification
 
