@@ -62,6 +62,8 @@ Status: open
 - Text: Supplement I to part 1002, pinned in this pack by step `a11-pin-sources`. Comment 13(a)-1: the section applies only to applications from natural persons. Comment 13(a)-3: temporary financing to construct a dwelling is not subject to the section. Comment 13(a)-5: an open-end home equity line is not subject to it unless the primary purpose is clear. Comment 13(a)-6: a refinancing by the same creditor needs no new request if the information came with the earlier transaction. Comment 13(b)-5: an application through an unaffiliated loan-shopping service needs no request.
 - Code: VMI-COVERAGE has four facts only. For a non-natural person, a same-creditor refinancing or a loan-shopping service, the evaluator gives `not_satisfied` and "Non-Compliant" for an item that was not requested.
 - Answer of the audit: yes. The official interpretation is part of the published regulation. A fact `applicant_natural_person` gives `does_not_apply` when false and `unable_to_determine` when not recorded. A new requirement for a claimed same-creditor refinancing or loan-shopping service gives `review_required`. The text states the construction-only and home equity limits in VMI-COVERAGE. The owner accepted this default on 2026-12-11.
+- Specification (revision 5): VMI-COVERAGE has the fact `applicant_natural_person` (comment 13(a)-1) and states the limits of comments 13(a)-3 and 13(a)-5. The new rule VMI-REQUEST-EXCEPTION gives `review_required` for a claimed same-creditor refinancing (comment 13(a)-6) or loan-shopping service (comment 13(b)-5). VMI-COVERAGE also quotes the dwelling examples of 12 CFR 1002.13(a)(2) (VMI-F17). The evaluator follows in step e02 of plan `regaudit-vmi`.
+- Reading: comment 13(a)-6 says the creditor "may request the monitoring information again but is not required to do so if it was obtained in the earlier transaction". The claim alone does not show that the earlier transaction held the information. A reviewer confirms it, so the outcome is `review_required` and not `does_not_apply`.
 
 ## VMI channels of Supplement I
 
@@ -84,6 +86,7 @@ Status: open
 - Text: 12 CFR 1002.4(c), pinned in this pack by step `a11-pin-sources`, requires written applications for the dwelling-related credit that 1002.13(a) covers. Paragraph (d)(1) states how a written disclosure must look.
 - Code: no regime holds the duty. The ECOA specification sends 1002.13 to the VMI evaluator and has no rule for 1002.4(c).
 - Answer of the audit: VMI holds it, because VMI-COVERAGE decides the same applications. A new requirement VMI-WRITTEN-APPLICATION uses the fact `written_application` and gives `satisfied`, `not_satisfied` or `unable_to_determine`. The owner accepted this default on 2026-12-11.
+- Specification (revision 5): VMI-WRITTEN-APPLICATION quotes 12 CFR 1002.4(c) and uses the fact `written_application`. It applies when collection is required. The evaluator follows in step e03 of plan `regaudit-vmi`.
 
 ## VMI classification of a prohibited inquiry and of a policy failure
 
@@ -208,6 +211,7 @@ Status: open
 - Code: the case holds the items of one applicant only.
 - Specification: the evaluator decides one applicant. A record does not show that the duty is met for a first co-applicant.
 - Answer of the audit: a joint application with no record for the first co-applicant gives `unable_to_determine`. A new fact `co_applicant_present` holds this until the case holds the items of the co-applicant. The text puts the first co-applicant in the duty: only a second or additional co-applicant is optional. The schema rejects a co-applicant fact today, so the evaluator can give Compliant for such a file. Steps s03 and e03 of plan `regaudit-vmi` apply this answer. The owner accepted this default on 2026-12-11.
+- Specification (revision 5): the section "Scope" and the rule VMI-CO-APPLICANT state the fact `co_applicant_present`. True gives `unable_to_determine` until the case holds the items of the co-applicant. The rule quotes the last sentence of 12 CFR 1002.13(b). The evaluator follows in step e03 of plan `regaudit-vmi`.
 
 ## VMI answer is optional
 

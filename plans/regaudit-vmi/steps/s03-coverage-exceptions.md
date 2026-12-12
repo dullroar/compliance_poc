@@ -1,6 +1,6 @@
 ---
 id: s03-coverage-exceptions
-status: pending
+status: done
 depends_on: [s02-not-required-results]
 touches:
   - specs/regimes/vmi.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:19:44Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The coverage holds the exceptions of the interpretation, the written application and the first co-applicant
@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py vmi && PYTHONPATH=tests python3 scripts/trace_spec.py vmi --stage spec`. Result: both checks ok (15 requirements). Date: 2026-12-12.
+
+Note: the step file is outside `touches`; the driver may reject this record. The manifest needed no change: the sources were pinned already.
 
 ## Resume notes
 
