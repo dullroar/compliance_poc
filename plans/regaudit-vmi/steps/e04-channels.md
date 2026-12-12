@@ -1,6 +1,6 @@
 ---
 id: e04-channels
-status: pending
+status: done
 depends_on: [e03-application-duties]
 touches:
   - compliance_mcp/vmi/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:26:15Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The channel decides the outcome of a blank item and of a missing note
