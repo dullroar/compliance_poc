@@ -1,6 +1,6 @@
 ---
 id: e04-appendix-a-limit
-status: pending
+status: done
 depends_on: [e03-exposure-date]
 touches:
   - compliance_mcp/hvcre/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:18:57Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # HVCRE-EXCL-CAPITAL takes the limit from the pinned Appendix A table and the record shows it
