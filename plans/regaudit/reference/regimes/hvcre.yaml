@@ -193,7 +193,7 @@ steps:
       - For HVCRE-F03 record the question and the accepted answer of `plan.md`. For HVCRE-F15 record that suite convention S-4 decides the type, and that the FCA date is a policy value.
       - >-
         Set the three deferred issues to `Status: open` and add the fix of the part "Known issues review" of the report to each.
-        Add a deferred entry for the comparison of the bona fide farmer fact with the `elig` result (outside this plan).
+        Add an entry for the comparison of the bona fide farmer fact with the `elig` result: plan `regaudit-auditor` builds it in stage 2 (rule `AUD-FARMER-HVCRE`).
     done_when:
       - The issue file has an entry with the basis for each of the questions 1, 6, 7 and 8, and the three deferred issues have the status open.
   - kind: spec

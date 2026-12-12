@@ -33,7 +33,7 @@ Write for an agent with no chat history.
 
 - `specs/regimes/README.md`: correct the title, the revision and the count of open and deferred issues of each regime. Count them from the files.
 - `docs/regimes.md`: add a part "Suite conventions" with S-1 (a recorded failure with coverage not determined), S-2 (a duty whose time limit has not passed), S-3 (only institution policy rules failed) and S-4 (the type of a pack value file), each in three sentences, with the regimes that apply it. Correct the command line of `scripts/trace_spec.py`: it needs `PYTHONPATH=tests`.
-- `specs/regimes/issues/auditor.md`: add one deferred entry for each cross-regime comparison that `plans/regaudit/reference/shared-work.md` lists under "For the auditor, not built". The owner decides if the auditor gets those rules.
+- `specs/regimes/issues/auditor.md`: confirm that it has one entry for each cross-regime comparison that plan `regaudit-auditor` did not build (question 14 of that plan; `plans/regaudit/reference/owner-decisions.md`, item 29), with the reason. Add an entry that is missing. Do not add a rule here.
 - The rule of direction: this step writes down what the regime plans decided. It does not change a requirement. If a specification and its evaluator differ, that is a defect for the orchestrator, not a thing to write over.
 
 ## Do not change

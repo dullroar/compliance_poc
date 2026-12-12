@@ -63,7 +63,7 @@ Each question of the audit has an answer, and the plan builds it. The owner acce
 - TRID-F04: Shared part only. The `trid_case` of `sample_loan.json` has no `review_date`; after evaluator `failed-cure` an uncured excess reports it as a missing fact. The parent plan decides whether the sample case gets a review date.
 - TRID-F05: Shared part only. The `trid_case` of `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` need the new natural-person fact, or TRID-SCOPE gives `unable_to_determine`. The parent plan adds it.
 - TRID-F15: Shared part only. The title of the regime changes; the parent plan changes the row in `docs/suite.md` and the line in `specs/regimes/README.md`.
-- TRID-F17: Item 10 only. Electronic delivery without E-Sign consent does not satisfy 1026.19(e)(1)(i) or (f)(1)(i); the case has no link to the `esign` regime. The parent plan gives it to the cross-regime review (`agents/` or `orchestrator/`).
+- TRID-F17: Item 10 only. Electronic delivery without E-Sign consent does not satisfy 1026.19(e)(1)(i) or (f)(1)(i); the case has no link to the `esign` regime. Plan `regaudit-auditor` builds the comparison in stage 2 (rule `AUD-ESIGN-TRID`).
 
 ## Parallelism
 

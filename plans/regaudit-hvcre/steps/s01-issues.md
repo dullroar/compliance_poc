@@ -38,7 +38,7 @@ Write for an agent with no chat history.
 - For each question of `plan.md` that has a basis (questions 1, 6, 7 and 8), the entry holds the question, the decision, the basis with its URLs, and the sentence "Decided by the plan author for the owner on 2026-12-11; counsel must confirm."
 - HVCRE-F13 gets three entries: "and" read as "or"; the day a loan is made and the material change; the implementation date. The third names the FCA informational memorandum of 2024-10-16, a PDF that was not fetched: https://ww3.fca.gov/readingrm/infomemo/Lists/InformationMemorandums/Attachments/303/ImplementationDateHVCREFinalRuleInfoMemo.pdf
 - For HVCRE-F03 record the question and the accepted answer of `plan.md`. For HVCRE-F15 record that suite convention S-4 decides the type, and that the FCA date is a policy value.
-- Set the three deferred issues to `Status: open` and add the fix of the part "Known issues review" of the report to each. Add a deferred entry for the comparison of the bona fide farmer fact with the `elig` result (outside this plan).
+- Set the three deferred issues to `Status: open` and add the fix of the part "Known issues review" of the report to each. Add an entry for the comparison of the bona fide farmer fact with the `elig` result: plan `regaudit-auditor` builds it in stage 2 (rule `AUD-FARMER-HVCRE`).
 
 ## Rules of this kind of step
 

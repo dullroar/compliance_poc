@@ -261,7 +261,7 @@ steps:
     findings: [LLIM-F15, LLIM-F16]
     change:
       - Give each entry of `missing_facts` that LLIM-F15 names a `reason` that states the condition (a conflict, a wrong value, a duty not yet due, no pack values for the date). Add one test for each reason. No outcome changes.
-      - "In `compliance_mcp/llim/pack/thresholds.yaml`, set `source_type` to `regulatory_values`. Set `effective_start` to '2012-07-01', the effective date of the 15 percent limit in the pinned source `fr-77-39387`; the other values are older. Write this answer in the issue \"Date of the pack values\"."
+      - "In `compliance_mcp/llim/pack/thresholds.yaml`, set the source type to `reference_data` (suite convention S-4; the file holds only numbers that the regulation prints). Set `effective_start` to '2012-07-01', the effective date of the 15 percent limit in the pinned source `fr-77-39387`; the other values are older. Write this answer in the issue \"Date of the pack values\"."
       - A test for "no pack values for the date" uses a date of the loan before 2012-07-01.
   - kind: evaluator
     slug: boundary-tests

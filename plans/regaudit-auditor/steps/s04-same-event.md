@@ -35,7 +35,7 @@ Write for an agent with no chat history.
 
 - Put a table of shared facts in the policy file. It gives the full field path of each case for each fact, from the coverage table of the report.
 - AUD-AMOUNT names each field, with the conditions of AUD-F02 for `llim_case.new_amount` and `brr_case.approved_amount`. It does not add `atr_case.total_loan_amount`.
-- AUD-DATES uses one defined term for each event and compares the application, consummation and decision dates (ECOA, FCRA, BRR). CEV and ELIG `transaction_date` get an out-of-scope line.
+- AUD-DATES uses one defined term for each event and compares the application, consummation and decision dates. The decision dates are those of ECOA, FCRA and BRR, and `transaction_date` of CEV and ELIG (question 7 of `plan.md`).
 - AUD-PRICING also compares `atr_case.apr` and `atr_case.apor`.
 - Record in the policy file that one date for each event is a more restrictive reading of the institution, and quote it.
 

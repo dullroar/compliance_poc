@@ -27,6 +27,6 @@ gist: "Read me when: you audit a regime against its regulation, review an audit 
   - Guidance of an agency (an FCA bookletter, a page of questions and answers, an informational memorandum) is not a regulation. A rule that follows it is institution policy with the mark P. A final rule preamble can say this in words ("is not defined in regulatory text", for the YBS definitions).
   - The statute often answers a question that the regulation leaves open (12 U.S.C. 2607 for RESPA, 15 U.S.C. 7006 for E-SIGN, 10 U.S.C. 987 for the MLA). Pin the statute section.
   - When the sources are silent, the answer is the more restrictive reading or `review_required`, not a pass and not "Not Covered".
-  - Ten owner decisions of 2026-12-10 were replaced, most because the text that decides them was not pinned on that date. The table is in `plans/regaudit/reference/owner-decisions.md`, part 3.
+  - Nine owner decisions of 2026-12-10 and one applied reading were replaced, most because the text that decides them was not pinned on that date. The table is in `plans/regaudit/reference/owner-decisions.md`, part 3.
   - An agent that decides must read its input file from disk again after a pause, and the plan author commits each result when it arrives. The agents stopped two times at a usage limit.
 - **A generator must remove what it no longer gives.** The driver runs each file in `steps/`. When a decision renamed or removed a step, the old step file stayed until `make_regime_plans.py` learned to remove it (72 files). Its `--check` now fails on such a file.

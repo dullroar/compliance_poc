@@ -35,6 +35,18 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 
 **The flood facts of the sample loan.** Only the dwelling is in the special flood hazard area; say so where the loan is described. `fzd_case`, with the field names that the steps of plan `regaudit-fzd` define: in a special flood hazard area, zone AE, flood insurance available; an NFIP policy in force with a coverage amount of 250000 and a maximum available coverage of 250000; no personal property as collateral; original principal balance 425000; the borrower notice dated 2024-04-12 with each of the six contents and a retained record of receipt; the institution is the servicer and retains the record; the premium is escrowed and the escrow notice went with the flood notice; no separate notice to the FEMA servicer is recorded, so the sample shows the NFIP reading. Add the flood premium to the escrow facts of `hpml_case` and `respa_case`. In `tests/fixtures/loan_every_regime_fails.json` change the flood zone from X to AE.
 
+**The facts that the auditor compares.** Plan `regaudit-auditor` (stage 2) adds ten rules that compare a fact of two regimes. Set the shared facts of `sample_loan.json` so that the sample gives no new audit finding, and read the "Record" of its step `shared-fact-rules`, which names each difference that it found:
+
+- `elig_case.transaction_date` and `cev_case.transaction_date` are the date of the credit decision (2024-04-10 in the sample), not the closing date. `AUD-DATES` now compares them.
+- The bona fide farmer fact of `hvcre` is true, as the land and production facts of `elig` are. One primary obligor of `ybs` has the producer fact true.
+- `hmda_case.subject_to_reg_z` is true and `mla_case.regulation_z_exempt_or_not_subject` is false.
+- The open days of the creditor in `hpml` equal the value of `trid`.
+- `respa_case.escrow.account_established` is true: the flood premium is escrowed, and `hpml` records an escrow.
+- The lender kind of `brr`, `elig`, `llim`, `terr` and `cev` agree, and the natural-person facts of `atr`, `mla` and `trid` agree.
+- If a disclosure of `trid` in a shared loan becomes `electronic`, the `esign` case needs `electronic_record_used` true and a consent on or before that date.
+
+Check `tests/fixtures/loan_every_regime_fails.json` against the ten rules too; the plan author did not.
+
 ## Step `z01-join`: the shared tests and the shared code
 
 - `tests/test_agent_runner.py` (near lines 259 and 383 to 386): expected texts of the old forms. The expected classifications change too: `vmi` gets "Prohibited Information Request" and "Policy Exception"; `hvcre` gets Non-HVCRE with Not Applicable for the sample loan.
@@ -61,13 +73,14 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 - `docs/regimes.md`: the trace command needs `PYTHONPATH=tests`. Each audit agent found this the hard way.
 - `specs/vmi.md`: the names of the classifications differ from the regime specification (three names after the plan of `vmi`).
 - Each document outside a regime that names a start date that a regime plan changed: `cev` 1995-01-04 (was 2010-06-24), `fcra` 2011-12-30 (was 2026-01-01), `trid` 2018-10-01 (was 2015-10-03).
-- `docs/suite.md` and `docs/traceability.md`: `brr` goes from 25 to 28 requirements.
+- `docs/suite.md` and `docs/traceability.md`: `brr` goes from 25 to 28 requirements. The auditor gets ten requirements for the comparisons of two regimes, and those of its step `coverage-facts`. Count each from its specification.
+- The audit input grows, because more case facts pass through the adapter. Step `z07-verify` checks the request of the auditor role against the bound of 100 000 bytes.
 
 ## For the auditor and for the documents: readings that two regimes share
 
 - `ecoa` and `vmi` build one reading of 12 CFR 1002.5(d)(1). For individual unsecured credit, a marital status inquiry is `not_satisfied` only when the case records that the applicant does not reside in a community property state and does not rely on property in one. Each permitted inquiry uses only the terms married, unmarried and separated. It is the more restrictive reading; the examination procedures of the agencies test the three terms only for other credit.
 - `ecoa` keeps `applies` for an application that is closed as incomplete. That alone does not make a notice duty of `fcra`, which needs an action that is based on a consumer report.
-- `ybs` and `elig` share one meaning of a producer: a bona fide farmer or rancher of 12 CFR 613.3000(a)(1) (owns agricultural land or produces agricultural products) or a producer or harvester of aquatic products of (a)(4). Both packs pin 12 CFR 613.3000. The link is the reading of the FCA (questions 5 and 9 of its questions and answers page), because 613.3000(a) says "For purposes of this subpart". The two regimes differ in one case: a person who owns agricultural land and does not produce is a farmer in `elig` (ELIG-FARMER) and is not a producer in `ybs`. The `hvcre` fact `agricultural_land_bona_fide_farmer` is narrower than both. The `elig` facts `full_time_farmer`, `preferred_part_time_farmer` and `business_essentially_other_than_farming` set the scope of financing (12 CFR 613.3005); they do not say who is a farmer, and the auditor does not compare them with the facts of `ybs` or `hvcre`.
+- `ybs` and `elig` share one meaning of a producer: a bona fide farmer or rancher of 12 CFR 613.3000(a)(1) (owns agricultural land or produces agricultural products) or a producer or harvester of aquatic products of (a)(4). Both packs pin 12 CFR 613.3000. The link is the reading of the FCA (questions 5 and 9 of its questions and answers page), because 613.3000(a) says "For purposes of this subpart". So the `ybs` fact `is_agricultural_producer` is true when ELIG-FARMER or ELIG-AQUATIC is satisfied; a person who owns agricultural land and does not produce is a farmer in `elig` and a producer in `ybs`. The auditor rule `AUD-FARMER-YBS` compares the two for an individual borrower. The `hvcre` bona fide farmer fact is narrower than both: it adds the land and the agricultural or aquatic need. The `elig` facts `full_time_farmer`, `preferred_part_time_farmer` and `business_essentially_other_than_farming` set the scope of financing (12 CFR 613.3005); they do not say who is a farmer, and the auditor does not compare them with the facts of `ybs` or `hvcre`.
 - `respa` and `trid` use one business day for the counseling list and the estimates: the general business day of 12 CFR 1026.2(a)(6) and 12 CFR 1024.2. One recorded third business day serves both.
 - `respa` has a result mapping of its own next to S-1 and S-3: a failed condition of the affiliated business exemption, with no recorded thing of value outside 12 CFR 1024.14(g), is Potential Issue with the status Review Required. The auditor must not read that result as a recorded referral fee.
 - Three packs pin Supplement I to 12 CFR part 1026, and two pin Supplement I to part 1002.
@@ -77,5 +90,5 @@ The "Record" and "Resume notes" of the regime steps hold what the workers found 
 - `docs/suite.md`: line 24 (the regime `elig`); the IDs of the loan origination specification in the line of `brr`; the title of `trid`.
 - `README.md` (near lines 166 to 168): the text on the receipt presumption of the integrated disclosures.
 - `docs/audit-2026-12.md` (new): the method, the result for each regime, the limits. Name what the audit did not verify: the eCFR service refused some requests, so some reports did not confirm that a pin is current; a finding on text outside the pinned files came from the knowledge of the model until the operator pinned the text.
-- The checks across regimes that no plan builds (owner decisions, part 3, item 7).
+- The checks across regimes: the ten that plan `regaudit-auditor` builds and the six that it does not build, each with its reason (owner decisions, item 29; question 14 of the plan).
 - The withdrawal of an approved application in the regime `ecoa` (probe P8 of the audit report) was a known wrong answer. Plan `regaudit-ecoa` now fixes it with 12 CFR 1002.9(e) and two new facts. Say in the audit document that the fix depends on the reading that counsel must confirm: the 30 days count from the receipt of the application.

@@ -1,7 +1,7 @@
 ---
 id: e01-not-clean-result
 status: pending
-depends_on: [s07-terms]
+depends_on: [s10-terms]
 touches:
   - compliance_mcp/auditor/*
   - tests/test_auditor_evaluator.py

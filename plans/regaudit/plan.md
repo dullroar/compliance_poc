@@ -74,27 +74,27 @@ The steps make one chain: each step depends on the step before it.
 
 | Plan | Regime | Findings (S1 / S2 / S3 / S4) | Steps |
 | --- | --- | --- | --- |
-| [regaudit-ybs](../regaudit-ybs/plan.md) | Young, beginning and small farmers and ranchers (12 CFR 614.4165) | 0 / 5 / 9 / 2 | 11 |
+| [regaudit-ybs](../regaudit-ybs/plan.md) | Young, beginning and small farmers and ranchers (12 CFR 614.4165) | 0 / 5 / 9 / 2 | 14 |
 | [regaudit-hpml](../regaudit-hpml/plan.md) | Higher-priced mortgage loans (12 CFR 1026.35) | 2 / 3 / 7 / 3 | 16 |
-| [regaudit-trid](../regaudit-trid/plan.md) | Coverage and timing of the integrated disclosures (12 CFR 1026.19(e) and (f)) | 4 / 4 / 7 / 2 | 16 |
+| [regaudit-trid](../regaudit-trid/plan.md) | Coverage and timing of the integrated disclosures (12 CFR 1026.19(e) and (f)) | 4 / 4 / 7 / 2 | 18 |
 | [regaudit-hmda](../regaudit-hmda/plan.md) | Home Mortgage Disclosure Act, Regulation C (12 CFR part 1003) | 4 / 4 / 6 / 6 | 17 |
-| [regaudit-ecoa](../regaudit-ecoa/plan.md) | Equal Credit Opportunity Act, Regulation B (12 CFR part 1002) | 4 / 4 / 8 / 2 | 17 |
-| [regaudit-vmi](../regaudit-vmi/plan.md) | Monitoring information under Regulation B (12 CFR 1002.13 and 1002.5) | 1 / 3 / 9 / 6 | 15 |
-| [regaudit-fzd](../regaudit-fzd/plan.md) | Flood zone determination and flood insurance (12 CFR part 614, subpart S) | 5 / 3 / 8 / 4 | 16 |
-| [regaudit-hvcre](../regaudit-hvcre/plan.md) | High volatility commercial real estate (12 CFR 628.2) | 1 / 1 / 9 / 6 | 16 |
-| [regaudit-auditor](../regaudit-auditor/plan.md) | Cross-regime audit (institution audit policy; no regulation) | 1 / 7 / 7 / 6 | 18 |
-| [regaudit-atr](../regaudit-atr/plan.md) | Ability to repay and qualified mortgages (12 CFR 1026.43) | 5 / 4 / 8 / 2 | 18 |
-| [regaudit-respa](../regaudit-respa/plan.md) | Real Estate Settlement Procedures Act, origination (Regulation X, 12 CFR part 1024) | 5 / 7 / 11 / 2 | 17 |
-| [regaudit-mla](../regaudit-mla/plan.md) | Military Lending Act (32 CFR 232, 10 U.S.C. 987) | 5 / 2 / 8 / 6 | 17 |
-| [regaudit-fcra](../regaudit-fcra/plan.md) | FCRA adverse action and risk-based pricing notices (15 U.S.C. 1681m, 12 CFR 1022.70 to 1022.75) | 3 / 2 / 8 / 4 | 17 |
-| [regaudit-esign](../regaudit-esign/plan.md) | Consumer consent to electronic records (15 U.S.C. 7001(c)) | 4 / 3 / 8 / 3 | 14 |
-| [regaudit-brr](../regaudit-brr/plan.md) | Farm Credit borrower rights at origination (12 CFR part 617) | 4 / 4 / 5 / 2 | 17 |
+| [regaudit-ecoa](../regaudit-ecoa/plan.md) | Equal Credit Opportunity Act, Regulation B (12 CFR part 1002) | 4 / 4 / 8 / 2 | 21 |
+| [regaudit-vmi](../regaudit-vmi/plan.md) | Monitoring information under Regulation B (12 CFR 1002.13 and 1002.5) | 1 / 3 / 9 / 6 | 17 |
+| [regaudit-fzd](../regaudit-fzd/plan.md) | Flood zone determination and flood insurance (12 CFR part 614, subpart S) | 5 / 3 / 8 / 4 | 18 |
+| [regaudit-hvcre](../regaudit-hvcre/plan.md) | High volatility commercial real estate (12 CFR 628.2) | 1 / 1 / 9 / 6 | 18 |
+| [regaudit-auditor](../regaudit-auditor/plan.md) | Cross-regime audit (institution audit policy; no regulation) | 1 / 7 / 7 / 6 | 24 |
+| [regaudit-atr](../regaudit-atr/plan.md) | Ability to repay and qualified mortgages (12 CFR 1026.43) | 5 / 4 / 8 / 2 | 23 |
+| [regaudit-respa](../regaudit-respa/plan.md) | Real Estate Settlement Procedures Act, origination (Regulation X, 12 CFR part 1024) | 5 / 7 / 11 / 2 | 21 |
+| [regaudit-mla](../regaudit-mla/plan.md) | Military Lending Act (32 CFR 232, 10 U.S.C. 987) | 5 / 2 / 8 / 6 | 23 |
+| [regaudit-fcra](../regaudit-fcra/plan.md) | FCRA adverse action and risk-based pricing notices (15 U.S.C. 1681m, 12 CFR 1022.70 to 1022.75) | 3 / 2 / 8 / 4 | 22 |
+| [regaudit-esign](../regaudit-esign/plan.md) | Consumer consent to electronic records (15 U.S.C. 7001(c)) | 4 / 3 / 8 / 3 | 18 |
+| [regaudit-brr](../regaudit-brr/plan.md) | Farm Credit borrower rights at origination (12 CFR part 617) | 4 / 4 / 5 / 2 | 20 |
 | [regaudit-elig](../regaudit-elig/plan.md) | Eligibility of the borrower and scope of financing (12 CFR 613.3000 to 613.3030) | 6 / 2 / 11 / 4 | 16 |
 | [regaudit-terr](../regaudit-terr/plan.md) | Loans outside the chartered territory (12 CFR 614.4070) | 1 / 1 / 8 / 3 | 10 |
-| [regaudit-cev](../regaudit-cev/plan.md) | Collateral evaluation (12 CFR 614, subpart F) | 3 / 3 / 4 / 4 | 16 |
-| [regaudit-llim](../regaudit-llim/plan.md) | Lending and leasing limit of a direct lender association (12 CFR 614.4353) | 7 / 3 / 5 / 3 | 16 |
+| [regaudit-cev](../regaudit-cev/plan.md) | Collateral evaluation (12 CFR 614, subpart F) | 3 / 3 / 4 / 4 | 19 |
+| [regaudit-llim](../regaudit-llim/plan.md) | Lending and leasing limit of a direct lender association (12 CFR 614.4353) | 7 / 3 / 5 / 3 | 18 |
 
-The regime plans have 300 steps in total. S1 is a wrong answer: the evaluator can give a result that the regulation text contradicts. S2 is a gap: a duty or an exception inside the scope with no requirement. S3 is wording or citation: the outcome is right. S4 is a note, not a defect.
+The regime plans have 353 steps in total. S1 is a wrong answer: the evaluator can give a result that the regulation text contradicts. S2 is a gap: a duty or an exception inside the scope with no requirement. S3 is wording or citation: the outcome is right. S4 is a note, not a defect.
 
 ## Parallelism
 
@@ -106,8 +106,8 @@ The regime plans have 300 steps in total. S1 is a wrong answer: the evaluator ca
 ## Risks
 
 - **An audit finding is wrong.** The reports are the reading of a model. A worker verifies each finding in the pinned text before it acts. When the pinned text does not support a finding, the worker makes no change and records it. The specification step is the first step of a regime plan, so a wrong finding stops there.
-- **A finding rests on text that is not pinned.** The plan inputs name 35 sources. The operator pins them before the series. A source that the operator waives leaves the more restrictive reading and an issue entry.
-- **Three sources are large.** Supplement I to 12 CFR parts 1002, 1003 and 1026 are official interpretations of a whole part. Two regimes (`hpml`, `trid`) pin the supplement of part 1026, each in its own pack. The owner can waive one (`fetch_sources.py waive`).
+- **A finding rests on text that is not pinned.** The plan inputs name 75 sources: 37 sections and 7 appendices from the eCFR (six of them an official interpretation), and 31 pages (the U.S. Code and the Federal Register at govinfo.gov, and 2 pages of FCA guidance). The operator pins them before the series. Each page names words that the real text holds, so that an error page is not pinned. A source that the operator waives leaves the more restrictive reading and an issue entry.
+- **Three sources are large.** Supplement I to 12 CFR parts 1002, 1003 and 1026 are official interpretations of a whole part. Three regimes (`atr`, `hpml`, `trid`) pin the supplement of part 1026 and two (`ecoa`, `vmi`) pin the supplement of part 1002, each in its own pack. The owner can waive one (`fetch_sources.py waive`).
 - **The eCFR service refuses requests at some times.** It did so during the audit. `fetch_sources.py fetch` can run again for the sources that failed.
 - **A changed rule changes the result of the sample loan.** The regime plans do not change the shared loan files. Step `z01-join` repairs them and records each expected result that changed.
 - **A suite convention reverses the method of a regime.** Convention S-1 (a recorded failure with coverage that is not determined is a Potential Issue) changes the regimes `atr` and `fcra`. The owner accepted it on 2026-12-11.

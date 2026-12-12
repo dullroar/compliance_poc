@@ -36,6 +36,8 @@ Write for an agent with no chat history.
 - In "AUD-DATES decision date", replace the sentence "no other case gives a date that is defined as the same event" with the cases that the report names.
 - In "AUD-SHARED-GAP field names", remove "it cannot hide a finding" and add the missed APOR gap of AUD-F06.
 - For AUD-F20, record that the standard prompt block is outside this regime and that plan `regaudit` changes it.
+- Add one entry for each of the questions 7 to 14 of `plan.md`: the question, the decision, the basis with its URLs, and "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
+- The entry of question 14 lists each comparison that is not built, with its reason.
 
 ## Rules of this kind of step
 
@@ -52,6 +54,7 @@ Write for an agent with no chat history.
 ## Done when
 
 - The issue file has an entry for each of the five findings, and the two deferred entries state the facts of the report.
+- The issue file has an entry for each of the questions 7 to 14, and the entry of question 7 says that it changes the default of question 1.
 - The gate passes.
 
 ## Record

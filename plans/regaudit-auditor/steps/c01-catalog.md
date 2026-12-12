@@ -34,6 +34,7 @@ Write for an agent with no chat history.
 - Make the catalog sentences equal to the specification for AUD-AMOUNT, AUD-DATES and AUD-PRICING (lines 23, 31, 39), with the date terms of the specification.
 - Bring each entry to part F2, with the new rules and rule IDs of this plan, and the cite of the policy file.
 - Add to the `scope_note` of `compliance_mcp/auditor/regime.yaml` that a check runs only when two or more cases give the value.
+- The entry of each rule on related facts names both regimes and both facts in words and cites only the policy file. Its `action` tells the reviewer to confirm the fact with the loan file, not which case to change.
 
 ## Rules of this kind of step
 

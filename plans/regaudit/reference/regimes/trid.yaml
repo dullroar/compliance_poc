@@ -151,7 +151,7 @@ not_planned:
   - finding: TRID-F17
     reason: >-
       Item 10 only. Electronic delivery without E-Sign consent does not satisfy 1026.19(e)(1)(i) or (f)(1)(i); the case has no link
-      to the `esign` regime. The parent plan gives it to the cross-regime review (`agents/` or `orchestrator/`).
+      to the `esign` regime. Plan `regaudit-auditor` builds the comparison in stage 2 (rule `AUD-ESIGN-TRID`).
 steps:
   - kind: spec
     slug: issues

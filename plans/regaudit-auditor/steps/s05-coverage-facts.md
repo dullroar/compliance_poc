@@ -36,6 +36,7 @@ Write for an agent with no chat history.
 - Add `AUD-PURPOSE`, `AUD-LIEN`, `AUD-DWELLING`, `AUD-CREDIT-TYPE`, `AUD-TERM`, `AUD-DECISION` and a requirement for the number of borrowers, or an out-of-scope line for each fact left out.
 - Compare `subject_to_1026_19f` and `subject_to_1026_43c` of `hmda_case.lar_context` with the TRID and ATR results, in a new requirement or in AUD-SCOPE.
 - Put in the policy file the table of values of two different enums that agree, for example `consumer_purpose` true and `primary_purpose` consumer.
+- AUD-PURPOSE also reads `esign_case.primary_purpose` (plan `regaudit-esign` adds it). AUD-DWELLING also reads `hpml_case.secured_by_principal_dwelling` - true agrees with secured by a dwelling, and false gives no value.
 
 ## Rules of this kind of step
 

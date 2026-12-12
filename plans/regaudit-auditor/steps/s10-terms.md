@@ -1,7 +1,7 @@
 ---
-id: s07-terms
+id: s10-terms
 status: pending
-depends_on: [s06-identities]
+depends_on: [s09-shared-loan-facts]
 touches:
   - specs/regimes/auditor.md
   - specs/regimes/issues/auditor.md

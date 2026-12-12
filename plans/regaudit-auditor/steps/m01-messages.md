@@ -1,7 +1,7 @@
 ---
 id: m01-messages
 status: pending
-depends_on: [e07-tests]
+depends_on: [e10-tests]
 touches:
   - compliance_mcp/auditor/*
   - tests/test_auditor_evaluator.py
@@ -35,6 +35,7 @@ Write for an agent with no chat history.
 - Use "HMDA register" in each message. AUD-DEMOGRAPHICS satisfied says "The HMDA register has each item that the VMI case records as provided or declined."
 - The root causes and recommended actions of `rules.py:163-164`, `189`, `200` and `172-178` use the catalog `action` and neutral words, with the date terms of the specification.
 - The AUD-AUTHORITY message gives the count of rule results and the first three IDs, so that its paragraph stays in the limit of 110 words.
+- Each message of a rule on related facts (questions 8 to 13 of `plan.md`) names both regimes and both recorded values in words, with no field path, no Python value and no citation. It does not say which value is correct.
 
 ## Rules of this kind of step
 

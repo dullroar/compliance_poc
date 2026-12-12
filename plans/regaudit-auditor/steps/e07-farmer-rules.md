@@ -1,5 +1,5 @@
 ---
-id: e07-tests
+id: e07-farmer-rules
 status: pending
 depends_on: [e06-record-facts]
 touches:
@@ -9,7 +9,7 @@ touches:
   - specs/regimes/issues/auditor.md
   - compliance_common/templates/catalog/auditor.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator
+gate: python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator
 requirements: [R2]
 agent: claude
 fallback: claude
@@ -19,23 +19,26 @@ claimed_at: ""
 evidence: ""
 ---
 
-# The test gaps of the audit are closed
+# The farmer status of the ELIG case is compared with the HVCRE and YBS cases
 
 Write for an agent with no chat history.
 
 ## Read first
 
 - `plans/regaudit-auditor/goal.md` and `plans/regaudit-auditor/plan.md`.
-- `plans/regaudit/reference/audits/auditor.md`: the findings AUD-F14, AUD-F17, AUD-F18. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/auditor.md`: the findings AUD-F05. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `specs/regimes/auditor.md` and `specs/regimes/issues/auditor.md`. The specification decides. Do not change it.
 - `compliance_mcp/auditor/` and `tests/test_auditor_evaluator.py`.
 - `YBS_CHANGE_CONTROL.md` and `docs/design/versions-live-in-artifacts.md`.
+- `specs/regimes/auditor.md`, the requirements `AUD-FARMER-HVCRE` and `AUD-FARMER-YBS` and the Scope sentences on a check on related facts, and the table of related facts of `compliance_mcp/auditor/pack/audit-policy.yaml`.
+- The fact names: `compliance_mcp/<key>/pack/input.schema.json` of `elig`, `hvcre` and `ybs`. Read them only. If a schema does not hold a fact that the specification names, do not make up a name: leave that comparison out, and record it in the issue file and under "Resume notes".
 
 ## Change
 
-- Add the tests of each item of AUD-F18 that an earlier step did not add, and a test that holds `expected_agents` of the pack equal to the registry.
-- Add tests for the status of each line of the conclusion and the order of the remediation priorities (AUD-F14).
-- Add rate spread tests at x.xxx5 up and down, and change `rules.py:161` if it does not follow the rounding rule of the specification (AUD-F17).
+- Add `AUD-FARMER-HVCRE` and `AUD-FARMER-YBS` to `rules.py`. Read the field paths from the table of related facts of `pack/audit-policy.yaml`, not from constants in the code.
+- Make `adapter.py` and `pack/input.schema.json` pass the ELIG farmer facts and `borrower_type`, the HVCRE bona fide farmer fact, and the YBS `primary_obligor_ids` with the `id`, the type and the producer fact of each subject.
+- When a fact that a rule needs is not recorded, the rule gives no rule result, and the list of checks that did not run (step `record-facts`) gets one entry with the rule ID and that fact. It never gives `satisfied` or `not_satisfied`.
+- Add one test for each outcome of each rule: facts that agree, facts that differ, a fact that is absent, and for `AUD-FARMER-YBS` an ELIG borrower that is a legal entity. Add a catalog entry for each rule.
 
 ## Rules of this kind of step
 
@@ -43,10 +46,7 @@ Write for an agent with no chat history.
 - Add or change a test for each changed outcome. A test states the facts of a case and the expected rule outcome. Change an expected outcome of an existing test only where the audit finding or the issue file says that the old outcome was wrong.
 - When a new rule or a new input field needs a catalog entry for the tests of this regime to pass, add the entry in the form of `plans/regaudit/reference/formats.md`, part F2.
 - Raise `EVALUATOR_VERSION` and the pack version, and repair the tests of this regime that hold a hash or a decision ID.
-- This is the last evaluator step. Run `PYTHONPATH=tests python3 scripts/trace_spec.py auditor --no-catalog`. Each line that it prints is also work of this step: a requirement with no rule, a rule with no requirement, an outcome with no test.
-- Suite convention S-1: make the result mapping of the evaluator equal to the mapping that the specification states, and add one test for a recorded failure with coverage not determined (expected: Potential Issue, status Unable To Determine).
-- Suite convention S-3: if the regime has a rule with the basis `institution_policy`, add one test in which only such a rule is `not_satisfied` (expected: Potential Issue).
-- Suite convention S-4: a pack value file that holds only numbers that the regulation prints has the source type `reference_data` in the manifest, not `institution_policy`, and its citation names the paragraphs. A value that the institution chooses keeps `institution_policy`. If the regime has no such file, change nothing.
+- A later evaluator step does the other changes of the specification. Do the findings of this step only. A rule or an outcome that the specification has and the code lacks can stay open, if no finding of this step names it.
 
 ## Do not change
 
@@ -56,6 +56,7 @@ Write for an agent with no chat history.
 
 ## Done when
 
+- A test shows that a case with an absent farmer fact gives no result of the two rules and one entry for each in the list of checks that did not run.
 - The gate passes.
 
 ## Record
