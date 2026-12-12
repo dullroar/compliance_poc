@@ -1,6 +1,6 @@
 ---
 id: s03-scope-and-terms
-status: pending
+status: done
 depends_on: [s02-fca-definitions]
 touches:
   - specs/regimes/ybs.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T18:45:13Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The Scope states the result mapping, the meaning of the labels, the meaning of a farmer and what the review does not test
