@@ -156,10 +156,14 @@ Related entry: "FZD-NOTICE institution is its own servicer" (the case where no s
 
 ## FZD-NOTICE element (b)(3)
 
-Kind: unclear
-Status: deferred
+Kind: error
+Status: open
 
-614.4955(b)(3) requires the statement "where applicable". The code requires it in each notice. The specification keeps the more restrictive reading.
+614.4955(b)(3) requires the statement "where applicable": that flood insurance is available from private insurers that issue NFIP policies, or directly from the NFIP. The statement has no use when insurance is not available. The code required it in each notice. This gave a wrong answer for a property in an SFHA where insurance is not available (audit finding FZD-F13 item 2 and the known issue).
+
+Decision (2026-12-12, plan author for the owner): element (b)(3) is necessary only when `sfha.flood_insurance_available` is true. When that fact is false, the element is not necessary. When it is not recorded, the element is necessary and the outcome follows the missing fact. Counsel must confirm.
+
+The specification also extends the quote of 614.4955(b)(5) to its second statement: the borrower should direct inquiries on availability, cost and comparison of flood insurance to an insurance agent. The element has two statements.
 
 ## FZD-NOTICE reasonable time
 
@@ -175,6 +179,19 @@ Decision: a pack value of 10 calendar days with the mark P (an institution metho
 Basis (guidance, not regulation; the questions and answers of 2022 (87 FR 32826) are guidance that the FCA joined): https://www.govinfo.gov/content/pkg/FR-2022-05-31/html/2022-10414.htm (2022-05-31), Notice 2: "The Agencies generally regard 10 calendar days as a ``reasonable'' time interval."
 
 Confidence: high. With another number, the specification and the pack value change. With no number, this entry returns to deferred.
+
+The specification now states this reading in FZD-NOTICE. A notice dated at least the pack value of days (mark P, default 10) before the transaction gives `satisfied`. A notice dated fewer days before gives `review_required`. A notice dated after the transaction gives `not_satisfied`. The code step reads the pack value and does not use a number in code.
+
+## FZD-APPLICABILITY form record gap
+
+Kind: error
+Status: open
+
+Raised on 2026-12-12 (audit findings FZD-F02 and FZD-F04). 614.4930(a) and 614.4925 do not make the insurance duty depend on the retention or the date of the determination form (614.4940(b)). The code returned `review_required` or `unable_to_determine` from FZD-APPLICABILITY when `retained` or `date` was false or not recorded. This hid a recorded insurance failure.
+
+Decision: FZD-APPLICABILITY gives `review_required` or `unable_to_determine` from the form only when `completed` or `standard_form_used` is false or not recorded. A form that is not retained, or has a late or absent date, fails FZD-DETERMINATION only. The other rules run on the recorded SFHA facts.
+
+The specification also names two facts for the record of receipt: `notice.borrower_receipt_retained` and `notice.servicer_receipt_retained`. They replace the one fact `notice.record_retained` and the entry "FZD-NOTICE record of receipt". With a retained assurance of a seller or lessor and no notice of the institution, only the servicer record and the assurance are necessary. Counsel must confirm.
 
 ## FZD-ESCROW mobile home
 
