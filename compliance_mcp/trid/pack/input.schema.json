@@ -88,6 +88,15 @@
         "waiver_documented": {
           "type": "boolean",
           "description": "Dated, signed bona fide emergency waiver under 1026.19(e)(1)(v)/(f)(1)(iv)"
+        },
+        "receipt_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Recorded date the consumer received the disclosure; used only with receipt_evidence_documented"
+        },
+        "receipt_evidence_documented": {
+          "type": "boolean",
+          "description": "Evidence of the receipt date is on file (for example an acknowledgement)"
         }
       }
     },
@@ -114,6 +123,15 @@
         "waiver_documented": {
           "type": "boolean",
           "description": "Dated, signed bona fide emergency waiver under 1026.19(e)(1)(v)/(f)(1)(iv)"
+        },
+        "receipt_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Recorded date the consumer received the disclosure; used only with receipt_evidence_documented"
+        },
+        "receipt_evidence_documented": {
+          "type": "boolean",
+          "description": "Evidence of the receipt date is on file (for example an acknowledgement)"
         }
       }
     },
@@ -151,6 +169,15 @@
         "waiver_documented": {
           "type": "boolean",
           "description": "Dated, signed bona fide emergency waiver under 1026.19(e)(1)(v)/(f)(1)(iv)"
+        },
+        "receipt_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Recorded date the consumer received the disclosure; used only with receipt_evidence_documented"
+        },
+        "receipt_evidence_documented": {
+          "type": "boolean",
+          "description": "Evidence of the receipt date is on file (for example an acknowledgement)"
         }
       }
     },
