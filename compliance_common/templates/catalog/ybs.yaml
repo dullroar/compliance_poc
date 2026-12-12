@@ -40,7 +40,7 @@ rules:
   - match: YBS-ENTITY-*-CLOSELY-HELD
     kind: G
     basis: institution policy
-    cite: FCA YBS FAQ, question 4; YBS pilot attribution policy v0.1, closely held entities
+    cite: FCA YBS FAQ, question 4, entity not closely held; FCA YBS FAQ, question 4, criteria in policies and procedures; YBS pilot attribution policy v0.1, closely held entities
     requirement: An entity is {1} only when it is closely held.
     action: Record whether the entity is closely held, by the criteria of the institution.
     who: compliance reviewer
@@ -68,7 +68,7 @@ rules:
   - match: YBS-ENTITY-*-ATTRIBUTION
     kind: R
     basis: institution policy
-    cite: FCA YBS FAQ, question 4; YBS pilot attribution policy v0.1, required roles and category rule; YBS pilot attribution policy v0.1, entity income; YBS pilot attribution policy v0.1, documentation
+    cite: FCA YBS FAQ, question 4, owner with a material ownership interest; FCA YBS FAQ, question 4, entity alone on the note; YBS pilot attribution policy v0.1, required roles and category rule; YBS pilot attribution policy v0.1, entity income; YBS pilot attribution policy v0.1, documentation
     requirement: An entity is {1} only from an owner with a material ownership interest, or from its own income.
     action: Record the entity kind, its owners and their interests, and each person's missing facts.
     who: compliance reviewer

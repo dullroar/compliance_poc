@@ -1,6 +1,6 @@
 ---
 id: c01-catalog
-status: blocked
+status: pending
 depends_on: [m01-messages]
 touches:
   - compliance_common/templates/catalog/ybs.yaml
@@ -59,6 +59,8 @@ When the gate passes, write the gate command, the result and the date below this
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
 ## Resume notes
+
+- 2026-12-12, orchestrator: resolved. The specification now gives the two quotes of FCA FAQ question 4 distinct cites (plan branch commit "distinct cites for the two quotes of FCA FAQ question 4"), and the two catalog cites follow it. The gate passed in this worktree on 2026-12-12: `python3 scripts/check_wording.py ybs --marker && PYTHONPATH=tests python3 scripts/trace_spec.py ybs && PYTHONPATH=tests python3 -m unittest tests.test_ybs_evaluator` (53 tests OK). The notes below are the history of the block.
 
 Work done: the catalog `ybs.yaml` is in the tight form, `regime.yaml` has `narrative_contract: 2`, `examiner_limit: 60` and the new `scope_note`, and `tests/test_ybs_evaluator.py` has the class `YBSCatalogTests`. `check_wording.py ybs --marker` and `tests.test_ybs_evaluator` pass. `tests/fixtures/regimes/ybs.json` is not needed and not created.
 
