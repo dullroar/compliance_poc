@@ -1,6 +1,6 @@
 ---
 id: s02-open-condition
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/terr.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:35:41Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A "not given" record before the loan is made is an open condition
@@ -55,6 +55,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py terr && PYTHONPATH=tests python3 scripts/trace_spec.py terr --stage spec`. Result: `ok terr: 9 requirements` and `ok terr: 9 requirements traced (stage spec)`. Date: 2026-12-12. The manifest has no `revision` field, so it is unchanged.
 
 ## Resume notes
 

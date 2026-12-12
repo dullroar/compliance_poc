@@ -90,8 +90,8 @@ Status: open
 
 - Text: 614.4070(b) says the institution "may finance the operations of a borrower ... provided notice is given to all Farm Credit institutions". 614.4070(b) says it "may lend ... only if the concurrence ... is obtained". 614.4070(c)(1) says "If a loan is made ... the lending institution shall obtain concurrence". Each duty is a condition of the financing. The text has no duty that is due before the loan is made.
 - Code: a record "notice not given" or "concurrence not given" gives `not_satisfied` in all cases, also when the loan is not made yet.
-- Specification: not changed yet. A planned date gives `unable_to_determine`. The same state with "not given" gives `not_satisfied`, which is not consistent.
-Decision (plan author, owner accepted the default 2026-12-11): before the loan is made, a "not given" record is an open condition and the three rules give `unable_to_determine`. The loan is made when the date of the loan is recorded and is not after the date of the review. After the loan is made, "not given" is `not_satisfied`. Counsel confirms this answer. The next steps change the specification, the evaluator and the tests.
+- Specification: revision 4 changes "Terms and order of the rules" and the outcome lines of TERR-PARTIAL-NOTICE, TERR-PARTIAL-CONCURRENCE and TERR-OUTSIDE-CONCURRENCE. A planned date and a "not given" record before the loan is made now both give `unable_to_determine`.
+Decision (plan author, owner accepted the default 2026-12-11): before the loan is made, a "not given" record is an open condition and the three rules give `unable_to_determine`. The loan is made when the date of the loan is recorded and is not after the date of the review. After the loan is made, "not given" is `not_satisfied`. Counsel confirms this answer. The next steps change the evaluator and the tests.
 
 ## Leases outside the chartered territory
 
