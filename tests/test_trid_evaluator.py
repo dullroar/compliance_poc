@@ -24,6 +24,7 @@ def case(**changes):
     # Application Mon 2026-05-04; consummation Fri 2026-06-12.
     value = dict(
         closed_end=True, secured_by_real_property_or_cooperative_unit=True, consumer_purpose=True,
+        consumer_natural_person=True,
         cd_changes_requiring_new_waiting_period=[],
         application_received_date="2026-05-04", consummation_date="2026-06-12",
         loan_estimate=dict(delivery_date="2026-05-06", delivery_method="in_person"),
@@ -226,6 +227,65 @@ class TRIDScopeAndToleranceTests(unittest.TestCase):
         old = evaluate_trid(case(application_received_date="2015-09-01", consummation_date="2015-10-20"))
         self.assertEqual(old["final_classification"], "Unable To Determine")
         self.assertEqual(outcomes(old), {"TRID-APPLICATION-WINDOW": "unable_to_determine"})
+        self.assertIn("before 2015-10-03", old["rule_results"][0]["message"])
+
+    def test_application_window_starts_on_2018_10_01(self):
+        before = evaluate_trid(case(application_received_date="2018-09-30", consummation_date="2018-11-20"))
+        self.assertEqual(outcomes(before), {"TRID-APPLICATION-WINDOW": "unable_to_determine"})
+        self.assertEqual(before["final_classification"], "Unable To Determine")
+        self.assertIn("from 2015-10-03 to 2018-09-30", before["rule_results"][0]["message"])
+        self.assertEqual(before["rule_results"][0]["basis"], "regulatory")
+        on = evaluate_trid(case(application_received_date="2018-10-01", consummation_date="2018-11-20",
+                                loan_estimate=dict(delivery_date="2018-10-03", delivery_method="in_person"),
+                                closing_disclosure=dict(delivery_date="2018-11-14", delivery_method="in_person")))
+        self.assertNotIn("TRID-APPLICATION-WINDOW", outcomes(on))
+        self.assertEqual(outcomes(on)["TRID-SCOPE"], "applies")
+        self.assertEqual(on["final_classification"], "TRID Covered")
+
+    def test_reverse_mortgage_and_timeshare_default_to_false(self):
+        value = case()
+        self.assertNotIn("reverse_mortgage", value)
+        self.assertNotIn("timeshare", value)
+        result = evaluate_trid(value)
+        self.assertEqual(outcomes(result)["TRID-SCOPE"], "applies")
+        self.assertEqual(outcomes(result)["TRID-LE-7DAY"], "satisfied")
+        self.assertNotIn({"field": "timeshare", "value": True}, result["facts_used"])
+        self.assertIn({"field": "not_reverse_mortgage", "value": True}, result["facts_used"])
+        late = evaluate_trid(case(closing_disclosure=dict(delivery_date="2026-06-12", delivery_method="in_person")))
+        self.assertEqual(outcomes(late)["TRID-CD-3DAY"], "not_satisfied")
+
+    def test_natural_person_decides_scope(self):
+        corporation = evaluate_trid(case(consumer_natural_person=False))
+        self.assertEqual((outcomes(corporation), corporation["compliance_result"]), ({"TRID-SCOPE": "does_not_apply"}, "Not Applicable"))
+        self.assertIn("consumer_natural_person", corporation["rule_results"][0]["message"])
+        self.assertEqual(corporation["final_classification"], "Not Covered")
+        value = case()
+        del value["consumer_natural_person"]
+        unknown = evaluate_trid(value)
+        self.assertEqual(outcomes(unknown)["TRID-SCOPE"], "unable_to_determine")
+        self.assertEqual(outcomes(unknown)["TRID-LE-3DAY"], "satisfied")
+        self.assertEqual((unknown["final_classification"], unknown["compliance_result"]), ("Review Required", "Potential Issue"))
+        self.assertIn("consumer_natural_person", [m["field"] for m in unknown["missing_facts"]])
+        self.assertNotIn("consumer_purpose", [m["field"] for m in unknown["missing_facts"]])
+        # A trust for tax or estate planning counts as a natural person: the fact is recorded true.
+        trust = evaluate_trid(case(consumer_natural_person=True))
+        self.assertEqual(outcomes(trust)["TRID-SCOPE"], "applies")
+
+    def test_a_false_fact_wins_over_an_unrecorded_one(self):
+        value = case(consumer_purpose=False)
+        del value["consumer_natural_person"]
+        result = evaluate_trid(value)
+        self.assertEqual(outcomes(result), {"TRID-SCOPE": "does_not_apply"})
+
+    def test_partial_exemption_of_1026_3h_decides_scope(self):
+        exempt = evaluate_trid(case(partial_exemption_1026_3h=True))
+        self.assertEqual((outcomes(exempt), exempt["compliance_result"]), ({"TRID-SCOPE": "does_not_apply"}, "Not Applicable"))
+        self.assertIn("not_partial_exemption_1026_3h", exempt["rule_results"][0]["message"])
+        for changes in ({"partial_exemption_1026_3h": False}, {}):
+            with self.subTest(changes=changes):
+                result = evaluate_trid(case(**changes))
+                self.assertEqual(outcomes(result)["TRID-SCOPE"], "applies")
+                self.assertEqual(result["compliance_result"], "Compliant")
 
     def test_zero_tolerance_any_increase_is_an_excess(self):
         charges = [dict(id="orig", category="zero_tolerance", disclosed_amount=1000, actual_amount=1000.01)]

@@ -23,6 +23,14 @@
       "type": "boolean",
       "description": "The credit is primarily for personal, family or household purposes, 1026.2(a)(12)"
     },
+    "consumer_natural_person": {
+      "type": "boolean",
+      "description": "The credit is extended to a natural person. Credit to a trust for tax or estate planning purposes, or to a land trust, counts as credit to a natural person (comment 2(a)(11)-3). Not recorded: the scope is unable to be determined"
+    },
+    "partial_exemption_1026_3h": {
+      "type": "boolean",
+      "description": "The transaction meets each criterion of 1026.3(h), and the creditor does not choose to provide the disclosures of 1026.19(e) and (f). The evaluator does not test the criteria. Not recorded: false"
+    },
     "reverse_mortgage": {
       "type": "boolean"
     },
