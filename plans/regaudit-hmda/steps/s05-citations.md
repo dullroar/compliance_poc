@@ -1,6 +1,6 @@
 ---
 id: s05-citations
-status: pending
+status: done
 depends_on: [s04-item-validity]
 touches:
   - specs/regimes/hmda.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:14:24Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Each cited paragraph is an authority of its rule, and appendix B is complete in HMDA-LAR-10
