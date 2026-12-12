@@ -1,6 +1,6 @@
 ---
 id: s03-exposure-date
-status: pending
+status: done
 depends_on: [s02-reclass-conditions]
 touches:
   - specs/regimes/hvcre.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:10:21Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The date rules test the day of closing or of a material change, and the FCA implementation date is a policy requirement
