@@ -59,6 +59,7 @@ Status: open
   - 12 CFR 613.3000, pinned: `https://www.ecfr.gov/current/title-12/section-613.3000`.
 - Confidence: high.
 - For counsel: confirm the link from 12 CFR 613.3000(a), which says "For purposes of this subpart", to 12 CFR 614.4165. FCA guidance makes the link. The regulation text does not.
+- Step s03 (specification revision 3): the requirement YBS-PERSON-*-PRODUCER states the meaning of the fact and quotes 12 CFR 613.3000(a)(1) and (a)(4). The Scope names FCA FAQ questions 5 and 9 as the link, and the outcome lines say "farmer, rancher, or producer or harvester of aquatic products". The name of the fact `is_agricultural_producer` does not change. The status stays `open` until the code step changes the messages, the schema description and the catalog.
 
 ## YBS entity producer status
 
@@ -189,6 +190,7 @@ Status: open
 - Specification: the section "Scope" states the mapping. "Compliant" means that the classification was determined from recorded facts. It is not a finding that the association met 12 CFR 614.4165.
 - Decision: decided by the plan author for the owner on 2026-12-11; counsel must confirm (owner question 3). The owner accepted the default: keep "Compliant". The alternative is "Not Applicable" for each determined classification.
 - For counsel: decide if "Compliant" is the right word for a classification result.
+- Step s03 (specification revision 3): the Scope states the mapping and the meaning of "Compliant". The status stays `open` until the code step adds the tests that assert `compliance_result`.
 
 ## YBS classification label "Not Eligible"
 
@@ -200,6 +202,7 @@ Status: open
 - Specification: keep the label. The section "Scope" says that "Not Eligible" means "in none of the three categories" and not eligibility to borrow. The trust rule uses one term, the role "controlling person" of the schema, in place of "beneficial control".
 - Decision: decided by the plan author for the owner on 2026-12-11; counsel must confirm (owner question 4). The owner accepted the default: keep "Not Eligible". The alternative is a new label such as "Not YBS", which changes the decision record schema, the adapter and the tests.
 - For counsel: decide if a reader can mistake the label for a decision about the right to borrow.
+- Step s03 (specification revision 3): the Scope states the meaning of "Not Eligible". The status stays `open` until the code step changes the term "beneficial control" in the pack and in the rule message.
 
 ## YBS program duties
 
@@ -219,6 +222,7 @@ Status: deferred
 - Code: no fact and no rule for the title of the loan or for the territory.
 - Specification: no requirement. A classification does not show that the loan counts for the program.
 - Class 2 answer: the text of 12 CFR 614.4165(a) limits credit to loans and participation interests under title I or II of the Act. The case file holds the title in `elig_case`, and the regime `terr` holds the territory. The YBS review does not test either of them. The scope note says so (finding YBS-F12, step `s03-scope-and-terms`). The owner decides later if a cross-regime check in `auditor` is needed. The status stays `deferred`.
+- Step s03 (specification revision 3): the Scope says that the review does not test program credit or the territory, that a classification is not a finding on the program duties, and that the definitions follow BL-040 and the FCA FAQ as institution policy. The code step changes the `scope_note` of `regime.yaml`.
 
 ## Citations in code-written wording with no authority
 
