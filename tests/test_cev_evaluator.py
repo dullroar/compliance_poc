@@ -129,7 +129,7 @@ class AppraisalRequiredTests(CevCase):
         exceptions = {
             "transaction_value": dict(transaction_value=250000),
             "business_loan": dict(transaction_value=1000000, repayment_depends_on_real_estate_income=False),
-            "abundance_of_caution": dict(lien_taken_in_abundance_of_caution=True,
+            "abundance_of_caution": dict(collateral=[real(item={"lien_taken_in_abundance_of_caution": True})],
                                          five_credit_factors_support_without_real_estate=True),
             "lien_not_for_value": dict(collateral=[real(item={"lien_taken_for_other_purpose": True})]),
             "subsequent_transaction": dict(transaction_type="subsequent_transaction", new_funds_beyond_closing_costs=True,
@@ -144,9 +144,33 @@ class AppraisalRequiredTests(CevCase):
                 self.assertEqual(record["cev_evaluation"]["exceptions_met"], [name])
 
     def test_an_exception_with_one_condition_not_recorded_is_not_met(self):
-        self.check(self.rule, "applies", case(lien_taken_in_abundance_of_caution=True))
+        self.check(self.rule, "applies", case(collateral=[real(item={"lien_taken_in_abundance_of_caution": True})]))
+        self.check(self.rule, "applies", case(five_credit_factors_support_without_real_estate=True))
         self.check(self.rule, "applies", case(transaction_type="subsequent_transaction"))
         self.check(self.rule, "applies", case(transaction_type="loan_purchase", purchased_appraisal_met_standards=True))
+
+    def test_a_statutorily_required_lien_is_not_an_abundance_of_caution(self):
+        """Probe P2: the case flag and the credit factors do not defeat a lien that statute requires."""
+        record = self.check(self.rule, "applies", one(
+            transaction_value=600000, five_credit_factors_support_without_real_estate=True, exception_justification_in_file=True,
+            item={"lien_taken_in_abundance_of_caution": True, "lien_statutorily_required": True},
+            evaluation={"kind": "valuation"}, person={"credential": "none"}))
+        self.assertNotIn("abundance_of_caution", record["cev_evaluation"]["exceptions_met"])
+        self.check(self.rule, "applies", one(
+            transaction_value=600000, five_credit_factors_support_without_real_estate=True,
+            item={"lien_taken_in_abundance_of_caution": True, "lien_statutorily_required": DROP}))
+
+    def test_the_abundance_of_caution_fact_is_on_each_real_property_item(self):
+        """Probe P5: two real property items."""
+        def two(first, second):
+            return case(transaction_value=900000, five_credit_factors_support_without_real_estate=True,
+                        collateral=[real(item={"id": "farm", "lien_taken_in_abundance_of_caution": first}),
+                                    real(item={"id": "house", "primary_security": False,
+                                               "lien_taken_in_abundance_of_caution": second})])
+        self.check(self.rule, NA, two(True, True))
+        self.check(self.rule, "applies", two(True, False))
+        self.check(self.rule, "applies", two(True, DROP))
+        self.check(self.rule, "applies", two(DROP, DROP))
 
     def test_unable_to_determine(self):
         record = self.check(self.rule, UNKNOWN, case(transaction_value=DROP))
