@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/hvcre.md
   - compliance_mcp/hvcre/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py hvcre && PYTHONPATH=tests python3 scripts/trace_spec.py hvcre --stage spec
+gate: python3 scripts/check_regime_spec.py hvcre && PYTHONPATH=tests python3 scripts/trace_spec.py hvcre --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions hvcre
 requirements: [R1]
 agent: claude
 fallback: claude

@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/fzd.md
   - compliance_mcp/fzd/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py fzd && PYTHONPATH=tests python3 scripts/trace_spec.py fzd --stage spec
+gate: python3 scripts/check_regime_spec.py fzd && PYTHONPATH=tests python3 scripts/trace_spec.py fzd --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions fzd
 requirements: [R1]
 agent: claude
 fallback: claude

@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/auditor.md
   - compliance_mcp/auditor/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --stage spec
+gate: python3 scripts/check_regime_spec.py auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions auditor
 requirements: [R1]
 agent: claude
 fallback: claude

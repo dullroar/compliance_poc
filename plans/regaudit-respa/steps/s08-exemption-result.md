@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/respa.md
   - compliance_mcp/respa/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec
+gate: python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions respa
 requirements: [R1]
 agent: claude
 fallback: claude

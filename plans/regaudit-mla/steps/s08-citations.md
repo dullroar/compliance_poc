@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/mla.md
   - compliance_mcp/mla/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py mla && PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec
+gate: python3 scripts/check_regime_spec.py mla && PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions mla
 requirements: [R1]
 agent: claude
 fallback: claude

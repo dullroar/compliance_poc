@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/elig.md
   - compliance_mcp/elig/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py elig && PYTHONPATH=tests python3 scripts/trace_spec.py elig --stage spec
+gate: python3 scripts/check_regime_spec.py elig && PYTHONPATH=tests python3 scripts/trace_spec.py elig --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions elig
 requirements: [R1]
 agent: claude
 fallback: claude

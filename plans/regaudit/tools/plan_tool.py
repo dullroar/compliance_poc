@@ -11,6 +11,11 @@ Run me when: a step of plan regaudit names me in its `run` or `gate` line.
   plan_tool.py suite              the full offline test suite, with PYTHONPATH=tests: each module of tests/ through
                                   `python3 -m unittest discover -s tests -p <module>`, SUITE_JOBS modules at a time
                                   (default: the CPU count, at most 16; SUITE_JOBS=1 runs them in sequence)
+  plan_tool.py check-conventions KEY
+                                  the specification of KEY: no requirement repeats a cite (the catalog joins the cites, and
+                                  check_wording.py rejects a repeat), and it states the suite conventions S-1 and S-3 (the
+                                  mapping, or that the convention does not apply). Added to the gate of the last spec step
+                                  by the orchestrator on 2026-12-12, after two plans skipped these rules.
   plan_tool.py verify             check-install, check-markers 2, the three regime checkers for each regime, the prompts, the
                                   traceability file, measure.py check --stage final, check-versions, then suite
 """
@@ -136,7 +141,27 @@ def verify() -> int:
     return 0
 
 
+def check_conventions(key: str) -> int:
+    path = ROOT / "specs" / "regimes" / f"{key}.md"
+    if not path.is_file():
+        return fail(f"{key}: no specification at {path.relative_to(ROOT)}")
+    text, bad = path.read_text(encoding="utf-8"), 0
+    for block in re.findall(r"```yaml\n(.*?)```", text, re.S):
+        cites = [c.strip().strip('"').strip("'") for c in re.findall(r"^\s*cite:\s*(.+?)\s*$", block, re.M)]
+        for cite in sorted({c for c in cites if cites.count(c) > 1}):
+            bad += fail(f"{key}: a requirement has two authorities with the cite {cite!r}. Give each its own cite: add the point of the quote.")
+    for name in ("S-1", "S-3"):
+        if not re.search(rf"\b{name}\b", text):
+            bad += fail(f"{key}: the specification does not name the suite convention {name}. State its mapping, or that it does not apply, "
+                        "as plans/regaudit/reference/owner-decisions.md says.")
+    if not bad:
+        print(f"ok   {key}: no repeated cite in a requirement; S-1 and S-3 are stated")
+    return 1 if bad else 0
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) == 2 and argv[0] == "check-conventions":
+        return check_conventions(argv[1])
     commands = {"install": install, "check-install": check_install, "check-versions": check_versions, "suite": suite, "verify": verify}
     if len(argv) == 2 and argv[0] == "check-markers" and argv[1].isdigit():
         return check_markers(int(argv[1]))

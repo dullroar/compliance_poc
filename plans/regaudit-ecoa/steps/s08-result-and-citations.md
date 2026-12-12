@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/ecoa.md
   - compliance_mcp/ecoa/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py ecoa && PYTHONPATH=tests python3 scripts/trace_spec.py ecoa --stage spec
+gate: python3 scripts/check_regime_spec.py ecoa && PYTHONPATH=tests python3 scripts/trace_spec.py ecoa --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions ecoa
 requirements: [R1]
 agent: claude
 fallback: claude

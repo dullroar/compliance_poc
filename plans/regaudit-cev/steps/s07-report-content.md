@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/cev.md
   - compliance_mcp/cev/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py cev && PYTHONPATH=tests python3 scripts/trace_spec.py cev --stage spec
+gate: python3 scripts/check_regime_spec.py cev && PYTHONPATH=tests python3 scripts/trace_spec.py cev --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions cev
 requirements: [R1]
 agent: claude
 fallback: claude

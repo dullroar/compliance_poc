@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/atr.md
   - compliance_mcp/atr/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py atr && PYTHONPATH=tests python3 scripts/trace_spec.py atr --stage spec
+gate: python3 scripts/check_regime_spec.py atr && PYTHONPATH=tests python3 scripts/trace_spec.py atr --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions atr
 requirements: [R1]
 agent: claude
 fallback: claude

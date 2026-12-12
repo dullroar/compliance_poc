@@ -149,6 +149,7 @@ def step_file(data: dict, step: dict, step_id: str, previous: str | None, last_o
         standard = standard + S1_SPEC
     if kind == "spec" and last_of_kind:
         standard = standard + S3_SPEC + DISTINCT_CITES
+        gate = gate + " && python3 plans/regaudit/tools/plan_tool.py check-conventions {key}"   # orchestrator, 2026-12-12
     merged = step.get("merged")
     extra_touches, merged_change, merged_keep = [], [], []
     if merged:

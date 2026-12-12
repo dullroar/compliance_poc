@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/esign.md
   - compliance_mcp/esign/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec
+gate: python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions esign
 requirements: [R1]
 agent: claude
 fallback: claude

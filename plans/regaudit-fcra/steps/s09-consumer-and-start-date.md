@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/fcra.md
   - compliance_mcp/fcra/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py fcra && PYTHONPATH=tests python3 scripts/trace_spec.py fcra --stage spec
+gate: python3 scripts/check_regime_spec.py fcra && PYTHONPATH=tests python3 scripts/trace_spec.py fcra --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions fcra
 requirements: [R1]
 agent: claude
 fallback: claude

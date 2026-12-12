@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/brr.md
   - compliance_mcp/brr/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec
+gate: python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions brr
 requirements: [R1]
 agent: claude
 fallback: claude

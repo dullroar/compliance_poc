@@ -7,7 +7,7 @@ touches:
   - specs/regimes/issues/terr.md
   - compliance_mcp/terr/pack/manifest.yaml
 lane: none
-gate: python3 scripts/check_regime_spec.py terr && PYTHONPATH=tests python3 scripts/trace_spec.py terr --stage spec
+gate: python3 scripts/check_regime_spec.py terr && PYTHONPATH=tests python3 scripts/trace_spec.py terr --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions terr
 requirements: [R1]
 agent: claude
 fallback: claude
