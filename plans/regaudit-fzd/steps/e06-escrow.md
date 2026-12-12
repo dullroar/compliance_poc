@@ -1,6 +1,6 @@
 ---
 id: e06-escrow
-status: pending
+status: done
 depends_on: [e05-notice-terms]
 touches:
   - compliance_mcp/fzd/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:57:43Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # An unrecorded escrow exception fact gives unable_to_determine, and a date before the pack start is not judged
