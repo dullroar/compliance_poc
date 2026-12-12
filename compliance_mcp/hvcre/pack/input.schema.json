@@ -14,6 +14,19 @@
       "type": "string",
       "format": "date"
     },
+    "material_change_after_closing": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "material_change_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
     "credit_facility_amount": {
       "type": "number",
       "minimum": 0

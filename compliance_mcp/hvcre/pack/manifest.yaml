@@ -1,5 +1,5 @@
 id: hvcre
-version: 0.4.0
+version: 0.5.0
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-10-09'
@@ -8,6 +8,7 @@ files:
   decision_record_schema: decision-record.schema.json
   thresholds: thresholds.yaml
   authorities: authorities.yaml
+  policy: policy.yaml
 sources:
 - id: ecfr-12-cfr-628-2-2026-10-07
   type: regulatory
@@ -25,6 +26,11 @@ sources:
   citation: HVCRE pack thresholds (12 CFR 628.2)
   local_path: compliance_mcp/hvcre/pack/thresholds.yaml
   sha256: 6b02a02960082d4a8ad4a84f00b9e7ee107d03294a1a7b81ab3d874b05dbc5eb
+- id: pack-hvcre-policy
+  type: institution_policy
+  citation: HVCRE pack policy (FCA implementation date)
+  local_path: compliance_mcp/hvcre/pack/policy.yaml
+  sha256: 4a87ff2eeb014567a8ec700774d8aeb87b0af493135ecd568aa8df9af0b8ea21
 - id: ecfr-12-cfr-628-appendix-a-2026-12-10
   type: regulatory
   citation: Appendix A to 12 CFR part 628
