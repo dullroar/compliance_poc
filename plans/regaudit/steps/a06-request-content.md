@@ -64,6 +64,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 plans/regaudit/tools/measure.py check --stage opening && python3 plans/regaudit/tools/plan_tool.py suite`
+Result: opening check 0 problems (largest request 50145 bytes); suite 1453 tests, none failed. Date: 2026-12-12.
+
 ## Resume notes
 
 (none)

@@ -5,6 +5,7 @@ import unittest
 from agent_prompts import AGENTS
 from agents.backends import Backend
 from compliance_common.narrative import deterministic_narrative
+from live_parity_common import _from_view
 from live_parity_common import (GOOD_SOURCES, LIVE_PARITY_DOMAINS, PHASES, RUN_REQUEST_LIMITS, ScriptedProvider, registry_roles, role_failures,
                                 run_registry, violation_kind, paragraph_failures, worst_case_requests, worst_case_table)
 from orchestrator.batch import domain_keys
@@ -53,7 +54,7 @@ class RoleFake:
             return self._reply(role, None)
         text = messages[-1]["content"] if "TOOL RESULT" in messages[-1]["content"] else next(m["content"] for m in messages if "TOOL RESULT" in m["content"])
         decision, _ = json.JSONDecoder().raw_decode(text.split("explain it, do not change it)\n", 1)[1])
-        return self._reply(role, decision)
+        return self._reply(role, _from_view(decision))                 # the request holds the narration view of the record
 
 
 class RegistryTests(unittest.TestCase):
@@ -269,10 +270,9 @@ class ScriptedProviderTests(unittest.TestCase):
         self.assertTrue(all(0 < size <= anthropic_input_bound(role) for role, size in sizes.items()), sizes)
 
     def test_no_request_of_a_run_over_all_regimes_is_over_the_input_bound(self):
-        # The auditor request holds each case of the loan. The every-regime loan is the largest case that the repository has.
+        # Each role has the same bound. The every-regime loan is the largest case that the repository has.
         for provider, input_bound in (("anthropic", anthropic_input_bound), ("openai", openai_input_bound)):
-            self.assertEqual({input_bound(role) for role in ROLES if role != "auditor"}, {100_000})
-            self.assertEqual(input_bound("auditor"), 250_000)
+            self.assertEqual({input_bound(role) for role in ROLES}, {100_000})
             for name, loan in (("sample", SAMPLE), ("every_regime", load_every_regime())):
                 script = ScriptedProvider(provider=provider, caps=False)
                 for phase in PHASES:

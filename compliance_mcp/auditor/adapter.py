@@ -5,11 +5,38 @@ from typing import Any
 
 from compliance_common.decision import unavailable_record
 
-from .rules import EVALUATOR_VERSION
+from .rules import DATE_KEYS, EVALUATOR_VERSION
 
 TOOL = "auditor_evaluate"
 # The only values of a domain evaluation that a check reads (AUD-RATE-SPREAD). The full evaluations would make the audit request much larger.
 EVALUATION_KEYS = ("rate_spread_computed", "spread")
+
+# The only fields of each case that a rule reads (compliance_mcp/auditor/rules.py, `_cross_checks`), and the date fields that set the
+# evaluation date for every case. The regime plan of the auditor adds fields here when it adds a rule that reads them.
+CASE_FIELDS = {
+    "hmda_case": ("reported_rate_spread", "apr", "apor", "amount", "application_date", "action_taken", "action_taken_date"),
+    "hpml_case": ("apr", "apor", "principal_obligation", "secured_by_principal_dwelling"),
+    "fzd_case": ("loan_balance",),
+    "hvcre_case": ("credit_facility_amount",),
+    "vmi_case": ("principal_residence", "hmda_reportable"),
+}
+_APOR_FIELDS = ("table_date", "product")
+_LAR_FIELDS = ("age", "occupancy_type")
+
+
+def _audit_case(name: str, case: dict[str, Any]) -> dict[str, Any]:
+    """The part of one case that a rule of the auditor reads."""
+    keep = {k: case[k] for k in ("case_id", *CASE_FIELDS.get(name, ()), *DATE_KEYS) if k in case}
+    if name in ("hmda_case", "hpml_case") and isinstance(case.get("apor_reference"), dict):
+        keep["apor_reference"] = {k: v for k, v in case["apor_reference"].items() if k in _APOR_FIELDS}
+    if name == "hmda_case" and isinstance(case.get("lar"), dict):
+        lar = case["lar"]
+        keep["lar"] = {**{k: lar[k] for k in _LAR_FIELDS if k in lar},
+                       **({"applicant": {k: v for k, v in lar["applicant"].items() if k in ("ethnicity", "race", "sex")}} if isinstance(lar.get("applicant"), dict) else {})}
+    if name == "vmi_case" and isinstance((case.get("monitoring") or {}).get("items"), dict):
+        keep["monitoring"] = {"items": {k: {f: v[f] for f in ("provided", "declined") if f in v} if isinstance(v, dict) else v
+                                        for k, v in case["monitoring"]["items"].items()}}
+    return keep
 
 
 def _rules(result: dict[str, Any]) -> list[dict[str, Any]]:
@@ -45,7 +72,7 @@ def tool_arguments(payload: Any) -> tuple[dict[str, Any] | None, str]:
             "narrative": r.get("compliance_determination_summary") or {},
             "validation_reasons": [str(issue).partition(": ")[2] for issue in (r.get("data_quality") or {}).get("issues", [])],
         }
-    cases = {k: v for k, v in loan.items() if k.endswith("_case") and isinstance(v, dict)}
+    cases = {k: _audit_case(k, v) for k, v in loan.items() if k.endswith("_case") and isinstance(v, dict)}
     case: dict[str, Any] = {"results": results, "cases": cases, "failed_agents": failed}
     case_id = (loan.get("case_information") or {}).get("case_id")
     if case_id:

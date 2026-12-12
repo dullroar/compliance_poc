@@ -22,7 +22,7 @@ from agents.backends import Backend
 from live_parity_common import PHASES, ScriptedProvider, registry_roles, role_failures, run_registry, worst_case_requests, worst_case_table
 from scripts import anthropic_cost_estimator as estimator
 from test_agent_parity import SAMPLE
-from test_anthropic_live_parity import (ALLOWED_MODELS, AUDITOR_BYTE_BOUND, AUDITOR_LIMIT, BYTE_BOUND, MAX_TOKENS, MODEL, OTHER_LIMIT, RUN_LIMIT,
+from test_anthropic_live_parity import (ALLOWED_MODELS, BYTE_BOUND, MAX_TOKENS, MODEL, RUN_LIMIT,
                                         RUN_RESERVATION_CEILING, GuardedAnthropic, GuardRefusal, RunFile, aggregate, cost_table, flag_truncation,
                                         input_bound, live_run, offline_payload_inspection, read_usage, request_bytes, usage_cost)
 
@@ -227,37 +227,16 @@ class GuardLimitTests(Base):
 
     def test_the_default_run_cap_is_the_derived_total_and_within_the_plan_ceiling(self):
         self.assertEqual(RUN_LIMIT, worst_case_table("anthropic")["total"])
-        self.assertEqual((RUN_LIMIT, OTHER_LIMIT, AUDITOR_LIMIT), (135, 128, 7))
+        self.assertEqual(RUN_LIMIT, 135)
 
-    def test_only_the_auditor_has_the_larger_input_bound(self):
-        self.assertEqual((BYTE_BOUND, AUDITOR_BYTE_BOUND), (100_000, 250_000))
+    def test_each_role_has_the_same_input_bound(self):
+        self.assertEqual(BYTE_BOUND, 100_000)
         for role in ("ybs", "auditor"):
             with self.subTest(role=role):
-                request = self.request(role, messages=[{"role": "user", "content": "x" * BYTE_BOUND}])
                 guard = self.guard(ScriptedProvider(caps=False))
                 guard.begin_role(role, "model")
-                if role == "auditor":
-                    guard.messages.create(**request)
-                else:
-                    with self.assertRaisesRegex(GuardRefusal, "100000-byte input bound"):
-                        guard.messages.create(**request)
-        guard = self.guard(ScriptedProvider(caps=False))
-        guard.begin_role("auditor", "model")
-        with self.assertRaisesRegex(GuardRefusal, "250000-byte input bound"):
-            guard.messages.create(**self.request("auditor", messages=[{"role": "user", "content": "x" * AUDITOR_BYTE_BOUND}]))
-
-    def test_a_new_role_context_cannot_pass_the_request_counts_of_the_reservation(self):
-        for role, limits, words in (("auditor", {"auditor_limit": 1}, "auditor request cap of the reservation"),
-                                    ("ybs", {"other_limit": 1}, "non-auditor request cap of the reservation")):
-            with self.subTest(role=role):
-                script = ScriptedProvider(caps=False)
-                guard = self.guard(script, **limits)
-                guard.begin_role(role, "model")
-                guard.messages.create(**self.request(role))
-                guard.begin_role(role, "seeded")
-                with self.assertRaisesRegex(GuardRefusal, words):
-                    guard.messages.create(**self.request(role))
-                self.assertEqual(len(script.requests), 1)
+                with self.assertRaisesRegex(GuardRefusal, "100000-byte input bound"):
+                    guard.messages.create(**self.request(role, messages=[{"role": "user", "content": "x" * BYTE_BOUND}]))
 
     def test_the_measured_payloads_fit_the_bound_and_every_request_in_a_full_run_passes_the_guard(self):
         sizes = offline_payload_inspection()
@@ -278,9 +257,9 @@ class LiveRunAccountingTests(Base):
         self.assertEqual([r["event"] for r in rows], ["baseline_unknown", "baseline_verified", "reservation", "settlement"])
         reservation, settlement = rows[2], rows[3]
         self.assertEqual((reservation["attempts"], reservation["input_tokens_per_attempt"], reservation["output_tokens_per_attempt"], reservation["model"]),
-                         (OTHER_LIMIT, BYTE_BOUND, MAX_TOKENS, MODEL))
-        self.assertEqual([(g["attempts"], g["input_tokens_per_attempt"]) for g in reservation["extra_groups"]], [(AUDITOR_LIMIT, AUDITOR_BYTE_BOUND)])
-        self.assertEqual(Decimal(reservation["bound_usd"]), Decimal("6.2098256"))
+                         (RUN_LIMIT, BYTE_BOUND, MAX_TOKENS, MODEL))
+        self.assertEqual(reservation.get("extra_groups") or [], [])
+        self.assertEqual(Decimal(reservation["bound_usd"]), Decimal("4.186512"))
         self.assertLessEqual(Decimal(settlement["cost_usd"]), Decimal(reservation["bound_usd"]))
         self.assertFalse(settlement["exceeds_reservation"])
         self.assertLessEqual(Decimal(reservation["bound_usd"]), RUN_RESERVATION_CEILING)
@@ -378,9 +357,9 @@ class LiveRunAccountingTests(Base):
         self.assertEqual(self.ledger_state()[1], 0)
 
     def test_an_unsettled_run_reduces_capacity_for_the_next_one(self):
-        self.verify_baseline("11")                                             # one run of about 6.21 fits, two do not
+        self.verify_baseline("14")                                             # one run of about 4.19 fits, two do not
         script = NoUsage(caps=False)
-        self.run_live(script)                                                  # usage missing: 6.21 stays held
+        self.run_live(script)                                                  # usage missing: 4.19 stays held
         second = ScriptedProvider(caps=False)
         with self.assertRaises(estimator.BudgetError):
             self.run_live(second)
