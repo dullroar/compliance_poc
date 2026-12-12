@@ -80,6 +80,14 @@ rules:
     action: Record the ownership, control, throughput and integration facts of the path that the lender relies on.
     who: loan officer
     refer: The borrower is not shown to meet a path of processing or marketing eligibility.
+  - match: ELIG-PM-BASIS
+    kind: G
+    basis: regulation
+    cite: 12 CFR 613.3010(a)
+    requirement: A loan that finances a processing or marketing operation needs a borrower that meets a path of 613.3010(a).
+    action: Record whether the loan finances a processing or marketing operation. If it does, record the basis processing and marketing.
+    who: loan officer
+    refer: The loan finances a processing or marketing operation with no path of eligibility shown.
   - match: ELIG-PM-DOCUMENTATION
     kind: P
     basis: regulation
@@ -282,6 +290,11 @@ fields:
     route: customer
     label: whether your main business is not farming
     why: A business that is essentially not farming gets credit for agricultural needs only.
+  - match: finances_processing_marketing
+    rule: ELIG-PM-BASIS
+    route: refer
+    label: whether the loan finances processing or marketing
+    why: Such financing needs a path of eligibility, so the basis must be processing and marketing.
   - match: pm_relied_path
     rule: ELIG-PM-INTEGRATION
     route: refer

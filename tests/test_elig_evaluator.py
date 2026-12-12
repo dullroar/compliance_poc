@@ -19,6 +19,7 @@ DROP = object()  # A change with this value removes the fact.
 
 LOAN = dict(case_id="elig-1", transaction_date="2026-06-01", act_title="II", lender_kind="association",
             similar_entity_participation=False, speculative_appreciation_primary_factor=False)
+NOT_PM = dict(finances_processing_marketing=False)
 NOT_A_PRODUCER = dict(owns_agricultural_land=False, produces_agricultural_products=False,
                       produces_or_harvests_aquatic_products=False)
 PRODUCTION = dict(full_time_farmer=True, includes_nonagricultural_credit=False, total_credit_primarily_agricultural=True,
@@ -32,14 +33,14 @@ def change(base, **changes):
 
 def farmer(**changes):
     base = dict(LOAN, eligibility_basis="farmer", borrower_type="individual", citizenship_status="us_citizen",
-                owns_agricultural_land=True, produces_agricultural_products=True, **PRODUCTION)
+                owns_agricultural_land=True, produces_agricultural_products=True, **NOT_PM, **PRODUCTION)
     return change(base, **changes)
 
 
 def aquatic(**changes):
     base = dict(LOAN, eligibility_basis="aquatic", borrower_type="individual", citizenship_status="permanent_resident",
                 produces_or_harvests_aquatic_products=True, aquatic_for_economic_gain=True,
-                aquatic_in_open_waters_uncontrolled=True, **PRODUCTION)
+                aquatic_in_open_waters_uncontrolled=True, **NOT_PM, **PRODUCTION)
     return change(base, **changes)
 
 
@@ -70,7 +71,8 @@ def service(**changes):
     base = dict(LOAN, eligibility_basis="farm_related_service", borrower_type="individual",
                 furnishes_services_to_farmers=True, services_directly_related_to_agricultural_production=True,
                 farm_service_income_percent=60, service_financed_activity="farm_related_service",
-                lender_operates_under_section_1_7a=True, loan_proceeds_uses=["equipment", "initial_working_capital"])
+                lender_operates_under_section_1_7a=True, loan_proceeds_uses=["equipment", "initial_working_capital"],
+                **NOT_PM)
     return change(base, **changes)
 
 
@@ -81,7 +83,7 @@ def rural(**changes):
                 borrower_will_occupy_as_principal_residence=True, price_determination_basis="housing_data",
                 home_value=250000, housing_data_75th_percentile_value=250000,
                 price_data_source_credible_independent_recognized=True, rural_loan_purpose="buy",
-                rural_homes_with_system_loan_after_loan=1, **NOT_A_PRODUCER)
+                rural_homes_with_system_loan_after_loan=1, **NOT_PM, **NOT_A_PRODUCER)
     return change(base, **changes)
 
 
@@ -109,14 +111,15 @@ class GoodCaseTests(EligCase):
         common = {"ELIG-COVERAGE", "ELIG-BORROWER-CATEGORY", "ELIG-SPECULATION"}
         person = {"ELIG-PERSON-STATUS", "ELIG-LEGAL-ENTITY"}
         production = {"ELIG-TOTAL-AGRICULTURAL", "ELIG-NONFARM-PURPOSE"}
+        guard = {"ELIG-PM-BASIS"}
         expected = {
-            "farmer": (farmer(), common | person | production | {"ELIG-FARMER"}),
-            "aquatic": (aquatic(), common | person | production | {"ELIG-AQUATIC"}),
+            "farmer": (farmer(), common | person | production | guard | {"ELIG-FARMER"}),
+            "aquatic": (aquatic(), common | person | production | guard | {"ELIG-AQUATIC"}),
             "processing_marketing": (processing(), common | person | {
                 "ELIG-PM-ELIGIBILITY", "ELIG-PM-DOCUMENTATION", "ELIG-PM-INTENT", "ELIG-PM-INTEGRATION"}),
-            "farm_related_service": (service(), common | {
+            "farm_related_service": (service(), common | guard | {
                 "ELIG-LEGAL-ENTITY", "ELIG-SERVICE-BORROWER", "ELIG-SERVICE-PURPOSE", "ELIG-SERVICE-LIMIT"}),
-            "rural_home": (rural(), common | {f"ELIG-RURAL-{n}" for n in (
+            "rural_home": (rural(), common | guard | {f"ELIG-RURAL-{n}" for n in (
                 "HOMEOWNER", "AREA", "DWELLING", "PRICE", "PURPOSE", "ONE-HOME")}),
         }
         for basis, (value, rules) in expected.items():
@@ -384,6 +387,31 @@ class ProcessingFileTests(EligCase):
                                        eligible_owners_regularly_produce_throughput=True))
 
 
+class ProcessingBasisTests(EligCase):
+    rule = "ELIG-PM-BASIS"
+
+    def test_each_outcome_on_each_basis(self):
+        for build in (farmer, aquatic, service, rural):
+            with self.subTest(basis=build()["eligibility_basis"]):
+                self.check(self.rule, SAT, build(finances_processing_marketing=False))
+                self.check(self.rule, FAIL, build(finances_processing_marketing=True))
+                record = self.check(self.rule, UNKNOWN, build(finances_processing_marketing=DROP))
+                self.assertEqual(self.missing(record), {"finances_processing_marketing"})
+
+    def test_a_farmer_that_finances_a_processing_plant_is_not_compliant(self):
+        # Probe P8: the basis is farmer and the loan finances a processing operation.
+        record = self.check(self.rule, FAIL, farmer(finances_processing_marketing=True))
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_not_given_for_the_processing_basis(self):
+        self.assertNotIn(self.rule, outcomes(evaluate_elig(processing())))
+        self.assertNotIn(self.rule, outcomes(evaluate_elig(processing(finances_processing_marketing=True))))
+
+    def test_a_fact_that_is_not_recorded_is_not_compliance(self):
+        record = evaluate_elig(farmer(finances_processing_marketing=DROP))
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+
+
 class ServiceTests(EligCase):
     def test_borrower(self):
         rule = "ELIG-SERVICE-BORROWER"
@@ -492,6 +520,13 @@ class SampleCaseTests(unittest.TestCase):
         self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("elig", m["field"]).generic], [])
         self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
         examiner.render(record, "elig")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
+
+    def test_the_case_that_fails_the_basis_guard(self):
+        record = evaluate_elig(self.cases["fails_pm_basis"])
+        self.assertEqual(outcomes(record)["ELIG-PM-BASIS"], FAIL)
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+        self.assertFalse(resolve_rule("ELIG-PM-BASIS").generic)
+        examiner.render(record, "elig")
 
     def test_the_case_that_is_not_covered(self):
         record = evaluate_elig(self.cases["not_applicable"])

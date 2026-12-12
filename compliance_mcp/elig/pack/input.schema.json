@@ -25,6 +25,7 @@
     "full_time_farmer": {"type": "boolean", "description": "Primary business and vocation is farming, ranching, or producing or harvesting aquatic products"},
     "includes_nonagricultural_credit": {"type": "boolean", "description": "The loan includes credit for other requirements: a need that is not agricultural and not aquatic"},
     "other_credit_kinds": {"type": "array", "items": {"type": "string", "enum": ["mortgage", "family_needs", "other"]}, "description": "The kinds of the other credit: a mortgage, family needs, or another need"},
+    "finances_processing_marketing": {"type": "boolean", "description": "The loan finances a processing or marketing operation"},
     "total_credit_primarily_agricultural": {"type": "boolean", "description": "The finding of the lender"},
     "preferred_part_time_farmer": {"type": "boolean", "description": "Carries on a valid agricultural operation and needs off-farm employment to supplement farm income, or desires to supplement off-farm income by living in a rural area"},
     "business_essentially_other_than_farming": {"type": "boolean"},
