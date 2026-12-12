@@ -145,6 +145,42 @@ class BodyTests(TempRepo):
                 self.build(body)
         self.assertFalse((self.repo / "prompts" / "ecoa.md").exists())
 
+    def test_body_refuses_an_output_word_limit_and_the_old_paragraph_form(self):
+        cases = {"at most, with a digit": "- Write at most 80 words.\n", "no more than, with a word": "- Write no more than two sentences.\n",
+                 "words or fewer": "- Keep it to 50 words or fewer.\n", "the phrase word limit": "- Respect the word limit.\n",
+                 "Requirement:": "- Requirement: the lender sends the notice.\n", "Condition:": "- Condition: the loan is closed.\n",
+                 "Basis:": "- Basis: regulatory.\n", "Effect:": "- Effect: the result changes.\n"}
+        for name, line in cases.items():
+            with self.subTest(name):
+                self.assertTrue(B.body_violations(GOOD_BODY + line, "ecoa", self.repo), name)
+                with self.assertRaises(B.BodyRefused):
+                    self.build(GOOD_BODY + line)
+        self.assertEqual(B.body_violations(GOOD_BODY, "ecoa", self.repo), [])
+
+    def test_the_standard_blocks_are_true_for_the_auditor_and_for_an_authority_with_no_quote(self):
+        from builders.prompts import role_block, tool_block
+        auditor = tool_block("auditor_evaluate", None)
+        self.assertNotIn("found in the user message", auditor)
+        self.assertIn("The user message does not hold it", auditor)
+        self.assertIn("`ecoa_case` object from the user message", tool_block("ecoa_evaluate", "ecoa_case"))
+        self.assertNotIn("each has a citation and a quote", role_block("auditor_evaluate"))
+        self.assertIn("authority with no quote has a citation only", role_block("auditor_evaluate"))
+        self.assertIn("Do not quote an authority that has no quote", B.narrative_contract())
+
+    def test_the_builder_prompts_state_the_tight_forms_and_do_not_depend_on_the_plan(self):
+        agent = (ROOT / "builders" / "agent_builder.md").read_text()
+        mcp = (ROOT / "builders" / "mcp_builder.md").read_text()
+        for text in (agent, mcp):
+            self.assertIn("point to the regulation, do not explain it", text)
+            self.assertIn("docs/regimes.md", text)
+            self.assertNotIn("plans/regaudit", text)
+        for word in ("Requirement:", "Condition:", "Basis:", "Effect:", "examiner_narrative"):
+            self.assertIn(word, agent)
+        for word in ("25 words", "scripts/check_wording.py", "`cite`", "`action`", "`label`", "`why`"):
+            self.assertIn(word.replace("25 words", "at most 25 words"), mcp)
+        for text in (agent, mcp):
+            self.assertRegex(text.splitlines()[0], r"Agent Version: 0\.3\.0 ")
+
     def test_body_command_reports_the_refusal_and_writes_nothing(self):
         out = io.StringIO()
         with mock.patch.object(B, "REPO", self.repo), contextlib.redirect_stdout(out):

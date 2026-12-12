@@ -28,6 +28,13 @@ _WORDS = ("one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirte
 _SPELLED = re.compile(rf"\b(?:{_WORDS})(?:[- ](?:{_WORDS}))*[- ](?:(?:business|calendar)[- ])?(?:days?|months?|years?|percent|percentage points?)\b", re.I)
 
 
+# A limit on the words, sentences or characters of the output, in digits or in words. The harness states the limits in its own blocks.
+_OUTPUT_LIMIT = re.compile(rf"\b(?:at most|no more than|not more than|maximum of|up to|under|fewer than|limit of)\s+(?:\d[\d,]*|(?:{_WORDS}))(?:[- ](?:{_WORDS}))*\s+(?:words?|sentences?|characters?|lines?)\b"
+                           rf"|\b(?:\d[\d,]*|(?:{_WORDS}))(?:[- ](?:{_WORDS}))*[- ]?(?:words?|sentences?)\s+(?:or fewer|or less|maximum|max)\b|\bword limit\b", re.I)
+# The labels of the old paragraph form of a finding.
+_OLD_FORM = re.compile(r"\b(?:Requirement|Condition|Basis|Effect):")
+
+
 @lru_cache(maxsize=1)
 def _checker() -> ModuleType:
     """scripts/check_regime_spec.py, loaded by path: it is the one reader of the specification format."""
@@ -97,6 +104,8 @@ def body_violations(body: str, domain: str, repo: Path = REPO) -> list[str]:
     if not intro.strip().startswith("You are the ") or "you do not " not in intro.lower():
         problems.append("the body must start with the intro line: 'You are the <Name>. You explain deterministic results; you do not decide them.'")
     problems += _citation_problems(text, repo, domain)
+    problems += [f"the body holds a word limit of the output ('{m.group(0).strip()}'); the harness owns the limits" for m in _OUTPUT_LIMIT.finditer(text)]
+    problems += [f"the body has the word '{m.group(0)}' of the old paragraph form; code writes the finding lines" for m in _OLD_FORM.finditer(text)]
     rest = _LIST_MARKER.sub(" ", _RULE_ID.sub(" ", _CITATION.sub(" ", text)))
     numbers = re.findall(r"\d[\d,.]*", rest) + [m.group(0) for m in _SPELLED.finditer(rest)]
     problems += [f"the body holds the number '{n.rstrip('.,')}'; the evaluator owns the numbers of a regulation" for n in dict.fromkeys(numbers)]

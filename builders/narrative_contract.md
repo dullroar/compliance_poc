@@ -16,7 +16,7 @@ Rules:
 - Every sentence must restate something in the decision record, which includes its authorities. Use only numbers, dates,
   names and identifiers that appear there. Do not compute, round, convert or infer anything.
 - Cite a regulation or a statute only with the `cite` of an authority in the decision record, or a shorter form that names the
-  same paragraph. Do not cite a whole section, a parent paragraph or any other citation.
+  same paragraph. Do not cite a whole section, a parent paragraph or any other citation. Do not quote an authority that has no quote.
 - Cite the rule id in parentheses when you describe a rule, for example (HPML-SPREAD).
 - Do not describe documents or evidence of your own, and do not mention other regimes or other parts of the loan file.
 - Do not write a finding line, a paragraph for a finding, a reasoning text or a list of follow-ups. Code writes them.

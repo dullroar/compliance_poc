@@ -58,6 +58,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `PYTHONPATH=tests python3 -m unittest tests.test_builder_contract tests.test_builders && python3 -m builders.build verify-prompts`
+Result: 37 tests pass, and each prompt verifies. Date: 2026-12-12.
+Also run: `python3 scripts/check_context.py` passes.
+
 ## Resume notes
 
 (none)
