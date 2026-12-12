@@ -4,80 +4,133 @@ gist: "Read me when: you review the gaps and open questions of the lending and l
 
 # LLIM regime specification issues
 
-An entry with the status `open` is a change that a later step must make. An entry with the status `deferred` is a duty or a question that this plan does not add to the evaluator.
+An entry with the status `open` is a change that a later step must make. An entry with the status `applied` is in the specification, or is closed with an answer. An entry with the status `deferred` is a duty or a question that this plan does not add to the evaluator.
+
+Each answer of the plan `regaudit-llim` below was decided by the plan author for the owner on 2026-12-11. Counsel must confirm each answer. No lawyer reviewed one.
 
 ## No consumer purpose exemption
 
 Kind: unclear
-Status: deferred
+Status: applied
 
-- Text: the pinned sections have no exemption for an agricultural or business purpose. 12 CFR 614.4353 applies to each loan of a direct lender association to a borrower.
+- Text: the pinned sections have no exemption for an agricultural or business purpose. 12 CFR 614.4353 applies to each loan of a direct lender association to a borrower. 614.4350(c) has no purpose condition.
 - Code: LLIM-COVERAGE does not read the loan purpose.
 - Specification: LLIM-COVERAGE does not read the loan purpose.
+- Closed: class 2 answer of the audit report. Counsel confirms.
+
+## Plan violation for a transaction that makes no loan
+
+Kind: gap
+Status: open
+
+- Question (LLIM-F02): does the review give LLIM-VIOLATION-PLAN for a recorded violation when the present transaction makes no loan?
+- Text: 12 CFR 614.4360(c): "For all lending and leasing limit violations except those exempted under § 614.4360(b)(3), within 90 days of the identification of the violation, the institution must develop a written plan". The duty does not depend on the kind of the present transaction.
+- Code: LLIM-COVERAGE `does_not_apply` stops each other rule. A recorded violation with no plan then gives Not Covered and Not Applicable.
+- Specification: LLIM-COVERAGE says "no other rule" and the Scope and Out of scope sections disagree on the plan.
+- Decision: yes. LLIM-COVERAGE stops the other rules only for a lender that is not a direct lender association and for an excluded borrower. For a transaction that makes no loan, the evaluator still gives LLIM-VIOLATION-PLAN when the case records a violation. Step `s03-coverage-and-plan` writes it.
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf: final rule 58 FR 40311 (1993-07-28), preamble at 40317, on the purpose of the plan under 614.4360(c). The file is a PDF and is not pinned. This entry does not quote it. Confidence: high.
+- Status of the answer: decided by the plan author for the owner on 2026-12-11; counsel must confirm that the review of a transaction that makes no loan reports the plan duty for a violation that the file records.
+
+## Definitions of loan and commitment
+
+Kind: gap
+Status: open
+
+- Question (LLIM-F10): does the total hold each obligation that 614.4350 calls a loan or a commitment?
+- Text: 614.4350(c): "The term “loan” includes loans and leases outstanding, obligated but undisbursed commitments to lend or lease, contracts of sale, notes receivable, other similar obligations, guarantees, and all types of leases." 614.4350(b) defines a commitment as a legally binding obligation that includes the duty to "purchase or participate in loans or leases, or pay the obligation of another".
+- Code: `borrower_loans` and the undisbursed commitment only. The case has no list for a contract of sale, a note receivable, a guarantee that the institution gives, or a commitment to pay the obligation of another.
+- Specification: LLIM-TOTAL-INCLUSIONS names principal, lease balance, undisbursed commitment and charged-off amounts.
+- Decision: step `s06-authorities-terms` puts both definitions in the terms of the Scope and adds the sentence of 614.4350(c) as a second authority of LLIM-TOTAL-INCLUSIONS. The logic does not change. The case records one list of loans, so the person who records it must hold each obligation of the definition. The evaluator does not test that.
+- Status of the answer: decided by the plan author for the owner on 2026-12-11; counsel must confirm that one list of loans is enough for the other obligations of the definition.
+
+## Authority of LLIM-RELATED-DESIGNATION
+
+Kind: unclear
+Status: open
+
+- Question (LLIM-F11): which text supports the test that an attributed loan is in the total?
+- Text: 614.4358(a)(3): "Loans attributed to a borrower in accordance with § 614.4359." 614.4359(b) requires "provisions for appropriately designating" the loans of a related borrower. The paragraph is a duty of the institution to make provisions. It does not say that a loan file shows the duty.
+- Code: LLIM-RELATED-DESIGNATION is `not_satisfied` when an attributed loan is not in the total.
+- Specification: the only authority is 614.4359(b).
+- Decision: the specification reads 614.4359(b) per loan. Each attributed loan must have its designation, and its amount must be in the total of the file. Step `s06-authorities-terms` adds 614.4358(a)(3) and the lead-in of 614.4359(a) as authorities.
+- Status of the answer: decided by the plan author for the owner on 2026-12-11; counsel must confirm the per-loan reading of 614.4359(b).
 
 ## Grandfathered loans
 
 Kind: gap
-Status: applied
+Status: open
 
-- Text: 12 CFR 614.4360(a) and (d) except loans and leases under 614.4361. That section is not pinned.
+- Text: 12 CFR 614.4360(a) and (d) except loans and leases under 614.4361. The pack now pins 614.4361 (`compliance_mcp/llim/pack/sources/12-cfr-614-4361.xml`). Paragraph (a): "A loan (not including a commitment) made or attributed to a borrower prior to the effective date of this subpart, which does not comply with the limits contained in this subpart, will not be considered a violation of the lending and leasing limits during the existing contract terms of such loans. A new loan must conform with the rules set forth in this subpart." Paragraph (b): "A commitment made prior to the effective date of these regulations which exceeds the lending and leasing limit may be funded to the full extent of the legal commitment. Any advances that exceed the lending and leasing limit are subject to the provisions prescribed in § 614.4360."
 - Code: no grandfather exception.
-- Specification: LLIM-LIMIT does not except a loan as grandfathered. An old amount stays in the total. Open question: can an advance under a grandfathered commitment exceed the limit?
-Decision (orchestrator, owner direction 2026-12-10): no. No grandfather exception is given without the text of 614.4361, so an advance that takes the total over the limit is `not_satisfied`.
+- Specification: LLIM-LIMIT does not except a loan as grandfathered. An old amount stays in the total of a new loan.
+- Question (LLIM-F08): does the evaluator apply the transition exception of 614.4361(b) to an advance on a commitment made before the effective date, and which date applies?
+- Decision (plan author for the owner, 2026-12-11): this decision reverses the owner decision of 2026-12-10, which gave `not_satisfied` for each advance because 614.4361 was not pinned. Yes, the exception applies. The date is 2012-07-01, the start of the 15 percent limit. The original subpart is effective from 1994-01-01. A new rule LLIM-TRANSITION-COMMITMENT tests a recorded commitment made before 2012-07-01. When the rule is `satisfied` and the total is over the limit, LLIM-LIMIT is `review_required`. With no recorded commitment date the outcome stays `not_satisfied`, and an old loan stays in the total of a new loan, as 614.4361(a) says. Steps `s05-transition` and `e06-transition` write it.
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-2010-08-18/html/2010-20367.htm: proposed rule 75 FR 50936, part III.H, on how the FCA reads 614.4361: loans and commitments made before the effective date of the subpart or of the amendments, if they complied with the limit when made (pinned: `fr-2010-20367.htm`). (2) https://www.govinfo.gov/content/pkg/FR-2011-05-24/html/2011-12771.htm: final rule 76 FR 29992 at 29994, which grandfathers existing loans under the transition provisions unless changed terms make a new loan (pinned: `fr-2011-12771.htm`). (3) https://www.govinfo.gov/content/pkg/FR-2012-07-03/html/2012-16318.htm: notice 77 FR 39387, which gives 2012-07-01 as the effective date of the amendment (pinned: `fr-2012-16318.htm`). (4) https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf: final rule 58 FR 40311 (1993-07-28), effective 1994-01-01, preamble at 40320, which says that the plan of 614.4360(c) does not apply to a grandfathered loan. The file is a PDF and is not pinned. This entry does not quote it. Confidence: medium.
+- Open question for counsel: the second sentence of 614.4361(b) says that an advance above the limit is "subject to the provisions prescribed in § 614.4360". Does this mean that no plan under 614.4360(c) is due for an advance within a transition commitment? Also, is compliance with the limit when the commitment was made a condition? The preamble of 75 FR 50936 says so, and the text of 614.4361(b) does not.
+- Status of the answer: decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 
 ## Exemptions from 12 CFR 615.5090
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 12 CFR 614.4360(a) and (b) say that a violating loan complies with 615.5090, with exemptions for a decline in permanent capital (b)(1) and for advances on a commitment that was within the limit when it was made (b)(2). 615.5090 is not pinned.
 - Code: no rule for 615.5090.
-- Specification: no requirement. Section 615.5090 is about the treatment of the loan after it is made. LLIM-LIMIT gives no exemption for (b)(2).
+- Specification: no requirement. Section 615.5090 is about the treatment of the loan after it is made, as the audit of 2026-12-11 read it. LLIM-LIMIT gives no exemption for (b)(2). Step `s06-authorities-terms` limits the Out of scope line on the treatment of a violating loan to 615.5090.
+- Closed: class 2 answer of the audit report. Counsel confirms.
 
 ## Advance on an earlier commitment
 
 Kind: unclear
-Status: deferred
+Status: applied
 
-- Text: 614.4350(c) says that an advance of new funds makes a loan. 614.4353 prohibits a loan over the limit. 614.4360(b)(2) exempts an advance on a commitment that was within the limit only from 615.5090, not expressly from 614.4353.
+- Text: 614.4350(c) says that an advance of new funds makes a loan. 614.4353 prohibits a loan over the limit. 614.4360(b)(2) exempts an advance on a commitment that was within the limit only from 615.5090, not expressly from 614.4353. The lead-in of 614.4360(b) calls that loan "a loan that violates the lending and leasing limit", and 614.4360(c) requires a plan for each violation except (b)(3).
 - Code: such an advance over the limit is `not_satisfied`.
-- Specification: LLIM-LIMIT reads this strictly: such an advance over the limit is `not_satisfied`.
+- Specification: LLIM-LIMIT reads this strictly: such an advance over the limit is `not_satisfied`. The one exception is a commitment made before 2012-07-01 (issue "Grandfathered loans").
+- Closed: class 2 answer of the audit report. The text supports `not_satisfied`. Counsel confirms.
 
 ## Extension after a merger
 
 Kind: unclear
-Status: deferred
+Status: open
 
 - Text: 614.4360(b) names an exemption from 615.5090. Paragraph (b)(3) also permits an extension or renewal for 1 year. It does not say that 614.4353 does not apply. It does not say if the cap is for the total of the advances in the period.
 - Code: the case gives all advances of the period, with this one, as one amount.
 - Specification: LLIM-LIMIT is `review_required`, not `satisfied`. LLIM-MERGER-ADVANCE counts all advances of the period.
+- Question (LLIM-F07): must the period of an extension or renewal end not later than 1 year after the merger or acquisition? 614.4360(b)(3): "Such a loan may be extended or renewed, for a period not to exceed 1 year from the date of such merger or acquisition". The specification tested only the date of the transaction.
+- Decision (plan author for the owner, 2026-12-11): yes, as 614.4360(b)(3) reads. LLIM-MERGER-ADVANCE reads a new fact, the end date of the extension or renewal. `satisfied` needs an end date not later than 1 year after the merger or acquisition. `not_satisfied` when it is later. `unable_to_determine` when it is not recorded. Steps `s04-permission-rules`, `e05-new-facts` and `e04-permission-rules` write it.
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf: final rule 58 FR 40311 (1993-07-28), preamble at 40317, on the renewal or extension for not more than 1 year from the date of the merger, and on the balances that exceed the limit after that year. The file is a PDF and is not pinned. This entry does not quote it. Confidence: high.
+- Open questions for counsel: (1) which year is "the prior calendar year" in the cap, (2) is the cap for all advances of the period, and (3) does (b)(3) displace 614.4353. Counsel must confirm the answer above.
 
 ## Market value decline of United States obligations
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 614.4358(b)(3) gives the institution 5 business days to bring a loan into conformance after the market value declines.
 - Code: no rule for the 5 business days.
-- Specification: no requirement. The duty occurs after the loan is made.
+- Specification: no requirement. The duty occurs after the loan is made. The sentence starts with a decline after the loan is made, so it is in the Out of scope line on compliance after the date of the loan.
+- Closed: class 2 answer of the audit report. Counsel confirms.
 
 ## Compliance at all times after the loan
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 614.4360(a) and (d) require compliance at all times after the loan or lease is made.
 - Code: the date of the loan only.
-- Specification: LLIM-LIMIT tests the date of the loan only. Later monitoring is loan servicing.
+- Specification: LLIM-LIMIT tests the date of the loan only. Later monitoring is loan servicing. One exception: the plan of 614.4360(c) for a recorded violation (issue "Plan violation for a transaction that makes no loan").
+- Closed: class 2 answer of the audit report. Counsel confirms.
 
 ## Guaranty agreements
 
 Kind: gap
-Status: deferred
+Status: applied
 
-- Text: 614.4358(b)(2) refers to the provisions of 614.4345. That section is not pinned.
+- Text: 614.4358(b)(2) refers to the provisions of 614.4345. The pack now pins that section (`compliance_mcp/llim/pack/sources/12-cfr-614-4345.xml`). The section is one sentence on guaranty agreements under which a percentage of the risk of specific loans is assumed. It covers agreements by or among System banks and associations, not each System institution.
 - Code: reads the fact `agreement_under_614_4345`.
-- Specification: LLIM-EXCLUSION-SYSTEM-GUARANTY reads a recorded fact that the agreement is under 614.4345. It does not test the agreement.
+- Specification: LLIM-EXCLUSION-SYSTEM-GUARANTY reads a recorded fact that the agreement is under 614.4345. It does not test the agreement. A later step puts the words of 614.4345 in the description of the fact.
+- Closed: class 2 answer of the audit report. Counsel confirms.
 
 ## Excluded borrowers
 
@@ -100,7 +153,7 @@ Status: deferred
 ## Look-through notes and bank limits
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 614.4359(a)(1)(iii) exempts look-through notes of banks for cooperatives and agricultural credit banks under 614.4357. That section is not pinned.
 - Code: no rule for look-through notes.
@@ -123,7 +176,13 @@ Status: deferred
 
 - Text: 614.4359(a)(2)(ii) says that operations are commingled when separation materially affects the economic survival of the operations and their ability to repay. Table 1 of 614.4359(c) says "repayment capacity" and does not name economic survival. The table also marks the abundance of caution case "No" and does not state the documentation condition of (a)(1)(ii).
 - Code: follows paragraph (a).
-- Specification: the requirements follow paragraph (a), not the table.
+- Specification: the requirements follow paragraph (a), not the table. Counsel must confirm this reading. Two notes:
+- Note on LLIM-F09: paragraph (a)(1)(ii) says "a guarantee taken out of an abundance of caution". Table 1 says "Borrower's liability is taken out of an abundance of caution". The specification follows paragraph (a).
+- Note on LLIM-F13: the definition of commingled in paragraph (a)(2)(ii) names economic survival and ability to repay. The table does not name economic survival.
+- Question (LLIM-F09): is the abundance of caution exception only for a guarantee, as 614.4359(a)(1)(ii) says, or for each liability, as Table 1 says?
+- Decision (plan author for the owner, 2026-12-11): only for a guarantee. LLIM-ABUNDANCE-OF-CAUTION is `satisfied` only when the case records that the liability is a guarantee. It is `not_satisfied` when the case records another kind. It is `unable_to_determine` when the kind of liability is not recorded. Steps `s04-permission-rules` and `e05-new-facts` write it.
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf: final rule 58 FR 40311 (1993-07-28), preamble at 40314, which speaks of guarantees only and says what happens to the guaranteed portion with no documentation. The file is a PDF and is not pinned. This entry does not quote it. Confidence: high.
+- Open question for counsel: does Table 1 of 614.4359(c) widen the exception to a liability that is not a guarantee? The plan author decided that it does not. Counsel must confirm.
 
 ## Indirect liability and joint obligations
 
@@ -138,19 +197,21 @@ Decision (orchestrator, owner direction 2026-12-10): yes. One amount is counted 
 ## FCA administrative action
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 614.4360(e) keeps the authority of the FCA to take administrative action.
 - Code: no rule.
-- Specification: no requirement. It is not a duty that a loan file can show.
+- Specification: no requirement. It is not a duty that a loan file can show. Step `s06-authorities-terms` adds it to Out of scope.
+- Closed: class 2 answer of the audit report. Counsel confirms.
 
 ## Institution limits
 
 Kind: gap
 Status: applied
 
-- Text: the pinned sections set no internal limit that is lower than 15 percent and no policy for approval near the limit. The pack has no policy source.
-- Code: no institution policy rule.
+- Text: the pinned sections of the limit set no internal limit that is lower than 15 percent and no policy for approval near the limit. 12 CFR 614.4362 (pinned: `compliance_mcp/llim/pack/sources/12-cfr-614-4362.xml`) is a duty of the board: it must adopt a written policy to "measure, limit and monitor exposures to concentration risks". The quantitative methods of that policy must cover a single borrower. The pack has no source for the policy of an institution.
+- Code: no institution policy rule. The evaluator does not test a limit of the policy of 614.4362.
+- Specification: no institution policy requirement. Step `s06-authorities-terms` names 614.4362 in the Out of scope line on a stricter limit. Open question: what internal hold limit does the institution use? Counsel confirms that the limit of the policy is out of scope.
 - Specification: no institution policy requirement. Open question: what internal hold limit does the institution use?
 Decision (orchestrator, owner direction 2026-12-10): none below the regulation limit. The demonstration tests the 15 percent limit only.
 
@@ -175,11 +236,12 @@ Status: deferred
 ## Charged-off amount with no recorded collectibility
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 614.4358(a)(1) leaves a charged-off amount out only to the extent that it is not legally collectible.
 - Code: only a recorded `charged_off_not_legally_collectible` amount leaves the total.
-- Specification: the same rule. It does not say what an absent fact means.
+- Specification: the same rule. With no recorded uncollectible amount, the full charged-off amount stays in the total. Step `s02-file-total` writes this in the specification.
+- Closed: class 2 answer of the audit report. Counsel confirms.
 
 ## Purchase with no purchased interest
 
@@ -221,8 +283,9 @@ Status: deferred
 ## Date of the pack values
 
 Kind: unclear
-Status: deferred
+Status: applied
 
-- Text: the last amendment note in the pinned sections is of 2021-10-01 (614.4351).
-- Code: the pack values start on that date. For an earlier date of the loan, the evaluator compares no percentage or period.
-- Specification: silent.
+- Text: the last amendment note in the pinned sections is of 2021-10-01 (614.4351). That amendment changed none of the values. The 15 percent limit of 614.4353 is from the amendment that 77 FR 39387 dates 2012-07-01 (pinned: `fr-2012-16318.htm`). 614.4359 and 614.4360 are from 1999.
+- Code: the pack values start on 2021-10-01. For an earlier date of the loan, the evaluator compares no percentage or period.
+- Specification: silent. Step `e07-missing-reasons` gives the pack values the right label and start date. The 2012-07-01 date is also the date of LLIM-TRANSITION-COMMITMENT.
+- Closed: class 2 answer of the audit report. Counsel confirms.
