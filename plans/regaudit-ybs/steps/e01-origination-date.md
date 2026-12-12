@@ -1,6 +1,6 @@
 ---
 id: e01-origination-date
-status: pending
+status: done
 depends_on: [s05-primary-obligors]
 touches:
   - compliance_mcp/ybs/*
@@ -17,9 +17,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T18:53:44Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The age, the experience and the threshold record use the date the loan is originally made
