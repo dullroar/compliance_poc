@@ -1,6 +1,6 @@
 ---
 id: e03-record-names
-status: pending
+status: done
 depends_on: [e02-lease]
 touches:
   - compliance_mcp/terr/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:39:51Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The record names the right institutions and the right reason
