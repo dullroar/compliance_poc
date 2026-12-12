@@ -250,7 +250,15 @@
           },
           "paid_to_creditor_or_affiliate": {
             "type": "boolean",
-            "description": "1026.19(e)(3)(ii)(B)"
+            "description": "The charge is paid to the creditor, to an affiliate of the creditor, or (comment 19(e)(3)(i)-1) to a mortgage broker or an affiliate of a mortgage broker. 1026.19(e)(3)(ii)(B)"
+          },
+          "estimate_best_information": {
+            "type": "boolean",
+            "description": "For a charge of the category no_tolerance_bona_fide: the estimate was consistent with the best information reasonably available to the creditor when it was disclosed (1026.19(e)(3)(iii))"
+          },
+          "bona_fide": {
+            "type": "boolean",
+            "description": "For a charge of the category no_tolerance_bona_fide that the creditor or an affiliate receives: the charge is lawful and for a service that was actually performed (comment 19(e)(3)(iii)-4)"
           },
           "consumer_permitted_to_shop": {
             "type": "boolean",
@@ -260,6 +268,43 @@
             "type": "boolean",
             "description": "Whether the service of the charge was performed. False: the estimate of a ten percent charge leaves the disclosed total (comment 19(e)(3)(ii)-5). Not recorded with an actual amount of 0: both cases are tested"
           }
+        }
+      }
+    },
+    "lender_credits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disclosed_total",
+        "actual_total"
+      ],
+      "description": "Totals of the lender credits as positive amounts (comment 19(e)(3)(i)-5). The actual total holds the credit shown as lender credits and the amounts that the creditor pays for specific costs (comment 19(e)(3)(i)-6)",
+      "properties": {
+        "disclosed_total": {
+          "type": "number",
+          "minimum": 0
+        },
+        "actual_total": {
+          "type": "number",
+          "minimum": 0
+        },
+        "revised_total": {
+          "type": "number",
+          "minimum": 0
+        },
+        "revision_reason": {
+          "enum": [
+            "changed_circumstance_settlement",
+            "changed_circumstance_eligibility",
+            "consumer_requested",
+            "interest_rate_dependent",
+            "expiration",
+            "construction_delayed_settlement"
+          ]
+        },
+        "revision_documented": {
+          "type": "boolean",
+          "description": "The record documents the revision of the lender credits (comment 19(e)(3)(iv)-3)"
         }
       }
     },

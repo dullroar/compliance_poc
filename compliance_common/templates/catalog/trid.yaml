@@ -91,6 +91,21 @@ fields:
     route: refer
     label: facts of the ten percent charges
     why: Closing staff must record the fee type, the payee and the right to shop.
+  - match: charges.recording_fee
+    rule: TRID-TOLERANCE
+    route: refer
+    label: category of a recording fee
+    why: A recording fee is a ten percent charge. Closing staff must confirm its category.
+  - match: charges.bona_fide_facts
+    rule: TRID-TOLERANCE
+    route: refer
+    label: facts of the charges with no tolerance
+    why: Closing staff must record that the estimate used the best information available and that the charge is bona fide.
+  - match: lender_credits
+    rule: TRID-TOLERANCE
+    route: refer
+    label: lender credit totals
+    why: Closing staff must record the disclosed and the received total of the lender credits.
   - match: service_performed
     rule: TRID-TOLERANCE
     route: refer
