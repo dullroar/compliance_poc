@@ -42,6 +42,26 @@ The classification of a subject:
 
 The record gives the classification of the requested subjects. When the requested subjects have different classifications, the record is "Review Required".
 
+The compliance result is a mapping from the classification:
+
+- "Not Eligible" gives "Not Applicable".
+- "Review Required" gives "Potential Issue".
+- Each other determined classification gives "Compliant".
+
+"Compliant" means that the evaluator determined the classification from recorded facts. It is not a finding that the association met 12 CFR 614.4165. That regulation puts duties on the bank and on the association, and no duty on one loan file.
+
+"Not Eligible" means that the subject is in none of the three categories: Young, Beginning and Small. It is not a decision about the right to borrow. In 12 CFR 613.3000(b), "eligible" means eligible to borrow.
+
+The review does not test these points:
+
+- Whether the loan or the service is program credit under 12 CFR 614.4165(a).
+- Whether the person is in the territory of the association.
+- The program duties of the bank and of the association. A classification is not a finding on these duties.
+
+The definitions of "young", "beginning" and "small" follow FCA Bookletter BL-040 (revised 2023-12-29) and the FCA YBS FAQ. The institution adopts them as its policy (mark P). Counsel must confirm each reading.
+
+12 CFR 613.3000(a) says "For purposes of this subpart". FCA FAQ questions 5 and 9 link 12 CFR 613.3000 to the YBS definitions. The institution adopts this link as its policy. The outcome lines of this specification say "farmer, rancher, or producer or harvester of aquatic products", not "agricultural producer". A producer status that is not recorded stays `unable_to_determine`.
+
 The pinned sources are 12 CFR 614.4165 and the two policy files of `compliance_mcp/ybs/pack/`.
 
 ## Out of scope
@@ -59,7 +79,9 @@ The pinned sources are 12 CFR 614.4165 and the two policy files of `compliance_m
 
 Is the person a farmer, rancher, or producer or harvester of aquatic products? The program is for these persons only. There is one rule for each of Young, Beginning and Small. The rule applies when the case does not record the person as a producer.
 
-- `not_eligible`: the case records that the person is not an agricultural producer.
+The fact `is_agricultural_producer` means a bona fide farmer or rancher, or a producer or harvester of aquatic products. A bona fide farmer or rancher is a person who owns agricultural land or who produces agricultural products (12 CFR 613.3000(a)(1)). A person who owns agricultural land and does not produce is a farmer. A producer or harvester of aquatic products is as 12 CFR 613.3000(a)(4) defines.
+
+- `not_eligible`: the case records that the person is not a farmer, rancher, or producer or harvester of aquatic products.
 - `unable_to_determine`: the producer status is not recorded, or the evidence for it conflicts.
 
 ```yaml
@@ -72,6 +94,12 @@ authority:
   - source: ecfr-12-cfr-614-4165-2026-12-07
     cite: "12 CFR 614.4165(d)"
     quote: "The board of directors of each direct lender association must establish a program to provide sound and constructive credit and services to YBS farmers and ranchers in its territory."
+  - source: ecfr-12-cfr-613-3000-2026-12-10
+    cite: "12 CFR 613.3000(a)(1)"
+    quote: "Bona fide farmer or rancher means a person owning agricultural land or engaged in the production of agricultural products, including aquatic products under controlled conditions."
+  - source: ecfr-12-cfr-613-3000-2026-12-10
+    cite: "12 CFR 613.3000(a)(4)"
+    quote: "Producer or harvester of aquatic products means a person engaged in producing or harvesting aquatic products for economic gain in open waters under uncontrolled conditions."
 outcomes: [not_eligible, unable_to_determine]
 ```
 
