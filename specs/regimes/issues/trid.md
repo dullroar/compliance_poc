@@ -158,7 +158,7 @@ Status: deferred
 Kind: gap
 Status: deferred
 
-- Text: 1026.19(e)(1)(ii) and (vi), (e)(2), (f)(2)(i) (inspection before consummation), (f)(2)(iii) and (iv), (f)(3), (f)(4), (f)(5) and (g) have more duties.
+- Text: 1026.19(e)(1)(ii) and (vi), (e)(2), (f)(1)(v), (f)(2)(i) (inspection before consummation), (f)(2)(iii) and (iv), (f)(3), (f)(4), (f)(5) and (g) have more duties. The second sentence of 1026.19(e)(3)(iv)(D) also has a duty: a revised disclosure within three business days of the rate lock.
 - Code: not decided.
 - Specification: out of scope.
 
@@ -167,9 +167,94 @@ Status: deferred
 Kind: gap
 Status: deferred
 
-- Text: 1026.2(a)(6) points to 5 U.S.C. 6103(a) for the holidays and names some of them. 1026.19(f)(2)(ii)(A) points to 12 CFR 1026.22 for an inaccurate APR. Neither text is pinned. The official commentary is not pinned.
+- Text: 1026.2(a)(6) points to 5 U.S.C. 6103(a) for the holidays and names some of them. 1026.19(f)(2)(ii)(A) points to 12 CFR 1026.22 for an inaccurate APR. Neither text is pinned. Supplement I to part 1026 is now pinned (plan `regaudit-trid`, step `s01-issues`).
 - Code: the pack calendar lists the holidays, including Juneteenth from 2021, and does not move a Saturday holiday. The case records an inaccurate APR as a fact.
 - Specification: the calendar is a policy value (TRID-HOLIDAY-CALENDAR). The APR fact comes from the case. A reviewer must confirm both.
+- Update: comment 2(a)(6)-2 of Supplement I confirms the calendar reading: an observed holiday is a business day. 5 U.S.C. 6103(a) stays open and is not pinned. The inaccurate APR of 1026.22 stays a fact of the case.
+- Juneteenth (TRID-F17 item 9): the pack counts it from 2021. Comment 2(a)(6)-2 names four dated holidays. A closing in progress on 2021-06-19 is an edge case of one day. Counsel decides it. The audit cites an interpretive rule (86 FR 44267) that the pack does not pin.
+
+## TRID earlier receipt of a disclosure
+
+Kind: unclear
+Status: open
+
+- Text: 1026.19(f)(1)(iii) says that the consumer "is considered to have received" the disclosures three business days after delivery or mailing. Comments 19(f)(1)(iii)-1 and -2 of Supplement I let the creditor rely on evidence of earlier receipt. Comment 19(f)(1)(ii)-2 gives an email example.
+- Code: the receipt date is always the presumed date. The case cannot record evidence of earlier receipt (TRID-F01).
+- Specification: a later step records a receipt date and a fact that the evidence is documented. A date that has no recorded evidence keeps the presumption. A fact that is not recorded keeps the present outcome. Counsel confirms the reading of the comments.
+
+## TRID services that were not performed
+
+Kind: unclear
+Status: open
+
+- Text: 1026.19(e)(3)(ii)(A) compares the aggregate of charges with the aggregate "disclosed". Comment 19(e)(3)(ii)-5 of Supplement I says that the aggregate of estimated charges must reflect charges for services that are actually performed.
+- Code: the baseline of the ten percent group holds the estimate of each charge, also of a service that was not performed (TRID-F02).
+- Specification: a later step adds a fact that a service was performed. A service that was not performed leaves the baseline. When the fact is not recorded and the actual amount is 0, the evaluator tests both cases and gives `unable_to_determine` if the outcome changes. Counsel confirms the reading of the comment.
+
+## TRID lender credits
+
+Kind: unclear
+Status: open
+
+- Text: comment 19(e)(3)(i)-5 of Supplement I says that an actual total of lender credits that is less than the estimated total is an increased charge to the consumer for good faith.
+- Code: the case cannot record a lender credit, because a charge amount has a minimum of 0. A reduced credit is not tested (TRID-F06).
+- Specification: a later step adds the totals of lender credits. A shortfall is an excess of the zero tolerance group. When the totals are not recorded, the message says so. Counsel confirms the reading of the comment.
+
+## TRID holiday default for creditor business days
+
+Kind: unclear
+Status: open
+
+- Question: when the creditor closed dates are not recorded, does a legal public holiday inside the three creditor business days give `unable_to_determine`, or are the pack holidays closed dates by default (TRID-F03)?
+- Decision: `unable_to_determine`. The evaluator computes the deadline both ways and reports the missing fact `creditor_closed_dates` when the outcome changes. The owner decision of 2026-12-10 on the weekday default stays.
+- Basis: (1) https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-12.xml?part=1026&appendix=Supplement%20I%20to%20Part%201026 - comment 2(a)(6)-1 makes the open day a fact of the creditor. (2) The same URL - comment 2(a)(6)-2 gives the holiday rule only to the listed paragraphs, and 1026.19(e)(1)(iii)(A) is not one of them. Confidence: high.
+- Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Counsel confirms that the institution records its closed dates for each file, or adopts a written holiday schedule that the pack can hold as a policy value.
+
+## TRID window date of the rules
+
+Kind: unclear
+Status: open
+
+- Question: does the application window keep its start 2015-10-03 with the text issued 2026-10-07, or does it start on the date from which the amendments of 2017 and 2018 were mandatory (TRID-F07)? Does the date keep the mark S (TRID-F17 item 8)?
+- Decision: move the start of the window to 2018-10-01. An earlier application gives `unable_to_determine`, and the message names its period. TRID-APPLICATION-WINDOW gets the basis `regulatory` and the mark V, with quotes of the comments 1(d)(5)-1 and 1(d)(5)-2 of Supplement I.
+- Basis: (1) https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-12.xml?part=1026&appendix=Supplement%20I%20to%20Part%201026 - comment 1(d)(5)-2.i: the 2017 amendments are mandatory for an application received on or after October 1, 2018. (2) The same URL - comment 1(d)(5)-2.i.B: for an earlier application, an act or omission violates part 1026 only if it violates both the present text and the text of 2017-10-09. (3) The same URL - comment 1(d)(5)-1.i: the rule applies to an application received on or after October 3, 2015. (4) https://www.govinfo.gov/content/pkg/FR-2018-05-02/html/2018-09243.htm - 83 FR 19159 has no application date: "The final rule is effective June 1, 2018." Confidence: high.
+- Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Counsel confirms that the institution wants no result for an application from 2015-10-03 to 2018-09-30. A result for those files needs the text of 1026.19 as in effect on 2017-10-09, which the pack does not pin.
+
+## TRID revised estimate below the original estimate
+
+Kind: unclear
+Status: open
+
+- Question: is a documented revised estimate below the original estimate a choice of the creditor ("may use"), or does it always replace the disclosed amount (TRID-F09)?
+- Decision: a choice of the creditor. A documented revised amount below the original estimate does not lower the baseline. One exception: after a rate lock (reason `interest_rate_dependent`) the revised points and lender credits replace the original amounts, also when they are lower. For the ten percent group the evaluator compares totals, not single charges. This reading replaces the reading of revision 3 ("A revised amount replaces the disclosed amount"). It reverses no owner decision.
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-2017-08-11/html/2017-15764.htm - 82 FR 37656 at 37682: "the creditor is not required to use the decreased estimate for purposes of determining good faith". (2) https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-12.xml?part=1026&appendix=Supplement%20I%20to%20Part%201026 - comment 19(e)(3)(iv)-1: "the creditor may use a revised estimate of a charge instead of the amount originally disclosed". (3) The same URL - comment 19(e)(3)(iv)(D)-1, after a rate lock: "the actual points and lender credits are compared to the revised points and lender credits". (4) https://www.consumerfinance.gov/compliance/compliance-resources/mortgage-resources/tila-respa-integrated-disclosures/tila-respa-integrated-disclosure-faqs/ - CFPB TRID FAQ, lender credits, question 10 (2020-02-26): Regulation Z does not limit the "ability to increase the amount of lender credits disclosed on the Loan Estimate". Confidence: high.
+- Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Counsel confirms the two parts that are the more restrictive reading where the texts do not agree: the rate lock exception (the preamble has no exception; the comment says "are compared to the revised") and the comparison of totals in the ten percent group.
+
+## TRID-SCOPE limits
+
+Kind: gap
+Status: deferred
+
+- Text: 1026.2(a)(17) defines a creditor. 1026.2(a)(25) says that, for 1026.19(e) and (f), a security interest does not include an interest that arises solely by operation of law.
+- Code: TRID-SCOPE does not decide whether the lender is a creditor or whether the lien arises solely by operation of law (TRID-F05).
+- Specification: not decided. The step `s04-coverage` adds the natural-person fact and the exemptions of 1026.3. The institution decides creditor status and the lien question before it uses the result. Counsel confirms.
+
+## TRID electronic delivery without E-Sign consent
+
+Kind: gap
+Status: deferred
+
+- Text: comments 19(e)(1)(iv)-2 and 19(f)(1)(iii)-2 of Supplement I: electronic delivery without E-Sign consent does not satisfy 1026.19(e)(1)(i) or (f)(1)(i) (TRID-F17 item 10).
+- Code: `delivery_method: electronic` has no link to the `esign` regime.
+- Specification: out of scope for this regime. The cross-regime review (plan `regaudit-auditor`, stage 2, rule `AUD-ESIGN-TRID`) builds the comparison.
+
+## TRID notes of the audit
+
+Kind: unclear
+Status: deferred
+
+- Timeshare (TRID-F17 item 1): comment 19(e)(1)(iii)-4 lets the Closing Disclosure take the place of the Loan Estimate for a timeshare that is consummated within three business days of the application. The evaluator gives `unable_to_determine` for a file with no Loan Estimate. Out of scope. Counsel decides.
+- Reason (B) of a revised estimate (TRID-F17 item 11): comment 19(e)(3)(iv)(B)-1 speaks of an increase "beyond the applicable tolerance threshold" for reason (B). The pinned 1026.19 has the 10 percent condition only in (e)(3)(iv)(A). The code follows the pinned 1026.19. Counsel confirms.
 
 ## TRID-SCOPE classification when the purpose is not recorded
 
