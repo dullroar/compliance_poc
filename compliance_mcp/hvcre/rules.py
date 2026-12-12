@@ -28,7 +28,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.8.0"
+EVALUATOR_VERSION = "0.9.0"
 LIMIT_SOURCE = "Appendix A to 12 CFR part 628, Table A"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 DEFINITION_PARTS = (
@@ -37,6 +37,17 @@ DEFINITION_PARTS = (
     ("purpose_income_producing", "has the purpose of providing financing to acquire, develop or improve the property into income-producing real property (1)(ii)"),
     ("dependent_on_future_income_or_sales", "is dependent upon future income, sales proceeds or refinancing of the property for repayment (1)(iii)"),
 )
+RECLASS_FACTS = ("development_substantially_complete", "property.cash_flow_sufficient_for_permanent")
+EXCLUSION_FACTS = tuple(f"property.{k}" for k in (
+    "one_to_four_family_residential", "dwelling_percent_of_collateral_value", "finances_only_land_improvements",
+    "agricultural_or_aquatic_land", "agricultural_or_aquatic_needs", "bona_fide_farmer",
+    "farm_property_construction_or_land_development", "existing_income_producing", "improvement_to_existing_income_producing",
+    "secured_by_mortgage_on_property", "cash_flow_sufficient_for_permanent", "commercial_real_property_project")) + (
+    "credit_facility_amount",) + tuple(f"capital.{k}" for k in (
+    "loan_category", "ltv_ratio", "value_basis", "evaluation_permitted_by_614_4260c", "as_completed_value_not_available",
+    "as_completed_value", "as_is_value", "contributed_before_advances", "contractually_retained_until_reclassified",
+    "contributions.cash", "contributions.marketable_assets", "contributions.paid_development_expenses",
+    "contributions.contributed_real_property_appraised"))
 CONTRIBUTION_FORMS = ("cash", "marketable_assets", "paid_development_expenses", "contributed_real_property_appraised")
 
 
@@ -194,12 +205,12 @@ def _capital(prop: dict[str, Any], cap: dict[str, Any], t: dict[str, Any], missi
             failed.append("the value is an evaluation that 12 CFR 614.4260(c) does not permit in lieu of an appraisal (2)(iv)(B)")
     else:
         ev["value_basis"] = basis
-    contrib = cap.get("contributions") or {}
+    contrib = {k: v for k, v in (cap.get("contributions") or {}).items() if v is not None}
     if not contrib:
         need("capital.contributions", "needed to test the 15% borrower capital contribution (2)(iv)(B)")
     if value is not None and contrib:
         required = (Decimal(str(value)) * Decimal(str(t["minimum_capital_fraction"]))).quantize(Decimal("0.01"))
-        actual = sum((Decimal(str(contrib.get(k, 0))) for k in CONTRIBUTION_FORMS), Decimal(0))
+        actual = sum((Decimal(str(contrib[k])) for k in CONTRIBUTION_FORMS if contrib.get(k) is not None), Decimal(0))
         ev["capital_required"], ev["capital_contributed"] = str(required), str(actual)
         if as_is:
             notes.append("as-is value used because an as-completed value is not available")
@@ -308,6 +319,17 @@ def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
     facts, missing, rules = base["facts_used"], base["missing_facts"], base["rule_results"]
     ev: dict[str, Any] = {}
 
+    def record(paths: tuple[str, ...]) -> None:
+        """Write each recorded fact that a rule read to `facts_used`, once."""
+        listed = {f["field"] for f in facts}
+        for path in paths:
+            node: Any = case
+            for part in path.split("."):
+                node = node.get(part) if isinstance(node, dict) else None
+            if node is not None and path not in listed:
+                facts.append({"field": path, "value": node})
+                listed.add(path)
+
     def done(classification: str, status: str, result: str) -> dict[str, Any]:
         base["hvcre_evaluation"] = ev
         finalize(base, classification, status, result)
@@ -331,6 +353,7 @@ def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
     reclassification_unknown = False
     conditions_failed = False
     if case.get("reclassified_to_non_hvcre"):
+        record(RECLASS_FACTS)
         reclassified = _reclassification(case, missing)
         conditions = _reclass_conditions(case)
         rules.extend([reclassified, conditions])
@@ -356,6 +379,7 @@ def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
     if definition == "does_not_apply":
         return done("Non-HVCRE", "Determined", "Not Applicable")
     # The exclusions of paragraph (2) do not depend on the definition, so they run when the definition is not decided.
+    record(EXCLUSION_FACTS)
     exclusions = _exclusions(case, t, missing, ev)
     rules.extend(exclusions)
     states = {r["outcome"] for r in exclusions}
