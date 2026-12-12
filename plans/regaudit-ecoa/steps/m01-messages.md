@@ -58,6 +58,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_wording.py ecoa --messages && PYTHONPATH=tests python3 scripts/trace_spec.py ecoa --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_ecoa_evaluator`
+Result: each command passed (68 tests). Date: 2026-12-12.
+Note: `EVALUATOR_VERSION` and the pack manifest version are now 0.2.10. No pack hash changed.
+
 ## Resume notes
 
 (none)
