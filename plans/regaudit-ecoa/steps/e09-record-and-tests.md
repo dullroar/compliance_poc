@@ -1,6 +1,6 @@
 ---
 id: e09-record-and-tests
-status: pending
+status: done
 depends_on: [e08-approved-withdrawal]
 touches:
   - compliance_mcp/ecoa/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:08:47Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The record states the classification, the facts used and the review date, and the test gaps are closed
