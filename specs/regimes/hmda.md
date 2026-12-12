@@ -532,10 +532,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
-    cite: "12 CFR 1003.4(a)"
+    cite: "12 CFR 1003.4(a), data to collect"
     quote: "A financial institution shall collect data regarding applications for covered loans that it receives, covered loans that it originates, and covered loans that it purchases for each calendar year."
   - source: ecfr-12-cfr-1003-4-2026-10-07
-    cite: "12 CFR 1003.4(a)"
+    cite: "12 CFR 1003.4(a), items of data"
     quote: "Except as provided in § 1003.3(d), the data collected shall include the following items:"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
@@ -560,10 +560,10 @@ authority:
     cite: "12 CFR 1003.4(a)(1)(i)(C)"
     quote: "Ends with a two-character check digit, as prescribed in appendix C to this part."
   - source: ecfr-12-cfr-1003-appendix-c-2026-10-07
-    cite: "12 CFR part 1003 Appendix C"
+    cite: "12 CFR part 1003 Appendix C, example"
     quote: "For example, assume the LEI for a financial institution is 10Bx939c5543TqA1144M and the financial institution assigned the following string of characters to identify the covered loan: 999143X."
   - source: ecfr-12-cfr-1003-appendix-c-2026-10-07
-    cite: "12 CFR part 1003 Appendix C"
+    cite: "12 CFR part 1003 Appendix C, check digit validation"
     quote: "If the result is 1, the ULI does not contain transcription errors."
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(d)(5)"

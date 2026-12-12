@@ -554,17 +554,17 @@ rules:
     basis: regulatory
     mark: V
     authority:
-    - id: ecfr-12-cfr-1003-4-2026-10-07:8834dc0f
+    - id: ecfr-12-cfr-1003-4-2026-10-07:f7d06dcd
       source: ecfr-12-cfr-1003-4-2026-10-07
-      cite: 12 CFR 1003.4(a)
+      cite: 12 CFR 1003.4(a), data to collect
       source_sha256: 17af917158adb9327720cca949f8c040acfad73cf515977e23d6ab341a332f4d
       issue_date: '2026-10-07'
       quote: A financial institution shall collect data regarding applications for covered loans that
         it receives, covered loans that it originates, and covered loans that it purchases for each calendar
         year.
-    - id: ecfr-12-cfr-1003-4-2026-10-07:1cb170a1
+    - id: ecfr-12-cfr-1003-4-2026-10-07:7721bcdc
       source: ecfr-12-cfr-1003-4-2026-10-07
-      cite: 12 CFR 1003.4(a)
+      cite: 12 CFR 1003.4(a), items of data
       source_sha256: 17af917158adb9327720cca949f8c040acfad73cf515977e23d6ab341a332f4d
       issue_date: '2026-10-07'
       quote: 'Except as provided in § 1003.3(d), the data collected shall include the following items:'
@@ -594,17 +594,17 @@ rules:
       source_sha256: 17af917158adb9327720cca949f8c040acfad73cf515977e23d6ab341a332f4d
       issue_date: '2026-10-07'
       quote: Ends with a two-character check digit, as prescribed in appendix C to this part.
-    - id: ecfr-12-cfr-1003-appendix-c-2026-10-07:50f97557
+    - id: ecfr-12-cfr-1003-appendix-c-2026-10-07:8da2397c
       source: ecfr-12-cfr-1003-appendix-c-2026-10-07
-      cite: 12 CFR part 1003 Appendix C
+      cite: 12 CFR part 1003 Appendix C, example
       source_sha256: 36b38d46071785c7e5f2e1de3ca5d669cd72c1179805c61f361bad942daaca22
       issue_date: '2026-10-07'
       quote: 'For example, assume the LEI for a financial institution is 10Bx939c5543TqA1144M and the
         financial institution assigned the following string of characters to identify the covered loan:
         999143X.'
-    - id: ecfr-12-cfr-1003-appendix-c-2026-10-07:e1b0c804
+    - id: ecfr-12-cfr-1003-appendix-c-2026-10-07:50509e17
       source: ecfr-12-cfr-1003-appendix-c-2026-10-07
-      cite: 12 CFR part 1003 Appendix C
+      cite: 12 CFR part 1003 Appendix C, check digit validation
       source_sha256: 36b38d46071785c7e5f2e1de3ca5d669cd72c1179805c61f361bad942daaca22
       issue_date: '2026-10-07'
       quote: If the result is 1, the ULI does not contain transcription errors.
