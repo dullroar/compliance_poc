@@ -1,6 +1,6 @@
 ---
 id: s03-business-days
-status: pending
+status: done
 depends_on: [s02-closing-disclosures]
 touches:
   - specs/regimes/trid.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:57:47Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The specification states the closed dates, the compliance result, the defaults and the definitions that the code uses
@@ -59,6 +59,15 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py trid && PYTHONPATH=tests python3 scripts/trace_spec.py trid --stage spec`
+Result: `ok trid: 10 requirements` and `ok trid: 10 requirements traced (stage spec)`. `python3 scripts/check_context.py` also passes.
+Date: 2026-12-12
+
+Notes:
+- `compliance_mcp/trid/pack/manifest.yaml` needed no change: each cited source is already registered.
+- `revision` stays at 4. Step `s02-closing-disclosures` raised it first.
+- The specification states the outcomes of the probes P1a, P1b, P5a, P5b and P5c.
 
 ## Resume notes
 
