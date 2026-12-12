@@ -1,6 +1,6 @@
 ---
 id: m01-messages
-status: pending
+status: done
 depends_on: [e09-record-and-tests]
 touches:
   - compliance_mcp/ecoa/*
@@ -13,9 +13,9 @@ requirements: [R3]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:14:29Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The rule messages state the fact of the case
