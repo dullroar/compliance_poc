@@ -90,6 +90,19 @@ class HMDACoverageTests(unittest.TestCase):
             r = evaluate_hmda(case(exclusions={**EXCL, "fiduciary_capacity": True}, action_taken=action))
             self.assertEqual((r["final_classification"], outcomes(r)["HMDA-EXCL-FIDUCIARY-CAPACITY"]), ("Not Covered", "applies"))
 
+    def test_the_coverage_messages_state_the_fact_of_the_case(self):
+        r = evaluate_hmda(case(exclusions={**EXCL, "fiduciary_capacity": True}, action_taken="denied"))
+        message = next(x["message"] for x in r["rule_results"] if x["rule_id"] == "HMDA-EXCL-FIDUCIARY-CAPACITY")
+        self.assertIn("denied", message)
+        self.assertIn("originated or purchased", message)
+        self.assertLessEqual(len(message.split()), 25)
+        for rule_id in ("HMDA-INSTITUTION", "HMDA-DWELLING"):
+            message = next(x["message"] for x in evaluate_hmda(case())["rule_results"] if x["rule_id"] == rule_id)
+            self.assertTrue(message.startswith("The case records that"), message)
+        r = evaluate_hmda(case(exclusions={**EXCL, "pool_interest_purchase": True}, action_taken="purchased"))
+        message = next(x["message"] for x in r["rule_results"] if x["rule_id"] == "HMDA-EXCL-POOL-INTEREST-PURCHASE")
+        self.assertTrue(message.startswith("The case records that"), message)
+
     def test_the_new_york_consolidation_needs_the_same_calendar_year(self):
         flags = {**EXCL, "ny_supplemental_consolidation": True}
         rule_id = "HMDA-EXCL-NY-SUPPLEMENTAL-CONSOLIDATION"

@@ -1,6 +1,6 @@
 ---
 id: m01-messages
-status: pending
+status: done
 depends_on: [e08-descriptions-and-tests]
 touches:
   - compliance_mcp/hmda/*
@@ -13,9 +13,9 @@ requirements: [R3]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:33:19Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The rule messages state the fact of the case
@@ -56,6 +56,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_wording.py hmda --messages && PYTHONPATH=tests python3 scripts/trace_spec.py hmda --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_hmda_evaluator`
+Result: each part passed (wording ok, 58 requirements traced, 81 tests ok). Date: 2026-12-12.
+Notes: `EVALUATOR_VERSION` and the pack manifest are 0.3.9. A message with more than one problem gives the first problem and the count of the others, to keep one sentence of at most 25 words. The F1 limit of no citation replaced the instruction to name 1003.2(b)(1), 1003.2(e), comment 3(c)(11)-1 and 1003.3(c)(1) in the fiduciary message: the message names both readings and the catalog carries the citations.
 
 ## Resume notes
 
