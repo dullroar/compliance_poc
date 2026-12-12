@@ -38,7 +38,8 @@
       ]
     },
     "senior_lien_flood_insured": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "True when the borrower has flood insurance on the senior lien that meets the requirements of 614.4930 (614.4935(a)(2)(ii))."
     },
     "heloc": {
       "type": "boolean"

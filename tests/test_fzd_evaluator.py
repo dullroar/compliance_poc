@@ -264,11 +264,43 @@ class FZDNoticeEscrowAndMonitoringTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertEqual(self.escrow(**{"escrow": {"escrowed": False}, **change}), "does_not_apply")
         self.assertEqual(self.escrow(term_months=13, escrow={"escrowed": False}), "not_satisfied")
-        self.assertEqual(self.escrow(transaction_date="2015-12-31", determination={"completed": True, "standard_form_used": True, "retained": True, "date": "2015-12-01"},
-                                     insurance={**case()["insurance"], "effective_date": "2015-12-01", "expiration_date": "2016-12-01"},
-                                     notice={**case()["notice"], "borrower_date": "2015-12-20", "servicer_date": "2015-12-21"}), "does_not_apply")
         non_resi = evaluate_fzd(case(collateral={"structure": "building", "residential": False}))
         self.assertEqual(outcomes(non_resi)["FZD-ESCROW"], "does_not_apply")
+
+    def test_unrecorded_escrow_exception_fact_is_not_a_failure(self):
+        off = {"escrowed": False}
+        # P6a: no term. P6c: no lien position. P6b: subordinate lien, senior cover not recorded.
+        def without(key, **changes):
+            value = case(**{"escrow": off, **changes})
+            value.pop(key, None)
+            return value
+
+        for label, value, field in (("P6a", without("term_months"), "term_months"), ("P6c", without("lien_position"), "lien_position"),
+                                    ("P6b", without("senior_lien_flood_insured", lien_position="subordinate"), "senior_lien_flood_insured")):
+            with self.subTest(probe=label):
+                r = evaluate_fzd(value)
+                self.assertEqual(outcomes(r)["FZD-ESCROW"], "unable_to_determine")
+                self.assertIn(field, [m["field"] for m in r["missing_facts"]])
+                self.assertNotEqual(r["compliance_result"], "Non-Compliant")
+        # Escrow that is recorded stays satisfied; a recorded subordinate lien without senior cover still fails.
+        recorded = without("term_months", escrow={"escrowed": True})
+        self.assertEqual(outcomes(evaluate_fzd(recorded))["FZD-ESCROW"], "satisfied")
+        self.assertEqual(self.escrow(escrow=off, lien_position="subordinate", senior_lien_flood_insured=False), "not_satisfied")
+
+    def test_transaction_before_the_pack_start_is_not_judged(self):
+        record = evaluate_fzd(case())["threshold_record"]
+        self.assertEqual(record["effective_start"], "2019-07-01")
+        self.assertIn("FZD-NOTICE", outcomes(evaluate_fzd(case(transaction_date="2019-07-01"))))   # the start date itself is judged
+        for label, date in (("P12", "2015-07-20"), ("P12 day before", "2019-06-30"), ("P12 old date", "2015-12-31")):
+            with self.subTest(probe=label):
+                r = evaluate_fzd(case(transaction_date=date))
+                self.assertEqual((r["final_classification"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine"))
+                self.assertEqual(list(outcomes(r)), ["FZD-APPLICABILITY"])
+                self.assertIn("transaction_date", [m["field"] for m in r["missing_facts"]])
+        # P12b: a private discretionary policy of 2018 is not judged under 614.4930(c)(3)(iv).
+        r = evaluate_fzd(case(transaction_date="2018-05-01", insurance={**case()["insurance"], "type": "private_discretionary"}))
+        self.assertNotIn("FZD-INSURANCE", outcomes(r))
+        self.assertEqual(r["compliance_result"], "Unable To Determine")
 
     def test_notice_is_due_when_the_designation_is_open(self):
         open_availability = evaluate_fzd(case(sfha={"in_sfha": True}))
