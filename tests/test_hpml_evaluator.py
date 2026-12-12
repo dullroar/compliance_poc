@@ -33,7 +33,8 @@ def case(**changes):
 
 
 def copy_record(**changes):
-    value = {"provided": True, "date": "2026-06-22", "business_days_before_consummation": 7, "consumer_charged": False}
+    value = {"provided": True, "date": "2026-06-22", "delivery_basis": "actual_receipt",
+             "business_days_before_consummation": 7, "consumer_charged": False}
     value.update(changes)
     return {k: v for k, v in value.items() if v is not None}
 
@@ -355,6 +356,32 @@ class HPMLCopyTests(unittest.TestCase):
         self.assertEqual(outcome(["mon", "tue", "wed", "thu", "fri"]), "satisfied")  # Monday, Tuesday and Wednesday
         self.assertEqual(outcome(["mon", "wed", "fri"]), "not_satisfied")  # Monday and Wednesday: 2 days
         self.assertEqual(outcome(["mon", "tue", "wed", "sat"]), "satisfied")  # Saturday open: 4 days
+
+    def test_probe_f03_mailed_copy_is_delivered_three_business_days_later(self):
+        # Mailed Friday 2026-06-26, consummation Wednesday 2026-07-01: delivery is on the consummation date.
+        mailed = self.one(date="2026-06-26", delivery_basis="mailed", business_days_before_consummation=None)
+        self.assertEqual(self.copy_outcome(mailed), "not_satisfied")
+        # Mailed Monday 2026-06-22: delivery on Thursday 2026-06-25, then Fri, Mon, Tue, Wed = 4 business days.
+        early = self.one(date="2026-06-22", delivery_basis="mailed", business_days_before_consummation=None)
+        self.assertEqual(self.copy_outcome(early), "satisfied")
+        # Mailed Wednesday 2026-06-24: delivery Monday 2026-06-29, then Tue and Wed = 2 business days.
+        late = self.one(date="2026-06-24", delivery_basis="mailed", business_days_before_consummation=None)
+        self.assertEqual(self.copy_outcome(late), "not_satisfied")
+        # Without the open days, a mailed copy that calendar days do not decide is unable_to_determine.
+        self.assertEqual(self.copy_outcome(early, creditor_open_days=None), "unable_to_determine")
+
+    def test_actual_receipt_date_is_the_delivery_date(self):
+        received = self.one(date="2026-06-26", delivery_basis="actual_receipt", business_days_before_consummation=None)
+        self.assertEqual(self.copy_outcome(received), "satisfied")
+
+    def test_copy_date_without_a_basis_is_unable_to_determine(self):
+        record = self.one(date="2026-06-22", delivery_basis=None)
+        result = evaluate_hpml(case(appraisal_copy=record))
+        self.assertEqual(outcomes(result)["HPML-APPRAISAL-COPY"], "unable_to_determine")
+        self.assertIn("appraisal_copy.copies.delivery_basis", missing_fields(result))
+        # A recorded date that is less than 3 calendar days before consummation fails on any basis.
+        late = self.one(date="2026-06-29", delivery_basis=None, business_days_before_consummation=None)
+        self.assertEqual(self.copy_outcome(late), "not_satisfied")
 
     def test_supplied_count_that_differs_from_the_computed_count(self):
         self.assertEqual(self.copy_outcome(self.one(date="2026-06-26", business_days_before_consummation=5)), "unable_to_determine")

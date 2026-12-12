@@ -278,7 +278,15 @@
               },
               "date": {
                 "type": "string",
-                "format": "date"
+                "format": "date",
+                "description": "Delivery date of the copy, or the date of mailing when delivery_basis is mailed"
+              },
+              "delivery_basis": {
+                "enum": [
+                  "actual_receipt",
+                  "mailed"
+                ],
+                "description": "What the date records: actual_receipt is the date on which the consumer received the copy; mailed is the date of mailing or of delivery to the last-known address (1026.35(c)(6)(ii), comment 35(c)(6)(ii)-1)"
               },
               "business_days_before_consummation": {
                 "type": "integer",
