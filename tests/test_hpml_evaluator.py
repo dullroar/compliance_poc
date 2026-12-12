@@ -18,12 +18,15 @@ def case(**changes):
                  lien_position="first", principal_obligation=400000, apr=7.25, apor=5.75, apor_reference=REF,
                  escrow_established_before_consummation=True, appraisal_requirements_met=True,
                  application_date="2026-05-01", consummation_date="2026-07-01",
+                 creditor_open_days=["mon", "tue", "wed", "thu", "fri"],
                  second_appraisal={"finances_acquisition": True, "seller_acquisition_date": "2020-03-02",
                                    "seller_acquisition_price": 300000, "consumer_agreement_date": "2026-04-20",
                                    "consumer_agreement_price": 450000},
                  appraisal_disclosure={"provided": True, "date": "2026-05-04", "in_writing": True, "business_days": 1},
                  appraisal_copy={"appraisal_performed": True, "copies": [copy_record()]})
     value.update(changes)
+    if value["creditor_open_days"] is None:  # None removes the open days
+        del value["creditor_open_days"]
     return value
 
 
@@ -257,14 +260,41 @@ class HPMLDisclosureTests(unittest.TestCase):
     def test_period_starts_at_a_later_determination(self):
         late = dict(date="2026-06-04", higher_priced_determination_date="2026-06-01")
         self.assertEqual(self.disclosure(**late), "satisfied")
-        self.assertEqual(self.disclosure(date="2026-06-04", business_days=24), "not_satisfied")
+        self.assertEqual(self.disclosure(date="2026-06-05", higher_priced_determination_date="2026-06-01", business_days=4),
+                         "not_satisfied")
 
     def test_unrecorded_or_impossible_facts(self):
-        for key in ("date", "in_writing", "business_days"):
+        for key in ("date", "in_writing"):
             with self.subTest(key):
                 self.assertEqual(self.disclosure(**{key: None}), "unable_to_determine")
-        self.assertEqual(self.disclosure(date="2026-05-02", business_days=2), "unable_to_determine")
         self.assertEqual(self.disclosure(date="2026-04-30"), "unable_to_determine")
+
+    def test_probe_p4_supplied_count_does_not_decide(self):
+        # 30 calendar days after the application with a supplied count of 3.
+        self.assertEqual(self.disclosure(date="2026-05-31", business_days=3), "unable_to_determine")
+        self.assertEqual(self.disclosure(date="2026-05-31", business_days=None), "not_satisfied")
+
+    def test_probe_p4b_calendar_days_decide_without_open_days(self):
+        def outcome(**changes):
+            value = {"provided": True, "in_writing": True, **changes}
+            return outcome_of("HPML-APPRAISAL-DISCLOSURE", creditor_open_days=None, appraisal_disclosure=value)
+        self.assertEqual(outcome(date="2026-05-04"), "satisfied")  # 3 calendar days
+        self.assertEqual(outcome(date="2026-05-05"), "unable_to_determine")  # 4 calendar days
+
+    def test_period_that_crosses_a_closed_day(self):
+        # Application on Friday 2026-05-01. Mon to Fri open: Monday, Tuesday and Wednesday are days 1 to 3.
+        self.assertEqual(self.disclosure(date="2026-05-06", business_days=None), "satisfied")
+        self.assertEqual(self.disclosure(date="2026-05-07", business_days=None), "not_satisfied")
+        # With Saturday open, Saturday is day 1 and Tuesday is day 3.
+        saturday = ["mon", "tue", "wed", "thu", "fri", "sat"]
+        for sent, expected in (("2026-05-05", "satisfied"), ("2026-05-06", "not_satisfied")):
+            with self.subTest(sent):
+                self.assertEqual(outcome_of("HPML-APPRAISAL-DISCLOSURE", creditor_open_days=saturday,
+                                            appraisal_disclosure={"provided": True, "in_writing": True, "date": sent}), expected)
+
+    def test_supplied_count_that_differs_from_the_computed_count(self):
+        self.assertEqual(self.disclosure(date="2026-05-07", business_days=3), "unable_to_determine")
+        self.assertEqual(self.disclosure(date="2026-05-06", business_days=2), "unable_to_determine")
 
     def test_exemption(self):
         self.assertEqual(outcome_of("HPML-APPRAISAL-DISCLOSURE", appraisal_exemption="initial_construction"), "does_not_apply")
@@ -288,6 +318,24 @@ class HPMLCopyTests(unittest.TestCase):
         self.assertEqual(self.copy_outcome(self.one(consumer_charged=True)), "not_satisfied")
         self.assertEqual(self.copy_outcome(self.one(provided=False, date=None)), "not_satisfied")
 
+    def test_probe_p5b_calendar_days_decide_without_open_days(self):
+        def outcome(**changes):
+            return self.copy_outcome(self.one(business_days_before_consummation=None, **changes), creditor_open_days=None)
+        self.assertEqual(outcome(date="2026-06-29"), "not_satisfied")  # 2 calendar days before consummation
+        self.assertEqual(outcome(date="2026-06-28"), "unable_to_determine")  # 3 calendar days: the open days decide
+
+    def test_period_that_crosses_a_closed_day(self):
+        # Copy on Friday 2026-06-26, consummation on Wednesday 2026-07-01: 5 calendar days.
+        def outcome(open_days):
+            return self.copy_outcome(self.one(date="2026-06-26", business_days_before_consummation=None),
+                                     creditor_open_days=open_days)
+        self.assertEqual(outcome(["mon", "tue", "wed", "thu", "fri"]), "satisfied")  # Monday, Tuesday and Wednesday
+        self.assertEqual(outcome(["mon", "wed", "fri"]), "not_satisfied")  # Monday and Wednesday: 2 days
+        self.assertEqual(outcome(["mon", "tue", "wed", "sat"]), "satisfied")  # Saturday open: 4 days
+
+    def test_supplied_count_that_differs_from_the_computed_count(self):
+        self.assertEqual(self.copy_outcome(self.one(date="2026-06-26", business_days_before_consummation=5)), "unable_to_determine")
+
     def test_loan_that_is_not_consummated(self):
         value = case(review_date="2026-08-01")
         del value["consummation_date"]
@@ -300,10 +348,11 @@ class HPMLCopyTests(unittest.TestCase):
         self.assertEqual(outcomes(evaluate_hpml(value))["HPML-APPRAISAL-COPY"], "unable_to_determine")
 
     def test_unrecorded_or_impossible_facts(self):
-        for key in ("date", "business_days_before_consummation", "consumer_charged"):
+        for key in ("date", "consumer_charged"):
             with self.subTest(key):
                 self.assertEqual(self.copy_outcome(self.one(**{key: None})), "unable_to_determine")
         self.assertEqual(self.copy_outcome(self.one(business_days_before_consummation=10)), "unable_to_determine")
+        self.assertEqual(self.copy_outcome(self.one(business_days_before_consummation=None)), "satisfied")
         self.assertEqual(self.copy_outcome({}), "unable_to_determine")
         self.assertEqual(self.copy_outcome(second_appraisal=flip()), "unable_to_determine")
         self.assertEqual(self.copy_outcome({"appraisal_performed": False}), "unable_to_determine")

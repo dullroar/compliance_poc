@@ -244,7 +244,7 @@
         "business_days": {
           "type": "integer",
           "minimum": 0,
-          "description": "Business days from the start of the period to the delivery or mailing date"
+          "description": "Optional check. The evaluator counts the business days from creditor_open_days; a different count gives unable_to_determine"
         },
         "higher_priced_determination_date": {
           "type": "string",
@@ -282,7 +282,8 @@
               },
               "business_days_before_consummation": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Optional check. The evaluator counts the business days from creditor_open_days; a different count gives unable_to_determine"
               },
               "consumer_charged": {
                 "type": "boolean"
@@ -295,6 +296,23 @@
     "consummation_date": {
       "type": "string",
       "format": "date"
+    },
+    "creditor_open_days": {
+      "type": "array",
+      "description": "Days of the week on which the creditor's offices are open to the public for substantially all business functions (12 CFR 1026.2(a)(6)); the evaluator counts business days from them",
+      "items": {
+        "enum": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
     },
     "review_date": {
       "type": "string",
