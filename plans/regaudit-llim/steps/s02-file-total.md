@@ -1,6 +1,6 @@
 ---
 id: s02-file-total
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/llim.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:55:10Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The specification gives the method of the total and uses a file total that conflicts
