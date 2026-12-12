@@ -512,7 +512,7 @@ These rules apply to each item requirement `HMDA-LAR-01` to `HMDA-LAR-38`:
 
 - The values are the facts `lar` of the case. The facts `lar_context` say which items apply.
 - An item gives a rule result only when it is not satisfied or open. A satisfied item, an item that does not apply and an exempt item show only in the item list and in the counts.
-- `not_satisfied`: the item applies, and a value is not valid. A value of "not applicable" for an item that applies is not valid, unless the requirement of the item permits it. A value that is not valid gives `not_satisfied`, also when other facts are missing.
+- `not_satisfied`: the item applies, and a value is not valid. A value of "not applicable" for an item that applies is not valid, unless the requirement of the item permits it. Items 9, 10 (age and income), 22, 25, 33 and 34 permit it in the cases that their requirements name. A "not applicable" report is `satisfied` when the case records the fact that decides it, and the fact shows the named case. It is `not_satisfied` when the fact shows that the item applies. If the fact is not recorded, the item is open. A value that is not valid gives `not_satisfied`, also when other facts are missing.
 - `unable_to_determine`: the item applies and a value is not recorded, or a fact that decides if the item applies is not recorded.
 - The items 1 (identifier only), 9 (street address only), 12, 15 to 30 and 32 to 38 are optional data. When HMDA-PARTIAL-EXEMPTION is `satisfied`, an optional item is exempt. When it is not, the item stays required.
 - A request for a preapproval that did not result in a loan, and was denied or approved but not accepted, is reported in the same items as an application, as each requirement says.
@@ -676,12 +676,29 @@ Item 9, property location.
 - State, county and census tract are required when the property is in an MSA or MD in which the institution has a home or branch office, or when the institution must report CRA data on small business, small farm and community development lending (`lar_context.subject_to_cra_data_reporting`). If the first fact is false and the CRA fact is not recorded, the item is open.
 - The census tract is required only in a county with a population of more than 30,000.
 - The state is a code of 2 letters. The census tract is a code of 11 digits.
-- "Not applicable" is not valid for a part that is required.
+- "Not applicable" is not valid for a part that is required, except in the cases below.
+- Street address: "not applicable" is valid when the property address is not known (`lar_context.property_address_known` is false), for example when the property had no address at closing, or when the applicant did not give it before the application was denied, withdrawn or closed for incompleteness (comment 4(a)(9)(i)-3). When the fact is true, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
+- State, county and census tract: for an application, "not applicable" is valid for a part that was not known before the application was denied, withdrawn or closed for incompleteness (`lar_context.property_location_known` is false; comments 4(a)(9)(ii)(A)-1, (B)-2 and (C)-2). When the site of a manufactured home is not identified, "not applicable" is valid for the whole item (comment 4(a)(9)-5). When the fact is true, "not applicable" is not valid for a part that is required. If the fact is not recorded and the value is "not applicable", the item is open.
 
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(9)(i)-3"
+    quote: "A financial institution complies with § 1003.4(a)(9)(i) by reporting that the requirement is not applicable if the property address of the property securing the covered loan is not known."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(9)(ii)(A)-1"
+    quote: "When reporting an application, a financial institution complies with § 1003.4(a)(9)(ii)(A) by reporting that the requirement is not applicable if the State in which the property is located was not known before the application was denied, withdrawn, or closed for incompleteness."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(9)(ii)(B)-2"
+    quote: "When reporting an application, a financial institution complies with § 1003.4(a)(9)(ii)(B) by reporting that the requirement is not applicable if the county in which the property is located was not known before the application was denied, withdrawn, or closed for incompleteness."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(9)(ii)(C)-2"
+    quote: "When reporting an application, a financial institution complies with § 1003.4(a)(9)(ii)(C) by reporting that the requirement is not applicable if the census tract in which the property is located was not known before the application was denied, withdrawn, or closed for incompleteness."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(9)-5"
+    quote: "If the site of a manufactured home has not been identified, a financial institution complies by reporting that the information required by § 1003.4(a)(9) is not applicable."
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(9)(ii)"
     quote: "If the property is located in an MSA or MD in which the financial institution has a home or branch office, or if the institution is subject to paragraph (e) of this section, the location of the property by:"
@@ -713,9 +730,19 @@ Ethnicity, race and sex:
 - "Not applicable" is valid for an applicant or co-applicant who is not a natural person (`lar_context.applicant_is_natural_person`, `lar_context.co_applicant_is_natural_person`), and then it is required: a block of ethnicity, race and sex is not valid. "Not applicable" is valid also for a purchased loan. For a natural person on another loan it is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
 - For a purchased loan, the institution need not collect the data. If it does not report them, it must report "not applicable". A value that is not recorded leaves the item open.
 
-Age: a whole number of years from 0 to 150. It is required, except for a purchased loan. "Not applicable" is valid only for a purchased loan.
+Age: a whole number of years from 0 to 150. It is required, except for a purchased loan. The age of the first co-applicant is reported when a co-applicant is present (comment 4(a)(10)(ii)-2). "Not applicable" is valid for a purchased loan, and for an applicant or co-applicant who is not a natural person, for example a corporation, partnership or trust (comment 4(a)(10)(ii)-4; `lar_context.applicant_is_natural_person`, `lar_context.co_applicant_is_natural_person`). For a natural person on another loan it is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
 
-Income: the gross annual income that the decision relied on, as a number of zero or more. It is required when `lar_context.income_considered` is true, except for a purchased loan. When that fact is false, a reported income is not valid. For a loan that is not purchased, the item is open if the fact is not recorded.
+Income: the gross annual income that the decision relied on. It is a number of thousands of dollars, rounded to the nearest thousand (comment 4(a)(10)(iii)-10: $35,500 is reported as 36). It has no lower limit: a negative number is a valid report. It is required when `lar_context.income_considered` is true, except for a purchased loan. When that fact is false, a reported income is not valid. For a loan that is not purchased, the item is open if the fact is not recorded.
+
+Income "not applicable" is valid in these cases:
+
+- The loan is secured by a multifamily dwelling, or the application is proposed to be secured by one (`lar_context.is_multifamily` is true; comment 4(a)(10)(iii)-8).
+- The loan is to the employee of the institution, or the application is from one (`lar_context.loan_to_employee` is true; comment 4(a)(10)(iii)-3).
+- The applicant or co-applicant is not a natural person (comment 4(a)(10)(iii)-7).
+- The credit decision did not or would not have considered income (`lar_context.income_considered` is false; comment 4(a)(10)(iii)-6).
+- The loan is purchased, and the institution chooses not to report the income (comment 4(a)(10)(iii)-9).
+
+When the fact that decides a case is false, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
 
 For a purchased loan, an age or an income that is not recorded is not a finding. A value that is recorded must be valid.
 
@@ -723,6 +750,30 @@ For a purchased loan, an age or an income that is not recorded is not a finding.
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(ii)-2"
+    quote: "If there is more than one co-applicant, the financial institution reports the age only for the first co-applicant listed on the application form."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(ii)-4"
+    quote: "A financial institution complies with § 1003.4(a)(10)(ii) by reporting that the requirement is not applicable if the applicant or co-applicant is not a natural person (for example, a corporation, partnership, or trust)."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-3"
+    quote: "A financial institution complies with § 1003.4(a)(10)(iii) by reporting that the requirement is not applicable for a covered loan to, or an application from, its employee to protect the employee's privacy"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-6"
+    quote: "A financial institution complies with § 1003.4(a)(10)(iii) by reporting that the requirement is not applicable if the application did not or would not have required a credit decision that considered income under the financial institution's policies and procedures."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-7"
+    quote: "A financial institution reports that the requirement is not applicable when the applicant or co-applicant is not a natural person"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-8"
+    quote: "A financial institution complies with § 1003.4(a)(10)(iii) by reporting that the requirement is not applicable when the covered loan is secured by, or application is proposed to be secured by, a multifamily dwelling."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-9"
+    quote: "A financial institution complies with § 1003.4(a)(10)(iii) by reporting that the requirement is not applicable when reporting a purchased covered loan for which the institution chooses not to report the income."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-10"
+    quote: "A financial institution complies by reporting the dollar amount of the income in thousands, rounded to the nearest thousand ($500 rounds up to the next $1,000). For example, $35,500 is reported as 36."
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(10)(i)"
     quote: "Ethnicity, race, and sex, and whether this information was collected on the basis of visual observation or surname;"
@@ -958,10 +1009,15 @@ outcomes: [not_satisfied, unable_to_determine]
 
 Item 22, term of the prepayment penalty. It applies to a loan or application that is subject to Regulation Z, except a reverse mortgage and a purchased loan. If the case does not record that the loan is outside Regulation Z or is a reverse mortgage, the item applies. The value is a whole number of months, 0 or more.
 
+"Not applicable" is the valid report when the loan or application has no prepayment penalty (`lar_context.has_prepayment_penalty` is false; comment 4(a)(22)-2). The comment names "not applicable", not 0, as the report for a loan with no penalty. When the fact is true, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
+
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(22)-2"
+    quote: "For covered loans or applications that have no prepayment penalty, a financial institution complies with § 1003.4(a)(22) by reporting that the requirement is not applicable to the transaction."
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(22)"
     quote: "For covered loans or applications subject to Regulation Z, 12 CFR part 1026, other than reverse mortgages or purchased covered loans, the term in months of any prepayment penalty"
@@ -1000,10 +1056,15 @@ outcomes: [not_satisfied, unable_to_determine]
 
 Item 25, loan term. The value is a whole number of months, 1 or more.
 
+"Not applicable" is the valid report for a loan or application without a definite term, such as a reverse mortgage (`lar_context.has_definite_term` is false; comment 4(a)(25)-5). When the fact is true, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
+
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(25)-5"
+    quote: "For a covered loan or application without a definite term, such as a reverse mortgage, a financial institution complies with § 1003.4(a)(25) by reporting that the requirement is not applicable."
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(25)"
     quote: "The scheduled number of months after which the legal obligation will mature or terminate or would have matured or terminated."
@@ -1121,10 +1182,15 @@ outcomes: [not_satisfied, unable_to_determine]
 
 Item 33, application channel. It does not apply to a purchased loan. The report says true or false for each of the two facts: submitted directly to the institution, and initially payable to the institution.
 
+For an application, "not applicable" is the valid report for the second fact when the institution had not determined whether the loan would have been initially payable to it before the application was withdrawn, denied or closed for incompleteness (`lar_context.initially_payable_determined` is false; comment 4(a)(33)(ii)-2). When the fact is true, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
+
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(33)(ii)-2"
+    quote: "A financial institution complies with § 1003.4(a)(33)(ii) by reporting that the requirement is not applicable if the institution had not determined whether the covered loan would have been initially payable to the institution reporting the application when the application was withdrawn, denied, or closed for incompleteness."
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(33)(i)"
     quote: "Whether the applicant or borrower submitted the application for the covered loan directly to the financial institution; and"
@@ -1141,10 +1207,23 @@ outcomes: [not_satisfied, unable_to_determine]
 
 Item 34, identifier of the mortgage loan originator. The value is the NMLSR identifier, as text that is not empty.
 
+"Not applicable" is the valid report in these cases:
+
+- The mortgage loan originator is not required to obtain an NMLSR identifier and has not been assigned one (`lar_context.mlo_has_nmlsr_id` is false; comment 4(a)(34)-2). If the originator has an identifier, the institution reports it.
+- The loan is purchased, and it was originated before the dates that comment 4(a)(34)-4 names (`lar_context.purchased_before_nmlsr_dates` is true).
+
+When the fact is true, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
+
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(34)-2"
+    quote: "An NMLSR ID for the mortgage loan originator is not required by § 1003.4(a)(34) to be reported by a financial institution if the mortgage loan originator is not required to obtain and has not been assigned an NMLSR ID."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(34)-4"
+    quote: "if a financial institution purchases a covered loan that does not satisfy the coverage criteria of Regulation Z, 12 CFR 1026.36(g), and that was originated prior to January 1, 2018, the financial institution complies with § 1003.4(a)(34) by reporting that the requirement is not applicable."
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(34)"
     quote: "For a covered loan or application, the unique identifier assigned by the Nationwide Mortgage Licensing System and Registry for the mortgage loan originator"
