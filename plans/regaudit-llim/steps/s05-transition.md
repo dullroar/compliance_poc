@@ -71,4 +71,5 @@ Work done: the specification `specs/regimes/llim.md` has the rule LLIM-TRANSITIO
 - Observed phase: gate
 - Saved work: the commit of this step
 - Missing permission or path: the catalog file is outside `touches`, and the step says "Do not change the catalog". Step `c01-catalog` changes it.
+- Re-checked 2026-12-12: `check_regime_spec.py llim` passes; `trace_spec.py llim --stage spec` fails with the same catalog test.
 - Next verification: a decision to let the owner or step `c01-catalog` add the catalog entry for LLIM-TRANSITION-COMMITMENT and the citation of LLIM-LIMIT, or to add the catalog file to `touches` of this step. Then run `env PYTHONPATH=tests python3 scripts/trace_spec.py llim --stage spec`.
