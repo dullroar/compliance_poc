@@ -1,6 +1,6 @@
 ---
 id: s02-notice-not-due
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/ecoa.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:44:29Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A notice that is not sent is a failure only after its period ends, and not when 1002.9(e) applies
