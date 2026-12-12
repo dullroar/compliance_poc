@@ -1,6 +1,6 @@
 ---
 id: e03-amount
-status: pending
+status: done
 depends_on: [e02-form-gate]
 touches:
   - compliance_mcp/fzd/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:53:51Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Building and personal property covers together reach one required amount
