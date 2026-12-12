@@ -24,7 +24,7 @@ from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load
 
 from .lar import evaluate_items, partial_exemption_status
 
-EVALUATOR_VERSION = "0.3.3"
+EVALUATOR_VERSION = "0.3.4"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 RATE_SPREAD_ACTIONS = {"originated", "approved_not_accepted", "preapproval_approved_not_accepted"}
 # 1003.3(c)(4), (5), (6) and (8) exclude a purchase; (c)(1) excludes a loan that was originated or purchased.
@@ -162,12 +162,30 @@ def _reporting(case: dict[str, Any], pack: Pack, rules: list, facts: list, missi
         rules.append(rule("HMDA-ACTION", "satisfied" if ok else "not_satisfied", "regulatory",
                           f"Action ({action}) dated {action_date} {'is on or after' if ok else 'PRECEDES'} the application date {app} (1003.4(a)(8))."))
     # Rate spread (1003.4(a)(12)): APR - APOR, only for originated / approved-not-accepted loans subject to Regulation Z
-    applicable = (action in RATE_SPREAD_ACTIONS and case.get("subject_to_reg_z", True)
-                  and not case.get("assumption", False) and not case.get("reverse_mortgage", False))
+    # Each fact that decides whether the item exists must be recorded; a fact that is not recorded leaves the item open.
+    reg_z, assumption, reverse = case.get("subject_to_reg_z"), case.get("assumption"), case.get("reverse_mortgage")
+    conflict = case.get("business_commercial_purpose") == "primarily" and reg_z is True
+    absent = [name for name, value in (("subject_to_reg_z", reg_z), ("assumption", assumption), ("reverse_mortgage", reverse)) if value is None]
+    if action not in RATE_SPREAD_ACTIONS or reg_z is False or assumption is True or reverse is True:
+        applicable = False
+    elif conflict or absent:
+        applicable = None
+    else:
+        applicable = True
     reported = case.get("reported_rate_spread")
     exemption, exemption_note, exemption_missing = partial_exemption_status(case, pack.files["lar_items"])
     exempt = exemption == "satisfied"
-    if applicable and exempt and reported is None:
+    if applicable is None:
+        if conflict:
+            rules.append(rule("HMDA-RATE-SPREAD", "unable_to_determine", "regulatory",
+                              "The case records a primarily business or commercial purpose and also records that the loan is subject to Regulation Z; "
+                              "a business-purpose loan is not subject to Regulation Z (comments 3(c)(10)-2 and 4(a)(22)-1), so the rate spread cannot be settled."))
+            missing.extend({"field": name, "reason": "conflicts with business_commercial_purpose; needed to decide if the rate spread exists (1003.4(a)(12))"} for name in ("subject_to_reg_z", "business_commercial_purpose"))
+        else:
+            rules.append(rule("HMDA-RATE-SPREAD", "unable_to_determine", "regulatory",
+                              f"Whether the rate spread exists depends on facts that are not recorded: {', '.join(absent)} (1003.4(a)(12))."))
+            missing.extend({"field": name, "reason": "needed to decide if the rate spread exists (1003.4(a)(12))"} for name in absent)
+    elif applicable and exempt and reported is None:
         rules.append(rule("HMDA-RATE-SPREAD", "does_not_apply", "regulatory", "Rate spread is optional data for a validly partially exempt institution and none was reported (1003.3(d)(1)(iii))."))
     elif not applicable:
         ok = reported is None

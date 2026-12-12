@@ -435,7 +435,7 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
     # 11 purchaser type (loans sold in the same calendar year)
     judge(11, lambda: ctx.get("sold_same_year") if taken in ACTIONS_LOAN else False, lar.get("purchaser_type"), text, field_name="purchaser_type")
     # 12 rate spread: the result of HMDA-RATE-SPREAD
-    if meta[12]["optional"] is True and exempt:
+    if meta[12]["optional"] is True and exempt and rate_spread["outcome"] not in ("not_satisfied", "unable_to_determine"):
         put(12, "exempt", "Rate spread is optional data for a partially exempt institution.")
     elif rate_spread["outcome"] == "does_not_apply":
         put(12, "not_applicable", rate_spread["message"])
@@ -491,8 +491,26 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
             return (rule, None) if v == NA else None
         return special
 
-    judge(22, (not purchased) and bool(case.get("subject_to_reg_z", True)) and not case.get("reverse_mortgage", False), lar.get("prepayment_penalty_term_months"), integer(0),
-          field_name="prepayment_penalty_term_months", special=na_report("has_prepayment_penalty", False))
+    # Item 22 exists for a loan subject to Regulation Z, except a reverse mortgage or a purchased loan (1003.4(a)(22)).
+    # A fact of the case that is not recorded leaves the item open. A business purpose with `subject_to_reg_z` true is a conflict.
+    reg_z, reverse = case.get("subject_to_reg_z"), case.get("reverse_mortgage")
+    conflict22 = case.get("business_commercial_purpose") == "primarily" and reg_z is True
+    if purchased or reg_z is False or reverse is True:
+        applies22: bool | None = False
+    elif conflict22 or reg_z is None or reverse is None:
+        applies22 = None
+    else:
+        applies22 = True
+    if applies22 is None and not (meta[22]["optional"] is True and exempt):
+        if conflict22:
+            put(22, "unable", f"Item 22 ({meta[22]['name']}): the case records a primarily business or commercial purpose and also records that the loan is subject to Regulation Z; "
+                              "a business-purpose loan is not subject to Regulation Z (comment 4(a)(22)-1).", ["subject_to_reg_z", "business_commercial_purpose"])
+        else:
+            names22 = [n for n, v in (("subject_to_reg_z", reg_z), ("reverse_mortgage", reverse)) if v is None]
+            put(22, "unable", f"Item 22 ({meta[22]['name']}): whether it applies depends on facts of the case that are not recorded: {', '.join(names22)}.", names22)
+    else:
+        judge(22, True if applies22 is None else applies22, lar.get("prepayment_penalty_term_months"), integer(0),
+              field_name="prepayment_penalty_term_months", special=na_report("has_prepayment_penalty", False))
     judge(23, lambda: ctx.need("dti_relied_on") if not purchased else False, lar.get("debt_to_income_ratio"), number(0), field_name="debt_to_income_ratio")
     judge(24, lambda: ctx.need("cltv_relied_on") if not purchased else False, lar.get("combined_loan_to_value_ratio"), number(0), field_name="combined_loan_to_value_ratio")
     judge(25, True, lar.get("loan_term_months"), integer(1), field_name="loan_term_months", special=na_report("has_definite_term", False))
@@ -546,7 +564,11 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
 
     judge(34, True, lar.get("nmls_identifier"), text, field_name="nmls_identifier", special=nmlsr_na)
     judge(35, lambda: ctx.need("aus_used") if not purchased else False, lar.get("automated_underwriting"), lambda v: [] if isinstance(v, dict) and text(v.get("system")) == [] and text(v.get("result")) == [] else ["the AUS name and the result it generated are required"], field_name="automated_underwriting")
-    judge(36, True, lar.get("reverse_mortgage"), lambda v: flag(v) or ([] if bool(case.get("reverse_mortgage", False)) == v else ["differs from the case's reverse_mortgage fact"]), field_name="reverse_mortgage")
+    if reverse is None:         # the item is compared with a fact of the case; it does not assume "not a reverse mortgage"
+        put(36, "unable", f"Item 36 ({meta[36]['name']}): the reverse_mortgage fact of the case is not recorded, so the report cannot be checked.",
+            ["reverse_mortgage"] + (["lar.reverse_mortgage"] if _absent(lar.get("reverse_mortgage")) else []))
+    else:
+        judge(36, True, lar.get("reverse_mortgage"), lambda v: flag(v) or ([] if reverse == v else ["differs from the case's reverse_mortgage fact"]), field_name="reverse_mortgage")
     judge(37, True, lar.get("open_end_line_of_credit"), lambda v: flag(v) or ([] if (case["credit_structure"] == "open_end") == v else ["differs from the case's credit_structure"]), field_name="open_end_line_of_credit")
     business = case.get("business_commercial_purpose")
     judge(38, True, lar.get("business_or_commercial_purpose"), lambda v: flag(v) or ([] if business in (None, "undetermined") or (business == "primarily") == v else ["differs from the case's business_commercial_purpose"]), field_name="business_or_commercial_purpose")
