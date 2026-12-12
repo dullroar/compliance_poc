@@ -1,6 +1,6 @@
 ---
 id: e02-lease
-status: pending
+status: done
 depends_on: [e01-open-condition]
 touches:
   - compliance_mcp/terr/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:38:02Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A lease is a transaction that the regime does not cover
