@@ -28,7 +28,7 @@ rules:
     - id: pack-trid-thresholds:36b219ca
       source: pack-trid-thresholds
       cite: TRID pack thresholds.yaml, authority_note
-      source_sha256: da78f605655a5713996600a73056153fbdb5f25c9e3ea0839f5e6961de756ad9
+      source_sha256: 463da2bb5859d4055c3b1a7fee4be2374d6d9730756e843427af30af1dbf25f3
       quote: The default creditor open days are institution policy and are used only when the case does
         not supply creditor_open_days.
   TRID-HOLIDAY-CALENDAR:

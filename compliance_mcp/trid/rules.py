@@ -23,7 +23,7 @@ from compliance_common.calendar import add_business_days, creditor_business_day,
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.4"
+EVALUATOR_VERSION = "0.2.5"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _SETTLEMENT_CHANGE = "changed_circumstance_settlement"
 _VALID_REVISION_REASONS = {
@@ -367,25 +367,36 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
         return base
 
     if threshold is None:
-        missing.append({"field": "application_received_date", "reason": "application predates the TRID rule-pack window (2015-10-03)"})
-        rules.append(rule("TRID-APPLICATION-WINDOW", "unable_to_determine", "institution_policy",
-                          f"The application date {application.isoformat()} is before the window of the rule pack."))
+        period = ("before 2015-10-03, the effective date of the integrated disclosure rule" if application < date(2015, 10, 3)
+                  else "from 2015-10-03 to 2018-09-30, when the amendments of 2017 were optional")
+        missing.append({"field": "application_received_date", "reason": "application is before the window of the rule pack, which starts on 2018-10-01"})
+        rules.append(rule("TRID-APPLICATION-WINDOW", "unable_to_determine", "regulatory",
+                          f"The application date {application.isoformat()} is {period}. The pack window starts on 2018-10-01."))
         return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
 
     purpose = case.get("consumer_purpose")
+    natural = case.get("consumer_natural_person")
+    exempt = case.get("partial_exemption_1026_3h") is True
     scope = {"closed_end": case["closed_end"], "secured_by_real_property_or_cooperative_unit": case["secured_by_real_property_or_cooperative_unit"],
-             "not_reverse_mortgage": not case.get("reverse_mortgage", False)}
+             "not_reverse_mortgage": not case.get("reverse_mortgage", False), "not_partial_exemption_1026_3h": not exempt}
     if purpose is not None:
         scope["consumer_purpose"] = purpose
+    if natural is not None:
+        scope["consumer_natural_person"] = natural
     facts.extend({"field": k, "value": v} for k, v in scope.items())
     if not all(scope.values()):
+        false_facts = ", ".join(k for k, v in scope.items() if not v)
         rules.append(rule("TRID-SCOPE", "does_not_apply", "regulatory",
-                          "Not a closed-end consumer credit transaction secured by real property or a cooperative unit, other than a reverse mortgage (1026.19(e)(1)(i))."))
+                          f"The record shows that these scope facts are false: {false_facts} (1026.19(e)(1)(i), 1026.3(a), 1026.3(h))."))
         return done("Not Covered", "Determined", "Not Applicable")
-    if purpose is None:
-        missing.append({"field": "consumer_purpose", "reason": "consumer credit is credit primarily for personal, family or household purposes (1026.2(a)(12))"})
+    unrecorded = [name for name, value in (("consumer_purpose", purpose), ("consumer_natural_person", natural)) if value is None]
+    if unrecorded:
+        reasons = {"consumer_purpose": "consumer credit is credit primarily for personal, family or household purposes (1026.2(a)(12), 1026.3(a)(1))",
+                   "consumer_natural_person": "the credit must be extended to a natural person (1026.2(a)(11), 1026.3(a)(2))"}
+        for name in unrecorded:
+            missing.append({"field": name, "reason": reasons[name]})
         rules.append(rule("TRID-SCOPE", "unable_to_determine", "regulatory",
-                          "The consumer purpose of the credit is not recorded; the other rules are decided as for a covered transaction (1026.2(a)(12))."))
+                          f"These scope facts are not recorded: {', '.join(unrecorded)}; the other rules are decided as for a covered transaction (1026.2(a)(11), 1026.2(a)(12))."))
     else:
         rules.append(rule("TRID-SCOPE", "applies", "regulatory", "Closed-end consumer credit secured by real property or a cooperative unit (1026.19(e)(1)(i))."))
 
@@ -427,6 +438,6 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
         result = "Potential Issue"
     else:
         result = "Compliant"
-    if purpose is None:
+    if unrecorded:
         return done("Review Required", "Review Required", result)
     return done("TRID Covered", "Determined", result)

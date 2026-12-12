@@ -1,5 +1,5 @@
 id: trid
-version: 0.2.4
+version: 0.2.5
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-10-07'
@@ -36,7 +36,7 @@ sources:
   type: institution_policy
   citation: TRID pack timing and tolerance schedule (defaults for creditor open days)
   local_path: compliance_mcp/trid/pack/thresholds.yaml
-  sha256: da78f605655a5713996600a73056153fbdb5f25c9e3ea0839f5e6961de756ad9
+  sha256: 463da2bb5859d4055c3b1a7fee4be2374d6d9730756e843427af30af1dbf25f3
 - id: pack-trid-calendar
   type: institution_policy
   citation: TRID pack federal holiday calendar rules (interpretation flagged for review)
