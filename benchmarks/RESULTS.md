@@ -1,3 +1,5 @@
+> The local model results in this file are history. Testing uses Claude only (owner decision of 2026-12-11).
+
 # Local model selection (2026-10-09)
 
 Machine: RTX 5070 Laptop (8 GB; Ollama can use ~6.1 GB of it), 20 CPU cores, 31 GB RAM, Ollama 0.32.14 as a systemd service in WSL.

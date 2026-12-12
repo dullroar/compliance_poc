@@ -305,5 +305,25 @@ class BoundsTests(unittest.TestCase):
             worst_case_requests("openai", "other", "ybs")
 
 
+class LocalModelsOutOfTestingTests(unittest.TestCase):
+    """Owner decision of 2026-12-11: a live test of a local model is skipped, also when its RUN_LIVE_* variable is set."""
+
+    def test_switch_is_off(self):
+        import live_parity_common
+        self.assertIs(live_parity_common.LOCAL_MODELS_IN_TESTING, False)
+
+    def test_ollama_live_test_is_skipped_with_variable_set(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"RUN_LIVE_OLLAMA_TESTS": "1"}):
+            import test_ybs_gemma_integration as module
+            suite = unittest.defaultTestLoader.loadTestsFromTestCase(module.YBSGemmaIntegrationTests)
+            result = unittest.TestResult()
+            suite.run(result)
+        self.assertEqual(result.testsRun, 1)
+        self.assertEqual(len(result.skipped), 1)
+        self.assertIn("LOCAL_MODELS_IN_TESTING", result.skipped[0][1])
+
+
 if __name__ == "__main__":
     unittest.main()

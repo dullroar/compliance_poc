@@ -38,6 +38,12 @@ from orchestrator.config import load_agents
 
 from test_agent_parity import SAMPLE, authority, parts
 
+# Owner decision of 2026-12-11 (memory/claude-only-testing.md): no local model is in a test, a live check or a benchmark.
+# Each opt-in live test that calls a local Ollama model is skipped while this is False, also when its RUN_LIVE_* variable is set.
+# This is the one switch that puts local models back. Change it only when the owner says so.
+LOCAL_MODELS_IN_TESTING = False
+LOCAL_MODELS_SKIP_REASON = "LOCAL_MODELS_IN_TESTING is False in tests/live_parity_common.py (testing uses Claude only; memory/claude-only-testing.md)"
+
 PHASES = ("model", "seeded")
 GOOD_SOURCES = ("model", "model_retry")
 NARRATIVE_FIELDS = tuple(NARRATIVE_SCHEMA["properties"]["narrative"]["required"])
