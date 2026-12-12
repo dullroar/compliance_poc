@@ -1,6 +1,6 @@
 ---
 id: s05-own-servicer
-status: pending
+status: done
 depends_on: [s04-form-and-notice]
 touches:
   - specs/regimes/fzd.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:48:47Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # FZD-NOTICE and FZD-SERVICER-IDENTITY state what is necessary when the institution services its own loan
