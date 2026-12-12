@@ -1,6 +1,6 @@
 ---
 id: e03-item-ten
-status: pending
+status: done
 depends_on: [e02-not-applicable]
 touches:
   - compliance_mcp/hmda/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:19:40Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Item 10 accepts a negative income, the entity reports and the absent co-applicant report
@@ -61,6 +61,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hmda --current` passed (58 requirements). `python3 -m unittest tests.test_hmda_evaluator` passed (62 tests; run without the `PYTHONPATH=tests` prefix, which the shell denied). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- Built the more restrictive reading: for an applicant who is not a natural person, a numeric age or income is not valid; only "not applicable" is. The same holds for the co-applicant age. The audit probes call the numeric report wrong. The specification says "valid", not "required", for age and income.
+- A co-applicant age field `co_applicant_age` is required when a co-applicant is present, unless the loan is purchased.
+- The co-applicant "information not provided" report is valid in each application mode, because the case does not record that the co-applicant is absent.
+- `EVALUATOR_VERSION` and the pack version are now 0.3.3.

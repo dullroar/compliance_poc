@@ -131,7 +131,9 @@ def _demographic_problems(person: Any, block: str, label: str, natural: bool | N
     def special(name: str, entries: list[Any]) -> bool:
         """The values that stand for the whole answer: 'information not provided' and 'not applicable'."""
         if entries == [NOT_PROVIDED]:
-            if mode == "in_person":
+            if block == "co_applicant":
+                pass    # an absent co-applicant: valid in each application mode (Appendix B, paragraph 5)
+            elif mode == "in_person":
                 invalid.append(f"{label}: {name} is 'information not provided', but an in-person application requires visual observation or surname (Appendix B, paragraph 10)")
             elif mode is None:
                 gaps.append("lar_context.application_mode")
@@ -377,12 +379,25 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
         co_invalid, co_gaps = _demographic_problems(co, "co_applicant", "co-applicant", ctx.get("co_applicant_is_natural_person"), appendix, mode, purchased)
         invalid += co_invalid
         gaps += co_gaps
-    age = lar.get("age")
-    if _absent(age):
-        if not purchased:
-            gaps.append("age")
-    elif not (age == NA and purchased) and not (_int(age, 0) and age <= 150):
-        invalid.append("age must be a whole number of years (1003.4(a)(10)(ii))")
+    applicant_natural = ctx.get("applicant_is_natural_person")
+    age_ctx = [("age", "age", "applicant_is_natural_person", applicant_natural)]
+    if has_co is not False and co != "none":
+        age_ctx.append(("co_applicant_age", "co-applicant age", "co_applicant_is_natural_person", ctx.get("co_applicant_is_natural_person")))
+    for field, label, natural_fact, natural in age_ctx:
+        age = lar.get(field)
+        if _absent(age):
+            if not purchased:
+                gaps.append(field)
+        elif age == NA:
+            if not purchased and natural is not False:
+                if natural is None:
+                    gaps.append(f"lar_context.{natural_fact}")
+                else:
+                    invalid.append(f"{label} was reported not applicable, which is allowed only for a purchased loan or a person who is not a natural person (comment 4(a)(10)(ii)-4)")
+        elif natural is False:
+            invalid.append(f"{label} must be reported not applicable for a person who is not a natural person (comment 4(a)(10)(ii)-4)")
+        elif not (_int(age, 0) and age <= 150):
+            invalid.append(f"{label} must be a whole number of years (1003.4(a)(10)(ii))")
     considered, income = ctx.get("income_considered"), lar.get("income")
     if considered is None and not purchased:
         gaps.append("lar_context.income_considered")
@@ -405,7 +420,9 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
                     invalid.append("gross annual income relied on was reported not applicable (1003.4(a)(10)(iii))")
     elif considered is False:
         invalid.append("income is reported although the credit decision did not consider income")
-    elif not _num(income, 0):
+    elif applicant_natural is False:
+        invalid.append("gross annual income must be reported not applicable for an applicant who is not a natural person (comment 4(a)(10)(iii)-7)")
+    elif not _num(income):
         invalid.append("gross annual income relied on must be a number (1003.4(a)(10)(iii))")
     gaps = list(dict.fromkeys(gaps))
     if invalid:

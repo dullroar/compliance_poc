@@ -547,6 +547,11 @@ fields:
     route: customer
     label: age of the applicant
     why: The register needs the applicant's age. We use the date of birth on the application.
+  - match: lar.co_applicant_age
+    rule: HMDA-LAR-10
+    route: customer
+    label: age of the co-applicant
+    why: The register needs the age of the first co-applicant. We use the date of birth on the application.
   - match: lar.income
     rule: HMDA-LAR-10
     route: customer
