@@ -1,6 +1,6 @@
 ---
 id: e02-exempt-items
-status: pending
+status: done
 depends_on: [e01-abundance-caution]
 touches:
   - compliance_mcp/cev/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:53:52Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # In a loan that needs an appraisal, an exempt real property item needs only a valuation
