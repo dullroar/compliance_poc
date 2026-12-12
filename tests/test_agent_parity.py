@@ -26,7 +26,6 @@ from compliance_common import regimes
 from compliance_common.mcp_client import call_tool, list_tool_specs, stdio_target
 from compliance_common.narrative import deterministic_narrative
 from compliance_common.narrative_schema import NARRATIVE_SCHEMA
-from compliance_common.templates import examiner
 from orchestrator.a2a_client import AgentTaskError, send
 from orchestrator.config import load_agents
 
@@ -74,8 +73,7 @@ class FakeModel:
 
     def __init__(self, key, decision, *, calls_tool=True, tamper=None, extra=None, reply=None):
         self.calls_tool, self.tamper = calls_tool, tamper
-        self.output = reply if reply is not None else {"narrative": deterministic_narrative(decision, key),
-                                                       "examiner_paragraphs": [{"rule_id": d["rule_id"], "text": d["draft"]} for d in examiner.drafts(decision, key)],
+        self.output = reply if reply is not None else {"narrative": {"examiner_narrative": deterministic_narrative(decision, key)["examiner_narrative"]},
                                                        **(extra or {})}
         self.seeded, self.prompts, self.schemas = [], [], []
 
@@ -343,8 +341,7 @@ class NarrativeGuardTests(unittest.TestCase):
             with self.subTest(role=key):
                 server, _, _ = parts(key)
                 payload, direct = role_input(key)
-                narrative = deterministic_narrative(direct, key)
-                narrative["reasoning"] += " The borrower also owes 987654321 dollars under file ZZ-987654321."
+                narrative = {"examiner_narrative": "The borrower also owes 987654321 dollars under file ZZ-987654321. The review is open."}
                 backend = FakeModel(key, direct, reply={"narrative": narrative})
                 result = run_agent(key, payload, backend, tool_target=server)
                 guard = result["narrative_guard"]

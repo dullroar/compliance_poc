@@ -18,7 +18,7 @@ def loan(**changes):
 
 TEXT = ("The deterministic review classified this case as Not Covered with the result Not Applicable. "
         "The loan is outside the scope of the rule, and the record lists no missing facts.")
-REPLY = json.dumps({"narrative": {"reasoning": TEXT, "examiner_narrative": TEXT, "data_gaps_followups": []}, "examiner_paragraphs": []})
+REPLY = json.dumps({"narrative": {"examiner_narrative": TEXT}})
 
 
 class CountingBackend:

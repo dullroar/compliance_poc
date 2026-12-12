@@ -481,8 +481,8 @@ key. The regulation text of a narrator comes from the decision record: its `auth
 hash and the issue date for the rules that it holds. Each result records them as `authorities_given`. A citation that the record does
 not have is rejected: one retry, then code writes the text. `agents.yaml` options per agent: `tool_mode: model` (default; the first
 Anthropic call is forced to use the tool; otherwise the harness covers a model that does not call it) or `seeded` (the harness makes the
-call and presents it as the agent's own first step; use it for small local models, which do not call tools reliably), `templates`,
-`include_regulations` (default off; on adds the full pinned text to the prompt, for a comparison run) and
+call and presents it as the agent's own first step; use it for small local models, which do not call tools reliably), `templates`
+(retired; it has no effect), `include_regulations` (default off; on adds the full pinned text to the prompt, for a comparison run) and
 `skip_model_when_not_applicable` (default on).
 
 With `skip_model_when_not_applicable`, a regime that the evaluator finds `Not Applicable`, with no missing fact and no open outcome,
@@ -501,11 +501,11 @@ Every result carries `response_templates` next to the decision record, both writ
   (`examiner_limit` in `compliance_mcp/<key>/regime.yaml`, floor 25). An HMDA result with more than 20 findings groups the LAR item
   findings by LAR section.
 
-`templates: model` (default in `agents.yaml`) shows the model a code-written draft of each paragraph in the tool result and asks the same
-narrative call to rephrase it. Each paragraph is checked on its own (parts and order, rule id and citation, the record's own words, the
-outcome and result, length, no number, date or identifier the record lacks, no contradiction); one that fails drives the single retry, and
-then code writes it. Each paragraph's `source` is `model`, `model_retry` or `code`. `templates: code` asks the model for nothing extra (no
-extra output or request) and code writes every paragraph, which is the arm to compare when measuring a model. The sheet is always code.
+A model writes one text for a regime: `examiner_narrative`, at most 80 words in two to four sentences. The narrative call asks for
+nothing else. The guard checks it (length, sentence count, no number, date or identifier that the record lacks, only the citations of the
+record, no contradiction of the result). A narrative that fails drives the single retry, and then code writes it. Code writes
+`reasoning` and `data_gaps_followups` from the decision record in each run, and it writes each examiner paragraph and the sheet. Each
+paragraph's `source` is `code`. The option `templates` is retired: it is accepted, `model` logs one warning, and code is used.
 A report is `batch ... --narrative-out`: code assembles the summary, the results table, the sheets and the findings; the model writes
 only the summary, and if it is over 150 words or adds a fact, code writes the summary and the CLI says so.
 `OLLAMA_THINK=true` turns on hidden reasoning for models that have it (off by default: it multiplies latency).

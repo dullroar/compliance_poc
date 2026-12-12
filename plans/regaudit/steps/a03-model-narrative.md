@@ -64,4 +64,7 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 
 ## Resume notes
 
-(none)
+- Work is written: schema, guard, runner, contract, prompts rebuilt, tests, benchmarks, README, agents.yaml.
+- Targeted tests pass (agent_runner, response_runtime, live_parity_common, floor_bar and others).
+- Remaining: the full gate `python3 plans/regaudit/tools/plan_tool.py suite` was still running when this note was written. Run it again and repair any failure (likely a test that holds a prompt version or hash).
+- Next verification: `python3 plans/regaudit/tools/plan_tool.py suite`

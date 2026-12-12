@@ -36,7 +36,7 @@ for path in (ROOT, ROOT / "tests"):              # the evaluator fixtures and in
         sys.path.insert(0, str(path))
 
 from agent_prompts import AGENTS  # noqa: E402
-from agents.runner import DRAFTS_KEY, run  # noqa: E402
+from agents.runner import run  # noqa: E402
 from compliance_common.narrative import deterministic_narrative  # noqa: E402
 from compliance_common.templates import examiner, loan_officer  # noqa: E402
 from orchestrator.config import load_agents, load_settings  # noqa: E402
@@ -52,7 +52,7 @@ ROLES = DOMAINS + ["auditor", "narrative"]
 RUNGS = {0: {"label": "code only", "model": None}, 1: {"label": "Haiku 5.5, effort low", "model": "claude-haiku-5-5"},
          2: {"label": "Sonnet 5.5, effort low", "model": "claude-sonnet-5-5"}}
 T5_ROLES = DOMAINS + ["auditor"]
-OPTIONS = {"templates": "model"}                       # today's committed setting; only tool_mode varies per cell
+OPTIONS = {"templates": "code"}                        # the only setting: a model writes the examiner narrative only; only tool_mode varies per cell
 CODE_OPTIONS = {"tool_mode": "seeded", "templates": "code"}
 TABLE_COLUMNS = ("Role", "Lowest passing rung", "Rung 0: code only", "Rung 1: Haiku 5.5", "Rung 2: Sonnet 5.5",
                  "First-pass rate at that rung", "Cost per successful narrative (USD)", "Tokens in / out", "Latency (s)")
@@ -130,8 +130,7 @@ def role_scenarios(role: str, scenarios: dict[str, Scenario]) -> list[str]:
 
 # --- inputs per role ---------------------------------------------------------------------------------------------------------
 class DryModel:
-    """A Backend double that behaves like a cooperative model: it calls the tool, echoes the code-written drafts and writes a grounded
-    narrative. `weak` makes it add an invented figure, so the guard rejects both attempts (a model that is not tall enough)."""
+    """A Backend double that behaves like a cooperative model: it calls the tool and writes a grounded examiner narrative. `weak` makes it add an invented figure, so the guard rejects both attempts (a model that is not tall enough)."""
     provider, model = "dry", "dry-model"
 
     def __init__(self, *, weak: bool = False, truncated: bool = False, hold: Callable[[], None] | None = None) -> None:
@@ -142,11 +141,10 @@ class DryModel:
         return next(k for k, v in AGENTS.items() if system.startswith(v["system_prompt"]))
 
     def _reply(self, domain: str, decision: dict[str, Any]) -> str:
-        narrative = deterministic_narrative(decision, domain)
+        narrative = {"examiner_narrative": deterministic_narrative(decision, domain)["examiner_narrative"]}
         if self.weak:
-            narrative["reasoning"] += " The borrower also owes 987654321 dollars under file ZZ-987654321."
-        drafts = decision.get(DRAFTS_KEY) or examiner.drafts(decision, domain)
-        return json.dumps({"narrative": narrative, "examiner_paragraphs": [{"rule_id": d["rule_id"], "text": d["draft"]} for d in drafts]})
+            narrative["examiner_narrative"] += " The borrower also owes 987654321 dollars under file ZZ-987654321."
+        return json.dumps({"narrative": narrative})
 
     def complete_with_tool(self, system, messages, spec, execute, calls_made, force_first=True, schema=None):
         if self.hold:
@@ -226,7 +224,7 @@ def _paragraphs(templates: dict[str, Any], decision: dict[str, Any], domain: str
     paragraphs, texts = [], []
     for number, p in enumerate(templates["examiner"]):
         base = expected[number] if number < len(expected) and expected[number]["rule_id"] == p["rule_id"] else None
-        problems = [_kind(x) for x in examiner.check_paragraph(p["text"], base, decision, domain)] if base else ["unexpected paragraph"]
+        problems = (["differs from the code text"] if p["text"] != base["text"] else []) if base else ["unexpected paragraph"]     # code writes each paragraph
         paragraphs.append({"rule_id": p["rule_id"], "source": p["source"], "words": len(p["text"].split()), "problems": problems,
                            **({"over_limit": True} if p.get("over_limit") else {})})
         texts.append({"rule_id": p["rule_id"], "source": p["source"], "text": p["text"]})
@@ -249,7 +247,7 @@ def code_record(role: str, scenario: str, inputs: InputCache) -> tuple[dict[str,
 
 
 def model_record(role: str, rung: int, scenario: str, mode: str, rep: int, result: dict[str, Any], inputs: InputCache,
-                 truncated: bool, seconds: float, templates: str = "model") -> tuple[dict[str, Any], list[dict[str, Any]]]:
+                 truncated: bool, seconds: float, templates: str = "code") -> tuple[dict[str, Any], list[dict[str, Any]]]:
     base = {"role": role, "rung": rung, "scenario": scenario, "tool_mode": mode, "rep": rep, "design": "model", "templates": templates,
             "stopped_at_max_tokens": bool(truncated), "latency_seconds": round(seconds, 3)}
     if role == "narrative":
@@ -292,7 +290,7 @@ class DryBackends:
 
 # --- the sweep ---------------------------------------------------------------------------------------------------------------
 def run_cell(role: str, rung: int, scenario: str, mode: str | None, rep: int, inputs: InputCache, backends: Any,
-             templates: str = "model") -> tuple[dict[str, Any], list[dict[str, Any]]]:
+             templates: str = "code") -> tuple[dict[str, Any], list[dict[str, Any]]]:
     if rung == 0:
         return code_record(role, scenario, inputs)
     backend, probe = backends.get(rung, role, mode)
@@ -325,7 +323,7 @@ async def _run_cells(cells: list[tuple], width: int, work: Callable[[tuple], Any
 
 
 def run_rung(roles: list[str], rung: int, scenarios: dict[str, Scenario], inputs: InputCache, backends: Any, width: int,
-             templates: str = "model") -> dict[str, Any]:
+             templates: str = "code") -> dict[str, Any]:
     """Every cell of the grid for each role at one rung; returns {role: {"records": [...], "texts": [...], "verdict": {...}}}.
     A live rung runs one batch per role and tool mode: the backend reserves the batch's worst case first and settles it afterwards."""
     cells = [(role, s, mode, rep) for role in roles for s in role_scenarios(role, scenarios)
@@ -357,7 +355,7 @@ def run_rung(roles: list[str], rung: int, scenarios: dict[str, Scenario], inputs
 
 
 def sweep(scenarios: dict[str, Scenario], backends: Any, *, width: int, rung1: str = "needed", roles: list[str] | None = None,
-          templates: str = "model", max_rung: int = 2, log: Callable[[str], None] = lambda _: None) -> dict[str, Any]:
+          templates: str = "code", max_rung: int = 2, log: Callable[[str], None] = lambda _: None) -> dict[str, Any]:
     """Climb the ladder: rung 0 for every role, rung 1 for every role (or only where rung 0 failed), rung 2 where neither cleared."""
     inputs = InputCache(scenarios)
     all_roles = [r for r in ROLES if roles is None or r in roles]
@@ -567,7 +565,7 @@ class LiveBackends:
     BATCH_CEILING = Decimal("1.50")            # spec R5: at most USD 1.50 reserved per run
     PLAN_BOUND = Decimal("5")                  # spec R5: at most USD 5 of live spend for this plan
 
-    def __init__(self, sdk: Any, *, ledger: Path | str, runs_path: Path | str, today: str, templates: str = "model", spent: Decimal = Decimal(0),
+    def __init__(self, sdk: Any, *, ledger: Path | str, runs_path: Path | str, today: str, templates: str = "code", spent: Decimal = Decimal(0),
                  observer: Callable[[str, str], None] | None = None) -> None:
         from test_anthropic_live_parity import RunFile
         self.sdk, self.ledger, self.today, self.templates = sdk, Path(ledger), today, templates
@@ -646,7 +644,7 @@ class _NoLiveClimb:
         raise LiveClimbRequired(f"{role} needs rung {rung}")
 
 
-def live(provider: str | None, out: Path, *, climb: bool = False, templates: str = "model", rung1: str = "needed", max_rung: int = 2,
+def live(provider: str | None, out: Path, *, climb: bool = False, templates: str = "code", rung1: str = "needed", max_rung: int = 2,
          width: int | None = None) -> int:
     """Rung 0 offline, then either the two one-request diagnostics (default) or, with `climb` (Jim's authorization for live rungs), the live
     climb: rung 1 where `rung1` says, rung 2 only if `max_rung` allows, each batch reserved first and settled from usage."""
@@ -710,7 +708,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rung1", choices=("all", "needed"), default="needed", help="needed (default, Jim 2026-11-07): rung 1 only where rung 0 failed; all: every role")
     parser.add_argument("--scenarios-md", type=Path, help="write the scenario list here and exit")
     parser.add_argument("--climb", action="store_true", help="with --live: authorized live rungs (rung 1, and rung 2 if --max-rung allows), reserved per batch")
-    parser.add_argument("--templates", choices=("model", "code"), default="model", help="the examiner-paragraph setting rungs 1 and 2 run under")
+    parser.add_argument("--templates", choices=("model", "code"), default="code", help="retired option: `model` acts as `code`; rungs 1 and 2 run under it")
     parser.add_argument("--max-rung", type=int, choices=(1, 2), default=2, help="highest rung this run may climb to")
     args = parser.parse_args(argv)
     if args.live:
