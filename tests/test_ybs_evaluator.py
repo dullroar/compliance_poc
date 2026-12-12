@@ -222,10 +222,103 @@ class YBSSpecificationTests(unittest.TestCase):
         return {r["rule_id"]: r["outcome"] for r in result["rule_results"] if r["rule_id"].startswith(rule_prefix)}
 
     def entity(self, **changes):
-        value = {"id": "e1", "type": "entity", "attribution_documented": True,
-                 "attribution": [{"subject_id": "p1", "role": "owner"}]}
+        value = {"id": "e1", "type": "entity", "entity_kind": "organization", "closely_held": True,
+                 "annual_gross_cash_farm_income": 300000, "attribution_documented": True,
+                 "attribution": [{"subject_id": "p1", "role": "owner", "material_ownership_interest": True}]}
         value.update(changes)
         return value
+
+    def owners(self, *pairs):
+        """Attribution of owners: each pair is (subject id, material ownership interest or None)."""
+        return [{"subject_id": subject_id, "role": "owner", **({} if interest is None else {"material_ownership_interest": interest})}
+                for subject_id, interest in pairs]
+
+    def entity_categories(self, subjects, **changes):
+        result = evaluate_ybs(case([*subjects, self.entity(**changes)], target_ids=["e1"]))
+        return result, next(s for s in result["subject_results"] if s["subject_id"] == "e1")["categories"]
+
+    def test_entity_kind_not_recorded_is_never_compliance(self):
+        entity = self.entity()
+        del entity["entity_kind"]
+        result = evaluate_ybs(case([person(), entity], target_ids=["e1"]))
+        self.assertEqual(self.outcomes(result, "YBS-ENTITY-"), {
+            f"YBS-ENTITY-{name}-ATTRIBUTION": "review_required" for name in ("YOUNG", "BEGINNING", "SMALL")})
+        self.assertEqual(result["final_classification"], "Review Required")
+        self.assertIn("entity_kind", {item["field"] for item in result["missing_facts"]})
+        validate_ybs_decision_record(result)
+
+    def test_entity_not_closely_held_is_not_eligible(self):
+        # The closely held rule is first in the order, before the conflict rule.
+        result, categories = self.entity_categories([person()], closely_held=False, attribution_conflict=True)
+        self.assertEqual(self.outcomes(result, "YBS-ENTITY-"), {
+            f"YBS-ENTITY-{name}-CLOSELY-HELD": "not_eligible" for name in ("YOUNG", "BEGINNING", "SMALL")})
+        self.assertEqual(result["final_classification"], "Not Eligible")
+        validate_ybs_decision_record(result)
+
+    def test_closely_held_not_recorded_is_never_compliance(self):
+        entity = self.entity()
+        del entity["closely_held"]
+        result = evaluate_ybs(case([person(), entity], target_ids=["e1"]))
+        self.assertEqual(self.outcomes(result, "YBS-ENTITY-"), {
+            f"YBS-ENTITY-{name}-CLOSELY-HELD": "unable_to_determine" for name in ("YOUNG", "BEGINNING", "SMALL")})
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        self.assertIn("closely_held", {item["field"] for item in result["missing_facts"]})
+        # A review rule comes before it.
+        undocumented = self.entity(attribution_documented=None)
+        del undocumented["closely_held"]
+        del undocumented["attribution_documented"]
+        result = evaluate_ybs(case([person(), undocumented], target_ids=["e1"]))
+        self.assertEqual(result["final_classification"], "Review Required")
+
+    def test_one_owner_with_material_interest_decides_the_entity(self):
+        old = person("p2", date_of_birth="1970-01-01", years_farming=30)
+        # Probe P3: a 99 percent owner who qualifies and a 1 percent owner who does not.
+        result, categories = self.entity_categories(
+            [person(), old], attribution=self.owners(("p1", True), ("p2", True)))
+        self.assertEqual((categories["young"], categories["beginning"]), ("eligible", "eligible"))
+        self.assertEqual(self.outcomes(result, "YBS-ENTITY-YOUNG"), {"YBS-ENTITY-YOUNG-ATTRIBUTION": "eligible"})
+        # An owner who is not determined does not block an owner who qualifies.
+        _, categories = self.entity_categories(
+            [person(), person("p2", years_farming=None)], attribution=self.owners(("p1", True), ("p2", True)))
+        self.assertEqual(categories["beginning"], "eligible")
+        # No owner with a material interest qualifies.
+        _, categories = self.entity_categories(
+            [person(), old], attribution=self.owners(("p1", False), ("p2", True)))
+        self.assertEqual((categories["young"], categories["beginning"]), ("not_eligible", "not_eligible"))
+        # An owner who is not determined and has an interest can decide the category.
+        _, categories = self.entity_categories(
+            [person(years_farming=None), old], attribution=self.owners(("p1", True), ("p2", True)))
+        self.assertEqual(categories["beginning"], "unable_to_determine")
+
+    def test_ownership_interest_not_recorded_never_makes_an_entity_eligible(self):
+        old = person("p2", date_of_birth="1970-01-01", years_farming=30)
+        result, categories = self.entity_categories([person(), old], attribution=self.owners(("p1", None), ("p2", True)))
+        self.assertEqual((categories["young"], categories["beginning"]), ("unable_to_determine", "unable_to_determine"))
+        self.assertIn("material_ownership_interest", {item["field"] for item in result["missing_facts"]})
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        # An owner who does not qualify cannot decide the category, even without a recorded interest.
+        _, categories = self.entity_categories([person(), old], attribution=self.owners(("p1", False), ("p2", None)))
+        self.assertEqual(categories["young"], "not_eligible")
+
+    def test_small_uses_the_income_of_the_entity(self):
+        _, categories = self.entity_categories([person(annual_gross_cash_farm_income=1000)], annual_gross_cash_farm_income=5000000)
+        self.assertEqual(categories["small"], "not_eligible")
+        _, categories = self.entity_categories([person(annual_gross_cash_farm_income=5000000)], annual_gross_cash_farm_income=349999)
+        self.assertEqual(categories["small"], "eligible")
+        entity = self.entity()
+        del entity["annual_gross_cash_farm_income"]
+        result = evaluate_ybs(case([person(), entity], target_ids=["e1"]))
+        self.assertEqual(self.outcomes(result, "YBS-ENTITY-SMALL"), {"YBS-ENTITY-SMALL-ATTRIBUTION": "unable_to_determine"})
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+
+    def test_an_attributed_subject_that_is_unknown_or_an_entity_needs_review(self):
+        other = {"id": "e2", "type": "entity", "entity_kind": "organization", "closely_held": True}
+        for subjects, owner_id in (([person()], "nobody"), ([person(), other], "e2")):
+            with self.subTest(owner_id=owner_id):
+                result, categories = self.entity_categories(subjects, attribution=self.owners((owner_id, True)))
+                self.assertEqual(categories, {name: "review_required" for name in ("young", "beginning", "small")})
+                self.assertIn("attribution.subject_id", {item["field"] for item in result["missing_facts"]})
+                self.assertEqual(result["final_classification"], "Review Required")
 
     def test_a_person_who_is_not_a_producer_is_not_eligible(self):
         result = evaluate_ybs(case([person(is_agricultural_producer=False)]))
@@ -322,7 +415,8 @@ class YBSSpecificationTests(unittest.TestCase):
         result = evaluate_ybs(case([person(is_agricultural_producer=False)]))
         self.assertIn("authorities", result["rule_pack"]["file_sha256"])
         self.assertEqual({item["cite"] for item in result["authorities"]},
-                         {"12 CFR 614.4165(b)(1)(i)", "12 CFR 614.4165(d)"})
+                         {"12 CFR 614.4165(b)(1)(i)", "12 CFR 614.4165(d)",
+                          "12 CFR 613.3000(a)(1)", "12 CFR 613.3000(a)(4)"})
 
 
 class ToolEnforcementFormatTests(unittest.TestCase):

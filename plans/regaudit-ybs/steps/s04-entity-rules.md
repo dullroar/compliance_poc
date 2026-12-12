@@ -77,6 +77,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py ybs && PYTHONPATH=tests python3 scripts/trace_spec.py ybs --stage spec && python3 scripts/check_regime_spec.py ybs --current && PYTHONPATH=tests python3 -m unittest tests.test_ybs_evaluator`.
+Result (2026-12-12): each command passed (10 requirements; 32 tests ok). `python3 scripts/check_context.py` also passed.
+Notes: `authorities.yaml` was exported again from the specification. The test of the authorities of a non-producer now expects the two 12 CFR 613.3000 cites that step s03 added to the producer requirement. The shared tests of the catalog and the builders were not run.
+
 ## Resume notes
 
 (none)

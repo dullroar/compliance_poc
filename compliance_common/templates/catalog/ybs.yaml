@@ -42,6 +42,14 @@ rules:
     action: Record annual gross cash farm income, with tax records as evidence.
     who: loan officer
     refer: The annual gross cash farm income or the loan origination date is not recorded.
+  - match: YBS-ENTITY-*-CLOSELY-HELD
+    kind: G
+    basis: institution policy
+    cite: FCA YBS FAQ, question 4; YBS pilot attribution policy v0.1, closely held entities
+    requirement: An entity is {1} only when it is closely held.
+    action: Record whether the entity is closely held, by the criteria of the institution.
+    who: compliance reviewer
+    refer: The record does not show that this entity is closely held.
   - match: YBS-ENTITY-*-CONFLICT
     kind: R
     basis: institution policy
@@ -69,9 +77,9 @@ rules:
   - match: YBS-ENTITY-*-ATTRIBUTION
     kind: R
     basis: institution policy
-    cite: YBS pilot attribution policy v0.1, required roles and category rule; YBS pilot attribution policy v0.1, documentation
-    requirement: An entity is {1} only from the people who own, control or run it.
-    action: Document the entity's owners, controllers and operators.
+    cite: FCA YBS FAQ, question 4; YBS pilot attribution policy v0.1, required roles and category rule; YBS pilot attribution policy v0.1, entity income; YBS pilot attribution policy v0.1, documentation
+    requirement: An entity is {1} only from an owner with a material ownership interest, or from its own income.
+    action: Document the entity kind, the owners, controllers and operators, and the ownership interest of each.
     who: compliance reviewer
     refer: The people who own, control or operate this entity are not documented.
 fields:
@@ -105,6 +113,21 @@ fields:
     route: refer
     label: who owns or controls the entity
     why: The people who own, control or operate this entity are not documented or the evidence conflicts.
+  - match: closely_held
+    rule: YBS-ENTITY-*-CLOSELY-HELD
+    route: refer
+    label: whether the entity is closely held
+    why: Only a closely held entity can be Young, Beginning or Small. The case does not record whether this entity is closely held.
+  - match: entity_kind
+    rule: YBS-ENTITY-*-ATTRIBUTION
+    route: refer
+    label: the kind of entity
+    why: The rules for a trust, a successor and a reorganization depend on the entity kind. The case does not record it.
+  - match: material_ownership_interest
+    rule: YBS-ENTITY-*-ATTRIBUTION
+    route: refer
+    label: ownership interest of an owner
+    why: An entity is Young or Beginning through an owner with a material ownership interest. The case does not record the interest of this owner.
   - match: attribution.subject_id
     rule: YBS-ENTITY-*-ATTRIBUTION
     route: refer
