@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.6"
+EVALUATOR_VERSION = "0.1.7"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -204,6 +204,21 @@ def _paths(case: Case, limits: Limits) -> list[Condition]:
                   _number(case, "percent_of_eligible_borrower_output_received", ge, limits,
                           "extension_borrower_output_percent"))),
     ]
+
+
+def _paths_conflict(case: Case, limits: Limits) -> bool:
+    """Path 4 reads a throughput share of 20 percent or more. The same case says that no owner produces throughput."""
+    share, produce = case.get("eligible_owner_regular_throughput_percent"), case.get("eligible_owners_regularly_produce_throughput")
+    if share is None or produce is not False or limits is None:
+        return False
+    return Decimal(str(share)) >= Decimal(str(limits["owner_throughput_percent"]))
+
+
+def _pm_eligibility(case: Case, limits: Limits, paths: list[Condition]) -> Verdict:
+    """A path is met only when the recorded facts do not conflict (specification, ELIG-PM-ELIGIBILITY)."""
+    if _paths_conflict(case, limits):
+        return UNKNOWN, ["eligible_owner_regular_throughput_percent", "eligible_owners_regularly_produce_throughput"]
+    return _verdict(_any(*paths))
 
 
 def _pm_basis(case: Case) -> Verdict:
@@ -443,7 +458,7 @@ def evaluate_elig(case: Case) -> dict[str, Any]:
         paths =_paths(case, limits)
         met_here = [number for number, (value, _) in enumerate(paths, 1) if value]
         paths_met += met_here
-        add("ELIG-PM-ELIGIBILITY", _verdict(_any(*paths)))
+        add("ELIG-PM-ELIGIBILITY", _pm_eligibility(case, limits, paths))
         add("ELIG-PM-DOCUMENTATION", _entity_record(case, "eligibility_documentation_in_file",
                                                     "eligibility_documentation_date"))
         add("ELIG-PM-INTENT", _entity_record(case, "maintenance_plan_in_file", "maintenance_plan_date"))
