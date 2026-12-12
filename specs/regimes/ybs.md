@@ -195,10 +195,10 @@ basis: institution_policy
 mark: P
 authority:
   - source: fca-ybs-faq
-    cite: "FCA YBS FAQ, question 4"
+    cite: "FCA YBS FAQ, question 4, entity not closely held"
     quote: "A loan to a publicly held entity or other entity that is not closely held will not qualify for YBS coding."
   - source: fca-ybs-faq
-    cite: "FCA YBS FAQ, question 4"
+    cite: "FCA YBS FAQ, question 4, criteria in policies and procedures"
     quote: "You should define and adequately support your criteria for closely held entities and material ownership in your policies and procedures."
   - source: institution-ybs-pilot-policy
     cite: "YBS pilot attribution policy v0.1, closely held entities"
@@ -275,10 +275,10 @@ basis: institution_policy
 mark: P
 authority:
   - source: fca-ybs-faq
-    cite: "FCA YBS FAQ, question 4"
+    cite: "FCA YBS FAQ, question 4, owner with a material ownership interest"
     quote: "If at least one of the entity owners has a material ownership interest and meets the definition for young or beginning, you should code the loan as such."
   - source: fca-ybs-faq
-    cite: "FCA YBS FAQ, question 4"
+    cite: "FCA YBS FAQ, question 4, entity alone on the note"
     quote: "If only the entity is signed on the note, use only the entity's GCFI."
   - source: institution-ybs-pilot-policy
     cite: "YBS pilot attribution policy v0.1, required roles and category rule"

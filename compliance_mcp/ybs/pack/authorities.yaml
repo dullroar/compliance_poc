@@ -88,16 +88,16 @@ rules:
     basis: institution_policy
     mark: P
     authority:
-    - id: fca-ybs-faq:7b82f9c6
+    - id: fca-ybs-faq:8468f08d
       source: fca-ybs-faq
-      cite: FCA YBS FAQ, question 4
+      cite: FCA YBS FAQ, question 4, entity not closely held
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
       issue_date: '2026-03-22'
       quote: A loan to a publicly held entity or other entity that is not closely held will not qualify
         for YBS coding.
-    - id: fca-ybs-faq:5dd2ddc0
+    - id: fca-ybs-faq:c040865d
       source: fca-ybs-faq
-      cite: FCA YBS FAQ, question 4
+      cite: FCA YBS FAQ, question 4, criteria in policies and procedures
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
       issue_date: '2026-03-22'
       quote: You should define and adequately support your criteria for closely held entities and material
@@ -138,16 +138,16 @@ rules:
     basis: institution_policy
     mark: P
     authority:
-    - id: fca-ybs-faq:4ee4dd72
+    - id: fca-ybs-faq:cc40df4e
       source: fca-ybs-faq
-      cite: FCA YBS FAQ, question 4
+      cite: FCA YBS FAQ, question 4, owner with a material ownership interest
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
       issue_date: '2026-03-22'
       quote: If at least one of the entity owners has a material ownership interest and meets the definition
         for young or beginning, you should code the loan as such.
-    - id: fca-ybs-faq:bfc90404
+    - id: fca-ybs-faq:6f700904
       source: fca-ybs-faq
-      cite: FCA YBS FAQ, question 4
+      cite: FCA YBS FAQ, question 4, entity alone on the note
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
       issue_date: '2026-03-22'
       quote: If only the entity is signed on the note, use only the entity's GCFI.
