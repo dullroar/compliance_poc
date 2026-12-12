@@ -183,6 +183,48 @@ class AppraisalRequiredTests(CevCase):
         self.assertIsNone(record["threshold_record"])
 
 
+class ExemptItemTests(CevCase):
+    """A loan of $600,000 with one item that is not exempt and one exempt item with a valuation."""
+
+    def mixed(self, first=None, **changes):
+        exempt = real(item={"id": "house", "primary_security": False, "lien_taken_for_other_purpose": True},
+                      evaluation={"kind": "valuation"}, person={"credential": "none"})
+        return case(**{"transaction_value": 600000, "collateral": [real(**(first or {})), exempt], **changes})
+
+    def test_the_other_item_makes_the_appraisal_necessary(self):
+        self.check("CEV-APPRAISAL-REQUIRED", "applies", self.mixed())
+
+    def test_the_appraiser_rules_read_the_first_item_only(self):
+        rule = "CEV-APPRAISER-LICENSED"
+        self.check(rule, SAT, self.mixed())
+        self.check(rule, FAIL, self.mixed(dict(evaluation={"kind": "valuation"})))
+        self.check("CEV-APPRAISER-INDEPENDENCE", SAT, self.mixed())
+        self.check("CEV-APPRAISER-INTERSTATE", NA, self.mixed())
+        self.check("CEV-APPRAISER-CERTIFIED", NA, self.mixed())
+
+    def test_the_certified_rule_reads_the_first_item_only(self):
+        facts = dict(transaction_value=1200000)
+        self.check("CEV-APPRAISER-CERTIFIED", SAT, self.mixed(**facts))
+        self.check("CEV-APPRAISER-CERTIFIED", FAIL, self.mixed(dict(person={"credential": "state_licensed"}), **facts))
+
+    def test_a_missing_justification_fails_the_documentation_rule(self):
+        rule = "CEV-EXCEPTION-DOCUMENTED"
+        self.check(rule, UNKNOWN, self.mixed())
+        self.check(rule, FAIL, self.mixed(exception_justification_in_file=False))
+        self.check(rule, SAT, self.mixed(exception_justification_in_file=True))
+
+    def test_an_exempt_item_with_an_appraisal_needs_no_justification(self):
+        item = real(item={"id": "house", "primary_security": False, "lien_taken_for_other_purpose": True})
+        self.check("CEV-EXCEPTION-DOCUMENTED", NA, case(transaction_value=600000, collateral=[real(), item]))
+
+    def test_each_item_exempt_keeps_the_present_outcome(self):
+        value = case(transaction_value=600000, exception_justification_in_file=True, collateral=[
+            real(item={"lien_taken_for_other_purpose": True}, evaluation={"kind": "valuation"}, person={"credential": "none"})])
+        self.check("CEV-APPRAISAL-REQUIRED", NA, value)
+        self.check("CEV-APPRAISER-LICENSED", NA, value)
+        self.check("CEV-EXCEPTION-DOCUMENTED", SAT, value)
+
+
 class ExceptionDocumentedTests(CevCase):
     rule = "CEV-EXCEPTION-DOCUMENTED"
 
