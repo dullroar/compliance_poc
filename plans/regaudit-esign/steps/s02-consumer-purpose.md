@@ -63,6 +63,8 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 
 ## Resume notes
 
+- 2026-12-12, orchestrator: resolved by option (a). The step may now change the catalog cite (see the rule above). The cite of ESIGN-COVERAGE has `; 15 U.S.C. 7006(1)`. Gate passed on 2026-12-12: `python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec` (20 requirements; 53 evaluator tests OK). The notes below are the history of the block.
+
 The specification change is done and saved. The gate fails on a test that this step may not change.
 
 - Failing command: `PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec` (exit 1, `tests.test_esign_evaluator` `test_each_catalog_cite_is_the_citations_of_the_requirement`: the catalog cite of ESIGN-COVERAGE lacks `; 15 U.S.C. 7006(1)`)
