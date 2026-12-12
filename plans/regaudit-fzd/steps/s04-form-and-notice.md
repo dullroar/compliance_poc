@@ -1,6 +1,6 @@
 ---
 id: s04-form-and-notice
-status: pending
+status: done
 depends_on: [s03-insurance]
 touches:
   - specs/regimes/fzd.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:48:00Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A form record gap fails only FZD-DETERMINATION, and FZD-NOTICE reads receipt, (b)(3) and timing as the text gives them
@@ -57,6 +57,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py fzd && PYTHONPATH=tests python3 scripts/trace_spec.py fzd --stage spec`
+Result: both commands pass ("ok fzd: 8 requirements", "8 requirements traced (stage spec)"). Date: 2026-12-12.
+No change to `compliance_mcp/fzd/pack/manifest.yaml`: the pack value for the notice days is for the code step (`thresholds.yaml` is outside `touches`).
 
 ## Resume notes
 
