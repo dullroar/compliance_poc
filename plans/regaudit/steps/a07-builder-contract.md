@@ -1,6 +1,6 @@
 ---
 id: a07-builder-contract
-status: pending
+status: done
 depends_on: [a06-request-content]
 touches:
   - builders/agent_builder.md
@@ -18,9 +18,9 @@ requirements: [R5]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:16:47Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The builder agents know the tight forms
