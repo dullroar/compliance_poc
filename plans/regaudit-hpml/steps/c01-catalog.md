@@ -1,6 +1,6 @@
 ---
 id: c01-catalog
-status: pending
+status: done
 depends_on: [m01-messages]
 touches:
   - compliance_common/templates/catalog/hpml.yaml
@@ -13,9 +13,9 @@ requirements: [R3]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:51:39Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The catalog and the scope note use the terms of the text and state the real limits
@@ -56,6 +56,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_wording.py hpml --marker && PYTHONPATH=tests python3 scripts/trace_spec.py hpml && PYTHONPATH=tests python3 -m unittest tests.test_hpml_evaluator`
+Result: all three commands exit 0 (74 tests ok). Date: 2026-12-12.
 
 ## Resume notes
 

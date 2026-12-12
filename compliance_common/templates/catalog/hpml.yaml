@@ -4,159 +4,194 @@ rules:
     kind: G
     basis: institution policy
     cite: HPML pack thresholds.yaml, authority_note
-    requirement: The rule pack covers rate-set dates from 2014-01-10; it decides nothing for an earlier date.
-    action: Check the rate-set date, and review an earlier loan outside this tool.
+    requirement: The rule pack covers rate-set dates from 2014-01-10 and decides nothing for an earlier date.
+    action: Check the rate-set date. Review an earlier loan outside this tool.
     who: compliance reviewer
-    refer: The rate-set date is not covered by the rule pack.
   - match: HPML-SCOPE
     kind: G
     basis: regulation
     cite: 12 CFR 1026.35(a)(1)
-    requirement: Section 1026.35 covers closed-end consumer credit secured by the consumer's principal dwelling.
-    action: Record the credit type, the purpose and whether the principal dwelling secures the loan.
+    requirement: Section 1026.35 covers closed-end consumer credit that the consumer's principal dwelling secures.
+    action: Record the credit type, its purpose and the dwelling that secures it.
     who: loan operations
-    refer: The facts that show whether this loan is in scope are missing.
   - match: HPML-SPREAD
     kind: G
     basis: regulation
-    cite: 12 CFR 1026.35(a)(1)(i); 12 CFR 1026.35(a)(1)(ii); 12 CFR 1026.35(a)(1)(iii); 12 CFR 1026.35(a)(2)
-    requirement: A first-lien loan is higher-priced when the APR exceeds the APOR by the regulatory margin; the APOR and its source are needed.
-    action: Record the APOR with its table date, product and source, and the conforming loan limit and its source when the amount is above the pinned baseline.
+    cite: 12 CFR 1026.35(a)(1)(i); 12 CFR 1026.35(a)(1)(ii); 12 CFR 1026.35(a)(1)(iii); 12 CFR 1026.35(a)(2); FHFA announces conforming loan limit values for 2026, one-unit limit; FHFA announces conforming loan limit values for 2026, high-cost areas
+    requirement: A loan is a higher-priced mortgage loan when its APR exceeds the APOR by the threshold for its lien and amount, or more.
+    action: Record the APOR, its table date and source, and the loan limit.
     who: loan operations
-    refer: The APOR or the conforming loan limit is missing or cannot be used.
   - match: HPML-ESCROW
     kind: V
     basis: regulation
     cite: 12 CFR 1026.35(b)(1); 12 CFR 1026.35(b)(2)(i); 12 CFR 1026.35(b)(2)(iii); 12 CFR 1026.35(b)(2)(v)
-    requirement: Escrow for property taxes and required insurance must be established before consummation on a first-lien higher-priced loan.
-    action: Record the escrow set-up, or the exemption that applies and any commitment to sell the loan.
+    requirement: Before consummation, a first-lien higher-priced mortgage loan needs an escrow account for property taxes and required insurance.
+    action: Record the escrow set-up, or the exemption that applies.
     who: closing staff
-    refer: Escrow for taxes and insurance is not shown as set up before closing.
   - match: HPML-APPRAISAL
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.35(c)(3)(i); 12 CFR 1026.35(c)(2); 12 CFR 1026.35(c)(2)(vii); 12 CFR 1026.35(c)(2)(viii)(A); 12 CFR 1026.35(c)(2)(viii)(B)
-    requirement: A higher-priced loan needs a written appraisal with an interior visit, unless an exemption applies.
-    action: Record the appraisal review, or name the exemption and its conditions.
+    cite: 12 CFR 1026.35(c)(3)(i); 12 CFR 1026.35(c)(2); 12 CFR 1026.35(c)(2)(vii); 12 CFR 1026.35(c)(2)(vii)(C); Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-3; Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-4; Supplement I to 12 CFR part 1026, comment 35(c)(2)(iii)-1; 12 CFR 1026.35(c)(2)(viii)(A); 12 CFR 1026.35(c)(2)(viii)(B)
+    requirement: A higher-priced mortgage loan needs, before consummation, a written appraisal by a certified or licensed appraiser who visited the interior, unless an exemption applies.
+    action: Record the appraisal review, or name the exemption and its criteria.
     who: closing staff
-    refer: The appraisal requirements for a higher-priced loan are not shown as met.
   - match: HPML-APPRAISAL-SECOND
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.35(c)(4)(i); 12 CFR 1026.35(c)(4)(ii); 12 CFR 1026.35(c)(4)(iv); 12 CFR 1026.35(c)(4)(v); 12 CFR 1026.35(c)(4)(vi)(B); 12 CFR 1026.35(c)(4)(vii); 12 CFR 1026.35(c)(4)
-    requirement: A purchase of a recently resold home at a higher price needs two appraisals.
-    action: Record the prior sale facts and their written source documents, and both appraisals, or the exemption.
+    cite: 12 CFR 1026.35(c)(4)(i); 12 CFR 1026.35(c)(4)(ii); 12 CFR 1026.35(c)(4)(iv); 12 CFR 1026.35(c)(4)(iii); 12 CFR 1026.35(c)(2); 12 CFR 1026.35(c)(4)(v); 12 CFR 1026.35(c)(4)(vi)(A); 12 CFR 1026.35(c)(4)(vi)(B); 12 CFR 1026.35(c)(4)(vii)
+    requirement: Two appraisals are needed when the seller acquired the home 180 or fewer days before the purchase agreement and the price rose past the limit.
+    action: Record the prior sale facts from written source documents, and the appraisals.
     who: closing staff
-    refer: The second appraisal duty is not shown as met.
   - match: HPML-APPRAISAL-DISCLOSURE
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.35(c)(5)(i); 12 CFR 1026.35(c)(5)(i); 12 CFR 1026.35(c)(5)(ii); 12 CFR 1026.35(c)(5)(ii); 12 CFR 1026.35(c)(5)
-    requirement: The written appraisal statement is due by the third business day after the application.
-    action: Record the delivery date, the form and the business-day count.
+    cite: 12 CFR 1026.35(c)(2); 12 CFR 1026.35(c)(5)(i); 12 CFR 1026.35(c)(5)(ii); 12 CFR 1026.2(a)(6); 12 CFR 1026.35(c)(5)
+    requirement: The creditor must give the written appraisal statement within three business days after receiving the application.
+    action: Record the delivery or mailing date, the form and the business-day count.
     who: loan operations
-    refer: The appraisal statement is not shown as given in time.
   - match: HPML-APPRAISAL-COPY
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.35(c)(6)(i); 12 CFR 1026.35(c)(6)(ii); 12 CFR 1026.35(c)(6)(iv); 12 CFR 1026.35(c)(6)
-    requirement: A free copy of each appraisal is due three business days before consummation.
-    action: Record each copy, its date, any charge and the consummation facts.
+    cite: 12 CFR 1026.35(c)(6)(i); 12 CFR 1026.35(c)(6)(ii); 12 CFR 1026.2(a)(6); Supplement I to 12 CFR part 1026, comment 35(c)(6)(ii)-1; 12 CFR 1026.35(c)(6)(iv); 12 CFR 1026.35(c)(2)
+    requirement: The creditor must deliver a free copy of each appraisal no later than three business days before consummation.
+    action: Record each copy, its delivery date and basis, any charge and consummation.
     who: closing staff
-    refer: A free and timely appraisal copy is not shown.
 fields:
   - match: apor
     rule: HPML-SPREAD
     route: refer
+    source: institution records
     label: the APOR
-    why: The institution must look up the average prime offer rate and record its source.
+    why: The APOR decides whether the APR exceeds the higher-priced threshold.
   - match: apor_reference.table_date
     rule: HPML-SPREAD
     route: refer
+    source: institution records
     label: the APOR table date
-    why: The institution must record the APOR table in effect on the rate-set date.
+    why: The APOR table must be the one in effect on the rate-set date.
   - match: applicable_conforming_limit
     rule: HPML-SPREAD
     route: refer
+    source: institution records
     label: the conforming loan limit
-    why: The institution must record the Freddie Mac loan limit for this loan amount.
+    why: The loan limit decides which spread threshold applies to this amount.
   - match: conforming_limit_source
     rule: HPML-SPREAD
     route: refer
+    source: institution records
     label: the source of the loan limit
-    why: The institution must record where the loan limit comes from.
+    why: A loan limit without a source cannot be checked.
   - match: rate_set_date
     rule: HPML-RATE-WINDOW
     route: refer
+    source: loan file
     label: the rate-set date
-    why: The institution must record a rate-set date that falls in a pinned threshold period.
+    why: The rate-set date decides which pinned threshold period applies.
   - match: escrow_established_before_consummation
     rule: HPML-ESCROW
     route: refer
+    source: closing file
     label: escrow set-up
-    why: Closing staff must record whether escrow was set up before closing.
+    why: Escrow before consummation decides whether the escrow duty is met.
   - match: escrow_commitment_to_nonexempt_acquirer
     rule: HPML-ESCROW
     route: refer
-    label: commitment to sell the loan
-    why: Closing staff must record whether a commitment to sell removes the escrow exemption.
+    source: closing file
+    label: commitment to a non-qualifying acquirer
+    why: A commitment to a person that fails the exemption conditions removes the exemption.
   - match: appraisal_requirements_met
     rule: HPML-APPRAISAL
     route: refer
+    source: closing file
     label: appraisal review
-    why: Closing staff must record whether the appraisal rules for higher-priced loans were met.
+    why: This fact shows whether the written appraisal duty is met.
   - match: appraisal_exemption
     rule: HPML-APPRAISAL
     route: refer
+    source: closing file
     label: the appraisal exemption
-    why: Closing staff must name the appraisal exemption that the institution relied on.
+    why: A named exemption removes the appraisal duty only when its criteria are shown.
   - match: refinance_*_criterion_met
     rule: HPML-APPRAISAL
     route: refer
-    label: refinance criteria
-    why: Closing staff must record whether the refinancing meets the {1} criterion of the exemption.
+    source: closing file
+    label: refinance exemption criteria
+    why: The exemption applies only when the refinancing meets the {1} criterion.
   - match: manufactured_home_value_copy_timely
     rule: HPML-APPRAISAL
     route: refer
+    source: closing file
     label: manufactured home value copy
-    why: Closing staff must record whether the borrower got the value document in time.
+    why: The exemption needs the value document delivered to the consumer in time.
   - match: second_appraisal.*
     rule: HPML-APPRAISAL-SECOND
     route: refer
+    source: closing file
     label: second appraisal facts
-    why: Closing staff must record the {1} for the second appraisal rule.
+    why: The {1} decides whether two appraisals are needed.
+  - match: second_appraisal.prior_sale_source_documents
+    rule: HPML-APPRAISAL-SECOND
+    route: refer
+    source: loan file
+    label: source of the prior sale facts
+    why: Only written source documents show that two appraisals are not needed.
   - match: second_appraisal.appraisals.*
     rule: HPML-APPRAISAL-SECOND
     route: refer
+    source: appraisal
     label: appraisal details
-    why: 'Closing staff must record this item for each appraisal: {1}.'
+    why: The {1} of each appraisal decides whether the second appraisal duty is met.
+  - match: second_appraisal.appraisals.price_analysis_included
+    rule: HPML-APPRAISAL-SECOND
+    route: refer
+    source: appraisal
+    label: the required analysis
+    why: The analysis must cover the price difference, market changes and improvements.
   - match: application_date
     rule: HPML-APPRAISAL-DISCLOSURE
     route: refer
+    source: loan file
     label: the application date
-    why: Loan operations must record the date the application was received.
+    why: The three business days run from the date the creditor received the application.
   - match: appraisal_disclosure.*
     rule: HPML-APPRAISAL-DISCLOSURE
     route: refer
+    source: loan file
     label: appraisal statement facts
-    why: 'Loan operations must record this item for the appraisal statement: {1}.'
+    why: The {1} decides whether the statement was given in time.
   - match: appraisal_copy.*
     rule: HPML-APPRAISAL-COPY
     route: refer
+    source: closing file
     label: appraisal copy facts
-    why: 'Closing staff must record this item for the appraisal copy: {1}.'
+    why: The {1} decides whether the copy was free and timely.
+  - match: appraisal_copy.not_consummated_determination_date
+    rule: HPML-APPRAISAL-COPY
+    route: refer
+    source: closing file
+    label: the not-consummated determination date
+    why: The copy is due 30 days after the creditor decides not to consummate.
   - match: appraisal_copy.copies.*
     rule: HPML-APPRAISAL-COPY
     route: refer
+    source: closing file
     label: appraisal copy details
-    why: 'Closing staff must record this item for each copy: {1}.'
+    why: The {1} of each copy decides whether it was free and timely.
+  - match: appraisal_copy.copies.delivery_basis
+    rule: HPML-APPRAISAL-COPY
+    route: refer
+    source: closing file
+    label: basis of the copy date
+    why: A mailed copy counts as delivered three business days after mailing.
   - match: consummation_date
     rule: HPML-APPRAISAL-*
     route: refer
-    label: the closing date
-    why: Closing staff must record the date the loan closed, or will not close.
+    source: closing file
+    label: the consummation date
+    why: The consummation date decides whether an appraisal duty is due.
   - match: review_date
     rule: HPML-APPRAISAL-*
     route: refer
+    source: institution records
     label: the review date
-    why: Closing staff must record the date of this review.
+    why: The review date shows whether a period has ended.
