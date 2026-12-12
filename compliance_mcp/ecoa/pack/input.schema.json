@@ -261,6 +261,7 @@
             "favors_elderly",
             "credit_scoring_non_negative",
             "judgmental_pertinent_element",
+            "capacity_to_contract",
             "other"
           ]
         },

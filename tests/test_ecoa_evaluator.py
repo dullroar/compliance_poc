@@ -164,7 +164,11 @@ class ECOAProcessRuleTests(unittest.TestCase):
     def test_marital_status_inquiry_limits(self):
         asked = lambda **k: evaluate_ecoa(case(marital_status_inquiry={"asked": True, **k}))["rule_results"]  # noqa: E731
         by = lambda rules: {r["rule_id"]: r["outcome"] for r in rules}["ECOA-MARITAL-INQUIRY"]  # noqa: E731
-        self.assertEqual(by(asked(credit_type="individual_unsecured")), "not_satisfied")
+        self.assertEqual(by(asked(credit_type="individual_unsecured")), "unable_to_determine")
+        unrecorded = evaluate_ecoa(case(marital_status_inquiry={"asked": True, "credit_type": "individual_unsecured", "terms_valid": True}))
+        self.assertIn("marital_status_inquiry.community_property", [m["field"] for m in unrecorded["missing_facts"]])
+        self.assertEqual(by(asked(credit_type="individual_unsecured", community_property=False, terms_valid=True)), "not_satisfied")
+        self.assertEqual(by(asked(credit_type="individual_unsecured", community_property=True, terms_valid=False)), "not_satisfied")
         self.assertEqual(by(asked(credit_type="individual_unsecured", community_property=True, terms_valid=True)), "satisfied")
         self.assertEqual(by(asked(credit_type="individual_unsecured", community_property=True)), "unable_to_determine")
         self.assertEqual(by(asked(credit_type="other")), "unable_to_determine")
@@ -185,6 +189,9 @@ class ECOAProcessRuleTests(unittest.TestCase):
         self.assertEqual(use(age_use="other", public_assistance_use="none"), "not_satisfied")
         self.assertEqual(use(age_use="favors_elderly", public_assistance_use="judgmental_pertinent_element"), "satisfied")
         self.assertEqual(use(age_use="none", public_assistance_use="other"), "not_satisfied")
+        self.assertEqual(use(age_use="capacity_to_contract", public_assistance_use="none"), "satisfied")
+        self.assertEqual(use(age_use="credit_scoring_non_negative", public_assistance_use="none"), "satisfied")
+        self.assertEqual(use(age_use="judgmental_pertinent_element", public_assistance_use="none"), "satisfied")
         value = case()
         del value["age_public_assistance"]
         self.assertEqual(outcomes(evaluate_ecoa(value))["ECOA-AGE-PUBLIC-ASSISTANCE"], "unable_to_determine")

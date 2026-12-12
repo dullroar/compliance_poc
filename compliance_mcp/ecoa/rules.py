@@ -21,7 +21,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.2.3"
+EVALUATOR_VERSION = "0.2.4"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 CONTENT_ITEMS = {
     "action_statement": "a statement of the action taken",
@@ -470,8 +470,11 @@ def _marital(case: dict[str, Any], missing: list) -> dict[str, Any]:
         return result("unable_to_determine", "It is not recorded whether marital status was asked.", "marital_status_inquiry.asked", silent)
     if not ms["asked"]:
         return result("does_not_apply", "Marital status was not asked in the credit decision process (monitoring collection under 1002.13 is evaluated by VMI).")
-    if ms.get("credit_type") == "individual_unsecured" and not ms.get("community_property"):
-        return result("not_satisfied", "A creditor shall not inquire about marital status for individual unsecured credit outside a community property context (1002.5(d)(1)).")
+    if ms.get("credit_type") == "individual_unsecured":
+        if ms.get("community_property") is False:
+            return result("not_satisfied", "Marital status was asked for individual unsecured credit, and the record shows no community property basis (1002.5(d)(1)).")
+        if ms.get("community_property") is None:
+            return result("unable_to_determine", "It is not recorded whether a community property basis applies to the marital-status inquiry.", "marital_status_inquiry.community_property")
     if ms.get("terms_valid") is False:
         return result("not_satisfied", "Marital status must use only the terms married, unmarried and separated (1002.5(d)(1)).")
     if ms.get("credit_type") is None:
@@ -514,7 +517,7 @@ def _age_public_assistance(case: dict[str, Any], missing: list) -> dict[str, Any
     if not use:
         missing.append({"field": "age_public_assistance", "reason": "needed to test 1002.6(b)(2)"})
         return rule("ECOA-AGE-PUBLIC-ASSISTANCE", "unable_to_determine", "regulatory", "No record of how age and public-assistance income were treated.")
-    checks = (("age", "age_use", {"none", "favors_elderly", "credit_scoring_non_negative", "judgmental_pertinent_element"}),
+    checks = (("age", "age_use", {"none", "favors_elderly", "credit_scoring_non_negative", "judgmental_pertinent_element", "capacity_to_contract"}),
               ("public-assistance income", "public_assistance_use", {"none", "judgmental_pertinent_element"}))
     bad = [label for label, key, allowed in checks if use.get(key) is not None and use[key] not in allowed]
     unknown = [key for _, key, _ in checks if use.get(key) is None]
