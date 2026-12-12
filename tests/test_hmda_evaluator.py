@@ -832,6 +832,52 @@ class HMDAContractAndSampleTests(unittest.TestCase):
         self.assertTrue(all(i["cite"].startswith("12 CFR 1003.4(a)(") for i in meta["items"]))
 
 
+class HMDACatalogTests(unittest.TestCase):
+    """Finding HMDA-F12 and the wording of the catalog: each missing fact names its own item, and no entry has a retired term."""
+
+    def test_the_catalog_has_none_of_the_retired_terms(self):
+        from pathlib import Path
+        text = (Path(__file__).resolve().parents[1] / "compliance_common/templates/catalog/hmda.yaml").read_text(encoding="utf-8")
+        for term in ("hOEPA", "nMLS", "register context flag"):
+            with self.subTest(term=term):
+                self.assertNotIn(term, text)
+
+    def test_each_context_fact_has_an_entry_with_its_own_rule_id(self):
+        from compliance_common.templates.catalog import resolve_field
+        for fact in sorted(case()["lar_context"].keys() | {"loan_to_employee", "mlo_has_nmlsr_id", "purchased_before_nmlsr_dates", "has_definite_term",
+                                                           "initially_payable_determined", "property_address_known", "property_location_known", "cra_poor_rating"}):
+            with self.subTest(fact=fact):
+                entry = resolve_field("hmda", f"lar_context.{fact}")
+                self.assertFalse(entry.generic)
+                self.assertRegex(entry.rule, r"^HMDA-[A-Z0-9-]+$")
+                self.assertNotIn("*", entry.rule)
+                self.assertEqual(entry.route, "refer")
+
+    def test_demographic_fields_and_income_and_preapproval_have_their_own_entries(self):
+        from compliance_common.templates.catalog import resolve_field
+        self.assertEqual(resolve_field("hmda", "lar.applicant.race").label, "applicant race")
+        self.assertEqual(resolve_field("hmda", "lar.co-applicant.sex").label, "co-applicant sex")
+        self.assertIn("collected", resolve_field("hmda", "lar.applicant.collected_by_visual_observation_or_surname").label)
+        self.assertEqual(resolve_field("hmda", "lar.income").route, "refer")
+        self.assertEqual(resolve_field("hmda", "lar.preapproval").route, "refer")
+        self.assertIn("paragraph 10", resolve_field("hmda", "lar.applicant").why)
+        self.assertIn("paragraph 10", resolve_field("hmda", "lar.co_applicant").why)
+
+    def test_a_missing_context_fact_adds_no_label_to_a_finding_of_another_item(self):
+        from compliance_common.templates import examiner
+        c = case()
+        del c["lar_context"]["dti_relied_on"]
+        del c["lar"]["loan_amount"]
+        r = evaluate_hmda(c)
+        by_rule = {f["rule_id"]: examiner.not_recorded(f, r, "hmda") for f in examiner.findings(r)}
+        self.assertEqual(by_rule["HMDA-LAR-23"], ["debt-to-income ratio used"])
+        self.assertEqual(by_rule["HMDA-LAR-07"], ["loan amount"])
+        self.assertNotIn("debt-to-income ratio used", by_rule["HMDA-LAR-07"])
+        for rule_id, labels in by_rule.items():
+            if rule_id not in ("HMDA-LAR-23", "HMDA-LAR-ITEMS"):
+                self.assertNotIn("debt-to-income ratio used", labels, rule_id)
+
+
 Contract = contract_tests("hmda", evaluate_hmda, validate_hmda_rule_pack, validate_hmda_decision_record, server, case,
                           ["Excluded transactions", "less than $500", "used primarily for agricultural purposes", "fewer than 25 closed-end mortgage loans",
                            "fewer than 200 open-end lines of credit", "difference between the covered loan's annual percentage rate and the average prime offer rate",
