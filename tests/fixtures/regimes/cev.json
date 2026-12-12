@@ -26,6 +26,7 @@
           "supports_estimate_and_rationale": true,
           "property_identified_and_described": true,
           "depth_of_analysis": false,
+          "value_date_stated": false,
           "marketing_period": "absent",
           "certification_no_requested_value": false,
           "approaches_considered": true,

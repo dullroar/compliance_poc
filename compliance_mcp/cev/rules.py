@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.4"
+EVALUATOR_VERSION = "0.1.5"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -29,7 +29,7 @@ _OTHER_ENGAGEMENT = ("other_system_institution", "us_government_agency", "govern
 _ANALYSIS = ("income_producing_capacity", "marketing_period", "market_conditions_and_trends",
              "deductions_and_discounts", "potential_liabilities_environmental")
 _DESCRIPTION = ("purpose_and_highest_best_use", "supports_estimate_and_rationale",
-                "property_identified_and_described", "depth_of_analysis")
+                "property_identified_and_described", "depth_of_analysis", "value_date_stated")
 _WHERE_APPLICABLE = ("quantity", "species_or_variety", "measure_or_weight", "value_per_unit_and_total", "identification_type")
 _PERSONAL = ("comparison_source", "property_description", "property_location", "quality", "condition", "date_stated")
 
@@ -588,6 +588,10 @@ def evaluate_cev(case: dict[str, Any]) -> dict[str, Any]:
     base["threshold_record"] = limits
     base["facts_used"] += [{"field": k, "value": v} for k, v in case.items() if k not in ("case_id", "evidence")]
     value = Decimal(str(case["transaction_value"])) if "transaction_value" in case else None
+    if case.get("transaction_type") == "lease":
+        # 614.4240(u)(2): the value of a lease is the market value of the property interest, which the case does not
+        # carry. The recorded amount is never tested against a threshold.
+        value = None
     missing, rules = base["missing_facts"], base["rule_results"]
 
     def add(rule_id: str, verdict: Verdict) -> None:

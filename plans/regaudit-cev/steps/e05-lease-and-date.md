@@ -61,6 +61,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py cev --current && PYTHONPATH=tests python3 -m unittest tests.test_cev_evaluator`
+Result: passed (spec check ok, 64 tests OK). Date: 2026-12-12.
+Version: EVALUATOR_VERSION and pack version are 0.1.5.
+
 ## Resume notes
 
-(none)
+- The issue entries for the lease, the date of value and the business loan keep status `open`. The sample loan and the shared fixture still need the date-of-value fact and `business_loan`; plan `regaudit` repairs them in its closing steps.
+- The lease reading is in `evaluate_cev`: for `transaction_type: lease` the amount is never tested against a threshold, so the thresholds rules give `unable_to_determine` for real property.

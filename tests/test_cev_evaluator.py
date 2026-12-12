@@ -19,7 +19,7 @@ DROP = object()  # A change with this value removes the fact.
 
 REPORT = dict(written=True, basis_of_value="market_value", purpose_and_highest_best_use=True,
               supports_estimate_and_rationale=True, property_identified_and_described=True, depth_of_analysis=True,
-              income_producing_capacity="present", marketing_period="present", market_conditions_and_trends="present",
+              value_date_stated=True, income_producing_capacity="present", marketing_period="present", market_conditions_and_trends="present",
               deductions_and_discounts="present", potential_liabilities_environmental="not_appropriate_with_reason",
               certification_no_requested_value=True)
 PERSON = dict(person_id="evaluator-a", qualified_for_property_type=True, interest_in_loan_or_property=False,
@@ -171,6 +171,29 @@ class AppraisalRequiredTests(CevCase):
         self.check(self.rule, "applies", two(True, False))
         self.check(self.rule, "applies", two(True, DROP))
         self.check(self.rule, "applies", two(DROP, DROP))
+
+    def test_a_lease_of_real_property_is_not_tested_against_the_loan_amount(self):
+        """Probe P4 (CEV-F05): the case has no market value of the leased interest (614.4240(u)(2))."""
+        lease = dict(transaction_type="lease", exception_justification_in_file=True,
+                     evaluation={"kind": "valuation"}, person={"credential": "none"})
+        for amount in (200000, 5000000):
+            with self.subTest(amount=amount):
+                record = self.check(self.rule, UNKNOWN, one(transaction_value=amount, **lease))
+                self.assertNotIn("transaction_value", record["cev_evaluation"]["exceptions_met"])
+                self.assertIn("transaction_value", self.missing(record))
+                self.assertNotEqual(record["compliance_result"], "Compliant")
+        record = self.check(self.rule, UNKNOWN, one(transaction_value=1000000, transaction_type="lease",
+                                                    repayment_depends_on_real_estate_income=False))
+        self.assertNotIn("business_loan", record["cev_evaluation"]["exceptions_met"])
+        self.check(self.rule, NA, case(transaction_type="lease", collateral=[personal()]))
+
+    def test_a_loan_of_600000_with_business_loan_not_recorded(self):
+        """CEV-F11: exception 2 is not met, and the rule is not does_not_apply."""
+        facts = dict(transaction_value=600000, repayment_depends_on_real_estate_income=False)
+        self.check(self.rule, NA, one(business_loan=True, **facts))
+        for value in (DROP, False):
+            record = self.check(self.rule, "applies", one(business_loan=value, **facts))
+            self.assertNotIn("business_loan", record["cev_evaluation"]["exceptions_met"])
 
     def test_unable_to_determine(self):
         record = self.check(self.rule, UNKNOWN, case(transaction_value=DROP))
@@ -327,6 +350,15 @@ class EachEvaluationTests(CevCase):
         self.check(rule, FAIL, one(evaluation={"depth_of_analysis": False}))
         self.check(rule, FAIL, one(item={"evaluation_in_file": False, "evaluation": DROP}))
         self.check(rule, UNKNOWN, one(evaluation={"depth_of_analysis": DROP}))
+
+    def test_report_description_needs_the_date_of_value(self):
+        """CEV-F06: 614.4240(b) and (w) give a value as of a date."""
+        rule = "CEV-REPORT-DESCRIPTION"
+        for kind in ("appraisal", "valuation"):
+            with self.subTest(kind=kind):
+                self.check(rule, FAIL, one(evaluation={"kind": kind, "value_date_stated": False}))
+                record = self.check(rule, UNKNOWN, one(evaluation={"kind": kind, "value_date_stated": DROP}))
+                self.assertIn("evaluation.value_date_stated", self.missing(record))
 
     def test_report_analysis(self):
         rule = "CEV-REPORT-ANALYSIS"
