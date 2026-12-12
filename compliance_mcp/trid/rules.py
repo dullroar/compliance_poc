@@ -23,7 +23,7 @@ from compliance_common.calendar import add_business_days, creditor_business_day,
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.0"
+EVALUATOR_VERSION = "0.2.1"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _SETTLEMENT_CHANGE = "changed_circumstance_settlement"
 _VALID_REVISION_REASONS = {
@@ -65,7 +65,13 @@ class _Ctx:
         delivered = as_date(disclosure["delivery_date"], "delivery_date")
         if disclosure["delivery_method"] == "in_person":
             return delivered
-        return add_business_days(delivered, self.t["not_in_person_receipt_business_days"], self.specific)
+        presumed = add_business_days(delivered, self.t["not_in_person_receipt_business_days"], self.specific)
+        # A recorded receipt date with documented evidence replaces the presumption when it is earlier.
+        if disclosure.get("receipt_evidence_documented") is True and disclosure.get("receipt_date"):
+            recorded = as_date(disclosure["receipt_date"], "receipt_date")
+            if delivered <= recorded < presumed:
+                return recorded
+        return presumed
 
     def waived(self, disclosure: dict[str, Any]) -> bool:
         """A waiver counts only if the consumer received the disclosure on or before consummation."""

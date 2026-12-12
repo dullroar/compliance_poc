@@ -103,6 +103,45 @@ class TRIDTimingTests(unittest.TestCase):
         late = evaluate_trid(case(closing_disclosure=dict(delivery_date="2026-06-06", delivery_method="electronic")))
         self.assertEqual(outcomes(late)["TRID-CD-3DAY"], "not_satisfied")
 
+    def test_recorded_receipt_evidence_replaces_the_presumption(self):
+        # Probe P2a: emailed Mon 06-08 is presumed received Thu 06-11; the limit is Tue 06-09.
+        base = dict(delivery_date="2026-06-08", delivery_method="electronic")
+        self.assertEqual(outcomes(evaluate_trid(case(closing_disclosure=base)))["TRID-CD-3DAY"], "not_satisfied")
+        proved = dict(base, receipt_date="2026-06-08", receipt_evidence_documented=True)
+        result = evaluate_trid(case(closing_disclosure=proved))
+        self.assertEqual(outcomes(result)["TRID-CD-3DAY"], "satisfied")
+        self.assertEqual(result["trid_evaluation"]["TRID-CD-3DAY_receipt_date"], "2026-06-08")
+
+    def test_receipt_date_without_the_evidence_flag_keeps_the_presumption(self):
+        for flag in ({}, {"receipt_evidence_documented": False}):
+            cd = dict(delivery_date="2026-06-08", delivery_method="electronic", receipt_date="2026-06-08", **flag)
+            result = evaluate_trid(case(closing_disclosure=cd))
+            self.assertEqual(outcomes(result)["TRID-CD-3DAY"], "not_satisfied")
+            self.assertEqual(result["trid_evaluation"]["TRID-CD-3DAY_receipt_date"], "2026-06-11")
+
+    def test_recorded_receipt_date_that_is_not_credible_keeps_the_presumption(self):
+        # Before the delivery date, or not earlier than the presumed date: the presumption stands.
+        for received in ("2026-06-05", "2026-06-11", "2026-06-12"):
+            cd = dict(delivery_date="2026-06-08", delivery_method="electronic", receipt_date=received, receipt_evidence_documented=True)
+            result = evaluate_trid(case(closing_disclosure=cd))
+            self.assertEqual(result["trid_evaluation"]["TRID-CD-3DAY_receipt_date"], "2026-06-11")
+
+    def test_recorded_receipt_evidence_applies_to_the_revised_and_loan_estimates(self):
+        proved = dict(delivery_date="2026-06-08", delivery_method="mail", receipt_date="2026-06-09", receipt_evidence_documented=True)
+        result = evaluate_trid(case(cd_changes_requiring_new_waiting_period=["loan_product_changed"], revised_closing_disclosure=proved))
+        self.assertEqual(outcomes(result)["TRID-CD-REVISED-3DAY"], "satisfied")
+        le = dict(delivery_date="2026-06-01", delivery_method="electronic", receipt_date="2026-06-02", receipt_evidence_documented=True)
+        self.assertEqual(evaluate_trid(case(loan_estimate=le))["trid_evaluation"]["loan_estimate"]["presumed_receipt"], "2026-06-02")
+
+    def test_waiver_with_a_mailed_disclosure_counts_only_if_receipt_is_by_consummation(self):
+        # TRID-F16 item 4: mailed Thu 06-11 is presumed received after consummation Fri 06-12, so the waiver fails.
+        mailed = dict(delivery_date="2026-06-11", delivery_method="mail", waiver_documented=True)
+        result = evaluate_trid(case(closing_disclosure=mailed, loan_estimate=mailed))
+        self.assertEqual((outcomes(result)["TRID-LE-7DAY"], outcomes(result)["TRID-CD-3DAY"]), ("not_satisfied", "not_satisfied"))
+        proved = dict(mailed, receipt_date="2026-06-12", receipt_evidence_documented=True)
+        result = evaluate_trid(case(closing_disclosure=proved))
+        self.assertEqual(outcomes(result)["TRID-CD-3DAY"], "does_not_apply")
+
     def test_closing_disclosure_waiver(self):
         waived = case(closing_disclosure=dict(delivery_date="2026-06-11", delivery_method="in_person", waiver_documented=True))
         self.assertEqual(outcomes(evaluate_trid(waived))["TRID-CD-3DAY"], "does_not_apply")
