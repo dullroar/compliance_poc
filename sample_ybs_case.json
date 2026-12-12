@@ -1,6 +1,7 @@
 {
   "case_id": "YBS-DETERMINISTIC-2026-001",
   "evaluation_date": "2026-06-01",
+  "loan_origination_date": "2026-06-01",
   "reporting_period": "2026",
   "determination_subject_ids": ["green-acres-llc"],
   "evidence": [
@@ -15,7 +16,7 @@
       "is_agricultural_producer": true,
       "date_of_birth": "1995-06-02",
       "years_farming": 4,
-      "annual_gross_ag_sales": 185000
+      "annual_gross_cash_farm_income": 185000
     },
     {
       "id": "green-acres-llc",

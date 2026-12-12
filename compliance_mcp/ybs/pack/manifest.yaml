@@ -27,7 +27,7 @@ sources:
     type: institution_policy
     citation: "YBS pilot threshold schedule v0.1"
     local_path: "compliance_mcp/ybs/pack/thresholds.yaml"
-    sha256: e323d3a7c30f0e4d47c78109890c69b496f3ace025652d2b919b3867664eb0e6
+    sha256: 11bf0522cebb5431ad1318f5fb58f979c73359ca363fb321a1559bd71c2d22c3
   - id: fca-ybs-faq
     type: institution_policy
     citation: FCA Frequently Asked Questions, Young, beginning, and small farmers and ranchers (PDF dated 2025-08-21)

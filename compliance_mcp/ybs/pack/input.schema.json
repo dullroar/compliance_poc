@@ -14,6 +14,14 @@
       "type": "string",
       "format": "date"
     },
+    "loan_origination_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "The date the loan is originally made (FCA YBS FAQ question 10). The age, the years of farming and the threshold record are as of this date."
+    },
     "reporting_period": {
       "type": "string"
     },
@@ -81,12 +89,13 @@
             ],
             "minimum": 0
           },
-          "annual_gross_ag_sales": {
+          "annual_gross_cash_farm_income": {
             "type": [
               "number",
               "null"
             ],
-            "minimum": 0
+            "minimum": 0,
+            "description": "The normal annual total of crop and livestock sales, government payments, receipts from custom work, and other farm-related income (FCA Bookletter BL-040, footnote 2)."
           },
           "conflicting_fields": {
             "type": "array",

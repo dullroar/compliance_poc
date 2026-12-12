@@ -13,35 +13,35 @@ rules:
   - match: YBS-PERSON-YOUNG-DOB
     kind: G
     basis: institution policy
-    cite: YBS pilot threshold schedule v0.1, young age limit
-    requirement: Young means under the policy age limit, so the date of birth is required.
+    cite: FCA Bookletter BL-040 (revised 2023-12-29), young age limit, record ybs-fca-2024
+    requirement: Young means at or under the policy age limit, so the date of birth is required.
     action: Record the date of birth from the signed application or an ID.
     who: loan officer
     refer: The age of a person cannot be calculated from a recorded date of birth.
   - match: YBS-PERSON-YOUNG-AGE
     kind: V
     basis: institution policy
-    cite: YBS pilot threshold schedule v0.1, young age limit
-    requirement: Young means under the policy age limit.
+    cite: FCA Bookletter BL-040 (revised 2023-12-29), young age limit, record ybs-fca-2024
+    requirement: Young means at or under the policy age limit.
     action: Confirm the date of birth; Young stays Not Eligible unless it changes.
     who: loan officer
     refer: The recorded age does not meet the Young limit.
   - match: YBS-PERSON-BEGINNING-EXPERIENCE
     kind: G
     basis: institution policy
-    cite: YBS pilot threshold schedule v0.1, beginning years limit
+    cite: FCA Bookletter BL-040 (revised 2023-12-29), beginning years limit, record ybs-fca-2024; FCA YBS FAQ, question 6
     requirement: Beginning means farming years within the policy limit.
     action: Record the years farmed, with the application as evidence.
     who: loan officer
     refer: The years of farming experience are not recorded.
-  - match: YBS-PERSON-SMALL-SALES
+  - match: YBS-PERSON-SMALL-INCOME
     kind: G
     basis: institution policy
-    cite: YBS pilot threshold schedule v0.1, small farmer sales limit; YBS pilot threshold schedule v0.1, earlier small farmer sales limit
-    requirement: Small means annual gross farm sales within the policy limit.
-    action: Record annual gross farm sales, with tax records as evidence.
+    cite: FCA Bookletter BL-040 (revised 2023-12-29), small farmer income limit, record ybs-fca-2024; FCA YBS FAQ, question 8
+    requirement: Small means annual gross cash farm income below the policy limit.
+    action: Record annual gross cash farm income, with tax records as evidence.
     who: loan officer
-    refer: The annual gross agricultural sales are not recorded.
+    refer: The annual gross cash farm income or the loan origination date is not recorded.
   - match: YBS-ENTITY-*-CONFLICT
     kind: R
     basis: institution policy
@@ -90,11 +90,16 @@ fields:
     route: customer
     label: years of farming
     why: To be classified as Beginning, we need the number of years farming. We use it to check the experience against the limit that this institution sets.
-  - match: annual_gross_ag_sales
-    rule: YBS-PERSON-SMALL-SALES
+  - match: annual_gross_cash_farm_income
+    rule: YBS-PERSON-SMALL-INCOME
     route: customer
-    label: annual gross farm sales
-    why: To be classified as Small, we need the yearly gross farm sales. We use them to check the sales against the limit that this institution sets.
+    label: annual gross cash farm income
+    why: To be classified as Small, we need the normal yearly gross cash farm income. We use it to check the income against the limit that this institution sets.
+  - match: loan_origination_date
+    rule: YBS-PERSON-YOUNG-DOB
+    route: refer
+    label: date the loan is originally made
+    why: We measure the age, the years of farming and the income limit as of the date the loan is originally made. The case does not record this date.
   - match: attribution
     rule: YBS-ENTITY-*-ATTRIBUTION
     route: refer

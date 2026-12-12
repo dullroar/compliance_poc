@@ -4,6 +4,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "alex-rivera",
@@ -11,7 +12,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1995-06-02",
           "years_farming": 4,
-          "annual_gross_ag_sales": 185000
+          "annual_gross_cash_farm_income": 185000
         }
       ],
       "determination_subject_ids": [
@@ -33,6 +34,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "jordan-lee",
@@ -40,7 +42,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "taylor-lee",
@@ -48,7 +50,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 14,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "lee-farms-llc",
@@ -85,6 +87,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "morgan-chen",
@@ -92,7 +95,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "chen-family-trust",

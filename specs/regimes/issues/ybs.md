@@ -134,6 +134,7 @@ Status: open
 - Decision: decided by the plan author for the owner on 2026-12-11; counsel must confirm. It reverses the decision of 2026-12-10 that the demonstration values apply.
 - Fixtures that change: `young-at-2026-boundary` of `tests/fixtures/ybs/scenarios.json` expects `eligible`. A new case one day after the 36th birthday expects `not_eligible`.
 - For counsel: the age limit rests on the bookletter, which is not pinned.
+- Step s02 (specification revision 3): the specification quotes the record `ybs-fca-2024` (`young_operator: lte`). The code step changes the evaluator and the fixtures. The status stays `open` until then.
 
 ## YBS-PERSON-SMALL limit, operator and measure
 
@@ -146,6 +147,7 @@ Status: open
 - Decision: decided by the plan author for the owner on 2026-12-11; counsel must confirm. It reverses the decision of 2026-12-10 that the demonstration values apply.
 - Fixtures that change: each boundary case of `tests/fixtures/ybs/scenarios.json`. New cases at 349999 (`eligible`) and 350000 (`not_eligible`).
 - For counsel: the word "normally" in the FAQ question 8 is not tested by one year of income. Decide what the institution records.
+- Step s02 (specification revision 3): the requirement YBS-PERSON-SMALL-SALES is now YBS-PERSON-SMALL-INCOME, with the fact `annual_gross_cash_farm_income` and one authority (finding YBS-F08). The pinned FAQ question 8 supports the limit and the measure. The definition of gross cash farm income (crop and livestock sales, government payments, receipts from custom work, and other farm-related income) is in BL-040, footnote 2, which is not pinned. The status stays `open` until the code step.
 
 ## YBS measurement date
 
@@ -158,6 +160,7 @@ Status: open
 - Decision: decided by the plan author for the owner on 2026-12-11; counsel must confirm. It reverses the decision of 2026-12-10 that the evaluation date is the measurement date.
 - Fixtures that change: a case where the two dates give different ages, and a case with the date not recorded.
 - For counsel: no threshold record exists before 2024-01-01. The plan gives `unable_to_determine` for such a loan.
+- Step s02 (specification revision 3): the Scope names `loan_origination_date` with the meaning of FAQ question 10. YBS-PERSON-YOUNG-DOB, YBS-PERSON-BEGINNING-EXPERIENCE and YBS-PERSON-SMALL-INCOME give `unable_to_determine` when the date is not recorded or is before 2024-01-01. The status stays `open` until the code step.
 
 ## YBS definitions of young, beginning and small
 

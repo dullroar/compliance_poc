@@ -39,7 +39,7 @@ def validate_ybs_decision_record(record: dict[str, Any]) -> None:
 
 
 def _person_categories(
-    subject: dict[str, Any], threshold: dict[str, Any], evaluation_date: date,
+    subject: dict[str, Any], threshold: dict[str, Any], origination_date: date | None,
     facts_used: list[dict[str, Any]], missing: list[dict[str, Any]],
 ) -> tuple[dict[str, str], list[dict[str, Any]]]:
     rules: list[dict[str, Any]] = []
@@ -52,16 +52,24 @@ def _person_categories(
             rules.append(rule(f"YBS-PERSON-{category.upper()}-PRODUCER", outcome, "regulatory", "Agricultural producer status is required."))
         return categories, rules
 
+    if origination_date is None:
+        missing.append({"subject_id": subject["id"], "field": "loan_origination_date", "reason": "required fact is absent"})
+        categories.update(young="unable_to_determine", beginning="unable_to_determine", small="unable_to_determine")
+        rules.append(rule("YBS-PERSON-YOUNG-DOB", "unable_to_determine", "institution_policy", "The loan origination date is required for the age calculation."))
+        rules.append(rule("YBS-PERSON-BEGINNING-EXPERIENCE", "unable_to_determine", "institution_policy", "The loan origination date is required to measure the years of farming."))
+        rules.append(rule("YBS-PERSON-SMALL-INCOME", "unable_to_determine", "institution_policy", "The loan origination date is required to choose the income limit."))
+        return categories, rules
+
     dob_value = fact(subject, "date_of_birth", facts_used, missing)
     dob = None if dob_value is None else as_date(dob_value, "date_of_birth")
-    if dob is not None and dob > evaluation_date:
-        missing.append({"subject_id": subject["id"], "field": "date_of_birth", "reason": "date of birth is after the evaluation date"})
+    if dob is not None and dob > origination_date:
+        missing.append({"subject_id": subject["id"], "field": "date_of_birth", "reason": "date of birth is after the loan origination date"})
         dob = None
     if dob is None:
         categories["young"] = "unable_to_determine"
         rules.append(rule("YBS-PERSON-YOUNG-DOB", "unable_to_determine", "institution_policy", "A usable date of birth is required for the age calculation."))
     else:
-        age = _age_on(dob, evaluation_date)
+        age = _age_on(dob, origination_date)
         facts_used.append({"subject_id": subject["id"], "field": "calculated_age", "value": age})
         passes = comparison(age, float(threshold["young_age_limit"]), threshold["young_operator"])
         categories["young"] = "eligible" if passes else "not_eligible"
@@ -76,14 +84,14 @@ def _person_categories(
         categories["beginning"] = "eligible" if passes else "not_eligible"
         rules.append(rule("YBS-PERSON-BEGINNING-EXPERIENCE", categories["beginning"], "institution_policy", "Farming-experience comparison applied.", value=experience, threshold=threshold["beginning_years_limit"], operator=threshold["beginning_operator"]))
 
-    sales = fact(subject, "annual_gross_ag_sales", facts_used, missing)
-    if sales is None:
+    income = fact(subject, "annual_gross_cash_farm_income", facts_used, missing)
+    if income is None:
         categories["small"] = "unable_to_determine"
-        rules.append(rule("YBS-PERSON-SMALL-SALES", "unable_to_determine", "institution_policy", "Annual gross agricultural sales is required."))
+        rules.append(rule("YBS-PERSON-SMALL-INCOME", "unable_to_determine", "institution_policy", "Annual gross cash farm income is required."))
     else:
-        passes = comparison(float(sales), float(threshold["small_farmer_sales_limit"]), threshold["small_operator"])
+        passes = comparison(float(income), float(threshold["small_farmer_income_limit"]), threshold["small_operator"])
         categories["small"] = "eligible" if passes else "not_eligible"
-        rules.append(rule("YBS-PERSON-SMALL-SALES", categories["small"], "institution_policy", "Gross-sales comparison applied.", value=sales, threshold=threshold["small_farmer_sales_limit"], operator=threshold["small_operator"]))
+        rules.append(rule("YBS-PERSON-SMALL-INCOME", categories["small"], "institution_policy", "Gross cash farm income comparison applied.", value=income, threshold=threshold["small_farmer_income_limit"], operator=threshold["small_operator"]))
     return categories, rules
 
 
@@ -175,11 +183,18 @@ def evaluate_ybs(case: dict[str, Any]) -> dict[str, Any]:
 
     pack = _pack()
     validate_instance(case, pack.input_schema, "canonical YBS input")
-    threshold = threshold_record(pack.files["thresholds"], evaluation_date)
+    origination_value = case.get("loan_origination_date")
+    origination_date = None if origination_value in (None, "") else as_date(origination_value, "loan_origination_date")
+    # The threshold record is the one effective on the loan origination date.
+    # When that date is not recorded, the person rules give unable_to_determine,
+    # and the record of the evaluation date only fills the report.
+    measurement_date = origination_date or evaluation_date
+    threshold = threshold_record(pack.files["thresholds"], measurement_date)
     policy = pack.files["entity_policy"]
     base = base_record("ybs", EVALUATOR_VERSION, pack, case, evaluation_date)
     if threshold is None:
-        base.update({"threshold_record": None, "validation_errors": [{"field": "evaluation_date", "reason": "no effective threshold record"}]})
+        field = "loan_origination_date" if origination_date else "evaluation_date"
+        base.update({"threshold_record": None, "validation_errors": [{"field": field, "reason": "no effective threshold record"}]})
         finalize(base, "Unable To Determine", "Unable To Determine", "Unable To Determine", timestamp=False)
         validate_instance(base, pack.decision_schema, "YBS decision record")
         return base
@@ -192,7 +207,7 @@ def evaluate_ybs(case: dict[str, Any]) -> dict[str, Any]:
         if subject["type"] == "entity":
             pending_entities.append(subject)
             continue
-        categories, rules = _person_categories(subject, threshold, evaluation_date, base["facts_used"], base["missing_facts"])
+        categories, rules = _person_categories(subject, threshold, origination_date, base["facts_used"], base["missing_facts"])
         subject_results[subject["id"]] = {"subject_id": subject["id"], "subject_type": "person", "categories": categories, "classification": _classification(categories), "rule_results": rules}
 
     for subject in pending_entities:
