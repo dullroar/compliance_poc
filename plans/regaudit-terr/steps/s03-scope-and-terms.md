@@ -1,6 +1,6 @@
 ---
 id: s03-scope-and-terms
-status: pending
+status: done
 depends_on: [s02-open-condition]
 touches:
   - specs/regimes/terr.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:36:41Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Leases, loan purchases, the limit of the notice, the result mapping and what the record names
@@ -61,6 +61,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate parts, run one by one on 2026-12-12: `python3 scripts/check_regime_spec.py terr` ok (9 requirements); `PYTHONPATH=tests python3 scripts/trace_spec.py terr --stage spec` ok; `python3 plans/regaudit/tools/plan_tool.py check-conventions terr` ok.
+Revision stays 4: step s02 raised it. The pin of 616.6200 was already in the manifest. The evaluator code still gives Unable To Determine for unknown coverage with a failure: a later evaluator step must follow S-1 in "Result mapping".
 
 ## Resume notes
 
