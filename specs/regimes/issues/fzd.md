@@ -20,6 +20,23 @@ Status: applied
 
 The text (614.4930(a)) requires cover of the building or mobile home and of any personal property that secures the loan. The code has no fact for personal property. The specification requires the case to say whether personal property secures the loan, and to record its cover if it does. If the case does not say, the outcome is `unable_to_determine`. The old outcome `satisfied` for a case that does not say was wrong. The code step adds the facts to the input schema and to the test cases.
 
+## FZD-INSURANCE exemptions of 614.4932
+
+Kind: gap
+Status: open
+
+Raised on 2026-12-12 (audit finding FZD-F01). 614.4932 (pinned on 2026-12-12 in compliance_mcp/fzd/pack/sources/12-cfr-614-4932.xml) says that the flood insurance requirement of 614.4930 does not apply to (a) State-owned property under a policy of self-insurance that satisfies the Administrator of FEMA, and (b) property that secures a loan with an original principal balance of $5,000 or less and a repayment term of one year or less. The specification had no exemption. A loan of 4,000 with a term of 12 months and no insurance gave `not_satisfied`.
+
+Decision: FZD-INSURANCE has the outcome `does_not_apply` with the authorities 614.4932(a) and (b). The facts are `original_principal_balance` and `collateral.state_owned_self_insured`.
+
+- Exemption (b) needs a term of 12 months or less and an original principal balance of 5,000 or less. A term of more than 12 months, or a balance of more than 5,000, is not exempt.
+- When the term is 12 months or less and `original_principal_balance` is not recorded, the outcome is `unable_to_determine`.
+- `collateral.state_owned_self_insured` is the conclusion of the institution that the exemption (a) conditions are met, including the list of States that FEMA publishes. An absent fact means no exemption (the more restrictive reading).
+- FZD-DETERMINATION and FZD-NOTICE stay due. 614.4932 removes only the requirement of 614.4930. Escrow and force placement apply to "flood insurance required under 614.4930", so they do not apply to an exempt loan.
+- Exemption (c), a detached structure, stays in Out of scope.
+
+Later steps of the plan change the code, the catalog and the tests. Counsel must confirm that the exempt loan needs neither escrow nor force placement.
+
 ## FZD-INSURANCE amount for personal property
 
 Kind: unclear
