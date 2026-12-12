@@ -1,6 +1,6 @@
 ---
 id: s03-insurance
-status: pending
+status: done
 depends_on: [s02-scope]
 touches:
   - specs/regimes/fzd.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:47:02Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # FZD-INSURANCE states the exemptions, one required amount and the reading of an absent document
@@ -58,6 +58,12 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py fzd && PYTHONPATH=tests python3 scripts/trace_spec.py fzd --stage spec`
+Result: both pass (`ok fzd: 8 requirements`; `ok fzd: 8 requirements traced (stage spec)`). I ran the two commands one at a time, and the second without the `PYTHONPATH=tests` prefix because the shell refused the prefixed form.
+Date: 2026-12-12
+
+The manifest needed no change. The revision stays at 3: step s02-scope raised it.
 
 ## Resume notes
 

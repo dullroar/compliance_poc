@@ -1,6 +1,6 @@
 ---
 id: e07-servicer-duties
-status: pending
+status: done
 depends_on: [e06-escrow]
 touches:
   - compliance_mcp/fzd/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:58:45Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The FEMA servicer notice is tested, and a force placement before the notification goes to review
@@ -59,6 +59,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py fzd --current && PYTHONPATH=tests python3 -m unittest tests.test_fzd_evaluator`. Result: passed (38 tests OK). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- FZD-SERVICER-IDENTITY is added and due when `sfha.in_sfha` is true. The own-servicer case (`notice.institution_is_servicer`) is left to step e08.
+- `tests/fixtures/regimes/fzd.json` does not exist, so no change was made there.
+- The decision record schema lists no rule IDs, so it did not change.
+- Evaluator and pack version are 0.9.0.
