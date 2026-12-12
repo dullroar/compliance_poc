@@ -57,6 +57,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hpml && PYTHONPATH=tests python3 scripts/trace_spec.py hpml --stage spec`
+Result: `ok hpml: 8 requirements` and `ok hpml: 8 requirements traced (stage spec)`. Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- `manifest.yaml` needed no change: Supplement I is already registered (step a11).
+- New facts: `delivery_basis` (`actual_receipt`, `mailed`) and `prior_sale_source_documents`. Schema, code, tests and catalog follow in later steps.
+- The Scope line "The official commentary ... The pack does not pin them" is now false for Supplement I. Step s05 owns the scope lines.

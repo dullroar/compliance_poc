@@ -178,12 +178,14 @@ Two appraisals are necessary if the loan finances the acquisition and one of the
 
 The two appraisals meet the duty only if all of these are true: both are written, obtained before consummation and meet 1026.35(c)(3)(i); two different appraisers performed them; one of them has the analysis of 1026.35(c)(4)(iv); and the consumer paid for no more than one. When the creditor could not determine the prior sale facts, the analysis is necessary only to the extent that the information can be determined.
 
+The creditor must obtain two appraisals unless it can show by reasonable diligence that the duty does not apply. The creditor acts with reasonable diligence if it bases its determination on information in written source documents. The case records this in the fact `prior_sale_source_documents`: the prior sale date and price come from written source documents. An oral statement of an interested party is not a written source document.
+
 Outcomes:
 
-- `does_not_apply`: a 1026.35(c)(2) exemption applies; or the loan does not finance the acquisition; or the case names an exemption of 1026.35(c)(4)(vii); or the recorded dates and prices show that neither price condition is true.
+- `does_not_apply`: a 1026.35(c)(2) exemption applies; or the loan does not finance the acquisition; or the case names an exemption of 1026.35(c)(4)(vii); or the recorded dates and prices show that neither price condition is true and `prior_sale_source_documents` is true.
 - `satisfied`: two appraisals are recorded that meet all conditions. This is also the outcome when the case cannot show whether two were necessary.
 - `not_satisfied`: two appraisals are necessary, and a condition is recorded as not met.
-- `unable_to_determine`: the case cannot show whether two appraisals are necessary and does not record two that meet all conditions; or two are necessary and a condition is not recorded.
+- `unable_to_determine`: the case cannot show whether two appraisals are necessary and does not record two that meet all conditions; or two are necessary and a condition is not recorded; or the recorded dates and prices show that neither price condition is true and `prior_sale_source_documents` is false or not recorded.
 
 ```yaml
 basis: regulatory
@@ -201,6 +203,9 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(4)(v)"
     quote: "If the creditor must obtain two appraisals under paragraph (c)(4)(i) of this section, the creditor may charge the consumer for only one of the appraisals."
+  - source: ecfr-12-cfr-1026-35-2026-10-07
+    cite: "12 CFR 1026.35(c)(4)(vi)(A)"
+    quote: "A creditor must obtain two written appraisals under paragraph (c)(4)(i) of this section unless the creditor can demonstrate by exercising reasonable diligence that the requirement to obtain two appraisals does not apply."
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(4)(vi)(B)"
     quote: "If, after exercising reasonable diligence, a creditor cannot determine whether the conditions in paragraphs (c)(4)(i)(A) and (c)(4)(i)(B) are present and therefore must obtain two written appraisals"
@@ -254,10 +259,18 @@ Did the consumer get a free copy of each written appraisal in time?
 
 For a loan that is consummated, each copy is due no later than three business days before consummation. For a loan that is not consummated, each copy is due no later than 30 days after the creditor determines that the loan will not be consummated. The case supplies the number of business days from the date of the copy to consummation.
 
+The date of a copy is the delivery date. To "provide" a copy means to deliver it. The case records the basis of the date in the fact `delivery_basis`:
+
+- `actual_receipt`: the recorded date is the date on which evidence shows that the consumer received the copy. The date is the delivery date. For an electronic copy, the receipt must rest on consent that complies with the E-Sign Act.
+- `mailed`: the recorded date is the date of mailing or of delivery to the last-known address. Delivery occurs three business days after that date, or at actual receipt if that is earlier. The delivery date is the recorded date plus three business days.
+- Not recorded: the basis is a missing fact. The outcome is `unable_to_determine` unless another fact decides the outcome.
+
+The consumer cannot waive the timing of a copy. A waiver is not a fact of this rule.
+
 - `does_not_apply`: a 1026.35(c)(2) exemption applies, or the case records that no written appraisal was performed and no other fact records one. HPML-APPRAISAL reports the missing appraisal.
-- `satisfied`: each copy was provided in time and without a charge.
-- `not_satisfied`: a copy was late, is recorded as not provided after the due date, or had a charge.
-- `unable_to_determine`: a necessary fact is not recorded; or the number of business days is more than the number of calendar days between the two dates; or the case records `appraisal_performed: false` together with a written appraisal (for example a written appraisal in the second appraisal facts, or an appraisal that met the requirements); or the copy is not yet due, which means that the loan will not be consummated, the review date is inside the 30 days of 1026.35(c)(6)(ii)(B), and the copy is recorded as not provided. A copy that is not yet due has no missing fact.
+- `satisfied`: each copy was delivered in time and without a charge.
+- `not_satisfied`: a copy was delivered late, is recorded as not provided after the due date, or had a charge.
+- `unable_to_determine`: a necessary fact is not recorded, which includes `delivery_basis`; or the number of business days is more than the number of calendar days between the two dates; or the case records `appraisal_performed: false` together with a written appraisal (for example a written appraisal in the second appraisal facts, or an appraisal that met the requirements); or the copy is not yet due, which means that the loan will not be consummated, the review date is inside the 30 days of 1026.35(c)(6)(ii)(B), and the copy is recorded as not provided. A copy that is not yet due has no missing fact.
 
 ```yaml
 basis: regulatory
@@ -269,6 +282,9 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(6)(ii)"
     quote: "(A) No later than three business days prior to consummation of the loan; or (B) In the case of a loan that is not consummated, no later than 30 days after the creditor determines that the loan will not be consummated."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 35(c)(6)(ii)-1"
+    quote: "Delivery occurs three business days after mailing or delivering the copies to the last-known address of the applicant, or when evidence indicates actual receipt by the applicant (which, in the case of electronic receipt, must be based upon consent that complies with the E-Sign Act), whichever is earlier."
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(6)(iv)"
     quote: "A creditor shall not charge the consumer for a copy of a written appraisal required to be provided to the consumer pursuant to paragraph (c)(6)(i) of this section."
