@@ -1,6 +1,6 @@
 ---
 id: e02-pm-integration
-status: pending
+status: done
 depends_on: [e01-coverage]
 touches:
   - compliance_mcp/elig/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:36:50Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # ELIG-PM-INTEGRATION applies when path 5 is the only path that the facts meet
