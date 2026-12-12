@@ -1,6 +1,6 @@
 ---
 id: s03-independence
-status: pending
+status: done
 depends_on: [s02-exempt-property]
 touches:
   - specs/regimes/cev.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:47:39Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The credit decision role and the property classes decide the independence rules
