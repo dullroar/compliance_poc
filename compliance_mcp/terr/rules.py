@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.3.0"
+EVALUATOR_VERSION = "0.4.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -23,8 +23,11 @@ WITHIN, PARTLY, WHOLLY = "wholly_within", "partly_outside", "wholly_outside"
 _NOT_COVERED_TRANSACTIONS = ("loan_participation", "loan_sale", "loan_purchase", "lease")
 _INSTITUTIONS = "similar_credit_institutions"
 
-# A verdict is (outcome, names of the unrecorded facts).
-Verdict = tuple[str, list[str]]
+# A gap is the name of an unrecorded fact, or the name and its own reason.
+Gap = str | tuple[str, str]
+PLANNED_REASON = "date is after the date of the review"
+# A verdict is (outcome, the unrecorded facts).
+Verdict = tuple[str, list[Gap]]
 Case = dict[str, Any]
 
 _MESSAGES = {
@@ -105,6 +108,28 @@ def _institution_failures(case: Case, given: str, on: str) -> list[str]:
             or (loan_date and item.get(on) and as_date(item[on], on) > as_date(loan_date, "loan_date"))]
 
 
+def _planned(case: Case, item: dict[str, Any], on: str) -> bool:
+    """A date after the date of the review is a planned notice or concurrence, not a record that it was given."""
+    return bool(item.get(on)) and as_date(item[on], on) > as_date(case["review_date"], "review_date")
+
+
+def _unrecorded_and_planned(case: Case, given: str, on: str) -> tuple[list[str], list[str]]:
+    """The IDs of the institutions with no usable record, and of those with a planned date.
+
+    An institution that fails the rule is in neither list.
+    """
+    failed = set(_institution_failures(case, given, on))
+    unrecorded, planned = [], []
+    for item in case.get(_INSTITUTIONS) or []:
+        if item["id"] in failed:
+            continue
+        if _planned(case, item, on):
+            planned.append(item["id"])
+        elif item.get(given) is not True or item.get(on) is None:
+            unrecorded.append(item["id"])
+    return unrecorded, planned
+
+
 def _approval(case: Case, given: str, on: str) -> Verdict:
     """Notice or concurrence of each listed institution, on or before the date of the loan."""
     if _institution_failures(case, given, on):
@@ -113,17 +138,23 @@ def _approval(case: Case, given: str, on: str) -> Verdict:
     # With no listed institution and a recorded finding that there is none, nobody is to be asked.
     if not items and case.get("no_institution_provides_similar_credit") is True:
         return NA, []
-    gaps = [] if items else [_INSTITUTIONS]
+    gaps: list[Gap] = [] if items else [_INSTITUTIONS]
     if case.get("loan_date") is None:
         gaps.append("loan_date")
-    review_date = as_date(case["review_date"], "review_date")
+    date_unrecorded = False
+    date_planned = False
     for item in items or []:
         # A "not given" record of a loan that is not made yet is an open condition.
         if item.get(given) is None or item.get(given) is False:
             gaps.append(given)
-        # A date after the date of the review is not a record of a notice or a concurrence that was given.
-        if item.get(on) is None or as_date(item[on], on) > review_date:
-            gaps.append(on)
+        if item.get(on) is None:
+            date_unrecorded = True
+        elif _planned(case, item, on):
+            date_planned = True
+    if date_unrecorded:
+        gaps.append(on)
+    elif date_planned:
+        gaps.append((on, PLANNED_REASON))
     return (UNKNOWN, gaps) if gaps else (PASS, [])
 
 
@@ -140,20 +171,67 @@ def _monitoring(case: Case) -> Verdict:
     return _recorded(case, "included_in_out_of_territory_monitoring", True)
 
 
+# The location and headquarters condition of each duty rule.
+_DUTY_CONDITIONS = {
+    "TERR-PARTIAL-NOTICE": (PARTLY, "within"),
+    "TERR-PARTIAL-CONCURRENCE": (PARTLY, "outside"),
+    "TERR-OUTSIDE-CONCURRENCE": (WHOLLY,),
+    "TERR-OUTSIDE-POLICY": (WHOLLY,),
+    "TERR-OUTSIDE-VOLUME-SHIFT": (WHOLLY,),
+    "TERR-OUTSIDE-DESIGNATION": (WHOLLY,),
+    "TERR-OUTSIDE-MONITORING": (WHOLLY,),
+}
+
+
 def _duties(case: Case) -> list[tuple[str, Verdict]]:
     notice = lambda: _approval(case, "notice_given", "notice_date")  # noqa: E731
     concurrence = lambda: _approval(case, "concurrence_given", "concurrence_date")  # noqa: E731
     table = [
-        ("TERR-PARTIAL-NOTICE", (PARTLY, "within"), notice),
-        ("TERR-PARTIAL-CONCURRENCE", (PARTLY, "outside"), concurrence),
-        ("TERR-OUTSIDE-CONCURRENCE", (WHOLLY,), concurrence),
-        ("TERR-OUTSIDE-POLICY", (WHOLLY,), lambda: _recorded(case, "policies_authorize_loan", True)),
-        ("TERR-OUTSIDE-VOLUME-SHIFT", (WHOLLY,),
+        ("TERR-PARTIAL-NOTICE", notice),
+        ("TERR-PARTIAL-CONCURRENCE", concurrence),
+        ("TERR-OUTSIDE-CONCURRENCE", concurrence),
+        ("TERR-OUTSIDE-POLICY", lambda: _recorded(case, "policies_authorize_loan", True)),
+        ("TERR-OUTSIDE-VOLUME-SHIFT",
          lambda: _recorded(case, "volume_shift_determination", "no_significant_shift")),
-        ("TERR-OUTSIDE-DESIGNATION", (WHOLLY,), lambda: _recorded(case, "designated_out_of_territory", True)),
-        ("TERR-OUTSIDE-MONITORING", (WHOLLY,), lambda: _monitoring(case)),
+        ("TERR-OUTSIDE-DESIGNATION", lambda: _recorded(case, "designated_out_of_territory", True)),
+        ("TERR-OUTSIDE-MONITORING", lambda: _monitoring(case)),
     ]
-    return [(rule_id, _condition(case, *condition) or verdict()) for rule_id, condition, verdict in table]
+    return [(rule_id, _condition(case, *_DUTY_CONDITIONS[rule_id]) or verdict()) for rule_id, verdict in table]
+
+
+_NOTICE_RULES = ("TERR-PARTIAL-NOTICE",)
+_CONCURRENCE_RULES = ("TERR-PARTIAL-CONCURRENCE", "TERR-OUTSIDE-CONCURRENCE")
+
+
+def _summary(case: Case, listed: int, duties: dict[str, Verdict]) -> dict[str, Any]:
+    """The facts of the record for the narrator.
+
+    A name list holds institutions only for a rule that applies to the loan (its outcome is not `does_not_apply`).
+    A failure list holds institutions only when that rule is `not_satisfied`.
+    """
+    summary: dict[str, Any] = {
+        "operations_location": case.get("operations_location"),
+        "headquarters_location": case.get("headquarters_location"),
+        "institutions_listed": listed,
+    }
+    for kind, given, on, rule_ids in (("notice", "notice_given", "notice_date", _NOTICE_RULES),
+                                      ("concurrence", "concurrence_given", "concurrence_date", _CONCURRENCE_RULES)):
+        outcomes = [duties[rule_id][0] for rule_id in rule_ids]
+        applies = any(outcome != NA for outcome in outcomes)
+        failed = FAIL in outcomes
+        unrecorded, planned = _unrecorded_and_planned(case, given, on) if applies else ([], [])
+        summary[f"institutions_without_timely_{kind}"] = _institution_failures(case, given, on) if failed else []
+        summary[f"institutions_with_unrecorded_{kind}"] = unrecorded
+        summary[f"institutions_with_planned_{kind}"] = planned
+    # The finding of the lender removed a duty that the location would give. This review does not verify it.
+    finding = (case.get("no_institution_provides_similar_credit") is True and not case.get(_INSTITUTIONS)
+               and any(duties[rule_id][0] == NA and _condition(case, *_DUTY_CONDITIONS[rule_id]) is None
+                       for rule_id in _NOTICE_RULES + _CONCURRENCE_RULES))
+    summary["no_institution_finding"] = finding
+    if finding:
+        summary["no_institution_finding_note"] = ("Statement of the lender that no other Farm Credit institution "
+                                                  "provides similar credit there. This review does not verify it.")
+    return summary
 
 
 def evaluate_terr(case: Case) -> dict[str, Any]:
@@ -173,9 +251,10 @@ def evaluate_terr(case: Case) -> dict[str, Any]:
         outcome, gaps = verdict
         rules.append(rule(rule_id, outcome, "regulatory", _MESSAGES[rule_id]))
         # One entry for each unrecorded fact; the first rule that needs it names it.
-        for name in gaps:
+        for gap in gaps:
+            name, reason = (gap, f"needed for {rule_id}") if isinstance(gap, str) else (gap[0], f"{gap[1]}; {rule_id}")
             if not any(m["field"] == name for m in missing):
-                missing.append({"field": name, "reason": f"needed for {rule_id}"})
+                missing.append({"field": name, "reason": reason})
         return outcome
 
     def done(classification: str, compliance: str, status: str, summary: dict[str, Any]) -> dict[str, Any]:
@@ -193,16 +272,11 @@ def evaluate_terr(case: Case) -> dict[str, Any]:
     for rule_id, verdict in duties:
         add(rule_id, verdict)
 
-    summary = {
-        "operations_location": case.get("operations_location"),
-        "headquarters_location": case.get("headquarters_location"),
-        "institutions_listed": len(ids),
-        "institutions_without_timely_notice": _institution_failures(case, "notice_given", "notice_date"),
-        "institutions_without_timely_concurrence": _institution_failures(case, "concurrence_given",
-                                                                         "concurrence_date"),
-    }
-    if coverage == UNKNOWN:
-        return done("Unable To Determine", "Unable To Determine", "Unable To Determine", summary)
+    summary = _summary(case, len(ids), dict(duties))
     outcomes = {r["outcome"] for r in rules}
+    if coverage == UNKNOWN:
+        # Suite convention S-1: a recorded failure is a Potential Issue, because the duty may not exist.
+        compliance = "Potential Issue" if FAIL in outcomes else "Unable To Determine"
+        return done("Unable To Determine", compliance, "Unable To Determine", summary)
     compliance = "Non-Compliant" if FAIL in outcomes else "Potential Issue" if UNKNOWN in outcomes else "Compliant"
     return done("Covered", compliance, "Determined", summary)
