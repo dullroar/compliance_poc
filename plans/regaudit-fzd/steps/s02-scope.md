@@ -1,6 +1,6 @@
 ---
 id: s02-scope
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/fzd.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:46:13Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Scope and Out of scope give every limit of the regime, and the FEMA servicer notice is a requirement
