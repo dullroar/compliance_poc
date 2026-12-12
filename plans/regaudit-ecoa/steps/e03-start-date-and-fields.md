@@ -1,6 +1,6 @@
 ---
 id: e03-start-date-and-fields
-status: pending
+status: done
 depends_on: [e02-incomplete-application]
 touches:
   - compliance_mcp/ecoa/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:59:55Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A denial of an incomplete application has a start date, and each missing fact has one name and a catalog entry
@@ -60,6 +60,16 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py ecoa --current && PYTHONPATH=tests python3 -m unittest tests.test_ecoa_evaluator`
+Result: both parts pass (43 tests ok). Date: 2026-12-12.
+
+Changes: `EVALUATOR_VERSION` and the pack version are 0.2.3. `_never_complete_denial` gives a denial with no `application_complete_date` the two last days. Each missing fact has one name. The catalog has entries for the split names.
+
+Shared tests were not run (out of scope for this step).
+
 ## Resume notes
 
-(none)
+- The exact `notice.date` entry maps to ECOA-NOTICE-TIMING-COUNTEROFFER, as the step says. ECOA-NOTICE-TIMING also reports `notice.date`, so its missing notice date shows the counteroffer rule. A later step (`c01-catalog`) can decide this.
+- The exact `counteroffer.notice_date` entry maps to ECOA-NOTICE-TIMING.
+- A not-sent notice with an open period still lists the start-date field as missing (earlier behavior, not changed).
+- `tests/fixtures/regimes/ecoa.json` does not exist, so it was not changed.

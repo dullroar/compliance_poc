@@ -99,6 +99,12 @@ fields:
     route: refer
     label: whether a spouse signature was required
     why: Compliance must record whether the institution required a spouse or other person to sign.
+  - match: spouse_signature.required
+    rule: ECOA-SPOUSE-SIGNATURE
+    route: refer
+    source: loan file
+    label: whether a signature was required
+    why: It decides if the signature rule applies.
   - match: spouse_signature.*
     rule: ECOA-SPOUSE-SIGNATURE
     route: refer
@@ -114,11 +120,53 @@ fields:
     route: refer
     label: use of age and public-assistance income
     why: Compliance must record how the decision treated age and public-assistance income.
+  - match: notice.date
+    rule: ECOA-NOTICE-TIMING-COUNTEROFFER
+    route: refer
+    source: loan file
+    label: notice date
+    why: It is compared with the last day of the period.
   - match: notice.date**
     rule: ECOA-NOTICE-TIMING
     route: refer
     label: notice date
     why: Credit operations must record the date the notice was sent and the date the 30 days start.
+  - match: application_complete_date
+    rule: ECOA-NOTICE-TIMING
+    route: refer
+    source: loan file
+    label: completed application date
+    why: It starts the 30-day period for a notice.
+  - match: application_received_date
+    rule: ECOA-NOTICE-TIMING
+    route: refer
+    source: loan file
+    label: application receipt date
+    why: It starts the period for an incomplete application.
+  - match: decision_date
+    rule: ECOA-NOTICE-TIMING
+    route: refer
+    source: loan file
+    label: decision date
+    why: It starts the period for an action notice.
+  - match: review_date
+    rule: ECOA-NOTICE-TIMING
+    route: refer
+    source: institution records
+    label: review date
+    why: A missing notice is a failure only after its period ends.
+  - match: counteroffer.notice_date
+    rule: ECOA-NOTICE-TIMING
+    route: refer
+    source: loan file
+    label: counteroffer notice date
+    why: It is the notice date and starts the 90 days.
+  - match: counteroffer.accepted
+    rule: ECOA-ADVERSE-ACTION
+    route: refer
+    source: loan file
+    label: counteroffer result
+    why: It decides if the counteroffer is adverse action.
   - match: counteroffer.notice_date**
     rule: ECOA-NOTICE-TIMING
     route: refer
@@ -156,6 +204,12 @@ fields:
     source: loan file
     label: matters the applicant can complete
     why: It decides if the receipt period applies.
+  - match: incompleteness_notice.sent
+    rule: ECOA-NOTICE-CONTENT
+    route: refer
+    source: loan file
+    label: incompleteness notice sent
+    why: It decides which notice the rules test.
   - match: incompleteness_notice.*
     rule: ECOA-NOTICE-CONTENT
     route: refer
