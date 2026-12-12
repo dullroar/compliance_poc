@@ -52,11 +52,18 @@ The limit of one to four units is in the quoted regulation text. The pack file `
 
 Must the creditor request monitoring information?
 
-The creditor must request it when all of these facts are true: the application is primarily for the purchase or refinancing of a dwelling, the applicant occupies or will occupy the dwelling as a principal residence, the dwelling secures the credit, and the dwelling has one to four units.
+The creditor must request it when all of these facts are true: the applicant is a natural person (`applicant_natural_person`), the application is primarily for the purchase or refinancing of a dwelling, the applicant occupies or will occupy the dwelling as a principal residence, the dwelling secures the credit, and the dwelling has one to four units.
+
+A dwelling is a residential structure of one to four units. It includes an individual condominium or cooperative unit and a mobile or other manufactured home.
+
+Comments 13(a)-3 and 13(a)-5 limit the purchase or refinancing:
+
+- An application only for temporary financing to construct a dwelling is not covered. An application for both a temporary construction loan and a permanent mortgage loan that takes effect on completion is covered.
+- A credit secured by the principal residence but made primarily for another purpose (for example home improvement or debt consolidation) is not covered. An open-end home equity line is not covered unless it is readily apparent to the creditor, when the application is taken, that the primary purpose of the line is the purchase or refinancing of a principal dwelling. The fact `primarily_purchase_or_refinance` records this purpose.
 
 - `applies`: all of the facts are recorded as true, and the number of units is four or fewer.
-- `does_not_apply`: one of the facts is recorded as false, or the dwelling has more than four units.
-- `unable_to_determine`: no fact is recorded as false, and one fact or more is not recorded.
+- `does_not_apply`: one of the facts is recorded as false, including `applicant_natural_person`, or the dwelling has more than four units.
+- `unable_to_determine`: no fact is recorded as false, and one fact or more is not recorded. This includes `applicant_natural_person` not recorded.
 
 ```yaml
 basis: regulatory
@@ -71,6 +78,18 @@ authority:
   - source: ecfr-12-cfr-1002-13-2026-10-07
     cite: "12 CFR 1002.13(a)"
     quote: "(a) Information to be requested. (1) A creditor that receives an application for credit primarily for the purchase or refinancing of a dwelling occupied or to be occupied by the applicant as a principal residence, where the extension of credit will be secured by the dwelling, shall request as part of the application the following information regarding the applicant(s):"
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(a)(2)"
+    quote: "The term includes, but is not limited to, an individual condominium or cooperative unit and a mobile or other manufactured home."
+  - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1002, comment 13(a)-1"
+    quote: "Section 1002.13 applies only to applications from natural persons."
+  - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1002, comment 13(a)-3"
+    quote: "An application for temporary financing to construct a dwelling is not subject to § 1002.13. But an application for both a temporary loan to finance construction of a dwelling and a permanent mortgage loan to take effect upon the completion of construction is subject to § 1002.13."
+  - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1002, comment 13(a)-5"
+    quote: "An application for an open-end home equity line of credit is not subject to this section unless it is readily apparent to the creditor when the application is taken that the primary purpose of the line is for the purchase or refinancing of a principal dwelling."
 outcomes: [applies, does_not_apply, unable_to_determine]
 los: [MI-1]
 ```
@@ -193,6 +212,71 @@ authority:
     cite: "12 CFR 1002.13(d)"
     quote: "A monitoring program required by an agency charged with administrative enforcement under section 704 of the Act may be substituted for the requirements contained in paragraphs (a), (b), and (c) of this section."
 outcomes: [review_required]
+```
+
+### VMI-REQUEST-EXCEPTION
+
+Does the case claim an exception to the duty to request? This rule applies when collection is required and the case claims that the application is a refinancing by the same creditor (`same_creditor_refinancing`) or that it came through an unaffiliated loan-shopping service (`loan_shopping_service`). It replaces the rules for the request, the declination, the observation and the disclosure. It does not replace the institution policy rules.
+
+- `review_required`: one claim or both are recorded as true. A reviewer confirms that the earlier transaction of the same creditor held the monitoring information, or that the loan-shopping service is unaffiliated.
+- No outcome: neither claim is recorded as true. The other rules apply.
+
+A claim that is false or not recorded does not change the other rules.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1002, comment 13(a)-6"
+    quote: "A creditor that receives an application to refinance an existing extension of credit made by that creditor for the purchase of the applicant's dwelling may request the monitoring information again but is not required to do so if it was obtained in the earlier transaction."
+  - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1002, comment 13(b)-5"
+    quote: "When a creditor receives an application through an unaffiliated loan-shopping service, it does not have to request the monitoring information for purposes of the ECOA or subpart A of this Regulation B."
+outcomes: [review_required]
+```
+
+### VMI-WRITTEN-APPLICATION
+
+Did the creditor take a written application? This rule applies when collection is required. The creditor may record on paper or by computer the information that the applicant gives orally.
+
+- `satisfied`: the case records `written_application` as true.
+- `not_satisfied`: the case records `written_application` as false.
+- `unable_to_determine`: `written_application` is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-4-2026-12-10
+    cite: "12 CFR 1002.4(c)"
+    quote: "A creditor shall take written applications for the dwelling-related types of credit covered by § 1002.13(a)."
+  - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1002, comment 13(b)-2"
+    quote: "A creditor can satisfy this requirement by recording on paper or by means of computer the information that the applicant provides orally and that the creditor normally considers in a credit decision."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### VMI-CO-APPLICANT
+
+Does the case hold the items of the first co-applicant? This rule applies when collection is required and the case records `co_applicant_present` as true. The creditor may, but need not, collect from a second or additional co-applicant. So the first co-applicant is in the duty.
+
+- `unable_to_determine`: `co_applicant_present` is true, and the case does not yet hold the items of the first co-applicant. The missing fact is the monitoring record of the co-applicant.
+- No outcome: `co_applicant_present` is false or not recorded as true, or the case holds the items of the co-applicant and the rules above decide them.
+
+A record of one applicant does not show compliance for a joint application.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(b)"
+    quote: "If there is more than one co-applicant, a creditor is permitted, but is not required, to collect the information set forth in paragraph (a) of this section from a second or additional co-applicant."
+  - source: ecfr-12-cfr-1002-13-2026-10-07
+    cite: "12 CFR 1002.13(a)(1)"
+    quote: "A creditor that receives an application for credit primarily for the purchase or refinancing of a dwelling occupied or to be occupied by the applicant as a principal residence, where the extension of credit will be secured by the dwelling, shall request as part of the application the following information regarding the applicant(s):"
+outcomes: [unable_to_determine]
 ```
 
 ### VMI-PERMITTED
