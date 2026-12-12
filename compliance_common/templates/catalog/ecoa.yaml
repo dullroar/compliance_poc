@@ -153,6 +153,16 @@ fields:
     route: refer
     label: use of age and public-assistance income
     why: Compliance must record how the decision treated age and public-assistance income.
+  - match: status_inquiry.contemplated
+    rule: ECOA-NOTICE-TIMING
+    route: refer
+    label: whether the parties expected a status inquiry
+    why: Compliance must record whether the parties contemplated that the applicant would inquire about the status of an approved application.
+  - match: status_inquiry.applicant_inquired
+    rule: ECOA-NOTICE-TIMING
+    route: refer
+    label: whether the applicant inquired about the status
+    why: Compliance must record whether the applicant inquired about the status of an approved application within 30 days after applying.
   - match: prohibited_basis_use.considered
     rule: ECOA-PROHIBITED-BASIS-USE
     route: refer

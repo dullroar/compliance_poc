@@ -1,6 +1,6 @@
 ---
 id: e08-approved-withdrawal
-status: pending
+status: done
 depends_on: [e07-prohibited-basis-use]
 touches:
   - compliance_mcp/ecoa/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:06:32Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # An approval with no notice is not a failure when the creditor can treat the application as withdrawn
@@ -60,6 +60,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py ecoa --current && PYTHONPATH=tests python3 -m unittest tests.test_ecoa_evaluator`. Result: both pass (54 tests OK). Date: 2026-12-12.
+
+Changes: `status_inquiry` in the input schema and catalog, `status_inquiry_days: 30` in thresholds, `_approved_withdrawal` in `rules.py`, evaluator and pack version 0.2.8, new test for P8. The old test `test_approval_notice_30_day_boundary` now records `status_inquiry.contemplated` false for its late notice, because an unrecorded fact now gives `unable_to_determine` (specification table, issue "withdrawal of an approved application"). The fixture file `tests/fixtures/regimes/ecoa.json` does not exist, so it is unchanged. Shared tests with an approval and a late notice can now give `unable_to_determine`: the closing steps of `regaudit` repair them.
 
 ## Resume notes
 

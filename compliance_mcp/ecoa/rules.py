@@ -21,7 +21,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.2.7"
+EVALUATOR_VERSION = "0.2.8"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 CONTENT_ITEMS = {
     "action_statement": "a statement of the action taken",
@@ -117,6 +117,51 @@ def _deadline_rule(rule_id: str, label: str, notice_date: date | None, start: da
 
 
 def _timing(case: dict[str, Any], decision: str, adverse: bool, t: dict[str, Any], missing: list) -> list[dict[str, Any]]:
+    results = _timing_usual(case, decision, adverse, t, missing)
+    if decision == "approved_as_requested":
+        results = [_approved_withdrawal(case, r, t, missing) if r["rule_id"] == "ECOA-NOTICE-TIMING" else r for r in results]
+    return results
+
+
+def _approved_withdrawal(case: dict[str, Any], usual: dict[str, Any], t: dict[str, Any], missing: list) -> dict[str, Any]:
+    """An approval with no notice in time can be treated as withdrawn when the status inquiry did not come (1002.9(e)).
+
+    `usual` is the result of the usual period test. Only a `not_satisfied` result is a case of no notice in time.
+    """
+    if usual["outcome"] != "not_satisfied":
+        return usual
+    cite = "1002.9(e)"
+    inquiry = case.get("status_inquiry") or {}
+    contemplated, inquired = inquiry.get("contemplated"), inquiry.get("applicant_inquired")
+    if contemplated is False or inquired is True:
+        return usual
+    reason = f"needed to apply the exception for an approved application that the creditor can treat as withdrawn ({cite})"
+    unknown = [name for name, value in (("contemplated", contemplated), ("applicant_inquired", inquired)) if value is None]
+    if unknown:
+        for name in unknown:
+            _add_missing(missing, f"status_inquiry.{name}", reason)
+        return rule("ECOA-NOTICE-TIMING", "unable_to_determine", "regulatory",
+                    f"Approval with no notice in time: " + " and ".join(f"status_inquiry.{n}" for n in unknown) + f" not recorded, so the exception cannot be tested ({cite}).")
+    received, review = _d(case, "application_received_date"), _d(case, "review_date")
+    last = received + timedelta(days=t["status_inquiry_days"]) if received else None
+    if last is None or review is None:
+        if last is None:
+            _add_missing(missing, "application_received_date", reason)
+        if review is None:
+            _add_missing(missing, "review_date", reason)
+        return rule("ECOA-NOTICE-TIMING", "unable_to_determine", "regulatory",
+                    f"Approval with no notice in time: the receipt date or the review date is not recorded, so the {t['status_inquiry_days']} days for a status inquiry cannot be compared with the review date ({cite}).")
+    if review <= last:
+        _add_missing(missing, "review_date", f"the {t['status_inquiry_days']} days for a status inquiry are open until {last}; a later review date is needed ({cite})")
+        return rule("ECOA-NOTICE-TIMING", "unable_to_determine", "regulatory",
+                    f"Approval with no notice in time: the status inquiry period ends {last} and the review date {review} is not after it ({cite}).",
+                    value=None, threshold=last.isoformat(), operator="lt")
+    return rule("ECOA-NOTICE-TIMING", "does_not_apply", "regulatory",
+                f"Approval with no notice in time: an inquiry was contemplated, the applicant did not inquire by {last}, and the creditor can treat the application as withdrawn ({cite}).",
+                value=None, threshold=last.isoformat(), operator="lt")
+
+
+def _timing_usual(case: dict[str, Any], decision: str, adverse: bool, t: dict[str, Any], missing: list) -> list[dict[str, Any]]:
     # A decision that needs no notification comes first, also for large business credit.
     if decision == "withdrawn_by_applicant":
         return [rule("ECOA-NOTICE-TIMING", "does_not_apply", "regulatory", "Withdrawal by the applicant is not an action requiring notification.")]

@@ -6,3 +6,4 @@ notification_days: 30
 counteroffer_notice_days: 90
 small_volume_creditor_max_applications: 150
 reasons_request_days: 60
+status_inquiry_days: 30

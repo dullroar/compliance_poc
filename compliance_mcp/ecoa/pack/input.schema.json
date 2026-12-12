@@ -322,6 +322,24 @@
         }
       }
     },
+    "status_inquiry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contemplated": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "applicant_inquired": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
     "prohibited_basis_use": {
       "type": "object",
       "additionalProperties": false,
