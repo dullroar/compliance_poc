@@ -259,6 +259,7 @@ Status: open
 - Decision: move the start of the window to 2018-10-01. An earlier application gives `unable_to_determine`, and the message names its period. TRID-APPLICATION-WINDOW gets the basis `regulatory` and the mark V, with quotes of the comments 1(d)(5)-1 and 1(d)(5)-2 of Supplement I.
 - Basis: (1) https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-12.xml?part=1026&appendix=Supplement%20I%20to%20Part%201026 - comment 1(d)(5)-2.i: the 2017 amendments are mandatory for an application received on or after October 1, 2018. (2) The same URL - comment 1(d)(5)-2.i.B: for an earlier application, an act or omission violates part 1026 only if it violates both the present text and the text of 2017-10-09. (3) The same URL - comment 1(d)(5)-1.i: the rule applies to an application received on or after October 3, 2015. (4) https://www.govinfo.gov/content/pkg/FR-2018-05-02/html/2018-09243.htm - 83 FR 19159 has no application date: "The final rule is effective June 1, 2018." Confidence: high.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Counsel confirms that the institution wants no result for an application from 2015-10-03 to 2018-09-30. A result for those files needs the text of 1026.19 as in effect on 2017-10-09, which the pack does not pin.
+- Update (step `s04-coverage`): the specification moves the window to 2018-10-01. TRID-APPLICATION-WINDOW has the basis `regulatory` and the mark V, with quotes of the comments 1(d)(5)-1.i and 1(d)(5)-2.i. The text names both periods. The code step changes `thresholds.yaml`, `rules.py`, the catalog and the test `test_pre_trid_applications_are_not_guessed`.
 
 ## TRID revised estimate below the original estimate
 
@@ -277,7 +278,17 @@ Status: deferred
 
 - Text: 1026.2(a)(17) defines a creditor. 1026.2(a)(25) says that, for 1026.19(e) and (f), a security interest does not include an interest that arises solely by operation of law.
 - Code: TRID-SCOPE does not decide whether the lender is a creditor or whether the lien arises solely by operation of law (TRID-F05).
-- Specification: not decided. The step `s04-coverage` adds the natural-person fact and the exemptions of 1026.3. The institution decides creditor status and the lien question before it uses the result. Counsel confirms.
+- Specification: not decided. The institution decides creditor status and the lien question before it uses the result. Counsel confirms.
+- Update (step `s04-coverage`, TRID-F05): the specification now tests the natural-person fact (`consumer_natural_person`) and the partial exemption of 1026.3(h) (`partial_exemption_1026_3h`, optional). The out-of-scope lines name creditor status (1026.2(a)(17)), a lien that arises solely by operation of law (1026.2(a)(25)), the other Regulation Z disclosures of a reverse mortgage or open-end credit, and comment 19(e)(1)(iii)-4. The code step builds the facts. The `trid_case` of the sample loan and the shared fixtures need the natural-person fact, or TRID-SCOPE gives `unable_to_determine`.
+
+## TRID-SCOPE natural person and exemptions of 1026.3
+
+Kind: gap
+Status: open
+
+- Text: 1026.2(a)(11) makes a consumer a natural person. Comment 2(a)(11)-3 counts a trust for tax or estate planning as a natural person. 1026.3(a)(1) and (a)(2) exempt credit for a business, commercial or agricultural purpose and credit to other than a natural person. 1026.3(h) is a partial exemption from 1026.19(e) and (f) unless the creditor chooses to provide those disclosures.
+- Code: TRID-SCOPE tests four facts. It does not test the borrower type or 1026.3(h) (TRID-F05).
+- Specification: TRID-SCOPE tests the fact `consumer_natural_person`. A recorded false gives `does_not_apply`. A fact that is not recorded gives `unable_to_determine`. The optional fact `partial_exemption_1026_3h` gives `does_not_apply` when true. The evaluator does not test the criteria of 1026.3(h): the case records the fact. The message names the fact that is false (TRID-F15 (c)). Counsel confirms that the evaluator must not guess the criteria of 1026.3(h).
 
 ## TRID electronic delivery without E-Sign consent
 
