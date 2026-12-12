@@ -89,6 +89,11 @@ fields:
     route: refer
     label: credit type of the marital status question
     why: Compliance must record the type of credit when marital status was asked.
+  - match: marital_status_inquiry.community_property
+    rule: ECOA-MARITAL-INQUIRY
+    route: refer
+    label: community property basis of the marital status question
+    why: Compliance must record whether the applicant lives in a community property state or relies on property there.
   - match: marital_status_inquiry.terms_valid
     rule: ECOA-MARITAL-INQUIRY
     route: refer
