@@ -411,7 +411,18 @@ When the group facts of a charge are not recorded and the excess differs by grou
 
 A charge that the case records as a recording fee, with the category `zero_tolerance`, is conflicting evidence: the group of a recording fee is the ten percent group. The evaluator reports the conflict as a missing fact, and the charge gives `unable_to_determine` and not a firm outcome.
 
-A revised amount replaces the disclosed amount only if the case records a reason of 1026.19(e)(3)(iv) and records that the revision is documented (`revision_documented`, defined in the section "Compliance result and classification"). For a changed circumstance that affects settlement charges, the revised amounts of ten percent charges count only if they increase the total of that group by more than 10 percent.
+The creditor may use a revised estimate. It does not have to use it (comment 19(e)(3)(iv)-1; 82 FR 37656 at 37682). The baseline of a charge is the amount that the evaluator compares with the actual amount. The baseline rules are these:
+
+- A higher revised amount is the baseline only if the case records a reason of 1026.19(e)(3)(iv) and records that the revision is documented (`revision_documented`, defined in the section "Compliance result and classification"). A higher revised amount with no recorded reason, or with no recorded documentation, is not used. The disclosed amount stays the baseline.
+- Zero tolerance: for a documented revision, the baseline is the larger of the disclosed amount and the revised amount. A revised amount below the disclosed amount does not lower the baseline. Mark: V.
+- Exception after a rate lock: for the reason `interest_rate_dependent`, the revised amount replaces the disclosed amount, also when it is lower, and with or without `revision_documented` (comment 19(e)(3)(iv)(D)-1). The comment names the points and the lender credits. This specification applies the exception to each charge of that reason. Mark: more restrictive. The preamble of 82 FR 37656 has no exception, and the comment does not name other charges. The issue file records the question for counsel.
+- Ten percent group: the evaluator compares totals, not single charges. The baseline total is the larger of two totals: the total of the disclosed amounts, and the total of the amounts with each revision that counts. A revision counts when it meets the rules above. For a changed circumstance that affects settlement charges, the revised amounts of ten percent charges count only if they increase the total of that group by more than 10 percent. The limit is the baseline total plus 10 percent.
+- Lender credits: the baseline total is the smaller of the disclosed total and a documented revised total, because a lower credit is a worse result for the consumer. A rate lock total (reason `interest_rate_dependent`) replaces the disclosed total, also when it is higher or lower. The creditor may increase the lender credits (CFPB TRID FAQ, lender credits).
+- A revised amount below the disclosed amount with no recorded reason: the evaluator tests both baselines, the disclosed amount and the revised amount. When the outcome changes, the result is `unable_to_determine`, and the evaluator reports `revision_reason` as a missing fact.
+
+The result names each revised amount that was not used, and gives the reason: the amount is not documented, has no recorded reason, or is below the disclosed amount.
+
+Probe P15: one zero tolerance charge with a disclosed amount of 1000, a documented revised amount of 800 (reason `consumer_requested`) and an actual amount of 900. The baseline is 1000, the result is `satisfied`, and the message names the revised amount of 800 as not used. With the reason `interest_rate_dependent`, the revised amount replaces the disclosed amount, the baseline is 800, and the result is `not_satisfied` with an excess of 100.
 
 An excess is cured only if both of these are on or before the 60th day after consummation: a refund of at least the excess, and the delivery or mailing of corrected disclosures that show the refund.
 
@@ -466,6 +477,15 @@ authority:
   - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
     cite: "Supplement I to 12 CFR part 1026, comment 19(e)(3)(iv)-3"
     quote: "the creditor must be able to show compliance with § 1026.19(e) by documenting the original estimate of the cost at issue, explaining the reason for revision and how it affected settlement costs, showing that the corrected disclosure increased the estimate only to the extent that the reason for revision actually increased the cost, and showing that the timing requirements of § 1026.19(e)(4) were satisfied."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(e)(3)(iv)-1"
+    quote: "the creditor may use a revised estimate of a charge instead of the amount originally disclosed under § 1026.19(e)(1)(i) if the revision is due to one of the reasons set forth in § 1026.19(e)(3)(iv)(A) through (F)."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(e)(3)(iv)(D)-1"
+    quote: "the actual points and lender credits are compared to the revised points and lender credits for the purpose of determining good faith under § 1026.19(e)(3)(i)."
+  - source: fr-82-37656
+    cite: "82 FR 37656 (2017-08-11), final rule, amendments to the integrated mortgage disclosures, at 37682"
+    quote: "the creditor is not required to use the decreased estimate for purposes of determining good faith"
   - source: ecfr-12-cfr-1026-19-2026-10-07
     cite: "12 CFR 1026.19(e)(4)(i)"
     quote: "the creditor shall provide a revised version of the disclosures required under paragraph (e)(1)(i) of this section or the disclosures required under paragraph (f)(1)(i) of this section (including any corrected disclosures provided under paragraph (f)(2)(i) or (ii) of this section) reflecting the revised estimate within three business days of receiving information sufficient to establish that one of the reasons for revision provided under paragraphs (e)(3)(iv)(A) through (F) of this section applies."
