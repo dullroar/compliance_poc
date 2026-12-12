@@ -26,7 +26,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.4.0"
+EVALUATOR_VERSION = "0.5.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 NOTICE_ITEMS = {
     "warning": "the FEMA-approved warning (614.4955(b)(1))",
@@ -152,19 +152,25 @@ def _insurance(case: dict[str, Any], transaction, rules: list, missing: list, ev
     problems: list[str] = []
     amounts: dict[str, Any] = {}
 
-    def amount(label: str, have: Any, maximum: Any, key: str) -> None:
-        if balance is None or maximum is None or have is None:
+    def amount() -> None:
+        """One required amount: the lesser of the balance and the sum of the maximum limits. The two covers together must reach it."""
+        pp_cover, pp_cap = ins.get("personal_property_coverage_amount"), ins.get("personal_property_max_available_coverage")
+        if balance is None or cap is None or coverage is None or (personal and (pp_cover is None or pp_cap is None)):
             return
-        required, found = min(Decimal(str(balance)), Decimal(str(maximum))), Decimal(str(have))
-        ev[f"{key}required_coverage"], ev[f"{key}coverage_amount"] = str(required), str(found)
-        if not key:
-            amounts.update(value=str(found), threshold=str(required), operator="gte")
+        maximum = Decimal(str(cap)) + (Decimal(str(pp_cap)) if personal else Decimal(0))
+        found = Decimal(str(coverage)) + (Decimal(str(pp_cover)) if personal else Decimal(0))
+        required = min(Decimal(str(balance)), maximum)
+        ev["required_coverage"], ev["coverage_amount"] = str(required), str(found)
+        amounts.update(value=str(found), threshold=str(required), operator="gte")
         if found < required:
-            problems.append(f"{label} {found} is below the required {required} (lesser of principal {balance} and maximum available {maximum})")
+            problems.append(f"coverage {found} is below the required {required} (lesser of principal {balance} and maximum available {maximum})")
+        if personal:
+            ev["personal_property_coverage_amount"] = str(Decimal(str(pp_cover)))
+            for label, have in (("building", coverage), ("personal property", pp_cover)):
+                if Decimal(str(have)) <= 0:
+                    problems.append(f"the {label} has no flood insurance cover")
 
-    amount("coverage", coverage, cap, "")
-    if personal:
-        amount("personal property coverage", ins.get("personal_property_coverage_amount"), ins.get("personal_property_max_available_coverage"), "personal_property_")
+    amount()
     if start is not None and end is not None and not as_date(start, "effective_date") <= transaction <= as_date(end, "expiration_date"):
         problems.append("the policy term does not cover the transaction date")
     _private_and_mutual_aid(ins, problems, unknown)

@@ -132,6 +132,7 @@ class FZDInsuranceTests(unittest.TestCase):
 
     def test_policy_term_must_cover_the_transaction_date(self):
         self.assertEqual(outcomes(self.ins(effective_date="2024-05-01"))["FZD-INSURANCE"], "satisfied")
+        self.assertEqual(outcomes(self.ins(expiration_date="2024-05-01"))["FZD-INSURANCE"], "satisfied")   # P11b: ends on the transaction date
         self.assertEqual(outcomes(self.ins(effective_date="2024-05-02"))["FZD-INSURANCE"], "not_satisfied")
         self.assertEqual(outcomes(self.ins(expiration_date="2024-04-30"))["FZD-INSURANCE"], "not_satisfied")
 
@@ -164,8 +165,24 @@ class FZDInsuranceTests(unittest.TestCase):
 
         cover = {"personal_property_coverage_amount": 100000, "personal_property_max_available_coverage": 100000}
         self.assertEqual(outcomes(run(True, **cover))["FZD-INSURANCE"], "satisfied")
+        # One required amount: lesser of the balance 425000 and the sum of the maximums 350000. Total cover 349999 is short.
         self.assertEqual(outcomes(run(True, **{**cover, "personal_property_coverage_amount": 99999}))["FZD-INSURANCE"], "not_satisfied")
         self.assertEqual(outcomes(run(True))["FZD-INSURANCE"], "unable_to_determine")
+        # P5: balance 200000, building 150000 of 150000, contents 50000 of 100000. The total meets the balance.
+        p5 = evaluate_fzd(case(loan_balance=200000, collateral={"structure": "building", "residential": True, "personal_property": True},
+                               insurance={**case()["insurance"], "coverage_amount": 150000, "max_available_coverage": 150000,
+                                          "personal_property_coverage_amount": 50000, "personal_property_max_available_coverage": 100000}))
+        self.assertEqual((outcomes(p5)["FZD-INSURANCE"], p5["fzd_evaluation"]["required_coverage"]), ("satisfied", "200000"))
+        # P5b: balance 100000, building 100000, contents 60000. The total is more than the balance.
+        p5b = evaluate_fzd(case(loan_balance=100000, collateral={"structure": "building", "residential": True, "personal_property": True},
+                                insurance={**case()["insurance"], "coverage_amount": 100000, "max_available_coverage": 500000,
+                                           "personal_property_coverage_amount": 60000, "personal_property_max_available_coverage": 500000}))
+        self.assertEqual(outcomes(p5b)["FZD-INSURANCE"], "satisfied")
+        # Each cover must be more than zero.
+        zero = run(True, **{**cover, "personal_property_coverage_amount": 0, "coverage_amount": 250000})
+        self.assertEqual((outcomes(zero)["FZD-INSURANCE"], zero["compliance_result"]), ("not_satisfied", "Non-Compliant"))
+        no_building = run(True, **{**cover, "coverage_amount": 0, "personal_property_coverage_amount": 350000, "personal_property_max_available_coverage": 350000})
+        self.assertEqual(outcomes(no_building)["FZD-INSURANCE"], "not_satisfied")
         silent = evaluate_fzd(case(collateral={"structure": "building", "residential": True}))
         self.assertEqual((outcomes(silent)["FZD-INSURANCE"], silent["compliance_result"]), ("unable_to_determine", "Potential Issue"))
 
