@@ -1,6 +1,6 @@
 ---
 id: e07-record-and-schema
-status: pending
+status: done
 depends_on: [e06-agricultural-facts]
 touches:
   - compliance_mcp/hvcre/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:22:01Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The schema defines each fact, accepts an unknown number, and the record lists the facts that decided it
