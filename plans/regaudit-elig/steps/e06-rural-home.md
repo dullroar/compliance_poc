@@ -1,6 +1,6 @@
 ---
 id: e06-rural-home
-status: pending
+status: done
 depends_on: [e05-pm-basis]
 touches:
   - compliance_mcp/elig/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:40:42Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The rural home rules give Unable To Determine or Review Required where the fact is not recorded or not settled
