@@ -64,6 +64,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py ybs --current && PYTHONPATH=tests python3 -m unittest tests.test_ybs_evaluator`. Result: pass (42 tests OK). Date: 2026-12-12.
+Steps s02 to s05 had already added the schema fact, the rules, the fixtures and the catalog field. This step adds the named age test (probe M3), the 2024-01-01 case, and raises EVALUATOR_VERSION to 0.4.0 and the pack version to 0.3.0.
+
 ## Resume notes
 
 (none)

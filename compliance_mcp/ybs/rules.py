@@ -15,7 +15,7 @@ from compliance_common.pack import (
     EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance,
 )
 
-EVALUATOR_VERSION = "0.3.0"
+EVALUATOR_VERSION = "0.4.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 YBSValidationError = EvaluatorValidationError
 

@@ -353,9 +353,20 @@ class YBSSpecificationTests(unittest.TestCase):
                 result = evaluate_ybs(case([person(annual_gross_cash_farm_income=income)]))
                 self.assertEqual(self.outcomes(result, "YBS-PERSON-SMALL"), {"YBS-PERSON-SMALL-INCOME": outcome})
 
-    def test_the_age_is_as_of_the_origination_date(self):
-        result = evaluate_ybs(case([person(date_of_birth="1989-01-01")], evaluation_date="2026-06-01", origination="2024-06-01"))
+    def test_age_is_measured_at_the_date_the_loan_is_made(self):
+        # Probe M3: age 34 on the origination date, 37 on the evaluation date.
+        result = evaluate_ybs(case([person(date_of_birth="1989-05-15")], evaluation_date="2026-06-01", origination="2024-05-01"))
         self.assertEqual(self.categories(result)["young"], "eligible")
+        age = next(f for f in result["facts_used"] if f["field"] == "calculated_age")
+        self.assertEqual(age["value"], 34)
+        # An origination date on the 36th birthday is not Young.
+        after = evaluate_ybs(case([person(date_of_birth="1989-05-15")], evaluation_date="2026-06-01", origination="2025-05-15"))
+        self.assertEqual(self.categories(after)["young"], "not_eligible")
+
+    def test_origination_date_2024_01_01_has_a_threshold_record(self):
+        result = evaluate_ybs(case([person()], origination="2024-01-01"))
+        self.assertIsNotNone(result["threshold_record"])
+        self.assertNotEqual(result["rule_results"], [])
 
     def test_origination_date_not_recorded_is_never_a_pass(self):
         result = evaluate_ybs(case([person()], origination=None))
