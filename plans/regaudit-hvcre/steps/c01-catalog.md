@@ -1,6 +1,6 @@
 ---
 id: c01-catalog
-status: pending
+status: done
 depends_on: [m01-messages]
 touches:
   - compliance_common/templates/catalog/hvcre.yaml
@@ -13,9 +13,9 @@ requirements: [R3]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:27:05Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The catalog uses the words of the text and routes each fact of the institution to a referral
