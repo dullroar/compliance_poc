@@ -1,6 +1,6 @@
 ---
 id: e05-coverage
-status: pending
+status: done
 depends_on: [e04-failed-cure]
 touches:
   - compliance_mcp/trid/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T16:07:22Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # TRID-SCOPE tests the natural person and the partial exemption of 1026.3(h), and the window starts on 2018-10-01
