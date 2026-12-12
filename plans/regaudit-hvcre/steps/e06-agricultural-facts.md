@@ -1,6 +1,6 @@
 ---
 id: e06-agricultural-facts
-status: pending
+status: done
 depends_on: [e05-value-basis]
 touches:
   - compliance_mcp/hvcre/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:20:51Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The agricultural exclusion reads three supplied facts in place of one
