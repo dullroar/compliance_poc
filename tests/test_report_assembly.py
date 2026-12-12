@@ -79,9 +79,11 @@ class AssemblyTests(unittest.TestCase):
             for p in templates["examiner"]:
                 with self.subTest(role=key, rule=p["rule_id"]):
                     self.assertIn(p["text"], self.report)
-            for item in templates["loan_officer"]["needed_from_customer"] + templates["loan_officer"]["refer_to_compliance"]:
+            for item in templates["loan_officer"]["needed_from_customer"]:      # a request is printed with its reason; a referral prints rule IDs only
                 with self.subTest(role=key, item=item["text"]):
                     self.assertIn(item["text"], self.report)
+            for line in report.regime_view(key, parsed)["sheet"]:
+                self.assertIn(line, self.report)
 
     def test_the_auditor_findings_are_in_their_own_section_and_domain_findings_are_not(self):
         examiner_part, _, cross = self.report.partition("## Cross-regime findings")
@@ -111,8 +113,7 @@ class AssemblyTests(unittest.TestCase):
     def test_assembly_is_deterministic_and_adds_no_text_beyond_the_parts(self):
         self.assertEqual(self.report, report.build_report(self.results, GOOD_SUMMARY))
         parts = " ".join(p["text"] for r in self.results.values() for p in r["response_templates"]["examiner"])
-        sheet = " ".join(i["text"] + " " + i["label"] for r in self.results.values() for k in ("needed_from_customer", "refer_to_compliance")
-                         for i in r["response_templates"]["loan_officer"][k])
+        sheet = " ".join(line for k, r in self.results.items() for line in report.regime_view(k, r)["sheet"])
         narratives = " ".join(report.regime_view(k, r)["narrative"] for k, r in self.results.items() if r["response_templates"]["examiner"])
         overhead = len(self.report.split()) - len(parts.split()) - len(sheet.split()) - len(GOOD_SUMMARY.split()) - len(narratives.split())
         self.assertLess(overhead, 60 + 40 * len(self.results), "headings, the table and list marks only")
@@ -133,7 +134,7 @@ class AssemblyTests(unittest.TestCase):
         clean = {k: dict(v, response_templates={"templates": "code", "loan_officer": {"needed_from_customer": [], "refer_to_compliance": []}, "examiner": []})
                  for k, v in self.results.items()}
         text = report.build_report(clean, None)
-        for line in ("Nothing is needed from the customer.", "Nothing to refer.", "No regime has an open finding.", "The auditor reported no cross-regime finding."):
+        for line in ("No regime has a sheet line.", "No regime has an open finding.", "The auditor reported no cross-regime finding."):
             self.assertIn(line, text)
 
 
