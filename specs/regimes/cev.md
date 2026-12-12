@@ -26,7 +26,7 @@ The loan origination specification has this regime under AR-13. It is not a sour
 
 Terms and order of the rules:
 
-- The transaction value is the amount of the loan, loan commitment or other extension of credit.
+- The transaction value of a loan is the amount of the loan, loan commitment or other extension of credit (614.4240(u)(1)). For a lease of real property the transaction value is the market value of the property interest (614.4240(u)(2)). The case does not carry that market value. For a lease with real property collateral, CEV-APPRAISAL-REQUIRED is `unable_to_determine`.
 - An exempt real property item is a real property item that meets exception 3 or exception 4 of CEV-APPRAISAL-REQUIRED. An exempt real property transaction is a transaction with real property collateral for which CEV-APPRAISAL-REQUIRED is `does_not_apply`.
 - Exceptions 3 and 4 are read for each real property item. The two exceptions give `does_not_apply` only when each real property item is exempt. An exempt item needs a valuation (614.4260(a)).
 - When another item makes the appraisal necessary, CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED, CEV-APPRAISER-INTERSTATE and CEV-APPRAISER-INDEPENDENCE read only the items that are not exempt. CEV-EXCEPTION-DOCUMENTED applies to an exempt item with no appraisal.
@@ -44,6 +44,7 @@ Terms and order of the rules:
 - The value itself. The evaluator does not decide if a value is correct or reasonable.
 - Collateral evaluation after the loan closes, and periodic collateral inspections. Funds pricing, loan servicing and the general ledger are always out of scope.
 - The content of the institution's collateral evaluation policies. One loan file cannot show it.
+- Pools of loans and of interests in real property. Their transaction value is the value of the individual loans or of the property interests (614.4240(u)(3)). One loan file does not hold a pool.
 - The issue file `specs/regimes/issues/cev.md` lists the other duties that this specification leaves out.
 
 ## Requirements
@@ -79,7 +80,7 @@ Is an appraisal by a State licensed or State certified real estate appraiser req
 An exception is met only when the case records each of its conditions as met. The documentation that 614.4260(c) requires "to qualify" is not one of these conditions here. CEV-EXCEPTION-DOCUMENTED tests it, so a missing document gives a `not_satisfied` result of its own and does not also fail each appraiser rule. The exceptions are:
 
 1. The transaction value is $250,000 or less.
-2. A business loan of $1,000,000 or less that does not depend on income from the sale or cash rental of real estate as the primary source of repayment.
+2. A business loan of $1,000,000 or less that does not depend on income from the sale or cash rental of real estate as the primary source of repayment. The case fact `business_loan` is true only when the borrower is named in 614.4240(e) and the credit finances a farming enterprise or another business activity. A consumer purpose (personal, family or household, also a rural home) is not a business loan. This is the more restrictive reading: 614.4240(e) names the borrower and not the purpose, and the purpose sentence of 59 FR 46725 supports the reading (see the issue file). A `business_loan` fact that is not recorded does not meet exception 2.
 3. A lien taken in an abundance of caution, when the five basic credit factors support the decision without the real estate. The item must record `lien_taken_in_abundance_of_caution: true` and `lien_statutorily_required: false`. The case must record `five_credit_factors_support_without_real_estate: true`. The case fact is read without each item that is recorded as taken in an abundance of caution. A lien that statute requires is not taken in an abundance of caution (614.4240(a)(1)). The first lien of a long-term real estate loan is statutorily required (FCA reading, see the issue file). A fact that is not recorded does not meet the exception.
 4. A lien that is not statutorily required and was taken for purposes other than the value of the real estate.
 5. A subsequent loan transaction with no new funds other than for reasonable closing costs, or with no obvious and material change that threatens the collateral protection.
@@ -90,7 +91,9 @@ Outcomes:
 
 - `applies`: real property is collateral, the transaction value is more than $250,000, and no exception is met. It also applies when exceptions 3 and 4 exempt some real property items and not each item.
 - `does_not_apply`: the case records no real property collateral, or one of exceptions 1, 2, 5, 6 and 7 is met, or each real property item is exempt under exception 3 or 4.
-- `unable_to_determine`: the transaction value or the kind of collateral is not recorded, and no exception is met.
+- `unable_to_determine`: the transaction value or the kind of collateral is not recorded, and no exception is met. Also, the transaction is a lease with real property collateral, because the case does not carry the market value of the property interest (614.4240(u)(2)).
+
+Examples for a loan of $600,000 with real property collateral, a recorded repayment that does not depend on income from the sale or cash rental of real estate, and no other exception: with `business_loan` true the outcome is `does_not_apply` (exception 2). With `business_loan` false, or not recorded, it is `applies`. A lease of $200,000 with real property collateral (probe P4) is `unable_to_determine`, and the amount of the lease is not tested against the thresholds.
 
 ```yaml
 basis: regulatory
@@ -103,7 +106,7 @@ authority:
     cite: "12 CFR 614.4260(c)(1)-(4)"
     quote: "An appraisal performed by a State certified or State licensed appraiser is not required for any real estate-related financial transaction in which any of the following conditions are met: (1) The transaction value is $250,000 or less; (2) The transaction is a “business loan” as defined in § 614.4240(e) that: (i) Has a transaction value of $1,000,000 or less; and (ii) Is not dependent on income derived from the sale or cash rental of real estate as the primary source of repayment; (3) A lien on real property has been taken as collateral in an abundance of caution, and the application, when evaluated on the five basic credit factors, without considering the subject real estate, would support the credit decision that was based on other sources of repayment or collateral; (4) A lien on real estate is not statutorily required and has been taken for purposes other than the real estate's value;"
   - source: ecfr-12-cfr-614-4260-2026-12-07
-    cite: "12 CFR 614.4260(c)(5)-(7)"
+    cite: "12 CFR 614.4260(c)(5)"
     quote: "(5) Subsequent loan transactions (which include but are not limited to loan servicing actions, reamortizations, modifications of loan terms, and partial releases), provided that either: (i) The transaction does not involve the advancement of new loan funds other than funds necessary to cover reasonable closing costs; or (ii) There has been no obvious and material change in market conditions or physical aspects of the property that threatens the adequacy of the Farm Credit System institution's real estate collateral protection, even with the advancement of new loan funds;"
   - source: ecfr-12-cfr-614-4260-2026-12-07
     cite: "12 CFR 614.4260(c)(6)-(7)"
@@ -111,6 +114,15 @@ authority:
   - source: ecfr-12-cfr-614-4240-2026-12-07
     cite: "12 CFR 614.4240(u)(1)"
     quote: "(1) For loans or other extensions of credit, the amount of the loan, loan commitment, or other extensions of credit;"
+  - source: ecfr-12-cfr-614-4240-2026-12-07
+    cite: "12 CFR 614.4240(u)(2)-(3)"
+    quote: "(2) For sales, leases, purchases, investments in, or exchanges of real property, the market value of the property interest involved; and (3) For the pools of loans or interests in real property, the transaction value of the individual loans or the market value of the real property interests comprising the pool."
+  - source: ecfr-12-cfr-614-4240-2026-12-07
+    cite: "12 CFR 614.4240(e)"
+    quote: "Business loan means a loan or other extension of credit to any corporation, general or limited partnership, business trust, joint venture, sole proprietorship, or other business entity (including entities and individuals engaged in farming enterprises)."
+  - source: fr-59-46725
+    cite: "59 FR 46725 (Sept. 12, 1994)"
+    quote: "The exemption is not intended to ease credit requirements for real estate investors or passive landowners."
   - source: ecfr-12-cfr-614-4240-2026-12-07
     cite: "12 CFR 614.4240(a)"
     quote: "Abundance of caution, when used to describe decisions to require collateral, means that the collateral is taken in circumstances in which: (1) It is not required by statute, regulation, or the institution's policies; and (2) A prudent lender would extend credit based on a borrower's income and/or other collateral, absent the real estate, and the decision to extend credit was, in fact, based on other sources of revenue or collateral."
@@ -138,10 +150,7 @@ mark: V
 authority:
   - source: ecfr-12-cfr-614-4260-2026-12-07
     cite: "12 CFR 614.4260(c)"
-    quote: "To qualify for exceptions in paragraphs (c)(1) through (c)(7) of this section from the requirements of this subpart, the institution must have documentation justifying the use of such exceptions in the applicable loan file(s)."
-  - source: ecfr-12-cfr-614-4260-2026-12-07
-    cite: "12 CFR 614.4260(c)"
-    quote: "In addition, the institution must document that the repayment of a “business loan” is not dependent on income derived from the sale or cash rental of real estate."
+    quote: "To qualify for exceptions in paragraphs (c)(1) through (c)(7) of this section from the requirements of this subpart, the institution must have documentation justifying the use of such exceptions in the applicable loan file(s). In addition, the institution must document that the repayment of a “business loan” is not dependent on income derived from the sale or cash rental of real estate."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -555,10 +564,7 @@ mark: V
 authority:
   - source: ecfr-12-cfr-614-4255-2026-12-07
     cite: "12 CFR 614.4255(d)"
-    quote: "Fee appraisers shall be engaged directly by the Farm Credit System institution or its agent, and shall have no direct or indirect interest, financial or otherwise, in the property or transaction."
-  - source: ecfr-12-cfr-614-4255-2026-12-07
-    cite: "12 CFR 614.4255(d)"
-    quote: "A Farm Credit System institution may accept a real estate appraisal that was prepared by an appraiser engaged directly by another Farm Credit System institution, by a United States Government agency, a Government-Sponsored Enterprise or by a financial institution subject to title XI of FIRREA."
+    quote: "Fee appraisers shall be engaged directly by the Farm Credit System institution or its agent, and shall have no direct or indirect interest, financial or otherwise, in the property or transaction. A Farm Credit System institution may accept a real estate appraisal that was prepared by an appraiser engaged directly by another Farm Credit System institution, by a United States Government agency, a Government-Sponsored Enterprise or by a financial institution subject to title XI of FIRREA."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
