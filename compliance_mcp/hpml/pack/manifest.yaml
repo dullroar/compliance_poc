@@ -35,3 +35,19 @@ sources:
     citation: "HPML pack conforming-limit baselines"
     local_path: "compliance_mcp/hpml/pack/conforming_limits.yaml"
     sha256: 4eafdf563b38912ca8bf4d2356d63f25fcaf9d32ea7a7fe716da764fe635316e
+  - id: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    type: regulatory
+    citation: Supplement I to 12 CFR part 1026
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-10/title-12.xml?part=1026&appendix=Supplement%20I%20to%20Part%201026
+    retrieved_date: '2026-12-12'
+    issue_date: '2026-12-10'
+    local_path: compliance_mcp/hpml/pack/sources/12-cfr-1026-supplement-i.xml
+    sha256: 1cb0c0e53e1d2d5b3a77f9b4f9c06e6a864ffbf1829b050e88f612148fa8d748
+  - id: ecfr-12-cfr-1026-2-2026-12-10
+    type: regulatory
+    citation: 12 CFR 1026.2
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-10/title-12.xml?part=1026&section=1026.2
+    retrieved_date: '2026-12-12'
+    issue_date: '2026-12-10'
+    local_path: compliance_mcp/hpml/pack/sources/12-cfr-1026-2.xml
+    sha256: 1c945d2eb7e2d7a9306a39a3aee99e639714d0be3ae91ac22090988ea0581b7e

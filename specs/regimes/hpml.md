@@ -3,7 +3,7 @@ gist: "Read me when: you change the HPML evaluator, its tests, its response temp
 regime: hpml
 prefix: HPML
 title: Higher-priced mortgage loans (Regulation Z)
-revision: 2
+revision: 3
 ---
 
 # Higher-priced mortgage loans (Regulation Z) - regime specification
