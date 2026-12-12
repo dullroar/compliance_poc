@@ -73,6 +73,14 @@ rules:
     action: Record how age and public-assistance income were treated in the decision.
     who: compliance reviewer
     refer: The record does not show how age or public-assistance income was used; compliance must check this.
+  - match: ECOA-PROHIBITED-BASIS-USE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1002.6(b)(9)
+    requirement: A creditor may not consider race, color, religion, national origin or sex in any aspect of a credit transaction, except as law permits or requires.
+    action: Record whether race, color, religion, national origin or sex was considered, and whether a law permits or requires the use.
+    who: compliance reviewer
+    refer: The record does not show whether race, color, religion, national origin or sex was considered; compliance must check this.
 fields:
   - match: marital_status_inquiry
     rule: ECOA-MARITAL-INQUIRY
@@ -145,6 +153,16 @@ fields:
     route: refer
     label: use of age and public-assistance income
     why: Compliance must record how the decision treated age and public-assistance income.
+  - match: prohibited_basis_use.considered
+    rule: ECOA-PROHIBITED-BASIS-USE
+    route: refer
+    label: whether a prohibited basis was considered
+    why: Compliance must record whether the creditor considered race, color, religion, national origin or sex in the credit transaction.
+  - match: prohibited_basis_use.*
+    rule: ECOA-PROHIBITED-BASIS-USE
+    route: refer
+    label: whether a law permits the use of a prohibited basis
+    why: Compliance must record whether a law permits or requires the use of race, color, religion, national origin or sex.
   - match: notice.date
     rule: ECOA-NOTICE-TIMING-COUNTEROFFER
     route: refer

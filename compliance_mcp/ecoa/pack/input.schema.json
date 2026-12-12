@@ -322,6 +322,24 @@
         }
       }
     },
+    "prohibited_basis_use": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "considered": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "permitted_by_law": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
     "evidence": {
       "type": "array",
       "items": {

@@ -11,7 +11,8 @@ def case(**changes):
     value = dict(application_received_date="2024-03-01", application_complete_date="2024-03-01", decision_date="2024-03-20",
                  decision_type="approved_as_requested", notice={"sent": True, "date": "2024-03-31", "written": True},
                  age_public_assistance={"age_use": "none", "public_assistance_use": "none"},
-                 marital_status_inquiry={"asked": False}, spouse_signature={"required": False})
+                 marital_status_inquiry={"asked": False}, spouse_signature={"required": False},
+                 prohibited_basis_use={"considered": False})
     value.update(changes)
     return value
 
@@ -491,7 +492,8 @@ class ECOASpecificationTests(unittest.TestCase):
         names |= {f"age_public_assistance.{k}" for k in ("age_use", "public_assistance_use")}
         names |= {f"spouse_signature.{k}" for k in ("required", "applicant_qualified_alone", "joint_applicant", "joint_intent_evidenced", "credit_secured",
                                                               "signed_only_instrument_to_reach_collateral", "spouse_required_as_additional_party")}
-        names |= {"marital_status_inquiry", "marital_status_inquiry.asked", "marital_status_inquiry.credit_type", "marital_status_inquiry.terms_valid"}
+        names |= {f"prohibited_basis_use.{k}" for k in ("considered", "permitted_by_law")}
+        names |= {"marital_status_inquiry","marital_status_inquiry.asked", "marital_status_inquiry.credit_type", "marital_status_inquiry.terms_valid"}
         self.assertIn("notice.date", names)
         self.assertIn("incompleteness_notice.sent", names)
         self.assertIn("decision_date", names)
@@ -509,6 +511,31 @@ class ECOASpecificationTests(unittest.TestCase):
         self.check(case(spouse_signature={"required": True, "joint_applicant": True}), "ECOA-SPOUSE-SIGNATURE", "unable_to_determine")
         self.check(case(age_public_assistance={"age_use": "none"}), "ECOA-AGE-PUBLIC-ASSISTANCE", "unable_to_determine")
         self.check(case(age_public_assistance={"age_use": "other"}), "ECOA-AGE-PUBLIC-ASSISTANCE", "not_satisfied")
+
+    def test_prohibited_basis_use_outcomes(self):
+        rule_id = "ECOA-PROHIBITED-BASIS-USE"
+        for use, expected in (({"considered": False}, "satisfied"), ({"considered": False, "permitted_by_law": True}, "satisfied"),
+                              ({"considered": True, "permitted_by_law": True}, "review_required"),
+                              ({"considered": True, "permitted_by_law": False}, "not_satisfied"),
+                              ({"considered": True}, "not_satisfied"), ({"permitted_by_law": True}, "unable_to_determine"), ({}, "unable_to_determine")):
+            with self.subTest(use=use):
+                self.check(case(prohibited_basis_use=use), rule_id, expected)
+
+    def test_prohibited_basis_use_alone_makes_a_case_non_compliant(self):
+        ok = evaluate_ecoa(case())
+        self.assertEqual(ok["compliance_result"], "Compliant")
+        bad = evaluate_ecoa(case(prohibited_basis_use={"considered": True, "permitted_by_law": False}))
+        self.assertEqual([k for k, v in outcomes(bad).items() if v == "not_satisfied"], ["ECOA-PROHIBITED-BASIS-USE"])
+        self.assertEqual(bad["compliance_result"], "Non-Compliant")
+
+    def test_unrecorded_prohibited_basis_use_is_never_a_pass(self):
+        value = case()
+        del value["prohibited_basis_use"]
+        r = evaluate_ecoa(value)
+        self.assertEqual((outcomes(r)["ECOA-PROHIBITED-BASIS-USE"], r["compliance_result"]), ("unable_to_determine", "Potential Issue"))
+        self.assertIn("prohibited_basis_use.considered", [m["field"] for m in r["missing_facts"]])
+        review = evaluate_ecoa(case(prohibited_basis_use={"considered": True, "permitted_by_law": True}))
+        self.assertEqual(review["compliance_result"], "Potential Issue")
 
 
 Contract = contract_tests("ecoa", evaluate_ecoa, validate_ecoa_rule_pack, validate_ecoa_decision_record, server, case,

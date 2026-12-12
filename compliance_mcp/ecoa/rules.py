@@ -21,7 +21,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.2.6"
+EVALUATOR_VERSION = "0.2.7"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 CONTENT_ITEMS = {
     "action_statement": "a statement of the action taken",
@@ -579,6 +579,27 @@ def _age_public_assistance(case: dict[str, Any], missing: list) -> dict[str, Any
     return rule("ECOA-AGE-PUBLIC-ASSISTANCE", "satisfied", "regulatory", "Age and public-assistance income were not used outside the uses permitted by 1002.6(b)(2).")
 
 
+def _prohibited_basis_use(case: dict[str, Any], missing: list) -> dict[str, Any]:
+    """Test the recorded use of race, color, religion, national origin or sex (1002.6(b)(9))."""
+    use = case.get("prohibited_basis_use") or {}
+    considered, permitted = use.get("considered"), use.get("permitted_by_law")
+    cite = "1002.6(b)(9)"
+    if considered is None:
+        missing.append({"field": "prohibited_basis_use.considered",
+                        "reason": f"whether race, color, religion, national origin or sex was considered must be recorded; silence is not compliance ({cite})"})
+        return rule("ECOA-PROHIBITED-BASIS-USE", "unable_to_determine", "regulatory",
+                    f"It is not recorded whether race, color, religion, national origin or sex was considered in the credit transaction ({cite}).")
+    if not considered:
+        return rule("ECOA-PROHIBITED-BASIS-USE", "satisfied", "regulatory",
+                    f"The record shows that race, color, religion, national origin and sex were not considered ({cite}).")
+    if permitted is True:
+        return rule("ECOA-PROHIBITED-BASIS-USE", "review_required", "regulatory",
+                    f"The record shows that race, color, religion, national origin or sex was considered, and that a law permits or requires it; a reviewer must confirm the law ({cite}).")
+    state = "no law permits it" if permitted is False else "no law that permits it is recorded"
+    return rule("ECOA-PROHIBITED-BASIS-USE", "not_satisfied", "regulatory",
+                f"The record shows that race, color, religion, national origin or sex was considered, and {state} ({cite}).")
+
+
 def evaluate_ecoa(case: dict[str, Any]) -> dict[str, Any]:
     """Evaluate a canonical ECOA case without network or model calls."""
     if not isinstance(case, dict):
@@ -622,6 +643,7 @@ def evaluate_ecoa(case: dict[str, Any]) -> dict[str, Any]:
     rules.append(_marital(case, missing))
     rules.append(_signature(case, missing))
     rules.append(_age_public_assistance(case, missing))
+    rules.append(_prohibited_basis_use(case, missing))
 
     outcomes = {r["outcome"] for r in rules}
     if "not_satisfied" in outcomes:
