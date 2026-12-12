@@ -1,6 +1,6 @@
 ---
 id: s04-transaction-terms
-status: pending
+status: done
 depends_on: [s03-independence]
 touches:
   - specs/regimes/cev.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:48:48Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The transaction value and the business loan are defined as the text and the FCA read them
