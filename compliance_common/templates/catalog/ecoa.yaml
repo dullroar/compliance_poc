@@ -144,6 +144,18 @@ fields:
     route: refer
     label: notice content
     why: 'Credit operations must record whether the notice has this element: {1}.'
+  - match: incompleteness_notice.applicant_responded
+    rule: ECOA-NOTICE-TIMING
+    route: refer
+    source: loan file
+    label: applicant response to incompleteness notice
+    why: A response ends the release from a further notice.
+  - match: incomplete_matters_applicant_can_complete
+    rule: ECOA-NOTICE-TIMING
+    route: refer
+    source: loan file
+    label: matters the applicant can complete
+    why: It decides if the receipt period applies.
   - match: incompleteness_notice.*
     rule: ECOA-NOTICE-CONTENT
     route: refer
