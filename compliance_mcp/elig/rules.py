@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.5"
+EVALUATOR_VERSION = "0.1.6"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -295,8 +295,17 @@ def _service_limit(case: Case) -> Verdict:
 # --- Rural homes ----------------------------------------------------------------------------------------------------
 
 def _rural_homeowner(case: Case) -> Verdict:
-    return _verdict(_all(_fact(case, "borrower_type", "individual"), _fact(case, "resides_in_rural_area"),
-                         _not(_any(_farmer(case), _aquatic(case)))))
+    resides = _fact(case, "resides_in_rural_area")
+    others = _all(_fact(case, "borrower_type", "individual"), _not(_any(_farmer(case), _aquatic(case))))
+    if resides[0] is not False or others[0] is False:
+        return _verdict(_all(resides, others))
+    # The borrower does not reside in a rural area. The principal residence fact decides (specification).
+    occupy = _fact(case, "borrower_will_occupy_as_principal_residence")
+    if occupy[0] is False:
+        return FAIL, []
+    if others[0] is None or occupy[0] is None:
+        return UNKNOWN, others[1] + occupy[1]
+    return REVIEW, []
 
 
 def _rural_area(case: Case, limits: Limits) -> Verdict:
@@ -328,7 +337,11 @@ def _rural_price(case: Case) -> Verdict:
         return UNKNOWN, gaps
     if Decimal(str(case["home_value"])) <= Decimal(str(case["housing_data_75th_percentile_value"])):
         return PASS, []
-    return (REVIEW if case.get("lender_determined_moderately_priced") is True else FAIL), []
+    # The 75th percentile is a line of deemed compliance, not a cap. The lender determination decides above it.
+    determined = case.get("lender_determined_moderately_priced")
+    if determined is None:
+        return UNKNOWN, ["lender_determined_moderately_priced"]
+    return (REVIEW if determined else FAIL), []
 
 
 def _rural_purpose(case: Case) -> Verdict:

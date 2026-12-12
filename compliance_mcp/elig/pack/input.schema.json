@@ -58,7 +58,7 @@
     "service_financed_activity": {"enum": ["farm_related_service", "other_farm_related_business", "not_farm_related"]},
     "lender_operates_under_section_1_7a": {"type": "boolean"},
     "loan_proceeds_uses": {"type": "array", "minItems": 1, "items": {"enum": ["capital_structures", "equipment", "initial_working_capital", "other"]}},
-    "resides_in_rural_area": {"type": "boolean", "description": "The borrower resides or will reside in a rural area"},
+    "resides_in_rural_area": {"type": "boolean", "description": "The borrower resides in a rural area when the loan is made"},
     "home_in_state_or_puerto_rico": {"type": "boolean"},
     "home_setting": {"enum": ["open_country", "town_or_village", "other"]},
     "town_population": {"type": "integer", "minimum": 0},
