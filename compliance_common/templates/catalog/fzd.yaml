@@ -1,212 +1,233 @@
-# Flood hazard rules for Farm Credit lenders, 12 CFR part 614 subpart S.
+# Flood zone determination and flood insurance for Farm Credit lenders, 12 CFR part 614, subpart S.
 rules:
   - match: FZD-APPLICABILITY
     kind: G
     basis: regulation
-    cite: 12 CFR 614.4925; 12 CFR 614.4925; 12 CFR 614.4925; 12 CFR 614.4940(a)
-    requirement: 'The flood rules apply to a designated loan: a building or mobile home in a special flood hazard area where insurance is available.'
-    action: Record the collateral structure, the SFHA status from the standard determination, and whether flood insurance is available.
+    cite: 12 CFR 614.4925, designated loan; 12 CFR 614.4925, building; 12 CFR 614.4925, mobile home; 12 CFR 614.4940(a)
+    requirement: 'Insurance, escrow and force placement duties apply to a designated loan: a building or mobile home in a special flood hazard area with insurance available.'
+    action: Record the structure, SFHA status and whether flood insurance is available.
     who: loan officer
-    refer: The facts that show whether the flood rules apply are missing or unreliable.
   - match: FZD-DETERMINATION
     kind: V
     basis: regulation
     cite: 12 CFR 614.4940(a); 12 CFR 614.4940(b); 12 CFR 614.4930(a)
-    requirement: The institution must complete a standard flood hazard determination on the standard form before the transaction, and keep it.
-    action: Obtain or complete the standard determination form, date it, and retain it.
+    requirement: The institution must use the standard determination form, keep it, and not date it after the transaction.
+    action: Complete the standard form, not dated after the transaction, and retain it.
     who: closing staff
-    refer: The standard flood hazard determination is missing, incomplete or not retained.
   - match: FZD-INSURANCE
     kind: V
     basis: regulation
-    cite: 12 CFR 614.4930(a); 12 CFR 614.4930(a); 12 CFR 614.4930(c)(1); 12 CFR 614.4930(c)(3)(ii); 12 CFR 614.4930(c)(3)(iii); 12 CFR 614.4930(c)(3)(iv); 12 CFR 614.4930(c)(4); 12 CFR 614.4930(c)(4)(i); 12 CFR 614.4930(c)(4)(iii); 12 CFR 614.4930(c)(4)(iv)
-    requirement: For a designated loan, flood insurance must cover the lesser of the loan balance and the maximum available, for the full term.
-    action: Record the policy, its amount and its term, and require coverage that meets the minimum.
+    cite: 12 CFR 614.4930(a), purchase requirement; 12 CFR 614.4930(a), amount; 12 CFR 614.4932(a); 12 CFR 614.4932(b); 12 CFR 614.4930(c)(1); 12 CFR 614.4930(c)(3)(ii); 12 CFR 614.4930(c)(3)(iii); 12 CFR 614.4930(c)(3)(iv); 12 CFR 614.4930(c)(4); 12 CFR 614.4930(c)(4)(i); 12 CFR 614.4930(c)(4)(iii); 12 CFR 614.4930(c)(4)(iv)
+    requirement: For a designated loan, flood insurance must cover the lesser of the outstanding principal balance and the maximum available, for the term of the loan.
+    action: Record the policy, amount and dates; require cover that meets the minimum.
     who: loan officer
-    refer: Flood coverage is missing, too low or does not cover the term.
   - match: FZD-NOTICE
     kind: V
     basis: regulation
-    cite: 12 CFR 614.4955(a); 12 CFR 614.4955(b)(1); 12 CFR 614.4955(b)(2); 12 CFR 614.4955(b)(3); 12 CFR 614.4955(b)(4); 12 CFR 614.4955(b)(5); 12 CFR 614.4955(b)(6); 12 CFR 614.4955(c); 12 CFR 614.4955(d); 12 CFR 614.4955(e)
-    requirement: The borrower and servicer must get a timely, complete notice of special flood hazards, and the lender must keep both receipt records.
-    action: Send a complete notice, record its date and content, and retain both receipt records.
+    cite: 12 CFR 614.4955(a); 12 CFR 614.4955(b)(1); 12 CFR 614.4955(b)(2); 12 CFR 614.4955(b)(3); 12 CFR 614.4955(b)(4); 12 CFR 614.4955(b)(5); 12 CFR 614.4955(b)(6); 12 CFR 614.4955(c), timing; 12 CFR 614.4955(d); 12 CFR 614.4925; 12 CFR 614.4955(c), form of servicer notice; 12 CFR 614.4955(e)
+    requirement: The institution must mail or deliver a timely, complete notice of special flood hazards to the borrower and the servicer, and keep both receipt records.
+    action: Send a complete notice, record its date and content, keep both receipts.
     who: closing staff
-    refer: The flood hazard notice is late, incomplete or has no record of receipt.
   - match: FZD-ESCROW
     kind: V
     basis: regulation
-    cite: 12 CFR 614.4935(a)(1); 12 CFR 614.4935(a)(2)(i); 12 CFR 614.4935(a)(2)(ii); 12 CFR 614.4935(a)(2)(iii); 12 CFR 614.4935(a)(2)(iv); 12 CFR 614.4935(a)(2)(v); 12 CFR 614.4935(a)(2)(vi); 12 CFR 614.4935(c)(1); 12 CFR 614.4935(c)
-    requirement: A designated loan on residential improved real estate or a mobile home must escrow flood premiums, unless an exception applies.
-    action: Record whether premiums are escrowed and the credit purpose, or set up the escrow.
+    cite: 12 CFR 614.4935(a)(1); 12 CFR 614.4935(a)(2)(i); 12 CFR 614.4935(a)(2)(ii); 12 CFR 614.4935(a)(2)(iii); 12 CFR 614.4935(a)(2)(iv); 12 CFR 614.4935(a)(2)(v); 12 CFR 614.4935(a)(2)(vi); 12 CFR 614.4935(c)(1)
+    requirement: A designated loan on residential improved real estate or a mobile home must escrow all premiums and fees for flood insurance, unless an exception applies.
+    action: Record the escrow status and credit purpose, or set up the escrow.
     who: closing staff
-    refer: Flood premiums are not escrowed, or the escrow facts are missing.
   - match: FZD-ESCROW-NOTICE
     kind: V
     basis: regulation
     cite: 12 CFR 614.4935(b); 12 CFR 614.4935(c)(1)
-    requirement: The borrower must get a written notice about flood premium escrow with the notice of special flood hazards.
-    action: Send the escrow notice with the flood hazard notice, and record that it was given.
+    requirement: The institution must give the borrower a written escrow notice with the notice of special flood hazards.
+    action: Send the escrow notice with the flood notice, and record it.
     who: closing staff
-    refer: The flood premium escrow notice was not given, or it is not recorded.
   - match: FZD-FORCE-PLACEMENT
     kind: V
     basis: regulation
-    cite: 12 CFR 614.4945(a); 12 CFR 614.4945(a)
-    requirement: If the borrower does not cure a lapse within 45 days of notice, the institution must force-place insurance.
-    action: Record the borrower notice date and the review date, and force-place coverage if the lapse is not cured.
-    who: servicing
-    refer: A lapse in flood cover was not cured or force-placed, or its dates are missing.
+    cite: 12 CFR 614.4945(a), notification; 12 CFR 614.4945(a), purchase
+    requirement: The institution must notify the borrower of missing or too low flood cover, and force-place insurance if the borrower does not cure in 45 days.
+    action: Record the notice and review dates; force-place cover if not cured.
+    who: loan operations
   - match: FZD-SERVICER-IDENTITY
     kind: V
     basis: regulation
     cite: 12 CFR 614.4960(a)
     requirement: For a loan with property in a special flood hazard area, the institution must notify FEMA in writing of the identity of the servicer.
-    action: Send the written notice of the servicer identity to FEMA or its designee, and record that it was given.
-    who: servicing
-    refer: The notice of the servicer identity to FEMA was not given, or it is not recorded.
+    action: Notify FEMA or its designee in writing of the servicer; record it.
+    who: loan operations
 fields:
   - match: fema_servicer_notice.given
     rule: FZD-SERVICER-IDENTITY
     route: refer
-    label: notice of the servicer to FEMA
-    why: Servicing must record whether FEMA or its designee was notified in writing of the identity of the servicer.
+    source: institution records
+    label: notice of servicer to FEMA
+    why: Shows whether FEMA was told in writing who services the loan.
   - match: collateral.structure
     rule: FZD-APPLICABILITY
     route: customer
+    source: customer
     label: building on the property
-    why: To check flood rules, we need to know if a building or mobile home is on the property.
+    why: A building or mobile home decides whether the flood rules apply.
   - match: sfha.in_sfha
     rule: FZD-APPLICABILITY
     route: refer
+    source: closing file
     label: flood zone status
-    why: Closing staff must record the flood zone status from the standard determination form.
+    why: Shows whether the property is in a special flood hazard area.
   - match: sfha.flood_insurance_available
     rule: FZD-APPLICABILITY
     route: refer
+    source: closing file
     label: flood insurance availability
-    why: Closing staff must record whether flood insurance is available for this property.
+    why: Shows whether the insurance duties apply to this loan.
   - match: determination.*
     rule: FZD-DETERMINATION
     route: refer
+    source: closing file
     label: flood determination record
-    why: 'Closing staff must record this item of the standard determination: {1}.'
+    why: 'A complete standard form shows this item: {1}.'
   - match: insurance.coverage_amount
     rule: FZD-INSURANCE
     route: customer
+    source: customer
     label: flood coverage amount
-    why: We need the amount of flood insurance coverage. Ask for the policy or the insurance declarations page.
+    why: Cover is tested against the principal balance and the maximum available.
   - match: insurance.effective_date
     rule: FZD-INSURANCE
     route: customer
+    source: customer
     label: flood policy start date
-    why: We need the date the flood insurance policy starts. Ask for the policy or the insurance declarations page.
+    why: Shows whether the policy is in force on the transaction date.
   - match: insurance.expiration_date
     rule: FZD-INSURANCE
     route: customer
+    source: customer
     label: flood policy end date
-    why: We need the date the flood insurance policy ends. Ask for the policy or the insurance declarations page.
+    why: Shows whether the policy still runs on the transaction date.
   - match: insurance.max_available_coverage
     rule: FZD-INSURANCE
     route: refer
+    source: closing file
     label: maximum flood coverage available
-    why: Closing staff must record the maximum flood coverage available for this property.
+    why: Sets the cap on the amount of cover required.
   - match: loan_balance
     rule: FZD-INSURANCE
     route: refer
-    label: loan balance
-    why: Closing staff must record the loan balance to compare it with the coverage.
+    source: institution records
+    label: outstanding principal balance
+    why: Sets the minimum amount of flood cover required.
   - match: original_principal_balance
     rule: FZD-INSURANCE
     route: refer
+    source: institution records
     label: original loan amount
-    why: Closing staff must record the original principal balance to test the small loan exemption.
+    why: Tests the small loan exemption from the insurance duty.
   - match: insurance.type
     rule: FZD-INSURANCE
     route: customer
+    source: customer
     label: flood policy type
-    why: We need to know what flood insurance covers the property. Ask for the policy or the insurance declarations page.
+    why: Shows whether the policy is a kind that counts as flood insurance.
   - match: notice.borrower_date
     rule: FZD-NOTICE
     route: refer
-    label: flood notice date
-    why: Closing staff must record the date the borrower got the flood hazard notice.
+    source: closing file
+    label: borrower notice date
+    why: Shows whether the notice was mailed or delivered in time.
   - match: notice.institution_is_servicer
     rule: FZD-NOTICE
     route: refer
+    source: institution records
     label: own servicer status
-    why: Servicing must record whether the institution services the loan itself.
+    why: Shows whether the loan has a servicer other than the institution.
   - match: notice.servicer_date
     rule: FZD-NOTICE
     route: refer
+    source: institution records
     label: servicer notice date
-    why: Servicing must record the date the servicer was notified.
+    why: Shows whether the servicer got the notice in time.
   - match: notice.borrower_receipt_retained
     rule: FZD-NOTICE
     route: refer
+    source: closing file
     label: borrower receipt record
-    why: Closing staff must record whether the record of receipt of the flood notice by the borrower is kept.
+    why: The notice rule requires a kept record of the borrower's receipt.
   - match: notice.servicer_receipt_retained
     rule: FZD-NOTICE
     route: refer
+    source: institution records
     label: servicer receipt record
-    why: Servicing must record whether the record of receipt of the flood notice by the servicer is kept.
+    why: The notice rule requires a kept record of the servicer's receipt.
   - match: notice.seller_assurance.*
     rule: FZD-NOTICE
     route: refer
+    source: closing file
     label: seller notice assurance
-    why: 'Closing staff must record this item of the seller or lessor assurance: {1}.'
+    why: 'Shows what the seller or lessor assurance covers: {1}.'
   - match: collateral.residential
     rule: FZD-ESCROW
     route: customer
-    label: residential use of the building
-    why: To check the flood escrow rules, we need to know if the building is a home.
+    source: customer
+    label: home or residential building
+    why: Escrow is due only for residential improved real estate.
   - match: escrow.notice_given_with_flood_notice
     rule: FZD-ESCROW-NOTICE
     route: refer
+    source: closing file
     label: flood escrow notice
-    why: Closing staff must record whether the escrow notice was given with the flood hazard notice.
+    why: Shows whether the escrow notice came with the flood notice.
   - match: collateral.personal_property
     rule: FZD-INSURANCE
-    route: customer
+    route: refer
+    source: loan file
     label: personal property as collateral
-    why: To check flood cover, we need to know if personal property also secures the loan.
+    why: Personal property that secures the loan needs its own flood cover.
   - match: insurance.personal_property_coverage_amount
     rule: FZD-INSURANCE
     route: customer
+    source: customer
     label: flood coverage for personal property
-    why: We need the amount of flood insurance coverage for the personal property. Ask for the policy or the insurance declarations page.
+    why: Cover on personal property is tested against the amount required.
   - match: insurance.personal_property_max_available_coverage
     rule: FZD-INSURANCE
     route: refer
+    source: closing file
     label: maximum flood coverage for personal property
-    why: Closing staff must record the maximum flood coverage available for the personal property.
+    why: Sets the cap on the cover required for personal property.
   - match: insurance.insurer_approved
     rule: FZD-INSURANCE
     route: refer
+    source: closing file
     label: insurer approval status
-    why: Closing staff must record whether the insurer has the necessary license or approval.
+    why: Private cover counts only from an insurer with the necessary license or approval.
   - match: insurance.loss_payees_include_mortgagor_and_mortgagee
     rule: FZD-INSURANCE
     route: refer
+    source: closing file
     label: policy loss payees
-    why: Closing staff must record whether the borrower and the lender are both loss payees.
+    why: A private policy must name the mortgagor and the mortgagee as payees.
   - match: notice.contents.*
     rule: FZD-NOTICE
     route: refer
+    source: closing file
     label: notice content
-    why: 'Closing staff must record whether the notice has this element: {1}.'
+    why: 'A complete notice has each required element, including: {1}.'
   - match: credit_purpose
     rule: FZD-ESCROW
     route: customer
+    source: customer
     label: credit purpose
-    why: To check the escrow exception, we need to know if the loan is for business or farm use.
+    why: A business or agricultural purpose can excuse escrow.
   - match: escrow.escrowed
     rule: FZD-ESCROW
     route: refer
+    source: closing file
     label: flood premium escrow
-    why: Closing staff must record whether flood premiums are escrowed.
+    why: Shows whether all premiums and fees are escrowed.
   - match: monitoring.**
     rule: FZD-FORCE-PLACEMENT
     route: refer
+    source: institution records
     label: lapse follow-up dates
-    why: Servicing must record the borrower notice date and the review date for the lapse.
+    why: The 45 days run from the borrower notice date.
