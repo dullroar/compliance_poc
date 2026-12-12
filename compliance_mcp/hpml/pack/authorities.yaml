@@ -61,12 +61,14 @@ rules:
       source: fhfa-2026-cll-release
       cite: FHFA announces conforming loan limit values for 2026, one-unit limit
       source_sha256: 7114490b083c3f9609f24b37081bc55f8a1398c8dfb623fb8879f00c8a16af7f
+      issue_date: '2025-11-25'
       quote: the 2026 CLL value for one-unit properties will be $832,750, an increase of $26,250 from
         2025
     - id: fhfa-2026-cll-release:c47d8e65
       source: fhfa-2026-cll-release
       cite: FHFA announces conforming loan limit values for 2026, high-cost areas
       source_sha256: 7114490b083c3f9609f24b37081bc55f8a1398c8dfb623fb8879f00c8a16af7f
+      issue_date: '2025-11-25'
       quote: the applicable loan limit will be higher than the baseline loan limit
   HPML-ESCROW:
     basis: regulatory

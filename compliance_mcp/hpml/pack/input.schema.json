@@ -19,7 +19,7 @@
     "rate_set_date": {
       "type": "string",
       "format": "date",
-      "description": "Date the interest rate is set; fixes the threshold record and conforming limit year"
+      "description": "The last date the interest rate is set before consummation (comment 35(a)(1)-2); fixes the threshold record and conforming limit year"
     },
     "consumer_purpose": {
       "type": "boolean"
@@ -44,7 +44,8 @@
     "units": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 4
+      "maximum": 4,
+      "description": "Number of dwelling units. The evaluator does not read it"
     },
     "apr": {
       "type": "number",
@@ -110,7 +111,8 @@
       "description": "Creditor documented eligibility under 12 CFR 1026.35(b)(2)(iii)"
     },
     "escrow_established_before_consummation": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "An escrow account is established before consummation for property taxes and for the premiums for mortgage-related insurance that the creditor requires, less premiums for insurance under a master policy of a condominium, planned unit development or similar association (12 CFR 1026.35(b)(1) and (b)(2)(ii))"
     },
     "escrow_commitment_to_nonexempt_acquirer": {
       "type": "boolean",

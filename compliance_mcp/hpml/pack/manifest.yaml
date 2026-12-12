@@ -1,5 +1,5 @@
 id: hpml
-version: 0.3.5
+version: 0.3.6
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: "2026-10-07"
@@ -24,6 +24,7 @@ sources:
     citation: "FHFA announces conforming loan limit values for 2026"
     url: "https://www.fhfa.gov/news/news-release/fhfa-announces-conforming-loan-limit-values-for-2026"
     retrieved_date: "2026-10-08"
+    issue_date: "2025-11-25"
     local_path: "compliance_mcp/hpml/pack/sources/fhfa-2026-cll-release.html"
     sha256: 7114490b083c3f9609f24b37081bc55f8a1398c8dfb623fb8879f00c8a16af7f
   - id: pack-hpml-thresholds
