@@ -1,6 +1,6 @@
 ---
 id: s05-authorities
-status: pending
+status: done
 depends_on: [s04-channels]
 touches:
   - specs/regimes/vmi.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:21:40Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Each authority cites the paragraph that it quotes, and the passages with no line get one
