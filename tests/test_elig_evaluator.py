@@ -558,6 +558,94 @@ class RuralHomeTests(EligCase):
         self.check(rule, UNKNOWN, rural(rural_homes_with_system_loan_after_loan=DROP))
 
 
+class MessageTests(EligCase):
+    """Each message says what the record shows (ELIG-F09, F11, F13, F14, F15, F19, F23)."""
+
+    def message(self, rule_id, value):
+        record = evaluate_elig(value)
+        return next(r["message"] for r in record["rule_results"] if r["rule_id"] == rule_id)
+
+    def test_coverage_gives_one_message_for_each_reason(self):
+        cases = {
+            "title_iii_association": (farmer(act_title="III", lender_kind="association"), "does not lend under it"),
+            "title_iii_bank": (farmer(act_title="III", lender_kind="farm_credit_bank"), "a wrong record or a participation"),
+            "bank_for_cooperatives": (farmer(lender_kind="bank_for_cooperatives"), "bank for cooperatives"),
+            "not_farm_credit": (farmer(lender_kind="not_farm_credit"), "not a Farm Credit institution"),
+            "other_financing": (farmer(lender_kind="other_financing_institution"), "other financing institution"),
+            "participation": (farmer(similar_entity_participation=True), "similar entity"),
+            "not_recorded": (farmer(act_title=DROP), "Not recorded: act_title"),
+        }
+        seen = set()
+        for name, (value, text) in cases.items():
+            with self.subTest(reason=name):
+                message = self.message("ELIG-COVERAGE", value)
+                self.assertIn(text, message)
+                seen.add(message)
+        self.assertEqual(len(seen), len(cases))
+
+    def test_probes_q5_and_q6_name_no_missing_fact(self):
+        # Q5: an other financing institution. Q6: a similar-entity participation. Each coverage fact is recorded.
+        for value in (farmer(lender_kind="other_financing_institution"), farmer(similar_entity_participation=True)):
+            record = evaluate_elig(value)
+            self.assertEqual(record["missing_facts"], [])
+            self.assertNotIn("Not recorded", self.message("ELIG-COVERAGE", value))
+
+    def test_the_message_states_the_value_of_the_case(self):
+        self.assertIn("2500", self.message("ELIG-RURAL-AREA", rural()))
+        self.assertIn("2600", self.message("ELIG-RURAL-AREA", rural(town_population=2600)))
+        self.assertIn("persons", self.message("ELIG-RURAL-AREA", rural(town_population=2600)))
+        self.assertIn("2 rural homes", self.message("ELIG-RURAL-ONE-HOME", rural(rural_homes_with_system_loan_after_loan=2)))
+        self.assertIn("100 percent", self.message("ELIG-SERVICE-PURPOSE", service(
+            service_financed_activity="other_farm_related_business", farm_service_income_percent=100)))
+
+    def test_person_status_uses_the_words_of_the_definition(self):
+        message = self.message("ELIG-PERSON-STATUS", farmer(citizenship_status="none_of_these"))
+        self.assertIn("permanent residency or a visa that authorizes", message)
+        self.assertNotIn("lawfully admitted foreign national", message)
+
+    def test_aquatic_names_uncontrolled_conditions(self):
+        self.assertIn("uncontrolled conditions", self.message("ELIG-AQUATIC", aquatic()))
+        self.assertIn("uncontrolled conditions", self.message("ELIG-AQUATIC", aquatic(aquatic_in_open_waters_uncontrolled=False)))
+
+    def test_integration_names_all_relevant_facts(self):
+        message = self.message("ELIG-PM-INTEGRATION", extension())
+        self.assertIn("all relevant facts", message)
+        self.assertIn("shared resources", message)
+        failing = self.message("ELIG-PM-INTEGRATION", extension(integration_considered_economic_dependence=False))
+        self.assertIn("economic dependence", failing)
+
+    def test_service_limit_names_the_uses(self):
+        message = self.message("ELIG-SERVICE-LIMIT", service(loan_proceeds_uses=["equipment", "other"]))
+        self.assertIn("other", message)
+        self.assertNotIn("limited authority", message)
+        self.assertNotIn("limited authority", self.message("ELIG-SERVICE-LIMIT", service(lender_operates_under_section_1_7a=False)))
+
+    def test_rural_homeowner_review_required_names_the_move(self):
+        value = rural(resides_in_rural_area=False)
+        self.assertEqual(outcomes(evaluate_elig(value))["ELIG-RURAL-HOMEOWNER"], REVIEW)
+        message = self.message("ELIG-RURAL-HOMEOWNER", value)
+        self.assertIn("does not reside in a rural area yet", message)
+        self.assertIn("reviewer", message)
+
+    def test_other_credit_is_not_agricultural_and_not_aquatic(self):
+        value = farmer(full_time_farmer=False, includes_nonagricultural_credit=True,
+                       total_credit_primarily_agricultural=False, business_essentially_other_than_farming=True)
+        for rule_id in ("ELIG-TOTAL-AGRICULTURAL", "ELIG-NONFARM-PURPOSE"):
+            self.assertIn("not agricultural", self.message(rule_id, value).replace("non-agricultural", "not agricultural"))
+
+    def test_file_messages_state_the_dates(self):
+        message = self.message("ELIG-PM-DOCUMENTATION", processing(eligibility_documentation_date="2026-07-01"))
+        self.assertIn("2026-07-01", message)
+        self.assertIn("2026-06-01", message)
+
+    def test_no_message_has_a_modal_or_runs_over_25_words(self):
+        for value in (farmer(), farmer(owns_agricultural_land=False, produces_agricultural_products=False),
+                      rural(), rural(home_setting="other"), service(), processing()):
+            for result in evaluate_elig(value)["rule_results"]:
+                self.assertNotIn("must", result["message"].split())
+                self.assertLessEqual(len(result["message"].split()), 25)
+
+
 class RecordTests(unittest.TestCase):
     def test_the_adapter_reads_elig_case(self):
         self.assertEqual(tool_arguments({"elig_case": farmer()})[0], {"case": farmer()})
