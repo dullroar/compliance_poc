@@ -1,6 +1,6 @@
 ---
 id: s07-notice-content
-status: pending
+status: done
 depends_on: [s06-prohibited-basis-use]
 touches:
   - specs/regimes/ecoa.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:50:40Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The notice rules hold the disclosure content, the small business rules, the recipients and an unsent counteroffer notice
@@ -58,6 +58,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py ecoa && PYTHONPATH=tests python3 scripts/trace_spec.py ecoa --stage spec`. Result: both parts passed (run as two commands; "ok ecoa: 10 requirements" and "10 requirements traced (stage spec)"). Date: 2026-12-12.
 
 ## Resume notes
 

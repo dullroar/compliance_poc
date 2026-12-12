@@ -100,6 +100,7 @@ Status: open
 - Audit (2026-12-11, class 3): each wrong answer now. 1002.2(g) makes agricultural credit business credit, so the exceptions are the usual case of an ACA. An oral statement of action that (A) permits gives `not_satisfied` and Non-Compliant. A `business_revenue_over_1m` that is not recorded is read as "not over".
 - Decision (plan `regaudit-ecoa`, question 2, accepted by the owner on 2026-12-11): the evaluator applies the small business rules of 1002.9(a)(3)(i)(A) to (C). Revenue that is not recorded gives `unable_to_determine`. With the answer "no", the small business items leave the specification and the scope note names the exception as not tested.
 - Counsel must confirm.
+- Specification (revision 4, step s07): ECOA-NOTICE-CONTENT applies 1002.9(a)(3)(i)(A) to (C) to business credit with revenue of $1 million or less, with the quote of 1002.2(g). The input gets the facts `notice.right_disclosed_at_application` and `application_by_telephone_only`. An oral statement of action is not a failure under (A). `business_revenue_over_1m` not recorded gives `unable_to_determine` (probes P5 and P5b). Trade credit, factoring and similar credit stay in the deferred entry below. The code, the schema and the tests are not changed yet.
 
 ## ECOA-NOTICE-CONTENT and ECOA-NOTICE-TIMING trade credit and factoring
 
@@ -138,6 +139,7 @@ Status: open
 - Code: the input has no fact for this. If `joint_application` is not recorded, the rule does not run.
 - Specification: a primary applicant is assumed to be apparent. A missing `joint_application` means one applicant. A reviewer must confirm both.
 - Audit (2026-12-11, class 3): a `joint_application` that is not recorded gives no rule result, and the record can be Compliant. That is compliance from silence. Not recorded must give `unable_to_determine`.
+- Specification (revision 4, step s07): ECOA-NOTICE-RECIPIENT gives `unable_to_determine` when `joint_application` is not recorded and a notification was sent (probe P19). The reviewer note stays: a primary applicant is assumed to be readily apparent. The code and the tests are not changed yet.
 
 ## ECOA-MARITAL-INQUIRY facts not recorded
 
@@ -330,6 +332,7 @@ Status: open
 - Code: the input cannot record that no counteroffer notice was sent.
 - Specification: a missing `counteroffer.notice_date` gives `unable_to_determine`.
 - Audit (2026-12-11, class 3): the input cannot record that no counteroffer notice was sent. One year later the outcome is still `unable_to_determine`. The change adds `counteroffer.notice_sent` and uses the not-sent logic of the deadline rule.
+- Specification (revision 4, step s07): ECOA-NOTICE-TIMING gets the fact `counteroffer.notice_sent`. Recorded false uses the same not-sent outcomes as the notice of action taken (probe P21). The code, the schema and the tests are not changed yet.
 
 ## ECOA-NOTICE-CONTENT notice not due yet
 
@@ -389,6 +392,7 @@ Status: open
 - Code: one true or false fact `reasons_or_right_disclosure`. A notice with `reasons_basis: right_disclosure` gives `satisfied` with no fact on the 30-day and 60-day terms or on the contact data.
 - Specification: for `reasons_basis: right_disclosure`, the disclosure must name the 30-day and 60-day terms and the name, address and telephone number of the person or office. The input gets the facts `notice.contents.right_disclosure_terms` and `notice.contents.right_disclosure_contact`. A fact that is not recorded gives `unable_to_determine`.
 - Oral reasons: the third sentence of 1002.9(a)(2)(ii) says that a creditor who gives the reasons orally shall also disclose the right to written confirmation within 30 days of the written request. Oral reasons and their written confirmation stay with the deferred entry "ECOA statement of reasons on request". This plan does not add them.
+- Specification (revision 4, step s07): ECOA-NOTICE-CONTENT tests the two items for `reasons_basis: right_disclosure` (probe P22). The code, the schema and the tests are not changed yet.
 
 ## ECOA-SPOUSE-SIGNATURE joint intent not recorded
 
