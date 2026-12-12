@@ -1,6 +1,6 @@
 ---
 id: s04-financed-purpose
-status: pending
+status: done
 depends_on: [s03-pm-file-duties]
 touches:
   - specs/regimes/elig.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:33:44Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The rules read what the loan and the other credit finance
@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py elig && PYTHONPATH=tests python3 scripts/trace_spec.py elig --stage spec`
+Result: `ok elig: 23 requirements` and `ok elig: 23 requirements traced (stage spec)`. Date: 2026-12-12.
+Note: `manifest.yaml` needs no change: the sources `fr-62-4429` and `ecfr-12-cfr-613-3010` are already pinned. The new facts are `other_credit_kinds` and `finances_processing_marketing`. The schema and the code follow in later steps. `revision` stays 3.
 
 ## Resume notes
 

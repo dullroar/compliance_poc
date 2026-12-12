@@ -38,6 +38,7 @@ Order of the rules:
 - ELIG-FARMER is given for the basis `farmer`. ELIG-AQUATIC is given for the basis `aquatic`.
 - ELIG-TOTAL-AGRICULTURAL and ELIG-NONFARM-PURPOSE are given for the bases `farmer` and `aquatic`.
 - The ELIG-PM rules are given for the basis `processing_marketing`.
+- ELIG-PM-BASIS is given for each basis except `processing_marketing`: `farmer`, `aquatic`, `farm_related_service` and `rural_home`.
 - The ELIG-SERVICE rules are given for the basis `farm_related_service`.
 - The ELIG-RURAL rules are given for the basis `rural_home`.
 - When the basis is `none` or is not recorded, the evaluator gives no rule of one category.
@@ -237,13 +238,17 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ELIG-TOTAL-AGRICULTURAL
 
-When a less than full-time farmer gets credit for other requirements, is the total credit primarily agricultural? The rule reads whether the borrower is full-time (primary business and vocation is farming, ranching, or producing or harvesting aquatic products), whether the loan includes credit for other requirements, whether the total credit is primarily an agricultural loan, and whether the borrower is a preferred part-time farmer.
+When a less than full-time farmer gets credit for other requirements, is the total credit primarily agricultural? The rule reads whether the borrower is full-time (primary business and vocation is farming, ranching, or producing or harvesting aquatic products), whether the loan includes credit for other requirements, whether the total credit is primarily an agricultural loan, whether the borrower is a preferred part-time farmer, and the kinds of other credit.
 
-A preferred part-time farmer carries on a valid agricultural operation and either needs off-farm employment to supplement farm income or desires to supplement off-farm income by living in a rural area.
+Section 613.3005 is a limit on the scope of financing, not only an objective. The agency says that section 613.3005 continues to govern the scope of financing for both agricultural and non-agricultural purposes (62 FR 4429 at 4436, question 7 of the issue file). A lender that records that the total credit is not primarily agricultural therefore breaches the section.
 
-- `satisfied`: the borrower is full-time, or the loan includes no credit for other requirements, or the total credit is primarily agricultural, or the borrower is a preferred part-time farmer.
-- `not_satisfied`: the borrower is not full-time and not a preferred part-time farmer, the loan includes credit for other requirements, and the total credit is not primarily agricultural.
-- `unable_to_determine`: no condition of `satisfied` is recorded as true, and a needed fact is not recorded.
+For the bases `farmer` and `aquatic`, an aquatic purpose counts with the agricultural purposes. Other credit is credit for a need that is not agricultural and not aquatic (12 CFR 613.3000(b); 62 FR 4429 at 4436, question 6 of the issue file).
+
+A preferred part-time farmer carries on a valid agricultural operation and either needs off-farm employment to supplement farm income or desires to supplement off-farm income by living in a rural area. The preferred position covers mortgages, other agricultural purposes and family needs only. The fact `other_credit_kinds` records the kinds of other credit: `mortgage`, `family_needs` or `other`.
+
+- `satisfied`: the borrower is full-time, or the loan includes no credit for other requirements, or the total credit is primarily agricultural, or the borrower is a preferred part-time farmer and each recorded kind of other credit is `mortgage` or `family_needs`.
+- `not_satisfied`: the borrower is not full-time, the loan includes credit for other requirements, the total credit is not primarily agricultural, and the borrower is not a preferred part-time farmer or one kind of other credit or more is `other`.
+- `unable_to_determine`: no condition of `satisfied` is recorded as true, and a needed fact is not recorded. For a preferred part-time farmer, `other_credit_kinds` that is not recorded is a needed fact: the preferred position gives no pass.
 
 ```yaml
 basis: regulatory
@@ -251,22 +256,25 @@ mark: V
 authority:
   - source: ecfr-12-cfr-613-3005-2026-12-07
     cite: "12 CFR 613.3005"
-    quote: "conservative credit to less than full-time farmers for agricultural enterprises, and more restricted credit for other credit requirements as needed to ensure a sound credit package or to accommodate a borrower's needs as long as the total credit results in being primarily an agricultural loan."
-  - source: ecfr-12-cfr-613-3005-2026-12-07
-    cite: "12 CFR 613.3005"
-    quote: "the part-time farmer who needs to seek off-farm employment to supplement farm income or who desires to supplement off-farm income by living in a rural area and is carrying on a valid agricultural operation, shall have availability of credit for mortgages, other agricultural purposes, and family needs in the preferred position along with full-time farmers."
+    quote: "conservative credit to less than full-time farmers for agricultural enterprises, and more restricted credit for other credit requirements as needed to ensure a sound credit package or to accommodate a borrower's needs as long as the total credit results in being primarily an agricultural loan. However, the part-time farmer who needs to seek off-farm employment to supplement farm income or who desires to supplement off-farm income by living in a rural area and is carrying on a valid agricultural operation, shall have availability of credit for mortgages, other agricultural purposes, and family needs in the preferred position along with full-time farmers."
+  - source: fr-62-4429
+    cite: "62 FR 4429 (Jan. 30, 1997) at 4436"
+    quote: "will continue to govern the scope of financing for both agricultural and non-agricultural purposes."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
 ### ELIG-NONFARM-PURPOSE
 
-For an applicant whose business is essentially other than farming, is the credit for agricultural needs only? The rule reads that fact and whether the loan includes credit for a need that is not agricultural.
+For an applicant whose business is essentially other than farming, is the credit for agricultural needs only? The rule reads that fact, whether the loan includes credit for a need that is not agricultural, whether the borrower is a preferred part-time farmer, and the kinds of other credit.
+
+For the bases `farmer` and `aquatic`, an aquatic purpose counts with the agricultural purposes. Credit for a need that is not agricultural is credit for a need that is not agricultural and not aquatic (12 CFR 613.3000(b); 62 FR 4429 at 4436, question 6 of the issue file). This is the same fact that ELIG-TOTAL-AGRICULTURAL reads.
 
 - `satisfied`: the business of the applicant is not essentially other than farming, or the loan finances agricultural needs only.
-- `not_satisfied`: the business is essentially other than farming and the loan finances another need.
-- `unable_to_determine`: no condition of `satisfied` is recorded as true, and one of the two facts is not recorded.
+- `not_satisfied`: the business is essentially other than farming, the loan finances another need, and the borrower is not a preferred part-time farmer or one kind of other credit or more is `other`.
+- `review_required`: the business is essentially other than farming, the loan finances another need, the borrower is a preferred part-time farmer, and each kind of other credit is `mortgage` or `family_needs`. A reviewer judges the case.
+- `unable_to_determine`: no condition of `satisfied` is recorded as true, and one of the facts is not recorded. For a preferred part-time farmer, `other_credit_kinds` that is not recorded is such a fact.
 
-The preferred part-time farmer position does not change this result. See the issue file.
+The preferred position covers mortgages, other agricultural purposes and family needs only. It gives no pass for another kind of credit. See the issue file.
 
 ```yaml
 basis: regulatory
@@ -275,7 +283,10 @@ authority:
   - source: ecfr-12-cfr-613-3005-2026-12-07
     cite: "12 CFR 613.3005"
     quote: "Loans to farmers shall be on an increasingly conservative basis as the emphasis moves away from the full-time bona fide farmer to the point where agricultural needs only will be financed for the applicant whose business is essentially other than farming."
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+  - source: fr-62-4429
+    cite: "62 FR 4429 (Jan. 30, 1997) at 4436"
+    quote: "authorized to finance the agricultural, aquatic and other credit needs of bona fide farmers, ranchers and aquatic producers or harvesters."
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required]
 ```
 
 ### ELIG-PM-ELIGIBILITY
@@ -315,6 +326,26 @@ authority:
   - source: ecfr-12-cfr-613-3010-2026-12-07
     cite: "12 CFR 613.3010(a)(5)"
     quote: "Is a legal entity not eligible under paragraph (a)(1) of this section that is a direct extension or outgrowth of an eligible borrower's operation and meets all of the following criteria: (i) The legal entity was created for the primary purpose of processing or marketing the eligible borrower's throughput and would not exist but for the eligible borrower's involvement, (ii) The legal entity fulfills a business need and supports the operation of the eligible borrower through product branding or other value-added business activity directly related to the operations of the eligible borrower, (iii) The legal entity and the eligible borrower coordinate to operate in a functionally integrated manner, and (iv) The legal entity regularly receives throughput produced by the eligible borrower representing either: (A) At least 20 percent of the throughput used by the legal entity in the processing or marketing operation; or (B) At least 50 percent of the eligible borrower's total output of the commodity processed or marketed."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ELIG-PM-BASIS
+
+Does the loan finance a processing or marketing operation under another basis? The rule applies the "only if" of 12 CFR 613.3010(a) to a loan that the lender records with a basis other than `processing_marketing`. It reads the eligibility basis and a fact that records whether the loan finances a processing or marketing operation.
+
+A borrower is eligible for such financing only if it meets one of the paths of ELIG-PM-ELIGIBILITY. A lender that relies on another basis for such a loan does not show a path, so the loan fails the rule. The lender records the basis `processing_marketing` to have the paths tested. A farm-related service business has no such guard: 12 CFR 613.3020(a) has no "only if".
+
+- `satisfied`: the case records that the loan does not finance a processing or marketing operation.
+- `not_satisfied`: the case records that the loan finances a processing or marketing operation.
+- `unable_to_determine`: the fact is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(a)"
+    quote: "A borrower is eligible for financing for a processing or marketing operation under titles I and II of the Act only if the borrower:"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 

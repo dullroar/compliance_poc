@@ -61,6 +61,7 @@ Basis:
 3. https://media.cadc.uscourts.gov/opinions/docs/1999/01/98-5020a.txt - Independent Bankers Association of America v. Farm Credit Administration, 164 F.3d 661 (D.C. Cir. 1999): the regulations "retain a prior limitation that restricts credit to farmers"
 Confidence: medium.
 Open for counsel: FCA Examination Bulletin FCA 2006-2 (other credit needs of farmers). The plan author did not fetch it. Counsel reads it and confirms `review_required` for this case.
+Specification (step s04-financed-purpose): ELIG-TOTAL-AGRICULTURAL and ELIG-NONFARM-PURPOSE state this decision. The preferred position satisfies ELIG-TOTAL-AGRICULTURAL only when each recorded kind is `mortgage` or `family_needs`. Kinds that are not recorded give `unable_to_determine`, never a pass. ELIG-NONFARM-PURPOSE gives `review_required` for such kinds, `not_satisfied` when a kind is `other`, and `unable_to_determine` when the kinds are not recorded. The code follows in step e04-other-credit.
 Later steps: s04-financed-purpose and e04-other-credit build this decision.
 
 ## Conservative and restricted credit
@@ -208,6 +209,7 @@ Basis:
 4. https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap23-subchapII-partA-sec2075.htm - 12 U.S.C. 2075(a)(1) (section 2.4 of the Act): loans "for agricultural or aquatic purposes and other requirements of such borrowers"
 Confidence: high.
 Open for counsel: "agricultural" in 613.3005 includes the aquatic purposes of a producer or harvester. The sources show it by their structure, and no fetched text says it in these words.
+Specification (step s04-financed-purpose): both requirements say that an aquatic purpose counts with the agricultural purposes for the bases `farmer` and `aquatic`, and that other credit is credit for a need that is not agricultural and not aquatic. They name 12 CFR 613.3000(b) and 62 FR 4429 at 4436. The schema description, the messages and the catalog follow in later steps.
 Later steps: s04-financed-purpose builds this decision.
 
 ## A loan that did not close
@@ -276,6 +278,7 @@ Basis:
 2. https://www.govinfo.gov/content/pkg/FR-1997-01-30/html/97-2058.htm - final rule 62 FR 4429 at 4436, preamble, on credit of a farmer for a business that is not a farm: "Existing Sec. 613.3005(a) will continue to govern the scope of financing for both agricultural and non-agricultural purposes."
 Confidence: medium.
 Open for counsel: a farmer can finance a farm-related service business as an other credit need, with no test of 613.3020(b).
+Specification (step s04-financed-purpose): ELIG-PM-BASIS (mark V, authority the lead-in of 613.3010(a)) is given for each basis except `processing_marketing`. It reads a new fact, `finances_processing_marketing`: no gives `satisfied`, yes `not_satisfied`, not recorded `unable_to_determine`. A lender that relies on another basis for such a loan does not show a path, so the loan fails; the lender records the basis `processing_marketing` to have the paths tested. The rule is in "Order of the rules".
 Later steps: e05-pm-basis builds this decision. The closing steps of plan regaudit add the new fact to `sample_loan.json`.
 
 ## Rural homeowner: "resides" or "will reside"
@@ -311,4 +314,5 @@ Basis:
 3. https://media.cadc.uscourts.gov/opinions/docs/1999/01/98-5020a.txt - 164 F.3d 661 (D.C. Cir. 1999) reads the section as a limit: the regulations keep "that paramount concern that such financing 'be primarily an agricultural loan.'"
 Confidence: high.
 Open for counsel: an examiner reads a recorded finding "not primarily agricultural" as a breach of 613.3005 and not as a weakness of the credit policy.
+Specification (step s04-financed-purpose): ELIG-TOTAL-AGRICULTURAL has one authority with one joined quote of 613.3005 and a second authority, 62 FR 4429 at 4436. Its text states that 613.3005 is a limit on the scope of financing and not only an objective.
 Later steps: s04-financed-purpose builds this decision.
