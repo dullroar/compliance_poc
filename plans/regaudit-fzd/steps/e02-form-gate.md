@@ -1,6 +1,6 @@
 ---
 id: e02-form-gate
-status: pending
+status: done
 depends_on: [e01-exemptions]
 touches:
   - compliance_mcp/fzd/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:52:54Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A gap in the record of the form does not hide a recorded insurance failure
