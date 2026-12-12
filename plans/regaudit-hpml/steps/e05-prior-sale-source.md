@@ -1,6 +1,6 @@
 ---
 id: e05-prior-sale-source
-status: pending
+status: done
 depends_on: [e04-copy-delivery]
 touches:
   - compliance_mcp/hpml/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:43:11Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Two appraisals are not needed only when written source documents show it
