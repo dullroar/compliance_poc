@@ -1,6 +1,6 @@
 ---
 id: s01-issues
-status: pending
+status: done
 depends_on: []
 touches:
   - specs/regimes/trid.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:53:44Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Record the new open questions in the issue file
@@ -62,6 +62,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py trid && PYTHONPATH=tests python3 scripts/trace_spec.py trid --stage spec`
+Result: both parts passed (10 requirements; traced at stage spec), run as two commands. Date: 2026-12-12.
+The command `fetch_sources.py manifest trid` added three sources: 12 CFR 1026.3, Supplement I and 82 FR 37656. All were fetched.
 
 ## Resume notes
 
