@@ -165,7 +165,7 @@ Later steps: e01-coverage builds this decision in code.
 ## ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT when path 1 is recorded and not shown
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: the duties of 12 CFR 613.3010(d)(1) are for legal entities.
 - Code: when the lender relies on path 1, the rules give `does_not_apply` only when the facts meet path 1. In all other cases they give `unable_to_determine`.
@@ -178,7 +178,19 @@ Basis:
 4. https://www.govinfo.gov/content/pkg/FR-2008-05-28/html/E8-11742.htm - the same preamble at 30474, on the time: "at or before the time the loan is 'made,' (i.e., before money is disbursed to a borrower with a legal obligation to repay)"
 Confidence: medium.
 Open for counsel: the duty of 613.3010(d)(1) reaches a legal entity that is itself a bona fide farmer on path 1. No fetched text names path 1.
+Specification (step s03-pm-file-duties): ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT state this decision. Path 1 is no longer a case of these two rules, so this entry is applied in the specification. The code follows in step e03-pm-file-duties.
 Later steps: s03-pm-file-duties and e03-pm-file-duties build this decision.
+
+## The lead-in of 613.3010(d) and conflicting facts of path 4
+
+Kind: unclear
+Status: open
+
+- Text: 12 CFR 613.3010(d) says that the board "must adopt a policy that addresses eligibility requirements for such entities and ensures that the institution, at a minimum, develops and implements" procedures. Paragraph (d)(3) says the procedures "require consideration of all relevant facts and circumstances, which include the extent to which" three factors.
+- Code: the three file rules check one recorded fact each (audit findings ELIG-F13 and ELIG-F21).
+- Specification (step s03-pm-file-duties): the text does not say that the institution must document. It says that the board must adopt a policy that makes the institution develop and implement procedures to document. The three file rules check the file for the record that the procedures of the institution produce, so the lead-in of (d) is an authority of each. The three factors of (d)(3) are examples of "all relevant facts and circumstances", not a closed list. A rule that reads only the three factors cannot show that the consideration was complete; ELIG-PM-INTEGRATION stays `satisfied` on the three factors, and a reviewer judges other facts. Conflicting facts of path 4 (audit probe B5: `eligible_owner_regular_throughput_percent` is 20 and `eligible_owners_regularly_produce_throughput` is false) give `unable_to_determine` for ELIG-PM-ELIGIBILITY, because the recorded facts disagree. This is the more restrictive reading. Counsel confirms it.
+- Part F21 item 2 (section 1.7(a) is in title I): the pinned text does not say which title; it stays open and no step of this plan changes it.
+Later steps: e03-pm-file-duties and e07-remaining-tests build this decision in code and tests.
 
 ## A need that is not agricultural and credit for other requirements
 
@@ -206,7 +218,8 @@ Status: open
 - Text: 12 CFR 613.3010(d)(1) says "at or before the time a loan is made".
 - Code: the case must record `loan_closed: false`. A case with no closing date and no `loan_closed` fact gives `unable_to_determine`. A closing date with `loan_closed: false` also gives `unable_to_determine`.
 - Specification: "With no closing, it reads only whether the documentation exists."
-Decision (question 2; plan author for the owner, 2026-12-11; counsel must confirm): "the time a loan is made" is the time before the lender disburses money to a borrower with a legal obligation to repay (73 FR 30460 at 30474, basis 4 of the entry "ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT when path 1 is recorded and not shown"). The closing date records it. `loan_closed: false` is how the case records no closing. With no closing and a record of no documentation, the outcome is `unable_to_determine` with the documentation as the open fact, because the time limit has not passed. `not_satisfied` needs a closed loan. A case with no closing date and no `loan_closed` fact stays `unable_to_determine`. Later steps: s03-pm-file-duties and e03-pm-file-duties.
+Decision (question 2; plan author for the owner, 2026-12-11; counsel must confirm): "the time a loan is made" is the time before the lender disburses money to a borrower with a legal obligation to repay (73 FR 30460 at 30474, basis 4 of the entry "ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT when path 1 is recorded and not shown"). The closing date records it. `loan_closed: false` is how the case records no closing. With no closing and a record of no documentation, the outcome is `unable_to_determine` with the documentation as the open fact, because the time limit has not passed. `not_satisfied` needs a closed loan. A case with no closing date and no `loan_closed` fact stays `unable_to_determine`. An absent `loan_closed` with a closing date gives the dated test; an absent `loan_closed` with no closing date gives `unable_to_determine`.
+Specification (step s03-pm-file-duties): ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT state this decision. Later step: e03-pm-file-duties builds it in code.
 
 ## ELIG-SERVICE-LIMIT with no fact about section 1.7(a)
 
