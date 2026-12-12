@@ -3,7 +3,7 @@ gist: "Read me when: you change the TERR evaluator, its tests, its response temp
 regime: terr
 prefix: TERR
 title: Loans and chartered territory
-revision: 3
+revision: 4
 ---
 
 # Loans and chartered territory - regime specification
@@ -28,7 +28,8 @@ Terms and order of the rules:
 
 - The location of the operations is one of three facts: wholly within the chartered territory of the lender, partly within and partly outside it, or wholly outside it. The rules read the location of the operations that the loan finances. They do not read the residence of the applicant.
 - The headquarters of the borrower is a separate fact: within the territory of the lender or outside it. The rules read it only for operations that are partly outside the territory.
-- The date of the loan is the date on which the lender makes the loan.
+- The date of the loan is the date on which the lender makes the loan. The loan is made when the date of the loan is recorded and is not after the date of the review.
+- A notice or a concurrence that the case records as "not given" is `not_satisfied` only when the loan is made. Before the loan is made, it is an open condition. When the date of the loan is after the date of the review, or is not recorded, the outcome is `unable_to_determine`.
 - A notice or a concurrence is given only when its date is not after the date of the review. A date after the date of the review, but not after the date of the loan, is a planned notice or concurrence and gives `unable_to_determine`. A date after the date of the loan is `not_satisfied`.
 - The case lists each Farm Credit institution that provides similar credit in the territories in which the financed operations are conducted. The lender is not in the list.
 - The case can record a finding of the lender that no other Farm Credit institution provides similar credit there. With that finding and no listed institution, there is no institution to notify or to ask. A notice or concurrence rule that would apply is then `does_not_apply`. A listed institution is evaluated, also when the case records the finding.
@@ -91,8 +92,8 @@ Was notice given for a borrower that is headquartered in the territory and has o
 
 - `does_not_apply`: the operations are not partly outside the territory, or the headquarters is outside the territory, or the case records that no institution provides similar credit and lists none.
 - `satisfied`: each listed institution got notice on or before the date of the loan.
-- `not_satisfied`: a listed institution is recorded as not notified, or its notice is after the date of the loan.
-- `unable_to_determine`: the list is not recorded or is empty with no finding that there is none, or a notice or a date is not recorded, and no failure is recorded.
+- `not_satisfied`: the loan is made, and a listed institution is recorded as not notified or its notice is after the date of the loan.
+- `unable_to_determine`: the list is not recorded or is empty with no finding that there is none, or a notice or a date is not recorded, or a listed institution is recorded as not notified and the loan is not made (the date of the loan is after the date of the review or is not recorded), and no failure is recorded.
 
 ```yaml
 basis: regulatory
@@ -111,8 +112,8 @@ Was concurrence obtained for a borrower that is headquartered outside the territ
 
 - `does_not_apply`: the operations are not partly outside the territory, or the headquarters is within the territory, or the case records that no institution provides similar credit and lists none.
 - `satisfied`: each listed institution gave its concurrence on or before the date of the loan.
-- `not_satisfied`: a listed institution is recorded as not concurring, or its concurrence is after the date of the loan.
-- `unable_to_determine`: the list is not recorded or is empty with no finding that there is none, or a concurrence or a date is not recorded, and no failure is recorded.
+- `not_satisfied`: the loan is made, and a listed institution is recorded as not concurring or its concurrence is after the date of the loan.
+- `unable_to_determine`: the list is not recorded or is empty with no finding that there is none, or a concurrence or a date is not recorded, or a listed institution is recorded as not concurring and the loan is not made (the date of the loan is after the date of the review or is not recorded), and no failure is recorded.
 
 ```yaml
 basis: regulatory
@@ -130,8 +131,8 @@ Was concurrence obtained for a loan for operations that are wholly outside the t
 
 - `does_not_apply`: the operations are wholly or partly within the territory, or the case records that no institution provides similar credit and lists none.
 - `satisfied`: each listed institution gave its concurrence on or before the date of the loan.
-- `not_satisfied`: a listed institution is recorded as not concurring, or its concurrence is after the date of the loan.
-- `unable_to_determine`: the list is not recorded or is empty with no finding that there is none, or a concurrence or a date is not recorded, and no failure is recorded.
+- `not_satisfied`: the loan is made, and a listed institution is recorded as not concurring or its concurrence is after the date of the loan.
+- `unable_to_determine`: the list is not recorded or is empty with no finding that there is none, or a concurrence or a date is not recorded, or a listed institution is recorded as not concurring and the loan is not made (the date of the loan is after the date of the review or is not recorded), and no failure is recorded.
 
 ```yaml
 basis: regulatory
