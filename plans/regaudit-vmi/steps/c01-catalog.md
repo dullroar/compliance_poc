@@ -1,6 +1,6 @@
 ---
 id: c01-catalog
-status: pending
+status: done
 depends_on: [m01-messages]
 touches:
   - compliance_common/templates/catalog/vmi.yaml
@@ -13,9 +13,9 @@ requirements: [R3]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:33:24Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The catalog entries feed the examiner line and the loan-officer sheet
@@ -57,6 +57,11 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- Gate: `python3 scripts/check_wording.py vmi --marker && PYTHONPATH=tests python3 scripts/trace_spec.py vmi && PYTHONPATH=tests python3 -m unittest tests.test_vmi_evaluator`
+- Result: each of the three checks passed (wording ok, 16 requirements traced, 56 tests ok).
+- Date: 2026-12-12
+- The catalog has the tight forms and no `refer` key. The scope note is new, `narrative_contract` is 2 and `examiner_limit` is 60. The `who` of VMI-SELF-TEST-DISCLOSURE is now `loan officer`, because the action tells the officer to give and record the disclosure.
 
 ## Resume notes
 

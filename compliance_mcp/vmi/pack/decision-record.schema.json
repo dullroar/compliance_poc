@@ -27,6 +27,8 @@
         "VMI Not Required",
         "VMI Collected Properly",
         "VMI Collection Deficiency",
+        "Prohibited Information Request",
+        "Policy Exception",
         "Potential Issue",
         "Unable To Determine"
       ]

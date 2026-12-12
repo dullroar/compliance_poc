@@ -1,6 +1,6 @@
 ---
 id: e06-results-missing-facts
-status: pending
+status: done
 depends_on: [e05-inquiry-decisions]
 touches:
   - compliance_mcp/vmi/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:28:40Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The classification and the missing facts of a record tell what is wrong and who has the fact
@@ -61,6 +61,13 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py vmi --current && PYTHONPATH=tests python3 -m unittest tests.test_vmi_evaluator`. Result: both pass (50 tests OK). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- Classification names for the parent plan (`tests/test_agent_runner.py`, `specs/vmi.md`): "Prohibited Information Request" (a failed VMI-PROHIBITED, VMI-INQUIRY-LIMIT or VMI-SELF-TEST-DISCLOSURE; Determined, Non-Compliant) and "Policy Exception" (only VMI-USE or VMI-FIREWALL failed; Determined, Potential Issue). "VMI Collection Deficiency" stays for other failed regulatory rules. With coverage unknown, any failed rule gives "Unable To Determine" / Unable To Determine / Potential Issue (suite convention S-1, probe Q5).
+- "VMI Permitted" with no other tested duty now gives "Not Applicable".
+- Missing field for an answer with a declination: `monitoring.items.<item>.answer_or_declination`. A catalog entry routes it to refer.
+- `EVALUATOR_VERSION` and the pack version are now 0.8.0. No hash or decision ID in the tests of this regime needed repair.
+- The catalog `refer` sentence for a recorded failure (second sentence, VMI-F12) is left to step `c01-catalog`.
+- Shared tests that expect "VMI Collection Deficiency" for a VMI policy failure may now fail. The closing steps of plan `regaudit` repair them.

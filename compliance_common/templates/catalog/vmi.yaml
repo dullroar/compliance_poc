@@ -3,11 +3,10 @@ rules:
   - match: VMI-COVERAGE
     kind: G
     basis: regulation
-    cite: 12 CFR 1002.13(a)(1); 12 CFR 1002.13(a)(2); 12 CFR 1002.13(a)
-    requirement: Monitoring information must be requested for an application primarily to buy or refinance a one- to four-unit dwelling that the applicant occupies or will occupy as a principal residence and that secures the credit.
+    cite: 12 CFR 1002.13(a)(1); 12 CFR 1002.13(a)(2), dwelling; 12 CFR 1002.13(a)(2), included units; Supplement I to 12 CFR part 1002, comment 13(a)-1; Supplement I to 12 CFR part 1002, comment 13(a)-3; Supplement I to 12 CFR part 1002, comment 13(a)-5
+    requirement: Request monitoring information when a natural person applies to buy or refinance a principal dwelling of one to four units that secures the credit.
     action: Record the loan purpose, the occupancy, the lien and the number of dwelling units.
     who: loan officer
-    refer: The facts that show whether monitoring information must be requested are missing.
   - match: VMI-PERMITTED
     kind: G
     basis: regulation
@@ -15,23 +14,27 @@ rules:
     requirement: Where collection is not required, a creditor may obtain information that a regulation requires; the loan is recorded as reportable under Regulation C.
     action: Record whether the loan is reportable under Regulation C.
     who: loan operations
-    refer: Whether the loan is reportable under Regulation C is not recorded.
   - match: VMI-PROHIBITED
     kind: P
     basis: regulation
     cite: 12 CFR 1002.5(d)(1)
-    requirement: A creditor may not request marital status for individual unsecured credit unless the applicant resides in a community property state or relies on property in such a state.
-    action: Record whether the credit is individual unsecured credit, and stop a request that the rule forbids.
+    requirement: A creditor may not request marital status for individual unsecured credit unless the applicant lives in a community property state or relies on property there.
+    action: Record whether the credit is individual unsecured, and stop a forbidden request.
     who: compliance reviewer
-    refer: Marital status was requested, and the record does not show that this was permitted.
   - match: VMI-INQUIRY-LIMIT
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.5(b); 12 CFR 1002.5(a)(2); 12 CFR 1002.5(b)(2); 12 CFR 1002.5(a)
+    cite: 12 CFR 1002.5(b); 12 CFR 1002.5(a)(2); 12 CFR 1002.5(b)(1); 12 CFR 1002.5(a)(3); 12 CFR 1002.5(a)(4); 12 CFR 1002.15(b)(1); 12 CFR 1002.5(a)(1)
     requirement: Where collection is not required, a creditor may not request ethnicity, race or sex unless a permission applies.
-    action: Record whether the loan is reportable under Regulation C and any other permission, and stop a request that has none.
+    action: Confirm the claimed permission and its conditions, or stop the request.
     who: compliance reviewer
-    refer: Ethnicity, race or sex was requested, and the record does not show that this was permitted.
+  - match: VMI-SELF-TEST-DISCLOSURE
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1002.5(b)(1)
+    requirement: A creditor that requests information for a self-test must give four disclosures, orally or in writing, when it requests the information.
+    action: Give the four disclosures when you request the information, and record that you did.
+    who: loan officer
   - match: VMI-SUBSTITUTE
     kind: R
     basis: regulation
@@ -39,47 +42,62 @@ rules:
     requirement: A monitoring program that an agency with enforcement authority requires may be substituted for the standard collection of monitoring information.
     action: A reviewer confirms the agency requirement and records it.
     who: compliance reviewer
-    refer: A reviewer must confirm that an agency required the substitute program.
+  - match: VMI-REQUEST-EXCEPTION
+    kind: R
+    basis: regulation
+    cite: Supplement I to 12 CFR part 1002, comment 13(a)-6; Supplement I to 12 CFR part 1002, comment 13(b)-5
+    requirement: A same-creditor refinancing or an unaffiliated loan-shopping service can remove the duty to request monitoring information.
+    action: Confirm the earlier request or the unaffiliated service and record it.
+    who: compliance reviewer
+  - match: VMI-WRITTEN-APPLICATION
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1002.4(c); Supplement I to 12 CFR part 1002, comment 13(b)-2
+    requirement: The creditor must take a written application for credit that 12 CFR 1002.13(a) covers.
+    action: Record the written application, on paper or by computer.
+    who: loan officer
+  - match: VMI-CO-APPLICANT
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1002.13(b); 12 CFR 1002.13(a)(1)
+    requirement: The creditor must request the monitoring information of the first co-applicant.
+    action: Record the request, answer or declination for each item of the first co-applicant.
+    who: loan officer
   - match: VMI-REQUEST
     kind: P
     basis: regulation
     cite: 12 CFR 1002.13(a)(1)
-    requirement: Where collection is required, the request for each item must be recorded.
+    requirement: Where collection is required, the creditor must request each item as part of the application.
     action: Record the monitoring request for each item.
     who: loan officer
-    refer: No record of the monitoring request exists.
   - match: VMI-REQUEST-*
     kind: G
     basis: regulation
-    cite: 12 CFR 1002.13(a)(1); 12 CFR 1002.13(a)(1)(i)(A); 12 CFR 1002.13(a)(1)(iii); 12 CFR 1002.13(b)
+    cite: 12 CFR 1002.13(a)(1); Supplement I to 12 CFR part 1002, comment 13(b)-3.ii; Supplement I to 12 CFR part 1002, comment 13(b)-4.ii; 12 CFR 1002.13(a)(1)(i) to (iv); 12 CFR 1002.13(b)
     requirement: The creditor must request {1} as part of the application, and must note a declination.
     action: Request {1}, record the answer or the declination, and note it on the form.
     who: loan officer
-    refer: The record does not show that {1} was requested and answered, or declined with the declination noted.
   - match: VMI-OBSERVATION-*
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.13(b)
+    cite: 12 CFR 1002.13(b); Supplement I to 12 CFR part 1002, comment 13(b)-4.i
     requirement: If the applicant declines to give {1}, the creditor must note it by visual observation or surname, to the extent possible.
     action: Note {1} by visual observation or surname, and record that you did.
     who: loan officer
-    refer: The record does not show that {1} was noted by observation or surname.
   - match: VMI-MARITAL-TERMS
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.13(a)(1)(iii); 12 CFR 1002.5(d)(1)
+    cite: 12 CFR 1002.13(a)(1)(iii); 12 CFR 1002.5(d)(1), terms; 12 CFR 1002.5(d)(1), unmarried; 12 CFR 1002.2(u)
     requirement: A request for marital status must use only the terms married, unmarried and separated.
-    action: Record the terms on the form, and correct the form to use only those terms.
-    who: loan officer
-    refer: The record does not show that the form uses only the permitted marital status terms.
+    action: Record the form's terms, and correct the form to use only the permitted terms.
+    who: compliance reviewer
   - match: VMI-DISCLOSURE
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.13(c); 12 CFR 1002.13(c)
-    requirement: The applicant must be told that the Federal Government requests the information to monitor compliance with the laws against discrimination, and that a declination is noted by observation or surname.
+    cite: 12 CFR 1002.13(c)
+    requirement: The applicant must be told the government requests the information to monitor compliance, and that ethnicity, race and sex are noted by observation or surname.
     action: Record that the disclosure was given, and give it if it was not.
     who: loan officer
-    refer: The record does not show the monitoring disclosure was given.
   - match: VMI-USE
     kind: P
     basis: institution policy
@@ -87,7 +105,6 @@ rules:
     requirement: Monitoring information must not be used in the credit decision.
     action: Record whether the data was used in underwriting, and remove any use.
     who: compliance reviewer
-    refer: The record does not show that monitoring data stayed out of the credit decision.
   - match: VMI-FIREWALL
     kind: P
     basis: institution policy
@@ -95,81 +112,137 @@ rules:
     requirement: Monitoring data must be kept apart from underwriting by restricted access, decision-makers without access, and access logging.
     action: Record each firewall control, and put in place any that is missing.
     who: compliance reviewer
-    refer: A control that keeps monitoring data apart from underwriting is missing or not recorded.
 fields:
   - match: primarily_purchase_or_refinance
     rule: VMI-COVERAGE
     route: customer
+    source: customer
     label: purchase or refinance
-    why: We must ask for monitoring information on a purchase or refinance. We need to know which this loan is.
+    why: The duty to request applies only to a purchase or refinancing.
+  - match: applicant_natural_person
+    rule: VMI-COVERAGE
+    route: customer
+    source: customer
+    label: natural person or entity
+    why: The duty to request applies only to a natural person.
   - match: principal_residence
     rule: VMI-COVERAGE
     route: customer
+    source: customer
     label: main home
-    why: We must ask for monitoring information on a main home. We need to know if this is the customer's main home.
+    why: The duty to request applies only to the applicant's main home.
   - match: secured_by_dwelling
     rule: VMI-COVERAGE
     route: refer
+    source: loan file
     label: dwelling lien
-    why: Loan operations must record whether the home secures the loan.
+    why: The duty to request applies only when the home secures the credit.
   - match: dwelling_units
     rule: VMI-COVERAGE
     route: customer
+    source: customer
     label: number of units
-    why: We must ask for monitoring information on a home with one to four units. We need the number of units.
+    why: The duty to request applies only to a home with one to four units.
   - match: hmda_reportable
     rule: VMI-INQUIRY-LIMIT
     route: refer
+    source: institution records
     label: Regulation C reporting status
-    why: Loan operations must record whether this loan is reportable under Regulation C.
+    why: Regulation C reporting decides whether ethnicity, race and sex may be requested.
+  - match: inquiry_permissions.self_test_disclosure_given
+    rule: VMI-SELF-TEST-DISCLOSURE
+    route: refer
+    source: loan file
+    label: self-test disclosures
+    why: A self-test request needs four disclosures at the time of the request.
   - match: individual_unsecured
     rule: VMI-PROHIBITED
     route: refer
+    source: loan file
     label: credit type
-    why: Loan operations must record whether this is individual unsecured credit.
+    why: Marital status may not be requested for individual unsecured credit.
+  - match: community_property
+    rule: VMI-PROHIBITED
+    route: refer
+    source: loan file
+    label: community property state
+    why: A community property state allows a marital status request on unsecured credit.
+  - match: application_channel
+    rule: VMI-OBSERVATION-*
+    route: refer
+    source: loan file
+    label: application channel
+    why: The channel decides whether a blank item or a missing note is excused.
+  - match: written_application
+    rule: VMI-WRITTEN-APPLICATION
+    route: refer
+    source: loan file
+    label: written application
+    why: The monitoring request is part of a written application.
+  - match: co_applicant_monitoring
+    rule: VMI-CO-APPLICANT
+    route: refer
+    source: loan file
+    label: co-applicant monitoring record
+    why: The duty to request covers the first co-applicant.
   - match: monitoring
     rule: VMI-REQUEST
     route: refer
+    source: loan file
     label: monitoring request record
-    why: The loan officer must record whether the monitoring information was requested.
+    why: Without a record, the request cannot be confirmed.
   - match: monitoring.disclosure_given
     rule: VMI-DISCLOSURE
     route: refer
+    source: loan file
     label: monitoring disclosure
-    why: The loan officer must record whether the applicant was told why the information is requested.
+    why: The applicant is told why the government requests the information.
   - match: monitoring.items.*.requested
     rule: VMI-REQUEST-*
     route: refer
+    source: loan file
     label: request record for {1}
-    why: The loan officer must record whether {1} was requested.
+    why: Each item is requested as part of the application.
   - match: monitoring.items.*.declination_noted
     rule: VMI-REQUEST-*
     route: refer
+    source: loan file
     label: declination note for {1}
-    why: The loan officer must record whether the declination of {1} was noted on the form.
+    why: A declination is noted on the form.
+  - match: monitoring.items.*.answer_or_declination
+    rule: VMI-REQUEST-*
+    route: refer
+    source: loan file
+    label: answer or declination for {1}
+    why: The record shows both an answer and a declination.
   - match: monitoring.items.*.observation_or_surname_noted
     rule: VMI-OBSERVATION-*
     route: refer
+    source: loan file
     label: observation note for {1}
-    why: The loan officer must record whether {1} was noted by observation or surname.
+    why: A declined item is noted by observation or surname.
   - match: monitoring.items.*.terms_valid
     rule: VMI-MARITAL-TERMS
     route: refer
+    source: loan file
     label: marital status terms
-    why: The loan officer must record whether the form uses only married, unmarried and separated.
+    why: A marital status request uses only married, unmarried and separated.
   - match: monitoring.items.*
     rule: VMI-REQUEST-*
     route: customer
+    source: customer
     label: "{1}"
     decline: true
-    why: We must ask for {1}. The applicant may decline; record the decline.
+    why: The request is part of the application. The applicant may decline.
   - match: data_use.used_in_underwriting
     rule: VMI-USE
     route: refer
+    source: institution records
     label: use of monitoring data
-    why: Compliance must record whether monitoring data was used in underwriting.
+    why: Policy bars the use of monitoring data in the credit decision.
   - match: firewall.*
     rule: VMI-FIREWALL
     route: refer
+    source: institution records
     label: firewall control
-    why: 'Compliance must record whether this control is in place: {1}.'
+    why: 'Policy keeps monitoring data apart from underwriting: {1}.'
