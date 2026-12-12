@@ -21,7 +21,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.2.1"
+EVALUATOR_VERSION = "0.2.2"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 CONTENT_ITEMS = {
     "action_statement": "a statement of the action taken",
@@ -110,6 +110,9 @@ def _timing(case: dict[str, Any], decision: str, adverse: bool, t: dict[str, Any
     received, complete, review = _d(case, "application_received_date"), _d(case, "application_complete_date"), _d(case, "review_date")
     days = t["notification_days"]
     if decision == "closed_incomplete":
+        tested = _incomplete_notices(case, t, missing)
+        if tested:
+            return [rule("ECOA-NOTICE-TIMING", tested["outcome"], "regulatory", tested["timing_message"])]
         inc = case.get("incompleteness_notice") or {}
         candidates = [d for d in (notice_date, _d(inc, "date") if inc.get("sent") else None) if d]
         return [_deadline_rule("ECOA-NOTICE-TIMING", "Incomplete application", min(candidates) if candidates else None, received, days,
@@ -168,29 +171,143 @@ def _not_sent_content(case: dict[str, Any], decision: str, t: dict[str, Any], mi
                 + (f"the review date {review} is not after it" if review else "no review date is recorded") + f" ({cite}).")
 
 
+def _add_missing(missing: list, field: str, reason: str) -> None:
+    entry = {"field": field, "reason": reason}
+    if entry not in missing:
+        missing.append(entry)
+
+
+def _content_gaps(case: dict[str, Any], notice: dict[str, Any], t: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """The content items of an action notice that are recorded as absent and the ones that are not recorded."""
+    contents = notice.get("contents") or {}
+    lacking = [key for key in CONTENT_ITEMS if contents.get(key) is False]
+    unknown = [key for key in CONTENT_ITEMS if contents.get(key) is None]
+    if not _small_volume(case, t):
+        if notice.get("written") is False:
+            lacking.append("written")
+        elif notice.get("written") is None:
+            unknown.append("written")
+    return lacking, unknown
+
+
+def _incomplete_notices(case: dict[str, Any], t: dict[str, Any], missing: list) -> dict[str, str] | None:
+    """Test each notice of a closed incomplete application as a whole (1002.9(c)(1), (c)(2), (a)(1)(ii)).
+
+    A notice conforms only when it is in time and has its content. Returns None when no notice was sent.
+    ECOA-NOTICE-TIMING and ECOA-NOTICE-CONTENT share the outcome.
+    """
+    notice, inc = case.get("notice") or {}, case.get("incompleteness_notice") or {}
+    inc_sent, act_sent = inc.get("sent") is True, notice.get("sent") is True
+    if not inc_sent and not act_sent:
+        return None
+    days = t["notification_days"]
+    receipt_last = _d(case, "application_received_date") + timedelta(days=days)
+    decision = _d(case, "decision_date")
+    decision_last = decision + timedelta(days=days) if decision else None
+    responded = inc.get("applicant_responded")
+    clauses: list[str] = []
+
+    inc_state = "absent"
+    if inc_sent:
+        items = dict(INCOMPLETENESS_ITEMS)
+        if not _small_volume(case, t):
+            items["written"] = "be in writing"
+        lacking = [text for key, text in items.items() if inc.get(key) is False]
+        unknown = [key for key in items if inc.get(key) is None]
+        for key in unknown:
+            _add_missing(missing, f"incompleteness_notice.{key}", "needed to test the notice of incompleteness content (1002.9(c)(2))")
+        when = _d(inc, "date")
+        if when is None:
+            _add_missing(missing, "incompleteness_notice.date", "needed to compare the notice of incompleteness with its last day (1002.9(c)(1))")
+        late = when is not None and when > receipt_last
+        inc_state = "fails" if lacking or late else ("unknown" if unknown or when is None else "conforms")
+        problems = ([f"is after the last day {receipt_last}"] if late else []) + ([f"does not {', '.join(lacking)}"] if lacking else [])
+        if inc_state == "unknown":
+            problems = ["has a date or an item that is not recorded"]
+        clauses.append(f"the notice of incompleteness {' and '.join(problems) if problems else f'is in time (last day {receipt_last}) and has each item'}")
+
+    act_state = "absent"
+    if act_sent:
+        lacking, unknown = _content_gaps(case, notice, t)
+        for key in unknown:
+            _add_missing(missing, f"notice.{key}" if key == "written" else f"notice.contents.{key}", "needed to test adverse-action notice content (1002.9(a)(2))")
+        when = _d(notice, "date")
+        problems = []
+        time_state = "ok"
+        if when is None:
+            _add_missing(missing, "notice.date", "needed to compare the action notice with its last day (1002.9(c)(1), (a)(1)(ii))")
+            time_state = "unknown"
+        elif when > receipt_last:
+            can_complete = case.get("incomplete_matters_applicant_can_complete")
+            if decision_last is None:
+                _add_missing(missing, "decision_date", "needed to find the last day of the action notice (1002.9(a)(1)(ii))")
+                time_state = "unknown"
+            elif when > decision_last:
+                time_state = "fails"
+                problems.append(f"is after the last day {decision_last}")
+            elif can_complete is True:
+                time_state = "fails"
+                problems.append(f"is after the receipt last day {receipt_last}, and the applicant can complete the matters")
+            elif can_complete is None:
+                _add_missing(missing, "incomplete_matters_applicant_can_complete",
+                             f"needed to choose between the receipt last day {receipt_last} and the decision last day {decision_last} (1002.9(c)(1), (a)(1)(ii))")
+                time_state = "unknown"
+        if lacking:
+            problems.append("lacks " + ", ".join(CONTENT_ITEMS.get(k, "a written notice") for k in lacking))
+        act_state = "fails" if lacking or time_state == "fails" else ("unknown" if unknown or time_state == "unknown" else "conforms")
+        if act_state == "unknown":
+            problems = ["has a date, an item or a fact for its last day that is not recorded"]
+        clauses.append(f"the action notice {' and '.join(problems) if problems else 'is in time and has its content'}")
+
+    act_tested = responded is True or inc_state != "conforms"
+    if responded is True:
+        # The applicant responded, so the notice of incompleteness does not end the duty (1002.9(c)(2)).
+        if not act_sent:
+            clauses.append("the applicant responded, so an action notice is due")
+            if notice.get("sent") is False and decision_last:
+                review = _d(case, "review_date")
+                if review is None:
+                    _add_missing(missing, "review_date", "needed to compare the review date with the last day of the action notice (1002.9(a)(1)(ii))")
+                outcome = "not_satisfied" if review and review > decision_last else "unable_to_determine"
+            else:
+                if decision_last is None:
+                    _add_missing(missing, "decision_date", "needed to find the last day of the action notice (1002.9(a)(1)(ii))")
+                else:
+                    _add_missing(missing, "notice.sent", "whether an action notice was sent must be recorded (1002.9(a)(1)(ii))")
+                outcome = "unable_to_determine"
+        else:
+            clauses.append("the applicant responded")
+            outcome = {"conforms": "satisfied", "fails": "not_satisfied"}.get(act_state, "unable_to_determine")
+    elif inc_state == "conforms" and responded is False:
+        outcome = "satisfied"
+    elif inc_state == "conforms" and act_state != "conforms":
+        _add_missing(missing, "incompleteness_notice.applicant_responded",
+                     "needed to know whether the notice of incompleteness ended the duty to notify (1002.9(c)(2))")
+        clauses.append("it is not recorded whether the applicant responded")
+        outcome = "unable_to_determine"
+    elif act_state == "conforms" or inc_state == "conforms":
+        outcome = "satisfied"
+    elif "unknown" in (inc_state, act_state):
+        outcome = "unable_to_determine"
+    else:
+        outcome = "not_satisfied"
+    text = "; ".join(clauses)
+    return {"outcome": outcome, "act_tested": act_tested,
+            "timing_message": f"Incomplete application: {text} (1002.9(c)(1), (c)(2), (a)(1)(ii)).",
+            "content_message": f"Incomplete application: {text} (1002.9(c)(2), (a)(2)).",
+            "act_sent": act_sent}
+
+
 def _incompleteness_content(case: dict[str, Any], t: dict[str, Any], missing: list) -> dict[str, Any]:
-    """The content of a notice of incompleteness, for a closed application with no action notice."""
+    """A closed application with no notice sent: the notice is not sent yet or not recorded."""
     notice = case.get("notice") or {}
     inc = case.get("incompleteness_notice") or {}
-    if not inc.get("sent"):
-        if notice.get("sent") is False and inc.get("sent") is False:
-            return _not_sent_content(case, "closed_incomplete", t, missing, "1002.9(c)(1)")
-        for field, value in (("notice.sent", notice.get("sent")), ("incompleteness_notice.sent", inc.get("sent"))):
-            if value is None:
-                missing.append({"field": field, "reason": "whether a notice was sent must be recorded (1002.9(c)(1))"})
-        return rule("ECOA-NOTICE-CONTENT", "unable_to_determine", "regulatory", "Neither an action notice nor an incompleteness notice is recorded.")
-    items = dict(INCOMPLETENESS_ITEMS)
-    if not _small_volume(case, t):
-        items["written"] = "be in writing"
-    lacking = [text for key, text in items.items() if inc.get(key) is False]
-    unknown = [key for key in items if inc.get(key) is None]
-    for key in unknown:
-        missing.append({"field": f"incompleteness_notice.{key}", "reason": "needed to test the notice of incompleteness content (1002.9(c)(2))"})
-    outcome = "not_satisfied" if lacking else ("unable_to_determine" if unknown else "satisfied")
-    return rule("ECOA-NOTICE-CONTENT", outcome, "regulatory",
-                f"Notice of incompleteness must {', '.join(lacking)} (1002.9(c)(2))." if lacking else
-                "Some incompleteness-notice elements are not recorded." if unknown else
-                "Notice of incompleteness contains the required elements (1002.9(c)(2)).")
+    if notice.get("sent") is False and inc.get("sent") is False:
+        return _not_sent_content(case, "closed_incomplete", t, missing, "1002.9(c)(1)")
+    for field, value in (("notice.sent", notice.get("sent")), ("incompleteness_notice.sent", inc.get("sent"))):
+        if value is None:
+            missing.append({"field": field, "reason": "whether a notice was sent must be recorded (1002.9(c)(1))"})
+    return rule("ECOA-NOTICE-CONTENT", "unable_to_determine", "regulatory", "Neither an action notice nor an incompleteness notice is recorded.")
 
 
 def _reasons(notice: dict[str, Any], missing: list, rules: list) -> None:
@@ -218,8 +335,14 @@ def _content(case: dict[str, Any], decision: str, adverse: bool, t: dict[str, An
     if _large_business(case):
         rules.append(rule("ECOA-NOTICE-CONTENT", "review_required", "regulatory", "Business credit over $1 million revenue has different content rules (1002.9(a)(3)(ii)); a reviewer must judge it."))
         return
-    if decision == "closed_incomplete" and not notice.get("sent"):
-        rules.append(_incompleteness_content(case, t, missing))
+    if decision == "closed_incomplete":
+        tested = _incomplete_notices(case, t, missing)
+        if tested is None:
+            rules.append(_incompleteness_content(case, t, missing))
+            return
+        rules.append(rule("ECOA-NOTICE-CONTENT", tested["outcome"], "regulatory", tested["content_message"]))
+        if tested["act_sent"] and tested["act_tested"]:
+            _reasons(notice, missing, rules)
         return
     sent = notice.get("sent")
     if sent is not None and not sent:

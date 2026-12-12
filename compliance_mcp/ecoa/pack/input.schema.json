@@ -155,12 +155,26 @@
         }
       }
     },
+    "incomplete_matters_applicant_can_complete": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "true: the application is incomplete on matters that the applicant can complete (1002.9(c)(1)); false: it is not"
+    },
     "incompleteness_notice": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "sent": {
           "type": "boolean"
+        },
+        "applicant_responded": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "true: the applicant responded in the designated period; false: the applicant did not respond"
         },
         "date": {
           "type": "string",

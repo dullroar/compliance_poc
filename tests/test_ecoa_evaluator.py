@@ -148,7 +148,8 @@ class ECOACounterofferAndIncompleteTests(unittest.TestCase):
         self.assertEqual(outcomes(lapsed)["ECOA-ADVERSE-ACTION"], "applies")
 
     def test_incomplete_application_may_get_an_incompleteness_notice(self):
-        inc = {"sent": True, "date": "2024-03-31", "written": True, "specifies_info_needed": True, "reasonable_period_designated": True, "warns_no_further_consideration": True}
+        inc = {"sent": True, "date": "2024-03-31", "written": True, "specifies_info_needed": True, "reasonable_period_designated": True,
+               "warns_no_further_consideration": True, "applicant_responded": False}
         r = evaluate_ecoa(case(decision_type="closed_incomplete", application_complete_date=None, notice={"sent": False}, incompleteness_notice=inc))
         self.assertEqual((r["final_classification"], outcomes(r)["ECOA-NOTICE-TIMING"], outcomes(r)["ECOA-NOTICE-CONTENT"], r["compliance_result"]),
                          ("Incomplete Application Procedure", "satisfied", "satisfied", "Compliant"))
@@ -217,7 +218,8 @@ class ECOASpecificationTests(unittest.TestCase):
         inc = {"sent": True, "date": "2024-03-31", "specifies_info_needed": True, "reasonable_period_designated": True, "warns_no_further_consideration": True}
         self.check(self.incomplete(incompleteness_notice=inc), "ECOA-NOTICE-CONTENT", "unable_to_determine")
         self.check(self.incomplete(incompleteness_notice={**inc, "written": False}), "ECOA-NOTICE-CONTENT", "not_satisfied")
-        self.check(self.incomplete(incompleteness_notice={**inc, "written": False}, creditor_applications_prior_year=150), "ECOA-NOTICE-CONTENT", "satisfied")
+        small = self.incomplete(incompleteness_notice={**inc, "written": False, "applicant_responded": False}, creditor_applications_prior_year=150)
+        self.check(small, "ECOA-NOTICE-CONTENT", "satisfied")
 
     def test_notice_recorded_as_not_sent_after_the_period(self):
         denied = dict(decision_type="denied", notice={"sent": False})
@@ -254,6 +256,68 @@ class ECOASpecificationTests(unittest.TestCase):
         self.check(counter, "ECOA-NOTICE-RECIPIENT", "unable_to_determine")
         counter["counteroffer"]["delivered_to"] = "primary"
         self.check(counter, "ECOA-NOTICE-RECIPIENT", "satisfied")
+
+    INC = {"sent": True, "date": "2024-03-10", "written": True, "specifies_info_needed": True, "reasonable_period_designated": True,
+           "warns_no_further_consideration": True}
+    BAD_ACTION = {"sent": True, "date": "2024-05-01", "written": True,
+                  "contents": {**FULL, "ecoa_notice": False, "agency_name_address": False, "reasons_or_right_disclosure": False}}
+
+    def both(self, value, expected, missing=None):
+        r = evaluate_ecoa(value)
+        got = outcomes(r)
+        self.assertEqual((got["ECOA-NOTICE-TIMING"], got["ECOA-NOTICE-CONTENT"]), (expected, expected))
+        if missing:
+            self.assertIn(missing, [m["field"] for m in r["missing_facts"]])
+        return r
+
+    def test_p20_sufficient_notice_of_incompleteness_ends_the_duty(self):
+        # P20, P20b, P20c: a later action notice that lacks content.
+        def run(responded):
+            inc = dict(self.INC) if responded == "unset" else {**self.INC, "applicant_responded": responded}
+            return self.incomplete(incompleteness_notice=inc, notice=dict(self.BAD_ACTION), decision_date="2024-04-10")
+        r = self.both(run(False), "satisfied")
+        self.assertNotIn("ECOA-REASONS-SPECIFIC", outcomes(r))
+        self.both(run(True), "not_satisfied")
+        r = self.both(run("unset"), "unable_to_determine", "incompleteness_notice.applicant_responded")
+        self.assertEqual(r["compliance_result"], "Potential Issue")
+
+    def test_p23_no_notice_is_in_time_and_has_its_content(self):
+        # P23: an unwritten notice of incompleteness, and a complete action notice after the period.
+        inc = {**self.INC, "written": False, "warns_no_further_consideration": False}
+        action = {"sent": True, "date": "2024-05-01", "written": True, "contents": dict(FULL), "reasons_basis": "statement_of_reasons", "specific_reasons": True}
+        for responded in (False, None, True):
+            value = self.incomplete(incompleteness_notice={**inc, "applicant_responded": responded}, notice=action)
+            r = self.both(value, "not_satisfied")
+            self.assertEqual(r["compliance_result"], "Non-Compliant")
+
+    def test_p24_action_notice_only_after_the_receipt_last_day(self):
+        # P24: received day 0, decision day 40, action notice day 50 with all content.
+        action = {"sent": True, "date": "2024-04-20", "written": True, "contents": dict(FULL), "reasons_basis": "statement_of_reasons", "specific_reasons": True}
+        value = lambda **k: self.incomplete(notice=action, decision_date="2024-04-10", **k)  # noqa: E731
+        self.both(value(incomplete_matters_applicant_can_complete=True), "not_satisfied")
+        self.both(value(incomplete_matters_applicant_can_complete=False), "satisfied")
+        self.both(value(), "unable_to_determine", "incomplete_matters_applicant_can_complete")
+        late = lambda **k: self.incomplete(notice={**action, "date": "2024-05-15"}, decision_date="2024-04-10", **k)  # noqa: E731
+        for fact in (True, False, None):
+            self.both(late(incomplete_matters_applicant_can_complete=fact), "not_satisfied")
+        early = lambda **k: self.incomplete(notice={**action, "date": "2024-03-21"}, decision_date="2024-04-10", **k)  # noqa: E731
+        for fact in (True, False, None):
+            self.both(early(incomplete_matters_applicant_can_complete=fact), "satisfied")
+        no_decision = self.incomplete(notice=action)
+        del no_decision["decision_date"]
+        self.both(no_decision, "unable_to_determine", "decision_date")
+
+    def test_action_notice_only_and_both_notices(self):
+        action = {"sent": True, "date": "2024-03-25", "written": True, "contents": dict(FULL), "reasons_basis": "statement_of_reasons", "specific_reasons": True}
+        # An action notice alone, in time and complete.
+        self.both(self.incomplete(notice=action), "satisfied")
+        # An action notice alone that lacks content.
+        self.both(self.incomplete(notice={**action, "contents": {**FULL, "ecoa_notice": False}}), "not_satisfied")
+        # Both notices: a deficient notice of incompleteness and a conforming action notice.
+        weak = {**self.INC, "specifies_info_needed": False, "applicant_responded": False}
+        self.both(self.incomplete(incompleteness_notice=weak, notice=action), "satisfied")
+        # A notice of incompleteness whose items are not recorded gives no pass.
+        self.both(self.incomplete(incompleteness_notice={"sent": True, "date": "2024-03-10", "applicant_responded": False}), "unable_to_determine")
 
     def test_facts_that_are_not_recorded_are_never_compliance(self):
         self.check(case(marital_status_inquiry={}), "ECOA-MARITAL-INQUIRY", "unable_to_determine")
