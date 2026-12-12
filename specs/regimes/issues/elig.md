@@ -24,15 +24,16 @@ Status: deferred
 - Text: subparts B and C of part 613 are not pinned. The plan puts them out of scope.
 - Code: follows the specification.
 - Specification: a similar-entity participation gives `unable_to_determine` for ELIG-COVERAGE and no other rule. The evaluator does not claim an exemption that it cannot quote. A title III loan is `does_not_apply`, because the quoted text covers titles I and II.
+Update (plan regaudit-elig, step s01-issues): the pack now pins 12 CFR 614.4050 and 12 CFR 619.9020. Subparts B and C stay out of scope. See the entry "ELIG-COVERAGE and a similar-entity participation under title III" for the decision on title III.
 
 ## Meaning of agricultural and aquatic terms
 
 Kind: gap
 Status: deferred
 
-- Text: the pinned files do not define agricultural land, agricultural products, agricultural purpose, aquatic products or "regularly produces".
+- Text: the pinned files do not define agricultural products, agricultural purpose, aquatic products or "regularly produces". Agricultural land is defined in 12 CFR 619.9025, which the pack now pins (`12-cfr-619-9025.xml`).
 - Code: follows the specification.
-- Specification: the case records these as facts. The evaluator does not decide them.
+- Specification: the case records these as facts. The evaluator does not decide them. A later step (s02-coverage) quotes the definition of agricultural land for ELIG-FARMER and the lender terms of part 619 for ELIG-COVERAGE. The other terms stay open.
 
 ## ELIG-TOTAL-AGRICULTURAL and the measure of "primarily"
 
@@ -46,11 +47,19 @@ Status: deferred
 ## ELIG-NONFARM-PURPOSE and the preferred part-time farmer
 
 Kind: contradiction
-Status: deferred
+Status: open
 
 - Text: 12 CFR 613.3005 finances "agricultural needs only" for an applicant whose business is essentially other than farming. It also gives a part-time farmer who supplements off-farm income credit for family needs "in the preferred position". One applicant can be both.
 - Code: follows the specification.
 - Specification: the more restrictive reading. The preferred position does not permit a need that is not agricultural when the business of the applicant is essentially other than farming. A reviewer confirms this.
+Decision (question 4; plan author for the owner, 2026-12-11; counsel must confirm): the preferred position of a part-time farmer covers only mortgages, other agricultural purposes and family needs. A new fact `other_credit_kinds` records the kinds (`mortgage`, `family_needs`, `other`). The preferred position satisfies ELIG-TOTAL-AGRICULTURAL only when each kind is a mortgage or family needs. ELIG-NONFARM-PURPOSE gives `review_required` for a preferred part-time farmer whose business is essentially other than farming. `review_required` replaces the earlier reading `not_satisfied`. This reverses no owner decision of 2026-12-10: that decision chose the more restrictive reading, and a review is more restrictive than a pass.
+Basis:
+1. https://www.govinfo.gov/content/pkg/FR-1997-01-30/html/97-2058.htm - final rule 62 FR 4429 at 4442, text of 613.3005: "shall have availability of credit for mortgages, other agricultural purposes, and family needs in the preferred position along with full-time farmers"
+2. https://www.govinfo.gov/content/pkg/FR-1997-01-30/html/97-2058.htm - the same rule at 4437: 613.3005 is the section "which defines the scope of lending according to the degree of involvement in agriculture"
+3. https://media.cadc.uscourts.gov/opinions/docs/1999/01/98-5020a.txt - Independent Bankers Association of America v. Farm Credit Administration, 164 F.3d 661 (D.C. Cir. 1999): the regulations "retain a prior limitation that restricts credit to farmers"
+Confidence: medium.
+Open for counsel: FCA Examination Bulletin FCA 2006-2 (other credit needs of farmers). The plan author did not fetch it. Counsel reads it and confirms `review_required` for this case.
+Later steps: s04-financed-purpose and e04-other-credit build this decision.
 
 ## Conservative and restricted credit
 
@@ -74,11 +83,12 @@ Decision (orchestrator, owner direction 2026-12-10): no. Sections 613.3020(a) an
 ## ELIG-PM-ELIGIBILITY and the word "or" after path 4
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 12 CFR 613.3010(a)(1)-(3) end with "or". Paragraph (a)(4) ends with a period.
 - Code: follows the specification.
 - Specification: the five paths are alternatives. A borrower must meet one.
+Decision (closed by the audit of 2026-12-11, part "Known issues review"; counsel must confirm): the five paths are alternatives. Each of paragraphs (a)(1) to (a)(5) starts with "Is". Paragraphs (a)(2) to (a)(5) each say "not eligible under paragraph (a)(1)", so the five cannot be joint conditions. No change to the specification or the code.
 
 ## Portfolio limits
 
@@ -110,65 +120,100 @@ Status: deferred
 ## ELIG-RURAL-PRICE above the 75th percentile
 
 Kind: unclear
-Status: deferred
+Status: open
 
 - Text: a value at or below the 75th percentile is deemed moderately priced. 12 CFR 613.3030(a)(4)(ii) does not say if a higher value can be "otherwise determined" to be moderately priced.
 - Code: follows the specification.
 - Specification: a higher value with a recorded determination and good data is `review_required`, never `satisfied`.
+Decision (question 9; plan author for the owner, 2026-12-11; counsel must confirm): yes, a lender can determine that a home above the 75th percentile is moderately priced, with documentation. ELIG-RURAL-PRICE keeps `review_required` when the lender records its determination and data from a credible, independent and recognized source, because a reviewer judges if the documentation justifies it. The question of this entry is answered. A determination that is not recorded gives `unable_to_determine`, and `not_satisfied` needs a determination that is recorded as false (audit finding ELIG-F05; step s05-rural-home builds it).
+Basis:
+1. https://www.govinfo.gov/content/pkg/FR-1997-01-30/html/97-2058.htm - final rule 62 FR 4429 at 4439: lenders finance rural "housing that exceeds the 75th percentile of housing values in a rural area only if they determine that the housing in question is moderately priced"
+2. https://www.govinfo.gov/content/pkg/FR-1997-01-30/html/97-2058.htm - the same preamble at 4439: "The FCA expects System institutions to fully document information that justifies a decision to finance homes as moderately priced that exceed the 75th percentile"
+Confidence: high.
+Open for counsel: the FCA informational memorandum on moderately priced rural housing. The plan author did not fetch it. Counsel confirms that a documented determination stays a matter for review.
 
 ## ELIG-RURAL-ONE-HOME and a refinance
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: "No borrower shall have a loan from the Farm Credit System on more than one rural home at any one time."
 - Code: follows the specification.
 - Specification: the case records the number of homes after this loan. A second loan on the same home counts as one home.
+Decision (closed by the audit of 2026-12-11, part "Known issues review"; counsel must confirm): the text counts homes ("on more than one rural home"), not loans. Two loans on one home are one home. No change to the specification or the code.
 
 ## ELIG-COVERAGE and a similar-entity participation under title III
 
 Kind: unclear
-Status: deferred
+Status: open
 
 - Text: subparts B and C of part 613 are not pinned.
 - Code: a recorded similar-entity participation gives `unable_to_determine` and no other rule, also when the title is III or the lender is a bank for cooperatives.
 - Specification: it says `does_not_apply` for title III and `unable_to_determine` for a similar-entity participation. It does not say which one wins. The code uses the more restrictive reading.
+Decision (question 3; plan author for the owner, 2026-12-11; counsel must confirm): a recorded title III does not remove the regime for an association or a Farm Credit Bank. Title III gives `does_not_apply` only for a bank for cooperatives or an agricultural credit bank. An association or a Farm Credit Bank does not make a loan under title III: the record is wrong, or the loan is a participation in a loan of another institution. The outcome is `unable_to_determine`, the message names the two causes, and the other rules run. A similar-entity participation wins over title III: it gives `unable_to_determine` and no other rule (the more restrictive reading, as the code does today). An unrecorded `similar_entity_participation` is `unable_to_determine`. This reverses no owner decision of 2026-12-10.
+Basis:
+1. https://www.law.cornell.edu/cfr/text/12/613.3100 - 12 CFR 613.3100(b), in subpart B (title III), names two kinds of lender only: "A bank for cooperatives or an agricultural credit bank may lend to a cooperative that satisfies the following requirements"
+2. https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=614&section=614.4050 - 12 CFR 614.4050(b)(1) and (b)(2): an agricultural credit association participates in "loans of the type it is authorized to make under titles I and II of the Act", and in other loans when the "requirements of the originating institution are met"
+3. https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=619&section=619.9020 - 12 CFR 619.9020: "Agricultural credit banks are those banks created by the merger of a Farm Credit Bank and a bank for cooperatives"
+Confidence: high.
+Open for counsel: a participation of an association in a title III loan stays outside this regime, because subpart B of part 613 and the rules of the originating bank decide its eligibility. Subpart B is not pinned; the source of basis 1 is not a pinned file.
+Later steps: s02-coverage and e01-coverage build this decision.
 
 ## ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT when path 1 is recorded and not shown
 
 Kind: unclear
-Status: deferred
+Status: open
 
 - Text: the duties of 12 CFR 613.3010(d)(1) are for legal entities.
 - Code: when the lender relies on path 1, the rules give `does_not_apply` only when the facts meet path 1. In all other cases they give `unable_to_determine`.
 - Specification: `does_not_apply` when "the borrower is eligible under path 1". It does not say what a recorded path 1 gives when the facts do not meet it.
+Decision (question 2; plan author for the owner, 2026-12-11; counsel must confirm): ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT apply to each legal entity with a loan under 12 CFR 613.3010, also on path 1. They give `does_not_apply` only for an individual, and `unable_to_determine` when `borrower_type` is not recorded. The rules no longer read the path, so a recorded path 1 that the facts do not show is no longer a case. The specification reads "the time a loan is made" as the time before the lender disburses money to a borrower with a legal obligation to repay; the closing date records it (see the entry "A loan that did not close"). This reverses no owner decision of 2026-12-10.
+Basis:
+1. https://www.govinfo.gov/content/pkg/FR-2008-05-28/html/E8-11742.htm - final rule 73 FR 30460 at 30474, preamble: paragraph (d) has no limit by path: "each System institution making processing and marketing loans to legal entities under authority of this section to adopt a policy"
+2. https://www.govinfo.gov/content/pkg/FR-2008-05-28/html/E8-11742.htm - the same preamble at 30474: "Section 613.3010(d)(1)(ii) further requires each institution to document each borrowing entity's plan and intent for maintaining the eligibility conditions throughout the term of the loan."
+3. https://www.govinfo.gov/content/pkg/FR-2008-05-28/html/E8-11742.htm - the same preamble at 30461 shows that a legal entity can be on path 1: paragraph (a)(2) "only applies to a legal entity that does not qualify for financing under paragraph (a)(1) as a bona fide farmer"
+4. https://www.govinfo.gov/content/pkg/FR-2008-05-28/html/E8-11742.htm - the same preamble at 30474, on the time: "at or before the time the loan is 'made,' (i.e., before money is disbursed to a borrower with a legal obligation to repay)"
+Confidence: medium.
+Open for counsel: the duty of 613.3010(d)(1) reaches a legal entity that is itself a bona fide farmer on path 1. No fetched text names path 1.
+Later steps: s03-pm-file-duties and e03-pm-file-duties build this decision.
 
 ## A need that is not agricultural and credit for other requirements
 
 Kind: unclear
-Status: deferred
+Status: open
 
 - Text: 12 CFR 613.3005 says "credit for other credit requirements" and "agricultural needs only".
 - Code: one case fact, `includes_nonagricultural_credit`, for ELIG-TOTAL-AGRICULTURAL and ELIG-NONFARM-PURPOSE.
 - Specification: the two requirements use different words for the fact. A reviewer confirms that they are one fact.
+Decision (question 6; plan author for the owner, 2026-12-11; counsel must confirm): an aquatic purpose is an agricultural purpose for the two rules of 12 CFR 613.3005. For the bases `farmer` and `aquatic`, an aquatic purpose counts with the agricultural purposes. The fact `includes_nonagricultural_credit` means credit for a need that is not agricultural and not aquatic. The specification, the schema description, the messages and the catalog say so. The two requirements read this one fact.
+Basis:
+1. https://www.govinfo.gov/content/pkg/FR-1997-01-30/html/97-2058.htm - final rule 62 FR 4429 at 4429, preamble: "Existing Sec. 613.3005(a) is retained as final Sec. 613.3005 to determine the scope of financing for farmers, ranchers, and producers or harvesters of aquatic products."
+2. https://www.govinfo.gov/content/pkg/FR-1997-01-30/html/97-2058.htm - the same preamble at 4436 names three classes of need, and 613.3005 restricts only the third: the lenders "are authorized to finance the agricultural, aquatic and other credit needs of bona fide farmers, ranchers and aquatic producers or harvesters"
+3. https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap23-subchapI-sec2019.htm - 12 U.S.C. 2019(a)(1) (section 1.11 of the Act): loans "may be for any agricultural or aquatic purpose and other credit needs of the applicant"
+4. https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap23-subchapII-partA-sec2075.htm - 12 U.S.C. 2075(a)(1) (section 2.4 of the Act): loans "for agricultural or aquatic purposes and other requirements of such borrowers"
+Confidence: high.
+Open for counsel: "agricultural" in 613.3005 includes the aquatic purposes of a producer or harvester. The sources show it by their structure, and no fetched text says it in these words.
+Later steps: s04-financed-purpose builds this decision.
 
 ## A loan that did not close
 
 Kind: unclear
-Status: deferred
+Status: open
 
 - Text: 12 CFR 613.3010(d)(1) says "at or before the time a loan is made".
 - Code: the case must record `loan_closed: false`. A case with no closing date and no `loan_closed` fact gives `unable_to_determine`. A closing date with `loan_closed: false` also gives `unable_to_determine`.
 - Specification: "With no closing, it reads only whether the documentation exists."
+Decision (question 2; plan author for the owner, 2026-12-11; counsel must confirm): "the time a loan is made" is the time before the lender disburses money to a borrower with a legal obligation to repay (73 FR 30460 at 30474, basis 4 of the entry "ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT when path 1 is recorded and not shown"). The closing date records it. `loan_closed: false` is how the case records no closing. With no closing and a record of no documentation, the outcome is `unable_to_determine` with the documentation as the open fact, because the time limit has not passed. `not_satisfied` needs a closed loan. A case with no closing date and no `loan_closed` fact stays `unable_to_determine`. Later steps: s03-pm-file-duties and e03-pm-file-duties.
 
 ## ELIG-SERVICE-LIMIT with no fact about section 1.7(a)
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 12 CFR 613.3020(c) limits only the lenders that operate under section 1.7(a).
 - Code: when each recorded use is a permitted use, the rule gives `satisfied`, also when the case does not record the section. The result does not depend on that fact.
 - Specification: the same.
+Decision (closed by the audit of 2026-12-11, part "Known issues review"; counsel must confirm): when each use is a permitted use, the limit is met if it applies and has no effect if it does not. `satisfied` agrees with 12 CFR 613.3020(c). No change to the specification or the code.
 
 ## Effective start of the pack values
 
@@ -189,3 +234,55 @@ Status: applied
 - Code: the code-written wording of `ELIG-SERVICE-LIMIT` cites section 1.7(a).
 - Specification: no change.
 - Decision (step r04): the rule message now cites no paragraph, because no pinned source holds section 1.7(a).
+- Question (audit finding ELIG-F15, question 8; plan author for the owner, 2026-12-11; counsel must confirm): may the catalog name "section 1.7(a) of the Act" for ELIG-SERVICE-LIMIT? Answer: yes, in the catalog `requirement` and `why`, because the words are in the quoted authority 12 CFR 613.3020(c): "Farm Credit banks and associations operating under section 1.7(a) of the Act". The rule message names no citation. The catalog uses "a lender that operates under section 1.7(a) of the Act, as 12 CFR 613.3020(c) names it" in place of "the limited authority". If the citation guard rejects these words, the catalog uses "a lender that 12 CFR 613.3020(c) limits", and this entry records the question again for the owner: a guard exception for words inside a quoted authority, or a pin of 12 U.S.C. 2015. Section 1.7(a) of the Act stays unpinned.
+
+## A loan with another basis that finances a processing or marketing operation
+
+Kind: gap
+Status: open
+
+- Text: 12 CFR 613.3010(a) says "A borrower is eligible for financing for a processing or marketing operation under titles I and II of the Act only if the borrower" meets a path. The condition is on the financing, not on the category that the lender chose.
+- Code: the ELIG-PM rules run only for the basis `processing_marketing`. A loan to a farmer that finances a processing plant, recorded with the basis `farmer`, gets no ELIG-PM rule (audit finding ELIG-F07).
+- Specification: no requirement.
+Decision (question 1; plan author for the owner, 2026-12-11; counsel must confirm): yes. A new requirement ELIG-PM-BASIS applies the "only if" of 613.3010(a) to a loan that finances a processing or marketing operation when the lender records another basis, such as `farmer`. It reads a new fact and gives `unable_to_determine` when the fact is not recorded. A farm-related service business gets no such guard: 12 CFR 613.3020(a) has no "only if", and such credit of a farmer is an other credit need that the two rules of 613.3005 read. This reverses no owner decision of 2026-12-10.
+Basis:
+1. https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap23-subchapI-sec2019.htm - 12 U.S.C. 2019(a)(1) (section 1.11 of the Act) puts the throughput condition on processing and marketing only: "except that the operations of the applicant shall supply some portion of the total processing or marketing for which financing is extended"
+2. https://www.govinfo.gov/content/pkg/FR-1997-01-30/html/97-2058.htm - final rule 62 FR 4429 at 4436, preamble, on credit of a farmer for a business that is not a farm: "Existing Sec. 613.3005(a) will continue to govern the scope of financing for both agricultural and non-agricultural purposes."
+Confidence: medium.
+Open for counsel: a farmer can finance a farm-related service business as an other credit need, with no test of 613.3020(b).
+Later steps: e05-pm-basis builds this decision. The closing steps of plan regaudit add the new fact to `sample_loan.json`.
+
+## Rural homeowner: "resides" or "will reside"
+
+Kind: unclear
+Status: open
+
+- Text: 12 CFR 613.3030(a)(1) says "an individual who resides in a rural area". 12 CFR 613.3030(a)(2) says the home "will be owned and occupied as the rural homeowner's principal residence".
+- Code: the schema, the specification and the catalog say "resides or will reside" (audit finding ELIG-F14 item 1).
+- Specification: reads "resides or will reside".
+Decision (question 5; plan author for the owner, 2026-12-11; counsel must confirm): "resides". The fact is that the borrower resides in a rural area when the loan is made, and the specification, the schema and the catalog say so. A borrower who does not reside there yet and will own and occupy the financed rural home as the principal residence gives `review_required` for ELIG-RURAL-HOMEOWNER: not a pass and not a failure. This reverses no owner decision of 2026-12-10.
+Basis:
+1. https://www.govinfo.gov/content/pkg/FR-2001-05-24/html/01-13132.htm - direct final rule 66 FR 28641 at 28642, preamble: the new definition "explicitly requires an eligible rural homeowner to reside in a rural area"
+2. https://www.govinfo.gov/content/pkg/FR-2001-05-24/html/01-13132.htm - the same rule at 28641, summary: the rule "allows System banks and associations to finance only homes that people who live in rural areas own and occupy as their principal residences"
+3. https://media.cadc.uscourts.gov/opinions/docs/1999/01/98-5020a.txt - 164 F.3d 661 (D.C. Cir. 1999), the decision that the rule of 2001 follows: "the most natural reading of the statute suggests that Congress contemplated individuals who actually resided in rural areas"
+4. https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap23-subchapI-sec2019.htm - 12 U.S.C. 2019(b)(1): "Loans and discounts may be made to rural residents for rural housing financing under regulations of the Farm Credit Administration."
+Confidence: medium.
+Open for counsel: whether a buyer who moves to the financed rural home is a rural homeowner when the loan is made. No fetched agency text says so, and 613.3030(a)(2) says "will be owned and occupied".
+Later steps: s05-rural-home and e06-rural-home build this decision.
+
+## 12 CFR 613.3005: a condition or an objective
+
+Kind: unclear
+Status: open
+
+- Text: 12 CFR 613.3005 says "as long as the total credit results in being primarily an agricultural loan". The sentence can state a condition or only an objective (audit finding ELIG-F23).
+- Code: ELIG-TOTAL-AGRICULTURAL gives `not_satisfied` when the lender records that the total credit of a less than full-time farmer is not primarily agricultural.
+- Specification: reads the sentence as a condition, and does not say so.
+Decision (question 7; plan author for the owner, 2026-12-11; counsel must confirm): a condition, as today. The requirement text states that 613.3005 is a limit on the scope of financing and not only an objective. This reverses no owner decision of 2026-12-10.
+Basis:
+1. https://www.govinfo.gov/content/pkg/FR-1997-01-30/html/97-2058.htm - final rule 62 FR 4429 at 4436, preamble: "Existing Sec. 613.3005(a) will continue to govern the scope of financing for both agricultural and non-agricultural purposes."
+2. https://www.govinfo.gov/content/pkg/FR-1997-01-30/html/97-2058.htm - the same preamble at 4436: "commercial bank commenters have indicated that existing Sec. 613.3005 addresses their concerns about System financing of the other credit needs of farmers"
+3. https://media.cadc.uscourts.gov/opinions/docs/1999/01/98-5020a.txt - 164 F.3d 661 (D.C. Cir. 1999) reads the section as a limit: the regulations keep "that paramount concern that such financing 'be primarily an agricultural loan.'"
+Confidence: high.
+Open for counsel: an examiner reads a recorded finding "not primarily agricultural" as a breach of 613.3005 and not as a weakness of the credit policy.
+Later steps: s04-financed-purpose builds this decision.
