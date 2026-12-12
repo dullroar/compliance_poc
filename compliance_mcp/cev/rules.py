@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.5"
+EVALUATOR_VERSION = "0.1.6"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -294,7 +294,7 @@ def _description(item: dict[str, Any]) -> Verdict:
 
 
 def _analysis(item: dict[str, Any]) -> Verdict:
-    return _report(item, *((f"evaluation.{name}", _yes(_evaluation(item).get(name), "present", "not_appropriate_with_reason"))
+    return _report(item, *((f"evaluation.{name}", _yes(_evaluation(item).get(name), "present", "not_appropriate", "not_appropriate_with_reason"))
                            for name in _ANALYSIS))
 
 
@@ -319,6 +319,18 @@ def _content(names: tuple[str, ...]) -> Callable[[dict[str, Any]], Verdict]:
     def test(item: dict[str, Any]) -> Verdict:
         return (FAIL, []) if _absent(item) else _check(item["id"], *_flags(item, names))
     return test
+
+
+def _approaches(item: dict[str, Any]) -> Verdict:
+    """Real property approaches: one applicable approach needs no reconciliation (614.4265(b)(3))."""
+    if _absent(item):
+        return FAIL, []
+    reconciled = _evaluation(item).get("values_reconciled")
+    if _evaluation(item).get("one_approach_applicable") is True:
+        reconciled = True
+    flags = [(name, reconciled if name == "evaluation.values_reconciled" else value)
+             for name, value in _flags(item, ("approaches_considered", "unused_approaches_explained", "values_reconciled"))]
+    return _check(item["id"], *flags)
 
 
 def _personal_content(item: dict[str, Any]) -> Verdict:
@@ -632,8 +644,7 @@ def evaluate_cev(case: dict[str, Any]) -> dict[str, Any]:
     add("CEV-REPORT-DESCRIPTION", _each(items, _description))
     add("CEV-REPORT-ANALYSIS", _each(items, _analysis))
     add("CEV-CERTIFICATION", _each(items, _certification))
-    add("CEV-REAL-APPROACHES", _of_kind(items, ("real",), _content(
-        ("approaches_considered", "unused_approaches_explained", "values_reconciled"))))
+    add("CEV-REAL-APPROACHES", _of_kind(items, ("real",), _approaches))
     add("CEV-REAL-INCOME-CAPACITY", _of_kind(items, ("real",), lambda item: _income_capacity(item, value, limits)))
     add("CEV-REAL-INFLUENCES", _of_kind(items, ("real",), _content(
         ("nonagricultural_influences_identified", "highest_best_use_reasoning"))))
