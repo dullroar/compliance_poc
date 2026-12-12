@@ -288,11 +288,13 @@ Is the borrower eligible for financing of a processing or marketing operation? T
 4. The borrower is a legal entity. Eligible borrowers own at least 25 percent, regularly produce 20 percent or more of the throughput, and keep representation on the board or in the management.
 5. The borrower is a legal entity that is a direct extension or outgrowth of the operation of an eligible borrower. It was created primarily to process or market that throughput, it supports that operation, the two are functionally integrated, and the eligible borrower gives at least 20 percent of the throughput of the entity, or the entity receives at least 50 percent of the total output of the eligible borrower for that commodity.
 
-- `satisfied`: the recorded facts meet each condition of one path or more.
+- `satisfied`: the recorded facts meet each condition of one path or more, and no recorded facts conflict.
 - `not_satisfied`: each path has a condition that is recorded as not met.
-- `unable_to_determine`: no path is met, and one path or more has no failed condition and a fact that is not recorded.
+- `unable_to_determine`: no path is met, and one path or more has no failed condition and a fact that is not recorded. Or the recorded facts conflict.
 
-The case also records the path that the lender relies on. ELIG-PM-DOCUMENTATION, ELIG-PM-INTENT and ELIG-PM-INTEGRATION read that recorded path.
+Recorded facts conflict when the case records that eligible owners regularly produce 20 percent or more of the throughput (path 4) and also records that eligible owners do not regularly produce some of the throughput. The share is more than none, so the two facts cannot both be true. The conflict is `unable_to_determine`, with the two facts as the open facts, also when path 4 is otherwise met. A reviewer settles which fact is wrong.
+
+The case also records the path that the lender relies on. ELIG-PM-INTEGRATION reads that recorded path, and the paths that the facts meet. ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT do not read the path.
 
 ```yaml
 basis: regulatory
@@ -318,39 +320,52 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ELIG-PM-DOCUMENTATION
 
-For a legal entity, does the file document the facts that make it eligible, at or before the time of the loan? The rule reads the path of eligibility, the date of the documentation and the loan closing date. With no closing, it reads only whether the documentation exists.
+For a legal entity, does the file hold the documentation that the procedures of the institution require, at or before the time of the loan? The board must adopt a policy that makes the institution develop and implement procedures to document the facts that make the entity eligible. The rule checks the file for the record that these procedures produce. It reads the kind of borrower, the date of the documentation and the loan closing date. With no closing, it reads only whether the documentation exists.
+
+The duty is for each legal entity with a loan under 12 CFR 613.3010, on each path, also path 1. The pinned text does not limit it by path.
+
+"The time a loan is made" is the time before the lender disburses money to a borrower with a legal obligation to repay (73 FR 30460 at 30474). The closing date is the recorded date for it. `loan_closed: false` records that the loan did not close.
 
 - `satisfied`: the documentation is dated on or before the closing date, or it exists and the loan did not close.
-- `not_satisfied`: the case records no documentation, or it is dated after the closing date.
-- `unable_to_determine`: the path, the documentation or a needed date is not recorded.
-- `does_not_apply`: the borrower is eligible under path 1.
+- `not_satisfied`: the loan closed (the case records `loan_closed: true`, or a closing date and no `loan_closed`), and the case records no documentation or a date after the closing date.
+- `unable_to_determine`: the kind of borrower, the documentation or a needed date is not recorded. Or the loan did not close and the case records no documentation: the time limit has not passed, and the documentation is the open fact. Or `loan_closed` and the closing date are both not recorded. Or the case records `loan_closed: false` with a closing date.
+- `does_not_apply`: the borrower is an individual.
 
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(d)"
+    quote: "board of directors of each System institution making processing and marketing loans to legal entities under authority of this section must adopt a policy that addresses eligibility requirements for such entities and ensures that the institution, at a minimum, develops and implements:"
   - source: ecfr-12-cfr-613-3010-2026-12-07
     cite: "12 CFR 613.3010(d)(1)(i)"
     quote: "Eligible borrower ownership, control, throughput, integration of operations and other factors, as applicable, sufficient to establish eligibility of legal entities at the time a loan is made under this section; and"
   - source: ecfr-12-cfr-613-3010-2026-12-07
     cite: "12 CFR 613.3010(d)(1)"
     quote: "Procedures on how, at or before the time a loan is made, the institution will document:"
+  - source: fr-73-30460
+    cite: "73 FR 30460 (May 28, 2008) at 30474"
+    quote: "eligibility for a System loan is always determined at or before the time the loan is"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
 ### ELIG-PM-INTENT
 
-For a legal entity, does the file document its plan and intent to keep the facts of eligibility during the loan? The rule reads the path of eligibility, the date of the plan and the loan closing date, as ELIG-PM-DOCUMENTATION does.
+For a legal entity, does the file hold the record of its plan and intent to keep the facts of eligibility during the loan, as the procedures of the institution require? The rule checks the file for the record that these procedures produce. It reads the kind of borrower, the date of the plan and the loan closing date, as ELIG-PM-DOCUMENTATION does. It applies to each legal entity on each path, and "the time a loan is made" has the reading given there.
 
 - `satisfied`: the plan is dated on or before the closing date, or it exists and the loan did not close.
-- `not_satisfied`: the case records no plan, or it is dated after the closing date.
-- `unable_to_determine`: the path, the plan or a needed date is not recorded.
-- `does_not_apply`: the borrower is eligible under path 1.
+- `not_satisfied`: the loan closed (the case records `loan_closed: true`, or a closing date and no `loan_closed`), and the case records no plan or a date after the closing date.
+- `unable_to_determine`: the kind of borrower, the plan or a needed date is not recorded. Or the loan did not close and the case records no plan. Or `loan_closed` and the closing date are both not recorded. Or the case records `loan_closed: false` with a closing date.
+- `does_not_apply`: the borrower is an individual.
 
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(d)"
+    quote: "board of directors of each System institution making processing and marketing loans to legal entities under authority of this section must adopt a policy that addresses eligibility requirements for such entities and ensures that the institution, at a minimum, develops and implements:"
   - source: ecfr-12-cfr-613-3010-2026-12-07
     cite: "12 CFR 613.3010(d)(1)(ii)"
     quote: "Each legal entity's plan and intent for maintaining eligible borrower ownership, control, throughput, and integration of operations, as applicable, during the duration of the loan;"
@@ -362,17 +377,22 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 ### ELIG-PM-INTEGRATION
 
-For a loan on path 5, did the determination of functional integration consider the required factors? The rule reads whether the file shows that the lender considered shared resources, coordination or reliance, and economic dependence.
+For a loan made under paragraph (a)(5), does the file show that the procedures for functional integration were applied? The procedures must require consideration of all relevant facts and circumstances. The three factors of (d)(3) are examples ("which include"), not a closed list. The rule checks the file for the record that these procedures produce. It reads whether the file shows that the lender considered shared resources, coordination or reliance, and economic dependence.
+
+The rule applies when the lender relies on path 5, or when path 5 is the only path that the recorded facts meet. A loan to such a borrower is made under paragraph (a)(5), and the duty of (d)(3) stays whatever path the lender records.
 
 - `satisfied`: each of the three factors is recorded as considered.
 - `not_satisfied`: one or more is recorded as not considered.
-- `unable_to_determine`: the path is not recorded, or none is recorded as not considered and one or more is not recorded.
-- `does_not_apply`: the borrower is eligible under another path.
+- `unable_to_determine`: the path that the lender relies on is not recorded, or none is recorded as not considered and one or more is not recorded. Or the lender records path 1 to 4 and the recorded facts meet path 5 only, and a factor is not recorded.
+- `does_not_apply`: the lender records path 1 to 4, and path 5 is not the only path that the recorded facts meet.
 
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-613-3010-2026-12-07
+    cite: "12 CFR 613.3010(d)"
+    quote: "board of directors of each System institution making processing and marketing loans to legal entities under authority of this section must adopt a policy that addresses eligibility requirements for such entities and ensures that the institution, at a minimum, develops and implements:"
   - source: ecfr-12-cfr-613-3010-2026-12-07
     cite: "12 CFR 613.3010(d)(3)"
     quote: "Procedures for determining functional integration for loans made under paragraph (a)(5) of this section that require consideration of all relevant facts and circumstances, which include the extent to which: (i) The operations share resources such as management, employees, facilities, and equipment; (ii) The operations are conducted in coordination with or reliance upon each other; and (iii) The eligible borrower and legal entity are dependent upon each other for economic success."
