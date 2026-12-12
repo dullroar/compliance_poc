@@ -106,6 +106,16 @@ fields:
     route: refer
     label: Loan Estimate delivery record
     why: Closing staff must record when and how the Loan Estimate was delivered.
+  - match: creditor_closed_dates
+    rule: TRID-LE-3DAY
+    route: refer
+    label: dates on which the offices were closed
+    why: A legal public holiday is inside the three creditor business days. Compliance staff must record the dates on which the offices were closed, or an empty list.
+  - match: loan_estimate.delivery_date
+    rule: TRID-LE-3DAY
+    route: refer
+    label: Loan Estimate delivery date
+    why: The Loan Estimate is dated before the application. Closing staff must confirm both dates.
   - match: closing_disclosure
     rule: TRID-CD-3DAY
     route: refer

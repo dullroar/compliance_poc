@@ -43,6 +43,7 @@
       "description": "As-of date for judging whether a refund cure period has run"
     },
     "creditor_open_days": {
+      "description": "Days of the week on which the creditor's offices are open to the public for carrying on substantially all of its business functions (12 CFR 1026.2(a)(6)). Not recorded: the pack default Monday to Friday applies",
       "type": "array",
       "items": {
         "enum": [
@@ -59,6 +60,7 @@
       "uniqueItems": true
     },
     "creditor_closed_dates": {
+      "description": "Dates on which the creditor's offices were closed, such as a legal public holiday that the creditor observed. Record an empty list when the offices were open on each such day. Not recorded: a holiday inside the three creditor business days that changes the Loan Estimate result gives unable_to_determine",
       "type": "array",
       "items": {
         "type": "string",
