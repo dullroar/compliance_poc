@@ -1,6 +1,6 @@
 ---
 id: s02-exempt-property
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/cev.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:01:00Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The abundance of caution exception is read for each real property item
