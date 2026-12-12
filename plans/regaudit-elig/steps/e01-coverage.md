@@ -60,6 +60,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py elig --current && PYTHONPATH=tests python3 -m unittest tests.test_elig_evaluator`
+Result: pass (47 tests OK). Date: 2026-12-12.
+
+Changes: title III gives `does_not_apply` only for a bank for cooperatives or an agricultural credit bank. An association, a Farm Credit Bank, an other financing institution or an unrecorded lender with title III gives `unable_to_determine`. With coverage `unable_to_determine` and a rule `not_satisfied`, the result is Potential Issue (the "Result" table of the specification). `EVALUATOR_VERSION` and the pack version are 0.1.1. The catalog needed no change.
+
 ## Resume notes
 
 (none)
