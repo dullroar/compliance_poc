@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.3"
+EVALUATOR_VERSION = "0.1.4"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -366,40 +366,103 @@ def _income_capacity(item: dict[str, Any], value: Decimal | None, limits: dict |
 
 # --- Independence and roles -----------------------------------------------------------------------------------------
 
-def _interest(item: dict[str, Any]) -> Verdict:
-    if _absent(item):
-        return _unknown(item["id"], "evaluator.interest_in_loan_or_property")
-    return _check(item["id"], ("evaluator.interest_in_loan_or_property", _no(_evaluator(item).get("interest_in_loan_or_property"))))
+def _classes(case: dict[str, Any], item: dict[str, Any], required: Verdict) -> tuple[set[int], list]:
+    """The property classes that an item can have, and the facts that would settle the class.
+
+    Class 1: personal property, intangible property and exempt real property (614.4255(a) and (b)).
+    Class 2: real property that is the primary security and is not exempt (614.4255(c)).
+    Class 3: other real property that is not exempt.
+    """
+    kind, primary = item.get("kind"), item.get("primary_security")
+    if kind in ("personal", "intangible") or required[0] == NA or (kind == "real" and _exempt(case, item)):
+        return {1}, []
+    real_classes = {2} if primary is True else {3} if primary is False else {2, 3}
+    classes = set(real_classes)
+    gaps: list = []
+    if required[0] == UNKNOWN:
+        classes.add(1)
+        gaps += required[1]
+    if kind is None:
+        classes.add(1)
+        gaps.append((item["id"], "collateral.kind"))
+    if primary is None and len(real_classes) > 1:
+        gaps.append((item["id"], "collateral.primary_security"))
+    return classes, gaps
 
 
-def _director(item: dict[str, Any]) -> Verdict:
-    director, part = _evaluator(item).get("is_director"), _evaluator(item).get("part_in_credit_decision")
-    if _absent(item):
-        return _unknown(item["id"], "evaluator.is_director")
-    if director is False or part is False:
-        return PASS, []
-    if director and part:
-        return FAIL, []
-    return _unknown(item["id"], *(f"evaluator.{n}" for n, v in (("is_director", director), ("part_in_credit_decision", part))
-                                  if v is None))
-
-
-def _officer(case: dict[str, Any], items: list) -> Verdict:
+def _by_class(case: dict[str, Any], items: list, required: Verdict, reads: set[int],
+              test: Callable[[dict[str, Any]], Verdict]) -> Verdict:
+    """A rule that reads the items of some property classes. An item of another class does not count."""
     if not items:
         return _unknown(None, "collateral")
-    both, gaps = False, []
+    verdicts: list[Verdict] = []
     for item in items:
+        classes, gaps = _classes(case, item, required)
+        if not classes & reads:
+            verdicts.append((NA, []))
+            continue
+        verdict = test(item)
+        # A recorded failure stays a failure when the class is not known. Else the class is a missing fact.
+        if classes <= reads or verdict[0] == FAIL:
+            verdicts.append(verdict)
+        else:
+            verdicts.append((UNKNOWN, gaps + (verdict[1] if verdict[0] == UNKNOWN else [])))
+    return _combine(verdicts)
+
+
+def _interest(case: dict[str, Any], items: list, required: Verdict) -> Verdict:
+    """Class 1 (614.4255(a)(1)) and class 2 (614.4255(c)). Class 3 has no interest ban."""
+    def test(item: dict[str, Any]) -> Verdict:
+        if _absent(item):
+            return _unknown(item["id"], "evaluator.interest_in_loan_or_property")
+        return _check(item["id"], ("evaluator.interest_in_loan_or_property",
+                                   _no(_evaluator(item).get("interest_in_loan_or_property"))))
+
+    return _by_class(case, items, required, {1, 2}, test)
+
+
+def _director(case: dict[str, Any], items: list, required: Verdict) -> Verdict:
+    """Class 1 only (614.4255(a)(2)-(3)). For class 2, CEV-APPRAISER-INDEPENDENCE decides."""
+    def test(item: dict[str, Any]) -> Verdict:
+        director, part = _evaluator(item).get("is_director"), _evaluator(item).get("part_in_credit_decision")
+        if _absent(item):
+            return _unknown(item["id"], "evaluator.is_director")
+        if director is False or part is False:
+            return PASS, []
+        if director and part:
+            return FAIL, []
+        return _unknown(item["id"], *(f"evaluator.{n}" for n, v in (("is_director", director), ("part_in_credit_decision", part))
+                                      if v is None))
+
+    return _by_class(case, items, required, {1}, test)
+
+
+def _officer(case: dict[str, Any], items: list, required: Verdict) -> Verdict:
+    """Class 1 only (614.4255(a) and (b)). 614.4255(b) is no exception to 614.4255(c)."""
+    if not items:
+        return _unknown(None, "collateral")
+    both, gaps, class_gaps = False, [], []
+    for item in items:
+        classes, unsettled = _classes(case, item, required)
+        if 1 not in classes:
+            continue
         officer, part = _evaluator(item).get("is_officer_or_employee"), _evaluator(item).get("part_in_credit_decision")
         if not _absent(item) and (officer is False or part is False):
             continue
         if not _absent(item) and officer and part:
             both = True
+            if classes != {1}:
+                class_gaps += unsettled
             continue
         gaps += [(item["id"], f"evaluator.{n}") for n, v in (("is_officer_or_employee", officer), ("part_in_credit_decision", part))
                  if v is None or _absent(item)]
+        if classes != {1}:
+            gaps += unsettled
     if both:
         permitted = case.get("internal_controls_require_prior_approval_or_post_review")
         verdict = _check(None, ("internal_controls_require_prior_approval_or_post_review", permitted))
+        if verdict[0] == PASS and class_gaps:
+            verdict = UNKNOWN, class_gaps
         return _combine([verdict, (UNKNOWN, gaps)]) if gaps else verdict
     return (UNKNOWN, gaps) if gaps else (NA, [])
 
@@ -574,9 +637,9 @@ def evaluate_cev(case: dict[str, Any]) -> dict[str, Any]:
     add("CEV-INTANGIBLE-CONTENT", _of_kind(items, ("intangible",), _content(
         ("documents_reviewed_and_described", "marketability_with_terms"))))
     add("CEV-PERSONAL-APPRAISAL", _of_kind(items, ("personal", "intangible"), _personal_appraisal))
-    add("CEV-EVALUATOR-INTEREST", _each(items, _interest))
-    add("CEV-DIRECTOR-ROLE", _each(items, _director))
-    add("CEV-OFFICER-ROLE", _officer(case, items))
+    add("CEV-EVALUATOR-INTEREST", _interest(case, items, required))
+    add("CEV-DIRECTOR-ROLE", _director(case, items, required))
+    add("CEV-OFFICER-ROLE", _officer(case, items, required))
     add("CEV-APPRAISER-INDEPENDENCE", _independence(needed, required))
     add("CEV-FEE-APPRAISER-ENGAGEMENT", _each(items, _fee_appraiser))
     add("CEV-PURCHASE-APPRAISER-ROLE", _purchase_role(case, items))

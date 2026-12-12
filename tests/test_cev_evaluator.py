@@ -409,26 +409,85 @@ class IndependenceTests(CevCase):
         self.check(rule, FAIL, one(person={"interest_in_loan_or_property": True}))
         self.check(rule, UNKNOWN, one(person={"interest_in_loan_or_property": DROP}))
 
+    def test_interest_by_property_class(self):
+        rule = "CEV-EVALUATOR-INTEREST"
+        interest = {"interest_in_loan_or_property": True}
+        exempt = {"lien_taken_for_other_purpose": True}
+        other = {"primary_security": False}
+        # Class 1: personal property, intangible property and exempt real property (614.4255(a)(1)).
+        self.check(rule, FAIL, case(collateral=[personal(person=interest)]))
+        self.check(rule, FAIL, case(collateral=[intangible(person=interest)]))
+        self.check(rule, FAIL, one(item=exempt, person=interest))
+        # Class 2: the primary security that is not exempt (614.4255(c)).
+        self.check(rule, FAIL, one(person=interest))
+        # Class 3: other real property that is not exempt has no interest ban.
+        self.check(rule, NA, one(item=other, person=interest))
+        self.check(rule, NA, one(item=other))
+        # An item of class 3 does not hide the interest of an item of class 1.
+        self.check(rule, FAIL, case(collateral=[real(item=other, person=interest), personal(person=interest)]))
+        self.check(rule, SAT, case(collateral=[real(item=other, person=interest), personal()]))
+        # The class is not recorded.
+        self.check(rule, FAIL, one(item={"primary_security": DROP}, person=interest))
+        self.check(rule, UNKNOWN, one(item={"primary_security": DROP}))
+        self.check(rule, UNKNOWN, one(item={**other, "kind": DROP}))
+        record = self.check(rule, UNKNOWN, one(item=other, transaction_value=DROP))
+        self.assertIn("transaction_value", self.missing(record))
+
     def test_director(self):
         rule = "CEV-DIRECTOR-ROLE"
+        voted = {"is_director": True, "part_in_credit_decision": True}
         self.check(rule, SAT, case())
-        self.check(rule, SAT, one(person={"is_director": True}))
-        self.check(rule, FAIL, one(person={"is_director": True, "part_in_credit_decision": True}))
-        self.check(rule, UNKNOWN, one(person={"is_director": True, "part_in_credit_decision": DROP}))
+        self.check(rule, SAT, case(collateral=[personal(person={"is_director": True})]))
+        self.check(rule, FAIL, case(collateral=[personal(person=voted)]))
+        self.check(rule, UNKNOWN, case(collateral=[personal(person={"is_director": True, "part_in_credit_decision": DROP})]))
+
+    def test_director_by_property_class(self):
+        rule = "CEV-DIRECTOR-ROLE"
+        voted = {"is_director": True, "part_in_credit_decision": True}
+        # Class 1: also exempt real property (614.4255(a)(2)-(3)).
+        self.check(rule, FAIL, case(collateral=[intangible(person=voted)]))
+        self.check(rule, FAIL, one(item={"lien_taken_for_other_purpose": True}, person=voted))
+        # Class 2: CEV-APPRAISER-INDEPENDENCE decides.
+        record = self.check(rule, NA, one(person=voted))
+        self.assertEqual(outcomes(record)["CEV-APPRAISER-INDEPENDENCE"], FAIL)
+        # Class 3, probe Q4: a director who appraised other real property and voted.
+        self.check(rule, NA, one(item={"primary_security": False}, person=voted))
+        # The class is not recorded.
+        self.check(rule, FAIL, one(item={"primary_security": False}, transaction_value=DROP, person=voted))
+        record = self.check(rule, UNKNOWN, one(item={"primary_security": False}, transaction_value=DROP))
+        self.assertIn("transaction_value", self.missing(record))
 
     def test_officer(self):
         rule = "CEV-OFFICER-ROLE"
         both = {"is_officer_or_employee": True, "part_in_credit_decision": True}
         self.check(rule, NA, case())
-        record = self.check(rule, SAT, one(person=both))
+        record = self.check(rule, NA, one(person=both))
         # 614.4255(b) is no exception to 614.4255(c): CEV-APPRAISER-INDEPENDENCE fails for the primary security.
         self.assertEqual(outcomes(record)["CEV-APPRAISER-INDEPENDENCE"], FAIL)
         self.assertEqual(record["compliance_result"], "Non-Compliant")
-        self.check(rule, FAIL, one(person=both, internal_controls_require_prior_approval_or_post_review=False))
-        self.check(rule, UNKNOWN, one(person=both, internal_controls_require_prior_approval_or_post_review=DROP))
-        self.check(rule, UNKNOWN, one(person={"is_officer_or_employee": True, "part_in_credit_decision": DROP}))
+        self.check(rule, SAT, case(collateral=[personal(person=both)]))
+        no_review = {"internal_controls_require_prior_approval_or_post_review": False}
+        self.check(rule, FAIL, case(collateral=[personal(person=both)], **no_review))
+        self.check(rule, UNKNOWN, case(collateral=[personal(person=both)],
+                                       internal_controls_require_prior_approval_or_post_review=DROP))
+        self.check(rule, UNKNOWN, case(collateral=[personal(person={"is_officer_or_employee": True,
+                                                                    "part_in_credit_decision": DROP})]))
         self.check(rule, UNKNOWN, case(collateral=[real(person=both), personal(person={"is_officer_or_employee": DROP,
                                                                                        "part_in_credit_decision": True})]))
+
+    def test_officer_by_property_class(self):
+        rule = "CEV-OFFICER-ROLE"
+        both = {"is_officer_or_employee": True, "part_in_credit_decision": True}
+        no_review = {"internal_controls_require_prior_approval_or_post_review": False}
+        # Class 1: exempt real property.
+        self.check(rule, SAT, one(item={"lien_taken_for_other_purpose": True}, person=both))
+        self.check(rule, FAIL, one(item={"lien_taken_for_other_purpose": True}, person=both, **no_review))
+        # Class 3: other real property that is not exempt has no officer ban.
+        self.check(rule, NA, one(item={"primary_security": False}, person=both, **no_review))
+        # The class is not recorded.
+        self.check(rule, FAIL, one(item={"primary_security": False}, transaction_value=DROP, person=both, **no_review))
+        record = self.check(rule, UNKNOWN, one(item={"primary_security": False}, transaction_value=DROP, person=both))
+        self.assertIn("transaction_value", self.missing(record))
 
     def test_appraiser_independence(self):
         rule = "CEV-APPRAISER-INDEPENDENCE"

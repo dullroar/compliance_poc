@@ -66,20 +66,20 @@ Decision (orchestrator, owner direction 2026-12-10): no second failure is added.
 ## CEV-EVALUATOR-INTEREST
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 614.4255(a) covers personal and intangible property and exempt real property. 614.4255(c) covers real property that is the primary security. The text does not state an interest ban for real property that needs an appraisal and is not the primary security, except for fee appraisers (614.4255(d)).
-- Code: no code yet. The evaluator applies the rule to all collateral. A later step changes this.
+- Code: evaluator 0.1.4 reads the rule by property class (`_classes` and `_by_class` in `rules.py`). Class 3 gives `does_not_apply`. A recorded interest stays `not_satisfied` when the class is not recorded. Else an unrecorded class gives `unable_to_determine`.
 - Specification: revision 4 reads the rule by property class. Class 1 (personal, intangible and exempt real property) cites 614.4255(a)(1). Class 2 (primary security that is not exempt) cites 614.4255(c). Class 3 (other real property that is not exempt) is `does_not_apply`. With no recorded class, the rule is `unable_to_determine`.
 Decision (question 2 of plan `regaudit-cev`, owner accepted the default on 2026-12-11; counsel must confirm): `does_not_apply` for class 3, as the text says. A fee appraiser of class 3 property is still read by CEV-FEE-APPRAISER-ENGAGEMENT (614.4255(d)). Until a later step builds this, the evaluator keeps the more restrictive reading (all collateral).
 
 ## CEV-DIRECTOR-ROLE
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: the director bans of 614.4255(a)(2)-(3) are for personal, intangible and exempt real property.
-- Code: no code yet. The evaluator applies the rule to all collateral, and gives `not_satisfied` for a director who evaluated real property that is not exempt and is not the primary security (probe Q4). A later step changes this.
+- Code: evaluator 0.1.4 reads CEV-DIRECTOR-ROLE and CEV-OFFICER-ROLE for class 1 only. Probe Q4 gives `does_not_apply`. When the class is not recorded, a recorded failure stays `not_satisfied`, and else the rule is `unable_to_determine`.
 - Specification: revision 4 reads CEV-DIRECTOR-ROLE and CEV-OFFICER-ROLE for class 1 only (personal, intangible and exempt real property). For the primary security that is not exempt, CEV-APPRAISER-INDEPENDENCE decides: 614.4255(b) is no exception to 614.4255(c), so the extension of (b) to all transactions was the less restrictive reading for that class. For other real property that is not exempt, both rules are `does_not_apply`.
 Decision (question 2 of plan `regaudit-cev`, owner accepted the default on 2026-12-11; counsel must confirm): `does_not_apply` as the text says. Probe Q4 (a director who appraised class 3 property and voted) gives `does_not_apply`.
 

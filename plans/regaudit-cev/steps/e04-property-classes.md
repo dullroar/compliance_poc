@@ -1,6 +1,6 @@
 ---
 id: e04-property-classes
-status: pending
+status: done
 depends_on: [e03-independence]
 touches:
   - compliance_mcp/cev/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:57:02Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The interest, director and officer rules follow the property classes of the specification
@@ -60,6 +60,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py cev --current && PYTHONPATH=tests python3 -m unittest tests.test_cev_evaluator`. Result: passed, 61 tests, 2026-12-12.
+
 ## Resume notes
 
-(none)
+(none) Reading choices: when the class of an item is not recorded, a recorded failure stays `not_satisfied` (more restrictive). Else the rule is `unable_to_determine`. The catalog needed no new entry.
