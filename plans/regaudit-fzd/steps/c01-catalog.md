@@ -1,6 +1,6 @@
 ---
 id: c01-catalog
-status: pending
+status: done
 depends_on: [m01-messages]
 touches:
   - compliance_common/templates/catalog/fzd.yaml
@@ -13,9 +13,9 @@ requirements: [R3]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:04:15Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The catalog entries feed the examiner line and the loan-officer sheet
@@ -58,6 +58,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_wording.py fzd --marker && PYTHONPATH=tests python3 scripts/trace_spec.py fzd && PYTHONPATH=tests python3 -m unittest tests.test_fzd_evaluator`. Result: pass (wording ok, 8 requirements traced, 41 tests OK). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+(none) The spec cites now differ by qualifier, so no cite repeats and the shared join needs no change. `examiner_limit` is 60. The fixture `tests/fixtures/regimes/fzd.json` does not exist and was not needed.
