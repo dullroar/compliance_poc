@@ -62,3 +62,11 @@ sources:
   citation: ECOA pack thresholds (12 CFR 1002.9)
   local_path: compliance_mcp/ecoa/pack/thresholds.yaml
   sha256: 39e7f747b2726f64d39f471a1c879137e491b62fd28785ec82f7f361160b4cc0
+- id: ecfr-12-cfr-1002-supplement-i-2026-12-10
+  type: regulatory
+  citation: Supplement I to 12 CFR part 1002
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-10/title-12.xml?part=1002&appendix=Supplement%20I%20to%20Part%201002
+  retrieved_date: '2026-12-12'
+  issue_date: '2026-12-10'
+  local_path: compliance_mcp/ecoa/pack/sources/12-cfr-1002-supplement-i.xml
+  sha256: dab059c075b7cd9bf42780b37e0d84c2ccd39d89b582a24cd0f704c92ebdb00d
