@@ -208,6 +208,79 @@ class TRIDTimingTests(unittest.TestCase):
         self.assertEqual(outcomes(ok)["TRID-CD-CORRECTED"], "satisfied")
         self.assertEqual(outcomes(late)["TRID-CD-CORRECTED"], "not_satisfied")
 
+    def test_two_corrected_disclosures_each_get_their_limit(self):
+        # Comment 19(f)(2)(ii)-1.iii: a prepayment penalty is added (new waiting period), then removed (no new wait).
+        # Consummation Fri 2026-06-12: the new waiting period limit is Tue 2026-06-09.
+        def run(first, second):
+            return evaluate_trid(case(cd_changes_requiring_new_waiting_period=["prepayment_penalty_added"],
+                                      corrected_closing_disclosures=[dict(first, changes=["prepayment_penalty_added"]), dict(second, changes=[])]))
+        in_person = lambda day: dict(delivery_date=day, delivery_method="in_person")
+        ok = run(in_person("2026-06-09"), in_person("2026-06-12"))
+        self.assertEqual((outcomes(ok)["TRID-CD-REVISED-3DAY"], outcomes(ok)["TRID-CD-CORRECTED"]), ("satisfied", "satisfied"))
+        late_first = run(in_person("2026-06-11"), in_person("2026-06-12"))
+        self.assertEqual((outcomes(late_first)["TRID-CD-REVISED-3DAY"], outcomes(late_first)["TRID-CD-CORRECTED"]), ("not_satisfied", "satisfied"))
+        late_second = run(in_person("2026-06-09"), dict(delivery_date="2026-06-12", delivery_method="mail"))
+        self.assertEqual((outcomes(late_second)["TRID-CD-REVISED-3DAY"], outcomes(late_second)["TRID-CD-CORRECTED"]), ("satisfied", "not_satisfied"))
+        messages = {r["rule_id"]: r["message"] for r in late_second["rule_results"]}
+        self.assertIn("Corrected Closing Disclosure 2", messages["TRID-CD-CORRECTED"])
+        self.assertEqual(len(late_second["trid_evaluation"]["corrected_closing_disclosures"]), 2)
+
+    def test_the_worst_outcome_of_the_entries_is_the_result(self):
+        entries = [dict(delivery_date="2026-06-11", delivery_method="in_person", changes=["apr_inaccurate"]),
+                   dict(delivery_date="2026-06-09", delivery_method="in_person", changes=["loan_product_changed"])]
+        result = evaluate_trid(case(cd_changes_requiring_new_waiting_period=["apr_inaccurate", "loan_product_changed"], corrected_closing_disclosures=entries))
+        self.assertEqual(outcomes(result)["TRID-CD-REVISED-3DAY"], "not_satisfied")
+        self.assertIn("Corrected Closing Disclosure 1", {r["rule_id"]: r["message"] for r in result["rule_results"]}["TRID-CD-REVISED-3DAY"])
+        self.assertEqual(result["compliance_result"], "Non-Compliant")
+
+    def test_a_recorded_change_that_no_entry_corrects_is_not_decided(self):
+        entry = dict(delivery_date="2026-06-09", delivery_method="in_person", changes=["apr_inaccurate"])
+        result = evaluate_trid(case(cd_changes_requiring_new_waiting_period=["apr_inaccurate", "prepayment_penalty_added"], corrected_closing_disclosures=[entry]))
+        self.assertEqual(outcomes(result)["TRID-CD-REVISED-3DAY"], "unable_to_determine")
+        self.assertEqual(result["compliance_result"], "Potential Issue")
+
+    def test_the_old_single_form_gives_the_same_outcome_as_a_one_entry_list(self):
+        delivery = dict(delivery_date="2026-06-11", delivery_method="mail")
+        for changes in (["loan_product_changed"], [], None):
+            old, new = case(revised_closing_disclosure=delivery), case(corrected_closing_disclosures=[dict(delivery, **({} if changes is None else dict(changes=changes)))])
+            for value in (old, new):
+                if changes is None:
+                    del value["cd_changes_requiring_new_waiting_period"]
+                else:
+                    value["cd_changes_requiring_new_waiting_period"] = changes
+            self.assertEqual(outcomes(evaluate_trid(old)), outcomes(evaluate_trid(new)))
+
+    def test_new_waiting_period_applies_to_a_timeshare(self):
+        # TRID-F16 item 5: the limit of TRID-CD-REVISED-3DAY also applies to a timeshare (more restrictive reading).
+        def run(day):
+            entry = dict(delivery_date=day, delivery_method="in_person", changes=["prepayment_penalty_added"])
+            return evaluate_trid(case(timeshare=True, cd_changes_requiring_new_waiting_period=["prepayment_penalty_added"], corrected_closing_disclosures=[entry]))
+        self.assertEqual(outcomes(run("2026-06-11"))["TRID-CD-REVISED-3DAY"], "not_satisfied")
+        self.assertEqual(outcomes(run("2026-06-09"))["TRID-CD-REVISED-3DAY"], "satisfied")
+
+    def test_a_recorded_failure_with_coverage_not_determined_follows_the_stated_mapping(self):
+        # Suite convention S-1. The specification maps a timing failure to Non-Compliant and an
+        # unrecorded scope fact to the classification Review Required (see the issue file).
+        value = case(closing_disclosure=dict(delivery_date="2026-06-11", delivery_method="in_person"))
+        del value["consumer_natural_person"]
+        result = evaluate_trid(value)
+        self.assertEqual(outcomes(result)["TRID-SCOPE"], "unable_to_determine")
+        self.assertEqual(outcomes(result)["TRID-CD-3DAY"], "not_satisfied")
+        self.assertEqual((result["final_classification"], result["determination_status"], result["compliance_result"]),
+                         ("Review Required", "Review Required", "Non-Compliant"))
+        unfailed = case()
+        del unfailed["consumer_natural_person"]
+        self.assertEqual(evaluate_trid(unfailed)["compliance_result"], "Potential Issue")
+
+    def test_rules_with_the_basis_institution_policy_never_fail_a_case(self):
+        # Suite convention S-3: TRID-CREDITOR-OPEN-DAYS and TRID-HOLIDAY-CALENDAR only give applies or does_not_apply.
+        for value in (case(), case(creditor_open_days=["mon", "tue", "wed", "thu", "fri"])):
+            result = evaluate_trid(value)
+            policy = [r for r in result["rule_results"] if r["basis"] == "institution_policy"]
+            self.assertTrue(policy)
+            self.assertTrue(all(r["outcome"] in ("applies", "does_not_apply") for r in policy))
+            self.assertEqual(result["compliance_result"], "Compliant")
+
     def test_missing_disclosures_never_guess(self):
         value = case()
         del value["loan_estimate"], value["closing_disclosure"]

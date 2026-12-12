@@ -64,6 +64,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate run on 2026-12-12: `check_regime_spec.py trid --current` ok; `trace_spec.py trid --no-catalog` ok; `tests.test_trid_evaluator` ran 73 tests, OK.
+
 ## Resume notes
 
-(none)
+- Evaluator version 0.2.8 and pack version 0.2.8. No test held the old version or a hash.
+- S-1: the specification maps a timing failure with an unrecorded scope fact to "Review Required" and "Non-Compliant". The convention expects "Potential Issue". The specification decides; the test follows it and the issue file has the open question "TRID result mapping with coverage not determined".
+- S-3: the two rules with the basis `institution_policy` never give `not_satisfied`, so no test can fail a case with only such a rule. One test shows that they give only `applies` or `does_not_apply`.
+- S-4: `thresholds.yaml` holds the default creditor open days (an institution choice) and `calendar.yaml` holds a pack policy for observed holidays. Both keep `institution_policy`; no change.
+- No catalog entry was added: no new rule. The catalog field entry `revised_closing_disclosure` is outside `touches` of a need; `corrected_closing_disclosures` has no catalog entry yet. Step `c01-catalog` can add it.
