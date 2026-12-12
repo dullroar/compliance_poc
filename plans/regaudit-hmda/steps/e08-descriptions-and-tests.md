@@ -1,6 +1,6 @@
 ---
 id: e08-descriptions-and-tests
-status: pending
+status: done
 depends_on: [e07-small-differences]
 touches:
   - compliance_mcp/hmda/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:28:30Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The schema descriptions name the legal tests, and the test gaps of the audit are closed
