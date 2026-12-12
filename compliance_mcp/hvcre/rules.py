@@ -26,7 +26,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.2.0"
+EVALUATOR_VERSION = "0.3.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 DEFINITION_PARTS = (
     ("secured_by_land_or_improved_real_property", "is secured by land or improved real property (1)"),
@@ -209,6 +209,27 @@ def _exclusions(case: dict[str, Any], t: dict[str, Any], missing: list, ev: dict
     return out
 
 
+def _reclass_conditions(case: dict[str, Any]) -> dict[str, Any]:
+    """Paragraph (6). Decide only when the case says that the institution reclassified the facility.
+    A recorded false condition gives `not_satisfied`, also when the other condition is not recorded."""
+    complete = case.get("development_substantially_complete")
+    cash = (case.get("property") or {}).get("cash_flow_sufficient_for_permanent")
+    failed = []
+    if complete is not None and not complete:
+        failed.append("condition 1, substantial completion of the development or construction")
+    if cash is not None and not cash:
+        failed.append("condition 2, sufficient cash flow for the debt service and expenses")
+    if failed:
+        message = ("The institution reclassified the facility, but the record shows that "
+                   + " and ".join(failed) + " is not met (definition paragraph (6)).")
+        return rule("HVCRE-RECLASS-CONDITIONS", "not_satisfied", "regulatory", message)
+    if complete is None or cash is None:
+        return rule("HVCRE-RECLASS-CONDITIONS", "unable_to_determine", "regulatory",
+                    "The institution reclassified the facility, but substantial completion or sufficient cash flow is not recorded (definition paragraph (6)).")
+    return rule("HVCRE-RECLASS-CONDITIONS", "satisfied", "regulatory",
+                "The institution reclassified the facility; the development is substantially complete and the cash flow is sufficient (definition paragraph (6)).")
+
+
 def _reclassification(case: dict[str, Any], missing: list) -> dict[str, Any]:
     """Paragraphs (4) and (6). Decide only when the case says that the institution reclassified the facility."""
     state = _conditions([("development_substantially_complete", case.get("development_substantially_complete"), True),
@@ -246,9 +267,12 @@ def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
         return done("Non-HVCRE", "Determined", "Compliant")
     rules.append(rule("HVCRE-EFFECTIVE", "applies", "regulatory", f"Loan made {loan_date}, on or after {start} (definition paragraph (3)).", value=loan_date.isoformat(), threshold=start.isoformat(), operator="gte"))
     reclassification_unknown = False
+    conditions_failed = False
     if case.get("reclassified_to_non_hvcre"):
         reclassified = _reclassification(case, missing)
-        rules.append(reclassified)
+        conditions = _reclass_conditions(case)
+        rules.extend([reclassified, conditions])
+        conditions_failed = conditions["outcome"] == "not_satisfied"
         if reclassified["outcome"] == "applies":
             return done("Non-HVCRE", "Determined", "Compliant")
         reclassification_unknown = reclassified["outcome"] == "unable_to_determine"
@@ -271,7 +295,8 @@ def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
         return done("Non-HVCRE", "Determined", "Compliant")
     # With a reclassification that is not decided, the exclusions still run.
     if definition == "unable_to_determine" and not reclassification_unknown:
-        return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
+        # A recorded failed condition is a finding, but the record does not show an HVCRE exposure (suite convention S-1).
+        return done("Unable To Determine", "Unable To Determine", "Potential Issue" if conditions_failed else "Unable To Determine")
     exclusions = _exclusions(case, t, missing, ev)
     rules.extend(exclusions)
     states = {r["outcome"] for r in exclusions}
@@ -281,4 +306,5 @@ def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
     potential = "unable_to_determine" in states or (reclassification_unknown and definition != "applies")
     if potential or reclassification_unknown:
         return done("Potential HVCRE" if potential else "HVCRE", "Review Required", "Potential Issue")
-    return done("HVCRE", "Determined", "Compliant")
+    # An HVCRE exposure that the institution reclassified without both conditions of paragraph (6) is a violation.
+    return done("HVCRE", "Determined", "Non-Compliant" if conditions_failed else "Compliant")

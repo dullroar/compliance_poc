@@ -75,17 +75,42 @@ class HVCREReclassificationTests(unittest.TestCase):
         self.assertEqual(outcomes(r)["HVCRE-RECLASSIFIED"], "applies")
 
     def test_a_failed_condition_means_the_facility_is_not_reclassified(self):
-        for completed, cash in ((False, True), (True, False), (False, None), (None, False)):
+        for completed, cash in ((False, True), (True, False), (False, False), (False, None), (None, False)):
             with self.subTest(completed=completed, cash=cash):
                 r = self.reclassified(completed=completed, cash=cash)
                 self.assertEqual(verdict(r), ("HVCRE", "Determined"))
+                self.assertEqual(r["compliance_result"], "Non-Compliant")
                 self.assertEqual(outcomes(r)["HVCRE-RECLASSIFIED"], "does_not_apply")
+                self.assertEqual(outcomes(r)["HVCRE-RECLASS-CONDITIONS"], "not_satisfied")
+
+    def test_the_message_names_the_failed_condition(self):
+        for completed, cash, named in ((True, False, ("condition 2",)), (False, True, ("condition 1",)), (False, False, ("condition 1", "condition 2"))):
+            with self.subTest(completed=completed, cash=cash):
+                r = self.reclassified(completed=completed, cash=cash)
+                message = next(x["message"] for x in r["rule_results"] if x["rule_id"] == "HVCRE-RECLASS-CONDITIONS")
+                for name in ("condition 1", "condition 2"):
+                    self.assertEqual(name in message, name in named)
+
+    def test_two_met_conditions_satisfy_the_rule(self):
+        r = self.reclassified()
+        self.assertEqual(outcomes(r)["HVCRE-RECLASS-CONDITIONS"], "satisfied")
+        self.assertEqual(r["compliance_result"], "Compliant")
+
+    def test_a_failed_condition_is_a_potential_issue_when_the_definition_is_not_recorded(self):
+        r = self.reclassified(completed=False, primarily_finances_adc=None)
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]),
+                         ("Unable To Determine", "Unable To Determine", "Potential Issue"))
+
+    def test_a_failed_condition_does_not_hide_an_exclusion(self):
+        r = self.reclassified(completed=False, credit_facility_amount=400000)
+        self.assertEqual((verdict(r), r["compliance_result"]), (("Non-HVCRE", "Determined"), "Compliant"))
 
     def test_an_unrecorded_condition_is_not_classified_more_favorably_than_potential_hvcre(self):
         for completed, cash in ((None, True), (True, None), (None, None)):
             with self.subTest(completed=completed, cash=cash):
                 r = self.reclassified(completed=completed, cash=cash)
                 self.assertEqual(outcomes(r)["HVCRE-RECLASSIFIED"], "unable_to_determine")
+                self.assertEqual(outcomes(r)["HVCRE-RECLASS-CONDITIONS"], "unable_to_determine")
                 self.assertEqual(verdict(r), ("HVCRE", "Review Required"))
         self.assertIn("development_substantially_complete", missing_fields(self.reclassified(completed=None)))
         # A facility that does not meet the definition is not an HVCRE exposure, so no reclassification can change that.
