@@ -1,6 +1,6 @@
 ---
 id: e01-exemptions
-status: pending
+status: done
 depends_on: [s06-escrow-force]
 touches:
   - compliance_mcp/fzd/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:51:58Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Exempt small loans and State-owned self-insured property get does_not_apply from FZD-INSURANCE
