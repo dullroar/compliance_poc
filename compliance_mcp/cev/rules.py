@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.2"
+EVALUATOR_VERSION = "0.1.3"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -412,14 +412,25 @@ def _independence(items: list, required: Verdict) -> Verdict:
         primary = item.get("primary_security")
         if primary is False:
             return NA, []
-        if _absent(item):
-            return FAIL, []
+        # The rule is known to apply only when the appraisal is needed and the item is the primary security.
+        known = required[0] != UNKNOWN and primary is True
         evaluator = _evaluator(item)
-        return _check(item["id"], ("collateral.primary_security", primary),
-                      ("evaluator.qualified_real_estate_appraiser", evaluator.get("qualified_real_estate_appraiser")),
-                      ("evaluator.interest_in_loan_or_property", _no(evaluator.get("interest_in_loan_or_property"))),
-                      ("evaluator.in_marketing_lending_collection_or_credit",
-                       _no(evaluator.get("in_marketing_lending_collection_or_credit"))))
+        interest = _no(evaluator.get("interest_in_loan_or_property"))
+        if _absent(item):
+            verdict: Verdict = FAIL, []
+        else:
+            # A recorded part in the credit decision is engagement in the credit decision process (614.4255(c)).
+            verdict = _check(item["id"], ("collateral.primary_security", primary),
+                             ("evaluator.qualified_real_estate_appraiser", evaluator.get("qualified_real_estate_appraiser")),
+                             ("evaluator.interest_in_loan_or_property", interest),
+                             ("evaluator.in_marketing_lending_collection_or_credit",
+                              _no(evaluator.get("in_marketing_lending_collection_or_credit"))),
+                             ("evaluator.part_in_credit_decision", _no(evaluator.get("part_in_credit_decision"))))
+        # A recorded interest is barred by 614.4255(a)(1) or (c) for the primary security.
+        if verdict[0] != FAIL or known or (interest is False and primary is True):
+            return verdict
+        gaps = [(item["id"], "collateral.primary_security")] if primary is None else []
+        return UNKNOWN, gaps + (required[1] if required[0] == UNKNOWN else [])
 
     return _of_kind(items, ("real",), test)
 

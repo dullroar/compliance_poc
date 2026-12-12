@@ -420,7 +420,10 @@ class IndependenceTests(CevCase):
         rule = "CEV-OFFICER-ROLE"
         both = {"is_officer_or_employee": True, "part_in_credit_decision": True}
         self.check(rule, NA, case())
-        self.check(rule, SAT, one(person=both))
+        record = self.check(rule, SAT, one(person=both))
+        # 614.4255(b) is no exception to 614.4255(c): CEV-APPRAISER-INDEPENDENCE fails for the primary security.
+        self.assertEqual(outcomes(record)["CEV-APPRAISER-INDEPENDENCE"], FAIL)
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
         self.check(rule, FAIL, one(person=both, internal_controls_require_prior_approval_or_post_review=False))
         self.check(rule, UNKNOWN, one(person=both, internal_controls_require_prior_approval_or_post_review=DROP))
         self.check(rule, UNKNOWN, one(person={"is_officer_or_employee": True, "part_in_credit_decision": DROP}))
@@ -437,6 +440,32 @@ class IndependenceTests(CevCase):
         self.check(rule, UNKNOWN, one(person={"in_marketing_lending_collection_or_credit": DROP}))
         self.check(rule, NA, one(item={"primary_security": False}))
         self.check(rule, NA, one(transaction_value=200000))
+
+    def test_part_in_the_credit_decision_fails_the_independence_rule(self):
+        """Probe P1: a staff appraiser who made the credit decision on the primary security (614.4255(c))."""
+        rule = "CEV-APPRAISER-INDEPENDENCE"
+        both = {"is_officer_or_employee": True, "part_in_credit_decision": True, "fee_appraiser": False,
+                "engaged_by": DROP}
+        record = self.check(rule, FAIL, one(person=both))
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+        self.check(rule, UNKNOWN, one(person={"part_in_credit_decision": DROP}))
+
+    def test_independence_is_unknown_when_it_is_not_known_that_it_applies(self):
+        """Probes P3a and P3b."""
+        rule = "CEV-APPRAISER-INDEPENDENCE"
+        lending = {"in_marketing_lending_collection_or_credit": True}
+        record = self.check(rule, UNKNOWN, one(item={"primary_security": DROP}, person=lending))  # P3a
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.assertIn("primary_security", {m["field"].split(".")[-1] for m in record["missing_facts"]})
+        record = self.check(rule, UNKNOWN, one(transaction_value=DROP, person=lending))  # P3b
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.check(rule, UNKNOWN, one(item={"primary_security": DROP}, person={"qualified_real_estate_appraiser": False}))
+        self.check(rule, UNKNOWN, one(transaction_value=DROP, person={"part_in_credit_decision": True}))
+        self.check(rule, UNKNOWN, one(item={"primary_security": DROP, "evaluation_in_file": False, "evaluation": DROP}))
+        # A recorded interest in the primary security stays a failure, and the rule does not apply to a small loan.
+        self.check(rule, FAIL, one(transaction_value=DROP, person={"interest_in_loan_or_property": True}))
+        self.check(rule, UNKNOWN, one(item={"primary_security": DROP}, person={"interest_in_loan_or_property": True}))
+        self.check(rule, NA, one(transaction_value=200000, person=lending))
 
     def test_fee_appraiser(self):
         rule = "CEV-FEE-APPRAISER-ENGAGEMENT"
