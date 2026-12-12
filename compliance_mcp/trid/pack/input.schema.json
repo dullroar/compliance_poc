@@ -158,8 +158,60 @@
         ]
       }
     },
+    "corrected_closing_disclosures": {
+      "type": "array",
+      "description": "Each corrected Closing Disclosure of the file (1026.19(f)(2)). An entry with an empty list of changes corrects no change that needs a new waiting period.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "delivery_date",
+          "delivery_method"
+        ],
+        "properties": {
+          "delivery_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "delivery_method": {
+            "enum": [
+              "in_person",
+              "mail",
+              "electronic",
+              "other_not_in_person"
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "The changes of 1026.19(f)(2)(ii) that this entry corrects. Empty: none. Not recorded: unknown.",
+            "items": {
+              "enum": [
+                "apr_inaccurate",
+                "loan_product_changed",
+                "prepayment_penalty_added"
+              ]
+            }
+          },
+          "waiver_documented": {
+            "type": "boolean",
+            "description": "Dated, signed bona fide emergency waiver under 1026.19(e)(1)(v)/(f)(1)(iv)"
+          },
+          "receipt_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Recorded date the consumer received the disclosure; used only with receipt_evidence_documented"
+          },
+          "receipt_evidence_documented": {
+            "type": "boolean",
+            "description": "Evidence of the receipt date is on file (for example an acknowledgement)"
+          }
+        }
+      }
+    },
     "revised_closing_disclosure": {
       "type": "object",
+      "description": "One-entry form of corrected_closing_disclosures. It corrects each change of cd_changes_requiring_new_waiting_period.",
       "additionalProperties": false,
       "required": [
         "delivery_date",

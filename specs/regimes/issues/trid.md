@@ -194,6 +194,17 @@ Status: open
 - Code: the case holds one corrected Closing Disclosure and no date for a change. When a change of (f)(2)(ii) is recorded, TRID-CD-CORRECTED gives no result.
 - Specification: TRID-CD-REVISED-3DAY and TRID-CD-CORRECTED judge a list of corrected Closing Disclosures. Each entry records its delivery date, its method, its receipt facts and the changes of (f)(2)(ii) that it corrects (empty for none). Each rule gives one result: the worst outcome of its entries. A later step builds the list in the schema, the code and the tests. The list takes the place of the single corrected disclosure of the case. The case does not record when a change occurred, so the evaluator cannot test that an entry followed its change. Counsel confirms the reading.
 
+- Decision (step `e08-corrected-list`): the evaluator builds the list `corrected_closing_disclosures` with the field `changes` in each entry. The old object `revised_closing_disclosure` stays as a one-entry form that corrects each change of `cd_changes_requiring_new_waiting_period`. An entry with unrecorded changes is taken to correct each recorded change. Each rule gives the worst outcome of its entries and its message names the entry. The case still records no date for a change.
+
+## TRID result mapping with coverage not determined
+
+Kind: unclear
+Status: open
+
+- Text: suite convention S-1 expects "Potential Issue" with the status "Unable To Determine" for a recorded failure when coverage is not determined.
+- Code: a timing failure with an unrecorded scope fact gives the classification "Review Required", the status "Review Required" and the result "Non-Compliant". The specification (section "Compliance result and classification") states this mapping, so the code follows it.
+- Question for counsel and the owner: is a timing failure on a file whose coverage is not determined "Non-Compliant", or "Potential Issue"? Until the answer, the specification decides.
+
 ## TRID authority lists
 
 Kind: error

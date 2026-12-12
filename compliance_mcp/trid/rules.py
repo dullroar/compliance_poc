@@ -23,7 +23,7 @@ from compliance_common.calendar import add_business_days, creditor_business_day,
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.7"
+EVALUATOR_VERSION = "0.2.8"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _SETTLEMENT_CHANGE = "changed_circumstance_settlement"
 _VALID_REVISION_REASONS = {
@@ -162,34 +162,78 @@ def _closing_disclosure(ctx: _Ctx, rules: list, facts: list, missing: list, ev: 
                                    "3 business days before consummation, 1026.19(f)(1)(ii)(A)", facts, ev))
 
 
+_OUTCOME_ORDER = ("not_satisfied", "unable_to_determine", "satisfied", "does_not_apply")
+
+
+def _worst(results: list[dict[str, Any]]) -> dict[str, Any]:
+    return min(results, key=lambda r: _OUTCOME_ORDER.index(r["outcome"]))
+
+
+def _entry_name(number: int, entry: dict[str, Any]) -> str:
+    return f"Corrected Closing Disclosure {number} (delivered {entry['delivery_date']}, {entry['delivery_method']})"
+
+
 def _corrected_disclosure(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> None:
-    changes = ctx.case.get("cd_changes_requiring_new_waiting_period")  # None: not recorded. Empty: no change occurred.
-    revised = ctx.case.get("revised_closing_disclosure")
-    rid, label = "TRID-CD-REVISED-3DAY", "Revised Closing Disclosure"
+    """TRID-CD-REVISED-3DAY and TRID-CD-CORRECTED: one result per rule, the worst outcome of the entries."""
+    top = ctx.case.get("cd_changes_requiring_new_waiting_period")  # None: not recorded. Empty: no change occurred.
+    entries = list(ctx.case.get("corrected_closing_disclosures") or [])
+    single = ctx.case.get("revised_closing_disclosure")
+    if single is not None:
+        # The one-entry form corrects each change of the case list.
+        entries.append(dict(single) if top is None else dict(single, changes=list(top)))
+    if top:
+        facts.append({"field": "cd_changes_requiring_new_waiting_period", "value": top})
+    limit = ctx.waiting_limit()
     limit_text = "3 business days before consummation, 1026.19(f)(2)(ii)"
-    if changes:
-        facts.append({"field": "cd_changes_requiring_new_waiting_period", "value": changes})
-        if revised is None:
-            missing.append({"field": "revised_closing_disclosure", "reason": f"changes {changes} require corrected disclosures and a new 3-business-day wait"})
-            rules.append(rule(rid, "unable_to_determine", "regulatory", "A change requiring a new waiting period was reported but no revised Closing Disclosure was supplied (1026.19(f)(2)(ii))."))
-        elif ctx.waived(revised):
-            facts.append({"field": label, "value": revised})
-            rules.append(rule(rid, "does_not_apply", "regulatory", f"{label}: three-business-day wait waived by a documented bona fide emergency (1026.19(f)(1)(iv))."))
+    three, plain, detail = [], [], []
+    for number, entry in enumerate(entries, 1):
+        changes = entry.get("changes")
+        name = _entry_name(number, entry)
+        receipt = ctx.receipt(entry)
+        facts.append({"field": f"corrected_closing_disclosure_{number}", "value": entry})
+        detail.append({"entry": number, "receipt_date": receipt.isoformat(), "three_day_deadline": limit.isoformat(),
+                       "consummation_deadline": ctx.consummation.isoformat()})
+        # Kinds: "corrects" a recorded change; "unknown" when the changes are not recorded; "none" when it corrects no change.
+        if changes:
+            kind = "corrects"
+        elif changes is None:
+            kind = "corrects" if top else ("none" if top == [] else "unknown")
         else:
-            rules.append(_receipt_rule(ctx, rid, label, revised, ctx.waiting_limit(), limit_text, facts, ev))
-        return
-    if changes is None:
-        if revised is not None and ctx.receipt(revised) <= ctx.waiting_limit():
-            rules.append(_receipt_rule(ctx, rid, label, revised, ctx.waiting_limit(), limit_text, facts, ev))
-        else:
-            missing.append({"field": "cd_changes_requiring_new_waiting_period", "reason": "record each change that needs a new waiting period, or an empty list when none occurred"})
-            rules.append(rule(rid, "unable_to_determine", "regulatory", "Whether a change needs a new waiting period is not recorded (1026.19(f)(2)(ii))."))
-    if revised is not None:
-        receipt = ctx.receipt(revised)
-        facts.append({"field": "revised_closing_disclosure", "value": revised})
-        rules.append(_timing_rule("TRID-CD-CORRECTED", receipt <= ctx.consummation,
-                                  f"Corrected Closing Disclosure received {receipt.isoformat()}; must be received at or before consummation {ctx.consummation.isoformat()} (1026.19(f)(2)(i)).",
-                                  value=receipt.isoformat(), threshold=ctx.consummation.isoformat(), operator="lte"))
+            kind = "none"
+        if kind in ("corrects", "unknown"):
+            if kind == "corrects" and ctx.waived(entry):
+                three.append(rule("TRID-CD-REVISED-3DAY", "does_not_apply", "regulatory",
+                                  f"{name}: three-business-day wait waived by a documented bona fide emergency (1026.19(f)(1)(iv))."))
+            elif kind == "unknown" and receipt > limit:
+                missing.append({"field": "cd_changes_requiring_new_waiting_period", "reason": "record each change that needs a new waiting period, or an empty list when none occurred"})
+                three.append(rule("TRID-CD-REVISED-3DAY", "unable_to_determine", "regulatory",
+                                  f"{name} received {receipt.isoformat()}; whether a change needs a new waiting period is not recorded (1026.19(f)(2)(ii))."))
+            else:
+                three.append(_timing_rule("TRID-CD-REVISED-3DAY", receipt <= limit,
+                                          f"{name} received {receipt.isoformat()}; must be received on or before {limit.isoformat()} ({limit_text}).",
+                                          value=receipt.isoformat(), threshold=limit.isoformat(), operator="lte"))
+        if kind in ("none", "unknown"):
+            plain.append(_timing_rule("TRID-CD-CORRECTED", receipt <= ctx.consummation,
+                                      f"{name} received {receipt.isoformat()}; must be received at or before consummation {ctx.consummation.isoformat()} (1026.19(f)(2)(i)).",
+                                      value=receipt.isoformat(), threshold=ctx.consummation.isoformat(), operator="lte"))
+    if entries:
+        ev["corrected_closing_disclosures"] = detail
+        first = detail[0]
+        ev["TRID-CD-REVISED-3DAY_receipt_date"], ev["TRID-CD-REVISED-3DAY_deadline"] = first["receipt_date"], first["three_day_deadline"]
+    # A recorded change that no entry corrects. An entry with unrecorded changes is taken to correct each recorded change.
+    covered = {c for e in entries for c in (e.get("changes") or [])}
+    if top:
+        uncovered = [] if any(e.get("changes") is None for e in entries) else [c for c in top if c not in covered]
+        if uncovered:
+            missing.append({"field": "corrected_closing_disclosures", "reason": f"changes {uncovered} require corrected disclosures and a new 3-business-day wait"})
+            three.append(rule("TRID-CD-REVISED-3DAY", "unable_to_determine", "regulatory",
+                              f"A change requiring a new waiting period was recorded ({', '.join(uncovered)}) and no corrected Closing Disclosure corrects it (1026.19(f)(2)(ii))."))
+    elif top is None and not three:
+        missing.append({"field": "cd_changes_requiring_new_waiting_period", "reason": "record each change that needs a new waiting period, or an empty list when none occurred"})
+        three.append(rule("TRID-CD-REVISED-3DAY", "unable_to_determine", "regulatory", "Whether a change needs a new waiting period is not recorded (1026.19(f)(2)(ii))."))
+    for results in (three, plain):
+        if results:
+            rules.append(_worst(results))
 
 
 def _group(charge: dict[str, Any]) -> str:
@@ -509,7 +553,7 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
         facts.append({"field": "creditor_open_days", "value": ctx.open_days, "source": "pack default (institution policy)"})
         rules.append(rule("TRID-CREDITOR-OPEN-DAYS", "applies", "institution_policy",
                           f"The pack default creditor open days apply: {', '.join(ctx.open_days)}. {holiday_note}"))
-    if any(case.get(k) is not None for k in ("loan_estimate", "closing_disclosure", "revised_closing_disclosure")):
+    if any(case.get(k) is not None for k in ("loan_estimate", "closing_disclosure", "revised_closing_disclosure", "corrected_closing_disclosures")):
         rules.append(rule("TRID-HOLIDAY-CALENDAR", "applies", "institution_policy",
                           "Legal public holidays come from the pack calendar, each on its calendar date."))
 
