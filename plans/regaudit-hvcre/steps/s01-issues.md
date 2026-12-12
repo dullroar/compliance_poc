@@ -1,6 +1,6 @@
 ---
 id: s01-issues
-status: pending
+status: done
 depends_on: []
 touches:
   - specs/regimes/hvcre.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:08:54Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The issue file records each decided question with its basis, and the three gaps that the plan closes
@@ -61,6 +61,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py hvcre && PYTHONPATH=tests python3 scripts/trace_spec.py hvcre --stage spec`
+Result: both parts ran as separate commands and passed ("ok hvcre: 9 requirements", "ok hvcre: 9 requirements traced (stage spec)").
+Date: 2026-12-12
 
 ## Resume notes
 
