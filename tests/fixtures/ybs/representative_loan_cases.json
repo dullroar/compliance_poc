@@ -15,7 +15,7 @@
           "annual_gross_cash_farm_income": 185000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "alex-rivera"
       ],
       "evidence": [
@@ -73,7 +73,7 @@
           "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "lee-farms-llc"
       ],
       "evidence": [
@@ -116,7 +116,7 @@
           "closely_held": true
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "chen-family-trust"
       ],
       "evidence": [

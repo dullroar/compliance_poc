@@ -25,11 +25,12 @@
     "reporting_period": {
       "type": "string"
     },
-    "determination_subject_ids": {
+    "primary_obligor_ids": {
       "type": "array",
       "items": {
         "type": "string"
-      }
+      },
+      "description": "The IDs of the subjects who signed the note as primary obligors (FCA YBS FAQ, questions 1, 3 and 7). A guarantor is not a primary obligor. No default: when the list is not recorded, the classification is Unable To Determine."
     },
     "evidence": {
       "type": "array",

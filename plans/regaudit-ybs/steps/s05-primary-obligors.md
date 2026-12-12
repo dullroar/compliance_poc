@@ -1,6 +1,6 @@
 ---
 id: s05-primary-obligors
-status: pending
+status: done
 depends_on: [s04-entity-rules]
 touches:
   - specs/regimes/ybs.md
@@ -20,9 +20,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T18:52:42Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The record classifies the loan from its primary obligors, and each "Review Required" has a rule ID
@@ -77,6 +77,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py ybs && PYTHONPATH=tests python3 scripts/trace_spec.py ybs --stage spec && python3 scripts/check_regime_spec.py ybs --current && PYTHONPATH=tests python3 -m unittest tests.test_ybs_evaluator`. Result: each command passed; 41 tests ran, all OK. Date: 2026-12-12.
+
+Shared tests that the rename `determination_subject_ids` to `primary_obligor_ids` can break (not in `touches`): `tests/test_examiner_finding.py`, `tests/test_loan_officer_sheet.py`, `tests/test_openai_backend.py`. The closing steps of plan `regaudit` repair them.
+
+The fixture `joint-borrowers-different-results` (expected "Review Required") is now `joint-borrowers-one-young` (expected "Young"). The issue entry names the old result as the defect.
+
 ## Resume notes
 
-(none)
+- The shared function `findings` in `compliance_common/templates/examiner.py` reads the rule results of the subjects only. The rules YBS-CASE-*-OBLIGORS are in the top-level `rule_results`, so no examiner line shows them (for example "primary_obligor_ids not recorded"). A "Potential Issue" record still always has a subject rule with `review_required`, and a test asserts it. A shared-code step must make the examiner read the case rules.

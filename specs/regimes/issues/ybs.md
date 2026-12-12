@@ -126,6 +126,9 @@ Status: open
 - Confidence: high.
 - For counsel: confirm the result for a combined income of exactly 350000 USD. The plan gives not Small, because question 3 says "under $350,000" and also "exceeds $350,000". Confirm also the use of the FAQ rule for a loan made before 2026-01-01.
 - Fixtures that change: each fixture of a joint loan, and the YBS case of `sample_loan.json` (changed by the parent plan).
+- Step s05 (specification revision 3): the new requirement YBS-CASE-*-OBLIGORS (mark P) quotes FAQ questions 1, 3 and 7 and the new policy key `primary_obligor_rule`. The new fact `primary_obligor_ids` replaces `determination_subject_ids`. It has no default. A fact that is not recorded gives `unable_to_determine`. The Scope states that the classification of the record comes from the three outcomes of this requirement, so each "Review Required" has a rule ID (findings YBS-F07 and YBS-F15). The status stays `open` until the later steps change the messages, the catalog and the prompt.
+- Sum at the limit: a combined income of exactly 350000 gives `not_eligible` for Small, as the entry above says. FAQ question 2 says "under $350,000" and question 3 says "exceeds $350,000"; the pinned text does not decide the exact limit for a sum. Counsel decides.
+- The FAQ does not say how to code Small when no primary obligor is a farmer. The plan gives `not_eligible`, the stricter reading.
 
 ## YBS-PERSON-YOUNG limit and operator
 
