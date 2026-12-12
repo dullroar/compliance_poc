@@ -1,6 +1,6 @@
 ---
 id: s05-good-faith
-status: pending
+status: done
 depends_on: [s04-coverage]
 touches:
   - specs/regimes/trid.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T16:00:06Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # TRID-TOLERANCE leaves out services not performed, counts lender credits and does not pass an untested charge
