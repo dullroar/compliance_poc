@@ -1,7 +1,7 @@
 ---
-id: e04-primary-obligors
+id: e01-origination-date
 status: pending
-depends_on: [e03-entity-rules]
+depends_on: [s05-primary-obligors]
 touches:
   - compliance_mcp/ybs/*
   - tests/test_ybs_evaluator.py
@@ -22,25 +22,24 @@ claimed_at: ""
 evidence: ""
 ---
 
-# The record classifies the loan from its primary obligors
+# The age, the experience and the threshold record use the date the loan is originally made
 
 Write for an agent with no chat history.
 
 ## Read first
 
 - `plans/regaudit-ybs/goal.md` and `plans/regaudit-ybs/plan.md`.
-- `plans/regaudit/reference/audits/ybs.md`: the findings YBS-F07. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
-- `plans/regaudit/reference/audits/ybs.md`, part "Known issues review", and `specs/regimes/issues/ybs.md`: the deferred issues "YBS different results for requested subjects". The audit says that each one gives a wrong answer now.
+- `plans/regaudit/reference/audits/ybs.md`: the findings YBS-F04. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `specs/regimes/ybs.md` and `specs/regimes/issues/ybs.md`. The specification decides. Do not change it.
 - `compliance_mcp/ybs/` and `tests/test_ybs_evaluator.py`.
 - `YBS_CHANGE_CONTROL.md` and `docs/design/versions-live-in-artifacts.md`.
 
 ## Change
 
-- `input.schema.json`: `primary_obligor_ids` replaces `determination_subject_ids`. `rules.py` `evaluate_ybs`: add the rules YBS-CASE-*-OBLIGORS and take the classification of the record from them. An unknown ID is a validation error. Add the catalog entries.
-- Rename the field in each fixture and in `sample_ybs_case.json`. Give a list to each fixture that has none. A list that is not recorded gives "Unable To Determine", never a category.
-- Add the fixtures `joint-borrowers-one-young` (the loan is Young), `joint-borrowers-combined-income` (each income under the limit, the sum is not: not Small), `guarantor-not-counted` and `primary-obligors-not-recorded`.
-- Add a test that each record with the result "Potential Issue" has one finding or more (probes P4, P8, P12).
+- `input.schema.json`: add `loan_origination_date` (a date or null, with a description from the Scope). `rules.py`: `_person_categories` calculates the age to this date, and `evaluate_ybs` takes the threshold record of this date.
+- Date not recorded: the rules that the specification names give `unable_to_determine`, the missing fact is `loan_origination_date`, and no category is `eligible`. A date before 2024-01-01: "Unable To Determine", as for no threshold record.
+- Add `loan_origination_date` to each fixture and to `sample_ybs_case.json`, so that their results do not change. Add a catalog field entry for the fact.
+- Add the tests `test_age_is_measured_at_the_date_the_loan_is_made` (probe M3: age 34 on the origination date, 35 or more on the evaluation date), a case with the date not recorded, and the cases 2023-12-31 and 2024-01-01.
 
 ## Rules of this kind of step
 

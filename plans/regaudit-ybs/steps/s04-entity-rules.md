@@ -7,8 +7,15 @@ touches:
   - specs/regimes/issues/ybs.md
   - compliance_mcp/ybs/pack/manifest.yaml
   - compliance_mcp/ybs/pack/entity_policy.yaml
+  - compliance_mcp/ybs/*
+  - tests/test_ybs_evaluator.py
+  - tests/fixtures/regimes/ybs.json
+  - compliance_common/templates/catalog/ybs.yaml
+  - tests/fixtures/ybs/scenarios.json
+  - tests/fixtures/ybs/representative_loan_cases.json
+  - sample_ybs_case.json
 lane: none
-gate: python3 scripts/check_regime_spec.py ybs && PYTHONPATH=tests python3 scripts/trace_spec.py ybs --stage spec
+gate: python3 scripts/check_regime_spec.py ybs && PYTHONPATH=tests python3 scripts/trace_spec.py ybs --stage spec && python3 scripts/check_regime_spec.py ybs --current && PYTHONPATH=tests python3 -m unittest tests.test_ybs_evaluator
 requirements: [R1]
 agent: claude
 fallback: claude
@@ -39,16 +46,22 @@ Write for an agent with no chat history.
 - YBS-ENTITY-*-ATTRIBUTION, mark P, Young and Beginning: `eligible` when one attributed person or more with `material_ownership_interest: true` is eligible; else `unable_to_determine` when a person who is not determined, or whose interest is not recorded, can decide it; else `not_eligible`.
 - Small for an entity: compare its own `annual_gross_cash_farm_income` with the limit of the threshold record; not recorded gives `unable_to_determine`. Remove the clause "an attributed person needs review" (YBS-F15). State that the institution records `closely_held` and `material_ownership_interest` by its own criteria.
 - `entity_policy.yaml`: `entity_category_rule: one_owner_with_material_interest_qualifies`, keys for the closely-held rule and the entity income, `trust_handling` with "controlling person" (YBS-F10), `authority_note` names the FAQ. Update the sha256 in `pack/manifest.yaml`. Quote the new keys and the FAQ.
+- Evaluator work of this step (it cannot wait for a later step: see the rules of this step): `input.schema.json`: add `closely_held` to an entity and `material_ownership_interest` to an attribution, each a boolean or null with a description. `rules.py` `_entity_categories`: the order and the outcomes of the specification, with YBS-ENTITY-*-CLOSELY-HELD; no recorded `entity_kind` gives `review_required`.
+- Evaluator work of this step (it cannot wait for a later step: see the rules of this step): Young and Beginning follow `entity_category_rule` of the policy file (probe P3 now gives Young and Beginning). Small compares the income of the entity (probe P10 now gives `not_eligible`). Add the catalog entries of the new rule and the new facts.
+- Evaluator work of this step (it cannot wait for a later step: see the rules of this step): Add `entity_kind`, `closely_held` and `material_ownership_interest` to each entity of the fixtures and of `sample_ybs_case.json`. Change the expected result of `joint-operating-llc-renewal` and `ownership-control-divergence` only where the new rule gives another answer.
+- Evaluator work of this step (it cannot wait for a later step: see the rules of this step): Add the tests `test_entity_kind_not_recorded_is_never_compliance`, `test_entity_not_closely_held_is_not_eligible`, `test_closely_held_not_recorded_is_never_compliance`, `test_one_owner_with_material_interest_decides_the_entity`, a case with the interest not recorded, and the tests of YBS-F16 for an attributed subject that is unknown or is an entity.
 
 ## Rules of this kind of step
 
 - Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
 - Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
 - If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
+- This step changes a policy file of the pack that is also a pinned source of the specification and that the evaluator reads. The quotes of the specification must be in the new file, and the evaluator tests must pass with it. So this step changes the specification first, then the policy file, then the evaluator, the input schema, the catalog entries, the fixtures and the tests, in that order. The specification still leads: the code follows it, never the reverse.
+- A later evaluator step does the other changes of the specification. Do the findings of this step only. A rule or an outcome that the specification has and the code lacks can stay open, if no finding of this step names it.
 
 ## Do not change
 
-- Code, tests, the catalog and the prompt. A later step changes them.
+- The prompt. A later step changes it.
 - A requirement that no finding of this step names.
 - The mark S and the outcomes of YBS-ENTITY-*-CONFLICT, YBS-ENTITY-*-TRUST and YBS-ENTITY-*-SUCCESSION. The FAQ does not hold them.
 - A file outside `touches`. The gate command.

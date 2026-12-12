@@ -7,8 +7,15 @@ touches:
   - specs/regimes/issues/ybs.md
   - compliance_mcp/ybs/pack/manifest.yaml
   - compliance_mcp/ybs/pack/thresholds.yaml
+  - compliance_mcp/ybs/*
+  - tests/test_ybs_evaluator.py
+  - tests/fixtures/regimes/ybs.json
+  - compliance_common/templates/catalog/ybs.yaml
+  - tests/fixtures/ybs/scenarios.json
+  - tests/fixtures/ybs/representative_loan_cases.json
+  - sample_ybs_case.json
 lane: none
-gate: python3 scripts/check_regime_spec.py ybs && PYTHONPATH=tests python3 scripts/trace_spec.py ybs --stage spec
+gate: python3 scripts/check_regime_spec.py ybs && PYTHONPATH=tests python3 scripts/trace_spec.py ybs --stage spec && python3 scripts/check_regime_spec.py ybs --current && PYTHONPATH=tests python3 -m unittest tests.test_ybs_evaluator
 requirements: [R1]
 agent: claude
 fallback: claude
@@ -38,18 +45,24 @@ Write for an agent with no chat history.
 - YBS-PERSON-SMALL-SALES becomes YBS-PERSON-SMALL-INCOME, mark P, one authority (YBS-F08). It compares the fact `annual_gross_cash_farm_income`: the normal annual total of crop and livestock sales, government payments, receipts from custom work, and other farm-related income (BL-040, footnote 2).
 - Scope: the measurement date is the new fact `loan_origination_date` of the case, with the meaning of FAQ question 10. The age and `years_farming` are as of that date. The threshold record is the one effective on that date. Remove "No FCA guidance is pinned".
 - `loan_origination_date` not recorded: YOUNG-DOB, BEGINNING-EXPERIENCE and SMALL-INCOME give `unable_to_determine`, never a pass. A date before 2024-01-01 has no record: "Unable To Determine". Add an authority of the FAQ source to BEGINNING-EXPERIENCE (question 6) and SMALL-INCOME (question 8).
+- Evaluator work of this step (it cannot wait for a later step: see the rules of this step): `input.schema.json`: `annual_gross_cash_farm_income` (with a description) replaces `annual_gross_ag_sales`. `rules.py` `_person_categories`: the rule YBS-PERSON-SMALL-INCOME reads this fact and `small_farmer_income_limit`. Add its catalog entry and remove the entry of YBS-PERSON-SMALL-SALES.
+- Evaluator work of this step (it cannot wait for a later step: see the rules of this step): Rename the fact in each fixture and in `sample_ybs_case.json`. `young-at-2026-boundary` now expects `eligible` (probe P1). Replace `small-at-2026-boundary`, `2025-threshold-before-transition` and `2026-threshold-after-transition` with cases at 349999 (eligible) and 350000 (not eligible).
+- Evaluator work of this step (it cannot wait for a later step: see the rules of this step): Add the tests: age 35 and 364 days is Young, the 36th birthday is not; 10 years is Beginning, 10.5 years is not; 300000 in 2025 is Small (probe P2b), 375000 in 2026 is not (probe P2d).
 
 ## Rules of this kind of step
 
 - Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
 - Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
 - If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
+- This step changes a policy file of the pack that is also a pinned source of the specification and that the evaluator reads. The quotes of the specification must be in the new file, and the evaluator tests must pass with it. So this step changes the specification first, then the policy file, then the evaluator, the input schema, the catalog entries, the fixtures and the tests, in that order. The specification still leads: the code follows it, never the reverse.
+- A later evaluator step does the other changes of the specification. Do the findings of this step only. A rule or an outcome that the specification has and the code lacks can stay open, if no finding of this step names it.
 
 ## Do not change
 
-- Code, tests, the catalog and the prompt. A later step changes them.
+- The prompt. A later step changes it.
 - A requirement that no finding of this step names.
 - YBS-PERSON-*-PRODUCER and the entity requirements. Later steps change them.
+- The date that the age uses. The step `origination-date` changes it.
 - A file outside `touches`. The gate command.
 
 ## Done when
