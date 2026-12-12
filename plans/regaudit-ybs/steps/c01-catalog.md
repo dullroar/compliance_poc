@@ -1,6 +1,6 @@
 ---
 id: c01-catalog
-status: pending
+status: blocked
 depends_on: [m01-messages]
 touches:
   - compliance_common/templates/catalog/ybs.yaml
