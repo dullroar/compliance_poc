@@ -126,12 +126,13 @@ Status: deferred
 ## HMDA preapproval requests
 
 Kind: gap
-Status: deferred
+Status: decided
 
 - Text: data on a preapproval request are collected only if it is denied, approved but not accepted, or results in a home purchase loan (1003.4(a)). A preapproval program does not include an open-end line, a reverse mortgage or a multifamily dwelling (1003.2(b)(2)).
 - Code: no rule tests these limits.
-- Specification: not decided.
+- Specification: HMDA-LAR-04 states them. "Requested" is not valid for an open-end line of credit, a reverse mortgage, a multifamily dwelling, a purchased loan, or a denied, withdrawn or closed-for-incompleteness application (1003.2(b)(2), the second sentence of 1003.4(a), comment 4(a)(4)-2). A fact that decides the case and is not recorded leaves the item open.
 - Audit answer (class 3): the text is pinned and clear, and comment 4(a)(4)-2 of Supplement I lists the same cases. The code gives item 4 `satisfied` for "requested" with an open-end line, a reverse mortgage, a multifamily dwelling, a purchased loan, a denied application and a withdrawn application. That answer is wrong. Step `s04-item-validity` writes the limits in the specification, and step `e05-preapproval` builds them.
+- Note: the preapproval actions are `preapproval_denied` and `preapproval_approved_not_accepted`. A request that is withdrawn is not collected (1003.4(a), second sentence), so a request that was withdrawn or closed for incompleteness is not a preapproval request that the register holds. Counsel confirms this reading.
 
 ## HMDA-RATE-SPREAD preapproval approved but not accepted
 
@@ -154,12 +155,40 @@ Status: applied
 ## HMDA-RATE-SPREAD applicability facts not recorded
 
 Kind: unclear
-Status: deferred
+Status: decided
 
-- Text: the item is for loans that are subject to Regulation Z, other than assumptions and reverse mortgages (1003.4(a)(12)(i)).
-- Code: if `subject_to_reg_z`, `assumption` or `reverse_mortgage` is not recorded, it assumes that the item exists.
-- Specification: as the code, which keeps the duty. A loan outside Regulation Z can then show `satisfied` for a spread that must not be reported. A reviewer must confirm the facts.
-- Audit answer (class 3): the answer of the code is wrong. A fact that is not recorded gives `satisfied`, against the rule that absence is never compliance. Comments 3(c)(10)-2 and 4(a)(22)-1 say that a business-purpose loan is not subject to Regulation Z. Step `s04-item-validity` writes that a fact that is not recorded leaves the item open, together with HMDA-F04.
+- Text: the item is for loans that are subject to Regulation Z, other than assumptions and reverse mortgages (1003.4(a)(12)(i)). Items 22 and 36 depend on the same facts (1003.4(a)(22), (a)(36)).
+- Code: if `subject_to_reg_z`, `assumption` or `reverse_mortgage` is not recorded, it assumes that the item exists. Item 36 reads a `reverse_mortgage` fact that is not recorded as "not a reverse mortgage".
+- Specification: HMDA-RATE-SPREAD, HMDA-LAR-22 and HMDA-LAR-36 leave the item open when a fact that decides it is not recorded. The field is in `missing_facts`. A primarily business purpose with `subject_to_reg_z` true is a conflict (comment 3(c)(10)-2): the item is open for review, and the rate spread is not `satisfied`. This follows HMDA-LAR-38, which already leaves the item open.
+- Audit answer (class 3): the answer of the code is wrong. A fact that is not recorded gives `satisfied`, against the rule that absence is never compliance. Comments 3(c)(10)-2 and 4(a)(22)-1 say that a business-purpose loan is not subject to Regulation Z. Step `s04-item-validity` writes that a fact that is not recorded leaves the item open, together with HMDA-F04. Step `e04-applicability-facts` builds it.
+- Note: the conflict is `unable_to_determine` and not `not_satisfied`, because the case holds two facts that disagree and the evaluator cannot tell which one is wrong. Counsel confirms this reading.
+
+## HMDA-LAR-01 check digit and NULI
+
+Kind: error
+Status: decided
+
+- Text: the ULI "Ends with a two-character check digit, as prescribed in appendix C" (1003.4(a)(1)(i)(C)). A NULI is allowed only "for a partially exempt transaction under § 1003.3(d)" (1003.4(a)(1)(i)).
+- Code: it applies only the validation procedure of appendix C, so a ULI whose last two characters are letters can pass. With no valid partial exemption, a NULI and no ULI leaves item 1 open.
+- Specification: HMDA-LAR-01 states that the check digit is two numerals. A NULI without a valid partial exemption is not valid (`not_satisfied`). Findings HMDA-F03 and HMDA-F17 (probe3 C). Step `e01-item-one` builds it.
+
+## HMDA-RATE-SPREAD with a valid partial exemption and a wrong rate spread
+
+Kind: unclear
+Status: decided
+
+- Text: the rate spread is an optional datum (1003.3(d)(1)(iii)). A partially exempt transaction need not report it (1003.3(d)(2) and (3)). The text does not say what a reported value that is wrong means.
+- Code: HMDA-RATE-SPREAD is `not_satisfied` for a wrong reported value, and item 12 shows `exempt`.
+- Specification: with a valid partial exemption and a wrong reported rate spread, HMDA-RATE-SPREAD is `not_satisfied` and item 12 has the same result (`not_satisfied`). With no reported rate spread, HMDA-RATE-SPREAD is `does_not_apply` and item 12 is `exempt`. This is the more restrictive reading: the institution chose to report the value (1003.3(d)(4)), and a value that it reports must be correct. The text does not say so. Probe3 B of HMDA-F17. Step `e07-small-differences` builds it. Counsel confirms this reading.
+
+## HMDA-LAR-31 total units of a multifamily dwelling
+
+Kind: gap
+Status: decided
+
+- Text: a multifamily dwelling "contains five or more individual dwelling units" (1003.2(n)).
+- Code: with `is_multifamily` true and a total of 1 unit, item 31 is `satisfied`.
+- Specification: when the case records a multifamily dwelling, a total below 5 is not valid (`not_satisfied`). Finding HMDA-F16. Step `e07-small-differences` builds it.
 
 ## HMDA-PARTIAL-EXEMPTION CRA rating and credit unions
 
