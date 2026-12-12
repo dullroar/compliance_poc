@@ -122,11 +122,16 @@ fields:
     route: refer
     label: servicer notice date
     why: Servicing must record the date the servicer was notified.
-  - match: notice.record_retained
+  - match: notice.borrower_receipt_retained
     rule: FZD-NOTICE
     route: refer
-    label: notice receipt records
-    why: Closing staff must record whether the receipt records of both the borrower and the servicer are kept.
+    label: borrower receipt record
+    why: Closing staff must record whether the record of receipt of the flood notice by the borrower is kept.
+  - match: notice.servicer_receipt_retained
+    rule: FZD-NOTICE
+    route: refer
+    label: servicer receipt record
+    why: Servicing must record whether the record of receipt of the flood notice by the servicer is kept.
   - match: notice.seller_assurance.*
     rule: FZD-NOTICE
     route: refer

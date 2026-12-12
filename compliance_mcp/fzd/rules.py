@@ -26,7 +26,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.5.0"
+EVALUATOR_VERSION = "0.6.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 NOTICE_ITEMS = {
     "warning": "the FEMA-approved warning (614.4955(b)(1))",
@@ -196,10 +196,17 @@ def _notice(case: dict[str, Any], transaction, rules: list, missing: list) -> No
     provided = as_date(assurance["provided_date"], "notice.seller_assurance.provided_date") if assurance.get("provided_date") else None
     dates = [d for d in (own, provided if assurance.get("retained") is True else None) if d]
     if not dates:
-        _need(missing, "notice.borrower_date", "a notice of special flood hazards is required whenever the collateral is in an SFHA (614.4955(a)); its date is not recorded")
-        if provided and assurance.get("retained") is None:
-            _need(missing, "notice.seller_assurance.retained", "a seller or lessor assurance counts only if its record is retained (614.4955(e))")
-        rules.append(rule("FZD-NOTICE", "unable_to_determine", "regulatory", "No borrower notice date is recorded for a loan secured by collateral in an SFHA (614.4955(a))."))
+        if provided and assurance.get("retained") is not True:
+            text = ("The seller or lessor assurance is recorded as not retained, and no notice date of the institution is recorded (614.4955(e))."
+                    if assurance.get("retained") is False
+                    else "The seller or lessor assurance is recorded, but its retention is not recorded, and no notice date of the institution is recorded (614.4955(e)).")
+            _need(missing, "notice.borrower_date", "a notice of special flood hazards is required whenever the collateral is in an SFHA (614.4955(a)); its date is not recorded")
+            if assurance.get("retained") is None:
+                _need(missing, "notice.seller_assurance.retained", "a seller or lessor assurance counts only if its record is retained (614.4955(e))")
+        else:
+            text = "No borrower notice date is recorded for a loan secured by collateral in an SFHA (614.4955(a))."
+            _need(missing, "notice.borrower_date", "a notice of special flood hazards is required whenever the collateral is in an SFHA (614.4955(a)); its date is not recorded")
+        rules.append(rule("FZD-NOTICE", "unable_to_determine", "regulatory", text))
         return
     sent = min(dates)
     contents = n.get("contents") or {}
@@ -209,10 +216,16 @@ def _notice(case: dict[str, Any], transaction, rules: list, missing: list) -> No
         problems.append("delivered after the transaction")
     if n.get("servicer_date") is None:
         unknown.append("notice.servicer_date")
-    if n.get("record_retained") is False:
-        problems.append("the records of receipt by the borrower and the servicer are not both retained (614.4955(d))")
-    elif n.get("record_retained") is None:
-        unknown.append("notice.record_retained")
+    # With a retained assurance and no notice of the institution, the assurance is the record for the borrower side (614.4955(d), (e)).
+    receipts = [("servicer", "notice.servicer_receipt_retained")]
+    if own is not None:
+        receipts.insert(0, ("borrower", "notice.borrower_receipt_retained"))
+    for who, field in receipts:
+        value = n.get(field.split(".", 1)[1])
+        if value is False:
+            problems.append(f"the record of receipt by the {who} is not retained (614.4955(d))")
+        elif value is None:
+            unknown.append(field)
     for field in unknown:
         _need(missing, field, "needed to test the notice of special flood hazards (614.4955)")
     if problems:
