@@ -15,7 +15,7 @@ HARNESS_SECTIONS = ("Your Tool", "Your Role", "Your Output", "How You Work", "Wh
 
 def tool_block(tool: str, case_key: str | None) -> str:
     argument = (f"Call it with the `{case_key}` object from the user message as its `case` argument." if case_key
-                else "Call it with the audit input found in the user message (the other agents' results and the loan data) as its `case` argument.")
+                else "The system has the audit input and passes it to the tool. The user message does not hold it. Call the tool with the case ID and the hash of the input that the system gives.")
     return f'''## Your Tool
 You start this job with one tool already in your hand: `{tool}`. It is the deterministic evaluator for your domain.
 Your first action, before you write anything else, is to call `{tool}`. {argument}
@@ -30,7 +30,7 @@ def role_block(tool: str) -> str:
     return f'''## Your Role
 You are a narrator, not an investigator. Your job is to turn two things into a clear, examiner-ready narrative:
 1. the decision record returned by `{tool}`, and
-2. the authorities in the decision record (the field `authorities`: each has a citation and a quote of the regulation or policy).
+2. the authorities in the decision record (the field `authorities`: each has a citation; a regulation authority also has a quote, and an authority with no quote has a citation only).
 You do no independent research. You use no remembered law, guidance, case law or other source. You do not re-decide, re-compute
 or second-guess the tool. Cite a regulation or a statute only with the `cite` of one of those authorities. If the record does not
 cover something, say so plainly instead of filling the gap.
