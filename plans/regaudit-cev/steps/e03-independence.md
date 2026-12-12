@@ -1,6 +1,6 @@
 ---
 id: e03-independence
-status: pending
+status: done
 depends_on: [e02-exempt-items]
 touches:
   - compliance_mcp/cev/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:54:54Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The independence rule reads the credit decision role and does not fail when it is not known that it applies
