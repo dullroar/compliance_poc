@@ -15,7 +15,8 @@ def case(**changes):
                  sfha={"in_sfha": True, "flood_insurance_available": True, "zone": "AE"},
                  insurance={"type": "nfip", "in_force": True, "coverage_amount": 250000, "max_available_coverage": 250000, "effective_date": "2024-04-30", "expiration_date": "2025-04-30"},
                  notice={"borrower_date": "2024-04-20", "servicer_date": "2024-04-22", "borrower_receipt_retained": True, "servicer_receipt_retained": True, "contents": dict(NOTICE_CONTENTS)},
-                 escrow={"escrowed": True, "notice_given_with_flood_notice": True})
+                 escrow={"escrowed": True, "notice_given_with_flood_notice": True},
+                 fema_servicer_notice={"given": True})
     value.update(changes)
     return value
 
@@ -387,6 +388,30 @@ class FZDNoticeEscrowAndMonitoringTests(unittest.TestCase):
         self.assertEqual(lapse(review_date="2024-07-17", coverage_restored_date="2024-07-16"), "satisfied")
         self.assertEqual(lapse(), "unable_to_determine")
         self.assertEqual(outcomes(evaluate_fzd(case()))["FZD-FORCE-PLACEMENT"], "does_not_apply")
+        # P11d: cover restored on day 46 is too late.
+        self.assertEqual(lapse(review_date="2024-07-17", coverage_restored_date="2024-07-17"), "not_satisfied")
+        # P11e: a force placement date before the notification goes to review.
+        self.assertEqual(lapse(review_date="2024-08-01", force_placed_date="2024-01-01"), "review_required")
+        self.assertEqual(lapse(review_date="2024-08-01", force_placed_date="2024-06-01"), "satisfied")   # on the notification date
+
+    def test_notice_of_the_servicer_to_fema(self):
+        def run(**changes):
+            return outcomes(evaluate_fzd(case(**changes)))
+
+        self.assertEqual(run()["FZD-SERVICER-IDENTITY"], "satisfied")
+        self.assertEqual(run(fema_servicer_notice={"given": False})["FZD-SERVICER-IDENTITY"], "not_satisfied")
+        for absent in ({}, {"given": None}):
+            r = evaluate_fzd(case(fema_servicer_notice=absent))
+            self.assertEqual(outcomes(r)["FZD-SERVICER-IDENTITY"], "unable_to_determine")
+            self.assertIn("fema_servicer_notice.given", [m["field"] for m in r["missing_facts"]])
+        no_record = case()
+        del no_record["fema_servicer_notice"]
+        self.assertEqual(outcomes(evaluate_fzd(no_record))["FZD-SERVICER-IDENTITY"], "unable_to_determine")
+        # Due when the property is in an SFHA, also where insurance is not available.
+        self.assertEqual(run(sfha={"in_sfha": True, "flood_insurance_available": False}, fema_servicer_notice={"given": False})["FZD-SERVICER-IDENTITY"], "not_satisfied")
+        self.assertEqual(evaluate_fzd(case(fema_servicer_notice={"given": False}))["compliance_result"], "Non-Compliant")
+        # Not due outside an SFHA.
+        self.assertNotIn("FZD-SERVICER-IDENTITY", run(sfha={"in_sfha": False}))
 
 
 Contract = contract_tests("fzd", evaluate_fzd, validate_fzd_rule_pack, validate_fzd_decision_record, server, case,

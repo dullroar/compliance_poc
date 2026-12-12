@@ -312,6 +312,19 @@
         }
       }
     },
+    "fema_servicer_notice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "given": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "True if the institution notified the Administrator of FEMA, or the designee, in writing of the identity of the servicer (614.4960(a))"
+        }
+      }
+    },
     "monitoring": {
       "type": "object",
       "additionalProperties": false,

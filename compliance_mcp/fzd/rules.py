@@ -26,7 +26,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.8.0"
+EVALUATOR_VERSION = "0.9.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 NOTICE_ITEMS = {
     "warning": "the FEMA-approved warning (614.4955(b)(1))",
@@ -247,6 +247,21 @@ def _notice(case: dict[str, Any], transaction, t: dict[str, Any], rules: list, m
     rules.append(rule("FZD-NOTICE", outcome, "regulatory", text))
 
 
+def _servicer_identity(case: dict[str, Any], rules: list, missing: list) -> None:
+    """The notice to FEMA of the identity of the servicer is due for each loan with property in an SFHA (614.4960(a))."""
+    given = (case.get("fema_servicer_notice") or {}).get("given")
+    if given is None:
+        _need(missing, "fema_servicer_notice.given", "needed to test the notice to FEMA of the identity of the servicer (614.4960(a))")
+        rules.append(rule("FZD-SERVICER-IDENTITY", "unable_to_determine", "regulatory",
+                          "Whether the institution notified FEMA in writing of the identity of the servicer is not recorded (614.4960(a))."))
+    elif given:
+        rules.append(rule("FZD-SERVICER-IDENTITY", "satisfied", "regulatory",
+                          "The institution notified FEMA or its designee in writing of the identity of the servicer (614.4960(a))."))
+    else:
+        rules.append(rule("FZD-SERVICER-IDENTITY", "not_satisfied", "regulatory",
+                          "The institution did not notify FEMA or its designee in writing of the identity of the servicer (614.4960(a))."))
+
+
 def _escrow_scope(case: dict[str, Any], transaction, t: dict[str, Any]) -> bool | None:
     """True if the escrow rules reach this collateral and date, False if not, None if the residential status is not recorded."""
     coll = case.get("collateral") or {}
@@ -354,12 +369,17 @@ def _monitoring(case: dict[str, Any], t: dict[str, Any], insurance: str, rules: 
         return
     notified, review = as_date(m["borrower_notified_date"], "borrower_notified_date"), as_date(m["review_date"], "review_date")
     due = notified + timedelta(days=t["force_placement_days"])
-    if m.get("coverage_restored_date") and as_date(m["coverage_restored_date"], "coverage_restored_date") <= due:
+    placed = as_date(m["force_placed_date"], "force_placed_date") if m.get("force_placed_date") else None
+    if placed and placed < notified:
+        # A purchase cannot follow a notification that came later. A reviewer decides if the record is wrong (a reading of the specification).
+        rules.append(rule("FZD-FORCE-PLACEMENT", "review_required", "regulatory",
+                          f"Insurance was force-placed {placed}, before the borrower was notified {notified}; a purchase cannot follow a later notification (614.4945(a))."))
+    elif m.get("coverage_restored_date") and as_date(m["coverage_restored_date"], "coverage_restored_date") <= due:
         rules.append(rule("FZD-FORCE-PLACEMENT", "satisfied", "regulatory", "The borrower cured the lapse within 45 days of notification (614.4945(a))."))
     elif review <= due:
         rules.append(rule("FZD-FORCE-PLACEMENT", "satisfied", "regulatory", f"Borrower notified {notified}; the 45-day period runs to {due} and has not expired at review {review} (614.4945(a))."))
-    elif m.get("force_placed_date"):
-        rules.append(rule("FZD-FORCE-PLACEMENT", "satisfied", "regulatory", f"Insurance was force-placed {m['force_placed_date']} after the 45-day period ended {due} (614.4945(a))."))
+    elif placed:
+        rules.append(rule("FZD-FORCE-PLACEMENT", "satisfied", "regulatory", f"Insurance was force-placed {placed}; the {t['force_placement_days']}-day period ended {due} (614.4945(a))."))
     else:
         rules.append(rule("FZD-FORCE-PLACEMENT", "not_satisfied", "regulatory", f"The 45-day period ended {due} without cure and no force-placed coverage is recorded (614.4945(a)).",
                           value=review.isoformat(), threshold=due.isoformat(), operator="lte"))
@@ -415,6 +435,7 @@ def evaluate_fzd(case: dict[str, Any]) -> dict[str, Any]:
         # The notice is due for each loan with property in an SFHA, also when the designation is open (614.4955(a)).
         if in_sfha:
             _notice(case, transaction, t, rules, missing)
+            _servicer_identity(case, rules, missing)
 
     form = case.get("determination") or {}
     if not usable and (form.get("completed") is False or form.get("standard_form_used") is False):
