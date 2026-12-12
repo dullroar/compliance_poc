@@ -435,6 +435,35 @@ Status: deferred
 - Code: not applicable.
 - Specification: no requirement has a `los` field, because the step could not confirm that a rule is the same.
 
+## ECOA classification, status and result not specified
+
+Kind: gap
+Status: open
+
+- Finding: ECOA-F09. The specification had no text on `final_classification`, `determination_status` or `compliance_result`.
+- Code: `CLASSIFICATION` in `rules.py` maps the decision type only. A counteroffer that the applicant did not accept keeps "Counteroffer". `determination_status` is always "Determined". `compliance_result` is Non-Compliant for any `not_satisfied` rule, also when ECOA-ADVERSE-ACTION is `unable_to_determine`.
+- Specification (revision 4, step s08): the new section "Classification and result" states the mapping. A counteroffer with ECOA-ADVERSE-ACTION `applies` gets "Adverse Action Notice Required". The status is "Unable To Determine" when ECOA-ADVERSE-ACTION is `unable_to_determine`. Suite convention S-1 applies: ECOA-ADVERSE-ACTION is the coverage rule, and a `not_satisfied` notice rule with an open coverage rule gives Potential Issue. Suite convention S-3 does not apply, because each requirement has the basis `regulatory`. The old mapping was Non-Compliant for any `not_satisfied` rule, with status "Determined" in each record.
+- Open: the code and the tests (probes P3 and P17) do not follow this mapping yet. A later step changes them.
+
+## ECOA authority cites made distinct
+
+Kind: error
+Status: open
+
+- Finding: ECOA-F13. Some requirements cite the same paragraph twice, cite a parent paragraph with the quote of its child, or lack a cite that the rule messages use.
+- Specification (revision 4, step s08): ECOA-MARITAL-INQUIRY has one authority for 1002.5(d)(1), with the two sentences joined in one quote. The parent cites 1002.2(c), 1002.6(b)(2), 1002.7(d) and 1002.9(a)(1) are gone. The second sentence of the parent quote of 1002.7(d) now joins the quote of the child cite 1002.7(d)(1). ECOA-REASONS-SPECIFIC has 1002.9(a)(2)(i). ECOA-NOTICE-CONTENT has 1002.9(c)(1). ECOA-NOTICE-TIMING has 1002.2(c)(2)(iv) and (v).
+- Withdrawal: the `does_not_apply` outcome of ECOA-NOTICE-TIMING for an express withdrawal has the quote of comment 9-2 of Supplement I. Section 1002.9(e) is not the authority for that outcome, because it is about an approved application.
+- Open: the rule messages that cite 1002.2(c)(2)(iv)/(v), 1002.9(c)(1) and 1002.9(a)(2) are wording. A later step changes them.
+
+## ECOA scope of other sections of part 1002
+
+Kind: unclear
+Status: deferred
+
+- Finding: ECOA-F15.
+- Text: the pack pins 1002.2, 1002.5, 1002.6, 1002.7, 1002.9 and the comments on 1002.9 of Supplement I. It does not pin 1002.4(d), 1002.12, 1002.14 or Appendix A.
+- Specification (revision 4, step s08): "Out of scope" names these sections and states that the pack pins no other comment of Supplement I. The audit knows their duties from general knowledge, not from a pinned text. Counsel must confirm which of them need a regime.
+
 ## Citations in code-written wording with no authority
 
 Kind: unclear

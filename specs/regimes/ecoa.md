@@ -31,7 +31,7 @@ The day counts (30 and 90) and the small-volume limit (150) are in the quoted re
 - Whether unlawful discrimination occurred.
 - Collection of monitoring information under 12 CFR 1002.13 (the VMI evaluator).
 - Funds pricing, loan servicing and the general ledger.
-- Appendix A, the commentary and the other sections of part 1002. The pack does not pin them.
+- The other sections of part 1002, among them 1002.4(d), 1002.12, 1002.14 and Appendix A. The pack does not pin them. The pack pins the comments on 1002.9 of Supplement I and no other comment.
 - Duties of the pinned sections that the evaluator does not decide today. The issue file `specs/regimes/issues/ecoa.md` lists them.
 
 ## Requirements
@@ -73,9 +73,6 @@ authority:
   - source: ecfr-12-cfr-1002-9-2026-10-07
     cite: "12 CFR 1002.9(a)(1)(iv)"
     quote: "90 days after notifying the applicant of a counteroffer if the applicant does not expressly accept or use the credit offered."
-  - source: ecfr-12-cfr-1002-2-2026-10-07
-    cite: "12 CFR 1002.2(c)"
-    quote: "(c) Adverse action. (1) The term means:"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -119,7 +116,7 @@ The fact `incompleteness_notice.applicant_responded` states whether the applican
 
 Withdrawal of an approved application (1002.9(e)): the creditor can treat an approved application as withdrawn when the parties contemplated that the applicant would inquire about its status and the applicant did not inquire within 30 days after applying. The evaluator reads the date of applying as `application_received_date`. It uses two facts: `status_inquiry.contemplated` and `status_inquiry.applicant_inquired`. The rule for these facts applies only to the decision type `approved_as_requested` with no notice in time. No notice in time means that a notice was sent after the last day of the period, or that the case records that no notice was sent and the review date is after the last day.
 
-- `does_not_apply`: the applicant withdrew, or the refusal is not adverse action because the law prohibits the credit or the creditor does not offer it. Also: the decision type is `approved_as_requested`, there is no notice in time, `status_inquiry.contemplated` is true, `status_inquiry.applicant_inquired` is false, and the 30 days after `application_received_date` ended before the review date.
+- `does_not_apply`: the applicant expressly withdrew (comment 9-2 of Supplement I: the creditor need not comply with the notification requirements of 1002.9; 1002.9(e) is not the authority for this outcome), or the refusal is not adverse action because the law prohibits the credit or the creditor does not offer it (1002.2(c)(2)(iv) and (v)). Also: the decision type is `approved_as_requested`, there is no notice in time, `status_inquiry.contemplated` is true, `status_inquiry.applicant_inquired` is false, and the 30 days after `application_received_date` ended before the review date.
 - `review_required`: the credit is business credit to a business with gross revenues of more than $1 million, and a notification is due. The period is a reasonable time. A reviewer judges it.
 - `satisfied`: the notice date is on or before the last day of the period. This outcome does not use the facts of 1002.9(e).
 - `not_satisfied`: the notice date is after the last day, or the case records that no notice was sent and the review date is after the last day.
@@ -167,6 +164,15 @@ authority:
   - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
     cite: "Supplement I to 12 CFR part 1002, comment 9(c)(3)-1"
     quote: "If an applicant fails to provide the information in response to an oral request, a creditor must send a written notice to the applicant within the 30-day period specified in §§ 1002.9(c)(1) and (2)."
+  - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1002, comment 9-2"
+    quote: "When an applicant expressly withdraws a credit application, the creditor is not required to comply with the notification requirements under § 1002.9."
+  - source: ecfr-12-cfr-1002-2-2026-10-07
+    cite: "12 CFR 1002.2(c)(2)(iv)"
+    quote: "A refusal to extend credit because applicable law prohibits the creditor from extending the credit requested; or"
+  - source: ecfr-12-cfr-1002-2-2026-10-07
+    cite: "12 CFR 1002.2(c)(2)(v)"
+    quote: "A refusal to extend credit because the creditor does not offer the type of credit or credit plan requested."
 outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
 
@@ -250,8 +256,8 @@ authority:
     cite: "12 CFR 1002.9(a)(3)(ii)"
     quote: "With regard to a business that had gross revenues in excess of $1 million in its preceding fiscal year or an extension of trade credit, credit incident to a factoring agreement, or other similar types of business credit, a creditor shall:"
   - source: ecfr-12-cfr-1002-9-2026-10-07
-    cite: "12 CFR 1002.9(a)(1)"
-    quote: "(a) Notification of action taken, ECOA notice, and statement of specific reasons —(1) When notification is required. A creditor shall notify an applicant of action taken within:"
+    cite: "12 CFR 1002.9(c)(1)"
+    quote: "Within 30 days after receiving an application that is incomplete regarding matters that an applicant can complete, the creditor shall notify the applicant either:"
   - source: ecfr-12-cfr-1002-9-2026-10-07
     cite: "12 CFR 1002.9(a)(3)(i)"
     quote: "With regard to a business that had gross revenues of $1 million or less in its preceding fiscal year (other than an extension of trade credit, credit incident to a factoring agreement, or other similar types of business credit), a creditor shall comply with paragraphs (a)(1) and (2) of this section, except that:"
@@ -284,6 +290,9 @@ The rule applies to an adverse action notice that was sent, also an oral notific
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1002-9-2026-10-07
+    cite: "12 CFR 1002.9(a)(2)(i)"
+    quote: "A statement of specific reasons for the action taken; or"
   - source: ecfr-12-cfr-1002-9-2026-10-07
     cite: "12 CFR 1002.9(b)(2)"
     quote: "The statement of reasons for adverse action required by paragraph (a)(2)(i) of this section must be specific and indicate the principal reason(s) for the adverse action. Statements that the adverse action was based on the creditor's internal standards or policies or that the applicant, joint applicant, or similar party failed to achieve a qualifying score on the creditor's credit scoring system are insufficient."
@@ -331,10 +340,7 @@ mark: V
 authority:
   - source: ecfr-12-cfr-1002-5-2026-10-07
     cite: "12 CFR 1002.5(d)(1)"
-    quote: "If an applicant applies for individual unsecured credit, a creditor shall not inquire about the applicant's marital status unless the applicant resides in a community property state or is relying on property located in such a state as a basis for repayment of the credit requested."
-  - source: ecfr-12-cfr-1002-5-2026-10-07
-    cite: "12 CFR 1002.5(d)(1)"
-    quote: "If an application is for other than individual unsecured credit, a creditor may inquire about the applicant's marital status, but shall use only the terms married, unmarried, and separated."
+    quote: "If an applicant applies for individual unsecured credit, a creditor shall not inquire about the applicant's marital status unless the applicant resides in a community property state or is relying on property located in such a state as a basis for repayment of the credit requested. If an application is for other than individual unsecured credit, a creditor may inquire about the applicant's marital status, but shall use only the terms married, unmarried, and separated."
   - source: ecfr-12-cfr-1002-2-2026-10-07
     cite: "12 CFR 1002.2(u)"
     quote: "Marital status means the state of being unmarried, married, or separated, as defined by applicable state law."
@@ -367,13 +373,10 @@ mark: V
 authority:
   - source: ecfr-12-cfr-1002-7-2026-10-07
     cite: "12 CFR 1002.7(d)(1)"
-    quote: "Except as provided in this paragraph, a creditor shall not require the signature of an applicant's spouse or other person, other than a joint applicant, on any credit instrument if the applicant qualifies under the creditor's standards of creditworthiness for the amount and terms of the credit requested."
+    quote: "Except as provided in this paragraph, a creditor shall not require the signature of an applicant's spouse or other person, other than a joint applicant, on any credit instrument if the applicant qualifies under the creditor's standards of creditworthiness for the amount and terms of the credit requested. A creditor shall not deem the submission of a joint financial statement or other evidence of jointly held assets as an application for joint credit."
   - source: ecfr-12-cfr-1002-7-2026-10-07
     cite: "12 CFR 1002.7(d)(4)"
     quote: "If an applicant requests secured credit, a creditor may require the signature of the applicant's spouse or other person on any instrument necessary, or reasonably believed by the creditor to be necessary, under applicable state law to make the property being offered as security available to satisfy the debt in the event of default"
-  - source: ecfr-12-cfr-1002-7-2026-10-07
-    cite: "12 CFR 1002.7(d)"
-    quote: "(d) Signature of spouse or other person —(1) Rule for qualified applicant. Except as provided in this paragraph, a creditor shall not require the signature of an applicant's spouse or other person, other than a joint applicant, on any credit instrument if the applicant qualifies under the creditor's standards of creditworthiness for the amount and terms of the credit requested. A creditor shall not deem the submission of a joint financial statement or other evidence of jointly held assets as an application for joint credit."
   - source: ecfr-12-cfr-1002-7-2026-10-07
     cite: "12 CFR 1002.7(d)(5)"
     quote: "The applicant's spouse may serve as an additional party, but the creditor shall not require that the spouse be the additional party."
@@ -409,9 +412,6 @@ authority:
   - source: ecfr-12-cfr-1002-6-2026-10-07
     cite: "12 CFR 1002.6(b)(2)(iv)"
     quote: "In any system of evaluating creditworthiness, a creditor may consider the age of an elderly applicant when such age is used to favor the elderly applicant in extending credit."
-  - source: ecfr-12-cfr-1002-6-2026-10-07
-    cite: "12 CFR 1002.6(b)(2)"
-    quote: "(2) Age, receipt of public assistance. (i) Except as permitted in this paragraph, a creditor shall not take into account an applicant's age (provided that the applicant has the capacity to enter into a binding contract) or whether an applicant's income derives from any public assistance program."
   - source: ecfr-12-cfr-1002-2-2026-10-07
     cite: "12 CFR 1002.2(o)"
     quote: "Elderly means age 62 or older."
@@ -456,3 +456,42 @@ authority:
     quote: "Except as otherwise permitted or required by law, a creditor shall not consider race, color, religion, national origin, or sex (or an applicant's or other person's decision not to provide the information) in any aspect of a credit transaction."
 outcomes: [satisfied, not_satisfied, unable_to_determine, review_required]
 ```
+
+## Classification and result
+
+The record has three values that the requirements do not state: `final_classification`, `determination_status` and `compliance_result`. Code sets them from the decision type and the outcomes of the rules. The model never sets them.
+
+### Classification
+
+`final_classification` comes from the decision type and from ECOA-ADVERSE-ACTION:
+
+| Decision type | ECOA-ADVERSE-ACTION | `final_classification` |
+| --- | --- | --- |
+| `approved_as_requested`, `not_adverse_law_prohibits`, `not_adverse_product_not_offered` | `does_not_apply` | No Adverse Action |
+| `denied`, `existing_account_adverse` | `applies` | Adverse Action Notice Required |
+| `counteroffer` | `applies` | Adverse Action Notice Required |
+| `counteroffer` | `does_not_apply` | Counteroffer |
+| `counteroffer` | `unable_to_determine` | Counteroffer |
+| `withdrawn_by_applicant` | `does_not_apply` | Withdrawal |
+| `closed_incomplete` | `applies` | Incomplete Application Procedure |
+
+A counteroffer that the applicant did not accept or use is adverse action (1002.2(c)(1)(i)), so it is not classified "Counteroffer". An open counteroffer stays "Counteroffer", and the status shows that the result is open. The value "Unable To Determine" of `final_classification` is not used, because the decision type always names a class.
+
+Probe P3: a counteroffer that the applicant declined, with the notice in time. ECOA-ADVERSE-ACTION is `applies`. The classification is Adverse Action Notice Required, the status is Determined and the result is Compliant.
+
+Probe P17: a counteroffer with no response, review date on day 85. ECOA-ADVERSE-ACTION is `unable_to_determine`. The classification is Counteroffer and the status is Unable To Determine.
+
+### Determination status
+
+- Unable To Determine: ECOA-ADVERSE-ACTION is `unable_to_determine`. Also: no rule is `not_satisfied`, and one rule or more is `unable_to_determine`.
+- Review Required: no rule is `not_satisfied` or `unable_to_determine`, and one rule or more is `review_required`.
+- Determined: in each other case. A recorded failure with a known duty is determined.
+
+### Compliance result
+
+- Non-Compliant: a rule is `not_satisfied`, and the record shows that the duty exists. ECOA-ADVERSE-ACTION decides if the duty of a notice rule exists. The notice rules are ECOA-NOTICE-TIMING, ECOA-NOTICE-TIMING-COUNTEROFFER, ECOA-NOTICE-CONTENT, ECOA-REASONS-SPECIFIC and ECOA-NOTICE-RECIPIENT.
+- Potential Issue: no rule gives Non-Compliant, and one rule or more is `unable_to_determine` or `review_required`. Also, by suite convention S-1: each `not_satisfied` rule is a notice rule, and ECOA-ADVERSE-ACTION is `unable_to_determine`. The status is then Unable To Determine, not Determined.
+- Compliant: each rule is `satisfied` or `does_not_apply`.
+- Not Applicable and Unable To Determine are values of the schema that this evaluator does not set.
+
+Suite convention S-3 does not apply. Each requirement has the basis `regulatory` and the mark V. The pack has no requirement with the mark P or S.
