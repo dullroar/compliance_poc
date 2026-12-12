@@ -64,6 +64,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec`
+Result: `ok esign: 20 requirements` and `ok esign: 20 requirements traced (stage spec)` (run as two commands). `scripts/check_context.py` passes. Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- Both new sources (15 U.S.C. 7006, 12 CFR 1002.4) were fetched and added to the manifest. No source was missing.
+- Not pinned, so recorded as open questions in the issue file: 15 U.S.C. 7003 and 7004(d)(1), 12 CFR 609.945 and 609.950, 12 CFR 1026.17. The quotes of the issue file for these come from the audit report or from plan.md.
+- The issue file now uses the status `closed` (defined in its header) for the six class 2 entries and for "Definitions in 15 U.S.C. 7006 are not pinned". The gate accepts it.
+- Next steps: `s02-consumer-purpose` changes ESIGN-COVERAGE in the specification.
