@@ -56,7 +56,20 @@ rules:
     action: Record the borrower notice date and the review date, and force-place coverage if the lapse is not cured.
     who: servicing
     refer: A lapse in flood cover was not cured or force-placed, or its dates are missing.
+  - match: FZD-SERVICER-IDENTITY
+    kind: V
+    basis: regulation
+    cite: 12 CFR 614.4960(a)
+    requirement: For a loan with property in a special flood hazard area, the institution must notify FEMA in writing of the identity of the servicer.
+    action: Send the written notice of the servicer identity to FEMA or its designee, and record that it was given.
+    who: servicing
+    refer: The notice of the servicer identity to FEMA was not given, or it is not recorded.
 fields:
+  - match: fema_servicer_notice.given
+    rule: FZD-SERVICER-IDENTITY
+    route: refer
+    label: notice of the servicer to FEMA
+    why: Servicing must record whether FEMA or its designee was notified in writing of the identity of the servicer.
   - match: collateral.structure
     rule: FZD-APPLICABILITY
     route: customer
