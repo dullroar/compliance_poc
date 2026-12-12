@@ -113,6 +113,7 @@ Status: deferred
 - Code: one fact records that escrow was established.
 - Specification: the fact means an account that the text requires. The evaluator does not test its contents.
 - Audit answer (class 2): the text answers the question ((b)(1) and (b)(2)(ii)). The account holds property taxes and the mortgage-related insurance that the creditor requires, less insurance under a master policy. Put this meaning in the schema description of `escrow_established_before_consummation` and in the catalog. A later step makes the change.
+- Applied in the pack: the schema description of `escrow_established_before_consummation` states the contents of the account. The status stays deferred until the catalog step states the same meaning.
 - Counsel confirms: counsel must confirm this reading of the contents.
 
 ## HPML-APPRAISAL unnamed exemption

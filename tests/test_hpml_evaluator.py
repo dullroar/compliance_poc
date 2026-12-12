@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import unittest
+from decimal import Decimal
 from fnmatch import fnmatchcase
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from compliance_common.mcp_client import call_tool
 from compliance_common.templates.catalog import resolve_field
 from compliance_common.pack import EvaluatorValidationError
 from compliance_mcp.hpml import evaluate_hpml, validate_hpml_decision_record, validate_hpml_rule_pack
+from compliance_mcp.hpml.rules import _FLIP_CONDITIONS
 from compliance_mcp.hpml.server import server as hpml_server
 
 _CRITERIA = ("refinance_credit_risk_criterion_met", "refinance_payment_criterion_met", "refinance_proceeds_criterion_met")
@@ -515,6 +517,107 @@ class HPMLSpreadFactTests(unittest.TestCase):
         self.assertTrue(record["authorities"])
 
 
+class HPMLBoundaryTests(unittest.TestCase):
+    """Cases of audit finding HPML-F14."""
+
+    def classify(self, **changes):
+        return evaluate_hpml(case(**changes))["final_classification"]
+
+    def test_principal_equal_to_a_supplied_limit_above_the_baseline_is_within_the_limit(self):
+        limit = dict(applicable_conforming_limit=900000, conforming_limit_source="FHFA 2026", apr=7.25)
+        result = evaluate_hpml(case(principal_obligation=900000, **limit))
+        self.assertEqual(result["hpml_evaluation"]["threshold"], "1.5")
+        self.assertEqual(result["final_classification"], "HPML")
+        result = evaluate_hpml(case(principal_obligation=900001, **limit))
+        self.assertEqual(result["hpml_evaluation"]["threshold"], "2.5")
+        self.assertEqual(result["final_classification"], "Not HPML")
+
+    def test_pinned_baseline_of_2025_and_a_year_with_no_baseline(self):
+        base = dict(rate_set_date="2025-06-02", apor_reference={**REF, "table_date": "2025-05-28"})
+        self.assertEqual(evaluate_hpml(case(principal_obligation=806500, **base))["hpml_evaluation"]["conforming_limit_source"],
+                         "pinned_baseline")
+        over = evaluate_hpml(case(principal_obligation=806501, **base))
+        self.assertEqual(over["final_classification"], "Unable To Determine")
+        self.assertIn("applicable_conforming_limit", missing_fields(over))
+        for year, table in (("2024-06-03", "2024-05-29"), ("2027-06-07", "2027-06-02")):
+            with self.subTest(year):
+                value = dict(rate_set_date=year, apor_reference={**REF, "table_date": table})
+                result = evaluate_hpml(case(**value))
+                self.assertEqual(result["final_classification"], "Unable To Determine")
+                self.assertIn("applicable_conforming_limit", missing_fields(result))
+                supplied = evaluate_hpml(case(applicable_conforming_limit=766550, conforming_limit_source="FHFA", **value))
+                self.assertEqual(supplied["final_classification"], "HPML")
+
+    def test_window_boundary(self):
+        def classify(rate_set, table):
+            return self.classify(rate_set_date=rate_set, apor_reference={**REF, "table_date": table},
+                                 applicable_conforming_limit=417000, conforming_limit_source="FHFA")
+        self.assertEqual(classify("2014-01-09", "2014-01-06"), "Unable To Determine")
+        self.assertEqual(classify("2014-01-10", "2014-01-06"), "HPML")
+
+    def test_subordinate_lien_above_the_baseline_needs_no_limit(self):
+        result = evaluate_hpml(case(lien_position="subordinate", principal_obligation=900000, apr=9.25))
+        self.assertEqual(result["final_classification"], "HPML")
+        self.assertNotIn("applicable_conforming_limit", missing_fields(result))
+
+    def test_exemption_that_is_not_documented_does_not_count(self):
+        for name in ("reverse_mortgage", "mobile_home_boat_trailer", "small_credit_amount"):
+            with self.subTest(name):
+                self.assertEqual(outcome_of("HPML-APPRAISAL", appraisal_requirements_met=False, appraisal_exemption=name,
+                                            appraisal_exemption_documented=False, principal_obligation=20000), "not_satisfied")
+
+    def test_each_appraisal_exemption_name_removes_the_duty(self):
+        for name in ("qualified_mortgage", "mobile_home_boat_trailer", "initial_construction",
+                     "bridge_loan_12_months_or_less", "reverse_mortgage"):
+            with self.subTest(name):
+                for rule_id in ("HPML-APPRAISAL", "HPML-APPRAISAL-SECOND", "HPML-APPRAISAL-DISCLOSURE", "HPML-APPRAISAL-COPY"):
+                    self.assertEqual(outcome_of(rule_id, appraisal_requirements_met=False, appraisal_exemption=name),
+                                     "does_not_apply", rule_id)
+
+    def test_each_second_appraisal_exemption_name_removes_the_duty(self):
+        names = ("government_agency", "foreclosure_acquirer", "nonprofit_program", "inheritance_or_court_order",
+                 "relocation", "servicemember_orders", "disaster_area", "rural_county")
+        for name in names:
+            with self.subTest(name):
+                self.assertEqual(outcome_of("HPML-APPRAISAL-SECOND", second_appraisal=flip(exemption=name, appraisals=None)),
+                                 "does_not_apply")
+
+    def test_seller_acquisition_date_after_the_agreement_date(self):
+        # The dates cannot be true. Two appraisals that meet all conditions still satisfy the rule.
+        value = flip(seller_acquisition_date="2026-05-01")
+        self.assertEqual(outcome_of("HPML-APPRAISAL-SECOND", second_appraisal=value), "satisfied")
+
+    def test_prior_sale_undeterminable_after_diligence_with_two_good_appraisals(self):
+        value = flip(prior_sale_undeterminable_after_diligence=True)
+        self.assertEqual(outcome_of("HPML-APPRAISAL-SECOND", second_appraisal=value), "satisfied")
+
+    def test_disclosure_on_the_application_date(self):
+        value = {"provided": True, "in_writing": True, "date": "2026-05-01"}
+        self.assertEqual(outcome_of("HPML-APPRAISAL-DISCLOSURE", appraisal_disclosure=value), "satisfied")
+
+    def test_disclosure_before_a_later_determination_date(self):
+        value = {"provided": True, "in_writing": True, "date": "2026-05-04", "higher_priced_determination_date": "2026-06-01"}
+        self.assertEqual(outcome_of("HPML-APPRAISAL-DISCLOSURE", appraisal_disclosure=value), "satisfied")
+
+    def test_commitment_to_a_non_exempt_acquirer_with_an_established_account(self):
+        self.assertEqual(outcome_of("HPML-ESCROW", escrow_exemption_documented=True,
+                                    escrow_commitment_to_nonexempt_acquirer=True), "satisfied")
+
+    def test_suite_s1_recorded_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        def without_apor(**changes):
+            return evaluate_hpml({k: v for k, v in case(**changes).items() if k != "apor"})
+        result = without_apor(escrow_established_before_consummation=False)
+        self.assertEqual(outcomes(result)["HPML-SPREAD"], "unable_to_determine")
+        self.assertEqual(outcomes(result)["HPML-ESCROW"], "not_satisfied")
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        self.assertEqual(result["determination_status"], "Unable To Determine")
+        self.assertEqual(result["compliance_result"], "Potential Issue")
+        # Without a recorded failure the record stays Unable To Determine and holds no duty line.
+        quiet = without_apor()
+        self.assertEqual(quiet["compliance_result"], "Unable To Determine")
+        self.assertNotIn("HPML-ESCROW", outcomes(quiet))
+
+
 class HPMLContractTests(unittest.TestCase):
     def test_pack_sources_and_contracts_validate(self):
         validate_hpml_rule_pack()
@@ -529,6 +632,26 @@ class HPMLContractTests(unittest.TestCase):
         text = (root / "compliance_mcp/hpml/pack/sources/12-cfr-1026-35.xml").read_text(encoding="utf-8")
         for needle in ("By 1.5 or more percentage points", "By 2.5 or more percentage points", "By 3.5 or more percentage points"):
             self.assertIn(needle, text)
+
+    def test_constants_of_the_evaluator_match_the_pinned_text(self):
+        root = Path(__file__).resolve().parents[1]
+        text = (root / "compliance_mcp/hpml/pack/sources/12-cfr-1026-35.xml").read_text(encoding="utf-8")
+        # 1026.35(c)(4)(i): 90 or fewer days and more than 10 percent; 91 to 180 days and more than 20 percent.
+        self.assertEqual(_FLIP_CONDITIONS, ((90, Decimal("0.10")), (180, Decimal("0.20"))))
+        for needle in ("90 or fewer days", "by more than 10 percent", "91 to 180 days", "by more than 20 percent"):
+            self.assertIn(needle, text)
+        # 1026.35(c)(5)(ii) and (c)(6)(ii): the third business day, three business days and 30 days.
+        for needle in ("no later than the third business day after the creditor receives", "No later than three business days prior to consummation",
+                       "no later than 30 days after the creditor determines that the loan will not be con"):
+            self.assertIn(needle, text)
+        # 1026.35(a)(2): the table of the average prime offer rate is updated at least weekly (the 7 days of the APOR age).
+        self.assertIn("updated at least weekly", text)
+
+    def test_threshold_operator_of_the_pack_is_gte(self):
+        # The code compares with >= ("or more"); the pack states the same operator.
+        root = Path(__file__).resolve().parents[1]
+        records = yaml.safe_load((root / "compliance_mcp/hpml/pack/thresholds.yaml").read_text(encoding="utf-8"))["records"]
+        self.assertEqual({r["operator"] for r in records}, {"gte"})
 
     def test_schema_rejects_malformed_input_and_output(self):
         with self.assertRaisesRegex(EvaluatorValidationError, "Additional properties"):

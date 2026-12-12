@@ -41,10 +41,10 @@ FFIEC CAPTCHA page (HTTP 403, re-verified 2026-10-09), so a person has to downlo
 
 The page the CSVs come from (`https://www.ffiec.gov/ratespread/aportables.htm`, saved copy shows
 "Last Modified 01/30/2013") carries only the four links above and describes the 2009 amendments. The rules
-were not superseded: 12 CFR 1026.35(a)(1)-(2) and 12 CFR 1003.4(a)(12)(ii) still require the average prime
-offer rate, and both say **"The Bureau publishes tables of average prime offer rates ... at least weekly"**
-(text pinned in `pack/sources/12-cfr-1026-35.xml`). The tables did not stop; the legacy CSVs just stop at
-2017-12-25.
+were not superseded: 12 CFR 1026.35(a)(2) still defines the average prime offer rate. It says that the Bureau
+**"publishes average prime offer rates for a broad range of types of transactions in a table updated at least
+weekly as well as the methodology the Bureau uses to derive these rates"** (text pinned in
+`pack/sources/12-cfr-1026-35.xml`). The tables did not stop; the legacy CSVs just stop at 2017-12-25.
 
 The current official source is the CFPB-hosted FFIEC HMDA Platform:
 - Rate Spread Calculator tool: https://ffiec.cfpb.gov/tools/rate-spread
@@ -67,9 +67,9 @@ Observed behavior:
 
 So the two sources together cover 2000 to the current week.
 
-## Sample data warning
-`sample_loan.json` uses APOR 7.02 for a 2024-04-10 30-year fixed, labeled "FFIEC APOR Table". The API gives
-**6.86** for that date. The sample number is invented and should be replaced before the sample is used to demonstrate HPML.
+## Sample data
+`sample_loan.json` uses APOR 6.86 for a 2024-04-10 30-year fixed. The source is the rate-spread API of the
+CFPB-hosted FFIEC HMDA Platform, and the API gives the same value for that date.
 
 ## How APOR enters a case today (decision: per-case lookup recorded as evidence)
 

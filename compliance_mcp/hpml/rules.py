@@ -21,7 +21,7 @@ from compliance_common.calendar import creditor_business_day
 from compliance_common.decision import base_record, fact, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.3.5"
+EVALUATOR_VERSION = "0.3.6"
 _REFINANCE_CRITERIA = ("refinance_credit_risk_criterion_met", "refinance_payment_criterion_met", "refinance_proceeds_criterion_met")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ESCROW_EXEMPT_KINDS = {"cooperative", "initial_construction", "bridge_loan_12_months_or_less", "reverse_mortgage", "pace"}
@@ -499,7 +499,8 @@ def _obligations(case: dict[str, Any], lien: str, facts: list, missing: list) ->
 
 def _result(classification: str, obligations: list[dict[str, Any]]) -> str:
     if classification == "Unable To Determine":
-        return "Unable To Determine"
+        # Suite convention S-1: a recorded failure in a file whose coverage is not determined is a Potential Issue.
+        return "Potential Issue" if any(r["outcome"] == "not_satisfied" for r in obligations) else "Unable To Determine"
     if classification != "HPML":
         return "Not Applicable"
     outcomes = {r["outcome"] for r in obligations}
@@ -548,6 +549,14 @@ def evaluate_hpml(case: dict[str, Any]) -> dict[str, Any]:
     if not usable or limit_source == "missing":
         rules.append(rule("HPML-SPREAD", "unable_to_determine", "regulatory",
                           "The comparison of the APR with the APOR cannot be made: a necessary fact or its source is not recorded or cannot be used."))
+        # Duties are read only to find a recorded failure; without one the record keeps no duty line.
+        scratch_facts, scratch_missing = [], []
+        duties = _obligations(case, lien, scratch_facts, scratch_missing)
+        if any(r["outcome"] == "not_satisfied" for r in duties):
+            facts.extend(scratch_facts)
+            missing.extend(scratch_missing)
+            rules.extend(duties)
+            return done("Unable To Determine", duties)
         return done("Unable To Determine")
     apr, apor, apor_ref = _dec(case["apr"]), _dec(case["apor"]), case["apor_reference"]
     facts.extend([{"field": "apr", "value": case["apr"]}, {"field": "apor", "value": case["apor"]},
