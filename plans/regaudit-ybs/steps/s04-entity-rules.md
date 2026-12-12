@@ -1,6 +1,6 @@
 ---
 id: s04-entity-rules
-status: pending
+status: done
 depends_on: [s03-scope-and-terms]
 touches:
   - specs/regimes/ybs.md
@@ -20,9 +20,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T18:49:25Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The entity rules follow FCA FAQ question 4, and an entity with a fact that is not recorded is never compliance
