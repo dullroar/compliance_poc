@@ -1,6 +1,6 @@
 ---
 id: s05-transition
-status: pending
+status: blocked
 depends_on: [s04-permission-rules]
 touches:
   - specs/regimes/llim.md
