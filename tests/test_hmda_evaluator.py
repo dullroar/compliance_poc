@@ -440,6 +440,26 @@ class HMDASpecificationTests(unittest.TestCase):
         self.check(c, 4, "not_satisfied")
         for action in ("preapproval_denied", "preapproval_approved_not_accepted"):
             self.check(case(action_taken=action), 4, "not_satisfied")
+        # "requested" is not valid in the six cases of HMDA-LAR-04
+        open_end = dict(credit_structure="open_end", prior_year_originations={"open_end": [300, 320]})
+        for label, c in (("open_end", case(**open_end)),("reverse", case(reverse_mortgage=True)),
+                         ("multifamily", with_lar(ctx={"is_multifamily": True})), ("purchased", case(action_taken="purchased")),
+                         ("denied", case(action_taken="denied", reported_rate_spread=None)), ("withdrawn", case(action_taken="withdrawn", reported_rate_spread=None))):
+            with self.subTest(case=label):
+                c["lar"]["preapproval"] = "requested"
+                self.check(c, 4, "not_satisfied")
+        c = case(action_taken="preapproval_denied", reported_rate_spread=None, **open_end)
+        c["lar"]["preapproval"] = "requested"
+        self.check(c, 4, "not_satisfied")
+        # "requested" stays valid for a preapproval request that is denied
+        c = case(action_taken="preapproval_denied", reported_rate_spread=None)
+        c["lar"]["preapproval"] = "requested"
+        self.assertEqual(items(evaluate_hmda(c))["4"], "satisfied")
+        # a deciding fact that is not recorded leaves the item open
+        c = case()
+        del c["reverse_mortgage"]
+        c["lar"]["preapproval"] = "requested"
+        self.check(c, 4, "unable_to_determine")
 
     def test_values_that_are_not_valid(self):
         cases = [(5, {"is_manufactured_home": True}, {}), (11, {"sold_same_year": True}, {"purchaser_type": 5}),
