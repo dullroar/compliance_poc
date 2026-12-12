@@ -1,6 +1,6 @@
 ---
 id: e09-record-and-tests
-status: pending
+status: done
 depends_on: [e08-approved-withdrawal]
 touches:
   - compliance_mcp/ecoa/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:08:47Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The record states the classification, the facts used and the review date, and the test gaps are closed
@@ -66,6 +66,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py ecoa --current && PYTHONPATH=tests python3 scripts/trace_spec.py ecoa --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_ecoa_evaluator`. Result: pass (65 tests OK). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- Classification, status and result follow the section "Classification and result". `EVALUATOR_VERSION` and the pack version are 0.2.9. The decision-record schema did not change.
+- `facts_used` lists each recorded input fact. `evaluation_date` is the review date when it is recorded.
+- ECOA-NOTICE-RECIPIENT gives `unable_to_determine` for a notification sent with `joint_application` not recorded. The test helper `case()` now records `joint_application: false`. The catalog has an entry for `joint_application`.
+- `pack-ecoa-thresholds` has the type `reference_data`.
+- This step did not change the file `tests/fixtures/regimes/ecoa.json`: it does not exist. The shared files (`sample_loan.json`, the every-regime loan) may now give Potential Issue for ECOA when they record no `joint_application`. Step `z01-join` of plan `regaudit` must repair them.
