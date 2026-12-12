@@ -40,6 +40,14 @@ rules:
     action: A reviewer confirms the agency requirement and records it.
     who: compliance reviewer
     refer: A reviewer must confirm that an agency required the substitute program.
+  - match: VMI-REQUEST-EXCEPTION
+    kind: R
+    basis: regulation
+    cite: Supplement I to 12 CFR part 1002, comment 13(a)-6; Supplement I to 12 CFR part 1002, comment 13(b)-5
+    requirement: A same-creditor refinancing or an unaffiliated loan-shopping service can remove the duty to request monitoring information.
+    action: Confirm the earlier request or the unaffiliated service and record it.
+    who: compliance reviewer
+    refer: A reviewer must confirm the claimed exception to the duty to request.
   - match: VMI-REQUEST
     kind: P
     basis: regulation
@@ -102,6 +110,12 @@ fields:
     route: customer
     label: purchase or refinance
     why: We must ask for monitoring information on a purchase or refinance. We need to know which this loan is.
+  - match: applicant_natural_person
+    rule: VMI-COVERAGE
+    route: customer
+    source: customer
+    label: natural person or entity
+    why: The duty to request applies only to a natural person.
   - match: principal_residence
     rule: VMI-COVERAGE
     route: customer

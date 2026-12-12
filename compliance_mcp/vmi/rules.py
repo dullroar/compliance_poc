@@ -13,11 +13,12 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.3.0"
+EVALUATOR_VERSION = "0.4.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 ITEMS = ("ethnicity", "race", "sex", "marital_status", "age")
 OBSERVED = ("ethnicity", "race", "sex")
-COVERAGE_FACTS = ("primarily_purchase_or_refinance", "principal_residence", "secured_by_dwelling", "dwelling_units")
+COVERAGE_FACTS = ("primarily_purchase_or_refinance", "principal_residence", "secured_by_dwelling", "dwelling_units", "applicant_natural_person")
+EXCEPTION_CLAIMS = ("same_creditor_refinancing", "loan_shopping_service")
 FIREWALL_KEYS = ("underwriting_access_restricted", "decision_makers_without_access", "audit_logging")
 # Permissions to request ethnicity, race or sex, other than a loan that is reportable under Regulation C.
 PERMISSIONS = ("self_test", "special_purpose_credit_program", "court_or_agency_requirement", "excluded_transaction_permission")
@@ -39,7 +40,7 @@ def _required(case: dict[str, Any], t: dict[str, Any], missing: list) -> bool | 
     absent = [k for k in COVERAGE_FACTS if case.get(k) is None]
     for k in absent:
         missing.append({"field": k, "reason": "needed to decide whether monitoring-information collection is required (1002.13(a))"})
-    if any(case.get(k) is False for k in COVERAGE_FACTS[:3]) or (case.get("dwelling_units") is not None and case["dwelling_units"] > t["max_dwelling_units"]):
+    if any(case.get(k) is False for k in COVERAGE_FACTS if k != "dwelling_units") or (case.get("dwelling_units") is not None and case["dwelling_units"] > t["max_dwelling_units"]):
         return False
     return None if absent else True
 
@@ -178,14 +179,17 @@ def evaluate_vmi(case: dict[str, Any]) -> dict[str, Any]:
     requested = {name for name in ITEMS if (items.get(name) or {}).get("requested") is True}
     permitted = required is False and case.get("hmda_reportable") is True
     substitute = required is True and bool(case.get("substitute_monitoring_program"))
-    no_record = required is True and not substitute and not case.get("monitoring")
+    exception = required is True and not substitute and any(case.get(k) is True for k in EXCEPTION_CLAIMS)
+    no_record = required is True and not substitute and not exception and not case.get("monitoring")
 
     if required is None:
         rules.append(rule("VMI-COVERAGE", "unable_to_determine", "regulatory", "Whether collection is required cannot be decided from the facts supplied."))
     elif required:
-        rules.append(rule("VMI-COVERAGE", "applies", "regulatory", "Purchase or refinancing of a 1-4 unit principal-residence dwelling secured by that dwelling: the creditor must request monitoring information (1002.13(a)(1))."))
+        rules.append(rule("VMI-COVERAGE", "applies", "regulatory", "Natural person, purchase or refinancing of a 1-4 unit principal-residence dwelling secured by that dwelling: the creditor must request monitoring information (1002.13(a)(1))."))
         if substitute:
             rules.append(rule("VMI-SUBSTITUTE", "review_required", "regulatory", "A substitute monitoring program is claimed (1002.13(d)); a reviewer must confirm that an agency required it."))
+        elif exception:
+            rules.append(rule("VMI-REQUEST-EXCEPTION", "review_required", "regulatory", "An exception to the duty to request is claimed (same-creditor refinancing or loan-shopping service); a reviewer must confirm it (comments 13(a)-6 and 13(b)-5)."))
         elif no_record:
             missing.append({"field": "monitoring", "reason": "no record of the monitoring-information request"})
             rules.append(rule("VMI-REQUEST", "unable_to_determine", "regulatory", "Collection is required but no record of the request was supplied."))
@@ -193,7 +197,7 @@ def evaluate_vmi(case: dict[str, Any]) -> dict[str, Any]:
             _item_rules(case, rules, missing)
             _disclosure_rule(case, rules, missing)
     else:
-        rules.append(rule("VMI-COVERAGE", "does_not_apply", "regulatory", "Not primarily a purchase or refinancing of a 1-4 unit principal-residence dwelling secured by that dwelling; 1002.13 does not require collection."))
+        rules.append(rule("VMI-COVERAGE", "does_not_apply", "regulatory", "Not a natural person, or not primarily a purchase or refinancing of a 1-4 unit principal-residence dwelling secured by that dwelling; 1002.13 does not require collection."))
         _not_required_rules(case, requested, rules, missing)
     if "marital_status" in requested and (required is True or _unsecured(case) is False):
         _marital_terms_rule(case, rules, missing)
@@ -206,7 +210,7 @@ def evaluate_vmi(case: dict[str, Any]) -> dict[str, Any]:
         verdict = ("VMI Collection Deficiency", "Determined", "Non-Compliant")
     elif required is None:
         verdict = ("Unable To Determine", "Unable To Determine", "Unable To Determine")
-    elif substitute:
+    elif substitute or exception:
         verdict = ("VMI Required", "Review Required", "Potential Issue")
     elif no_record:
         verdict = ("VMI Required", "Determined", "Potential Issue")

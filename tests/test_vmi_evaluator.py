@@ -11,7 +11,7 @@ FIREWALL = {"underwriting_access_restricted": True, "decision_makers_without_acc
 
 
 def case(**changes):
-    value = dict(evaluation_date="2024-05-01", primarily_purchase_or_refinance=True, principal_residence=True, secured_by_dwelling=True, dwelling_units=1,
+    value = dict(evaluation_date="2024-05-01", applicant_natural_person=True, primarily_purchase_or_refinance=True, principal_residence=True, secured_by_dwelling=True, dwelling_units=1,
                  hmda_reportable=True, application_channel="face_to_face", monitoring={"disclosure_given": True, "items": {k: dict(v) for k, v in ITEMS.items()}},
                  data_use={"used_in_underwriting": False}, firewall=dict(FIREWALL))
     value.update(changes)
@@ -44,6 +44,28 @@ class VMIRequirementTests(unittest.TestCase):
         r = evaluate_vmi(case(principal_residence=False, individual_unsecured=True, community_property=False))
         self.assertEqual((r["final_classification"], r["compliance_result"]), ("VMI Collection Deficiency", "Non-Compliant"))
         self.assertEqual(evaluate_vmi(case(principal_residence=False, individual_unsecured=True, community_property=True))["final_classification"], "VMI Permitted")
+
+    def test_an_applicant_that_is_not_a_natural_person_has_no_duty_to_request(self):
+        r = evaluate_vmi(case(applicant_natural_person=False, monitoring={"items": {"marital_status": {"requested": False}}}))
+        self.assertEqual((outcomes(r)["VMI-COVERAGE"], r["vmi_evaluation"]["collection_required"]), ("does_not_apply", False))
+        self.assertNotIn("VMI-REQUEST-MARITAL-STATUS", outcomes(r))
+        self.assertNotEqual(r["compliance_result"], "Non-Compliant")
+
+    def test_an_unrecorded_natural_person_fact_is_unable_to_determine(self):
+        value = case()
+        del value["applicant_natural_person"]
+        r = evaluate_vmi(value)
+        self.assertEqual((outcomes(r)["VMI-COVERAGE"], r["final_classification"]), ("unable_to_determine", "Unable To Determine"))
+        self.assertIn("applicant_natural_person", [m["field"] for m in r["missing_facts"]])
+
+    def test_a_claimed_exception_to_the_duty_to_request_is_reviewed_not_assumed(self):
+        for claim in ("same_creditor_refinancing", "loan_shopping_service"):
+            with self.subTest(claim=claim):
+                r = evaluate_vmi(case(monitoring={"items": {"marital_status": {"requested": False}}}, **{claim: True}))
+                self.assertEqual(outcomes(r)["VMI-REQUEST-EXCEPTION"], "review_required")
+                self.assertFalse({k for k in outcomes(r) if k.startswith(("VMI-REQUEST-M", "VMI-DISCLOSURE", "VMI-OBSERVATION"))})
+                self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), ("VMI Required", "Review Required", "Potential Issue"))
+        self.assertNotIn("VMI-REQUEST-EXCEPTION", outcomes(evaluate_vmi(case(same_creditor_refinancing=False))))
 
     def test_missing_coverage_facts_are_unable_to_determine(self):
         value = case()
