@@ -1,6 +1,6 @@
 ---
 id: s07-notice-content
-status: pending
+status: done
 depends_on: [s06-prohibited-basis-use]
 touches:
   - specs/regimes/ecoa.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:50:40Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The notice rules hold the disclosure content, the small business rules, the recipients and an unsent counteroffer notice
