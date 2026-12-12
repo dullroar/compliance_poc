@@ -1,6 +1,6 @@
 ---
 id: e05-spouse-signature
-status: pending
+status: done
 depends_on: [e04-inquiry-and-age]
 touches:
   - compliance_mcp/ecoa/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:02:08Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The spouse signature rule passes only on recorded joint intent, security and choice of the additional party
