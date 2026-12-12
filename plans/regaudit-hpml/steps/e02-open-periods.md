@@ -1,6 +1,6 @@
 ---
 id: e02-open-periods
-status: pending
+status: done
 depends_on: [e01-business-days]
 touches:
   - compliance_mcp/hpml/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:40:21Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A statement or copy that is not yet due gives unable_to_determine, not a failure
