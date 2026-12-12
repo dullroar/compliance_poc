@@ -1,6 +1,6 @@
 ---
 id: e01-reclass-conditions
-status: pending
+status: done
 depends_on: [s06-facts-and-quotes]
 touches:
   - compliance_mcp/hvcre/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:14:58Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A failed condition of a recorded reclassification gives the result of the specification and a finding
