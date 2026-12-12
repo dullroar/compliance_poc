@@ -284,6 +284,11 @@ fields:
     route: refer
     label: specific reasons
     why: A reviewer must record whether the stated reasons are specific.
+  - match: joint_application
+    rule: ECOA-NOTICE-RECIPIENT
+    route: refer
+    label: whether more than one person applied
+    why: Credit operations must record whether the application has more than one applicant, so that the recipient of the notice can be tested.
   - match: notice.delivered_to
     rule: ECOA-NOTICE-RECIPIENT
     route: refer

@@ -21,7 +21,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.2.8"
+EVALUATOR_VERSION = "0.2.9"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 CONTENT_ITEMS = {
     "action_statement": "a statement of the action taken",
@@ -507,7 +507,8 @@ def _content(case: dict[str, Any], decision: str, adverse: bool, t: dict[str, An
 
 def _recipient(case: dict[str, Any], decision: str, missing: list, rules: list) -> None:
     """Each notification of action taken that was sent must go to the primary applicant."""
-    if not case.get("joint_application"):
+    joint = case.get("joint_application")
+    if joint is False:
         return
     recipients = []
     notice = case.get("notice") or {}
@@ -517,6 +518,12 @@ def _recipient(case: dict[str, Any], decision: str, missing: list, rules: list) 
     if decision == "counteroffer" and counter.get("notice_date"):
         recipients.append(("counteroffer.delivered_to", counter.get("delivered_to")))
     if not recipients:
+        return
+    if joint is None:
+        # An unrecorded `joint_application` is never read as one applicant (probe P19).
+        missing.append({"field": "joint_application", "reason": "needed to know if 1002.9(f) applies: a notification was sent and it is not recorded whether there is more than one applicant"})
+        rules.append(rule("ECOA-NOTICE-RECIPIENT", "unable_to_determine", "regulatory",
+                          "A notification was sent and it is not recorded whether the application has more than one applicant, so the recipient cannot be tested (1002.9(f))."))
         return
     for field, to in recipients:
         if to is None:
@@ -645,6 +652,54 @@ def _prohibited_basis_use(case: dict[str, Any], missing: list) -> dict[str, Any]
                 f"The record shows that race, color, religion, national origin or sex was considered, and {state} ({cite}).")
 
 
+NOTICE_RULES = {"ECOA-NOTICE-TIMING", "ECOA-NOTICE-TIMING-COUNTEROFFER", "ECOA-NOTICE-CONTENT", "ECOA-REASONS-SPECIFIC", "ECOA-NOTICE-RECIPIENT"}
+NOT_FACTS = {"case_id", "evidence", "decision_type"}
+
+
+def _facts_read(case: dict[str, Any]) -> list[dict[str, Any]]:
+    """Each recorded fact that a rule can read, in input order. A fact that is not recorded is in `missing_facts`."""
+    found: list[dict[str, Any]] = []
+
+    def walk(prefix: str, value: Any) -> None:
+        if isinstance(value, dict):
+            for key, item in value.items():
+                walk(f"{prefix}.{key}" if prefix else key, item)
+        elif value is not None and prefix not in NOT_FACTS:
+            found.append({"field": prefix, "value": value})
+
+    walk("", case)
+    return found
+
+
+def _classification(decision: str, rules: list[dict[str, Any]]) -> str:
+    """`final_classification` from the decision type and ECOA-ADVERSE-ACTION (section "Classification and result")."""
+    if decision == "counteroffer":
+        adverse = next((r["outcome"] for r in rules if r["rule_id"] == "ECOA-ADVERSE-ACTION"), None)
+        return "Adverse Action Notice Required" if adverse == "applies" else "Counteroffer"
+    return CLASSIFICATION[decision]
+
+
+def _status_and_result(rules: list[dict[str, Any]]) -> tuple[str, str]:
+    """`determination_status` and `compliance_result` (section "Classification and result", suite convention S-1)."""
+    outcomes = {r["rule_id"]: r["outcome"] for r in rules}
+    adverse_open = outcomes.get("ECOA-ADVERSE-ACTION") == "unable_to_determine"
+    failed = {rule_id for rule_id, outcome in outcomes.items() if outcome == "not_satisfied"}
+    values = set(outcomes.values())
+    # A failed notice rule is a recorded failure only when the duty to notify is established.
+    confirmed = failed - NOTICE_RULES if adverse_open else failed
+    if "unable_to_determine" in values and (adverse_open or not failed):
+        status = "Unable To Determine"
+    elif not failed and "review_required" in values:
+        status = "Review Required"
+    else:
+        status = "Determined"
+    if confirmed:
+        return status, "Non-Compliant"
+    if values & {"not_satisfied", "unable_to_determine", "review_required"}:
+        return status, "Potential Issue"
+    return status, "Compliant"
+
+
 def evaluate_ecoa(case: dict[str, Any]) -> dict[str, Any]:
     """Evaluate a canonical ECOA case without network or model calls."""
     if not isinstance(case, dict):
@@ -653,10 +708,10 @@ def evaluate_ecoa(case: dict[str, Any]) -> dict[str, Any]:
     validate_instance(case, pack.input_schema, "canonical ECOA input")
     t = pack.files["thresholds"]
     received = as_date(case["application_received_date"], "application_received_date")
-    base = base_record("ecoa", EVALUATOR_VERSION, pack, case, received)
+    # The evaluation date is the review date when the case records it (ECOA-F18).
+    base = base_record("ecoa", EVALUATOR_VERSION, pack, case, _d(case, "review_date") or received)
     facts, missing, rules = base["facts_used"], base["missing_facts"], base["rule_results"]
     decision = case["decision_type"]
-    classification = CLASSIFICATION[decision]
     counter = case.get("counteroffer") or {}
     ev: dict[str, Any] = {"decision_type": decision}
     facts.append({"field": "decision_type", "value": decision})
@@ -690,14 +745,10 @@ def evaluate_ecoa(case: dict[str, Any]) -> dict[str, Any]:
     rules.append(_age_public_assistance(case, missing))
     rules.append(_prohibited_basis_use(case, missing))
 
-    outcomes = {r["outcome"] for r in rules}
-    if "not_satisfied" in outcomes:
-        result = "Non-Compliant"
-    elif outcomes & {"unable_to_determine", "review_required"}:
-        result = "Potential Issue"
-    else:
-        result = "Compliant"
+    facts.extend(_facts_read(case))
+    classification = _classification(decision, rules)
+    status, result = _status_and_result(rules)
     base["ecoa_evaluation"] = ev
-    finalize(base, classification, "Determined", result)
+    finalize(base, classification, status, result)
     validate_instance(base, pack.decision_schema, "ECOA decision record")
     return base

@@ -12,7 +12,7 @@ def case(**changes):
                  decision_type="approved_as_requested", notice={"sent": True, "date": "2024-03-31", "written": True},
                  age_public_assistance={"age_use": "none", "public_assistance_use": "none"},
                  marital_status_inquiry={"asked": False}, spouse_signature={"required": False},
-                 prohibited_basis_use={"considered": False})
+                 prohibited_basis_use={"considered": False}, joint_application=False)
     value.update(changes)
     return value
 
@@ -28,8 +28,9 @@ class ECOANotificationTests(unittest.TestCase):
         self.assertEqual(outcomes(evaluate_ecoa(value))[rule_id], expected)
 
     def test_approval_notice_30_day_boundary(self):
-        ok = evaluate_ecoa(case())                                          # Mar 1 + 30 days = Mar 31
+        ok = evaluate_ecoa(case())                                          # Mar 1 + 30 days = Mar 31; one applicant is recorded
         # The facts of 1002.9(e) are not recorded for a late approval notice: that outcome is `unable_to_determine` (see the test for 1002.9(e)).
+        # A case with a notice sent and no `joint_application` is not Compliant (probe P19, see the test of that name).
         late = evaluate_ecoa(case(notice={"sent": True, "date": "2024-04-01", "written": True}, status_inquiry={"contemplated": False}))
         self.assertEqual((outcomes(ok)["ECOA-NOTICE-TIMING"], ok["final_classification"], ok["compliance_result"]), ("satisfied", "No Adverse Action", "Compliant"))
         self.assertEqual((outcomes(late)["ECOA-NOTICE-TIMING"], late["compliance_result"]), ("not_satisfied", "Non-Compliant"))
@@ -536,7 +537,7 @@ class ECOASpecificationTests(unittest.TestCase):
         names |= {f"spouse_signature.{k}" for k in ("required", "applicant_qualified_alone", "joint_applicant", "joint_intent_evidenced", "credit_secured",
                                                               "signed_only_instrument_to_reach_collateral", "spouse_required_as_additional_party")}
         names |= {f"status_inquiry.{k}" for k in ("contemplated", "applicant_inquired")}
-        names |= {f"prohibited_basis_use.{k}" for k in ("considered", "permitted_by_law")}
+        names |= {f"prohibited_basis_use.{k}" for k in ("considered", "permitted_by_law")} | {"joint_application"}
         names |= {"marital_status_inquiry","marital_status_inquiry.asked", "marital_status_inquiry.credit_type", "marital_status_inquiry.terms_valid"}
         self.assertIn("notice.date", names)
         self.assertIn("incompleteness_notice.sent", names)
@@ -580,6 +581,99 @@ class ECOASpecificationTests(unittest.TestCase):
         self.assertIn("prohibited_basis_use.considered", [m["field"] for m in r["missing_facts"]])
         review = evaluate_ecoa(case(prohibited_basis_use={"considered": True, "permitted_by_law": True}))
         self.assertEqual(review["compliance_result"], "Potential Issue")
+
+    def declined_counteroffer(self, **changes):
+        notice = {"sent": True, "date": "2024-06-03", "written": True, "contents": dict(FULL), "reasons_basis": "statement_of_reasons", "specific_reasons": True}
+        value = dict(decision_type="counteroffer", counteroffer={"notice_date": "2024-03-05", "accepted": False}, notice=notice, review_date="2024-06-10")
+        value.update(changes)
+        return case(**value)
+
+    def test_p3_declined_counteroffer_is_classified_adverse_action(self):
+        r = evaluate_ecoa(self.declined_counteroffer())
+        self.assertEqual(outcomes(r)["ECOA-ADVERSE-ACTION"], "applies")
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]),
+                         ("Adverse Action Notice Required", "Determined", "Compliant"))
+        accepted = evaluate_ecoa(case(decision_type="counteroffer", counteroffer={"notice_date": "2024-03-05", "accepted": True}))
+        self.assertEqual((accepted["final_classification"], accepted["determination_status"]), ("Counteroffer", "Determined"))
+
+    def test_p17_open_counteroffer_has_status_unable_to_determine(self):
+        r = evaluate_ecoa(case(decision_type="counteroffer", counteroffer={"notice_date": "2024-03-05", "accepted": None}, review_date="2024-05-29"))
+        self.assertEqual(outcomes(r)["ECOA-ADVERSE-ACTION"], "unable_to_determine")
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]),
+                         ("Counteroffer", "Unable To Determine", "Potential Issue"))
+
+    def test_s1_recorded_notice_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        value = case(decision_type="counteroffer", counteroffer={"notice_sent": False, "accepted": None}, review_date="2024-04-10")
+        r = evaluate_ecoa(value)
+        self.assertEqual((outcomes(r)["ECOA-NOTICE-TIMING"], outcomes(r)["ECOA-ADVERSE-ACTION"]), ("not_satisfied", "unable_to_determine"))
+        self.assertEqual((r["determination_status"], r["compliance_result"]), ("Unable To Determine", "Potential Issue"))
+        # A failure of a rule that is not a notice rule stays Non-Compliant.
+        other = evaluate_ecoa({**value, "age_public_assistance": {"age_use": "other", "public_assistance_use": "none"}})
+        self.assertEqual((other["determination_status"], other["compliance_result"]), ("Unable To Determine", "Non-Compliant"))
+        # A recorded failure with a known duty is determined.
+        late = evaluate_ecoa(case(decision_type="denied", notice={"sent": False}, review_date="2024-04-01"))
+        self.assertEqual((late["determination_status"], late["compliance_result"]), ("Determined", "Non-Compliant"))
+
+    def test_review_required_status(self):
+        r = evaluate_ecoa(case(prohibited_basis_use={"considered": True, "permitted_by_law": True}))
+        self.assertEqual((r["determination_status"], r["compliance_result"]), ("Review Required", "Potential Issue"))
+
+    def test_p19_joint_application_not_recorded(self):
+        value = denial()
+        del value["joint_application"]
+        r = evaluate_ecoa(value)
+        self.assertEqual((outcomes(r)["ECOA-NOTICE-RECIPIENT"], r["compliance_result"]), ("unable_to_determine", "Potential Issue"))
+        self.assertIn("joint_application", [m["field"] for m in r["missing_facts"]])
+        # No notification sent: the rule has nothing to test. One applicant: no result.
+        none_sent = case(decision_type="denied", notice={"sent": False})
+        del none_sent["joint_application"]
+        self.assertNotIn("ECOA-NOTICE-RECIPIENT", outcomes(evaluate_ecoa(none_sent)))
+        self.assertNotIn("ECOA-NOTICE-RECIPIENT", outcomes(evaluate_ecoa(denial())))
+
+    def test_counteroffer_notification_30_day_boundary(self):
+        # Complete on 2024-03-01: the last day is 2024-03-31 (day 30).
+        def run(day):
+            return outcomes(evaluate_ecoa(case(decision_type="counteroffer", counteroffer={"notice_date": day, "accepted": True})))["ECOA-NOTICE-TIMING"]
+        self.assertEqual((run("2024-03-31"), run("2024-04-01")), ("satisfied", "not_satisfied"))
+
+    def test_large_business_approval_needs_no_content(self):
+        r = evaluate_ecoa(case(business_credit=True, business_revenue_over_1m=True))
+        self.assertEqual((outcomes(r)["ECOA-NOTICE-CONTENT"], outcomes(r)["ECOA-NOTICE-TIMING"]), ("does_not_apply", "review_required"))
+
+    def test_recipient_rule_with_an_action_notice_and_a_counteroffer_notice(self):
+        def run(action, counter):
+            value = self.declined_counteroffer(joint_application=True)
+            value["notice"]["delivered_to"] = action
+            value["counteroffer"]["delivered_to"] = counter
+            for key in [k for k, v in (("notice", action), ("counteroffer", counter)) if v is None]:
+                del value[key]["delivered_to"]
+            return outcomes(evaluate_ecoa(value))["ECOA-NOTICE-RECIPIENT"]
+        self.assertEqual(run("primary", "primary"), "satisfied")
+        self.assertEqual(run("other", "primary"), "not_satisfied")
+        self.assertEqual(run("primary", "other"), "not_satisfied")
+        self.assertEqual(run("primary", None), "unable_to_determine")
+        self.assertEqual(run(None, "other"), "not_satisfied")
+
+    def test_no_applications_in_the_prior_year_is_a_small_volume_creditor(self):
+        r = evaluate_ecoa({**denial(written=False), "creditor_applications_prior_year": 0})
+        self.assertEqual((outcomes(r)["ECOA-NOTICE-CONTENT"], outcomes(r)["ECOA-REASONS-SPECIFIC"]), ("satisfied", "satisfied"))
+
+    def test_the_record_states_the_review_date_and_the_facts_used(self):
+        r = evaluate_ecoa({**denial(delivered_to="primary"), "review_date": "2024-04-05"})
+        self.assertEqual(r["evaluation_date"], "2024-04-05")
+        facts = {f["field"]: f["value"] for f in r["facts_used"]}
+        for name, value in (("decision_type", "denied"), ("application_received_date", "2024-03-01"), ("notice.date", "2024-03-31"),
+                            ("notice.contents.ecoa_notice", True), ("notice.specific_reasons", True), ("review_date", "2024-04-05"),
+                            ("marital_status_inquiry.asked", False), ("prohibited_basis_use.considered", False)):
+            self.assertEqual(facts.get(name), value, name)
+        self.assertNotIn("case_id", facts)
+        self.assertEqual(evaluate_ecoa(denial())["evaluation_date"], "2024-03-01")
+
+    def test_pack_numbers_of_the_regulation_are_reference_data(self):
+        from compliance_mcp.ecoa import rules
+        sources = {s["id"]: s for s in rules._pack().manifest["sources"]}
+        self.assertEqual(sources["pack-ecoa-thresholds"]["type"], "reference_data")
+        self.assertEqual(rules._pack().files["thresholds"]["source_type"], "reference_data")
 
 
 Contract = contract_tests("ecoa", evaluate_ecoa, validate_ecoa_rule_pack, validate_ecoa_decision_record, server, case,
