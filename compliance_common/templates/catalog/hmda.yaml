@@ -282,10 +282,10 @@ rules:
     refer: The register value for denial reasons is missing or not valid.
   - match: HMDA-LAR-DENIAL-REASON-LIMIT
     kind: V
-    basis: institution policy
-    cite: "HMDA pack thresholds: max_denial_reasons"
-    requirement: The institution reports no more reasons for denial than the limit of its rule pack.
-    action: Report only the principal reasons, within the limit of the rule pack.
+    basis: regulation
+    cite: "12 CFR part 1003, Supplement I, comment 4(a)(16)-1"
+    requirement: The register reports up to four reasons for denial (comment 4(a)(16)-1).
+    action: Report only the principal reasons, up to four.
     who: credit operations
     refer: More reasons for denial are reported than the limit permits.
   - match: HMDA-LAR-17
@@ -725,8 +725,8 @@ fields:
   - match: lar.nmls_identifier
     rule: HMDA-LAR-34
     route: refer
-    label: NMLS identifier
-    why: Loan operations must record the NMLS identifier of the loan originator.
+    label: NMLSR identifier
+    why: Loan operations must record the NMLSR identifier of the loan originator.
   - match: lar.automated_underwriting
     rule: HMDA-LAR-35
     route: refer
