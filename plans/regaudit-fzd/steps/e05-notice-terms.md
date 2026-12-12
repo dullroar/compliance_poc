@@ -1,6 +1,6 @@
 ---
 id: e05-notice-terms
-status: pending
+status: done
 depends_on: [e04-receipt]
 touches:
   - compliance_mcp/fzd/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:56:14Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # FZD-NOTICE requires (b)(3) only where insurance is available and judges a short lead time
