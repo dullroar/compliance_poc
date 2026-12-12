@@ -1,6 +1,6 @@
 ---
 id: s04-item-validity
-status: pending
+status: done
 depends_on: [s03-not-applicable]
 touches:
   - specs/regimes/hmda.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:12:27Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A fact that is not recorded leaves an item open, and items 1, 4, 12 and 31 state their valid reports
