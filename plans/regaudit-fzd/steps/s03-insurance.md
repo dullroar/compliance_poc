@@ -1,6 +1,6 @@
 ---
 id: s03-insurance
-status: pending
+status: done
 depends_on: [s02-scope]
 touches:
   - specs/regimes/fzd.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:47:02Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # FZD-INSURANCE states the exemptions, one required amount and the reading of an absent document
