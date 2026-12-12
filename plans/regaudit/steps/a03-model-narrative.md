@@ -1,6 +1,6 @@
 ---
 id: a03-model-narrative
-status: pending
+status: done
 depends_on: [a02-contract-marker]
 touches:
   - compliance_common/*
@@ -20,9 +20,9 @@ requirements: [R3]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T12:17:05Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A model writes one thing for a regime: the examiner narrative
