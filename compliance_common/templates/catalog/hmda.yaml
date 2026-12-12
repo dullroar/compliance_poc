@@ -5,9 +5,8 @@ rules:
     basis: regulation
     cite: 12 CFR 1003.2(g); 12 CFR 1003.3(a)(1)
     requirement: Regulation C applies only to a financial institution as defined in 1003.2(g).
-    action: Record whether the institution meets the financial institution definition.
+    action: Record whether the institution is a financial institution.
     who: loan operations
-    refer: Whether the institution is a financial institution is not recorded.
   - match: HMDA-DWELLING
     kind: G
     basis: regulation
@@ -15,15 +14,13 @@ rules:
     requirement: A covered loan is a closed-end mortgage loan or open-end line of credit secured by a lien on a dwelling.
     action: Record whether a lien on a dwelling secures the loan.
     who: loan operations
-    refer: Whether a dwelling secures the loan is not recorded.
   - match: HMDA-COVERAGE
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.2(e); 12 CFR 1003.3(c); 12 CFR 1003.3(c)(1); 12 CFR 1003.3(c)(4); 12 CFR 1003.3(c)(5); 12 CFR 1003.3(c)(6); 12 CFR 1003.3(c)(8); 12 CFR 1003.3(c)(9); 12 CFR 1003.3(c)(10); 12 CFR 1003.3(c)(11); 12 CFR 1003.3(c)(13); 12 CFR 1003.3(c)(3)
-    requirement: A transaction is covered unless an exclusion in 1003.3(c) applies, so each exclusion must be tested and the purpose settled.
-    action: Record each exclusion flag, the farm or business purpose, and the prior-year origination counts.
+    cite: 12 CFR 1003.2(e); 12 CFR 1003.3(c); 12 CFR 1003.3(c)(1); 12 CFR 1003.3(c)(4); 12 CFR 1003.3(c)(5); 12 CFR 1003.3(c)(6); 12 CFR 1003.3(c)(8); 12 CFR 1003.3(c)(9); 12 CFR 1003.3(c)(10); 12 CFR 1003.3(c)(11); 12 CFR 1003.3(c)(13); 12 CFR 1003.3(c)(2); 12 CFR 1003.3(c)(7); 12 CFR 1003.3(c)(12)
+    requirement: A transaction is covered unless an exclusion in 1003.3(c) applies. Each exclusion is tested and the purpose is settled.
+    action: Record each exclusion fact, the farm and business purposes, and prior-year origination counts.
     who: loan officer
-    refer: Coverage cannot be settled because an exclusion fact is missing or the purpose is not decided.
   - match: HMDA-EXCL-VOLUME
     kind: G
     basis: regulation
@@ -31,7 +28,6 @@ rules:
     requirement: A loan is excluded when the institution made fewer than the minimum number of originations in one of the two preceding calendar years.
     action: Record the origination counts for the two preceding calendar years.
     who: loan operations
-    refer: The origination counts for the two preceding years are missing.
   - match: HMDA-EXCL-AMOUNT
     kind: G
     basis: regulation
@@ -39,15 +35,13 @@ rules:
     requirement: A transaction with a total dollar amount under the pinned minimum is an excluded transaction.
     action: Record the total dollar amount of the transaction.
     who: loan operations
-    refer: The total dollar amount of the transaction is missing.
   - match: HMDA-EXCL-AGRICULTURAL
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(9)
-    requirement: A loan used primarily for agricultural purposes is excluded from Regulation C.
-    action: Record whether the loan is used primarily for agricultural purposes.
+    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(9); Supplement I to 12 CFR part 1003, comment 3(c)(9)-1
+    requirement: A loan used primarily for agricultural purposes, or secured by a dwelling on real property so used, is excluded from Regulation C.
+    action: Record the use of the funds and whether the dwelling is on a farm.
     who: loan officer
-    refer: Whether the loan is used mainly for farm purposes is not decided.
   - match: HMDA-EXCL-BUSINESS
     kind: G
     basis: regulation
@@ -55,31 +49,27 @@ rules:
     requirement: A loan primarily for business or commercial purposes is excluded, unless it is a home purchase, home improvement or refinancing.
     action: Record the business or commercial purpose and the loan purpose.
     who: loan officer
-    refer: Whether the loan is mainly for business purposes is not decided.
   - match: HMDA-EXCL-FIDUCIARY-CAPACITY
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(1)
-    requirement: A loan that the institution originated or purchased in a fiduciary capacity is an excluded transaction.
-    action: Record whether the institution acted in a fiduciary capacity.
-    who: loan operations
-    refer: Whether the institution acted in a fiduciary capacity is not recorded.
+    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(1); 12 CFR 1003.2(b)(1); 12 CFR 1003.2(e); Supplement I to 12 CFR part 1003, comment 3(c)(1)-1; Supplement I to 12 CFR part 1003, comment 3(c)(11)-1
+    requirement: A loan that the institution originated or purchased as a fiduciary is excluded. Counsel decides if an application taken as a fiduciary is reported.
+    action: Record the capacity. Refer an application taken as a fiduciary to counsel to decide.
+    who: compliance reviewer
   - match: HMDA-EXCL-UNIMPROVED-LAND
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(2)
+    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(2); Supplement I to 12 CFR part 1003, comment 3(c)(2)-1
     requirement: A loan secured by a lien on unimproved land is an excluded transaction.
     action: Record whether a lien on unimproved land secures the loan.
     who: loan operations
-    refer: Whether the loan is secured by unimproved land is not recorded.
   - match: HMDA-EXCL-TEMPORARY-FINANCING
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.3(c); 12 CFR 1003.3(c)(3)
+    cite: 12 CFR 1003.3(c); Supplement I to 12 CFR part 1003, comment 3(c)(3)-1; Supplement I to 12 CFR part 1003, comment 3(c)(3)-1.iv; Supplement I to 12 CFR part 1003, comment 3(c)(3)-2
     requirement: Temporary financing is an excluded transaction.
     action: Record whether the loan is temporary financing.
     who: loan operations
-    refer: Whether the loan is temporary financing is not recorded.
   - match: HMDA-EXCL-POOL-INTEREST-PURCHASE
     kind: G
     basis: regulation
@@ -87,7 +77,6 @@ rules:
     requirement: The purchase of an interest in a pool of loans is an excluded transaction.
     action: Record whether the transaction is the purchase of an interest in a pool.
     who: loan operations
-    refer: Whether the transaction buys an interest in a pool is not recorded.
   - match: HMDA-EXCL-SERVICING-RIGHTS-PURCHASE
     kind: G
     basis: regulation
@@ -95,7 +84,6 @@ rules:
     requirement: The purchase of only the right to service loans is an excluded transaction.
     action: Record whether the transaction buys only servicing rights.
     who: loan operations
-    refer: Whether the transaction buys only servicing rights is not recorded.
   - match: HMDA-EXCL-MERGER-ACQUISITION-PURCHASE
     kind: G
     basis: regulation
@@ -103,7 +91,6 @@ rules:
     requirement: A loan purchased as part of a merger or an acquisition is an excluded transaction.
     action: Record whether the purchase is part of a merger or an acquisition.
     who: loan operations
-    refer: Whether the purchase is part of a merger or acquisition is not recorded.
   - match: HMDA-EXCL-PARTIAL-INTEREST-PURCHASE
     kind: G
     basis: regulation
@@ -111,649 +98,890 @@ rules:
     requirement: The purchase of a partial interest in a loan is an excluded transaction.
     action: Record whether the transaction buys a partial interest.
     who: loan operations
-    refer: Whether the transaction buys a partial interest is not recorded.
   - match: HMDA-EXCL-NY-SUPPLEMENTAL-CONSOLIDATION
     kind: G
     basis: regulation
     cite: 12 CFR 1003.3(c)(13)
     requirement: New funds ahead of a New York consolidation agreement are excluded only if both final actions are in the same calendar year.
-    action: Record the consolidation and whether both final actions are in the same calendar year.
+    action: Record the consolidation and whether both final actions fall in one year.
     who: loan operations
-    refer: The New York consolidation facts or the year of its final action are not recorded.
   - match: HMDA-ACTION
     kind: V
     basis: regulation
     cite: 12 CFR 1003.4(a)(8)(i); 12 CFR 1003.4(a)(8)(ii); 12 CFR 1003.4(a)(1)(ii); 12 CFR 1003.4(a)(8)
-    requirement: The action taken and its date must be recorded, and the action date may not come before the application date.
-    action: Correct the action date or the application date, and record both from the loan file.
+    requirement: The register holds the action taken and its date, and the action date does not come before the application date.
+    action: Correct the action or application date, and record both from the file.
     who: loan operations
-    refer: The action date comes before the application date, or the application date is missing.
   - match: HMDA-RATE-SPREAD
     kind: V
     basis: regulation
-    cite: 12 CFR 1003.4(a)(12)(i); 12 CFR 1003.2(b)(2); 12 CFR 1003.3(d)(1)(iii); 12 CFR 1003.4(a)(12)
-    requirement: The reported rate spread must equal the APR minus the APOR for a loan that is subject to Regulation Z.
+    cite: 12 CFR 1003.4(a)(12)(i); 12 CFR 1003.2(b)(2); 12 CFR 1003.3(d)(1)(iii); 12 CFR 1003.4(a)(12); Supplement I to 12 CFR part 1003, comment 3(c)(10)-2
+    requirement: For a loan that is subject to Regulation Z, the reported rate spread equals the APR minus the APOR.
     action: Record the APR and the APOR, and report the rate spread they give.
     who: loan operations
-    refer: The reported rate spread differs from the APR minus the APOR, or an input is missing.
   - match: HMDA-PARTIAL-EXEMPTION
     kind: R
     basis: regulation
     cite: 12 CFR 1003.3(d)(2); 12 CFR 1003.3(d)(3); 12 CFR 1003.3(d)(6); 12 CFR 1003.3(d)(1)(iii); 12 CFR 1003.3(d)
-    requirement: An institution may omit optional data only with a valid partial exemption, based on its type, its volume and its CRA rating.
-    action: Record the institution type, the origination volume and the CRA rating that support the exemption, or report the optional data.
+    requirement: An institution omits optional data only with a valid partial exemption, based on its type, its volume and its CRA rating.
+    action: Record institution type, origination volume and CRA rating, or report the optional data.
     who: compliance reviewer
-    refer: The claimed partial exemption is not valid or cannot be checked.
   - match: HMDA-LAR-ITEMS
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a); 12 CFR 1003.4(a)
-    requirement: The register must report all 38 items of 1003.4(a) that apply; this roll-up counts the items that fail.
+    cite: 12 CFR 1003.4(a), data to collect; 12 CFR 1003.4(a), items of data
+    requirement: The register reports each item of 1003.4(a) that applies. This roll-up counts the items that fail.
     action: Resolve the failing items listed with this roll-up.
     who: loan operations
-    refer: Some register items fail; see each item.
   - match: HMDA-LAR-01
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(1)(i); 12 CFR 1003.4(a)(1)(i)(B); 12 CFR 1003.4(a)(1)(i)(C); 12 CFR part 1003 Appendix C; 12 CFR part 1003 Appendix C; 12 CFR 1003.3(d)(5); 12 CFR 1003.4(a)(1)
-    requirement: The register must report universal loan identifier and application date for a covered loan, with an allowed value.
-    action: Record universal loan identifier and application date from the file, or correct the value that was reported.
+    cite: 12 CFR 1003.4(a)(1)(i); 12 CFR 1003.4(a)(1)(i)(B); 12 CFR 1003.4(a)(1)(i)(C); 12 CFR part 1003 Appendix C, example; 12 CFR part 1003 Appendix C, check digit validation; 12 CFR 1003.3(d)(5); 12 CFR 1003.4(a)(1)
+    requirement: The register reports the universal loan identifier, or a non-universal identifier if partially exempt, with a valid check digit, and the application date.
+    action: Record the ULI and application date from the file, or correct them.
     who: loan operations
-    refer: The register value for universal loan identifier and application date is missing or not valid.
   - match: HMDA-LAR-02
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(2)
-    requirement: The register must report government insurance or guarantee program for a covered loan, with an allowed value.
-    action: Record government insurance or guarantee program from the file, or correct the value that was reported.
+    requirement: The register reports the government insurance or guarantee program, with an allowed value.
+    action: Record the insurance or guarantee program from the file, or correct it.
     who: loan operations
-    refer: The register value for government insurance or guarantee program is missing or not valid.
   - match: HMDA-LAR-03
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(3)
-    requirement: The register must report loan purpose for a covered loan, with an allowed value.
-    action: Record loan purpose from the file, or correct the value that was reported.
+    requirement: The register reports the loan purpose, in whole or in part, with an allowed value.
+    action: Record the loan purpose from the file, or correct it.
     who: loan officer
-    refer: The register value for loan purpose is missing or not valid.
   - match: HMDA-LAR-04
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(4)
-    requirement: The register must report preapproval request for a covered loan, with an allowed value.
-    action: Record preapproval request from the file, or correct the value that was reported.
+    cite: 12 CFR 1003.4(a)(4); 12 CFR 1003.2(b)(2); 12 CFR 1003.4(a); Supplement I to 12 CFR part 1003, comment 4(a)(4)-2
+    requirement: The register reports whether the application or loan involved a preapproval request under a preapproval program, with an allowed value.
+    action: Record the preapproval request from the file, or correct it.
     who: loan officer
-    refer: The register value for preapproval request is missing or not valid.
   - match: HMDA-LAR-05
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(5)
-    requirement: The register must report construction method for a covered loan, with an allowed value.
-    action: Record construction method from the file, or correct the value that was reported.
+    requirement: The register reports the construction method, with an allowed value.
+    action: Record the construction method from the file, or correct it.
     who: loan officer
-    refer: The register value for construction method is missing or not valid.
   - match: HMDA-LAR-06
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(6)
-    requirement: The register must report occupancy type for a covered loan, with an allowed value.
-    action: Record occupancy type from the file, or correct the value that was reported.
+    requirement: The register reports the occupancy type, with an allowed value.
+    action: Record the occupancy type from the file, or correct it.
     who: loan officer
-    refer: The register value for occupancy type is missing or not valid.
   - match: HMDA-LAR-07
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(7)
-    requirement: The register must report loan amount for a covered loan, with an allowed value.
-    action: Record loan amount from the file, or correct the value that was reported.
+    requirement: The register reports the loan amount, with an allowed value.
+    action: Record the loan amount from the file, or correct it.
     who: loan operations
-    refer: The register value for loan amount is missing or not valid.
   - match: HMDA-LAR-08
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(8)(i); 12 CFR 1003.4(a)(8)(ii); 12 CFR 1003.4(a)(8)
-    requirement: The register must report action taken and date for a covered loan, with an allowed value.
-    action: Record action taken and date from the file, or correct the value that was reported.
+    requirement: The register reports the action taken and its date, with an allowed value.
+    action: Record the action taken and date from the file, or correct them.
     who: loan operations
-    refer: The register value for action taken and date is missing or not valid.
   - match: HMDA-LAR-09
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(9)(ii); 12 CFR 1003.4(a)(9)(ii)(C); 12 CFR 1003.4(a)(9); 12 CFR 1003.4(e); 12 CFR 1003.4(a)(9)(ii)(A)
-    requirement: The register must report property location for a covered loan, with an allowed value.
-    action: Record property location from the file, or correct the value that was reported.
+    cite: Supplement I to 12 CFR part 1003, comment 4(a)(9)(i)-3; Supplement I to 12 CFR part 1003, comment 4(a)(9)(ii)(A)-1; Supplement I to 12 CFR part 1003, comment 4(a)(9)(ii)(B)-2; Supplement I to 12 CFR part 1003, comment 4(a)(9)(ii)(C)-2; Supplement I to 12 CFR part 1003, comment 4(a)(9)-5; 12 CFR 1003.2(c)(2); 12 CFR 1003.2(g)(2); 12 CFR 1003.4(a)(9)(i); 12 CFR 1003.4(a)(9)(ii)(B); 12 CFR 1003.4(a)(9)(ii); 12 CFR 1003.4(a)(9)(ii)(C); 12 CFR 1003.4(a)(9); 12 CFR 1003.4(e); 12 CFR 1003.4(a)(9)(ii)(A)
+    requirement: The register reports the property address and, where the location test requires, the State, county and census tract.
+    action: Record the property location from the file, or correct it.
     who: loan officer
-    refer: The register value for property location is missing or not valid.
   - match: HMDA-LAR-10
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(10)(i); 12 CFR 1003.4(a)(10)(iii); 12 CFR 1003.4(b)(2); 12 CFR part 1003 Appendix B, paragraph 5; 12 CFR part 1003 Appendix B, paragraph 6; 12 CFR part 1003 Appendix B, paragraph 7; 12 CFR part 1003 Appendix B, paragraph 9.i; 12 CFR part 1003 Appendix B, paragraph 9.ii; 12 CFR part 1003 Appendix B, paragraph 9.iii; 12 CFR part 1003 Appendix B, paragraph 10; 12 CFR part 1003 Appendix B, paragraph 11; 12 CFR 1003.4(a)(10)(ii); 12 CFR 1003.4(a)(10)
-    requirement: The register must report applicant ethnicity, race, sex, age and income for a covered loan, with an allowed value.
-    action: Record applicant ethnicity, race, sex, age and income from the file, or correct the value that was reported.
+    cite: Supplement I to 12 CFR part 1003, comment 4(a)(10)(ii)-2; Supplement I to 12 CFR part 1003, comment 4(a)(10)(ii)-4; Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-3; Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-6; Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-7; Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-8; Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-9; Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-10; 12 CFR 1003.4(a)(10)(i); 12 CFR 1003.4(a)(10)(iii); 12 CFR 1003.4(b)(1); 12 CFR part 1003 Appendix B, paragraph 3; 12 CFR 1003.4(b)(2); 12 CFR part 1003 Appendix B, paragraph 5; 12 CFR part 1003 Appendix B, paragraph 6; 12 CFR part 1003 Appendix B, paragraph 7; 12 CFR part 1003 Appendix B, paragraph 9.i; 12 CFR part 1003 Appendix B, paragraph 9.ii; 12 CFR part 1003 Appendix B, paragraph 9.iii; 12 CFR part 1003 Appendix B, paragraph 9.iv; 12 CFR part 1003 Appendix B, paragraph 9.v; 12 CFR part 1003 Appendix B, paragraph 10; 12 CFR part 1003 Appendix B, paragraph 11; 12 CFR 1003.4(a)(10)(ii); 12 CFR 1003.4(a)(10)
+    requirement: The register reports the ethnicity, race, sex and age of the applicant and first co-applicant, and the income relied on, as appendix B directs.
+    action: Record the applicant data and income from the file, or correct them.
     who: loan officer
-    refer: The register value for applicant ethnicity, race, sex, age and income is missing or not valid.
   - match: HMDA-LAR-11
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(11)
-    requirement: The register must report type of purchaser for a covered loan, with an allowed value.
-    action: Record type of purchaser from the file, or correct the value that was reported.
+    requirement: For a loan originated or purchased and sold in the same calendar year, the register reports the type of purchaser.
+    action: Record the type of purchaser from the file, or correct it.
     who: loan operations
-    refer: The register value for type of purchaser is missing or not valid.
   - match: HMDA-LAR-12
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(12)(i); 12 CFR 1003.4(a)(12)
-    requirement: The register must report rate spread for a covered loan, with an allowed value.
-    action: Record rate spread from the file, or correct the value that was reported.
+    requirement: For a loan that has a rate spread, the register reports the rate spread, with an allowed value.
+    action: Record the rate spread from the file, or correct it.
     who: loan operations
-    refer: The register value for rate spread is missing or not valid.
   - match: HMDA-LAR-13
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(13)
-    requirement: The register must report hOEPA status for a covered loan, with an allowed value.
-    action: Record hOEPA status from the file, or correct the value that was reported.
+    requirement: For a covered loan subject to HOEPA, the register reports the HOEPA status, with an allowed value.
+    action: Record the HOEPA status from the file, or correct it.
     who: loan operations
-    refer: The register value for hOEPA status is missing or not valid.
   - match: HMDA-LAR-14
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(14)
-    requirement: The register must report lien status for a covered loan, with an allowed value.
-    action: Record lien status from the file, or correct the value that was reported.
+    requirement: The register reports the lien status, with an allowed value.
+    action: Record the lien status from the file, or correct it.
     who: loan operations
-    refer: The register value for lien status is missing or not valid.
   - match: HMDA-LAR-15
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(15)(i); 12 CFR 1003.4(a)(15)
-    requirement: The register must report credit score and scoring model for a covered loan, with an allowed value.
-    action: Record credit score and scoring model from the file, or correct the value that was reported.
+    requirement: When the decision relied on a credit score, the register reports the score and the scoring model, with an allowed value.
+    action: Record the credit score and model from the file, or correct them.
     who: credit analyst
-    refer: The register value for credit score and scoring model is missing or not valid.
   - match: HMDA-LAR-16
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(16)
-    requirement: The register must report denial reasons for a covered loan, with an allowed value.
-    action: Record denial reasons from the file, or correct the value that was reported.
+    requirement: For a denied application, the register reports the principal reasons for the denial, if applicable, with an allowed value.
+    action: Record the denial reasons from the file, or correct them.
     who: credit operations
-    refer: The register value for denial reasons is missing or not valid.
   - match: HMDA-LAR-DENIAL-REASON-LIMIT
     kind: V
-    basis: institution policy
-    cite: "HMDA pack thresholds: max_denial_reasons"
-    requirement: The institution reports no more reasons for denial than the limit of its rule pack.
-    action: Report only the principal reasons, within the limit of the rule pack.
+    basis: regulation
+    cite: Supplement I to 12 CFR part 1003, comment 4(a)(16)-1
+    requirement: The register reports the principal reasons for denial, indicating up to four reasons (comment 4(a)(16)-1).
+    action: Report only the principal reasons, up to four.
     who: credit operations
-    refer: More reasons for denial are reported than the limit permits.
   - match: HMDA-LAR-17
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(17); 12 CFR 1003.4(a)(17)(i); 12 CFR 1003.4(a)(17)(ii)
-    requirement: The register must report total loan costs or total points and fees for a covered loan, with an allowed value.
-    action: Record total loan costs or total points and fees from the file, or correct the value that was reported.
+    requirement: For a loan subject to 12 CFR 1026.43(c), the register reports total loan costs or total points and fees.
+    action: Record the loan costs or points and fees from the file, or correct them.
     who: closing staff
-    refer: The register value for total loan costs or total points and fees is missing or not valid.
   - match: HMDA-LAR-18
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(18)
-    requirement: The register must report total of borrower-paid itemized amounts at or before closing for a covered loan, with an allowed value.
-    action: Record total of borrower-paid itemized amounts at or before closing from the file, or correct the value that was reported.
+    requirement: For a loan with a disclosure under 12 CFR 1026.19(f), the register reports the total of borrower-paid itemized amounts at or before closing.
+    action: Record the borrower-paid total from the file, or correct it.
     who: closing staff
-    refer: The register value for total of borrower-paid itemized amounts at or before closing is missing or not valid.
   - match: HMDA-LAR-19
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(19)
-    requirement: The register must report discount points for a covered loan, with an allowed value.
-    action: Record discount points from the file, or correct the value that was reported.
+    requirement: For a loan with a disclosure under 12 CFR 1026.19(f), the register reports the discount points.
+    action: Record the discount points from the file, or correct them.
     who: closing staff
-    refer: The register value for discount points is missing or not valid.
   - match: HMDA-LAR-20
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(20)
-    requirement: The register must report lender credits for a covered loan, with an allowed value.
-    action: Record lender credits from the file, or correct the value that was reported.
+    requirement: For a loan with a disclosure under 12 CFR 1026.19(f), the register reports the lender credits.
+    action: Record the lender credits from the file, or correct them.
     who: closing staff
-    refer: The register value for lender credits is missing or not valid.
   - match: HMDA-LAR-21
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(21)
-    requirement: The register must report interest rate for a covered loan, with an allowed value.
-    action: Record interest rate from the file, or correct the value that was reported.
+    requirement: For a loan originated or purchased, or an application approved but not accepted, the register reports the interest rate.
+    action: Record the interest rate from the file, or correct it.
     who: closing staff
-    refer: The register value for interest rate is missing or not valid.
   - match: HMDA-LAR-22
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(22)
-    requirement: The register must report prepayment penalty term for a covered loan, with an allowed value.
-    action: Record prepayment penalty term from the file, or correct the value that was reported.
+    cite: Supplement I to 12 CFR part 1003, comment 4(a)(22)-2; 12 CFR 1003.4(a)(22); Supplement I to 12 CFR part 1003, comment 4(a)(22)-1
+    requirement: For a loan or application subject to Regulation Z, except a reverse mortgage or purchased loan, the register reports the prepayment penalty term.
+    action: Record the prepayment penalty term from the file, or correct it.
     who: closing staff
-    refer: The register value for prepayment penalty term is missing or not valid.
   - match: HMDA-LAR-23
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(23)
-    requirement: The register must report debt-to-income ratio for a covered loan, with an allowed value.
-    action: Record debt-to-income ratio from the file, or correct the value that was reported.
+    requirement: When the decision relied on the debt-to-income ratio, the register reports it. A purchased loan has no such item.
+    action: Record the debt-to-income ratio from the file, or correct it.
     who: credit analyst
-    refer: The register value for debt-to-income ratio is missing or not valid.
   - match: HMDA-LAR-24
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(24)
-    requirement: The register must report combined loan-to-value ratio for a covered loan, with an allowed value.
-    action: Record combined loan-to-value ratio from the file, or correct the value that was reported.
+    requirement: When the decision relied on the combined loan-to-value ratio, the register reports it. A purchased loan has no such item.
+    action: Record the combined loan-to-value ratio from the file, or correct it.
     who: credit analyst
-    refer: The register value for combined loan-to-value ratio is missing or not valid.
   - match: HMDA-LAR-25
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(25)
-    requirement: The register must report loan term for a covered loan, with an allowed value.
-    action: Record loan term from the file, or correct the value that was reported.
+    cite: Supplement I to 12 CFR part 1003, comment 4(a)(25)-5; 12 CFR 1003.4(a)(25)
+    requirement: The register reports the loan term in months, or not applicable when the loan has no definite term.
+    action: Record the loan term from the file, or correct it.
     who: loan operations
-    refer: The register value for loan term is missing or not valid.
   - match: HMDA-LAR-26
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(26)
-    requirement: The register must report introductory rate period for a covered loan, with an allowed value.
-    action: Record introductory rate period from the file, or correct the value that was reported.
+    requirement: When the interest rate may change after closing or account opening, the register reports the introductory rate period.
+    action: Record the introductory rate period from the file, or correct it.
     who: loan operations
-    refer: The register value for introductory rate period is missing or not valid.
   - match: HMDA-LAR-27
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(27); 12 CFR 1003.4(a)(27)(iv)
-    requirement: The register must report non-amortizing features for a covered loan, with an allowed value.
-    action: Record non-amortizing features from the file, or correct the value that was reported.
+    requirement: The register reports each non-amortizing feature of the loan, with an allowed value.
+    action: Record the non-amortizing features from the file, or correct them.
     who: loan operations
-    refer: The register value for non-amortizing features is missing or not valid.
   - match: HMDA-LAR-28
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(28)
-    requirement: The register must report property value for a covered loan, with an allowed value.
-    action: Record property value from the file, or correct the value that was reported.
+    requirement: When the decision relied on a property value, the register reports the property value.
+    action: Record the property value from the file, or correct it.
     who: credit analyst
-    refer: The register value for property value is missing or not valid.
   - match: HMDA-LAR-29
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(29)
-    requirement: The register must report manufactured home secured property type for a covered loan, with an allowed value.
-    action: Record manufactured home secured property type from the file, or correct the value that was reported.
+    requirement: For a manufactured home that is not a multifamily dwelling, the register reports the manufactured home secured property type.
+    action: Record what secures the manufactured home from the file, or correct it.
     who: loan officer
-    refer: The register value for manufactured home secured property type is missing or not valid.
   - match: HMDA-LAR-30
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(30)(i); 12 CFR 1003.4(a)(30)(ii); 12 CFR 1003.4(a)(30)
-    requirement: The register must report manufactured home land property interest for a covered loan, with an allowed value.
-    action: Record manufactured home land property interest from the file, or correct the value that was reported.
+    requirement: For a manufactured home that is not a multifamily dwelling, the register reports the manufactured home land property interest.
+    action: Record the interest in the land from the file, or correct it.
     who: loan officer
-    refer: The register value for manufactured home land property interest is missing or not valid.
   - match: HMDA-LAR-31
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(31)
-    requirement: The register must report total units for a covered loan, with an allowed value.
-    action: Record total units from the file, or correct the value that was reported.
+    cite: 12 CFR 1003.4(a)(31); 12 CFR 1003.2(n)
+    requirement: The register reports the total units, and a multifamily dwelling has five or more units.
+    action: Record the total units from the file, or correct it.
     who: loan officer
-    refer: The register value for total units is missing or not valid.
   - match: HMDA-LAR-32
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(32)
-    requirement: The register must report multifamily affordable units for a covered loan, with an allowed value.
-    action: Record multifamily affordable units from the file, or correct the value that was reported.
+    requirement: For a property that includes a multifamily dwelling, the register reports the multifamily affordable units.
+    action: Record the affordable units from the file, or correct it.
     who: loan officer
-    refer: The register value for multifamily affordable units is missing or not valid.
   - match: HMDA-LAR-33
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(33)(i); 12 CFR 1003.4(a)(33)(ii); 12 CFR 1003.4(a)(33)
-    requirement: The register must report application channel for a covered loan, with an allowed value.
-    action: Record application channel from the file, or correct the value that was reported.
+    cite: Supplement I to 12 CFR part 1003, comment 4(a)(33)(ii)-2; 12 CFR 1003.4(a)(33)(i); 12 CFR 1003.4(a)(33)(ii); 12 CFR 1003.4(a)(33)
+    requirement: For a loan that is not purchased, the register reports the application channel.
+    action: Record the application channel from the file, or correct it.
     who: loan operations
-    refer: The register value for application channel is missing or not valid.
   - match: HMDA-LAR-34
     kind: G
     basis: regulation
-    cite: 12 CFR 1003.4(a)(34)
-    requirement: The register must report nMLS identifier for a covered loan, with an allowed value.
-    action: Record nMLS identifier from the file, or correct the value that was reported.
+    cite: Supplement I to 12 CFR part 1003, comment 4(a)(34)-2; Supplement I to 12 CFR part 1003, comment 4(a)(34)-4; 12 CFR 1003.4(a)(34)
+    requirement: The register reports the NMLSR identifier of the mortgage loan originator, as applicable, with an allowed value.
+    action: Record the NMLSR identifier from the file, or correct it.
     who: loan operations
-    refer: The register value for nMLS identifier is missing or not valid.
   - match: HMDA-LAR-35
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(35)(i); 12 CFR 1003.4(a)(35)
-    requirement: The register must report automated underwriting system and result for a covered loan, with an allowed value.
-    action: Record automated underwriting system and result from the file, or correct the value that was reported.
+    requirement: When the institution used an automated underwriting system, the register reports its name and result. A purchased loan has no such item.
+    action: Record the underwriting system and result from the file, or correct them.
     who: credit analyst
-    refer: The register value for automated underwriting system and result is missing or not valid.
   - match: HMDA-LAR-36
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(36)
-    requirement: The register must report reverse mortgage flag for a covered loan, with an allowed value.
-    action: Record reverse mortgage flag from the file, or correct the value that was reported.
+    requirement: The register reports whether the loan or application is a reverse mortgage, with an allowed value.
+    action: Record the reverse mortgage flag from the file, or correct it.
     who: loan operations
-    refer: The register value for reverse mortgage flag is missing or not valid.
   - match: HMDA-LAR-37
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(37)
-    requirement: The register must report open-end line of credit flag for a covered loan, with an allowed value.
-    action: Record open-end line of credit flag from the file, or correct the value that was reported.
+    requirement: The register reports whether the loan or application is an open-end line of credit, with an allowed value.
+    action: Record the open-end flag from the file, or correct it.
     who: loan operations
-    refer: The register value for open-end line of credit flag is missing or not valid.
   - match: HMDA-LAR-38
     kind: G
     basis: regulation
     cite: 12 CFR 1003.4(a)(38)
-    requirement: The register must report business or commercial purpose flag for a covered loan, with an allowed value.
-    action: Record business or commercial purpose flag from the file, or correct the value that was reported.
+    requirement: The register reports whether the loan or application is for a business or commercial purpose, with an allowed value.
+    action: Record the business purpose flag from the file, or correct it.
     who: loan operations
-    refer: The register value for business or commercial purpose flag is missing or not valid.
 fields:
   - match: agricultural_purpose
     rule: HMDA-COVERAGE
     route: customer
+    source: customer
     label: farm use of the loan
-    why: Regulation C may not cover a farm loan. We need to know if the customer will use this loan mainly for farm purposes.
+    why: A loan used mainly for farm purposes may be excluded from Regulation C.
+  - match: dwelling_on_agricultural_property
+    rule: HMDA-COVERAGE
+    route: refer
+    source: loan file
+    label: dwelling on farm property
+    why: A dwelling on mainly agricultural property can exclude the loan (comment 3(c)(9)-1).
   - match: business_commercial_purpose
     rule: HMDA-COVERAGE
     route: customer
+    source: customer
     label: business use of the loan
-    why: Regulation C may not cover a business loan. We need to know if the customer will use this loan mainly for business purposes.
+    why: A loan used mainly for business may be excluded from Regulation C.
   - match: business_commercial_purpose.register
     rule: HMDA-LAR-38
     route: customer
+    source: customer
     label: business use of the loan
-    why: The register needs to know if the loan is mainly for business. We need the customer's answer.
+    why: Item 38 reports whether the loan is mainly for business.
   - match: loan_purpose
     rule: HMDA-COVERAGE
     route: customer
+    source: customer
     label: loan purpose
-    why: A business loan is covered only if it buys a home, improves a home or refinances. We need the purpose of the loan.
-  - match: exclusions.*
-    rule: HMDA-EXCL-*
-    route: refer
-    label: excluded-transaction check
-    why: The institution must record whether the transaction type "{1}" applies.
+    why: A business loan is covered only if it buys, improves or refinances a home.
   - match: exclusions.ny_consolidation_same_year
     rule: HMDA-EXCL-NY-SUPPLEMENTAL-CONSOLIDATION
     route: refer
+    source: institution records
     label: year of the consolidation
-    why: Loan operations must record whether both final actions are in the same year.
+    why: The exclusion holds only if both final actions fall in one calendar year.
+  - match: exclusions.*
+    rule: HMDA-EXCL-*
+    route: refer
+    source: institution records
+    label: excluded-transaction check
+    why: The loan is excluded if the transaction type "{1}" applies.
   - match: lar.co_applicant.none
     rule: HMDA-LAR-10
     route: refer
+    source: loan file
     label: report of no co-applicant
-    why: Loan operations must report that there is no co-applicant.
+    why: Item 10 needs a co-applicant report, or a report that none exists.
   - match: prior_year_originations.*
     rule: HMDA-EXCL-VOLUME
     route: refer
+    source: institution records
     label: origination counts
-    why: The institution must record its {1} originations for the two preceding years.
+    why: Few {1} originations in a preceding year exclude the loan.
   - match: application_date
     rule: HMDA-ACTION
     route: refer
+    source: loan file
     label: application date
-    why: Loan operations must record the application date to check the order of events.
+    why: The action date may not come before the application date.
   - match: apr/apor
     rule: HMDA-RATE-SPREAD
     route: refer
+    source: loan file
     label: APR and APOR
-    why: Loan operations must record the APR and the APOR to compute the rate spread.
+    why: The spread is APR minus APOR; python -m intake.apor gives the APOR.
   - match: reported_rate_spread
     rule: HMDA-RATE-SPREAD
     route: refer
+    source: institution records
     label: reported rate spread
-    why: Loan operations must record the rate spread that the register reports.
+    why: The register value is compared with the APR minus the APOR.
   - match: lar.applicant
     rule: HMDA-LAR-10
     route: customer
+    source: customer
     label: applicant ethnicity, race and sex
     decline: true
-    why: The register needs the applicant's ethnicity, race and sex. Ask; the applicant may decline; record the decline.
+    why: If an applicant declines in person, observation or surname decides (appendix B, paragraph 10).
   - match: lar.co_applicant
     rule: HMDA-LAR-10
     route: customer
+    source: customer
     label: co-applicant ethnicity, race and sex
     decline: true
-    why: The register needs the co-applicant's ethnicity, race and sex. Ask; the co-applicant may decline; record the decline.
-  - match: lar.co-applicant.*
+    why: If a co-applicant declines in person, observation or surname decides (appendix B, paragraph 10).
+  - match: lar.applicant.ethnicity
     rule: HMDA-LAR-10
     route: refer
-    label: how the co-applicant's information was collected
-    why: The loan officer must record whether visual observation or surname was used.
-  - match: lar.applicant.*
+    source: customer
+    label: applicant ethnicity
+    why: Item 10 needs ethnicity; in person, observation or surname replaces a decline.
+  - match: lar.applicant.race
     rule: HMDA-LAR-10
     route: refer
-    label: how the applicant's information was collected
-    why: The loan officer must record whether visual observation or surname was used.
+    source: customer
+    label: applicant race
+    why: Item 10 needs race; in person, observation or surname replaces a decline.
+  - match: lar.applicant.sex
+    rule: HMDA-LAR-10
+    route: refer
+    source: customer
+    label: applicant sex
+    why: Item 10 needs sex; in person, observation or surname replaces a decline.
+  - match: lar.applicant.collected_by_visual_observation_or_surname
+    rule: HMDA-LAR-10
+    route: refer
+    source: loan file
+    label: how applicant data was collected
+    why: Appendix B, paragraph 10 asks how in-person data was collected.
+  - match: lar.co-applicant.ethnicity
+    rule: HMDA-LAR-10
+    route: refer
+    source: customer
+    label: co-applicant ethnicity
+    why: Item 10 needs ethnicity; in person, observation or surname replaces a decline.
+  - match: lar.co-applicant.race
+    rule: HMDA-LAR-10
+    route: refer
+    source: customer
+    label: co-applicant race
+    why: Item 10 needs race; in person, observation or surname replaces a decline.
+  - match: lar.co-applicant.sex
+    rule: HMDA-LAR-10
+    route: refer
+    source: customer
+    label: co-applicant sex
+    why: Item 10 needs sex; in person, observation or surname replaces a decline.
+  - match: lar.co-applicant.collected_by_visual_observation_or_surname
+    rule: HMDA-LAR-10
+    route: refer
+    source: loan file
+    label: how co-applicant data was collected
+    why: Appendix B, paragraph 10 asks how in-person data was collected.
   - match: lar.age
     rule: HMDA-LAR-10
     route: customer
+    source: customer
     label: age of the applicant
-    why: The register needs the applicant's age. We use the date of birth on the application.
-  - match: lar.income
+    why: Item 10 reports age from the date of birth on the application.
+  - match: lar.co_applicant_age
     rule: HMDA-LAR-10
     route: customer
+    source: customer
+    label: age of the co-applicant
+    why: Item 10 reports the first co-applicant's age from the date of birth.
+  - match: lar.income
+    rule: HMDA-LAR-10
+    route: refer
+    source: loan file
     label: gross annual income
-    why: The register needs the income that we used in the credit decision. We need the gross yearly income.
+    why: Item 10 reports the income relied on in the credit decision.
   - match: lar.property_address
     rule: HMDA-LAR-09
     route: customer
+    source: customer
     label: property address
-    why: The register needs the street address of the property. We need the full address, with city, state and ZIP code.
+    why: Item 9 reports the street address of the property.
   - match: lar.property_state
     rule: HMDA-LAR-09
     route: refer
+    source: loan file
     label: property state
-    why: Loan operations must record the state of the property.
+    why: Item 9 reports the State where the property lies.
   - match: lar.property_county
     rule: HMDA-LAR-09
     route: refer
+    source: loan file
     label: property county
-    why: Loan operations must record the county of the property.
+    why: Item 9 reports the county where the property lies.
   - match: lar.property_census_tract
     rule: HMDA-LAR-09
     route: refer
+    source: loan file
     label: census tract
-    why: Loan operations must record the 11-digit census tract of the property.
+    why: Item 9 reports the 11-digit census tract of the property.
   - match: lar.loan_purpose
     rule: HMDA-LAR-03
     route: customer
+    source: customer
     label: purpose of the loan
-    why: The register needs the purpose of the loan, such as a home purchase. We need to know what the loan is for.
+    why: Item 3 reports what the loan is for, such as a home purchase.
   - match: lar.preapproval
     rule: HMDA-LAR-04
-    route: customer
+    route: refer
+    source: loan file
     label: preapproval request
-    why: For a home purchase, the register needs to know if the customer asked for a preapproval. We need their answer.
+    why: Item 4 reports a request under the institution's preapproval program.
   - match: lar.construction_method
     rule: HMDA-LAR-05
     route: customer
+    source: customer
     label: construction method
-    why: The register needs to know if the home is site-built or a manufactured home. We need the type of home.
+    why: Item 5 reports a site-built or manufactured home.
   - match: lar.occupancy_type
     rule: HMDA-LAR-06
     route: customer
+    source: customer
     label: how the home will be used
-    why: The register needs to know if the home is a main home, a second home or an investment. We need how the customer will use it.
+    why: Item 6 reports a main home, a second home or an investment.
   - match: lar.total_units
     rule: HMDA-LAR-31
     route: customer
+    source: customer
     label: number of units
-    why: The register needs the number of units in the property. We need how many units the property has.
+    why: Item 31 reports the number of units in the property.
   - match: lar.manufactured_home_secured_property_type
     rule: HMDA-LAR-29
     route: customer
+    source: customer
     label: manufactured home and land
-    why: For a manufactured home, the register needs to know if the loan covers the home and the land. We need what the loan secures.
+    why: Item 29 reports whether the loan is secured by the home and the land.
   - match: lar.manufactured_home_land_property_interest
     rule: HMDA-LAR-30
     route: customer
+    source: customer
     label: land ownership
-    why: For a manufactured home, the register needs how the customer holds the land. We need whether they own it or lease it.
+    why: Item 30 reports whether the customer owns or leases the land.
   - match: lar.multifamily_affordable_units
     rule: HMDA-LAR-32
     route: refer
+    source: loan file
     label: affordable units
-    why: The loan officer must record the number of income-restricted units in the property.
+    why: Item 32 reports the income-restricted units of a multifamily dwelling.
   - match: lar.loan_type_government_program
     rule: HMDA-LAR-02
     route: refer
+    source: loan file
     label: government program
-    why: Loan operations must record the government insurance or guarantee program, if any.
+    why: Item 2 reports the government insurance or guarantee program, if any.
   - match: lar.uli
     rule: HMDA-LAR-01
     route: refer
+    source: loan file
     label: universal loan identifier
-    why: Loan operations must record the universal loan identifier.
+    why: Item 1 reports the universal loan identifier.
   - match: lar.loan_amount
     rule: HMDA-LAR-07
     route: refer
+    source: loan file
     label: loan amount
-    why: Loan operations must record the amount of the loan.
+    why: Item 7 reports the amount of the loan.
   - match: lar.purchaser_type
     rule: HMDA-LAR-11
     route: refer
+    source: institution records
     label: type of purchaser
-    why: Loan operations must record who bought the loan.
+    why: Item 11 reports who bought a loan that was sold in the same year.
   - match: lar.hoepa_status
     rule: HMDA-LAR-13
     route: refer
+    source: loan file
     label: high-cost status
-    why: Loan operations must record the HOEPA status of the loan.
+    why: Item 13 reports the HOEPA status of a loan subject to HOEPA.
   - match: lar.lien_status
     rule: HMDA-LAR-14
     route: refer
+    source: loan file
     label: lien status
-    why: Loan operations must record whether the lien is first or subordinate.
+    why: Item 14 reports a first or a subordinate lien.
   - match: lar.credit_scores
     rule: HMDA-LAR-15
     route: refer
+    source: credit report
     label: credit score
-    why: The credit analyst must record the credit score and the scoring model.
+    why: Item 15 reports the score and model that the decision relied on.
   - match: lar.total_loan_costs
     rule: HMDA-LAR-17
     route: refer
+    source: closing file
     label: total loan costs
-    why: Closing staff must record the total loan costs from the Closing Disclosure.
+    why: Item 17 reports the total loan costs of the Closing Disclosure.
   - match: lar.total_borrower_paid_charges
     rule: HMDA-LAR-18
     route: refer
+    source: closing file
     label: total borrower-paid charges
-    why: Closing staff must record the total of the charges the borrower paid.
+    why: Item 18 reports the borrower-paid itemized amounts at or before closing.
   - match: lar.discount_points
     rule: HMDA-LAR-19
     route: refer
+    source: closing file
     label: discount points
-    why: Closing staff must record the discount points.
+    why: Item 19 reports the discount points that the borrower paid.
   - match: lar.lender_credits
     rule: HMDA-LAR-20
     route: refer
+    source: closing file
     label: lender credits
-    why: Closing staff must record the lender credits.
+    why: Item 20 reports the credits that the lender gave at closing.
   - match: lar.interest_rate
     rule: HMDA-LAR-21
     route: refer
+    source: closing file
     label: interest rate
-    why: Closing staff must record the interest rate.
+    why: Item 21 reports the interest rate of the loan or approved application.
   - match: lar.prepayment_penalty_term_months
     rule: HMDA-LAR-22
     route: refer
+    source: closing file
     label: prepayment penalty term
-    why: Closing staff must record the prepayment penalty term in months.
+    why: Item 22 reports the term of the prepayment penalty, in months.
   - match: lar.debt_to_income_ratio
     rule: HMDA-LAR-23
     route: refer
+    source: loan file
     label: debt-to-income ratio
-    why: The credit analyst must record the debt-to-income ratio used in the decision.
+    why: Item 23 reports the ratio that the credit decision relied on.
   - match: lar.combined_loan_to_value_ratio
     rule: HMDA-LAR-24
     route: refer
+    source: loan file
     label: combined loan-to-value ratio
-    why: The credit analyst must record the combined loan-to-value ratio used in the decision.
+    why: Item 24 reports the ratio that the credit decision relied on.
   - match: lar.loan_term_months
     rule: HMDA-LAR-25
     route: refer
+    source: loan file
     label: loan term
-    why: Loan operations must record the loan term in months.
+    why: Item 25 reports the number of months to the end of the loan term.
   - match: lar.introductory_rate_period_months
     rule: HMDA-LAR-26
     route: refer
+    source: closing file
     label: introductory rate period
-    why: Loan operations must record the introductory rate period in months.
+    why: Item 26 reports the months before the rate may change.
   - match: lar.non_amortizing_features
     rule: HMDA-LAR-27
     route: refer
+    source: closing file
     label: non-amortizing features
-    why: Loan operations must record whether the loan has a balloon payment or similar features.
+    why: Item 27 reports a balloon payment and each similar feature.
   - match: lar.property_value
     rule: HMDA-LAR-28
     route: refer
+    source: appraisal
     label: property value
-    why: The credit analyst must record the property value used in the decision.
+    why: Item 28 reports the value that the credit decision relied on.
   - match: lar.application_channel
     rule: HMDA-LAR-33
     route: refer
+    source: loan file
     label: application channel
-    why: Loan operations must record how the application was submitted and to whom the note was payable.
+    why: Item 33 reports how the application came in and who the payee was.
   - match: lar.nmls_identifier
     rule: HMDA-LAR-34
     route: refer
-    label: NMLS identifier
-    why: Loan operations must record the NMLS identifier of the loan originator.
+    source: loan file
+    label: NMLSR identifier
+    why: Item 34 reports the NMLSR identifier of the mortgage loan originator.
   - match: lar.automated_underwriting
     rule: HMDA-LAR-35
     route: refer
+    source: loan file
     label: automated underwriting result
-    why: The credit analyst must record the automated underwriting system and its result.
+    why: Item 35 reports the system and result when the institution used one.
   - match: lar.reverse_mortgage
     rule: HMDA-LAR-36
     route: refer
+    source: loan file
     label: reverse mortgage flag
-    why: Loan operations must record whether the loan is a reverse mortgage.
+    why: Item 36 reports whether the loan is a reverse mortgage.
   - match: lar.open_end_line_of_credit
     rule: HMDA-LAR-37
     route: refer
+    source: loan file
     label: open-end line of credit flag
-    why: Loan operations must record whether the loan is an open-end line of credit.
+    why: Item 37 reports whether the loan is an open-end line of credit.
   - match: lar.business_or_commercial_purpose
     rule: HMDA-LAR-38
     route: refer
+    source: loan file
     label: business purpose flag
-    why: Loan operations must record whether the loan is for a business or commercial purpose.
+    why: Item 38 reports whether the purpose is business or commercial.
   - match: lar.denial_reasons
     rule: HMDA-LAR-16
     route: refer
+    source: loan file
     label: denial reasons
-    why: Credit operations must record the principal reasons for the denial.
-  - match: lar_context.*
-    rule: HMDA-LAR-*
-    route: refer
-    label: register context flag
-    why: Loan operations must record the register context flag "{1}".
+    why: Item 16 reports the principal reasons for the denial.
   - match: lar.nuli
     rule: HMDA-LAR-01
     route: refer
+    source: loan file
     label: non-universal loan identifier
-    why: Loan operations must record the non-universal loan identifier when no universal identifier applies.
+    why: A partially exempt transaction may report a NULI in place of a ULI.
   - match: lar.total_points_and_fees
     rule: HMDA-LAR-17
     route: refer
+    source: closing file
     label: total points and fees
-    why: Closing staff must record the total points and fees when no Closing Disclosure applies.
+    why: Item 17 reports points and fees when no 1026.19(f) disclosure applies.
+  - match: lar_context.partial_exemption
+    rule: HMDA-PARTIAL-EXEMPTION
+    route: refer
+    source: institution records
+    label: partial exemption claim
+    why: Optional data is omitted only under a valid partial exemption (1003.3(d)).
+  - match: lar_context.institution_type
+    rule: HMDA-PARTIAL-EXEMPTION
+    route: refer
+    source: institution records
+    label: type of institution
+    why: The partial exemption depends on the type of institution (1003.3(d)).
+  - match: lar_context.cra_poor_rating
+    rule: HMDA-PARTIAL-EXEMPTION
+    route: refer
+    source: institution records
+    label: CRA rating
+    why: The CRA rating is part of the partial exemption test (1003.3(d)).
+  - match: lar_context.sold_same_year
+    rule: HMDA-LAR-11
+    route: refer
+    source: institution records
+    label: sale in the same year
+    why: Item 11 applies to a loan sold in the same calendar year.
+  - match: lar_context.subject_to_hoepa
+    rule: HMDA-LAR-13
+    route: refer
+    source: loan file
+    label: HOEPA coverage of the loan
+    why: Item 13 applies only to a loan subject to HOEPA.
+  - match: lar_context.subject_to_1026_19f
+    rule: HMDA-LAR-18
+    route: refer
+    source: closing file
+    label: Regulation Z closing disclosure
+    why: Items 18 to 20 apply to a loan with a 1026.19(f) disclosure.
+  - match: lar_context.subject_to_1026_43c
+    rule: HMDA-LAR-17
+    route: refer
+    source: loan file
+    label: Regulation Z repayment ability rule
+    why: Item 17 applies to a loan subject to 1026.43(c).
+  - match: lar_context.income_considered
+    rule: HMDA-LAR-10
+    route: refer
+    source: loan file
+    label: income used in the decision
+    why: Item 10 reports income only if the decision relied on it.
+  - match: lar_context.credit_score_relied_on
+    rule: HMDA-LAR-15
+    route: refer
+    source: loan file
+    label: credit score used in decision
+    why: Item 15 applies when the decision relied on a credit score.
+  - match: lar_context.dti_relied_on
+    rule: HMDA-LAR-23
+    route: refer
+    source: loan file
+    label: debt-to-income ratio used
+    why: Item 23 applies when the decision relied on the ratio.
+  - match: lar_context.cltv_relied_on
+    rule: HMDA-LAR-24
+    route: refer
+    source: loan file
+    label: loan-to-value ratio used
+    why: Item 24 applies when the decision relied on the ratio.
+  - match: lar_context.value_relied_on
+    rule: HMDA-LAR-28
+    route: refer
+    source: loan file
+    label: property value used
+    why: Item 28 applies when the decision relied on a property value.
+  - match: lar_context.rate_may_change
+    rule: HMDA-LAR-26
+    route: refer
+    source: closing file
+    label: rate may change
+    why: Item 26 applies when the interest rate may change after closing.
+  - match: lar_context.aus_used
+    rule: HMDA-LAR-35
+    route: refer
+    source: loan file
+    label: automated underwriting system use
+    why: Item 35 applies when the institution used an automated underwriting system (1003.4(a)(35)(ii)).
+  - match: lar_context.is_manufactured_home
+    rule: HMDA-LAR-29
+    route: refer
+    source: loan file
+    label: manufactured home property
+    why: Items 29 and 30 apply to a manufactured home that is not multifamily.
+  - match: lar_context.is_multifamily
+    rule: HMDA-LAR-32
+    route: refer
+    source: loan file
+    label: multifamily dwelling
+    why: Item 32 applies to a dwelling of five or more units (1003.2(n)).
+  - match: lar_context.property_in_msa_with_office
+    rule: HMDA-LAR-09
+    route: refer
+    source: institution records
+    label: home or branch office in MSA
+    why: State, county and tract are reported if an office, deemed under 1003.2(c)(2), exists.
+  - match: lar_context.subject_to_cra_data_reporting
+    rule: HMDA-LAR-09
+    route: refer
+    source: institution records
+    label: CRA data reporting institution
+    why: 1003.4(e) covers only banks and savings associations, so location follows the office test.
+  - match: lar_context.county_population_over_30000
+    rule: HMDA-LAR-09
+    route: refer
+    source: institution records
+    label: county population over 30,000
+    why: The census tract is reported for a county with over 30,000 people.
+  - match: lar_context.property_address_known
+    rule: HMDA-LAR-09
+    route: refer
+    source: loan file
+    label: street address known
+    why: Item 9 may be reported not applicable if the address is unknown (comment 4(a)(9)(i)-3).
+  - match: lar_context.property_location_known
+    rule: HMDA-LAR-09
+    route: refer
+    source: loan file
+    label: State, county and tract known
+    why: Not applicable is valid if a denied or withdrawn application lacked them (comment 4(a)(9)(ii)(A)-1).
+  - match: lar_context.co_applicant_present
+    rule: HMDA-LAR-10
+    route: refer
+    source: loan file
+    label: co-applicant on the application
+    why: Item 10 covers the first co-applicant only if one exists (appendix B, paragraph 5).
+  - match: lar_context.applicant_is_natural_person
+    rule: HMDA-LAR-10
+    route: refer
+    source: loan file
+    label: applicant is a natural person
+    why: Demographic data and age apply only to a natural person applicant.
+  - match: lar_context.co_applicant_is_natural_person
+    rule: HMDA-LAR-10
+    route: refer
+    source: loan file
+    label: co-applicant is a natural person
+    why: Demographic data and age apply only to a natural person co-applicant.
+  - match: lar_context.loan_to_employee
+    rule: HMDA-LAR-10
+    route: refer
+    source: institution records
+    label: loan to an employee
+    why: Income is reported not applicable for an employee loan (comment 4(a)(10)(iii)-3).
+  - match: lar_context.application_mode
+    rule: HMDA-LAR-10
+    route: refer
+    source: loan file
+    label: how the application was taken
+    why: Video is in person; media without video is mail (appendix B, paragraph 3).
+  - match: lar_context.has_prepayment_penalty
+    rule: HMDA-LAR-22
+    route: refer
+    source: closing file
+    label: prepayment penalty
+    why: Item 22 is not applicable when the loan has no prepayment penalty (comment 4(a)(22)-2).
+  - match: lar_context.has_definite_term
+    rule: HMDA-LAR-25
+    route: refer
+    source: closing file
+    label: definite loan term
+    why: Item 25 is not applicable when the loan has no definite term (comment 4(a)(25)-5).
+  - match: lar_context.initially_payable_determined
+    rule: HMDA-LAR-33
+    route: refer
+    source: loan file
+    label: initial payee determined
+    why: Item 33 may be not applicable if the payee was undetermined (comment 4(a)(33)(ii)-2).
+  - match: lar_context.mlo_has_nmlsr_id
+    rule: HMDA-LAR-34
+    route: refer
+    source: loan file
+    label: originator has an NMLSR identifier
+    why: Item 34 is not applicable if the originator needs no NMLSR identifier (comment 4(a)(34)-2).
+  - match: lar_context.purchased_before_nmlsr_dates
+    rule: HMDA-LAR-34
+    route: refer
+    source: loan file
+    label: purchase before NMLSR dates
+    why: A purchased loan originated before the dates may report not applicable (comment 4(a)(34)-4).

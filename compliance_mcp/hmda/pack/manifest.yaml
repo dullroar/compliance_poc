@@ -1,5 +1,5 @@
 id: hmda
-version: 0.3.0
+version: 0.3.9
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-10-09'
@@ -52,17 +52,25 @@ sources:
   local_path: compliance_mcp/hmda/pack/sources/12-cfr-1003-appendix-c.xml
   sha256: 36b38d46071785c7e5f2e1de3ca5d669cd72c1179805c61f361bad942daaca22
 - id: pack-hmda-thresholds
-  type: institution_policy
+  type: regulatory
   citation: HMDA pack thresholds (12 CFR 1003.3(c), 1003.4(a))
   local_path: compliance_mcp/hmda/pack/thresholds.yaml
-  sha256: ca0f0069735a3c49622d16ed2555b17cc4b5534541000a6eaaf4328a68bbb1fa
+  sha256: 28bc80459e8b5781241bb49d2b1b72de4ee3c4fc7e40bdeb4d612a90d8e47fac
 - id: pack-hmda-lar-items
-  type: institution_policy
+  type: regulatory
   citation: HMDA pack LAR item table (12 CFR 1003.4(a))
   local_path: compliance_mcp/hmda/pack/lar_items.yaml
-  sha256: 71cb491d255086afc7eb50776e4b15734c78169f2c526bfba5a0830d9858cf22
+  sha256: 2642e37f42c5d116ea95d27e4e49e3092d417eac7403034d570ddc23b5eb2f51
 - id: pack-hmda-appendix-b
-  type: institution_policy
+  type: regulatory
   citation: HMDA pack Appendix B categories (12 CFR part 1003)
   local_path: compliance_mcp/hmda/pack/appendix_b.yaml
-  sha256: d61f37cc16a68fa0d7e84336130df8b2d28379a883b611c6de5d4e2ce2939b11
+  sha256: 7b496104709aafe6d9ff1dfe24fa939bb615f9d756fa09e5318f2b01bc6bf7f1
+- id: ecfr-12-cfr-1003-supplement-i-2026-12-10
+  type: regulatory
+  citation: Supplement I to 12 CFR part 1003
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-10/title-12.xml?part=1003&appendix=Supplement%20I%20to%20Part%201003
+  retrieved_date: '2026-12-12'
+  issue_date: '2026-12-10'
+  local_path: compliance_mcp/hmda/pack/sources/12-cfr-1003-supplement-i.xml
+  sha256: c19f12c0a50155397529d08bf29185a7e49da018b2a0605d24e4a95510537c28

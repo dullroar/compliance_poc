@@ -3,7 +3,7 @@ gist: "Read me when: you change the HMDA evaluator, its tests, its response temp
 regime: hmda
 prefix: HMDA
 title: Home Mortgage Disclosure Act (Regulation C)
-revision: 2
+revision: 3
 ---
 
 # Home Mortgage Disclosure Act (Regulation C) - regime specification
@@ -21,7 +21,7 @@ The facts come from the case. The evaluator does not read documents. A fact that
 
 The coverage tests run in this order: the institution, the dwelling, the excluded transactions. A failed institution test or dwelling test ends the review. One excluded transaction is enough to end the review, also when other facts are missing.
 
-The pinned sources are 12 CFR 1003.2, 1003.3 and 1003.4, and appendices B and C to part 1003, in `compliance_mcp/hmda/pack/sources/`.
+The pinned sources are 12 CFR 1003.2, 1003.3 and 1003.4, appendices B and C to part 1003, and Supplement I to part 1003 (the official interpretations), in `compliance_mcp/hmda/pack/sources/`.
 
 The amount of $500, the counts of 25 and 200 originations and the partial exemption limit of 500 are in the quoted regulation text. The pack files repeat them. They are not institution policy requirements.
 
@@ -29,7 +29,7 @@ The amount of $500, the counts of 25 and 200 originations and the partial exempt
 
 - Fair lending analysis of the reported data.
 - Filing and publication of the register (12 CFR 1003.5 and 1003.6). The pack does not pin them.
-- The commentary to part 1003 and the FFIEC Filing Instructions Guide. The pack does not pin them.
+- The FFIEC Filing Instructions Guide. The pack does not pin it.
 - CRA data reporting.
 - Funds pricing, loan servicing and the general ledger.
 - Duties of the pinned sections that the evaluator does not decide today. The issue file `specs/regimes/issues/hmda.md` lists them.
@@ -84,7 +84,13 @@ outcomes: [applies, does_not_apply]
 Did the institution originate or purchase the loan in a fiduciary capacity? The rule runs when the case records a fiduciary capacity.
 
 - `applies`: the action is an origination or a purchase. The transaction is excluded.
-- `does_not_apply`: the action is another action. The text excludes only a loan that the institution originated or purchased.
+- `review_required`: the action is another action, for example an application that is denied or withdrawn. The sources do not say if the exclusion reaches an application. HMDA-COVERAGE then gives `review_required` and the loan is potentially covered, unless another exclusion applies or a coverage fact is not recorded. The message names both readings.
+
+Reading 1 (structural): 1003.2(b)(1) defines an application as a request for a covered loan, and 1003.2(e) says that a covered loan is not an excluded transaction. A request for an excluded loan is then not an application. Comment 3(c)(11)-1 reads a loan exclusion to hold applications.
+
+Reading 2 (textual): the words "originated or purchased" in 1003.3(c)(1) limit the exclusion, and comment 3(c)(1)-1 does not speak of applications. 1003.3(c)(7) names an application where it means one. An application that the institution took as a fiduciary then stays covered.
+
+Counsel decides between the readings (see the issue file).
 
 ```yaml
 basis: regulatory
@@ -96,7 +102,19 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(c)(1)"
     quote: "A closed-end mortgage loan or open-end line of credit originated or purchased by a financial institution acting in a fiduciary capacity;"
-outcomes: [applies, does_not_apply]
+  - source: ecfr-12-cfr-1003-2-2026-10-07
+    cite: "12 CFR 1003.2(b)(1)"
+    quote: "Application means an oral or written request for a covered loan that is made in accordance with procedures used by a financial institution for the type of credit requested."
+  - source: ecfr-12-cfr-1003-2-2026-10-07
+    cite: "12 CFR 1003.2(e)"
+    quote: "Covered loan means a closed-end mortgage loan or an open-end line of credit that is not an excluded transaction under § 1003.3(c)."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(1)-1"
+    quote: "Section 1003.3(c)(1) provides that a closed-end mortgage loan or an open-end line of credit originated or purchased by a financial institution acting in a fiduciary capacity is an excluded transaction. A financial institution acts in a fiduciary capacity if, for example, the financial institution acts as a trustee."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(11)-1"
+    quote: "However, the closed-end mortgage loans that the bank originated or purchased, or for which it received applications, during 2018 are excluded transactions under § 1003.3(c)(11) and need not be reported."
+outcomes: [applies, review_required]
 ```
 
 ### HMDA-EXCL-UNIMPROVED-LAND
@@ -115,6 +133,9 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(c)(2)"
     quote: "A closed-end mortgage loan or open-end line of credit secured by a lien on unimproved land;"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(2)-1"
+    quote: "A loan or line of credit is secured by a lien on unimproved land if the loan or line of credit is secured by vacant or unimproved property, unless the institution knows, based on information that it receives from the applicant or borrower at the time the application is received or the credit decision is made, that the proceeds of that loan or credit line will be used within two years after closing or account opening to construct a dwelling on, or to purchase a dwelling to be placed on, the land."
 outcomes: [applies]
 ```
 
@@ -124,6 +145,8 @@ Is the loan temporary financing? The rule runs when the case records it. The cas
 
 - `applies`: the transaction is excluded.
 
+A construction loan that converts to permanent financing from the same lender is not temporary financing (comment 3(c)(3)-1.iv). A short term does not make a loan temporary financing.
+
 ```yaml
 basis: regulatory
 mark: V
@@ -131,9 +154,15 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(c)"
     quote: "Excluded transactions. The requirements of this part do not apply to:"
-  - source: ecfr-12-cfr-1003-3-2026-10-07
-    cite: "12 CFR 1003.3(c)(3)"
-    quote: "(3) Temporary financing; (4) The purchase of an interest in a pool"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(3)-1"
+    quote: "A loan or line of credit is considered temporary financing and excluded under § 1003.3(c)(3) if the loan or line of credit is designed to be replaced by separate permanent financing extended by any financial institution to the same borrower at a later time."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(3)-1.iv"
+    quote: "The loan automatically will convert to permanent financing extended to the same borrower with Lender A once the construction phase is complete. Under § 1003.3(c)(3), the loan is not designed to be replaced by separate permanent financing extended to the same borrower, and therefore the temporary financing exclusion does not apply."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(3)-2"
+    quote: "A construction-only loan or line of credit is considered temporary financing and excluded under § 1003.3(c)(3) if the loan or line of credit is extended to a person exclusively to construct a dwelling for sale."
 outcomes: [applies]
 ```
 
@@ -238,7 +267,12 @@ outcomes: [applies, does_not_apply]
 
 ### HMDA-EXCL-AGRICULTURAL
 
-Is the loan used primarily for agricultural purposes? The rule runs when the case records that it is. The case records the judgment. If the purpose is not decided, HMDA-COVERAGE sends the loan to a reviewer.
+Is the loan used primarily for agricultural purposes? Comment 3(c)(9)-1 gives two prongs. Either prong excludes the loan:
+
+- the funds of the loan are used primarily for agricultural purposes (the use of the funds); or
+- the loan is secured by a dwelling that is located on real property that is used primarily for agricultural purposes, for example a farm (the property).
+
+The case records the judgment for each prong. The rule runs when the case records that one prong is met. If the purpose is not decided, HMDA-COVERAGE sends the loan to a reviewer. A prong that is not recorded gives `unable_to_determine` when no other prong is met. The property prong is a fact of the institution (route `refer`).
 
 - `applies`: the transaction is excluded.
 
@@ -252,6 +286,9 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(c)(9)"
     quote: "A closed-end mortgage loan or open-end line of credit used primarily for agricultural purposes;"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(9)-1"
+    quote: "A loan or line of credit is used primarily for agricultural purposes if its funds will be used primarily for agricultural purposes, or if the loan or line of credit is secured by a dwelling that is located on real property that is used primarily for agricultural purposes ( e.g., a farm)."
 outcomes: [applies]
 ```
 
@@ -322,7 +359,7 @@ When no exclusion applies, is the transaction a covered loan? The rule runs afte
 
 - `applies`: each exclusion is tested and none applies. The transaction is a covered loan.
 - `unable_to_determine`: a fact that an exclusion needs is not recorded.
-- `review_required`: each needed fact is recorded, but the case records that the agricultural purpose or the business purpose is not decided. The loan is potentially covered.
+- `review_required`: each needed fact is recorded, but the case records that the agricultural purpose or the business purpose is not decided, or HMDA-EXCL-FIDUCIARY-CAPACITY gives `review_required`. The loan is potentially covered (status Review Required, result Potential Issue), and the register checks run. Another exclusion that applies still gives Not Covered. A coverage fact that is not recorded still gives `unable_to_determine`.
 
 The business purpose does not change coverage for a home purchase, home improvement, refinancing or cash-out refinancing loan. For these purposes, a business purpose that is not recorded or not decided does not stop the result `applies`.
 
@@ -364,8 +401,14 @@ authority:
     cite: "12 CFR 1003.3(c)(13)"
     quote: "(13) A transaction that provided or, in the case of an application, proposed to provide new funds to the applicant or borrower in advance of being consolidated in a New York State consolidation, extension, and modification agreement classified as a supplemental mortgage under New York Tax Law section 255; the transaction is excluded only if final action on the consolidation was taken in the same calendar year as final action on the new funds transaction."
   - source: ecfr-12-cfr-1003-3-2026-10-07
-    cite: "12 CFR 1003.3(c)(3)"
-    quote: "(2) A closed-end mortgage loan or open-end line of credit secured by a lien on unimproved land; (3) Temporary financing;"
+    cite: "12 CFR 1003.3(c)(2)"
+    quote: "(2) A closed-end mortgage loan or open-end line of credit secured by a lien on unimproved land;"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(7)"
+    quote: "(7) A closed-end mortgage loan or open-end line of credit, or an application for a closed-end mortgage loan or open-end line of credit, for which the total dollar amount is less than $500;"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(12)"
+    quote: "(12) An open-end line of credit, if the financial institution originated fewer than 200 open-end lines of credit in either of the two preceding calendar years;"
 outcomes: [applies, unable_to_determine, review_required]
 ```
 
@@ -376,6 +419,8 @@ Are the action taken and its date recorded correctly?
 - `satisfied`: the loan is a purchased loan, and the action and its date are recorded. For each other action, the application date is also recorded, and the action date is on or after it.
 - `not_satisfied`: the action date is before the application date. Then one of the two dates is not the date that the text asks for.
 - `unable_to_determine`: the loan is not a purchased loan, and the application date is not recorded.
+
+The pinned text does not state the order of the two dates. The date order is a consistency check that this specification derives: an action on an application cannot come before the institution has the application. It is not a duty of the pinned text (see the issue "HMDA-ACTION date order").
 
 ```yaml
 basis: regulatory
@@ -400,11 +445,13 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Is the reported rate spread the APR minus the APOR?
 
-The item exists for an originated loan and for an application that is approved but not accepted. A preapproval request that is approved but not accepted is such an application. The loan must be subject to Regulation Z. Assumptions, purchased loans and reverse mortgages are outside the item. If the case does not record that the loan is outside Regulation Z, an assumption or a reverse mortgage, the item exists.
+The item exists for an originated loan and for an application that is approved but not accepted. A preapproval request that is approved but not accepted is such an application. The loan must be subject to Regulation Z. Assumptions, purchased loans and reverse mortgages are outside the item. The case facts `subject_to_reg_z`, `assumption` and `reverse_mortgage` decide it. A fact that is not recorded leaves the item open: the item is not assumed to exist, and it is not assumed to be absent. The field is in `missing_facts`.
 
-- `satisfied`: the reported rate spread is equal to the APR minus the APOR.
-- `not_satisfied`: the two values are different, or a rate spread is reported where the item does not exist.
-- `unable_to_determine`: the item exists, and the APR, the APOR or the reported rate spread is not recorded.
+A primarily business or commercial purpose with `subject_to_reg_z` true is a conflict. A loan that is primarily for a business or commercial purpose is not subject to Regulation Z (comments 3(c)(10)-2 and 4(a)(22)-1). The item is open, and the reason names both facts.
+
+- `satisfied`: the item exists, and the reported rate spread is equal to the APR minus the APOR.
+- `not_satisfied`: the item exists and the two values are different, or the item does not exist and a rate spread is reported. With a valid partial exemption and a wrong reported rate spread, the result is `not_satisfied` also, and item 12 has the same result.
+- `unable_to_determine`: a fact that decides if the item exists is not recorded, or the facts conflict, or the item exists and the APR, the APOR or the reported rate spread is not recorded.
 - `does_not_apply`: the item does not exist and no rate spread is reported. It also applies when a valid partial exemption removes the item and no rate spread is reported.
 
 ```yaml
@@ -423,6 +470,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(12)"
     quote: "(12)(i) For covered loans and applications that are approved but not accepted, and that are subject to Regulation Z, 12 CFR part 1026, other than assumptions, purchased covered loans, and reverse mortgages, the difference between the covered loan's annual percentage rate and the average prime offer rate for a comparable transaction as of the date the interest rate is set."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(10)-2"
+    quote: "If a closed-end mortgage loan or an open-end line of credit is deemed to be primarily for a business, commercial, or organizational purpose under Regulation Z, 12 CFR 1026.3(a) and its related commentary, then the loan or line of credit also is deemed to be primarily for a business or commercial purpose under § 1003.3(c)(10)."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -472,7 +522,7 @@ These rules apply to each item requirement `HMDA-LAR-01` to `HMDA-LAR-38`:
 
 - The values are the facts `lar` of the case. The facts `lar_context` say which items apply.
 - An item gives a rule result only when it is not satisfied or open. A satisfied item, an item that does not apply and an exempt item show only in the item list and in the counts.
-- `not_satisfied`: the item applies, and a value is not valid. A value of "not applicable" for an item that applies is not valid, unless the requirement of the item permits it. A value that is not valid gives `not_satisfied`, also when other facts are missing.
+- `not_satisfied`: the item applies, and a value is not valid. A value of "not applicable" for an item that applies is not valid, unless the requirement of the item permits it. Items 9, 10 (age and income), 22, 25, 33 and 34 permit it in the cases that their requirements name. A "not applicable" report is `satisfied` when the case records the fact that decides it, and the fact shows the named case. It is `not_satisfied` when the fact shows that the item applies. If the fact is not recorded, the item is open. A value that is not valid gives `not_satisfied`, also when other facts are missing.
 - `unable_to_determine`: the item applies and a value is not recorded, or a fact that decides if the item applies is not recorded.
 - The items 1 (identifier only), 9 (street address only), 12, 15 to 30 and 32 to 38 are optional data. When HMDA-PARTIAL-EXEMPTION is `satisfied`, an optional item is exempt. When it is not, the item stays required.
 - A request for a preapproval that did not result in a loan, and was denied or approved but not accepted, is reported in the same items as an application, as each requirement says.
@@ -482,10 +532,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
-    cite: "12 CFR 1003.4(a)"
+    cite: "12 CFR 1003.4(a), data to collect"
     quote: "A financial institution shall collect data regarding applications for covered loans that it receives, covered loans that it originates, and covered loans that it purchases for each calendar year."
   - source: ecfr-12-cfr-1003-4-2026-10-07
-    cite: "12 CFR 1003.4(a)"
+    cite: "12 CFR 1003.4(a), items of data"
     quote: "Except as provided in § 1003.3(d), the data collected shall include the following items:"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
@@ -494,7 +544,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Item 1, the loan identifier. The date of the application is part of 1003.4(a)(1) also; HMDA-ACTION decides it.
 
-A universal loan identifier (ULI) has only letters and numerals. It is an LEI of 20 characters, then up to 23 more characters, then a check digit of 2 characters. The check digit must be correct by the method of appendix C. When the partial exemption is valid and no ULI is recorded, a non-universal loan identifier (NULI) of 1 to 22 letters and numerals is accepted.
+A universal loan identifier (ULI) has only letters and numerals. It is an LEI of 20 characters, then up to 23 more characters, then a check digit of 2 characters. The check digit is two numerals, and it must be correct by the method of appendix C. A ULI whose last two characters are not both numerals is not valid, also when the validation procedure of appendix C gives 1. When the partial exemption is valid and no ULI is recorded, a non-universal loan identifier (NULI) of 1 to 22 letters and numerals is accepted. A NULI without a valid partial exemption is not valid (`not_satisfied`). When the case does not record whether the partial exemption is valid, the item is open.
 
 ```yaml
 basis: regulatory
@@ -510,10 +560,10 @@ authority:
     cite: "12 CFR 1003.4(a)(1)(i)(C)"
     quote: "Ends with a two-character check digit, as prescribed in appendix C to this part."
   - source: ecfr-12-cfr-1003-appendix-c-2026-10-07
-    cite: "12 CFR part 1003 Appendix C"
+    cite: "12 CFR part 1003 Appendix C, example"
     quote: "For example, assume the LEI for a financial institution is 10Bx939c5543TqA1144M and the financial institution assigned the following string of characters to identify the covered loan: 999143X."
   - source: ecfr-12-cfr-1003-appendix-c-2026-10-07
-    cite: "12 CFR part 1003 Appendix C"
+    cite: "12 CFR part 1003 Appendix C, check digit validation"
     quote: "If the result is 1, the ULI does not contain transcription errors."
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(d)(5)"
@@ -554,7 +604,18 @@ outcomes: [not_satisfied, unable_to_determine]
 
 ### HMDA-LAR-04
 
-Item 4, preapproval. The value is "requested" or "not requested". "Not applicable" is not valid. "Requested" is not valid when the case records a loan purpose that is not home purchase. "Not requested" is not valid when the action taken is a denied preapproval request or a preapproval request approved but not accepted.
+Item 4, preapproval. The value is "requested" or "not requested". "Not applicable" is not valid. "Not requested" is not valid when the action taken is a denied preapproval request or a preapproval request approved but not accepted.
+
+"Requested" is not valid when the case records one of these facts (1003.2(b)(2), the second sentence of 1003.4(a), comment 4(a)(4)-2):
+
+- the loan purpose is not home purchase;
+- the credit structure is an open-end line of credit;
+- the loan is a reverse mortgage (`reverse_mortgage` is true);
+- the dwelling is a multifamily dwelling (`lar_context.is_multifamily` is true);
+- the action taken is `purchased`;
+- the action taken is `denied`, `withdrawn` or `closed_incomplete`. These are actions on an application, not on a preapproval request. A preapproval request is collected only when the action is `preapproval_denied`, `preapproval_approved_not_accepted` or `originated`.
+
+The value "requested" with a fact that is not recorded, and that would make it not valid, leaves the item open. The field is in `missing_facts`.
 
 ```yaml
 basis: regulatory
@@ -563,6 +624,15 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(4)"
     quote: "Whether the application or covered loan involved a request for a preapproval of a home purchase loan under a preapproval program."
+  - source: ecfr-12-cfr-1003-2-2026-10-07
+    cite: "12 CFR 1003.2(b)(2)"
+    quote: "A request for preapproval for a home purchase loan, other than a home purchase loan that will be an open-end line of credit, a reverse mortgage, or secured by a multifamily dwelling, is an application under this section"
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)"
+    quote: "A financial institution shall collect data regarding requests under a preapproval program, as defined in § 1003.2(b)(2), only if the preapproval request is denied, is approved by the financial institution but not accepted by the applicant, or results in the origination of a home purchase loan."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(4)-2"
+    quote: "A financial institution reports that the application or covered loan did not involve a preapproval request for a purchased covered loan; an application or covered loan for any purpose other than a home purchase loan; an application for a home purchase loan or a covered loan that is a home purchase loan secured by a multifamily dwelling; an application or covered loan that is an open-end line of credit or a reverse mortgage; or an application that is denied, withdrawn by the applicant, or closed for incompleteness."
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -634,14 +704,44 @@ Item 9, property location.
 
 - The street address is required. It is optional data.
 - State, county and census tract are required when the property is in an MSA or MD in which the institution has a home or branch office, or when the institution must report CRA data on small business, small farm and community development lending (`lar_context.subject_to_cra_data_reporting`). If the first fact is false and the CRA fact is not recorded, the item is open.
+- The institution is not a bank, savings association or credit union. It can be a financial institution only as a nondepository institution (1003.2(g)(2)). So the deemed branch office of 1003.2(c)(2) counts for `lar_context.property_in_msa_with_office`: an MSA or MD with five or more covered loans of the institution in the preceding calendar year (applications received, originations and purchases) is an MSA or MD with a branch office. Paragraph 1003.4(e) applies only to banks and savings associations, so it does not apply.
 - The census tract is required only in a county with a population of more than 30,000.
 - The state is a code of 2 letters. The census tract is a code of 11 digits.
-- "Not applicable" is not valid for a part that is required.
+- "Not applicable" is not valid for a part that is required, except in the cases below.
+- Street address: "not applicable" is valid when the property address is not known (`lar_context.property_address_known` is false), for example when the property had no address at closing, or when the applicant did not give it before the application was denied, withdrawn or closed for incompleteness (comment 4(a)(9)(i)-3). When the fact is true, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
+- State, county and census tract: for an application, "not applicable" is valid for a part that was not known before the application was denied, withdrawn or closed for incompleteness (`lar_context.property_location_known` is false; comments 4(a)(9)(ii)(A)-1, (B)-2 and (C)-2). When the site of a manufactured home is not identified, "not applicable" is valid for the whole item (comment 4(a)(9)-5). When the fact is true, "not applicable" is not valid for a part that is required. If the fact is not recorded and the value is "not applicable", the item is open.
 
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(9)(i)-3"
+    quote: "A financial institution complies with § 1003.4(a)(9)(i) by reporting that the requirement is not applicable if the property address of the property securing the covered loan is not known."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(9)(ii)(A)-1"
+    quote: "When reporting an application, a financial institution complies with § 1003.4(a)(9)(ii)(A) by reporting that the requirement is not applicable if the State in which the property is located was not known before the application was denied, withdrawn, or closed for incompleteness."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(9)(ii)(B)-2"
+    quote: "When reporting an application, a financial institution complies with § 1003.4(a)(9)(ii)(B) by reporting that the requirement is not applicable if the county in which the property is located was not known before the application was denied, withdrawn, or closed for incompleteness."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(9)(ii)(C)-2"
+    quote: "When reporting an application, a financial institution complies with § 1003.4(a)(9)(ii)(C) by reporting that the requirement is not applicable if the census tract in which the property is located was not known before the application was denied, withdrawn, or closed for incompleteness."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(9)-5"
+    quote: "If the site of a manufactured home has not been identified, a financial institution complies by reporting that the information required by § 1003.4(a)(9) is not applicable."
+  - source: ecfr-12-cfr-1003-2-2026-10-07
+    cite: "12 CFR 1003.2(c)(2)"
+    quote: "A for-profit mortgage-lending institution (other than a bank, savings association, or credit union) is also deemed to have a branch office in an MSA or in an MD, if, in the preceding calendar year, it received applications for, originated, or purchased five or more covered loans related to property located in that MSA or MD, respectively."
+  - source: ecfr-12-cfr-1003-2-2026-10-07
+    cite: "12 CFR 1003.2(g)(2)"
+    quote: "Nondepository financial institution means a for-profit mortgage-lending institution (other than a bank, savings association, or credit union) that:"
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(9)(i)"
+    quote: "(9) The following information about the location of the property securing the covered loan or, in the case of an application, proposed to secure the covered loan: (i) The property address; and"
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(9)(ii)(B)"
+    quote: "(ii) If the property is located in an MSA or MD in which the financial institution has a home or branch office, or if the institution is subject to paragraph (e) of this section, the location of the property by: (A) State; (B) County; and"
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(9)(ii)"
     quote: "If the property is located in an MSA or MD in which the financial institution has a home or branch office, or if the institution is subject to paragraph (e) of this section, the location of the property by:"
@@ -669,13 +769,25 @@ Ethnicity, race and sex:
 - The institution reports if they were collected by visual observation or surname (true or false). Data collected in this way use only the aggregate categories.
 - A value is a category or subcategory of appendix B, or the text that the applicant gave. No more than five ethnicity entries and five race entries are permitted. An "Other" subcategory, or the American Indian or Alaska Native category, together with the text of the applicant for it, counts as one entry.
 - "Information not provided" is not valid for an application taken in person. If `lar_context.application_mode` is not recorded and a value is "information not provided", the item is open.
+- The application mode follows appendix B paragraph 3. An application by electronic media with a video component (for example, by video) is taken in person (`in_person`). An application by electronic media without a video component (for example, by facsimile) is accepted by mail (`mail`).
 - If the case records that no co-applicant is present, the report must say that there is no co-applicant. A report that is not recorded leaves the item open. A co-applicant block is then not valid.
+- For an absent co-applicant, whose information is not provided, the report is "information not provided by applicant in mail, internet, or telephone application" (appendix B paragraph 5). This report is valid for each application mode: `in_person`, `mail`, `internet` and `telephone`. The rule for an applicant in the bullet above does not apply to it. The case does not record that a co-applicant is absent, so the evaluator does not test that fact (see the issue "HMDA-LAR-10 appendix B duties not tested"). Appendix B paragraphs 12 and 13 stay open.
 - "Not applicable" is valid for an applicant or co-applicant who is not a natural person (`lar_context.applicant_is_natural_person`, `lar_context.co_applicant_is_natural_person`), and then it is required: a block of ethnicity, race and sex is not valid. "Not applicable" is valid also for a purchased loan. For a natural person on another loan it is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
 - For a purchased loan, the institution need not collect the data. If it does not report them, it must report "not applicable". A value that is not recorded leaves the item open.
 
-Age: a whole number of years from 0 to 150. It is required, except for a purchased loan. "Not applicable" is valid only for a purchased loan.
+Age: a whole number of years from 0 to 150. It is required, except for a purchased loan. The age of the first co-applicant is reported when a co-applicant is present (comment 4(a)(10)(ii)-2). "Not applicable" is valid for a purchased loan, and for an applicant or co-applicant who is not a natural person, for example a corporation, partnership or trust (comment 4(a)(10)(ii)-4; `lar_context.applicant_is_natural_person`, `lar_context.co_applicant_is_natural_person`). For a natural person on another loan it is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
 
-Income: the gross annual income that the decision relied on, as a number of zero or more. It is required when `lar_context.income_considered` is true, except for a purchased loan. When that fact is false, a reported income is not valid. For a loan that is not purchased, the item is open if the fact is not recorded.
+Income: the gross annual income that the decision relied on. It is a number of thousands of dollars, rounded to the nearest thousand (comment 4(a)(10)(iii)-10: $35,500 is reported as 36). It has no lower limit: a negative number is a valid report. It is required when `lar_context.income_considered` is true, except for a purchased loan. When that fact is false, a reported income is not valid. For a loan that is not purchased, the item is open if the fact is not recorded.
+
+Income "not applicable" is valid in these cases:
+
+- The loan is secured by a multifamily dwelling, or the application is proposed to be secured by one (`lar_context.is_multifamily` is true; comment 4(a)(10)(iii)-8).
+- The loan is to the employee of the institution, or the application is from one (`lar_context.loan_to_employee` is true; comment 4(a)(10)(iii)-3).
+- The applicant or co-applicant is not a natural person (comment 4(a)(10)(iii)-7).
+- The credit decision did not or would not have considered income (`lar_context.income_considered` is false; comment 4(a)(10)(iii)-6).
+- The loan is purchased, and the institution chooses not to report the income (comment 4(a)(10)(iii)-9).
+
+When the fact that decides a case is false, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
 
 For a purchased loan, an age or an income that is not recorded is not a finding. A value that is recorded must be valid.
 
@@ -683,12 +795,42 @@ For a purchased loan, an age or an income that is not recorded is not a finding.
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(ii)-2"
+    quote: "If there is more than one co-applicant, the financial institution reports the age only for the first co-applicant listed on the application form."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(ii)-4"
+    quote: "A financial institution complies with § 1003.4(a)(10)(ii) by reporting that the requirement is not applicable if the applicant or co-applicant is not a natural person (for example, a corporation, partnership, or trust)."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-3"
+    quote: "A financial institution complies with § 1003.4(a)(10)(iii) by reporting that the requirement is not applicable for a covered loan to, or an application from, its employee to protect the employee's privacy"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-6"
+    quote: "A financial institution complies with § 1003.4(a)(10)(iii) by reporting that the requirement is not applicable if the application did not or would not have required a credit decision that considered income under the financial institution's policies and procedures."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-7"
+    quote: "A financial institution reports that the requirement is not applicable when the applicant or co-applicant is not a natural person"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-8"
+    quote: "A financial institution complies with § 1003.4(a)(10)(iii) by reporting that the requirement is not applicable when the covered loan is secured by, or application is proposed to be secured by, a multifamily dwelling."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-9"
+    quote: "A financial institution complies with § 1003.4(a)(10)(iii) by reporting that the requirement is not applicable when reporting a purchased covered loan for which the institution chooses not to report the income."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(10)(iii)-10"
+    quote: "A financial institution complies by reporting the dollar amount of the income in thousands, rounded to the nearest thousand ($500 rounds up to the next $1,000). For example, $35,500 is reported as 36."
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(10)(i)"
     quote: "Ethnicity, race, and sex, and whether this information was collected on the basis of visual observation or surname;"
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(10)(iii)"
     quote: "Except for covered loans or applications for which the credit decision did not consider or would not have considered income, the gross annual income relied on in making the credit decision"
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(b)(1)"
+    quote: "A financial institution shall collect data about the ethnicity, race, and sex of the applicant or borrower as prescribed in appendix B to this part."
+  - source: ecfr-12-cfr-1003-appendix-b-2026-10-07
+    cite: "12 CFR part 1003 Appendix B, paragraph 3"
+    quote: "If you accept an application through electronic media with a video component, you must treat the application as taken in person. If you accept an application through electronic media without a video component (for example, facsimile), you must treat the application as accepted by mail."
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(b)(2)"
     quote: "Ethnicity, race, sex, age, and income data may but need not be collected for covered loans purchased by a financial institution."
@@ -710,6 +852,12 @@ authority:
   - source: ecfr-12-cfr-1003-appendix-b-2026-10-07
     cite: "12 CFR part 1003 Appendix B, paragraph 9.iii"
     quote: "except that you must not report more than a total of five aggregate race categories and race subcategories combined."
+  - source: ecfr-12-cfr-1003-appendix-b-2026-10-07
+    cite: "12 CFR part 1003 Appendix B, paragraph 9.iv"
+    quote: "If the applicant provides only a particular Asian race or Pacific Islander race in the space provided, you are permitted, but are not required, to report Other Asian or Other Pacific Islander, as applicable, in addition to reporting the particular Asian race or Pacific Islander race provided by the applicant."
+  - source: ecfr-12-cfr-1003-appendix-b-2026-10-07
+    cite: "12 CFR part 1003 Appendix B, paragraph 9.v"
+    quote: "If the applicant provides only a particular American Indian or Alaska Native enrolled or principal tribe in the space provided, you are permitted, but are not required, to report American Indian or Alaska Native in addition to reporting the particular American Indian or Alaska Native enrolled or principal tribe provided by the applicant."
   - source: ecfr-12-cfr-1003-appendix-b-2026-10-07
     cite: "12 CFR part 1003 Appendix B, paragraph 10"
     quote: "When you collect an applicant's ethnicity, race, and sex on the basis of visual observation or surname, you must select from the following aggregate categories:"
@@ -741,7 +889,7 @@ outcomes: [not_satisfied, unable_to_determine]
 
 ### HMDA-LAR-12
 
-Item 12, rate spread. The result of the item is the result of HMDA-RATE-SPREAD. When that rule gives `does_not_apply`, the item does not apply.
+Item 12, rate spread. The result of the item is the result of HMDA-RATE-SPREAD. When that rule gives `does_not_apply`, the item does not apply. With a valid partial exemption and a wrong reported rate spread, HMDA-RATE-SPREAD is `not_satisfied`, so item 12 is `not_satisfied` and not `exempt`. With a valid partial exemption and no reported rate spread, item 12 is `exempt`. A fact that decides if the item exists (`subject_to_reg_z`, `assumption`, `reverse_mortgage`) and is not recorded leaves the item open.
 
 ```yaml
 basis: regulatory
@@ -817,16 +965,17 @@ outcomes: [not_satisfied, unable_to_determine]
 
 ### HMDA-LAR-DENIAL-REASON-LIMIT
 
-No more than 4 reasons for denial are reported. The value is `max_denial_reasons` of the pack. The pinned files do not hold it; it was made up for the demonstration. The rule runs when more reasons are reported and item 16 applies and is not exempt. The item list shows item 16 as not satisfied, and this rule is the finding in place of HMDA-LAR-16.
+No more than 4 reasons for denial are reported. The value is `max_denial_reasons` of the pack, and it is 4. Comment 4(a)(16)-1 states the limit: a financial institution reports "up to four reasons". The rule runs when more reasons are reported and item 16 applies and is not exempt. The item list shows item 16 as not satisfied, and this rule is the finding in place of HMDA-LAR-16.
 
 - `not_satisfied`: more than 4 reasons are reported.
 
 ```yaml
-basis: institution_policy
-mark: S
+basis: regulatory
+mark: V
 authority:
-  - source: pack-hmda-thresholds
-    cite: "HMDA pack thresholds: max_denial_reasons"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(16)-1"
+    quote: "A financial institution complies with § 1003.4(a)(16) by reporting the principal reason or reasons it denied the application, indicating up to four reasons."
 outcomes: [not_satisfied]
 ```
 
@@ -915,15 +1064,23 @@ outcomes: [not_satisfied, unable_to_determine]
 
 ### HMDA-LAR-22
 
-Item 22, term of the prepayment penalty. It applies to a loan or application that is subject to Regulation Z, except a reverse mortgage and a purchased loan. If the case does not record that the loan is outside Regulation Z or is a reverse mortgage, the item applies. The value is a whole number of months, 0 or more.
+Item 22, term of the prepayment penalty. It applies to a loan or application that is subject to Regulation Z, except a reverse mortgage and a purchased loan. The case facts `subject_to_reg_z` and `reverse_mortgage` decide it. A fact that is not recorded leaves the item open, with the field in `missing_facts`. A primarily business or commercial purpose with `subject_to_reg_z` true is a conflict, and the item is open (comment 3(c)(10)-2). The value is a whole number of months, 0 or more.
+
+"Not applicable" is the valid report when the loan or application has no prepayment penalty (`lar_context.has_prepayment_penalty` is false; comment 4(a)(22)-2). The comment names "not applicable", not 0, as the report for a loan with no penalty. When the fact is true, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
 
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(22)-2"
+    quote: "For covered loans or applications that have no prepayment penalty, a financial institution complies with § 1003.4(a)(22) by reporting that the requirement is not applicable to the transaction."
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(22)"
     quote: "For covered loans or applications subject to Regulation Z, 12 CFR part 1026, other than reverse mortgages or purchased covered loans, the term in months of any prepayment penalty"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(22)-1"
+    quote: "Section 1003.4(a)(22) does not require financial institutions to report the term of any prepayment penalty for transactions not subject to Regulation Z, 12 CFR part 1026, such as loans or lines of credit made primarily for business or commercial purposes, or for reverse mortgages or purchased covered loans."
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -959,10 +1116,15 @@ outcomes: [not_satisfied, unable_to_determine]
 
 Item 25, loan term. The value is a whole number of months, 1 or more.
 
+"Not applicable" is the valid report for a loan or application without a definite term, such as a reverse mortgage (`lar_context.has_definite_term` is false; comment 4(a)(25)-5). When the fact is true, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
+
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(25)-5"
+    quote: "For a covered loan or application without a definite term, such as a reverse mortgage, a financial institution complies with § 1003.4(a)(25) by reporting that the requirement is not applicable."
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(25)"
     quote: "The scheduled number of months after which the legal obligation will mature or terminate or would have matured or terminated."
@@ -1050,7 +1212,7 @@ outcomes: [not_satisfied, unable_to_determine]
 
 ### HMDA-LAR-31
 
-Item 31, total units. The value is a whole number, 1 or more.
+Item 31, total units. The value is a whole number, 1 or more. When the case records a multifamily dwelling (`lar_context.is_multifamily` is true), a total below 5 is not valid, because a multifamily dwelling contains five or more individual dwelling units.
 
 ```yaml
 basis: regulatory
@@ -1059,6 +1221,9 @@ authority:
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(31)"
     quote: "The number of individual dwelling units related to the property securing the covered loan or, in the case of an application, proposed to secure the covered loan."
+  - source: ecfr-12-cfr-1003-2-2026-10-07
+    cite: "12 CFR 1003.2(n)"
+    quote: "Multifamily dwelling means a dwelling, regardless of construction method, that contains five or more individual dwelling units."
 outcomes: [not_satisfied, unable_to_determine]
 ```
 
@@ -1080,10 +1245,15 @@ outcomes: [not_satisfied, unable_to_determine]
 
 Item 33, application channel. It does not apply to a purchased loan. The report says true or false for each of the two facts: submitted directly to the institution, and initially payable to the institution.
 
+For an application, "not applicable" is the valid report for the second fact when the institution had not determined whether the loan would have been initially payable to it before the application was withdrawn, denied or closed for incompleteness (`lar_context.initially_payable_determined` is false; comment 4(a)(33)(ii)-2). When the fact is true, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
+
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(33)(ii)-2"
+    quote: "A financial institution complies with § 1003.4(a)(33)(ii) by reporting that the requirement is not applicable if the institution had not determined whether the covered loan would have been initially payable to the institution reporting the application when the application was withdrawn, denied, or closed for incompleteness."
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(33)(i)"
     quote: "Whether the applicant or borrower submitted the application for the covered loan directly to the financial institution; and"
@@ -1100,10 +1270,23 @@ outcomes: [not_satisfied, unable_to_determine]
 
 Item 34, identifier of the mortgage loan originator. The value is the NMLSR identifier, as text that is not empty.
 
+"Not applicable" is the valid report in these cases:
+
+- The mortgage loan originator is not required to obtain an NMLSR identifier and has not been assigned one (`lar_context.mlo_has_nmlsr_id` is false; comment 4(a)(34)-2). If the originator has an identifier, the institution reports it.
+- The loan is purchased, and it was originated before the dates that comment 4(a)(34)-4 names (`lar_context.purchased_before_nmlsr_dates` is true).
+
+When the fact is true, "not applicable" is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
+
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(34)-2"
+    quote: "An NMLSR ID for the mortgage loan originator is not required by § 1003.4(a)(34) to be reported by a financial institution if the mortgage loan originator is not required to obtain and has not been assigned an NMLSR ID."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(34)-4"
+    quote: "if a financial institution purchases a covered loan that does not satisfy the coverage criteria of Regulation Z, 12 CFR 1026.36(g), and that was originated prior to January 1, 2018, the financial institution complies with § 1003.4(a)(34) by reporting that the requirement is not applicable."
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(34)"
     quote: "For a covered loan or application, the unique identifier assigned by the Nationwide Mortgage Licensing System and Registry for the mortgage loan originator"
@@ -1129,7 +1312,7 @@ outcomes: [not_satisfied, unable_to_determine]
 
 ### HMDA-LAR-36
 
-Item 36, reverse mortgage. The value is true or false. It must be equal to the reverse mortgage fact of the case. A fact of the case that is not recorded means that the loan is not a reverse mortgage.
+Item 36, reverse mortgage. The value is true or false. It must be equal to the reverse mortgage fact of the case. A `reverse_mortgage` fact that is not recorded leaves the item open, with the field in `missing_facts`. The item does not assume that the loan is not a reverse mortgage.
 
 ```yaml
 basis: regulatory

@@ -1,6 +1,6 @@
 ---
 id: s04-item-validity
-status: pending
+status: done
 depends_on: [s03-not-applicable]
 touches:
   - specs/regimes/hmda.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:12:27Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A fact that is not recorded leaves an item open, and items 1, 4, 12 and 31 state their valid reports
@@ -58,6 +58,13 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py hmda && PYTHONPATH=tests python3 scripts/trace_spec.py hmda --stage spec`
+Result: `ok hmda: 58 requirements` and `ok hmda: 58 requirements traced (stage spec)`. Date: 2026-12-12.
+
+Changes: the issue file has the new entries "HMDA-LAR-01 check digit and NULI", "HMDA-RATE-SPREAD with a valid partial exemption and a wrong rate spread" and "HMDA-LAR-31 total units of a multifamily dwelling". The entries "HMDA preapproval requests" and "HMDA-RATE-SPREAD applicability facts not recorded" are decided. The specification changes HMDA-RATE-SPREAD, HMDA-LAR-01, -04, -12, -22, -31 and -36. `revision` stays 3 (a previous step raised it). `manifest.yaml` needs no change.
+
+Decisions for counsel: a business purpose with `subject_to_reg_z` true is `unable_to_determine` (a conflict), not `not_satisfied`. A wrong rate spread with a valid partial exemption is `not_satisfied`, and item 12 follows it (the more restrictive reading).
 
 ## Resume notes
 

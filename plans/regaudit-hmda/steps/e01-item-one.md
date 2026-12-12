@@ -1,6 +1,6 @@
 ---
 id: e01-item-one
-status: pending
+status: done
 depends_on: [s05-citations]
 touches:
   - compliance_mcp/hmda/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:15:16Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Item 1 accepts only a check digit of two numerals and a NULI only with a partial exemption
@@ -59,6 +59,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py hmda --current && PYTHONPATH=tests python3 -m unittest tests.test_hmda_evaluator`. Result: both passed (58 tests OK). Date: 2026-12-12.
+Changes: `valid_uli` requires two numerals as check digit; item 1 is `not_satisfied` for a NULI with no ULI and no valid partial exemption. Evaluator and pack version are 0.3.1.
 
 ## Resume notes
 

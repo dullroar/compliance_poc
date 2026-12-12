@@ -1,6 +1,6 @@
 ---
 id: e06-agricultural
-status: pending
+status: done
 depends_on: [e05-preapproval]
 touches:
   - compliance_mcp/hmda/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:23:43Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Either prong of the agricultural-purpose exclusion excludes the loan, and a fiduciary application needs review
@@ -61,6 +61,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py hmda --current && PYTHONPATH=tests python3 -m unittest tests.test_hmda_evaluator`. Result: both pass (70 tests OK). Date: 2026-12-12.
 
 ## Resume notes
 
