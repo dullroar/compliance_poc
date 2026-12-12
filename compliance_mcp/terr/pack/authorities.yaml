@@ -1,6 +1,6 @@
 # Generated from specs/regimes/terr.md by scripts/check_regime_spec.py --export terr. Do not edit.
 regime: terr
-spec_revision: 3
+spec_revision: 4
 rules:
   TERR-COVERAGE:
     basis: regulatory
@@ -22,6 +22,12 @@ rules:
       quote: A bank or association chartered under title I or II of the Act may finance eligible borrower
         operations conducted wholly within its chartered territory regardless of the residence of the
         applicant.
+    - id: ecfr-12-cfr-616-6200-2026-12-10:eaf9b3fe
+      source: ecfr-12-cfr-616-6200-2026-12-10
+      cite: 12 CFR 616.6200
+      source_sha256: 1d3c6bbd6a5d9fdbbaff190cc2ae4ff81521ae9a529f9fcf5aed659c67940680
+      issue_date: '2026-12-10'
+      quote: A System institution may make leases outside its chartered territory.
   TERR-WITHIN-TERRITORY:
     basis: regulatory
     mark: V

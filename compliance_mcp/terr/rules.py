@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.2.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -87,11 +87,21 @@ def _condition(case: Case, location: str, headquarters: str | None = None) -> Ve
     return (UNKNOWN, gaps) if gaps else None
 
 
-def _institution_failures(case: Case, given: str, on: str) -> list[str]:
-    """The IDs of the institutions with a recorded refusal or a date after the date of the loan."""
+def _loan_is_made(case: Case) -> bool:
+    """The loan is made when its date is recorded and is not after the date of the review."""
     loan_date = case.get("loan_date")
+    return bool(loan_date) and as_date(loan_date, "loan_date") <= as_date(case["review_date"], "review_date")
+
+
+def _institution_failures(case: Case, given: str, on: str) -> list[str]:
+    """The IDs of the institutions with a refusal of a loan that is made, or a date after the date of the loan.
+
+    Before the loan is made, a record of "not given" is an open condition and not a failure.
+    """
+    loan_date = case.get("loan_date")
+    made = _loan_is_made(case)
     return [item["id"] for item in case.get(_INSTITUTIONS) or []
-            if item.get(given) is False
+            if (made and item.get(given) is False)
             or (loan_date and item.get(on) and as_date(item[on], on) > as_date(loan_date, "loan_date"))]
 
 
@@ -108,7 +118,8 @@ def _approval(case: Case, given: str, on: str) -> Verdict:
         gaps.append("loan_date")
     review_date = as_date(case["review_date"], "review_date")
     for item in items or []:
-        if item.get(given) is None:
+        # A "not given" record of a loan that is not made yet is an open condition.
+        if item.get(given) is None or item.get(given) is False:
             gaps.append(given)
         # A date after the date of the review is not a record of a notice or a concurrence that was given.
         if item.get(on) is None or as_date(item[on], on) > review_date:

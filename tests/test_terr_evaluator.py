@@ -205,7 +205,19 @@ class ApprovalTests:
         for entry in (institution(**{self.GIVEN: False}), institution(**{self.ON: "2026-06-16"}),
                       institution(**{self.GIVEN: DROP, self.ON: "2026-06-16"})):
             self.check(self.ID, FAIL, self.facts([institution(id="I2"), entry]))
-        self.check(self.ID, FAIL, self.facts([institution(**{self.GIVEN: False})], loan_date=DROP))
+        # The loan is made on the date of the review.
+        self.check(self.ID, FAIL, self.facts([institution(**{self.GIVEN: False})], loan_date="2026-06-20"))
+
+    def test_a_not_given_record_is_an_open_condition_before_the_loan_is_made(self):
+        refused = [institution(**{self.GIVEN: False})]
+        dated = [institution(**{self.GIVEN: False, self.ON: "2026-06-10"})]
+        # P1 and P1b: the loan is after the date of the review. P1d: the date of the loan is not recorded.
+        self.check(self.ID, UNKNOWN, self.facts(refused, loan_date="2026-06-30"))
+        self.check(self.ID, UNKNOWN, self.facts(dated, loan_date="2026-06-30"))
+        self.check(self.ID, UNKNOWN, self.facts(refused, loan_date=DROP))
+        # A date after the date of the loan is still a failure.
+        late = [institution(**{self.GIVEN: False, self.ON: "2026-06-25"})]
+        self.check(self.ID, FAIL, self.facts(late, loan_date="2026-06-22", review_date="2026-06-30"))
 
     def test_unable_to_determine(self):
         for items in ([], [institution(**{self.GIVEN: DROP})], [institution(**{self.ON: DROP})]):
