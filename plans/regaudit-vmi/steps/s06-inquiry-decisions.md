@@ -1,6 +1,6 @@
 ---
 id: s06-inquiry-decisions
-status: pending
+status: done
 depends_on: [s05-authorities]
 touches:
   - specs/regimes/vmi.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:22:47Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The self-test disclosure has a rule, and each permitted inquiry about marital status uses the three terms
