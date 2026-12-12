@@ -1,6 +1,6 @@
 ---
 id: s02-fca-definitions
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/ybs.md
@@ -20,9 +20,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T18:44:27Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The person rules use the FCA definitions and the date the loan is originally made
