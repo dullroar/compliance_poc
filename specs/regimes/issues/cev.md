@@ -9,11 +9,12 @@ An entry with the status `open` is a change that a later step must make. An entr
 ## No consumer purpose exemption
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: the pinned sections have no exemption for an agricultural or business purpose. 12 CFR 614.4250(a) applies when property is taken as security or leased. A "business loan" changes only the need for a State licensed or certified appraisal (614.4260(c)(2)).
 - Code: no code yet.
 - Specification: CEV-COVERAGE does not read the loan purpose.
+Answer (closed in plan `regaudit-cev`, step `s01-issues`, 2026-12-12): the pinned text answers the question. 614.4250(a) has no purpose condition, so each evaluation duty applies to a loan with an agricultural or business purpose. Counsel confirms this answer. The one question that remains is the purpose of a loan to an individual engaged in farming. See the entry "Business loan to an individual engaged in farming".
 
 ## Institution policies and standards
 
@@ -83,11 +84,12 @@ Status: deferred
 ## CEV-OFFICER-ROLE
 
 Kind: gap
-Status: deferred
+Status: applied
 
-- Text: 614.4255(b) names the internal control procedures of 12 CFR 618.8430. That section is not pinned.
+- Text: 614.4255(b) names the internal control procedures of 12 CFR 618.8430. That section is now pinned (`12-cfr-618-8430.xml`). It requires an internal control policy with loan and appraisal review standards. It does not name a prior approval or a post-review.
 - Code: no code yet.
 - Specification: the case gives, as a fact, whether the procedures require a prior approval or a post-review.
+Answer (closed in plan `regaudit-cev`, step `s01-issues`, 2026-12-12): the case fact is the right place for the procedure, because 618.8430 does not name it. The cite of CEV-OFFICER-ROLE now resolves to a pinned file. Counsel confirms this answer. For real property that is the primary security, 614.4255(c) decides and not (b). See the entry "CEV-APPRAISER-INDEPENDENCE and the credit decision role".
 
 ## USPAP and Appraisal Subcommittee facts
 
@@ -101,13 +103,18 @@ Status: deferred
 ## CEV-APPRAISAL-REQUIRED thresholds before the pinned text
 
 Kind: unclear
-Status: applied
+Status: open
 
 - Decision needed: counsel must say from which date the thresholds of the pinned text apply.
-- Text: the latest amendment note in the pinned sections is 75 FR 35968 of June 24, 2010. The sections give no effective date.
-- Code: the threshold record starts on 2010-06-24. For an earlier transaction date, no value is compared. A rule that needs a value is `unable_to_determine` and `transaction_date` is a missing fact.
-- Specification: "Terms and order of the rules" states this reading.
+- Text: the latest amendment note in the pinned sections is 75 FR 35968 of June 24, 2010. The sections give no effective date. The amendment note of 614.4260 ends at 60 FR 2687 (Jan. 11, 1995), so the values $250,000 and $1,000,000 are older than 2010.
+- Code: the threshold record starts on 2010-06-24. For an earlier transaction date, no value is compared. A rule that needs a value is `unable_to_determine` and `transaction_date` is a missing fact. A later step changes the record to the start date below.
+- Specification: "Terms and order of the rules" states this reading. A later step changes it.
 Decision (orchestrator, owner direction 2026-12-10): the thresholds apply from 2010-06-24. For an earlier transaction date the evaluator compares no value.
+Decision (question 8 of plan `regaudit-cev`, decided by the plan author for the owner on 2026-12-11; counsel must confirm): the thresholds apply from 1995-01-04. This reverses the owner decision of 2026-12-10 (start date 2010-06-24). For an earlier transaction date the evaluator compares no value, and a rule that needs one is `unable_to_determine`.
+- Question: from which date do the dollar thresholds of 12 CFR 614.4260 and 614.4265 apply?
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-1995-01-11/html/95-678.htm - 60 FR 2683: the regulations "published on September 12, 1994 (59 FR 46725) are effective January 4, 1995". (2) https://www.govinfo.gov/content/pkg/FR-1994-09-12/html/94-22220.htm - 59 FR 46725: the rule increases "the existing de minimis levels" to $250,000. Before it, the level was $100,000 (57 FR 54683, effective 1993-03-01). (3) https://www.govinfo.gov/content/pkg/FR-2006-11-08/html/E6-18841.htm - 71 FR 65383 (effective 2007-02-01) removed the former 614.4265(c) and renumbered (d) to (c). No value of the pack changed. (4) https://www.govinfo.gov/content/pkg/FR-2010-06-24/html/2010-15327.htm - 75 FR 35966 changed a cross-reference only. Sources (1) and (2) are pinned in the pack (`fr-60-2683.htm`, `fr-59-46725.htm`). Sources (3) and (4) are not pinned.
+- Confidence: high.
+- Note: counsel confirms that a transaction dated from 1995-01-04 to 2007-01-31 is reviewed on the pinned text. The former 614.4265(c) (USPAP for business loans above $250,000) is out of scope.
 
 ## Collateral item with no recorded kind
 
@@ -161,8 +168,96 @@ Status: applied
 ## Staff evaluator of another institution as fee appraiser
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 614.4240(h) lets a staff evaluator of another System institution be a fee appraiser only if that institution is not under joint management with the contracting institution.
 - Code: no code yet.
 - Specification: no requirement. The case records whether the evaluator is a fee appraiser.
+Answer (closed in plan `regaudit-cev`, step `s01-issues`, 2026-12-12): the text answers the question. Under joint management, the person is not a fee appraiser. The case records `fee_appraiser` as a fact, and a later step puts this sentence in the schema description of `fee_appraiser`. A fee appraiser is also not an employee of the contracting institution, so `fee_appraiser: true` with `is_officer_or_employee: true` is a contradiction. Counsel confirms this answer.
+
+## Guidance that the pack does not pin
+
+Kind: gap
+Status: deferred
+
+- Text: the entries below use three documents that the rule pack does not pin. The pinned text decides where it differs from them.
+  1. The FCA proposed rule 86 FR 27308 (2021-05-20): https://www.govinfo.gov/content/pkg/FR-2021-05-20/html/2021-10200.htm. It is a proposed rule. No final rule was found.
+  2. The FCA questions on collateral evaluations (page updated 2026-03-05): https://www.fca.gov/bank-oversight/guidance-faqs/collateral-evaluations.
+  3. Attachment 2 to those questions: https://www.fca.gov/template-fca/download/BusinessLoanAppraisalExemption.pdf.
+- Code: no code yet.
+- Specification: no requirement. The agent has no web access, so it does not cite these documents. Counsel confirms each reading that rests on them.
+
+## CEV-APPRAISER-INDEPENDENCE and the credit decision role
+
+Kind: unclear
+Status: open
+
+- Question: is an appraiser who is recorded with a part in the credit decision engaged in the credit decision process under 12 CFR 614.4255(c), so that the internal controls of 614.4255(b) do not permit the dual role for the primary security? (CEV-F01)
+- Text: 614.4255(c) says that an evaluation of real property that is the primary security shall be performed by a qualified real estate appraiser who "is not engaged in the marketing, lending, collection, or credit decision processes" of the institution. Its only exception is 614.4260(c). Paragraph (c) has no exception for paragraph (b).
+- Code: the case has two facts for one thing. `part_in_credit_decision` feeds CEV-OFFICER-ROLE, and `in_marketing_lending_collection_or_credit` feeds CEV-APPRAISER-INDEPENDENCE. The evaluator does not connect them. For real property that is the primary security, a person with a part in the credit decision gets `Compliant`. A later step changes this.
+- Specification: a later step adds that an evaluator who is recorded with a part in the credit decision is engaged in the credit decision process, and the outcome of CEV-APPRAISER-INDEPENDENCE is `not_satisfied`.
+Decision (question 1 of plan `regaudit-cev`, decided by the plan author for the owner on 2026-12-11; counsel must confirm): yes. CEV-APPRAISER-INDEPENDENCE gives `not_satisfied` and the result is Non-Compliant. For real property that is the primary security and is not exempt, 614.4255(c) decides, and 614.4255(b) gives no exception to it.
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-1994-09-12/html/94-22220.htm - 59 FR 46725 prints 614.4255(c), equal to the pinned text. Its only exception is 614.4260(c). (2) https://www.govinfo.gov/content/pkg/FR-1994-09-12/html/94-22220.htm - the preamble says that exempt business loan evaluations "will not necessitate the use of a State-sanctioned appraiser or compliance with the functional independence requirements". (3) https://www.fca.gov/bank-oversight/guidance-faqs/collateral-evaluations - FCA question 22 (page updated 2026-03-05): the rules apply to a person who "has loan approval authority, or participates in the institution's loan committee decisions or other credit decision process". (4) https://www.govinfo.gov/content/pkg/FR-2006-11-08/html/E6-18841.htm - 71 FR 65383, preamble: 614.4255 "prohibits persons performing a collateral evaluation from involvement in credit decisions". Sources (1) and (2) are pinned in the pack (`fr-59-46725.htm`). Sources (3) and (4) are not pinned.
+- Confidence: high.
+- Note: counsel confirms that 614.4255(b) gives no exception to 614.4255(c). FCA question 21 states the permission of (b) with no property class.
+
+## Abundance of caution
+
+Kind: unclear
+Status: open
+
+- Question: do the abundance of caution facts move from the case to each real property item, and does a statutorily required lien defeat the exception? (CEV-F02)
+- Text: 614.4240(a) defines abundance of caution as collateral taken in circumstances in which "(1) It is not required by statute, regulation, or the institution's policies". 614.4260(c)(3) applies to "real property exempted under paragraph (c)".
+- Code: the exception is met when the case facts `lien_taken_in_abundance_of_caution` and `five_credit_factors_support_without_real_estate` are true. The evaluator does not test them against `lien_statutorily_required` of the item. One case flag exempts all real property items. A later step changes this.
+- Specification: a later step adds the quote of 614.4240(a) to CEV-APPRAISAL-REQUIRED.
+Decision (question 3 of plan `regaudit-cev`, decided by the plan author for the owner on 2026-12-11; counsel must confirm): yes for the lien fact. Each real property item records `lien_taken_in_abundance_of_caution`. The credit factor fact stays on the case and is read without each such item. A statutorily required lien, or a fact that is not recorded, does not meet exception 3. When another item makes an appraisal necessary, an exempt item needs only a valuation.
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-1994-09-12/html/94-22220.htm - 59 FR 46725 prints 614.4260(a) and (c)(3), equal to the pinned text: "real property exempted under paragraph (c)" and "without considering the subject real estate". The exception is about one property. (2) https://www.govinfo.gov/content/pkg/FR-2021-05-20/html/2021-10200.htm - 86 FR 27308, proposed rule: "some or all of the real estate is taken out of an abundance of caution"; "All other real estate security must be appraised". (3) https://www.govinfo.gov/content/pkg/FR-2021-05-20/html/2021-10200.htm - the same preamble: "The System cannot use this exception for loans made under the authorities of Title I of the Act because those loans require a first lien". (4) https://www.fca.gov/bank-oversight/guidance-faqs/collateral-evaluations - FCA question 12: would the same decision have been made "if the real property had not been offered as collateral? If so, the abundance of caution exemption can be applied". Source (1) is pinned in the pack. Sources (2), (3) and (4) are not pinned.
+- Confidence: medium.
+- Note: counsel confirms the reading for a loan with exempt and not exempt real property. It rests on the words "real property exempted" of 614.4260(a) and on a proposed rule (86 FR 27308, 2021-05-20) for which no final rule was found.
+
+## Lease of real property and pool of loans
+
+Kind: gap
+Status: open
+
+- Question: how does the regime read the transaction value of a lease of real property and of a pool of loans? (CEV-F05)
+- Text: 614.4240(u)(2) gives, for sales, leases, purchases, investments in, or exchanges of real property, "the market value of the property interest involved". 614.4240(u)(3) gives, for pools of loans or interests in real property, the transaction value of the individual loans or the market value of the real property interests in the pool.
+- Code: the case carries one `transaction_value`, the amount of the loan. For a lease with real property collateral the evaluator tests the lease amount against the thresholds. A later step changes this.
+- Specification: only 614.4240(u)(1) is quoted.
+Decision (question 4 of plan `regaudit-cev`, owner accepted the default on 2026-12-11; counsel must confirm): CEV-APPRAISAL-REQUIRED gives `unable_to_determine` for a lease with real property collateral, because the case does not carry the market value of the property interest. Pools of loans go under "Out of scope" of the specification.
+
+## CEV-REPORT-ANALYSIS and a subject that is not appropriate
+
+Kind: unclear
+Status: open
+
+- Question: does a report need a reason when it leaves out a subject of 614.4250(a)(6) as not appropriate? (CEV-F09 item 2)
+- Text: 614.4250(a)(6) says "Analyze and report, as appropriate". The text does not ask the report to give a reason.
+- Code: the schema value is `not_appropriate_with_reason`. A report that leaves out a subject with no reason can only be recorded as `absent`, which is `not_satisfied`.
+- Specification: a subject counts as present only when the report records it as not appropriate "with the reason". This is the more restrictive reading. No entry recorded it before.
+Decision (question 6 of plan `regaudit-cev`, owner accepted the default on 2026-12-11; counsel must confirm): no reason is needed. The schema gets a value `not_appropriate` with no reason, and it gives `satisfied`. Until a later step builds this, the specification names the reason as the more restrictive reading.
+
+## CEV-MARKET-VALUE and one applicable approach
+
+Kind: unclear
+Status: open
+
+- Question: does a report with one applicable approach need a reconciliation? (CEV-F09 item 3)
+- Text: 614.4265(b)(3) says that the appraisal "Reconciles the market values of the applicable approaches". With one applicable approach there is nothing to reconcile.
+- Code: `values_reconciled` is a boolean with no value for "not applicable". A value `false` gives `not_satisfied`. A later step changes this.
+- Specification: the more restrictive reading. No entry recorded it before.
+Decision (question 6 of plan `regaudit-cev`, owner accepted the default on 2026-12-11; counsel must confirm): no reconciliation is needed. The schema records a case of one applicable approach, and it gives `satisfied`.
+
+## Business loan to an individual engaged in farming
+
+Kind: unclear
+Status: open
+
+- Question: is a loan to an individual engaged in a farming enterprise a business loan under 12 CFR 614.4240(e), also when its purpose is a consumer purpose? (CEV-F11)
+- Text: 614.4240(e) says that a business loan is a loan "to any corporation, ... sole proprietorship, or other business entity (including entities and individuals engaged in farming enterprises)". The words name the borrower and not the purpose. 614.4260(c)(2) is the exception for a business loan.
+- Code: the case records `business_loan` as a fact. The sample loan records `false` for borrowers who are individuals engaged in farming. With `true`, exception 2 is met and CEV-APPRAISAL-REQUIRED changes from `applies` to `does_not_apply`.
+- Specification: no sentence says how the case records a consumer-purpose loan to a farmer. A later step adds one.
+Decision (question 7 of plan `regaudit-cev`, decided by the plan author for the owner on 2026-12-11; counsel must confirm): yes when the credit finances the farming enterprise or another business activity of the borrower. No when the credit has a consumer purpose (personal, family or household, also a rural home): exception 2 is then not met. The specification names this as the more restrictive reading. A `business_loan` fact that is not recorded does not meet exception 2.
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-1994-09-12/html/94-22220.htm - 59 FR 46725, preamble IV.B: the exemption is for businesses with operational risk. It "is not intended to ease credit requirements for real estate investors or passive landowners". (2) https://www.govinfo.gov/content/pkg/FR-2021-05-20/html/2021-10200.htm - 86 FR 27308, proposed rule, on rural home loans: "a loan made to finance one of these homes would not be a business loan or a commercial transaction". (3) https://www.govinfo.gov/content/pkg/FR-2006-11-08/html/E6-18841.htm - 71 FR 65383, preamble: 614.4260(b)(1) requires "appraisals by a state-certified or licensed appraiser for non-business loan transactions over $250,000". (4) https://www.fca.gov/template-fca/download/BusinessLoanAppraisalExemption.pdf - FCA attachment 2 to the questions on collateral evaluations: a loan qualifies because "a bona fide farming enterprise subject to operational risk will be conducted on the property". Source (1) is pinned in the pack. Sources (2), (3) and (4) are not pinned.
+- Confidence: medium.
+- Note: counsel confirms that the purpose of the credit decides, and not only the kind of borrower. The words of 614.4240(e) name only the borrower.

@@ -62,6 +62,13 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py cev && PYTHONPATH=tests python3 scripts/trace_spec.py cev --stage spec`
+Result on 2026-12-12: `ok cev: 24 requirements`, then `ok cev: 24 requirements traced (stage spec)`.
+Manifest: `fetch_sources.py manifest cev` added 4 sources (614.4267, 618.8430, 59 FR 46725, 60 FR 2683). All were fetched.
+
 ## Resume notes
 
-(none)
+- No source was missing. No difference between the audit and the pinned text blocked a change.
+- Sources (3) and (4) of questions 3, 7 and 8 and sources (3) and (4) of question 1 are not pinned. The entries say so.
+- `specs/regimes/cev.md` is not changed and `revision` is not raised. A later specification step does both.
+- `specs/regimes/README.md` holds the count of deferred issues for `cev`. It is outside `touches`. The closing steps must update it.
