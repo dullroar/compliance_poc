@@ -1,6 +1,6 @@
 ---
 id: s05-capital-exclusion
-status: pending
+status: done
 depends_on: [s04-scope-and-result]
 touches:
   - specs/regimes/hvcre.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:11:57Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # HVCRE-EXCL-CAPITAL takes its limit from Appendix A and tests the basis of the value
