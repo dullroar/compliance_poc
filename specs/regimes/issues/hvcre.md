@@ -147,6 +147,8 @@ Confidence: medium. Counsel confirms that a recorded reclassification with a fai
 
 Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 
+Specification (step s02): the new requirement HVCRE-RECLASS-CONDITIONS (mark V) states the four cases of the two conditions. The second authority is 12 CFR 628.32(j) as adopted, page 25130 of the pinned 89 FR 25117. HVCRE-RECLASSIFIED keeps the classification. The evaluator change stays open for step e01.
+
 ## HVCRE-SCOPE compliance result of each classification (HVCRE-F03)
 
 Kind: unclear
