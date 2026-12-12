@@ -394,6 +394,12 @@ class HPMLCopyTests(unittest.TestCase):
         self.assertEqual(self.copy_outcome(second_appraisal=flip()), "unable_to_determine")
         self.assertEqual(self.copy_outcome({"appraisal_performed": False}), "unable_to_determine")
 
+    def test_probe_f02_no_appraisal_with_a_written_appraisal_recorded(self):
+        result = evaluate_hpml(case(appraisal_requirements_met=False, appraisal_copy={"appraisal_performed": False},
+                                    second_appraisal=flip()))
+        self.assertEqual(outcomes(result)["HPML-APPRAISAL-COPY"], "unable_to_determine")
+        self.assertIn("appraisal_copy.appraisal_performed", missing_fields(result))
+
     def test_does_not_apply_without_an_appraisal_or_with_an_exemption(self):
         self.assertEqual(self.copy_outcome({"appraisal_performed": False}, appraisal_requirements_met=False), "does_not_apply")
         self.assertEqual(self.copy_outcome(appraisal_exemption="reverse_mortgage"), "does_not_apply")
@@ -413,6 +419,12 @@ class HPMLSpreadFactTests(unittest.TestCase):
         result = evaluate_hpml(case(applicable_conforming_limit=300000))
         self.assertEqual(result["hpml_evaluation"]["conforming_limit_source"], "pinned_baseline")
         self.assertEqual(result["final_classification"], "HPML")
+
+    def test_probe_f13_supplied_limit_below_the_baseline_above_the_baseline(self):
+        result = evaluate_hpml(case(principal_obligation=900000, applicable_conforming_limit=300000,
+                                    conforming_limit_source="x", apr=7.75))
+        self.assertEqual(outcomes(result)["HPML-SPREAD"], "unable_to_determine")
+        self.assertIn("applicable_conforming_limit", missing_fields(result))
 
     def test_limit_above_the_baseline_needs_a_source(self):
         result = evaluate_hpml(case(principal_obligation=900000, applicable_conforming_limit=950000))

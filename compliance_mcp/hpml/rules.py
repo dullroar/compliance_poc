@@ -21,7 +21,7 @@ from compliance_common.calendar import creditor_business_day
 from compliance_common.decision import base_record, fact, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.3.1"
+EVALUATOR_VERSION = "0.3.2"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ESCROW_EXEMPT_KINDS = {"cooperative", "initial_construction", "bridge_loan_12_months_or_less", "reverse_mortgage", "pace"}
 # The 1026.35(c)(4)(i) price conditions: (most days since the seller acquired, price increase that must be exceeded).
@@ -73,6 +73,11 @@ def _limit(case: dict[str, Any], pack: Pack, rate_set: date, facts: list, missin
         missing.append({"field": "applicable_conforming_limit", "reason": reason})
         return None, "missing"
     facts.append({"field": "applicable_conforming_limit", "value": supplied})
+    if baseline is not None and _dec(supplied) < _dec(baseline):
+        # No Freddie Mac limit is lower than the baseline, so this value cannot be used.
+        missing.append({"field": "applicable_conforming_limit",
+                        "reason": f"the supplied limit is lower than the pinned {rate_set.year} baseline of {baseline}"})
+        return None, "missing"
     if not case.get("conforming_limit_source"):
         missing.append({"field": "conforming_limit_source", "reason": "the supplied Freddie Mac limit needs a recorded source"})
         return None, "missing"
@@ -367,9 +372,10 @@ def _copy(case: dict[str, Any], exemption: str, facts: list, missing: list) -> d
     reason = "needed to test the copy of each appraisal (1026.35(c)(6))"
     performed, met = record.get("appraisal_performed"), case.get("appraisal_requirements_met")
     if performed is False:
-        if met:
+        written = any(a.get("written") is True for a in (case.get("second_appraisal") or {}).get("appraisals") or [])
+        if met or written:
             missing.append({"field": "appraisal_copy.appraisal_performed",
-                            "reason": "the case records both no appraisal and an appraisal that met the requirements"})
+                            "reason": "the case records both no appraisal and a written appraisal"})
             return result("unable_to_determine", "The record is in conflict about whether a written appraisal was performed.")
         return result("does_not_apply", "No written appraisal was performed; HPML-APPRAISAL reports the missing appraisal.")
     copies = record.get("copies")
