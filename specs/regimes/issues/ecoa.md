@@ -255,6 +255,7 @@ Status: open
 - Basis (3): https://files.consumerfinance.gov/f/documents/cfpb_ecoa-narrative-and-procedures_2026-07.pdf - CFPB, ECOA examination procedures, July 2026 (PDF, not pinned), items 40b and 46. The action notice is due unless a written notice of incompleteness is provided within 30 days of receipt. Item 46 tests one of the two notices within 30 days after receipt.
 - Confidence: high. Counsel must confirm that an application that is incomplete only on matters that the applicant cannot complete has the period of 1002.9(a)(1)(ii) alone.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+- Specification (revision 4, step s04): ECOA-NOTICE-TIMING states the receipt last day and the decision last day for `closed_incomplete` and for `denied` with no completed-application date. It holds the outcome for the fact true, false and not recorded (probes P4, P4b, P4c and P24). An oral request does not move the receipt last day, with the quote of comment 9(c)(3)-1. The code, the input schema and the tests are not changed yet.
 
 ## ECOA account action exclusions
 
@@ -371,6 +372,7 @@ Status: open
 - Also (ECOA-F03): the timing rule takes the earlier date of two notices, and the content rule tests the action notice. One notice can meet the period and the other can meet the content. For a closed incomplete application, each notice is tested as a whole. The outcome is `satisfied` only when one notice is in time and has its content.
 - Also (ECOA-F04): a notice of incompleteness that is in time and has all items of 1002.9(c)(2) ends the duty when the applicant does not respond. A later closing letter is not tested as an action notice. The input gets the fact `incompleteness_notice.applicant_responded`.
 - Specification (revision 4, step s03): ECOA-NOTICE-TIMING and ECOA-NOTICE-CONTENT test each notice of a closed incomplete application as a whole, and state the probes P20, P20b, P20c and P23. Recorded `applicant_responded` true makes the notice of incompleteness not sufficient. Not recorded gives `unable_to_determine` only where it changes the outcome. ECOA-ADVERSE-ACTION states the reading of the closing with the quote of comment 9(a)(1)-3 of Supplement I. The start date of an action notice on an application that never became complete is for step s04. The code and the tests are not changed yet.
+- Specification (revision 4, step s04): ECOA-NOTICE-TIMING adds the quote of 1002.2(f) as an authority and states the two last days of an application that never became complete. The 1002.2 excerpt of the pack has no `end` marker, so the agent text holds 1002.2(e) to the end of the section. The code and the tests are not changed yet.
 - Pack (step s03): the Supplement I source has an `excerpt` of the comments on section 1002.9 only. The Scope names it as a pinned source.
 
 ## ECOA-NOTICE-CONTENT right to reasons disclosure

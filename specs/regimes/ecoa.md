@@ -84,7 +84,28 @@ Did the creditor notify the applicant in time?
 
 The period is 30 days. It starts on the date of the completed application for an approval, a counteroffer or a denial. It starts on the decision date for adverse action on an existing account. It starts on the date of receipt for an application closed as incomplete, and the action notice or the notice of incompleteness can meet it.
 
-Application closed as incomplete: the evaluator tests each notice as a whole. A notice meets the rule only when it is in time and has its content. ECOA-NOTICE-CONTENT states the content of each notice. The outcome of timing is `satisfied` only when one notice is in time and has its content. A notice of incompleteness in time with each item of 1002.9(c)(2) gives `satisfied`, and a later notice is not tested. The evaluator never meets the period with one notice and the content with the other. The start date of an action notice on an application that never became complete is not in this step.
+Application closed as incomplete: the evaluator tests each notice as a whole. A notice meets the rule only when it is in time and has its content. ECOA-NOTICE-CONTENT states the content of each notice. The outcome of timing is `satisfied` only when one notice is in time and has its content. A notice of incompleteness in time with each item of 1002.9(c)(2) gives `satisfied`, and a later notice is not tested. The evaluator never meets the period with one notice and the content with the other.
+
+Application that never became complete: a completed application is one for which the creditor has received all the information that it regularly obtains and considers (1002.2(f)). For the decision type `closed_incomplete`, and for `denied` with no `application_complete_date`, the evaluator states two last days:
+
+- The receipt last day is 30 days after `application_received_date` (1002.9(c)(1)). It holds when the fact `incomplete_matters_applicant_can_complete` is true.
+- The decision last day is 30 days after the decision date (1002.9(a)(1)(ii)). It holds for an action notice.
+
+A conforming notice is a notice that is in time and has its content (ECOA-NOTICE-CONTENT). The outcomes are:
+
+- A conforming notice on or before the receipt last day gives `satisfied`. The fact is not necessary.
+- An action notice after the decision last day gives `not_satisfied`. The fact is not necessary.
+- A notice of incompleteness can meet the receipt last day only. After that day it does not meet the period.
+- An action notice after the receipt last day and on or before the decision last day: fact true gives `not_satisfied`, fact false gives `satisfied`, and fact not recorded gives `unable_to_determine`. The reason names the missing fact `incomplete_matters_applicant_can_complete`.
+- A decision date that is not recorded gives `unable_to_determine`. The reason names the decision date.
+- No case gives `review_required` for the start date.
+
+An oral request for information does not move the receipt last day (1002.9(c)(3)). If the applicant does not provide the information, the creditor sends a written notice within the same 30 days. No fact is necessary for an oral request. Probes:
+
+- P4: `denied`, no `application_complete_date`, `application_received_date` on day 0, decision date on day 40, an action notice with all content on day 50. The notice is after the receipt last day (day 30) and before the decision last day (day 70). The fact true gives `not_satisfied`. The fact false gives `satisfied`. The fact not recorded gives `unable_to_determine`, with the missing fact `incomplete_matters_applicant_can_complete`.
+- P4b: the same case with the action notice on day 20. The outcome is `satisfied` for the fact true, false and not recorded.
+- P4c: the same case with the action notice on day 75. The outcome is `not_satisfied` for the fact true, false and not recorded.
+- P24: `closed_incomplete`, an oral request on day 5, no answer, decision date on day 40, and a written action notice with all content on day 50. The oral request does not move the receipt last day, so the notice is after day 30. The fact true gives `not_satisfied`. The fact false gives `satisfied`. The fact not recorded gives `unable_to_determine`, with the missing fact `incomplete_matters_applicant_can_complete`.
 
 The fact `incompleteness_notice.applicant_responded` states whether the applicant responded in the designated period. Recorded true: the notice of incompleteness is not sufficient, and an action notice is due (the release in 1002.9(c)(2) applies only when the applicant fails to respond). The action notice is then tested as a whole. Not recorded: the outcome is `unable_to_determine` only where the answer changes the outcome. This is the case where a notice of incompleteness is in time with all items and no action notice is in time with its content. The reason names the missing fact. Probes:
 
@@ -137,6 +158,12 @@ authority:
   - source: ecfr-12-cfr-1002-9-2026-10-07
     cite: "12 CFR 1002.9(e)"
     quote: "if the creditor approves the application and the applicant has not inquired within 30 days after applying, the creditor may treat the application as withdrawn and need not comply with paragraph (a)(1) of this section."
+  - source: ecfr-12-cfr-1002-2-2026-10-07
+    cite: "12 CFR 1002.2(f)"
+    quote: "A completed application means an application in connection with which a creditor has received all the information that the creditor regularly obtains and considers in evaluating applications for the amount and type of credit requested"
+  - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1002, comment 9(c)(3)-1"
+    quote: "If an applicant fails to provide the information in response to an oral request, a creditor must send a written notice to the applicant within the 30-day period specified in §§ 1002.9(c)(1) and (2)."
 outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
 
