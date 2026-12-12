@@ -1,6 +1,6 @@
 ---
 id: s02-open-periods
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/hpml.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:32:50Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A duty whose period has not ended, or whose facts conflict, is not a failure
