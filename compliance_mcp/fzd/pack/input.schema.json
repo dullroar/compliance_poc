@@ -48,7 +48,8 @@
     },
     "loan_balance": {
       "type": "number",
-      "minimum": 0
+      "minimum": 0,
+      "description": "The outstanding principal balance of the designated loan (614.4930(a))"
     },
     "original_principal_balance": {
       "type": "number",
@@ -155,7 +156,7 @@
         "max_available_coverage": {
           "type": "number",
           "minimum": 0,
-          "description": "Maximum coverage available under the 1968 Act for this property type (supplied)"
+          "description": "The lesser of the NFIP limit for the type of property and the insurable value of the building or mobile home (supplied)"
         },
         "effective_date": {
           "type": "string",
@@ -189,7 +190,7 @@
         "personal_property_max_available_coverage": {
           "type": "number",
           "minimum": 0,
-          "description": "Maximum coverage available under the 1968 Act for the personal property (supplied)"
+          "description": "The lesser of the NFIP limit for the type of property and the insurable value of the personal property (supplied)"
         },
         "condo_master_policy": {
           "type": "boolean",
