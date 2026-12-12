@@ -6,7 +6,7 @@ from evaluator_contract import contract_tests, outcomes
 
 PROPERTY = {"one_to_four_family_residential": False, "agricultural_land_bona_fide_farmer": False, "existing_income_producing": False, "improvement_to_existing_income_producing": False,
             "commercial_real_property_project": True}
-CAPITAL = {"as_completed_value": 1000000, "ltv_ratio": 70, "ltv_limit": 80, "ltv_limit_source": "Appendix A to part 628", "contributions": {"cash": 100000},
+CAPITAL = {"as_completed_value": 1000000, "ltv_ratio": 70, "loan_category": "construction_commercial", "contributions": {"cash": 100000},
            "contributed_before_advances": True, "contractually_retained_until_reclassified": True}
 
 
@@ -291,17 +291,57 @@ class HVCRECapitalExclusionTests(unittest.TestCase):
 
     def test_missing_ltv_limit_is_unable_to_determine_not_assumed(self):
         capital = {**CAPITAL, "contributions": {"cash": 150000}}
-        for field in ("ltv_ratio", "ltv_limit", "ltv_limit_source"):
+        for field in ("ltv_ratio", "loan_category"):
             del capital[field]
         r = evaluate_hvcre(case(capital=capital))
         self.assertEqual(verdict(r), ("Potential HVCRE", "Review Required"))
-        self.assertTrue(any("ltv" in m["field"] for m in r["missing_facts"]))
+        self.assertTrue({"capital.ltv_ratio", "capital.loan_category"} <= missing_fields(r))
         self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "unable_to_determine")
 
-    def test_a_limit_without_a_source_is_unable_to_determine(self):
-        r = self.capital(ltv_limit_source=" ")
+    def test_each_category_takes_its_limit_from_table_a(self):
+        limits = {"raw_land": 65, "land_development": 75, "construction_commercial": 80, "construction_residential": 85,
+                  "improved_property": 85, "owner_occupied_residential": 85}
+        for category, limit in limits.items():
+            with self.subTest(category=category):
+                r = self.capital(loan_category=category, ltv_ratio=limit)
+                self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "applies")
+                ev = r["hvcre_evaluation"]
+                self.assertEqual((ev["loan_category"], ev["ltv_limit_used"], ev["ltv_limit_source"]),
+                                 (category, str(limit), "Appendix A to 12 CFR part 628, Table A"))
+                r = self.capital(loan_category=category, ltv_ratio=limit + 0.01)
+                self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "does_not_apply")
+                validate_hvcre_decision_record(r)
+
+    def test_a_missing_category_is_unable_to_determine(self):
+        capital = {**CAPITAL, "contributions": {"cash": 150000}}
+        del capital["loan_category"]
+        r = evaluate_hvcre(case(capital=capital))
         self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "unable_to_determine")
-        self.assertIn("capital.ltv_limit_source", missing_fields(r))
+        self.assertIn("capital.loan_category", missing_fields(r))
+        self.assertNotIn("ltv_limit_used", r["hvcre_evaluation"])
+
+    def test_the_limit_of_the_final_phase_is_used(self):
+        # A loan for land development and construction: the case records the final phase, construction.
+        r = self.capital(loan_category="construction_commercial", ltv_ratio=79)
+        self.assertEqual((outcomes(r)["HVCRE-EXCL-CAPITAL"], r["hvcre_evaluation"]["ltv_limit_used"]), ("applies", "80"))
+        r = self.capital(loan_category="land_development", ltv_ratio=79)
+        self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "does_not_apply")
+
+    def test_probe_p3_a_supplied_limit_of_100_is_not_accepted(self):
+        for extra in ({"ltv_limit": 100, "ltv_limit_source": "x"},):
+            with self.assertRaises(Exception):
+                evaluate_hvcre(case(capital={**CAPITAL, "contributions": {"cash": 150000}, "ltv_ratio": 99, **extra}))
+        r = self.capital(ltv_ratio=99)
+        self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "does_not_apply")
+        self.assertEqual(r["final_classification"], "HVCRE")
+
+    def test_an_unknown_category_is_rejected(self):
+        with self.assertRaises(Exception):
+            self.capital(loan_category="other")
+
+    def test_the_thresholds_are_reference_data(self):
+        from compliance_mcp.hvcre.rules import _pack
+        self.assertEqual(_pack().files["thresholds"]["source_type"], "reference_data")
 
 
 class HVCREAuthorityTests(unittest.TestCase):

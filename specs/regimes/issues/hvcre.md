@@ -119,7 +119,9 @@ Specification (step s05): HVCRE-EXCL-CAPITAL adds the facts `capital.value_basis
 ## HVCRE-EXCL-CAPITAL Appendix A limit
 
 Kind: gap
-Status: open
+Status: applied
+
+Applied in step e04 (evaluator 0.6.0): the evaluator takes the limit from Table A in `thresholds.yaml` by `capital.loan_category`, and the record shows the category, the limit used and its source. The fields `ltv_limit` and `ltv_limit_source` left the input schema.
 
 The pack did not pin Appendix A to part 628. The evaluator cannot check the value of the supplied limit. Any supplied limit is accepted: `ltv_ratio: 99` with `ltv_limit: 100` and a source gives `HVCRE-EXCL-CAPITAL applies`, but the appendix has six categories (65, 75, 80, 85, 85, 85 percent) and no such limit.
 

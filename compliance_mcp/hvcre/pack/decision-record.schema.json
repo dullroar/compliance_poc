@@ -44,6 +44,17 @@
         "Unable To Determine"
       ]
     },
+    "hvcre_evaluation": {
+      "type": "object",
+      "properties": {
+        "loan_category": {"enum": ["raw_land", "land_development", "construction_commercial", "construction_residential", "improved_property", "owner_occupied_residential"]},
+        "ltv_limit_used": {"type": "string"},
+        "ltv_limit_source": {"type": "string"},
+        "capital_required": {"type": "string"},
+        "capital_contributed": {"type": "string"},
+        "exclusions_applied": {"type": "string"}
+      }
+    },
     "decision_id": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"

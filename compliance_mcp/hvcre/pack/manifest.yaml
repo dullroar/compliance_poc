@@ -1,5 +1,5 @@
 id: hvcre
-version: 0.5.0
+version: 0.6.0
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-10-09'
@@ -22,10 +22,10 @@ sources:
     start: High volatility commercial real estate (HVCRE) exposure means
     end: Home country means
 - id: pack-hvcre-thresholds
-  type: institution_policy
-  citation: HVCRE pack thresholds (12 CFR 628.2)
+  type: reference_data
+  citation: HVCRE pack numbers of 12 CFR 628.2 paragraphs (2)(i)(A), (2)(iv)(B), (2)(v) and (3), and Table A of Appendix A to part 628
   local_path: compliance_mcp/hvcre/pack/thresholds.yaml
-  sha256: 6b02a02960082d4a8ad4a84f00b9e7ee107d03294a1a7b81ab3d874b05dbc5eb
+  sha256: 1c3080159c34e67855173227e34fcfdedd0fca4de532b938dd13d17af4c36a65
 - id: pack-hvcre-policy
   type: institution_policy
   citation: HVCRE pack policy (FCA implementation date)
