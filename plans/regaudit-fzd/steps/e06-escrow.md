@@ -60,6 +60,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py fzd --current && PYTHONPATH=tests python3 -m unittest tests.test_fzd_evaluator`
+Result: pass (spec check ok; 37 tests ok). Date: 2026-12-12.
+Changes: evaluator 0.8.0 and pack 0.8.0. An escrow that is not set up, with `term_months`, `lien_position` or `senior_lien_flood_insured` (subordinate lien) absent, gives `unable_to_determine` (P6a, P6b, P6c). `effective_start` is 2019-07-01; an earlier transaction date gives Unable To Determine with one FZD-APPLICABILITY rule (P12, P12b). The thresholds file has `source_type: regulatory` and a corrected `authority_note`. The schema describes `senior_lien_flood_insured`. The test of 2015-12-31 is removed, because that date is now before the pack start.
+
 ## Resume notes
 
-(none)
+- No fixture file `tests/fixtures/regimes/fzd.json` and no catalog change were necessary. Catalog field entries for the new missing facts are left to step `c01-catalog`.
+- The `source_type: regulatory` of the thresholds file covers the notice lead time (mark P) too; the `authority_note` says so.

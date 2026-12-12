@@ -1,11 +1,11 @@
 authority_note: The 45-day force-placement period (614.4945(a)) and the escrow effective date (614.4935(a)(1))
-  are regulatory; eCFR snapshot issued 2026-10-07. The pack covers transactions from 2015-07-21, the date
-  of the FCA flood rule.
+  are regulatory; eCFR snapshot issued 2026-10-07. The pack covers transactions from 2019-07-01, the effective
+  date of the amendment of 84 FR 4953 (not pinned). The notice lead time is an institution method (mark P).
 citation: FZD pack thresholds (12 CFR 614.4930-4955)
-source_type: institution_policy
+source_type: regulatory
 records:
 - id: fca-flood-subpart-s
-  effective_start: '2015-07-21'
+  effective_start: '2019-07-01'
   effective_end: null
   authority_reference: 12 CFR part 614 subpart S, eCFR issued 2026-10-07
 force_placement_days: 45

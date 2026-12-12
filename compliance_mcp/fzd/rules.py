@@ -26,7 +26,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.7.0"
+EVALUATOR_VERSION = "0.8.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 NOTICE_ITEMS = {
     "warning": "the FEMA-approved warning (614.4955(b)(1))",
@@ -299,6 +299,21 @@ def _escrow(case: dict[str, Any], transaction, t: dict[str, Any], insurance: str
     escrowed = esc.get("escrowed")
     if escrowed is None:
         _need(missing, "escrow.escrowed", "needed to test 614.4935(a)(1)")
+    if escrowed is False:
+        # An exception fact that is not recorded never makes the outcome not_satisfied (614.4935(a)(2)).
+        absent = []
+        if case.get("term_months") is None:
+            absent.append(("term_months", "needed to test the exception for a term of 12 months or less (614.4935(a)(2)(vi))"))
+        if case.get("lien_position") is None:
+            absent.append(("lien_position", "needed to test the exception for a subordinate lien (614.4935(a)(2)(ii))"))
+        elif case["lien_position"] == "subordinate" and case.get("senior_lien_flood_insured") is None:
+            absent.append(("senior_lien_flood_insured", "needed to test the exception for a subordinate lien (614.4935(a)(2)(ii))"))
+        if absent:
+            for field, reason in absent:
+                _need(missing, field, reason)
+            rules.append(rule("FZD-ESCROW", "unable_to_determine", "regulatory",
+                              "Escrow is recorded as not set up, and these facts are not recorded: " + ", ".join(f for f, _ in absent) + " (614.4935(a)(2))."))
+            return
     rules.append(rule("FZD-ESCROW", "unable_to_determine" if escrowed is None else ("satisfied" if escrowed else "not_satisfied"), "regulatory",
                       "Flood insurance premiums and fees must be escrowed for this designated loan (614.4935(a)(1))."))
 
@@ -362,6 +377,15 @@ def evaluate_fzd(case: dict[str, Any]) -> dict[str, Any]:
     facts, missing, rules = base["facts_used"], base["missing_facts"], base["rule_results"]
     ev: dict[str, Any] = {"transaction_type": case["transaction_type"]}
     base["threshold_record"] = threshold_record(pack.files["thresholds"], transaction)
+    if base["threshold_record"] is None:
+        # The pinned text applies only from the start date of the pack record. An earlier date is not judged.
+        _need(missing, "transaction_date", "the pinned text of 12 CFR 614 subpart S applies from the start date of the pack record")
+        rules.append(rule("FZD-APPLICABILITY", "unable_to_determine", "regulatory",
+                          f"The transaction date {transaction} is before {t['records'][0]['effective_start']}, the start date of the pinned text (614.4925)."))
+        base["fzd_evaluation"] = ev
+        finalize(base, "Unable To Determine", "Unable To Determine", "Unable To Determine")
+        validate_instance(base, pack.decision_schema, "FZD decision record")
+        return base
 
     def done(classification: str, status: str, result: str) -> dict[str, Any]:
         base["fzd_evaluation"] = ev
