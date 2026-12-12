@@ -3,7 +3,7 @@ gist: "Read me when: you change the ESIGN evaluator, its tests, its response tem
 regime: esign
 prefix: ESIGN
 title: Consumer consent to electronic records (E-SIGN Act)
-revision: 2
+revision: 3
 ---
 
 # Consumer consent to electronic records (E-SIGN Act) - regime specification
