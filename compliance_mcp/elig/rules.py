@@ -12,9 +12,10 @@ from pathlib import Path
 from typing import Any, Callable
 
 from compliance_common.decision import base_record, finalize, rule
+from compliance_mcp.elig.messages import say
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.7"
+EVALUATOR_VERSION = "0.1.8"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -375,33 +376,6 @@ def _one_home(case: Case) -> Verdict:
 
 # --- Record ---------------------------------------------------------------------------------------------------------
 
-_MESSAGES = {
-    "ELIG-COVERAGE": "These eligibility rules apply to a loan of a Farm Credit bank or association under title I or II.",
-    "ELIG-BORROWER-CATEGORY": "The lender must rely on a category of eligible borrower.",
-    "ELIG-PERSON-STATUS": "An individual must be a citizen or a lawfully admitted foreign national.",
-    "ELIG-LEGAL-ENTITY": "An entity must be established under a recognized law and be authorized to conduct a business.",
-    "ELIG-FARMER": "A bona fide farmer or rancher owns agricultural land or produces agricultural products.",
-    "ELIG-AQUATIC": "A producer or harvester of aquatic products works for economic gain in open waters.",
-    "ELIG-SPECULATION": "Speculative appreciation of agricultural assets must not be a primary factor of the credit.",
-    "ELIG-TOTAL-AGRICULTURAL": "Credit to a less than full-time farmer must be primarily agricultural in total.",
-    "ELIG-NONFARM-PURPOSE": "A business that is essentially other than farming gets credit for agricultural needs only.",
-    "ELIG-PM-ELIGIBILITY": "A processing or marketing borrower must meet one of the five paths of eligibility.",
-    "ELIG-PM-BASIS": "A loan that finances a processing or marketing operation needs a path of 613.3010(a).",
-    "ELIG-PM-DOCUMENTATION": "The file must document the eligibility of a legal entity at or before the loan.",
-    "ELIG-PM-INTENT": "The file must document the plan of a legal entity to keep its eligibility during the loan.",
-    "ELIG-PM-INTEGRATION": "The determination of functional integration must consider the required factors.",
-    "ELIG-SERVICE-BORROWER": "A service borrower must furnish farm-related services to farmers and ranchers.",
-    "ELIG-SERVICE-PURPOSE": "The activity that the loan finances depends on the share of income from farm-related services.",
-    "ELIG-SERVICE-LIMIT": "A lender under the limited authority finances only capital structures, equipment and initial working capital.",
-    "ELIG-RURAL-HOMEOWNER": "A rural homeowner is an individual in a rural area who is not a farmer or aquatic producer.",
-    "ELIG-RURAL-AREA": "The home must be in open country or in a small town or village.",
-    "ELIG-RURAL-DWELLING": "The home must be a single-family principal residence that the borrower owns and occupies.",
-    "ELIG-RURAL-PRICE": "The home must be moderately priced.",
-    "ELIG-RURAL-PURPOSE": "The purpose of a rural home loan must be a permitted purpose.",
-    "ELIG-RURAL-ONE-HOME": "A borrower can have System loans on only one rural home.",
-}
-
-
 def evaluate_elig(case: Case) -> dict[str, Any]:
     """Evaluate a canonical eligibility case without network or model calls."""
     if not isinstance(case, dict):
@@ -419,7 +393,7 @@ def evaluate_elig(case: Case) -> dict[str, Any]:
 
     def add(rule_id: str, verdict: Verdict) -> None:
         outcome, gaps = verdict
-        rules.append(rule(rule_id, outcome, "regulatory", _MESSAGES[rule_id]))
+        rules.append(rule(rule_id, outcome, "regulatory", say(rule_id, outcome, case, gaps, limits, paths_met)))
         if outcome == UNKNOWN:
             # One entry for each unrecorded fact; the first rule that needs it names it.
             for name in gaps:
