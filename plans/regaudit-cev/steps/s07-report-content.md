@@ -1,6 +1,6 @@
 ---
 id: s07-report-content
-status: pending
+status: done
 depends_on: [s06-qualification]
 touches:
   - specs/regimes/cev.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:51:54Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Each report states a date of value, and the stricter readings of the report content are named
