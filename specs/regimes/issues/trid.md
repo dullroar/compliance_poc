@@ -181,6 +181,25 @@ Status: open
 - Text: 1026.19(f)(1)(iii) says that the consumer "is considered to have received" the disclosures three business days after delivery or mailing. Comments 19(f)(1)(iii)-1 and -2 of Supplement I let the creditor rely on evidence of earlier receipt. Comment 19(f)(1)(ii)-2 gives an email example.
 - Code: the receipt date is always the presumed date. The case cannot record evidence of earlier receipt (TRID-F01).
 - Specification: a later step records a receipt date and a fact that the evidence is documented. A date that has no recorded evidence keeps the presumption. A fact that is not recorded keeps the present outcome. Counsel confirms the reading of the comments.
+- Decision (step `s02-closing-disclosures`): the specification (revision 4) says "is considered to have received". A recorded receipt date with recorded evidence replaces the presumed date when it is earlier than the presumed date and not before the delivery date. TRID-LE-7DAY, TRID-CD-3DAY, TRID-CD-REVISED-3DAY and TRID-CD-CORRECTED cite comments 19(e)(1)(iv)-2, 19(f)(1)(ii)-2, 19(f)(1)(iii)-1 and 19(f)(1)(iii)-2. Each of these rules states its outcome for an earlier receipt with evidence and for a receipt date without evidence. The code step still has to build it.
+
+## TRID corrected Closing Disclosures
+
+Kind: gap
+Status: open
+
+- Text: 1026.19(f)(2)(i) and (f)(2)(ii) apply to each corrected disclosure. Comment 19(e)(4)(ii)-1.iii of Supplement I describes a corrected disclosure that needs no new waiting period. A file can have more than one corrected disclosure (TRID-F08).
+- Code: the case holds one corrected Closing Disclosure and no date for a change. When a change of (f)(2)(ii) is recorded, TRID-CD-CORRECTED gives no result.
+- Specification: TRID-CD-REVISED-3DAY and TRID-CD-CORRECTED judge a list of corrected Closing Disclosures. Each entry records its delivery date, its method, its receipt facts and the changes of (f)(2)(ii) that it corrects (empty for none). Each rule gives one result: the worst outcome of its entries. A later step builds the list in the schema, the code and the tests. The list takes the place of the single corrected disclosure of the case. The case does not record when a change occurred, so the evaluator cannot test that an entry followed its change. Counsel confirms the reading.
+
+## TRID authority lists
+
+Kind: error
+Status: open
+
+- Text: 1026.19(f)(1)(ii)(A) gives the limit of three business days, (f)(1)(iii) gives the receipt rule and 1026.2(a)(6) defines the business day.
+- Code: TRID-CD-REVISED-3DAY and TRID-CD-CORRECTED use these paragraphs and do not cite them. The message of TRID-TOLERANCE cites the parent paragraph 1026.19(e)(3), which the prompt contract does not allow (TRID-F13).
+- Specification: TRID-CD-REVISED-3DAY has the new authorities (f)(1)(ii)(A), (f)(1)(iii) and 1026.2(a)(6). TRID-CD-CORRECTED has the new authorities (f)(1)(iii) and 1026.2(a)(6). TRID-TOLERANCE no longer has the authority "12 CFR 1026.19(e)(3)". A later step changes the message to cite "1026.19(e)(3)(i) and (ii)(A)", and exports the catalog `cite` lines again.
 
 ## TRID services that were not performed
 

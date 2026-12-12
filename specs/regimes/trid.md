@@ -3,7 +3,7 @@ gist: "Read me when: you change the TRID evaluator, its tests, its response temp
 regime: trid
 prefix: TRID
 title: Regulation Z coverage and the timing of the integrated disclosures
-revision: 3
+revision: 4
 ---
 
 # Regulation Z coverage and the timing of the integrated disclosures - regime specification
@@ -24,13 +24,15 @@ Two kinds of business day apply:
 - The three business days to deliver the Loan Estimate count the days on which the offices of the creditor are open.
 - All other periods in this specification count each calendar day except Sundays and legal public holidays. This specification calls these days specific business days.
 
-A disclosure that is delivered in person is received on its delivery date. A disclosure that is delivered in another way is received three specific business days after it is delivered or placed in the mail.
+A disclosure that is delivered in person is received on its delivery date. For a disclosure that is delivered in another way, the consumer is considered to have received it three specific business days after it is delivered or placed in the mail. This is the presumed receipt date.
+
+A recorded receipt date with recorded evidence (`receipt_evidence_documented`) replaces the presumed receipt date when it is earlier than the presumed date and not before the delivery date. A receipt date with no recorded evidence keeps the presumed date. The evaluator does not read the evidence.
 
 A recorded waiver (`waiver_documented`) means a dated written statement that describes a bona fide personal financial emergency, modifies or waives the waiting period, and has the signature of each consumer who is primarily liable. A waiver counts only if the consumer received the related disclosure on or before consummation.
 
 The evaluator tests the application window first (TRID-APPLICATION-WINDOW), and then coverage (TRID-SCOPE). For a transaction that is not covered, the evaluator decides no other rule.
 
-The pinned regulation text is 12 CFR 1026.19 and 12 CFR 1026.2 in `compliance_mcp/trid/pack/sources/`, as issued on 2026-10-07. The pack file `thresholds.yaml` repeats the numbers of days and the percentage of the quoted text. They are not institution policy requirements.
+The pinned regulation text is 12 CFR 1026.19 and 12 CFR 1026.2 in `compliance_mcp/trid/pack/sources/`, as issued on 2026-10-07. The pack also pins Supplement I to part 1026, as issued on 2026-12-10. The rules use only the comments that they cite. The pack file `thresholds.yaml` repeats the numbers of days and the percentage of the quoted text. They are not institution policy requirements.
 
 ## Out of scope
 
@@ -39,7 +41,8 @@ The pinned regulation text is 12 CFR 1026.19 and 12 CFR 1026.2 in `compliance_mc
 - The content and accuracy of the forms, the written list of settlement service providers, and the fee and document restrictions before an intent to proceed.
 - Corrected disclosures for events after consummation and for clerical errors, the seller disclosures, average charges and the special information booklet.
 - Reverse mortgage disclosures (1026.19(a)) and variable-rate disclosures (1026.19(b)).
-- The official commentary, 12 CFR 1026.22 and the other sections of part 1026. The pack does not pin them.
+- The comments of Supplement I that no rule cites. The comments that the rules use are in the authorities of those rules.
+- 12 CFR 1026.22 and the other sections of part 1026. The pack does not pin them.
 - The issue file `specs/regimes/issues/trid.md` lists each gap.
 
 ## Requirements
@@ -146,6 +149,8 @@ Did the creditor deliver the Loan Estimate, or place it in the mail, no later th
 - `not_satisfied`: the delivery date is later, and no waiver counts.
 - `unable_to_determine`: the delivery of the Loan Estimate is not recorded, and the transaction is not a timeshare.
 
+The receipt date decides only the waiver. An earlier receipt date with recorded evidence replaces the presumed receipt date. A recorded waiver then counts if that earlier date is on or before consummation, so the rule gives `does_not_apply`. A receipt date with no recorded evidence keeps the presumed date, and the outcome is the same as with no receipt date.
+
 ```yaml
 basis: regulatory
 mark: V
@@ -165,6 +170,18 @@ authority:
   - source: ecfr-12-cfr-1026-2-2026-10-07
     cite: "12 CFR 1026.2(a)(6)"
     quote: "the term means all calendar days except Sundays and the legal public holidays specified in 5 U.S.C. 6103(a)"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(e)(1)(iv)-2"
+    quote: "The creditor may, alternatively, rely on evidence that the consumer received the emailed disclosures earlier. For example, if the creditor emails the disclosures at 1 p.m. on Tuesday, the consumer emails the creditor with an acknowledgement of receipt of the disclosures at 5 p.m. on the same day, the creditor could demonstrate that the disclosures were received on the same day."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(f)(1)(ii)-2"
+    quote: "provided the requirements of § 1026.38(t)(3)(iii) relating to disclosures in electronic form are satisfied and assuming that each weekday is a business day, and provided that the creditor obtains evidence that the consumer received the emailed disclosures on Monday."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(f)(1)(iii)-1"
+    quote: "The creditor may, alternatively, rely on evidence that the consumer received the disclosures earlier than three business days after mailing."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(f)(1)(iii)-2"
+    quote: "The creditor may, alternatively, rely on evidence that the consumer received the emailed disclosures earlier after delivery."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -176,6 +193,8 @@ Did the consumer receive the Closing Disclosure in time? The limit is three spec
 - `not_satisfied`: the receipt date is after the limit, and no waiver counts.
 - `unable_to_determine`: the delivery of the Closing Disclosure is not recorded.
 - `does_not_apply`: a waiver is recorded for a transaction that is not a timeshare, and the consumer received the Closing Disclosure on or before consummation.
+
+The receipt date is the presumed receipt date, unless a recorded receipt date with recorded evidence is earlier (see Scope). An earlier receipt date with recorded evidence that is on or before the limit gives `satisfied`, also when the presumed date is after the limit. A receipt date with no recorded evidence keeps the presumed date: the outcome is the same as with no receipt date, and `not_satisfied` stays when the presumed date is after the limit.
 
 ```yaml
 basis: regulatory
@@ -196,6 +215,18 @@ authority:
   - source: ecfr-12-cfr-1026-2-2026-10-07
     cite: "12 CFR 1026.2(a)(6)"
     quote: "the term means all calendar days except Sundays and the legal public holidays specified in 5 U.S.C. 6103(a)"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(e)(1)(iv)-2"
+    quote: "The creditor may, alternatively, rely on evidence that the consumer received the emailed disclosures earlier. For example, if the creditor emails the disclosures at 1 p.m. on Tuesday, the consumer emails the creditor with an acknowledgement of receipt of the disclosures at 5 p.m. on the same day, the creditor could demonstrate that the disclosures were received on the same day."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(f)(1)(ii)-2"
+    quote: "provided the requirements of § 1026.38(t)(3)(iii) relating to disclosures in electronic form are satisfied and assuming that each weekday is a business day, and provided that the creditor obtains evidence that the consumer received the emailed disclosures on Monday."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(f)(1)(iii)-1"
+    quote: "The creditor may, alternatively, rely on evidence that the consumer received the disclosures earlier than three business days after mailing."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(f)(1)(iii)-2"
+    quote: "The creditor may, alternatively, rely on evidence that the consumer received the emailed disclosures earlier after delivery."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -203,10 +234,14 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Did a change need a new waiting period, and did the consumer receive the corrected Closing Disclosure at least three specific business days before consummation? Three changes need a new waiting period: the disclosed APR becomes inaccurate, the loan product changes, or a prepayment penalty is added. The case records them in `cd_changes_requiring_new_waiting_period`. An empty list records that no such change occurred. This rule then gives no result. The limit also applies to a timeshare.
 
-- `satisfied`: the corrected disclosure was received on or before the limit. This is also the outcome when the list is not recorded and a corrected disclosure was received by the limit.
-- `not_satisfied`: a change is recorded, the corrected disclosure was received after the limit, and no waiver counts.
-- `unable_to_determine`: a change is recorded and no corrected disclosure is recorded; or the list is not recorded and no corrected disclosure was received by the limit.
-- `does_not_apply`: a change is recorded, a waiver is recorded, and the consumer received the corrected disclosure on or before consummation.
+The case records a list of corrected Closing Disclosures. Each entry records its delivery date, its delivery method, its receipt facts (see Scope) and the changes of 1026.19(f)(2)(ii) that it corrects. An entry with an empty list of changes corrects none. The rule judges each entry that corrects a change. It gives one result: the worst outcome of these entries, in this order: `not_satisfied`, `unable_to_determine`, `satisfied`, `does_not_apply`. The message names the entry.
+
+The receipt date of an entry is the presumed receipt date, unless a recorded receipt date with recorded evidence is earlier (see Scope). An earlier receipt date with recorded evidence that is on or before the limit gives `satisfied`. A receipt date with no recorded evidence keeps the presumed date.
+
+- `satisfied`: the entry was received on or before the limit. This is also the outcome when the changes of the entry are not recorded and the entry was received by the limit.
+- `not_satisfied`: the entry corrects a change, it was received after the limit, and no waiver counts.
+- `unable_to_determine`: a change is recorded and no entry corrects it; or the changes of an entry are not recorded and the entry was not received by the limit.
+- `does_not_apply`: the entry corrects a change, a waiver is recorded, and the consumer received the entry on or before consummation.
 
 ```yaml
 basis: regulatory
@@ -227,15 +262,38 @@ authority:
   - source: ecfr-12-cfr-1026-19-2026-10-07
     cite: "12 CFR 1026.19(f)(1)(iv)"
     quote: "the consumer may modify or waive the three-business-day waiting period under paragraph (f)(1)(ii)(A) or (f)(2)(ii) of this section, after receiving the disclosures required under paragraph (f)(1)(i) of this section."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(1)(ii)(A)"
+    quote: "the creditor shall ensure that the consumer receives the disclosures required under paragraph (f)(1)(i) of this section no later than three business days before consummation."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(1)(iii)"
+    quote: "If any disclosures required under paragraph (f)(1)(i) of this section are not provided to the consumer in person, the consumer is considered to have received the disclosures three business days after they are delivered or placed in the mail."
+  - source: ecfr-12-cfr-1026-2-2026-10-07
+    cite: "12 CFR 1026.2(a)(6)"
+    quote: "the term means all calendar days except Sundays and the legal public holidays specified in 5 U.S.C. 6103(a)"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(e)(1)(iv)-2"
+    quote: "The creditor may, alternatively, rely on evidence that the consumer received the emailed disclosures earlier. For example, if the creditor emails the disclosures at 1 p.m. on Tuesday, the consumer emails the creditor with an acknowledgement of receipt of the disclosures at 5 p.m. on the same day, the creditor could demonstrate that the disclosures were received on the same day."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(f)(1)(ii)-2"
+    quote: "provided the requirements of § 1026.38(t)(3)(iii) relating to disclosures in electronic form are satisfied and assuming that each weekday is a business day, and provided that the creditor obtains evidence that the consumer received the emailed disclosures on Monday."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(f)(1)(iii)-1"
+    quote: "The creditor may, alternatively, rely on evidence that the consumer received the disclosures earlier than three business days after mailing."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(f)(1)(iii)-2"
+    quote: "The creditor may, alternatively, rely on evidence that the consumer received the emailed disclosures earlier after delivery."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
 ### TRID-CD-CORRECTED
 
-For a corrected Closing Disclosure with no recorded change that needs a new waiting period, did the consumer receive it at or before consummation? The rule gives a result only when the case records a corrected disclosure and records no change of TRID-CD-REVISED-3DAY. A waiver does not change this limit.
+For a corrected Closing Disclosure that corrects no change that needs a new waiting period, did the consumer receive it at or before consummation? The case records a list of corrected Closing Disclosures (see TRID-CD-REVISED-3DAY). The rule judges each entry with an empty list of changes. It gives no result when the case records no such entry. It gives one result: the worst outcome of its entries, in this order: `not_satisfied`, `satisfied`. The message names the entry. A waiver does not change this limit.
 
-- `satisfied`: the receipt date is on or before the consummation date.
-- `not_satisfied`: the receipt date is after the consummation date.
+The receipt date of an entry is the presumed receipt date, unless a recorded receipt date with recorded evidence is earlier (see Scope). An earlier receipt date with recorded evidence that is on or before the consummation date gives `satisfied`, also when the presumed date is after consummation. A receipt date with no recorded evidence keeps the presumed date: a disclosure that is sent by mail on the consummation date gives `not_satisfied`.
+
+- `satisfied`: the receipt date of each entry is on or before the consummation date.
+- `not_satisfied`: the receipt date of an entry is after the consummation date.
 
 ```yaml
 basis: regulatory
@@ -244,6 +302,24 @@ authority:
   - source: ecfr-12-cfr-1026-19-2026-10-07
     cite: "12 CFR 1026.19(f)(2)(i)"
     quote: "the creditor shall provide corrected disclosures reflecting any changed terms to the consumer so that the consumer receives the corrected disclosures at or before consummation."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(f)(1)(iii)"
+    quote: "If any disclosures required under paragraph (f)(1)(i) of this section are not provided to the consumer in person, the consumer is considered to have received the disclosures three business days after they are delivered or placed in the mail."
+  - source: ecfr-12-cfr-1026-2-2026-10-07
+    cite: "12 CFR 1026.2(a)(6)"
+    quote: "the term means all calendar days except Sundays and the legal public holidays specified in 5 U.S.C. 6103(a)"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(e)(1)(iv)-2"
+    quote: "The creditor may, alternatively, rely on evidence that the consumer received the emailed disclosures earlier. For example, if the creditor emails the disclosures at 1 p.m. on Tuesday, the consumer emails the creditor with an acknowledgement of receipt of the disclosures at 5 p.m. on the same day, the creditor could demonstrate that the disclosures were received on the same day."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(f)(1)(ii)-2"
+    quote: "provided the requirements of § 1026.38(t)(3)(iii) relating to disclosures in electronic form are satisfied and assuming that each weekday is a business day, and provided that the creditor obtains evidence that the consumer received the emailed disclosures on Monday."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(f)(1)(iii)-1"
+    quote: "The creditor may, alternatively, rely on evidence that the consumer received the disclosures earlier than three business days after mailing."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(f)(1)(iii)-2"
+    quote: "The creditor may, alternatively, rely on evidence that the consumer received the emailed disclosures earlier after delivery."
 outcomes: [satisfied, not_satisfied]
 ```
 
@@ -295,9 +371,6 @@ authority:
   - source: ecfr-12-cfr-1026-19-2026-10-07
     cite: "12 CFR 1026.19(f)(2)(v)"
     quote: "the creditor complies with paragraph (e)(1)(i) of this section if the creditor refunds the excess to the consumer no later than 60 days after consummation, and the creditor complies with paragraph (f)(1)(i) of this section if the creditor delivers or places in the mail corrected disclosures that reflect such refund no later than 60 days after consummation."
-  - source: ecfr-12-cfr-1026-19-2026-10-07
-    cite: "12 CFR 1026.19(e)(3)"
-    quote: "(3) Good faith determination for estimates of closing costs —(i) General rule. An estimated closing cost disclosed pursuant to paragraph (e) of this section is in good faith if the charge paid by or imposed on the consumer does not exceed the amount originally disclosed under paragraph (e)(1)(i) of this section, except as otherwise provided in paragraphs (e)(3)(ii) through (iv) of this section."
   - source: ecfr-12-cfr-1026-19-2026-10-07
     cite: "12 CFR 1026.19(e)(3)(ii)"
     quote: "(ii) Limited increases permitted for certain charges. An estimate of a charge for a third-party service or a recording fee is in good faith if:"
