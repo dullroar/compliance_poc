@@ -4,114 +4,110 @@ rules:
   - match: ECOA-ADVERSE-ACTION
     kind: G
     basis: regulation
-    cite: 12 CFR 1002.2(c)(1)(i); 12 CFR 1002.2(c)(1)(ii); 12 CFR 1002.2(c)(2)(iv); 12 CFR 1002.2(c)(2)(v); 12 CFR 1002.9(a)(1)(iv); 12 CFR 1002.2(c)
-    requirement: Adverse action starts the notice duties of 1002.9, so the decision type and the counteroffer outcome must be recorded.
-    action: Record the decision type, and for a counteroffer whether it was accepted or the response period passed.
+    cite: 12 CFR 1002.9(a)(1)(ii); Supplement I to 12 CFR part 1002, comment 9(a)(1)-3; 12 CFR 1002.2(c)(1)(i); 12 CFR 1002.2(c)(1)(ii); 12 CFR 1002.2(c)(2)(iv); 12 CFR 1002.2(c)(2)(v); 12 CFR 1002.9(a)(1)(iv)
+    requirement: Adverse action is a refusal to grant credit as requested, a termination, or an unaccepted counteroffer. It decides if an adverse action notice is due.
+    action: Record the decision type and the counteroffer result.
     who: credit operations
-    refer: The decision type or the counteroffer result is not recorded.
   - match: ECOA-NOTICE-TIMING-COUNTEROFFER
     kind: V
     basis: regulation
     cite: 12 CFR 1002.9(a)(1)(iv)
-    requirement: After an unaccepted counteroffer, adverse action notice is due within 90 days of the counteroffer notice.
-    action: Record the counteroffer notice date and the adverse action notice date, or send the late notice.
+    requirement: The creditor must notify the applicant of action taken within 90 days after a counteroffer, unless the applicant accepts or uses the credit.
+    action: Record both notice dates, or send the late notice.
     who: credit operations
-    refer: The notice after the counteroffer is late or its dates are missing.
   - match: ECOA-NOTICE-TIMING
     kind: V
     basis: regulation
-    cite: 12 CFR 1002.9(a)(1)(i); 12 CFR 1002.9(a)(1)(ii); 12 CFR 1002.9(a)(1)(iii); 12 CFR 1002.9(c)(1); 12 CFR 1002.9(a)(3)(ii); 12 CFR 1002.9(a)(3)(ii)(A)
-    requirement: The creditor must notify the applicant of the action taken, or of an incomplete application, within 30 days of the trigger date.
-    action: Record the notice date and the date the 30 days start, or send the late notice.
+    cite: 12 CFR 1002.9(a)(1)(i); 12 CFR 1002.9(a)(1)(ii); 12 CFR 1002.9(a)(1)(iii); 12 CFR 1002.9(c)(1); 12 CFR 1002.9(a)(3)(ii); 12 CFR 1002.9(a)(3)(ii)(A); 12 CFR 1002.9(e); 12 CFR 1002.2(f); Supplement I to 12 CFR part 1002, comment 9(c)(3)-1; Supplement I to 12 CFR part 1002, comment 9-2; 12 CFR 1002.2(c)(2)(iv); 12 CFR 1002.2(c)(2)(v)
+    requirement: The creditor must notify the applicant of action taken, or of incompleteness, within the period of 1002.9, or a reasonable time for business credit.
+    action: Record the notice date and the start date, or send the late notice.
     who: credit operations
-    refer: The notice was sent after the 30-day limit, or a date is missing.
   - match: ECOA-NOTICE-CONTENT
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.9(a)(2); 12 CFR 1002.9(a)(2)(ii); 12 CFR 1002.9(b)(1); 12 CFR 1002.9(c)(2); 12 CFR 1002.9(d); 12 CFR 1002.9(a)(3)(ii); 12 CFR 1002.9(a)(1)
-    requirement: The notice must state the action, creditor, ECOA notice, agency address, and reasons or the right to them.
-    action: Record which required elements the notice has, and re-issue a notice that lacks one.
+    cite: 12 CFR 1002.9(a)(2); 12 CFR 1002.9(a)(2)(ii); 12 CFR 1002.9(b)(1); 12 CFR 1002.9(c)(2); 12 CFR 1002.9(d); 12 CFR 1002.9(a)(3)(ii); 12 CFR 1002.9(c)(1); 12 CFR 1002.9(a)(3)(i); 12 CFR 1002.9(a)(3)(i)(A); 12 CFR 1002.9(a)(3)(i)(B); 12 CFR 1002.9(a)(3)(i)(C); 12 CFR 1002.2(g)
+    requirement: An adverse action notice must be in writing. It states the action, creditor name and address, ECOA notice, and reasons or the right to them.
+    action: Record which elements the notice has, and re-issue a notice that lacks one.
     who: credit operations
-    refer: The notice lacks a required element or the record of its content is incomplete.
   - match: ECOA-REASONS-SPECIFIC
     kind: R
     basis: regulation
-    cite: 12 CFR 1002.9(b)(2)
+    cite: 12 CFR 1002.9(a)(2)(i); 12 CFR 1002.9(b)(2)
     requirement: Statements of reasons for adverse action must be specific and indicate the principal reasons.
-    action: A reviewer checks the stated reasons against the decision and records whether they are specific.
+    action: Check the stated reasons against the decision and record if they are specific.
     who: compliance reviewer
-    refer: A reviewer must decide if the stated reasons are specific enough.
   - match: ECOA-NOTICE-RECIPIENT
     kind: P
     basis: regulation
     cite: 12 CFR 1002.9(f)
-    requirement: When there is more than one applicant, the notice goes to the primary applicant.
-    action: Record who received the notice, and send the notice to the primary applicant if it went elsewhere.
+    requirement: When there is more than one applicant, the notice goes to the primary applicant where one is readily apparent.
+    action: Record who received the notice. Send it to the primary applicant.
     who: credit operations
-    refer: The notice did not go to the primary applicant, or the recipient is not recorded.
   - match: ECOA-MARITAL-INQUIRY
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.5(d)(1); 12 CFR 1002.5(d)(1)
-    requirement: A creditor may not ask about marital status on individual unsecured credit outside community property; allowed terms are married, unmarried, separated.
-    action: Record whether marital status was asked in the credit decision process, for what type of credit, and with which terms.
+    cite: 12 CFR 1002.5(d)(1); 12 CFR 1002.2(u)
+    requirement: A creditor may not ask about marital status on individual unsecured credit outside community property. The allowed terms are married, unmarried, separated.
+    action: Remove a barred question from the form. Review the decision. Record the inquiry.
     who: compliance reviewer
-    refer: The record does not show whether marital status was asked; compliance must check this.
   - match: ECOA-SPOUSE-SIGNATURE
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.7(d)(1); 12 CFR 1002.7(d)(4); 12 CFR 1002.7(d)
+    cite: 12 CFR 1002.7(d)(1); 12 CFR 1002.7(d)(4); 12 CFR 1002.7(d)(5); 12 CFR 1002.2(e)
     requirement: A creditor may not require the signature of a spouse or other person when the applicant qualifies alone, except as 1002.7(d) allows.
-    action: Record whether a signature was required, who signed, and whether the applicant qualified alone.
+    action: Release a signer who was not required. Record who signed and why.
     who: compliance reviewer
-    refer: The record does not show if a spouse signature was required; compliance must check this.
   - match: ECOA-AGE-PUBLIC-ASSISTANCE
     kind: P
     basis: regulation
-    cite: 12 CFR 1002.6(b)(2)(i); 12 CFR 1002.6(b)(2)(ii); 12 CFR 1002.6(b)(2)(iii); 12 CFR 1002.6(b)(2)(iv); 12 CFR 1002.6(b)(2)
+    cite: 12 CFR 1002.6(b)(2)(i); 12 CFR 1002.6(b)(2)(ii); 12 CFR 1002.6(b)(2)(iii); 12 CFR 1002.6(b)(2)(iv); 12 CFR 1002.2(o); 12 CFR 1002.2(p)(1)
     requirement: Age and public-assistance income may be used only as 1002.6(b)(2) permits.
-    action: Record how age and public-assistance income were treated in the decision.
+    action: Review the decision for a barred use of age. Record how age was treated.
     who: compliance reviewer
-    refer: The record does not show how age or public-assistance income was used; compliance must check this.
   - match: ECOA-PROHIBITED-BASIS-USE
     kind: P
     basis: regulation
     cite: 12 CFR 1002.6(b)(9)
     requirement: A creditor may not consider race, color, religion, national origin or sex in any aspect of a credit transaction, except as law permits or requires.
-    action: Record whether race, color, religion, national origin or sex was considered, and whether a law permits or requires the use.
+    action: Record whether a prohibited basis was considered and which law permits it.
     who: compliance reviewer
-    refer: The record does not show whether race, color, religion, national origin or sex was considered; compliance must check this.
 fields:
   - match: marital_status_inquiry
     rule: ECOA-MARITAL-INQUIRY
     route: refer
-    label: whether marital status was asked
-    why: Compliance must record whether the institution asked about marital status.
+    source: loan file
+    label: marital status inquiry
+    why: It decides if the marital status rule applies.
   - match: marital_status_inquiry.asked
     rule: ECOA-MARITAL-INQUIRY
     route: refer
+    source: loan file
     label: whether marital status was asked
-    why: Compliance must record whether the institution asked about marital status.
+    why: A question about marital status is tested only if it was asked.
   - match: marital_status_inquiry.credit_type
     rule: ECOA-MARITAL-INQUIRY
     route: refer
-    label: credit type of the marital status question
-    why: Compliance must record the type of credit when marital status was asked.
+    source: loan file
+    label: credit type of the inquiry
+    why: The ban applies to individual unsecured credit.
   - match: marital_status_inquiry.community_property
     rule: ECOA-MARITAL-INQUIRY
     route: refer
-    label: community property basis of the marital status question
-    why: Compliance must record whether the applicant lives in a community property state or relies on property there.
+    source: loan file
+    label: community property basis
+    why: Community property allows the question, so the answer decides the result.
   - match: marital_status_inquiry.terms_valid
     rule: ECOA-MARITAL-INQUIRY
     route: refer
-    label: terms of the marital status question
-    why: Compliance must record whether the question used only the permitted terms.
+    source: loan file
+    label: terms used in the question
+    why: Only married, unmarried and separated are allowed terms.
   - match: spouse_signature
     rule: ECOA-SPOUSE-SIGNATURE
     route: refer
-    label: whether a spouse signature was required
-    why: Compliance must record whether the institution required a spouse or other person to sign.
+    source: loan file
+    label: spouse signature requirement
+    why: It decides if the signature rule applies.
   - match: spouse_signature.required
     rule: ECOA-SPOUSE-SIGNATURE
     route: refer
@@ -121,69 +117,81 @@ fields:
   - match: spouse_signature.joint_intent_evidenced
     rule: ECOA-SPOUSE-SIGNATURE
     route: refer
+    source: loan file
     label: joint intent of the signer
-    why: Compliance must record whether joint intent is shown other than by a joint financial statement.
+    why: Joint intent, other than a joint statement, allows the signature.
   - match: spouse_signature.credit_secured
     rule: ECOA-SPOUSE-SIGNATURE
     route: refer
+    source: loan file
     label: whether the credit is secured
-    why: Compliance must record whether the applicant requested secured credit.
+    why: Secured credit can allow a signature to reach the collateral.
   - match: spouse_signature.signed_only_instrument_to_reach_collateral
     rule: ECOA-SPOUSE-SIGNATURE
     route: refer
+    source: loan file
     label: instrument that the signer signed
-    why: Compliance must record whether the signer signed only the instrument that reaches the collateral.
+    why: A signature on only the collateral instrument can be allowed.
   - match: spouse_signature.spouse_required_as_additional_party
     rule: ECOA-SPOUSE-SIGNATURE
     route: refer
-    label: whether the spouse was required as the additional party
-    why: Compliance must record whether the creditor required that the additional party be the spouse.
+    source: loan file
+    label: spouse required as additional party
+    why: The creditor may not require that the additional party be the spouse.
   - match: spouse_signature.*
     rule: ECOA-SPOUSE-SIGNATURE
     route: refer
-    label: who signed and why
-    why: Compliance must record who signed and whether the applicant qualified alone.
+    source: loan file
+    label: signer and reason for signing
+    why: It decides if the applicant qualified alone.
   - match: age_public_assistance
     rule: ECOA-AGE-PUBLIC-ASSISTANCE
     route: refer
-    label: use of age and public-assistance income
-    why: Compliance must record how the decision treated age and public-assistance income.
+    source: loan file
+    label: use of age and assistance income
+    why: It decides if the age rule applies.
   - match: age_public_assistance.*
     rule: ECOA-AGE-PUBLIC-ASSISTANCE
     route: refer
-    label: use of age and public-assistance income
-    why: Compliance must record how the decision treated age and public-assistance income.
+    source: loan file
+    label: use of age and assistance income
+    why: Only the uses that 1002.6(b)(2) permits are allowed.
   - match: status_inquiry.contemplated
     rule: ECOA-NOTICE-TIMING
     route: refer
-    label: whether the parties expected a status inquiry
-    why: Compliance must record whether the parties contemplated that the applicant would inquire about the status of an approved application.
+    source: loan file
+    label: expected status inquiry
+    why: It decides if an approved application needs a notice.
   - match: status_inquiry.applicant_inquired
     rule: ECOA-NOTICE-TIMING
     route: refer
-    label: whether the applicant inquired about the status
-    why: Compliance must record whether the applicant inquired about the status of an approved application within 30 days after applying.
+    source: loan file
+    label: applicant status inquiry
+    why: An inquiry within 30 days of applying can require a notice.
   - match: prohibited_basis_use.considered
     rule: ECOA-PROHIBITED-BASIS-USE
     route: refer
+    source: loan file
     label: whether a prohibited basis was considered
-    why: Compliance must record whether the creditor considered race, color, religion, national origin or sex in the credit transaction.
+    why: Any use of a prohibited basis fails the rule.
   - match: prohibited_basis_use.*
     rule: ECOA-PROHIBITED-BASIS-USE
     route: refer
-    label: whether a law permits the use of a prohibited basis
-    why: Compliance must record whether a law permits or requires the use of race, color, religion, national origin or sex.
+    source: loan file
+    label: law that permits the use
+    why: A law that permits or requires the use is an exception.
   - match: notice.date
     rule: ECOA-NOTICE-TIMING-COUNTEROFFER
     route: refer
     source: loan file
-    label: notice date
-    why: It is compared with the last day of the period.
+    label: adverse action notice date
+    why: It is compared with the last day of the 90 days.
   - match: notice.date**
     rule: ECOA-NOTICE-TIMING
     route: refer
+    source: loan file
     label: notice date
-    why: Credit operations must record the date the notice was sent and the date the 30 days start.
+    why: It is compared with the last day of the notice period.
   - match: application_complete_date
     rule: ECOA-NOTICE-TIMING
     route: refer
@@ -221,36 +229,41 @@ fields:
     label: counteroffer result
     why: It decides if the counteroffer is adverse action.
   - match: counteroffer.notice_date**
-    rule: ECOA-NOTICE-TIMING
+    rule: ECOA-NOTICE-TIMING-COUNTEROFFER
     route: refer
+    source: loan file
     label: counteroffer notice date
-    why: Credit operations must record the counteroffer notice date and the date the application was complete.
+    why: It starts the 90 days for the adverse action notice.
   - match: counteroffer.accepted**
     rule: ECOA-ADVERSE-ACTION
     route: refer
+    source: loan file
     label: counteroffer result
-    why: Credit operations must record whether the counteroffer was accepted or the response period passed.
+    why: An accepted counteroffer is not adverse action.
   - match: notice.sent
     rule: ECOA-NOTICE-CONTENT
     route: refer
+    source: loan file
     label: whether a notice was sent
-    why: Credit operations must record whether a notice was sent.
+    why: A notice that was not sent cannot be tested for content.
   - match: notice.written
     rule: ECOA-NOTICE-CONTENT
     route: refer
+    source: loan file
     label: written notice
-    why: Credit operations must record whether a written notice was sent.
+    why: An adverse action notice must be in writing.
   - match: notice.contents.*
     rule: ECOA-NOTICE-CONTENT
     route: refer
+    source: loan file
     label: notice content
-    why: 'Credit operations must record whether the notice has this element: {1}.'
+    why: 'The notice must have this element: {1}.'
   - match: business_revenue_over_1m
     rule: ECOA-NOTICE-CONTENT
     route: refer
     source: loan file
-    label: whether business revenue was over $1 million
-    why: Credit operations must record whether the gross revenues of the business were more than $1 million.
+    label: business revenue over $1 million
+    why: Revenue over $1 million sets the notice rules for business credit.
   - match: incompleteness_notice.applicant_responded
     rule: ECOA-NOTICE-TIMING
     route: refer
@@ -272,30 +285,36 @@ fields:
   - match: incompleteness_notice.*
     rule: ECOA-NOTICE-CONTENT
     route: refer
+    source: loan file
     label: incompleteness notice content
-    why: 'Credit operations must record whether the incompleteness notice has this element: {1}.'
+    why: 'The incompleteness notice must have this element: {1}.'
   - match: notice.reasons_basis
     rule: ECOA-REASONS-SPECIFIC
     route: refer
+    source: loan file
     label: reasons or right to reasons
-    why: Credit operations must record whether the notice gave the reasons or only the right to them.
+    why: A notice of the right to reasons has other content duties.
   - match: notice.specific_reasons
     rule: ECOA-REASONS-SPECIFIC
     route: refer
+    source: loan file
     label: specific reasons
-    why: A reviewer must record whether the stated reasons are specific.
+    why: Reasons must be specific to pass the rule.
   - match: joint_application
     rule: ECOA-NOTICE-RECIPIENT
     route: refer
-    label: whether more than one person applied
-    why: Credit operations must record whether the application has more than one applicant, so that the recipient of the notice can be tested.
+    source: loan file
+    label: more than one applicant
+    why: The recipient rule applies to joint applications only.
   - match: notice.delivered_to
     rule: ECOA-NOTICE-RECIPIENT
     route: refer
+    source: loan file
     label: notice recipient
-    why: Credit operations must record who received the notice.
+    why: The notice must go to the primary applicant.
   - match: counteroffer.delivered_to
     rule: ECOA-NOTICE-RECIPIENT
     route: refer
+    source: loan file
     label: counteroffer notice recipient
-    why: Credit operations must record who received the counteroffer notice.
+    why: The counteroffer notice must go to the primary applicant.
