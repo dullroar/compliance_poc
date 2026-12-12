@@ -36,7 +36,7 @@ Write for an agent with no chat history.
 - ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT give `does_not_apply` only for an individual. A legal entity gets both rules on each path. An unrecorded `borrower_type` gives `unable_to_determine`. Close the issue of path 1.
 - Before the loan is made (`loan_closed: false`), a record of no documentation gives `unable_to_determine`; `not_satisfied` needs a made loan. State what an absent `loan_closed` gives.
 - State the reading of "the time a loan is made" with the quote of 73 FR 30460 at 30474 (question 2): before the lender disburses money to a borrower with a legal obligation to repay. The closing date is the recorded date for it.
-- Add the 613.3010(d) lead-in as an authority of the three rules. Each states that it checks the file for the record that the procedures of the institution produce. The three factors of (d)(3) are examples of "all relevant facts and circumstances". ELIG-PM-ELIGIBILITY: conflicting path 4 facts (probe B5) give `unable_to_determine`.
+- Add the 613.3010(d) lead-in as an authority of the three rules. Each checks the file for the record that the procedures of the institution produce. The factors of (d)(3) are examples of "all relevant facts and circumstances". Conflicting path 4 facts (probe B5) give `unable_to_determine`.
 
 ## Rules of this kind of step
 

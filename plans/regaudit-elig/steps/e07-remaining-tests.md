@@ -52,6 +52,7 @@ Write for an agent with no chat history.
 
 - `specs/regimes/elig.md`. If it is wrong or unclear, add an entry to the issue file, build the more restrictive reading and say so under "Resume notes".
 - A test of another regime, a shared test, `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json`. The closing steps of plan `regaudit` repair the shared files.
+- The names and the meaning of `owns_agricultural_land` and `produces_agricultural_products` (12 CFR 613.3000(a)(1)): the regime `ybs` and the auditor read the same meaning.
 - A file outside `touches`. The gate command.
 
 ## Done when

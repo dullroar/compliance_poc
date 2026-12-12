@@ -24,7 +24,7 @@ Write for an agent with no chat history.
 ## Read first
 
 - `plans/regaudit-elig/goal.md` and `plans/regaudit-elig/plan.md`.
-- `plans/regaudit/reference/audits/elig.md`: the findings ELIG-F02, ELIG-F04, ELIG-F05, ELIG-F06, ELIG-F07, ELIG-F14, ELIG-F15, ELIG-F19, ELIG-F23. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
+- `plans/regaudit/reference/audits/elig.md`: the findings ELIG-F02, ELIG-F04, ELIG-F06, ELIG-F07, ELIG-F14, ELIG-F15, ELIG-F19, ELIG-F23. Each finding gives the regulation words, the place in the repository, the evidence and the fix.
 - `docs/regimes.md` and `specs/regimes/README.md`: the format of a specification, the marks and the rule "the specification leads".
 - `specs/regimes/elig.md` and `specs/regimes/issues/elig.md`.
 - The pinned text in `compliance_mcp/elig/pack/sources/`. It is your only regulation text.

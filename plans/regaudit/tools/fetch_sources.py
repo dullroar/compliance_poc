@@ -27,7 +27,8 @@ PLAN = Path(__file__).resolve().parent.parent
 ROOT = PLAN.parent.parent
 INPUTS = PLAN / "reference" / "regimes"
 RECORD = PLAN / "records" / "fetched-sources.yaml"
-KINDS = {"ecfr_section": ("title", "part", "section"), "ecfr_appendix": ("title", "part", "appendix"), "url": ("url", "file")}
+KINDS = {"ecfr_section": ("title", "part", "section"), "ecfr_appendix": ("title", "part", "appendix"), "url": ("url", "file", "must_contain")}
+# `must_contain` is necessary for a `url` source: a site can answer HTTP 200 with a "page not found" page (govinfo.gov does).
 
 
 def fail(message: str) -> int:
