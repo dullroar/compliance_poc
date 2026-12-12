@@ -1,6 +1,6 @@
 ---
 id: e04-property-classes
-status: pending
+status: done
 depends_on: [e03-independence]
 touches:
   - compliance_mcp/cev/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:57:02Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The interest, director and officer rules follow the property classes of the specification
