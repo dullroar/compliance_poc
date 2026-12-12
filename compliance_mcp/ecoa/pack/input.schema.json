@@ -248,6 +248,30 @@
         },
         "signature_required_by_state_law_to_reach_collateral": {
           "type": "boolean"
+        },
+        "joint_intent_evidenced": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "credit_secured": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "signed_only_instrument_to_reach_collateral": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "spouse_required_as_additional_party": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     },

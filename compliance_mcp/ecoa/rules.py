@@ -21,7 +21,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.2.4"
+EVALUATOR_VERSION = "0.2.5"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 CONTENT_ITEMS = {
     "action_statement": "a statement of the action taken",
@@ -500,16 +500,36 @@ def _signature(case: dict[str, Any], missing: list) -> dict[str, Any]:
     if not sig["required"]:
         return result("does_not_apply", "No spouse or other-person signature was required (1002.7(d)).")
     if sig.get("signature_required_by_state_law_to_reach_collateral"):
-        return result("does_not_apply", "A signature needed under state law to reach the collateral is permitted for secured credit (1002.7(d)(4)); reviewer should confirm the law cited.")
+        exception = ("credit_secured", "signed_only_instrument_to_reach_collateral")
+        unknown = [name for name in exception if sig.get(name) is None]
+        if unknown:
+            for name in unknown:
+                missing.append({"field": f"spouse_signature.{name}", "reason": "needed to apply 1002.7(d)(4)"})
+            return rule("ECOA-SPOUSE-SIGNATURE", "unable_to_determine", "regulatory",
+                        "It is not recorded whether the credit is secured and whether the signature is only on the instrument that reaches the collateral.")
+        if all(sig[name] for name in exception):
+            return result("does_not_apply", "A signature on the instrument needed under state law to reach the collateral is permitted for secured credit (1002.7(d)(4)); reviewer should confirm the law cited.")
     absent = [name for name in ("applicant_qualified_alone", "joint_applicant") if sig.get(name) is None]
     if absent:
         for name in absent:
             missing.append({"field": f"spouse_signature.{name}", "reason": "needed to apply 1002.7(d)(1)"})
         return rule("ECOA-SPOUSE-SIGNATURE", "unable_to_determine", "regulatory",
                     "Whether the applicant qualified alone and whether the signer is a joint applicant is not recorded.")
-    if sig["applicant_qualified_alone"] and not sig["joint_applicant"]:
+    if sig["joint_applicant"]:
+        intent = sig.get("joint_intent_evidenced")
+        if intent is None:
+            return result("unable_to_determine", "It is not recorded whether joint intent is evidenced other than by a joint financial statement.", "spouse_signature.joint_intent_evidenced", "needed to apply 1002.7(d)(1)")
+        if not intent:
+            return result("not_satisfied", "The signer is treated as a joint applicant, and joint intent is not evidenced other than by a joint financial statement (1002.7(d)(1)).")
+        return result("satisfied", "The signer is a joint applicant with joint intent evidenced (1002.7(d)(1)).")
+    if sig["applicant_qualified_alone"]:
         return result("not_satisfied", "A qualified applicant's spouse or other non-joint person may not be required to sign the credit instrument (1002.7(d)(1)).")
-    return result("satisfied", "The signature requirement is consistent with 1002.7(d)(1).")
+    required = sig.get("spouse_required_as_additional_party")
+    if required is None:
+        return result("unable_to_determine", "It is not recorded whether the spouse was required to be the additional party.", "spouse_signature.spouse_required_as_additional_party", "needed to apply 1002.7(d)(5)")
+    if required:
+        return result("not_satisfied", "The spouse was required to be the additional party (1002.7(d)(5)).")
+    return result("satisfied", "The additional party was not required to be the spouse (1002.7(d)(5)).")
 
 
 def _age_public_assistance(case: dict[str, Any], missing: list) -> dict[str, Any]:
