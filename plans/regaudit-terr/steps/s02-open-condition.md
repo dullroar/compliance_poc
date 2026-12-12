@@ -1,6 +1,6 @@
 ---
 id: s02-open-condition
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/terr.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:35:41Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A "not given" record before the loan is made is an open condition
