@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from compliance_common.pack import EvaluatorValidationError
-from compliance_common.templates import examiner
+from compliance_common.templates import examiner, loan_officer
 from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.terr import evaluate_terr, validate_terr_decision_record, validate_terr_rule_pack
 from compliance_mcp.terr.adapter import tool_arguments, unavailable
@@ -112,6 +112,19 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(len(fields), 14)
         self.assertEqual(sorted(name for name in fields if resolve_field("terr", name).generic), [])
         self.assertEqual(sorted(rule_id for rule_id in rules if resolve_rule(rule_id).generic), [])
+
+    def test_the_institution_list_and_the_loan_date_belong_to_the_notice_rule_also(self):
+        # TERR-F04: a notice case with no list or no loan date names the fact for the notice rule.
+        for name in ("similar_credit_institutions", "loan_date"):
+            entry = resolve_field("terr", name)
+            self.assertEqual(entry.rule, "TERR-**CE")
+        record = evaluate_terr(case(similar_credit_institutions=DROP))
+        self.assertIn("similar_credit_institutions", missing(record))
+        self.assertEqual(outcomes(record)["TERR-PARTIAL-NOTICE"], UNKNOWN)
+        sheet = loan_officer.render(record)["refer_to_compliance"]
+        item = next(i for i in sheet if i["field"] == "similar_credit_institutions")
+        self.assertEqual(item["rule_ids"], ["TERR-PARTIAL-NOTICE"])
+        self.assertEqual(item["who"], "loan officer")
 
 
 class RuleTest(unittest.TestCase):
