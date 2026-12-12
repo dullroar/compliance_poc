@@ -59,6 +59,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_wording.py hmda --marker && PYTHONPATH=tests python3 scripts/trace_spec.py hmda && PYTHONPATH=tests python3 -m unittest tests.test_hmda_evaluator`
+Result: all three commands exit 0 (wording ok, 58 requirements traced, 85 tests ok). `python3 scripts/check_context.py` also passes. Date: 2026-12-12.
+Shared tests were not run (out of scope for this step).
+Not changed, no test needed: `tests/fixtures/regimes/hmda.json` does not exist and the step does not need it.
+
 ## Resume notes
 
 (none)
