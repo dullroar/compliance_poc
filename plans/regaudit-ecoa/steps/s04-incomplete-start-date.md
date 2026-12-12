@@ -1,6 +1,6 @@
 ---
 id: s04-incomplete-start-date
-status: pending
+status: done
 depends_on: [s03-incomplete-application]
 touches:
   - specs/regimes/ecoa.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:47:01Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # An application that never became complete has two stated last days, and one fact selects the receipt period
