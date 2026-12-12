@@ -1,6 +1,6 @@
 ---
 id: s02-supplement-i
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/hmda.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:08:08Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Supplement I is a pinned source, the exclusions and the limit of four denial reasons quote it, and a fiduciary application needs review
@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py hmda && PYTHONPATH=tests python3 scripts/trace_spec.py hmda --stage spec`
+Result: `ok hmda: 58 requirements` and `ok hmda: 58 requirements traced (stage spec)` on 2026-12-12.
+Note: `manifest.yaml` already pins Supplement I (set by the operator), so this step did not change it. The two new quotes of the pinned 1003.2 file and the Supplement I quotes pass the check.
 
 ## Resume notes
 

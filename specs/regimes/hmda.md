@@ -3,7 +3,7 @@ gist: "Read me when: you change the HMDA evaluator, its tests, its response temp
 regime: hmda
 prefix: HMDA
 title: Home Mortgage Disclosure Act (Regulation C)
-revision: 2
+revision: 3
 ---
 
 # Home Mortgage Disclosure Act (Regulation C) - regime specification
@@ -21,7 +21,7 @@ The facts come from the case. The evaluator does not read documents. A fact that
 
 The coverage tests run in this order: the institution, the dwelling, the excluded transactions. A failed institution test or dwelling test ends the review. One excluded transaction is enough to end the review, also when other facts are missing.
 
-The pinned sources are 12 CFR 1003.2, 1003.3 and 1003.4, and appendices B and C to part 1003, in `compliance_mcp/hmda/pack/sources/`.
+The pinned sources are 12 CFR 1003.2, 1003.3 and 1003.4, appendices B and C to part 1003, and Supplement I to part 1003 (the official interpretations), in `compliance_mcp/hmda/pack/sources/`.
 
 The amount of $500, the counts of 25 and 200 originations and the partial exemption limit of 500 are in the quoted regulation text. The pack files repeat them. They are not institution policy requirements.
 
@@ -29,7 +29,7 @@ The amount of $500, the counts of 25 and 200 originations and the partial exempt
 
 - Fair lending analysis of the reported data.
 - Filing and publication of the register (12 CFR 1003.5 and 1003.6). The pack does not pin them.
-- The commentary to part 1003 and the FFIEC Filing Instructions Guide. The pack does not pin them.
+- The FFIEC Filing Instructions Guide. The pack does not pin it.
 - CRA data reporting.
 - Funds pricing, loan servicing and the general ledger.
 - Duties of the pinned sections that the evaluator does not decide today. The issue file `specs/regimes/issues/hmda.md` lists them.
@@ -84,7 +84,13 @@ outcomes: [applies, does_not_apply]
 Did the institution originate or purchase the loan in a fiduciary capacity? The rule runs when the case records a fiduciary capacity.
 
 - `applies`: the action is an origination or a purchase. The transaction is excluded.
-- `does_not_apply`: the action is another action. The text excludes only a loan that the institution originated or purchased.
+- `review_required`: the action is another action, for example an application that is denied or withdrawn. The sources do not say if the exclusion reaches an application. HMDA-COVERAGE then gives `review_required` and the loan is potentially covered, unless another exclusion applies or a coverage fact is not recorded. The message names both readings.
+
+Reading 1 (structural): 1003.2(b)(1) defines an application as a request for a covered loan, and 1003.2(e) says that a covered loan is not an excluded transaction. A request for an excluded loan is then not an application. Comment 3(c)(11)-1 reads a loan exclusion to hold applications.
+
+Reading 2 (textual): the words "originated or purchased" in 1003.3(c)(1) limit the exclusion, and comment 3(c)(1)-1 does not speak of applications. 1003.3(c)(7) names an application where it means one. An application that the institution took as a fiduciary then stays covered.
+
+Counsel decides between the readings (see the issue file).
 
 ```yaml
 basis: regulatory
@@ -96,7 +102,19 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(c)(1)"
     quote: "A closed-end mortgage loan or open-end line of credit originated or purchased by a financial institution acting in a fiduciary capacity;"
-outcomes: [applies, does_not_apply]
+  - source: ecfr-12-cfr-1003-2-2026-10-07
+    cite: "12 CFR 1003.2(b)(1)"
+    quote: "Application means an oral or written request for a covered loan that is made in accordance with procedures used by a financial institution for the type of credit requested."
+  - source: ecfr-12-cfr-1003-2-2026-10-07
+    cite: "12 CFR 1003.2(e)"
+    quote: "Covered loan means a closed-end mortgage loan or an open-end line of credit that is not an excluded transaction under § 1003.3(c)."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(1)-1"
+    quote: "Section 1003.3(c)(1) provides that a closed-end mortgage loan or an open-end line of credit originated or purchased by a financial institution acting in a fiduciary capacity is an excluded transaction. A financial institution acts in a fiduciary capacity if, for example, the financial institution acts as a trustee."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(11)-1"
+    quote: "However, the closed-end mortgage loans that the bank originated or purchased, or for which it received applications, during 2018 are excluded transactions under § 1003.3(c)(11) and need not be reported."
+outcomes: [applies, review_required]
 ```
 
 ### HMDA-EXCL-UNIMPROVED-LAND
@@ -115,6 +133,9 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(c)(2)"
     quote: "A closed-end mortgage loan or open-end line of credit secured by a lien on unimproved land;"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(2)-1"
+    quote: "A loan or line of credit is secured by a lien on unimproved land if the loan or line of credit is secured by vacant or unimproved property, unless the institution knows, based on information that it receives from the applicant or borrower at the time the application is received or the credit decision is made, that the proceeds of that loan or credit line will be used within two years after closing or account opening to construct a dwelling on, or to purchase a dwelling to be placed on, the land."
 outcomes: [applies]
 ```
 
@@ -123,6 +144,8 @@ outcomes: [applies]
 Is the loan temporary financing? The rule runs when the case records it. The case records the judgment.
 
 - `applies`: the transaction is excluded.
+
+A construction loan that converts to permanent financing from the same lender is not temporary financing (comment 3(c)(3)-1.iv). A short term does not make a loan temporary financing.
 
 ```yaml
 basis: regulatory
@@ -134,6 +157,15 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(c)(3)"
     quote: "(3) Temporary financing; (4) The purchase of an interest in a pool"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(3)-1"
+    quote: "A loan or line of credit is considered temporary financing and excluded under § 1003.3(c)(3) if the loan or line of credit is designed to be replaced by separate permanent financing extended by any financial institution to the same borrower at a later time."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(3)-1.iv"
+    quote: "The loan automatically will convert to permanent financing extended to the same borrower with Lender A once the construction phase is complete. Under § 1003.3(c)(3), the loan is not designed to be replaced by separate permanent financing extended to the same borrower, and therefore the temporary financing exclusion does not apply."
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(3)-2"
+    quote: "A construction-only loan or line of credit is considered temporary financing and excluded under § 1003.3(c)(3) if the loan or line of credit is extended to a person exclusively to construct a dwelling for sale."
 outcomes: [applies]
 ```
 
@@ -238,7 +270,12 @@ outcomes: [applies, does_not_apply]
 
 ### HMDA-EXCL-AGRICULTURAL
 
-Is the loan used primarily for agricultural purposes? The rule runs when the case records that it is. The case records the judgment. If the purpose is not decided, HMDA-COVERAGE sends the loan to a reviewer.
+Is the loan used primarily for agricultural purposes? Comment 3(c)(9)-1 gives two prongs. Either prong excludes the loan:
+
+- the funds of the loan are used primarily for agricultural purposes (the use of the funds); or
+- the loan is secured by a dwelling that is located on real property that is used primarily for agricultural purposes, for example a farm (the property).
+
+The case records the judgment for each prong. The rule runs when the case records that one prong is met. If the purpose is not decided, HMDA-COVERAGE sends the loan to a reviewer. A prong that is not recorded gives `unable_to_determine` when no other prong is met. The property prong is a fact of the institution (route `refer`).
 
 - `applies`: the transaction is excluded.
 
@@ -252,6 +289,9 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(c)(9)"
     quote: "A closed-end mortgage loan or open-end line of credit used primarily for agricultural purposes;"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 3(c)(9)-1"
+    quote: "A loan or line of credit is used primarily for agricultural purposes if its funds will be used primarily for agricultural purposes, or if the loan or line of credit is secured by a dwelling that is located on real property that is used primarily for agricultural purposes ( e.g., a farm)."
 outcomes: [applies]
 ```
 
@@ -322,7 +362,7 @@ When no exclusion applies, is the transaction a covered loan? The rule runs afte
 
 - `applies`: each exclusion is tested and none applies. The transaction is a covered loan.
 - `unable_to_determine`: a fact that an exclusion needs is not recorded.
-- `review_required`: each needed fact is recorded, but the case records that the agricultural purpose or the business purpose is not decided. The loan is potentially covered.
+- `review_required`: each needed fact is recorded, but the case records that the agricultural purpose or the business purpose is not decided, or HMDA-EXCL-FIDUCIARY-CAPACITY gives `review_required`. The loan is potentially covered (status Review Required, result Potential Issue), and the register checks run. Another exclusion that applies still gives Not Covered. A coverage fact that is not recorded still gives `unable_to_determine`.
 
 The business purpose does not change coverage for a home purchase, home improvement, refinancing or cash-out refinancing loan. For these purposes, a business purpose that is not recorded or not decided does not stop the result `applies`.
 
@@ -817,16 +857,17 @@ outcomes: [not_satisfied, unable_to_determine]
 
 ### HMDA-LAR-DENIAL-REASON-LIMIT
 
-No more than 4 reasons for denial are reported. The value is `max_denial_reasons` of the pack. The pinned files do not hold it; it was made up for the demonstration. The rule runs when more reasons are reported and item 16 applies and is not exempt. The item list shows item 16 as not satisfied, and this rule is the finding in place of HMDA-LAR-16.
+No more than 4 reasons for denial are reported. The value is `max_denial_reasons` of the pack, and it is 4. Comment 4(a)(16)-1 states the limit: a financial institution reports "up to four reasons". The rule runs when more reasons are reported and item 16 applies and is not exempt. The item list shows item 16 as not satisfied, and this rule is the finding in place of HMDA-LAR-16.
 
 - `not_satisfied`: more than 4 reasons are reported.
 
 ```yaml
-basis: institution_policy
-mark: S
+basis: regulatory
+mark: V
 authority:
-  - source: pack-hmda-thresholds
-    cite: "HMDA pack thresholds: max_denial_reasons"
+  - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1003, comment 4(a)(16)-1"
+    quote: "A financial institution complies with § 1003.4(a)(16) by reporting the principal reason or reasons it denied the application, indicating up to four reasons."
 outcomes: [not_satisfied]
 ```
 

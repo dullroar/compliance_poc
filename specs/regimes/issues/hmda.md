@@ -100,7 +100,7 @@ Status: deferred
 - Text: 1003.3(c)(2) and (3) name unimproved land and temporary financing. The pinned files do not define them.
 - Code: the case supplies a flag for each.
 - Specification: as the code. The case records the judgment.
-- Audit answer (class 2): comments 3(c)(2)-1, 3(c)(3)-1 and 3(c)(3)-2 of Supplement I define unimproved land and temporary financing. A construction loan that converts to permanent financing is not temporary financing. Supplement I is now a pinned source. A later specification step quotes these comments.
+- Audit answer (class 2): comments 3(c)(2)-1, 3(c)(3)-1 and 3(c)(3)-2 of Supplement I define unimproved land and temporary financing. A construction loan that converts to permanent financing is not temporary financing. Supplement I is now a pinned source. Specification revision 3 quotes these comments in HMDA-EXCL-UNIMPROVED-LAND and HMDA-EXCL-TEMPORARY-FINANCING.
 - Counsel confirms this answer.
 
 ## HMDA-EXCL-VOLUME voluntary reporting
@@ -365,7 +365,7 @@ Status: decided
 - Question (HMDA-F05): does the agricultural-purpose exclusion hold the second prong of comment 3(c)(9)-1, a dwelling on real property that is used primarily for agricultural purposes?
 - Text: 1003.3(c)(9) excludes a loan "used primarily for agricultural purposes". Comment 3(c)(9)-1 of Supplement I gives two prongs: the funds are used primarily for agricultural purposes, or the loan is secured by a dwelling on real property that is used primarily for agricultural purposes.
 - Code: the fact `agricultural_purpose` holds only the use of the funds.
-- Specification: yes, both prongs. This changes the scope of the regime: more transactions are excluded. The property prong is a fact of the institution (route `refer`). A fact that is not recorded gives `unable_to_determine`. A later step quotes the comment.
+- Specification: yes, both prongs. This changes the scope of the regime: more transactions are excluded. The property prong is a fact of the institution (route `refer`). A fact that is not recorded gives `unable_to_determine`. Specification revision 3 quotes the comment in HMDA-EXCL-AGRICULTURAL.
 - Decision: the owner accepted this default on 2026-12-11; counsel must confirm.
 - Steps: `s02-supplement-i` writes the specification. `e06-agricultural` builds it.
 
@@ -375,7 +375,7 @@ Kind: gap
 Status: decided
 
 - Question (HMDA-F06): does the regime pin Supplement I to part 1003, and remove it from the "Out of scope" line?
-- Specification: yes. Supplement I is part of 12 CFR part 1003. The operator pinned it as the source `ecfr-12-cfr-1003-supplement-i-2026-12-10` in the manifest of the pack. The fixes of HMDA-F01, HMDA-F05 and HMDA-F09 quote it. A later specification step changes the Scope and the "Out of scope" line.
+- Specification: yes. Supplement I is part of 12 CFR part 1003. The operator pinned it as the source `ecfr-12-cfr-1003-supplement-i-2026-12-10` in the manifest of the pack. The fixes of HMDA-F01, HMDA-F05 and HMDA-F09 quote it. Specification revision 3 names it in the Scope and leaves only the FFIEC Filing Instructions Guide in "Out of scope".
 - Decision: the owner accepted this default on 2026-12-11; counsel must confirm.
 - Open: the shared source registry `builders/sources.yaml` needs the new source. The closing steps of plan `regaudit` change that shared file.
 
@@ -447,9 +447,10 @@ Status: deferred
 Kind: gap
 Status: applied
 
-- Text: the item is the principal reason or reasons (1003.4(a)(16)). The pinned files give no largest number.
+- Text: the item is the principal reason or reasons (1003.4(a)(16)). Comment 4(a)(16)-1 of Supplement I, now pinned, says "indicating up to four reasons". 1003.4(a)(16) itself gives no largest number.
 - Code: more than 4 reasons fail item 16 as a regulatory rule.
-- Specification: the limit is the pack value `max_denial_reasons`, as an institution policy requirement with the mark S. The code step gives the rule `HMDA-LAR-DENIAL-REASON-LIMIT` in place of `HMDA-LAR-16`, reads the pack value and adds the catalog entry.
+- Specification: the limit is the pack value `max_denial_reasons`, which is 4. The requirement has the basis `regulatory`, the mark V and the authority comment 4(a)(16)-1 with its quote (revision 3). The code step gives the rule `HMDA-LAR-DENIAL-REASON-LIMIT` in place of `HMDA-LAR-16`, reads the pack value and adds the catalog entry.
+- Change (HMDA-F09): the older text said that no pinned file holds the limit and that the basis is institution policy. Supplement I is now pinned, so that text is superseded.
 
 ## HMDA-LAR-17 purchased loans and unknown disclosure
 
