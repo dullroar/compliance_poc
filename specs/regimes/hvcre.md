@@ -38,6 +38,24 @@ A loan that closed on or after the date needs no material-change fact. `does_not
 
 Only an HVCRE exposure can be reclassified (paragraph (6)). So a facility that does not meet the definition is Non-HVCRE, also when the file records a reclassification that is not decided.
 
+The exclusions of paragraph (2) do not depend on the result of paragraph (1). The evaluator decides the exclusions when HVCRE-DEFINITION is `applies` or `unable_to_determine`. An exclusion that applies gives Non-HVCRE. Without one, a definition that is `unable_to_determine` stays Unable To Determine. This holds on each path, with or without a reclassification that is not decided. When a date rule is `unable_to_determine`, the other rules are still decided. A facility that none of them makes Non-HVCRE is not classified more favorably than Potential HVCRE.
+
+A fact with the value `null` is a fact that is not recorded. This holds for numbers as for booleans. A fact that is not recorded never gives `applies`, `satisfied` or `does_not_apply`.
+
+The compliance result follows from the classification:
+
+| Classification | Compliance result |
+| --- | --- |
+| Non-HVCRE, because HVCRE-EFFECTIVE, HVCRE-IMPLEMENTATION or HVCRE-DEFINITION is `does_not_apply` | Not Applicable |
+| Non-HVCRE, because an exclusion applies | Compliant |
+| Non-HVCRE, because HVCRE-RECLASSIFIED is `applies` | Compliant |
+| HVCRE, with each exclusion `does_not_apply` | Compliant |
+| HVCRE, with a recorded reclassification and a failed condition (HVCRE-RECLASS-CONDITIONS) | Non-Compliant |
+| Potential HVCRE | Needs review (a finding) |
+| Unable To Determine | Needs review (a finding) |
+
+12 CFR 628.2 is a definition. It holds no duty that a facility can comply with. So Compliant means that the classification is determined and no recorded fact contradicts the text. It does not mean that the institution assigned a risk weight. Not Applicable means that the definition does not reach the facility.
+
 ## Out of scope
 
 - Funds pricing, loan servicing and the general ledger.
