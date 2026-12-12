@@ -23,7 +23,7 @@ def case(**changes):
                  creditor_open_days=["mon", "tue", "wed", "thu", "fri"],
                  second_appraisal={"finances_acquisition": True, "seller_acquisition_date": "2020-03-02",
                                    "seller_acquisition_price": 300000, "consumer_agreement_date": "2026-04-20",
-                                   "consumer_agreement_price": 450000},
+                                   "consumer_agreement_price": 450000, "prior_sale_source_documents": True},
                  appraisal_disclosure={"provided": True, "date": "2026-05-04", "in_writing": True, "business_days": 1},
                  appraisal_copy={"appraisal_performed": True, "copies": [copy_record()]})
     value.update(changes)
@@ -216,7 +216,20 @@ class HPMLSecondAppraisalTests(unittest.TestCase):
                                            ("2025-10-21", 600000, "does_not_apply")):  # 181 days
             with self.subTest(days_date=days_date, price=price):
                 self.assertEqual(self.second(seller_acquisition_date=days_date, consumer_agreement_price=price,
-                                             appraisals=one), expected)
+                                             prior_sale_source_documents=True, appraisals=one), expected)
+
+    def test_prior_sale_source_documents(self):
+        # 181 days and a 100 percent rise: the dates and prices show that two appraisals are not necessary.
+        far = {"seller_acquisition_date": "2025-10-21", "consumer_agreement_price": 600000}
+        one = two_appraisals()[:1]
+        self.assertEqual(self.second(**far, prior_sale_source_documents=True, appraisals=one), "does_not_apply")
+        for label, value in (("false", False), ("not recorded", None)):
+            with self.subTest(label):
+                result = evaluate_hpml(case(second_appraisal=flip(**far, prior_sale_source_documents=value, appraisals=one)))
+                self.assertEqual(outcomes(result)["HPML-APPRAISAL-SECOND"], "unable_to_determine")
+                self.assertIn("second_appraisal.prior_sale_source_documents", missing_fields(result))
+                # Two appraisals that meet all conditions still satisfy the rule.
+                self.assertEqual(self.second(**far, prior_sale_source_documents=value), "satisfied")
 
     def test_does_not_apply(self):
         self.assertEqual(self.second(finances_acquisition=False), "does_not_apply")

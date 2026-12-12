@@ -45,7 +45,7 @@ rules:
     basis: regulation
     cite: 12 CFR 1026.35(c)(4)(i); 12 CFR 1026.35(c)(4)(ii); 12 CFR 1026.35(c)(4)(iv); 12 CFR 1026.35(c)(4)(v); 12 CFR 1026.35(c)(4)(vi)(B); 12 CFR 1026.35(c)(4)(vii); 12 CFR 1026.35(c)(4)
     requirement: A purchase of a recently resold home at a higher price needs two appraisals.
-    action: Record the prior sale facts and both appraisals, or the exemption.
+    action: Record the prior sale facts and their written source documents, and both appraisals, or the exemption.
     who: closing staff
     refer: The second appraisal duty is not shown as met.
   - match: HPML-APPRAISAL-DISCLOSURE

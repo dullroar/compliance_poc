@@ -60,6 +60,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hpml --current && PYTHONPATH=tests python3 -m unittest tests.test_hpml_evaluator`. Result: pass (59 tests OK). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- The catalog `cite` line of HPML-APPRAISAL-SECOND does not yet name (c)(4)(vi)(A). The authority step (plan step 4) changes the `cite` lines.
+- The issue entry "HPML-APPRAISAL-SECOND reasonable diligence of the prior sale facts" stays `deferred`: counsel must confirm the fact.
+- Shared files that hold a second_appraisal case (`sample_loan.json`, every-regime loan) were not changed. They need `prior_sale_source_documents: true` to keep `does_not_apply` by dates and prices.

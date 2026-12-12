@@ -21,7 +21,7 @@ from compliance_common.calendar import creditor_business_day
 from compliance_common.decision import base_record, fact, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.3.3"
+EVALUATOR_VERSION = "0.3.4"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ESCROW_EXEMPT_KINDS = {"cooperative", "initial_construction", "bridge_loan_12_months_or_less", "reverse_mortgage", "pace"}
 # The 1026.35(c)(4)(i) price conditions: (most days since the seller acquired, price increase that must be exceeded).
@@ -192,7 +192,11 @@ def _two_needed(second: dict[str, Any], missing: dict[str, str]) -> bool | None:
                 if second.get(field) is None:
                     missing[f"second_appraisal.{field}"] = reason
     if needed is False:
-        return False
+        if second.get("prior_sale_source_documents") is True:
+            return False
+        # 1026.35(c)(4)(vi)(A): only written source documents show that two appraisals are not needed.
+        missing["second_appraisal.prior_sale_source_documents"] = "needed to show by written source documents that two appraisals are not necessary (1026.35(c)(4)(vi)(A))"
+        return None
     if finances is None:
         missing["second_appraisal.finances_acquisition"] = reason
         return None
@@ -260,7 +264,7 @@ def _second_appraisal(case: dict[str, Any], exemption: str, facts: list, missing
     unshown: dict[str, str] = {}
     needed = _two_needed(second, unshown)
     if needed is False:
-        return result("does_not_apply", "The recorded dates and prices meet neither price condition of 1026.35(c)(4)(i).")
+        return result("does_not_apply", "The recorded dates and prices, from written source documents, meet neither price condition of 1026.35(c)(4)(i).")
     failed, unknown = _two_appraisals(case, second)
     if not failed and not unknown:
         return result("satisfied", "Two appraisals are recorded that meet 1026.35(c)(4).")
@@ -268,7 +272,7 @@ def _second_appraisal(case: dict[str, Any], exemption: str, facts: list, missing
         outcome = _verdict(failed, unknown, missing)
         return result(outcome, "Two appraisals are necessary and must meet 1026.35(c)(4)(i) to (v).")
     _verdict(False, unshown | unknown, missing)
-    return result("unable_to_determine", "The case cannot show whether two appraisals are necessary (1026.35(c)(4)(i)).")
+    return result("unable_to_determine", "The case cannot show whether two appraisals are necessary (1026.35(c)(4)(i), (c)(4)(vi)(A)).")
 
 
 OPEN_DAYS_REASON = "the calendar days do not decide the timing; creditor_open_days is needed to count business days (1026.2(a)(6))"
