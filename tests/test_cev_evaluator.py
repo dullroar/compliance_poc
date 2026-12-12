@@ -364,6 +364,7 @@ class EachEvaluationTests(CevCase):
         rule = "CEV-REPORT-ANALYSIS"
         self.check(rule, SAT, case())
         self.check(rule, FAIL, one(evaluation={"marketing_period": "absent"}))
+        self.check(rule, SAT, one(evaluation={"marketing_period": "not_appropriate"}))
         self.check(rule, FAIL, one(item={"evaluation_in_file": False, "evaluation": DROP}))
         self.check(rule, UNKNOWN, one(evaluation={"marketing_period": DROP}))
 
@@ -381,6 +382,9 @@ class PropertyKindTests(CevCase):
         rule = "CEV-REAL-APPROACHES"
         self.check(rule, SAT, case())
         self.check(rule, FAIL, one(evaluation={"values_reconciled": False}))
+        self.check(rule, FAIL, one(evaluation={"values_reconciled": False, "one_approach_applicable": False}))
+        self.check(rule, SAT, one(evaluation={"values_reconciled": False, "one_approach_applicable": True}))
+        self.check(rule, SAT, one(evaluation={"values_reconciled": DROP, "one_approach_applicable": True}))
         self.check(rule, FAIL, one(item={"evaluation_in_file": False, "evaluation": DROP}))
         self.check(rule, UNKNOWN, one(evaluation={"values_reconciled": DROP}))
         self.check(rule, UNKNOWN, one(item={"kind": DROP}))
