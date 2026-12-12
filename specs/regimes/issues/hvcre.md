@@ -114,7 +114,7 @@ The text refers to 12 CFR 614.4260(c) (evaluations in lieu of appraisals) and su
 
 Fix (audit "Known issues review"): add supplied facts for the basis of the value (appraisal or evaluation) and for the 12 CFR 614.4260(c) permission. A fact that is not recorded gives `unable_to_determine`. The pack now pins 12 CFR 614.4260. Decided by the plan author for the owner on 2026-12-11 (plan decision 5); counsel must confirm.
 
-Specification (step s05): HVCRE-EXCL-CAPITAL adds the facts `capital.value_basis` (`appraisal` or `evaluation`) and `capital.evaluation_permitted_by_614_4260c`. An evaluation with a permission recorded as false is `does_not_apply`. The evaluator change stays open for step e05. Open for counsel: the permission is a supplied fact, because paragraph (c) lists seven conditions that the case does not hold. The evaluator does not test them.
+Specification (step s05): HVCRE-EXCL-CAPITAL adds the facts `capital.value_basis` (`appraisal` or `evaluation`) and `capital.evaluation_permitted_by_614_4260c`. An evaluation with a permission recorded as false is `does_not_apply`. Applied in step e05 (evaluator 0.7.0): a value basis or a permission that is not recorded gives `unable_to_determine`, and the record shows the basis. Open for counsel: the permission is a supplied fact, because paragraph (c) lists seven conditions that the case does not hold. The evaluator does not test them.
 
 ## HVCRE-EXCL-CAPITAL Appendix A limit
 

@@ -163,6 +163,21 @@ fields:
     route: refer
     label: as-completed value and contributions
     why: The credit analyst must record the as-completed value, or that it is not available.
+  - match: capital.as_is_value
+    rule: HVCRE-EXCL-CAPITAL
+    route: refer
+    label: as-is value
+    why: The credit analyst must record the as-is value.
+  - match: capital.value_basis
+    rule: HVCRE-EXCL-CAPITAL
+    route: refer
+    label: basis of the value
+    why: The credit analyst must record whether the value comes from an appraisal or an evaluation.
+  - match: capital.evaluation_permitted_by_614_4260c
+    rule: HVCRE-EXCL-CAPITAL
+    route: refer
+    label: evaluation permission
+    why: The credit analyst must record whether 12 CFR 614.4260(c) permits the evaluation in lieu of an appraisal.
   - match: capital.contributions
     rule: HVCRE-EXCL-CAPITAL
     route: refer

@@ -28,7 +28,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.6.0"
+EVALUATOR_VERSION = "0.7.0"
 LIMIT_SOURCE = "Appendix A to 12 CFR part 628, Table A"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 DEFINITION_PARTS = (
@@ -167,12 +167,26 @@ def _capital(prop: dict[str, Any], cap: dict[str, Any], t: dict[str, Any], missi
 
     value, as_is = cap.get("as_completed_value"), False
     if value is None:
-        if cap.get("as_is_value") is not None and cap.get("as_completed_value_not_available"):
-            value, as_is = cap["as_is_value"], True
-        elif cap.get("as_is_value") is not None:
+        as_is_value, not_available = cap.get("as_is_value"), cap.get("as_completed_value_not_available")
+        if not_available is None:
             need("capital.as_completed_value_not_available", "the as-is value is permitted only when an as-completed value is not available (2)(iv)(B)")
+        elif not not_available:
+            need("capital.as_completed_value", "the case records that an as-completed value is available (2)(iv)(B)")
+        elif as_is_value is None:
+            need("capital.as_is_value", "an as-completed value is not available, so the as-is value is needed (2)(iv)(B)")
         else:
-            need("capital.as_completed_value", "needed to test the 15% borrower capital contribution (2)(iv)(B)")
+            value, as_is = as_is_value, True
+    basis, permitted = cap.get("value_basis"), cap.get("evaluation_permitted_by_614_4260c")
+    if basis is None:
+        need("capital.value_basis", "needed to show that the value comes from an appraisal or a permitted evaluation (2)(iv)(B)")
+    elif basis == "evaluation":
+        ev["value_basis"] = basis
+        if permitted is None:
+            need("capital.evaluation_permitted_by_614_4260c", "an evaluation in lieu of an appraisal needs the permission of 12 CFR 614.4260(c) (2)(iv)(B)")
+        elif not permitted:
+            failed.append("the value is an evaluation that 12 CFR 614.4260(c) does not permit in lieu of an appraisal (2)(iv)(B)")
+    else:
+        ev["value_basis"] = basis
     contrib = cap.get("contributions") or {}
     if not contrib:
         need("capital.contributions", "needed to test the 15% borrower capital contribution (2)(iv)(B)")

@@ -6,7 +6,7 @@ from evaluator_contract import contract_tests, outcomes
 
 PROPERTY = {"one_to_four_family_residential": False, "agricultural_land_bona_fide_farmer": False, "existing_income_producing": False, "improvement_to_existing_income_producing": False,
             "commercial_real_property_project": True}
-CAPITAL = {"as_completed_value": 1000000, "ltv_ratio": 70, "loan_category": "construction_commercial", "contributions": {"cash": 100000},
+CAPITAL = {"as_completed_value": 1000000, "value_basis": "appraisal", "ltv_ratio": 70, "loan_category": "construction_commercial", "contributions": {"cash": 100000},
            "contributed_before_advances": True, "contractually_retained_until_reclassified": True}
 
 
@@ -288,6 +288,53 @@ class HVCRECapitalExclusionTests(unittest.TestCase):
         r = evaluate_hvcre(case(capital=capital))
         self.assertEqual(verdict(r), ("Potential HVCRE", "Review Required"))
         self.assertIn("capital.as_completed_value_not_available", missing_fields(r))
+
+    def test_a_recorded_flag_with_no_as_completed_value_names_the_value(self):
+        # HVCRE-F11: the flag says a value is available, so the missing fact is the value, not the flag.
+        capital = {**CAPITAL, "as_is_value": 900000, "as_completed_value_not_available": False, "contributions": {"cash": 150000}}
+        del capital["as_completed_value"]
+        r = evaluate_hvcre(case(capital=capital))
+        self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "unable_to_determine")
+        self.assertIn("capital.as_completed_value", missing_fields(r))
+        self.assertNotIn("capital.as_completed_value_not_available", missing_fields(r))
+
+    def test_one_missing_ltv_field_is_named_alone(self):
+        for field, other in (("ltv_ratio", "loan_category"), ("loan_category", "ltv_ratio")):
+            with self.subTest(field=field):
+                capital = {**CAPITAL, "contributions": {"cash": 150000}}
+                del capital[field]
+                fields = missing_fields(evaluate_hvcre(case(capital=capital)))
+                self.assertIn(f"capital.{field}", fields)
+                self.assertNotIn(f"capital.{other}", fields)
+
+    def test_a_value_of_zero_is_rejected(self):
+        # HVCRE-F12: zero capital must not meet 15 percent of a zero value.
+        for field in ("as_completed_value", "as_is_value"):
+            with self.subTest(field=field):
+                with self.assertRaises(Exception):
+                    evaluate_hvcre(case(capital={**CAPITAL, field: 0, "contributions": {"cash": 0}}))
+
+    def test_the_basis_of_the_value_is_needed(self):
+        capital = {**CAPITAL, "contributions": {"cash": 150000}}
+        del capital["value_basis"]
+        r = evaluate_hvcre(case(capital=capital))
+        self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "unable_to_determine")
+        self.assertIn("capital.value_basis", missing_fields(r))
+        self.assertEqual(r["final_classification"], "Potential HVCRE")
+
+    def test_an_evaluation_needs_the_614_4260c_permission(self):
+        r = self.capital(value_basis="evaluation")
+        self.assertEqual(outcomes(r)["HVCRE-EXCL-CAPITAL"], "unable_to_determine")
+        self.assertIn("capital.evaluation_permitted_by_614_4260c", missing_fields(r))
+        r = self.capital(value_basis="evaluation", evaluation_permitted_by_614_4260c=False)
+        self.assertEqual((outcomes(r)["HVCRE-EXCL-CAPITAL"], r["final_classification"]), ("does_not_apply", "HVCRE"))
+        r = self.capital(value_basis="evaluation", evaluation_permitted_by_614_4260c=True)
+        self.assertEqual((outcomes(r)["HVCRE-EXCL-CAPITAL"], r["hvcre_evaluation"]["value_basis"]), ("applies", "evaluation"))
+        validate_hvcre_decision_record(r)
+
+    def test_an_appraisal_needs_no_permission(self):
+        r = self.capital(value_basis="appraisal")
+        self.assertEqual((outcomes(r)["HVCRE-EXCL-CAPITAL"], r["hvcre_evaluation"]["value_basis"]), ("applies", "appraisal"))
 
     def test_missing_ltv_limit_is_unable_to_determine_not_assumed(self):
         capital = {**CAPITAL, "contributions": {"cash": 150000}}

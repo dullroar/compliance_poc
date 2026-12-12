@@ -135,11 +135,28 @@
       "properties": {
         "as_completed_value": {
           "type": "number",
-          "minimum": 0
+          "exclusiveMinimum": 0
         },
         "as_is_value": {
           "type": "number",
-          "minimum": 0
+          "exclusiveMinimum": 0
+        },
+        "value_basis": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "appraisal",
+            "evaluation",
+            null
+          ]
+        },
+        "evaluation_permitted_by_614_4260c": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "as_completed_value_not_available": {
           "type": [

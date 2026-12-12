@@ -61,6 +61,15 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hvcre --current && PYTHONPATH=tests python3 -m unittest tests.test_hvcre_evaluator`
+Result: both parts pass (53 tests) on 2026-12-12. Evaluator and pack version are 0.7.0.
+
+Notes:
+- `ltv_limit` left the schema in step e04, so `exclusiveMinimum` applies to `as_completed_value` and `as_is_value` only. The single-field report for `ltv_ratio` and `loan_category` was already in place; a test now covers it.
+- `CAPITAL` in the tests now holds `value_basis: appraisal`. The specification makes an unrecorded basis `unable_to_determine`. The expected outcomes of the old tests did not change.
+- Shared loan files hold no `value_basis`, so shared tests that expect the capital exclusion to apply can fail. The closing steps of plan `regaudit` repair them.
+- The permission fact is a supplied fact. The evaluator does not test the seven conditions of 614.4260(c).
+
 ## Resume notes
 
 (none)
