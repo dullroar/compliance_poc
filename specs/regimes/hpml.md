@@ -28,7 +28,9 @@ The pinned regulation text is 12 CFR 1026.35 in `compliance_mcp/hpml/pack/source
 - The structure of a loan as an open-end plan to evade the section (1026.35(d)).
 - High-cost mortgage status, ability to repay, and the timing and content of other disclosures.
 - The content of an appraisal report and the elements of appendix N.
-- The official commentary and the other sections of part 1026. The pack does not pin them.
+- The official commentary and the other sections of part 1026, except the pinned parts: 12 CFR 1026.2 and Supplement I to part 1026.
+- Earlier versions of 12 CFR 1026.35. The evaluator applies the text issued 2026-10-07 to each rate-set date. A PACE exemption on a rate-set date before 2026-03-01 is a known limit.
+- The exemption of 1026.35(b)(2)(vi). It applies only to a creditor that is an insured depository institution or an insured credit union. The evaluator does not accept it.
 - The issue file `specs/regimes/issues/hpml.md` lists each other duty that the evaluator does not decide.
 
 ## Requirements
@@ -95,6 +97,12 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(a)(2)"
     quote: "The Bureau publishes average prime offer rates for a broad range of types of transactions in a table updated at least weekly"
+  - source: fhfa-2026-cll-release
+    cite: "FHFA announces conforming loan limit values for 2026, one-unit limit"
+    quote: "the 2026 CLL value for one-unit properties will be $832,750, an increase of $26,250 from 2025"
+  - source: fhfa-2026-cll-release
+    cite: "FHFA announces conforming loan limit values for 2026, high-cost areas"
+    quote: "the applicable loan limit will be higher than the baseline loan limit"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -219,7 +227,13 @@ authority:
     quote: "The two appraisals required under paragraph (c)(4)(i) of this section may not be performed by the same certified or licensed appraiser."
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(4)(iv)"
-    quote: "One of the two required appraisals must include an analysis of: (A) The difference between the price at which the seller acquired the property and the price that the consumer is obligated to pay to acquire the property"
+    quote: "One of the two required appraisals must include an analysis of: (A) The difference between the price at which the seller acquired the property and the price that the consumer is obligated to pay to acquire the property, as specified in the consumer's agreement to acquire the property from the seller; (B) Changes in market conditions between the date the seller acquired the property and the date of the consumer's agreement to acquire the property; and (C) Any improvements made to the property between the date the seller acquired the property and the date of the consumer's agreement to acquire the property."
+  - source: ecfr-12-cfr-1026-35-2026-10-07
+    cite: "12 CFR 1026.35(c)(4)(iii)"
+    quote: "If two appraisals must be obtained under paragraph (c)(4)(i) of this section, each appraisal shall meet the requirements of paragraph (c)(3)(i) of this section."
+  - source: ecfr-12-cfr-1026-35-2026-10-07
+    cite: "12 CFR 1026.35(c)(2)"
+    quote: "Unless otherwise specified, the requirements in paragraph (c)(3) through (6) of this section do not apply to the following types of transactions:"
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(4)(v)"
     quote: "If the creditor must obtain two appraisals under paragraph (c)(4)(i) of this section, the creditor may charge the consumer for only one of the appraisals."
@@ -232,9 +246,6 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(4)(vii)"
     quote: "The additional appraisal required under paragraph (c)(4)(i) of this section shall not apply to extensions of credit that finance a consumer's acquisition of property:"
-  - source: ecfr-12-cfr-1026-35-2026-10-07
-    cite: "12 CFR 1026.35(c)(4)"
-    quote: "(4) Additional appraisal for certain higher-priced mortgage loans —(i) In general. Except as provided in paragraphs (c)(2) and (c)(4)(vii) of this section, a creditor shall not extend a higher-priced mortgage loan to a consumer to finance the acquisition of the consumer's principal dwelling without obtaining, prior to consummation, two written appraisals, if:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -260,17 +271,14 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
-    cite: "12 CFR 1026.35(c)(5)(i)"
-    quote: "a creditor shall disclose the following statement, in writing, to a consumer who applies for a higher-priced mortgage loan:"
+    cite: "12 CFR 1026.35(c)(2)"
+    quote: "Unless otherwise specified, the requirements in paragraph (c)(3) through (6) of this section do not apply to the following types of transactions:"
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(5)(i)"
-    quote: "Compliance with the disclosure requirement in Regulation B, 12 CFR 1002.14(a)(2), satisfies the requirements of this paragraph."
+    quote: "a creditor shall disclose the following statement, in writing, to a consumer who applies for a higher-priced mortgage loan: “We may order an appraisal to determine the property's value and charge you for this appraisal. We will give you a copy of any appraisal, even if your loan does not close. You can pay for an additional appraisal for your own use at your own cost.” Compliance with the disclosure requirement in Regulation B, 12 CFR 1002.14(a)(2), satisfies the requirements of this paragraph."
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(5)(ii)"
-    quote: "shall be delivered or placed in the mail no later than the third business day after the creditor receives the consumer's application for a higher-priced mortgage loan subject to paragraph (c) of this section."
-  - source: ecfr-12-cfr-1026-35-2026-10-07
-    cite: "12 CFR 1026.35(c)(5)(ii)"
-    quote: "the disclosure shall be delivered or placed in the mail not later than the third business day after the creditor determines that the loan is a higher-priced mortgage loan subject to paragraph (c) of this section."
+    quote: "shall be delivered or placed in the mail no later than the third business day after the creditor receives the consumer's application for a higher-priced mortgage loan subject to paragraph (c) of this section. In the case of a loan that is not a higher-priced mortgage loan subject to paragraph (c) of this section at the time of application, but becomes a higher-priced mortgage loan subject to paragraph (c) of this section after application, the disclosure shall be delivered or placed in the mail not later than the third business day after the creditor determines that the loan is a higher-priced mortgage loan subject to paragraph (c) of this section."
   - source: ecfr-12-cfr-1026-2-2026-12-10
     cite: "12 CFR 1026.2(a)(6)"
     quote: "means a day on which the creditor's offices are open to the public for carrying on substantially all of its business functions."
@@ -319,7 +327,7 @@ authority:
     cite: "12 CFR 1026.35(c)(6)(iv)"
     quote: "A creditor shall not charge the consumer for a copy of a written appraisal required to be provided to the consumer pursuant to paragraph (c)(6)(i) of this section."
   - source: ecfr-12-cfr-1026-35-2026-10-07
-    cite: "12 CFR 1026.35(c)(6)"
-    quote: "(6) Copy of appraisals —(i) In general. Except as provided in paragraph (c)(2) of this section, a creditor shall provide to the consumer a copy of any written appraisal performed in connection with a higher-priced mortgage loan pursuant to paragraphs (c)(3) and (c)(4) of this section."
+    cite: "12 CFR 1026.35(c)(2)"
+    quote: "Unless otherwise specified, the requirements in paragraph (c)(3) through (6) of this section do not apply to the following types of transactions:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
