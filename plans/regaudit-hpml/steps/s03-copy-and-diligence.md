@@ -1,6 +1,6 @@
 ---
 id: s03-copy-and-diligence
-status: pending
+status: done
 depends_on: [s02-open-periods]
 touches:
   - specs/regimes/hpml.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:33:51Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The date of a copy is the delivery date, and prior sale facts need written source documents
