@@ -143,7 +143,9 @@ def _citations(text: str) -> list[tuple[str, str, str]]:
         found.append((match[0].strip(), code, head + "".join(paragraphs)))
         for sibling in re.findall(_PARAS + r"+", match["also"] or ""):
             parts = re.findall(_PARAS, sibling)
-            level = next((i for i in range(len(paragraphs) - 1, -1, -1) if _kind(paragraphs[i]) == _kind(parts[0])), max(len(paragraphs) - 1, 0))
+            # The first paragraph of a section is a letter or a number, so "(i)" there is a letter: "1026.43(i)(2), (b)(15)" names (b)(15).
+            kind_at = lambda i: "lower" if i == 0 and len(paragraphs[0]) == 3 and _kind(paragraphs[0]) == "roman" else _kind(paragraphs[i])  # noqa: E731
+            level = next((i for i in range(len(paragraphs) - 1, -1, -1) if kind_at(i) == _kind(parts[0])), max(len(paragraphs) - 1, 0))
             paragraphs = paragraphs[:level] + parts
             found.append((match[0].strip(), code, head + "".join(paragraphs)))
     return found

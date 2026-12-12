@@ -98,7 +98,7 @@ class AssemblyTests(unittest.TestCase):
             for p in parsed["response_templates"]["examiner"]:
                 for rule_id in p["rule_ids"]:
                     with self.subTest(role=key, rule=rule_id):
-                        self.assertEqual(self.report.count(f"[{p['rule_id']};"), 1)
+                        self.assertEqual(self.report.count(p["text"]), 1)
                         self.assertIn(rule_id, self.report)
 
     def test_the_results_table_states_each_roles_classification_and_result(self):
@@ -113,7 +113,8 @@ class AssemblyTests(unittest.TestCase):
         parts = " ".join(p["text"] for r in self.results.values() for p in r["response_templates"]["examiner"])
         sheet = " ".join(i["text"] + " " + i["label"] for r in self.results.values() for k in ("needed_from_customer", "refer_to_compliance")
                          for i in r["response_templates"]["loan_officer"][k])
-        overhead = len(self.report.split()) - len(parts.split()) - len(sheet.split()) - len(GOOD_SUMMARY.split())
+        narratives = " ".join(report.regime_view(k, r)["narrative"] for k, r in self.results.items() if r["response_templates"]["examiner"])
+        overhead = len(self.report.split()) - len(parts.split()) - len(sheet.split()) - len(GOOD_SUMMARY.split()) - len(narratives.split())
         self.assertLess(overhead, 60 + 40 * len(self.results), "headings, the table and list marks only")
 
     def test_a_role_with_no_result_is_listed_and_never_reads_as_a_pass(self):

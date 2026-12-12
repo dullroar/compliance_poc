@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from . import examiner
 from .loan_officer import CUSTOMER_TITLE, REFER_TITLE
 
 SUMMARY_WORD_LIMIT = 150
@@ -115,17 +116,42 @@ def _sheet(results: dict[str, Any]) -> list[str]:
     return (needed if any_needed else needed + ["Nothing is needed from the customer.", ""]) + (refer if any_refer else refer + ["Nothing to refer.", ""])
 
 
+def _narrative(result: dict[str, Any]) -> str:
+    summary = result.get("compliance_determination_summary") or result.get("audit_determination_summary") or {}
+    return " ".join(str(summary.get("examiner_narrative") or "").split())
+
+
+def regime_view(key: str, result: dict[str, Any]) -> dict[str, Any]:
+    """The printed parts of one regime result (formats.md, F7). `build_report` prints what this gives, so a measurement and the report agree.
+
+    heading: "<agent name>: <classification> (<result>)"; narrative: the examiner narrative; findings: the finding lines of F3, after the
+    grouping; finding_count: the findings before the grouping; sheet: the lines of the loan-officer sheet (empty until the sheet of F4 is
+    built); over_page: the finding lines are over the limit of F3."""
+    paragraphs = (_templates(result) or {}).get("examiner") or []
+    lines = [str(p["text"]) for p in paragraphs]
+    count = sum(len(p["rule_ids"]) for p in paragraphs)
+    return {"heading": f"{_name(key, result)}: {_classification(result)} ({_result(result)})", "narrative": _narrative(result), "findings": lines,
+            "finding_count": count, "sheet": [], "over_page": examiner.over_page(lines, count)}
+
+
 def _examiner(results: dict[str, Any], keys: list[str]) -> list[str]:
     out: list[str] = []
     for key in keys:
-        result = results[key]
-        paragraphs = (_templates(result) or {}).get("examiner") or []
-        if not paragraphs:
+        if not _templates(results[key]):
             continue
-        out += [f"### {_name(key, result)}: {_classification(result)} ({_result(result)})", ""]
-        for p in paragraphs:
-            out += [f"{p['text']} [{p['rule_id']}; {p['source']}]", ""]
+        view = regime_view(key, results[key])
+        if not view["findings"]:
+            continue
+        out += [f"### {view['heading']}", ""]
+        if view["narrative"]:
+            out += [view["narrative"], ""]
+        out += [*view["findings"], ""]
     return out
+
+
+def over_page_regimes(results: dict[str, Any]) -> list[str]:
+    """The roles whose finding lines are over the page limit. The batch prints one line for each."""
+    return [key for key, result in results.items() if isinstance(result, dict) and _templates(result) and regime_view(key, result)["over_page"]]
 
 
 def build_report(results: dict[str, Any], summary: str | None = None) -> str:

@@ -99,7 +99,8 @@ class AcceptedTests(unittest.TestCase):
             with self.subTest(role=key):
                 result, model, direct = run(key, lambda m: [faithful(m)])
                 templates = result["parsed"]["response_templates"]
-                self.assertEqual(set(templates), {"templates", "loan_officer", "examiner"})
+                self.assertEqual(set(templates), {"templates", "loan_officer", "examiner", "over_page"})
+                self.assertIsInstance(templates["over_page"], bool)
                 self.assertEqual(set(templates["loan_officer"]), {"needed_from_customer", "refer_to_compliance"})
                 self.assertTrue(templates["examiner"])
                 self.assertEqual({p["source"] for p in templates["examiner"]}, {"code"})
