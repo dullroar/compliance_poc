@@ -33,7 +33,9 @@ Status: deferred
 
 - Text: the pinned files do not define agricultural products, agricultural purpose, aquatic products or "regularly produces". Agricultural land is defined in 12 CFR 619.9025, which the pack now pins (`12-cfr-619-9025.xml`).
 - Code: follows the specification.
-- Specification: the case records these as facts. The evaluator does not decide them. A later step (s02-coverage) quotes the definition of agricultural land for ELIG-FARMER and the lender terms of part 619 for ELIG-COVERAGE. The other terms stay open.
+- Specification: the case records these as facts. The evaluator does not decide them. Step s02-coverage quotes the definition of agricultural land (12 CFR 619.9025) as an authority of ELIG-FARMER, and the lender terms of part 619 (619.9020, 619.9060, 619.9140) for ELIG-COVERAGE.
+Answered: agricultural land. The definition names land "devoted to or available for the production of crops and other products such as but not limited to fruits and timber or for the raising of livestock". The case still records the fact `owns_agricultural_land`; the lender decides which land counts, and the schema description and the catalog follow in later steps.
+Still open: agricultural products, agricultural purpose, aquatic products and "regularly produces". No pinned text defines them. The case records them as facts.
 
 ## ELIG-TOTAL-AGRICULTURAL and the measure of "primarily"
 
@@ -157,7 +159,8 @@ Basis:
 3. https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=619&section=619.9020 - 12 CFR 619.9020: "Agricultural credit banks are those banks created by the merger of a Farm Credit Bank and a bank for cooperatives"
 Confidence: high.
 Open for counsel: a participation of an association in a title III loan stays outside this regime, because subpart B of part 613 and the rules of the originating bank decide its eligibility. Subpart B is not pinned; the source of basis 1 is not a pinned file.
-Later steps: s02-coverage and e01-coverage build this decision.
+Specification (step s02-coverage, revision 3): ELIG-COVERAGE states this decision. It adds 12 CFR 614.4050(b)(2) as an authority and an "Out of scope" line: a participation of an association in a title III loan follows the eligibility rules of the originating institution. It also says why the 613.3005 quote is there. Title III with no recorded `lender_kind` is `unable_to_determine`, because the lender is not known. The lender kind `not_farm_credit` stays `does_not_apply`.
+Later steps: e01-coverage builds this decision in code.
 
 ## ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT when path 1 is recorded and not shown
 
@@ -214,6 +217,16 @@ Status: applied
 - Code: when each recorded use is a permitted use, the rule gives `satisfied`, also when the case does not record the section. The result does not depend on that fact.
 - Specification: the same.
 Decision (closed by the audit of 2026-12-11, part "Known issues review"; counsel must confirm): when each use is a permitted use, the limit is met if it applies and has no effect if it does not. `satisfied` agrees with 12 CFR 613.3020(c). No change to the specification or the code.
+
+## Result mapping and the pointers AR-10 and AR-11
+
+Kind: gap
+Status: applied
+
+- Text: none. The mapping from rule outcomes to the classification and the compliance result is a decision of the code (audit findings ELIG-F20 and ELIG-F23).
+- Code: `compliance_mcp/elig/rules.py` sets `final_classification`, `determination_status` and `compliance_result`.
+- Specification: step s02-coverage adds the section "Result" with this mapping. It states the limit that the case carries one borrower.
+- Pointers: the specification named AR-10 and AR-11 of the loan origination specification in prose, and no requirement had a `los` field. No file of this repository says which requirement each ID is, and a guess can give a wrong pointer. Step s02-coverage deletes the prose line and adds no `los` field. A person with the loan origination specification can add the IDs. The parent plan writes the entry of `docs/suite.md`.
 
 ## Effective start of the pack values
 
