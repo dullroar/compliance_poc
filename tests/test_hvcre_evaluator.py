@@ -277,6 +277,34 @@ class HVCRECapitalExclusionTests(unittest.TestCase):
         r = self.capital(contributions=mix)
         self.assertEqual((r["final_classification"], r["hvcre_evaluation"]["capital_contributed"]), ("Non-HVCRE", "150000"))
 
+    def test_facts_used_lists_the_facts_that_decided_the_exclusion(self):
+        r = self.capital()
+        used = {f["field"]: f["value"] for f in r["facts_used"]}
+        self.assertEqual(r["final_classification"], "Non-HVCRE")
+        for field, value in (("capital.ltv_ratio", 70), ("capital.loan_category", "construction_commercial"), ("capital.as_completed_value", 1000000),
+                             ("capital.contributions.cash", 150000), ("capital.contributed_before_advances", True),
+                             ("property.commercial_real_property_project", True), ("credit_facility_amount", 900000)):
+            self.assertEqual(used.get(field), value, field)
+        self.assertNotIn("capital.as_is_value", used)
+        self.assertEqual(len(used), len(r["facts_used"]))
+
+    def test_a_number_fact_that_is_null_is_not_recorded(self):
+        for path in (("credit_facility_amount",), ("property", "dwelling_percent_of_collateral_value"), ("capital", "ltv_ratio"),
+                     ("capital", "as_completed_value"), ("capital", "contributions", "cash")):
+            value = case(capital={**CAPITAL, "contributions": {"cash": 150000}})
+            target = value
+            for part in path[:-1]:
+                target = target[part]
+            target[path[-1]] = None
+            r = evaluate_hvcre(value)
+            if path[0] == "capital":
+                self.assertNotEqual(r["final_classification"], "Non-HVCRE", path)
+            self.assertNotIn(".".join(path), {f["field"] for f in r["facts_used"]})
+
+    def test_a_null_amount_is_a_missing_fact(self):
+        r = evaluate_hvcre(case(credit_facility_amount=None))
+        self.assertIn("credit_facility_amount", missing_fields(r))
+
     def test_ltv_must_not_exceed_the_limit(self):
         self.assertEqual(self.capital(ltv_ratio=80)["final_classification"], "Non-HVCRE")
         self.assertEqual(self.capital(ltv_ratio=80.01)["final_classification"], "HVCRE")
