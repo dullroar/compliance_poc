@@ -1,6 +1,6 @@
 ---
 id: s01-issues
-status: pending
+status: done
 depends_on: []
 touches:
   - specs/regimes/fzd.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:45:13Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The issue file holds each open question and reading of the audit
@@ -61,6 +61,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py fzd && PYTHONPATH=tests python3 scripts/trace_spec.py fzd --stage spec`
+Result: both checks ok (run as two commands). Date: 2026-12-12.
+`fetch_sources.py manifest fzd` added 4 sources (614.4920, 614.4932, 614.4950, 614.4960). The specification text was not changed in this step, so `revision` stays 2 (a later spec step raises it).
+
 ## Resume notes
 
-(none)
+- Seller or lessor content facts (FZD-F04): the pinned 614.4955(e) asks only for a "satisfactory written assurance". The issue entry is deferred with the more restrictive reading. Counsel decides.
+- Appendix A (FZD-F19 item 2) is not pinned. The issue entry is deferred.
