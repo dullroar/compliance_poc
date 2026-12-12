@@ -1,6 +1,6 @@
 ---
 id: e01-open-condition
-status: pending
+status: done
 depends_on: [s03-scope-and-terms]
 touches:
   - compliance_mcp/terr/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:37:24Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The evaluator counts "not given" as a failure only when the loan is made
