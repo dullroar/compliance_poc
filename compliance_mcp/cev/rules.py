@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.1"
+EVALUATOR_VERSION = "0.1.2"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -126,6 +126,27 @@ def _coverage(case: dict[str, Any]) -> Verdict:
     return UNKNOWN, gaps
 
 
+def _abundance(case: dict[str, Any], item: dict[str, Any]) -> bool:
+    """Exception 3 for one real property item. A fact that is not recorded does not meet it."""
+    return (case.get("five_credit_factors_support_without_real_estate") is True
+            and item.get("lien_taken_in_abundance_of_caution") is True and item.get("lien_statutorily_required") is False)
+
+
+def _other_purpose(item: dict[str, Any]) -> bool:
+    """Exception 4 for one real property item."""
+    return item.get("lien_statutorily_required") is False and item.get("lien_taken_for_other_purpose") is True
+
+
+def _exempt(case: dict[str, Any], item: dict[str, Any]) -> bool:
+    """A real property item that meets exception 3 or exception 4 (614.4260(c))."""
+    return item.get("kind") == "real" and (_abundance(case, item) or _other_purpose(item))
+
+
+def _not_exempt(case: dict[str, Any], items: list, required: Verdict) -> list:
+    """The items that the appraiser rules read. When an appraisal is required, an exempt item needs only a valuation."""
+    return [i for i in items if not _exempt(case, i)] if required[0] == "applies" else items
+
+
 def _exceptions(case: dict[str, Any], items: list, value: Decimal | None, limits: dict | None) -> list[str]:
     """The exceptions of 12 CFR 614.4260(c) of which the case records each condition as met."""
     met = []
@@ -139,12 +160,9 @@ def _exceptions(case: dict[str, Any], items: list, value: Decimal | None, limits
             met.append("business_loan")
     # 614.4240(a): a lien that statute requires is not taken in an abundance of caution. Each real property item
     # must record both facts. A fact that is not recorded does not meet the exception.
-    if (real and all(i.get("kind") for i in items) and case.get("five_credit_factors_support_without_real_estate") is True
-            and all(i.get("lien_taken_in_abundance_of_caution") is True and i.get("lien_statutorily_required") is False
-                    for i in real)):
+    if real and all(i.get("kind") for i in items) and all(_abundance(case, i) for i in real):
         met.append("abundance_of_caution")
-    if (real and all(i.get("kind") for i in items)
-            and all(i.get("lien_statutorily_required") is False and i.get("lien_taken_for_other_purpose") is True for i in real)):
+    if real and all(i.get("kind") for i in items) and all(_other_purpose(i) for i in real):
         met.append("lien_not_for_value")
     if kind == "subsequent_transaction" and (case.get("new_funds_beyond_closing_costs") is False
                                              or case.get("material_change_threatens_collateral_protection") is False):
@@ -186,7 +204,12 @@ def _exception_documented(case: dict[str, Any], items: list, required: Verdict, 
         if not items or any(i.get("kind") is None for i in items):
             return _of_kind(items, ("real",), lambda item: _unknown(item["id"]))
         return NA, []
-    if required[0] == "applies" or all(_has_appraisal(i) for i in real):
+    if required[0] == "applies":
+        # An exempt item needs only a valuation; another item can make the appraisal necessary.
+        if all(_has_appraisal(i) or not _exempt(case, i) for i in real):
+            return NA, []
+        return _check(None, ("exception_justification_in_file", case.get("exception_justification_in_file")))
+    if all(_has_appraisal(i) for i in real):
         return NA, []
     if required[0] == UNKNOWN:
         return UNKNOWN, required[1]
@@ -521,9 +544,10 @@ def evaluate_cev(case: dict[str, Any]) -> dict[str, Any]:
     required = _appraisal_required(items, value, limits, met)
     add("CEV-APPRAISAL-REQUIRED", required)
     add("CEV-EXCEPTION-DOCUMENTED", _exception_documented(case, items, required, met))
-    add("CEV-APPRAISER-LICENSED", _appraiser(items, required, _APPRAISER))
-    add("CEV-APPRAISER-CERTIFIED", _certified(items, required, value, limits))
-    add("CEV-APPRAISER-INTERSTATE", _interstate(case, items, required))
+    needed = _not_exempt(case, items, required)
+    add("CEV-APPRAISER-LICENSED", _appraiser(needed, required, _APPRAISER))
+    add("CEV-APPRAISER-CERTIFIED", _certified(needed, required, value, limits))
+    add("CEV-APPRAISER-INTERSTATE", _interstate(case, needed, required))
     add("CEV-EVALUATION-WRITTEN", _each(items, _written))
     add("CEV-EVALUATOR-QUALIFIED", _each(items, _qualified))
     add("CEV-MARKET-VALUE", _each(items, _market_value))
@@ -542,7 +566,7 @@ def evaluate_cev(case: dict[str, Any]) -> dict[str, Any]:
     add("CEV-EVALUATOR-INTEREST", _each(items, _interest))
     add("CEV-DIRECTOR-ROLE", _each(items, _director))
     add("CEV-OFFICER-ROLE", _officer(case, items))
-    add("CEV-APPRAISER-INDEPENDENCE", _independence(items, required))
+    add("CEV-APPRAISER-INDEPENDENCE", _independence(needed, required))
     add("CEV-FEE-APPRAISER-ENGAGEMENT", _each(items, _fee_appraiser))
     add("CEV-PURCHASE-APPRAISER-ROLE", _purchase_role(case, items))
 
