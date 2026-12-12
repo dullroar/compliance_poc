@@ -1,6 +1,6 @@
 ---
 id: e03-item-ten
-status: pending
+status: done
 depends_on: [e02-not-applicable]
 touches:
   - compliance_mcp/hmda/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:19:40Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Item 10 accepts a negative income, the entity reports and the absent co-applicant report
