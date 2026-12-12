@@ -56,6 +56,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py vmi && PYTHONPATH=tests python3 scripts/trace_spec.py vmi --stage spec`
+Result: both commands passed ("ok vmi: 15 requirements", "ok vmi: 15 requirements traced (stage spec)"), run as two commands. Date: 2026-12-12.
+Changed: `specs/regimes/vmi.md` (VMI-REQUEST-*, VMI-OBSERVATION-*), `specs/regimes/issues/vmi.md`. `manifest.yaml` needs no change: the Supplement I source is already pinned. `revision` stays 5: an earlier step raised it.
+
 ## Resume notes
 
 (none)
