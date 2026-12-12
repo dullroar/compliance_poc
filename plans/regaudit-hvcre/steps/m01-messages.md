@@ -57,6 +57,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate parts run on 2026-12-12: `python3 scripts/check_wording.py hvcre --messages` ok; `python3 scripts/trace_spec.py hvcre --no-catalog` ok (11 requirements); `python3 -m unittest tests.test_hvcre_evaluator` ok (71 tests). `EVALUATOR_VERSION` is now 0.9.1.
+
 ## Resume notes
 
 (none)
