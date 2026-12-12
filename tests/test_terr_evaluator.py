@@ -450,5 +450,68 @@ class OutsideMonitoringTests(OutsideFactTests, RuleTest):
                                           included_in_out_of_territory_monitoring=DROP))
 
 
+class MessageTests(unittest.TestCase):
+    """Each message states the fact of the record, and differs by outcome."""
+
+    def message(self, rule_id, facts):
+        return {r["rule_id"]: r["message"] for r in evaluate_terr(facts)["rule_results"]}[rule_id]
+
+    def test_a_late_notice_names_the_institution_the_date_and_the_reading(self):
+        text = self.message("TERR-PARTIAL-NOTICE",
+                            case(similar_credit_institutions=[institution(id="FCS-2", notice_date="2026-06-16")]))
+        self.assertIn("FCS-2", text)
+        self.assertIn("after the loan date 2026-06-15", text)
+        self.assertIn("reading", text)
+
+    def test_a_late_concurrence_names_the_institution_and_has_no_reading(self):
+        text = self.message("TERR-OUTSIDE-CONCURRENCE", outside(
+            similar_credit_institutions=[institution(id="FCS-2", concurrence_date="2026-06-16")]))
+        self.assertIn("FCS-2", text)
+        self.assertNotIn("reading", text)
+
+    def test_a_refusal_of_a_made_loan_is_named(self):
+        text = self.message("TERR-PARTIAL-NOTICE",
+                            case(similar_credit_institutions=[institution(id="FCS-3", notice_given=False)]))
+        self.assertIn("not given by FCS-3", text)
+
+    def test_a_planned_date_is_not_a_missing_date(self):
+        text = self.message("TERR-PARTIAL-NOTICE",
+                            case(loan_date="2026-06-30",
+                                 similar_credit_institutions=[institution(id="FCS-4", notice_date="2026-06-25")]))
+        self.assertIn("FCS-4", text)
+        self.assertIn("after the review date", text)
+        self.assertNotIn("not recorded", text)
+
+    def test_a_missing_date_is_named(self):
+        text = self.message("TERR-PARTIAL-NOTICE",
+                            case(similar_credit_institutions=[institution(id="FCS-5", notice_date=DROP)]))
+        self.assertIn("not recorded as given and dated for FCS-5", text)
+
+    def test_the_finding_of_the_lender_is_stated_as_the_finding_of_the_lender(self):
+        text = self.message("TERR-OUTSIDE-CONCURRENCE",
+                            outside(similar_credit_institutions=DROP, no_institution_provides_similar_credit=True))
+        self.assertIn("The lender recorded", text)
+        self.assertIn("does not verify", text)
+
+    def test_the_location_gives_the_reason_for_a_rule_that_does_not_apply(self):
+        text = self.message("TERR-OUTSIDE-POLICY", case())
+        self.assertIn("partly outside", text)
+        self.assertIn("within", text)
+
+    def test_the_reason_of_not_covered_is_named(self):
+        self.assertIn("other than", self.message("TERR-COVERAGE", case(lender_kind="other")))
+        text = self.message("TERR-COVERAGE", case(transaction_kind="loan_purchase"))
+        self.assertIn("loan purchase", text)
+
+    def test_a_pass_counts_the_institutions(self):
+        self.assertIn("Each of the 1 listed institutions gave notice", self.message("TERR-PARTIAL-NOTICE", case()))
+
+    def test_a_recorded_fact_is_stated(self):
+        self.assertIn("significant shift", self.message(
+            "TERR-OUTSIDE-VOLUME-SHIFT", outside(volume_shift_determination="significant_shift")))
+        self.assertIn("does not monitor", self.message(
+            "TERR-OUTSIDE-MONITORING", outside(lender_monitors_out_of_territory_loans=False)))
+
+
 if __name__ == "__main__":
     unittest.main()

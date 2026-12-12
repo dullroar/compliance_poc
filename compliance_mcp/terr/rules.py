@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.4.0"
+EVALUATOR_VERSION = "0.5.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -30,26 +30,8 @@ PLANNED_REASON = "date is after the date of the review"
 Verdict = tuple[str, list[Gap]]
 Case = dict[str, Any]
 
-_MESSAGES = {
-    "TERR-COVERAGE": "The territory rules apply to a loan of a title I or II bank or association to finance the "
-                     "operations of a borrower.",
-    "TERR-WITHIN-TERRITORY": "Operations wholly within the chartered territory can be financed regardless of the "
-                             "residence of the applicant.",
-    "TERR-PARTIAL-NOTICE": "A borrower headquartered in the territory with operations partly outside it needs notice "
-                           "to each institution that provides similar credit, on or before the date of the loan.",
-    "TERR-PARTIAL-CONCURRENCE": "A borrower headquartered outside the territory with operations partly within it needs "
-                                "the concurrence of each institution that provides similar credit, on or before the "
-                                "date of the loan.",
-    "TERR-OUTSIDE-CONCURRENCE": "A loan for operations wholly outside the territory needs the concurrence of each "
-                                "institution that provides similar credit, on or before the date of the loan.",
-    "TERR-OUTSIDE-POLICY": "The policies of the institutions involved must authorize a loan for operations wholly "
-                           "outside the territory.",
-    "TERR-OUTSIDE-VOLUME-SHIFT": "The loans for operations wholly outside the territory must not be a significant "
-                                 "shift in loan volume away from the assigned territory.",
-    "TERR-OUTSIDE-DESIGNATION": "A loan for operations wholly outside the territory must be designated as such a loan.",
-    "TERR-OUTSIDE-MONITORING": "The number and volume of loans for operations wholly outside the territory must be "
-                               "monitored.",
-}
+_NO_INSTITUTION_MESSAGE = ("The lender recorded that no other Farm Credit institution provides similar credit there; "
+                           "this review does not verify it.")
 
 
 def _pack() -> Pack:
@@ -203,6 +185,107 @@ _NOTICE_RULES = ("TERR-PARTIAL-NOTICE",)
 _CONCURRENCE_RULES = ("TERR-PARTIAL-CONCURRENCE", "TERR-OUTSIDE-CONCURRENCE")
 
 
+def _say(value: Any) -> str:
+    return "not recorded" if value is None else str(value).replace("_", " ")
+
+
+def _sentence(text: str) -> str:
+    return text[:1].upper() + text[1:] + "."
+
+
+def _approval_message(case: Case, rule_id: str, outcome: str) -> str:
+    """The fact of the record for a notice or a concurrence rule."""
+    kind = "notice" if rule_id in _NOTICE_RULES else "concurrence"
+    given, on = f"{kind}_given", f"{kind}_date"
+    items, loan_date = case.get(_INSTITUTIONS) or [], case.get("loan_date")
+    if outcome == NA:
+        if _condition(case, *_DUTY_CONDITIONS[rule_id]) is None:
+            return _NO_INSTITUTION_MESSAGE
+        return _location_message(case)
+    if outcome == PASS:
+        verb = "gave notice" if kind == "notice" else "concurred"
+        return _sentence(f"each of the {len(items)} listed institutions {verb} on or before the loan date {loan_date}")
+    parts: list[str] = []
+    if outcome == FAIL:
+        made = _loan_is_made(case)
+        refused = [item["id"] for item in items if made and item.get(given) is False]
+        late = [item["id"] for item in items
+                if loan_date and item.get(on) and as_date(item[on], on) > as_date(loan_date, "loan_date")]
+        if refused:
+            parts.append(f"{kind} is recorded as not given by {', '.join(refused)}")
+        if late:
+            parts.append(f"{kind} of {', '.join(late)} is dated after the loan date {loan_date}")
+            if kind == "notice":
+                parts.append("the notice limit is a reading")
+    else:
+        if not items:
+            parts.append("no institution that provides similar credit is listed")
+        if loan_date is None:
+            parts.append("the loan date is not recorded")
+        unrecorded, planned = _unrecorded_and_planned(case, given, on)
+        if unrecorded:
+            parts.append(f"{kind} is not recorded as given and dated for {', '.join(unrecorded)}")
+        if planned:
+            parts.append(f"{kind} of {', '.join(planned)} is dated after the review date")
+    return _sentence("; ".join(parts) or f"the record of the {kind} is incomplete")
+
+
+def _location_message(case: Case) -> str:
+    return _sentence(f"the operations are {_say(case.get('operations_location'))}; "
+                     f"the headquarters is {_say(case.get('headquarters_location'))}")
+
+
+def _recorded_message(case: Case, rule_id: str, outcome: str) -> str:
+    """The fact of the record for a rule that reads one recorded field."""
+    if rule_id == "TERR-OUTSIDE-POLICY":
+        return {PASS: "The recorded policies authorize the loan.", FAIL: "The recorded policies do not authorize the loan.",
+                }.get(outcome, "Whether the policies authorize the loan is not recorded.")
+    if rule_id == "TERR-OUTSIDE-VOLUME-SHIFT":
+        value = case.get("volume_shift_determination")
+        if outcome == UNKNOWN:
+            return "The determination of a shift in loan volume is not recorded."
+        return _sentence(f"the determination of a shift in loan volume is recorded as {_say(value)}")
+    if rule_id == "TERR-OUTSIDE-DESIGNATION":
+        return {PASS: "The loan is recorded as designated as a loan wholly outside the territory.",
+                FAIL: "The loan is recorded as not designated as a loan wholly outside the territory.",
+                }.get(outcome, "The designation of the loan is not recorded.")
+    if outcome == FAIL and case.get("lender_monitors_out_of_territory_loans") is False:
+        return "The lender records that it does not monitor loans wholly outside the territory."
+    return {PASS: "The loan is recorded as included in the monitoring of loans wholly outside the territory.",
+            FAIL: "The loan is recorded as not included in the monitoring of loans wholly outside the territory.",
+            }.get(outcome, "The inclusion of the loan in monitoring is not recorded.")
+
+
+def _message(case: Case, rule_id: str, outcome: str) -> str:
+    """One sentence that states what the record shows for the outcome of the rule."""
+    if rule_id == "TERR-COVERAGE":
+        lender, transaction = case.get("lender_kind"), case.get("transaction_kind")
+        if outcome == NA:
+            if lender == "other":
+                return "The lender is recorded as other than a title I or II bank or association."
+            return _sentence(f"the transaction is recorded as a {_say(transaction)}, which this review does not review")
+        if outcome == UNKNOWN:
+            missing = [label for label, value in (("lender kind", lender), ("transaction kind", transaction))
+                       if value is None]
+            return _sentence(f"the {' and '.join(missing)} is not recorded")
+        return _sentence(f"the lender is recorded as {_say(lender)} and the transaction as {_say(transaction)}")
+    if rule_id == "TERR-WITHIN-TERRITORY":
+        location = case.get("operations_location")
+        if outcome == UNKNOWN:
+            return "The location of the operations is not recorded."
+        return _sentence(f"the operations are recorded {_say(location)}")
+    if rule_id in _DUTY_CONDITIONS:
+        condition = _condition(case, *_DUTY_CONDITIONS[rule_id])
+        if condition is not None:
+            if outcome == UNKNOWN:
+                return _sentence(f"the {' and '.join(g.replace('_location', '') for g in condition[1])} location "
+                                 "is not recorded")
+            return _location_message(case)
+    if rule_id in _NOTICE_RULES + _CONCURRENCE_RULES:
+        return _approval_message(case, rule_id, outcome)
+    return _recorded_message(case, rule_id, outcome)
+
+
 def _summary(case: Case, listed: int, duties: dict[str, Verdict]) -> dict[str, Any]:
     """The facts of the record for the narrator.
 
@@ -249,7 +332,7 @@ def evaluate_terr(case: Case) -> dict[str, Any]:
 
     def add(rule_id: str, verdict: Verdict) -> str:
         outcome, gaps = verdict
-        rules.append(rule(rule_id, outcome, "regulatory", _MESSAGES[rule_id]))
+        rules.append(rule(rule_id, outcome, "regulatory", _message(case, rule_id, outcome)))
         # One entry for each unrecorded fact; the first rule that needs it names it.
         for gap in gaps:
             name, reason = (gap, f"needed for {rule_id}") if isinstance(gap, str) else (gap[0], f"{gap[1]}; {rule_id}")
