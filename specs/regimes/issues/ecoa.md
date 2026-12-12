@@ -183,6 +183,7 @@ Status: open
 - Code: the flag `signature_required_by_state_law_to_reach_collateral` gives `does_not_apply`. The input does not say which instrument was signed or which state law applies.
 - Specification: the flag means that the case meets 1002.7(d)(4). A reviewer must confirm the law and the instrument.
 - Audit (2026-12-11, class 3): the flag alone gives `does_not_apply` and Compliant. The case has no fact that the credit is secured and no fact for the instrument. 1002.7(d)(4) permits the signature only for secured credit and only on the instrument that makes the security available.
+- Specification (revision 4, step s05): ECOA-SPOUSE-SIGNATURE gets the facts `spouse_signature.credit_secured` and `spouse_signature.signed_only_instrument_to_reach_collateral`. The flag gives `does_not_apply` only when both facts are recorded true. Each fact not recorded, with the flag true, gives `unable_to_determine`. Recorded false in one fact removes the exception, and the other tests of the rule decide. The unsecured cases of 1002.7(d)(2) and (3) are not tested. The code and the tests are not changed yet.
 
 ## ECOA-SPOUSE-SIGNATURE additional party
 
@@ -193,6 +194,7 @@ Status: open
 - Code: if the applicant did not qualify alone, the outcome is `satisfied`.
 - Specification: as the code. The case has no fact for whether the creditor required the spouse.
 - Audit (2026-12-11, class 3): 1002.7(d)(5) says that the creditor shall not require that the spouse be the additional party. The fact is absent, so the outcome must be `unable_to_determine`, not `satisfied`.
+- Specification (revision 4, step s05): ECOA-SPOUSE-SIGNATURE gets the fact `spouse_signature.spouse_required_as_additional_party`. When the applicant did not qualify alone and the signer is not a joint applicant: recorded true gives `not_satisfied`, recorded false gives `satisfied`, not recorded gives `unable_to_determine`. The code and the tests are not changed yet.
 
 ## ECOA-AGE-PUBLIC-ASSISTANCE use not recorded
 
@@ -359,6 +361,7 @@ Status: open
 - Text: "a creditor shall not inquire about the applicant's marital status unless the applicant resides in a community property state or is relying on property located in such a state as a basis for repayment of the credit requested" (1002.5(d)(1)). The exception depends on a fact.
 - Code: the specification reads an unrecorded community property fact as "no". The rule then gives `not_satisfied`. The message says that the credit is outside a community property context, and the record does not show this.
 - Specification: `not_satisfied` only when `community_property` is recorded as false. Not recorded gives `unable_to_determine`, with the missing fact `marital_status_inquiry.community_property`.
+- Specification (revision 4, step s05): ECOA-MARITAL-INQUIRY no longer reads an unrecorded fact as "no". The rule also defines `asked` as asked in the credit decision process (ECOA-F18), and keeps the test of the three terms for each permitted inquiry with the quote of 1002.2(u) (question 5). The code and the tests are not changed yet.
 
 ## ECOA-ADVERSE-ACTION start date of an application that never became complete
 
@@ -395,6 +398,7 @@ Status: open
 - Text: "A creditor shall not deem the submission of a joint financial statement or other evidence of jointly held assets as an application for joint credit" (1002.7(d)(1)).
 - Code: `spouse_signature.joint_applicant: true` gives `satisfied`. The case has no fact for how joint status was established. The prohibition has no fact, no outcome and no earlier entry.
 - Specification: the input gets a fact that joint intent is evidenced at application, and not only by a joint financial statement. `joint_applicant: true` with this fact not recorded gives `unable_to_determine`. Recorded false gives `not_satisfied`.
+- Specification (revision 4, step s05): the fact is `spouse_signature.joint_intent_evidenced`. ECOA-SPOUSE-SIGNATURE gets the quote of 1002.2(e), which defines an applicant. The code and the tests are not changed yet.
 
 ## ECOA-AGE-PUBLIC-ASSISTANCE capacity proviso and scoring system
 
@@ -405,6 +409,7 @@ Status: open
 - Text: "a creditor shall not take into account an applicant's age (provided that the applicant has the capacity to enter into a binding contract)" (1002.6(b)(2)(i)). 1002.2(p)(1) lists the conditions of an empirically derived, demonstrably and statistically sound credit scoring system. 1002.2(o) defines elderly as age 62 or older.
 - Code: the `age_use` enum has no value for age considered to decide the capacity to contract. The only value left is `other`, which gives `not_satisfied`, but the proviso permits that use. The value `credit_scoring_non_negative` asserts that the system meets 1002.2(p), and the specification has no fact and no quote for that.
 - Specification: add the permitted use `capacity_to_contract` with the quote of 1002.6(b)(2)(i). Add the quotes of 1002.2(o) and 1002.2(p)(1) as authorities, or record that the case asserts the qualification of the system. Counsel must confirm the second choice.
+- Specification (revision 4, step s05): ECOA-AGE-PUBLIC-ASSISTANCE permits the use `capacity_to_contract` (proviso of 1002.6(b)(2)(i)). It gets the quotes of 1002.2(o) and 1002.2(p)(1). The value `credit_scoring_non_negative` asserts that the system qualifies under 1002.2(p). The case does not prove it, and counsel must confirm that choice. The code and the tests are not changed yet.
 
 ## ECOA-NOTICE-RECIPIENT notice of incompleteness
 

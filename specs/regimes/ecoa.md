@@ -281,12 +281,14 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Was an inquiry about marital status in the permitted limits?
 
-A creditor must not ask about marital status for individual unsecured credit, unless the applicant lives in a community property state or relies on property there. A permitted inquiry must use only the terms married, unmarried and separated. If community property is not recorded for individual unsecured credit, the rule reads it as no.
+A creditor must not ask about marital status for individual unsecured credit, unless the applicant lives in a community property state or relies on property there. A permitted inquiry must use only the terms married, unmarried and separated. Asked means asked in the credit decision process. For individual unsecured credit, the fact `marital_status_inquiry.community_property` decides if the inquiry is permitted. The rule never reads a community property fact that is not recorded as "no".
+
+The test of the three terms applies to each permitted inquiry, also for individual unsecured credit in a community property state. The text of 1002.5(d)(1) states the three terms only for other credit. This case rests on the definition of marital status in 1002.2(u), which holds for the whole part. It is the more restrictive reading (question 5 of the plan `regaudit-ecoa`), and counsel must confirm it.
 
 - `does_not_apply`: the case records that marital status was not asked.
 - `satisfied`: the inquiry is permitted for the credit type, and the case records that it used only the permitted terms.
-- `not_satisfied`: the inquiry was not permitted, or it used other terms.
-- `unable_to_determine`: it is not recorded whether marital status was asked, the credit type, or the terms.
+- `not_satisfied`: the inquiry was not permitted (for individual unsecured credit, `community_property` is recorded false), or it used other terms.
+- `unable_to_determine`: it is not recorded whether marital status was asked, the credit type, the terms, or (for individual unsecured credit) `community_property`. The missing fact is `marital_status_inquiry.community_property` in the last case.
 
 ```yaml
 basis: regulatory
@@ -298,6 +300,9 @@ authority:
   - source: ecfr-12-cfr-1002-5-2026-10-07
     cite: "12 CFR 1002.5(d)(1)"
     quote: "If an application is for other than individual unsecured credit, a creditor may inquire about the applicant's marital status, but shall use only the terms married, unmarried, and separated."
+  - source: ecfr-12-cfr-1002-2-2026-10-07
+    cite: "12 CFR 1002.2(u)"
+    quote: "Marital status means the state of being unmarried, married, or separated, as defined by applicable state law."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -305,12 +310,21 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Was a required signature of a spouse or other person permitted?
 
-A creditor must not require the signature of a person who is not a joint applicant when the applicant qualifies alone. For secured credit, a creditor can require a signature that state law makes necessary to reach the property offered as security.
+A creditor must not require the signature of a person who is not a joint applicant when the applicant qualifies alone. A joint applicant is an applicant under 1002.2(e). A joint financial statement or other evidence of jointly held assets is not an application for joint credit, so `joint_applicant` true is enough only with the fact `spouse_signature.joint_intent_evidenced` true. That fact means that joint intent is shown other than by a joint financial statement. For secured credit, a creditor can require a signature on an instrument that state law makes necessary to reach the property offered as security (1002.7(d)(4)). A creditor can request an additional party, but must not require that the spouse be that party (1002.7(d)(5)).
 
-- `does_not_apply`: the case records that no such signature was required, or that the signature was required by state law to reach the collateral.
-- `not_satisfied`: the applicant qualified alone, and the signer is not a joint applicant.
-- `satisfied`: the applicant did not qualify alone, or the signer is a joint applicant.
-- `unable_to_determine`: it is not recorded whether a signature was required, whether the applicant qualified alone, or whether the signer is a joint applicant.
+- `does_not_apply`: the case records that no such signature was required, or that all three facts hold: the flag `signature_required_by_state_law_to_reach_collateral` is true, `spouse_signature.credit_secured` is true, and `spouse_signature.signed_only_instrument_to_reach_collateral` is true.
+- `not_satisfied`: the applicant qualified alone, and the signer is not a joint applicant; or `joint_applicant` is true and `joint_intent_evidenced` is recorded false; or the applicant did not qualify alone, the signer is not a joint applicant, and `spouse_signature.spouse_required_as_additional_party` is recorded true.
+- `satisfied`: the applicant qualified alone, `joint_applicant` is true and `joint_intent_evidenced` is recorded true; or the applicant did not qualify alone and either the signer is a joint applicant with `joint_intent_evidenced` recorded true, or `spouse_required_as_additional_party` is recorded false.
+- `unable_to_determine`: it is not recorded whether a signature was required, whether the applicant qualified alone, or whether the signer is a joint applicant. Also: `joint_applicant` is true and `joint_intent_evidenced` is not recorded; the flag is true and `credit_secured` or `signed_only_instrument_to_reach_collateral` is not recorded; the applicant did not qualify alone, the signer is not a joint applicant, and `spouse_required_as_additional_party` is not recorded.
+
+A fact recorded false in the exception removes the exception, and the other tests decide. The unsecured cases of 1002.7(d)(2) and (3) are not tested.
+
+| Fact | Recorded true | Recorded false | Not recorded |
+| --- | --- | --- | --- |
+| `spouse_signature.joint_intent_evidenced` | joint status holds | `not_satisfied` | `unable_to_determine` |
+| `spouse_signature.credit_secured` | exception can apply | no exception | `unable_to_determine` when the flag is true |
+| `spouse_signature.signed_only_instrument_to_reach_collateral` | exception can apply | no exception | `unable_to_determine` when the flag is true |
+| `spouse_signature.spouse_required_as_additional_party` | `not_satisfied` | `satisfied` | `unable_to_determine` |
 
 ```yaml
 basis: regulatory
@@ -325,6 +339,12 @@ authority:
   - source: ecfr-12-cfr-1002-7-2026-10-07
     cite: "12 CFR 1002.7(d)"
     quote: "(d) Signature of spouse or other person —(1) Rule for qualified applicant. Except as provided in this paragraph, a creditor shall not require the signature of an applicant's spouse or other person, other than a joint applicant, on any credit instrument if the applicant qualifies under the creditor's standards of creditworthiness for the amount and terms of the credit requested. A creditor shall not deem the submission of a joint financial statement or other evidence of jointly held assets as an application for joint credit."
+  - source: ecfr-12-cfr-1002-7-2026-10-07
+    cite: "12 CFR 1002.7(d)(5)"
+    quote: "The applicant's spouse may serve as an additional party, but the creditor shall not require that the spouse be the additional party."
+  - source: ecfr-12-cfr-1002-2-2026-10-07
+    cite: "12 CFR 1002.2(e)"
+    quote: "Applicant means any person who requests or who has received an extension of credit from a creditor, and includes any person who is or may become contractually liable regarding an extension of credit."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -332,7 +352,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Were age and public-assistance income used only as the regulation permits?
 
-Age can be a predictive variable in a qualified credit scoring system if an elderly applicant gets no negative factor or value. A judgmental system can use age or public-assistance income only to determine a pertinent element of creditworthiness. Each system can use the age of an elderly applicant to favor that applicant.
+Age can be a predictive variable in a qualified credit scoring system if an elderly applicant gets no negative factor or value. A judgmental system can use age or public-assistance income only to determine a pertinent element of creditworthiness. Each system can use the age of an elderly applicant to favor that applicant. A creditor can also use age to decide whether the applicant has the capacity to enter into a binding contract (the use `capacity_to_contract`), because the prohibition holds only where the applicant has that capacity (proviso of 1002.6(b)(2)(i)). Elderly means age 62 or older (1002.2(o)). The use `credit_scoring_non_negative` asserts that the system is an empirically derived, demonstrably and statistically sound credit scoring system under 1002.2(p)(1). The case does not prove it, and counsel must confirm that the evaluator accepts the assertion.
 
 - `satisfied`: both uses are recorded, and each is a permitted use or no use.
 - `not_satisfied`: one recorded use is not permitted.
@@ -357,5 +377,11 @@ authority:
   - source: ecfr-12-cfr-1002-6-2026-10-07
     cite: "12 CFR 1002.6(b)(2)"
     quote: "(2) Age, receipt of public assistance. (i) Except as permitted in this paragraph, a creditor shall not take into account an applicant's age (provided that the applicant has the capacity to enter into a binding contract) or whether an applicant's income derives from any public assistance program."
+  - source: ecfr-12-cfr-1002-2-2026-10-07
+    cite: "12 CFR 1002.2(o)"
+    quote: "Elderly means age 62 or older."
+  - source: ecfr-12-cfr-1002-2-2026-10-07
+    cite: "12 CFR 1002.2(p)(1)"
+    quote: "A credit scoring system is a system that evaluates an applicant's creditworthiness mechanically, based on key attributes of the applicant and aspects of the transaction, and that determines, alone or in conjunction with an evaluation of additional information about the applicant, whether an applicant is deemed creditworthy."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
