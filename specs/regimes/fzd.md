@@ -82,11 +82,17 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### FZD-INSURANCE
 
-For a designated loan, flood insurance must cover the building or mobile home and any personal property that secures the loan. The amount must be at least the lesser of the outstanding principal balance and the maximum coverage available under the 1968 Act. The policy must be in force on the transaction date (a reading of "for the term of the loan").
+For a designated loan, flood insurance must cover the building or mobile home and any personal property that secures the loan. The policy must be in force on the transaction date (a reading of "for the term of the loan").
+
+The rule tests one required amount: the lesser of the outstanding principal balance and the sum of the maximum limits of the building and the personal property. The sum of the building cover and the personal property cover must reach it, and each cover must be more than zero. The rule does not judge the division between the two. Each supplied maximum limit is the lesser of the NFIP limit for the type of property and the insurable value. This is a reading of the third sentence of 614.4930(a), and the issue file names the guidance (Amount 6).
+
+The requirement does not apply to State-owned property under a policy of self-insurance that satisfies the Administrator of FEMA (614.4932(a), fact `collateral.state_owned_self_insured`). It does not apply to property that secures a loan with an original principal balance of $5,000 or less and a term of 12 months or less (614.4932(b), fact `original_principal_balance`). FZD-DETERMINATION and FZD-NOTICE stay due for such a loan. Escrow and force placement do not apply, because they concern insurance "required under 614.4930". The exemption of 614.4932(c) is out of scope.
 
 A private policy that meets the definition and the coverage requirements must be accepted. A private policy that does not meet the definition can be accepted only if all of these are true: the amount is sufficient; the insurer has the necessary license, approval or surplus lines status; the mortgagor and the mortgagee are loss payees (not necessary for a policy of an association that pays the premium as a common expense); and the institution documents in writing that the protection is sufficient. A mutual aid society plan can be accepted only if all of these are true: the FCA determined that such plans qualify; the amount is sufficient; the mortgagor and the mortgagee are loss payees; and the institution documents in writing that the protection is sufficient.
 
-`satisfied` means that all conditions are recorded and met. `not_satisfied` means that no policy is recorded or a condition is not met. `unable_to_determine` means that a necessary fact is not recorded. This includes the fact whether personal property also secures the loan.
+`satisfied` means that all conditions are recorded and met. `does_not_apply` means that an exemption of 614.4932(a) or (b) applies. `not_satisfied` means that no policy is recorded or a condition is not met. With no recorded insurance type, the outcome is `not_satisfied` and the missing fact is `insurance.type`. `unable_to_determine` means that a necessary fact is not recorded. This includes the fact whether personal property also secures the loan, and the `original_principal_balance` when the term is 12 months or less.
+
+An absent written sufficiency conclusion or FCA determination gives `not_satisfied`, not `unable_to_determine`. The text makes each a condition of acceptance ("if"), and a file that does not show one does not meet the condition. The status of the insurer and the loss payees, when they are not recorded, give `unable_to_determine`.
 
 ```yaml
 basis: regulatory
@@ -98,6 +104,12 @@ authority:
   - source: ecfr-12-cfr-614-4930-2026-10-07
     cite: "12 CFR 614.4930(a)"
     quote: "The amount of insurance must be at least equal to the lesser of the outstanding principal balance of the designated loan or the maximum limit of coverage available for the particular type of property under the 1968 Act."
+  - source: ecfr-12-cfr-614-4932-2026-12-10
+    cite: "12 CFR 614.4932(a)"
+    quote: "(a) Any State-owned property covered under a policy of self-insurance satisfactory to the Administrator of FEMA, who publishes and periodically revises the list of States falling within this exemption;"
+  - source: ecfr-12-cfr-614-4932-2026-12-10
+    cite: "12 CFR 614.4932(b)"
+    quote: "(b) Property securing any loan with an original principal balance of $5,000 or less and a repayment term of one year or less; or"
   - source: ecfr-12-cfr-614-4930-2026-10-07
     cite: "12 CFR 614.4930(c)(1)"
     quote: "A System institution must accept private flood insurance, as defined in § 614.4925, in satisfaction of the flood insurance purchase requirement in paragraph (a) of this section if the policy meets the requirements for coverage in paragraph (a) of this section."
@@ -122,7 +134,7 @@ authority:
   - source: ecfr-12-cfr-614-4930-2026-10-07
     cite: "12 CFR 614.4930(c)(4)(iv)"
     quote: "(iv) The plan provides sufficient protection of the designated loan, consistent with general safety and soundness principles, and the System institution documents its conclusion regarding sufficiency of the protection of the loan in writing."
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+outcomes: [satisfied, does_not_apply, not_satisfied, unable_to_determine]
 ```
 
 ### FZD-NOTICE
