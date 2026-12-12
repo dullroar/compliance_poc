@@ -2,11 +2,11 @@
 gist: "Read me when: you change the TRID evaluator, its tests, its response templates or its prompt."
 regime: trid
 prefix: TRID
-title: Regulation Z coverage and the timing of the integrated disclosures
+title: Coverage and timing of the integrated disclosures (12 CFR 1026.19(e) and (f))
 revision: 4
 ---
 
-# Regulation Z coverage and the timing of the integrated disclosures - regime specification
+# Coverage and timing of the integrated disclosures (12 CFR 1026.19(e) and (f)) - regime specification
 
 ## Scope
 
@@ -32,7 +32,7 @@ A recorded waiver (`waiver_documented`) means a dated written statement that des
 
 The evaluator tests the application window first (TRID-APPLICATION-WINDOW), and then coverage (TRID-SCOPE). For a transaction that is not covered, the evaluator decides no other rule.
 
-The pinned regulation text is 12 CFR 1026.19 and 12 CFR 1026.2 in `compliance_mcp/trid/pack/sources/`, as issued on 2026-10-07. The pack also pins Supplement I to part 1026, as issued on 2026-12-10. The rules use only the comments that they cite. The pack file `thresholds.yaml` repeats the numbers of days and the percentage of the quoted text. They are not institution policy requirements.
+The pinned regulation text is 12 CFR 1026.19, 12 CFR 1026.2 and 12 CFR 1026.3 in `compliance_mcp/trid/pack/sources/`, as issued on 2026-10-07. The pack also pins Supplement I to part 1026, as issued on 2026-12-10. The rules use only the comments that they cite. The pack file `thresholds.yaml` repeats the numbers of days and the percentage of the quoted text. They are not institution policy requirements.
 
 ## Compliance result and classification
 
@@ -67,7 +67,9 @@ The fact `revision_documented` is true only if the record of the creditor shows,
 - The timing of revised Loan Estimates (1026.19(e)(4)).
 - The content and accuracy of the forms, the written list of settlement service providers, and the fee and document restrictions before an intent to proceed.
 - Corrected disclosures for events after consummation and for clerical errors, the seller disclosures, average charges and the special information booklet.
-- Reverse mortgage disclosures (1026.19(a)) and variable-rate disclosures (1026.19(b)).
+- Reverse mortgage disclosures (1026.19(a)) and variable-rate disclosures (1026.19(b)). A reverse mortgage and open-end credit can have other Regulation Z disclosure duties. This review does not decide them.
+- Whether the institution is a creditor (1026.2(a)(17)), and whether a lien arises solely by operation of law (1026.2(a)(25)). The institution decides both before it uses the result.
+- The case of a timeshare that is consummated within three business days of the application, where the Closing Disclosure can take the place of the Loan Estimate (comment 19(e)(1)(iii)-4).
 - The comments of Supplement I that no rule cites. The comments that the rules use are in the authorities of those rules.
 - 12 CFR 1026.22 and the other sections of part 1026. The pack does not pin them.
 - The issue file `specs/regimes/issues/trid.md` lists each gap.
@@ -76,15 +78,20 @@ The fact `revision_documented` is true only if the record of the creditor shows,
 
 ### TRID-APPLICATION-WINDOW
 
-The pack covers applications received on or after 2015-10-03. `unable_to_determine` means that the application date is before that date. The evaluator then decides no other rule. This rule gives no result for a later date.
+The window starts on 2018-10-01, the date from which the pinned text of 1026.19 is mandatory. `unable_to_determine` means that the application date is before that date. The evaluator then decides no other rule. This rule gives no result for a later date.
+
+Two earlier periods exist. For an application received from 2015-10-03 to 2018-09-30, the integrated disclosure rule applied, but the amendments of 2017 were optional. An act or omission then violates part 1026 only if it violates both the present text and the text as in effect on 2017-10-09. The pack does not pin that earlier text, so the evaluator gives no result. For an application received before 2015-10-03, the integrated disclosure rule did not apply. The message names both periods.
 
 ```yaml
-basis: institution_policy
-mark: S
+basis: regulatory
+mark: V
 authority:
-  - source: pack-trid-thresholds
-    cite: "TRID pack thresholds.yaml, authority_note"
-    quote: "TRID integrated disclosures apply to applications received on or after 2015-10-03, which is the start of this pack's window."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 1(d)(5)-1.i"
+    quote: "for which the creditor or mortgage broker receives an application on or after October 3, 2015 (the effective date)"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 1(d)(5)-2.i"
+    quote: "compliance with the amendments to this part effective on October 10, 2017 (the 2017 TILA-RESPA Amendments) is mandatory with respect to transactions for which a creditor or mortgage broker received an application on or after October 1, 2018."
 outcomes: [unable_to_determine]
 ```
 
@@ -125,16 +132,40 @@ outcomes: [applies]
 
 ### TRID-SCOPE
 
-Is the transaction closed-end consumer credit that real property or a cooperative unit secures, other than a reverse mortgage?
+Is the transaction closed-end consumer credit, extended to a natural person, that real property or a cooperative unit secures, other than a reverse mortgage, and not exempt under 1026.3?
 
-- `applies`: the credit is for a consumer purpose and closed-end, real property or a cooperative unit secures it, and it is not a reverse mortgage.
-- `does_not_apply`: the case records that one of these conditions is false.
-- `unable_to_determine`: no condition is recorded as false, and the consumer purpose is not recorded. The evaluator then decides the other rules as for a covered transaction.
+The case records these facts:
+
+- the consumer purpose (`consumer_purpose`): 1026.3(a)(1) exempts credit primarily for a business, commercial or agricultural purpose;
+- the natural person (`consumer_natural_person`): the credit is extended to a natural person. Credit to a trust for tax or estate planning purposes, or to a land trust, counts as credit to a natural person (comment 2(a)(11)-3). 1026.3(a)(2) exempts credit to other than a natural person;
+- the partial exemption (`partial_exemption_1026_3h`, optional): the transaction meets each criterion of 1026.3(h), and the creditor does not choose to provide the disclosures of 1026.19(e) and (f). The evaluator does not test the criteria. A fact that is not recorded means false, and the evaluator then decides the other conditions;
+- the closed-end term, the real property or cooperative unit security, and the reverse mortgage fact.
+
+Outcomes:
+
+- `applies`: the credit is for a consumer purpose, is extended to a natural person, and is closed-end, real property or a cooperative unit secures it, it is not a reverse mortgage, and the partial exemption is not recorded as true.
+- `does_not_apply`: the case records that one of these conditions is false, or records the partial exemption as true. The message names the fact that is false.
+- `unable_to_determine`: no condition is recorded as false, and the consumer purpose or the natural person is not recorded. The evaluator then decides the other rules as for a covered transaction.
 
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1026-3-2026-12-10
+    cite: "12 CFR 1026.3(a)(1)"
+    quote: "An extension of credit primarily for a business, commercial or agricultural purpose."
+  - source: ecfr-12-cfr-1026-3-2026-12-10
+    cite: "12 CFR 1026.3(a)(2)"
+    quote: "An extension of credit to other than a natural person, including credit to government agencies or instrumentalities."
+  - source: ecfr-12-cfr-1026-3-2026-12-10
+    cite: "12 CFR 1026.3(h)"
+    quote: "The special disclosure requirements in § 1026.19(g) and, unless the creditor chooses to provide the disclosures described in § 1026.19(e) and (f), in § 1026.19(e) and (f) do not apply to a transaction that satisfies all of the following criteria:"
+  - source: ecfr-12-cfr-1026-2-2026-10-07
+    cite: "12 CFR 1026.2(a)(11)"
+    quote: "Consumer means a cardholder or natural person to whom consumer credit is offered or extended."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 2(a)(11)-3"
+    quote: "Credit extended to trusts established for tax or estate planning purposes or to land trusts, as described in comment 3(a)-10, is considered to be extended to a natural person for purposes of the definition of consumer."
   - source: ecfr-12-cfr-1026-19-2026-10-07
     cite: "12 CFR 1026.19(e)(1)(i)"
     quote: "In a closed-end consumer credit transaction secured by real property or a cooperative unit, other than a reverse mortgage subject to § 1026.33, the creditor shall provide the consumer with good faith estimates of the disclosures in § 1026.37."
