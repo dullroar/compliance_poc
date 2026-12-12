@@ -1,6 +1,6 @@
 ---
 id: s04-channels
-status: pending
+status: done
 depends_on: [s03-coverage-exceptions]
 touches:
   - specs/regimes/vmi.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:20:35Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Mail, online and video applications and an unrecorded channel get the outcome that the interpretation gives
@@ -55,6 +55,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py vmi && PYTHONPATH=tests python3 scripts/trace_spec.py vmi --stage spec`
+Result: both commands passed ("ok vmi: 15 requirements", "ok vmi: 15 requirements traced (stage spec)"), run as two commands. Date: 2026-12-12.
+Changed: `specs/regimes/vmi.md` (VMI-REQUEST-*, VMI-OBSERVATION-*), `specs/regimes/issues/vmi.md`. `manifest.yaml` needs no change: the Supplement I source is already pinned. `revision` stays 5: an earlier step raised it.
 
 ## Resume notes
 

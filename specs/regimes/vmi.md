@@ -116,7 +116,8 @@ Was the item requested, and was a declination noted? There is one rule for each 
 
 - `satisfied`: the item was requested, and the applicant provided it. Or the applicant declined, and the declination is noted on the form.
 - `not_satisfied`: the item was not requested, or the applicant declined and the declination is not noted.
-- `unable_to_determine`: the request is not recorded; or neither an answer nor a declination is recorded; or the note of a declination is not recorded; or the case records both an answer and a declination for the item.
+- `satisfied` (channel): the item is blank, the channel is `mail` or `online`, and the case records that the form asked for the item. An application through an electronic medium without video is treated as received by mail. The creditor need not make a special request for an item that the applicant left blank on the returned form.
+- `unable_to_determine`: the request is not recorded; or neither an answer nor a declination is recorded; or the note of a declination is not recorded; or the case records both an answer and a declination for the item. The channel rule above has priority for a blank item. A blank item in a telephone application, a face-to-face application, a video application (`online_video`) or an application with no recorded channel keeps this outcome.
 
 ```yaml
 basis: regulatory
@@ -125,6 +126,12 @@ authority:
   - source: ecfr-12-cfr-1002-13-2026-10-07
     cite: "12 CFR 1002.13(a)(1)"
     quote: "A creditor that receives an application for credit primarily for the purchase or refinancing of a dwelling occupied or to be occupied by the applicant as a principal residence, where the extension of credit will be secured by the dwelling, shall request as part of the application the following information regarding the applicant(s):"
+  - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1002, comment 13(b)-3.ii"
+    quote: "A creditor that accepts an application by mail need not make a special request for the monitoring information if the applicant has failed to provide it on the application form returned to the creditor."
+  - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1002, comment 13(b)-4.ii"
+    quote: "If an applicant applies through an electronic medium without video capability, the creditor treats the application as if it were received by mail."
   - source: ecfr-12-cfr-1002-13-2026-10-07
     cite: "12 CFR 1002.13(a)(1)(i)(A)"
     quote: "For ethnicity, the aggregate categories Hispanic or Latino and not Hispanic or Latino; and, for race, the aggregate categories American Indian or Alaska Native, Asian, Black or African American, Native Hawaiian or Other Pacific Islander, and White; or"
@@ -142,9 +149,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 After a declination, did the creditor note the item by visual observation or surname? There is one rule for each of ethnicity, race and sex. This rule applies when collection is required, the item was requested and the applicant declined.
 
 - `satisfied`: the item is noted by visual observation or surname.
-- `not_satisfied`: the item is not noted, and the application was taken face to face.
-- `review_required`: the item is not noted, and the application was not taken face to face or the channel is not recorded. The text says "to the extent possible". A reviewer judges whether a note was possible.
-- `unable_to_determine`: the note is not recorded.
+- `not_satisfied`: the item is not noted, and the application was taken face to face. A video application (channel `online_video`) counts as face to face.
+- `review_required`: the item is not noted, and the case records a channel that is not face to face (`telephone`, `mail` or `online`). The text says "to the extent possible". A reviewer judges whether a note by observation or surname was possible.
+- `unable_to_determine`: the note is not recorded. Or the item is not noted and the channel is not recorded. The missing fact is `application_channel`, because the record does not show that the application was not face to face.
 
 ```yaml
 basis: regulatory
@@ -153,6 +160,9 @@ authority:
   - source: ecfr-12-cfr-1002-13-2026-10-07
     cite: "12 CFR 1002.13(b)"
     quote: "The creditor shall then also note on the form, to the extent possible, the ethnicity, race, and sex of the applicant(s) on the basis of visual observation or surname."
+  - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1002, comment 13(b)-4.i"
+    quote: "If a creditor takes an application through an electronic medium that allows the creditor to see the applicant, the creditor must treat the application as taken in person."
 outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 ```
 

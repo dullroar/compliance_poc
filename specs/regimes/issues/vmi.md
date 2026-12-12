@@ -75,6 +75,8 @@ Status: open
 - Text: comment 13(b)-3.ii: a creditor that accepts an application by mail need not make a special request if the applicant did not provide the information on the form that came back. Comment 13(b)-4.i: an application through an electronic medium that lets the creditor see the applicant is treated as taken in person. Comment 13(b)-4.ii: an application through an electronic medium without video is treated as received by mail.
 - Code: for a mail or online application with a blank item, the evaluator gives `unable_to_determine`, and the loan-officer sheet tells the officer to ask the customer. The channel list has no video value.
 - Answer of the audit: VMI-REQUEST-* gives `satisfied` for a blank item when the channel is mail, or online without video, and the form asked for the item. A video application counts as face to face. The input gets a channel value for video. The related question of the observation is in the entry "VMI-OBSERVATION-* channel".
+- Specification (revision 5): VMI-REQUEST-* gives `satisfied` for a blank item when the channel is `mail` or `online` and the form asked for the item (comments 13(b)-3.ii and 13(b)-4.ii). VMI-OBSERVATION-* treats the new channel value `online_video` as face to face (comment 13(b)-4.i). The evaluator, the schema and the loan-officer sheet follow in step e04 of plan `regaudit-vmi`.
+- Reading: the comment 13(b)-3.ii covers a creditor that "accepts an application by mail". The text says nothing about a telephone application, so a blank item in a telephone application keeps `unable_to_determine`. Counsel confirms this reading.
 
 ## VMI written application
 
@@ -189,6 +191,7 @@ Status: deferred
 - Code: a missing note is `not_satisfied` for a face-to-face application, and `review_required` for all other cases.
 - Specification: the same as the code. A reviewer judges the other cases.
 - Answer of the audit (class 2): Supplement I answers the video and electronic cases. Comment 13(b)-4.i: an application taken through an electronic medium that lets the creditor see the applicant is treated as taken in person. Comment 13(b)-4.ii: an application through an electronic medium without video is treated as received by mail. The text gives no bright line for a surname by mail or telephone, so `review_required` stays for those channels. Steps s03 and s04 of plan `regaudit-vmi` apply this answer (VMI-F03, VMI-F11).
+- Specification (revision 5, step s04): a video application counts as face to face (channel value `online_video`). A recorded channel that is not face to face gives `review_required`. A channel that is not recorded gives `unable_to_determine` with the missing fact `application_channel`, because the record does not show that the application was not face to face (VMI-F11). The evaluator follows in step e04.
 - Counsel confirms this answer.
 
 ## VMI-OBSERVATION-* appendix B restrictions
