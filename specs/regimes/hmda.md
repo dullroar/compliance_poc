@@ -154,9 +154,6 @@ authority:
   - source: ecfr-12-cfr-1003-3-2026-10-07
     cite: "12 CFR 1003.3(c)"
     quote: "Excluded transactions. The requirements of this part do not apply to:"
-  - source: ecfr-12-cfr-1003-3-2026-10-07
-    cite: "12 CFR 1003.3(c)(3)"
-    quote: "(3) Temporary financing; (4) The purchase of an interest in a pool"
   - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
     cite: "Supplement I to 12 CFR part 1003, comment 3(c)(3)-1"
     quote: "A loan or line of credit is considered temporary financing and excluded under § 1003.3(c)(3) if the loan or line of credit is designed to be replaced by separate permanent financing extended by any financial institution to the same borrower at a later time."
@@ -404,8 +401,14 @@ authority:
     cite: "12 CFR 1003.3(c)(13)"
     quote: "(13) A transaction that provided or, in the case of an application, proposed to provide new funds to the applicant or borrower in advance of being consolidated in a New York State consolidation, extension, and modification agreement classified as a supplemental mortgage under New York Tax Law section 255; the transaction is excluded only if final action on the consolidation was taken in the same calendar year as final action on the new funds transaction."
   - source: ecfr-12-cfr-1003-3-2026-10-07
-    cite: "12 CFR 1003.3(c)(3)"
-    quote: "(2) A closed-end mortgage loan or open-end line of credit secured by a lien on unimproved land; (3) Temporary financing;"
+    cite: "12 CFR 1003.3(c)(2)"
+    quote: "(2) A closed-end mortgage loan or open-end line of credit secured by a lien on unimproved land;"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(7)"
+    quote: "(7) A closed-end mortgage loan or open-end line of credit, or an application for a closed-end mortgage loan or open-end line of credit, for which the total dollar amount is less than $500;"
+  - source: ecfr-12-cfr-1003-3-2026-10-07
+    cite: "12 CFR 1003.3(c)(12)"
+    quote: "(12) An open-end line of credit, if the financial institution originated fewer than 200 open-end lines of credit in either of the two preceding calendar years;"
 outcomes: [applies, unable_to_determine, review_required]
 ```
 
@@ -416,6 +419,8 @@ Are the action taken and its date recorded correctly?
 - `satisfied`: the loan is a purchased loan, and the action and its date are recorded. For each other action, the application date is also recorded, and the action date is on or after it.
 - `not_satisfied`: the action date is before the application date. Then one of the two dates is not the date that the text asks for.
 - `unable_to_determine`: the loan is not a purchased loan, and the application date is not recorded.
+
+The pinned text does not state the order of the two dates. The date order is a consistency check that this specification derives: an action on an application cannot come before the institution has the application. It is not a duty of the pinned text (see the issue "HMDA-ACTION date order").
 
 ```yaml
 basis: regulatory
@@ -699,6 +704,7 @@ Item 9, property location.
 
 - The street address is required. It is optional data.
 - State, county and census tract are required when the property is in an MSA or MD in which the institution has a home or branch office, or when the institution must report CRA data on small business, small farm and community development lending (`lar_context.subject_to_cra_data_reporting`). If the first fact is false and the CRA fact is not recorded, the item is open.
+- The institution is not a bank, savings association or credit union. It can be a financial institution only as a nondepository institution (1003.2(g)(2)). So the deemed branch office of 1003.2(c)(2) counts for `lar_context.property_in_msa_with_office`: an MSA or MD with five or more covered loans of the institution in the preceding calendar year (applications received, originations and purchases) is an MSA or MD with a branch office. Paragraph 1003.4(e) applies only to banks and savings associations, so it does not apply.
 - The census tract is required only in a county with a population of more than 30,000.
 - The state is a code of 2 letters. The census tract is a code of 11 digits.
 - "Not applicable" is not valid for a part that is required, except in the cases below.
@@ -724,6 +730,18 @@ authority:
   - source: ecfr-12-cfr-1003-supplement-i-2026-12-10
     cite: "Supplement I to 12 CFR part 1003, comment 4(a)(9)-5"
     quote: "If the site of a manufactured home has not been identified, a financial institution complies by reporting that the information required by § 1003.4(a)(9) is not applicable."
+  - source: ecfr-12-cfr-1003-2-2026-10-07
+    cite: "12 CFR 1003.2(c)(2)"
+    quote: "A for-profit mortgage-lending institution (other than a bank, savings association, or credit union) is also deemed to have a branch office in an MSA or in an MD, if, in the preceding calendar year, it received applications for, originated, or purchased five or more covered loans related to property located in that MSA or MD, respectively."
+  - source: ecfr-12-cfr-1003-2-2026-10-07
+    cite: "12 CFR 1003.2(g)(2)"
+    quote: "Nondepository financial institution means a for-profit mortgage-lending institution (other than a bank, savings association, or credit union) that:"
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(9)(i)"
+    quote: "(9) The following information about the location of the property securing the covered loan or, in the case of an application, proposed to secure the covered loan: (i) The property address; and"
+  - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(a)(9)(ii)(B)"
+    quote: "(ii) If the property is located in an MSA or MD in which the financial institution has a home or branch office, or if the institution is subject to paragraph (e) of this section, the location of the property by: (A) State; (B) County; and"
   - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(a)(9)(ii)"
     quote: "If the property is located in an MSA or MD in which the financial institution has a home or branch office, or if the institution is subject to paragraph (e) of this section, the location of the property by:"
@@ -751,7 +769,9 @@ Ethnicity, race and sex:
 - The institution reports if they were collected by visual observation or surname (true or false). Data collected in this way use only the aggregate categories.
 - A value is a category or subcategory of appendix B, or the text that the applicant gave. No more than five ethnicity entries and five race entries are permitted. An "Other" subcategory, or the American Indian or Alaska Native category, together with the text of the applicant for it, counts as one entry.
 - "Information not provided" is not valid for an application taken in person. If `lar_context.application_mode` is not recorded and a value is "information not provided", the item is open.
+- The application mode follows appendix B paragraph 3. An application by electronic media with a video component (for example, by video) is taken in person (`in_person`). An application by electronic media without a video component (for example, by facsimile) is accepted by mail (`mail`).
 - If the case records that no co-applicant is present, the report must say that there is no co-applicant. A report that is not recorded leaves the item open. A co-applicant block is then not valid.
+- For an absent co-applicant, whose information is not provided, the report is "information not provided by applicant in mail, internet, or telephone application" (appendix B paragraph 5). This report is valid for each application mode: `in_person`, `mail`, `internet` and `telephone`. The rule for an applicant in the bullet above does not apply to it. The case does not record that a co-applicant is absent, so the evaluator does not test that fact (see the issue "HMDA-LAR-10 appendix B duties not tested"). Appendix B paragraphs 12 and 13 stay open.
 - "Not applicable" is valid for an applicant or co-applicant who is not a natural person (`lar_context.applicant_is_natural_person`, `lar_context.co_applicant_is_natural_person`), and then it is required: a block of ethnicity, race and sex is not valid. "Not applicable" is valid also for a purchased loan. For a natural person on another loan it is not valid. If the fact is not recorded and the value is "not applicable", the item is open.
 - For a purchased loan, the institution need not collect the data. If it does not report them, it must report "not applicable". A value that is not recorded leaves the item open.
 
@@ -806,6 +826,12 @@ authority:
     cite: "12 CFR 1003.4(a)(10)(iii)"
     quote: "Except for covered loans or applications for which the credit decision did not consider or would not have considered income, the gross annual income relied on in making the credit decision"
   - source: ecfr-12-cfr-1003-4-2026-10-07
+    cite: "12 CFR 1003.4(b)(1)"
+    quote: "A financial institution shall collect data about the ethnicity, race, and sex of the applicant or borrower as prescribed in appendix B to this part."
+  - source: ecfr-12-cfr-1003-appendix-b-2026-10-07
+    cite: "12 CFR part 1003 Appendix B, paragraph 3"
+    quote: "If you accept an application through electronic media with a video component, you must treat the application as taken in person. If you accept an application through electronic media without a video component (for example, facsimile), you must treat the application as accepted by mail."
+  - source: ecfr-12-cfr-1003-4-2026-10-07
     cite: "12 CFR 1003.4(b)(2)"
     quote: "Ethnicity, race, sex, age, and income data may but need not be collected for covered loans purchased by a financial institution."
   - source: ecfr-12-cfr-1003-appendix-b-2026-10-07
@@ -826,6 +852,12 @@ authority:
   - source: ecfr-12-cfr-1003-appendix-b-2026-10-07
     cite: "12 CFR part 1003 Appendix B, paragraph 9.iii"
     quote: "except that you must not report more than a total of five aggregate race categories and race subcategories combined."
+  - source: ecfr-12-cfr-1003-appendix-b-2026-10-07
+    cite: "12 CFR part 1003 Appendix B, paragraph 9.iv"
+    quote: "If the applicant provides only a particular Asian race or Pacific Islander race in the space provided, you are permitted, but are not required, to report Other Asian or Other Pacific Islander, as applicable, in addition to reporting the particular Asian race or Pacific Islander race provided by the applicant."
+  - source: ecfr-12-cfr-1003-appendix-b-2026-10-07
+    cite: "12 CFR part 1003 Appendix B, paragraph 9.v"
+    quote: "If the applicant provides only a particular American Indian or Alaska Native enrolled or principal tribe in the space provided, you are permitted, but are not required, to report American Indian or Alaska Native in addition to reporting the particular American Indian or Alaska Native enrolled or principal tribe provided by the applicant."
   - source: ecfr-12-cfr-1003-appendix-b-2026-10-07
     cite: "12 CFR part 1003 Appendix B, paragraph 10"
     quote: "When you collect an applicant's ethnicity, race, and sex on the basis of visual observation or surname, you must select from the following aggregate categories:"
