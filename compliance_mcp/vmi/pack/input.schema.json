@@ -61,6 +61,10 @@
         "self_test": {
           "type": "boolean"
         },
+        "self_test_disclosure_given": {
+          "type": "boolean",
+          "description": "The creditor disclosed, orally or in writing, at the time it requested the information for a self-test, that (i) the applicant will not be required to provide the information, (ii) the creditor requests it to monitor its compliance with the Equal Credit Opportunity Act, (iii) Federal law prohibits discrimination on the basis of this information or of a decision not to give it, and (iv) if applicable, certain information will be collected by visual observation or surname if not provided (12 CFR 1002.5(b)(1)(i) to (iv))."
+        },
         "special_purpose_credit_program": {
           "type": "boolean"
         },

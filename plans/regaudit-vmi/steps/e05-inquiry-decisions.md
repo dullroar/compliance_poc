@@ -1,6 +1,6 @@
 ---
 id: e05-inquiry-decisions
-status: pending
+status: done
 depends_on: [e04-channels]
 touches:
   - compliance_mcp/vmi/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:27:12Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The evaluator tests the self-test disclosure and the terms of an inquiry under the community property exception
@@ -61,6 +61,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py vmi --current && PYTHONPATH=tests python3 -m unittest tests.test_vmi_evaluator`
+Result: both parts pass (45 tests OK). Date: 2026-12-12.
+Changes: EVALUATOR_VERSION and pack version 0.7.0. New field `inquiry_permissions.self_test_disclosure_given`. New rule VMI-SELF-TEST-DISCLOSURE. VMI-MARITAL-TERMS also runs under the community property exception. New tests. New catalog rule and field entries.
+
 ## Resume notes
 
-(none)
+- The classification "Prohibited Information Request" for a failed VMI-PROHIBITED, VMI-INQUIRY-LIMIT or VMI-SELF-TEST-DISCLOSURE is not in this step. A failed rule still gives "VMI Collection Deficiency". A later step does it.
