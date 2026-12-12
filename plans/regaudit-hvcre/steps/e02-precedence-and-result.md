@@ -1,6 +1,6 @@
 ---
 id: e02-precedence-and-result
-status: pending
+status: done
 depends_on: [e01-reclass-conditions]
 touches:
   - compliance_mcp/hvcre/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:15:48Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # An exclusion that applies decides an unknown definition, and each classification gets its stated result
@@ -60,6 +60,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hvcre --current && PYTHONPATH=tests python3 -m unittest tests.test_hvcre_evaluator`
+Result: spec check ok (11 requirements); 35 tests OK. Date: 2026-12-12.
+Evaluator and pack version raised to 0.4.0. The shared test `tests/test_agent_runner.py:385` expects `Non-HVCRE / Compliant` for a loan before the effective date. It now gets `Not Applicable`. The parent plan changes it.
+
 ## Resume notes
 
-(none)
+- The specification table gives HVCRE with each exclusion `does_not_apply` the result Compliant. So the expected result at `tests/test_hvcre_evaluator.py:46` stays `Compliant`. The test for a part of the definition that is not recorded still expects `Unable To Determine`.
+- No catalog entry was needed.

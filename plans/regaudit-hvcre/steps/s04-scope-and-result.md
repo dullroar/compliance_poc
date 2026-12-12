@@ -1,6 +1,6 @@
 ---
 id: s04-scope-and-result
-status: pending
+status: done
 depends_on: [s03-exposure-date]
 touches:
   - specs/regimes/hvcre.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:10:55Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The exclusions decide an unknown definition, and each classification has a stated compliance result
@@ -57,6 +57,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py hvcre && PYTHONPATH=tests python3 scripts/trace_spec.py hvcre --stage spec`. Result: both checks print ok (11 requirements). Date: 2026-12-12.
 
 ## Resume notes
 

@@ -1,6 +1,6 @@
 ---
 id: v01-verify
-status: pending
+status: done
 depends_on: [a01-prompt]
 touches:
   - plans/regaudit-hvcre/records/verify.txt
@@ -9,9 +9,9 @@ gate: python3 scripts/check_regime_spec.py hvcre --current && PYTHONPATH=tests p
 requirements: [R5]
 agent: script
 run: python3 plans/regaudit/tools/series.py stamp regaudit-hvcre
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: script cli-default
+claimed_at: "2026-12-12T22:27:52Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Run each check of the regime

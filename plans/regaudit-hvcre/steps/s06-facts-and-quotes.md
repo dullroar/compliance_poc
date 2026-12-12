@@ -1,6 +1,6 @@
 ---
 id: s06-facts-and-quotes
-status: pending
+status: done
 depends_on: [s05-capital-exclusion]
 touches:
   - specs/regimes/hvcre.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:13:52Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A section "Facts of the case" defines each field in the words of the text
@@ -63,6 +63,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hvcre && PYTHONPATH=tests python3 scripts/trace_spec.py hvcre --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions hvcre`
+Result: all three checks print "ok" (11 requirements). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- The manifest needed no change. `revision` stays 3 (an earlier step raised it).
+- The line "`hvcre.md:141`" of the audit moved: the bullet is now in HVCRE-EXCL-CAPITAL ("Contributed real property has its appraised value...").
+- The section "Facts of the case" names three new fields (`property.agricultural_or_aquatic_land`, `property.agricultural_or_aquatic_needs`, `property.bona_fide_farmer`). The fields `capital.ltv_limit` and `capital.ltv_limit_source` are marked as leaving the schema in step e04. The names are a choice of this step: later steps e06 and e07 must use them or change the section first.
+- The FCA examples are in the definition of `property.farm_property_construction_or_land_development`, as policy notes.
