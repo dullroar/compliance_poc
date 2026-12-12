@@ -9,11 +9,12 @@ An entry with the status `open` is a change that a later step must make. An entr
 ## No consumer purpose exemption
 
 Kind: unclear
-Status: deferred
+Status: applied
 
-- Text: 12 CFR 614.4070 has no exemption for a loan purpose. It is about the financing of borrower operations.
+- Text: 12 CFR 614.4070 has no exemption for a loan purpose. It is about the financing of borrower operations. No paragraph holds a purpose test.
 - Code: no code yet.
 - Specification: TERR-COVERAGE does not read the loan purpose.
+Answer (audit TERR-F13 review, 2026-12-11): closed as answered. The purpose of the loan does not remove a loan from the regime. Counsel confirms this answer.
 
 ## Loan purchases from the Federal Deposit Insurance Corporation
 
@@ -33,6 +34,7 @@ Status: deferred
 - Text: the pinned section does not name participations. The regime scope leaves them out.
 - Code: no code yet.
 - Specification: TERR-COVERAGE is `does_not_apply`. This statement comes from the scope of the regime and not from the quoted text.
+Answer (audit, part "Known issues review"): the pinned section speaks of financing, lending and loans made. It does not name participations or sales. 12 CFR 614.4325 and 614.4330 (not pinned) hold no notice or concurrence duty for them. 614.4325(c)(4) holds only a policy limit "to assure that service to the territory is not impeded". The scope stays as it is. Counsel confirms this answer.
 
 ## Time of notice and concurrence
 
@@ -80,6 +82,62 @@ Status: applied
 - Code: no code yet.
 - Specification: TERR-OUTSIDE-VOLUME-SHIFT reads the determination of the lender. It sets no threshold. Open question: which measure and limit does the institution use?
 Decision (orchestrator, owner direction 2026-12-10): the lender uses its own measure and records the determination, and the evaluator reads it. The demonstration institution sets no numeric limit, because the regulation gives none.
+
+## Notice or concurrence not given before the loan is made
+
+Kind: unclear
+Status: open
+
+- Text: 614.4070(b) says the institution "may finance the operations of a borrower ... provided notice is given to all Farm Credit institutions". 614.4070(b) says it "may lend ... only if the concurrence ... is obtained". 614.4070(c)(1) says "If a loan is made ... the lending institution shall obtain concurrence". Each duty is a condition of the financing. The text has no duty that is due before the loan is made.
+- Code: a record "notice not given" or "concurrence not given" gives `not_satisfied` in all cases, also when the loan is not made yet.
+- Specification: not changed yet. A planned date gives `unable_to_determine`. The same state with "not given" gives `not_satisfied`, which is not consistent.
+Decision (plan author, owner accepted the default 2026-12-11): before the loan is made, a "not given" record is an open condition and the three rules give `unable_to_determine`. The loan is made when the date of the loan is recorded and is not after the date of the review. After the loan is made, "not given" is `not_satisfied`. Counsel confirms this answer. The next steps change the specification, the evaluator and the tests.
+
+## Leases outside the chartered territory
+
+Kind: gap
+Status: open
+
+- Text: 12 CFR 616.6200 (pinned): "A System institution may make leases outside its chartered territory." The section holds no notice or concurrence duty.
+- Code: `transaction_kind` has no value for a lease. A lease recorded as `loan` gets the duties of 614.4070. A lease with no `transaction_kind` gives `unable_to_determine`.
+- Specification: no requirement and no "Out of scope" line names leases.
+Decision (plan author, owner accepted the default 2026-12-11): a lease is a transaction that the regime does not cover. TERR-COVERAGE gives `does_not_apply` with the quote of 616.6200. The next steps change the specification and the evaluator. Counsel confirms this answer. The source text is pinned in `compliance_mcp/terr/pack/sources/12-cfr-616-6200.xml`.
+
+## Notice and concurrence of all institutions in paragraph (b)
+
+Kind: unclear
+Status: deferred
+
+- Text: 614.4070(b) sentence 2 says "the concurrence of Farm Credit institutions providing similar credit". It has no "all". Sentence 1 and (c)(1) say "all".
+- Code: no code yet.
+- Specification: TERR-PARTIAL-CONCURRENCE needs the concurrence of each listed institution. This is the more restrictive reading. Counsel decides.
+
+## Operations of the borrower and operations financed
+
+Kind: unclear
+Status: deferred
+
+- Text: 614.4070(c)(1) says "an eligible borrower whose operations are conducted wholly outside", that is, the operations of the borrower. The lead-in of (c) says "finance eligible borrower operations conducted wholly outside".
+- Code: no code yet.
+- Specification: the specification reads the financed operations. A borrower with other operations in the territory and a financed operation wholly outside needs concurrence under (c)(1). This is the more restrictive reading. Counsel decides. See also "Headquarters in the territory and operations wholly outside it".
+
+## Meaning of similar credit
+
+Kind: unclear
+Status: deferred
+
+- Text: the pinned text does not define "similar credit".
+- Code: no code yet.
+- Specification: the case gives the list of institutions that provide similar credit as a fact. The regime does not decide which institution provides similar credit.
+
+## Definitions of the Act and of association
+
+Kind: gap
+Status: deferred
+
+- Text: 12 CFR part 619 defines "the Act" and "association" (619.9050, not pinned). The heading of 614.4070 gives the six kinds of institution.
+- Code: no code yet.
+- Specification: this is a note only. TERR-COVERAGE does not need the definitions.
 
 ## Whose policies must authorize the loan
 
