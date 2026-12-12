@@ -1,6 +1,6 @@
 ---
 id: e03-application-duties
-status: pending
+status: done
 depends_on: [e02-coverage-exceptions]
 touches:
   - compliance_mcp/vmi/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:25:30Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The evaluator tests the written application and the first co-applicant
@@ -62,4 +62,14 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 
 ## Resume notes
 
-(none)
+Gate: `python3 scripts/check_regime_spec.py vmi --current && PYTHONPATH=tests python3 -m unittest tests.test_vmi_evaluator`. Result: both pass (37 tests). Date: 2026-12-12.
+
+EVALUATOR_VERSION and pack version are now 0.5.0.
+
+New facts for the parent plan (`vmi_case` of `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json`):
+- `written_application`: boolean. Required when collection is required. Without it, VMI-WRITTEN-APPLICATION gives `unable_to_determine` and the record is a potential issue. Set it to true in the sample loan; set it to false in the every-regime-fails loan.
+- `co_applicant_present`: boolean. True gives VMI-CO-APPLICANT `unable_to_determine` (the schema holds no co-applicant items yet). Set it to false in the sample loan.
+
+Shared tests may fail on the new `unable_to_determine` result until the closing steps of plan `regaudit` repair the loan files.
+
+The specification was not changed. No issue entry was needed.

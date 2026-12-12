@@ -11,7 +11,7 @@ FIREWALL = {"underwriting_access_restricted": True, "decision_makers_without_acc
 
 
 def case(**changes):
-    value = dict(evaluation_date="2024-05-01", applicant_natural_person=True, primarily_purchase_or_refinance=True, principal_residence=True, secured_by_dwelling=True, dwelling_units=1,
+    value = dict(evaluation_date="2024-05-01", written_application=True, applicant_natural_person=True, primarily_purchase_or_refinance=True, principal_residence=True, secured_by_dwelling=True, dwelling_units=1,
                  hmda_reportable=True, application_channel="face_to_face", monitoring={"disclosure_given": True, "items": {k: dict(v) for k, v in ITEMS.items()}},
                  data_use={"used_in_underwriting": False}, firewall=dict(FIREWALL))
     value.update(changes)
@@ -50,6 +50,29 @@ class VMIRequirementTests(unittest.TestCase):
         self.assertEqual((outcomes(r)["VMI-COVERAGE"], r["vmi_evaluation"]["collection_required"]), ("does_not_apply", False))
         self.assertNotIn("VMI-REQUEST-MARITAL-STATUS", outcomes(r))
         self.assertNotEqual(r["compliance_result"], "Non-Compliant")
+
+    def test_written_application_has_three_outcomes(self):
+        self.assertEqual(outcomes(evaluate_vmi(case()))["VMI-WRITTEN-APPLICATION"], "satisfied")
+        r = evaluate_vmi(case(written_application=False))
+        self.assertEqual((outcomes(r)["VMI-WRITTEN-APPLICATION"], r["compliance_result"]), ("not_satisfied", "Non-Compliant"))
+        value = case()
+        del value["written_application"]
+        r = evaluate_vmi(value)
+        self.assertEqual((outcomes(r)["VMI-WRITTEN-APPLICATION"], r["compliance_result"]), ("unable_to_determine", "Potential Issue"))
+        self.assertIn("written_application", [m["field"] for m in r["missing_facts"]])
+
+    def test_written_application_is_not_tested_when_collection_is_not_required(self):
+        self.assertNotIn("VMI-WRITTEN-APPLICATION", outcomes(evaluate_vmi(case(principal_residence=False, written_application=False))))
+
+    def test_a_joint_application_with_no_co_applicant_record_is_unable_to_determine(self):
+        r = evaluate_vmi(case(co_applicant_present=True))
+        self.assertEqual((outcomes(r)["VMI-CO-APPLICANT"], r["compliance_result"]), ("unable_to_determine", "Potential Issue"))
+        self.assertIn("co_applicant_monitoring", [m["field"] for m in r["missing_facts"]])
+        for value in (False, None):
+            with self.subTest(co_applicant_present=value):
+                r = evaluate_vmi(case(co_applicant_present=value) if value is not None else case())
+                self.assertNotIn("VMI-CO-APPLICANT", outcomes(r))
+                self.assertEqual(r["compliance_result"], "Compliant")
 
     def test_an_unrecorded_natural_person_fact_is_unable_to_determine(self):
         value = case()

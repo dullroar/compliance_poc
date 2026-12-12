@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.4.0"
+EVALUATOR_VERSION = "0.5.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 ITEMS = ("ethnicity", "race", "sex", "marital_status", "age")
 OBSERVED = ("ethnicity", "race", "sex")
@@ -107,6 +107,21 @@ def _disclosure_rule(case: dict[str, Any], rules: list, missing: list) -> None:
                       "The applicant must be told the information is requested by the Federal Government to monitor compliance and that, if declined, the creditor must note it by observation or surname (1002.13(c))."))
 
 
+def _application_duty_rules(case: dict[str, Any], rules: list, missing: list) -> None:
+    """The written application (1002.4(c)) and the first co-applicant (1002.13(b)), when collection is required."""
+    written = case.get("written_application")
+    if written is None:
+        missing.append({"field": "written_application", "reason": "needed under 1002.4(c)"})
+        rules.append(rule("VMI-WRITTEN-APPLICATION", "unable_to_determine", "regulatory", "It is not recorded whether a written application was taken (1002.4(c))."))
+    elif written:
+        rules.append(rule("VMI-WRITTEN-APPLICATION", "satisfied", "regulatory", "The case records a written application (1002.4(c))."))
+    else:
+        rules.append(rule("VMI-WRITTEN-APPLICATION", "not_satisfied", "regulatory", "The case records that no written application was taken (1002.4(c))."))
+    if case.get("co_applicant_present") is True:
+        missing.append({"field": "co_applicant_monitoring", "reason": "the case holds no monitoring record for the first co-applicant (1002.13(b))"})
+        rules.append(rule("VMI-CO-APPLICANT", "unable_to_determine", "regulatory", "The application has a co-applicant, and the case holds no monitoring record for the first co-applicant (1002.13(b))."))
+
+
 def _not_required_rules(case: dict[str, Any], requested: set[str], rules: list, missing: list) -> None:
     """The limits of 12 CFR 1002.5 for a collection that 1002.13 does not require."""
     if "marital_status" in requested:
@@ -186,6 +201,7 @@ def evaluate_vmi(case: dict[str, Any]) -> dict[str, Any]:
         rules.append(rule("VMI-COVERAGE", "unable_to_determine", "regulatory", "Whether collection is required cannot be decided from the facts supplied."))
     elif required:
         rules.append(rule("VMI-COVERAGE", "applies", "regulatory", "Natural person, purchase or refinancing of a 1-4 unit principal-residence dwelling secured by that dwelling: the creditor must request monitoring information (1002.13(a)(1))."))
+        _application_duty_rules(case, rules, missing)
         if substitute:
             rules.append(rule("VMI-SUBSTITUTE", "review_required", "regulatory", "A substitute monitoring program is claimed (1002.13(d)); a reviewer must confirm that an agency required it."))
         elif exception:
