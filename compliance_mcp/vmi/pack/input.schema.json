@@ -27,6 +27,15 @@
       "type": "integer",
       "minimum": 1
     },
+    "applicant_natural_person": {
+      "type": "boolean"
+    },
+    "same_creditor_refinancing": {
+      "type": "boolean"
+    },
+    "loan_shopping_service": {
+      "type": "boolean"
+    },
     "hmda_reportable": {
       "type": "boolean"
     },
