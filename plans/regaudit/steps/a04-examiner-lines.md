@@ -1,6 +1,6 @@
 ---
 id: a04-examiner-lines
-status: pending
+status: done
 depends_on: [a03-model-narrative]
 touches:
   - compliance_common/*
@@ -14,9 +14,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T13:58:49Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The examiner findings of a regime are one line for each finding, and the report prints them from one view
