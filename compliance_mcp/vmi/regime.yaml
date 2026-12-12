@@ -2,6 +2,6 @@ key: vmi
 prefix: VMI
 title: "Information for monitoring purposes (voluntary monitoring information)"
 order: 6
-scope_note: "This review does not check the form wording against Appendix B to part 1003, co-applicants, or system conversions and data migrations."
-examiner_limit: 100
-narrative_contract: 1
+scope_note: "This review covers the applicant and the first co-applicant. It does not check the categories or wording of the form, whether the loan is reportable under Regulation C, or the conditions of a substitute program, a self-test or another permission. A reviewer confirms those conditions. The non-use and firewall rules are institution policy."
+examiner_limit: 60
+narrative_contract: 2
