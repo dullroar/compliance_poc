@@ -1,6 +1,6 @@
 ---
 id: e08-approved-withdrawal
-status: pending
+status: done
 depends_on: [e07-prohibited-basis-use]
 touches:
   - compliance_mcp/ecoa/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:06:32Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # An approval with no notice is not a failure when the creditor can treat the application as withdrawn
