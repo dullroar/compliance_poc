@@ -1,6 +1,6 @@
 ---
 id: s04-form-and-notice
-status: pending
+status: done
 depends_on: [s03-insurance]
 touches:
   - specs/regimes/fzd.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:48:00Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A form record gap fails only FZD-DETERMINATION, and FZD-NOTICE reads receipt, (b)(3) and timing as the text gives them
