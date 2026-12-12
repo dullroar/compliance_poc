@@ -2,7 +2,8 @@
 
 A folder of `compliance_mcp/` is a regime only when it has that file. Fields: `key` (the folder name), `prefix` (of the rule IDs),
 `title`, `order` (the place in the derived lists; the key breaks a tie), `scope_note` (what the evaluator does not decide) and
-`examiner_limit` (the word limit of one examiner paragraph). To add a regime, add its folder and one entry in `agents.yaml`.
+`examiner_limit` (the word limit of one examiner paragraph) and
+`narrative_contract` (1 or 2: the form of the texts of the regime, see `plans/regaudit/reference/formats.md`). To add a regime, add its folder and one entry in `agents.yaml`.
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent / "compliance_mcp"
+CONTRACTS = (1, 2)
 
 
 class RegimeError(ValueError):
@@ -27,6 +29,7 @@ class Regime:
     order: int
     scope_note: str
     examiner_limit: int
+    narrative_contract: int
 
 
 def _read(path: Path) -> Regime:
@@ -36,6 +39,9 @@ def _read(path: Path) -> Regime:
         raise RegimeError(f"{path.parent.name}/{path.name}: the fields must be {', '.join(sorted(names))}")
     if data["key"] != path.parent.name:
         raise RegimeError(f"{path.parent.name}/{path.name}: key must be the folder name")
+    marker = data["narrative_contract"]
+    if isinstance(marker, bool) or marker not in CONTRACTS:
+        raise RegimeError(f"{path.parent.name}/{path.name}: narrative_contract must be 1 or 2")
     return Regime(**data)
 
 
