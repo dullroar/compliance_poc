@@ -107,6 +107,12 @@ KEEP = {
 }
 
 
+# Orchestrator, 2026-12-12: trace_spec.py needs the catalog cite of a rule to join every authority cite of its requirement, and
+# check_wording.py (part F2) rejects a cite that repeats. A requirement with two authorities of the same cite blocks the catalog step.
+DISTINCT_CITES = ["Distinct cites, for the whole specification (not only the requirements of this step): within one requirement, each "
+                  "authority has its own `cite`. When two quotes come from the same paragraph, add the point of each quote to its cite, "
+                  "for example \"12 CFR 1024.17(c)(1)(i), cushion\" and \"12 CFR 1024.17(c)(1)(i), escrow shortage\". Change only the cite, "
+                  "never the quote. The catalog step joins these cites, and the wording check rejects a repeated cite."]
 # A spec step with `with_evaluator`: it changes a pinned policy file of the pack that the evaluator reads.
 COUPLED = ["This step changes a policy file of the pack that is also a pinned source of the specification and that the evaluator reads. "
            "The quotes of the specification must be in the new file, and the evaluator tests must pass with it. So this step changes the "
@@ -142,7 +148,7 @@ def step_file(data: dict, step: dict, step_id: str, previous: str | None, last_o
     if kind == "spec" and last_of_kind and SUITE_S1:
         standard = standard + S1_SPEC
     if kind == "spec" and last_of_kind:
-        standard = standard + S3_SPEC
+        standard = standard + S3_SPEC + DISTINCT_CITES
     merged = step.get("merged")
     extra_touches, merged_change, merged_keep = [], [], []
     if merged:
