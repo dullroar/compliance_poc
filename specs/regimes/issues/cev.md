@@ -110,13 +110,23 @@ Status: open
 - Decision needed: counsel must say from which date the thresholds of the pinned text apply.
 - Text: the latest amendment note in the pinned sections is 75 FR 35968 of June 24, 2010. The sections give no effective date. The amendment note of 614.4260 ends at 60 FR 2687 (Jan. 11, 1995), so the values $250,000 and $1,000,000 are older than 2010.
 - Code: the threshold record starts on 2010-06-24. For an earlier transaction date, no value is compared. A rule that needs a value is `unable_to_determine` and `transaction_date` is a missing fact. A later step changes the record to the start date below.
-- Specification: "Terms and order of the rules" states this reading. A later step changes it.
+- Specification: revision 4 ("Terms and order of the rules") names the start date 1995-01-04 and cites 60 FR 2683 and 59 FR 46725 in CEV-APPRAISAL-REQUIRED. For the transaction date 1995-01-03 the outcome is `unable_to_determine`. For 1995-01-04 the evaluator compares the values. "Out of scope" names the former 614.4265(c) (USPAP for business loans above $250,000, removed by 71 FR 65383, effective 2007-02-01). The code and the threshold record follow in a later step (status stays `open` until then).
 Decision (orchestrator, owner direction 2026-12-10): the thresholds apply from 2010-06-24. For an earlier transaction date the evaluator compares no value.
 Decision (question 8 of plan `regaudit-cev`, decided by the plan author for the owner on 2026-12-11; counsel must confirm): the thresholds apply from 1995-01-04. This reverses the owner decision of 2026-12-10 (start date 2010-06-24). For an earlier transaction date the evaluator compares no value, and a rule that needs one is `unable_to_determine`.
 - Question: from which date do the dollar thresholds of 12 CFR 614.4260 and 614.4265 apply?
 - Basis: (1) https://www.govinfo.gov/content/pkg/FR-1995-01-11/html/95-678.htm - 60 FR 2683: the regulations "published on September 12, 1994 (59 FR 46725) are effective January 4, 1995". (2) https://www.govinfo.gov/content/pkg/FR-1994-09-12/html/94-22220.htm - 59 FR 46725: the rule increases "the existing de minimis levels" to $250,000. Before it, the level was $100,000 (57 FR 54683, effective 1993-03-01). (3) https://www.govinfo.gov/content/pkg/FR-2006-11-08/html/E6-18841.htm - 71 FR 65383 (effective 2007-02-01) removed the former 614.4265(c) and renumbered (d) to (c). No value of the pack changed. (4) https://www.govinfo.gov/content/pkg/FR-2010-06-24/html/2010-15327.htm - 75 FR 35966 changed a cross-reference only. Sources (1) and (2) are pinned in the pack (`fr-60-2683.htm`, `fr-59-46725.htm`). Sources (3) and (4) are not pinned.
 - Confidence: high.
 - Note: counsel confirms that a transaction dated from 1995-01-04 to 2007-01-31 is reviewed on the pinned text. The former 614.4265(c) (USPAP for business loans above $250,000) is out of scope.
+
+## Subsequent transactions and the former USPAP duty
+
+Kind: gap
+Status: applied
+
+- Text: 614.4260(c)(5) exempts a subsequent loan transaction, such as a servicing action, from the appraisal. 614.4265(c) is now the income capacity duty. From 1995-01-04 to 2007-01-31 the former 614.4265(c) required USPAP for business loan evaluations above $250,000. 71 FR 65383 removed it, effective 2007-02-01. Before that date the present 614.4265(c) was (d). The removal is not in the pinned text.
+- Code: no code yet. The evaluator checks no USPAP duty. `transaction_type: subsequent_transaction` is a servicing action.
+- Specification: revision 4 states in "Scope" that a subsequent transaction is reviewed only for the need of an appraisal. "Out of scope" names the former USPAP duty. (CEV-F14 items 9 and 10)
+Answer (closed in plan `regaudit-cev`, step `s05-dates-and-scope`, 2026-12-12): the pinned text gives no basis for a check of the former duty, so it stays out of scope. Counsel confirms this answer.
 
 ## Collateral item with no recorded kind
 

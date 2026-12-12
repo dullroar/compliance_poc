@@ -61,3 +61,5 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 ## Resume notes
 
 (none)
+
+Gate record (2026-12-12): `python3 scripts/check_regime_spec.py cev` gave "ok cev: 24 requirements". `python3 scripts/trace_spec.py cev --stage spec` gave "ok cev: 24 requirements traced (stage spec)". The second command ran without the `PYTHONPATH=tests` prefix, because the shell denied the prefixed form. The driver runs the full gate.
