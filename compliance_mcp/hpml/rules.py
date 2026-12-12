@@ -21,7 +21,7 @@ from compliance_common.calendar import creditor_business_day
 from compliance_common.decision import base_record, fact, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.3.0"
+EVALUATOR_VERSION = "0.3.1"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ESCROW_EXEMPT_KINDS = {"cooperative", "initial_construction", "bridge_loan_12_months_or_less", "reverse_mortgage", "pace"}
 # The 1026.35(c)(4)(i) price conditions: (most days since the seller acquired, price increase that must be exceeded).
@@ -285,6 +285,24 @@ def _business_days_between(start: date, end: date, is_open: Callable[[date], boo
     return sum(is_open(start + timedelta(days=n)) for n in range(1, (end - start).days + 1))
 
 
+def _period_ended(case: dict[str, Any], start: date | None, facts: list) -> tuple[bool, dict[str, str]]:
+    """Whether the period of 1026.35(c)(5)(ii) has ended, and the facts that are not recorded when the case does not show it."""
+    reason = "needed to show that the period of the appraisal statement has ended (1026.35(c)(5)(ii))"
+    if _d(case, "consummation_date"):
+        return True, {}
+    review = _d(case, "review_date")
+    if review is None:
+        return False, {"review_date": reason}
+    if start is None:
+        return False, {"application_date": reason}
+    if (review - start).days <= 3:  # Business days are never more than calendar days.
+        return False, {}
+    is_open = _open_day_test(case, facts)
+    if is_open is None:
+        return False, {"creditor_open_days": OPEN_DAYS_REASON}
+    return _business_days_between(start, review, is_open) > 3, {}
+
+
 def _disclosure(case: dict[str, Any], exemption: str, facts: list, missing: list) -> dict[str, Any]:
     def result(outcome: str, message: str) -> dict[str, Any]:
         return rule("HPML-APPRAISAL-DISCLOSURE", outcome, "regulatory", message)
@@ -298,9 +316,15 @@ def _disclosure(case: dict[str, Any], exemption: str, facts: list, missing: list
         facts.append({"field": "appraisal_disclosure", "value": notice})
     if applied:
         facts.append({"field": "application_date", "value": case["application_date"]})
-    if notice.get("provided") is False:
-        return result("not_satisfied", "The written appraisal statement is recorded as not given (1026.35(c)(5)(i)).")
     reason = "needed to test the appraisal disclosure (1026.35(c)(5))"
+    if notice.get("provided") is False:
+        determined = _d(notice, "higher_priced_determination_date")
+        start = determined if determined and (applied is None or determined > applied) else applied
+        ended, unknown = _period_ended(case, start, facts)
+        if ended:
+            return result("not_satisfied", "The written appraisal statement is recorded as not given (1026.35(c)(5)(i)).")
+        _verdict(False, unknown, missing)
+        return result("unable_to_determine", "The written appraisal statement is recorded as not given, and the case does not show that the period of 1026.35(c)(5)(ii) has ended.")
     failed, unknown = notice.get("in_writing") is False, {}
     if notice.get("in_writing") is None:
         unknown["appraisal_disclosure.in_writing"] = reason
@@ -349,7 +373,7 @@ def _copy(case: dict[str, Any], exemption: str, facts: list, missing: list) -> d
             return result("unable_to_determine", "The record is in conflict about whether a written appraisal was performed.")
         return result("does_not_apply", "No written appraisal was performed; HPML-APPRAISAL reports the missing appraisal.")
     copies = record.get("copies")
-    failed, unknown = False, {}
+    failed, unknown, not_due = False, {}, False
     appraisals = (case.get("second_appraisal") or {}).get("appraisals") or []
     expected = max(1, sum(a.get("written") is not False for a in appraisals))
     if not copies or len(copies) < expected:
@@ -373,6 +397,8 @@ def _copy(case: dict[str, Any], exemption: str, facts: list, missing: list) -> d
             # Not provided is a failure only after the due date.
             if consummated or (abandoned and review and review > abandoned + timedelta(days=30)):
                 failed = True
+            elif abandoned and review:
+                not_due = True  # The 30 days of (c)(6)(ii)(B) have not ended: no fact is missing.
             else:
                 unknown["review_date" if abandoned else "consummation_date"] = reason
         elif sent is None:
@@ -396,7 +422,10 @@ def _copy(case: dict[str, Any], exemption: str, facts: list, missing: list) -> d
             failed = failed or sent > abandoned + timedelta(days=30)
         else:
             unknown.setdefault("consummation_date", reason)
-    return result(_verdict(failed, unknown, missing),
+    verdict = _verdict(failed, unknown, missing)
+    if verdict == "satisfied" and not_due:
+        return result("unable_to_determine", "A copy is recorded as not provided, and the 30 days of 1026.35(c)(6)(ii)(B) have not ended.")
+    return result(verdict,
                   "A free copy of each written appraisal is due to the consumer in time (1026.35(c)(6)).")
 
 

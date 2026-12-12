@@ -146,12 +146,12 @@ fields:
     label: appraisal copy details
     why: 'Closing staff must record this item for each copy: {1}.'
   - match: consummation_date
-    rule: HPML-APPRAISAL-COPY
+    rule: HPML-APPRAISAL-*
     route: refer
     label: the closing date
     why: Closing staff must record the date the loan closed, or will not close.
   - match: review_date
-    rule: HPML-APPRAISAL-COPY
+    rule: HPML-APPRAISAL-*
     route: refer
     label: the review date
-    why: Loan operations must record the date of this review.
+    why: Closing staff must record the date of this review.
