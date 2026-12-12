@@ -70,6 +70,8 @@ Status: deferred
 - Text: the pinned section does not hold the Freddie Mac limits.
 - Code: the baseline values are reference data in `conforming_limits.yaml`. The statement that no limit is lower than the baseline is a note of the pack. The pack has no institution policy source for this method.
 - Specification: HPML-SPREAD uses the method. An error in it gives the lower threshold of 1.5, which is the more restrictive result. A reviewer must confirm the method and the values.
+- Audit answer (HPML-F audit, class 2): the pinned FHFA release holds the words "the 2026 CLL value for one-unit properties will be $832,750, an increase of $26,250 from 2025" and, for high-cost areas, "the applicable loan limit will be higher than the baseline loan limit". Add the release as a reference authority of HPML-SPREAD. The statement about multi-unit limits is not in the pinned text, so it stays a note of the pack.
+- Counsel confirms: this answer is the reading of the plan author. Counsel must confirm it before the status changes.
 
 ## HPML-ESCROW commitment to a different acquirer
 
@@ -97,6 +99,8 @@ Status: deferred
 - Text: 1026.35(b)(2)(vi) gives an exemption to an insured depository institution or an insured credit union.
 - Code: no rule and no fact.
 - Specification: the more restrictive reading. The evaluator does not accept this exemption.
+- Audit answer (class 2): paragraph (b)(2)(vi) applies only to "a creditor that is an insured depository institution or insured credit union". An agricultural credit association is neither (from knowledge, not from a pinned file). Move the entry to "Out of scope" with this reason. Keep (vi) in the description of the commitment fact, because (b)(2)(v) names it for the acquirer. A later step makes the change.
+- Counsel confirms: counsel must confirm that the creditors of this regime are not insured depository institutions or insured credit unions.
 
 ## HPML-ESCROW contents of the account
 
@@ -106,6 +110,8 @@ Status: deferred
 - Text: the account is for property taxes and mortgage-related insurance that the creditor requires (1026.35(b)(1)). Insurance under a master policy of a governing association need not be included (1026.35(b)(2)(ii)).
 - Code: one fact records that escrow was established.
 - Specification: the fact means an account that the text requires. The evaluator does not test its contents.
+- Audit answer (class 2): the text answers the question ((b)(1) and (b)(2)(ii)). The account holds property taxes and the mortgage-related insurance that the creditor requires, less insurance under a master policy. Put this meaning in the schema description of `escrow_established_before_consummation` and in the catalog. A later step makes the change.
+- Counsel confirms: counsel must confirm this reading of the contents.
 
 ## HPML-APPRAISAL unnamed exemption
 
@@ -178,6 +184,7 @@ Status: deferred
 - Text: an electronic copy is subject to the consent rules of the E-Sign Act (1026.35(c)(6)(iii)).
 - Code: no rule.
 - Specification: not decided here. The E-SIGN regime of this plan has the consent rules.
+- Audit note (class 1): the entry stays a cross-regime pointer. `specs/regimes/esign.md` does not name appraisal copies. Comment 35(c)(6)(ii)-1 ties electronic receipt of a copy to E-Sign consent. Decide this entry together with the entry "HPML-APPRAISAL-COPY date of a copy". Counsel confirms the decision.
 
 ## HPML open-end evasion
 
@@ -223,6 +230,8 @@ Status: deferred
 - The step names the loan origination IDs AR-05, DL-15, DL-16 and DL-17. This repository does not hold the text of those IDs.
 - Code: not applicable.
 - Specification: no requirement has a `los` field, because the step could not confirm that a rule is the same.
+- Audit answer (class 2): the sibling repository `reg-driven-los-poc` uses AR-05 for the higher-priced status (its test results say "AR-05 says not HPML"). AR-05 is a candidate pointer for HPML-SPREAD. A person must confirm it against the sibling repository. This plan adds no pointer. DL-15, DL-16 and DL-17 were not checked.
+- Counsel confirms: a person confirms the AR-05 pointer; counsel confirms that the rule is the same.
 
 ## Citations in code-written wording with no authority
 
@@ -234,3 +243,35 @@ Status: applied
 - Code: rule messages and missing-fact reasons cite: 1026.35(c)(4) (second appraisal rule); 1026.35(c)(5) (appraisal disclosure rule); 1026.35(c)(6) (appraisal copy rule).
 - Specification: no change.
 - Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote.
+- Audit answer: this decision produced the parent authorities "12 CFR 1026.35(c)(4)", "(c)(5)" and "(c)(6)" (HPML-F06). Each quote is the text of sub-paragraph (i), which the requirement already cites. Class 3 answer 1: remove the three parent authorities. Class 3 answer 2: join the two (c)(5)(i) quotes into one authority and the two (c)(5)(ii) quotes into one authority. The next steps apply both answers, and make each rule message and missing-fact reason cite the sub-paragraph that it uses.
+- Counsel confirms: counsel confirms that the sub-paragraph citations are the correct authorities.
+
+## HPML-APPRAISAL-COPY date of a copy
+
+Kind: unclear
+Status: deferred
+
+- Text: 12 CFR 1026.35(c)(6)(ii)(A) says "No later than three business days prior to consummation of the loan". Comment 35(c)(6)(ii)-1 says that "provide" means "deliver". Delivery occurs three business days after mailing or delivering the copies to the last-known address of the applicant, or when evidence indicates actual receipt by the applicant, whichever is earlier. Comment 35(c)(6)(ii)-2 says that the consumer may not waive the timing requirement. (HPML-F03)
+- Code: the specification and the schema do not say if the date of a copy is the mailing date or the delivery date. A mailing date three business days before consummation gives `satisfied`.
+- Specification: the date of a copy is the delivery date. A mailed copy is delivered three business days after mailing, or on the date of actual receipt if that is earlier. No waiver exists. The pack pins Supplement I (step a11-pin-sources). A later step adds the reading, the authority and the fact for the basis of the date.
+- Question for counsel: does comment 35(c)(6)(ii)-1 also decide the copy of 1026.35(c)(2)(viii)(B)? The comment is on paragraph (c)(6)(ii). Until counsel answers, the evaluator applies the comment to that copy as the more restrictive reading.
+
+## HPML-APPRAISAL-SECOND reasonable diligence of the prior sale facts
+
+Kind: gap
+Status: deferred
+
+- Text: 12 CFR 1026.35(c)(4)(vi)(A) says "A creditor must obtain two written appraisals under paragraph (c)(4)(i) of this section unless the creditor can demonstrate by exercising reasonable diligence that the requirement to obtain two appraisals does not apply. A creditor acts with reasonable diligence if the creditor bases its determination on information contained in written source documents, such as the documents listed in appendix O to this part." Comment 35(c)(4)(vi)(A)-2 says that oral statements of interested parties are not reasonable diligence. (HPML-F04)
+- Code: HPML-APPRAISAL-SECOND gives `does_not_apply` when four recorded values show that neither price condition is true. The case cannot record that the dates and prices come from written source documents. No text names appendix O.
+- Specification: add the authority 12 CFR 1026.35(c)(4)(vi)(A). Add the fact that the prior sale date and price come from written source documents. The outcome `does_not_apply` by dates and prices needs that fact to be true. When the fact is false or not recorded, the outcome is `unable_to_determine`, unless two appraisals that meet all conditions are recorded. Appendix O is not pinned: the list of its documents is not decided here. A later step makes the change.
+- Counsel confirms: counsel must confirm that this fact is the record of reasonable diligence.
+
+## HPML text version for earlier rate-set dates
+
+Kind: gap
+Status: deferred
+
+- Text: 12 CFR 1026.35(b)(2)(i)(E) says "A PACE transaction, as defined in § 1026.43(b)(15)." The eCFR version of 2025-06-01 does not have this paragraph. The versions API lists changes on 2018-02-13, 2021-02-17, 2025-01-10 and 2026-03-01. (HPML-F05)
+- Code: the pack covers rate-set dates from 2014-01-10 and pins one text, issued 2026-10-07. The evaluator applies that text to each rate-set date. A PACE exemption on an earlier date gives `does_not_apply` and Compliant.
+- Specification: option a. The evaluator applies the text issued 2026-10-07 to each rate-set date. It does not hold earlier versions of the section. The window of HPML-RATE-WINDOW stays at 2014-01-10. A PACE exemption on a rate-set date before 2026-03-01 is a known limit. A later step adds the "Out of scope" line, the scope note and the prompt line.
+- Counsel confirms: counsel must confirm option a, and decide how a PACE exemption on a rate-set date before 2026-03-01 is to be treated.

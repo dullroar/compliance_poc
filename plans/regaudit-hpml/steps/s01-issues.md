@@ -60,6 +60,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hpml && PYTHONPATH=tests python3 scripts/trace_spec.py hpml --stage spec`
+Result: ok (8 requirements; traced at stage spec). Date: 2026-12-12.
+Notes: the manifest command added 2 sources (Supplement I and 12 CFR 1026.2). `revision` is now 3. Issue file: new entries for the date of a copy, reasonable diligence and the text version; class 2 answers added with "Counsel confirms" lines. AR-05 is a candidate pointer only; DL-15, DL-16 and DL-17 were not checked.
+
 ## Resume notes
 
 (none)
