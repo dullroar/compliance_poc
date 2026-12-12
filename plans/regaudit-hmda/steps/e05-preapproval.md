@@ -1,6 +1,6 @@
 ---
 id: e05-preapproval
-status: pending
+status: done
 depends_on: [e04-applicability-facts]
 touches:
   - compliance_mcp/hmda/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:22:25Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A preapproval request outside a preapproval program is not a valid report
