@@ -16,8 +16,8 @@ The rules follow the pinned text of the definition:
       implementation date 2026-01-01 as policy (HVCRE-IMPLEMENTATION, `policy.yaml`). A material change after closing
       makes the loan a new exposure with the date of the change; (4)/(6) reclassified credit facilities are not, when the
       development is substantially complete and the cash flow is sufficient.
-The Appendix A LTV limit is NOT pinned in this pack; it is a supplied input with its source, and the capital
-exclusion is Unable To Determine without it. The evaluator does not assign capital or judge appraisals.
+The Appendix A LTV limit comes from Table A (`thresholds.yaml`) by the loan category of the case. The capital
+exclusion is Unable To Determine without a category. The evaluator does not assign capital or judge appraisals.
 """
 from __future__ import annotations
 
@@ -28,7 +28,8 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.5.0"
+EVALUATOR_VERSION = "0.6.0"
+LIMIT_SOURCE = "Appendix A to 12 CFR part 628, Table A"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 DEFINITION_PARTS = (
     ("secured_by_land_or_improved_real_property", "is secured by land or improved real property (1)"),
@@ -146,15 +147,23 @@ def _capital(prop: dict[str, Any], cap: dict[str, Any], t: dict[str, Any], missi
 
     if project is None:
         need("property.commercial_real_property_project", "needed for exclusion (2)(iv)")
-    ltv, limit = cap.get("ltv_ratio"), cap.get("ltv_limit")
-    if ltv is None or limit is None:
-        need("capital.ltv_ratio / capital.ltv_limit", "the Appendix A loan-to-value limit (with its source) is needed for exclusion (2)(iv)(A); it is not pinned in this pack")
-    elif Decimal(str(ltv)) > Decimal(str(limit)):
-        failed.append(f"LTV {ltv}% exceeds the limit {limit}% (2)(iv)(A)")
-    elif not str(cap.get("ltv_limit_source") or "").strip():
-        need("capital.ltv_limit_source", "a limit without a source cannot show that it is the Appendix A loan-to-value limit (2)(iv)(A)")
-    else:
-        notes.append(f"LTV {ltv}% is within the limit {limit}%")
+    ltv, category = cap.get("ltv_ratio"), cap.get("loan_category")
+    limits = t["appendix_a_ltv_limits"]
+    limit = limits.get(category) if isinstance(category, str) else None
+    if category is not None:
+        ev["loan_category"] = category
+    if limit is not None:
+        limit = Decimal(str(limit))
+        ev["ltv_limit_used"], ev["ltv_limit_source"] = str(limit), LIMIT_SOURCE
+    if category is None or limit is None:
+        need("capital.loan_category", "needed to take the loan-to-value limit from Table A of Appendix A (2)(iv)(A)")
+    if ltv is None:
+        need("capital.ltv_ratio", "needed to test the loan-to-value limit of Appendix A (2)(iv)(A)")
+    if ltv is not None and limit is not None:
+        if Decimal(str(ltv)) > limit:
+            failed.append(f"LTV {ltv}% exceeds the Appendix A limit {limit}% for {category} (2)(iv)(A)")
+        else:
+            notes.append(f"LTV {ltv}% is within the Appendix A limit {limit}% for {category}")
 
     value, as_is = cap.get("as_completed_value"), False
     if value is None:

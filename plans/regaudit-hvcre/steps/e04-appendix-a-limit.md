@@ -63,6 +63,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hvcre --current && PYTHONPATH=tests python3 -m unittest tests.test_hvcre_evaluator`. Result: passed (47 tests). Date: 2026-12-12.
+Shared files that can now fail: `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` may still hold `capital.ltv_limit`. The closing steps of plan `regaudit` repair them. The catalog entry for `capital.loan_category` is added. The facts `value_basis` are left to step e05.
+
 ## Resume notes
 
 (none)

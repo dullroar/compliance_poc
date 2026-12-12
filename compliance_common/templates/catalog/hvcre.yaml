@@ -151,8 +151,13 @@ fields:
   - match: capital.ltv_ratio**
     rule: HVCRE-EXCL-CAPITAL
     route: refer
-    label: loan-to-value ratio and limit
-    why: The credit analyst must record the loan-to-value ratio and the Appendix A limit with its source.
+    label: loan-to-value ratio
+    why: The credit analyst must record the loan-to-value ratio.
+  - match: capital.loan_category
+    rule: HVCRE-EXCL-CAPITAL
+    route: refer
+    label: loan category
+    why: The credit analyst must record the loan category of Table A of Appendix A.
   - match: capital.as_completed_value**
     rule: HVCRE-EXCL-CAPITAL
     route: refer

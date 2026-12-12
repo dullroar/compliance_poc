@@ -151,12 +151,20 @@
           "type": "number",
           "minimum": 0
         },
-        "ltv_limit": {
-          "type": "number",
-          "minimum": 0
-        },
-        "ltv_limit_source": {
-          "type": "string"
+        "loan_category": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "raw_land",
+            "land_development",
+            "construction_commercial",
+            "construction_residential",
+            "improved_property",
+            "owner_occupied_residential",
+            null
+          ]
         },
         "contributions": {
           "type": "object",
