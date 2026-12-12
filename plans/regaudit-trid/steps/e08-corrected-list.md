@@ -1,6 +1,6 @@
 ---
 id: e08-corrected-list
-status: pending
+status: done
 depends_on: [e07-revised-estimates]
 touches:
   - compliance_mcp/trid/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T16:12:58Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Each corrected Closing Disclosure gets its own limit
