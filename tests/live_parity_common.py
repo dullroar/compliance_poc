@@ -59,11 +59,11 @@ GUARD_RETRIES = DEFAULT_OPTIONS["max_retries"]         # taken from the runner, 
 # The request limit of one run, for each provider (owner decision 2026-12-10). Each limit is the worst case of one run with
 # every registered domain regime (18), the auditor and the narrative role:
 #   total = 19 tool roles x (model phase + seeded phase) + narrative role x 2 phases
-#   anthropic: 19 x (4 + 3) + 2 = 135, of which the auditor 4 + 3 = 7
-#   openai:    19 x (4 + 2) + 2 = 116, of which the auditor 4 + 2 = 6
-# The auditor has its own input bound of 250000 bytes. Each other role keeps 100000 bytes. The cost bound of one run is
-#   anthropic: 128 x 0.0310112 + 7 x 0.320056  = USD 6.2098256 (ceiling USD 7)
-#   openai:    110 x 0.0617584 + 6 x 0.1442584 = USD 7.6589744 (ceiling USD 8)
+#   anthropic: 19 x (4 + 3) + 2 = 135
+#   openai:    19 x (4 + 2) + 2 = 116
+# Each role has an input bound of 100000 bytes. The cost bound of one run is
+#   anthropic: 135 x 0.0310112 = USD 4.186512  (ceiling USD 7)
+#   openai:    116 x 0.0617584 = USD 7.1639744 (ceiling USD 8)
 RUN_REQUEST_LIMITS = {"anthropic": 135, "openai": 116}
 
 # The domain roles of a live parity run, in registry order; the auditor and the narrative role follow them.
@@ -399,8 +399,16 @@ def _decision_in(items: list[Any]) -> dict[str, Any] | None:
             with contextlib.suppress(ValueError):
                 value, _ = json.JSONDecoder().raw_decode(text.lstrip())
                 if isinstance(value, dict) and "decision_id" in value:
-                    found = value
+                    found = _from_view(value)
     return found
+
+
+def _from_view(value: dict[str, Any]) -> dict[str, Any]:
+    """A request holds the narration view of a record (formats.md F6). The scripted model reads the rules and the verdict from it."""
+    if "finding_rules" not in value:
+        return value
+    others = [dict(zip(("rule_id", "outcome"), text.rsplit(":", 1))) for text in value.get("other_rules", [])]
+    return {**value, "rule_results": [*value["finding_rules"], *others], "evaluator": {"name": "view", "version": "0"}}
 
 
 class ScriptedProvider(RoleScoped):

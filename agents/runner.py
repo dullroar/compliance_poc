@@ -19,6 +19,7 @@ from typing import Any
 from agent_prompts import AGENTS
 from compliance_common.assemble import DECISION_OWNED, assemble, narrative_guard
 from compliance_common.narrative import check_narrative, deterministic_narrative, record_citations, retry_message
+from compliance_common.narration import compact, input_digest, narration_view
 from compliance_common.narrative_schema import schema_for
 from compliance_common.templates import examiner, loan_officer, report
 from compliance_common.mcp_client import call_tool, list_tool_specs, stdio_target
@@ -69,7 +70,7 @@ def extract_json(text: str) -> tuple[Any, str | None]:
 
 def _user_content(agent: dict, loan_data: Any) -> str:
     if isinstance(loan_data, dict):
-        return agent.get("user_message_prefix", DEFAULT_PREFIX) + "\n\n" + json.dumps(loan_data, indent=2)
+        return agent.get("user_message_prefix", DEFAULT_PREFIX) + "\n\n" + compact(loan_data)
     return str(loan_data)
 
 
@@ -99,7 +100,7 @@ def _narration_input(agent: dict, domain: str, loan_data: Any, canonical: dict |
     if not getattr(adapt, "NARRATE_CASE", True):
         return prefix + "\n\n(The audit input was passed to the tool; the decision record contains everything you need.)"
     case_id = (loan_data.get("case_information") or {}).get("case_id") if isinstance(loan_data, dict) else None
-    return prefix + "\n\n" + json.dumps({"case_id": case_id, f"{domain}_case": canonical["case"]}, indent=2)
+    return prefix + "\n\n" + compact({"case_id": case_id, f"{domain}_case": canonical["case"]})
 
 
 def _needs_no_model(decision: dict[str, Any]) -> bool:
@@ -211,7 +212,8 @@ def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[di
             calls.append({"name": adapt.TOOL, "arguments": canonical, "result": seeded_result, "by": "seeded"})
             skipped = opts["skip_model_when_not_applicable"] and _needs_no_model(seeded_result)
             if not skipped:
-                raw_text = backend.complete_seeded(system, messages, spec, execute, calls, canonical, seeded_result, schema=schema_for())
+                shown_arguments = canonical if getattr(adapt, "NARRATE_CASE", True) else {"case_id": canonical["case"].get("case_id"), "input_sha256": input_digest(canonical)}
+                raw_text = backend.complete_seeded(system, messages, spec, execute, calls, shown_arguments, seeded_result, schema=schema_for())
         else:
             # Code looks first. A result that is not a closed "does not apply" is dropped: the model then makes its own call.
             checked = execute(adapt.TOOL, canonical) if opts["skip_model_when_not_applicable"] else None
@@ -280,7 +282,7 @@ def run_agent(agent_key: str, loan_data: Any, backend: Backend, history: list[di
 
 def _decision_block(decision: dict[str, Any]) -> str:
     return ("\n\nTOOL RESULT (authoritative decision record; explain it, do not change it)\n"
-            + json.dumps(decision, indent=2))
+            + compact(narration_view(decision)))
 
 
 def run_narrative_agent(agent_key: str, results: dict[str, Any], backend: Backend, history: list[dict] | None = None) -> dict[str, Any]:

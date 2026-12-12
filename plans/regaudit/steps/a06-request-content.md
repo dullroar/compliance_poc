@@ -1,6 +1,6 @@
 ---
 id: a06-request-content
-status: pending
+status: done
 depends_on: [a05-officer-sheet]
 touches:
   - compliance_common/*
@@ -20,9 +20,9 @@ requirements: [R4]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:15:31Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A model request holds what the narrator needs, and no role needs a bound of its own
@@ -63,6 +63,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 plans/regaudit/tools/measure.py check --stage opening && python3 plans/regaudit/tools/plan_tool.py suite`
+Result: opening check 0 problems (largest request 50145 bytes); suite 1453 tests, none failed. Date: 2026-12-12.
 
 ## Resume notes
 

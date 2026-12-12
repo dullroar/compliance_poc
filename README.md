@@ -344,8 +344,10 @@ Two further opt-in gates run the whole registry (all 18 domain roles, the audito
 the narrative role, in the model-directed and seeded phases) on the synthetic sample
 loan and report per-role cost, latency and narrative sources. One run is limited to
 135 requests for Anthropic and 116 for OpenAI. Each request is limited to 100,000
-bytes, and each auditor request to 250,000 bytes, because it holds every case of the
-loan. The reservation ceiling of one run is USD 7 for Anthropic and USD 8 for OpenAI:
+bytes, with no larger bound for any role. A model request holds a narration view of the
+decision record, not the full record: a finding rule with its message and its authorities,
+each other rule with its ID and outcome only, the missing facts, and the classification, the
+result and the status. The full record stays in the result and in the logs. The reservation ceiling of one run is USD 7 for Anthropic and USD 8 for OpenAI:
 
 ```bash
 RUN_LIVE_ANTHROPIC_PARITY=1 python3 -m unittest discover -s tests -p test_anthropic_live_parity.py -v

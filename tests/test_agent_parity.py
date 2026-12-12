@@ -11,6 +11,7 @@ import copy
 import importlib
 import json
 import unittest
+from compliance_common.narration import input_digest
 from pathlib import Path
 
 import httpx
@@ -299,7 +300,10 @@ class ToolModeTests(unittest.TestCase):
                 seeded = FakeModel(key, direct)
                 result = run_agent(key, payload, seeded, tool_target=server, options={"tool_mode": "seeded"})
                 self.assertEqual((result["tool_mode"], result["tool_calls"]), ("seeded", [{"name": adapter.TOOL, "by": "seeded"}]))
-                self.assertEqual(seeded.seeded[0][0], canonical)
+                if key == "auditor":                    # no case in its narration: the case ID and the hash of the input
+                    self.assertEqual(seeded.seeded[0][0], {"case_id": canonical["case"].get("case_id"), "input_sha256": input_digest(canonical)})
+                else:
+                    self.assertEqual(seeded.seeded[0][0], canonical)
                 self.assertEqual(authority(seeded.seeded[0][1]), authority(direct))
                 self.assertEqual(seeded.schemas, [NARRATIVE_SCHEMA])
                 self.assertEqual(authority(result["decision"]), authority(direct))
