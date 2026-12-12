@@ -1,6 +1,6 @@
 ---
 id: e04-failed-cure
-status: pending
+status: done
 depends_on: [e03-services-performed]
 touches:
   - compliance_mcp/trid/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T16:05:53Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A cure that failed on the record is Non-Compliant, and the result follows the stated mapping
