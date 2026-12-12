@@ -40,6 +40,8 @@ Terms and order of the rules:
 - The evaluator gives each rule one time for a case. With more than one related borrower, loan or claimed amount, an attribution rule is `applies` when one applies. If none applies, it is `unable_to_determine` when one is not known. A duty rule or an exclusion rule is `not_satisfied` when one fails. If none fails, it is `unable_to_determine` when one is not known.
 - The three attribution rules are `does_not_apply` when the case records that there is no related borrower. They are `unable_to_determine` when the case does not record if there is one.
 - An exclusion rule is `does_not_apply` when the case does not record a claim of that exclusion. Then nothing is subtracted.
+- The permission rules are the six exclusion rules, LLIM-ABUNDANCE-OF-CAUTION and LLIM-MERGER-ADVANCE. A permission may be used and is not a duty. When a failed permission rule (`not_satisfied`) is the only finding, the compliance result is Potential Issue. LLIM-TOTAL-INCLUSIONS and LLIM-LIMIT carry a violation.
+- Two exclusion claims on one loan count as separate portions only when the case records that they are separate. Otherwise only the larger claim is subtracted, and when the sum of the claims changes the outcome of LLIM-LIMIT, LLIM-LIMIT is `unable_to_determine`.
 
 ## Out of scope
 
@@ -155,12 +157,12 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 ### LLIM-ABUNDANCE-OF-CAUTION
 
-Is a claimed abundance of caution exception documented? The rule reads the claim for a guarantee of the borrower and the analysis in the loan file.
+Is a claimed abundance of caution exception for a guarantee, and is it documented? The rule reads the kind of liability, the claim for a guarantee of the borrower and the analysis in the loan file.
 
 - `does_not_apply`: the case does not record a claim of the exception.
-- `satisfied`: the loan file documents that the loan, under the underwriting standards and without the guarantee, supports the credit decision under the same basic terms and conditions.
-- `not_satisfied`: the case records that the file has no such documentation, or that the loan does not support the decision without the guarantee.
-- `unable_to_determine`: a claim is recorded, and the documentation is not recorded.
+- `satisfied`: the case records that the liability is a guarantee, and the loan file documents that the loan, under the underwriting standards and without the guarantee, supports the credit decision under the same basic terms and conditions.
+- `not_satisfied`: the case records that the liability is another kind than a guarantee, or that the file has no such documentation, or that the loan does not support the decision without the guarantee.
+- `unable_to_determine`: a claim is recorded, and the kind of liability or the documentation is not recorded, and no condition is recorded as not met.
 
 An exception that is not `satisfied` does not remove the amount from the total.
 
@@ -168,6 +170,9 @@ An exception that is not `satisfied` does not remove the amount from the total.
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(a)(1)(ii)"
+    quote: "This section does not require attribution of a guarantee taken out of an abundance of caution."
   - source: ecfr-12-cfr-614-4359-2026-12-07
     cite: "12 CFR 614.4359(a)(1)(ii)"
     quote: "To qualify for the abundance of caution exception to the requirements of this subpart, the institution must document in the loan file that the loan, when evaluated under the loan underwriting standards adopted pursuant to § 614.4150 of this part without considering the guarantee, would support the credit decision under the same basic terms and conditions."
@@ -391,9 +396,9 @@ Is the total of the borrower within the limit on the date of the loan? The rule 
 The evaluator computes the total from the recorded amounts. It compares the total in the file with the gross recorded total only to find a conflict: a total in the file that is more than the gross recorded total gives `unable_to_determine` that names `total_in_file`, unless the recorded amounts alone are over the limit.
 
 - `satisfied`: LLIM-LIMIT-BASE is `satisfied`, all facts that can raise the total are recorded, the total in the file is not more than the gross recorded total, and the total is not more than 15 percent of the base.
-- `not_satisfied`: LLIM-LIMIT-BASE is `satisfied`, and the recorded amounts alone, minus each exclusion that is `satisfied` or `unable_to_determine`, are more than 15 percent of the base. LLIM-MERGER-ADVANCE is not `satisfied`.
+- `not_satisfied`: LLIM-LIMIT-BASE is `satisfied`, and the recorded amounts alone, minus each exclusion that is `satisfied` or `unable_to_determine`, are more than 15 percent of the base. LLIM-MERGER-ADVANCE is not `satisfied`. Two exclusion claims on one loan are subtracted as separate portions only when the case records that they are separate.
 - `review_required`: the total is more than the limit, and LLIM-MERGER-ADVANCE is `satisfied`.
-- `unable_to_determine`: LLIM-LIMIT-BASE is not `satisfied`, or a fact that is not recorded can change the result. Also when the total in the file is more than the gross recorded total and the recorded amounts alone are not over the limit. The record names `total_in_file`.
+- `unable_to_determine`: LLIM-LIMIT-BASE is not `satisfied`, or a fact that is not recorded can change the result. Also when the case records two exclusion claims on one loan, does not record that they are separate portions, and the sum of the claims changes the outcome (the larger claim alone gives one outcome, the sum gives another). Also when the total in the file is more than the gross recorded total and the recorded amounts alone are not over the limit. The record names `total_in_file`.
 
 ```yaml
 basis: regulatory
@@ -416,12 +421,14 @@ los: [AR-15, DL-34]
 
 Is an extension or renewal of debt that a merger or acquisition put over the limit within the permitted period and amount? The rule reads the cause of the excess, the date of the merger or acquisition, the date of the transaction, the advances of the 3 prior calendar years and the advances in the period.
 
-The permitted amount is the greater of 110 percent of the advances in the prior calendar year and 110 percent of the average advances of the past 3 calendar years.
+The permitted amount is the greater of 110 percent of the advances in the prior calendar year and 110 percent of the average advances of the past 3 calendar years. The rule also reads the end date of the extension or renewal.
 
 - `does_not_apply`: the case records no consolidation of debt of two or more borrowers by a merger or acquisition.
-- `satisfied`: the transaction is an extension or renewal, its date is not more than 1 year after the merger or acquisition, and the advances in the period, with this one, are not more than the permitted amount.
-- `not_satisfied`: the transaction is not an extension or renewal, the date is later, or the advances are more than the permitted amount.
-- `unable_to_determine`: the cause, a date or an amount that the rule needs is not recorded.
+- `satisfied`: the transaction is an extension or renewal, its date and its end date are not more than 1 year after the merger or acquisition, and the advances in the period, with this one, are not more than the permitted amount.
+- `not_satisfied`: the transaction is not an extension or renewal, the date or the end date is later than 1 year after the merger or acquisition, or the advances are more than the permitted amount.
+- `unable_to_determine`: the cause, a date, the end date of the extension or renewal, or an amount that the rule needs is not recorded. Also when the case records a merger excess and the total without the permission is not over the limit: the facts conflict.
+
+A rule that is `not_satisfied` is a failed permission (see the terms). It does not give a violation when the total is within the limit.
 
 ```yaml
 basis: regulatory
