@@ -61,6 +61,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py ybs && PYTHONPATH=tests python3 scripts/trace_spec.py ybs --stage spec`
+Result: both commands print "ok" (9 requirements). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- The command `fetch_sources.py manifest ybs` added both sources (`fca-ybs-faq`, `ecfr-12-cfr-613-3000-2026-12-10`). The FAQ quotes that the issue entries use are in the pinned page.
+- The bookletter BL-040 is a PDF and is not pinned. The issue entries cite it by URL and say so.
+- This step changed the issue file and the manifest only. It did not change `specs/regimes/ybs.md`, so `revision` is still 2. The first step that changes the specification (`s02-fca-definitions`) raises it.
