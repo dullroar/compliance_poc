@@ -1,6 +1,6 @@
 ---
 id: e04-inquiry-and-age
-status: pending
+status: done
 depends_on: [e03-start-date-and-fields]
 touches:
   - compliance_mcp/ecoa/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:00:44Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The marital inquiry rule reads an unrecorded fact as unknown, and the age rule permits the capacity use
