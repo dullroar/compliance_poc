@@ -1,6 +1,6 @@
 ---
 id: e02-precedence-and-result
-status: pending
+status: done
 depends_on: [e01-reclass-conditions]
 touches:
   - compliance_mcp/hvcre/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:15:48Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # An exclusion that applies decides an unknown definition, and each classification gets its stated result
