@@ -1,6 +1,6 @@
 ---
 id: s06-revised-estimates
-status: pending
+status: done
 depends_on: [s05-good-faith]
 touches:
   - specs/regimes/trid.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T16:01:03Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A revised estimate below the original estimate does not lower the good faith baseline, except after a rate lock
