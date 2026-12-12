@@ -1,6 +1,6 @@
 ---
 id: e01-receipt-evidence
-status: pending
+status: done
 depends_on: [s06-revised-estimates]
 touches:
   - compliance_mcp/trid/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T16:01:56Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A recorded earlier receipt with evidence replaces the three-day presumption
