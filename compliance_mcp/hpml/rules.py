@@ -21,7 +21,7 @@ from compliance_common.calendar import creditor_business_day
 from compliance_common.decision import base_record, fact, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.3.2"
+EVALUATOR_VERSION = "0.3.3"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ESCROW_EXEMPT_KINDS = {"cooperative", "initial_construction", "bridge_loan_12_months_or_less", "reverse_mortgage", "pace"}
 # The 1026.35(c)(4)(i) price conditions: (most days since the seller acquired, price increase that must be exceeded).
@@ -272,6 +272,7 @@ def _second_appraisal(case: dict[str, Any], exemption: str, facts: list, missing
 
 
 OPEN_DAYS_REASON = "the calendar days do not decide the timing; creditor_open_days is needed to count business days (1026.2(a)(6))"
+_BASIS_REASON = "needed to show if the date of the copy is a delivery date or a mailing date (1026.35(c)(6)(ii))"
 _MISMATCH_REASON = "the supplied count of business days differs from the count computed from creditor_open_days"
 
 
@@ -288,6 +289,15 @@ def _open_day_test(case: dict[str, Any], facts: list) -> Callable[[date], bool] 
 def _business_days_between(start: date, end: date, is_open: Callable[[date], bool]) -> int:
     """The business days after `start`, up to and including `end`."""
     return sum(is_open(start + timedelta(days=n)) for n in range(1, (end - start).days + 1))
+
+
+def _add_business_days(start: date, days: int, is_open: Callable[[date], bool]) -> date:
+    """The date that is `days` business days after `start`."""
+    current = start
+    while days:
+        current += timedelta(days=1)
+        days -= is_open(current)
+    return current
 
 
 def _period_ended(case: dict[str, Any], start: date | None, facts: list) -> tuple[bool, dict[str, str]]:
@@ -399,6 +409,7 @@ def _copy(case: dict[str, Any], exemption: str, facts: list, missing: list) -> d
         elif item.get("consumer_charged") is None:
             unknown["appraisal_copy.copies.consumer_charged"] = reason
         sent = _d(item, "date")
+        basis = item.get("delivery_basis")
         if item.get("provided") is False:
             # Not provided is a failure only after the due date.
             if consummated or (abandoned and review and review > abandoned + timedelta(days=30)):
@@ -407,27 +418,44 @@ def _copy(case: dict[str, Any], exemption: str, facts: list, missing: list) -> d
                 not_due = True  # The 30 days of (c)(6)(ii)(B) have not ended: no fact is missing.
             else:
                 unknown["review_date" if abandoned else "consummation_date"] = reason
-        elif sent is None:
+            continue
+        if sent is None:
             unknown["appraisal_copy.copies.date"] = reason
-        elif consummated:
-            calendar = (consummated - sent).days
-            if calendar < 3:  # Fewer than 3 calendar days hold fewer than 3 business days.
-                failed = True
-            else:
-                is_open = _open_day_test(case, facts)
-                if is_open is None:
-                    unknown["creditor_open_days"] = OPEN_DAYS_REASON
-                else:
-                    count = _business_days_between(sent, consummated, is_open)
-                    supplied = item.get("business_days_before_consummation")
-                    if supplied is not None and supplied != count:
-                        unknown["appraisal_copy.copies.business_days_before_consummation"] = _MISMATCH_REASON
-                    elif count < 3:
-                        failed = True
-        elif abandoned:
-            failed = failed or sent > abandoned + timedelta(days=30)
-        else:
+            continue
+        # The delivery date is never earlier than the recorded date, so a late recorded date fails on any basis.
+        if consummated and (consummated - sent).days < 3:
+            failed = True
+            continue
+        if abandoned and sent > abandoned + timedelta(days=30):
+            failed = True
+            continue
+        if basis is None:
+            unknown["appraisal_copy.copies.delivery_basis"] = _BASIS_REASON
+            continue
+        mailed = basis == "mailed"
+        if mailed and ((consummated and (consummated - sent).days < 6) or (abandoned and (sent + timedelta(days=3)) > abandoned + timedelta(days=30))):
+            failed = True  # Delivery is at least 3 calendar days after mailing.
+            continue
+        if not (consummated or abandoned):
             unknown.setdefault("consummation_date", reason)
+            continue
+        is_open = _open_day_test(case, facts)
+        if is_open is None:
+            if consummated or mailed:
+                unknown["creditor_open_days"] = OPEN_DAYS_REASON
+            continue
+        delivered = sent
+        if mailed:  # Delivery occurs three business days after mailing (comment 35(c)(6)(ii)-1).
+            delivered = _add_business_days(sent, 3, is_open)
+        if consummated:
+            count = _business_days_between(delivered, consummated, is_open) if delivered <= consummated else 0
+            supplied = item.get("business_days_before_consummation")
+            if supplied is not None and supplied != count:
+                unknown["appraisal_copy.copies.business_days_before_consummation"] = _MISMATCH_REASON
+            elif count < 3:
+                failed = True
+        elif delivered > abandoned + timedelta(days=30):
+            failed = True
     verdict = _verdict(failed, unknown, missing)
     if verdict == "satisfied" and not_due:
         return result("unable_to_determine", "A copy is recorded as not provided, and the 30 days of 1026.35(c)(6)(ii)(B) have not ended.")
