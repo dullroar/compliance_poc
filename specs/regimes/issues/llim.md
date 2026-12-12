@@ -98,7 +98,7 @@ Status: open
 - Code: the case gives all advances of the period, with this one, as one amount.
 - Specification: LLIM-LIMIT is `review_required`, not `satisfied`. LLIM-MERGER-ADVANCE counts all advances of the period.
 - Question (LLIM-F07): must the period of an extension or renewal end not later than 1 year after the merger or acquisition? 614.4360(b)(3): "Such a loan may be extended or renewed, for a period not to exceed 1 year from the date of such merger or acquisition". The specification tested only the date of the transaction.
-- Decision (plan author for the owner, 2026-12-11): yes, as 614.4360(b)(3) reads. LLIM-MERGER-ADVANCE reads a new fact, the end date of the extension or renewal. `satisfied` needs an end date not later than 1 year after the merger or acquisition. `not_satisfied` when it is later. `unable_to_determine` when it is not recorded. Steps `s04-permission-rules`, `e05-new-facts` and `e04-permission-rules` write it.
+- Decision (plan author for the owner, 2026-12-11): yes, as 614.4360(b)(3) reads. LLIM-MERGER-ADVANCE reads a new fact, the end date of the extension or renewal. `satisfied` needs an end date not later than 1 year after the merger or acquisition. `not_satisfied` when it is later. `unable_to_determine` when it is not recorded. Steps `s04-permission-rules`, `e05-new-facts` and `e04-permission-rules` write it. Step `s04-permission-rules` wrote the specification. LLIM-MERGER-ADVANCE is also `unable_to_determine` when the case records a merger excess and the total without the permission is not over the limit.
 - Basis: (1) https://www.govinfo.gov/content/pkg/FR-1993-07-28/pdf/FR-1993-07-28.pdf: final rule 58 FR 40311 (1993-07-28), preamble at 40317, on the renewal or extension for not more than 1 year from the date of the merger, and on the balances that exceed the limit after that year. The file is a PDF and is not pinned. This entry does not quote it. Confidence: high.
 - Open questions for counsel: (1) which year is "the prior calendar year" in the cap, (2) is the cap for all advances of the period, and (3) does (b)(3) displace 614.4353. Counsel must confirm the answer above.
 
@@ -259,11 +259,12 @@ Status: applied
 ## More than one exclusion claim on one loan
 
 Kind: unclear
-Status: deferred
+Status: applied
 
-- Text: 614.4358(b) lets a portion of a loan be left out. It does not say if two portions can overlap.
-- Code: only the largest claim on one loan counts. So the total can be too high, never too low.
-- Specification: one amount is counted one time.
+- Text: 614.4358(b) excludes "Any loan or portion of a loan" under each paragraph. It does not say if two portions can overlap.
+- Code: only the largest claim on one loan counts. So the total can be too high, never too low (probe P50). Step `e04-permission-rules` changes the code.
+- Specification (step `s04-permission-rules`): two exclusion claims on one loan count as separate portions only when the case records it. Otherwise, when the sum of the claims changes the outcome of LLIM-LIMIT, LLIM-LIMIT is `unable_to_determine`. One amount is counted one time.
+- Status of the answer: decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 
 ## Exclusion and liability on one loan
 
@@ -278,11 +279,21 @@ Decision (orchestrator, owner direction 2026-12-10): it reduces the loan amount,
 ## Failed exception or exclusion claim
 
 Kind: unclear
-Status: deferred
+Status: applied
 
-- Text: 614.4358(b) and 614.4359(a)(1)(ii) permit an exclusion or an exception. They do not require a claim.
-- Code: a `not_satisfied` claim rule gives the compliance result `Non-Compliant`, also when the total keeps the amount and is within the limit.
-- Specification: the outcome is `not_satisfied`. It does not give the compliance result.
+- Text: 614.4358(b) says that the listed loans "may be excluded". 614.4359(a)(1)(ii) and 614.4360(b)(3) also permit and do not require. A failed permission breaks no duty by itself.
+- Code: a `not_satisfied` claim rule gives the compliance result `Non-Compliant`, also when the total keeps the amount and is within the limit (probes P7, P8, P21). Step `e04-permission-rules` changes the code.
+- Specification (step `s04-permission-rules`): the permission rules are the six exclusion rules, LLIM-ABUNDANCE-OF-CAUTION and LLIM-MERGER-ADVANCE. When a failed permission rule is the only finding, the compliance result is Potential Issue. LLIM-TOTAL-INCLUSIONS and LLIM-LIMIT carry a violation. When the case records a merger excess and the total without the permission is not over the limit, LLIM-MERGER-ADVANCE is `unable_to_determine`, because the facts conflict.
+- Basis: the audit findings LLIM-F04 and the probes P7, P8 and P21. The pinned text of 614.4358(b) says "may be excluded". Confidence: medium.
+- Status of the answer: decided by the plan author for the owner on 2026-12-11; counsel must confirm that a failed permission alone is not a violation.
+
+## Abundance of caution and guarantee
+
+Kind: unclear
+Status: applied
+
+- Text: 614.4359(a)(1)(ii) first sentence: "This section does not require attribution of a guarantee taken out of an abundance of caution." The exception is for a guarantee.
+- Specification (step `s04-permission-rules`): LLIM-ABUNDANCE-OF-CAUTION is `satisfied` only when the case records that the liability is a guarantee. It is `not_satisfied` for another kind, and `unable_to_determine` when the kind is not recorded. The note under "Attribution table and text differ" has the open question for counsel. The probe P5 gives no `satisfied` now.
 
 ## Date of the pack values
 
