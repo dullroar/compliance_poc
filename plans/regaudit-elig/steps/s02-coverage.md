@@ -1,6 +1,6 @@
 ---
 id: s02-coverage
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/elig.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:30:59Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # ELIG-COVERAGE separates the lenders of title III, and the defined terms of part 619 are quoted
