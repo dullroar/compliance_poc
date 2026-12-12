@@ -1,6 +1,6 @@
 ---
 id: s06-escrow-force
-status: pending
+status: done
 depends_on: [s05-own-servicer]
 touches:
   - specs/regimes/fzd.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:50:39Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # FZD-ESCROW names its necessary facts, FZD-FORCE-PLACEMENT orders its dates, and each quote holds its conditions
