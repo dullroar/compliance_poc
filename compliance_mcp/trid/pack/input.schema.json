@@ -228,7 +228,8 @@
           },
           "revised_amount": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "description": "The revised estimate of the charge. The creditor may use it and does not have to (comment 19(e)(3)(iv)-1). A revised amount below the disclosed amount does not lower the baseline, except after a rate lock (revision_reason interest_rate_dependent). With no revision_reason, a lower amount gives unable_to_determine when the baseline changes the result"
           },
           "revision_reason": {
             "enum": [

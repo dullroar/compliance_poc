@@ -111,6 +111,11 @@ fields:
     route: refer
     label: whether the service was performed
     why: A ten percent charge has an actual amount of 0. Closing staff must record whether the service was performed.
+  - match: revision_reason
+    rule: TRID-TOLERANCE
+    route: refer
+    label: reason of the lower revised estimate
+    why: A revised estimate is below the disclosed estimate. Closing staff must record the reason, or that a rate lock caused it.
   - match: tolerance_refund.corrected_disclosure_delivery_date
     rule: TRID-TOLERANCE
     route: refer

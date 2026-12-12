@@ -521,6 +521,40 @@ class TRIDSpecificationTests(unittest.TestCase):
         self.assertEqual(outcomes(revised)["TRID-TOLERANCE"], "satisfied")
         self.assertEqual(outcomes(run())["TRID-TOLERANCE"], "not_satisfied")
 
+    def test_lower_revised_amount_does_not_lower_the_zero_tolerance_baseline(self):
+        # Probe P15: disclosed 1000, documented revised 800, actual 900.
+        def run(**extra):
+            charge = dict(id="fee", category="zero_tolerance", disclosed_amount=1000, actual_amount=900, revised_amount=800, **extra)
+            return evaluate_trid(case(charges=[charge]))
+        used = run(revision_reason="consumer_requested", revision_documented=True)
+        self.assertEqual(outcomes(used)["TRID-TOLERANCE"], "satisfied")
+        self.assertTrue(any("800" in n and "not used" in n for n in used["trid_evaluation"]["tolerance"]["notes"]))
+        lock = run(revision_reason="interest_rate_dependent", revision_documented=True)
+        self.assertEqual(outcomes(lock)["TRID-TOLERANCE"], "not_satisfied")
+        self.assertEqual(lock["trid_evaluation"]["tolerance"]["total_excess"], "100")
+        silent = run()
+        self.assertEqual(outcomes(silent)["TRID-TOLERANCE"], "unable_to_determine")
+        self.assertIn("revision_reason", [m["field"] for m in silent["missing_facts"]])
+
+    def test_ten_percent_baseline_compares_totals(self):
+        charges = [
+            dict(id="a", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=1300, revised_amount=1300,
+                 revision_reason="changed_circumstance_settlement", revision_documented=True, **SHOPPABLE),
+            dict(id="b", category="ten_percent_tolerance", disclosed_amount=500, actual_amount=600, revised_amount=400,
+                 revision_reason="changed_circumstance_settlement", revision_documented=True, **SHOPPABLE)]
+        result = evaluate_trid(case(charges=charges))
+        tolerance = result["trid_evaluation"]["tolerance"]
+        self.assertEqual((tolerance["ten_percent_baseline"], tolerance["ten_percent_allowed"], tolerance["total_excess"]), ("1700", "1870.0", "30.0"))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "not_satisfied")
+
+    def test_lender_credit_baseline_after_a_lower_revision_and_a_rate_lock(self):
+        credits = dict(disclosed_total=750, actual_total=800)
+        higher = dict(credits, revised_total=900, revision_reason="consumer_requested", revision_documented=True)
+        self.assertEqual(outcomes(evaluate_trid(case(lender_credits=higher)))["TRID-TOLERANCE"], "satisfied")
+        lock = evaluate_trid(case(lender_credits=dict(higher, revision_reason="interest_rate_dependent")))
+        self.assertEqual(outcomes(lock)["TRID-TOLERANCE"], "not_satisfied")
+        self.assertEqual(lock["trid_evaluation"]["tolerance"]["total_excess"], "100")
+
     def test_many_charges_with_unrecorded_group_facts_are_not_compliance(self):
         charges = [dict(id=f"c{i}", category="ten_percent_tolerance", disclosed_amount=100, actual_amount=100) for i in range(13)]
         result = evaluate_trid(case(charges=charges))
