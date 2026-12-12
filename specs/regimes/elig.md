@@ -3,7 +3,7 @@ gist: "Read me when: you change the ELIG evaluator, its tests, its response temp
 regime: elig
 prefix: ELIG
 title: Eligibility of the borrower and scope of financing
-revision: 2
+revision: 3
 ---
 
 # Eligibility of the borrower and scope of financing - regime specification
@@ -25,12 +25,12 @@ The case records the **eligibility basis**: the one category that the lender rel
 
 The pinned sources are 12 CFR 613.3000, 613.3005, 613.3010, 613.3020 and 613.3030 in `compliance_mcp/elig/pack/sources/`.
 
-The loan origination specification has this regime under AR-10 and AR-11. It is not a source.
+The case carries one borrower. The pinned text has no rule for a second borrower, so the evaluator reviews one borrower for each case.
 
 Order of the rules:
 
 - When ELIG-COVERAGE is `does_not_apply`, the evaluator gives no other rule.
-- When the transaction is a similar-entity participation, ELIG-COVERAGE is `unable_to_determine` and the evaluator gives no other rule.
+- When the transaction is a similar-entity participation, ELIG-COVERAGE is `unable_to_determine` and the evaluator gives no other rule. This is so also when the title is III.
 - When ELIG-COVERAGE is `unable_to_determine` for another reason, the evaluator gives all other rules that the facts reach.
 - ELIG-BORROWER-CATEGORY and ELIG-SPECULATION are given for each loan that the regime reaches.
 - ELIG-PERSON-STATUS is given for the bases `farmer`, `aquatic` and `processing_marketing`. It is not given for a farm-related service business or a rural homeowner, because the rules of those two categories speak of an individual or a legal entity and not of a person as defined.
@@ -44,7 +44,8 @@ Order of the rules:
 
 ## Out of scope
 
-- Financing by a bank for cooperatives (title III) and similar-entity participations (subparts B and C).
+- Financing by a bank for cooperatives or an agricultural credit bank under title III, and similar-entity participations (subparts B and C).
+- A participation of an association or a Farm Credit Bank in a loan under title III. Such a participation follows the eligibility rules of the originating institution (12 CFR 614.4050(b)(2)).
 - The portfolio limits of processing and marketing loans and of rural home loans. They are limits on the total of an institution, not facts of one loan file.
 - Institution reports and the duty of the board to adopt a policy.
 - The creditworthiness of the borrower and the amount of credit.
@@ -52,15 +53,36 @@ Order of the rules:
 
 The issue file `specs/regimes/issues/elig.md` lists the duties that this specification leaves out.
 
+## Result
+
+Code sets the classification, the compliance result and the determination status from the outcomes of the rules. The model never sets them. The record is for one borrower.
+
+| Case | Classification | Compliance result | Status |
+| --- | --- | --- | --- |
+| ELIG-COVERAGE is `does_not_apply` | Not Covered | Not Applicable | Determined |
+| ELIG-COVERAGE is `unable_to_determine` | Unable To Determine | Unable To Determine | Unable To Determine |
+| ELIG-COVERAGE is `applies`, and one rule or more is `not_satisfied` | Covered | Non-Compliant | Determined |
+| ELIG-COVERAGE is `applies`, no rule is `not_satisfied`, and one rule or more is `unable_to_determine` or `review_required` | Covered | Potential Issue | Determined |
+| ELIG-COVERAGE is `applies`, and each rule is `satisfied` or `does_not_apply` | Covered | Compliant | Determined |
+| ELIG-COVERAGE is `applies`, and one rule or more is `review_required` | Covered | as in the rows above | Review Required |
+
+When ELIG-COVERAGE is `unable_to_determine`, the other rules run for information and the result stays Unable To Determine, also when a rule is `not_satisfied`. Example: `act_title` is not recorded and speculation is recorded as a primary factor. The result is Unable To Determine, not Non-Compliant.
+
 ## Requirements
 
 ### ELIG-COVERAGE
 
 Do these eligibility rules apply to the loan? The rule reads the title of the Act under which the lender makes the loan, the kind of lender, and whether the transaction is a similar-entity participation.
 
+Title III is the title of a bank for cooperatives (619.9060). An agricultural credit bank also lends under it (619.9020, 619.9140). An association (619.9050) or a Farm Credit Bank does not make a loan under title III. A record of title III with such a lender has one of two causes: the record is wrong, or the loan is a participation in a loan of another institution (614.4050(b)(2)). The evaluator cannot tell which, so the other rules run.
+
 - `applies`: a Farm Credit bank or association makes the loan under title I or title II, and it is not a similar-entity participation.
-- `does_not_apply`: the loan is made under title III, or the lender is a bank for cooperatives that makes the loan as such, or the case records that the lender is not a Farm Credit institution and not an other financing institution.
-- `unable_to_determine`: the title or the kind of lender is not recorded, the lender is an other financing institution, or the transaction is a similar-entity participation. See the issue file.
+- `does_not_apply`: the loan is made under title III by a bank for cooperatives or an agricultural credit bank, or the lender is a bank for cooperatives that makes the loan as such, or the case records that the lender is not a Farm Credit institution and not an other financing institution.
+- `unable_to_determine`: the title or the kind of lender is not recorded, the lender is an other financing institution, the title is III and the lender is an association or a Farm Credit Bank (the record is wrong, or the loan is a participation), `similar_entity_participation` is not recorded, or the transaction is a similar-entity participation.
+
+A similar-entity participation wins over title III: the outcome is `unable_to_determine` and no other rule runs. An unrecorded `similar_entity_participation` is `unable_to_determine`.
+
+The 613.3005 quote is there because it excludes the banks for cooperatives from the objective of that section. It states which institutions that section reaches. It is not a credit rule of this requirement.
 
 ```yaml
 basis: regulatory
@@ -72,6 +94,18 @@ authority:
   - source: ecfr-12-cfr-613-3005-2026-12-07
     cite: "12 CFR 613.3005"
     quote: "It is the objective of each bank and association, except for banks for cooperatives, to provide full credit"
+  - source: ecfr-12-cfr-619-9060-2026-12-10
+    cite: "12 CFR 619.9060"
+    quote: "A bank for cooperatives is a bank that is operating under section 3.0 of the Act."
+  - source: ecfr-12-cfr-619-9020-2026-12-10
+    cite: "12 CFR 619.9020"
+    quote: "Agricultural credit banks are those banks created by the merger of a Farm Credit Bank and a bank for cooperatives pursuant to section 7.0 of the Act."
+  - source: ecfr-12-cfr-619-9140-2026-12-10
+    cite: "12 CFR 619.9140"
+    quote: "includes Farm Credit Banks, agricultural credit banks, and banks for cooperatives, but excludes bridge System banks chartered by the Farm Credit Administration Board pursuant to section 5.61C(h)(2) of the Act."
+  - source: ecfr-12-cfr-614-4050-2026-12-10
+    cite: "12 CFR 614.4050(b)(2)"
+    quote: "Farm Credit banks and associations that are direct lenders on loans of the type it is not authorized to make, provided the borrower eligibility, membership, term, amount, loan security, and stock or participation certificate requirements of the originating institution are met; and"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -146,6 +180,8 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Is the borrower a bona fide farmer or rancher? The rule reads whether the borrower owns agricultural land and whether the borrower is engaged in the production of agricultural products.
 
+Agricultural land is defined in 12 CFR 619.9025: land "devoted to or available for the production of crops and other products such as but not limited to fruits and timber or for the raising of livestock". The case records the fact; the lender decides which land counts. See the issue file for the terms that stay open.
+
 - `satisfied`: one of the two facts is recorded as true. Aquatic products under controlled conditions are agricultural products.
 - `not_satisfied`: both facts are recorded as false.
 - `unable_to_determine`: neither fact is true, and one or both are not recorded.
@@ -157,6 +193,9 @@ authority:
   - source: ecfr-12-cfr-613-3000-2026-12-07
     cite: "12 CFR 613.3000(a)(1)"
     quote: "Bona fide farmer or rancher means a person owning agricultural land or engaged in the production of agricultural products, including aquatic products under controlled conditions."
+  - source: ecfr-12-cfr-619-9025-2026-12-10
+    cite: "12 CFR 619.9025"
+    quote: "Land improved or unimproved which is devoted to or available for the production of crops and other products such as but not limited to fruits and timber or for the raising of livestock."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
