@@ -68,7 +68,8 @@ def extension(**changes):
 
 
 def service(**changes):
-    base = dict(LOAN, eligibility_basis="farm_related_service", borrower_type="individual",
+    # Section 1.7(a) of the Act is in title I (ELIG-F21).
+    base = dict(LOAN, act_title="I", eligibility_basis="farm_related_service", borrower_type="individual",
                 furnishes_services_to_farmers=True, services_directly_related_to_agricultural_production=True,
                 farm_service_income_percent=60, service_financed_activity="farm_related_service",
                 lender_operates_under_section_1_7a=True, loan_proceeds_uses=["equipment", "initial_working_capital"],
@@ -161,6 +162,14 @@ class CoverageTests(EligCase):
                 self.assertEqual(outcomes(record)["ELIG-SPECULATION"], FAIL)
                 self.assertEqual(record["compliance_result"], "Potential Issue")
 
+    def test_a_recorded_failure_with_coverage_not_determined(self):
+        # Suite convention S-1: Potential Issue and status Unable To Determine, not Non-Compliant.
+        record = evaluate_elig(farmer(act_title=DROP, speculative_appreciation_primary_factor=True))
+        self.assertEqual(outcomes(record)[self.rule], UNKNOWN)
+        self.assertEqual(outcomes(record)["ELIG-SPECULATION"], FAIL)
+        self.assertEqual((record["final_classification"], record["compliance_result"], record["determination_status"]),
+                         ("Unable To Determine", "Potential Issue", "Unable To Determine"))
+
     def test_title_iii_with_an_association_gives_unable_to_determine(self):
         record = self.check(self.rule, UNKNOWN, farmer(act_title="III", lender_kind="association"))
         self.assertEqual(record["compliance_result"], "Unable To Determine")
@@ -189,6 +198,8 @@ class BorrowerTests(EligCase):
         for status in ("us_citizen", "permanent_resident", "authorizing_visa"):
             self.check(rule, SAT, farmer(citizenship_status=status))
         self.check(rule, FAIL, farmer(citizenship_status="none_of_these"))
+        # Probe B3: the basis `aquatic` with a status that fails.
+        self.check(rule, FAIL, aquatic(citizenship_status="none_of_these"))
         self.check(rule, UNKNOWN, farmer(citizenship_status=DROP))
         self.check(rule, UNKNOWN, farmer(borrower_type=DROP))
         self.check(rule, NA, processing())
@@ -202,6 +213,11 @@ class BorrowerTests(EligCase):
         self.check(rule, UNKNOWN, processing(entity_authorized_to_conduct_business=DROP))
         self.check(rule, UNKNOWN, processing(borrower_type=DROP))
         self.check(rule, NA, farmer())
+        # Probe B4: the basis `farm_related_service` with a legal entity.
+        entity = dict(borrower_type="legal_entity", entity_established_under_us_state_or_tribal_law=True,
+                      entity_authorized_to_conduct_business=True)
+        self.check(rule, SAT, service(**entity))
+        self.check(rule, FAIL, service(**{**entity, "entity_authorized_to_conduct_business": False}))
 
     def test_farmer(self):
         rule = "ELIG-FARMER"
@@ -314,6 +330,47 @@ class ProcessingEligibilityTests(EligCase):
     def test_unable_to_determine(self):
         record = self.check(self.rule, UNKNOWN, processing(eligible_owner_percent=DROP))
         self.assertIn("eligible_owner_percent", self.missing(record))
+
+    def met_paths(self, value):
+        return evaluate_elig(value)["elig_evaluation"]["processing_marketing_paths_met"]
+
+    def test_ownership_of_exactly_50_percent_is_not_path_two(self):
+        # Probe B1: path 2 needs more than 50 percent. Path 3 needs control.
+        control = dict(eligible_owners_have_majority_voting_control=True)
+        record = self.check(self.rule, SAT, processing(eligible_owner_percent=50, **control))
+        self.assertEqual(record["elig_evaluation"]["processing_marketing_paths_met"], [3])
+        self.assertEqual(self.met_paths(processing(eligible_owner_percent=50.01)), [2])
+        record = self.check(self.rule, UNKNOWN, processing(eligible_owner_percent=50, **NOT_A_PRODUCER))
+        self.assertIn("eligible_owners_have_majority_voting_control", self.missing(record))
+
+    def test_path_four_just_under_its_limits(self):
+        # Probe B2: 24.99 percent of ownership and 19.99 percent of throughput are each under the limit.
+        no_other_path = dict(NOT_A_PRODUCER, eligible_owners_regularly_produce_throughput=True,
+                             direct_extension_of_eligible_borrower=False,
+                             eligible_owners_have_management_representation=True,
+                             eligible_owners_have_majority_voting_control=False,
+                             eligible_owners_are_majority_of_controlling_persons=False)
+        for owner, throughput in ((24.99, 20), (25, 19.99)):
+            with self.subTest(owner=owner, throughput=throughput):
+                value = processing(eligible_owner_percent=owner, eligible_owner_regular_throughput_percent=throughput,
+                                   **no_other_path)
+                record = self.check(self.rule, FAIL, value)
+                self.assertEqual(record["elig_evaluation"]["processing_marketing_paths_met"], [])
+        self.assertEqual(self.met_paths(processing(eligible_owner_percent=25, eligible_owner_regular_throughput_percent=20,
+                                                   **no_other_path)), [4])
+
+    def test_facts_of_path_four_that_conflict(self):
+        # Probe B5: 20 percent of the throughput, and no owner regularly produces throughput.
+        conflict = dict(eligible_owner_percent=25, eligible_owner_regular_throughput_percent=20,
+                        eligible_owners_regularly_produce_throughput=False,
+                        eligible_owners_have_management_representation=True)
+        record = self.check(self.rule, UNKNOWN, processing(**conflict))
+        self.assertEqual(self.missing(record), {"eligible_owner_regular_throughput_percent",
+                                                "eligible_owners_regularly_produce_throughput"})
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        # The same facts under the limit do not conflict.
+        under = processing(**{**conflict, "eligible_owner_regular_throughput_percent": 19.99})
+        self.assertNotIn("eligible_owner_regular_throughput_percent", self.missing(evaluate_elig(under)))
 
     def test_a_date_with_no_pack_value(self):
         record = self.check(self.rule, UNKNOWN, processing(transaction_date="2000-01-01"))
@@ -433,6 +490,7 @@ class ServiceTests(EligCase):
         rule = "ELIG-SERVICE-LIMIT"
         under = "lender_operates_under_section_1_7a"
         self.check(rule, SAT, service())
+        self.check(rule, SAT, service(loan_proceeds_uses=["capital_structures"]))
         self.check(rule, SAT, service(**{under: DROP}))
         self.check(rule, FAIL, service(loan_proceeds_uses=["equipment", "other"]))
         self.check(rule, UNKNOWN, service(loan_proceeds_uses=["other"], **{under: DROP}))
@@ -508,7 +566,7 @@ class RecordTests(unittest.TestCase):
 
 
 class SampleCaseTests(unittest.TestCase):
-    """The sample cases of the fixture. The shared loan files get them in a later step."""
+    """The sample cases of the fixture. `sample_loan.json` holds the case `elig_case`."""
 
     @classmethod
     def setUpClass(cls):

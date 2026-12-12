@@ -64,6 +64,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py elig --current && PYTHONPATH=tests python3 scripts/trace_spec.py elig --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_elig_evaluator`.
+Result: each part passed (59 tests OK). Date: 2026-12-12.
+Changes: thresholds `source_type: reference_data`; schema descriptions for `owns_agricultural_land` and `business_essentially_other_than_farming`; conflict of path 4 facts gives `unable_to_determine`; `service()` uses title I; tests for B1 to B5, S-1 and `capital_structures`; `EVALUATOR_VERSION` and pack version 0.1.7.
+Shared tests: none named. Rule of S-3: the regime has no `institution_policy` rule, so no test was added.
+
 ## Resume notes
 
 (none)
