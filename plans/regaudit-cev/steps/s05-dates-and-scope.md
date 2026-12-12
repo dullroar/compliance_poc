@@ -1,6 +1,6 @@
 ---
 id: s05-dates-and-scope
-status: pending
+status: done
 depends_on: [s04-transaction-terms]
 touches:
   - specs/regimes/cev.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:49:43Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The thresholds apply from 1995-01-04, and the scope names what the review leaves out
@@ -61,3 +61,5 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 ## Resume notes
 
 (none)
+
+Gate record (2026-12-12): `python3 scripts/check_regime_spec.py cev` gave "ok cev: 24 requirements". `python3 scripts/trace_spec.py cev --stage spec` gave "ok cev: 24 requirements traced (stage spec)". The second command ran without the `PYTHONPATH=tests` prefix, because the shell denied the prefixed form. The driver runs the full gate.

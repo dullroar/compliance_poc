@@ -10,7 +10,7 @@ revision: 4
 
 ## Scope
 
-The evaluator reviews one loan file at origination: one loan or lease, its collateral, the collateral evaluations in the file, and the persons who did the evaluations and made the credit decision. It decides:
+The evaluator reviews one loan file at origination: one loan or lease, its collateral, the collateral evaluations in the file, and the persons who did the evaluations and made the credit decision. A subsequent transaction (a servicing action) is reviewed only for the need of an appraisal. It decides:
 
 - whether the collateral evaluation rules apply to the loan;
 - whether an appraisal by a State licensed or State certified real estate appraiser is required;
@@ -37,7 +37,7 @@ Terms and order of the rules:
 - When it is not known whether an appraisal is required, CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED and CEV-APPRAISER-INTERSTATE are `unable_to_determine`. CEV-APPRAISER-INTERSTATE is also `unable_to_determine` when the State of the property or of the credential is not recorded.
 - CEV-APPRAISER-INDEPENDENCE also reads the need for the appraisal and `primary_security`. Paragraph (c) starts "Except as provided in § 614.4260(c)", and it is for the primary security only. When CEV-APPRAISAL-REQUIRED is `unable_to_determine`, or `primary_security` of an item is not recorded, it is not known that the rule applies. A recorded lending role, a recorded part in the credit decision and a missing qualification are then `unable_to_determine`. A recorded interest stays `not_satisfied` when the item is recorded as the primary security, because 614.4255(a)(1) or 614.4255(c) bars it in each case. When `primary_security` is not recorded, a recorded interest is `unable_to_determine` here, and CEV-EVALUATOR-INTEREST reports it.
 - The independence rules read the property class of each collateral item. Class 1: personal property, intangible property and exempt real property (614.4255(a) and (b)). Class 2: real property that is the primary security and is not exempt (614.4255(c)). Class 3: other real property that is not exempt. CEV-EVALUATOR-INTEREST, CEV-DIRECTOR-ROLE and CEV-OFFICER-ROLE read the items of the classes that the rule names, and they are `does_not_apply` when the case has no item of those classes. When the class of an item is not recorded, the rule is `unable_to_determine`. For class 2, CEV-APPRAISER-INDEPENDENCE decides.
-- The dollar thresholds of the pack apply from 2010-06-24, the date of the latest amendment note of the pinned sections. For an earlier transaction date, the evaluator compares no value: a rule that needs one is `unable_to_determine`, and `transaction_date` is a missing fact. The demonstration reviews transactions from that date on.
+- The dollar thresholds of the pack apply from 1995-01-04. 59 FR 46725 set $250,000 and $1,000,000, and 60 FR 2683 gives its effective date. For a transaction date before 1995-01-04, the evaluator compares no value: a rule that needs one is `unable_to_determine`, and `transaction_date` is a missing fact. The earlier rule (57 FR 54683) had a level of $100,000 and is not pinned. The transaction date 1995-01-03 gives `unable_to_determine`. The transaction date 1995-01-04 is compared with $250,000 and $1,000,000.
 
 ## Out of scope
 
@@ -45,6 +45,7 @@ Terms and order of the rules:
 - Collateral evaluation after the loan closes, and periodic collateral inspections. Funds pricing, loan servicing and the general ledger are always out of scope.
 - The content of the institution's collateral evaluation policies. One loan file cannot show it.
 - Pools of loans and of interests in real property. Their transaction value is the value of the individual loans or of the property interests (614.4240(u)(3)). One loan file does not hold a pool.
+- The former 614.4265(c). From 1995-01-04 to 2007-01-31 it required USPAP for business loan evaluations above $250,000. 71 FR 65383 removed it, effective 2007-02-01. The evaluator checks no USPAP duty. Before 2007-02-01 the present 614.4265(c) was (d).
 - The issue file `specs/regimes/issues/cev.md` lists the other duties that this specification leaves out.
 
 ## Requirements
@@ -123,6 +124,12 @@ authority:
   - source: fr-59-46725
     cite: "59 FR 46725 (Sept. 12, 1994)"
     quote: "The exemption is not intended to ease credit requirements for real estate investors or passive landowners."
+  - source: fr-59-46725
+    cite: "59 FR 46725 (Sept. 12, 1994), 614.4260(b)"
+    quote: "The regulations amend Sec. 614.4260(b) to increase the existing de minimis levels on the appraisal requirements of the System institutions to $250,000."
+  - source: fr-60-2683
+    cite: "60 FR 2683 (Jan. 11, 1995)"
+    quote: "The regulations amending 12 CFR parts 614 and 618, published on September 12, 1994 (59 FR 46725) are effective January 4, 1995."
   - source: ecfr-12-cfr-614-4240-2026-12-07
     cite: "12 CFR 614.4240(a)"
     quote: "Abundance of caution, when used to describe decisions to require collateral, means that the collateral is taken in circumstances in which: (1) It is not required by statute, regulation, or the institution's policies; and (2) A prudent lender would extend credit based on a borrower's income and/or other collateral, absent the real estate, and the decision to extend credit was, in fact, based on other sources of revenue or collateral."
@@ -175,7 +182,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 ### CEV-APPRAISER-CERTIFIED
 
-When a required appraisal is for more than $1,000,000, did a State certified real estate appraiser do it? The rule reads the transaction value and the credential of the appraiser.
+When an appraisal is required and the transaction value is more than $1,000,000, did a State certified real estate appraiser do it? The rule reads the transaction value and the credential of the appraiser.
 
 - `does_not_apply`: CEV-APPRAISAL-REQUIRED is `does_not_apply`, or the transaction value is $1,000,000 or less. When it is `applies`, the rule reads only the real property items that are not exempt.
 - `satisfied`: the appraiser is State certified.
