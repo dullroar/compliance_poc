@@ -1,6 +1,6 @@
 ---
 id: e01-notice-not-due
-status: pending
+status: done
 depends_on: [s08-result-and-citations]
 touches:
   - compliance_mcp/ecoa/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:54:13Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A notice that is not due yet gives no failure
@@ -63,6 +63,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py ecoa --current && PYTHONPATH=tests python3 -m unittest tests.test_ecoa_evaluator`. Result: pass (35 tests OK). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- `tests/fixtures/regimes/ecoa.json` does not exist, so it is not changed.
+- The catalog `ecoa.yaml` lines 9 and 131 ("response period passed") and the F10 messages in `rules.py` are not changed: the plan gives them to the later wording step.
+- Evaluator version and pack version are now 0.2.1. The thresholds hash in `manifest.yaml` is updated.

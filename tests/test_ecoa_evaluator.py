@@ -23,6 +23,9 @@ def denial(**notice):
 
 
 class ECOANotificationTests(unittest.TestCase):
+    def check(self, value, rule_id, expected):
+        self.assertEqual(outcomes(evaluate_ecoa(value))[rule_id], expected)
+
     def test_approval_notice_30_day_boundary(self):
         ok = evaluate_ecoa(case())                                          # Mar 1 + 30 days = Mar 31
         late = evaluate_ecoa(case(notice={"sent": True, "date": "2024-04-01", "written": True}))
@@ -46,8 +49,46 @@ class ECOANotificationTests(unittest.TestCase):
         self.assertEqual(outcomes(evaluate_ecoa(denial(written=False)))["ECOA-NOTICE-CONTENT"], "not_satisfied")
 
     def test_no_notice_at_all_on_a_denial(self):
+        # P1b: no review date, so the period cannot be compared. Not a failure.
         r = evaluate_ecoa(case(decision_type="denied", notice={"sent": False}))
+        self.assertEqual((outcomes(r)["ECOA-NOTICE-CONTENT"], r["compliance_result"]), ("unable_to_determine", "Potential Issue"))
+        self.assertIn("review_date", [m["field"] for m in r["missing_facts"]])
+
+    def test_notice_not_due_yet_is_not_a_failure(self):
+        # P1: a denial on day 9 of 30. The last day is 2024-03-31.
+        denied = dict(decision_type="denied", notice={"sent": False})
+        r = evaluate_ecoa(case(**denied, review_date="2024-03-10"))
+        self.assertEqual((outcomes(r)["ECOA-NOTICE-CONTENT"], outcomes(r)["ECOA-NOTICE-TIMING"], r["compliance_result"]),
+                         ("unable_to_determine", "unable_to_determine", "Potential Issue"))
+        self.assertNotIn("missing", " ".join(x["message"] for x in r["rule_results"] if x["rule_id"] == "ECOA-NOTICE-TIMING"))
+        self.check(case(**denied, review_date="2024-03-31"), "ECOA-NOTICE-CONTENT", "unable_to_determine")
+        r = evaluate_ecoa(case(**denied, review_date="2024-04-01"))
         self.assertEqual((outcomes(r)["ECOA-NOTICE-CONTENT"], r["compliance_result"]), ("not_satisfied", "Non-Compliant"))
+
+    def test_closed_incomplete_with_no_notice(self):
+        # P1c: neither notice sent. The last day is 30 days after receipt.
+        value = dict(decision_type="closed_incomplete", notice={"sent": False}, incompleteness_notice={"sent": False})
+        self.check(case(**value, review_date="2024-03-06"), "ECOA-NOTICE-CONTENT", "unable_to_determine")
+        self.check(case(**value, review_date="2024-03-31"), "ECOA-NOTICE-CONTENT", "unable_to_determine")
+        self.check(case(**value, review_date="2024-04-01"), "ECOA-NOTICE-CONTENT", "not_satisfied")
+
+    def test_counteroffer_denial_with_no_notice(self):
+        # P1d: the 90 days run from the counteroffer notice of 2024-03-05. The last day is 2024-06-03.
+        value = dict(decision_type="counteroffer", counteroffer={"notice_date": "2024-03-05", "accepted": False}, notice={"sent": False})
+        r = evaluate_ecoa(case(**value, review_date="2024-03-15"))
+        self.assertEqual((outcomes(r)["ECOA-NOTICE-CONTENT"], r["compliance_result"]), ("unable_to_determine", "Potential Issue"))
+        self.check(case(**value, review_date="2024-06-03"), "ECOA-NOTICE-CONTENT", "unable_to_determine")
+        self.check(case(**value, review_date="2024-06-04"), "ECOA-NOTICE-CONTENT", "not_satisfied")
+
+    def test_counteroffer_notice_not_sent(self):
+        # P21: complete on day 0. Day 20 is open. Day 40 is late.
+        value = dict(decision_type="counteroffer", counteroffer={"notice_sent": False, "accepted": None})
+        self.check(case(**value, review_date="2024-03-21"), "ECOA-NOTICE-TIMING", "unable_to_determine")
+        self.check(case(**value, review_date="2024-03-31"), "ECOA-NOTICE-TIMING", "unable_to_determine")
+        self.check(case(**value, review_date="2024-04-10"), "ECOA-NOTICE-TIMING", "not_satisfied")
+        self.check(case(**value), "ECOA-NOTICE-TIMING", "unable_to_determine")
+        self.check(case(decision_type="counteroffer", counteroffer={"accepted": None}, review_date="2024-04-10"),
+                   "ECOA-NOTICE-TIMING", "unable_to_determine")
 
     def test_specific_reasons_standard(self):
         self.assertEqual(outcomes(evaluate_ecoa(denial(specific_reasons=False)))["ECOA-REASONS-SPECIFIC"], "not_satisfied")
