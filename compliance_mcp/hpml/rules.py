@@ -15,12 +15,13 @@ from __future__ import annotations
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
+from compliance_common.calendar import creditor_business_day
 from compliance_common.decision import base_record, fact, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.0"
+EVALUATOR_VERSION = "0.3.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ESCROW_EXEMPT_KINDS = {"cooperative", "initial_construction", "bridge_loan_12_months_or_less", "reverse_mortgage", "pace"}
 # The 1026.35(c)(4)(i) price conditions: (most days since the seller acquired, price increase that must be exceeded).
@@ -265,6 +266,25 @@ def _second_appraisal(case: dict[str, Any], exemption: str, facts: list, missing
     return result("unable_to_determine", "The case cannot show whether two appraisals are necessary (1026.35(c)(4)(i)).")
 
 
+OPEN_DAYS_REASON = "the calendar days do not decide the timing; creditor_open_days is needed to count business days (1026.2(a)(6))"
+_MISMATCH_REASON = "the supplied count of business days differs from the count computed from creditor_open_days"
+
+
+def _open_day_test(case: dict[str, Any], facts: list) -> Callable[[date], bool] | None:
+    """The business-day test of the creditor (1026.2(a)(6)), or None when the open days are not recorded."""
+    open_days = case.get("creditor_open_days")
+    if not open_days:
+        return None
+    if not any(f["field"] == "creditor_open_days" for f in facts):
+        facts.append({"field": "creditor_open_days", "value": open_days})
+    return creditor_business_day(open_days)
+
+
+def _business_days_between(start: date, end: date, is_open: Callable[[date], bool]) -> int:
+    """The business days after `start`, up to and including `end`."""
+    return sum(is_open(start + timedelta(days=n)) for n in range(1, (end - start).days + 1))
+
+
 def _disclosure(case: dict[str, Any], exemption: str, facts: list, missing: list) -> dict[str, Any]:
     def result(outcome: str, message: str) -> dict[str, Any]:
         return rule("HPML-APPRAISAL-DISCLOSURE", outcome, "regulatory", message)
@@ -296,14 +316,18 @@ def _disclosure(case: dict[str, Any], exemption: str, facts: list, missing: list
     if sent and applied and sent < applied:
         unknown["appraisal_disclosure.date"] = "the delivery or mailing date is before the application date"
     elif sent and start and sent >= start:
-        count, calendar = notice.get("business_days"), (sent - start).days
-        if count is not None and count > calendar:
-            unknown["appraisal_disclosure.business_days"] = "more business days than calendar days between the two dates"
-        elif calendar:
-            if count is None:
-                unknown["appraisal_disclosure.business_days"] = reason
-            elif count > 3:
-                failed = True
+        calendar = (sent - start).days
+        if calendar > 3:  # The calendar days alone do not decide: count the business days.
+            is_open = _open_day_test(case, facts)
+            if is_open is None:
+                unknown["creditor_open_days"] = OPEN_DAYS_REASON
+            else:
+                count = _business_days_between(start, sent, is_open)
+                supplied = notice.get("business_days")
+                if supplied is not None and supplied != count:
+                    unknown["appraisal_disclosure.business_days"] = _MISMATCH_REASON
+                elif count > 3:
+                    failed = True
     return result(_verdict(failed, unknown, missing), message)
 
 
@@ -354,13 +378,20 @@ def _copy(case: dict[str, Any], exemption: str, facts: list, missing: list) -> d
         elif sent is None:
             unknown["appraisal_copy.copies.date"] = reason
         elif consummated:
-            count, calendar = item.get("business_days_before_consummation"), (consummated - sent).days
-            if calendar < 0:
+            calendar = (consummated - sent).days
+            if calendar < 3:  # Fewer than 3 calendar days hold fewer than 3 business days.
                 failed = True
-            elif count is None or count > calendar:
-                unknown["appraisal_copy.copies.business_days_before_consummation"] = reason
-            elif count < 3:
-                failed = True
+            else:
+                is_open = _open_day_test(case, facts)
+                if is_open is None:
+                    unknown["creditor_open_days"] = OPEN_DAYS_REASON
+                else:
+                    count = _business_days_between(sent, consummated, is_open)
+                    supplied = item.get("business_days_before_consummation")
+                    if supplied is not None and supplied != count:
+                        unknown["appraisal_copy.copies.business_days_before_consummation"] = _MISMATCH_REASON
+                    elif count < 3:
+                        failed = True
         elif abandoned:
             failed = failed or sent > abandoned + timedelta(days=30)
         else:
