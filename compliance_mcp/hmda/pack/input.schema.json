@@ -47,7 +47,16 @@
         "primarily",
         "not_primarily",
         "undetermined"
-      ]
+      ],
+      "description": "Use of the funds: the funds of the loan are used primarily for agricultural purposes (1003.3(c)(9), comment 3(c)(9)-1, first prong)"
+    },
+    "dwelling_on_agricultural_property": {
+      "enum": [
+        "yes",
+        "no",
+        "undetermined"
+      ],
+      "description": "Property: the loan is secured by a dwelling that is located on real property used primarily for agricultural purposes, for example a farm (1003.3(c)(9), comment 3(c)(9)-1, second prong)"
     },
     "business_commercial_purpose": {
       "enum": [
@@ -61,7 +70,8 @@
       "additionalProperties": false,
       "properties": {
         "fiduciary_capacity": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "The institution acts as a fiduciary, for example as a trustee (1003.3(c)(1), comment 3(c)(1)-1)"
         },
         "unimproved_land": {
           "type": "boolean"

@@ -32,7 +32,7 @@ PURCHASE_EXCLUSIONS = ("pool_interest_purchase", "servicing_rights_purchase", "m
 
 def case(**changes):
     value = dict(financial_institution=True, credit_structure="closed_end", secured_by_dwelling=True, amount=425000, loan_purpose="home_purchase",
-                 agricultural_purpose="not_primarily", business_commercial_purpose="not_primarily", exclusions=dict(EXCL),
+                 agricultural_purpose="not_primarily", dwelling_on_agricultural_property="no", business_commercial_purpose="not_primarily", exclusions=dict(EXCL),
                  prior_year_originations={"closed_end": [300, 320]}, action_taken="originated", action_taken_date="2024-05-01",
                  application_date="2024-03-15", subject_to_reg_z=True, assumption=False, reverse_mortgage=False, apr=8.12, apor=6.86, reported_rate_spread=1.26, lar=copy.deepcopy(LAR), lar_context=dict(CTX))
     value.update(changes)
@@ -78,8 +78,16 @@ class HMDACoverageTests(unittest.TestCase):
             with self.subTest(key=key):
                 r = evaluate_hmda(case(exclusions={**EXCL, key: True}))
                 self.assertEqual((r["final_classification"], outcomes(r)["HMDA-EXCL-" + key.upper().replace("_", "-")]), ("Covered", "does_not_apply"))
-        r = evaluate_hmda(case(exclusions={**EXCL, "fiduciary_capacity": True}, action_taken="denied"))
-        self.assertEqual((r["final_classification"], outcomes(r)["HMDA-EXCL-FIDUCIARY-CAPACITY"]), ("Covered", "does_not_apply"))
+
+    def test_a_fiduciary_application_needs_review(self):
+        for action in ("denied", "withdrawn", "closed_incomplete", "approved_not_accepted"):
+            with self.subTest(action=action):
+                r = evaluate_hmda(case(exclusions={**EXCL, "fiduciary_capacity": True}, action_taken=action))
+                self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), ("Potentially Covered", "Review Required", "Potential Issue"))
+                self.assertEqual(outcomes(r)["HMDA-EXCL-FIDUCIARY-CAPACITY"], "review_required")
+        for action in ("originated", "purchased"):
+            r = evaluate_hmda(case(exclusions={**EXCL, "fiduciary_capacity": True}, action_taken=action))
+            self.assertEqual((r["final_classification"], outcomes(r)["HMDA-EXCL-FIDUCIARY-CAPACITY"]), ("Not Covered", "applies"))
 
     def test_the_new_york_consolidation_needs_the_same_calendar_year(self):
         flags = {**EXCL, "ny_supplemental_consolidation": True}
@@ -118,6 +126,33 @@ class HMDACoverageTests(unittest.TestCase):
         self.assertEqual(evaluate_hmda(case(business_commercial_purpose="primarily", loan_purpose="other"))["final_classification"], "Not Covered")
         for purpose in ("home_purchase", "home_improvement", "refinance", "cash_out_refinance"):
             self.assertEqual(evaluate_hmda(case(business_commercial_purpose="primarily", loan_purpose=purpose))["final_classification"], "Covered", purpose)
+
+    def test_a_dwelling_on_agricultural_property_is_excluded(self):
+        r = evaluate_hmda(case(dwelling_on_agricultural_property="yes"))
+        self.assertEqual((r["final_classification"], r["compliance_result"], outcomes(r)["HMDA-EXCL-AGRICULTURAL"]), ("Not Covered", "Not Applicable", "applies"))
+
+    def test_the_use_prong_excludes_when_the_property_prong_is_not_recorded(self):
+        c = case(agricultural_purpose="primarily")
+        del c["dwelling_on_agricultural_property"]
+        self.assertEqual(evaluate_hmda(c)["final_classification"], "Not Covered")
+
+    def test_the_property_prong_not_recorded_is_unable_to_determine(self):
+        c = case()
+        del c["dwelling_on_agricultural_property"]
+        r = evaluate_hmda(c)
+        self.assertEqual((r["final_classification"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine"))
+        self.assertIn("dwelling_on_agricultural_property", [m["field"] for m in r["missing_facts"]])
+
+    def test_the_use_prong_not_recorded_is_unable_to_determine(self):
+        c = case()
+        del c["agricultural_purpose"]
+        r = evaluate_hmda(c)
+        self.assertEqual((r["final_classification"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine"))
+        self.assertIn("agricultural_purpose", [m["field"] for m in r["missing_facts"]])
+
+    def test_an_undetermined_property_prong_is_potentially_covered_for_review(self):
+        r = evaluate_hmda(case(dwelling_on_agricultural_property="undetermined"))
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), ("Potentially Covered", "Review Required", "Potential Issue"))
 
     def test_undetermined_purpose_is_potentially_covered_for_review(self):
         for field in ("agricultural_purpose", "business_commercial_purpose"):
