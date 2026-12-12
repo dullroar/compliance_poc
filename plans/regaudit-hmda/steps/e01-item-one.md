@@ -1,6 +1,6 @@
 ---
 id: e01-item-one
-status: pending
+status: done
 depends_on: [s05-citations]
 touches:
   - compliance_mcp/hmda/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:15:16Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Item 1 accepts only a check digit of two numerals and a NULI only with a partial exemption
