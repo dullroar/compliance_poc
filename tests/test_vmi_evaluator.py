@@ -210,6 +210,69 @@ class VMIItemTests(unittest.TestCase):
         self.assertEqual((r["final_classification"], r["determination_status"]), ("VMI Required", "Review Required"))
 
 
+class VMIOpenCaseTests(unittest.TestCase):
+    def test_an_absent_item_object_is_unable_to_determine_with_its_missing_field(self):
+        value = case()
+        del value["monitoring"]["items"]["age"]
+        r = evaluate_vmi(value)
+        self.assertEqual((outcomes(r)["VMI-REQUEST-AGE"], r["compliance_result"]), ("unable_to_determine", "Potential Issue"))
+        self.assertIn("monitoring.items.age", [m["field"] for m in r["missing_facts"]])
+
+    def test_a_requested_value_of_null_is_unable_to_determine_with_its_missing_field(self):
+        r = evaluate_vmi(with_item("sex", requested=None, provided=True))
+        self.assertEqual((outcomes(r)["VMI-REQUEST-SEX"], r["compliance_result"]), ("unable_to_determine", "Potential Issue"))
+        self.assertIn("monitoring.items.sex.requested", [m["field"] for m in r["missing_facts"]])
+        self.assertNotIn("VMI-OBSERVATION-SEX", outcomes(r))
+
+    def test_coverage_with_only_the_dwelling_units_absent_is_unable_to_determine(self):
+        value = case()
+        del value["dwelling_units"]
+        r = evaluate_vmi(value)
+        self.assertEqual((outcomes(r)["VMI-COVERAGE"], r["vmi_evaluation"]["collection_required"]), ("unable_to_determine", None))
+        self.assertEqual([m["field"] for m in r["missing_facts"] if m["field"] in ("dwelling_units", "principal_residence", "secured_by_dwelling")], ["dwelling_units"])
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine", "Unable To Determine"))
+
+    def test_each_classification_has_its_determination_status(self):
+        no_record = case()
+        del no_record["monitoring"]
+        unknown = case()
+        del unknown["monitoring"]["disclosure_given"]
+        expected = (
+            (case(), ("VMI Collected Properly", "Determined", "Compliant")),
+            (case(principal_residence=False), ("VMI Permitted", "Determined", "Compliant")),
+            (case(principal_residence=False, monitoring={}), ("VMI Permitted", "Determined", "Not Applicable")),
+            (not_required(monitoring={}), ("VMI Not Required", "Determined", "Not Applicable")),
+            (case(substitute_monitoring_program=True), ("VMI Required", "Review Required", "Potential Issue")),
+            (no_record, ("VMI Required", "Determined", "Potential Issue")),
+            (unknown, ("Potential Issue", "Determined", "Potential Issue")),
+            (with_item("age", requested=False), ("VMI Collection Deficiency", "Determined", "Non-Compliant")),
+            (not_required(monitoring={"items": {"sex": dict(PROVIDED)}}), ("Prohibited Information Request", "Determined", "Non-Compliant")),
+            (case(data_use={"used_in_underwriting": True}), ("Policy Exception", "Determined", "Potential Issue")),
+        )
+        for value, result in expected:
+            with self.subTest(result=result):
+                r = evaluate_vmi(value)
+                self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), result)
+        missing = case()
+        del missing["principal_residence"]
+        r = evaluate_vmi(missing)
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), ("Unable To Determine",) * 3)
+
+    def test_marital_terms_are_tested_when_coverage_is_unknown_and_the_credit_is_secured(self):
+        value = with_item("marital_status", requested=True, provided=True, terms_valid=False)
+        del value["principal_residence"]
+        r = evaluate_vmi(value)
+        self.assertEqual((outcomes(r)["VMI-COVERAGE"], outcomes(r)["VMI-MARITAL-TERMS"]), ("unable_to_determine", "not_satisfied"))
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine", "Potential Issue"))
+
+    def test_marital_terms_are_not_tested_when_coverage_and_unsecured_credit_are_both_unknown(self):
+        value = only_marital()
+        del value["principal_residence"], value["secured_by_dwelling"]
+        r = evaluate_vmi(value)
+        self.assertEqual(outcomes(r)["VMI-COVERAGE"], "unable_to_determine")
+        self.assertNotIn("VMI-MARITAL-TERMS", outcomes(r))
+
+
 class VMIPolicyRuleTests(unittest.TestCase):
     def test_use_in_underwriting_and_firewall_are_policy_rules(self):
         used = case(data_use={"used_in_underwriting": True})
