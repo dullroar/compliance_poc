@@ -6,6 +6,7 @@ touches:
   - specs/regimes/esign.md
   - specs/regimes/issues/esign.md
   - compliance_mcp/esign/pack/manifest.yaml
+  - compliance_common/templates/catalog/esign.yaml
 lane: none
 gate: python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec
 requirements: [R1]
@@ -37,13 +38,14 @@ Write for an agent with no chat history.
 
 ## Rules of this kind of step
 
+- Orchestrator, 2026-12-12: `tests/test_esign_evaluator.py` (`test_each_catalog_cite_is_the_citations_of_the_requirement`) checks that the `cite` of each catalog entry joins the cites of its requirement, and the gate of this step runs it. When you add, remove or change an authority of a requirement, change the `cite` of that entry in `compliance_common/templates/catalog/esign.yaml` to match, in the same step. Change nothing else in the catalog: the step `c01-catalog` does the rest.
 - Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
 - Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
 - If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
 
 ## Do not change
 
-- Code, tests, the catalog and the prompt. A later step changes them.
+- Code, tests, the prompt, and the catalog except the cite rule above. A later step changes them.
 - A requirement that no finding of this step names.
 - A file outside `touches`. The gate command.
 
