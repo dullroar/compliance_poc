@@ -149,11 +149,11 @@ Status: deferred
 ## TRID charges of (e)(3)(iii)
 
 Kind: gap
-Status: deferred
+Status: open
 
-- Text: these charges are in good faith only if they are consistent with the best information reasonably available, and some also must be bona fide.
-- Code: the evaluator does not test the category `no_tolerance_bona_fide`.
-- Specification: not tested. The case records the category as a fact.
+- Text: these charges are in good faith only if they are consistent with the best information reasonably available, and some also must be bona fide. Comment 19(e)(3)(iii)-4 of Supplement I: "to be bona fide, charges must be lawful and for services that are actually performed."
+- Code: the evaluator does not test the category `no_tolerance_bona_fide`. A charge of this category passes with no test, also when the case records no basis for the estimate (audit part "Known issues review", probe P9: a charge of 100 that became 900 gives `satisfied` and "Compliant").
+- Specification (step `s05-good-faith`): a charge of the category `no_tolerance_bona_fide` needs two recorded facts: the estimate was consistent with the best information reasonably available to the creditor (`estimate_best_information`), and, when the charge is paid to the creditor or an affiliate, that it is bona fide (`bona_fide`). A fact that is not recorded gives `unable_to_determine`. A fact that is recorded false gives an excess for the charge, at the zero tolerance rule. The evaluator does not test the facts. The case records them. The code step builds them. Counsel confirms that a recorded false fact is an excess.
 
 ## TRID other duties
 
@@ -211,6 +211,7 @@ Status: open
 - Text: 1026.19(e)(3)(ii)(A) compares the aggregate of charges with the aggregate "disclosed". Comment 19(e)(3)(ii)-5 of Supplement I says that the aggregate of estimated charges must reflect charges for services that are actually performed.
 - Code: the baseline of the ten percent group holds the estimate of each charge, also of a service that was not performed (TRID-F02).
 - Specification: a later step adds a fact that a service was performed. A service that was not performed leaves the baseline. When the fact is not recorded and the actual amount is 0, the evaluator tests both cases and gives `unable_to_determine` if the outcome changes. Counsel confirms the reading of the comment.
+- Update (step `s05-good-faith`): the specification states the sentence "The disclosed total of the ten percent group holds only the estimates of services that were performed" and names the fact `service_performed`. The unrecorded case applies only to a charge with an actual amount of 0. Probe P3 (pest 500 to 0, title 1000 to 1500, `service_performed: false` for pest): the baseline is 1000, the limit is 1100, the excess is 400, and the result is `not_satisfied`. With the fact not recorded the two cases differ, and the result is `unable_to_determine`.
 
 ## TRID lender credits
 
@@ -220,6 +221,16 @@ Status: open
 - Text: comment 19(e)(3)(i)-5 of Supplement I says that an actual total of lender credits that is less than the estimated total is an increased charge to the consumer for good faith.
 - Code: the case cannot record a lender credit, because a charge amount has a minimum of 0. A reduced credit is not tested (TRID-F06).
 - Specification: a later step adds the totals of lender credits. A shortfall is an excess of the zero tolerance group. When the totals are not recorded, the message says so. Counsel confirms the reading of the comment.
+- Update (step `s05-good-faith`): the specification states the comparison of comments 19(e)(3)(i)-5 and -6. The case records `lender_credits` with the disclosed total, the actual total, and optionally a revised total with a reason and the fact `revision_documented`. The totals are positive amounts of credit. A documented revised total replaces the disclosed total. Probe P4 (disclosed 750, actual 500): the shortfall is 250, an excess of the zero tolerance group. When the totals are not recorded, the evaluator gives no lender credit result, and the message says that the lender credits are not tested. The rate lock rule of the revised estimate is in the issue "TRID revised estimate below the original estimate".
+
+## TRID group facts that are not recorded
+
+Kind: gap
+Status: open
+
+- Text: 1026.19(e)(3)(i) and (ii) give a limit to each group. The pinned text does not say what to do when the group of a charge is not known.
+- Code: the evaluator tests each assignment and reports the larger excess as one number (TRID-F12 (d), probe P6).
+- Specification (step `s05-good-faith`): when the group facts are not recorded and the excess differs by group, the result gives the range of the excess. The code step changes the message.
 
 ## TRID holiday default for creditor business days
 

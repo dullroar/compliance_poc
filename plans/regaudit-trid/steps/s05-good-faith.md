@@ -63,3 +63,5 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 ## Resume notes
 
 (none)
+
+Gate run 2026-12-12: `python3 scripts/check_regime_spec.py trid` gave "ok trid: 10 requirements"; `PYTHONPATH=tests python3 scripts/trace_spec.py trid --stage spec` gave "ok trid: 10 requirements traced (stage spec)". `manifest.yaml` needed no change: the pinned Supplement I holds all quoted comments.

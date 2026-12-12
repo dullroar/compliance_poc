@@ -399,7 +399,15 @@ The evaluator tests the charges in these groups:
 
 - Zero tolerance: a charge must not exceed the disclosed amount. A charge is in this group unless the case records that it belongs to another group.
 - Ten percent: a recording fee; or a charge for a third-party service that is not paid to the creditor or an affiliate, for which the creditor permits the consumer to shop. The total of these charges must not exceed the total of their disclosed amounts by more than 10 percent.
-- Not limited: a charge that the case records as a charge of 1026.19(e)(3)(iii). The evaluator does not test its good faith.
+- Not limited: a charge that the case records as a charge of 1026.19(e)(3)(iii) (the category `no_tolerance_bona_fide`). It has no limit on its amount. It needs facts, as the paragraph "Charges of 1026.19(e)(3)(iii)" states.
+
+The disclosed total of the ten percent group holds only the estimates of services that were performed (comment 19(e)(3)(ii)-5). The case records the fact `service_performed` for a charge. A charge with `service_performed` false leaves the disclosed total, and its actual amount stays in the actual total. When the fact is not recorded and the actual amount of the charge is 0, the evaluator tests both cases: the service was performed, and the service was not performed. A changed outcome gives `unable_to_determine`, and the evaluator reports `service_performed` as a missing fact. Probe P3: the charges are `pest` (ten percent, disclosed 500, actual 0) and `title` (ten percent, disclosed 1000, actual 1500). With `service_performed` false for `pest`, the disclosed total is 1000, the limit is 1100, the actual total is 1500 and the excess is 400 (`not_satisfied`). With the fact not recorded, the first case gives no excess and the second gives an excess of 400, so the result is `unable_to_determine`.
+
+Lender credits are negative charges to the consumer (comment 19(e)(3)(i)-5). The case records the total of the lender credits that were disclosed, and the total that the consumer received (`lender_credits`). The total received is the credit that appears as "lender credits" plus the amounts that the creditor pays for a specific cost (comment 19(e)(3)(i)-6). A total received that is less than the disclosed total is an excess of the zero tolerance group. The size of the excess is the shortfall. A documented revision of 1026.19(e)(3)(iv) can replace the disclosed total (see `revision_documented`). When the case records no lender credit total, the evaluator does not test lender credits, and the message says so. Probe P4: the disclosed total is 750 and the total received is 500. The shortfall is 250, and the result is `not_satisfied` when no cure is recorded.
+
+A charge of the category `no_tolerance_bona_fide` is in good faith only if the estimate was consistent with the best information reasonably available to the creditor at the time of disclosure (`estimate_best_information`), and, when the creditor or an affiliate receives the charge, only if it is bona fide (`bona_fide`): lawful and for a service that was actually performed (comment 19(e)(3)(iii)-4). The case records both facts. The evaluator does not test them. A required fact that is not recorded gives `unable_to_determine`, and the evaluator reports it as a missing fact. A fact that is recorded false is an excess of the charge, equal to the actual amount minus the disclosed amount when that is positive. Probe P9: one charge of this category (disclosed 100, actual 900) with no recorded facts gives `unable_to_determine` and not `satisfied`. With both facts true, it gives `satisfied`.
+
+When the group facts of a charge are not recorded and the excess differs by group, the result gives the range of the excess, from the smaller to the larger value, and does not state the larger excess as a fact.
 
 A charge that the case records as a recording fee, with the category `zero_tolerance`, is conflicting evidence: the group of a recording fee is the ten percent group. The evaluator reports the conflict as a missing fact, and the charge gives `unable_to_determine` and not a firm outcome.
 
@@ -411,7 +419,7 @@ Outcomes:
 
 - `satisfied`: one charge or more is recorded and there is no excess; or the excess is cured.
 - `not_satisfied`: there is an excess, and the refund is not recorded, is too small or is late, or the corrected disclosures are late.
-- `unable_to_determine`: no charge is recorded; or the case does not record the facts of the group of a ten percent charge, and the zero tolerance test of that charge changes the result; or a recording fee has the category `zero_tolerance`; or a sufficient refund is on time and the delivery of the corrected disclosures is not recorded.
+- `unable_to_determine`: no charge is recorded; or the case does not record the facts of the group of a ten percent charge, and the zero tolerance test of that charge changes the result; or a recording fee has the category `zero_tolerance`; or the service of a ten percent charge with an actual amount of 0 is not recorded, and the result changes with it; or a charge of the category `no_tolerance_bona_fide` lacks a required fact; or a sufficient refund is on time and the delivery of the corrected disclosures is not recorded.
 
 A refund date, or a delivery date of the corrected disclosures, after day 60 gives `not_satisfied`, and the compliance result is "Non-Compliant" (see "Compliance result and classification").
 
@@ -434,6 +442,21 @@ authority:
   - source: ecfr-12-cfr-1026-19-2026-10-07
     cite: "12 CFR 1026.19(e)(3)(iii)"
     quote: "An estimate of any of the charges specified in this paragraph (e)(3)(iii) is in good faith if it is consistent with the best information reasonably available to the creditor at the time it is disclosed"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(e)(3)(i)-5"
+    quote: "The actual total amount of lender credits, whether specific or non-specific, provided by the creditor that is less than the estimated"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(e)(3)(i)-6"
+    quote: "the total amount of lender credits, whether specific or non-specific, actually provided to the consumer is compared to the amount of the"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(e)(3)(ii)-5"
+    quote: "the aggregate amount of estimated charges must reflect charges for services that are actually performed."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(e)(3)(iii)-1"
+    quote: "must be consistent with the best information reasonably available to the creditor at the time the disclosures are provided."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(e)(3)(iii)-4"
+    quote: "to be bona fide, charges must be lawful and for services that are actually performed."
   - source: ecfr-12-cfr-1026-19-2026-10-07
     cite: "12 CFR 1026.19(e)(3)(iv)"
     quote: "a creditor may use a revised estimate of a charge instead of the estimate of the charge originally disclosed under paragraph (e)(1)(i) of this section if the revision is due to any of the following reasons:"
