@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.8.0"
+EVALUATOR_VERSION = "0.9.0"
 PROHIBITED_RULES = frozenset({"VMI-PROHIBITED", "VMI-INQUIRY-LIMIT", "VMI-SELF-TEST-DISCLOSURE"})
 POLICY_RULES = frozenset({"VMI-USE", "VMI-FIREWALL"})
 UNTESTED_RULES = POLICY_RULES | {"VMI-COVERAGE", "VMI-PERMITTED"}

@@ -62,6 +62,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py vmi --current && PYTHONPATH=tests python3 scripts/trace_spec.py vmi --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_vmi_evaluator`
+Result: all three parts pass (16 requirements traced; 56 tests OK). Date: 2026-12-12.
+Change: schema descriptions added; `terms_valid` kept only on marital status; `observation_or_surname_noted` removed from marital status and age; six tests added for VMI-F14; `EVALUATOR_VERSION` and pack version are 0.9.0. S-1 and S-3 tests already existed. No pack value file needed S-4.
+
 ## Resume notes
 
 (none)
