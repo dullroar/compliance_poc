@@ -56,6 +56,10 @@ The compliance result follows from the classification:
 
 12 CFR 628.2 is a definition. It holds no duty that a facility can comply with. So Compliant means that the classification is determined and no recorded fact contradicts the text. It does not mean that the institution assigned a risk weight. Not Applicable means that the definition does not reach the facility.
 
+Suite convention S-1 (coverage): the rules HVCRE-EFFECTIVE, HVCRE-IMPLEMENTATION and HVCRE-DEFINITION decide whether the regime covers the facility. A recorded failure of HVCRE-RECLASS-CONDITIONS is a violation only when the record shows that the facility is an HVCRE exposure: HVCRE-EFFECTIVE and HVCRE-IMPLEMENTATION are `applies` and HVCRE-DEFINITION is `applies`. When HVCRE-RECLASS-CONDITIONS is `not_satisfied` and one of those rules is `unable_to_determine`, the compliance result is Potential Issue and the status is Unable To Determine, not Non-Compliant.
+
+Suite convention S-3 does not apply. Each requirement with a `not_satisfied` outcome (HVCRE-RECLASS-CONDITIONS) has the basis `regulatory`. HVCRE-IMPLEMENTATION has the mark P, but it has no `not_satisfied` outcome: it decides the classification only.
+
 ## Out of scope
 
 - Funds pricing, loan servicing and the general ledger.
@@ -64,11 +68,69 @@ The compliance result follows from the classification:
 - The review of whether the conditions of 12 CFR 614.4260(c)(1) to (7) are met. The case supplies the permission as a fact.
 - The underwriting criteria of the institution for permanent financings. The case supplies the result: whether the cash flow is sufficient.
 
+## Facts of the case
+
+Each line defines one field of the input in the words of the text. A field with the value `null` is not recorded (see "Scope"). The field `facts_used` of the record lists each recorded fact that a rule read, not only the facts of the definition. The names are the names of the input. A name with a dot is a field of the object before the dot.
+
+Facts of the loan:
+
+- `case_id`: the identifier of the case. No rule reads it.
+- `loan_date`: the day the loan closed. The FCA page says: "A loan is considered to be made when it closes." Required. HVCRE-EFFECTIVE and HVCRE-IMPLEMENTATION read it.
+- `material_change_after_closing`: true when a modification of the loan or an alteration of the project materially changes the underwriting of the credit facility. The preamble gives these examples: an increase of the loan amount, a change of the size and scope of the project, the removal of all or part of the 15 percent minimum capital contribution.
+- `material_change_date`: the day of that material change.
+- `credit_facility_amount`: the amount, in US dollars, for which the loan was originated. Paragraph (2)(v) says "Loans originated for less than $500,000". Do not use the amount that is outstanding or committed later.
+- `evidence`: a list of the documents that support the facts (`id` and `type`). No rule reads it.
+
+Facts of the definition (paragraph (1)):
+
+- `secured_by_land_or_improved_real_property`: true when land or improved real property secures the credit facility.
+- `primarily_finances_adc`: true when the credit facility primarily finances, has financed, or refinances the acquisition, development, or construction of real property (paragraph (1)(i)).
+- `purpose_income_producing`: true when the credit facility has the purpose of providing financing to acquire, develop, or improve such real property into income producing real property (paragraph (1)(ii)).
+- `dependent_on_future_income_or_sales`: true when the credit facility is dependent upon future income or sales proceeds from, or refinancing of, such real property for the repayment of the credit facility (paragraph (1)(iii)). A repayment from the refinancing of the property also makes this fact true.
+
+Facts of the reclassification (paragraph (6)):
+
+- `reclassified_to_non_hvcre`: true when the institution reclassified the facility as a non-HVCRE exposure.
+- `development_substantially_complete`: true when the development or construction of the real property that the credit facility finances is substantially complete (paragraph (6)(i)).
+- `property.cash_flow_sufficient_for_permanent`: true when the cash flow that the real property generates is sufficient to support the debt service and expenses of the real property, in accordance with the institution's applicable loan underwriting criteria for permanent financings. Paragraph (6)(ii), (2)(ii) and (2)(iii) use it.
+
+Facts of the exclusions (paragraph (2)):
+
+- `property.one_to_four_family_residential`: true when the property is a one- to four-family residential property (paragraph (2)(i)(A)).
+- `property.dwelling_percent_of_collateral_value`: the percent (0 to 100) that the dwelling, with attached components such as garages, porches and decks, is of the total appraised value of the collateral that the first or a subsequent lien secures.
+- `property.finances_only_land_improvements`: true when the credit facility does not finance the construction of one- to four-family residential structures, but solely finances improvements such as the laying of sewers, water pipes, and similar improvements to land.
+- `property.agricultural_or_aquatic_land`: true when the property is agricultural land, or real estate used as an integral part of an aquatic operation. Agricultural land is "Land improved or unimproved which is devoted to or available for the production of crops and other products such as but not limited to fruits and timber or for the raising of livestock" (12 CFR 619.9025). This fact replaces the first part of `property.agricultural_land_bona_fide_farmer`.
+- `property.agricultural_or_aquatic_needs`: true when the financing is for the agricultural and aquatic needs of the borrower (paragraph (2)(i)(C)). This fact replaces the second part of `property.agricultural_land_bona_fide_farmer`.
+- `property.bona_fide_farmer`: true when the borrower is a bona fide farmer, rancher, or producer or harvester of aquatic products under 12 CFR 613.3000. A bona fide farmer or rancher is "a person owning agricultural land or engaged in the production of agricultural products, including aquatic products under controlled conditions". A producer or harvester of aquatic products is "a person engaged in producing or harvesting aquatic products for economic gain in open waters under uncontrolled conditions". This fact replaces the third part of `property.agricultural_land_bona_fide_farmer`.
+- `property.farm_property_construction_or_land_development`: true when the loan is for farm property construction, or for land development purposes, or for both. Each purpose alone defeats the exclusion. The definition is in the words of the preamble (89 FR 25117, 25122): "Loans made for land development purposes would include loans made to finance property improvements, such as laying sewers or water pipes preparatory to erecting new structures. Loans made for farm property construction would include loans made to finance the on-site construction of industrial, commercial, residential, or farm buildings." In this exclusion, "construction" includes additions, alterations and the demolition of existing structures to make way for new structures. Policy notes from the FCA page of questions and answers (guidance, not regulation text): center pivot irrigation that prepares land for crop production is not land development; new vines are crop production; a demolition with no new structure keeps the exclusion.
+- `property.existing_income_producing`: true when the facility finances the acquisition or refinance of existing income-producing real property (paragraph (2)(ii)).
+- `property.improvement_to_existing_income_producing`: true when the facility finances improvements to existing income producing improved real property (paragraph (2)(iii)).
+- `property.secured_by_mortgage_on_property`: true when a mortgage on that property secures the credit facility (paragraphs (2)(ii) and (2)(iii)).
+- `property.commercial_real_property_project`: true when the facility finances a commercial real property project (paragraph (2)(iv)).
+
+Facts of the capital exclusion (paragraph (2)(iv)):
+
+- `capital.loan_category`: the loan category of Table A of Appendix A to 12 CFR part 628: `raw_land`, `land_development`, `construction_commercial`, `construction_residential`, `improved_property` or `owner_occupied_residential`. For a loan that funds more than one phase of the same project, the category of the final phase.
+- `capital.ltv_ratio`: the loan-to-value ratio, in percent (for example 80 means 80 percent). The limit is in percent too.
+- `capital.ltv_limit`: no longer an input. The evaluator takes the limit, in percent, from Table A by `capital.loan_category`. The field leaves the schema in step e04.
+- `capital.ltv_limit_source`: no longer an input. The record shows the source of the limit. The field leaves the schema in step e04.
+- `capital.value_basis`: `appraisal` or `evaluation`. The basis of the real property value. Paragraph (2)(iv)(B) allows an evaluation "instead of an appraisal" only if 12 CFR 614.4260(c) permits it.
+- `capital.evaluation_permitted_by_614_4260c`: true when 12 CFR 614.4260(c) permits an evaluation in lieu of an appraisal for the transaction. Needed only when the basis is `evaluation`.
+- `capital.as_completed_value`: the appraised "as completed" value of the real property, in US dollars.
+- `capital.as_is_value`: the appraised "as is" value, in US dollars. Used only when `capital.as_completed_value_not_available` is true.
+- `capital.as_completed_value_not_available`: true when an "as completed" value appraisal is not available.
+- `capital.contributions.cash`: cash that the borrower contributed, in US dollars.
+- `capital.contributions.marketable_assets`: unencumbered readily marketable assets that the borrower contributed, in US dollars. An encumbered asset is not counted.
+- `capital.contributions.paid_development_expenses`: development expenses that the borrower paid out-of-pocket, in US dollars.
+- `capital.contributions.contributed_real_property_appraised`: the appraised value, in US dollars, of real property or improvements that the borrower contributed. It is "the appraised value of the property as determined under standards prescribed in accordance with FCA regulations at subpart F of part 614", made in connection with the extension of the credit facility or loan to this borrower. An old appraisal or a purchase price is not that value.
+- `capital.contributed_before_advances`: true when the borrower contributed the required capital before the institution advanced funds, other than a nominal sum to secure the lien.
+- `capital.contractually_retained_until_reclassified`: true when the contract requires that the minimum capital remain in the project until the exposure is reclassified as a non-HVCRE exposure under paragraph (6).
+
 ## Requirements
 
 ### HVCRE-EFFECTIVE
 
-The definition does not include a loan made before January 1, 2025. The evaluator tests the exposure date. The exposure date is `loan_date` (the day of closing), or `material_change_date` when the case records a material change after closing. A material change makes the loan a new exposure that the institution reevaluates.
+The definition does not include a loan made before January 1, 2025. The evaluator tests the exposure date with the facts `loan_date`, `material_change_after_closing` and `material_change_date`. The exposure date is `loan_date` (the day of closing), or `material_change_date` when the case records a material change after closing. A material change makes the loan a new exposure that the institution reevaluates.
 
 - `applies`: the exposure date is on or after 2025-01-01, and the review continues. The loan closed on or after that date, or a material change with a date on or after that date made it a new exposure.
 - `does_not_apply`: the loan closed before 2025-01-01, and the case records `material_change_after_closing` as false. The facility is Non-HVCRE.
@@ -112,7 +174,7 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 ### HVCRE-RECLASSIFIED
 
-Decide this rule only when the case says that the institution reclassified the facility as a non-HVCRE exposure. `applies` means that the development or construction is substantially complete and that the cash flow of the property is sufficient to support the debt service and expenses under the criteria for permanent financings. The facility is then Non-HVCRE. `does_not_apply` means that one of the two conditions is not met. `unable_to_determine` means that one of the two conditions is not recorded and no recorded condition fails. In the last two cases the facility is not treated as reclassified, and the evaluator decides the other rules. The requirement HVCRE-RECLASS-CONDITIONS states the result when a recorded condition fails. If the outcome is `unable_to_determine`, no exclusion applies and the definition is not `does_not_apply`, the facility is not classified more favorably than Potential HVCRE, and it needs review.
+Decide this rule only when the case says that the institution reclassified the facility as a non-HVCRE exposure. `applies` means that the development or construction is substantially complete and that the cash flow of the property is sufficient to support the debt service and expenses under the criteria for permanent financings. The facility is then Non-HVCRE. `does_not_apply` means that one of the two conditions is not met. `unable_to_determine` means that one of the two conditions is not recorded and no recorded condition fails. In the last two cases the facility is not treated as reclassified, and the evaluator decides the other rules. The requirement HVCRE-RECLASS-CONDITIONS states the result when a recorded condition fails. The facts are `reclassified_to_non_hvcre`, `development_substantially_complete` and `property.cash_flow_sufficient_for_permanent`. If the outcome is `unable_to_determine`, no exclusion applies and the definition is not `does_not_apply`, the facility is not classified more favorably than Potential HVCRE, and it needs review.
 
 ```yaml
 basis: regulatory
@@ -129,7 +191,7 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 ### HVCRE-RECLASS-CONDITIONS
 
-Decide this rule only when the case records that the institution reclassified the facility as a non-HVCRE exposure. Paragraph (6) permits the reclassification only upon both conditions: the development or construction is substantially complete (condition 1), and the cash flow of the property is sufficient to support the debt service and expenses under the criteria for permanent financings (condition 2). An HVCRE exposure has the 150-percent risk weight.
+Decide this rule only when the case records that the institution reclassified the facility as a non-HVCRE exposure. Paragraph (6) permits the reclassification only upon both conditions: the development or construction is substantially complete (condition 1), and the cash flow of the property is sufficient to support the debt service and expenses under the criteria for permanent financings (condition 2). An HVCRE exposure has the 150-percent risk weight. The facts are the same as for HVCRE-RECLASSIFIED.
 
 The four cases of the two conditions:
 
@@ -155,7 +217,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### HVCRE-DEFINITION
 
-The facility meets the definition when all of these are true: land or improved real property secures it; it primarily finances, has financed or refinances the acquisition, development or construction of real property; its purpose is to provide financing to acquire, develop or improve that property into income-producing real property; and its repayment depends on future income or sales proceeds from the property, or on refinancing of it. `applies` means that all are true. `does_not_apply` means that one or more is recorded as false, and the facility is Non-HVCRE. `unable_to_determine` means that none is false and one or more is not recorded.
+The facility meets the definition when all of these are true: land or improved real property secures it; it primarily finances, has financed or refinances the acquisition, development or construction of real property; its purpose is to provide financing to acquire, develop or improve that property into income-producing real property; and its repayment depends on future income or sales proceeds from the property, or on refinancing of it. `applies` means that all are true. `does_not_apply` means that one or more is recorded as false, and the facility is Non-HVCRE. `unable_to_determine` means that none is false and one or more is not recorded. The facts are `secured_by_land_or_improved_real_property`, `primarily_finances_adc`, `purpose_income_producing` and `dependent_on_future_income_or_sales`.
 
 ```yaml
 basis: regulatory
@@ -170,7 +232,7 @@ los: [AR-19]
 
 ### HVCRE-EXCL-RESIDENTIAL
 
-The exclusion applies to the financing of one- to four-family residential property when the dwelling is at least 50 percent of the total appraised value of the collateral, and the facility does not solely finance improvements to land. `applies` means that all of these are recorded and true. `does_not_apply` means that the property is not one- to four-family residential, or the dwelling is less than 50 percent, or the facility solely finances land improvements. `unable_to_determine` means that no recorded fact defeats the exclusion and one necessary fact is not recorded. This includes the fact whether the facility solely finances land improvements.
+The exclusion applies to the financing of one- to four-family residential property when the dwelling is at least 50 percent of the total appraised value of the collateral, and the facility does not solely finance improvements to land. `applies` means that all of these are recorded and true. `does_not_apply` means that the property is not one- to four-family residential, or the dwelling is less than 50 percent, or the facility solely finances land improvements. `unable_to_determine` means that no recorded fact defeats the exclusion and one necessary fact is not recorded. This includes the fact whether the facility solely finances land improvements. The facts are `property.one_to_four_family_residential`, `property.dwelling_percent_of_collateral_value` and `property.finances_only_land_improvements`.
 
 ```yaml
 basis: regulatory
@@ -184,7 +246,9 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 ### HVCRE-EXCL-AGRICULTURAL
 
-The exclusion applies to agricultural land, or real estate used as an integral part of an aquatic operation, when the financing is for the agricultural or aquatic needs of a bona fide farmer, rancher, or producer or harvester of aquatic products. It does not apply to a loan for farm property construction or land development. `applies` means that the case records the first condition as true and records that the loan is not for farm property construction or land development. `does_not_apply` means that the first condition is false, or the loan is for farm property construction or land development. `unable_to_determine` means that no recorded fact defeats the exclusion and one of these two facts is not recorded.
+The exclusion applies to agricultural land, or real estate used as an integral part of an aquatic operation, when the financing is for the agricultural or aquatic needs of a bona fide farmer, rancher, or producer or harvester of aquatic products. It does not apply to a loan for farm property construction or land development. Each of these two purposes alone defeats the exclusion: the text says "and", and the FCA restates the sentence with "or".
+
+The facts are `property.agricultural_or_aquatic_land` (12 CFR 619.9025), `property.agricultural_or_aquatic_needs`, `property.bona_fide_farmer` (12 CFR 613.3000) and `property.farm_property_construction_or_land_development`. `applies` means that the case records the first three as true and records the fourth as false. `does_not_apply` means that one of the first three is false, or the fourth is true. `unable_to_determine` means that no recorded fact defeats the exclusion and one of the four facts is not recorded.
 
 ```yaml
 basis: regulatory
@@ -193,12 +257,24 @@ authority:
   - source: ecfr-12-cfr-628-2-2026-10-07
     cite: "12 CFR 628.2, HVCRE exposure paragraph (2)(i)(C)"
     quote: "Agricultural land, as defined in § 619.9025 of this chapter, or real estate used as an integral part of an aquatic operation. This provision applies only to financing for the agricultural and aquatic needs of bona fide farmers, ranchers, and producers and harvesters of aquatic products under § 613.3000 of this chapter. This provision does not apply to loans for farm property construction and land development purposes;"
+  - source: ecfr-12-cfr-619-9025-2026-12-10
+    cite: "12 CFR 619.9025, agricultural land"
+    quote: "Land improved or unimproved which is devoted to or available for the production of crops and other products such as but not limited to fruits and timber or for the raising of livestock."
+  - source: ecfr-12-cfr-613-3000-2026-12-10
+    cite: "12 CFR 613.3000(a)(1), bona fide farmer or rancher"
+    quote: "Bona fide farmer or rancher means a person owning agricultural land or engaged in the production of agricultural products, including aquatic products under controlled conditions."
+  - source: ecfr-12-cfr-613-3000-2026-12-10
+    cite: "12 CFR 613.3000(a)(4), producer or harvester of aquatic products"
+    quote: "Producer or harvester of aquatic products means a person engaged in producing or harvesting aquatic products for economic gain in open waters under uncontrolled conditions."
+  - source: fr-89-25117
+    cite: "89 FR 25117, 25122, land development and farm property construction"
+    quote: "Loans made for land development purposes would include loans made to finance property improvements, such as laying sewers or water pipes preparatory to erecting new structures. Loans made for farm property construction would include loans made to finance the on-site construction of industrial, commercial, residential, or farm buildings."
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
 ### HVCRE-EXCL-EXISTING-INCOME
 
-The exclusion applies to the acquisition or refinance of existing income-producing real property when a mortgage on that property secures the facility and the cash flow of the property is sufficient to support the debt service and expenses under the criteria for permanent financings. `applies` means that all of these are recorded and true. `does_not_apply` means that one is recorded as false. `unable_to_determine` means that none is false and one or more is not recorded.
+The exclusion applies to the acquisition or refinance of existing income-producing real property when a mortgage on that property secures the facility and the cash flow of the property is sufficient to support the debt service and expenses under the criteria for permanent financings. `applies` means that all of these are recorded and true. `does_not_apply` means that one is recorded as false. `unable_to_determine` means that none is false and one or more is not recorded. The facts are `property.existing_income_producing`, `property.secured_by_mortgage_on_property` and `property.cash_flow_sufficient_for_permanent`.
 
 ```yaml
 basis: regulatory
@@ -212,7 +288,7 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 ### HVCRE-EXCL-EXISTING-IMPROVEMENTS
 
-The exclusion applies to improvements to existing income-producing improved real property when a mortgage on that property secures the facility and the cash flow of the property is sufficient to support the debt service and expenses under the criteria for permanent financings. `applies` means that all of these are recorded and true. `does_not_apply` means that one is recorded as false. `unable_to_determine` means that none is false and one or more is not recorded.
+The exclusion applies to improvements to existing income-producing improved real property when a mortgage on that property secures the facility and the cash flow of the property is sufficient to support the debt service and expenses under the criteria for permanent financings. `applies` means that all of these are recorded and true. `does_not_apply` means that one is recorded as false. `unable_to_determine` means that none is false and one or more is not recorded. The facts are `property.improvement_to_existing_income_producing`, `property.secured_by_mortgage_on_property` and `property.cash_flow_sufficient_for_permanent`.
 
 ```yaml
 basis: regulatory
@@ -228,10 +304,10 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 The exclusion applies to a commercial real property project when all of these are true:
 
-- The loan-to-value ratio is not more than the applicable Appendix A limit. The case records the loan category (`capital.loan_category`). The evaluator takes the limit from Table A of Appendix A. The case does not supply the limit.
+- The loan-to-value ratio is not more than the applicable Appendix A limit. The case records the loan category (`capital.loan_category`) and the ratio (`capital.ltv_ratio`, in percent). The evaluator takes the limit from Table A of Appendix A. The case does not supply the limit.
 - The capital that the borrower contributed is at least 15 percent of the appraised "as completed" value of the property. The "as is" value is used only when the case records that an "as completed" value is not available.
 - The value comes from an appraisal. An evaluation is allowed only when 12 CFR 614.4260(c) permits evaluations in lieu of appraisals. The case records the basis of the value (`capital.value_basis`: `appraisal` or `evaluation`) and, for an evaluation, the permission (`capital.evaluation_permitted_by_614_4260c`).
-- The contribution is cash, unencumbered readily marketable assets, development expenses paid out-of-pocket, or contributed real property or improvements. Contributed real property has its appraised value.
+- The contribution is cash, unencumbered readily marketable assets, development expenses paid out-of-pocket, or contributed real property or improvements. Contributed real property has its appraised value, as determined under the standards of subpart F of part 614, in connection with the extension of the credit facility or loan to this borrower (`capital.contributions.contributed_real_property_appraised`). The case supplies the value.
 - The borrower contributed that capital before the institution advanced funds, other than a nominal sum to secure the lien.
 - The contract requires that minimum capital to remain in the project until the facility is reclassified.
 
@@ -272,13 +348,13 @@ authority:
     quote: "The borrower contributed the amount of capital required by paragraph (2)(iv)(B) of this definition before the System institution advances funds (other than the advance of a nominal sum made in order to secure the System institution's lien against the real property) under the credit facility, and such minimum amount of capital contributed by the borrower is contractually required to remain in the project until the HVCRE exposure has been reclassified by the System institution as a non-HVCRE exposure under paragraph (6) of this definition."
   - source: ecfr-12-cfr-628-2-2026-10-07
     cite: "12 CFR 628.2, HVCRE exposure paragraph (5)"
-    quote: "the value of any real property contributed by a borrower as a capital contribution is the appraised value of the property as determined under standards prescribed in accordance with FCA regulations at subpart F of part 614 of this chapter"
+    quote: "the value of any real property contributed by a borrower as a capital contribution is the appraised value of the property as determined under standards prescribed in accordance with FCA regulations at subpart F of part 614 of this chapter, in connection with the extension of the credit facility or loan to such borrower."
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
 ### HVCRE-EXCL-SMALL-LOAN
 
-The exclusion applies to a loan originated for less than $500,000. `applies` means that the originated amount is less than $500,000. `does_not_apply` means that it is $500,000 or more. `unable_to_determine` means that the amount is not recorded.
+The exclusion applies to a loan originated for less than $500,000. `applies` means that the originated amount is less than $500,000. `does_not_apply` means that it is $500,000 or more. `unable_to_determine` means that the amount is not recorded. The fact is `credit_facility_amount`, the amount for which the loan was originated.
 
 ```yaml
 basis: regulatory
