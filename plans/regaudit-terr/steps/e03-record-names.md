@@ -1,6 +1,6 @@
 ---
 id: e03-record-names
-status: pending
+status: done
 depends_on: [e02-lease]
 touches:
   - compliance_mcp/terr/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:39:51Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The record names the right institutions and the right reason
@@ -62,6 +62,11 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py terr --current && PYTHONPATH=tests python3 scripts/trace_spec.py terr --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_terr_evaluator`.
+Result: all three parts pass (80 tests, OK; 9 requirements traced). Date: 2026-12-12.
+
+Changes: `EVALUATOR_VERSION` and pack version are 0.4.0. The summary names failures only for a rule that applies. It adds the lists of unrecorded and planned institutions and the finding of the lender. A planned date has its own reason in `missing_facts`. Unknown coverage with a recorded failure gives Potential Issue (S-1). S-3 and S-4 need no change: each rule has the basis `regulatory`, and the pack has no value file.
 
 ## Resume notes
 
