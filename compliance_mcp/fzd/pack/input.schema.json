@@ -210,17 +210,24 @@
           "type": "string",
           "format": "date"
         },
-        "record_retained": {
+        "borrower_receipt_retained": {
           "type": [
             "boolean",
             "null"
           ],
-          "description": "True if the records of receipt by the borrower and by the servicer are both retained (614.4955(d))"
+          "description": "True if the record of receipt of the notice by the borrower is retained (614.4955(d)). Not necessary with a retained seller or lessor assurance and no notice of the institution"
+        },
+        "servicer_receipt_retained": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "True if the record of receipt of the notice by the servicer is retained (614.4955(d))"
         },
         "seller_assurance": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Written assurance from a seller or lessor that replaces only the notice to the borrower (614.4955(e))",
+          "description": "Written assurance from a seller or lessor that replaces only the notice to the borrower. It applies to a sale or lease transaction (614.4955(e))",
           "properties": {
             "provided_date": {
               "type": "string",

@@ -14,7 +14,7 @@ def case(**changes):
                  determination={"completed": True, "standard_form_used": True, "retained": True, "date": "2024-03-20"},
                  sfha={"in_sfha": True, "flood_insurance_available": True, "zone": "AE"},
                  insurance={"type": "nfip", "in_force": True, "coverage_amount": 250000, "max_available_coverage": 250000, "effective_date": "2024-04-30", "expiration_date": "2025-04-30"},
-                 notice={"borrower_date": "2024-04-20", "servicer_date": "2024-04-22", "record_retained": True, "contents": dict(NOTICE_CONTENTS)},
+                 notice={"borrower_date": "2024-04-20", "servicer_date": "2024-04-22", "borrower_receipt_retained": True, "servicer_receipt_retained": True, "contents": dict(NOTICE_CONTENTS)},
                  escrow={"escrowed": True, "notice_given_with_flood_notice": True})
     value.update(changes)
     return value
@@ -202,8 +202,10 @@ class FZDNoticeEscrowAndMonitoringTests(unittest.TestCase):
         self.assertEqual(self.notice(), "satisfied")
         self.assertEqual(self.notice(borrower_date="2024-05-01"), "review_required")        # same day: reasonable-time judgment
         self.assertEqual(self.notice(borrower_date="2024-05-02"), "not_satisfied")
-        self.assertEqual(self.notice(record_retained=False), "not_satisfied")
-        self.assertEqual(self.notice(record_retained=None), "unable_to_determine")
+        for field in ("borrower_receipt_retained", "servicer_receipt_retained"):
+            with self.subTest(field=field):
+                self.assertEqual(self.notice(**{field: False}), "not_satisfied")
+                self.assertEqual(self.notice(**{field: None}), "unable_to_determine")
         n = dict(case()["notice"])
         del n["servicer_date"]
         self.assertEqual(outcomes(evaluate_fzd(case(notice=n)))["FZD-NOTICE"], "unable_to_determine")
@@ -252,8 +254,35 @@ class FZDNoticeEscrowAndMonitoringTests(unittest.TestCase):
         self.assertEqual(run(date="2024-05-02"), "not_satisfied")
         self.assertEqual(run(retained=False), "unable_to_determine")
         self.assertEqual(run(retained=None), "unable_to_determine")
-        self.assertEqual(run(record_retained=False), "not_satisfied")
+        self.assertEqual(run(servicer_receipt_retained=False), "not_satisfied")
+        self.assertEqual(run(servicer_receipt_retained=None), "unable_to_determine")
         self.assertEqual(run(servicer_date="2024-04-22", contents={}), "unable_to_determine")
+
+    def test_assurance_needs_no_borrower_receipt(self):
+        """P4: a retained assurance and a retained servicer record are enough. No record of receipt by the borrower exists."""
+        base = {k: v for k, v in case()["notice"].items() if k not in ("borrower_date", "borrower_receipt_retained")}
+        for borrower_receipt in ({}, {"borrower_receipt_retained": False}, {"borrower_receipt_retained": None}):
+            with self.subTest(borrower_receipt=borrower_receipt):
+                n = {**base, **borrower_receipt, "seller_assurance": {"provided_date": "2024-04-10", "retained": True}}
+                self.assertEqual(outcomes(evaluate_fzd(case(notice=n)))["FZD-NOTICE"], "satisfied")
+        # A notice of the institution together with an assurance: the borrower record is necessary again.
+        both = {**case()["notice"], "seller_assurance": {"provided_date": "2024-04-10", "retained": True}}
+        self.assertEqual(outcomes(evaluate_fzd(case(notice=both)))["FZD-NOTICE"], "satisfied")
+        for value, expected in ((False, "not_satisfied"), (None, "unable_to_determine")):
+            with self.subTest(value=value):
+                n = {**both, "borrower_receipt_retained": value}
+                self.assertEqual(outcomes(evaluate_fzd(case(notice=n)))["FZD-NOTICE"], expected)
+
+    def test_assurance_not_retained_gives_a_message_about_the_assurance(self):
+        """P16: the message names the assurance, not a missing borrower notice date."""
+        n = {k: v for k, v in case()["notice"].items() if k != "borrower_date"}
+        for retained in (False, None):
+            with self.subTest(retained=retained):
+                r = evaluate_fzd(case(notice={**n, "seller_assurance": {"provided_date": "2024-04-10", "retained": retained}}))
+                rule_ = next(x for x in r["rule_results"] if x["rule_id"] == "FZD-NOTICE")
+                self.assertEqual(rule_["outcome"], "unable_to_determine")
+                self.assertIn("assurance", rule_["message"])
+                self.assertNotIn("No borrower notice date", rule_["message"])
 
     def test_escrow_for_a_mobile_home_and_an_unknown_residential_status(self):
         mobile = {"structure": "mobile_home", "residential": False, "personal_property": False}
