@@ -110,6 +110,11 @@ fields:
     route: refer
     label: the appraisal exemption
     why: Closing staff must name the appraisal exemption that the institution relied on.
+  - match: refinance_*_criterion_met
+    rule: HPML-APPRAISAL
+    route: refer
+    label: refinance criteria
+    why: Closing staff must record whether the refinancing meets the {1} criterion of the exemption.
   - match: manufactured_home_value_copy_timely
     rule: HPML-APPRAISAL
     route: refer

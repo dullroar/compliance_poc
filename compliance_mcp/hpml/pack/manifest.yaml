@@ -1,5 +1,5 @@
 id: hpml
-version: 0.3.4
+version: 0.3.5
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: "2026-10-07"
@@ -7,6 +7,7 @@ files:
   authorities: authorities.yaml
   thresholds: thresholds.yaml
   conforming_limits: conforming_limits.yaml
+  appraisal_exemption_amounts: appraisal_exemption_amounts.yaml
   input_schema: input.schema.json
   decision_record_schema: decision-record.schema.json
 sources:
@@ -35,6 +36,11 @@ sources:
     citation: "HPML pack conforming-limit baselines"
     local_path: "compliance_mcp/hpml/pack/conforming_limits.yaml"
     sha256: 4eafdf563b38912ca8bf4d2356d63f25fcaf9d32ea7a7fe716da764fe635316e
+  - id: pack-hpml-appraisal-exemption-amounts
+    type: reference_data
+    citation: "HPML pack small credit amount thresholds by year"
+    local_path: "compliance_mcp/hpml/pack/appraisal_exemption_amounts.yaml"
+    sha256: ad2dff0ec6b16d06e22f9215b5b2f507b30e87624de5e6d4d4818a06ab6981af
   - id: ecfr-12-cfr-1026-supplement-i-2026-12-10
     type: regulatory
     citation: Supplement I to 12 CFR part 1026

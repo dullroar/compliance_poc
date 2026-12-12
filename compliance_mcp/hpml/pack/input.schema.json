@@ -135,6 +135,18 @@
       ],
       "description": "The named exemption of 12 CFR 1026.35(c)(2)"
     },
+    "refinance_credit_risk_criterion_met": {
+      "type": "boolean",
+      "description": "The refinancing meets criterion (A) of 12 CFR 1026.35(c)(2)(vii): the credit risk is retained with no commitment to transfer it, or the same Federal agency insures or guarantees the loan"
+    },
+    "refinance_payment_criterion_met": {
+      "type": "boolean",
+      "description": "The refinancing meets criterion (B) of 12 CFR 1026.35(c)(2)(vii): the regular periodic payments do not increase the principal balance, defer principal, or result in a balloon payment"
+    },
+    "refinance_proceeds_criterion_met": {
+      "type": "boolean",
+      "description": "The refinancing meets criterion (C) of 12 CFR 1026.35(c)(2)(vii): the proceeds are used solely to satisfy the existing obligation and the costs of the refinancing"
+    },
     "manufactured_home_value_copy_timely": {
       "type": "boolean",
       "description": "The consumer got a copy of the invoice, cost estimate or valuation of 12 CFR 1026.35(c)(2)(viii)(B) no later than three business days before consummation"

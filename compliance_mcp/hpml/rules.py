@@ -21,7 +21,8 @@ from compliance_common.calendar import creditor_business_day
 from compliance_common.decision import base_record, fact, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.3.4"
+EVALUATOR_VERSION = "0.3.5"
+_REFINANCE_CRITERIA = ("refinance_credit_risk_criterion_met", "refinance_payment_criterion_met", "refinance_proceeds_criterion_met")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ESCROW_EXEMPT_KINDS = {"cooperative", "initial_construction", "bridge_loan_12_months_or_less", "reverse_mortgage", "pace"}
 # The 1026.35(c)(4)(i) price conditions: (most days since the seller acquired, price increase that must be exceeded).
@@ -29,7 +30,7 @@ _FLIP_CONDITIONS = ((90, Decimal("0.10")), (180, Decimal("0.20")))
 
 
 def _pack() -> Pack:
-    return load_pack("hpml", PACK_DIR, ("thresholds", "conforming_limits", "authorities"))
+    return load_pack("hpml", PACK_DIR, ("thresholds", "conforming_limits", "authorities", "appraisal_exemption_amounts"))
 
 
 def validate_hpml_rule_pack() -> None:
@@ -99,23 +100,43 @@ def _apor(case: dict[str, Any], rate_set: date, missing: list) -> bool:
     return True
 
 
-def _exemption(case: dict[str, Any], lien: str) -> str:
-    """Whether a 1026.35(c)(2) exemption removes the appraisal duties: "exempt", "not_exempt" or "unknown"."""
+def _exemption(case: dict[str, Any], lien: str, pack: Pack) -> tuple[str, dict[str, str]]:
+    """Whether a 1026.35(c)(2) exemption removes the appraisal duties: "exempt", "not_exempt" or "unknown".
+
+    The second value holds each unrecorded fact that makes the state "unknown", with its reason.
+    """
     name, documented = case.get("appraisal_exemption", "none"), case.get("appraisal_exemption_documented")
     if documented is False:
-        return "not_exempt"
+        return "not_exempt", {}
     if name == "none":
-        return "unknown" if documented else "not_exempt"
+        gaps = {"appraisal_exemption": "a 1026.35(c)(2) exemption counts only if the case names it"}
+        return ("unknown", gaps) if documented else ("not_exempt", {})
     if name == "new_manufactured_home_and_land":  # Removes only the interior visit (1026.35(c)(2)(viii)(A)).
-        return "not_exempt"
+        return "not_exempt", {}
     if name == "manufactured_home_without_land":  # Conditional on the copy to the consumer (1026.35(c)(2)(viii)(B)).
         copied = case.get("manufactured_home_value_copy_timely")
         if copied is None:
-            return "unknown"
-        return "exempt" if copied else "not_exempt"
-    if name == "refinance" and lien != "first":  # The refinancing must be secured by a first lien (1026.35(c)(2)(vii)).
-        return "not_exempt"
-    return "exempt"
+            return "unknown", {"manufactured_home_value_copy_timely":
+                               "the exemption of 1026.35(c)(2)(viii)(B) needs a timely copy to the consumer"}
+        return ("exempt" if copied else "not_exempt"), {}
+    if name == "small_credit_amount":  # The amount of the year of consummation decides (1026.35(c)(2)(ii), comment 35(c)(2)(ii)-4).
+        if not case.get("consummation_date"):
+            return "unknown", {"consummation_date": "the year of consummation decides the threshold amount of 1026.35(c)(2)(ii)"}
+        year = as_date(case["consummation_date"], "consummation_date").year
+        amount = next((r["threshold_amount"] for r in pack.files["appraisal_exemption_amounts"]["records"] if r["year"] == year), None)
+        if amount is None:
+            return "unknown", {"appraisal_exemption": f"no pinned small credit amount for {year} (comment 35(c)(2)(ii)-3)"}
+        return ("exempt" if _dec(case["principal_obligation"]) <= _dec(amount) else "not_exempt"), {}
+    if name == "refinance":  # First lien and criteria (A) to (C) (1026.35(c)(2)(vii)).
+        if lien != "first":
+            return "not_exempt", {}
+        values = [case.get(field) for field in _REFINANCE_CRITERIA]
+        if False in values:
+            return "not_exempt", {}
+        gaps = {field: "the refinance exemption of 1026.35(c)(2)(vii) needs this criterion recorded as met"
+                for field, value in zip(_REFINANCE_CRITERIA, values) if value is None}
+        return ("unknown", gaps) if gaps else ("exempt", {})
+    return "exempt", {}
 
 
 def _escrow(case: dict[str, Any], lien: str, facts: list, missing: list) -> dict[str, Any]:
@@ -146,7 +167,7 @@ def _escrow(case: dict[str, Any], lien: str, facts: list, missing: list) -> dict
     return result("unable_to_determine" if established is None else "not_satisfied", message)
 
 
-def _appraisal(case: dict[str, Any], exemption: str, facts: list, missing: list) -> dict[str, Any]:
+def _appraisal(case: dict[str, Any], exemption: str, gaps: dict[str, str], facts: list, missing: list) -> dict[str, Any]:
     def result(outcome: str, message: str) -> dict[str, Any]:
         return rule("HPML-APPRAISAL", outcome, "regulatory", message)
 
@@ -159,11 +180,7 @@ def _appraisal(case: dict[str, Any], exemption: str, facts: list, missing: list)
     if met:
         return result("satisfied", message)
     if exemption == "unknown":
-        if case.get("appraisal_exemption") == "manufactured_home_without_land":
-            missing.append({"field": "manufactured_home_value_copy_timely",
-                            "reason": "the exemption of 1026.35(c)(2)(viii)(B) needs a timely copy to the consumer"})
-        else:
-            missing.append({"field": "appraisal_exemption", "reason": "a 1026.35(c)(2) exemption counts only if the case names it"})
+        missing.extend({"field": field, "reason": reason} for field, reason in gaps.items())
         return result("unable_to_determine", "An exemption is recorded without its name or a necessary condition (1026.35(c)(2)).")
     if met is None:
         missing.append({"field": "appraisal_requirements_met", "reason": "required fact is absent"})
@@ -468,12 +485,12 @@ def _copy(case: dict[str, Any], exemption: str, facts: list, missing: list) -> d
 
 
 def _obligations(case: dict[str, Any], lien: str, facts: list, missing: list) -> list[dict[str, Any]]:
-    exemption = _exemption(case, lien)
+    exemption, gaps = _exemption(case, lien, _pack())
     if case.get("appraisal_exemption", "none") != "none":
         facts.append({"field": "appraisal_exemption", "value": case["appraisal_exemption"]})
     return [
         _escrow(case, lien, facts, missing),
-        _appraisal(case, exemption, facts, missing),
+        _appraisal(case, exemption, gaps, facts, missing),
         _second_appraisal(case, exemption, facts, missing),
         _disclosure(case, exemption, facts, missing),
         _copy(case, exemption, facts, missing),
