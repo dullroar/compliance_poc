@@ -2,6 +2,9 @@
 # The auditor is the cross-regime audit role. It has no regulation, so it has no new sources. Its rules read the case objects
 # of the other regimes through compliance_mcp/auditor/adapter.py. Plan regaudit makes the audit input hold only what an auditor
 # rule reads, before this plan runs. So each step that makes a rule read more cases or more facts also makes the adapter pass them.
+# The plan runs in stage 2, after the plans of the 18 regimes are merged. A step that reads a fact, a rule ID or a result label of
+# another regime reads its final name in the schema and the specification of that regime. The questions 7 to 14 are the checks
+# across regimes that the audits of the regimes named; the plan author decided them for the owner on 2026-12-11.
 key: auditor
 title: Cross-regime audit (institution audit policy; no regulation)
 verdict: needs-work
@@ -13,13 +16,15 @@ summary: >-
   different amount, date, APR, purpose, lien position or coverage fact in the other cases gives Pass, and a wrong coverage fact can move a
   regime to Not Covered without an audit finding. The shared-gap rule matches only the last part of a field name, so it finds false gaps
   and misses true ones, and the policy text of the checks is in no pinned file. The other findings are about wording: messages and actions
-  that say which value is correct, three terms for one date, and catalog sentences that say more than the evaluator compares.
+  that say which value is correct, three terms for one date, and catalog sentences that say more than the evaluator compares. The audits
+  of the regimes also named facts that two regimes record for one loan and that no rule compares (the farmer status, the Regulation Z
+  coverage, the consent to electronic delivery, the community property state); the plan adds ten requirements for them.
 owner_questions:
   - question: Which dates of the cases are the same event (AUD-F10)? The application date has three definitions in Regulations B, C and Z, and consummation is not closing.
     default: >-
       The institution uses one application date, one consummation date and one decision date for all regimes. The pack policy file
       records this as a more restrictive policy reading, and a difference is a finding that names the dates and does not say which one
-      is correct. The CEV and ELIG `transaction_date` stays out of the comparison.
+      is correct. Question 7 decides the CEV and ELIG `transaction_date`.
     effect: >-
       With the answer "compare only dates with the same definition", the steps spec `same-event` and evaluator `same-event` compare
       fewer dates, and AUD-DATES can lose the application date comparison.
@@ -48,6 +53,159 @@ owner_questions:
       No minimum in this plan. The record lists each check that did not run with the values that it lacked, and the narrative states
       the count. The issue file keeps the question for the institution.
     effect: With a minimum, the steps spec `conclusion` and evaluator `record-facts` add the condition to the conclusion.
+  - question: Do `cev_case.transaction_date` and `elig_case.transaction_date` join the decision date comparison of AUD-DATES (issue "AUD-DATES decision date")?
+    default: >-
+      Yes. Each schema defines the field as the date of the credit decision, and plan `regaudit-cev` keeps that meaning. AUD-DATES
+      compares both with the decision dates of ECOA, FCRA and BRR. This changes one sentence of the accepted default of question 1,
+      which left the two dates out because the sample loan held the closing date there.
+    basis:
+      - >-
+        `compliance_mcp/cev/pack/input.schema.json` and `compliance_mcp/elig/pack/input.schema.json` (repository files, no URL) -
+        each describes `transaction_date` as the "Date of the credit decision".
+      - >-
+        `plans/regaudit/reference/shared-work.md` (repository file, no URL) - step `z01-join` sets `cev_case.transaction_date` of
+        the shared loans to the date of the credit decision.
+    confidence: medium
+    effect: The institution confirms that one decision date serves the five regimes. No regulation text was read for this answer.
+  - question: >-
+      Does the audit compare the bona fide farmer fact of the HVCRE case with the farmer facts of the ELIG case (audit of `hvcre`,
+      issue "HVCRE-EXCL-AGRICULTURAL sections that are not pinned")?
+    default: >-
+      Yes. New requirement `AUD-FARMER-HVCRE` (institution policy, mark S, severity Moderate). It takes the farmer status from the
+      recorded ELIG facts of 12 CFR 613.3000(a)(1) and (a)(4) and compares it with the HVCRE fact. A fact that is not recorded gives
+      no result.
+    basis:
+      - >-
+        https://www.law.cornell.edu/cfr/text/12/628.2 - the agricultural exclusion of an HVCRE exposure: "financing for the
+        agricultural and aquatic needs of bona fide farmers, ranchers, and producers and harvesters of aquatic products under
+        [section] 613.3000 of this chapter"
+      - >-
+        https://www.law.cornell.edu/cfr/text/12/613.3000 - (a)(1): "Bona fide farmer or rancher means a person owning agricultural
+        land or engaged in the production of agricultural products, including aquatic products under controlled conditions."
+    confidence: high
+    effect: Counsel confirms that the two cases record the same borrower when a loan has two or more borrowers.
+  - question: Does the audit compare the producer fact of the YBS case with the farmer facts of the ELIG case (audit of `ybs`, finding YBS-F06)?
+    default: >-
+      Yes. New requirement `AUD-FARMER-YBS` (mark S, Moderate), only when the ELIG borrower is an individual. It compares the ELIG
+      farmer status with `is_agricultural_producer` of the persons in `primary_obligor_ids`. Plan `regaudit-ybs` gives that fact the
+      meaning of 12 CFR 613.3000(a)(1) and (a)(4), so the two cases record one status.
+    basis:
+      - >-
+        https://www.fca.gov/template-fca/bank/YBS_FAQs_Final.pdf - FCA FAQ of 2025-08-21 (a PDF, read as text), question 9: "If a
+        borrower is eligible for Farm Credit System financing under [section] 613.3000 and meets the definitions of a young,
+        beginning, and/or small farmer"
+      - >-
+        The same FAQ, question 5: "If the minor is a bona fide farmer as defined in [section] 613.3000(a)(1) and they are legally
+        signed on the note as a primary obligor"
+      - >-
+        https://www.law.cornell.edu/cfr/text/12/614.4165 - (a)(1)(i): "Loans made to farmers, ranchers, and producers or harvesters of
+        aquatic products under title I or II of the Act"
+    confidence: medium
+    effect: >-
+      Counsel confirms the link from 12 CFR 613.3000(a) to 12 CFR 614.4165, as for the producer question of plan `regaudit-ybs`.
+      Only guidance makes it.
+  - question: >-
+      Does the audit compare the Regulation Z result that the MLA case records with the coverage that TRID, ATR and HPML find (audit
+      of `mla`, issue "Regulation Z meanings and exemptions are not pinned")?
+    default: >-
+      Yes. New requirement `AUD-REGZ-COVERAGE` (mark S, High). `mla_case.regulation_z_exempt_or_not_subject` true and
+      `hmda_case.subject_to_reg_z` false say "not subject"; the opposite values and a covered classification of TRID, ATR or HPML say
+      "subject". Two statements that differ are a finding. AUD-DWELLING also reads the HPML principal dwelling fact.
+    basis:
+      - >-
+        https://www.law.cornell.edu/cfr/text/32/232.3 - (f)(2)(iv): "Any credit transaction that is an exempt transaction for the
+        purposes of Regulation Z (other than a transaction exempt under 12 CFR 1026.29)"
+      - >-
+        https://www.law.cornell.edu/cfr/text/32/232.3 - (f)(2)(i): "A residential mortgage, which is any credit transaction secured by
+        an interest in a dwelling"
+      - >-
+        https://www.consumerfinance.gov/rules-policy/regulations/1026/3/ - 12 CFR 1026.3: "The following transactions are not subject
+        to this part"; 1026.19(e) and (f), 1026.35 and 1026.43 are sections of that part.
+    confidence: high
+    effect: Counsel confirms that a partial exemption, such as 12 CFR 1026.3(h), is not an exempt transaction of 32 CFR 232.3(f)(2)(iv).
+  - question: >-
+      Does the audit compare a disclosure that another case records as delivered by electronic means with the consent facts of the
+      E-Sign case (audit of `trid`, finding TRID-F17 item 10)?
+    default: >-
+      Yes. New requirements `AUD-ESIGN-TRID` (mark S, High) and `AUD-ESIGN-RESPA` (mark S, Moderate). An electronic Loan Estimate or
+      Closing Disclosure differs from an E-Sign case that records no electronic record, no consent, or no consent on or before the
+      delivery date. The audit states the difference. It does not decide 12 CFR 1026.19.
+    basis:
+      - >-
+        https://www.consumerfinance.gov/rules-policy/regulations/1026/interp-19/ - comment 19(e)(1)(iv)-2: "the creditor did not
+        obtain the consumer's consent to receive disclosures via email prior to delivering the disclosures, then the creditor does not
+        comply". Comment 19(f)(1)(iii)-2 says the same for the Closing Disclosure.
+      - >-
+        https://www.consumerfinance.gov/rules-policy/regulations/1026/37/ - 1026.37(o)(3)(iii), on electronic form: "subject to
+        compliance with the consumer consent and other applicable provisions of the Electronic Signatures in Global and National
+        Commerce Act"
+      - >-
+        https://www.consumerfinance.gov/rules-policy/regulations/1026/38/ - 1026.38(t)(3)(iii) has the same sentence. The paragraphs
+        1026.19(e)(1)(iv) and (f)(1)(iii) do not name the E-Sign Act; their comments and these two paragraphs do.
+      - >-
+        https://www.consumerfinance.gov/rules-policy/regulations/1024/20/ - 12 CFR 1024.20(a)(4): "The list may be provided in
+        electronic form, subject to compliance with the consumer consent and other applicable provisions" of the E-Sign Act.
+    confidence: high
+    effect: The `esign` regime judges a consent on the delivery date with no recorded order. The audit gives no finding for it.
+  - question: >-
+      Does the audit compare the community property fact and the marital status inquiry facts of the ECOA and VMI cases (audit of
+      `vmi`, finding VMI-F18)?
+    default: >-
+      Yes for the two facts that both cases record: new requirement `AUD-MARITAL` (mark S, Moderate) compares `community_property`
+      and the fact of individual unsecured credit. No for `asked`, `requested` and `terms_valid`: ECOA records the inquiry of the
+      credit decision, and VMI the request for monitoring. The plans of `ecoa` and `vmi` build one reading of 12 CFR 1002.5(d)(1),
+      so the audit does not compare their outcomes.
+    basis:
+      - >-
+        https://www.consumerfinance.gov/rules-policy/regulations/1002/5/ - 12 CFR 1002.5(d)(1): "unless the applicant resides in a
+        community property state or is relying on property located in such a state"
+      - >-
+        `plans/regaudit/reference/audits/ecoa.md`, finding ECOA-F18 (repository file, no URL) - the code and the catalog limit
+        `asked` to the credit decision process, and 12 CFR 1002.5(a)(2) keeps the request for monitoring apart.
+    confidence: high
+    effect: Nothing for counsel in this plan. The reading of 12 CFR 1002.5(d)(1) is a question of the plans of `ecoa` and `vmi`.
+  - question: >-
+      Which other facts that two regimes record does the audit compare (the shared readings of plan `regaudit`: the escrow account,
+      the natural person, the business days; and the lender kind)?
+    default: >-
+      Four new requirements with the mark S: `AUD-ESCROW` (RESPA against FZD and HPML), `AUD-NATURAL-PERSON` (ATR, MLA, TRID),
+      `AUD-OPEN-DAYS` (TRID, HPML) and `AUD-LENDER-KIND` (BRR, ELIG, LLIM, TERR, CEV). AUD-PURPOSE also reads
+      `esign_case.primary_purpose`. This follows the accepted answer of question 2: each shared coverage fact gets a requirement.
+    basis:
+      - >-
+        https://www.consumerfinance.gov/rules-policy/regulations/1026/35/ - 1026.35(b)(1): "unless an escrow account is established
+        before consummation for payment of property taxes and premiums for mortgage-related insurance required by the creditor"
+      - >-
+        https://www.consumerfinance.gov/rules-policy/regulations/1026/2/ - 1026.2(a)(6): "Business day means a day on which the
+        creditor's offices are open to the public for carrying on substantially all of its business functions."
+      - >-
+        https://www.consumerfinance.gov/rules-policy/regulations/1026/3/ - 1026.3(a)(2): "An extension of credit to other than a
+        natural person, including credit to government agencies or instrumentalities."
+      - >-
+        `compliance_mcp/<key>/pack/input.schema.json` of `brr`, `elig`, `llim` and `terr` (repository files, no URL) - each case has
+        a `lender_kind` with its own list of values.
+    confidence: medium
+    effect: The institution confirms the table of lender classes. No regulation gives one table for the five facts.
+  - question: Which comparisons across regimes does this plan not build, and why?
+    default: >-
+      Six, each with an "Out of scope" line and an issue entry. (1) An electronic appraisal copy of HPML and (2) an electronic
+      notice of BRR against the E-Sign consent: the HPML case records no electronic copy, and BRR has its own agreement fact for a
+      borrower who can be a business. (3) YBS program credit and territory: the YBS case records neither. (4) The RESPA business
+      days: the case records a day, not the open days. (5) The reverse mortgage facts: RESPA splits its fact, and HMDA has its own
+      definition. (6) `asked`, `requested` and `terms_valid` of ECOA and VMI (question 12).
+    basis:
+      - >-
+        https://www.consumerfinance.gov/rules-policy/regulations/1026/35/ - 1026.35(c)(6)(iii): "may be provided to the applicant in
+        electronic form, subject to compliance with the consumer consent and other applicable provisions" of the E-Sign Act. The HPML
+        case has no fact for it.
+      - >-
+        https://www.law.cornell.edu/cfr/text/12/614.4165 - (a)(1)(i) limits program credit to loans "under title I or II of the
+        Act". The YBS case has no fact for the title or the territory.
+      - >-
+        `plans/regaudit/reference/shared-work.md`, part "For the auditor and for the documents" (repository file, no URL) - an ECOA
+        application that is closed as incomplete does not alone make a notice duty of `fcra`, so the audit does not compare the two.
+    confidence: medium
+    effect: A later plan adds a check when a regime records the missing fact, for example an electronic delivery value in the HPML case.
 sources: []
 not_planned:
   - finding: AUD-F20
@@ -66,8 +224,13 @@ steps:
       - In "AUD-DATES decision date", replace the sentence "no other case gives a date that is defined as the same event" with the cases that the report names.
       - In "AUD-SHARED-GAP field names", remove "it cannot hide a finding" and add the missed APOR gap of AUD-F06.
       - For AUD-F20, record that the standard prompt block is outside this regime and that plan `regaudit` changes it.
+      - >-
+        Add one entry for each of the questions 7 to 14 of `plan.md`: the question, the decision, the basis with its URLs, and
+        "decided by the plan author for the owner on 2026-12-11; counsel must confirm".
+      - The entry of question 14 lists each comparison that is not built, with its reason.
     done_when:
       - The issue file has an entry for each of the five findings, and the two deferred entries state the facts of the report.
+      - The issue file has an entry for each of the questions 7 to 14, and the entry of question 7 says that it changes the default of question 1.
   - kind: spec
     slug: audit-policy
     title: A pinned policy file of the pack holds the audit policy, and each requirement quotes it
@@ -104,7 +267,7 @@ steps:
     change:
       - Put a table of shared facts in the policy file. It gives the full field path of each case for each fact, from the coverage table of the report.
       - AUD-AMOUNT names each field, with the conditions of AUD-F02 for `llim_case.new_amount` and `brr_case.approved_amount`. It does not add `atr_case.total_loan_amount`.
-      - AUD-DATES uses one defined term for each event and compares the application, consummation and decision dates (ECOA, FCRA, BRR). CEV and ELIG `transaction_date` get an out-of-scope line.
+      - AUD-DATES uses one defined term for each event and compares the application, consummation and decision dates. The decision dates are those of ECOA, FCRA and BRR, and `transaction_date` of CEV and ELIG (question 7 of `plan.md`).
       - AUD-PRICING also compares `atr_case.apr` and `atr_case.apor`.
       - Record in the policy file that one date for each event is a more restrictive reading of the institution, and quote it.
   - kind: spec
@@ -117,6 +280,7 @@ steps:
       - Add `AUD-PURPOSE`, `AUD-LIEN`, `AUD-DWELLING`, `AUD-CREDIT-TYPE`, `AUD-TERM`, `AUD-DECISION` and a requirement for the number of borrowers, or an out-of-scope line for each fact left out.
       - Compare `subject_to_1026_19f` and `subject_to_1026_43c` of `hmda_case.lar_context` with the TRID and ATR results, in a new requirement or in AUD-SCOPE.
       - Put in the policy file the table of values of two different enums that agree, for example `consumer_purpose` true and `primary_purpose` consumer.
+      - AUD-PURPOSE also reads `esign_case.primary_purpose` (plan `regaudit-esign` adds it). AUD-DWELLING also reads `hpml_case.secured_by_principal_dwelling` - true agrees with secured by a dwelling, and false gives no value.
     done_when:
       - Each probe of AUD-F05 has a requirement with an outcome that a test can state, or an out-of-scope line.
   - kind: spec
@@ -130,6 +294,123 @@ steps:
       - The evaluation date is `case_information.review_date`. With no date or a bad date, the evaluator names the value and never gives 1970-01-01 or an error.
       - AUD-CASE-ID also compares the case ID of the loan file.
       - Give each comparison its own rule ID (AUD-F16), and add the fourth condition of AUD-AUTHORITY (AUD-F19).
+  - kind: spec
+    slug: farmer-status
+    title: New requirements compare the farmer status that the ELIG, HVCRE and YBS cases record
+    findings: [AUD-F05]
+    touches: [compliance_mcp/auditor/pack/audit-policy.yaml]
+    read:
+      - >-
+        `plans/regaudit/reference/audits/hvcre.md`, part "Known issues review", the entry "HVCRE-EXCL-AGRICULTURAL sections that are
+        not pinned", and `plans/regaudit/reference/audits/ybs.md`, finding YBS-F06. Questions 8 and 9 of `plan.md` give the decisions.
+      - >-
+        The final fact names: `compliance_mcp/<key>/pack/input.schema.json` and `specs/regimes/<key>.md` of `elig`, `hvcre` and
+        `ybs`, as they are after the plans of stage 1. Read them only.
+    change:
+      - >-
+        Add a table of related facts to the policy file, apart from the table of shared facts: AUD-SHARED-GAP and AUD-DATES do not
+        read it. Each requirement of this step has the mark S, quotes the policy file, cites no regulation and gives one rule result.
+      - >-
+        State in Scope: a check on related facts reads recorded facts only. When a fact that it needs is not recorded, it gives no
+        rule result, never `satisfied` and never `not_satisfied`. The record lists it as a check that did not run, with that fact.
+      - >-
+        The ELIG farmer status is "yes" when `owns_agricultural_land` or `produces_agricultural_products` is true, or
+        `produces_or_harvests_aquatic_products`, `aquatic_for_economic_gain` and `aquatic_in_open_waters_uncontrolled` are all true.
+        It is "no" when both farmer facts are false and one aquatic fact is false. If not, it is not recorded.
+      - >-
+        `AUD-FARMER-HVCRE` (Moderate) compares the ELIG farmer status with the bona fide farmer fact of the HVCRE case, one of the
+        three facts that replace `property.agricultural_land_bona_fide_farmer`. Equal gives `satisfied`. Different gives
+        `not_satisfied`.
+      - >-
+        `AUD-FARMER-YBS` (Moderate) runs when `elig_case.borrower_type` is `individual`. It reads `is_agricultural_producer` of each
+        person in `primary_obligor_ids`. The YBS status is "yes" when one person is true and "no" when each is false. Equal gives
+        `satisfied`. Different gives `not_satisfied`.
+    done_when:
+      - Each of the two requirements states its outcome for facts that agree, for facts that differ and for a fact that is not recorded, and names both regimes.
+    keep:
+      - The table of shared facts. A related fact is not a shared fact, so a missing farmer fact in two cases is not one shared gap.
+  - kind: spec
+    slug: regz-and-esign
+    title: New requirements compare the Regulation Z coverage and the consent to electronic delivery
+    findings: [AUD-F05]
+    touches: [compliance_mcp/auditor/pack/audit-policy.yaml]
+    read:
+      - >-
+        `plans/regaudit/reference/audits/mla.md`, part "Known issues review", the entry "Regulation Z meanings and exemptions are not
+        pinned", and `plans/regaudit/reference/audits/trid.md`, finding TRID-F17, item 10. Questions 10 and 11 of `plan.md` give the
+        decisions.
+      - >-
+        The final names of the facts and of the classifications: the schema and the specification of `mla`, `hmda`, `trid`, `atr`,
+        `hpml`, `esign` and `respa`, as they are after the plans of stage 1. Read them only.
+      - >-
+        `specs/regimes/auditor.md`, Scope, the sentences on a check on related facts that the step `farmer-status` wrote. They apply
+        to each requirement of this step: the table of related facts, the mark S, one rule result.
+    change:
+      - >-
+        `AUD-REGZ-COVERAGE` (High) reads statements about Regulation Z. "Subject": `mla_case.regulation_z_exempt_or_not_subject`
+        false, `hmda_case.subject_to_reg_z` true, or a covered classification of TRID, ATR or HPML. "Not subject": the MLA fact true
+        or the HMDA fact false. Each other classification is no statement.
+      - >-
+        It is `not_satisfied` when one statement says subject and one says not subject, and `satisfied` when a case fact and one more
+        statement agree. The policy file lists the covered classifications: today `TRID Covered`, `Covered`, `Exempt From Repayment
+        Ability`, `HPML` and `Not HPML`.
+      - >-
+        `AUD-ESIGN-TRID` (High) runs when the TRID case records a Loan Estimate or a Closing Disclosure, also a revised or corrected
+        one, with the delivery method `electronic`. It reads `electronic_record_used` and, for each consumer of the E-Sign case,
+        `consent.given`, `consent.date` and the withdrawal.
+      - >-
+        `not_satisfied`: `electronic_record_used` is false, or each consumer has `consent.given` false, or each consent is dated after
+        the first electronic delivery date or was withdrawn before it. `satisfied`: the record is used, and one consumer has a
+        consent on or before that date, not withdrawn.
+      - >-
+        `AUD-ESIGN-RESPA` (Moderate) runs when the RESPA case records a disclosure as electronic. `not_satisfied`:
+        `electronic_record_used` is false, or the RESPA consent fact is true and each consumer has `consent.given` false, or the
+        reverse. `satisfied`: the record is used and the consent facts agree.
+    done_when:
+      - Each of the three requirements states its outcome for facts that agree, for facts that differ and for a fact that is not recorded.
+      - No requirement of this step says that a disclosure rule of Regulation Z or of the E-Sign Act failed. The domain regimes decide that.
+      - The specification states that a rule whose run condition is false gives no rule result and no entry in the list of checks that did not run.
+  - kind: spec
+    slug: shared-loan-facts
+    title: New requirements compare the community property state, the escrow account, the natural person, the open days and the lender kind
+    findings: [AUD-F05]
+    touches: [compliance_mcp/auditor/pack/audit-policy.yaml]
+    read:
+      - >-
+        `plans/regaudit/reference/audits/vmi.md`, finding VMI-F18, `plans/regaudit/reference/audits/ecoa.md`, finding ECOA-F18, and
+        `plans/regaudit/reference/shared-work.md`, part "For the auditor and for the documents". Questions 12, 13 and 14 of `plan.md`
+        give the decisions.
+      - >-
+        The final fact names: the schema and the specification of `ecoa`, `vmi`, `respa`, `fzd`, `hpml`, `atr`, `mla`, `trid`, `brr`,
+        `elig`, `llim`, `terr` and `cev`, as they are after the plans of stage 1. Read them only.
+      - >-
+        `specs/regimes/auditor.md`, Scope, the sentences on a check on related facts that the step `farmer-status` wrote. They apply
+        to each requirement of this step.
+    change:
+      - >-
+        `AUD-MARITAL` (Moderate) compares `community_property` of `ecoa_case.marital_status_inquiry` and of the VMI case, and the ECOA
+        `credit_type` with `vmi_case.individual_unsecured` (`individual_unsecured` agrees with true, `other` with false). One pair
+        that differs gives `not_satisfied`. Each recorded pair equal gives `satisfied`.
+      - >-
+        `AUD-ESCROW` (Moderate) is `not_satisfied` when `respa_case.escrow.account_established` is false and
+        `fzd_case.escrow.escrowed` or `hpml_case.escrow_established_before_consummation` is true. It is `satisfied` when the RESPA
+        fact is true and one of the two is true. Each other combination gives no result.
+      - >-
+        `AUD-NATURAL-PERSON` (Moderate) compares the natural-person facts of the ATR, MLA and TRID cases. `AUD-OPEN-DAYS` (Low)
+        compares `creditor_open_days` of the TRID and HPML cases, and `creditor_closed_dates` when both record it. Equal gives
+        `satisfied`. Different gives `not_satisfied`.
+      - >-
+        `AUD-LENDER-KIND` (Moderate): a policy table gives each `lender_kind` value of BRR, ELIG, LLIM and TERR, and
+        `cev_case.lender_is_system_institution`, the lender classes that it can mean: association, Farm Credit Bank, agricultural
+        credit bank, bank for cooperatives, other financing institution, not a System lender.
+      - Two recorded lender values with no common class give `not_satisfied` of `AUD-LENDER-KIND`. A common class for each two values gives `satisfied`.
+      - >-
+        Add one "Out of scope" line, with a pointer to its issue entry, for each of the six comparisons of question 14 of `plan.md`.
+      - >-
+        Add two more "Out of scope" lines: the natural-person facts of VMI, ELIG and E-Sign have other definitions, and an ECOA
+        application that is closed as incomplete is not compared with the notice duty of FCRA.
+    done_when:
+      - Each of the five requirements states an outcome that a test can state for facts that agree, for facts that differ and for a fact that is not recorded.
   - kind: spec
     slug: terms
     title: The terms of the audit, the explained results and the wording of actions are defined
@@ -194,6 +475,96 @@ steps:
       - Record each check that did not run in `auditor_evaluation` (`rules.py`, `pack/decision-record.schema.json`, `adapter.extras`). Add `test_a_check_with_one_value_is_recorded_as_not_run`.
       - Add the fourth condition of AUD-AUTHORITY (`rules.py:117-139`) and the test of probe A1.
   - kind: evaluator
+    slug: farmer-rules
+    title: The farmer status of the ELIG case is compared with the HVCRE and YBS cases
+    findings: [AUD-F05]
+    read:
+      - >-
+        `specs/regimes/auditor.md`, the requirements `AUD-FARMER-HVCRE` and `AUD-FARMER-YBS` and the Scope sentences on a check on
+        related facts, and the table of related facts of `compliance_mcp/auditor/pack/audit-policy.yaml`.
+      - >-
+        The fact names: `compliance_mcp/<key>/pack/input.schema.json` of `elig`, `hvcre` and `ybs`. Read them only. If a schema does
+        not hold a fact that the specification names, do not make up a name: leave that comparison out, and record it in the issue
+        file and under "Resume notes".
+    change:
+      - >-
+        Add `AUD-FARMER-HVCRE` and `AUD-FARMER-YBS` to `rules.py`. Read the field paths from the table of related facts of
+        `pack/audit-policy.yaml`, not from constants in the code.
+      - >-
+        Make `adapter.py` and `pack/input.schema.json` pass the ELIG farmer facts and `borrower_type`, the HVCRE bona fide farmer
+        fact, and the YBS `primary_obligor_ids` with the `id`, the type and the producer fact of each subject.
+      - >-
+        When a fact that a rule needs is not recorded, the rule gives no rule result, and the list of checks that did not run (step
+        `record-facts`) gets one entry with the rule ID and that fact. It never gives `satisfied` or `not_satisfied`.
+      - >-
+        Add one test for each outcome of each rule: facts that agree, facts that differ, a fact that is absent, and for
+        `AUD-FARMER-YBS` an ELIG borrower that is a legal entity. Add a catalog entry for each rule.
+    done_when:
+      - A test shows that a case with an absent farmer fact gives no result of the two rules and one entry for each in the list of checks that did not run.
+  - kind: evaluator
+    slug: regz-esign-rules
+    title: The Regulation Z coverage statements and the consent to electronic delivery are compared
+    findings: [AUD-F05]
+    read:
+      - >-
+        `specs/regimes/auditor.md`, the requirements `AUD-REGZ-COVERAGE`, `AUD-ESIGN-TRID` and `AUD-ESIGN-RESPA`, and the table of
+        related facts of `compliance_mcp/auditor/pack/audit-policy.yaml` with its list of covered classifications.
+      - >-
+        The fact names and the classifications: the schema and the specification of `mla`, `hmda`, `trid`, `atr`, `hpml`, `esign` and
+        `respa`. Read them only.
+      - >-
+        If a schema does not hold a fact that the specification names, do not make up a name: leave that comparison out, and record
+        it in the issue file and under "Resume notes".
+    change:
+      - >-
+        Add the three rules to `rules.py`. Read the field paths and the covered classifications from `pack/audit-policy.yaml`. A
+        classification that the list does not hold is no statement.
+      - >-
+        Make `adapter.py` and `pack/input.schema.json` pass the MLA and HMDA facts, the delivery method and date of each TRID
+        disclosure, the RESPA delivery and consent facts, `electronic_record_used`, and the consent and withdrawal of each E-Sign
+        consumer, as one `consent` object or as the list `consumers`.
+      - >-
+        A fact that is not recorded gives no rule result and one entry in the list of checks that did not run. A bad date in a
+        consent or delivery fact counts as not recorded, and does not stop the audit.
+      - >-
+        Add one test for each outcome of each rule, with: an MLA exempt fact true against `TRID Covered`, a consent dated after the
+        electronic delivery, and a consent withdrawn before it. Add a catalog entry for each rule.
+      - Add tests with no result - no electronic delivery in the TRID case, and an absent E-Sign case with an electronic delivery.
+    done_when:
+      - A test shows that a TRID case with no electronic delivery gives no result of `AUD-ESIGN-TRID` and no entry in the list of checks that did not run.
+  - kind: evaluator
+    slug: shared-fact-rules
+    title: The community property state, the escrow account, the natural person, the open days and the lender kind are compared
+    findings: [AUD-F05]
+    read:
+      - >-
+        `specs/regimes/auditor.md`, the requirements `AUD-MARITAL`, `AUD-ESCROW`, `AUD-NATURAL-PERSON`, `AUD-OPEN-DAYS` and
+        `AUD-LENDER-KIND`, and the table of related facts and the table of lender classes of
+        `compliance_mcp/auditor/pack/audit-policy.yaml`.
+      - >-
+        The fact names: the schema of `ecoa`, `vmi`, `respa`, `fzd`, `hpml`, `atr`, `mla`, `trid`, `brr`, `elig`, `llim`, `terr` and
+        `cev`. Read them only.
+      - >-
+        If a schema does not hold a fact that the specification names, do not make up a name: leave that comparison out, and record
+        it in the issue file and under "Resume notes".
+    change:
+      - >-
+        Add the five rules to `rules.py`. Read the field paths and the lender classes from `pack/audit-policy.yaml`. A `lender_kind`
+        value that the table does not hold is a value that is not recorded.
+      - >-
+        Make `adapter.py` and `pack/input.schema.json` pass each fact that the five rules read. Plan `regaudit` made the audit input
+        hold only what a rule reads.
+      - >-
+        A rule with fewer than two recorded values gives no rule result and one entry in the list of checks that did not run.
+        `AUD-ESCROW` gives no result and no entry when the RESPA fact is true and no other case records an escrow.
+      - Add one test for each outcome of each rule, and a catalog entry for each rule.
+      - >-
+        Add a test that runs the ten rules on related facts on `sample_loan.json` and expects no `not_satisfied`. If a rule gives
+        one, do not change the loan file: assert the true result, and name the two facts under "Record" for step `z01-join` of plan
+        `regaudit`.
+    done_when:
+      - The suite passes, and a test holds each field path of the table of related facts against the schema of its regime.
+  - kind: evaluator
     slug: tests
     title: The test gaps of the audit are closed
     findings: [AUD-F14, AUD-F17, AUD-F18]
@@ -210,6 +581,9 @@ steps:
       - Use "HMDA register" in each message. AUD-DEMOGRAPHICS satisfied says "The HMDA register has each item that the VMI case records as provided or declined."
       - The root causes and recommended actions of `rules.py:163-164`, `189`, `200` and `172-178` use the catalog `action` and neutral words, with the date terms of the specification.
       - The AUD-AUTHORITY message gives the count of rule results and the first three IDs, so that its paragraph stays in the limit of 110 words.
+      - >-
+        Each message of a rule on related facts (questions 8 to 13 of `plan.md`) names both regimes and both recorded values in
+        words, with no field path, no Python value and no citation. It does not say which value is correct.
   - kind: catalog
     slug: catalog
     title: The catalog and the scope note say what the evaluator compares
@@ -218,6 +592,9 @@ steps:
       - Make the catalog sentences equal to the specification for AUD-AMOUNT, AUD-DATES and AUD-PRICING (lines 23, 31, 39), with the date terms of the specification.
       - Bring each entry to part F2, with the new rules and rule IDs of this plan, and the cite of the policy file.
       - Add to the `scope_note` of `compliance_mcp/auditor/regime.yaml` that a check runs only when two or more cases give the value.
+      - >-
+        The entry of each rule on related facts names both regimes and both facts in words and cites only the policy file. Its
+        `action` tells the reviewer to confirm the fact with the loan file, not which case to change.
   - kind: prompt
     slug: prompt
     title: Build the prompt of the agent again from the specification
