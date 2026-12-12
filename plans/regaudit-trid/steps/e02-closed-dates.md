@@ -1,6 +1,6 @@
 ---
 id: e02-closed-dates
-status: pending
+status: done
 depends_on: [e01-receipt-evidence]
 touches:
   - compliance_mcp/trid/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T16:03:08Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A holiday inside the three creditor business days is not guessed
