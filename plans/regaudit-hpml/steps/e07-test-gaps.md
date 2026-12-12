@@ -1,6 +1,6 @@
 ---
 id: e07-test-gaps
-status: pending
+status: done
 depends_on: [e06-appraisal-exemptions]
 touches:
   - compliance_mcp/hpml/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:47:47Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The tests cover each boundary and the pack notes agree with the pack
