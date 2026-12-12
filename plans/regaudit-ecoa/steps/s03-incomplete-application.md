@@ -1,6 +1,6 @@
 ---
 id: s03-incomplete-application
-status: pending
+status: done
 depends_on: [s02-notice-not-due]
 touches:
   - specs/regimes/ecoa.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:46:01Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Each notice on an incomplete application is tested as a whole, and the reading of a closed application has its basis
