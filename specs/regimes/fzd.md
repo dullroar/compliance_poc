@@ -3,7 +3,7 @@ gist: "Read me when: you change the FZD (flood) evaluator, its tests, its respon
 regime: fzd
 prefix: FZD
 title: Flood zone determination and flood insurance (12 CFR part 614, subpart S)
-revision: 2
+revision: 3
 ---
 
 # Flood zone determination and flood insurance - regime specification
@@ -14,15 +14,26 @@ The evaluator decides the flood duties of a System institution for one loan tran
 
 The evaluator uses facts of the case. It does not make a flood zone determination. The status of the special flood hazard area (SFHA), the availability of insurance, the type of structure and the type of policy are supplied facts. The structure value "building" means a building as 12 CFR 614.4925 defines it. The value "mobile home" means a mobile home on a permanent foundation, and it does not include a recreational vehicle.
 
-The requirements are for these subjects: applicability, the standard flood hazard determination form, the amount and kind of insurance, the notice of special flood hazards, escrow, the escrow notice and force placement.
+The requirements are for these subjects: applicability, the standard flood hazard determination form, the amount and kind of insurance, the notice of special flood hazards, escrow, the escrow notice, force placement and the notice of the servicer identity to FEMA.
 
-The pinned sources are 12 CFR 614.4925, 614.4930, 614.4935, 614.4940, 614.4945 and 614.4955, as issued on 2026-10-07. A source of a rule says what the rule tests. Where the text does not give a method, the requirement says which reading it uses, and the issue file records it.
+The pinned sources are 12 CFR 614.4925, 614.4930, 614.4935, 614.4940, 614.4945 and 614.4955, as issued on 2026-10-07, and 12 CFR 614.4920, 614.4932, 614.4950 and 614.4960, as issued on 2026-12-10. A source of a rule says what the rule tests. Where the text does not give a method, the requirement says which reading it uses, and the issue file records it.
+
+The pinned text applies to a transaction date of 2019-07-01 or later. This is the effective date of the amendment of 2019 (84 FR 4953), which is not pinned. For an earlier transaction date, the evaluator gives Unable To Determine. Each other section of subpart S, and appendix A and appendix B, is not pinned.
 
 ## Out of scope
 
 - Funds pricing, loan servicing and the general ledger. This includes the operation of an escrow account (614.4935(a)(4)), a later start of escrow when an exception ends (614.4935(a)(3)), the option to escrow for loans that were outstanding in 2016 (614.4935(d)), and the termination and refund of force-placed insurance (614.4945(b)).
-- A flood zone determination and the reading of a flood map.
+- A flood zone determination, the reading of a flood map and map revisions.
 - The wording of the notice forms. Appendix A and appendix B of the subpart are not pinned.
+- The payment frequency of escrow: the escrow must be "payable with the same frequency as payments on the designated loan" (614.4935(a)(1)). The evaluator tests that escrow is required and set up, not how often it is paid.
+- The compliance aid of 614.4930(c)(2): a statement in a private policy that lets the institution decide, without further review, that the policy meets the definition. The evaluator takes the type of policy as a supplied fact.
+- Fees for a flood zone determination (614.4950).
+- A loan that more than one building, mobile home or parcel secures. The evaluator reads the facts of one structure.
+- Life-of-loan tracking. The evaluator tests that the policy is in force on the transaction date. FZD-FORCE-PLACEMENT tests a recorded lapse.
+- A compliant private policy that the institution refused (614.4930(c)(1)). The evaluator cannot see a refused policy.
+- A change of servicer (614.4960(b)). The duty to notify FEMA of a change within 60 days arises after the transaction.
+- A detached structure that is part of a residential property and does not serve as a residence (614.4932(c)). The reviewer applies this exemption by hand, because it needs a judgement of use and of residence.
+- FZD-FORCE-PLACEMENT stays in the requirements although loan servicing is out of scope. 614.4945(a) puts the duty on the institution, and the rule tests it from facts of the case (the notification date, the 45 days and the purchase). The termination and refund duty of 614.4945(b) stays out of scope.
 
 ## Requirements
 
@@ -231,4 +242,20 @@ authority:
     cite: "12 CFR 614.4945(a)"
     quote: "If the borrower fails to obtain flood insurance within 45 days after notification, then the System institution, or its servicer, shall purchase insurance on the borrower's behalf."
 outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
+### FZD-SERVICER-IDENTITY
+
+When the institution makes, increases, extends or renews a loan that a building or mobile home in an SFHA secures, it must notify the Administrator of FEMA, or the designee, in writing of the identity of the servicer. The designee is the insurance provider. The rule is due when `sfha.in_sfha` is true, whether or not insurance is available. When the institution services the loan itself and an NFIP policy is in force, the purchase of the policy is the notice, and the outcome is `satisfied` (the issue file records this reading). A change of servicer (614.4960(b)) is out of scope.
+
+`satisfied` means that the notice to FEMA or its designee is recorded as given. `not_satisfied` means that it is recorded as not given. `unable_to_determine` means that a necessary fact is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4960-2026-12-10
+    cite: "12 CFR 614.4960(a)"
+    quote: "it shall notify the Administrator of FEMA (or the Administrator's designee) in writing of the identity of the servicer of the loan."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```

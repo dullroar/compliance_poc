@@ -312,6 +312,35 @@ Decision: an assurance replaces the notice to the borrower only in a sale or lea
 
 Basis: compliance_mcp/fzd/pack/sources/12-cfr-614-4955.xml (pinned 614.4955(e)): "within a reasonable time before the completion of the sale or lease transaction". Confidence: high.
 
+## FZD-SERVICER-IDENTITY notice to FEMA of the servicer identity
+
+Kind: gap
+Status: open
+
+Raised on 2026-12-12 (audit finding FZD-F06). 614.4960(a) (pinned) requires the institution to notify the Administrator of FEMA, or the designee, in writing of the identity of the servicer when it makes, increases, extends, renews, sells or transfers a loan that a building or mobile home in an SFHA secures. The specification had no requirement and no Out of scope line for it.
+
+Decision (plan decision 3): a new requirement FZD-SERVICER-IDENTITY with the mark V, the fact `fema_servicer_notice.given`, and the outcomes `satisfied`, `not_satisfied` and `unable_to_determine`. It is due when `sfha.in_sfha` is true. The code, the catalog and the tests come in later steps of the plan. Until then the evaluator does not test it.
+
+Paragraph (b), a change of servicer (60 days), is out of scope. Counsel must confirm that the sale or transfer of a loan is outside the one-transaction scope of this regime.
+
+## FZD-F15 limits of the regime in one list
+
+Kind: unclear
+Status: applied
+
+Raised on 2026-12-12 (audit findings FZD-F06, FZD-F07, FZD-F08, FZD-F15). The `scope_note` and the Out of scope section gave different limits, and neither gave all of them. The specification now has one Out of scope list. A later step takes the `scope_note` from it. The list names: escrow payment frequency (614.4935(a)(1)), the compliance aid (614.4930(c)(2)), determination fees (614.4950), more than one building or parcel, map revisions, life-of-loan tracking, a refused compliant private policy, a change of servicer (614.4960(b)) and detached structures (614.4932(c)).
+
+The pinned text of 614.4932(c) is supported by the pinned file. The exemptions (a) and (b) of 614.4932 are a requirement change for a later step (FZD-F01). Detached structures need a judgement of use and of "serve as a residence"; the reviewer applies it by hand.
+
+Scope also says that the pinned text applies from the transaction date 2019-07-01 (see "FZD-APPLICABILITY start date of the pinned text"), and that the pinned sections are 614.4920, 614.4925, 614.4930, 614.4932, 614.4935, 614.4940, 614.4945, 614.4950, 614.4955 and 614.4960. Each other section of subpart S, and appendix A and appendix B, is not pinned.
+
+## FZD-FORCE-PLACEMENT stays although loan servicing is out of scope
+
+Kind: unclear
+Status: applied
+
+Raised on 2026-12-12 (audit finding FZD-F15). The Out of scope list excludes loan servicing. 614.4945(a) is a duty that starts during the term of the loan. The requirement FZD-FORCE-PLACEMENT stays because the text puts the duty on the institution and tests it with facts of the case (the notification date, the 45 days and the purchase), not with a servicing system. The termination and refund duty of 614.4945(b) stays out of scope. See also "FZD-FORCE-PLACEMENT is a servicing duty".
+
 ## FZD-SERVICER-IDENTITY NFIP policy as the notice to FEMA
 
 Kind: unclear
