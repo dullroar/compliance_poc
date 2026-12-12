@@ -1,6 +1,6 @@
 ---
 id: e07-small-differences
-status: pending
+status: done
 depends_on: [e06-agricultural]
 touches:
   - compliance_mcp/hmda/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:25:47Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The code, the pack files and the specification agree on the denial limit, the unit count, the numbers and the NMLSR name
