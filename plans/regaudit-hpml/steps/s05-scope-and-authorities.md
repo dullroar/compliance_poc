@@ -1,6 +1,6 @@
 ---
 id: s05-scope-and-authorities
-status: pending
+status: done
 depends_on: [s04-exemptions-and-days]
 touches:
   - specs/regimes/hpml.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:37:16Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Each authority cites the paragraph that states the duty, and the scope lines state the limits
