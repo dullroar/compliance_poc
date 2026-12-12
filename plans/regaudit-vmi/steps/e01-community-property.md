@@ -1,6 +1,6 @@
 ---
 id: e01-community-property
-status: pending
+status: done
 depends_on: [s06-inquiry-decisions]
 touches:
   - compliance_mcp/vmi/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:23:40Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # VMI-PROHIBITED gives a violation only when the case records no community property state
@@ -59,6 +59,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py vmi --current && PYTHONPATH=tests python3 -m unittest tests.test_vmi_evaluator`
+Result: both parts exit 0 (31 tests OK). Date: 2026-12-12.
+Versions: `EVALUATOR_VERSION` and the pack version are 0.3.0.
+
 ## Resume notes
 
-(none)
+- The existing test `test_marital_status_for_individual_unsecured_credit_is_prohibited` now records `community_property=False`. Reason: the old case left the fact unrecorded, and the audit and the issue file say that this gives `unable_to_determine`.
+- VMI-MARITAL-TERMS under the community property exception is step e05. This step does not change it.

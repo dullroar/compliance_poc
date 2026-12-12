@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.2.0"
+EVALUATOR_VERSION = "0.3.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 ITEMS = ("ethnicity", "race", "sex", "marital_status", "age")
 OBSERVED = ("ethnicity", "race", "sex")
@@ -113,8 +113,11 @@ def _not_required_rules(case: dict[str, Any], requested: set[str], rules: list, 
         if unsecured is None:
             missing.append({"field": "individual_unsecured", "reason": "needed to decide whether marital status may be requested (1002.5(d)(1))"})
             rules.append(rule("VMI-PROHIBITED", "unable_to_determine", "regulatory", "Marital status was requested, and it is not recorded whether the application is for individual unsecured credit (1002.5(d)(1))."))
-        elif unsecured and not case.get("community_property"):
-            rules.append(rule("VMI-PROHIBITED", "not_satisfied", "regulatory", "Marital status was requested for individual unsecured credit outside a community property context (1002.5(d)(1))."))
+        elif unsecured and case.get("community_property") is None:
+            missing.append({"field": "community_property", "reason": "needed to decide whether marital status may be requested (1002.5(d)(1))"})
+            rules.append(rule("VMI-PROHIBITED", "unable_to_determine", "regulatory", "Marital status was requested for individual unsecured credit, and the case does not record a community property state (1002.5(d)(1))."))
+        elif unsecured and case.get("community_property") is False:
+            rules.append(rule("VMI-PROHIBITED", "not_satisfied", "regulatory", "Marital status was requested for individual unsecured credit, and the case records no community property state (1002.5(d)(1))."))
     if case.get("hmda_reportable") is True:
         rules.append(rule("VMI-PERMITTED", "applies", "regulatory", "The loan is recorded as reportable under Regulation C; a creditor may obtain information that a regulation requires (1002.5(a)(2))."))
         return

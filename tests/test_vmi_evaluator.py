@@ -41,7 +41,7 @@ class VMIRequirementTests(unittest.TestCase):
         self.assertEqual((r["final_classification"], r["compliance_result"]), ("VMI Not Required", "Not Applicable"))
 
     def test_marital_status_for_individual_unsecured_credit_is_prohibited(self):
-        r = evaluate_vmi(case(principal_residence=False, individual_unsecured=True))
+        r = evaluate_vmi(case(principal_residence=False, individual_unsecured=True, community_property=False))
         self.assertEqual((r["final_classification"], r["compliance_result"]), ("VMI Collection Deficiency", "Non-Compliant"))
         self.assertEqual(evaluate_vmi(case(principal_residence=False, individual_unsecured=True, community_property=True))["final_classification"], "VMI Permitted")
 
@@ -149,6 +149,22 @@ class VMILimitTests(unittest.TestCase):
         r = evaluate_vmi(value)
         self.assertEqual((outcomes(r)["VMI-PROHIBITED"], outcomes(r)["VMI-PERMITTED"], r["final_classification"]), ("unable_to_determine", "applies", "Potential Issue"))
         self.assertNotIn("VMI-MARITAL-TERMS", outcomes(r))
+
+    def test_unrecorded_community_property_is_unable_to_determine(self):
+        r = evaluate_vmi(only_marital(secured_by_dwelling=False, individual_unsecured=True))
+        self.assertEqual((outcomes(r)["VMI-PROHIBITED"], r["compliance_result"]), ("unable_to_determine", "Potential Issue"))
+        self.assertIn("community_property", [m["field"] for m in r["missing_facts"]])
+        self.assertNotIn("VMI-MARITAL-TERMS", outcomes(r))
+
+    def test_recorded_no_community_property_is_a_violation(self):
+        r = evaluate_vmi(only_marital(secured_by_dwelling=False, individual_unsecured=True, community_property=False))
+        self.assertEqual((outcomes(r)["VMI-PROHIBITED"], r["final_classification"], r["compliance_result"]), ("not_satisfied", "VMI Collection Deficiency", "Non-Compliant"))
+        self.assertNotIn("community_property", [m["field"] for m in r["missing_facts"]])
+
+    def test_recorded_community_property_permits_the_inquiry(self):
+        r = evaluate_vmi(only_marital(secured_by_dwelling=False, individual_unsecured=True, community_property=True))
+        self.assertNotIn("VMI-PROHIBITED", outcomes(r))
+        self.assertNotIn("community_property", [m["field"] for m in r["missing_facts"]])
 
     def test_a_prohibited_request_does_not_stop_the_other_rules(self):
         r = evaluate_vmi(not_required(individual_unsecured=True))

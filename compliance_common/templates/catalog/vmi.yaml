@@ -127,6 +127,11 @@ fields:
     route: refer
     label: credit type
     why: Loan operations must record whether this is individual unsecured credit.
+  - match: community_property
+    rule: VMI-PROHIBITED
+    route: refer
+    label: community property state
+    why: Loan operations must record whether the applicant lives in a community property state or relies on property in one.
   - match: monitoring
     rule: VMI-REQUEST
     route: refer
