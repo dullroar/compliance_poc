@@ -1,6 +1,6 @@
 ---
 id: e05-inquiry-decisions
-status: pending
+status: done
 depends_on: [e04-channels]
 touches:
   - compliance_mcp/vmi/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:27:12Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The evaluator tests the self-test disclosure and the terms of an inquiry under the community property exception
