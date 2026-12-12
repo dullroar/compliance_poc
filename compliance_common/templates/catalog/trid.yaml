@@ -136,6 +136,11 @@ fields:
     route: refer
     label: changes after the Closing Disclosure
     why: Closing staff must record each change that needs a new waiting period, or record that none occurred.
+  - match: review_date
+    rule: TRID-TOLERANCE
+    route: refer
+    label: date of the review
+    why: An excess is not cured. Compliance staff must record the date of the review, so the reader sees whether day 60 after consummation has passed.
   - match: application_received_date
     rule: TRID-APPLICATION-WINDOW
     route: refer

@@ -23,7 +23,7 @@ from compliance_common.calendar import add_business_days, creditor_business_day,
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.3"
+EVALUATOR_VERSION = "0.2.4"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _SETTLEMENT_CHANGE = "changed_circumstance_settlement"
 _VALID_REVISION_REASONS = {
@@ -265,6 +265,16 @@ def _cure(total: Decimal, refund: dict[str, Any] | None, due: date) -> str:
     return "satisfied" if as_date(disclosed, "tolerance_refund.corrected_disclosure_delivery_date") <= due else "not_satisfied"
 
 
+def _cure_failed_on_record(refund: dict[str, Any] | None, due: date) -> bool:
+    """The record shows a refund date or a corrected-disclosure date after day 60 (1026.19(f)(2)(v))."""
+    if not refund:
+        return False
+    if as_date(refund["date"], "tolerance_refund.date") > due:
+        return True
+    disclosed = refund.get("corrected_disclosure_delivery_date")
+    return disclosed is not None and as_date(disclosed, "tolerance_refund.corrected_disclosure_delivery_date") > due
+
+
 def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> bool:
     """Evaluate good-faith tolerances. Returns True when an uncured excess exists."""
     charges = ctx.case.get("charges")
@@ -407,7 +417,12 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
     elif uncured:
         review = case.get("review_date")
         due = date.fromisoformat(ev["tolerance"]["cure_due_by"])
-        result = "Non-Compliant" if review and as_date(review, "review_date") > due else "Potential Issue"
+        if _cure_failed_on_record(case.get("tolerance_refund"), due) or (review and as_date(review, "review_date") > due):
+            result = "Non-Compliant"
+        else:
+            result = "Potential Issue"
+            if not review:
+                missing.append({"field": "review_date", "reason": "the date of the review shows whether day 60 after consummation has passed; record it to settle the result of an uncured excess"})
     elif "unable_to_determine" in outcomes.values():
         result = "Potential Issue"
     else:
