@@ -102,6 +102,16 @@ fields:
     route: refer
     label: loan balance
     why: Closing staff must record the loan balance to compare it with the coverage.
+  - match: original_principal_balance
+    rule: FZD-INSURANCE
+    route: refer
+    label: original loan amount
+    why: Closing staff must record the original principal balance to test the small loan exemption.
+  - match: insurance.type
+    rule: FZD-INSURANCE
+    route: customer
+    label: flood policy type
+    why: We need to know what flood insurance covers the property. Ask for the policy or the insurance declarations page.
   - match: notice.borrower_date
     rule: FZD-NOTICE
     route: refer

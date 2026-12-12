@@ -50,6 +50,11 @@
       "type": "number",
       "minimum": 0
     },
+    "original_principal_balance": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Original principal balance of the loan, for the small loan exemption (614.4932(b))"
+    },
     "term_months": {
       "type": "integer",
       "minimum": 1
@@ -67,6 +72,10 @@
         },
         "residential": {
           "type": "boolean"
+        },
+        "state_owned_self_insured": {
+          "type": "boolean",
+          "description": "The conclusion of the institution that the property is State-owned and under a self-insurance policy that satisfies the Administrator of FEMA (614.4932(a))"
         },
         "personal_property": {
           "type": "boolean",

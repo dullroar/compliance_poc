@@ -73,6 +73,41 @@ class FZDInsuranceTests(unittest.TestCase):
         self.assertEqual(outcomes(self.ins(in_force=False))["FZD-INSURANCE"], "not_satisfied")
         self.assertEqual(self.ins(type="none")["compliance_result"], "Non-Compliant")
 
+    def test_in_force_false_with_valid_dates_is_not_satisfied(self):
+        r = self.ins(in_force=False, effective_date="2024-04-01", expiration_date="2025-04-01")
+        self.assertEqual((outcomes(r)["FZD-INSURANCE"], r["compliance_result"]), ("not_satisfied", "Non-Compliant"))
+
+    def test_no_insurance_record_lists_the_missing_type(self):
+        value = case()
+        del value["insurance"]
+        r = evaluate_fzd(value)
+        self.assertEqual((outcomes(r)["FZD-INSURANCE"], r["compliance_result"]), ("not_satisfied", "Non-Compliant"))
+        self.assertIn("insurance.type", [m["field"] for m in r["missing_facts"]])
+
+    def test_small_loan_and_state_property_are_exempt(self):
+        def run(**changes):
+            return evaluate_fzd(case(insurance={"type": "none"}, **changes))
+
+        for balance, term in ((5000, 12), (4000, 6)):
+            with self.subTest(balance=balance, term=term):
+                r = run(original_principal_balance=balance, term_months=term)
+                got = outcomes(r)
+                self.assertEqual((got["FZD-INSURANCE"], got["FZD-ESCROW"], got["FZD-FORCE-PLACEMENT"]), ("does_not_apply",) * 3)
+                self.assertEqual(got["FZD-DETERMINATION"], "satisfied")
+                self.assertEqual(got["FZD-NOTICE"], "satisfied")
+                self.assertEqual(r["compliance_result"], "Compliant")
+        for balance, term in ((5000.01, 12), (5000, 13)):
+            with self.subTest(balance=balance, term=term):
+                r = run(original_principal_balance=balance, term_months=term)
+                self.assertEqual((outcomes(r)["FZD-INSURANCE"], r["compliance_result"]), ("not_satisfied", "Non-Compliant"))
+        unknown = run(term_months=12)
+        self.assertEqual(outcomes(unknown)["FZD-INSURANCE"], "unable_to_determine")
+        self.assertIn("original_principal_balance", [m["field"] for m in unknown["missing_facts"]])
+        state = run(collateral={"structure": "building", "residential": True, "personal_property": False, "state_owned_self_insured": True})
+        self.assertEqual((outcomes(state)["FZD-INSURANCE"], state["compliance_result"]), ("does_not_apply", "Compliant"))
+        absent = run(collateral={"structure": "building", "residential": True, "personal_property": False, "state_owned_self_insured": False})
+        self.assertEqual(outcomes(absent)["FZD-INSURANCE"], "not_satisfied")
+
     def test_policy_term_must_cover_the_transaction_date(self):
         self.assertEqual(outcomes(self.ins(effective_date="2024-05-01"))["FZD-INSURANCE"], "satisfied")
         self.assertEqual(outcomes(self.ins(effective_date="2024-05-02"))["FZD-INSURANCE"], "not_satisfied")

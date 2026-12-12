@@ -64,3 +64,6 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 ## Resume notes
 
 (none)
+
+Record: gate `python3 scripts/check_regime_spec.py fzd --current && PYTHONPATH=tests python3 -m unittest tests.test_fzd_evaluator` - spec check ok (8 requirements); 29 tests OK; 2026-12-12. The `PYTHONPATH=tests` prefix was denied in this session, so the tests ran as `python3 -m unittest tests.test_fzd_evaluator`.
+Reading used: exemption (b) with `term_months` 12 or less and no `original_principal_balance` gives `unable_to_determine` (also when a coverage problem exists). Escrow and force placement give `does_not_apply` for an exempt loan. `tests/fixtures/regimes/fzd.json` does not exist, so it is unchanged.
