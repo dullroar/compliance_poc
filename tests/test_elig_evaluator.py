@@ -328,6 +328,13 @@ class ProcessingFileTests(EligCase):
         self.check(rule, UNKNOWN, extension(**{factor: DROP}))
         self.check(rule, UNKNOWN, extension(pm_relied_path=DROP))
         self.check(rule, NA, processing())
+        # P2: path 2 is recorded and only path 5 is met. The duty of (d)(3) stays.
+        self.check(rule, UNKNOWN, extension(pm_relied_path=2, **{factor: DROP}))
+        # P2b: the same, with one factor recorded as not considered.
+        self.check(rule, FAIL, extension(pm_relied_path=2, **{factor: False}))
+        # Path 5 and path 2 are met: the recorded path 2 removes the duty.
+        self.check(rule, NA, extension(pm_relied_path=2, eligible_owner_percent=60,
+                                       eligible_owners_regularly_produce_throughput=True))
 
 
 class ServiceTests(EligCase):
