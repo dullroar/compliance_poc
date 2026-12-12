@@ -92,6 +92,8 @@ Application that never became complete: a completed application is one for which
 - The receipt last day is 30 days after `application_received_date` (1002.9(c)(1)). It holds when the fact `incomplete_matters_applicant_can_complete` is true.
 - The decision last day is 30 days after the decision date (1002.9(a)(1)(ii)). It holds for an action notice.
 
+Counteroffer: the notice of a counteroffer is a notification within 30 days after the completed application (1002.9(a)(1)(i)). The fact `counteroffer.notice_sent` states whether the creditor sent it. Recorded false uses the same not-sent outcomes as the notice of action taken: `not_satisfied` when the review date is after the last day, and `unable_to_determine` when the period is open or the review date is not recorded. Not recorded, with no `counteroffer.notice_date`, gives `unable_to_determine`. Probe P21: a counteroffer, `counteroffer.notice_sent` false, `application_complete_date` on day 0. A review date on day 20 gives `unable_to_determine`. A review date on day 40 gives `not_satisfied`.
+
 A conforming notice is a notice that is in time and has its content (ECOA-NOTICE-CONTENT). The outcomes are:
 
 - A conforming notice on or before the receipt last day gives `satisfied`. The fact is not necessary.
@@ -198,9 +200,24 @@ A creditor that received 150 applications or fewer in the preceding calendar yea
 
 - `does_not_apply`: the action is not established as adverse action.
 - `review_required`: the credit is business credit to a business with gross revenues of more than $1 million. The text sets different content rules.
+- `unable_to_determine` for business credit: `business_credit` is true and `business_revenue_over_1m` is not recorded. The reason names the missing fact. The evaluator never reads the revenue as "not over".
 - `satisfied`: each required item is recorded as present.
 - `not_satisfied`: one required item or more is recorded as absent, or the case records that no notice was sent and the review date is after the last day of the period of ECOA-NOTICE-TIMING. For a counteroffer that the applicant did not accept or use, the period is that of ECOA-NOTICE-TIMING-COUNTEROFFER. For an application closed as incomplete with neither notice sent, the period is the 30 days after receipt.
 - `unable_to_determine`: no item is recorded as absent, and one item or more, or the notice itself, is not recorded. Also: the case records that no notice was sent, and the period is open or the review date is not recorded. A notice that is not sent is a failure only after its period ends.
+
+Right to reasons disclosure (finding ECOA-F06): for `reasons_basis` `right_disclosure`, the notice has two items besides the existing five, each from 1002.9(a)(2)(ii). `notice.contents.right_disclosure_terms`: the disclosure names the 30-day and 60-day terms. `notice.contents.right_disclosure_contact`: the disclosure has the name, address and telephone number of the person or office. An item recorded false gives `not_satisfied`. An item not recorded, with no item false, gives `unable_to_determine`. The reason names the item. Oral reasons and their written confirmation stay out of this rule.
+
+- P22: a denial, `reasons_basis` `right_disclosure`, all five content items true. With both new items true, ECOA-NOTICE-CONTENT is `satisfied`. With `right_disclosure_contact` false, it is `not_satisfied`. With `right_disclosure_terms` not recorded and `right_disclosure_contact` true, it is `unable_to_determine`.
+
+Business credit with revenue of $1 million or less (1002.2(g) makes agricultural credit business credit): the rule applies 1002.9(a)(3)(i) and tests the notice with these changes. The case must have `business_credit` true and `business_revenue_over_1m` false.
+
+- (A) The statement of the action taken can be oral or written. The notice needs no writing for this item. An oral statement of action is not a failure. The other content items stay.
+- (B) The disclosure of the right to a statement of reasons can be given at application. `notice.right_disclosed_at_application` true, with the terms item, the contact item and the ECOA notice item true, meets the reasons item. It need not be in the notice of adverse action.
+- (C) For an application made entirely by telephone (`application_by_telephone_only` true), an oral statement of the action taken and of the right to a statement of reasons meets the rule. The evaluator then tests only these two items.
+- P5: a denial, business credit, `business_revenue_over_1m` false, the statement of action oral (`notice.written` false), all other content items true. ECOA-NOTICE-CONTENT is `satisfied`.
+- P5b: the same case with `business_revenue_over_1m` not recorded. ECOA-NOTICE-CONTENT is `unable_to_determine`, with the missing fact `business_revenue_over_1m`.
+
+Trade credit, factoring and similar business credit are not tested here. The issue file holds them.
 
 Probes of a notice that is not sent (finding ECOA-F01). Each has `notice.sent` false:
 
@@ -235,6 +252,21 @@ authority:
   - source: ecfr-12-cfr-1002-9-2026-10-07
     cite: "12 CFR 1002.9(a)(1)"
     quote: "(a) Notification of action taken, ECOA notice, and statement of specific reasons —(1) When notification is required. A creditor shall notify an applicant of action taken within:"
+  - source: ecfr-12-cfr-1002-9-2026-10-07
+    cite: "12 CFR 1002.9(a)(3)(i)"
+    quote: "With regard to a business that had gross revenues of $1 million or less in its preceding fiscal year (other than an extension of trade credit, credit incident to a factoring agreement, or other similar types of business credit), a creditor shall comply with paragraphs (a)(1) and (2) of this section, except that:"
+  - source: ecfr-12-cfr-1002-9-2026-10-07
+    cite: "12 CFR 1002.9(a)(3)(i)(A)"
+    quote: "The statement of the action taken may be given orally or in writing, when adverse action is taken;"
+  - source: ecfr-12-cfr-1002-9-2026-10-07
+    cite: "12 CFR 1002.9(a)(3)(i)(B)"
+    quote: "Disclosure of an applicant's right to a statement of reasons may be given at the time of application, instead of when adverse action is taken, provided the disclosure contains the information required by paragraph (a)(2)(ii) of this section and the ECOA notice specified in paragraph (b)(1) of this section;"
+  - source: ecfr-12-cfr-1002-9-2026-10-07
+    cite: "12 CFR 1002.9(a)(3)(i)(C)"
+    quote: "For an application made entirely by telephone, a creditor satisfies the requirements of paragraph (a)(3)(i) of this section by an oral statement of the action taken and of the applicant's right to a statement of reasons for adverse action."
+  - source: ecfr-12-cfr-1002-2-2026-10-07
+    cite: "12 CFR 1002.2(g)"
+    quote: "Business credit refers to extensions of credit primarily for business or commercial (including agricultural) purposes, but excluding extensions of credit of the types described in § 1002.3(a)-(d)."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply, review_required]
 ```
 
@@ -262,11 +294,13 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 When an application has more than one applicant and a notification of action taken was sent, did it go to the primary applicant?
 
-The case has no fact for whether a primary applicant is readily apparent. The rule assumes that one is.
+The case has no fact for whether a primary applicant is readily apparent. The rule assumes that one is. A reviewer must confirm this assumption.
 
 - `satisfied`: the notice went to the primary applicant.
 - `not_satisfied`: the notice went to another person.
-- `unable_to_determine`: the recipient is not recorded.
+- `unable_to_determine`: the recipient is not recorded. Also: a notification was sent and `joint_application` is not recorded. The reason names the missing fact `joint_application`. The evaluator never reads an unrecorded `joint_application` as one applicant.
+
+Probe P19: a denial with a notice sent and `joint_application` not recorded. ECOA-NOTICE-RECIPIENT is `unable_to_determine`, with the missing fact `joint_application`.
 
 ```yaml
 basis: regulatory
