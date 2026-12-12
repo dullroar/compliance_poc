@@ -1,6 +1,6 @@
 ---
 id: s02-closing-disclosures
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/trid.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:55:56Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The receipt rule, the authorities and the corrected Closing Disclosures follow the pinned text
