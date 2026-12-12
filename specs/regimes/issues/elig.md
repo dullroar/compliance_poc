@@ -123,7 +123,7 @@ Status: deferred
 ## ELIG-RURAL-PRICE above the 75th percentile
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: a value at or below the 75th percentile is deemed moderately priced. 12 CFR 613.3030(a)(4)(ii) does not say if a higher value can be "otherwise determined" to be moderately priced.
 - Code: follows the specification.
@@ -134,6 +134,8 @@ Basis:
 2. https://www.govinfo.gov/content/pkg/FR-1997-01-30/html/97-2058.htm - the same preamble at 4439: "The FCA expects System institutions to fully document information that justifies a decision to finance homes as moderately priced that exceed the 75th percentile"
 Confidence: high.
 Open for counsel: the FCA informational memorandum on moderately priced rural housing. The plan author did not fetch it. Counsel confirms that a documented determination stays a matter for review.
+Specification (step s05-rural-home): above the 75th percentile, ELIG-RURAL-PRICE gives `review_required` when `lender_determined_moderately_priced` is recorded as true, `not_satisfied` when it is recorded as false, and `unable_to_determine` when it is not recorded. The specification cites 62 FR 4429 at 4439 as a second authority. The old reading gave `not_satisfied` for a determination that is not recorded.
+Later steps: e06-rural-home builds the evaluator and its tests; c01-catalog adds the catalog field.
 
 ## ELIG-RURAL-ONE-HOME and a refinance
 
@@ -284,11 +286,11 @@ Later steps: e05-pm-basis builds this decision. The closing steps of plan regaud
 ## Rural homeowner: "resides" or "will reside"
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 12 CFR 613.3030(a)(1) says "an individual who resides in a rural area". 12 CFR 613.3030(a)(2) says the home "will be owned and occupied as the rural homeowner's principal residence".
 - Code: the schema, the specification and the catalog say "resides or will reside" (audit finding ELIG-F14 item 1).
-- Specification: reads "resides or will reside".
+- Specification: read "resides or will reside". Step s05-rural-home changed it to "resides". ELIG-RURAL-HOMEOWNER gives `review_required` for a borrower who does not reside in a rural area and will occupy the financed home as principal residence (`borrower_will_occupy_as_principal_residence` true), `not_satisfied` when that fact is false, and `unable_to_determine` when it is not recorded. ELIG-RURAL-AREA cites 613.3030(a)(2) as an authority (audit finding ELIG-F14 item 2). The text of ELIG-RURAL-HOMEOWNER names 66 FR 28641 at 28642 and "rural residents" of 12 U.S.C. 2019(b)(1); they are not authorities.
 Decision (question 5; plan author for the owner, 2026-12-11; counsel must confirm): "resides". The fact is that the borrower resides in a rural area when the loan is made, and the specification, the schema and the catalog say so. A borrower who does not reside there yet and will own and occupy the financed rural home as the principal residence gives `review_required` for ELIG-RURAL-HOMEOWNER: not a pass and not a failure. This reverses no owner decision of 2026-12-10.
 Basis:
 1. https://www.govinfo.gov/content/pkg/FR-2001-05-24/html/01-13132.htm - direct final rule 66 FR 28641 at 28642, preamble: the new definition "explicitly requires an eligible rural homeowner to reside in a rural area"
@@ -316,3 +318,13 @@ Confidence: high.
 Open for counsel: an examiner reads a recorded finding "not primarily agricultural" as a breach of 613.3005 and not as a weakness of the credit policy.
 Specification (step s04-financed-purpose): ELIG-TOTAL-AGRICULTURAL has one authority with one joined quote of 613.3005 and a second authority, 62 FR 4429 at 4436. Its text states that 613.3005 is a limit on the scope of financing and not only an objective.
 Later steps: s04-financed-purpose builds this decision.
+
+## Coverage unable to determine with a recorded failure
+
+Kind: gap
+Status: applied
+
+- Text: none. This is suite convention S-1 (`plans/regaudit/reference/owner-decisions.md`, item 11): a recorded failure is a violation only when the record shows that the duty exists.
+- Code: gives the result Unable To Determine when ELIG-COVERAGE is `unable_to_determine`, also when a rule is `not_satisfied`.
+- Specification: the old mapping gave the result Unable To Determine in that case. Step s05-rural-home changed it: the result is Potential Issue and the status is Unable To Determine. Without a failure, the result stays Unable To Determine.
+Later steps: e06-rural-home and the other evaluator steps of this plan build the code change.

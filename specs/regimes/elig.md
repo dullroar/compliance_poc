@@ -61,13 +61,16 @@ Code sets the classification, the compliance result and the determination status
 | Case | Classification | Compliance result | Status |
 | --- | --- | --- | --- |
 | ELIG-COVERAGE is `does_not_apply` | Not Covered | Not Applicable | Determined |
-| ELIG-COVERAGE is `unable_to_determine` | Unable To Determine | Unable To Determine | Unable To Determine |
+| ELIG-COVERAGE is `unable_to_determine`, and no rule is `not_satisfied` | Unable To Determine | Unable To Determine | Unable To Determine |
+| ELIG-COVERAGE is `unable_to_determine`, and one rule or more is `not_satisfied` | Unable To Determine | Potential Issue | Unable To Determine |
 | ELIG-COVERAGE is `applies`, and one rule or more is `not_satisfied` | Covered | Non-Compliant | Determined |
 | ELIG-COVERAGE is `applies`, no rule is `not_satisfied`, and one rule or more is `unable_to_determine` or `review_required` | Covered | Potential Issue | Determined |
 | ELIG-COVERAGE is `applies`, and each rule is `satisfied` or `does_not_apply` | Covered | Compliant | Determined |
 | ELIG-COVERAGE is `applies`, and one rule or more is `review_required` | Covered | as in the rows above | Review Required |
 
-When ELIG-COVERAGE is `unable_to_determine`, the other rules run for information and the result stays Unable To Determine, also when a rule is `not_satisfied`. Example: `act_title` is not recorded and speculation is recorded as a primary factor. The result is Unable To Determine, not Non-Compliant.
+Suite convention S-1 applies. ELIG-COVERAGE is the coverage rule: it decides whether the regime covers the loan. A recorded failure is a violation only when the record shows that the duty exists. When a rule is `not_satisfied` and ELIG-COVERAGE is `unable_to_determine`, the compliance result is Potential Issue and the status is Unable To Determine, not Non-Compliant. The other rules run for information. Example: `act_title` is not recorded and speculation is recorded as a primary factor. The result is Potential Issue, not Non-Compliant. The old mapping gave the result Unable To Determine in this case; the issue entry "Coverage unable to determine with a recorded failure" names it.
+
+Suite convention S-3 does not apply. Each requirement has the basis `regulatory` and the mark V. The specification has no requirement with the mark P or S.
 
 ## Requirements
 
@@ -490,11 +493,12 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 ### ELIG-RURAL-HOMEOWNER
 
-Is the borrower a rural homeowner? The rule reads whether the borrower is an individual, whether the borrower resides or will reside in a rural area, and whether the borrower is a bona fide farmer, rancher, or producer or harvester of aquatic products.
+Is the borrower a rural homeowner? The rule reads whether the borrower is an individual, whether the borrower resides in a rural area when the loan is made, and whether the borrower is a bona fide farmer, rancher, or producer or harvester of aquatic products. The text says "resides". The direct final rule 66 FR 28641 at 28642 says that the definition "explicitly requires an eligible rural homeowner to reside in a rural area". Section 1.11 of the Act (12 U.S.C. 2019(b)(1)) allows loans to "rural residents" for rural housing financing. These two sources explain the text; they are not authorities of this rule.
 
 - `satisfied`: an individual who resides in a rural area and is not a farmer, rancher or aquatic producer.
-- `not_satisfied`: one of these three conditions is recorded as not met.
-- `unable_to_determine`: none is recorded as not met, and one or more is not recorded.
+- `not_satisfied`: the borrower is recorded as not an individual, or as a farmer, rancher or aquatic producer. Or the borrower is recorded as not residing in a rural area, and the borrower will not occupy the financed home as principal residence.
+- `review_required`: the borrower is recorded as not residing in a rural area, no other condition is recorded as not met, and the borrower will occupy the financed home as principal residence (`borrower_will_occupy_as_principal_residence` is true). A buyer who moves to the home is not a pass and not a failure; a reviewer decides.
+- `unable_to_determine`: none is recorded as not met, and one or more is not recorded. Or the borrower is recorded as not residing in a rural area, and `borrower_will_occupy_as_principal_residence` is not recorded.
 
 ```yaml
 basis: regulatory
@@ -503,12 +507,12 @@ authority:
   - source: ecfr-12-cfr-613-3030-2026-12-07
     cite: "12 CFR 613.3030(a)(1)"
     quote: "Rural homeowner means an individual who resides in a rural area and is not a bona fide farmer, rancher, or producer or harvester of aquatic products."
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required]
 ```
 
 ### ELIG-RURAL-AREA
 
-Is the home in a rural area? The rule reads whether the home is in a State or Puerto Rico, whether it is in open country or in a town or village, and the population of the town or village.
+Is the home in a rural area? Paragraph (a)(2) requires a home "located in a rural area", and paragraph (a)(3) defines a rural area. The rule reads whether the home is in a State or Puerto Rico, whether it is in open country or in a town or village, and the population of the town or village.
 
 - `satisfied`: the home is in a State or Puerto Rico, in open country or in a town or village of not more than 2,500 persons.
 - `not_satisfied`: the home is outside these places, or the town or village has more than 2,500 persons.
@@ -521,6 +525,9 @@ authority:
   - source: ecfr-12-cfr-613-3030-2026-12-07
     cite: "12 CFR 613.3030(a)(3)"
     quote: "Rural area means open country within a State or the Commonwealth of Puerto Rico, which may include a town or village that has a population of not more than 2,500 persons."
+  - source: ecfr-12-cfr-613-3030-2026-12-07
+    cite: "12 CFR 613.3030(a)(2)"
+    quote: "Rural home means a single-family moderately priced dwelling located in a rural area that will be owned and occupied as the rural homeowner's principal residence."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -547,9 +554,11 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 Is the home moderately priced? The rule reads the basis of the determination, the value of the home, the 75th percentile value of the housing data for the rural area, and whether the data come from a credible, independent and recognized source.
 
 - `satisfied`: the data come from such a source, and the value is at or below the 75th percentile.
-- `review_required`: the lender relies on the criteria of section 8.0 of the Act. Or the data come from such a source, the value is above the 75th percentile, and the lender recorded that it determined the home to be moderately priced.
-- `not_satisfied`: the case records that no determination was made, or that the data do not come from such a source. Or the value is above the 75th percentile and the lender recorded no such determination.
-- `unable_to_determine`: the basis, the value, the percentile value or the source fact is not recorded.
+- `review_required`: the lender relies on the criteria of section 8.0 of the Act. Or the data come from such a source, the value is above the 75th percentile, and `lender_determined_moderately_priced` is recorded as true.
+- `not_satisfied`: the case records that the data do not come from such a source. Or the value is above the 75th percentile and `lender_determined_moderately_priced` is recorded as false.
+- `unable_to_determine`: the basis, the value, the percentile value or the source fact is not recorded. Or the value is above the 75th percentile and `lender_determined_moderately_priced` is not recorded.
+
+The 75th percentile is a line of deemed compliance, not a cap. The lender can determine that a home above the line is moderately priced, if the lender documents the determination (62 FR 4429 at 4439, question 9). A reviewer judges if the documentation justifies the determination. A determination that is not recorded is not a failure.
 
 ```yaml
 basis: regulatory
@@ -561,6 +570,9 @@ authority:
   - source: ecfr-12-cfr-613-3030-2026-12-07
     cite: "12 CFR 613.3030(a)(4)(ii)"
     quote: "Is otherwise determined to be moderately priced for housing values for the rural area where it is located, as documented by data from a credible, independent, and recognized national or regional source, such as a Federal, State, or local government agency, or an industry source. Housing values at or below the 75th percentile of values reflected in such data will be deemed moderately priced."
+  - source: fr-62-4429
+    cite: "62 FR 4429 (Jan. 30, 1997) at 4439"
+    quote: "FCS institutions will be permitted to finance rural housing that exceeds the 75th percentile of housing values in a rural area only if they determine that the housing in question is moderately priced for the rural community where it is located"
 outcomes: [satisfied, not_satisfied, unable_to_determine, review_required]
 ```
 
