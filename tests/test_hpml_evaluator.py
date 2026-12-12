@@ -12,6 +12,7 @@ from compliance_common.pack import EvaluatorValidationError
 from compliance_mcp.hpml import evaluate_hpml, validate_hpml_decision_record, validate_hpml_rule_pack
 from compliance_mcp.hpml.server import server as hpml_server
 
+_CRITERIA = ("refinance_credit_risk_criterion_met", "refinance_payment_criterion_met", "refinance_proceeds_criterion_met")
 REF = {"table_date": "2026-05-28", "product": "30-year fixed", "source": "FFIEC APOR table"}
 
 
@@ -174,10 +175,42 @@ class HPMLObligationTests(unittest.TestCase):
 
     def test_exemption_conditions(self):
         not_met = dict(appraisal_requirements_met=False)
-        for name in ("refinance", "reverse_mortgage", "bridge_loan_12_months_or_less"):
+        for name in ("reverse_mortgage", "bridge_loan_12_months_or_less"):
             self.assertEqual(outcome_of("HPML-APPRAISAL", appraisal_exemption=name, **not_met), "does_not_apply", name)
-        self.assertEqual(outcome_of("HPML-APPRAISAL", appraisal_exemption="refinance", lien_position="subordinate",
-                                    apr=9.25, **not_met), "not_satisfied")
+        criteria = dict.fromkeys(_CRITERIA, True)
+        refinance = dict(appraisal_exemption="refinance", **not_met)
+        self.assertEqual(outcome_of("HPML-APPRAISAL", **refinance, **criteria), "does_not_apply")
+        self.assertEqual(outcome_of("HPML-APPRAISAL", lien_position="subordinate", apr=9.25, **refinance, **criteria),
+                         "not_satisfied")
+        for field in _CRITERIA:  # One criterion recorded as not met removes the exemption.
+            self.assertEqual(outcome_of("HPML-APPRAISAL", **refinance, **{**criteria, field: False}), "not_satisfied", field)
+            partial = {k: v for k, v in criteria.items() if k != field}  # One criterion not recorded.
+            result = evaluate_hpml(case(**refinance, **partial))
+            self.assertEqual(outcomes(result)["HPML-APPRAISAL"], "unable_to_determine", field)
+            self.assertEqual(missing_fields(result), {field})
+        # A recorded failure wins over a criterion that is not recorded.
+        self.assertEqual(outcome_of("HPML-APPRAISAL", **refinance, refinance_payment_criterion_met=False), "not_satisfied")
+        # Probe P2: a small credit amount exemption counts only up to the amount of the year of consummation.
+        small = dict(appraisal_exemption="small_credit_amount", **not_met)
+        self.assertEqual(outcome_of("HPML-APPRAISAL", **small), "not_satisfied")  # 400,000
+        self.assertEqual(outcome_of("HPML-APPRAISAL", principal_obligation=34200, **small), "does_not_apply")
+        self.assertEqual(outcome_of("HPML-APPRAISAL", principal_obligation=34201, **small), "not_satisfied")
+        self.assertEqual(outcome_of("HPML-APPRAISAL", principal_obligation=33500, consummation_date="2025-12-30", **small),
+                         "does_not_apply")
+        self.assertEqual(outcome_of("HPML-APPRAISAL", principal_obligation=34200, consummation_date="2025-12-30", **small),
+                         "not_satisfied")
+        for changes, field in (({"consummation_date": "2014-12-30"}, "appraisal_exemption"), ({"consummation_date": None}, "consummation_date")):
+            value = case(principal_obligation=20000, **small)
+            if changes["consummation_date"] is None:
+                del value["consummation_date"]
+            else:
+                value.update(changes)
+            result = evaluate_hpml(value)
+            self.assertEqual(outcomes(result)["HPML-APPRAISAL"], "unable_to_determine", changes)
+            self.assertIn(field, missing_fields(result))
+        # The other duties follow the same exemption state.
+        self.assertEqual(outcome_of("HPML-APPRAISAL-DISCLOSURE", principal_obligation=34200, **small), "does_not_apply")
+        self.assertNotEqual(outcome_of("HPML-APPRAISAL-DISCLOSURE", **small), "does_not_apply")
         self.assertEqual(outcome_of("HPML-APPRAISAL", appraisal_exemption="new_manufactured_home_and_land", **not_met),
                          "not_satisfied")
         home = dict(appraisal_exemption="manufactured_home_without_land", **not_met)
