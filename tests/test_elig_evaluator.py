@@ -305,20 +305,42 @@ class ProcessingFileTests(EligCase):
                 self.check(rule, SAT, processing(loan_closed=False, closing_date=DROP, **{date: DROP}))
                 self.check(rule, FAIL, processing(**{flag: False}))
                 self.check(rule, FAIL, processing(**{date: "2026-06-02"}))
-                self.check(rule, UNKNOWN, processing(pm_relied_path=DROP))
+                self.check(rule, SAT, processing(pm_relied_path=DROP, **{date: "2026-06-01"}))
+                self.check(rule, UNKNOWN, processing(borrower_type=DROP))
+                self.check(rule, NA, processing(borrower_type="individual"))
                 self.check(rule, UNKNOWN, processing(**{flag: DROP, date: DROP}))
                 self.check(rule, UNKNOWN, processing(**{date: DROP}))
                 self.check(rule, UNKNOWN, processing(closing_date=DROP))
                 self.check(rule, UNKNOWN, processing(loan_closed=DROP, closing_date=DROP))
                 self.check(rule, UNKNOWN, processing(loan_closed=False))
 
-    def test_path_one_removes_the_duty_only_when_it_is_met(self):
-        for rule, _, _ in self.records():
+    def test_path_one_does_not_remove_the_duty(self):
+        # P3: a legal entity on path 1 keeps the duty of 613.3010(d).
+        for rule, flag, date in self.records():
             with self.subTest(rule=rule):
                 met = dict(pm_relied_path=1, borrower_regularly_produces_throughput=True, owns_agricultural_land=True)
-                self.check(rule, NA, processing(**met))
-                self.check(rule, UNKNOWN, processing(pm_relied_path=1))
-                self.check(rule, UNKNOWN, processing(**{**met, "borrower_regularly_produces_throughput": False}))
+                self.check(rule, SAT, processing(**met))
+                self.check(rule, FAIL, processing(**met, **{flag: False}))
+                self.check(rule, FAIL, processing(**met, **{date: "2026-06-02"}))
+                # P7: path 1 recorded and not shown. The rule reads no path and names no path fact as missing.
+                self.check(rule, SAT, processing(pm_relied_path=1))
+                self.check(rule, SAT, processing(**{**met, "borrower_regularly_produces_throughput": False}))
+                record = self.check(rule, UNKNOWN, processing(**{**met, "borrower_regularly_produces_throughput": False,
+                                                                 flag: DROP, date: DROP}))
+                self.assertNotIn("pm_relied_path", self.missing(record))
+                self.assertIn(flag, self.missing(record))
+
+    def test_no_failure_before_the_loan_is_made(self):
+        # P4: no closing and no documentation. The time limit has not passed.
+        for rule, flag, date in self.records():
+            with self.subTest(rule=rule):
+                open_loan = dict(loan_closed=False, closing_date=DROP, **{date: DROP})
+                self.check(rule, UNKNOWN, processing(**open_loan, **{flag: False}))
+                self.check(rule, SAT, processing(**open_loan, **{flag: True}))
+                self.check(rule, FAIL, processing(**{flag: False}))
+                self.check(rule, FAIL, processing(loan_closed=DROP, **{flag: False}))
+                self.check(rule, UNKNOWN, processing(loan_closed=DROP, closing_date=DROP, **{flag: False}))
+                self.check(rule, UNKNOWN, processing(loan_closed=False, **{flag: False}))
 
     def test_integration(self):
         rule = "ELIG-PM-INTEGRATION"

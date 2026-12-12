@@ -61,6 +61,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py elig --current && PYTHONPATH=tests python3 -m unittest tests.test_elig_evaluator`. Result: both parts pass (48 tests OK; the environment denied the `PYTHONPATH=` prefix, so the tests ran as `python3 -m unittest tests.test_elig_evaluator`). Date: 2026-12-12. Evaluator and pack version are now 0.1.3.
+
 ## Resume notes
 
 (none)
+- The catalog field `borrower_type` has one rule (ELIG-LEGAL-ENTITY). ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT now read it too. Step c01-catalog gives it a glob rule (ELIG-F10 item 2).
