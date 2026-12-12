@@ -17,7 +17,7 @@ LAR = {
     "applicant": dict(PERSON), "co_applicant": {**PERSON, "sex": ["female"]}, "age": 34, "income": 120,
     "lien_status": "first_lien", "credit_scores": [{"score": 720, "model": "FICO", "version": "Score 8"}],
     "total_loan_costs": 9500, "total_borrower_paid_charges": 7000, "discount_points": 0, "lender_credits": 0, "interest_rate": 7.85,
-    "prepayment_penalty_term_months": 0, "debt_to_income_ratio": 38.5, "combined_loan_to_value_ratio": 72, "loan_term_months": 360,
+    "prepayment_penalty_term_months": "not_applicable", "debt_to_income_ratio": 38.5, "combined_loan_to_value_ratio": 72, "loan_term_months": 360,
     "non_amortizing_features": {"balloon_payment": False, "interest_only_payments": False, "negative_amortization": False, "other_non_fully_amortizing": False},
     "property_value": 590000, "total_units": 1, "application_channel": {"submitted_directly": True, "initially_payable_to_institution": True},
     "nmls_identifier": "987654", "reverse_mortgage": False, "open_end_line_of_credit": False, "business_or_commercial_purpose": False,
@@ -26,7 +26,7 @@ CTX = {"partial_exemption": False, "institution_type": "other", "sold_same_year"
        "income_considered": True, "credit_score_relied_on": True, "dti_relied_on": True, "cltv_relied_on": True, "value_relied_on": True, "rate_may_change": False,
        "aus_used": False, "is_manufactured_home": False, "is_multifamily": False, "property_in_msa_with_office": True, "county_population_over_30000": True,
        "co_applicant_present": True, "application_mode": "in_person", "applicant_is_natural_person": True, "co_applicant_is_natural_person": True,
-       "subject_to_cra_data_reporting": False}
+       "subject_to_cra_data_reporting": False, "has_prepayment_penalty": False}
 PURCHASE_EXCLUSIONS = ("pool_interest_purchase", "servicing_rights_purchase", "merger_acquisition_purchase", "partial_interest_purchase")
 
 
@@ -494,8 +494,76 @@ class HMDASpecificationTests(unittest.TestCase):
         del c["lar_context"]["subject_to_cra_data_reporting"]
         r = self.check(c, 9, "unable_to_determine")
         self.assertIn("lar_context.subject_to_cra_data_reporting", [m["field"] for m in r["missing_facts"]])
-        self.check(with_lar(property_address="not_applicable"), 9, "not_satisfied")
+        self.check(with_lar(property_address="not_applicable", ctx={"property_address_known": True}), 9, "not_satisfied")
         self.check(with_lar(removes=["property_county"], property_state="Illinois"), 9, "not_satisfied")
+
+    def test_not_applicable_reports_that_the_interpretations_permit(self):
+        """The six probe cases of HMDA-F01: a valid "not applicable" report is satisfied, an unrecorded deciding fact leaves the item open."""
+        # Item 9, address: a preapproval with no known property address.
+        self.check(with_lar(ctx={"property_address_known": False}, property_address="not_applicable"), 9, "satisfied")
+        r = self.check(with_lar(property_address="not_applicable"), 9, "unable_to_determine")
+        self.assertIn("lar_context.property_address_known", [m["field"] for m in r["missing_facts"]])
+        # Item 9, location: a denied application whose State, county and tract were not known.
+        gone = {"property_address": "not_applicable", "property_state": "not_applicable", "property_county": "not_applicable", "property_census_tract": "not_applicable"}
+        denied = case(action_taken="denied", reported_rate_spread=None, denial_reasons=["credit history"])
+        denied["lar"].update(gone)
+        denied["lar_context"].update({"property_address_known": False, "property_location_known": False})
+        self.check(denied, 9, "satisfied")
+        denied["lar_context"]["property_location_known"] = True
+        self.check(denied, 9, "not_satisfied")
+        del denied["lar_context"]["property_location_known"]
+        r = self.check(denied, 9, "unable_to_determine")
+        self.assertIn("lar_context.property_location_known", [m["field"] for m in r["missing_facts"]])
+        loan = with_lar(property_county="not_applicable", ctx={"property_location_known": False})
+        self.check(loan, 9, "not_satisfied")                                          # a loan that closed has its county
+        # Item 22: no prepayment penalty.
+        self.check(with_lar(), 22, "satisfied")
+        self.check(with_lar(ctx={"has_prepayment_penalty": True}), 22, "not_satisfied")
+        c = with_lar()
+        del c["lar_context"]["has_prepayment_penalty"]
+        r = self.check(c, 22, "unable_to_determine")
+        self.assertIn("lar_context.has_prepayment_penalty", [m["field"] for m in r["missing_facts"]])
+        self.check(with_lar(prepayment_penalty_term_months=36, ctx={"has_prepayment_penalty": True}), 22, "satisfied")
+        # Item 25: a reverse mortgage has no definite term.
+        reverse = case(reverse_mortgage=True)
+        reverse["lar"].update(loan_term_months="not_applicable", reverse_mortgage=True)
+        reverse["lar_context"]["has_definite_term"] = False
+        self.check(reverse, 25, "satisfied")
+        reverse["lar_context"]["has_definite_term"] = True
+        self.check(reverse, 25, "not_satisfied")
+        del reverse["lar_context"]["has_definite_term"]
+        self.check(reverse, 25, "unable_to_determine")
+        # Item 10, income of a multifamily dwelling.
+        self.check(with_lar(income="not_applicable", ctx={"is_multifamily": True, "loan_to_employee": False}, multifamily_affordable_units=1, total_units=5), 10, "satisfied")
+        self.check(with_lar(income="not_applicable", ctx={"is_multifamily": False, "loan_to_employee": False}), 10, "not_satisfied")
+        r = self.check(with_lar(income="not_applicable"), 10, "unable_to_determine")
+        self.assertIn("lar_context.loan_to_employee", [m["field"] for m in r["missing_facts"]])
+        self.check(with_lar(income="not_applicable", ctx={"loan_to_employee": True}), 10, "satisfied")
+        # Item 33: a withdrawn application whose initial payee was not determined.
+        withdrawn = case(action_taken="withdrawn", reported_rate_spread=None)
+        withdrawn["lar"]["application_channel"] = {"submitted_directly": True, "initially_payable_to_institution": "not_applicable"}
+        withdrawn["lar_context"]["initially_payable_determined"] = False
+        self.check(withdrawn, 33, "satisfied")
+        withdrawn["lar_context"]["initially_payable_determined"] = True
+        self.check(withdrawn, 33, "not_satisfied")
+        del withdrawn["lar_context"]["initially_payable_determined"]
+        self.check(withdrawn, 33, "unable_to_determine")
+        originated = with_lar(application_channel={"submitted_directly": True, "initially_payable_to_institution": "not_applicable"}, ctx={"initially_payable_determined": False})
+        self.check(originated, 33, "not_satisfied")
+
+    def test_originator_with_no_nmlsr_identifier(self):
+        self.check(with_lar(nmls_identifier="not_applicable", ctx={"mlo_has_nmlsr_id": False}), 34, "satisfied")
+        self.check(with_lar(nmls_identifier="not_applicable", ctx={"mlo_has_nmlsr_id": True}), 34, "not_satisfied")
+        r = self.check(with_lar(nmls_identifier="not_applicable"), 34, "unable_to_determine")
+        self.assertIn("lar_context.mlo_has_nmlsr_id", [m["field"] for m in r["missing_facts"]])
+        purchased = case(action_taken="purchased", reported_rate_spread=None)
+        purchased["lar"]["nmls_identifier"] = "not_applicable"
+        purchased["lar_context"].update({"mlo_has_nmlsr_id": True, "purchased_before_nmlsr_dates": True, "sold_same_year": False})
+        self.check(purchased, 34, "satisfied")
+        purchased["lar_context"]["purchased_before_nmlsr_dates"] = False
+        self.check(purchased, 34, "not_satisfied")
+        del purchased["lar_context"]["purchased_before_nmlsr_dates"]
+        self.check(purchased, 34, "unable_to_determine")
 
     def test_an_applicant_who_is_not_a_natural_person(self):
         entity = {"applicant_is_natural_person": False}

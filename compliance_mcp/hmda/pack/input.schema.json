@@ -371,6 +371,62 @@
             "null"
           ]
         },
+        "property_address_known": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "False when the street address of the property is not known: item 9 may then be reported not applicable (comment 4(a)(9)(i)-3)"
+        },
+        "property_location_known": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "False when the State, county or census tract was not known before an application was denied, withdrawn or closed for incompleteness (comments 4(a)(9)(ii)(A)-1, (B)-2, (C)-2)"
+        },
+        "has_prepayment_penalty": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "False when the loan or application has no prepayment penalty: item 22 is then reported not applicable (comment 4(a)(22)-2)"
+        },
+        "has_definite_term": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "False when the loan or application has no definite term, such as a reverse mortgage: item 25 is then reported not applicable (comment 4(a)(25)-5)"
+        },
+        "initially_payable_determined": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "False when the institution had not determined whether the loan would have been initially payable to it before the application ended: item 33 may then report not applicable for that fact (comment 4(a)(33)(ii)-2)"
+        },
+        "loan_to_employee": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "True for a loan to, or an application from, an employee of the institution: income is then reported not applicable (comment 4(a)(10)(iii)-3)"
+        },
+        "mlo_has_nmlsr_id": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "False when the mortgage loan originator is not required to obtain an NMLSR identifier and has none: item 34 may then be reported not applicable (comment 4(a)(34)-2)"
+        },
+        "purchased_before_nmlsr_dates": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "True for a purchased loan that was originated before the dates of comment 4(a)(34)-4: item 34 may then be reported not applicable"
+        },
         "subject_to_cra_data_reporting": {
           "type": [
             "boolean",

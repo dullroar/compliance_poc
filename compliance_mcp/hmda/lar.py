@@ -226,7 +226,12 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
     def put(number: int, status: str, message: str = "", missing: list[str] | None = None) -> None:
         results.append(Item(number, status, message, missing or []))
 
-    def judge(number: int, applies_spec: Any, value: Any, problems: Callable[[Any], list[str]], *, field_name: str) -> None:
+    def judge(number: int, applies_spec: Any, value: Any, problems: Callable[[Any], list[str]], *, field_name: str,
+              special: Callable[[Any], tuple[Callable[[], bool | None], Any] | None] | None = None) -> None:
+        """`special(value)` gives None, or (rule, rest) for a value that "not applicable" may validly stand for.
+
+        The rule uses `ctx` and returns True (the report is valid), False (the item applies) or None (the deciding fact is not recorded).
+        `rest` is the value that `problems` still checks after a valid report, or None for no further check."""
         m = meta[number]
         applies, names = ctx.decide(applies_spec)
         if m["optional"] is True and exempt:
@@ -237,6 +242,16 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
             return put(number, "unable", f"Item {number} ({m['name']}): whether it applies depends on context flags not supplied: {', '.join(names)}.", [f"lar_context.{n}" for n in names])
         if _absent(value):
             return put(number, "unable", f"Item {number} ({m['name']}) applies but no value is supplied (absence from the input is not proof it is absent from the register) {m['cite']}.", [f"lar.{field_name}"])
+        rule = special(value) if special else None
+        if rule is not None:
+            valid, fact_names = ctx.decide(rule[0])
+            if valid is None:
+                return put(number, "unable", f"Item {number} ({m['name']}) is reported not applicable, and the fact that decides it is not recorded: {', '.join(fact_names)}.",
+                           [f"lar_context.{n}" for n in fact_names])
+            if not valid:
+                return put(number, "not_satisfied", f"Item {number} ({m['name']}) applies but was reported not applicable {m['cite']}.")
+            bad = problems(rule[1]) if rule[1] is not None else []
+            return put(number, "not_satisfied" if bad else "satisfied", "; ".join(bad) if bad else "")
         if value == NA:
             return put(number, "not_satisfied", f"Item {number} ({m['name']}) applies but was reported not applicable {m['cite']}.")
         bad = problems(value)
@@ -298,7 +313,19 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
         if _absent(address):
             unknown9.append("lar.property_address")
         elif address == NA:
-            bad9.append("the street address was reported not applicable (1003.4(a)(9))")
+            known = ctx.get("property_address_known")
+            if known is None:
+                unknown9.append("lar_context.property_address_known")
+            elif known:
+                bad9.append("the street address was reported not applicable (1003.4(a)(9))")
+
+    def location_na(part: str, cite: str) -> None:
+        """A part of the location that is "not applicable": valid for an application whose part was not known (comments 4(a)(9)(ii)(A)-1, (B)-2, (C)-2)."""
+        known = ctx.get("property_location_known") if taken not in ACTIONS_LOAN else True
+        if known is None:
+            unknown9.append("lar_context.property_location_known")
+        elif known:
+            bad9.append(f"the {part} was reported not applicable ({cite})")
     if needed is None:
         if in_msa is None:
             unknown9.append("lar_context.property_in_msa_with_office")
@@ -308,18 +335,23 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
         state, county, tract = lar.get("property_state"), lar.get("property_county"), lar.get("property_census_tract")
         if needed:
             unknown9 += [f"lar.{f}" for f in ("property_state", "property_county") if _absent(lar.get(f))]
-        if not _absent(state) and not re.fullmatch(r"[A-Za-z]{2}", str(state)):
+        if state == NA:
+            location_na("State", "1003.4(a)(9)(ii)(A)")
+        elif not _absent(state) and not re.fullmatch(r"[A-Za-z]{2}", str(state)):
             bad9.append("state must be a 2-letter code (1003.4(a)(9)(ii)(A))")
         if county == NA:
-            bad9.append("the county was reported not applicable (1003.4(a)(9)(ii)(B))")
+            location_na("county", "1003.4(a)(9)(ii)(B)")
         big_county = ctx.get("county_population_over_30000")
         if big_county is not False:
-            if not _absent(tract) and not re.fullmatch(r"[0-9]{11}", str(tract)):
+            if tract == NA:
+                location_na("census tract", "1003.4(a)(9)(ii)(C)")
+            elif not _absent(tract) and not re.fullmatch(r"[0-9]{11}", str(tract)):
                 bad9.append("census tract must be an 11-digit code for a county over 30,000 population (1003.4(a)(9)(ii)(C))")
             elif _absent(tract) and needed and big_county:
                 unknown9.append("lar.property_census_tract")
         if big_county is None and needed:
             unknown9.append("lar_context.county_population_over_30000")
+    unknown9 = list(dict.fromkeys(unknown9))
     if bad9:
         put(9, "not_satisfied", "; ".join(bad9))
     elif unknown9:
@@ -359,7 +391,18 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
             gaps.append("income")
     elif income == NA:
         if considered and not purchased:
-            invalid.append("gross annual income relied on was reported not applicable (1003.4(a)(10)(iii))")
+            # "Not applicable" is valid for a multifamily dwelling, an employee loan or an applicant who is not a natural person
+            # (comments 4(a)(10)(iii)-8, -3 and -7). Each fact that is false must be recorded before the report is wrong.
+            reasons = {"is_multifamily": True, "loan_to_employee": True, "applicant_is_natural_person": False}
+            if has_co is not False:
+                reasons["co_applicant_is_natural_person"] = False
+            facts = {name: ctx.get(name) for name in reasons}
+            if not any(facts[name] is value for name, value in reasons.items()):
+                missing = [f"lar_context.{name}" for name in reasons if facts[name] is None]
+                if missing:
+                    gaps += missing
+                else:
+                    invalid.append("gross annual income relied on was reported not applicable (1003.4(a)(10)(iii))")
     elif considered is False:
         invalid.append("income is reported although the credit decision did not consider income")
     elif not _num(income, 0):
@@ -422,10 +465,20 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
     judge(20, in_19f, lar.get("lender_credits"), number(0), field_name="lender_credits")
     # 21-28
     judge(21, taken in ACTIONS_PRICED, lar.get("interest_rate"), lambda v: [] if _num(v, 0, True) and v < 100 else ["must be a percentage greater than 0 and less than 100"], field_name="interest_rate")
-    judge(22, (not purchased) and bool(case.get("subject_to_reg_z", True)) and not case.get("reverse_mortgage", False), lar.get("prepayment_penalty_term_months"), integer(0), field_name="prepayment_penalty_term_months")
+    def na_report(fact: str, valid_when: bool) -> Callable[[Any], tuple[Callable[[], bool | None], Any] | None]:
+        """A report of "not applicable" is valid when the context fact has the value `valid_when`."""
+        def special(v: Any) -> tuple[Callable[[], bool | None], Any] | None:
+            def rule() -> bool | None:
+                known = ctx.get(fact)
+                return None if known is None else known is valid_when
+            return (rule, None) if v == NA else None
+        return special
+
+    judge(22, (not purchased) and bool(case.get("subject_to_reg_z", True)) and not case.get("reverse_mortgage", False), lar.get("prepayment_penalty_term_months"), integer(0),
+          field_name="prepayment_penalty_term_months", special=na_report("has_prepayment_penalty", False))
     judge(23, lambda: ctx.need("dti_relied_on") if not purchased else False, lar.get("debt_to_income_ratio"), number(0), field_name="debt_to_income_ratio")
     judge(24, lambda: ctx.need("cltv_relied_on") if not purchased else False, lar.get("combined_loan_to_value_ratio"), number(0), field_name="combined_loan_to_value_ratio")
-    judge(25, True, lar.get("loan_term_months"), integer(1), field_name="loan_term_months")
+    judge(25, True, lar.get("loan_term_months"), integer(1), field_name="loan_term_months", special=na_report("has_definite_term", False))
     judge(26, lambda: ctx.need("rate_may_change"), lar.get("introductory_rate_period_months"), integer(1), field_name="introductory_rate_period_months")
     judge(27, True, lar.get("non_amortizing_features"), lambda v: [] if isinstance(v, dict) and all(isinstance(v.get(k), bool) for k in ("balloon_payment", "interest_only_payments", "negative_amortization", "other_non_fully_amortizing")) else ["balloon_payment, interest_only_payments, negative_amortization and other_non_fully_amortizing must each be true or false"], field_name="non_amortizing_features")
     judge(28, lambda: ctx.need("value_relied_on"), lar.get("property_value"), number(0, True), field_name="property_value")
@@ -447,8 +500,34 @@ def evaluate_items(case: dict[str, Any], items_meta: dict[str, Any], appendix: d
         return integer(0)(v)
     judge(32, lambda: ctx.need("is_multifamily"), lar.get("multifamily_affordable_units"), affordable_units, field_name="multifamily_affordable_units")
     # 33-38
-    judge(33, not purchased, lar.get("application_channel"), lambda v: [] if isinstance(v, dict) and all(isinstance(v.get(k), bool) for k in ("submitted_directly", "initially_payable_to_institution")) else ["submitted_directly and initially_payable_to_institution must each be true or false"], field_name="application_channel")
-    judge(34, True, lar.get("nmls_identifier"), text, field_name="nmls_identifier")
+    def channel_na(v: Any) -> tuple[Callable[[], bool | None], Any] | None:
+        """Item 33: the second fact is "not applicable" for an application whose initial payee was not determined (comment 4(a)(33)(ii)-2)."""
+        if not (isinstance(v, dict) and v.get("initially_payable_to_institution") == NA):
+            return None
+
+        def rule() -> bool | None:
+            if taken in ACTIONS_LOAN:
+                return False
+            determined = ctx.get("initially_payable_determined")
+            return None if determined is None else determined is False
+        return rule, {**v, "initially_payable_to_institution": True}
+
+    judge(33, not purchased, lar.get("application_channel"), lambda v: [] if isinstance(v, dict) and all(isinstance(v.get(k), bool) for k in ("submitted_directly", "initially_payable_to_institution")) else ["submitted_directly and initially_payable_to_institution must each be true or false"], field_name="application_channel",
+          special=channel_na)
+
+    def nmlsr_na(v: Any) -> tuple[Callable[[], bool | None], Any] | None:
+        """Item 34: "not applicable" when the originator has no NMLSR identifier, or for a purchased loan that predates the identifier (comments 4(a)(34)-2 and -4)."""
+        def rule() -> bool | None:
+            has_id = ctx.get("mlo_has_nmlsr_id")
+            if has_id is False:
+                return True
+            before = ctx.get("purchased_before_nmlsr_dates") if purchased else False
+            if before is True:
+                return True
+            return None if has_id is None or before is None else False
+        return (rule, None) if v == NA else None
+
+    judge(34, True, lar.get("nmls_identifier"), text, field_name="nmls_identifier", special=nmlsr_na)
     judge(35, lambda: ctx.need("aus_used") if not purchased else False, lar.get("automated_underwriting"), lambda v: [] if isinstance(v, dict) and text(v.get("system")) == [] and text(v.get("result")) == [] else ["the AUS name and the result it generated are required"], field_name="automated_underwriting")
     judge(36, True, lar.get("reverse_mortgage"), lambda v: flag(v) or ([] if bool(case.get("reverse_mortgage", False)) == v else ["differs from the case's reverse_mortgage fact"]), field_name="reverse_mortgage")
     judge(37, True, lar.get("open_end_line_of_credit"), lambda v: flag(v) or ([] if (case["credit_structure"] == "open_end") == v else ["differs from the case's credit_structure"]), field_name="open_end_line_of_credit")

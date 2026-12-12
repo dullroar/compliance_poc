@@ -60,6 +60,14 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hmda --current && PYTHONPATH=tests python3 -m unittest tests.test_hmda_evaluator`
+Result: both parts passed (58 requirements; 60 tests OK). Date: 2026-12-12.
+Version: `EVALUATOR_VERSION` and the pack version are 0.3.2.
+Shared tests that can fail now: tests that use `sample_loan.json` or `loan_every_regime_fails.json`, which still hold `prepayment_penalty_term_months: 0` and lack the new `lar_context` facts. The closing steps of plan `regaudit` repair them.
+
 ## Resume notes
 
-(none)
+- The specification names no fact for comment 4(a)(9)-5 (manufactured home site not identified). The code covers it by the two facts `property_address_known` and `property_location_known`, both false.
+- A value of 0 for item 22 with `has_prepayment_penalty` false stays valid: the specification says "0 or more" and does not call 0 wrong.
+- Item 10 income "not applicable" is built for multifamily, employee and entity cases. Step `e03-item-ten` does the negative income, the entity age and the absent co-applicant report.
+- The catalog already has `lar_context.*` as a wildcard entry, so no new catalog entry was needed for the gate.
