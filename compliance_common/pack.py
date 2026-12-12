@@ -5,6 +5,7 @@ entries pin local snapshot files by sha256. Nothing here touches the network.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 from dataclasses import dataclass
@@ -38,9 +39,30 @@ class Pack:
         return {item["id"]: item["sha256"] for item in self.manifest["sources"]}
 
 
+_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+_PARSED: dict[tuple[str, str], Any] = {}
+_CHECKED: set[str] = set()
+
+
+def _parse_cached(path: Path, kind: str, parse) -> Any:
+    """Parse a file one time for each content. The key is the sha256 of the bytes, so a changed file is parsed again."""
+    data = path.read_bytes()
+    key = (kind, hashlib.sha256(data).hexdigest())
+    if key not in _PARSED:
+        _PARSED[key] = parse(data)
+    return copy.deepcopy(_PARSED[key])
+
+
+def check_schema(schema: dict[str, Any]) -> None:
+    """Draft202012Validator.check_schema, one time for each schema content."""
+    key = hashlib.sha256(json.dumps(schema, sort_keys=True, default=str).encode()).hexdigest()
+    if key not in _CHECKED:
+        Draft202012Validator.check_schema(schema)
+        _CHECKED.add(key)
+
+
 def load_yaml(path: Path) -> dict[str, Any]:
-    with path.open(encoding="utf-8") as source:
-        value = yaml.safe_load(source)
+    value = _parse_cached(path, "yaml", lambda data: yaml.load(data.decode("utf-8"), Loader=_LOADER))
     if not isinstance(value, dict):
         raise EvaluatorValidationError(f"Expected an object in {path}")
     return value
@@ -48,7 +70,7 @@ def load_yaml(path: Path) -> dict[str, Any]:
 
 def load_json(path: Path) -> dict[str, Any]:
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
+        value = _parse_cached(path, "json", lambda data: json.loads(data.decode("utf-8")))
     except (OSError, json.JSONDecodeError) as exc:
         raise EvaluatorValidationError(f"Invalid JSON in {path}") from exc
     if not isinstance(value, dict):
@@ -56,8 +78,16 @@ def load_json(path: Path) -> dict[str, Any]:
     return value
 
 
+_HASHED: dict[tuple[str, int, int, int], str] = {}
+
+
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """The sha256 of a file. The value is kept for each path, inode, size and change time, so a changed file is read again."""
+    info = path.stat()
+    key = (str(path.resolve()), info.st_ino, info.st_size, info.st_mtime_ns)
+    if key not in _HASHED:
+        _HASHED[key] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return _HASHED[key]
 
 
 def as_date(value: Any, field: str) -> date:
@@ -74,7 +104,7 @@ def as_date(value: Any, field: str) -> date:
 def validate_instance(instance: Any, schema: dict[str, Any], label: str) -> None:
     """Validate a public contract and report a stable, actionable first error."""
     try:
-        Draft202012Validator.check_schema(schema)
+        check_schema(schema)
     except Exception as exc:  # jsonschema exposes several SchemaError subclasses.
         raise EvaluatorValidationError(f"Invalid {label} schema: {exc.message}") from exc
     errors = sorted(
@@ -122,8 +152,8 @@ def load_pack(domain: str, pack_dir: Path, data_files: tuple[str, ...]) -> Pack:
     input_schema = load_json(paths["input_schema"])
     decision_schema = load_json(paths["decision_record_schema"])
     try:
-        Draft202012Validator.check_schema(input_schema)
-        Draft202012Validator.check_schema(decision_schema)
+        check_schema(input_schema)
+        check_schema(decision_schema)
     except Exception as exc:
         raise EvaluatorValidationError(f"Invalid rule-pack JSON schema: {exc.message}") from exc
 

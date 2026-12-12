@@ -8,7 +8,9 @@ Run me when: a step of plan regaudit names me in its `run` or `gate` line.
   plan_tool.py check-markers N    each regime has `narrative_contract: N` (or more) in its regime.yaml
   plan_tool.py check-versions     each built agent prompt and each builder prompt has the agent version of the release (1.0.0),
                                   and no prompt, test or document names a local model as a default for a test
-  plan_tool.py suite              the full offline test suite (python3 -m unittest discover -s tests), with PYTHONPATH=tests
+  plan_tool.py suite              the full offline test suite, with PYTHONPATH=tests: each module of tests/ through
+                                  `python3 -m unittest discover -s tests -p <module>`, SUITE_JOBS modules at a time
+                                  (default: the CPU count, at most 16; SUITE_JOBS=1 runs them in sequence)
   plan_tool.py verify             check-install, check-markers 2, the three regime checkers for each regime, the prompts, the
                                   traceability file, measure.py check --stage final, check-versions, then suite
 """
@@ -18,6 +20,7 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
@@ -94,7 +97,26 @@ def check_versions() -> int:
 
 
 def suite() -> int:
-    return run("-m", "unittest", "discover", "-s", "tests")
+    """Run each test module in its own process, some at a time. The discovery and the import are the same as for one
+    `unittest discover -s tests` run. All modules pass when each module passes in a sequential run too (checked 2026-12-12)."""
+    modules = sorted(path.name for path in (ROOT / "tests").glob("test*.py"))
+    jobs = max(1, int(os.environ.get("SUITE_JOBS") or min(16, os.cpu_count() or 1)))
+    print(f"$ unittest discover -s tests: {len(modules)} modules, {jobs} at a time", flush=True)
+
+    def one(module: str) -> tuple[str, subprocess.CompletedProcess]:
+        command = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", module]
+        return module, subprocess.run(command, cwd=ROOT, env=env(), capture_output=True, text=True)
+
+    failed, total = [], 0
+    with ThreadPoolExecutor(jobs) as pool:
+        for module, done in pool.map(one, modules):
+            ran = re.search(r"^Ran (\d+) tests?", done.stderr, re.M)
+            total += int(ran.group(1)) if ran else 0
+            if done.returncode != 0 or not ran:
+                failed.append(module)
+                print(f"--- {module}: exit code {done.returncode}\n{done.stdout[-4000:]}{done.stderr[-12000:]}", flush=True)
+    print(f"suite: {total} tests in {len(modules)} modules; failed: {', '.join(failed) or 'none'}", flush=True)
+    return 1 if failed else 0
 
 
 def verify() -> int:
