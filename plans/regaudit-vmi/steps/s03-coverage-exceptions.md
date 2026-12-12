@@ -1,6 +1,6 @@
 ---
 id: s03-coverage-exceptions
-status: pending
+status: done
 depends_on: [s02-not-required-results]
 touches:
   - specs/regimes/vmi.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:19:44Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The coverage holds the exceptions of the interpretation, the written application and the first co-applicant
