@@ -60,4 +60,15 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 
 ## Resume notes
 
-(none)
+Work done: the catalog `ybs.yaml` is in the tight form, `regime.yaml` has `narrative_contract: 2`, `examiner_limit: 60` and the new `scope_note`, and `tests/test_ybs_evaluator.py` has the class `YBSCatalogTests`. `check_wording.py ybs --marker` and `tests.test_ybs_evaluator` pass. `tests/fixtures/regimes/ybs.json` is not needed and not created.
+
+Blocked: two protected checks contradict each other for two entries.
+
+- Failing command: `PYTHONPATH=tests python3 scripts/trace_spec.py ybs` (exit 1, first error line: `catalog entry YBS-ENTITY-*-ATTRIBUTION: 'cite' must be 'FCA YBS FAQ, question 4; FCA YBS FAQ, question 4; YBS pilot ...'`). The same error holds for `YBS-ENTITY-*-CLOSELY-HELD`.
+- Cause: `specs/regimes/ybs.md` gives the two entries two authorities each with the same cite `FCA YBS FAQ, question 4`. `trace_spec.py` needs the catalog cite to join all authority cites, repeat included. `check_wording.py` (part F2, "`cite` with no repeat") fails a repeat (`cite repeats FCA YBS FAQ, question 4`).
+- Fix needed (outside `touches`): in `specs/regimes/ybs.md`, merge the two authorities of each entry, or give each a distinct cite (for example "FCA YBS FAQ, question 4, closely held entities"). Then the catalog cite follows the specification. Only a specification step may change that file.
+- Working revision: the last commit of this branch.
+- Observed phase: gate
+- Saved work: `compliance_common/templates/catalog/ybs.yaml`, `compliance_mcp/ybs/regime.yaml`, `tests/test_ybs_evaluator.py`
+- Missing permission or path: `specs/regimes/ybs.md` (outside `touches`)
+- Next verification: after the specification cites are distinct, set the two catalog cites to match and run the gate.
