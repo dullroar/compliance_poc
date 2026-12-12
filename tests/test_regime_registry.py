@@ -29,7 +29,7 @@ print(json.dumps({"keys": regimes.keys(), "domains": catalog.DOMAINS, "prefix": 
                   "generic": catalog.resolve_rule("DEMO-RULE").generic}))
 """
 
-DEMO = 'key: demo\nprefix: {prefix}\ntitle: "Demo"\norder: 100\nscope_note: "This review is a demo."\nexaminer_limit: 80\n'
+DEMO = 'key: demo\nprefix: {prefix}\ntitle: "Demo"\norder: 100\nscope_note: "This review is a demo."\nexaminer_limit: 80\nnarrative_contract: 1\n'
 
 
 class RegistryTests(unittest.TestCase):
@@ -68,6 +68,26 @@ class RegistryTests(unittest.TestCase):
         found = [r.key for r in self.load_from(self.temporary_root())]
         self.assertIn("demo", found)
         self.assertNotIn("sources_only", found)
+
+    def test_each_regime_has_the_marker_1_or_2(self):
+        self.assertTrue(regimes.load())
+        for regime in regimes.load():
+            self.assertIn(regime.narrative_contract, (1, 2), regime.key)
+
+    def test_a_bad_marker_value_is_an_error(self):
+        for bad in ("3", "0", "true", '"1"', "1.5"):
+            root = self.temporary_root()
+            path = root / "demo" / "regime.yaml"
+            path.write_text(DEMO.format(prefix="DEMO").replace("narrative_contract: 1", f"narrative_contract: {bad}"), encoding="utf-8")
+            with self.assertRaises(regimes.RegimeError, msg=bad):
+                self.load_from(root)
+
+    def test_a_missing_marker_is_an_error(self):
+        root = self.temporary_root()
+        path = root / "demo" / "regime.yaml"
+        path.write_text(DEMO.format(prefix="DEMO").replace("narrative_contract: 1\n", ""), encoding="utf-8")
+        with self.assertRaises(regimes.RegimeError):
+            self.load_from(root)
 
     def test_each_derived_list_comes_from_the_registry(self):
         self.assertEqual(catalog.DOMAINS, regimes.keys())

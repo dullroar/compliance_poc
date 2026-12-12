@@ -5,6 +5,7 @@ from the records the real evaluators produce on the fixtures (response_fixtures.
 """
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -162,6 +163,57 @@ class CatalogIntegrityTests(unittest.TestCase):
                 self.assertTrue(entry.decline)
                 self.assertIn("may decline", entry.why)
                 self.assertIn("record the decline", entry.why)
+
+
+class TightFormLoaderTests(unittest.TestCase):
+    """The loader accepts the old and the tight form of an entry, and rejects a `source` that is not in the fixed list."""
+
+    RULE = {"match": "ATR-DEMO", "kind": "G", "basis": "regulation", "cite": "12 CFR 1026.43", "requirement": "A demo rule.",
+            "action": "Add the fact.", "who": "loan officer"}
+    FIELD = {"match": "demo_fact", "rule": "ATR-DEMO", "route": "refer", "label": "a demo fact", "why": "It decides the demo."}
+
+    def load_with(self, rule: dict, field: dict):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "atr.yaml").write_text(yaml.safe_dump({"rules": [rule], "fields": [field]}), encoding="utf-8")
+            original = catalog.CATALOG_DIR
+            catalog.CATALOG_DIR = Path(folder)
+            catalog._load.cache_clear()
+            try:
+                catalog._load()
+                return catalog.resolve_rule("ATR-DEMO"), catalog.resolve_field("atr", "demo_fact")
+            finally:
+                catalog.CATALOG_DIR = original
+                catalog._load.cache_clear()
+
+    def test_a_rule_entry_with_no_refer_loads(self):
+        rule, _ = self.load_with(self.RULE, self.FIELD)
+        self.assertFalse(rule.generic)
+        self.assertEqual(rule.refer, "")
+
+    def test_a_rule_entry_with_a_refer_still_loads(self):
+        rule, _ = self.load_with({**self.RULE, "refer": "A reviewer must check this."}, self.FIELD)
+        self.assertEqual(rule.refer, "A reviewer must check this.")
+
+    def test_a_field_entry_with_no_source_loads_and_a_listed_source_is_kept(self):
+        _, old = self.load_with(self.RULE, self.FIELD)
+        self.assertEqual(old.source, "")
+        for source in catalog.SOURCES:
+            with self.subTest(source=source):
+                _, new = self.load_with(self.RULE, {**self.FIELD, "source": source})
+                self.assertEqual(new.source, source)
+
+    def test_the_list_of_sources_is_the_list_of_the_format_contract(self):
+        self.assertEqual(catalog.SOURCES, ("customer", "loan file", "closing file", "appraisal", "credit report",
+                                           "other institution", "institution records"))
+
+    def test_a_source_that_is_not_in_the_list_is_an_error(self):
+        with self.assertRaises(catalog.CatalogError):
+            self.load_with(self.RULE, {**self.FIELD, "source": "the moon"})
+
+    def test_a_rule_entry_with_no_requirement_is_still_an_error(self):
+        bad = {k: v for k, v in self.RULE.items() if k != "requirement"}
+        with self.assertRaises(catalog.CatalogError):
+            self.load_with(bad, self.FIELD)
 
 
 class DecisionUnchangedTests(unittest.TestCase):

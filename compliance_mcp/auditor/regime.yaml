@@ -4,3 +4,4 @@ title: "Cross-regime audit"
 order: 9
 scope_note: "This audit applies explicit consistency checks across the regimes' inputs and results; it does not re-decide any single regime."
 examiner_limit: 110
+narrative_contract: 1
