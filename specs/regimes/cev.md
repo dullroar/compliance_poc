@@ -34,7 +34,9 @@ Terms and order of the rules:
 - The evaluator gives each rule one time for a loan. With more than one collateral item or evaluation, the outcome is `not_satisfied` when one fails. If none fails, it is `unable_to_determine` when one is not known.
 - A rule that is about one kind of property is `does_not_apply` when the case records no collateral of that kind. It is `unable_to_determine` when the kind of an item is not recorded, also when another item of that kind meets the rule. The exception for a lien that is not statutorily required is not met when an item has no recorded kind.
 - When a collateral item has no evaluation, the rules about a report or its content are `not_satisfied`, and CEV-EVALUATION-WRITTEN is `not_satisfied`. An evaluation that is not written is not a report. The rules about the person and the basis of value (CEV-EVALUATOR-QUALIFIED, CEV-MARKET-VALUE, CEV-EVALUATOR-INTEREST, CEV-DIRECTOR-ROLE, CEV-OFFICER-ROLE, CEV-FEE-APPRAISER-ENGAGEMENT) are `unable_to_determine`, because there is no recorded person or basis.
-- When it is not known whether an appraisal is required, CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED and CEV-APPRAISER-INTERSTATE are `unable_to_determine`. CEV-APPRAISER-INDEPENDENCE keeps a recorded failure as `not_satisfied`. CEV-APPRAISER-INTERSTATE is also `unable_to_determine` when the State of the property or of the credential is not recorded.
+- When it is not known whether an appraisal is required, CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED and CEV-APPRAISER-INTERSTATE are `unable_to_determine`. CEV-APPRAISER-INTERSTATE is also `unable_to_determine` when the State of the property or of the credential is not recorded.
+- CEV-APPRAISER-INDEPENDENCE also reads the need for the appraisal and `primary_security`. Paragraph (c) starts "Except as provided in § 614.4260(c)", and it is for the primary security only. When CEV-APPRAISAL-REQUIRED is `unable_to_determine`, or `primary_security` of an item is not recorded, it is not known that the rule applies. A recorded lending role, a recorded part in the credit decision and a missing qualification are then `unable_to_determine`. A recorded interest stays `not_satisfied` when the item is recorded as the primary security, because 614.4255(a)(1) or 614.4255(c) bars it in each case. When `primary_security` is not recorded, a recorded interest is `unable_to_determine` here, and CEV-EVALUATOR-INTEREST reports it.
+- The independence rules read the property class of each collateral item. Class 1: personal property, intangible property and exempt real property (614.4255(a) and (b)). Class 2: real property that is the primary security and is not exempt (614.4255(c)). Class 3: other real property that is not exempt. CEV-EVALUATOR-INTEREST, CEV-DIRECTOR-ROLE and CEV-OFFICER-ROLE read the items of the classes that the rule names, and they are `does_not_apply` when the case has no item of those classes. When the class of an item is not recorded, the rule is `unable_to_determine`. For class 2, CEV-APPRAISER-INDEPENDENCE decides.
 - The dollar thresholds of the pack apply from 2010-06-24, the date of the latest amendment note of the pinned sections. For an earlier transaction date, the evaluator compares no value: a rule that needs one is `unable_to_determine`, and `transaction_date` is a missing fact. The demonstration reviews transactions from that date on.
 
 ## Out of scope
@@ -453,11 +455,12 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Does a person who did an evaluation have no direct or indirect interest in the loan or the property? The rule reads the recorded interest of each evaluator.
 
-The rule is for personal and intangible property and for real property. For real property that needs an appraisal and is the primary security, CEV-APPRAISER-INDEPENDENCE also applies. See the issue file for other real property that needs an appraisal.
+The rule reads class 1 (614.4255(a)(1)) and class 2 (614.4255(c)). For an interest in the primary security the cite is 614.4255(c). CEV-APPRAISER-INDEPENDENCE also applies to class 2. For class 3 (other real property that is not exempt) the text states no interest ban, except for fee appraisers (614.4255(d)). The outcome for an item of class 3 is `does_not_apply`. See the issue file.
 
-- `satisfied`: each evaluator is recorded as having no interest.
-- `not_satisfied`: an evaluator has a direct or indirect interest.
-- `unable_to_determine`: no evaluator has a recorded interest, and the interest fact of an evaluator is not recorded.
+- `does_not_apply`: the case has no item of class 1 or class 2.
+- `satisfied`: each evaluator of an item of class 1 or class 2 is recorded as having no interest.
+- `not_satisfied`: an evaluator of an item of class 1 or class 2 has a direct or indirect interest.
+- `unable_to_determine`: no evaluator has a recorded interest, and the interest fact of an evaluator, or the class of an item, is not recorded.
 
 ```yaml
 basis: regulatory
@@ -466,16 +469,22 @@ authority:
   - source: ecfr-12-cfr-614-4255-2026-12-07
     cite: "12 CFR 614.4255(a)(1)"
     quote: "For all personal and intangible property, and for all real property exempted under § 614.4260(c) of this subpart, no person may: (1) Perform evaluations in connection with transactions in which such person has a direct or indirect interest, financial or otherwise, in the loan or subject property;"
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+  - source: ecfr-12-cfr-614-4255-2026-12-07
+    cite: "12 CFR 614.4255(c)"
+    quote: "Except as provided in § 614.4260(c) of this subpart, all evaluations of real property that serve as the primary security for a loan shall be performed by a qualified real estate appraiser who has no direct or indirect interest, financial or otherwise, in the loan or subject property"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
 ### CEV-DIRECTOR-ROLE
 
 Did a director both evaluate collateral and make the credit decision on the same transaction? The rule reads whether an evaluator is a director, and whether that director voted on, approved or made, or will make, the credit decision.
 
-- `satisfied`: no evaluator is a director, or a director who evaluated has no part in the credit decision.
-- `not_satisfied`: a director evaluated and also has a part in the credit decision.
-- `unable_to_determine`: no failure is recorded, and a needed fact is not recorded.
+The rule is for class 1 only: personal property, intangible property and exempt real property (614.4255(a)). For real property that is the primary security and is not exempt, CEV-APPRAISER-INDEPENDENCE decides. For other real property that is not exempt, the text has no director ban.
+
+- `does_not_apply`: the case has no item of class 1.
+- `satisfied`: no evaluator of an item of class 1 is a director, or a director who evaluated has no part in the credit decision.
+- `not_satisfied`: a director evaluated an item of class 1 and also has a part in the credit decision.
+- `unable_to_determine`: no failure is recorded, and a needed fact, or the class of an item, is not recorded.
 
 ```yaml
 basis: regulatory
@@ -484,14 +493,16 @@ authority:
   - source: ecfr-12-cfr-614-4255-2026-12-07
     cite: "12 CFR 614.4255(a)(2)-(3)"
     quote: "(2) As a director, vote on or approve a loan decision on which such person performed a collateral evaluation; or (3) As a director, perform a collateral evaluation in connection with any transaction on which such person made or will be required to make a credit decision."
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
 ### CEV-OFFICER-ROLE
 
 When an officer or employee both evaluated collateral and had a part in the credit decision, do the internal controls permit it? The rule reads the roles of that person and whether the internal control procedures require a prior approval or a post-review of credit decisions.
 
-- `does_not_apply`: the case records that no officer or employee had both roles.
+The rule is for class 1 only: personal property, intangible property and exempt real property (614.4255(a) and (b)). 614.4255(b) is no exception to 614.4255(c). For real property that is the primary security and is not exempt, CEV-APPRAISER-INDEPENDENCE decides, and a part in the credit decision fails it. For other real property that is not exempt, the text has no officer ban, so the rule does not apply.
+
+- `does_not_apply`: the case has no item of class 1, or it records that no officer or employee had both roles for an item of class 1.
 - `satisfied`: the procedures require a prior approval or a post-review.
 - `not_satisfied`: the procedures require neither.
 - `unable_to_determine`: the roles or the procedures are not recorded.
@@ -502,7 +513,7 @@ mark: V
 authority:
   - source: ecfr-12-cfr-614-4255-2026-12-07
     cite: "12 CFR 614.4255(b)"
-    quote: "If the institution's internal control procedures required by § 618.8430 of this chapter include requirements for either a prior approval or post-review of credit decisions, officers and employees may: (1) Participate in a vote or approval involving assets on which they performed a collateral evaluation; or"
+    quote: "If the institution's internal control procedures required by § 618.8430 of this chapter include requirements for either a prior approval or post-review of credit decisions, officers and employees may: (1) Participate in a vote or approval involving assets on which they performed a collateral evaluation; or (2) Perform a collateral evaluation in connection with a transaction on which they have made or will be required to make a credit decision."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -510,10 +521,12 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Is the appraiser of the real property that is the primary security independent? The rule reads the interest of the appraiser and whether the appraiser is engaged in marketing, lending, collection or credit decisions of the originating institution, of an institution under common management with it, or of an institution that buys an interest in the loan.
 
+An evaluator who is recorded with a part in the credit decision (`part_in_credit_decision`) is engaged in the credit decision process of the originating institution. This holds for a director, an officer and an employee. 614.4255(b) is no exception to 614.4255(c).
+
 - `does_not_apply`: there is no real property that is the primary security, or the transaction is an exempt real property transaction. When another item makes the appraisal necessary, the rule reads only the primary security items that are not exempt.
-- `satisfied`: a qualified real estate appraiser has no interest and no such role.
-- `not_satisfied`: the appraiser has an interest or such a role, is not a qualified real estate appraiser, or there is no evaluation.
-- `unable_to_determine`: no failure is recorded, and a needed fact is not recorded.
+- `satisfied`: a qualified real estate appraiser has no interest, no such role and no part in the credit decision.
+- `not_satisfied`: the appraiser has an interest, such a role or a part in the credit decision, is not a qualified real estate appraiser, or there is no evaluation. This holds when it is known that the rule applies.
+- `unable_to_determine`: no failure is recorded, and a needed fact is not recorded. Also, a recorded lending role, a recorded part in the credit decision or a missing qualification is `unable_to_determine` when CEV-APPRAISAL-REQUIRED is `unable_to_determine` or `primary_security` is not recorded. A recorded interest is read as the entry in "Terms and order of the rules" says.
 
 ```yaml
 basis: regulatory
@@ -521,7 +534,7 @@ mark: V
 authority:
   - source: ecfr-12-cfr-614-4255-2026-12-07
     cite: "12 CFR 614.4255(c)"
-    quote: "all evaluations of real property that serve as the primary security for a loan shall be performed by a qualified real estate appraiser who has no direct or indirect interest, financial or otherwise, in the loan or subject property and is not engaged in the marketing, lending, collection, or credit decision processes of any of the following: (1) A Farm Credit System institution making or originating the loan; (2) A Farm Credit System institution operating under common management with the institution making or originating the loan; or (3) A Farm Credit System institution purchasing an interest in the loan."
+    quote: "Except as provided in § 614.4260(c) of this subpart, all evaluations of real property that serve as the primary security for a loan shall be performed by a qualified real estate appraiser who has no direct or indirect interest, financial or otherwise, in the loan or subject property and is not engaged in the marketing, lending, collection, or credit decision processes of any of the following: (1) A Farm Credit System institution making or originating the loan; (2) A Farm Credit System institution operating under common management with the institution making or originating the loan; or (3) A Farm Credit System institution purchasing an interest in the loan."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 

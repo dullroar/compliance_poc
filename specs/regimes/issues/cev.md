@@ -66,20 +66,22 @@ Decision (orchestrator, owner direction 2026-12-10): no second failure is added.
 ## CEV-EVALUATOR-INTEREST
 
 Kind: unclear
-Status: deferred
+Status: open
 
 - Text: 614.4255(a) covers personal and intangible property and exempt real property. 614.4255(c) covers real property that is the primary security. The text does not state an interest ban for real property that needs an appraisal and is not the primary security, except for fee appraisers (614.4255(d)).
-- Code: no code yet.
-- Specification: the more restrictive reading. CEV-EVALUATOR-INTEREST applies to all collateral. The quote of 614.4255(a)(1) does not show this extension.
+- Code: no code yet. The evaluator applies the rule to all collateral. A later step changes this.
+- Specification: revision 4 reads the rule by property class. Class 1 (personal, intangible and exempt real property) cites 614.4255(a)(1). Class 2 (primary security that is not exempt) cites 614.4255(c). Class 3 (other real property that is not exempt) is `does_not_apply`. With no recorded class, the rule is `unable_to_determine`.
+Decision (question 2 of plan `regaudit-cev`, owner accepted the default on 2026-12-11; counsel must confirm): `does_not_apply` for class 3, as the text says. A fee appraiser of class 3 property is still read by CEV-FEE-APPRAISER-ENGAGEMENT (614.4255(d)). Until a later step builds this, the evaluator keeps the more restrictive reading (all collateral).
 
 ## CEV-DIRECTOR-ROLE
 
 Kind: unclear
-Status: deferred
+Status: open
 
 - Text: the director bans of 614.4255(a)(2)-(3) are for personal, intangible and exempt real property.
-- Code: no code yet.
-- Specification: the more restrictive reading. The rule applies to all collateral. The quote does not show this extension. The same reading applies to CEV-OFFICER-ROLE: 614.4255(b) is an exception for officers and employees, and the specification gives it for each transaction. CEV-APPRAISER-INDEPENDENCE still applies to the primary security.
+- Code: no code yet. The evaluator applies the rule to all collateral, and gives `not_satisfied` for a director who evaluated real property that is not exempt and is not the primary security (probe Q4). A later step changes this.
+- Specification: revision 4 reads CEV-DIRECTOR-ROLE and CEV-OFFICER-ROLE for class 1 only (personal, intangible and exempt real property). For the primary security that is not exempt, CEV-APPRAISER-INDEPENDENCE decides: 614.4255(b) is no exception to 614.4255(c), so the extension of (b) to all transactions was the less restrictive reading for that class. For other real property that is not exempt, both rules are `does_not_apply`.
+Decision (question 2 of plan `regaudit-cev`, owner accepted the default on 2026-12-11; counsel must confirm): `does_not_apply` as the text says. Probe Q4 (a director who appraised class 3 property and voted) gives `does_not_apply`.
 
 ## CEV-OFFICER-ROLE
 
@@ -159,11 +161,12 @@ Status: applied
 ## Appraiser rules when the need for the appraisal is not known
 
 Kind: unclear
-Status: applied
+Status: open
 
-- Text: not a regulation question.
-- Code: CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED and CEV-APPRAISER-INTERSTATE are `unable_to_determine`. CEV-APPRAISER-INDEPENDENCE keeps a recorded failure as `not_satisfied`. When the State of the property or of the credential is not recorded, CEV-APPRAISER-INTERSTATE is `unable_to_determine`.
-- Specification: now states these outcomes.
+- Text: for CEV-APPRAISAL-REQUIRED, not a regulation question. For CEV-APPRAISER-INDEPENDENCE it is one: 614.4255(c) starts "Except as provided in § 614.4260(c)" and is for the primary security. Whether it applies depends on the need for the appraisal and on `primary_security`. (CEV-F03)
+- Code: CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED and CEV-APPRAISER-INTERSTATE are `unable_to_determine`. CEV-APPRAISER-INDEPENDENCE keeps a recorded failure as `not_satisfied` also when it is not known that the rule applies (probes P3a and P3b). A later step changes this. When the State of the property or of the credential is not recorded, CEV-APPRAISER-INTERSTATE is `unable_to_determine`.
+- Specification: revision 4 states that a recorded lending role, a recorded part in the credit decision and a missing qualification give `unable_to_determine` when CEV-APPRAISAL-REQUIRED is `unable_to_determine` or `primary_security` is not recorded. A recorded interest stays `not_satisfied` when the item is recorded as the primary security, because 614.4255(a)(1) or 614.4255(c) bars it in each case. CEV-EVALUATOR-INTEREST also reports it.
+Decision (plan author, 2026-12-12; counsel must confirm): the rule leaves a recorded interest as `not_satisfied` only for an item that is recorded as the primary security. With `primary_security` not recorded, the interest is `unable_to_determine` in this rule.
 
 ## Staff evaluator of another institution as fee appraiser
 
@@ -195,7 +198,7 @@ Status: open
 - Question: is an appraiser who is recorded with a part in the credit decision engaged in the credit decision process under 12 CFR 614.4255(c), so that the internal controls of 614.4255(b) do not permit the dual role for the primary security? (CEV-F01)
 - Text: 614.4255(c) says that an evaluation of real property that is the primary security shall be performed by a qualified real estate appraiser who "is not engaged in the marketing, lending, collection, or credit decision processes" of the institution. Its only exception is 614.4260(c). Paragraph (c) has no exception for paragraph (b).
 - Code: the case has two facts for one thing. `part_in_credit_decision` feeds CEV-OFFICER-ROLE, and `in_marketing_lending_collection_or_credit` feeds CEV-APPRAISER-INDEPENDENCE. The evaluator does not connect them. For real property that is the primary security, a person with a part in the credit decision gets `Compliant`. A later step changes this.
-- Specification: a later step adds that an evaluator who is recorded with a part in the credit decision is engaged in the credit decision process, and the outcome of CEV-APPRAISER-INDEPENDENCE is `not_satisfied`.
+- Specification: revision 4 states that an evaluator who is recorded with a part in the credit decision is engaged in the credit decision process, and the outcome of CEV-APPRAISER-INDEPENDENCE is `not_satisfied` (probe P1). CEV-OFFICER-ROLE and CEV-DIRECTOR-ROLE read class 1 only. The code follows in a later step (status stays `open` until then).
 Decision (question 1 of plan `regaudit-cev`, decided by the plan author for the owner on 2026-12-11; counsel must confirm): yes. CEV-APPRAISER-INDEPENDENCE gives `not_satisfied` and the result is Non-Compliant. For real property that is the primary security and is not exempt, 614.4255(c) decides, and 614.4255(b) gives no exception to it.
 - Basis: (1) https://www.govinfo.gov/content/pkg/FR-1994-09-12/html/94-22220.htm - 59 FR 46725 prints 614.4255(c), equal to the pinned text. Its only exception is 614.4260(c). (2) https://www.govinfo.gov/content/pkg/FR-1994-09-12/html/94-22220.htm - the preamble says that exempt business loan evaluations "will not necessitate the use of a State-sanctioned appraiser or compliance with the functional independence requirements". (3) https://www.fca.gov/bank-oversight/guidance-faqs/collateral-evaluations - FCA question 22 (page updated 2026-03-05): the rules apply to a person who "has loan approval authority, or participates in the institution's loan committee decisions or other credit decision process". (4) https://www.govinfo.gov/content/pkg/FR-2006-11-08/html/E6-18841.htm - 71 FR 65383, preamble: 614.4255 "prohibits persons performing a collateral evaluation from involvement in credit decisions". Sources (1) and (2) are pinned in the pack (`fr-59-46725.htm`). Sources (3) and (4) are not pinned.
 - Confidence: high.

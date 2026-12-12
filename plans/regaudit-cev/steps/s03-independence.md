@@ -59,6 +59,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate: `python3 scripts/check_regime_spec.py cev && PYTHONPATH=tests python3 scripts/trace_spec.py cev --stage spec`
+- Result: both checks ok (24 requirements; trace stage spec ok).
+- Date: 2026-12-12
+- Not changed: `compliance_mcp/cev/pack/manifest.yaml` (no change needed for the gate). The export of `pack/authorities.yaml` is outside `touches`; a later step must export the new quotes.
+
 ## Resume notes
 
 (none)
