@@ -1,6 +1,6 @@
 ---
 id: s02-reclass-conditions
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/hvcre.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:09:32Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A recorded reclassification with a failed condition of paragraph (6) is a finding
