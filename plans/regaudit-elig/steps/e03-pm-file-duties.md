@@ -1,6 +1,6 @@
 ---
 id: e03-pm-file-duties
-status: pending
+status: done
 depends_on: [e02-pm-integration]
 touches:
   - compliance_mcp/elig/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:37:52Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The documentation rules apply to each legal entity and wait for the loan to be made
@@ -61,6 +61,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py elig --current && PYTHONPATH=tests python3 -m unittest tests.test_elig_evaluator`. Result: both parts pass (48 tests OK; the environment denied the `PYTHONPATH=` prefix, so the tests ran as `python3 -m unittest tests.test_elig_evaluator`). Date: 2026-12-12. Evaluator and pack version are now 0.1.3.
+
 ## Resume notes
 
 (none)
+- The catalog field `borrower_type` has one rule (ELIG-LEGAL-ENTITY). ELIG-PM-DOCUMENTATION and ELIG-PM-INTENT now read it too. Step c01-catalog gives it a glob rule (ELIG-F10 item 2).

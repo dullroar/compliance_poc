@@ -278,7 +278,7 @@ fields:
     label: whether your main business is not farming
     why: A business that is essentially not farming gets credit for agricultural needs only.
   - match: pm_relied_path
-    rule: ELIG-PM-DOCUMENTATION
+    rule: ELIG-PM-INTEGRATION
     route: refer
     label: the path of eligibility relied on
     why: The lender must record which processing or marketing path it relies on.

@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.2"
+EVALUATOR_VERSION = "0.1.3"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -189,11 +189,18 @@ def _paths(case: Case, limits: Limits) -> list[Condition]:
 def _dated(case: Case, flag: str, date_field: str) -> Verdict:
     """A file record that must exist at or before the time of the loan."""
     exists, written = case.get(flag), case.get(date_field)
+    closed, closing = case.get("loan_closed"), case.get("closing_date")
     if exists is False:
+        # The limit is the time the loan is made. Before a closing, the record can still arrive.
+        if closing is None and closed is False:
+            return UNKNOWN, [flag]
+        if closed is None and closing is None:
+            return UNKNOWN, ["loan_closed"]
+        if closed is False:
+            return UNKNOWN, ["loan_closed"]  # The record is in conflict.
         return FAIL, []
     if exists is None and written is None:
         return UNKNOWN, [flag]
-    closed, closing = case.get("loan_closed"), case.get("closing_date")
     if closing is not None:
         if closed is False:
             return UNKNOWN, ["loan_closed"]  # The record is in conflict.
@@ -208,17 +215,14 @@ def _dated(case: Case, flag: str, date_field: str) -> Verdict:
     return (PASS if as_date(written, date_field) <= as_date(closing, "closing_date") else FAIL), []
 
 
-def _entity_record(case: Case, path_one: Condition, flag: str, date_field: str) -> Verdict:
-    relied = case.get("pm_relied_path")
-    if relied is None:
-        return UNKNOWN, ["pm_relied_path"]
-    if relied != 1:
-        return _dated(case, flag, date_field)
-    # Path 1 removes the duty only when the facts show that the borrower meets it.
-    value, gaps = path_one
-    if value is True:
+def _entity_record(case: Case, flag: str, date_field: str) -> Verdict:
+    """The duty of 613.3010(d) is for each legal entity, on each path. Only an individual is outside it."""
+    kind = case.get("borrower_type")
+    if kind is None:
+        return UNKNOWN, ["borrower_type"]
+    if kind == "individual":
         return NA, []
-    return UNKNOWN, gaps or ["pm_relied_path"]
+    return _dated(case, flag, date_field)
 
 
 def _integration(case: Case, paths_met: list[int]) -> Verdict:
@@ -399,9 +403,9 @@ def evaluate_elig(case: Case) -> dict[str, Any]:
         met_here = [number for number, (value, _) in enumerate(paths, 1) if value]
         paths_met += met_here
         add("ELIG-PM-ELIGIBILITY", _verdict(_any(*paths)))
-        add("ELIG-PM-DOCUMENTATION", _entity_record(case, paths[0], "eligibility_documentation_in_file",
+        add("ELIG-PM-DOCUMENTATION", _entity_record(case, "eligibility_documentation_in_file",
                                                     "eligibility_documentation_date"))
-        add("ELIG-PM-INTENT", _entity_record(case, paths[0], "maintenance_plan_in_file", "maintenance_plan_date"))
+        add("ELIG-PM-INTENT", _entity_record(case, "maintenance_plan_in_file", "maintenance_plan_date"))
         add("ELIG-PM-INTEGRATION", _integration(case, met_here))
     if basis == "farm_related_service":
         add("ELIG-SERVICE-BORROWER", _service_borrower(case))
