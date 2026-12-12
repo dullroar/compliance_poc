@@ -1,6 +1,6 @@
 ---
 id: m01-messages
-status: pending
+status: done
 depends_on: [e02-hygiene]
 touches:
   - compliance_mcp/ybs/*
@@ -13,9 +13,9 @@ requirements: [R3]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T18:57:06Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The rule messages state the fact of the case
@@ -55,6 +55,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_wording.py ybs --messages && PYTHONPATH=tests python3 scripts/trace_spec.py ybs --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_ybs_evaluator`
+Result: all three commands exit 0 (50 tests OK). Date: 2026-12-12. `EVALUATOR_VERSION` is now 0.5.1.
 
 ## Resume notes
 

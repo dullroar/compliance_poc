@@ -1,47 +1,49 @@
-# Young, Beginning and Small farmer classification. The thresholds are institution pilot policy;
-# 12 CFR 614.4165 requires the program but does not supply them (compliance_mcp/ybs/pack/thresholds.yaml).
+# Young, Beginning and Small farmer classification. The definitions follow FCA Bookletter BL-040 (revised 2023)
+# and the FCA YBS FAQ as institution policy; 12 CFR 614.4165 requires the program but does not define them.
 # The basis and the cite of each rule entry are those of specs/regimes/ybs.md.
 rules:
   - match: YBS-PERSON-*-PRODUCER
     kind: G
     basis: regulation
-    cite: 12 CFR 614.4165(b)(1)(i); 12 CFR 614.4165(d)
-    requirement: Only an agricultural producer can be {1}.
+    cite: 12 CFR 614.4165(b)(1)(i); 12 CFR 614.4165(d); 12 CFR 613.3000(a)(1); 12 CFR 613.3000(a)(4)
+    requirement: The YBS program is for farmers, ranchers, and producers or harvesters of aquatic products.
     action: Record producer status, with the application as evidence.
     who: loan officer
-    refer: The producer status of a person is not recorded.
   - match: YBS-PERSON-YOUNG-DOB
     kind: G
     basis: institution policy
-    cite: YBS pilot threshold schedule v0.1, young age limit
-    requirement: Young means under the policy age limit, so the date of birth is required.
+    cite: FCA Bookletter BL-040 (revised 2023-12-29), young age limit, record ybs-fca-2024
+    requirement: The age on the date the loan is originally made needs a recorded date of birth.
     action: Record the date of birth from the signed application or an ID.
     who: loan officer
-    refer: The age of a person cannot be calculated from a recorded date of birth.
   - match: YBS-PERSON-YOUNG-AGE
     kind: V
     basis: institution policy
-    cite: YBS pilot threshold schedule v0.1, young age limit
-    requirement: Young means under the policy age limit.
+    cite: FCA Bookletter BL-040 (revised 2023-12-29), young age limit, record ybs-fca-2024
+    requirement: Young means 35 years old or younger on the date the loan is originally made.
     action: Confirm the date of birth; Young stays Not Eligible unless it changes.
     who: loan officer
-    refer: The recorded age does not meet the Young limit.
   - match: YBS-PERSON-BEGINNING-EXPERIENCE
     kind: G
     basis: institution policy
-    cite: YBS pilot threshold schedule v0.1, beginning years limit
-    requirement: Beginning means farming years within the policy limit.
+    cite: FCA Bookletter BL-040 (revised 2023-12-29), beginning years limit, record ybs-fca-2024; FCA YBS FAQ, question 6
+    requirement: Beginning means farming experience within the policy limit on the date the loan is originally made.
     action: Record the years farmed, with the application as evidence.
     who: loan officer
-    refer: The years of farming experience are not recorded.
-  - match: YBS-PERSON-SMALL-SALES
+  - match: YBS-PERSON-SMALL-INCOME
     kind: G
     basis: institution policy
-    cite: YBS pilot threshold schedule v0.1, small farmer sales limit; YBS pilot threshold schedule v0.1, earlier small farmer sales limit
-    requirement: Small means annual gross farm sales within the policy limit.
-    action: Record annual gross farm sales, with tax records as evidence.
+    cite: FCA Bookletter BL-040 (revised 2023-12-29), small farmer income limit, record ybs-fca-2024; FCA YBS FAQ, question 8
+    requirement: Small means normal annual gross cash farm income under the policy limit on the date the loan is originally made.
+    action: Record annual gross cash farm income, with tax records as evidence.
     who: loan officer
-    refer: The annual gross agricultural sales are not recorded.
+  - match: YBS-ENTITY-*-CLOSELY-HELD
+    kind: G
+    basis: institution policy
+    cite: FCA YBS FAQ, question 4, entity not closely held; FCA YBS FAQ, question 4, criteria in policies and procedures; YBS pilot attribution policy v0.1, closely held entities
+    requirement: An entity is {1} only when it is closely held.
+    action: Record whether the entity is closely held, by the criteria of the institution.
+    who: compliance reviewer
   - match: YBS-ENTITY-*-CONFLICT
     kind: R
     basis: institution policy
@@ -49,7 +51,6 @@ rules:
     requirement: An entity is {1} only from documented, consistent ownership and control.
     action: A reviewer resolves the conflict and records who the entity is attributed to.
     who: compliance reviewer
-    refer: The evidence about who owns or controls this entity conflicts.
   - match: YBS-ENTITY-*-TRUST
     kind: R
     basis: institution policy
@@ -57,7 +58,6 @@ rules:
     requirement: A trust is {1} only when its trustee and controlling person are documented.
     action: Obtain the trust document; record the trustee and controlling person.
     who: compliance reviewer
-    refer: The trustee or the controlling person of this trust is not documented.
   - match: YBS-ENTITY-*-SUCCESSION
     kind: R
     basis: institution policy
@@ -65,43 +65,84 @@ rules:
     requirement: A successor entity is {1} only from documented attribution.
     action: Obtain the succession documents; record the attributed people.
     who: compliance reviewer
-    refer: This successor or reorganized entity has no documented attribution.
   - match: YBS-ENTITY-*-ATTRIBUTION
     kind: R
     basis: institution policy
-    cite: YBS pilot attribution policy v0.1, required roles and category rule; YBS pilot attribution policy v0.1, documentation
-    requirement: An entity is {1} only from the people who own, control or run it.
-    action: Document the entity's owners, controllers and operators.
+    cite: FCA YBS FAQ, question 4, owner with a material ownership interest; FCA YBS FAQ, question 4, entity alone on the note; YBS pilot attribution policy v0.1, required roles and category rule; YBS pilot attribution policy v0.1, entity income; YBS pilot attribution policy v0.1, documentation
+    requirement: An entity is {1} only from an owner with a material ownership interest, or from its own income.
+    action: Record the entity kind, its owners and their interests, and each person's missing facts.
     who: compliance reviewer
-    refer: The people who own, control or operate this entity are not documented.
+  - match: YBS-CASE-*-OBLIGORS
+    kind: R
+    basis: institution policy
+    cite: FCA YBS FAQ, question 1; FCA YBS FAQ, question 3; FCA YBS FAQ, question 7; YBS pilot attribution policy v0.1, primary obligors
+    requirement: The loan is {1} from its primary obligors, not from a guarantor.
+    action: Record the primary obligors who signed the note; resolve any obligor review.
+    who: loan officer
 fields:
+  - match: primary_obligor_ids
+    rule: YBS-CASE-*-OBLIGORS
+    route: customer
+    source: customer
+    label: primary obligors of the loan
+    why: The category comes from the note's primary obligors, not a guarantor.
   - match: is_agricultural_producer
     rule: YBS-PERSON-*-PRODUCER
     route: customer
+    source: customer
     label: producer status
-    why: To classify the person as Young, Beginning or Small, we need to know if they farm or ranch. We only test people who produce agricultural goods.
+    why: The program covers farmers, ranchers, owners of agricultural land, and aquatic producers or harvesters.
   - match: date_of_birth
     rule: YBS-PERSON-YOUNG-DOB
     route: customer
+    source: customer
     label: date of birth
-    why: To be classified as Young, we need the date of birth. We use it to check the age against the limit that this institution sets.
+    why: Institution policy tests the Young age limit on the origination date.
   - match: years_farming
     rule: YBS-PERSON-BEGINNING-EXPERIENCE
     route: customer
+    source: customer
     label: years of farming
-    why: To be classified as Beginning, we need the number of years farming. We use it to check the experience against the limit that this institution sets.
-  - match: annual_gross_ag_sales
-    rule: YBS-PERSON-SMALL-SALES
+    why: Institution policy tests the Beginning experience limit on the origination date.
+  - match: annual_gross_cash_farm_income
+    rule: YBS-PERSON-SMALL-INCOME
     route: customer
-    label: annual gross farm sales
-    why: To be classified as Small, we need the yearly gross farm sales. We use them to check the sales against the limit that this institution sets.
+    source: customer
+    label: annual gross cash farm income
+    why: Institution policy compares the normal yearly income with the Small limit.
+  - match: loan_origination_date
+    rule: YBS-PERSON-YOUNG-DOB
+    route: refer
+    source: loan file
+    label: date the loan is originally made
+    why: Age, experience and the income limit are measured on this date.
   - match: attribution
+    rule: YBS-ENTITY-*
+    route: refer
+    source: institution records
+    label: owners and controllers of the entity
+    why: Each entity category comes from its documented owners, controllers and operators.
+  - match: closely_held
+    rule: YBS-ENTITY-*-CLOSELY-HELD
+    route: refer
+    source: institution records
+    label: whether the entity is closely held
+    why: A publicly held or not closely held entity is in no category.
+  - match: entity_kind
     rule: YBS-ENTITY-*-ATTRIBUTION
     route: refer
-    label: who owns or controls the entity
-    why: The people who own, control or operate this entity are not documented or the evidence conflicts.
+    source: institution records
+    label: the kind of entity
+    why: Trust, successor and reorganization rules depend on the entity kind.
+  - match: material_ownership_interest
+    rule: YBS-ENTITY-*-ATTRIBUTION
+    route: refer
+    source: institution records
+    label: ownership interest of an owner
+    why: One owner with a material interest can qualify the entity.
   - match: attribution.subject_id
     rule: YBS-ENTITY-*-ATTRIBUTION
     route: refer
+    source: loan file
     label: a person linked to the entity
-    why: The entity names a person who is not in the case file.
+    why: The entity names a person who is not in the case.

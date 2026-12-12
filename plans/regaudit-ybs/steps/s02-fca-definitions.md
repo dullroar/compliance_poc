@@ -1,6 +1,6 @@
 ---
 id: s02-fca-definitions
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/ybs.md
@@ -20,9 +20,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T18:44:27Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The person rules use the FCA definitions and the date the loan is originally made
@@ -76,6 +76,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-12, worker: the gate passed. Gate: `python3 scripts/check_regime_spec.py ybs && PYTHONPATH=tests python3 scripts/trace_spec.py ybs --stage spec && python3 scripts/check_regime_spec.py ybs --current && PYTHONPATH=tests python3 -m unittest tests.test_ybs_evaluator`. Result: each part ok, 25 tests ok.
+- Open for the closing step `z01-join` of plan `regaudit`: shared tests outside `touches` (`tests/test_examiner_finding.py`, `tests/test_loan_officer_sheet.py`, `tests/test_openai_backend.py`, `tests/test_agent_runner.py`) and `sample_loan.json`, `tests/fixtures/loan_every_regime_fails.json`, `docs/traceability.md` still use `annual_gross_ag_sales`. The input schema now rejects that fact. `tests/fixtures/regimes/ybs.json` does not exist, so it is unchanged.
+- The evaluator now reads `loan_origination_date` for the age, the years of farming and the threshold record (the specification of this step requires it). Step `e01-origination-date` can check the remaining details.
+
 ## Resume notes
 
-(none)
+- 2026-12-12, orchestrator: the first run of this step blocked after three attempts, because the old step could not change the evaluator. This step now holds the evaluator work too (see "Rules of this kind of step").
+- The specification work of the first run is saved at the tag `keep/regaudit-ybs-s02-partial` (revision 3 of `specs/regimes/ybs.md`, the issue entries, the record `ybs-fca-2024` in `thresholds.yaml`, the sha256 in `manifest.yaml`; `check_regime_spec.py ybs` passed). Start from it: `git checkout keep/regaudit-ybs-s02-partial -- specs/regimes/ybs.md specs/regimes/issues/ybs.md compliance_mcp/ybs/pack/thresholds.yaml compliance_mcp/ybs/pack/manifest.yaml`. Read it again against this step before you continue. Do not take the step file from the tag.

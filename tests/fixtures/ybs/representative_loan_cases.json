@@ -4,6 +4,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "alex-rivera",
@@ -11,10 +12,10 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1995-06-02",
           "years_farming": 4,
-          "annual_gross_ag_sales": 185000
+          "annual_gross_cash_farm_income": 185000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "alex-rivera"
       ],
       "evidence": [
@@ -33,6 +34,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "jordan-lee",
@@ -40,7 +42,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "taylor-lee",
@@ -48,7 +50,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 14,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "lee-farms-llc",
@@ -57,16 +59,21 @@
           "attribution": [
             {
               "subject_id": "jordan-lee",
-              "role": "managing_member"
+              "role": "managing_member",
+              "material_ownership_interest": true
             },
             {
               "subject_id": "taylor-lee",
-              "role": "operator"
+              "role": "operator",
+              "material_ownership_interest": true
             }
-          ]
+          ],
+          "entity_kind": "organization",
+          "closely_held": true,
+          "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "lee-farms-llc"
       ],
       "evidence": [
@@ -77,7 +84,7 @@
       ]
     },
     "expected": {
-      "classification": "Young + Small"
+      "classification": "Young + Beginning + Small"
     }
   },
   {
@@ -85,6 +92,7 @@
     "case": {
       "case_id": "YBS-FIXTURE",
       "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
       "subjects": [
         {
           "id": "morgan-chen",
@@ -92,7 +100,7 @@
           "is_agricultural_producer": true,
           "date_of_birth": "1991-06-02",
           "years_farming": 10,
-          "annual_gross_ag_sales": 400000
+          "annual_gross_cash_farm_income": 300000
         },
         {
           "id": "chen-family-trust",
@@ -101,12 +109,14 @@
           "attribution": [
             {
               "subject_id": "morgan-chen",
-              "role": "trustee"
+              "role": "trustee",
+              "material_ownership_interest": true
             }
-          ]
+          ],
+          "closely_held": true
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "chen-family-trust"
       ],
       "evidence": [
