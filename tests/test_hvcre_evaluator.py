@@ -46,6 +46,25 @@ class HVCREDefinitionTests(unittest.TestCase):
         self.assertEqual((r["final_classification"], r["compliance_result"]), ("HVCRE", "Compliant"))
         self.assertEqual(r["hvcre_evaluation"]["capital_required"], "150000.00")
 
+    def test_definition_not_recorded_small_loan(self):
+        r = evaluate_hvcre(without(case(credit_facility_amount=100000), "purpose_income_producing"))
+        self.assertEqual((verdict(r), r["compliance_result"]), (("Non-HVCRE", "Determined"), "Compliant"))
+        self.assertEqual(outcomes(r)["HVCRE-DEFINITION"], "unable_to_determine")
+        self.assertEqual(outcomes(r)["HVCRE-EXCL-SMALL-LOAN"], "applies")
+
+    def test_definition_not_recorded_agricultural_exclusion(self):
+        value = without(case(property={**PROPERTY, "agricultural_land_bona_fide_farmer": True,
+                                       "farm_property_construction_or_land_development": False}), "primarily_finances_adc")
+        r = evaluate_hvcre(value)
+        self.assertEqual((verdict(r), r["compliance_result"]), (("Non-HVCRE", "Determined"), "Compliant"))
+        self.assertEqual(outcomes(r)["HVCRE-EXCL-AGRICULTURAL"], "applies")
+
+    def test_a_definition_that_does_not_apply_is_not_applicable(self):
+        r = evaluate_hvcre(case(primarily_finances_adc=False))
+        self.assertEqual((verdict(r), r["compliance_result"]), (("Non-HVCRE", "Determined"), "Not Applicable"))
+        r = evaluate_hvcre(case(loan_date="2024-12-31"))
+        self.assertEqual((verdict(r), r["compliance_result"]), (("Non-HVCRE", "Determined"), "Not Applicable"))
+
     def test_loans_made_before_2025_are_not_hvcre(self):
         self.assertEqual(cls(loan_date="2024-12-31"), "Non-HVCRE")
         self.assertEqual(cls(loan_date="2025-01-01"), "HVCRE")

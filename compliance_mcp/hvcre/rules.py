@@ -26,7 +26,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.3.0"
+EVALUATOR_VERSION = "0.4.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 DEFINITION_PARTS = (
     ("secured_by_land_or_improved_real_property", "is secured by land or improved real property (1)"),
@@ -264,7 +264,7 @@ def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
     start = as_date(t["applies_to_loans_made_on_or_after"], "applies_to_loans_made_on_or_after")
     if loan_date < start:
         rules.append(rule("HVCRE-EFFECTIVE", "does_not_apply", "regulatory", f"Loan made {loan_date}: an HVCRE exposure does not include any loan made before {start} (definition paragraph (3)).", value=loan_date.isoformat(), threshold=start.isoformat(), operator="gte"))
-        return done("Non-HVCRE", "Determined", "Compliant")
+        return done("Non-HVCRE", "Determined", "Not Applicable")
     rules.append(rule("HVCRE-EFFECTIVE", "applies", "regulatory", f"Loan made {loan_date}, on or after {start} (definition paragraph (3)).", value=loan_date.isoformat(), threshold=start.isoformat(), operator="gte"))
     reclassification_unknown = False
     conditions_failed = False
@@ -292,17 +292,17 @@ def evaluate_hvcre(case: dict[str, Any]) -> dict[str, Any]:
     # Only an HVCRE exposure can be reclassified. So a facility that does not meet the definition is Non-HVCRE, also when
     # the reclassification is not decided.
     if definition == "does_not_apply":
-        return done("Non-HVCRE", "Determined", "Compliant")
-    # With a reclassification that is not decided, the exclusions still run.
-    if definition == "unable_to_determine" and not reclassification_unknown:
-        # A recorded failed condition is a finding, but the record does not show an HVCRE exposure (suite convention S-1).
-        return done("Unable To Determine", "Unable To Determine", "Potential Issue" if conditions_failed else "Unable To Determine")
+        return done("Non-HVCRE", "Determined", "Not Applicable")
+    # The exclusions of paragraph (2) do not depend on the definition, so they run when the definition is not decided.
     exclusions = _exclusions(case, t, missing, ev)
     rules.extend(exclusions)
     states = {r["outcome"] for r in exclusions}
     if "applies" in states:
         ev["exclusions_applied"] = ", ".join(r["rule_id"].replace("HVCRE-EXCL-", "") for r in exclusions if r["outcome"] == "applies")
         return done("Non-HVCRE", "Determined", "Compliant")
+    if definition == "unable_to_determine" and not reclassification_unknown:
+        # A recorded failed condition is a finding, but the record does not show an HVCRE exposure (suite convention S-1).
+        return done("Unable To Determine", "Unable To Determine", "Potential Issue" if conditions_failed else "Unable To Determine")
     potential = "unable_to_determine" in states or (reclassification_unknown and definition != "applies")
     if potential or reclassification_unknown:
         return done("Potential HVCRE" if potential else "HVCRE", "Review Required", "Potential Issue")
