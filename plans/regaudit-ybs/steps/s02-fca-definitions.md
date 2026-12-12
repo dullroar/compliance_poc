@@ -1,6 +1,6 @@
 ---
 id: s02-fca-definitions
-status: pending
+status: blocked
 depends_on: [s01-issues]
 touches:
   - specs/regimes/ybs.md
