@@ -235,6 +235,8 @@ fields:
      why: Record whether the report identifies and describes the property.}
   - {match: evaluation.depth_of_analysis, rule: CEV-REPORT-DESCRIPTION, route: refer, label: the depth of analysis,
      why: Record whether the depth of analysis reflects the property and its complexity.}
+  - {match: evaluation.value_date_stated, rule: CEV-REPORT-DESCRIPTION, route: refer, label: the date of value,
+     why: Record whether the report states the date as of which it gives the value.}
   - {match: evaluation.income_producing_capacity, rule: CEV-REPORT-ANALYSIS, route: refer, label: the income producing capacity,
      why: 'Record whether the report analyzes the current income producing capacity, or why that is not appropriate.'}
   - {match: evaluation.marketing_period, rule: CEV-REPORT-ANALYSIS, route: refer, label: the marketing period,
