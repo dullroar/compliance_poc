@@ -1,6 +1,6 @@
 ---
 id: s03-not-applicable
-status: pending
+status: done
 depends_on: [s02-supplement-i]
 touches:
   - specs/regimes/hmda.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:10:08Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Items 9, 10, 22, 25, 33 and 34 state when "not applicable" is the valid report
@@ -59,6 +59,13 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hmda && PYTHONPATH=tests python3 scripts/trace_spec.py hmda --stage spec`
+Result: both parts passed (58 requirements; run as two commands). Date: 2026-12-12.
+
 ## Resume notes
 
 (none)
+
+- Items 22, 25 and 33: no difference between the audit and the pinned text.
+- Item 34: the pinned comment 4(a)(34)-4 gives two cut-off dates by Regulation Z coverage. The specification uses one fact, `purchased_before_nmlsr_dates`. The issue entry records this for counsel.
+- `manifest.yaml` needed no change.

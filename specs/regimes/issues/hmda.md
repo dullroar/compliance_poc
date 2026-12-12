@@ -311,7 +311,7 @@ Status: open
 - Question (HMDA-F01): is a "not applicable" report valid for items 9, 10 (income), 22, 25, 33 and 34 in the cases that the official interpretations name?
 - Text: the pinned regulation is silent on "not applicable". Supplement I to part 1003 (now pinned) says: comment 4(a)(9)(i)-3 for the address that is not known; comments 4(a)(9)(ii)(A)-1, (B)-2 and (C)-2 for State, county and census tract of an application; comment 4(a)(9)-5 for a manufactured home site that is not identified; comment 4(a)(22)-2 for a loan with no prepayment penalty; comment 4(a)(25)-5 for a loan with no definite term; comments 4(a)(10)(iii)-3 and -8 for income of an employee loan and of a multifamily dwelling; comment 4(a)(33)(ii)-2 for a loan whose initial payee is not determined.
 - Code: a "not applicable" report of these items gives `not_satisfied`. The audit shows six probes that give Non-Compliant.
-- Specification: yes, a valid "not applicable" report gives `satisfied`. A report with the deciding fact not recorded gives `unable_to_determine`. This replaces the false Non-Compliant. The entry "HMDA-LAR-09 not applicable text" is superseded. The general rule that "not applicable" is not valid for an item that applies stays, unless the requirement of the item permits it.
+- Specification: yes, a valid "not applicable" report gives `satisfied`. A report with the deciding fact not recorded gives `unable_to_determine`. This replaces the false Non-Compliant. The entry "HMDA-LAR-09 not applicable text" is superseded. The general rule that "not applicable" is not valid for an item that applies stays, unless the requirement of the item permits it. The new `lar_context` facts are `property_address_known`, `property_location_known`, `has_prepayment_penalty`, `has_definite_term`, `initially_payable_determined`, `loan_to_employee`, `mlo_has_nmlsr_id` and `purchased_before_nmlsr_dates`. Specification revision 3 (step `s03-not-applicable`) states each case with a quote of its comment.
 - Decision: the owner accepted this default on 2026-12-11. Counsel must confirm it.
 - Steps: `s03-not-applicable` writes the specification. `e02-not-applicable` builds it.
 
@@ -391,11 +391,12 @@ Status: applied
 ## HMDA-LAR-10 age and income of an applicant who is not a natural person
 
 Kind: gap
-Status: deferred
+Status: decided
 
-- Text: 1003.4(a)(10)(ii) asks for the age of the applicant. The pinned text does not say what to report for an entity. It does not say whether the age of a co-applicant is reported.
+- Text: 1003.4(a)(10)(ii) asks for the age of the applicant. Comment 4(a)(10)(ii)-4 of Supplement I (now pinned) says that "not applicable" is the report for an applicant or co-applicant who is not a natural person. Comment 4(a)(10)(ii)-2 says that the age of the first co-applicant is reported. Comments 4(a)(10)(iii)-7 and -8 give the same report for income.
 - Code: it requires an age for each loan that is not purchased, and checks no co-applicant age.
-- Specification: as the code. The commentary and the Filing Instructions Guide are not pinned.
+- Specification: age and income are "not applicable" for an applicant or co-applicant who is not a natural person, and the age of the first co-applicant is reported. The facts `lar_context.applicant_is_natural_person` and `lar_context.co_applicant_is_natural_person` decide it; a fact that is not recorded leaves the item open. Specification step `s03-not-applicable` writes it. Step `e03-item-ten` builds it.
+- Decision: follows the entry "HMDA-LAR not applicable reports", which the owner accepted on 2026-12-11. Counsel must confirm.
 
 ## HMDA-LAR-10 purchased loans
 
@@ -482,11 +483,12 @@ Status: applied
 ## HMDA-LAR-34 purchased loans
 
 Kind: unclear
-Status: deferred
+Status: decided
 
-- Text: the identifier is reported "as applicable" (1003.4(a)(34)). The pinned files do not say when an originator has none.
+- Text: the identifier is reported "as applicable" (1003.4(a)(34)). Comment 4(a)(34)-2 of Supplement I (now pinned) says that the identifier is not required when the originator is not required to obtain one and has none. Comment 4(a)(34)-4 gives "not applicable" for a purchased loan that was originated before 2014 or 2018, by loan type.
 - Code: it requires text for each loan.
-- Specification: as the code.
+- Specification: "not applicable" is valid when `lar_context.mlo_has_nmlsr_id` is false, and for a purchased loan with `lar_context.purchased_before_nmlsr_dates` true. A fact that is not recorded leaves the item open. Specification step `s03-not-applicable` writes it. Step `e02-not-applicable` builds it.
+- Decision: follows the entry "HMDA-LAR not applicable reports", which the owner accepted on 2026-12-11. Counsel must confirm. The pinned comment gives two cut-off dates by Regulation Z coverage (10 January 2014 and 1 January 2018); the one fact `purchased_before_nmlsr_dates` records that the loan meets the date that fits its type.
 
 ## HMDA-LAR-38 business purpose not decided
 
