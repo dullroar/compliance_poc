@@ -319,6 +319,97 @@ class ECOASpecificationTests(unittest.TestCase):
         # A notice of incompleteness whose items are not recorded gives no pass.
         self.both(self.incomplete(incompleteness_notice={"sent": True, "date": "2024-03-10", "applicant_responded": False}), "unable_to_determine")
 
+    def never_complete(self, notice_date, **changes):
+        # Received day 0 (2024-03-01), decision day 40 (2024-04-10). The receipt last day is 2024-03-31 and the decision last day is 2024-05-10.
+        action = {"sent": True, "date": notice_date, "written": True, "contents": dict(FULL), "reasons_basis": "statement_of_reasons", "specific_reasons": True}
+        return case(decision_type="denied", application_complete_date=None, decision_date="2024-04-10", notice=action, **changes)
+
+    def timing(self, value):
+        r = evaluate_ecoa(value)
+        return outcomes(r)["ECOA-NOTICE-TIMING"], [m["field"] for m in r["missing_facts"]]
+
+    def test_p4_denial_with_no_completed_application_date_has_two_last_days(self):
+        # Between the two last days (2024-04-20): the fact decides.
+        self.assertEqual(self.timing(self.never_complete("2024-04-20", incomplete_matters_applicant_can_complete=True)), ("not_satisfied", []))
+        self.assertEqual(self.timing(self.never_complete("2024-04-20", incomplete_matters_applicant_can_complete=False)), ("satisfied", []))
+        self.assertEqual(self.timing(self.never_complete("2024-04-20")), ("unable_to_determine", ["incomplete_matters_applicant_can_complete"]))
+        # P4b: before the receipt last day and P4c: after the decision last day. The fact is not necessary.
+        for fact in (True, False, None):
+            extra = {} if fact is None else {"incomplete_matters_applicant_can_complete": fact}
+            self.assertEqual(self.timing(self.never_complete("2024-03-21", **extra)), ("satisfied", []))
+            self.assertEqual(self.timing(self.never_complete("2024-05-15", **extra)), ("not_satisfied", []))
+        # Boundaries.
+        self.assertEqual(self.timing(self.never_complete("2024-03-31"))[0], "satisfied")
+        self.assertEqual(self.timing(self.never_complete("2024-05-10", incomplete_matters_applicant_can_complete=False))[0], "satisfied")
+        self.assertEqual(self.timing(self.never_complete("2024-05-11"))[0], "not_satisfied")
+        # A decision date that is not recorded.
+        no_decision = self.never_complete("2024-04-20")
+        del no_decision["decision_date"]
+        self.assertEqual(self.timing(no_decision), ("unable_to_determine", ["decision_date"]))
+
+    def test_denial_with_no_completed_application_date_and_no_notice(self):
+        value = case(decision_type="denied", application_complete_date=None, decision_date="2024-04-10", notice={"sent": False})
+        # The start date is the decision date: the case has no completed-application date.
+        self.assertEqual(self.timing({**value, "review_date": "2024-05-10"})[0], "unable_to_determine")
+        self.assertEqual(self.timing({**value, "review_date": "2024-05-11"})[0], "not_satisfied")
+        outcome, fields = self.timing(value)
+        self.assertEqual(outcome, "unable_to_determine")
+        self.assertIn("review_date", fields)
+        del value["decision_date"]
+        outcome, fields = self.timing(value)
+        self.assertEqual(outcome, "unable_to_determine")
+        self.assertTrue({"decision_date", "review_date"} <= set(fields))
+
+    def test_each_missing_fact_has_one_name(self):
+        # No combined name: the record names the one fact that is absent.
+        no_notice_date = case(decision_type="denied", notice={"sent": True})
+        self.assertEqual([f for f in self.timing(no_notice_date)[1] if "date" in f], ["notice.date"])
+        no_start = case(decision_type="denied", application_complete_date=None, notice={"sent": True, "date": "2024-04-20"})
+        del no_start["decision_date"]
+        self.assertEqual([f for f in self.timing(no_start)[1] if "date" in f], ["decision_date"])
+        approval = case(application_complete_date=None, notice={"sent": True})
+        self.assertEqual(self.timing(approval)[1], ["notice.date", "application_complete_date"])
+        counter = case(decision_type="counteroffer", counteroffer={"accepted": False}, notice={"sent": True})
+        self.assertIn("counteroffer.notice_date", self.timing(counter)[1])
+        pending = case(decision_type="counteroffer", counteroffer={"notice_date": "2024-03-05"}, notice={"sent": False})
+        self.assertEqual([m["field"] for m in evaluate_ecoa(pending)["missing_facts"] if m["field"].startswith(("counteroffer.accepted", "review"))],
+                         ["counteroffer.accepted", "review_date"])
+        sig = evaluate_ecoa(case(spouse_signature={"required": True}))
+        self.assertEqual([m["field"] for m in sig["missing_facts"]],
+                         ["spouse_signature.applicant_qualified_alone", "spouse_signature.joint_applicant"])
+        for record in (evaluate_ecoa(v) for v in (no_notice_date, no_start, approval, counter, pending)):
+            for m in record["missing_facts"]:
+                self.assertNotRegex(m["field"], r"[ /]|\bor\b")
+
+    def test_each_reportable_field_name_has_a_catalog_entry(self):
+        import re
+        from pathlib import Path
+        from compliance_common.templates.catalog import resolve_field
+        from compliance_mcp.ecoa import rules
+        source = Path(rules.__file__).read_text(encoding="utf-8")
+        # Each literal name in the code, and each name that the code builds from a table.
+        names = set(re.findall(r'"field": "([a-z_.]+)"', source)) - {"decision_type"}   # decision_type is a fact used, not a missing fact
+        names |= set(re.findall(r'_add_missing\(missing, "([a-z_.]+)"', source))
+        names |= set(re.findall(r'missing, "([a-z_.]+)",', source))
+        for group in re.findall(r'notice_fields=\(([^)]*)\)', source):
+            names |= set(re.findall(r'"([a-z_.]+)"', group))
+        names |= set(re.findall(r'\("([a-z_.]+)", (?:notice|inc)\.get\("sent"\)\)', source))
+        names |= {f"notice.contents.{k}" for k in rules.CONTENT_ITEMS} | {"notice.written", "notice.sent"}
+        names |= {f"incompleteness_notice.{k}" for k in (*rules.INCOMPLETENESS_ITEMS, "written")}
+        names |= {f"age_public_assistance.{k}" for k in ("age_use", "public_assistance_use")}
+        names |= {f"spouse_signature.{k}" for k in ("required", "applicant_qualified_alone", "joint_applicant")}
+        names |= {"marital_status_inquiry", "marital_status_inquiry.asked", "marital_status_inquiry.credit_type", "marital_status_inquiry.terms_valid"}
+        self.assertIn("notice.date", names)
+        self.assertIn("incompleteness_notice.sent", names)
+        self.assertIn("decision_date", names)
+        for name in sorted(names):
+            with self.subTest(field=name):
+                entry = resolve_field("ecoa", name)
+                self.assertFalse(entry.generic, name)
+        self.assertEqual(resolve_field("ecoa", "notice.date").rule, "ECOA-NOTICE-TIMING-COUNTEROFFER")
+        self.assertEqual(resolve_field("ecoa", "spouse_signature.required").label, "whether a signature was required")
+        self.assertEqual(resolve_field("ecoa", "incompleteness_notice.sent").rule, "ECOA-NOTICE-CONTENT")
+
     def test_facts_that_are_not_recorded_are_never_compliance(self):
         self.check(case(marital_status_inquiry={}), "ECOA-MARITAL-INQUIRY", "unable_to_determine")
         self.check(case(spouse_signature={}), "ECOA-SPOUSE-SIGNATURE", "unable_to_determine")

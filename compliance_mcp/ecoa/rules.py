@@ -21,7 +21,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.2.2"
+EVALUATOR_VERSION = "0.2.3"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 CONTENT_ITEMS = {
     "action_statement": "a statement of the action taken",
@@ -70,8 +70,12 @@ def _small_volume(case: dict[str, Any], t: dict[str, Any]) -> bool:
 
 
 def _deadline_rule(rule_id: str, label: str, notice_date: date | None, start: date | None, days: int, cite: str,
-                   missing: list, field: str, *, not_sent: bool = False, review: date | None = None) -> dict[str, Any]:
-    """Test one notification period. `not_sent` means that the case records that no notice was sent."""
+                   missing: list, field: str, *, notice_fields: tuple[str, ...] = ("notice.date",), not_sent: bool = False,
+                   review: date | None = None) -> dict[str, Any]:
+    """Test one notification period. `not_sent` means that the case records that no notice was sent.
+
+    `field` names the start date. `notice_fields` name the notice dates, one fact for each name.
+    """
     deadline = start + timedelta(days=days) if start else None
     if not_sent and deadline and review and review > deadline:
         return rule(rule_id, "not_satisfied", "regulatory",
@@ -85,9 +89,15 @@ def _deadline_rule(rule_id: str, label: str, notice_date: date | None, start: da
                     f"{label}: no notice sent yet; the last day is {deadline} ({days} days after {start}) and {when} ({cite}).",
                     value=None, threshold=deadline.isoformat(), operator="lte")
     if notice_date is None or deadline is None:
+        reason = f"needed to test the {days}-day notification deadline ({cite})"
+        # One entry for each absent fact. A notice that is not sent has no notice date.
+        if not not_sent and notice_date is None:
+            for name in notice_fields:
+                _add_missing(missing, name, reason)
+        if start is None:
+            _add_missing(missing, field, reason)
         if not_sent and review is None:
-            field = f"{field} / review_date"
-        missing.append({"field": field, "reason": f"needed to test the {days}-day notification deadline ({cite})"})
+            _add_missing(missing, "review_date", reason)
         return rule(rule_id, "unable_to_determine", "regulatory", f"{label}: the notice date or the start date is missing, so the {days}-day deadline cannot be tested.")
     ok = notice_date <= deadline
     return rule(rule_id, "satisfied" if ok else "not_satisfied", "regulatory",
@@ -116,23 +126,66 @@ def _timing(case: dict[str, Any], decision: str, adverse: bool, t: dict[str, Any
         inc = case.get("incompleteness_notice") or {}
         candidates = [d for d in (notice_date, _d(inc, "date") if inc.get("sent") else None) if d]
         return [_deadline_rule("ECOA-NOTICE-TIMING", "Incomplete application", min(candidates) if candidates else None, received, days,
-                               "1002.9(c)(1)", missing, "notice.date or incompleteness_notice.date",
-                               not_sent=not_sent and inc.get("sent") is False, review=review)]
+                               "1002.9(c)(1)", missing, "application_received_date",
+                               notice_fields=("notice.date", "incompleteness_notice.date"), not_sent=not_sent and inc.get("sent") is False, review=review)]
     if decision == "existing_account_adverse":
         return [_deadline_rule("ECOA-NOTICE-TIMING", "Adverse action on an existing account", notice_date, _d(case, "decision_date"), days,
-                               "1002.9(a)(1)(iii)", missing, "notice.date / decision_date", not_sent=not_sent, review=review)]
+                               "1002.9(a)(1)(iii)", missing, "decision_date", not_sent=not_sent, review=review)]
     if decision == "counteroffer":
         counter = case.get("counteroffer") or {}
         out = [_deadline_rule("ECOA-NOTICE-TIMING", "Counteroffer notification", _d(counter, "notice_date"), complete, days,
-                              "1002.9(a)(1)(i)", missing, "counteroffer.notice_date / application_complete_date",
-                              not_sent=counter.get("notice_sent") is False, review=review)]
+                              "1002.9(a)(1)(i)", missing, "application_complete_date",
+                              notice_fields=("counteroffer.notice_date",), not_sent=counter.get("notice_sent") is False, review=review)]
         if adverse:
             out.append(_deadline_rule("ECOA-NOTICE-TIMING-COUNTEROFFER", "Adverse action after an unaccepted counteroffer", notice_date,
                                       _d(counter, "notice_date"), t["counteroffer_notice_days"], "1002.9(a)(1)(iv)", missing,
-                                      "notice.date", not_sent=not_sent, review=review))
+                                      "counteroffer.notice_date", not_sent=not_sent, review=review))
         return out
+    if decision == "denied" and complete is None:
+        return [_never_complete_denial(case, notice_date, not_sent, review, days, missing)]
     return [_deadline_rule("ECOA-NOTICE-TIMING", "Notification of action taken", notice_date, complete, days,
-                           "1002.9(a)(1)(i)", missing, "notice.date / application_complete_date", not_sent=not_sent, review=review)]
+                           "1002.9(a)(1)(i)", missing, "application_complete_date", not_sent=not_sent, review=review)]
+
+
+def _never_complete_denial(case: dict[str, Any], notice_date: date | None, not_sent: bool, review: date | None, days: int, missing: list) -> dict[str, Any]:
+    """A denial with no completed-application date has two last days (1002.9(c)(1), (a)(1)(ii)).
+
+    Without a notice date, the decision last day tests a notice that is not sent. It is the later day, so it never gives a false failure.
+    """
+    cite = "1002.9(a)(1)(ii), (c)(1)"
+    decision = _d(case, "decision_date")
+    if notice_date is None:
+        return _deadline_rule("ECOA-NOTICE-TIMING", "Denial of an application that is not complete", None, decision, days,
+                              "1002.9(a)(1)(ii)", missing, "decision_date", not_sent=not_sent, review=review)
+    receipt_last = _d(case, "application_received_date") + timedelta(days=days)
+    label = "Denial of an application that is not complete"
+    if notice_date <= receipt_last:
+        return rule("ECOA-NOTICE-TIMING", "satisfied", "regulatory",
+                    f"{label}: notified {notice_date}; the receipt last day is {receipt_last} ({cite}).",
+                    value=notice_date.isoformat(), threshold=receipt_last.isoformat(), operator="lte")
+    if decision is None:
+        _add_missing(missing, "decision_date", f"needed to find the last day of the action notice ({cite})")
+        return rule("ECOA-NOTICE-TIMING", "unable_to_determine", "regulatory",
+                    f"{label}: notified {notice_date}, after the receipt last day {receipt_last}; the decision date is not recorded ({cite}).")
+    decision_last = decision + timedelta(days=days)
+    if notice_date > decision_last:
+        return rule("ECOA-NOTICE-TIMING", "not_satisfied", "regulatory",
+                    f"{label}: notified {notice_date}, after the decision last day {decision_last} ({cite}).",
+                    value=notice_date.isoformat(), threshold=decision_last.isoformat(), operator="lte")
+    can_complete = case.get("incomplete_matters_applicant_can_complete")
+    if can_complete is None:
+        _add_missing(missing, "incomplete_matters_applicant_can_complete",
+                     f"needed to choose between the receipt last day {receipt_last} and the decision last day {decision_last} ({cite})")
+        return rule("ECOA-NOTICE-TIMING", "unable_to_determine", "regulatory",
+                    f"{label}: notified {notice_date}, between the receipt last day {receipt_last} and the decision last day {decision_last}; "
+                    f"it is not recorded if the applicant can complete the matters ({cite}).")
+    if can_complete:
+        return rule("ECOA-NOTICE-TIMING", "not_satisfied", "regulatory",
+                    f"{label}: notified {notice_date}, after the receipt last day {receipt_last}, and the applicant can complete the matters ({cite}).",
+                    value=notice_date.isoformat(), threshold=receipt_last.isoformat(), operator="lte")
+    return rule("ECOA-NOTICE-TIMING", "satisfied", "regulatory",
+                f"{label}: notified {notice_date}; the decision last day is {decision_last}, and the applicant cannot complete the matters ({cite}).",
+                value=notice_date.isoformat(), threshold=decision_last.isoformat(), operator="lte")
 
 
 def _notice_period(case: dict[str, Any], decision: str, t: dict[str, Any]) -> tuple[date | None, int]:
@@ -445,9 +498,12 @@ def _signature(case: dict[str, Any], missing: list) -> dict[str, Any]:
         return result("does_not_apply", "No spouse or other-person signature was required (1002.7(d)).")
     if sig.get("signature_required_by_state_law_to_reach_collateral"):
         return result("does_not_apply", "A signature needed under state law to reach the collateral is permitted for secured credit (1002.7(d)(4)); reviewer should confirm the law cited.")
-    if sig.get("applicant_qualified_alone") is None or sig.get("joint_applicant") is None:
-        return result("unable_to_determine", "Whether the applicant qualified alone and whether the signer is a joint applicant is not recorded.",
-                      "spouse_signature.applicant_qualified_alone/joint_applicant")
+    absent = [name for name in ("applicant_qualified_alone", "joint_applicant") if sig.get(name) is None]
+    if absent:
+        for name in absent:
+            missing.append({"field": f"spouse_signature.{name}", "reason": "needed to apply 1002.7(d)(1)"})
+        return rule("ECOA-SPOUSE-SIGNATURE", "unable_to_determine", "regulatory",
+                    "Whether the applicant qualified alone and whether the signer is a joint applicant is not recorded.")
     if sig["applicant_qualified_alone"] and not sig["joint_applicant"]:
         return result("not_satisfied", "A qualified applicant's spouse or other non-joint person may not be required to sign the credit instrument (1002.7(d)(1)).")
     return result("satisfied", "The signature requirement is consistent with 1002.7(d)(1).")
@@ -497,7 +553,10 @@ def evaluate_ecoa(case: dict[str, Any]) -> dict[str, Any]:
                           "The counteroffer's outcome is not yet determined (no express acceptance or use, and the 90-day period has not run)." if pending else
                           "The applicant did not accept or use the counteroffer, so it is adverse action (1002.2(c)(1)(i))." if adverse else "The applicant accepted the counteroffer, so there is no adverse action (1002.2(c)(1)(i))."))
         if pending:
-            missing.append({"field": "counteroffer.accepted / review_date", "reason": "acceptance or the passing of 90 days decides whether adverse action occurred"})
+            reason = "acceptance or the passing of 90 days decides whether adverse action occurred"
+            missing.append({"field": "counteroffer.accepted", "reason": reason})
+            if review is None:
+                missing.append({"field": "review_date", "reason": reason})
     else:
         # A closed incomplete application is a refusal to grant credit, with or without an action notice.
         adverse = decision in ("denied", "existing_account_adverse", "closed_incomplete")
