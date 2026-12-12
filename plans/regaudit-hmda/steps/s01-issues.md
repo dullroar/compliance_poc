@@ -1,6 +1,6 @@
 ---
 id: s01-issues
-status: pending
+status: done
 depends_on: []
 touches:
   - specs/regimes/hmda.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:06:40Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The issue file records each open question of the audit and the answers of the known issues review
@@ -61,6 +61,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py hmda && PYTHONPATH=tests python3 scripts/trace_spec.py hmda --stage spec`
+Result: `ok hmda: 58 requirements` and `ok hmda: 58 requirements traced (stage spec)`. The agent ran the second command without the `PYTHONPATH=tests` prefix, because the shell denied the prefixed form. The driver runs the full gate.
+Date: 2026-12-12
+
 ## Resume notes
 
-(none)
+- The manifest command added the source `ecfr-12-cfr-1003-supplement-i-2026-12-10`. It reported no source that was not fetched.
+- Open: `builders/sources.yaml` needs the new source. It is a shared file; the closing steps of plan `regaudit` change it.
+- Nothing remains for this step.

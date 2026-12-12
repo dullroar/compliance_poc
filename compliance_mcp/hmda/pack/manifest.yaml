@@ -66,3 +66,11 @@ sources:
   citation: HMDA pack Appendix B categories (12 CFR part 1003)
   local_path: compliance_mcp/hmda/pack/appendix_b.yaml
   sha256: d61f37cc16a68fa0d7e84336130df8b2d28379a883b611c6de5d4e2ce2939b11
+- id: ecfr-12-cfr-1003-supplement-i-2026-12-10
+  type: regulatory
+  citation: Supplement I to 12 CFR part 1003
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-10/title-12.xml?part=1003&appendix=Supplement%20I%20to%20Part%201003
+  retrieved_date: '2026-12-12'
+  issue_date: '2026-12-10'
+  local_path: compliance_mcp/hmda/pack/sources/12-cfr-1003-supplement-i.xml
+  sha256: c19f12c0a50155397529d08bf29185a7e49da018b2a0605d24e4a95510537c28
