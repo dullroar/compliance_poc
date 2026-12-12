@@ -28,11 +28,38 @@ A disclosure that is delivered in person is received on its delivery date. For a
 
 A recorded receipt date with recorded evidence (`receipt_evidence_documented`) replaces the presumed receipt date when it is earlier than the presumed date and not before the delivery date. A receipt date with no recorded evidence keeps the presumed date. The evaluator does not read the evidence.
 
-A recorded waiver (`waiver_documented`) means a dated written statement that describes a bona fide personal financial emergency, modifies or waives the waiting period, and has the signature of each consumer who is primarily liable. A waiver counts only if the consumer received the related disclosure on or before consummation.
+A recorded waiver (`waiver_documented`) means a dated written statement that describes a bona fide personal financial emergency, modifies or waives the waiting period, and has the signature of each consumer who is primarily liable. The statement is not a printed form. A waiver counts only if the consumer received the related disclosure on or before consummation.
 
 The evaluator tests the application window first (TRID-APPLICATION-WINDOW), and then coverage (TRID-SCOPE). For a transaction that is not covered, the evaluator decides no other rule.
 
 The pinned regulation text is 12 CFR 1026.19 and 12 CFR 1026.2 in `compliance_mcp/trid/pack/sources/`, as issued on 2026-10-07. The pack also pins Supplement I to part 1026, as issued on 2026-12-10. The rules use only the comments that they cite. The pack file `thresholds.yaml` repeats the numbers of days and the percentage of the quoted text. They are not institution policy requirements.
+
+## Compliance result and classification
+
+The evaluator gives each review a classification, a status and a compliance result.
+
+- Classification and status: "Not Covered" with "Determined" when TRID-SCOPE gives `does_not_apply`; "Review Required" with "Review Required" when TRID-SCOPE gives `unable_to_determine`, because "TRID Covered" would state a coverage that the facts do not show; otherwise "TRID Covered" with "Determined". An application before the window gives "Unable To Determine" for all three values.
+- Compliance result: "Not Applicable" for a transaction that is not covered.
+- Compliance result "Non-Compliant": a timing rule gives `not_satisfied`; or TRID-TOLERANCE gives `not_satisfied` for an excess and the cure failed on the record. The cure failed on the record when the refund date or the delivery date of the corrected disclosures is after day 60 after consummation, or when `review_date` is after day 60 and no cure is recorded.
+- Compliance result "Potential Issue": an excess is not cured, and day 60 has not passed on the record; or a rule gives `unable_to_determine`.
+- Compliance result "Compliant": no other mapping applies.
+
+The fact `review_date` is the date of the review. When the review finds an uncured excess and the case has no `review_date`, the evaluator reports `review_date` as a missing fact. The result is then "Potential Issue", and the reader sees why it is not final. An absent `review_date` is never compliance.
+
+A recorded refund or corrected disclosure after day 60 shows the failed cure without `review_date`. For one zero tolerance charge that exceeds its estimate by 100, with consummation on 2026-06-12 and day 60 on 2026-08-11:
+
+- a refund of 100 and corrected disclosures both on 2026-08-12 give "Non-Compliant" (probe P5a);
+- a refund on 2026-07-01 and corrected disclosures on 2026-08-12 give "Non-Compliant" (probe P5b);
+- no refund and no `review_date` give "Potential Issue" and the missing fact `review_date` (probe P5c).
+
+Defaults for a fact that the case does not record:
+
+- `reverse_mortgage` absent means false. The transaction is not a reverse mortgage.
+- `timeshare` absent means false. The transaction is not a timeshare.
+- For a charge with unrecorded group facts, the evaluator tests each assignment to the ten percent group and the zero tolerance group. It does this for at most 12 such charges. For more than 12, it tests each such charge only in the ten percent group. A result `satisfied` then becomes `unable_to_determine`.
+- A consummation date before the application date is an input error. The evaluator gives no result.
+
+The fact `revision_documented` is true only if the record of the creditor shows, for the revised charge, the original estimate, the reason for the revision and how it affected the settlement costs, that the revised estimate is higher than the original only as far as the reason raised the cost, and that the timing requirements of 1026.19(e)(4) were satisfied (comment 19(e)(3)(iv)-3). Those requirements are three business days from the information that shows the reason ((e)(4)(i)), no revised Loan Estimate on or after the date of the Closing Disclosure, and receipt of the revised Loan Estimate four business days before consummation ((e)(4)(ii)). The case holds no date of a revised disclosure, so the evaluator takes the fact from the case and does not test the dates. The issue file records this gap.
 
 ## Out of scope
 
@@ -65,8 +92,12 @@ outcomes: [unable_to_determine]
 
 Which days are the offices of the creditor open? The evaluator uses this value for TRID-LE-3DAY. The default is a demonstration value for a lender whose offices are open from Monday to Friday. A creditor that opens on Saturday must supply its open days in the case, because the default gives it a later deadline.
 
+The default counts each Monday to Friday as an open day, also a legal public holiday. The case supplies the dates on which the offices are closed in `creditor_closed_dates`. Comment 2(a)(6)-2 gives the holiday rule to the listed paragraphs, and 1026.19(e)(1)(iii)(A) is not one of them, so the closed dates are a fact of the creditor. When the case does not record `creditor_closed_dates` and a holiday of the pack calendar, or the weekday on which it is observed, is inside the three-day count, the evaluator computes the deadline of TRID-LE-3DAY both ways: with each such day open, and with each such day closed. A changed outcome gives TRID-LE-3DAY `unable_to_determine`, and the evaluator reports `creditor_closed_dates` as a missing fact. A recorded `creditor_closed_dates` is always used.
+
 - `applies`: the case does not supply the open days. The evaluator uses the pack default, Monday to Friday.
 - `does_not_apply`: the case supplies the open days.
+
+Probe P1a: the application is on Friday 2026-05-22, the Loan Estimate is delivered in person on Thursday 2026-05-28, and no closed date is recorded. Memorial Day is Monday 2026-05-25. The deadline is 2026-05-27 with the day open and 2026-05-28 with the day closed. TRID-LE-3DAY gives `unable_to_determine`, and the result is "Potential Issue". Probe P1b: the case adds `creditor_closed_dates: ["2026-05-25"]`. The deadline is 2026-05-28, TRID-LE-3DAY gives `satisfied`, and the result is "Compliant".
 
 ```yaml
 basis: institution_policy
@@ -122,12 +153,18 @@ Did the creditor deliver the Loan Estimate, or place it in the mail, no later th
 
 - `satisfied`: the delivery date is on or before the third business day.
 - `not_satisfied`: the delivery date is after the third business day.
-- `unable_to_determine`: the delivery of the Loan Estimate is not recorded.
+- `unable_to_determine`: the delivery of the Loan Estimate is not recorded; or the delivery date is before the application date (conflicting evidence); or the outcome changes with the closed dates that the case does not record (see TRID-CREDITOR-OPEN-DAYS).
 
 ```yaml
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 2(a)(6)-1"
+    quote: "Activities that indicate that the creditor is open for substantially all of its business functions include the availability of personnel to make loan disbursements, to open new accounts, and to handle credit transaction inquiries."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 2(a)(6)-2"
+    quote: "A more precise rule for what is a business day (all calendar days except Sundays and the Federal legal holidays specified in 5 U.S.C. 6103(a)) applies when the right of rescission, the receipt of disclosures for certain dwelling- or real estate-secured mortgage transactions under §§ 1026.19(a)(1)(ii), 1026.19(a)(2), 1026.19(e)(1)(iii)(B), 1026.19(e)(1)(iv), 1026.19(e)(2)(i)(A), 1026.19(e)(4)(ii), 1026.19(f)(1)(ii), 1026.19(f)(1)(iii), 1026.20(e)(5), 1026.31(c), or the receipt of disclosures for private education loans under § 1026.46(d)(4) is involved."
   - source: ecfr-12-cfr-1026-19-2026-10-07
     cite: "12 CFR 1026.19(e)(1)(iii)(A)"
     quote: "The creditor shall deliver or place in the mail the disclosures required under paragraph (e)(1)(i) of this section not later than the third business day after the creditor receives the consumer's application, as defined in § 1026.2(a)(3)."
@@ -147,7 +184,7 @@ Did the creditor deliver the Loan Estimate, or place it in the mail, no later th
 - `does_not_apply`: a timeshare plan interest secures the transaction; or a waiver is recorded and the consumer received the Loan Estimate on or before consummation.
 - `satisfied`: the delivery date is on or before the seventh specific business day before consummation.
 - `not_satisfied`: the delivery date is later, and no waiver counts.
-- `unable_to_determine`: the delivery of the Loan Estimate is not recorded, and the transaction is not a timeshare.
+- `unable_to_determine`: the delivery of the Loan Estimate is not recorded, and the transaction is not a timeshare; or the delivery date is before the application date (conflicting evidence).
 
 The receipt date decides only the waiver. An earlier receipt date with recorded evidence replaces the presumed receipt date. A recorded waiver then counts if that earlier date is on or before consummation, so the rule gives `does_not_apply`. A receipt date with no recorded evidence keeps the presumed date, and the outcome is the same as with no receipt date.
 
@@ -333,7 +370,9 @@ The evaluator tests the charges in these groups:
 - Ten percent: a recording fee; or a charge for a third-party service that is not paid to the creditor or an affiliate, for which the creditor permits the consumer to shop. The total of these charges must not exceed the total of their disclosed amounts by more than 10 percent.
 - Not limited: a charge that the case records as a charge of 1026.19(e)(3)(iii). The evaluator does not test its good faith.
 
-A revised amount replaces the disclosed amount only if the case records a reason of 1026.19(e)(3)(iv) and records that the revision is documented. For a changed circumstance that affects settlement charges, the revised amounts of ten percent charges count only if they increase the total of that group by more than 10 percent.
+A charge that the case records as a recording fee, with the category `zero_tolerance`, is conflicting evidence: the group of a recording fee is the ten percent group. The evaluator reports the conflict as a missing fact, and the charge gives `unable_to_determine` and not a firm outcome.
+
+A revised amount replaces the disclosed amount only if the case records a reason of 1026.19(e)(3)(iv) and records that the revision is documented (`revision_documented`, defined in the section "Compliance result and classification"). For a changed circumstance that affects settlement charges, the revised amounts of ten percent charges count only if they increase the total of that group by more than 10 percent.
 
 An excess is cured only if both of these are on or before the 60th day after consummation: a refund of at least the excess, and the delivery or mailing of corrected disclosures that show the refund.
 
@@ -341,7 +380,9 @@ Outcomes:
 
 - `satisfied`: one charge or more is recorded and there is no excess; or the excess is cured.
 - `not_satisfied`: there is an excess, and the refund is not recorded, is too small or is late, or the corrected disclosures are late.
-- `unable_to_determine`: no charge is recorded; or the case does not record the facts of the group of a ten percent charge, and the zero tolerance test of that charge changes the result; or a sufficient refund is on time and the delivery of the corrected disclosures is not recorded.
+- `unable_to_determine`: no charge is recorded; or the case does not record the facts of the group of a ten percent charge, and the zero tolerance test of that charge changes the result; or a recording fee has the category `zero_tolerance`; or a sufficient refund is on time and the delivery of the corrected disclosures is not recorded.
+
+A refund date, or a delivery date of the corrected disclosures, after day 60 gives `not_satisfied`, and the compliance result is "Non-Compliant" (see "Compliance result and classification").
 
 ```yaml
 basis: regulatory
@@ -368,6 +409,15 @@ authority:
   - source: ecfr-12-cfr-1026-19-2026-10-07
     cite: "12 CFR 1026.19(e)(3)(iv)(A)"
     quote: "Changed circumstances cause the estimated charges to increase or, in the case of estimated charges identified in paragraph (e)(3)(ii) of this section, cause the aggregate amount of such charges to increase by more than 10 percent."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 19(e)(3)(iv)-3"
+    quote: "the creditor must be able to show compliance with § 1026.19(e) by documenting the original estimate of the cost at issue, explaining the reason for revision and how it affected settlement costs, showing that the corrected disclosure increased the estimate only to the extent that the reason for revision actually increased the cost, and showing that the timing requirements of § 1026.19(e)(4) were satisfied."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(4)(i)"
+    quote: "the creditor shall provide a revised version of the disclosures required under paragraph (e)(1)(i) of this section or the disclosures required under paragraph (f)(1)(i) of this section (including any corrected disclosures provided under paragraph (f)(2)(i) or (ii) of this section) reflecting the revised estimate within three business days of receiving information sufficient to establish that one of the reasons for revision provided under paragraphs (e)(3)(iv)(A) through (F) of this section applies."
+  - source: ecfr-12-cfr-1026-19-2026-10-07
+    cite: "12 CFR 1026.19(e)(4)(ii)"
+    quote: "The consumer must receive any revised version of the disclosures required under paragraph (e)(1)(i) of this section not later than four business days prior to consummation."
   - source: ecfr-12-cfr-1026-19-2026-10-07
     cite: "12 CFR 1026.19(f)(2)(v)"
     quote: "the creditor complies with paragraph (e)(1)(i) of this section if the creditor refunds the excess to the consumer no later than 60 days after consummation, and the creditor complies with paragraph (f)(1)(i) of this section if the creditor delivers or places in the mail corrected disclosures that reflect such refund no later than 60 days after consummation."

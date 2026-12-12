@@ -124,16 +124,18 @@ Status: deferred
 
 - Text: the creditor complies if it refunds the excess no later than 60 days after consummation. The text does not name the state of an excess before that day.
 - Code: the rule gives `not_satisfied`. The classification is "Potential Issue" until the review date is after the cure date.
-- Specification: the same as the code. A person must confirm the reading.
+- Specification: the same as the code for an excess before day 60 with no cure on the record. A person must confirm the reading.
+- Update (step `s03-business-days`, TRID-F04): the part that is not a reading is now in the specification, section "Compliance result and classification". A refund date or a corrected-disclosure date after day 60 proves that the cure period ended without a cure, so the result is "Non-Compliant". An absent `review_date` is a reported missing fact. The code step builds both.
 
 ## TRID revised Loan Estimates
 
 Kind: gap
 Status: deferred
 
-- Text: a creditor that uses a revised estimate must provide a revised disclosure within three business days ((e)(4)(i)), must not provide a revised Loan Estimate on or after the date of the Closing Disclosure, and the consumer must receive it four business days before consummation ((e)(4)(ii)).
+- Text: a creditor that uses a revised estimate must provide a revised disclosure within three business days ((e)(4)(i)), must not provide a revised Loan Estimate on or after the date of the Closing Disclosure, and the consumer must receive it four business days before consummation ((e)(4)(ii)). Comment 19(e)(3)(iv)-3 makes the proof of these timing requirements part of the documentation of a revision.
 - Code: not decided. The scope note of `regime.yaml` says so.
-- Specification: out of scope. A documented revision resets the baseline without a test of its timing. This reading is less restrictive than the text. A reviewer must test the timing.
+- Specification: the dates and a timing rule stay open. A documented revision resets the baseline without a test of its timing by the evaluator. This reading is less restrictive than the text. A reviewer must test the timing.
+- Update (step `s03-business-days`, TRID-F14): the specification defines `revision_documented` from comment 19(e)(3)(iv)-3. The fact is true only if the record shows the original estimate, the reason, the effect on the cost, the limit of the increase and the timing of (e)(4). The case holds no date of the revised disclosure, so the evaluator takes the fact from the case and does not test the dates. A later plan adds the dates and a timing rule.
 
 ## TRID reasons for a revised estimate
 
@@ -228,6 +230,25 @@ Status: open
 - Decision: `unable_to_determine`. The evaluator computes the deadline both ways and reports the missing fact `creditor_closed_dates` when the outcome changes. The owner decision of 2026-12-10 on the weekday default stays.
 - Basis: (1) https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-12.xml?part=1026&appendix=Supplement%20I%20to%20Part%201026 - comment 2(a)(6)-1 makes the open day a fact of the creditor. (2) The same URL - comment 2(a)(6)-2 gives the holiday rule only to the listed paragraphs, and 1026.19(e)(1)(iii)(A) is not one of them. Confidence: high.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Counsel confirms that the institution records its closed dates for each file, or adopts a written holiday schedule that the pack can hold as a policy value.
+- Update (step `s03-business-days`): TRID-CREDITOR-OPEN-DAYS names `creditor_closed_dates` and states the rule. A holiday of the pack calendar, or the weekday on which it is observed, inside the three-day count makes the evaluator compute the deadline both ways. TRID-LE-3DAY gives `unable_to_determine` when the outcome changes. The code step builds it (probes P1a and P1b).
+
+## TRID conflicting dates and categories
+
+Kind: unclear
+Status: open
+
+- Text: the pinned text has no rule for inputs that contradict each other. 12 CFR 1026.19(e)(3)(ii) puts a recording fee in the ten percent group. 12 CFR 1026.19(e)(1)(iii)(A) counts the Loan Estimate from the application (TRID-F17 items 2 and 3).
+- Code: a Loan Estimate dated before the application gives `satisfied` for both Loan Estimate rules. A charge with `recording_fee: true` and the category `zero_tolerance` is tested at zero tolerance, with no note.
+- Specification: both are conflicting evidence. TRID-LE-3DAY and TRID-LE-7DAY give `unable_to_determine` for a Loan Estimate dated before the application. TRID-TOLERANCE gives `unable_to_determine` for a recording fee with the category `zero_tolerance`. The record reports the conflict as a missing fact. The code step builds it. Counsel confirms that the stricter test must not hide the conflict.
+
+## TRID defaults and limits that the code used
+
+Kind: gap
+Status: applied
+
+- Text: the pinned text names no default for a fact that the case does not record (TRID-F14).
+- Code: `reverse_mortgage` and `timeshare` absent mean false. The evaluator tests each assignment of unrecorded group facts for at most 12 charges.
+- Specification: the section "Compliance result and classification" states both defaults and the limit of 12. Above the limit, the evaluator tests each such charge only in the ten percent group. A result `satisfied` then becomes `unable_to_determine`, and `not_satisfied` stays (the code does this today).
 
 ## TRID window date of the rules
 
