@@ -62,3 +62,5 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 ## Resume notes
 
 (none)
+
+Gate: `python3 scripts/check_regime_spec.py vmi --current && PYTHONPATH=tests python3 -m unittest tests.test_vmi_evaluator`. Result: both pass (16 requirements; 41 tests OK). Date: 2026-12-12.

@@ -124,6 +124,39 @@ class VMIItemTests(unittest.TestCase):
         self.assertEqual(outcomes(evaluate_vmi(phone))["VMI-OBSERVATION-RACE"], "review_required")
         self.assertNotIn("VMI-OBSERVATION-AGE", outcomes(evaluate_vmi(with_item("age", **base))))
 
+    def test_a_blank_item_by_mail_or_online_needs_no_special_request(self):
+        for channel in ("mail", "online"):
+            with self.subTest(channel=channel):
+                value = with_item("ethnicity", requested=True)
+                value["application_channel"] = channel
+                r = evaluate_vmi(value)
+                self.assertEqual(outcomes(r)["VMI-REQUEST-ETHNICITY"], "satisfied")
+                self.assertNotIn("monitoring.items.ethnicity", [m["field"] for m in r["missing_facts"]])
+
+    def test_a_blank_item_in_person_by_telephone_by_video_or_with_no_channel_stays_open(self):
+        for channel in ("face_to_face", "telephone", "online_video", None):
+            with self.subTest(channel=channel):
+                value = with_item("ethnicity", requested=True)
+                if channel is None:
+                    del value["application_channel"]
+                else:
+                    value["application_channel"] = channel
+                self.assertEqual(outcomes(evaluate_vmi(value))["VMI-REQUEST-ETHNICITY"], "unable_to_determine")
+
+    def test_a_video_application_counts_as_face_to_face_for_the_note(self):
+        value = with_item("sex", requested=True, declined=True, declination_noted=True, observation_or_surname_noted=False)
+        for channel, expected in (("online_video", "not_satisfied"), ("online", "review_required"), ("mail", "review_required")):
+            with self.subTest(channel=channel):
+                value["application_channel"] = channel
+                self.assertEqual(outcomes(evaluate_vmi(value))["VMI-OBSERVATION-SEX"], expected)
+
+    def test_an_unrecorded_channel_gives_unable_to_determine_with_the_missing_channel(self):
+        value = with_item("sex", requested=True, declined=True, declination_noted=True, observation_or_surname_noted=False)
+        del value["application_channel"]
+        r = evaluate_vmi(value)
+        self.assertEqual(outcomes(r)["VMI-OBSERVATION-SEX"], "unable_to_determine")
+        self.assertIn("application_channel", [m["field"] for m in r["missing_facts"]])
+
     def test_marital_terms_and_disclosure(self):
         self.assertEqual(outcomes(evaluate_vmi(with_item("marital_status", requested=True, provided=True, terms_valid=False)))["VMI-MARITAL-TERMS"], "not_satisfied")
         no_disclosure = case()

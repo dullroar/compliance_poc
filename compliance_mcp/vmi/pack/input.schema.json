@@ -77,7 +77,8 @@
         "face_to_face",
         "telephone",
         "mail",
-        "online"
+        "online",
+        "online_video"
       ]
     },
     "monitoring": {

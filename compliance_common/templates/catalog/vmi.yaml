@@ -162,6 +162,11 @@ fields:
     route: refer
     label: community property state
     why: Loan operations must record whether the applicant lives in a community property state or relies on property in one.
+  - match: application_channel
+    rule: VMI-OBSERVATION-*
+    route: refer
+    label: application channel
+    why: Loan operations must record whether the application was taken face to face, by telephone, by mail, online or by video.
   - match: written_application
     rule: VMI-WRITTEN-APPLICATION
     route: refer
