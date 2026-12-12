@@ -1,6 +1,6 @@
 ---
 id: s02-supplement-i
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/hmda.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T20:08:08Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Supplement I is a pinned source, the exclusions and the limit of four denial reasons quote it, and a fiduciary application needs review
