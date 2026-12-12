@@ -82,6 +82,51 @@ class TRIDTimingTests(unittest.TestCase):
         self.assertEqual(outcomes(evaluate_trid(case(**late)))["TRID-LE-3DAY"], "satisfied")
         self.assertEqual(outcomes(evaluate_trid(case(creditor_open_days=["mon", "tue", "wed", "thu", "fri", "sat"], **late)))["TRID-LE-3DAY"], "not_satisfied")
 
+    def test_holiday_inside_the_three_creditor_days_is_not_guessed(self):
+        # Probe P1a. Application Fri 2026-05-22; Memorial Day is Mon 2026-05-25.
+        # Open on the holiday: due Wed 05-27. Closed on the holiday: due Thu 05-28.
+        late = case(application_received_date="2026-05-22", loan_estimate=dict(delivery_date="2026-05-28", delivery_method="in_person"))
+        result = evaluate_trid(late)
+        self.assertEqual(outcomes(result)["TRID-LE-3DAY"], "unable_to_determine")
+        self.assertEqual(result["compliance_result"], "Potential Issue")
+        self.assertIn("creditor_closed_dates", [m["field"] for m in result["missing_facts"]])
+        # A delivery on time by both counts needs no closed dates.
+        early = case(application_received_date="2026-05-22", loan_estimate=dict(delivery_date="2026-05-27", delivery_method="in_person"))
+        self.assertEqual(outcomes(evaluate_trid(early))["TRID-LE-3DAY"], "satisfied")
+        # A delivery late by both counts is a firm failure.
+        later = case(application_received_date="2026-05-22", loan_estimate=dict(delivery_date="2026-05-29", delivery_method="in_person"))
+        self.assertEqual(outcomes(evaluate_trid(later))["TRID-LE-3DAY"], "not_satisfied")
+
+    def test_recorded_closed_date_decides_the_three_day_deadline(self):
+        # Probe P1b and the empty list.
+        late = dict(application_received_date="2026-05-22", loan_estimate=dict(delivery_date="2026-05-28", delivery_method="in_person"))
+        closed = evaluate_trid(case(creditor_closed_dates=["2026-05-25"], **late))
+        self.assertEqual(outcomes(closed)["TRID-LE-3DAY"], "satisfied")
+        self.assertEqual(closed["compliance_result"], "Compliant")
+        self.assertNotIn("creditor_closed_dates", [m["field"] for m in closed["missing_facts"]])
+        open_all = evaluate_trid(case(creditor_closed_dates=[], **late))
+        self.assertEqual(outcomes(open_all)["TRID-LE-3DAY"], "not_satisfied")
+        self.assertEqual(open_all["compliance_result"], "Non-Compliant")
+
+    def test_saturday_holiday_and_its_observed_friday_for_the_specific_business_days(self):
+        # Probe P12. 2026-07-04 is a Saturday. Fri 07-03 stays a business day (comment 2(a)(6)-2).
+        # Consummation Tue 2026-07-07: Mon 07-06, Fri 07-03, Thu 07-02 are the three days.
+        base = dict(consummation_date="2026-07-07", loan_estimate=dict(delivery_date="2026-05-06", delivery_method="in_person"))
+        on_time = case(closing_disclosure=dict(delivery_date="2026-07-02", delivery_method="in_person"), **base)
+        late = case(closing_disclosure=dict(delivery_date="2026-07-03", delivery_method="in_person"), **base)
+        self.assertEqual(evaluate_trid(on_time)["trid_evaluation"]["TRID-CD-3DAY_deadline"], "2026-07-02")
+        self.assertEqual(outcomes(evaluate_trid(on_time))["TRID-CD-3DAY"], "satisfied")
+        self.assertEqual(outcomes(evaluate_trid(late))["TRID-CD-3DAY"], "not_satisfied")
+
+    def test_loan_estimate_dated_before_the_application_is_conflicting_evidence(self):
+        # Probe P11.
+        result = evaluate_trid(case(loan_estimate=dict(delivery_date="2026-05-01", delivery_method="in_person")))
+        found = outcomes(result)
+        self.assertEqual((found["TRID-LE-3DAY"], found["TRID-LE-7DAY"]), ("unable_to_determine", "unable_to_determine"))
+        self.assertEqual(result["compliance_result"], "Potential Issue")
+        reasons = [m["reason"] for m in result["missing_facts"]]
+        self.assertTrue(any("conflicting evidence" in r for r in reasons))
+
     def test_loan_estimate_seven_business_day_boundary_and_waiver(self):
         self.assertEqual(outcomes(evaluate_trid(case(loan_estimate=dict(delivery_date="2026-06-04", delivery_method="in_person"))))["TRID-LE-7DAY"], "satisfied")
         late = case(loan_estimate=dict(delivery_date="2026-06-05", delivery_method="in_person"), application_received_date="2026-06-04")

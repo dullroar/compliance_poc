@@ -61,6 +61,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py trid --current && PYTHONPATH=tests python3 -m unittest tests.test_trid_evaluator`
+Result: pass (46 tests OK). Date: 2026-12-12.
+Evaluator version and pack version are 0.2.2.
+
 ## Resume notes
 
 (none)
+- The recorded `creditor_closed_dates` list, also an empty list, turns off the holiday check. A holiday that falls on a Saturday is not moved to the Friday for the holiday check, as in the calendar.
+- No change to `specs/regimes/trid.md`. The specification does not yet name `creditor_closed_dates`; step `s03-business-days` of this plan holds that change.

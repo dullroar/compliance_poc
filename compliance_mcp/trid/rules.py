@@ -19,11 +19,11 @@ from itertools import product
 from pathlib import Path
 from typing import Any
 
-from compliance_common.calendar import add_business_days, creditor_business_day, specific_business_day, subtract_business_days
+from compliance_common.calendar import add_business_days, creditor_business_day, holidays, specific_business_day, subtract_business_days
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.1"
+EVALUATOR_VERSION = "0.2.2"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _SETTLEMENT_CHANGE = "changed_circumstance_settlement"
 _VALID_REVISION_REASONS = {
@@ -60,6 +60,10 @@ class _Ctx:
         self.open_days = case.get("creditor_open_days") or threshold["default_creditor_open_days"]
         closed = [as_date(d, "creditor_closed_dates") for d in case.get("creditor_closed_dates", [])]
         self.creditor = creditor_business_day(self.open_days, closed)
+        # Closed dates that are not recorded: the pack holidays are tried as closed dates (1026.2(a)(6)).
+        self.closed_recorded = case.get("creditor_closed_dates") is not None
+        self.holiday_rules = pack.files["calendar"]["holidays"]
+        self.creditor_without_holidays = lambda day: self.creditor(day) and day not in holidays(day.year, self.holiday_rules)
 
     def receipt(self, disclosure: dict[str, Any]) -> date:
         delivered = as_date(disclosure["delivery_date"], "delivery_date")
@@ -108,12 +112,30 @@ def _loan_estimate(ctx: _Ctx, application: date, rules: list, facts: list, missi
     facts.append({"field": "loan_estimate", "value": le})
     delivered = as_date(le["delivery_date"], "loan_estimate.delivery_date")
     d3 = add_business_days(application, ctx.t["le_business_days_after_application"], ctx.creditor)
+    d3_closed = add_business_days(application, ctx.t["le_business_days_after_application"], ctx.creditor_without_holidays)
     d7 = subtract_business_days(ctx.consummation, ctx.t["le_business_days_before_consummation"], ctx.specific)
     ev["loan_estimate"] = {"delivered": delivered.isoformat(), "three_day_deadline": d3.isoformat(), "seven_day_deadline": d7.isoformat(),
                            "presumed_receipt": ctx.receipt(le).isoformat()}
-    rules.append(_timing_rule("TRID-LE-3DAY", delivered <= d3,
-                              f"Loan Estimate delivered {delivered.isoformat()}; due by {d3.isoformat()} (3rd creditor business day after application, 1026.19(e)(1)(iii)(A)).",
-                              value=delivered.isoformat(), threshold=d3.isoformat(), operator="lte"))
+    if delivered < application:
+        reason = (f"Loan Estimate delivery date {delivered.isoformat()} is before the application date {application.isoformat()}: "
+                  "conflicting evidence (1026.19(e)(1)(iii)).")
+        missing.append({"field": "loan_estimate.delivery_date", "reason": "conflicting evidence: the Loan Estimate is dated before the application; confirm both dates"})
+        rules.append(rule("TRID-LE-3DAY", "unable_to_determine", "regulatory", reason))
+        if ctx.timeshare:
+            rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", "The seven-business-day rule does not apply to a timeshare (1026.19(e)(1)(iii)(C))."))
+        else:
+            rules.append(rule("TRID-LE-7DAY", "unable_to_determine", "regulatory", reason))
+        return
+    if not ctx.closed_recorded and (delivered <= d3) != (delivered <= d3_closed):
+        ev["loan_estimate"]["three_day_deadline_if_holidays_closed"] = d3_closed.isoformat()
+        missing.append({"field": "creditor_closed_dates", "reason": "a legal public holiday is inside the three creditor business days; record the dates on which the offices were closed (1026.2(a)(6))"})
+        rules.append(rule("TRID-LE-3DAY", "unable_to_determine", "regulatory",
+                          f"Loan Estimate delivered {delivered.isoformat()}; due by {d3.isoformat()} if the creditor was open on each legal public holiday, "
+                          f"or by {d3_closed.isoformat()} if it was closed. The creditor closed dates are not recorded (1026.19(e)(1)(iii)(A), 1026.2(a)(6))."))
+    else:
+        rules.append(_timing_rule("TRID-LE-3DAY", delivered <= d3,
+                                  f"Loan Estimate delivered {delivered.isoformat()}; due by {d3.isoformat()} (3rd creditor business day after application, 1026.19(e)(1)(iii)(A)).",
+                                  value=delivered.isoformat(), threshold=d3.isoformat(), operator="lte"))
     if ctx.timeshare:
         rules.append(rule("TRID-LE-7DAY", "does_not_apply", "regulatory", "The seven-business-day rule does not apply to a timeshare (1026.19(e)(1)(iii)(C))."))
     elif ctx.waived(le):
@@ -324,13 +346,15 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
     ctx = _Ctx(case, pack, threshold)
     if ctx.timeshare:
         facts.append({"field": "timeshare", "value": True})
+    holiday_note = ("The recorded creditor closed dates are not open days." if ctx.closed_recorded else
+                    "Legal public holidays count as open days unless creditor_closed_dates records them; a holiday inside the count that changes the result gives unable_to_determine.")
     if ctx.open_days_supplied:
         rules.append(rule("TRID-CREDITOR-OPEN-DAYS", "does_not_apply", "institution_policy",
-                          f"The case supplies the creditor open days: {', '.join(ctx.open_days)}."))
+                          f"The case supplies the creditor open days: {', '.join(ctx.open_days)}. {holiday_note}"))
     else:
         facts.append({"field": "creditor_open_days", "value": ctx.open_days, "source": "pack default (institution policy)"})
         rules.append(rule("TRID-CREDITOR-OPEN-DAYS", "applies", "institution_policy",
-                          f"The pack default creditor open days apply: {', '.join(ctx.open_days)}."))
+                          f"The pack default creditor open days apply: {', '.join(ctx.open_days)}. {holiday_note}"))
     if any(case.get(k) is not None for k in ("loan_estimate", "closing_disclosure", "revised_closing_disclosure")):
         rules.append(rule("TRID-HOLIDAY-CALENDAR", "applies", "institution_policy",
                           "Legal public holidays come from the pack calendar, each on its calendar date."))
