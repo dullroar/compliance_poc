@@ -1,6 +1,6 @@
 ---
 id: a08-prompt-bodies
-status: pending
+status: done
 depends_on: [a07-builder-contract]
 touches:
   - prompts/*
@@ -15,9 +15,9 @@ requirements: [R5]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:20:37Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # No prompt body asks for the old output
