@@ -65,6 +65,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py ybs --current && PYTHONPATH=tests python3 scripts/trace_spec.py ybs --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_ybs_evaluator`. Result: all three parts pass (50 tests). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- A duplicate subject ID is now a validation error. A date of birth that gives no age leaves `facts_used`. An unknown attributed subject adds its missing fact once. `EVALUATOR_VERSION` is 0.5.0 and the pack version is 0.4.0.
+- `effective_date` of the manifest is now 2026-12-07 (issue date of the pinned eCFR text), with a comment. The stale extract is deleted.
+- Convention S-1 and S-3: not applied. The YBS specification has no coverage rule, no duty and no `not_satisfied` outcome. The outcomes are `eligible`, `not_eligible`, `unable_to_determine` and `review_required`. The specification maps "Unable To Determine" to itself (code and test agree). A change needs a decision in the issue file.
+- Convention S-4: not applied. `thresholds.yaml` holds FCA guidance limits, not numbers that the regulation prints. No change.
+- Tests of the sample file `tests/test_agent_runner.py` hold "ybs 0.3.0"; they are shared tests and out of scope. Plan `regaudit` repairs them if they fail.

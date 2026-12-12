@@ -397,6 +397,7 @@ class YBSSpecificationTests(unittest.TestCase):
         self.assertEqual(result["final_classification"], "Unable To Determine")
         self.assertIn("date_of_birth", {item["field"] for item in result["missing_facts"]})
         self.assertNotIn("calculated_age", {item["field"] for item in result["facts_used"]})
+        self.assertNotIn("date_of_birth", {item["field"] for item in result["facts_used"]})
         validate_ybs_decision_record(result)
 
     def test_entity_with_an_undetermined_person(self):
@@ -515,6 +516,98 @@ class YBSSpecificationTests(unittest.TestCase):
                     self.assertTrue(any(r["outcome"] == "review_required" for r in result["rule_results"]))
                     self.assertGreaterEqual(len(findings(result)), 1)
         self.assertGreaterEqual(potential, 3)
+
+    def test_the_compliance_result_follows_the_classification(self):
+        # YBS-F07: the mapping of the specification, one case for each kind of classification.
+        entity = self.entity(attribution_conflict=True)
+        cases = (
+            ("determined, three categories", case([person()]), "Young + Beginning + Small", "Compliant"),
+            ("determined, one category", case([person(date_of_birth="1960-01-01", years_farming=40)]), "Small", "Compliant"),
+            ("none of the three categories", case([person(is_agricultural_producer=False)]), "Not Eligible", "Not Applicable"),
+            ("a fact is not recorded", case([person(years_farming=None)]), "Unable To Determine", "Unable To Determine"),
+            ("needs review", case([person(), entity], target_ids=["e1"]), "Review Required", "Potential Issue"),
+        )
+        for label, value, classification, compliance in cases:
+            with self.subTest(label):
+                result = evaluate_ybs(value)
+                self.assertEqual((result["final_classification"], result["compliance_result"]), (classification, compliance))
+                validate_ybs_decision_record(result)
+
+    def test_a_status_follows_the_classification(self):
+        self.assertEqual(evaluate_ybs(case([person()]))["determination_status"], "Determined")
+        for value in (case([person(years_farming=None)]), case([person(), self.entity(attribution_conflict=True)], target_ids=["e1"])):
+            result = evaluate_ybs(value)
+            self.assertEqual(result["determination_status"], result["final_classification"])
+
+    def test_a_duplicate_subject_id_is_a_validation_error(self):
+        # Probe P9: two persons with the id p1 gave one result, with no error.
+        with self.assertRaisesRegex(YBSValidationError, "Duplicate subject id 'p1'"):
+            evaluate_ybs(case([person(), person(years_farming=1)], target_ids=["p1"]))
+
+    def test_an_unknown_attributed_subject_adds_its_missing_fact_once(self):
+        # Probe P14: one missing fact, not one for each category.
+        result, _ = self.entity_categories([person()], attribution=self.owners(("nobody", True)))
+        unknown = [item for item in result["missing_facts"] if item["field"] == "attribution.subject_id"]
+        self.assertEqual(len(unknown), 1)
+        twice = self.owners(("nobody", True), ("nobody", True))
+        result, _ = self.entity_categories([person()], attribution=twice)
+        self.assertEqual(len([item for item in result["missing_facts"] if item["field"] == "attribution.subject_id"]), 1)
+
+    def test_a_date_of_birth_in_conflict_gives_no_age(self):
+        result = evaluate_ybs(case([person(conflicting_fields=["date_of_birth"])]))
+        self.assertEqual(self.outcomes(result, "YBS-PERSON-YOUNG"), {"YBS-PERSON-YOUNG-DOB": "unable_to_determine"})
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        self.assertIn("date_of_birth", {item["field"] for item in result["missing_facts"]})
+        self.assertNotIn("date_of_birth", {item["field"] for item in result["facts_used"]})
+        validate_ybs_decision_record(result)
+
+    def test_a_producer_status_in_conflict_is_not_determined(self):
+        result = evaluate_ybs(case([person(conflicting_fields=["is_agricultural_producer"])]))
+        self.assertEqual(self.outcomes(result, "YBS-PERSON-"), {
+            f"YBS-PERSON-{name}-PRODUCER": "unable_to_determine" for name in ("YOUNG", "BEGINNING", "SMALL")})
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        self.assertIn("is_agricultural_producer", {item["field"] for item in result["missing_facts"]})
+
+    def test_a_29_february_date_of_birth(self):
+        # Born 1988-02-29: the 36th birthday is 2024-02-29. Born 1992-02-29: it is 2028-02-29.
+        for born, day, outcome in (("1988-02-29", "2024-02-28", "eligible"), ("1988-02-29", "2024-02-29", "not_eligible"),
+                                   ("1992-02-29", "2028-02-28", "eligible"), ("1992-02-29", "2028-02-29", "not_eligible")):
+            with self.subTest(born=born, day=day):
+                result = evaluate_ybs(case([person(date_of_birth=born)], evaluation_date=day))
+                self.assertEqual(self.categories(result)["young"], outcome)
+        # In a year with no 29 February, the birthday is reached on 1 March.
+        not_yet = evaluate_ybs(case([person(date_of_birth="1992-02-29")], evaluation_date="2027-02-28"))
+        self.assertEqual(next(f for f in not_yet["facts_used"] if f["field"] == "calculated_age")["value"], 34)
+        reached = evaluate_ybs(case([person(date_of_birth="1992-02-29")], evaluation_date="2027-03-01"))
+        self.assertEqual(next(f for f in reached["facts_used"] if f["field"] == "calculated_age")["value"], 35)
+
+    def test_each_rule_family_gives_its_rule_ids(self):
+        names = ("YOUNG", "BEGINNING", "SMALL")
+
+        def family(prefix, suffix):
+            return {f"YBS-{prefix}-{name}-{suffix}" for name in names}
+        entity_only = lambda entity: {  # noqa: E731
+            r["rule_id"] for r in evaluate_ybs(case([person(), entity], target_ids=["e1"]))["rule_results"]
+            if r["rule_id"].startswith("YBS-ENTITY-")}
+        trust = self.entity(entity_kind="trust", attribution=[{"subject_id": "p1", "role": "trustee"}])
+        successor = self.entity(entity_kind="successor")
+        del successor["attribution_documented"]
+        expected = (
+            ("closely held", self.entity(closely_held=False), family("ENTITY", "CLOSELY-HELD")),
+            ("conflict", self.entity(attribution_conflict=True), family("ENTITY", "CONFLICT")),
+            ("trust", trust, family("ENTITY", "TRUST")),
+            ("succession", successor, family("ENTITY", "SUCCESSION")),
+            ("attribution", self.entity(), family("ENTITY", "ATTRIBUTION")),
+        )
+        for label, entity, rule_ids in expected:
+            with self.subTest(label):
+                self.assertEqual(entity_only(entity), rule_ids)
+        producer = evaluate_ybs(case([person(is_agricultural_producer=False)]))
+        self.assertEqual({r["rule_id"] for r in producer["rule_results"] if r["rule_id"].startswith("YBS-PERSON-")},
+                         family("PERSON", "PRODUCER"))
+        full = evaluate_ybs(case([person()]))
+        self.assertEqual({r["rule_id"] for r in full["rule_results"]},
+                         {"YBS-PERSON-YOUNG-AGE", "YBS-PERSON-BEGINNING-EXPERIENCE", "YBS-PERSON-SMALL-INCOME"} | family("CASE", "OBLIGORS"))
 
 
 class ToolEnforcementFormatTests(unittest.TestCase):

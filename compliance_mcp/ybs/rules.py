@@ -15,7 +15,7 @@ from compliance_common.pack import (
     EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance,
 )
 
-EVALUATOR_VERSION = "0.4.0"
+EVALUATOR_VERSION = "0.5.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 YBSValidationError = EvaluatorValidationError
 
@@ -64,6 +64,9 @@ def _person_categories(
     dob = None if dob_value is None else as_date(dob_value, "date_of_birth")
     if dob is not None and dob > origination_date:
         missing.append({"subject_id": subject["id"], "field": "date_of_birth", "reason": "date of birth is after the loan origination date"})
+        # A date of birth that gives no age is not a fact that the evaluator used.
+        facts_used[:] = [item for item in facts_used
+                         if not (item.get("subject_id") == subject["id"] and item.get("field") == "date_of_birth")]
         dob = None
     if dob is None:
         categories["young"] = "unable_to_determine"
@@ -153,11 +156,14 @@ def _entity_categories(
 
     # Each attributed subject is read once. A subject that is not a known person needs review.
     owners: list[tuple[dict[str, Any] | None, Any]] = []
+    reported_unknown: set[str] = set()
     for relation in attributable:
         person = subject_results.get(str(relation.get("subject_id")))
         if person is None or person["subject_type"] != "person":
             person = None
-            missing.append({"subject_id": subject["id"], "field": "attribution.subject_id", "reason": f"attributed subject {relation.get('subject_id')!r} is not a known person"})
+            if str(relation.get("subject_id")) not in reported_unknown:
+                reported_unknown.add(str(relation.get("subject_id")))
+                missing.append({"subject_id": subject["id"], "field": "attribution.subject_id", "reason": f"attributed subject {relation.get('subject_id')!r} is not a known person"})
         interest = relation.get("material_ownership_interest")
         if person is not None and interest is None:
             missing.append({"subject_id": subject["id"], "field": "material_ownership_interest", "reason": f"ownership interest of {relation.get('subject_id')!r} is not recorded"})
@@ -315,6 +321,8 @@ def evaluate_ybs(case: dict[str, Any]) -> dict[str, Any]:
     for subject in subjects:
         if not isinstance(subject, dict) or not subject.get("id") or subject.get("type") not in {"person", "entity"}:
             raise EvaluatorValidationError("Every subject requires id and type of person or entity")
+        if subject["id"] in subject_by_id:
+            raise EvaluatorValidationError(f"Duplicate subject id {subject['id']!r}")
         subject_by_id[subject["id"]] = subject
         if subject["type"] == "entity":
             pending_entities.append(subject)

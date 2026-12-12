@@ -1,8 +1,10 @@
 id: ybs
-version: 0.3.0
+version: 0.4.0
 status: draft_engineering_review
 git_revision: uncommitted
-effective_date: "2026-09-24"
+# effective_date is the issue date of the newest regulatory text that the pack pins (eCFR, 12 CFR 614.4165).
+# It is not the date of the loan or of the evaluation.
+effective_date: "2026-12-07"
 files:
   thresholds: thresholds.yaml
   entity_policy: entity_policy.yaml
