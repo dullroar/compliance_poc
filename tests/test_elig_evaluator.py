@@ -7,7 +7,7 @@ import yaml
 
 from compliance_common.pack import EvaluatorValidationError
 from compliance_common.templates import examiner
-from compliance_common.templates.catalog import resolve_field, resolve_rule
+from compliance_common.templates.catalog import _regex, resolve_field, resolve_rule
 from compliance_mcp.elig import evaluate_elig, validate_elig_decision_record, validate_elig_rule_pack
 from compliance_mcp.elig.adapter import tool_arguments, unavailable
 from compliance_mcp.elig.server import server as elig_server
@@ -24,6 +24,37 @@ NOT_A_PRODUCER = dict(owns_agricultural_land=False, produces_agricultural_produc
                       produces_or_harvests_aquatic_products=False)
 PRODUCTION = dict(full_time_farmer=True, includes_nonagricultural_credit=False, total_credit_primarily_agricultural=True,
                   preferred_part_time_farmer=False, business_essentially_other_than_farming=False)
+
+
+ALL_RULES = ("ELIG-COVERAGE", "ELIG-BORROWER-CATEGORY", "ELIG-PERSON-STATUS", "ELIG-LEGAL-ENTITY", "ELIG-FARMER",
+             "ELIG-AQUATIC", "ELIG-SPECULATION", "ELIG-TOTAL-AGRICULTURAL", "ELIG-NONFARM-PURPOSE", "ELIG-PM-ELIGIBILITY",
+             "ELIG-PM-BASIS", "ELIG-PM-DOCUMENTATION", "ELIG-PM-INTENT", "ELIG-PM-INTEGRATION", "ELIG-SERVICE-BORROWER",
+             "ELIG-SERVICE-PURPOSE", "ELIG-SERVICE-LIMIT", "ELIG-RURAL-HOMEOWNER", "ELIG-RURAL-AREA", "ELIG-RURAL-DWELLING",
+             "ELIG-RURAL-PRICE", "ELIG-RURAL-PURPOSE", "ELIG-RURAL-ONE-HOME")
+# The rules that read each fact that two or more rules read (`compliance_mcp/elig/rules.py`).
+_PRODUCER_READERS = ("ELIG-FARMER", "ELIG-PM-ELIGIBILITY", "ELIG-RURAL-HOMEOWNER")
+_AQUATIC_READERS = ("ELIG-AQUATIC", "ELIG-PM-ELIGIBILITY", "ELIG-RURAL-HOMEOWNER")
+_PREFERRED_READERS = ("ELIG-TOTAL-AGRICULTURAL", "ELIG-NONFARM-PURPOSE")
+SHARED_FIELDS = {
+    "borrower_type": ("ELIG-PERSON-STATUS", "ELIG-LEGAL-ENTITY", "ELIG-PM-ELIGIBILITY", "ELIG-PM-DOCUMENTATION",
+                      "ELIG-PM-INTENT", "ELIG-RURAL-HOMEOWNER"),
+    "transaction_date": ("ELIG-PM-ELIGIBILITY", "ELIG-SERVICE-PURPOSE", "ELIG-RURAL-AREA"),
+    "owns_agricultural_land": _PRODUCER_READERS,
+    "produces_agricultural_products": _PRODUCER_READERS,
+    "produces_or_harvests_aquatic_products": _AQUATIC_READERS,
+    "aquatic_for_economic_gain": _AQUATIC_READERS,
+    "aquatic_in_open_waters_uncontrolled": _AQUATIC_READERS,
+    "includes_nonagricultural_credit": _PREFERRED_READERS,
+    "other_credit_kinds": _PREFERRED_READERS,
+    "preferred_part_time_farmer": _PREFERRED_READERS,
+    "loan_closed": ("ELIG-PM-DOCUMENTATION", "ELIG-PM-INTENT"),
+    "closing_date": ("ELIG-PM-DOCUMENTATION", "ELIG-PM-INTENT"),
+    "borrower_will_occupy_as_principal_residence": ("ELIG-RURAL-HOMEOWNER", "ELIG-RURAL-DWELLING"),
+}
+
+
+def rule_id_matches(glob, rule_id):
+    return bool(_regex(glob).match(rule_id))
 
 
 def change(base, **changes):
@@ -685,13 +716,61 @@ class SampleCaseTests(unittest.TestCase):
     def test_the_catalog_text_is_short(self):
         path = Path(__file__).parents[1] / "compliance_common" / "templates" / "catalog" / "elig.yaml"
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
-        rules = {entry["match"] for entry in data["rules"]}
         for entry in data["rules"]:
-            self.assertLessEqual(len(entry["refer"].split()), 20, entry["match"])
+            self.assertNotIn("refer", entry, entry["match"])
+            self.assertLessEqual(len(entry["action"].split()), 14, entry["match"])
         for entry in data["fields"]:
-            self.assertIn(entry["rule"], rules, entry["match"])
-            self.assertLessEqual(len(entry["label"].split()), 8, entry["match"])
-            self.assertLessEqual(len(entry["why"].split()), 20, entry["match"])
+            self.assertTrue(any(rule_id_matches(entry["rule"], rule_id) for rule_id in ALL_RULES), entry["match"])
+            self.assertLessEqual(len(entry["label"].split()), 6, entry["match"])
+            self.assertLessEqual(len(entry["why"].split()), 14, entry["match"])
+
+    def test_a_shared_field_names_each_rule_that_reads_it(self):
+        """ELIG-F10 item 2: the `rule` glob of a field matches each rule that reads the field."""
+        for name, readers in SHARED_FIELDS.items():
+            entry = resolve_field("elig", name)
+            for rule_id in readers:
+                with self.subTest(field=name, rule=rule_id):
+                    self.assertTrue(rule_id_matches(entry.rule, rule_id), entry.rule)
+
+    def test_each_unable_to_determine_paragraph_names_its_missing_fact(self):
+        """ELIG-F10: drop each fact in turn. Each rule that is then `unable_to_determine` names a missing fact."""
+        for build in (farmer, aquatic, processing, extension, service, rural):
+            base = build()
+            for name in base:
+                if name in ("case_id", "transaction_date"):
+                    continue
+                with self.subTest(case=build.__name__, dropped=name):
+                    record = evaluate_elig(change(base, **{name: DROP}))
+                    for result in record["rule_results"]:
+                        if result["outcome"] != UNKNOWN:
+                            continue
+                        finding = {"rule_id": result["rule_id"], "subject_id": None}
+                        self.assertTrue(examiner.not_recorded(finding, record, "elig"), result["rule_id"])
+
+    def test_the_catalog_uses_the_words_of_the_text(self):
+        coverage = resolve_rule("ELIG-COVERAGE").action
+        for words in ("other financing institutions", "similar-entity participations", "title III"):
+            self.assertIn(words, coverage)
+        self.assertEqual(resolve_rule("ELIG-TOTAL-AGRICULTURAL").cite.count("12 CFR 613.3005"), 1)
+        self.assertNotIn("must", resolve_rule("ELIG-TOTAL-AGRICULTURAL").requirement.split())
+        self.assertIn("move to the home", resolve_rule("ELIG-RURAL-HOMEOWNER").action)
+        self.assertIn("resides", resolve_field("elig", "resides_in_rural_area").label)
+        self.assertEqual(resolve_field("elig", "business_essentially_other_than_farming").route, "refer")
+        self.assertIn("essentially other than farming", resolve_field("elig", "business_essentially_other_than_farming").label)
+        self.assertIn("not agricultural and not aquatic", resolve_field("elig", "includes_nonagricultural_credit").why)
+        self.assertIn("agricultural", resolve_field("elig", "owns_agricultural_land").why)
+        self.assertIn("principal residence", resolve_field("elig", "borrower_will_occupy_as_principal_residence").why)
+        self.assertIn("section 1.7(a)", resolve_rule("ELIG-SERVICE-LIMIT").requirement)
+        self.assertNotIn("foreign national lawfully", resolve_rule("ELIG-PERSON-STATUS").requirement)
+        self.assertIn("qualifying visa", resolve_rule("ELIG-PERSON-STATUS").requirement)
+
+    def test_the_regime_file_follows_the_forms(self):
+        meta = yaml.safe_load((Path(__file__).parents[1] / "compliance_mcp" / "elig" / "regime.yaml").read_text(encoding="utf-8"))
+        self.assertEqual(meta["narrative_contract"], 2)
+        self.assertLessEqual(meta["examiner_limit"], 60)
+        self.assertEqual(meta["title"], "Eligibility of the borrower and scope of financing")
+        for limit in ("other financing institution", "similar-entity participation", "613.3010(d)", "meaning of a recorded finding"):
+            self.assertIn(limit, meta["scope_note"])
 
     def test_each_fact_of_the_input_has_a_field_entry(self):
         schema = json.loads((Path(__file__).parents[1] / "compliance_mcp" / "elig" / "pack" / "input.schema.json")
