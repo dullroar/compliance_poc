@@ -39,6 +39,12 @@ Terms and order of the rules:
 - The independence rules read the property class of each collateral item. Class 1: personal property, intangible property and exempt real property (614.4255(a) and (b)). Class 2: real property that is the primary security and is not exempt (614.4255(c)). Class 3: other real property that is not exempt. CEV-EVALUATOR-INTEREST, CEV-DIRECTOR-ROLE and CEV-OFFICER-ROLE read the items of the classes that the rule names, and they are `does_not_apply` when the case has no item of those classes. When the class of an item is not recorded, the rule is `unable_to_determine`. For class 2, CEV-APPRAISER-INDEPENDENCE decides.
 - The dollar thresholds of the pack apply from 1995-01-04. 59 FR 46725 set $250,000 and $1,000,000, and 60 FR 2683 gives its effective date. For a transaction date before 1995-01-04, the evaluator compares no value: a rule that needs one is `unable_to_determine`, and `transaction_date` is a missing fact. The earlier rule (57 FR 54683) had a level of $100,000 and is not pinned. The transaction date 1995-01-03 gives `unable_to_determine`. The transaction date 1995-01-04 is compared with $250,000 and $1,000,000.
 
+## Result mapping
+
+- Non-Compliant: a rule is `not_satisfied` and the record shows that the duty exists.
+- Potential Issue, status Unable To Determine (suite convention S-1): a rule is `not_satisfied`, and CEV-COVERAGE is `unable_to_determine`, or the fact that decides whether the rule applies is `unable_to_determine`. The fact is the result of CEV-APPRAISAL-REQUIRED for CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED, CEV-APPRAISER-INTERSTATE and CEV-APPRAISER-INDEPENDENCE, and `primary_security` for CEV-APPRAISER-INDEPENDENCE. The record still names the failure. It is not Non-Compliant.
+- Suite convention S-3 does not apply. Each requirement has the mark V and the basis `regulatory`. No requirement has the mark P or S.
+
 ## Out of scope
 
 - The value itself. The evaluator does not decide if a value is correct or reasonable.
@@ -295,7 +301,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### CEV-REPORT-DESCRIPTION
 
-Does each report describe the property and support the value? The rule reads four items: the purpose of use, with the highest and best use if it differs; enough description to judge the estimate and its rationale; the identification and description of the property; and the depth of analysis.
+Does each report describe the property and support the value? The rule reads five items: the purpose of use, with the highest and best use if it differs; enough description to judge the estimate and its rationale; the identification and description of the property; the depth of analysis; and the date of value.
+
+An appraisal gives an opinion of market value "as of a specific date(s)" (614.4240(b)). A valuation estimates a value "as of a given date" (614.4240(w)). So a report that states no date of value is incomplete. See the issue file.
 
 - `satisfied`: each item is recorded as present.
 - `not_satisfied`: one or more item is recorded as absent, or there is no report.
@@ -308,6 +316,12 @@ authority:
   - source: ecfr-12-cfr-614-4250-2026-12-07
     cite: "12 CFR 614.4250(a)(3)-(5)"
     quote: "(3) Consider the purpose for which the property will be used and the property's highest and best use, if different from the intended use; (4) Be sufficiently descriptive to enable the reader to ascertain the reasonableness of the estimated market value and the rationale for the estimate; (5) Provide sufficient detail (including an identification and description of the property) and depth of analysis to reflect the relevant characteristics and complexity of the subject property;"
+  - source: ecfr-12-cfr-614-4240-2026-12-07
+    cite: "12 CFR 614.4240(b), appraisal"
+    quote: "Appraisal means a written statement independently and impartially prepared by a qualified appraiser setting forth an opinion as to the market value of an adequately described property as of a specific date(s), supported by the presentation and analysis of relevant market information."
+  - source: ecfr-12-cfr-614-4240-2026-12-07
+    cite: "12 CFR 614.4240(w), valuation"
+    quote: "Valuation means the process of estimating a defined value of an identified interest or interests in a specific asset or assets as of a given date."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -315,7 +329,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Does each report analyze the required subjects? The rule reads five subjects: current income producing capacity; a reasonable marketing period; current market conditions and trends that affect projected income; deductions and discounts; and potential liabilities, with environmental concerns.
 
-The report must treat each subject as appropriate for the property. A subject that the report records as not appropriate for the property, with the reason, counts as present.
+The report must treat each subject as appropriate for the property. A subject that the report leaves out as not appropriate for the property counts as present, also with no reason. 614.4250(a)(6) says "as appropriate" and does not ask for a reason. See the issue file.
 
 - `satisfied`: each subject is recorded as present.
 - `not_satisfied`: one or more subject is recorded as absent, or there is no report.
@@ -352,6 +366,8 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 ### CEV-REAL-APPROACHES
 
 Does each real property evaluation use a reasonable valuation method? The rule reads whether it considers the income capitalization, sales comparison and cost approaches as appropriate, explains each approach that it does not use, and reconciles the values.
+
+The text asks for a reconciliation of "the applicable approaches". When the report records that one approach is applicable, no reconciliation is necessary, and the third item counts as present. See the issue file.
 
 - `does_not_apply`: there is no real property collateral.
 - `satisfied`: each of the three items is recorded as present.
@@ -415,7 +431,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Does each personal property evaluation have the required content? The rule reads: a source of comparisons of value; the description and location of the property; where applicable, quantity, species or variety, measure or weight, value per unit and in total, and type of identification; and quality, condition and date.
 
-An item that is recorded as not applicable counts as present only for the items that the text gives "where applicable". The specification reads "where applicable" for quantity, species or variety, measure or weight, value and identification. Quality, condition and date are always necessary.
+An item that is recorded as not applicable counts as present only for the items that the text gives "where applicable". The specification reads "where applicable" for quantity, species or variety, measure or weight, value and identification. Quality, condition and date are always necessary. This is the more restrictive reading of the owner decision: the words "where applicable" of 614.4266(b) may also cover them. See the issue file.
 
 - `does_not_apply`: there is no personal property collateral. Fixtures that are valued with the real estate are not personal property.
 - `satisfied`: each required item is recorded as present.

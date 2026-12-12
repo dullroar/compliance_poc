@@ -156,7 +156,7 @@ Status: applied
 - Decision needed: counsel must say if "where applicable" also covers quality, condition and date.
 - Text: 614.4266(b) puts "where applicable" before a list that ends with quality, condition and date.
 - Code: follows the specification. Quality, condition and date are always necessary. Only quantity, species or variety, measure or weight, value and identification can be `not_applicable`.
-- Specification: the more restrictive reading.
+- Specification: the more restrictive reading. Revision 4 names it as such in CEV-PERSONAL-CONTENT. (CEV-F09 item 1)
 Decision (orchestrator, owner direction 2026-12-10): "where applicable" does not cover quality, condition and date. Each personal property evaluation states them.
 
 ## Collateral item with no evaluation
@@ -257,9 +257,9 @@ Status: open
 
 - Question: does a report need a reason when it leaves out a subject of 614.4250(a)(6) as not appropriate? (CEV-F09 item 2)
 - Text: 614.4250(a)(6) says "Analyze and report, as appropriate". The text does not ask the report to give a reason.
-- Code: the schema value is `not_appropriate_with_reason`. A report that leaves out a subject with no reason can only be recorded as `absent`, which is `not_satisfied`.
-- Specification: a subject counts as present only when the report records it as not appropriate "with the reason". This is the more restrictive reading. No entry recorded it before.
-Decision (question 6 of plan `regaudit-cev`, owner accepted the default on 2026-12-11; counsel must confirm): no reason is needed. The schema gets a value `not_appropriate` with no reason, and it gives `satisfied`. Until a later step builds this, the specification names the reason as the more restrictive reading.
+- Code: the schema value is `not_appropriate_with_reason`. A report that leaves out a subject with no reason can only be recorded as `absent`, which is `not_satisfied`. A later step changes this.
+- Specification: revision 4 says that a subject that the report leaves out as not appropriate counts as present, also with no reason. The code and the schema follow in a later step (status stays `open` until then).
+Decision (question 6 of plan `regaudit-cev`, owner accepted the default on 2026-12-11; counsel must confirm): no reason is needed. The schema gets a value `not_appropriate` with no reason, and it gives `satisfied`.
 
 ## CEV-MARKET-VALUE and one applicable approach
 
@@ -269,8 +269,29 @@ Status: open
 - Question: does a report with one applicable approach need a reconciliation? (CEV-F09 item 3)
 - Text: 614.4265(b)(3) says that the appraisal "Reconciles the market values of the applicable approaches". With one applicable approach there is nothing to reconcile.
 - Code: `values_reconciled` is a boolean with no value for "not applicable". A value `false` gives `not_satisfied`. A later step changes this.
-- Specification: the more restrictive reading. No entry recorded it before.
+- Specification: revision 4 says that with one applicable approach no reconciliation is necessary. The code and the schema follow in a later step (status stays `open` until then).
 Decision (question 6 of plan `regaudit-cev`, owner accepted the default on 2026-12-11; counsel must confirm): no reconciliation is needed. The schema records a case of one applicable approach, and it gives `satisfied`.
+
+## Date of value of an evaluation report
+
+Kind: gap
+Status: open
+
+- Question: is a date of value a required item of each evaluation report? (CEV-F06)
+- Text: 614.4240(b) says that an appraisal sets forth "an opinion as to the market value of an adequately described property as of a specific date(s)". 614.4240(w) says that a valuation estimates a value "as of a given date". 614.4250(a) requires an evaluation that is identified as one of the two.
+- Code: the evaluator reads a date only in a personal property evaluation (614.4266(b)). A real property appraisal with no date of value can be `Compliant`. A later step adds the fact `value_date_stated`.
+- Specification: revision 4 reads a fifth item in CEV-REPORT-DESCRIPTION, the date of value, with quotes of 614.4240(b) and (w). A report with no date of value is `not_satisfied`. The age of an evaluation stays out of scope (see "Institution policies and standards"). The code, the schema, the sample loan and the fixture follow in a later step (status stays `open` until then).
+Decision (question 5 of plan `regaudit-cev`, owner accepted the default on 2026-12-11; counsel must confirm): yes. The date of value is part of what an appraisal and a valuation are.
+
+## Result mapping and suite convention S-1
+
+Kind: gap
+Status: open
+
+- Question: how do the rule outcomes map to the classification, the status and the compliance result when the coverage or a deciding fact is not known?
+- Text: no regulation text. This is suite convention S-1 (`plans/regaudit/reference/owner-decisions.md`).
+- Code: not checked in this step. A later step must make the evaluator follow the mapping.
+- Specification: revision 4 adds the section "Result mapping". It states S-1, and it states that S-3 does not apply, because no requirement has the mark P or S. The specification had no mapping before, so no old mapping changes.
 
 ## Business loan to an individual engaged in farming
 
