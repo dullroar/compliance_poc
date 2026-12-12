@@ -217,6 +217,12 @@ fields:
     route: refer
     label: notice content
     why: 'Credit operations must record whether the notice has this element: {1}.'
+  - match: business_revenue_over_1m
+    rule: ECOA-NOTICE-CONTENT
+    route: refer
+    source: loan file
+    label: whether business revenue was over $1 million
+    why: Credit operations must record whether the gross revenues of the business were more than $1 million.
   - match: incompleteness_notice.applicant_responded
     rule: ECOA-NOTICE-TIMING
     route: refer

@@ -101,6 +101,7 @@ Status: open
 - Decision (plan `regaudit-ecoa`, question 2, accepted by the owner on 2026-12-11): the evaluator applies the small business rules of 1002.9(a)(3)(i)(A) to (C). Revenue that is not recorded gives `unable_to_determine`. With the answer "no", the small business items leave the specification and the scope note names the exception as not tested.
 - Counsel must confirm.
 - Specification (revision 4, step s07): ECOA-NOTICE-CONTENT applies 1002.9(a)(3)(i)(A) to (C) to business credit with revenue of $1 million or less, with the quote of 1002.2(g). The input gets the facts `notice.right_disclosed_at_application` and `application_by_telephone_only`. An oral statement of action is not a failure under (A). `business_revenue_over_1m` not recorded gives `unable_to_determine` (probes P5 and P5b). Trade credit, factoring and similar credit stay in the deferred entry below. The code, the schema and the tests are not changed yet.
+- Evaluator (plan `regaudit-ecoa`, step e06, evaluator 0.2.6): the code, the schema and the tests apply (A) to (C) and the right-to-reasons disclosure items (probes P5, P5b, P22). Oral notice under (A) is permitted for the whole notice, the more permissive of the two readings of "the statement of the action taken"; the other items stay. The timing rule does not read `business_revenue_over_1m` that is not recorded; a later step can decide that.
 
 ## ECOA-NOTICE-CONTENT and ECOA-NOTICE-TIMING trade credit and factoring
 

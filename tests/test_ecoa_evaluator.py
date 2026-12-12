@@ -275,6 +275,61 @@ class ECOASpecificationTests(unittest.TestCase):
         for kind in ("withdrawn_by_applicant", "not_adverse_law_prohibits", "not_adverse_product_not_offered"):
             self.check(case(decision_type=kind, **business), "ECOA-NOTICE-TIMING", "does_not_apply")
 
+    def test_p22_right_disclosure_has_terms_and_contact(self):
+        def disclosure(**contents):
+            return denial(reasons_basis="right_disclosure", contents={**FULL, **contents})
+        both = dict(right_disclosure_terms=True, right_disclosure_contact=True)
+        self.check(disclosure(**both), "ECOA-NOTICE-CONTENT", "satisfied")
+        self.check(disclosure(right_disclosure_terms=True, right_disclosure_contact=False), "ECOA-NOTICE-CONTENT", "not_satisfied")
+        self.check(disclosure(right_disclosure_terms=False, right_disclosure_contact=True), "ECOA-NOTICE-CONTENT", "not_satisfied")
+        absent = evaluate_ecoa(disclosure(right_disclosure_contact=True))
+        self.assertEqual(outcomes(absent)["ECOA-NOTICE-CONTENT"], "unable_to_determine")
+        self.assertIn("notice.contents.right_disclosure_terms", [m["field"] for m in absent["missing_facts"]])
+        neither = evaluate_ecoa(disclosure())
+        self.assertEqual(outcomes(neither)["ECOA-NOTICE-CONTENT"], "unable_to_determine")
+        # A statement of reasons needs neither item.
+        self.check(denial(), "ECOA-NOTICE-CONTENT", "satisfied")
+
+    def test_p5_small_business_oral_statement_of_action(self):
+        small = dict(business_credit=True, business_revenue_over_1m=False)
+        oral = denial(written=False)
+        self.check({**oral, **small}, "ECOA-NOTICE-CONTENT", "satisfied")
+        # Not business credit, or revenue over $1 million: the old rules stay.
+        self.check(oral, "ECOA-NOTICE-CONTENT", "not_satisfied")
+        self.check({**oral, "business_credit": True, "business_revenue_over_1m": True}, "ECOA-NOTICE-CONTENT", "review_required")
+        # The other items stay.
+        missing = denial(written=False, contents={**FULL, "ecoa_notice": False})
+        self.check({**missing, **small}, "ECOA-NOTICE-CONTENT", "not_satisfied")
+
+    def test_p5b_business_revenue_not_recorded(self):
+        r = evaluate_ecoa({**denial(written=False), "business_credit": True})
+        self.assertEqual((outcomes(r)["ECOA-NOTICE-CONTENT"], r["compliance_result"]), ("unable_to_determine", "Potential Issue"))
+        self.assertIn("business_revenue_over_1m", [m["field"] for m in r["missing_facts"]])
+        # A notice that is fully compliant is still not read as small business or as large business credit.
+        self.check({**denial(), "business_credit": True}, "ECOA-NOTICE-CONTENT", "unable_to_determine")
+
+    def test_small_business_right_disclosed_at_application(self):
+        small = dict(business_credit=True, business_revenue_over_1m=False)
+        at_app = dict(right_disclosed_at_application=True, written=True)
+        no_reasons = {**FULL, "reasons_or_right_disclosure": False, "right_disclosure_terms": True, "right_disclosure_contact": True}
+        self.check({**denial(contents=no_reasons, **at_app), **small}, "ECOA-NOTICE-CONTENT", "satisfied")
+        self.check(denial(contents=no_reasons, **at_app), "ECOA-NOTICE-CONTENT", "not_satisfied")
+        self.check({**denial(contents={**no_reasons, "right_disclosure_contact": False}, **at_app), **small}, "ECOA-NOTICE-CONTENT", "not_satisfied")
+        unknown = {**no_reasons}
+        del unknown["right_disclosure_terms"]
+        r = evaluate_ecoa({**denial(contents=unknown, **at_app), **small})
+        self.assertEqual(outcomes(r)["ECOA-NOTICE-CONTENT"], "unable_to_determine")
+        self.check({**denial(contents=no_reasons, right_disclosed_at_application=False), **small}, "ECOA-NOTICE-CONTENT", "not_satisfied")
+
+    def test_small_business_application_by_telephone_only(self):
+        small = dict(business_credit=True, business_revenue_over_1m=False, application_by_telephone_only=True)
+        two = {"action_statement": True, "reasons_or_right_disclosure": True}
+        self.check({**denial(written=False, contents=two), **small}, "ECOA-NOTICE-CONTENT", "satisfied")
+        self.check({**denial(written=False, contents={**two, "reasons_or_right_disclosure": False}), **small}, "ECOA-NOTICE-CONTENT", "not_satisfied")
+        self.check({**denial(written=False, contents={"action_statement": False, "reasons_or_right_disclosure": True}), **small}, "ECOA-NOTICE-CONTENT", "not_satisfied")
+        # Without the telephone fact, all items stay.
+        self.check({**denial(written=False, contents=two), **small, "application_by_telephone_only": False}, "ECOA-NOTICE-CONTENT", "unable_to_determine")
+
     def test_reasons_basis_or_notice_not_recorded(self):
         value = denial()
         del value["notice"]["reasons_basis"]
@@ -431,7 +486,7 @@ class ECOASpecificationTests(unittest.TestCase):
         for group in re.findall(r'notice_fields=\(([^)]*)\)', source):
             names |= set(re.findall(r'"([a-z_.]+)"', group))
         names |= set(re.findall(r'\("([a-z_.]+)", (?:notice|inc)\.get\("sent"\)\)', source))
-        names |= {f"notice.contents.{k}" for k in rules.CONTENT_ITEMS} | {"notice.written", "notice.sent"}
+        names |= {f"notice.contents.{k}" for k in rules.ITEM_TEXT} | {"notice.written", "notice.sent", "business_revenue_over_1m"}
         names |= {f"incompleteness_notice.{k}" for k in (*rules.INCOMPLETENESS_ITEMS, "written")}
         names |= {f"age_public_assistance.{k}" for k in ("age_use", "public_assistance_use")}
         names |= {f"spouse_signature.{k}" for k in ("required", "applicant_qualified_alone", "joint_applicant", "joint_intent_evidenced", "credit_secured",

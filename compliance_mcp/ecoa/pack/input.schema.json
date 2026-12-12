@@ -17,6 +17,12 @@
     "business_revenue_over_1m": {
       "type": "boolean"
     },
+    "application_by_telephone_only": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "joint_application": {
       "type": "boolean"
     },
@@ -132,8 +138,26 @@
                 "boolean",
                 "null"
               ]
+            },
+            "right_disclosure_terms": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "right_disclosure_contact": {
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
+        },
+        "right_disclosed_at_application": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "reasons_basis": {
           "enum": [

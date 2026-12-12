@@ -21,7 +21,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.2.5"
+EVALUATOR_VERSION = "0.2.6"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 CONTENT_ITEMS = {
     "action_statement": "a statement of the action taken",
@@ -30,6 +30,12 @@ CONTENT_ITEMS = {
     "agency_name_address": "the name and address of the Federal agency that administers compliance",
     "reasons_or_right_disclosure": "either a statement of specific reasons or the right-to-reasons disclosure",
 }
+# Items of the right-to-reasons disclosure (1002.9(a)(2)(ii)). They apply when `reasons_basis` is `right_disclosure`.
+RIGHT_DISCLOSURE_ITEMS = {
+    "right_disclosure_terms": "the 30-day and 60-day terms of the right to a statement of reasons",
+    "right_disclosure_contact": "the name, address and telephone number of the person or office for the request",
+}
+ITEM_TEXT = {**CONTENT_ITEMS, **RIGHT_DISCLOSURE_ITEMS}
 INCOMPLETENESS_ITEMS = {
     "specifies_info_needed": "specify the information needed",
     "reasonable_period_designated": "designate a reasonable period",
@@ -62,6 +68,11 @@ def _d(case: dict[str, Any], key: str) -> date | None:
 
 def _large_business(case: dict[str, Any]) -> bool:
     return bool(case.get("business_credit") and case.get("business_revenue_over_1m"))
+
+
+def _small_business(case: dict[str, Any]) -> bool:
+    """Business credit with revenue recorded as $1 million or less (1002.9(a)(3)(i))."""
+    return bool(case.get("business_credit")) and case.get("business_revenue_over_1m") is False
 
 
 def _small_volume(case: dict[str, Any], t: dict[str, Any]) -> bool:
@@ -233,9 +244,26 @@ def _add_missing(missing: list, field: str, reason: str) -> None:
 def _content_gaps(case: dict[str, Any], notice: dict[str, Any], t: dict[str, Any]) -> tuple[list[str], list[str]]:
     """The content items of an action notice that are recorded as absent and the ones that are not recorded."""
     contents = notice.get("contents") or {}
-    lacking = [key for key in CONTENT_ITEMS if contents.get(key) is False]
-    unknown = [key for key in CONTENT_ITEMS if contents.get(key) is None]
-    if not _small_volume(case, t):
+    small = _small_business(case)
+    # 1002.9(a)(3)(i)(C): an application made entirely by telephone needs two oral statements only.
+    phone = small and case.get("application_by_telephone_only") is True
+    keys = ["action_statement", "reasons_or_right_disclosure"] if phone else list(CONTENT_ITEMS)
+    if notice.get("reasons_basis") == "right_disclosure" and not phone:
+        keys += list(RIGHT_DISCLOSURE_ITEMS)
+    lacking = [key for key in keys if contents.get(key) is False]
+    unknown = [key for key in keys if contents.get(key) is None]
+    reasons = "reasons_or_right_disclosure"
+    if small and not phone and notice.get("right_disclosed_at_application") is True and reasons in lacking + unknown:
+        # 1002.9(a)(3)(i)(B): the disclosure at application meets the reasons item when it has the terms, the contact data and the ECOA notice.
+        needed = ("right_disclosure_terms", "right_disclosure_contact", "ecoa_notice")
+        states = [contents.get(key) for key in needed]
+        if all(state is True for state in states):
+            lacking = [key for key in lacking if key != reasons]
+            unknown = [key for key in unknown if key != reasons]
+        elif False not in states:
+            lacking = [key for key in lacking if key != reasons]
+            unknown = [key for key in dict.fromkeys([reasons, *unknown, *(k for k in needed if contents.get(k) is None)])]
+    if not (_small_volume(case, t) or small):
         if notice.get("written") is False:
             lacking.append("written")
         elif notice.get("written") is None:
@@ -306,7 +334,7 @@ def _incomplete_notices(case: dict[str, Any], t: dict[str, Any], missing: list) 
                              f"needed to choose between the receipt last day {receipt_last} and the decision last day {decision_last} (1002.9(c)(1), (a)(1)(ii))")
                 time_state = "unknown"
         if lacking:
-            problems.append("lacks " + ", ".join(CONTENT_ITEMS.get(k, "a written notice") for k in lacking))
+            problems.append("lacks " + ", ".join(ITEM_TEXT.get(k, "a written notice") for k in lacking))
         act_state = "fails" if lacking or time_state == "fails" else ("unknown" if unknown or time_state == "unknown" else "conforms")
         if act_state == "unknown":
             problems = ["has a date, an item or a fact for its last day that is not recorded"]
@@ -388,6 +416,13 @@ def _content(case: dict[str, Any], decision: str, adverse: bool, t: dict[str, An
     if _large_business(case):
         rules.append(rule("ECOA-NOTICE-CONTENT", "review_required", "regulatory", "Business credit over $1 million revenue has different content rules (1002.9(a)(3)(ii)); a reviewer must judge it."))
         return
+    if case.get("business_credit") and case.get("business_revenue_over_1m") is None:
+        # The evaluator never reads an unrecorded revenue as "not over" (1002.9(a)(3)).
+        missing.append({"field": "business_revenue_over_1m",
+                        "reason": "needed to choose between the content rules of 1002.9(a)(3)(i) and (ii) for business credit"})
+        rules.append(rule("ECOA-NOTICE-CONTENT", "unable_to_determine", "regulatory",
+                          "Business credit: it is not recorded if the gross revenues of the business were more than $1 million, so the content rules of 1002.9(a)(3) cannot be chosen."))
+        return
     if decision == "closed_incomplete":
         tested = _incomplete_notices(case, t, missing)
         if tested is None:
@@ -402,15 +437,9 @@ def _content(case: dict[str, Any], decision: str, adverse: bool, t: dict[str, An
         rules.append(_not_sent_content(case, decision, t, missing, "1002.9(a)(1)"))
         return
     # A small-volume creditor can notify orally. Each content item still applies.
-    oral_permitted = _small_volume(case, t)
-    contents = notice.get("contents") or {}
-    lacking = [key for key in CONTENT_ITEMS if contents.get(key) is False]
-    unknown = [key for key in CONTENT_ITEMS if contents.get(key) is None]
-    if not oral_permitted:
-        if notice.get("written") is False:
-            lacking.append("written")
-        elif notice.get("written") is None:
-            unknown.append("written")
+    # So can a creditor that gives business credit with revenue of $1 million or less (1002.9(a)(3)(i)(A)).
+    oral_permitted = _small_volume(case, t) or _small_business(case)
+    lacking, unknown = _content_gaps(case, notice, t)
     if sent is None:
         unknown.append("sent")
     for key in unknown:
@@ -418,7 +447,7 @@ def _content(case: dict[str, Any], decision: str, adverse: bool, t: dict[str, An
                         "reason": "needed to test adverse-action notice content (1002.9(a)(2))"})
     outcome = "not_satisfied" if lacking else ("unable_to_determine" if unknown else "satisfied")
     if lacking:
-        detail = ", ".join(CONTENT_ITEMS.get(k, "a written notice") for k in lacking)
+        detail = ", ".join(ITEM_TEXT.get(k, "a written notice") for k in lacking)
         message = f"Adverse-action notice content is deficient; missing: {detail} (1002.9(a)(2))."
     elif unknown:
         message = "Some notice-content facts are not recorded."
