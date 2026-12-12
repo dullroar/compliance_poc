@@ -1,6 +1,6 @@
 ---
 id: a09-claude-only-testing
-status: pending
+status: done
 depends_on: [a08-prompt-bodies]
 touches:
   - tests/live_parity_common.py
@@ -17,9 +17,9 @@ requirements: [R6]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:24:16Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # No local model is in a test, a live check or a benchmark until the owner says so
