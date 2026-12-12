@@ -21,7 +21,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.2.0"
+EVALUATOR_VERSION = "0.2.1"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 CONTENT_ITEMS = {
     "action_statement": "a statement of the action taken",
@@ -77,6 +77,13 @@ def _deadline_rule(rule_id: str, label: str, notice_date: date | None, start: da
         return rule(rule_id, "not_satisfied", "regulatory",
                     f"{label}: no notice was sent and the deadline {deadline} ({days} days after {start}) has passed ({cite}).",
                     value=None, threshold=deadline.isoformat(), operator="lte")
+    if not_sent and deadline:
+        when = f"the review date {review} is not after it" if review else "no review date is recorded"
+        missing.append({"field": "review_date" if review is None else field,
+                        "reason": f"the {days}-day period is open or its end cannot be compared with the review date; a notice that is not sent is a failure only after its period ends ({cite})"})
+        return rule(rule_id, "unable_to_determine", "regulatory",
+                    f"{label}: no notice sent yet; the last day is {deadline} ({days} days after {start}) and {when} ({cite}).",
+                    value=None, threshold=deadline.isoformat(), operator="lte")
     if notice_date is None or deadline is None:
         if not_sent and review is None:
             field = f"{field} / review_date"
@@ -114,14 +121,51 @@ def _timing(case: dict[str, Any], decision: str, adverse: bool, t: dict[str, Any
     if decision == "counteroffer":
         counter = case.get("counteroffer") or {}
         out = [_deadline_rule("ECOA-NOTICE-TIMING", "Counteroffer notification", _d(counter, "notice_date"), complete, days,
-                              "1002.9(a)(1)(i)", missing, "counteroffer.notice_date / application_complete_date")]
+                              "1002.9(a)(1)(i)", missing, "counteroffer.notice_date / application_complete_date",
+                              not_sent=counter.get("notice_sent") is False, review=review)]
         if adverse:
             out.append(_deadline_rule("ECOA-NOTICE-TIMING-COUNTEROFFER", "Adverse action after an unaccepted counteroffer", notice_date,
-                                      _d(counter, "notice_date"), t["counteroffer_response_days"], "1002.9(a)(1)(iv)", missing,
+                                      _d(counter, "notice_date"), t["counteroffer_notice_days"], "1002.9(a)(1)(iv)", missing,
                                       "notice.date", not_sent=not_sent, review=review))
         return out
     return [_deadline_rule("ECOA-NOTICE-TIMING", "Notification of action taken", notice_date, complete, days,
                            "1002.9(a)(1)(i)", missing, "notice.date / application_complete_date", not_sent=not_sent, review=review)]
+
+
+def _notice_period(case: dict[str, Any], decision: str, t: dict[str, Any]) -> tuple[date | None, int]:
+    """The start date and the length in days of the period for the notice that ECOA-NOTICE-CONTENT tests."""
+    days = t["notification_days"]
+    if decision == "closed_incomplete":
+        return _d(case, "application_received_date"), days
+    if decision == "existing_account_adverse":
+        return _d(case, "decision_date"), days
+    if decision == "counteroffer":
+        return _d(case.get("counteroffer") or {}, "notice_date"), t["counteroffer_notice_days"]
+    return _d(case, "application_complete_date"), days
+
+
+def _not_sent_content(case: dict[str, Any], decision: str, t: dict[str, Any], missing: list, cite: str) -> dict[str, Any]:
+    """No notice was sent: a failure only after the period ends (1002.9(a)(1), (c)(1))."""
+    start, days = _notice_period(case, decision, t)
+    review = _d(case, "review_date")
+    deadline = start + timedelta(days=days) if start else None
+    if deadline and review and review > deadline:
+        return rule("ECOA-NOTICE-CONTENT", "not_satisfied", "regulatory",
+                    f"Adverse action was taken but no notice was sent, and the last day {deadline} ({days} days after {start}) has passed ({cite}).")
+    if deadline is None:
+        field = "counteroffer.notice_date" if decision == "counteroffer" else "application_complete_date"
+        if decision == "existing_account_adverse":
+            field = "decision_date"
+        elif decision == "closed_incomplete":
+            field = "application_received_date"
+        missing.append({"field": field, "reason": f"needed to find the last day of the notice ({cite})"})
+        return rule("ECOA-NOTICE-CONTENT", "unable_to_determine", "regulatory",
+                    f"No notice was sent, and the start date of the {days}-day period is not recorded ({cite}).")
+    if review is None:
+        missing.append({"field": "review_date", "reason": f"needed to compare the review date with the last day of the notice ({cite})"})
+    return rule("ECOA-NOTICE-CONTENT", "unable_to_determine", "regulatory",
+                f"No notice sent yet; the last day is {deadline} ({days} days after {start}) and "
+                + (f"the review date {review} is not after it" if review else "no review date is recorded") + f" ({cite}).")
 
 
 def _incompleteness_content(case: dict[str, Any], t: dict[str, Any], missing: list) -> dict[str, Any]:
@@ -130,8 +174,7 @@ def _incompleteness_content(case: dict[str, Any], t: dict[str, Any], missing: li
     inc = case.get("incompleteness_notice") or {}
     if not inc.get("sent"):
         if notice.get("sent") is False and inc.get("sent") is False:
-            return rule("ECOA-NOTICE-CONTENT", "not_satisfied", "regulatory",
-                        "Neither an action notice nor a notice of incompleteness was sent (1002.9(c)(1)).")
+            return _not_sent_content(case, "closed_incomplete", t, missing, "1002.9(c)(1)")
         for field, value in (("notice.sent", notice.get("sent")), ("incompleteness_notice.sent", inc.get("sent"))):
             if value is None:
                 missing.append({"field": field, "reason": "whether a notice was sent must be recorded (1002.9(c)(1))"})
@@ -180,7 +223,7 @@ def _content(case: dict[str, Any], decision: str, adverse: bool, t: dict[str, An
         return
     sent = notice.get("sent")
     if sent is not None and not sent:
-        rules.append(rule("ECOA-NOTICE-CONTENT", "not_satisfied", "regulatory", "Adverse action was taken but no notification is recorded as sent (1002.9(a)(1))."))
+        rules.append(_not_sent_content(case, decision, t, missing, "1002.9(a)(1)"))
         return
     # A small-volume creditor can notify orally. Each content item still applies.
     oral_permitted = _small_volume(case, t)
@@ -325,7 +368,7 @@ def evaluate_ecoa(case: dict[str, Any]) -> dict[str, Any]:
     if decision == "counteroffer":
         accepted = counter.get("accepted")
         review, notice_date = _d(case, "review_date"), _d(counter, "notice_date")
-        adverse = accepted is False or (accepted is None and bool(review and notice_date and review > notice_date + timedelta(days=t["counteroffer_response_days"])))
+        adverse = accepted is False or (accepted is None and bool(review and notice_date and review > notice_date + timedelta(days=t["counteroffer_notice_days"])))
         pending = accepted is None and not adverse
         rules.append(rule("ECOA-ADVERSE-ACTION", "unable_to_determine" if pending else ("applies" if adverse else "does_not_apply"), "regulatory",
                           "The counteroffer's outcome is not yet determined (no express acceptance or use, and the 90-day period has not run)." if pending else

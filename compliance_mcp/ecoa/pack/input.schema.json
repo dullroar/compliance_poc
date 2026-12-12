@@ -63,6 +63,10 @@
           "type": "string",
           "format": "date"
         },
+        "notice_sent": {
+          "type": "boolean",
+          "description": "true: the creditor sent the counteroffer notice; false: the creditor did not send it"
+        },
         "accepted": {
           "type": [
             "boolean",
