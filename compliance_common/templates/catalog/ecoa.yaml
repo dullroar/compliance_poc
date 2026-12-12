@@ -110,6 +110,26 @@ fields:
     source: loan file
     label: whether a signature was required
     why: It decides if the signature rule applies.
+  - match: spouse_signature.joint_intent_evidenced
+    rule: ECOA-SPOUSE-SIGNATURE
+    route: refer
+    label: joint intent of the signer
+    why: Compliance must record whether joint intent is shown other than by a joint financial statement.
+  - match: spouse_signature.credit_secured
+    rule: ECOA-SPOUSE-SIGNATURE
+    route: refer
+    label: whether the credit is secured
+    why: Compliance must record whether the applicant requested secured credit.
+  - match: spouse_signature.signed_only_instrument_to_reach_collateral
+    rule: ECOA-SPOUSE-SIGNATURE
+    route: refer
+    label: instrument that the signer signed
+    why: Compliance must record whether the signer signed only the instrument that reaches the collateral.
+  - match: spouse_signature.spouse_required_as_additional_party
+    rule: ECOA-SPOUSE-SIGNATURE
+    route: refer
+    label: whether the spouse was required as the additional party
+    why: Compliance must record whether the creditor required that the additional party be the spouse.
   - match: spouse_signature.*
     rule: ECOA-SPOUSE-SIGNATURE
     route: refer

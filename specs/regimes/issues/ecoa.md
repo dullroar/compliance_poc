@@ -185,7 +185,7 @@ Status: open
 - Code: the flag `signature_required_by_state_law_to_reach_collateral` gives `does_not_apply`. The input does not say which instrument was signed or which state law applies.
 - Specification: the flag means that the case meets 1002.7(d)(4). A reviewer must confirm the law and the instrument.
 - Audit (2026-12-11, class 3): the flag alone gives `does_not_apply` and Compliant. The case has no fact that the credit is secured and no fact for the instrument. 1002.7(d)(4) permits the signature only for secured credit and only on the instrument that makes the security available.
-- Specification (revision 4, step s05): ECOA-SPOUSE-SIGNATURE gets the facts `spouse_signature.credit_secured` and `spouse_signature.signed_only_instrument_to_reach_collateral`. The flag gives `does_not_apply` only when both facts are recorded true. Each fact not recorded, with the flag true, gives `unable_to_determine`. Recorded false in one fact removes the exception, and the other tests of the rule decide. The unsecured cases of 1002.7(d)(2) and (3) are not tested. The code and the tests are not changed yet.
+- Specification (revision 4, step s05): ECOA-SPOUSE-SIGNATURE gets the facts `spouse_signature.credit_secured` and `spouse_signature.signed_only_instrument_to_reach_collateral`. The flag gives `does_not_apply` only when both facts are recorded true. Each fact not recorded, with the flag true, gives `unable_to_determine`. Recorded false in one fact removes the exception, and the other tests of the rule decide. The unsecured cases of 1002.7(d)(2) and (3) are not tested. Code and tests follow this (step e05).
 
 ## ECOA-SPOUSE-SIGNATURE additional party
 
@@ -196,7 +196,7 @@ Status: open
 - Code: if the applicant did not qualify alone, the outcome is `satisfied`.
 - Specification: as the code. The case has no fact for whether the creditor required the spouse.
 - Audit (2026-12-11, class 3): 1002.7(d)(5) says that the creditor shall not require that the spouse be the additional party. The fact is absent, so the outcome must be `unable_to_determine`, not `satisfied`.
-- Specification (revision 4, step s05): ECOA-SPOUSE-SIGNATURE gets the fact `spouse_signature.spouse_required_as_additional_party`. When the applicant did not qualify alone and the signer is not a joint applicant: recorded true gives `not_satisfied`, recorded false gives `satisfied`, not recorded gives `unable_to_determine`. The code and the tests are not changed yet.
+- Specification (revision 4, step s05): ECOA-SPOUSE-SIGNATURE gets the fact `spouse_signature.spouse_required_as_additional_party`. When the applicant did not qualify alone and the signer is not a joint applicant: recorded true gives `not_satisfied`, recorded false gives `satisfied`, not recorded gives `unable_to_determine`. Code and tests follow this (step e05).
 
 ## ECOA-AGE-PUBLIC-ASSISTANCE use not recorded
 
@@ -404,7 +404,7 @@ Status: open
 - Text: "A creditor shall not deem the submission of a joint financial statement or other evidence of jointly held assets as an application for joint credit" (1002.7(d)(1)).
 - Code: `spouse_signature.joint_applicant: true` gives `satisfied`. The case has no fact for how joint status was established. The prohibition has no fact, no outcome and no earlier entry.
 - Specification: the input gets a fact that joint intent is evidenced at application, and not only by a joint financial statement. `joint_applicant: true` with this fact not recorded gives `unable_to_determine`. Recorded false gives `not_satisfied`.
-- Specification (revision 4, step s05): the fact is `spouse_signature.joint_intent_evidenced`. ECOA-SPOUSE-SIGNATURE gets the quote of 1002.2(e), which defines an applicant. The code and the tests are not changed yet.
+- Specification (revision 4, step s05): the fact is `spouse_signature.joint_intent_evidenced`. ECOA-SPOUSE-SIGNATURE gets the quote of 1002.2(e), which defines an applicant. Code and tests follow this (step e05).
 
 ## ECOA-AGE-PUBLIC-ASSISTANCE capacity proviso and scoring system
 

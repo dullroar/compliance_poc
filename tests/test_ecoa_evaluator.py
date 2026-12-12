@@ -179,10 +179,40 @@ class ECOAProcessRuleTests(unittest.TestCase):
     def test_spousal_signature(self):
         sig = lambda **k: outcomes(evaluate_ecoa(case(spouse_signature={"required": True, **k})))["ECOA-SPOUSE-SIGNATURE"]  # noqa: E731
         self.assertEqual(sig(applicant_qualified_alone=True, joint_applicant=False), "not_satisfied")
-        self.assertEqual(sig(applicant_qualified_alone=True, joint_applicant=True), "satisfied")
-        self.assertEqual(sig(applicant_qualified_alone=False, joint_applicant=False), "satisfied")
-        self.assertEqual(sig(applicant_qualified_alone=True, joint_applicant=False, signature_required_by_state_law_to_reach_collateral=True), "does_not_apply")
+        self.assertEqual(sig(applicant_qualified_alone=True, joint_applicant=True, joint_intent_evidenced=True), "satisfied")
+        self.assertEqual(sig(applicant_qualified_alone=False, joint_applicant=False, spouse_required_as_additional_party=False), "satisfied")
+        state = dict(applicant_qualified_alone=True, joint_applicant=False, signature_required_by_state_law_to_reach_collateral=True)
+        self.assertEqual(sig(**state, credit_secured=True, signed_only_instrument_to_reach_collateral=True), "does_not_apply")
         self.assertEqual(sig(), "unable_to_determine")
+
+    def test_spousal_signature_joint_intent_probe_p6(self):
+        sig = lambda **k: evaluate_ecoa(case(spouse_signature={"required": True, "applicant_qualified_alone": True, "joint_applicant": True, **k}))  # noqa: E731
+        by = lambda r: outcomes(r)["ECOA-SPOUSE-SIGNATURE"]  # noqa: E731
+        self.assertEqual(by(sig(joint_intent_evidenced=False)), "not_satisfied")
+        unknown = sig()
+        self.assertEqual(by(unknown), "unable_to_determine")
+        self.assertIn("spouse_signature.joint_intent_evidenced", [m["field"] for m in unknown["missing_facts"]])
+        self.assertNotEqual(unknown["compliance_result"], "Compliant")
+
+    def test_spousal_signature_state_law_exception_and_additional_party_probe_p6b(self):
+        base = dict(required=True, applicant_qualified_alone=True, joint_applicant=False, signature_required_by_state_law_to_reach_collateral=True)
+        sig = lambda **k: evaluate_ecoa(case(spouse_signature={**base, **k}))  # noqa: E731
+        by = lambda r: outcomes(r)["ECOA-SPOUSE-SIGNATURE"]  # noqa: E731
+        flag_only = sig()
+        self.assertEqual(by(flag_only), "unable_to_determine")
+        self.assertEqual([m["field"] for m in flag_only["missing_facts"]],
+                         ["spouse_signature.credit_secured", "spouse_signature.signed_only_instrument_to_reach_collateral"])
+        self.assertEqual(by(sig(credit_secured=True)), "unable_to_determine")
+        self.assertEqual(by(sig(signed_only_instrument_to_reach_collateral=True)), "unable_to_determine")
+        self.assertEqual(by(sig(credit_secured=False, signed_only_instrument_to_reach_collateral=True)), "not_satisfied")
+        self.assertEqual(by(sig(credit_secured=True, signed_only_instrument_to_reach_collateral=False)), "not_satisfied")
+        unqualified = dict(applicant_qualified_alone=False, signature_required_by_state_law_to_reach_collateral=False)
+        self.assertEqual(by(sig(**unqualified)), "unable_to_determine")
+        self.assertEqual(by(sig(**unqualified, spouse_required_as_additional_party=True)), "not_satisfied")
+        self.assertEqual(by(sig(**unqualified, spouse_required_as_additional_party=False)), "satisfied")
+        joint = sig(**unqualified, joint_applicant=True)
+        self.assertEqual(by(joint), "unable_to_determine")
+        self.assertEqual(by(sig(**unqualified, joint_applicant=True, joint_intent_evidenced=True)), "satisfied")
 
     def test_age_and_public_assistance_use(self):
         use = lambda **k: outcomes(evaluate_ecoa(case(age_public_assistance=k)))["ECOA-AGE-PUBLIC-ASSISTANCE"]  # noqa: E731
@@ -404,7 +434,8 @@ class ECOASpecificationTests(unittest.TestCase):
         names |= {f"notice.contents.{k}" for k in rules.CONTENT_ITEMS} | {"notice.written", "notice.sent"}
         names |= {f"incompleteness_notice.{k}" for k in (*rules.INCOMPLETENESS_ITEMS, "written")}
         names |= {f"age_public_assistance.{k}" for k in ("age_use", "public_assistance_use")}
-        names |= {f"spouse_signature.{k}" for k in ("required", "applicant_qualified_alone", "joint_applicant")}
+        names |= {f"spouse_signature.{k}" for k in ("required", "applicant_qualified_alone", "joint_applicant", "joint_intent_evidenced", "credit_secured",
+                                                              "signed_only_instrument_to_reach_collateral", "spouse_required_as_additional_party")}
         names |= {"marital_status_inquiry", "marital_status_inquiry.asked", "marital_status_inquiry.credit_type", "marital_status_inquiry.terms_valid"}
         self.assertIn("notice.date", names)
         self.assertIn("incompleteness_notice.sent", names)
