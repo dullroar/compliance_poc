@@ -40,6 +40,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-12, operator (Claude Opus orchestrator): `python3 plans/regaudit/tools/fetch_sources.py fetch` fetched 73 of 75 sources. Two eCFR requests for `atr` (Supplement I to part 1026 and 12 CFR 1026.36) failed with HTTP 503. `fetch atr` fetched both on the second run. No source is waived. The three Supplement I files are kept (the owner accepted the default). The new files total about 16 MB.
+- Gate: `python3 plans/regaudit/tools/fetch_sources.py check` exited with 0 (each of the 75 sources is fetched, with its sha256 recorded).
+
 ## Resume notes
 
 (none)
