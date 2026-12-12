@@ -53,6 +53,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 -m builders.build verify-prompts --domain elig` then `PYTHONPATH=tests python3 scripts/trace_spec.py elig`. Result: both pass (prompt version 0.1.3). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- Difference from the step text: the body says "the Farm Credit Act", not "the Farm Credit Act of 1971". The builder refuses the number "1971" (`builders/contract.py:111`: "the evaluator owns the numbers of a regulation"). The step forbids a change to `builders/`.
+- Decision needed: allow a statute year in a body, or accept "the Farm Credit Act".
+- Done: the last bullets name the limits of the scope note (ELIG-F17); ELIG-PM-BASIS and the rule of each legal entity are named; "throughput" is not defined (ELIG-F23); the body states the aquatic purpose and the review_required result for a borrower who will move to the rural home.
