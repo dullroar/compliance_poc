@@ -15,7 +15,7 @@
           "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "p1"
       ],
       "evidence": [
@@ -52,7 +52,7 @@
           "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "p1"
       ],
       "evidence": [
@@ -82,7 +82,7 @@
           "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "p1"
       ],
       "evidence": [
@@ -117,7 +117,7 @@
           "annual_gross_cash_farm_income": 349999
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "p1"
       ],
       "evidence": [
@@ -147,7 +147,7 @@
           "annual_gross_cash_farm_income": 350000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "p1"
       ],
       "evidence": [
@@ -182,7 +182,7 @@
           "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "p1"
       ],
       "evidence": [
@@ -212,7 +212,7 @@
           "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "p1"
       ],
       "evidence": [
@@ -252,7 +252,7 @@
           "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "p1"
       ],
       "evidence": [
@@ -283,7 +283,7 @@
           "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "p1"
       ],
       "evidence": [
@@ -316,7 +316,7 @@
           "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "p1"
       ],
       "evidence": [
@@ -352,7 +352,7 @@
           ]
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "p1"
       ],
       "evidence": [
@@ -367,50 +367,6 @@
       "missing_fields": [
         "annual_gross_cash_farm_income"
       ]
-    }
-  },
-  {
-    "id": "joint-borrowers-different-results",
-    "case": {
-      "case_id": "YBS-FIXTURE",
-      "evaluation_date": "2026-06-01",
-      "loan_origination_date": "2026-06-01",
-      "subjects": [
-        {
-          "id": "p1",
-          "type": "person",
-          "is_agricultural_producer": true,
-          "date_of_birth": "1991-06-02",
-          "years_farming": 10,
-          "annual_gross_cash_farm_income": 300000
-        },
-        {
-          "id": "p2",
-          "type": "person",
-          "is_agricultural_producer": true,
-          "date_of_birth": "1991-06-02",
-          "years_farming": 11,
-          "annual_gross_cash_farm_income": 300000
-        }
-      ],
-      "determination_subject_ids": [
-        "p1",
-        "p2"
-      ],
-      "evidence": [
-        {
-          "id": "application",
-          "type": "signed_application"
-        }
-      ]
-    },
-    "expected": {
-      "classification": "Review Required",
-      "categories": {
-        "p2": {
-          "beginning": "not_eligible"
-        }
-      }
     }
   },
   {
@@ -457,7 +413,7 @@
           "annual_gross_cash_farm_income": 500000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "borrower-llc"
       ],
       "evidence": [
@@ -506,7 +462,7 @@
           "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "family-trust"
       ],
       "evidence": [
@@ -564,7 +520,7 @@
           "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "family-trust"
       ],
       "evidence": [
@@ -608,7 +564,7 @@
           "closely_held": true
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "successor-farm"
       ],
       "evidence": [
@@ -653,7 +609,7 @@
           "annual_gross_cash_farm_income": 300000
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "reorg-farm"
       ],
       "evidence": [
@@ -697,7 +653,7 @@
           "closely_held": true
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "undocumented-llc"
       ],
       "evidence": [
@@ -741,7 +697,7 @@
           "closely_held": true
         }
       ],
-      "determination_subject_ids": [
+      "primary_obligor_ids": [
         "conflicted-llc"
       ],
       "evidence": [
@@ -753,6 +709,176 @@
     },
     "expected": {
       "classification": "Review Required"
+    }
+  },
+  {
+    "id": "joint-borrowers-one-young",
+    "case": {
+      "case_id": "YBS-FIXTURE",
+      "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
+      "subjects": [
+        {
+          "id": "p1",
+          "type": "person",
+          "is_agricultural_producer": true,
+          "date_of_birth": "1991-06-02",
+          "years_farming": 20,
+          "annual_gross_cash_farm_income": 300000
+        },
+        {
+          "id": "p2",
+          "type": "person",
+          "is_agricultural_producer": true,
+          "date_of_birth": "1960-01-01",
+          "years_farming": 40,
+          "annual_gross_cash_farm_income": 300000
+        }
+      ],
+      "primary_obligor_ids": [
+        "p1",
+        "p2"
+      ],
+      "evidence": [
+        {
+          "id": "application",
+          "type": "signed_application"
+        }
+      ]
+    },
+    "expected": {
+      "classification": "Young",
+      "categories": {
+        "p1": {
+          "young": "eligible",
+          "beginning": "not_eligible"
+        },
+        "p2": {
+          "young": "not_eligible",
+          "beginning": "not_eligible"
+        }
+      }
+    }
+  },
+  {
+    "id": "joint-borrowers-combined-income",
+    "case": {
+      "case_id": "YBS-FIXTURE",
+      "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
+      "subjects": [
+        {
+          "id": "p1",
+          "type": "person",
+          "is_agricultural_producer": true,
+          "date_of_birth": "1991-06-02",
+          "years_farming": 10,
+          "annual_gross_cash_farm_income": 200000
+        },
+        {
+          "id": "p2",
+          "type": "person",
+          "is_agricultural_producer": true,
+          "date_of_birth": "1991-06-02",
+          "years_farming": 10,
+          "annual_gross_cash_farm_income": 200000
+        }
+      ],
+      "primary_obligor_ids": [
+        "p1",
+        "p2"
+      ],
+      "evidence": [
+        {
+          "id": "application",
+          "type": "signed_application"
+        }
+      ]
+    },
+    "expected": {
+      "classification": "Young + Beginning",
+      "categories": {
+        "p1": {
+          "small": "eligible"
+        },
+        "p2": {
+          "small": "eligible"
+        }
+      }
+    }
+  },
+  {
+    "id": "guarantor-not-counted",
+    "case": {
+      "case_id": "YBS-FIXTURE",
+      "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
+      "subjects": [
+        {
+          "id": "p1",
+          "type": "person",
+          "is_agricultural_producer": true,
+          "date_of_birth": "1960-01-01",
+          "years_farming": 40,
+          "annual_gross_cash_farm_income": 100000
+        },
+        {
+          "id": "g1",
+          "type": "person",
+          "is_agricultural_producer": true,
+          "date_of_birth": "1995-01-01",
+          "years_farming": 2,
+          "annual_gross_cash_farm_income": 50000
+        }
+      ],
+      "primary_obligor_ids": [
+        "p1"
+      ],
+      "evidence": [
+        {
+          "id": "application",
+          "type": "signed_application"
+        }
+      ]
+    },
+    "expected": {
+      "classification": "Small",
+      "categories": {
+        "g1": {
+          "young": "eligible",
+          "beginning": "eligible"
+        }
+      }
+    }
+  },
+  {
+    "id": "primary-obligors-not-recorded",
+    "case": {
+      "case_id": "YBS-FIXTURE",
+      "evaluation_date": "2026-06-01",
+      "loan_origination_date": "2026-06-01",
+      "subjects": [
+        {
+          "id": "p1",
+          "type": "person",
+          "is_agricultural_producer": true,
+          "date_of_birth": "1991-06-02",
+          "years_farming": 10,
+          "annual_gross_cash_farm_income": 300000
+        }
+      ],
+      "evidence": [
+        {
+          "id": "application",
+          "type": "signed_application"
+        }
+      ]
+    },
+    "expected": {
+      "classification": "Unable To Determine",
+      "missing_fields": [
+        "primary_obligor_ids"
+      ]
     }
   }
 ]

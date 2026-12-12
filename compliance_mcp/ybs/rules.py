@@ -196,6 +196,67 @@ def _entity_categories(
     return categories, rules
 
 
+def _obligor_categories(
+    obligors: list[tuple[dict[str, Any], dict[str, Any]]], threshold: dict[str, Any], origination_date: date | None,
+) -> tuple[dict[str, str], list[dict[str, Any]]]:
+    """The categories of the loan from its primary obligors (YBS-CASE-*-OBLIGORS)."""
+    names = ("young", "beginning", "small")
+
+    def uniform(outcome: str, message: str) -> tuple[dict[str, str], list[dict[str, Any]]]:
+        return {name: outcome for name in names}, [
+            rule(f"YBS-CASE-{name.upper()}-OBLIGORS", outcome, "institution_policy", message) for name in names]
+
+    if not obligors:
+        return uniform("unable_to_determine", "No primary obligor is recorded.")
+    if any(subject["type"] == "entity" and subject.get("closely_held") is False
+           and "closely_held" not in set(subject.get("conflicting_fields", [])) for subject, _ in obligors):
+        return uniform("not_eligible", "A primary obligor is an entity that is not closely held.")
+
+    categories: dict[str, str] = {}
+    rules: list[dict[str, Any]] = []
+    obligor_ids = [subject["id"] for subject, _ in obligors]
+    for name in ("young", "beginning"):
+        outcomes = [result["categories"][name] for _, result in obligors]
+        if "eligible" in outcomes:
+            outcome = "eligible"
+        elif "review_required" in outcomes:
+            outcome = "review_required"
+        elif "unable_to_determine" in outcomes:
+            outcome = "unable_to_determine"
+        else:
+            outcome = "not_eligible"
+        categories[name] = outcome
+        rules.append(rule(f"YBS-CASE-{name.upper()}-OBLIGORS", outcome, "institution_policy",
+                          "Category of the loan derived from its primary obligors.",
+                          primary_obligor_ids=obligor_ids, obligor_outcomes=outcomes))
+
+    limit = float(threshold["small_farmer_income_limit"])
+    incomes: list[float | None] = []
+    for subject, _ in obligors:
+        value = None if "annual_gross_cash_farm_income" in set(subject.get("conflicting_fields", [])) \
+            else subject.get("annual_gross_cash_farm_income")
+        incomes.append(None if value in (None, "") else float(value))
+    total = sum(value for value in incomes if value is not None)
+    no_farmer = all(subject["type"] == "person" and subject.get("is_agricultural_producer") is False
+                    for subject, _ in obligors)
+    outcomes = [result["categories"]["small"] for _, result in obligors]
+    extra = {"primary_obligor_ids": obligor_ids, "recorded_income_sum": total, "threshold": threshold["small_farmer_income_limit"],
+             "operator": threshold["small_operator"]}
+    if no_farmer:
+        outcome, message = "not_eligible", "No primary obligor is a farmer."
+    elif origination_date is not None and not comparison(total, limit, threshold["small_operator"]):
+        outcome, message = "not_eligible", "The recorded combined income of the primary obligors is not under the limit."
+    elif "review_required" in outcomes:
+        outcome, message = "review_required", "A primary obligor needs review for Small."
+    elif origination_date is None or any(value is None for value in incomes) or "unable_to_determine" in outcomes:
+        outcome, message = "unable_to_determine", "The combined income of the primary obligors is not fully recorded or a primary obligor is not determined."
+    else:
+        outcome, message = "eligible", "The combined income of the primary obligors is under the limit."
+    categories["small"] = outcome
+    rules.append(rule("YBS-CASE-SMALL-OBLIGORS", outcome, "institution_policy", message, **extra))
+    return categories, rules
+
+
 def _classification(categories: dict[str, str]) -> str:
     if any(value == "review_required" for value in categories.values()):
         return "Review Required"
@@ -219,8 +280,9 @@ def evaluate_ybs(case: dict[str, Any]) -> dict[str, Any]:
 
     Required canonical fields are ``evaluation_date`` and ``subjects``. A subject
     is a person or entity. Entities carry ``attribution`` relationships to the
-    relevant people. ``determination_subject_ids`` chooses the borrower/entity
-    whose aggregate result is returned; it defaults to all subjects.
+    relevant people. ``primary_obligor_ids`` lists the subjects who signed the
+    note as primary obligors. It has no default: the classification of the
+    record comes from them (FCA YBS FAQ questions 1, 3 and 7).
     """
     if not isinstance(case, dict):
         raise EvaluatorValidationError("YBS input must be an object")
@@ -248,10 +310,12 @@ def evaluate_ybs(case: dict[str, Any]) -> dict[str, Any]:
         return base
 
     subject_results: dict[str, dict[str, Any]] = {}
+    subject_by_id: dict[str, dict[str, Any]] = {}
     pending_entities: list[dict[str, Any]] = []
     for subject in subjects:
         if not isinstance(subject, dict) or not subject.get("id") or subject.get("type") not in {"person", "entity"}:
             raise EvaluatorValidationError("Every subject requires id and type of person or entity")
+        subject_by_id[subject["id"]] = subject
         if subject["type"] == "entity":
             pending_entities.append(subject)
             continue
@@ -262,14 +326,17 @@ def evaluate_ybs(case: dict[str, Any]) -> dict[str, Any]:
         categories, rules = _entity_categories(subject, subject_results, policy, threshold, origination_date, base["facts_used"], base["missing_facts"])
         subject_results[subject["id"]] = {"subject_id": subject["id"], "subject_type": "entity", "categories": categories, "classification": _classification(categories), "rule_results": rules}
 
-    requested_ids = case.get("determination_subject_ids") or [subject["id"] for subject in subjects]
-    requested = [subject_results.get(subject_id) for subject_id in requested_ids]
-    if any(result is None for result in requested):
-        raise EvaluatorValidationError("determination_subject_ids contains an unknown subject")
-    classifications = {result["classification"] for result in requested if result}
-    final = next(iter(classifications)) if len(classifications) == 1 else "Review Required"
+    obligor_ids = case.get("primary_obligor_ids")
+    if obligor_ids and any(subject_id not in subject_results for subject_id in obligor_ids):
+        raise EvaluatorValidationError("primary_obligor_ids contains an unknown subject")
+    if not obligor_ids:
+        base["missing_facts"].append({"subject_id": None, "field": "primary_obligor_ids", "reason": "required fact is absent"})
+    obligors = [subject_by_id[subject_id] for subject_id in obligor_ids or []]
+    case_categories, case_rules = _obligor_categories(
+        [(subject, subject_results[subject["id"]]) for subject in obligors], threshold, origination_date)
+    final = _classification(case_categories)
     base["subject_results"] = list(subject_results.values())
-    base["rule_results"] = [r for result in base["subject_results"] for r in result["rule_results"]]
+    base["rule_results"] = [r for result in base["subject_results"] for r in result["rule_results"]] + case_rules
     base["threshold_record"] = threshold
     status = "Determined" if final not in {"Unable To Determine", "Review Required"} else final
     finalize(base, final, status, _compliance_result(final))

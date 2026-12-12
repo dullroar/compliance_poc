@@ -19,6 +19,7 @@ attribution:
   entity_category_rule: one_owner_with_material_interest_qualifies
   closely_held_rule: entity_that_is_not_closely_held_is_not_eligible
   entity_income_rule: small_uses_the_gross_cash_farm_income_of_the_entity
+  primary_obligor_rule: loan_is_classified_from_its_primary_obligors
   conflict_handling: review_required
   documentation_handling: review_required_when_attribution_documentation_is_absent_or_insufficient
   successor_and_reorganization_handling: review_required_unless_documented_attribution_is_supplied

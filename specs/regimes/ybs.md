@@ -42,7 +42,7 @@ The classification of a subject:
 - Else "Unable To Determine" when one category or more is not determined.
 - Else the names of the eligible categories, or "Not Eligible".
 
-The record gives the classification of the requested subjects. When the requested subjects have different classifications, the record is "Review Required".
+The classification of the record comes from the primary obligors of the loan, as FCA FAQ questions 1, 3 and 7 say (institution policy, mark P). The fact `primary_obligor_ids` lists the subjects who signed the note as primary obligors. It has no default. A guarantor is not a primary obligor. The three outcomes of YBS-CASE-*-OBLIGORS (Young, Beginning and Small) give the classification of the record, by the same rules as for a subject. Each "Review Required" of the record has a rule ID. An ID in `primary_obligor_ids` that is not a subject of the case is a validation error.
 
 The compliance result is a mapping from the classification:
 
@@ -289,5 +289,45 @@ authority:
   - source: institution-ybs-pilot-policy
     cite: "YBS pilot attribution policy v0.1, documentation"
     quote: "documentation_handling: review_required_when_attribution_documentation_is_absent_or_insufficient"
+outcomes: [eligible, not_eligible, unable_to_determine, review_required]
+```
+
+### YBS-CASE-*-OBLIGORS
+
+Which category does the loan have, from its primary obligors? There is one rule for each of Young, Beginning and Small. The rule uses the results of the subjects that `primary_obligor_ids` lists, in this order:
+
+1. `unable_to_determine`: `primary_obligor_ids` is not recorded, or it is empty.
+2. `not_eligible`, each category: a primary obligor is an entity that is recorded as not closely held.
+
+Young and Beginning, then:
+
+- `eligible`: one primary obligor or more is eligible for the category.
+- `review_required`: no primary obligor is eligible, and one or more needs review.
+- `unable_to_determine`: no primary obligor is eligible, none needs review, and one or more is not determined.
+- `not_eligible`: each primary obligor is not eligible for the category.
+
+Small: the evaluator adds the `annual_gross_cash_farm_income` of all primary obligors and compares the sum with the income limit of the threshold record that is effective on the loan origination date.
+
+- `not_eligible`: the recorded sum is at or above the limit, or no primary obligor is a farmer. A sum at the limit is not Small.
+- `review_required`: else, an entity primary obligor needs review for Small.
+- `unable_to_determine`: else, an income is not recorded, or a primary obligor is not determined for Small.
+- `eligible`: else.
+
+```yaml
+basis: institution_policy
+mark: P
+authority:
+  - source: fca-ybs-faq
+    cite: "FCA YBS FAQ, question 1"
+    quote: "Only the person(s) or entity(s) primarily obligated by signature on the promissory note should be considered for YBS coding."
+  - source: fca-ybs-faq
+    cite: "FCA YBS FAQ, question 3"
+    quote: "Gross cash farm income (GCFI) should be aggregated for all borrowers who are primarily obligated (i.e., signed) on the note."
+  - source: fca-ybs-faq
+    cite: "FCA YBS FAQ, question 7"
+    quote: "A loan in which any of the primary obligors are bona fide farmers who meet the definition of young or beginning should be coded as such."
+  - source: institution-ybs-pilot-policy
+    cite: "YBS pilot attribution policy v0.1, primary obligors"
+    quote: "primary_obligor_rule: loan_is_classified_from_its_primary_obligors"
 outcomes: [eligible, not_eligible, unable_to_determine, review_required]
 ```

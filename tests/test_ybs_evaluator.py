@@ -40,7 +40,7 @@ def case(subjects, evaluation_date="2026-06-01", target_ids=None, origination="s
         "evaluation_date": evaluation_date,
         "loan_origination_date": evaluation_date if origination == "same" else origination,
         "subjects": subjects,
-        "determination_subject_ids": target_ids or [subject["id"] for subject in subjects],
+        "primary_obligor_ids": target_ids or [subject["id"] for subject in subjects],
         "evidence": [{"id": "app", "type": "application"}],
     }
     if value["loan_origination_date"] is None:
@@ -416,7 +416,94 @@ class YBSSpecificationTests(unittest.TestCase):
         self.assertIn("authorities", result["rule_pack"]["file_sha256"])
         self.assertEqual({item["cite"] for item in result["authorities"]},
                          {"12 CFR 614.4165(b)(1)(i)", "12 CFR 614.4165(d)",
-                          "12 CFR 613.3000(a)(1)", "12 CFR 613.3000(a)(4)"})
+                          "12 CFR 613.3000(a)(1)", "12 CFR 613.3000(a)(4)",
+                          "FCA YBS FAQ, question 1", "FCA YBS FAQ, question 3", "FCA YBS FAQ, question 7",
+                          "YBS pilot attribution policy v0.1, primary obligors"})
+
+    def obligor_outcomes(self, result):
+        return {r["rule_id"]: r["outcome"] for r in result["rule_results"] if r["rule_id"].startswith("YBS-CASE-")}
+
+    def test_one_young_primary_obligor_makes_the_loan_young(self):
+        old = person("p2", date_of_birth="1960-01-01", years_farming=40)
+        result = evaluate_ybs(case([person(years_farming=20), old], target_ids=["p1", "p2"]))
+        self.assertEqual(self.obligor_outcomes(result), {
+            "YBS-CASE-YOUNG-OBLIGORS": "eligible", "YBS-CASE-BEGINNING-OBLIGORS": "not_eligible",
+            "YBS-CASE-SMALL-OBLIGORS": "not_eligible"})
+        self.assertEqual(result["final_classification"], "Young")
+
+    def test_the_combined_income_of_the_primary_obligors_decides_small(self):
+        two = [person(annual_gross_cash_farm_income=200000), person("p2", annual_gross_cash_farm_income=200000)]
+        result = evaluate_ybs(case(two))
+        self.assertEqual(self.obligor_outcomes(result)["YBS-CASE-SMALL-OBLIGORS"], "not_eligible")
+        self.assertEqual(result["final_classification"], "Young + Beginning")
+        # A sum at the limit is not Small. A sum under it is.
+        for incomes, outcome in (((175000, 175000), "not_eligible"), ((175000, 174999), "eligible")):
+            with self.subTest(incomes=incomes):
+                pair = [person(annual_gross_cash_farm_income=incomes[0]), person("p2", annual_gross_cash_farm_income=incomes[1])]
+                self.assertEqual(self.obligor_outcomes(evaluate_ybs(case(pair)))["YBS-CASE-SMALL-OBLIGORS"], outcome)
+        # A recorded sum over the limit decides, even when another income is not recorded.
+        pair = [person(annual_gross_cash_farm_income=400000), person("p2", annual_gross_cash_farm_income=None)]
+        self.assertEqual(self.obligor_outcomes(evaluate_ybs(case(pair)))["YBS-CASE-SMALL-OBLIGORS"], "not_eligible")
+        pair = [person(annual_gross_cash_farm_income=100000), person("p2", annual_gross_cash_farm_income=None)]
+        result = evaluate_ybs(case(pair))
+        self.assertEqual(self.obligor_outcomes(result)["YBS-CASE-SMALL-OBLIGORS"], "unable_to_determine")
+
+    def test_small_is_not_eligible_when_no_primary_obligor_is_a_farmer(self):
+        result = evaluate_ybs(case([person(is_agricultural_producer=False)]))
+        self.assertEqual(self.obligor_outcomes(result)["YBS-CASE-SMALL-OBLIGORS"], "not_eligible")
+
+    def test_a_guarantor_is_not_a_primary_obligor(self):
+        result = evaluate_ybs(case([person(date_of_birth="1960-01-01", years_farming=40, annual_gross_cash_farm_income=100000),
+                                    person("g1")], target_ids=["p1"]))
+        self.assertEqual(result["final_classification"], "Small")
+
+    def test_primary_obligors_not_recorded_is_never_a_category(self):
+        for value in (None, []):
+            with self.subTest(value=value):
+                subject = case([person()])
+                del subject["primary_obligor_ids"]
+                if value is not None:
+                    subject["primary_obligor_ids"] = value
+                result = evaluate_ybs(subject)
+                self.assertEqual(set(self.obligor_outcomes(result).values()), {"unable_to_determine"})
+                self.assertEqual(result["final_classification"], "Unable To Determine")
+                self.assertIn("primary_obligor_ids", {item["field"] for item in result["missing_facts"]})
+                validate_ybs_decision_record(result)
+
+    def test_an_unknown_primary_obligor_is_a_validation_error(self):
+        with self.assertRaisesRegex(YBSValidationError, "primary_obligor_ids"):
+            evaluate_ybs(case([person()], target_ids=["nobody"]))
+
+    def test_an_entity_obligor_that_is_not_closely_held_makes_the_loan_not_eligible(self):
+        entity = {"id": "e1", "type": "entity", "closely_held": False, "entity_kind": "organization"}
+        result = evaluate_ybs(case([person(), entity]))
+        self.assertEqual(set(self.obligor_outcomes(result).values()), {"not_eligible"})
+        self.assertEqual(result["final_classification"], "Not Eligible")
+
+    def test_an_obligor_that_needs_review_makes_the_loan_review_required_with_a_rule(self):
+        entity = {"id": "e1", "type": "entity", "closely_held": True, "entity_kind": "organization", "attribution_conflict": True}
+        result = evaluate_ybs(case([person(date_of_birth="1960-01-01", years_farming=40), entity], target_ids=["e1"]))
+        self.assertEqual(result["final_classification"], "Review Required")
+        self.assertEqual(self.obligor_outcomes(result), {
+            "YBS-CASE-YOUNG-OBLIGORS": "review_required", "YBS-CASE-BEGINNING-OBLIGORS": "review_required",
+            "YBS-CASE-SMALL-OBLIGORS": "review_required"})
+
+    def test_a_potential_issue_always_has_a_rule_and_a_finding(self):
+        # Probes P4, P8 and P12: a record "Potential Issue" is never without a finding.
+        from compliance_common.templates.examiner import findings
+        fixtures = json.loads((FIXTURE_ROOT / "scenarios.json").read_text(encoding="utf-8"))
+        fixtures += json.loads((FIXTURE_ROOT / "representative_loan_cases.json").read_text(encoding="utf-8"))
+        conflict = self.entity(attribution_conflict=True)
+        fixtures.append({"id": "entity-conflict", "case": case([person(), conflict], target_ids=["e1"])})
+        potential = 0
+        for fixture in fixtures:
+            with self.subTest(fixture=fixture["id"]):
+                result = evaluate_ybs(fixture["case"])
+                if result["compliance_result"] == "Potential Issue":
+                    potential += 1
+                    self.assertTrue(any(r["outcome"] == "review_required" for r in result["rule_results"]))
+                    self.assertGreaterEqual(len(findings(result)), 1)
+        self.assertGreaterEqual(potential, 3)
 
 
 class ToolEnforcementFormatTests(unittest.TestCase):

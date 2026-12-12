@@ -105,7 +105,7 @@ rules:
     - id: institution-ybs-pilot-policy:2968a09b
       source: institution-ybs-pilot-policy
       cite: YBS pilot attribution policy v0.1, closely held entities
-      source_sha256: 4802b8bdaaec9773b151f02738a066f8769aa71b2b84b8548995860ca2c6377c
+      source_sha256: 42223518eb1f7824c7d9c9c6ddf293e6bb681480a5d963d81498dca53badaf18
       quote: 'closely_held_rule: entity_that_is_not_closely_held_is_not_eligible'
   YBS-ENTITY-*-CONFLICT:
     basis: institution_policy
@@ -114,7 +114,7 @@ rules:
     - id: institution-ybs-pilot-policy:0a5b91ba
       source: institution-ybs-pilot-policy
       cite: YBS pilot attribution policy v0.1, conflicts
-      source_sha256: 4802b8bdaaec9773b151f02738a066f8769aa71b2b84b8548995860ca2c6377c
+      source_sha256: 42223518eb1f7824c7d9c9c6ddf293e6bb681480a5d963d81498dca53badaf18
       quote: 'conflict_handling: review_required'
   YBS-ENTITY-*-TRUST:
     basis: institution_policy
@@ -123,7 +123,7 @@ rules:
     - id: institution-ybs-pilot-policy:e99ba178
       source: institution-ybs-pilot-policy
       cite: YBS pilot attribution policy v0.1, trusts
-      source_sha256: 4802b8bdaaec9773b151f02738a066f8769aa71b2b84b8548995860ca2c6377c
+      source_sha256: 42223518eb1f7824c7d9c9c6ddf293e6bb681480a5d963d81498dca53badaf18
       quote: 'trust_handling: trustee_and_controlling_person_must_be_explicitly_represented'
   YBS-ENTITY-*-SUCCESSION:
     basis: institution_policy
@@ -132,7 +132,7 @@ rules:
     - id: institution-ybs-pilot-policy:51a48721
       source: institution-ybs-pilot-policy
       cite: YBS pilot attribution policy v0.1, successors
-      source_sha256: 4802b8bdaaec9773b151f02738a066f8769aa71b2b84b8548995860ca2c6377c
+      source_sha256: 42223518eb1f7824c7d9c9c6ddf293e6bb681480a5d963d81498dca53badaf18
       quote: 'successor_and_reorganization_handling: review_required_unless_documented_attribution_is_supplied'
   YBS-ENTITY-*-ATTRIBUTION:
     basis: institution_policy
@@ -154,16 +154,46 @@ rules:
     - id: institution-ybs-pilot-policy:aa6c5fb6
       source: institution-ybs-pilot-policy
       cite: YBS pilot attribution policy v0.1, required roles and category rule
-      source_sha256: 4802b8bdaaec9773b151f02738a066f8769aa71b2b84b8548995860ca2c6377c
+      source_sha256: 42223518eb1f7824c7d9c9c6ddf293e6bb681480a5d963d81498dca53badaf18
       quote: 'required_roles: - owner - managing_member - general_partner - trustee - operator - controlling_person
         entity_category_rule: one_owner_with_material_interest_qualifies'
     - id: institution-ybs-pilot-policy:db6c3ce4
       source: institution-ybs-pilot-policy
       cite: YBS pilot attribution policy v0.1, entity income
-      source_sha256: 4802b8bdaaec9773b151f02738a066f8769aa71b2b84b8548995860ca2c6377c
+      source_sha256: 42223518eb1f7824c7d9c9c6ddf293e6bb681480a5d963d81498dca53badaf18
       quote: 'entity_income_rule: small_uses_the_gross_cash_farm_income_of_the_entity'
     - id: institution-ybs-pilot-policy:401a3927
       source: institution-ybs-pilot-policy
       cite: YBS pilot attribution policy v0.1, documentation
-      source_sha256: 4802b8bdaaec9773b151f02738a066f8769aa71b2b84b8548995860ca2c6377c
+      source_sha256: 42223518eb1f7824c7d9c9c6ddf293e6bb681480a5d963d81498dca53badaf18
       quote: 'documentation_handling: review_required_when_attribution_documentation_is_absent_or_insufficient'
+  YBS-CASE-*-OBLIGORS:
+    basis: institution_policy
+    mark: P
+    authority:
+    - id: fca-ybs-faq:3ca9b864
+      source: fca-ybs-faq
+      cite: FCA YBS FAQ, question 1
+      source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
+      issue_date: '2026-03-22'
+      quote: Only the person(s) or entity(s) primarily obligated by signature on the promissory note should
+        be considered for YBS coding.
+    - id: fca-ybs-faq:ff4a17dd
+      source: fca-ybs-faq
+      cite: FCA YBS FAQ, question 3
+      source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
+      issue_date: '2026-03-22'
+      quote: Gross cash farm income (GCFI) should be aggregated for all borrowers who are primarily obligated
+        (i.e., signed) on the note.
+    - id: fca-ybs-faq:7b27fb13
+      source: fca-ybs-faq
+      cite: FCA YBS FAQ, question 7
+      source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
+      issue_date: '2026-03-22'
+      quote: A loan in which any of the primary obligors are bona fide farmers who meet the definition
+        of young or beginning should be coded as such.
+    - id: institution-ybs-pilot-policy:f66df1fb
+      source: institution-ybs-pilot-policy
+      cite: YBS pilot attribution policy v0.1, primary obligors
+      source_sha256: 42223518eb1f7824c7d9c9c6ddf293e6bb681480a5d963d81498dca53badaf18
+      quote: 'primary_obligor_rule: loan_is_classified_from_its_primary_obligors'
