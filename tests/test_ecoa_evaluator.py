@@ -602,6 +602,29 @@ class ECOASpecificationTests(unittest.TestCase):
         self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]),
                          ("Counteroffer", "Unable To Determine", "Potential Issue"))
 
+    def test_open_counteroffer_messages_name_the_last_day_of_the_notice(self):
+        r = evaluate_ecoa(case(decision_type="counteroffer", counteroffer={"notice_date": "2024-03-05", "accepted": None}, review_date="2024-05-29"))
+        messages = {x["rule_id"]: x["message"] for x in r["rule_results"]}
+        # 2024-03-05 plus 90 days is 2024-06-03.
+        self.assertIn("2024-06-03", messages["ECOA-ADVERSE-ACTION"])
+        self.assertIn("2024-06-03", messages["ECOA-NOTICE-CONTENT"])
+        self.assertNotIn("No adverse action", messages["ECOA-NOTICE-CONTENT"])
+        self.assertNotIn("1002", " ".join(messages.values()))
+
+    def test_withdrawn_approval_message_says_that_the_applicant_did_not_inquire(self):
+        r = evaluate_ecoa(case(notice={"sent": True, "date": "2024-04-15", "written": True}, review_date="2024-05-01",
+                               status_inquiry={"contemplated": True, "applicant_inquired": False}))
+        timing = next(x for x in r["rule_results"] if x["rule_id"] == "ECOA-NOTICE-TIMING")
+        self.assertEqual(timing["outcome"], "does_not_apply")
+        self.assertIn("did not inquire", timing["message"])
+        self.assertIn("treated as withdrawn", timing["message"])
+
+    def test_closed_incomplete_message_does_not_cite_a_definition(self):
+        r = evaluate_ecoa(case(decision_type="closed_incomplete", notice={"sent": False}, incompleteness_notice={"sent": False}, review_date="2024-05-01"))
+        message = next(x["message"] for x in r["rule_results"] if x["rule_id"] == "ECOA-ADVERSE-ACTION")
+        self.assertIn("treated as a refusal", message)
+        self.assertNotIn("1002", message)
+
     def test_s1_recorded_notice_failure_with_coverage_not_determined_is_a_potential_issue(self):
         value = case(decision_type="counteroffer", counteroffer={"notice_sent": False, "accepted": None}, review_date="2024-04-10")
         r = evaluate_ecoa(value)
