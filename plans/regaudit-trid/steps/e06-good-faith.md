@@ -1,6 +1,6 @@
 ---
 id: e06-good-faith
-status: pending
+status: done
 depends_on: [e05-coverage]
 touches:
   - compliance_mcp/trid/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T16:09:06Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Lender credits and the charges of (e)(3)(iii) get a result only from recorded facts
