@@ -48,6 +48,22 @@ rules:
     action: Confirm the earlier request or the unaffiliated service and record it.
     who: compliance reviewer
     refer: A reviewer must confirm the claimed exception to the duty to request.
+  - match: VMI-WRITTEN-APPLICATION
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1002.4(c); Supplement I to 12 CFR part 1002, comment 13(b)-2
+    requirement: The creditor must take a written application for credit that 12 CFR 1002.13(a) covers.
+    action: Record the written application, on paper or by computer.
+    who: loan officer
+    refer: The record does not show that a written application was taken.
+  - match: VMI-CO-APPLICANT
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1002.13(b); 12 CFR 1002.13(a)(1)
+    requirement: The creditor must request the monitoring information of the first co-applicant.
+    action: Record the request, the answer or the declination for each item of the first co-applicant.
+    who: loan officer
+    refer: The case holds no monitoring record for the first co-applicant.
   - match: VMI-REQUEST
     kind: P
     basis: regulation
@@ -146,6 +162,16 @@ fields:
     route: refer
     label: community property state
     why: Loan operations must record whether the applicant lives in a community property state or relies on property in one.
+  - match: written_application
+    rule: VMI-WRITTEN-APPLICATION
+    route: refer
+    label: written application
+    why: Loan operations must record whether a written application was taken.
+  - match: co_applicant_monitoring
+    rule: VMI-CO-APPLICANT
+    route: refer
+    label: co-applicant monitoring record
+    why: Loan operations must record the monitoring request for the first co-applicant.
   - match: monitoring
     rule: VMI-REQUEST
     route: refer

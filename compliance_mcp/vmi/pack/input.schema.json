@@ -30,6 +30,12 @@
     "applicant_natural_person": {
       "type": "boolean"
     },
+    "written_application": {
+      "type": "boolean"
+    },
+    "co_applicant_present": {
+      "type": "boolean"
+    },
     "same_creditor_refinancing": {
       "type": "boolean"
     },
