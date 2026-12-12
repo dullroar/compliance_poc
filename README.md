@@ -6,6 +6,11 @@ Supports Anthropic, local Ollama, and optional OpenAI runtime narrators. Each ag
 system prompt in `prompts/<key>.md`. Each regime has a specification with quotes from the pinned regulation text in
 [`specs/regimes/`](specs/regimes/README.md). Versions live inside the prompt header, not in filenames; git carries history.
 
+**Testing uses Claude only for now (owner decision of 2026-12-11).** A live check uses the Anthropic API, inside the spending
+rules of `AGENTS.md`. The local Ollama code stays, and so do its offline tests. Each live test of a local model is skipped, also
+when its `RUN_LIVE_*` variable is set. To put local models back, set `LOCAL_MODELS_IN_TESTING = True` in
+`tests/live_parity_common.py`, when the owner says so. See `memory/claude-only-testing.md`.
+
 **What is proven and what is not:** a script proved that each quote is in the pinned regulation text. Nothing proves that a
 rule reads the regulation correctly. No lawyer reviewed the specifications.
 

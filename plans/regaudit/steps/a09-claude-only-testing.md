@@ -56,6 +56,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `grep -q 'LOCAL_MODELS_IN_TESTING = False' tests/live_parity_common.py && python3 plans/regaudit/tools/plan_tool.py suite && python3 scripts/check_context.py`
+Result: passed (1458 tests, none failed; context checks ok). Date: 2026-12-12.
+`scripts/test_docker.sh` starts no local model service, so it has no change.
+
 ## Resume notes
 
 (none)

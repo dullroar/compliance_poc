@@ -7,8 +7,10 @@ import unittest
 
 from agents.backends import Backend
 from agents.runner import run
+from live_parity_common import LOCAL_MODELS_IN_TESTING, LOCAL_MODELS_SKIP_REASON
 
 
+@unittest.skipUnless(LOCAL_MODELS_IN_TESTING, LOCAL_MODELS_SKIP_REASON)
 @unittest.skipUnless(
     os.getenv("RUN_LIVE_OLLAMA_TESTS") == "1",
     "set RUN_LIVE_OLLAMA_TESTS=1 to run the local Ollama/Gemma integration test",
