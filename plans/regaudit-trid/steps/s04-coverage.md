@@ -1,6 +1,6 @@
 ---
 id: s04-coverage
-status: pending
+status: done
 depends_on: [s03-business-days]
 touches:
   - specs/regimes/trid.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:58:58Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # TRID-SCOPE tests the borrower and the exemptions of 1026.3, and the window starts where the pinned text is mandatory
