@@ -1,6 +1,6 @@
 ---
 id: e05-pm-basis
-status: pending
+status: done
 depends_on: [e04-other-credit]
 touches:
   - compliance_mcp/elig/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:39:55Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A loan that finances a processing or marketing operation meets 613.3010(a) on each basis
