@@ -1,6 +1,6 @@
 ---
 id: a01-install-checker
-status: pending
+status: done
 depends_on: []
 touches:
   - scripts/check_wording.py
@@ -10,9 +10,9 @@ gate: python3 plans/regaudit/tools/plan_tool.py check-install && python3 scripts
 requirements: [R2]
 agent: script
 run: python3 plans/regaudit/tools/plan_tool.py install && python3 scripts/build_indexes.py
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: script cli-default
+claimed_at: "2026-12-12T08:28:54Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Install the wording checker as a protected script
