@@ -1,6 +1,6 @@
 ---
 id: a11-pin-sources
-status: pending
+status: done
 depends_on: [a10-baseline]
 touches:
   - compliance_mcp/*/pack/sources/*
@@ -9,9 +9,9 @@ lane: none
 gate: python3 plans/regaudit/tools/fetch_sources.py check
 requirements: [R7]
 agent: operator
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: operator
+claimed_at: "2026-12-12T15:27:58Z"
+evidence: gate passed 2026-12-12 (operator step, driver-verified)
 ---
 
 # OPERATOR: pin the regulation text that the audit found missing
