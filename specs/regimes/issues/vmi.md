@@ -102,7 +102,7 @@ Status: open
 - Decision: "Potential Issue" for a failed mark S rule alone, by suite convention S-3. A failed VMI-PROHIBITED, VMI-INQUIRY-LIMIT or VMI-SELF-TEST-DISCLOSURE gives "Prohibited Information Request". Another failed regulatory rule keeps "VMI Collection Deficiency". A record where only VMI-USE or VMI-FIREWALL fails gives "Policy Exception".
 - Basis: https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=1002&section=1002.5 (1002.5(b) limits the asking and holds no firewall duty). Confidence: high.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
-- Specification (revision 5): the section "Scope" names the three classifications. When VMI-COVERAGE is `unable_to_determine`, the classification and the status of suite convention S-1 have priority. VMI-SELF-TEST-DISCLOSURE does not exist yet. Step s06 adds it and its classification.
+- Specification (revision 5): the section "Scope" names the three classifications. When VMI-COVERAGE is `unable_to_determine`, the classification and the status of suite convention S-1 have priority. VMI-SELF-TEST-DISCLOSURE (step s06) has the classification "Prohibited Information Request".
 - Open for counsel: whether "Potential Issue" is enough when the case records a use in underwriting, because 12 CFR 1002.6(b)(9) forbids the use of race, color, religion, national origin and sex.
 
 ## VMI-INQUIRY-LIMIT self-test disclosure
@@ -118,6 +118,7 @@ Status: open
 - Basis: (1) https://www.consumerfinance.gov/rules-policy/regulations/1002/5/ - 1002.5(b)(1) is a duty with four statements. (2) https://www.govinfo.gov/content/pkg/FR-2003-03-18/html/03-5666.htm - 68 FR 13144: to qualify for the exception the creditor must provide the disclosures at the time the information is requested. (3) https://www.fdic.gov/consumer-compliance-examination-manual/v-7-equal-credit-opportunity-act-ecoa - the FDIC examination manual (December 2024) asks for each of the four statements. (4) https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=1002&appendix=Appendix%20C%20to%20Part%201002 - appendix C has a sample text. Confidence: high.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 - Open for counsel: whether the institution tests the disclosure for each loan file, as it does for the disclosure of 12 CFR 1002.13(c), and not one time for the form.
+- Specification (revision 5, step s06): VMI-SELF-TEST-DISCLOSURE (basis regulatory, mark V) quotes 12 CFR 1002.5(b)(1) from "A creditor that makes such an inquiry shall disclose" to the end of (iv). It applies when VMI-INQUIRY-LIMIT applies and the case records `inquiry_permissions.self_test` as true. True for `inquiry_permissions.self_test_disclosure_given` gives `satisfied`, false gives `not_satisfied`, and not recorded gives `unable_to_determine`. VMI-INQUIRY-LIMIT keeps `review_required` for a claimed self-test. The evaluator follows in step e05 of plan `regaudit-vmi`.
 
 ## VMI-MARITAL-TERMS under the community property exception
 
@@ -132,6 +133,7 @@ Status: open
 - Basis: (1) https://www.consumerfinance.gov/rules-policy/regulations/1002/5/ - the text states the terms for other credit only. Comment 5(d)(1)-1 is about indirect disclosure, not about terms. (2) https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=1002&section=1002.2 - the definition of 1002.2(u). (3) https://www.ecfr.gov/api/versioner/v1/full/2026-12-09/title-12.xml?part=1002&appendix=Appendix%20B%20to%20Part%201002 - a creditor that uses a model form is deemed to comply with paragraphs (b), (c) and (d). The community property model form of appendix B to part 1002 is an image (https://img.federalregister.gov/ER21DE11.053/ER21DE11.053_original_size.png). The record quotes nothing from it. (4) https://www.fdic.gov/consumer-compliance-examination-manual/v-7-equal-credit-opportunity-act-ecoa - against this reading: the FDIC examination manual (December 2024) asks about the terms only for loans other than individual unsecured credit. Confidence: medium.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 - Open for counsel: whether the three terms bind an inquiry under the community property exception. The text and the examination manual state them for other credit only. A `not_satisfied` in that case rests on the more restrictive reading.
+- Specification (revision 5, step s06): VMI-MARITAL-TERMS also applies to individual unsecured credit when the case records `community_property` as true. It states that this is the more restrictive reading, and it quotes sentence 1 of 12 CFR 1002.2(u). When `community_property` is false or not recorded for individual unsecured credit, VMI-MARITAL-TERMS does not run, and VMI-PROHIBITED gives `not_satisfied` or `unable_to_determine`, so the record is never a pass. The evaluator follows in step e05 of plan `regaudit-vmi`.
 
 ## VMI authorities cite the paragraph that they quote
 

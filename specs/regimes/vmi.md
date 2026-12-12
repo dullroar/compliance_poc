@@ -18,6 +18,7 @@ The evaluator reviews the collection of monitoring information for one credit ap
 - whether the applicant got the disclosure;
 - whether a claimed substitute monitoring program needs review;
 - whether a collection that is not required was permitted;
+- whether the creditor made the disclosure that a self-test needs;
 - whether marital status used only the permitted terms;
 - whether the information stayed out of the credit decision and apart from underwriting.
 
@@ -25,7 +26,7 @@ The facts come from the case. The evaluator does not read documents. A fact that
 
 Results of one record:
 
-- A failed VMI-PROHIBITED or VMI-INQUIRY-LIMIT gives the classification "Prohibited Information Request". The creditor collected what it must not collect. The result is Non-Compliant, except where suite convention S-1 applies.
+- A failed VMI-PROHIBITED, VMI-INQUIRY-LIMIT or VMI-SELF-TEST-DISCLOSURE gives the classification "Prohibited Information Request". The creditor collected what it must not collect. The result is Non-Compliant, except where suite convention S-1 applies.
 - Another failed regulatory rule gives the classification "VMI Collection Deficiency". The result is Non-Compliant, except where suite convention S-1 applies.
 - A record where only VMI-USE or VMI-FIREWALL fails gives the classification "Policy Exception", the status Determined and the result Potential Issue (suite convention S-3). These two rules are institution policy (mark S). A failed regulatory rule in the same record has priority.
 - When VMI-COVERAGE is `unable_to_determine` and a rule is `not_satisfied`, the classification and the status of suite convention S-1 have priority: the result is Potential Issue and the status is Unable To Determine.
@@ -77,10 +78,10 @@ authority:
     cite: "12 CFR 1002.13(a)(1)"
     quote: "A creditor that receives an application for credit primarily for the purchase or refinancing of a dwelling occupied or to be occupied by the applicant as a principal residence, where the extension of credit will be secured by the dwelling, shall request as part of the application the following information regarding the applicant(s):"
   - source: ecfr-12-cfr-1002-13-2026-10-07
-    cite: "12 CFR 1002.13(a)(2)"
+    cite: "12 CFR 1002.13(a)(2), dwelling"
     quote: "Dwelling means a residential structure that contains one to four units, whether or not that structure is attached to real property."
   - source: ecfr-12-cfr-1002-13-2026-10-07
-    cite: "12 CFR 1002.13(a)(2)"
+    cite: "12 CFR 1002.13(a)(2), included units"
     quote: "The term includes, but is not limited to, an individual condominium or cooperative unit and a mobile or other manufactured home."
   - source: ecfr-12-cfr-1002-supplement-i-2026-12-10
     cite: "Supplement I to 12 CFR part 1002, comment 13(a)-1"
@@ -166,7 +167,11 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 
 ### VMI-MARITAL-TERMS
 
-Did the marital status question use only the terms married, unmarried and separated? This rule applies when the case records that marital status was requested, and either collection is required or the case records that the application is not for individual unsecured credit. An answer from the applicant is not necessary for this rule.
+Did the marital status question use only the terms married, unmarried and separated? This rule applies when the case records that marital status was requested, and one of these is true: collection is required; the case records that the application is not for individual unsecured credit; or the application is individual unsecured credit and the case records `community_property` as true. An answer from the applicant is not necessary for this rule.
+
+The text states the three terms for other credit only. For individual unsecured credit under the community property exception, the rule uses the same terms. This is the more restrictive reading, and it is the reading of ECOA-MARITAL-INQUIRY. The definition of marital status in 12 CFR 1002.2(u) names the same three states.
+
+When `community_property` is false or not recorded for individual unsecured credit, this rule does not run. VMI-PROHIBITED gives the result (`not_satisfied` or `unable_to_determine`), so the record is never a pass.
 
 - `satisfied`: the case records that only the permitted terms were used.
 - `not_satisfied`: the case records that other terms were used.
@@ -182,11 +187,14 @@ authority:
     cite: "12 CFR 1002.13(a)(1)(iii)"
     quote: "Marital status, using the categories married, unmarried, and separated; and"
   - source: ecfr-12-cfr-1002-5-2026-10-07
-    cite: "12 CFR 1002.5(d)(1)"
+    cite: "12 CFR 1002.5(d)(1), terms"
     quote: "If an application is for other than individual unsecured credit, a creditor may inquire about the applicant's marital status, but shall use only the terms married, unmarried, and separated."
   - source: ecfr-12-cfr-1002-5-2026-10-07
-    cite: "12 CFR 1002.5(d)(1)"
+    cite: "12 CFR 1002.5(d)(1), unmarried"
     quote: "A creditor may explain that the category unmarried includes single, divorced, and widowed persons."
+  - source: ecfr-12-cfr-1002-2-2026-12-10
+    cite: "12 CFR 1002.2(u)"
+    quote: "Marital status means the state of being unmarried, married, or separated, as defined by applicable state law."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -371,6 +379,24 @@ authority:
     cite: "12 CFR 1002.5(a)(1)"
     quote: "Except as provided in paragraphs (b) through (d) of this section, a creditor may request any information in connection with a credit transaction."
 outcomes: [not_satisfied, review_required, unable_to_determine]
+```
+
+### VMI-SELF-TEST-DISCLOSURE
+
+Did the creditor make the disclosure that a self-test needs? This rule applies when VMI-INQUIRY-LIMIT applies and the case records `inquiry_permissions.self_test` as true. The creditor must make the four statements of 12 CFR 1002.5(b)(1)(i) to (iv) orally or in writing, at the time it requests the information. VMI-INQUIRY-LIMIT still gives `review_required` for the claimed self-test.
+
+- `satisfied`: the case records `inquiry_permissions.self_test_disclosure_given` as true.
+- `not_satisfied`: the case records `inquiry_permissions.self_test_disclosure_given` as false.
+- `unable_to_determine`: `inquiry_permissions.self_test_disclosure_given` is not recorded. The missing fact is `inquiry_permissions.self_test_disclosure_given`.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1002-5-2026-10-07
+    cite: "12 CFR 1002.5(b)(1)"
+    quote: "A creditor that makes such an inquiry shall disclose orally or in writing, at the time the information is requested, that: (i) The applicant will not be required to provide the information; (ii) The creditor is requesting the information to monitor its compliance with the Federal Equal Credit Opportunity Act; (iii) Federal law prohibits the creditor from discriminating on the basis of this information, or on the basis of an applicant's decision not to furnish the information; and (iv) If applicable, certain information will be collected based on visual observation or surname if not provided by the applicant or other person."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
 ### VMI-USE
