@@ -1,6 +1,6 @@
 ---
 id: e06-appraisal-exemptions
-status: pending
+status: done
 depends_on: [e05-prior-sale-source]
 touches:
   - compliance_mcp/hpml/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T15:45:04Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A small credit amount or refinance exemption counts only with its amount or criteria
