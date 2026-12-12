@@ -23,7 +23,7 @@ from compliance_common.calendar import add_business_days, creditor_business_day,
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.2"
+EVALUATOR_VERSION = "0.2.3"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _SETTLEMENT_CHANGE = "changed_circumstance_settlement"
 _VALID_REVISION_REASONS = {
@@ -211,15 +211,25 @@ def _documented_revision(charge: dict[str, Any]) -> bool:
             and charge.get("revision_documented") is True)
 
 
-def _excess(charges: list[dict[str, Any]], groups: list[str], fraction: Decimal) -> dict[str, Any]:
-    """The excess over the good faith limits for one assignment of each charge to a group."""
+def _service_unrecorded(charge: dict[str, Any]) -> bool:
+    """A charge whose service may not have been performed: no fact is recorded and the actual amount is 0."""
+    return charge.get("service_performed") is None and _dec(charge["actual_amount"]) == 0
+
+
+def _excess(charges: list[dict[str, Any]], groups: list[str], fraction: Decimal,
+            not_performed: frozenset[int] = frozenset()) -> dict[str, Any]:
+    """The excess over the good faith limits for one assignment of each charge to a group.
+
+    A ten percent charge for a service that was not performed leaves the disclosed total (comment 19(e)(3)(ii)-5).
+    It is not performed when `service_performed` is false, or when its index is in `not_performed`.
+    """
     ten = [c for c, g in zip(charges, groups) if g == "ten"]
     increase = sum((_dec(c["revised_amount"]) - _dec(c["disclosed_amount"]) for c in ten
                     if _documented_revision(c) and c["revision_reason"] == _SETTLEMENT_CHANGE), Decimal(0))
     settlement_counts = increase > sum((_dec(c["disclosed_amount"]) for c in ten), Decimal(0)) * fraction
     zero_excess = ten_base = ten_actual = Decimal(0)
     notes: list[str] = []
-    for charge, group in zip(charges, groups):
+    for index, (charge, group) in enumerate(zip(charges, groups)):
         baseline = _dec(charge["disclosed_amount"])
         if charge.get("revised_amount") is not None:
             if not _documented_revision(charge):
@@ -232,7 +242,10 @@ def _excess(charges: list[dict[str, Any]], groups: list[str], fraction: Decimal)
         if group == "zero":
             zero_excess += max(Decimal(0), actual - baseline)
         elif group == "ten":
-            ten_base += baseline
+            if charge.get("service_performed") is False or index in not_performed:
+                notes.append(f"{charge['id']}: estimate left out of the ten percent total (service not performed, comment 19(e)(3)(ii)-5)")
+            else:
+                ten_base += baseline
             ten_actual += actual
     allowed = ten_base * (1 + fraction)
     ten_excess = max(Decimal(0), ten_actual - allowed)
@@ -261,13 +274,22 @@ def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> 
         return False
     groups = [_group(c) for c in charges]
     unconfirmed = [i for i, g in enumerate(groups) if g == "unconfirmed"]
-    exhaustive = len(unconfirmed) <= _MAX_UNCONFIRMED
+    # A charge of the ten percent group, or of a group not confirmed, with no recorded service fact and an actual amount of 0.
+    service_open = [i for i, c in enumerate(charges) if groups[i] in ("ten", "unconfirmed") and _service_unrecorded(c)]
+    exhaustive = len(unconfirmed) + len(service_open) <= _MAX_UNCONFIRMED
     scenarios = []
-    for choice in product(("ten", "zero"), repeat=len(unconfirmed)) if exhaustive else [("ten",) * len(unconfirmed)]:
+    keys = []
+    if exhaustive:
+        picks = product(product(("ten", "zero"), repeat=len(unconfirmed)), product((False, True), repeat=len(service_open)))
+    else:
+        picks = [(("ten",) * len(unconfirmed), (False,) * len(service_open))]
+    for group_choice, service_choice in picks:
         assigned = list(groups)
-        for index, group in zip(unconfirmed, choice):
+        for index, group in zip(unconfirmed, group_choice):
             assigned[index] = group
-        scenarios.append(_excess(charges, assigned, _dec(ctx.t["ten_percent_tolerance"])))
+        skipped = frozenset(i for i, not_done in zip(service_open, service_choice) if not_done)
+        scenarios.append(_excess(charges, assigned, _dec(ctx.t["ten_percent_tolerance"]), skipped))
+        keys.append((group_choice, service_choice))
     due = ctx.consummation + timedelta(days=ctx.t["refund_calendar_days_after_consummation"])
     refund = ctx.case.get("tolerance_refund")
     states = {_cure(s["total_excess"], refund, due) for s in scenarios}
@@ -278,10 +300,24 @@ def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> 
     if refund:
         facts.append({"field": "tolerance_refund", "value": refund})
     undecided = len(states) > 1 or (not exhaustive and states == {"satisfied"})
+    by_group: dict[Any, set[str]] = {}
+    by_service: dict[Any, set[str]] = {}
+    for key, scenario in zip(keys, scenarios):
+        state = _cure(scenario["total_excess"], refund, due)
+        by_group.setdefault(key[1], set()).add(state)
+        by_service.setdefault(key[0], set()).add(state)
+    service_matters = not exhaustive and bool(service_open) or any(len(v) > 1 for v in by_service.values())
+    group_matters = not exhaustive and bool(unconfirmed) or any(len(v) > 1 for v in by_group.values())
     outcome = "unable_to_determine" if undecided else states.pop()
     if undecided:
-        missing.append({"field": "charges.group_facts", "reason": "record whether each ten percent charge is a recording fee, is paid to the creditor or an affiliate, and whether the consumer is permitted to shop"})
-        message = "The facts do not show the good faith group of each ten percent charge, and the group changes the result (1026.19(e)(3)(ii))."
+        if group_matters or not service_matters:
+            missing.append({"field": "charges.group_facts", "reason": "record whether each ten percent charge is a recording fee, is paid to the creditor or an affiliate, and whether the consumer is permitted to shop"})
+        if service_matters:
+            missing.append({"field": "service_performed", "reason": "record whether the service of each ten percent charge with an actual amount of 0 was performed (comment 19(e)(3)(ii)-5)"})
+        if group_matters or not service_matters:
+            message = "The facts do not show the good faith group of each ten percent charge, and the group changes the result (1026.19(e)(3)(ii))."
+        else:
+            message = "The record does not show that the service of a ten percent charge with an actual amount of 0 was performed, and the result depends on it (1026.19(e)(3)(ii)(A))."
     elif outcome == "unable_to_determine":
         message = f"Excess of {total} was refunded, but the delivery of corrected disclosures that show the refund is not recorded (1026.19(f)(2)(v))."
     elif outcome == "not_satisfied":

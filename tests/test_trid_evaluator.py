@@ -344,6 +344,74 @@ class TRIDSpecificationTests(unittest.TestCase):
         self.assertEqual(outcomes(run(1050, paid_to_creditor_or_affiliate=True))["TRID-TOLERANCE"], "not_satisfied")
         self.assertEqual(outcomes(run(1050, consumer_permitted_to_shop=False))["TRID-TOLERANCE"], "not_satisfied")
 
+    def test_ten_percent_baseline_leaves_out_services_not_performed(self):
+        def run(**pest_facts):
+            return evaluate_trid(case(charges=[
+                dict(id="pest", category="ten_percent_tolerance", disclosed_amount=500, actual_amount=0, **SHOPPABLE, **pest_facts),
+                dict(id="title", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=1500, **SHOPPABLE)]))
+        not_done = run(service_performed=False)    # probe P3: baseline 1000, limit 1100, excess 400
+        self.assertEqual(outcomes(not_done)["TRID-TOLERANCE"], "not_satisfied")
+        self.assertEqual(not_done["trid_evaluation"]["tolerance"]["ten_percent_baseline"], "1000")
+        self.assertEqual(float(not_done["trid_evaluation"]["tolerance"]["ten_percent_excess"]), 400)
+        done = run(service_performed=True)         # the estimate stays: baseline 1500, no excess
+        self.assertEqual(outcomes(done)["TRID-TOLERANCE"], "satisfied")
+        self.assertEqual(done["trid_evaluation"]["tolerance"]["ten_percent_baseline"], "1500")
+        unknown = run()                            # the two cases differ
+        self.assertEqual(outcomes(unknown)["TRID-TOLERANCE"], "unable_to_determine")
+        self.assertEqual([m["field"] for m in unknown["missing_facts"]], ["service_performed"])
+        self.assertEqual(unknown["compliance_result"], "Potential Issue")
+
+    def test_unrecorded_service_fact_does_not_matter_when_the_result_is_the_same(self):
+        def run(actual, **facts):
+            return evaluate_trid(case(charges=[
+                dict(id="pest", category="ten_percent_tolerance", disclosed_amount=500, actual_amount=0, **SHOPPABLE, **facts),
+                dict(id="title", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=actual, **SHOPPABLE)]))
+        self.assertEqual(outcomes(run(1000))["TRID-TOLERANCE"], "satisfied")      # within the limit in both cases
+        self.assertEqual(outcomes(run(1800))["TRID-TOLERANCE"], "not_satisfied")  # an excess in both cases
+        # The fact is tested only for an actual amount of 0: a charge with an amount keeps its estimate.
+        paid = evaluate_trid(case(charges=[
+            dict(id="pest", category="ten_percent_tolerance", disclosed_amount=500, actual_amount=100, **SHOPPABLE),
+            dict(id="title", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=1500, **SHOPPABLE)]))
+        self.assertEqual(outcomes(paid)["TRID-TOLERANCE"], "satisfied")
+        self.assertNotIn("service_performed", [m["field"] for m in paid["missing_facts"]])
+
+    def test_service_not_performed_is_ignored_for_a_zero_tolerance_charge(self):
+        result = evaluate_trid(case(charges=[
+            dict(id="orig", category="zero_tolerance", disclosed_amount=500, actual_amount=0, service_performed=False)]))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "satisfied")
+
+    def test_service_fact_and_group_facts_are_both_reported_when_both_matter(self):
+        result = evaluate_trid(case(charges=[
+            dict(id="pest", category="ten_percent_tolerance", disclosed_amount=500, actual_amount=0),
+            dict(id="title", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=1500, **SHOPPABLE)]))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "unable_to_determine")
+        self.assertIn("service_performed", [m["field"] for m in result["missing_facts"]])
+
+    def test_changed_circumstance_that_raises_the_total_by_exactly_ten_percent_is_ignored(self):
+        def run(revised):
+            return evaluate_trid(case(charges=[
+                dict(id="a", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=revised, revised_amount=revised,
+                     revision_reason="changed_circumstance_settlement", revision_documented=True, **SHOPPABLE),
+                dict(id="b", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=1200, **SHOPPABLE)]))
+        exact = run(1200)   # the group rises from 2000 by 200: exactly 10 percent
+        self.assertEqual(outcomes(exact)["TRID-TOLERANCE"], "not_satisfied")
+        self.assertIn("ignored", exact["trid_evaluation"]["tolerance"]["notes"][0])
+        self.assertEqual(outcomes(run(1201))["TRID-TOLERANCE"], "satisfied")
+
+    def test_documented_revision_for_another_reason_replaces_the_baseline(self):
+        def run(**revision):
+            return evaluate_trid(case(charges=[dict(id="a", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=1300,
+                                                    **SHOPPABLE, **revision)]))
+        revised = run(revised_amount=1300, revision_reason="consumer_requested", revision_documented=True)
+        self.assertEqual(outcomes(revised)["TRID-TOLERANCE"], "satisfied")
+        self.assertEqual(outcomes(run())["TRID-TOLERANCE"], "not_satisfied")
+
+    def test_many_charges_with_unrecorded_group_facts_are_not_compliance(self):
+        charges = [dict(id=f"c{i}", category="ten_percent_tolerance", disclosed_amount=100, actual_amount=100) for i in range(13)]
+        result = evaluate_trid(case(charges=charges))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "unable_to_determine")
+        self.assertIn("charges.group_facts", [m["field"] for m in result["missing_facts"]])
+
     def test_changed_circumstance_must_raise_the_ten_percent_total_by_more_than_ten_percent(self):
         def run(revised):
             return evaluate_trid(case(charges=[

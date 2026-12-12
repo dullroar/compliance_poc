@@ -91,6 +91,11 @@ fields:
     route: refer
     label: facts of the ten percent charges
     why: Closing staff must record the fee type, the payee and the right to shop.
+  - match: service_performed
+    rule: TRID-TOLERANCE
+    route: refer
+    label: whether the service was performed
+    why: A ten percent charge has an actual amount of 0. Closing staff must record whether the service was performed.
   - match: tolerance_refund.corrected_disclosure_delivery_date
     rule: TRID-TOLERANCE
     route: refer
