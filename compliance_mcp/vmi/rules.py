@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, validate_instance
 
-EVALUATOR_VERSION = "0.5.0"
+EVALUATOR_VERSION = "0.6.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 ITEMS = ("ethnicity", "race", "sex", "marital_status", "age")
 OBSERVED = ("ethnicity", "race", "sex")
@@ -83,6 +83,8 @@ def _item_rules(case: dict[str, Any], rules: list, missing: list) -> None:
             else:
                 missing.append({"field": f"monitoring.items.{name}.declination_noted", "reason": "needed under 1002.13(b)"})
                 outcome, text = "unable_to_determine", f"It is not recorded whether the declination of {label} was noted on the form."
+        elif channel in ("mail", "online"):
+            outcome, text = "satisfied", f"The form asked for {label} and the applicant left it blank; for a {channel} application no special request is needed (comments 13(b)-3.ii and 13(b)-4.ii)."
         else:
             missing.append({"field": f"monitoring.items.{name}", "reason": "neither a provided value nor a declination is recorded"})
             outcome, text = "unable_to_determine", f"Neither an answer nor a declination is recorded for {label}."
@@ -91,9 +93,14 @@ def _item_rules(case: dict[str, Any], rules: list, missing: list) -> None:
             noted = item.get("observation_or_surname_noted")
             if noted is True:
                 rules.append(rule(f"VMI-OBSERVATION-{rid}", "satisfied", "regulatory", f"{label.capitalize()} was noted by visual observation or surname to the extent possible (1002.13(b))."))
+            elif noted is False and channel is None:
+                missing.append({"field": "application_channel", "reason": "needed to decide whether the application was taken face to face (1002.13(b))"})
+                rules.append(rule(f"VMI-OBSERVATION-{rid}", "unable_to_determine", "regulatory",
+                                  f"{label.capitalize()} was not noted by visual observation or surname (1002.13(b)), and the application channel is not recorded."))
             elif noted is False:
-                rules.append(rule(f"VMI-OBSERVATION-{rid}", "not_satisfied" if channel == "face_to_face" else "review_required", "regulatory",
-                                  f"{label.capitalize()} was not noted by visual observation or surname (1002.13(b)); " + ("required for a face-to-face application." if channel == "face_to_face" else "observation may not be possible for a non-face-to-face application, so a reviewer must judge it.")))
+                in_person = channel in ("face_to_face", "online_video")
+                rules.append(rule(f"VMI-OBSERVATION-{rid}", "not_satisfied" if in_person else "review_required", "regulatory",
+                                  f"{label.capitalize()} was not noted by visual observation or surname (1002.13(b)); " + ("required for an application taken in person, including by video (comment 13(b)-4.i)." if in_person else "a reviewer must judge whether a note by observation or surname was possible.")))
             else:
                 missing.append({"field": f"monitoring.items.{name}.observation_or_surname_noted", "reason": "needed under 1002.13(b)"})
                 rules.append(rule(f"VMI-OBSERVATION-{rid}", "unable_to_determine", "regulatory", f"It is not recorded whether {label} was noted by observation or surname."))
