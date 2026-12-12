@@ -244,6 +244,10 @@
           "consumer_permitted_to_shop": {
             "type": "boolean",
             "description": "1026.19(e)(3)(ii)(C)"
+          },
+          "service_performed": {
+            "type": "boolean",
+            "description": "Whether the service of the charge was performed. False: the estimate of a ten percent charge leaves the disclosed total (comment 19(e)(3)(ii)-5). Not recorded with an actual amount of 0: both cases are tested"
           }
         }
       }
