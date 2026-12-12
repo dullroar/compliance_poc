@@ -59,13 +59,18 @@
           "attribution": [
             {
               "subject_id": "jordan-lee",
-              "role": "managing_member"
+              "role": "managing_member",
+              "material_ownership_interest": true
             },
             {
               "subject_id": "taylor-lee",
-              "role": "operator"
+              "role": "operator",
+              "material_ownership_interest": true
             }
-          ]
+          ],
+          "entity_kind": "organization",
+          "closely_held": true,
+          "annual_gross_cash_farm_income": 300000
         }
       ],
       "determination_subject_ids": [
@@ -79,7 +84,7 @@
       ]
     },
     "expected": {
-      "classification": "Young + Small"
+      "classification": "Young + Beginning + Small"
     }
   },
   {
@@ -104,9 +109,11 @@
           "attribution": [
             {
               "subject_id": "morgan-chen",
-              "role": "trustee"
+              "role": "trustee",
+              "material_ownership_interest": true
             }
-          ]
+          ],
+          "closely_held": true
         }
       ],
       "determination_subject_ids": [

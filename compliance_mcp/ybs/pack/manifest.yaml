@@ -22,7 +22,7 @@ sources:
     type: institution_policy
     citation: "YBS pilot entity attribution and threshold policy v0.1"
     local_path: "compliance_mcp/ybs/pack/entity_policy.yaml"
-    sha256: df757c2899194f9118cea6509a7cb5127a370fe8cd44aa9629ed91b64a8061bd
+    sha256: 4802b8bdaaec9773b151f02738a066f8769aa71b2b84b8548995860ca2c6377c
   - id: institution-ybs-pilot-thresholds
     type: institution_policy
     citation: "YBS pilot threshold schedule v0.1"

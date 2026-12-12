@@ -97,10 +97,20 @@ def _person_categories(
 
 def _entity_categories(
     subject: dict[str, Any], subject_results: dict[str, dict[str, Any]], policy: dict[str, Any],
+    threshold: dict[str, Any], origination_date: date | None, facts_used: list[dict[str, Any]],
     missing: list[dict[str, Any]],
 ) -> tuple[dict[str, str], list[dict[str, Any]]]:
     rules: list[dict[str, Any]] = []
-    entity_kind = subject.get("entity_kind", "organization")
+    entity_kind = subject.get("entity_kind")
+    if policy["attribution"]["entity_category_rule"] != "one_owner_with_material_interest_qualifies":
+        raise EvaluatorValidationError("Unsupported entity attribution policy")
+
+    def closely_held_rule(outcome: str, message: str) -> tuple[dict[str, str], list[dict[str, Any]]]:
+        categories = {category: outcome for category in ("young", "beginning", "small")}
+        return categories, [
+            rule(f"YBS-ENTITY-{category.upper()}-CLOSELY-HELD", outcome, "institution_policy", message)
+            for category in categories
+        ]
 
     def attribution_review(reason: str, rule_suffix: str = "ATTRIBUTION") -> tuple[dict[str, str], list[dict[str, Any]]]:
         categories = {category: "review_required" for category in ("young", "beginning", "small")}
@@ -110,6 +120,12 @@ def _entity_categories(
             for category in categories
         ]
 
+    closely_held = subject.get("closely_held")
+    if "closely_held" in set(subject.get("conflicting_fields", [])):
+        closely_held = None
+    if closely_held is False:
+        facts_used.append({"subject_id": subject["id"], "field": "closely_held", "value": False})
+        return closely_held_rule("not_eligible", "The case records that the entity is not closely held.")
     if subject.get("attribution_conflict"):
         return attribution_review("Conflicting ownership, control, or operating-responsibility evidence requires review.", "CONFLICT")
     if subject.get("attribution_documented") is False:
@@ -119,6 +135,9 @@ def _entity_categories(
     attributable = [r for r in related if r.get("role") in relevant_roles]
     if not attributable:
         return attribution_review("No required ownership, control, or operator relationship was supplied.")
+    if entity_kind is None:
+        missing.append({"subject_id": subject["id"], "field": "entity_kind", "reason": "required fact is absent"})
+        return attribution_review("The entity kind is not recorded.")
     roles = {relation.get("role") for relation in attributable}
     if entity_kind == "trust" and not {"trustee", "controlling_person"}.issubset(roles):
         return attribution_review("A trust requires explicit trustee and beneficial-control attribution.", "TRUST")
@@ -127,24 +146,53 @@ def _entity_categories(
     if subject.get("attribution_documented") is not True:
         return attribution_review("Attribution documentation is not recorded.")
 
+    if closely_held is None:
+        missing.append({"subject_id": subject["id"], "field": "closely_held", "reason": "required fact is absent"})
+        return closely_held_rule("unable_to_determine", "The closely held fact is not recorded.")
+    facts_used.append({"subject_id": subject["id"], "field": "closely_held", "value": True})
+
+    # Each attributed subject is read once. A subject that is not a known person needs review.
+    owners: list[tuple[dict[str, Any] | None, Any]] = []
+    for relation in attributable:
+        person = subject_results.get(str(relation.get("subject_id")))
+        if person is None or person["subject_type"] != "person":
+            person = None
+            missing.append({"subject_id": subject["id"], "field": "attribution.subject_id", "reason": f"attributed subject {relation.get('subject_id')!r} is not a known person"})
+        interest = relation.get("material_ownership_interest")
+        if person is not None and interest is None:
+            missing.append({"subject_id": subject["id"], "field": "material_ownership_interest", "reason": f"ownership interest of {relation.get('subject_id')!r} is not recorded"})
+        owners.append((person, interest))
+
     categories: dict[str, str] = {}
     for category in ("young", "beginning", "small"):
-        outcomes: list[str] = []
-        for relation in attributable:
-            person = subject_results.get(str(relation.get("subject_id")))
-            if person is None or person["subject_type"] != "person":
-                outcomes.append("review_required")
-                missing.append({"subject_id": subject["id"], "field": "attribution.subject_id", "reason": f"attributed subject {relation.get('subject_id')!r} is not a known person"})
+        if any(person is None for person, _ in owners):
+            categories[category] = "review_required"
+            rules.append(rule(f"YBS-ENTITY-{category.upper()}-ATTRIBUTION", "review_required", "institution_policy", "An attributed subject is not a known person of the case."))
+            continue
+        if category == "small":
+            income = fact(subject, "annual_gross_cash_farm_income", facts_used, missing)
+            if origination_date is None:
+                missing.append({"subject_id": subject["id"], "field": "loan_origination_date", "reason": "required fact is absent"})
+                categories[category] = "unable_to_determine"
+                rules.append(rule("YBS-ENTITY-SMALL-ATTRIBUTION", "unable_to_determine", "institution_policy", "The loan origination date is required to choose the income limit."))
+            elif income is None:
+                categories[category] = "unable_to_determine"
+                rules.append(rule("YBS-ENTITY-SMALL-ATTRIBUTION", "unable_to_determine", "institution_policy", "The annual gross cash farm income of the entity is required."))
             else:
-                outcomes.append(person["categories"][category])
-        if "review_required" in outcomes or "unable_to_determine" in outcomes:
-            outcome = "review_required" if "review_required" in outcomes else "unable_to_determine"
-        elif policy["attribution"]["entity_category_rule"] == "all_attributable_people_must_qualify":
-            outcome = "eligible" if all(x == "eligible" for x in outcomes) else "not_eligible"
+                passes = comparison(float(income), float(threshold["small_farmer_income_limit"]), threshold["small_operator"])
+                categories[category] = "eligible" if passes else "not_eligible"
+                rules.append(rule("YBS-ENTITY-SMALL-ATTRIBUTION", categories[category], "institution_policy", "Gross cash farm income of the entity compared.", value=income, threshold=threshold["small_farmer_income_limit"], operator=threshold["small_operator"]))
+            continue
+        outcomes = [person["categories"][category] for person, _ in owners]
+        if any(interest is True and result == "eligible" for result, (_, interest) in zip(outcomes, owners)):
+            outcome = "eligible"
+        elif any(interest is not False and result in {"unable_to_determine", "review_required"} for result, (_, interest) in zip(outcomes, owners)) \
+                or any(interest is None and result == "eligible" for result, (_, interest) in zip(outcomes, owners)):
+            outcome = "unable_to_determine"
         else:
-            raise EvaluatorValidationError("Unsupported entity attribution policy")
+            outcome = "not_eligible"
         categories[category] = outcome
-        rules.append(rule(f"YBS-ENTITY-{category.upper()}-ATTRIBUTION", outcome, "institution_policy", "Entity category derived from all required attributable people.", attributable_outcomes=outcomes))
+        rules.append(rule(f"YBS-ENTITY-{category.upper()}-ATTRIBUTION", outcome, "institution_policy", "Entity category derived from the owners with a material ownership interest.", attributable_outcomes=outcomes, material_ownership_interests=[interest for _, interest in owners]))
     return categories, rules
 
 
@@ -211,7 +259,7 @@ def evaluate_ybs(case: dict[str, Any]) -> dict[str, Any]:
         subject_results[subject["id"]] = {"subject_id": subject["id"], "subject_type": "person", "categories": categories, "classification": _classification(categories), "rule_results": rules}
 
     for subject in pending_entities:
-        categories, rules = _entity_categories(subject, subject_results, policy, base["missing_facts"])
+        categories, rules = _entity_categories(subject, subject_results, policy, threshold, origination_date, base["facts_used"], base["missing_facts"])
         subject_results[subject["id"]] = {"subject_id": subject["id"], "subject_type": "entity", "categories": categories, "classification": _classification(categories), "rule_results": rules}
 
     requested_ids = case.get("determination_subject_ids") or [subject["id"] for subject in subjects]

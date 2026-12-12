@@ -443,13 +443,18 @@
           "attribution": [
             {
               "subject_id": "p1",
-              "role": "owner"
+              "role": "owner",
+              "material_ownership_interest": true
             },
             {
               "subject_id": "p2",
-              "role": "controlling_person"
+              "role": "controlling_person",
+              "material_ownership_interest": true
             }
-          ]
+          ],
+          "entity_kind": "organization",
+          "closely_held": true,
+          "annual_gross_cash_farm_income": 500000
         }
       ],
       "determination_subject_ids": [
@@ -493,9 +498,12 @@
           "attribution": [
             {
               "subject_id": "p1",
-              "role": "trustee"
+              "role": "trustee",
+              "material_ownership_interest": true
             }
-          ]
+          ],
+          "closely_held": true,
+          "annual_gross_cash_farm_income": 300000
         }
       ],
       "determination_subject_ids": [
@@ -543,13 +551,17 @@
           "attribution": [
             {
               "subject_id": "p1",
-              "role": "trustee"
+              "role": "trustee",
+              "material_ownership_interest": true
             },
             {
               "subject_id": "p2",
-              "role": "controlling_person"
+              "role": "controlling_person",
+              "material_ownership_interest": true
             }
-          ]
+          ],
+          "closely_held": true,
+          "annual_gross_cash_farm_income": 300000
         }
       ],
       "determination_subject_ids": [
@@ -589,9 +601,11 @@
           "attribution": [
             {
               "subject_id": "p1",
-              "role": "operator"
+              "role": "operator",
+              "material_ownership_interest": true
             }
-          ]
+          ],
+          "closely_held": true
         }
       ],
       "determination_subject_ids": [
@@ -631,9 +645,12 @@
           "attribution": [
             {
               "subject_id": "p1",
-              "role": "managing_member"
+              "role": "managing_member",
+              "material_ownership_interest": true
             }
-          ]
+          ],
+          "closely_held": true,
+          "annual_gross_cash_farm_income": 300000
         }
       ],
       "determination_subject_ids": [
@@ -672,9 +689,12 @@
           "attribution": [
             {
               "subject_id": "p1",
-              "role": "owner"
+              "role": "owner",
+              "material_ownership_interest": true
             }
-          ]
+          ],
+          "entity_kind": "organization",
+          "closely_held": true
         }
       ],
       "determination_subject_ids": [
@@ -713,9 +733,12 @@
           "attribution": [
             {
               "subject_id": "p1",
-              "role": "owner"
+              "role": "owner",
+              "material_ownership_interest": true
             }
-          ]
+          ],
+          "entity_kind": "organization",
+          "closely_held": true
         }
       ],
       "determination_subject_ids": [

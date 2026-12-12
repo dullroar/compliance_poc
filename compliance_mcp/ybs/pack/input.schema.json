@@ -132,6 +132,13 @@
                   "type": "number",
                   "minimum": 0,
                   "maximum": 100
+                },
+                "material_ownership_interest": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "True when the institution records that the person has a material ownership interest in the entity, by its own criteria (FCA YBS FAQ, question 4). Null or absent when it is not recorded."
                 }
               },
               "additionalProperties": false
@@ -139,6 +146,13 @@
           },
           "attribution_documented": {
             "type": "boolean"
+          },
+          "closely_held": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "True when the institution records that the entity is closely held, by its own criteria (FCA YBS FAQ, question 4). False for a publicly held entity or another entity that is not closely held. Null or absent when it is not recorded."
           },
           "entity_kind": {
             "enum": [

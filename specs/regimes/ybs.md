@@ -12,7 +12,7 @@ revision: 3
 
 The evaluator classifies each subject of one case as Young, Beginning and Small. A subject is a person or an entity. The evaluator takes the facts from the case. It does not read documents. A fact that is not recorded is never compliance.
 
-12 CFR 614.4165 requires each direct lender association to have a program for young, beginning and small farmers, ranchers, and producers or harvesters of aquatic products. The pinned text does not define the words "young", "beginning" and "small". FCA Bookletter BL-040 (revised 2023-12-29) and the pinned FCA YBS FAQ define them. The institution adopts these definitions as its policy (mark P). The entity rules are institution policy that a later step changes (mark S).
+12 CFR 614.4165 requires each direct lender association to have a program for young, beginning and small farmers, ranchers, and producers or harvesters of aquatic products. The pinned text does not define the words "young", "beginning" and "small". FCA Bookletter BL-040 (revised 2023-12-29) and the pinned FCA YBS FAQ define them. The institution adopts these definitions as its policy (mark P). The entity rules follow FCA FAQ question 4 as institution policy (mark P). The rules for conflict, trust and succession are institution policy that the FAQ does not hold (mark S). The institution records the facts `closely_held` and `material_ownership_interest` by its own criteria. The FAQ leaves these criteria to the policy of the institution.
 
 The thresholds are in the threshold record of the pack that is effective on the measurement date. The record `ybs-fca-2024` is effective from 2024-01-01 with no end date. It holds: Young is 35 years old or younger, Beginning is 10 years of farming or less, and Small is normal annual gross cash farm income of less than 350000 USD.
 
@@ -27,12 +27,14 @@ Results for a person:
 
 Results for an entity: at most one family of entity rules applies to an entity, with one rule for each of the three categories. The evaluator uses this order:
 
-1. YBS-ENTITY-*-CONFLICT.
-2. YBS-ENTITY-*-ATTRIBUTION, when the documentation is recorded as absent or no attributed person has a required role.
-3. YBS-ENTITY-*-TRUST.
-4. YBS-ENTITY-*-SUCCESSION.
-5. YBS-ENTITY-*-ATTRIBUTION, when the documentation is not recorded.
-6. YBS-ENTITY-*-ATTRIBUTION, with the categories derived from the attributed persons.
+1. YBS-ENTITY-*-CLOSELY-HELD, when the entity is recorded as not closely held.
+2. YBS-ENTITY-*-CONFLICT.
+3. YBS-ENTITY-*-ATTRIBUTION, when the documentation is recorded as absent, no attributed person has a required role, or the entity kind is not recorded.
+4. YBS-ENTITY-*-TRUST.
+5. YBS-ENTITY-*-SUCCESSION.
+6. YBS-ENTITY-*-ATTRIBUTION, when the documentation is not recorded.
+7. YBS-ENTITY-*-CLOSELY-HELD, when the closely held fact is not recorded.
+8. YBS-ENTITY-*-ATTRIBUTION, with the categories derived from the attributed persons for Young and Beginning, and from the income of the entity for Small.
 
 The classification of a subject:
 
@@ -181,6 +183,29 @@ outcomes: [eligible, not_eligible, unable_to_determine]
 los: [AR-14]
 ```
 
+### YBS-ENTITY-*-CLOSELY-HELD
+
+Is the entity closely held? A publicly held entity, or another entity that is not closely held, is in none of the three categories. There is one rule for each category. The institution records the fact `closely_held` by its own criteria.
+
+- `not_eligible`: the case records that the entity is not closely held.
+- `unable_to_determine`: the closely held fact is not recorded, or the evidence for it conflicts. The rule applies after the review rules and before the categories are derived.
+
+```yaml
+basis: institution_policy
+mark: P
+authority:
+  - source: fca-ybs-faq
+    cite: "FCA YBS FAQ, question 4"
+    quote: "A loan to a publicly held entity or other entity that is not closely held will not qualify for YBS coding."
+  - source: fca-ybs-faq
+    cite: "FCA YBS FAQ, question 4"
+    quote: "You should define and adequately support your criteria for closely held entities and material ownership in your policies and procedures."
+  - source: institution-ybs-pilot-policy
+    cite: "YBS pilot attribution policy v0.1, closely held entities"
+    quote: "closely_held_rule: entity_that_is_not_closely_held_is_not_eligible"
+outcomes: [not_eligible, unable_to_determine]
+```
+
 ### YBS-ENTITY-*-CONFLICT
 
 Does the evidence about ownership, control or operating responsibility conflict? There is one rule for each category.
@@ -209,7 +234,7 @@ mark: S
 authority:
   - source: institution-ybs-pilot-policy
     cite: "YBS pilot attribution policy v0.1, trusts"
-    quote: "trust_handling: trustee_and_beneficial_control_must_be_explicitly_represented"
+    quote: "trust_handling: trustee_and_controlling_person_must_be_explicitly_represented"
 outcomes: [review_required]
 ```
 
@@ -231,20 +256,36 @@ outcomes: [review_required]
 
 ### YBS-ENTITY-*-ATTRIBUTION
 
-Does the entity qualify for a category through the persons who own, control or operate it? There is one rule for each category. The required roles are owner, managing member, general partner, trustee, operator and controlling person. An entity qualifies through these persons only. The evaluator does not test a separate producer status of the entity.
+Does the entity qualify for a category? There is one rule for each category. The required roles are owner, managing member, general partner, trustee, operator and controlling person. The institution records the fact `material_ownership_interest` of each attributed person by its own criteria.
 
-- `eligible`: the documentation is recorded as sufficient, and all attributed persons are eligible for the category.
-- `not_eligible`: the documentation is recorded as sufficient, all attributed persons are determined for the category, and one or more of them is not eligible.
-- `unable_to_determine`: one attributed person or more is not determined for the category, and no attributed subject needs review.
-- `review_required`: the documentation is not recorded as sufficient, no subject with a required role is attributed, an attributed subject is not a known person of the case, or an attributed person needs review.
+Young and Beginning: the entity qualifies through its attributed persons. The evaluator does not test a separate producer status of the entity. One attributed person with `material_ownership_interest: true` who is eligible for the category is enough. A person who is not determined, or whose interest is not recorded, can decide the category when no other person qualifies. A person with `material_ownership_interest: false` never decides it.
+
+Small: the entity qualifies by its own `annual_gross_cash_farm_income`. The evaluator compares it with the income limit and the operator of the threshold record that is effective on the loan origination date. The income of an attributed person is not used.
+
+- `eligible`, Young and Beginning: the documentation is recorded as sufficient, and one attributed person or more with `material_ownership_interest: true` is eligible for the category.
+- `unable_to_determine`, Young and Beginning: no such person is eligible, and an attributed person who is not determined for the category, or whose interest is not recorded, can decide it.
+- `not_eligible`, Young and Beginning: no such person is eligible, and no attributed person can decide the category.
+- `eligible`, Small: the income of the entity is recorded and the comparison is true.
+- `not_eligible`, Small: the income of the entity is recorded and the comparison is false.
+- `unable_to_determine`, Small: the income of the entity is not recorded or the evidence for it conflicts.
+- `review_required`: the documentation is not recorded as sufficient, no subject with a required role is attributed, the entity kind is not recorded, or an attributed subject is not a known person of the case.
 
 ```yaml
 basis: institution_policy
-mark: S
+mark: P
 authority:
+  - source: fca-ybs-faq
+    cite: "FCA YBS FAQ, question 4"
+    quote: "If at least one of the entity owners has a material ownership interest and meets the definition for young or beginning, you should code the loan as such."
+  - source: fca-ybs-faq
+    cite: "FCA YBS FAQ, question 4"
+    quote: "If only the entity is signed on the note, use only the entity's GCFI."
   - source: institution-ybs-pilot-policy
     cite: "YBS pilot attribution policy v0.1, required roles and category rule"
-    quote: "required_roles: - owner - managing_member - general_partner - trustee - operator - controlling_person entity_category_rule: all_attributable_people_must_qualify"
+    quote: "required_roles: - owner - managing_member - general_partner - trustee - operator - controlling_person entity_category_rule: one_owner_with_material_interest_qualifies"
+  - source: institution-ybs-pilot-policy
+    cite: "YBS pilot attribution policy v0.1, entity income"
+    quote: "entity_income_rule: small_uses_the_gross_cash_farm_income_of_the_entity"
   - source: institution-ybs-pilot-policy
     cite: "YBS pilot attribution policy v0.1, documentation"
     quote: "documentation_handling: review_required_when_attribution_documentation_is_absent_or_insufficient"

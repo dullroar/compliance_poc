@@ -86,6 +86,7 @@ Status: open
 - Confidence: medium.
 - Fixtures that change: `tests/fixtures/ybs/representative_loan_cases.json` (`joint-operating-llc-renewal`), `tests/fixtures/ybs/scenarios.json` (`ownership-control-divergence`) and each fixture of an entity with mixed owners.
 - For counsel: the institution defines "closely held" and "material ownership interest". The FAQ leaves both to its policy. Confirm also the use of the FAQ rule for a loan made before 2026-01-01. The FAQ applies from 2026-01-01.
+- Step s04 (specification revision 3): the new requirement YBS-ENTITY-*-CLOSELY-HELD (mark P) quotes FAQ question 4 and uses the new fact `closely_held`. YBS-ENTITY-*-ATTRIBUTION (mark P) uses one owner with `material_ownership_interest: true` for Young and Beginning, and the own income of the entity for Small (finding YBS-F15: the clause "an attributed person needs review" is removed). The institution records `closely_held` and `material_ownership_interest` by its own criteria. The policy file has `entity_category_rule: one_owner_with_material_interest_qualifies`. The pinned policy file uses the term "controlling person" only (finding YBS-F10). The status stays `open` until the later steps change the messages, the catalog and the prompt.
 
 ## YBS entity kind not recorded
 
@@ -94,9 +95,10 @@ Status: open
 
 - Text: institution policy. The policy has special handling for trusts, successors and reorganizations. FCA FAQ question 4 requires a closely held entity.
 - Code: an entity with no `entity_kind` fact is an organization. An entity with no `closely_held` fact does not exist in the schema.
-- Specification: an entity with no recorded entity kind, or with no recorded closely held fact, gets `unable_to_determine`. It is never compliance. The entity kind is required.
+- Specification: an entity with no recorded entity kind gets `review_required` from YBS-ENTITY-*-ATTRIBUTION, before the trust and succession rules. An entity with no recorded closely held fact gets `unable_to_determine` from YBS-ENTITY-*-CLOSELY-HELD, after the review rules and before the derived categories. It is never compliance. The entity kind is required.
 - Decision: decided by the plan author for the owner on 2026-12-11; counsel must confirm. It replaces the earlier text "A trust or a successor that the case does not mark does not get the special rules."
-- For counsel: the institution defines "closely held" and "material ownership interest". Decide if an entity with no recorded kind needs a review by a person.
+- For counsel: the institution defines "closely held" and "material ownership interest". Decide if an entity with no recorded kind needs a review by a person. The plan gives `review_required` for the kind, because the kind decides which special rules apply.
+- Step s04 (specification revision 3): the order of the entity rules in the Scope and the requirement YBS-ENTITY-*-CLOSELY-HELD state these outcomes. The code step in this step adds the facts `entity_kind` (required), `closely_held` and `material_ownership_interest` to the input schema and to the fixtures. The status stays `open` until the catalog and message steps are done.
 
 ## YBS entity mixed outcomes
 
@@ -108,6 +110,7 @@ Status: open
 - Specification: for Young and Beginning, one qualifying owner with a recorded material ownership interest gives `eligible`, even when another owner is not determined. When no owner qualifies and one owner is not determined, the outcome is `unable_to_determine`. A fact that is not recorded is never compliance.
 - Decision: decided by the plan author for the owner on 2026-12-11; counsel must confirm. It reverses the earlier reading that all owners must qualify.
 - For counsel: confirm the result when one owner qualifies and another owner has no recorded ownership interest.
+- Step s04 (specification revision 3): YBS-ENTITY-*-ATTRIBUTION states the outcome of each case. An owner whose ownership interest is not recorded does not make the entity `eligible`. Such an owner, or an owner who is not determined, gives `unable_to_determine` when no other owner qualifies and the owner can decide the category. An owner with `material_ownership_interest: false` never decides it.
 
 ## YBS different results for requested subjects
 
