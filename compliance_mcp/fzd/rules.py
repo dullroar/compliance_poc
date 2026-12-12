@@ -13,8 +13,8 @@ From supplied facts it decides:
     before completion (or a retained seller or lessor assurance), servicer, records retained (614.4955);
   * escrow of premiums with its exceptions, and the escrow notice (614.4935);
   * force placement after a lapse or shortfall: notify, then purchase if not cured in 45 days (614.4945(a)).
-"Reasonable time" for the notice is read as: delivered on a date before the transaction date; same-day delivery
-is Review Required (an interpretation, flagged for compliance review).
+"Reasonable time" for the notice is the pack value `notice_days_before_transaction` (mark P): fewer days
+before the transaction is Review Required (an interpretation, flagged for compliance review).
 """
 from __future__ import annotations
 
@@ -26,14 +26,14 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.6.0"
+EVALUATOR_VERSION = "0.7.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 NOTICE_ITEMS = {
     "warning": "the FEMA-approved warning (614.4955(b)(1))",
     "purchase_requirement_description": "a description of the purchase requirement (b)(2)",
     "nfip_private_availability": "that coverage is available from NFIP-participating insurers or the NFIP (b)(3)",
     "same_coverage_private_statement": "that equivalent private coverage may be available (b)(4)",
-    "compare_policies_statement": "the encouragement to compare policies (b)(5)",
+    "compare_policies_statement": "the two statements of (b)(5): compare policies, and direct inquiries to an insurance agent",
     "disaster_relief_statement": "whether Federal disaster relief may be available (b)(6)",
 }
 ESCROW_EXCEPTION_PURPOSES = {"business", "commercial", "agricultural"}
@@ -188,8 +188,12 @@ def _insurance(case: dict[str, Any], transaction, rules: list, missing: list, ev
     return outcome
 
 
-def _notice(case: dict[str, Any], transaction, rules: list, missing: list) -> None:
+def _notice(case: dict[str, Any], transaction, t: dict[str, Any], rules: list, missing: list) -> None:
     n = case.get("notice") or {}
+    available = (case.get("sfha") or {}).get("flood_insurance_available")
+    # Element (b)(3) is due "where applicable": only where flood insurance is available (614.4955(b)(3)).
+    items = {k: v for k, v in NOTICE_ITEMS.items() if not (k == "nfip_private_availability" and available is False)}
+    minimum_days = int(t["notice_days_before_transaction"])
     assurance = n.get("seller_assurance") or {}
     # A retained written assurance from the seller or lessor replaces only the notice to the borrower (614.4955(e)).
     own = as_date(n["borrower_date"], "notice.borrower_date") if n.get("borrower_date") else None
@@ -210,8 +214,8 @@ def _notice(case: dict[str, Any], transaction, rules: list, missing: list) -> No
         return
     sent = min(dates)
     contents = n.get("contents") or {}
-    problems = [f"missing {NOTICE_ITEMS[k]}" for k in NOTICE_ITEMS if contents.get(k) is False]
-    unknown = [f"notice.contents.{k}" for k in NOTICE_ITEMS if contents.get(k) is None]
+    problems = [f"missing {items[k]}" for k in items if contents.get(k) is False]
+    unknown = [f"notice.contents.{k}" for k in items if contents.get(k) is None]
     if sent > transaction:
         problems.append("delivered after the transaction")
     if n.get("servicer_date") is None:
@@ -232,10 +236,13 @@ def _notice(case: dict[str, Any], transaction, rules: list, missing: list) -> No
         outcome, text = "not_satisfied", "Notice of special flood hazards is deficient: " + "; ".join(problems) + "."
     elif unknown:
         outcome, text = "unable_to_determine", "Some notice-content, servicer or record facts are not recorded."
-    elif sent == transaction:
-        outcome, text = "review_required", "Notice was delivered on the transaction date; whether that is 'a reasonable time before completion' needs reviewer judgment (614.4955(c))."
+    elif (transaction - sent).days < minimum_days:
+        outcome = "review_required"
+        text = (f"Notice is dated {sent}, {(transaction - sent).days} days before the transaction on {transaction}; "
+                f"the pack value is {minimum_days} days (614.4955(c)).")
     else:
-        text = f"Notice with all six elements was delivered {sent}, before the transaction on {transaction}, and sent to the servicer (614.4955)."
+        text = (f"Notice is dated {sent}, {(transaction - sent).days} days before the transaction on {transaction}; "
+                f"the pack value is {minimum_days} days (614.4955).")
         outcome = "satisfied"
     rules.append(rule("FZD-NOTICE", outcome, "regulatory", text))
 
@@ -383,7 +390,7 @@ def evaluate_fzd(case: dict[str, Any]) -> dict[str, Any]:
     def notice_if_due() -> None:
         # The notice is due for each loan with property in an SFHA, also when the designation is open (614.4955(a)).
         if in_sfha:
-            _notice(case, transaction, rules, missing)
+            _notice(case, transaction, t, rules, missing)
 
     form = case.get("determination") or {}
     if not usable and (form.get("completed") is False or form.get("standard_form_used") is False):

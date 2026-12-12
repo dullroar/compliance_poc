@@ -215,6 +215,43 @@ class FZDNoticeEscrowAndMonitoringTests(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertEqual(self.notice(contents={**NOTICE_CONTENTS, key: False}), "not_satisfied")
 
+    def test_b3_statement_only_where_insurance_is_available(self):
+        """P3: element (b)(3) is due "where applicable", that is where insurance is available."""
+        def run(available, b3):
+            sfha = {"in_sfha": True, "zone": "AE"}
+            if available is not None:
+                sfha["flood_insurance_available"] = available
+            contents = {**NOTICE_CONTENTS, "nfip_private_availability": b3}
+            return evaluate_fzd(case(sfha=sfha, notice={**case()["notice"], "contents": contents}))
+
+        for b3 in (False, None):
+            with self.subTest(available=False, b3=b3):
+                r = run(False, b3)
+                self.assertEqual(outcomes(r)["FZD-NOTICE"], "satisfied")
+                self.assertNotIn("notice.contents.nfip_private_availability", [m["field"] for m in r["missing_facts"]])
+        self.assertEqual(outcomes(run(True, False))["FZD-NOTICE"], "not_satisfied")
+        self.assertEqual(outcomes(run(True, None))["FZD-NOTICE"], "unable_to_determine")
+        # Availability not recorded: the element stays necessary.
+        self.assertEqual(outcomes(run(None, False))["FZD-NOTICE"], "not_satisfied")
+        self.assertEqual(outcomes(run(None, None))["FZD-NOTICE"], "unable_to_determine")
+        # The other five elements stay necessary where insurance is not available.
+        other = {**NOTICE_CONTENTS, "warning": False}
+        r = evaluate_fzd(case(sfha={"in_sfha": True, "flood_insurance_available": False}, notice={**case()["notice"], "contents": other}))
+        self.assertEqual(outcomes(r)["FZD-NOTICE"], "not_satisfied")
+
+    def test_notice_days_before_the_transaction(self):
+        """P10: the pack value (10 days) sets "a reasonable time". The transaction date is 2024-05-01."""
+        for date, expected in (("2024-04-21", "satisfied"), ("2024-04-20", "satisfied"), ("2024-04-22", "review_required"),
+                               ("2024-04-30", "review_required"), ("2024-05-01", "review_required"), ("2024-05-02", "not_satisfied")):
+            with self.subTest(borrower_date=date):
+                self.assertEqual(self.notice(borrower_date=date), expected)
+        # A retained assurance follows the same number of days.
+        n = {k: v for k, v in case()["notice"].items() if k not in ("borrower_date", "borrower_receipt_retained")}
+        for date, expected in (("2024-04-21", "satisfied"), ("2024-04-30", "review_required")):
+            with self.subTest(assurance=date):
+                r = evaluate_fzd(case(notice={**n, "seller_assurance": {"provided_date": date, "retained": True}}))
+                self.assertEqual(outcomes(r)["FZD-NOTICE"], expected)
+
     def escrow(self, **changes):
         return outcomes(evaluate_fzd(case(**changes)))["FZD-ESCROW"]
 

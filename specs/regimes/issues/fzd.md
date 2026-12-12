@@ -157,7 +157,7 @@ Related entry: "FZD-NOTICE institution is its own servicer" (the case where no s
 ## FZD-NOTICE element (b)(3)
 
 Kind: error
-Status: open
+Status: applied
 
 614.4955(b)(3) requires the statement "where applicable": that flood insurance is available from private insurers that issue NFIP policies, or directly from the NFIP. The statement has no use when insurance is not available. The code required it in each notice. This gave a wrong answer for a property in an SFHA where insurance is not available (audit finding FZD-F13 item 2 and the known issue).
 
@@ -168,7 +168,7 @@ The specification also extends the quote of 614.4955(b)(5) to its second stateme
 ## FZD-NOTICE reasonable time
 
 Kind: unclear
-Status: open
+Status: applied
 
 Decided on 2026-12-12 (audit finding FZD-F07 context and the known issue). Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 
