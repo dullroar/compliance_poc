@@ -2,6 +2,6 @@ key: ecoa
 prefix: ECOA
 title: "Equal Credit Opportunity Act (Regulation B)"
 order: 5
-scope_note: "This review does not decide whether discrimination occurred, whether stated reasons match the true reasons, policy exceptions or overrides, or statistical patterns; the collection of monitoring information is reviewed separately under VMI."
-examiner_limit: 100
-narrative_contract: 1
+scope_note: "This review tests the notifications of 12 CFR 1002.9, the marital status inquiry of 1002.5(d)(1), the signature rule of 1002.7(d)(1) and (4), the age and public assistance rule of 1002.6(b)(2), and the use of a prohibited basis under 1002.6(b)(9). It does not test the other duties of 12 CFR part 1002. It does not decide whether discrimination occurred, whether stated reasons match the true reasons, policy exceptions or overrides, or statistical patterns; the collection of monitoring information is reviewed separately under VMI."
+examiner_limit: 60
+narrative_contract: 2

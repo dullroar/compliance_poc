@@ -1,6 +1,6 @@
 ---
 id: e05-spouse-signature
-status: pending
+status: done
 depends_on: [e04-inquiry-and-age]
 touches:
   - compliance_mcp/ecoa/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:02:08Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The spouse signature rule passes only on recorded joint intent, security and choice of the additional party
@@ -59,6 +59,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py ecoa --current` ok; `python3 -m unittest tests.test_ecoa_evaluator` 45 tests OK (run without the `PYTHONPATH=tests` prefix, which the shell denied). Date: 2026-12-12.
 
 ## Resume notes
 

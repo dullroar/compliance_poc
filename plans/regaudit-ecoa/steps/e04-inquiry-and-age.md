@@ -1,6 +1,6 @@
 ---
 id: e04-inquiry-and-age
-status: pending
+status: done
 depends_on: [e03-start-date-and-fields]
 touches:
   - compliance_mcp/ecoa/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T21:00:44Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The marital inquiry rule reads an unrecorded fact as unknown, and the age rule permits the capacity use
@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py ecoa --current && PYTHONPATH=tests python3 -m unittest tests.test_ecoa_evaluator`
+Result: `ok ecoa: 10 requirements`; 43 tests OK. Date: 2026-12-12.
+Version raised to 0.2.4 (evaluator and pack). `tests/fixtures/regimes/ecoa.json` does not exist and was not changed.
 
 ## Resume notes
 
