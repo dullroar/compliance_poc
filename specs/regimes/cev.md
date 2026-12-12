@@ -20,7 +20,7 @@ The evaluator reviews one loan file at origination: one loan or lease, its colla
 
 The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
 
-The pinned sources are 12 CFR 614.4240, 614.4245, 614.4250, 614.4255, 614.4260, 614.4265 and 614.4266 in `compliance_mcp/cev/pack/sources/`.
+The pinned sources are 12 CFR 614.4240, 614.4245, 614.4250, 614.4255, 614.4260, 614.4265, 614.4266 and 614.4267 in `compliance_mcp/cev/pack/sources/`.
 
 The loan origination specification has this regime under AR-13. It is not a source.
 
@@ -31,7 +31,7 @@ Terms and order of the rules:
 - Exceptions 3 and 4 are read for each real property item. The two exceptions give `does_not_apply` only when each real property item is exempt. An exempt item needs a valuation (614.4260(a)).
 - When another item makes the appraisal necessary, CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED, CEV-APPRAISER-INTERSTATE and CEV-APPRAISER-INDEPENDENCE read only the items that are not exempt. CEV-EXCEPTION-DOCUMENTED applies to an exempt item with no appraisal.
 - When CEV-COVERAGE is `does_not_apply`, the evaluator gives no other rule. When it is `unable_to_determine`, the evaluator gives all other rules that the facts reach.
-- The evaluator gives each rule one time for a loan. With more than one collateral item or evaluation, the outcome is `not_satisfied` when one fails. If none fails, it is `unable_to_determine` when one is not known.
+- The case holds one evaluation for each collateral item. The evaluator gives each rule one time for a loan. With more than one collateral item or evaluation, the outcome is `not_satisfied` when one fails. If none fails, it is `unable_to_determine` when one is not known.
 - A rule that is about one kind of property is `does_not_apply` when the case records no collateral of that kind. It is `unable_to_determine` when the kind of an item is not recorded, also when another item of that kind meets the rule. The exception for a lien that is not statutorily required is not met when an item has no recorded kind.
 - When a collateral item has no evaluation, the rules about a report or its content are `not_satisfied`, and CEV-EVALUATION-WRITTEN is `not_satisfied`. An evaluation that is not written is not a report. The rules about the person and the basis of value (CEV-EVALUATOR-QUALIFIED, CEV-MARKET-VALUE, CEV-EVALUATOR-INTEREST, CEV-DIRECTOR-ROLE, CEV-OFFICER-ROLE, CEV-FEE-APPRAISER-ENGAGEMENT) are `unable_to_determine`, because there is no recorded person or basis.
 - When it is not known whether an appraisal is required, CEV-APPRAISER-LICENSED, CEV-APPRAISER-CERTIFIED and CEV-APPRAISER-INTERSTATE are `unable_to_determine`. CEV-APPRAISER-INTERSTATE is also `unable_to_determine` when the State of the property or of the credential is not recorded.
@@ -44,6 +44,7 @@ Terms and order of the rules:
 - The value itself. The evaluator does not decide if a value is correct or reasonable.
 - Collateral evaluation after the loan closes, and periodic collateral inspections. Funds pricing, loan servicing and the general ledger are always out of scope.
 - The content of the institution's collateral evaluation policies. One loan file cannot show it.
+- The selection of appraisers (614.4267(a)). A State certified or State licensed appraiser may not be excluded from an assignment solely by virtue of membership or lack of membership in an appraisal organization. One loan file cannot show how the institution selects appraisers.
 - Pools of loans and of interests in real property. Their transaction value is the value of the individual loans or of the property interests (614.4240(u)(3)). One loan file does not hold a pool.
 - The former 614.4265(c). From 1995-01-04 to 2007-01-31 it required USPAP for business loan evaluations above $250,000. 71 FR 65383 removed it, effective 2007-02-01. The evaluator checks no USPAP duty. Before 2007-02-01 the present 614.4265(c) was (d).
 - The issue file `specs/regimes/issues/cev.md` lists the other duties that this specification leaves out.
@@ -167,7 +168,7 @@ When an appraisal is required, did a State licensed or State certified real esta
 
 - `does_not_apply`: CEV-APPRAISAL-REQUIRED is `does_not_apply`. When it is `applies`, the rule reads only the real property items that are not exempt.
 - `satisfied`: the evaluation is an appraisal, and the appraiser is State licensed or State certified.
-- `not_satisfied`: the case records a valuation in place of the appraisal, an appraiser with no such credential, or no evaluation.
+- `not_satisfied`: the case records a valuation in place of the appraisal, an evaluation whose kind is `not_identified`, an appraiser with no such credential, or no evaluation.
 - `unable_to_determine`: CEV-APPRAISAL-REQUIRED is `unable_to_determine`, or the kind of evaluation or the credential is not recorded.
 
 ```yaml
@@ -243,6 +244,8 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Did a qualified evaluator do each evaluation? The rule reads the recorded qualification of each evaluator for the type of property.
 
+A State license, certificate or accreditation alone is not qualification (614.4267(b)). The recorded fact of qualification rests on the experience and the education of the evaluator for the assignment.
+
 - `satisfied`: each evaluator is recorded as qualified for the type of property.
 - `not_satisfied`: an evaluator is recorded as not qualified.
 - `unable_to_determine`: none is recorded as not qualified, and a qualification is not recorded.
@@ -251,15 +254,18 @@ Did a qualified evaluator do each evaluation? The rule reads the recorded qualif
 basis: regulatory
 mark: V
 authority:
-  - source: ecfr-12-cfr-614-4245-2026-12-07
-    cite: "12 CFR 614.4245(a)(3)"
-    quote: "(3) Completed by a qualified evaluator in an unbiased manner."
-  - source: ecfr-12-cfr-614-4240-2026-12-07
-    cite: "12 CFR 614.4240(n)"
-    quote: "means an individual who is competent, reputable, impartial, and has demonstrated sufficient training and experience to properly evaluate property of the type that is the subject of the evaluation."
   - source: ecfr-12-cfr-614-4260-2026-12-07
     cite: "12 CFR 614.4260(a)"
     quote: "Valuations of personal and intangible property, as well as real property exempted under paragraph (c) of this section, shall be performed by qualified individuals who meet the established standards of this subpart and the Farm Credit System institution obtaining the collateral valuation."
+  - source: ecfr-12-cfr-614-4267-2026-12-10
+    cite: "12 CFR 614.4267(b)"
+    quote: "However, an evaluator (as defined in § 614.4240(n)) may not be considered competent solely by virtue of being certified, licensed, or accredited. Any determination of competency shall be based on the individual's experience and educational background as they relate to the particular evaluation assignment for which such individual is being considered."
+  - source: ecfr-12-cfr-614-4240-2026-12-07
+    cite: "12 CFR 614.4240(n)"
+    quote: "means an individual who is competent, reputable, impartial, and has demonstrated sufficient training and experience to properly evaluate property of the type that is the subject of the evaluation."
+  - source: ecfr-12-cfr-614-4245-2026-12-07
+    cite: "12 CFR 614.4245(a)(3)"
+    quote: "(3) Completed by a qualified evaluator in an unbiased manner."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
