@@ -58,6 +58,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py brr` gave `ok brr: 25 requirements`. `python3 scripts/trace_spec.py brr --stage spec` gave `ok brr: 25 requirements traced (stage spec)`. Date: 2026-12-12. The shell denied the `PYTHONPATH=tests` prefix, so I ran the trace command without it.
+
 ## Resume notes
 
-(none)
+(none) The manifest needed no change: the three U.S.C. sources were already pinned. `scripts/check_context.py` reports a stale index `memory/AGENTS.md`. That file is outside `touches` and outside the gate.

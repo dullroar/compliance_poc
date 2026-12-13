@@ -101,7 +101,11 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 Was the written effective interest rate disclosure provided in time? The rule reads the disclosure date, the closing date, whether the borrower is an existing borrower, and the events of the transaction.
 
-The last day is the closing date. For an existing borrower it is the date of a new note, of a purchase of more stock or participation certificates as a condition of new funds, or of an added origination charge as a condition of new funds. The earliest of these dates applies.
+The last day is the closing date. For an existing borrower the last day is the earlier of the closing date and the earliest event date. An event date is the date of a new note, of a purchase of more stock or participation certificates as a condition of new funds, or of an added origination charge as a condition of new funds. Section 617.7105(a) binds a new loan to an existing borrower also.
+
+A disclosure after the closing date is `not_satisfied` for an existing borrower, also when it is on or before a later event date. Example (probe P13): closing 2026-03-05, new note 2026-03-10, disclosure 2026-03-08 gives `not_satisfied`.
+
+For an existing borrower with no recorded event, the closing date is the last day. When the loan closed and the closing date is not recorded, a disclosure on or before the event date gives `unable_to_determine`, because the closing date can be earlier. A disclosure after the earliest recorded event date is `not_satisfied`.
 
 - `does_not_apply`: the transaction is an advance to an existing borrower under a contract that provides for future advances, and none of the three events occurred.
 - `satisfied`: the written disclosure date is on or before the last day.
@@ -115,6 +119,9 @@ authority:
   - source: ecfr-12-cfr-617-7105-2026-12-07
     cite: "12 CFR 617.7105(a)"
     quote: "A qualified lender must provide written effective interest rate disclosure for each loan no later than the time of loan closing."
+  - source: usc-12-2199
+    cite: "12 U.S.C. 2199(a)"
+    quote: "meaningful and timely disclosure not later than the time of the loan closing"
   - source: ecfr-12-cfr-617-7105-2026-12-07
     cite: "12 CFR 617.7105(b)(1)"
     quote: "A qualified lender must provide a new effective interest rate disclosure to an existing borrower on or before the date:"
@@ -189,12 +196,14 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### BRR-EIR-STOCK-RISK
 
-Did the disclosure say that required stock or participation certificates are at risk? The rule reads whether the statement is present and whether the loan requires a purchase.
+Did the disclosure say that required stock or participation certificates are at risk? The rule reads whether the statement is present, whether the loan requires a purchase, and whether the borrower holds stock or participation certificates of the lender.
 
-- `does_not_apply`: the case records that the loan requires no stock and no participation certificates.
+Paragraph (a)(5) of 12 CFR 617.7130 does not have the words "in connection with the loan" that paragraph (a)(3) has. The statement is due when this loan requires a purchase, and also when the borrower holds stock or participation certificates and this loan requires no new purchase.
+
+- `does_not_apply`: the case records that the loan requires no stock and no participation certificates, and records that the borrower holds no stock and no participation certificates of the lender. Both facts are needed.
 - `satisfied`: the statement is present, with both parts: at risk, and retired only at the discretion of the board.
-- `not_satisfied`: the statement is recorded as absent or incomplete.
-- `unable_to_determine`: the statement or the purchase requirement is not recorded.
+- `not_satisfied`: the statement is recorded as absent or incomplete, and the rule does not give `does_not_apply`.
+- `unable_to_determine`: the statement is not recorded. Or the purchase requirement is recorded as absent, and the fact that the borrower holds stock or participation certificates is not recorded.
 
 ```yaml
 basis: regulatory
@@ -203,6 +212,9 @@ authority:
   - source: ecfr-12-cfr-617-7130-2026-12-07
     cite: "12 CFR 617.7130(a)(5)"
     quote: "That stock or participation certificates that borrowers are required to purchase are at risk and may only be retired at the discretion of the board of the institution; and"
+  - source: usc-12-2199
+    cite: "12 U.S.C. 2199(a)(5)"
+    quote: "(5) except with respect to stock guaranteed under section 2162 of this title, a statement indicating that stock that is purchased is at risk; and"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -591,6 +603,8 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 When the applicant requested an independent collateral evaluation in the review, did the committee provide the required list and the copy of part 614, subpart F? The rule reads the request date, the list date, the number of independent evaluators on the list, and the copy.
 
+The right covers any interest in property that secures the loan or is offered as security, except stock or participation certificates of the lender. The words "agricultural real estate" in the first sentence of 12 CFR 617.7310(d) do not limit it. The case has no fact about the kind of collateral, and a refused request stays `not_satisfied`.
+
 - `does_not_apply`: the case records that no review, or no independent collateral evaluation, was requested and records no refusal of a request, or the secondary market designation removes the CRC rules (see "Order of the rules"). A recorded refusal of a request counts as a request.
 - `satisfied`: a list of three or more independent evaluators was provided within 30 days of the request, and the copy was provided.
 - `not_satisfied`: the list was late or had less than three names, the request was refused, the copy was not provided, or the period ended with no list.
@@ -603,6 +617,12 @@ authority:
   - source: ecfr-12-cfr-617-7310-2026-12-07
     cite: "12 CFR 617.7310(d)"
     quote: "As part of a CRC review, an applicant may request an independent collateral evaluation of the agricultural real estate securing the loan or being offered as security, regardless of whether collateral was an identified reason for the adverse credit decision."
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(d) (second sentence)"
+    quote: "The independent collateral evaluation may be for any interest(s) in the property securing the loan, except stock or participation certificates issued by the qualified lender and held by the applicant or borrower."
+  - source: usc-12-2202
+    cite: "12 U.S.C. 2202(d)(1)"
+    quote: "a request for an independent appraisal, by an accredited appraiser, of any interests in property securing the loan (other than the stock or participation certificates of the qualified lender held by the borrower)"
   - source: ecfr-12-cfr-617-7310-2026-12-07
     cite: "12 CFR 617.7310(d)(1)"
     quote: "The CRC must provide the applicant or borrower with a list of three independent evaluators approved by the qualified lender within 30 days of the request for an independent collateral evaluation."
