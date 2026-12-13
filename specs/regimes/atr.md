@@ -20,7 +20,7 @@ The evaluator reviews one loan file at origination. It decides:
 
 The facts come from the case. The evaluator does not read documents, calculate an annual percentage rate or calculate points and fees. A fact that is not recorded is never compliance.
 
-The pinned sources are 12 CFR 1026.3 and 1026.43 in `compliance_mcp/atr/pack/sources/`. They are the only regulation text.
+The pinned sources are 12 CFR 1026.3, 1026.43 and 1026.36, Supplement I to 12 CFR part 1026 and 91 FR 80837 in `compliance_mcp/atr/pack/sources/`. They are the only regulation text. The evaluator uses only the comments of Supplement I and of 91 FR 80837 that a requirement quotes.
 
 The loan origination specification has this regime under 038, AR-22 (reserved). It is not a source.
 
@@ -36,7 +36,8 @@ The loan origination specification has this regime under 038, AR-22 (reserved). 
 - Paragraph (c)(2) begins "Except as provided otherwise in paragraphs (d), (e), and (f)", so a creditor of a qualified mortgage need not meet each factor of paragraph (c). The requirements that only paragraph (c) requires are `ATR-DETERMINATION`, `ATR-CONSIDER-EMPLOYMENT`, `ATR-PAYMENT-CALCULATION`, `ATR-SIMULTANEOUS-LOAN`, `ATR-MORTGAGE-OBLIGATIONS`, `ATR-CONSIDER-CREDIT-HISTORY` and `ATR-VERIFY-EMPLOYMENT`. When the designation is `general`, each `ATR-QM-*` result is `satisfied`, `ATR-CONSIDER-INCOME`, `ATR-CONSIDER-DEBTS`, `ATR-CONSIDER-DTI`, `ATR-VERIFY-INCOME` and `ATR-VERIFY-DEBTS` are `satisfied`, and the loan is not a higher-priced covered transaction, a `not_satisfied` result of one of these seven requirements gives the classification `Potential Issue` and the compliance result `Review Required`, not `Non-Compliant`. The result stays `Non-Compliant` when any other requirement is `not_satisfied`. `ATR-QM-PACE` is an `ATR-QM-*` result of this test. (Probe cases Q2 and Q3.)
 - The test "not a higher-priced covered transaction" of that mapping uses the rate spread of 1026.43(b)(4). For a loan whose interest rate may or will change within the first five years after the first regular periodic payment is due, the annual percentage rate of the test treats the maximum interest rate that may apply in that period as the rate for the full term, as the second sentence of (b)(4) says. When the file does not record that annual percentage rate, the test is not met.
 - While `ATR-APPLIES-REFINANCE` gives `review_required`, a `not_satisfied` result of a requirement that only paragraph (c) requires gives the same mapping: `Potential Issue` and `Review Required`, not `Non-Compliant`. The exemption of paragraph (d)(3) waits for a reviewer. (Probe case P22c.) When `ATR-APPLIES-REFINANCE` gives `does_not_apply`, the requirements that only paragraph (c) requires do not run. The five income and debt requirements (`ATR-CONSIDER-INCOME`, `ATR-CONSIDER-DEBTS`, `ATR-CONSIDER-DTI`, `ATR-VERIFY-INCOME` and `ATR-VERIFY-DEBTS`) run only when the qualified mortgage designation is not `none`, because paragraph (e)(2)(v) of a qualified mortgage requires them. The `ATR-QM-*` and `ATR-PREPAY-*` requirements run, and the classification stays `Covered`.
-- When `ATR-APPLIES-PURPOSE` or `ATR-APPLIES-SCOPE` gives `unable_to_determine`, the classification is `Unable To Determine`. The compliance result is then `Non-Compliant` when a rule is `not_satisfied`, and `Unable To Determine` in all other cases.
+- When `ATR-APPLIES-PURPOSE` or `ATR-APPLIES-SCOPE` gives `unable_to_determine`, the classification is `Unable To Determine`. A `not_satisfied` rule does not then give `Non-Compliant`, because the file does not show that the duty exists (suite convention S-1). The compliance result is `Potential Issue` and the status is `Unable To Determine` when a rule is `not_satisfied`, and `Unable To Determine` in all other cases.
+- Suite convention S-3: `Non-Compliant` needs one `not_satisfied` rule with the basis `regulatory`. When each `not_satisfied` rule of a record has the basis `institution_policy` (mark P or S), the compliance result is `Potential Issue`, not `Non-Compliant`. The only requirement with the mark S is `ATR-DTI-AGREEMENT`, and its outcomes do not include `not_satisfied`, so this case does not arise today. The mapping holds if a later change adds such an outcome.
 - A covered loan that is exempt from repayment ability and has no prepayment penalty has the compliance result `Not Applicable`.
 - The `ATR-VERIFY-*` requirements read three facts of each record: `record_type`, `record_prepared_by` and `record_reviewed_by`. The values of the two party facts are `consumer`, `creditor`, `creditor_agent`, `mortgage_broker`, `mortgage_broker_agent` and `third_party`. `record_reviewed_by` also has the value `none`. A record that a person other than the consumer, the creditor, the mortgage broker or their agents prepared or reviewed is a third-party record (1026.43(b)(13)(i)). The evaluator reads the party that the file records. It does not decide whether a reviewer is an appropriate person.
 - The rules read these words of `record_type`, as a closed list: `none` (no record), `stated` (a statement of the consumer), `filed_tax_return` ((b)(13)(ii)), `creditor_account_record` ((b)(13)(iii)), `creditor_employee_record` ((b)(13)(iv), for a consumer who is an employee of the creditor or the broker) and `other_record` (a record that (b)(13)(i) decides by its preparer and reviewer). A word outside the list gives `unable_to_determine`, never `not_satisfied`.
@@ -74,7 +75,10 @@ The pack file `pack/thresholds.yaml` holds two agreement tolerances for `ATR-DTI
 - A minimum residual income or a maximum debt-to-income ratio of the institution.
 - Qualified mortgages of the paragraphs (e)(4), (e)(5), (e)(6), (e)(7) and (f).
 - Funds pricing, loan servicing and the general ledger.
-- Definitions that are in sections that the pack does not pin, and the official commentary. The case gives the result of each as a fact.
+- Definitions that are in sections that the pack does not pin. The case gives the result of each as a fact.
+- The pinned definitions of 1026.43(b)(3) (fully indexed rate), (b)(7) (maximum loan amount) and (b)(12) (simultaneous loan). The case gives the value of each as a fact. The evaluator does not calculate them.
+- The points and fees cure of 1026.43(e)(3)(iii) and (iv). Paragraph (e)(3)(iii) is for "covered transactions consummated on or before January 10, 2021", so it cannot apply to a file at origination now.
+- The official commentary, except the comments that a requirement quotes. The pack pins Supplement I to 12 CFR part 1026, 91 FR 80837 and 12 CFR 1026.36. The evaluator uses only the comments that an authority quotes, and no other comment.
 - Duties of the pinned sections that the evaluator does not decide. The issue file `specs/regimes/issues/atr.md` lists them.
 
 ## Requirements
@@ -348,16 +352,16 @@ authority:
     cite: "12 CFR 1026.43(c)(5)(i)(B)"
     quote: "Monthly, fully amortizing payments that are substantially equal."
   - source: ecfr-12-cfr-1026-43-2026-12-07
-    cite: "12 CFR 1026.43(c)(5)(ii)(A)"
+    cite: "12 CFR 1026.43(c)(5)(ii)(A)(1)"
     quote: "The maximum payment scheduled during the first five years after the date on which the first regular periodic payment will be due for a loan that is not a higher-priced covered transaction; or"
   - source: ecfr-12-cfr-1026-43-2026-12-07
-    cite: "12 CFR 1026.43(c)(5)(ii)(A)"
+    cite: "12 CFR 1026.43(c)(5)(ii)(A)(2)"
     quote: "The maximum payment in the payment schedule, including any balloon payment, for a higher-priced covered transaction;"
   - source: ecfr-12-cfr-1026-43-2026-12-07
-    cite: "12 CFR 1026.43(c)(5)(ii)(B)"
+    cite: "12 CFR 1026.43(c)(5)(ii)(B)(2)"
     quote: "Substantially equal, monthly payments of principal and interest that will repay the loan amount over the term of the loan remaining as of the date the loan is recast."
   - source: ecfr-12-cfr-1026-43-2026-12-07
-    cite: "12 CFR 1026.43(c)(5)(ii)(C)"
+    cite: "12 CFR 1026.43(c)(5)(ii)(C)(2)"
     quote: "Substantially equal, monthly payments of principal and interest that will repay the maximum loan amount over the term of the loan remaining as of the date the loan is recast."
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(b)(4)"
@@ -440,10 +444,10 @@ authority:
     cite: "Supplement I to 12 CFR part 1026, comment 43(c)(2)(vi)-1"
     quote: "Examples of current debt obligations include student loans, automobile loans, revolving debt, and existing mortgages that will not be paid off at or before consummation. Creditors have significant flexibility to consider current debt obligations in light of attendant facts and circumstances, including that an obligation is likely to be paid off soon after consummation."
   - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
-    cite: "Supplement I to 12 CFR part 1026, comment 43(c)(3)-3"
+    cite: "Supplement I to 12 CFR part 1026, comment 43(c)(3)-3, debt not listed"
     quote: "If a credit report reflects a current debt obligation that a consumer has not listed on the application, the creditor complies with § 1026.43(c)(3) if the creditor considers the existence and amount of the debt obligation as it is reflected in the credit report."
   - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
-    cite: "Supplement I to 12 CFR part 1026, comment 43(c)(3)-3"
+    cite: "Supplement I to 12 CFR part 1026, comment 43(c)(3)-3, inaccurate report"
     quote: "If a creditor knows or has reason to know that a credit report may be inaccurate in whole or in part, the creditor complies with § 1026.43(c)(3) by disregarding an inaccurate or disputed item, items, or credit report, but does not have to obtain additional third-party records."
 outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 ```
@@ -820,8 +824,11 @@ authority:
     cite: "12 CFR 1026.43(e)(2)(iv)(A)"
     quote: "The maximum interest rate that may apply during the first five years after the date on which the first regular periodic payment will be due; and"
   - source: ecfr-12-cfr-1026-43-2026-12-07
-    cite: "12 CFR 1026.43(e)(2)(iv)(B)"
+    cite: "12 CFR 1026.43(e)(2)(iv)(B)(1)"
     quote: "The outstanding principal balance over the remaining term of the loan as of the date the interest rate adjusts to the maximum interest rate set forth in paragraph (e)(2)(iv)(A) of this section, assuming the consumer will have made all required payments as due prior to that date; or"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(e)(2)(iv)(B)(2)"
+    quote: "The loan amount over the loan term;"
 outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
 
@@ -1008,6 +1015,12 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(g)(3)(ii)"
     quote: "Has the same loan term as the loan term for the covered transaction with a prepayment penalty;"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(g)(3)(iii)"
+    quote: "Satisfies the periodic payment conditions under paragraph (e)(2)(i) of this section;"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(g)(3)(iv)"
+    quote: "Satisfies the points and fees conditions under paragraph (e)(2)(iii) of this section, based on the information known to the creditor at the time the transaction is offered; and"
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(g)(3)(v)"
     quote: "Is a transaction for which the creditor has a good faith belief that the consumer likely qualifies, based on the information known to the creditor at the time the creditor offers the covered transaction without a prepayment penalty."

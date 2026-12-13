@@ -73,7 +73,7 @@ Status: deferred
 
 - Text: 12 CFR 1026.43(e)(3)(iii) and (iv) allow a payment after consummation for loans that were consummated on or before 2021-01-10.
 - Code: none.
-- Specification: left out. It is a duty after consummation for old loans.
+- Specification: left out. It is a duty after consummation for old loans. (Revision 5, step s08-citations-and-scope: the line "Out of scope" now names it, with the reason.)
 - Class 2 answer (plan author for the owner, 2026-12-11; counsel confirms): the text answers the question. Paragraph (e)(3)(iii) is for "covered transactions consummated on or before January 10, 2021", so it cannot apply to a file at origination now. The specification moves it to "Out of scope".
 
 ## Nonprofit creditor exemption
@@ -340,6 +340,24 @@ Status: open
 - Decision (plan author, more restrictive reading; counsel must confirm): in that band, when the payment does not meet the schedule maximum, `ATR-PAYMENT-CALCULATION` gives `review_required`. The evaluator does not test the designation.
 - Question for counsel: may the evaluator take the designation `small_creditor` as the fact of (b)(4)?
 - Specification (step s05-payment-and-penalties): `ATR-PAYMENT-CALCULATION` has the outcome `review_required`. (Probe P21.)
+
+## Citations that name a parent paragraph
+
+Kind: unclear
+Status: applied
+
+- Text: 12 CFR 1026.43(c)(5)(ii)(A)(1) and (2), (c)(5)(ii)(B)(2), (c)(5)(ii)(C)(2) and (e)(2)(iv)(B)(1) and (2) hold the quoted words. (g)(3)(iii) and (g)(3)(iv) state two conditions that `ATR-PREPAY-ALTERNATIVE` tests. Audit finding ATR-F13.
+- Code: the catalog shows the cite "12 CFR 1026.43(c)(5)(ii)(A)" twice, and the rule message of `ATR-VERIFY-EMPLOYMENT` cites (c)(3)(ii), which is the permission to verify orally. A later step changes them.
+- Specification (revision 5, step s08-citations-and-scope): each cite names the lowest paragraph that holds its quote. `ATR-QM-UNDERWRITING` has an authority for (e)(2)(iv)(B)(2). `ATR-PREPAY-ALTERNATIVE` has authorities for (g)(3)(iii) and (g)(3)(iv).
+
+## Definitions and commentary of the pinned text
+
+Kind: gap
+Status: deferred
+
+- Text: 12 CFR 1026.43(b)(3) (fully indexed rate), (b)(7) (maximum loan amount) and (b)(12) (simultaneous loan) define terms whose values are facts of the case. Audit finding ATR-F19.
+- Code: none. The case gives each result as a fact.
+- Specification: "Out of scope" names the definitions of (b)(3), (b)(7) and (b)(12). The pack pins Supplement I (91 FR 80837 and 1026.36 also). The evaluator uses only the comments that a requirement quotes. It does not apply other comments.
 
 ## One simultaneous loan and the fact higher_priced_mortgage_loan
 
