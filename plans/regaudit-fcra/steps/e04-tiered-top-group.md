@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate part 1: `python3 scripts/check_regime_spec.py fcra --current` gave "ok fcra: 22 requirements" (2026-12-12).
+- Gate part 2: `python3 -m unittest tests.test_fcra_evaluator` ran 53 tests, OK (2026-12-12). The Bash tool refused the form with the `PYTHONPATH=tests` prefix, so I ran it without the prefix. The driver runs the full gate.
+- Evaluator and pack version are now 0.1.4. No fixture hash or decision ID in `touches` needed a repair.
+
 ## Resume notes
 
 (none)

@@ -231,12 +231,37 @@ class RequiredTests(_Base):
         self.pricing("unable_to_determine", method="credit_score_proxy", cutoff_score=720)
 
     def test_tiered_pricing(self):
-        # (number of tiers, last tier of the top group)
-        for tiers, top in ((1, 1), (2, 1), (4, 1), (5, 2), (6, 2), (7, 2), (9, 3), (10, 3), (20, 6)):
+        def tiered(expected, tiers, tier, group=None):
+            facts = {"method": "tiered_pricing", "number_of_tiers": tiers, "consumer_tier": tier}
+            if group is not None:
+                facts["top_group_tiers"] = group
+            self.pricing(expected, **facts)
+
+        # (number of tiers, last tier that is always in the top group, first tier that always gets a notice)
+        for tiers, none_to, notice_from in ((1, 1, 2), (2, 1, 2), (4, 1, 2), (5, 2, 3), (6, 2, 3), (7, 2, 3),
+                                            (9, 3, 4), (10, 3, 5), (13, 4, 6), (15, 5, 7), (20, 6, 9)):
             with self.subTest(tiers=tiers):
-                self.pricing("does_not_apply", method="tiered_pricing", number_of_tiers=tiers, consumer_tier=top)
-                if tiers > top:
-                    self.pricing("applies", method="tiered_pricing", number_of_tiers=tiers, consumer_tier=top + 1)
+                tiered("does_not_apply", tiers, none_to)
+                if notice_from <= tiers:
+                    tiered("applies", tiers, notice_from)
+                    tiered("applies", tiers, tiers)
+        # Seven tiers: only the two top tiers are permitted, so tier 3 is due a notice with any recorded group.
+        tiered("applies", 7, 3)
+        tiered("applies", 7, 3, group=3)
+        tiered("does_not_apply", 7, 2, group=1)
+        # A tier between the smallest and the largest permitted group: the recorded top group decides.
+        for tiers, tier, group in ((10, 4, 4), (13, 5, 5), (15, 6, 6), (20, 7, 7), (20, 8, 8)):
+            with self.subTest(tiers=tiers, tier=tier):
+                tiered("unable_to_determine", tiers, tier)
+                tiered("does_not_apply", tiers, tier, group=group)
+                tiered("applies", tiers, tier, group=tier - 1)
+        tiered("applies", 20, 8, group=7)
+        tiered("does_not_apply", 20, 7, group=8)
+        # A recorded group above the largest permitted group does not remove a notice.
+        tiered("applies", 10, 5, group=9)
+        tiered("applies", 20, 9, group=12)
+        # A recorded group below the smallest permitted group does not add a tier.
+        tiered("does_not_apply", 10, 3, group=1)
         self.pricing("unable_to_determine", method="tiered_pricing", number_of_tiers=4)
         self.pricing("unable_to_determine", method="tiered_pricing", number_of_tiers=4, consumer_tier=5)
 
