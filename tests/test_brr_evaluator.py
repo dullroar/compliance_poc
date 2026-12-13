@@ -265,8 +265,11 @@ class BRRTests(unittest.TestCase):
 
     def test_waiver_form(self):
         plain = {"waiver_obtained": True, "syndication": {"with_non_system_lenders": False}}
-        syndicated = {"waiver_obtained": True, "syndication": syndication()}
+        syndicated = {"waiver_obtained": True, "sba_guaranteed": False, "syndication": syndication()}
         self.check("BRR-WAIVER-FORM", [
+            # The paragraph of the waiver is not recorded: no SBA fact, so the counsel statement is not decided.
+            ({"waiver_obtained": True, "sba_guaranteed": DROP, "syndication": syndication(),
+              "waiver": waiver(states_legal_counsel=False)}, UNABLE),
             ({}, NA),
             ({**plain, "waiver": waiver(states_legal_counsel=DROP)}, SAT),
             ({**syndicated, "waiver": waiver()}, SAT),
@@ -275,6 +278,17 @@ class BRRTests(unittest.TestCase):
             ({**syndicated, "waiver": waiver(states_legal_counsel=DROP)}, UNABLE),
             ({**plain, "waiver": waiver(in_writing=DROP)}, UNABLE),
             ({"waiver_obtained": DROP}, UNABLE),
+            # P2b: an SBA waiver rests on paragraph (b); the syndication path is closed. No counsel statement.
+            ({"waiver_obtained": True, "sba_guaranteed": True,
+              "syndication": syndication(created_to_avoid_borrower_rights=True),
+              "waiver": waiver(states_legal_counsel=False)}, SAT),
+            # P2: both paragraphs are open. An absent counsel statement is not decided.
+            ({**syndicated, "sba_guaranteed": True, "waiver": waiver(states_legal_counsel=False)}, UNABLE),
+            ({**syndicated, "sba_guaranteed": True, "waiver": waiver(states_legal_counsel=True)}, SAT),
+            # Another required item that fails still fails on a paragraph (b) waiver.
+            ({"waiver_obtained": True, "sba_guaranteed": True,
+              "syndication": syndication(created_to_avoid_borrower_rights=True),
+              "waiver": waiver(voluntary=False, states_legal_counsel=False)}, NOT),
         ])
 
     def test_electronic_delivery(self):

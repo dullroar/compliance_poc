@@ -57,6 +57,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py brr --current && PYTHONPATH=tests python3 -m unittest tests.test_brr_evaluator`.
+Result: `ok brr: 28 requirements`; 39 tests, OK. Run as two commands on 2026-12-12. Evaluator version 0.1.1, pack version 0.1.1.
+Reading: the counsel statement is decided only when the syndication path is open, the paragraph (b) paths are closed and the SBA fact is recorded. When both paragraphs are open or unrecorded, the outcome is `unable_to_determine`.
+Test change: the `syndicated` fixture of `test_waiver_form` now records `sba_guaranteed: False`, so the old row for a missing counsel statement keeps its `not_satisfied` outcome. A new row with no SBA fact gives `unable_to_determine`.
+
 ## Resume notes
 
 (none)
