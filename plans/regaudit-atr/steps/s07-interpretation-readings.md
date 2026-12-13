@@ -1,6 +1,6 @@
 ---
 id: s07-interpretation-readings
-status: pending
+status: done
 depends_on: [s06-annual-amounts]
 touches:
   - specs/regimes/atr.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py atr && PYTHONPATH=tests python3 scripts/trace_spec.py atr --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:40:39Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The refinancing exemption and the prepayment offer duties follow the official interpretation
@@ -58,6 +58,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py atr && PYTHONPATH=tests python3 scripts/trace_spec.py atr --stage spec`. Result: `ok atr: 31 requirements` and `ok atr: 31 requirements traced (stage spec)`. Date: 2026-12-12.
+
+Step s04 had already added the outcome `does_not_apply` and the two authorities of `ATR-APPLIES-REFINANCE`. This step added the explicit 10 percent, under 10 percent and zero outcomes, the run rule for the five income and debt requirements, `ATR-PREPAY-BROKER` and `ATR-PREPAY-ORIGINATOR`, and the issue entries. Comment 25(c)(3)-2 is not pinned, so no requirement quotes it (see the issue file).
 
 ## Resume notes
 
