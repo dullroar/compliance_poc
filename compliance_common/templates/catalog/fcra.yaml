@@ -522,6 +522,11 @@ fields:
     route: refer
     label: score {1}
     why: 'Loan operations must record this item about the score: {1}.'
+  - match: adverse_action_notice.score.*
+    rule: FCRA-ADVERSE-SCORE
+    route: refer
+    label: score item {1}
+    why: 'Loan operations must record this score item of the adverse action notice: {1}.'
   - match: adverse_action_notice.agency_did_not_decide_statement
     rule: FCRA-ADVERSE-AGENCY
     route: refer

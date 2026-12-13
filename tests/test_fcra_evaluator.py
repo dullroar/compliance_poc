@@ -83,7 +83,9 @@ def denial_case(**changes):
         action="denied", action_is_adverse=DROP, action_based_on_consumer_report=True, credit_granted=False,
         action_communicated_date="2026-11-02", credit_score_used_in_adverse_action=True,
         adverse_action_notice={
-            "sent": True, "form": "written", "score_disclosed": True, "score_information_complete": True,
+            "sent": True, "form": "written", "score_disclosed": True,
+            "score": {"range": True, "key_factors": True, "date": True, "provider_name": True,
+                      "key_factor_count": 4, "enquiries_is_key_factor": False},
             "score_disclosure_form": "written", "agency_did_not_decide_statement": True,
             "free_report_right_given": True, "free_report_sixty_day_period_shown": True, "dispute_right_given": True,
             "agencies": [{"name_given": True, "address_given": True, "telephone_given": True, "nationwide": True,
@@ -545,7 +547,16 @@ class AdverseTests(_Base):
         self.check(rid, "does_not_apply", denial_case(credit_score_used_in_adverse_action=False))
         self.check(rid, "not_satisfied", denial_case(adverse_action_notice__score_disclosed=False))
         self.check(rid, "not_satisfied", denial_case(adverse_action_notice__score_disclosure_form="oral"))
-        self.check(rid, "unable_to_determine", denial_case(adverse_action_notice__score_information_complete=DROP))
+        item = "adverse_action_notice__score__"
+        for name in ("range", "key_factors", "date", "provider_name"):
+            self.check(rid, "not_satisfied", denial_case(**{item + name: False}))
+            record = self.check(rid, "unable_to_determine", denial_case(**{item + name: DROP}))
+            self.assertIn(f"adverse_action_notice.score.{name}", {m["field"] for m in record["missing_facts"]})
+        five = {item + "key_factor_count": 5}
+        self.check(rid, "satisfied", denial_case(**five, **{item + "enquiries_is_key_factor": True}))
+        self.check(rid, "not_satisfied", denial_case(**five, **{item + "enquiries_is_key_factor": False}))
+        self.check(rid, "not_satisfied", denial_case(**{item + "key_factor_count": 6}))
+        self.check(rid, "unable_to_determine", denial_case(adverse_action_notice__score=DROP))
 
     def test_agency(self):
         rid = "FCRA-ADVERSE-AGENCY"

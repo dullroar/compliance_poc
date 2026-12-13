@@ -78,7 +78,7 @@
     "adverse_action_notice": {
       "sent": false,
       "score_disclosed": false,
-      "score_information_complete": false,
+      "score": {"range": false, "key_factors": false, "date": false, "provider_name": false, "key_factor_count": 6, "enquiries_is_key_factor": false},
       "agencies": [{"name_given": false, "address_given": false, "telephone_given": false, "nationwide": true, "telephone_is_toll_free": false}],
       "agency_did_not_decide_statement": false,
       "free_report_right_given": false,
