@@ -1,6 +1,6 @@
 ---
 id: e01-not-clean-result
-status: pending
+status: done
 depends_on: [s10-terms]
 touches:
   - compliance_mcp/auditor/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T06:12:37Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A domain result that is not clean, or a failed agent, never gives Pass
