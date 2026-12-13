@@ -1,6 +1,6 @@
 ---
 id: e02-income-and-ratio
-status: pending
+status: done
 depends_on: [e01-debts-total]
 touches:
   - compliance_mcp/atr/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:45:54Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A rounding difference is a question for a reviewer, and the ratio does not depend on the pack year
