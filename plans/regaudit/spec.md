@@ -1,6 +1,8 @@
 # Regulation audit - specification and execution agreement
 
-Status: approved (by the owner, 2026-12-11). The owner asked for the work on that date, read the decisions and the questions, and wrote: "I accept your recommendations and for those left open, do your best based on your understanding of the regs, interpretations from trusted sources". The approval of this file is the approval of the series: each regime plan (`plans/regaudit-<key>/spec.md`) points here.
+Status: complete (2026-12-13). The 19 regime plans are merged, and the examiner text and the loan-officer sheet of each regime pass the limits of `tools/measure.py check --stage final`. The one live check ran with the narrator `gpt-6-luna`, and the plan waits for counsel and for the owner on the items in the plan part "After the run".
+
+Approval: the owner approved this file on 2026-12-11. The owner asked for the work on that date, read the decisions and the questions, and wrote: "I accept your recommendations and for those left open, do your best based on your understanding of the regs, interpretations from trusted sources". The approval of this file is the approval of the series: each regime plan (`plans/regaudit-<key>/spec.md`) points here.
 
 Each rule is marked **documented** (with its source) or **inferred** (the judgement of the author; the owner can change it). The decisions of the owner and the defaults of the author are in [reference/owner-decisions.md](./reference/owner-decisions.md).
 
@@ -159,7 +161,24 @@ Contradictory requirements; scope expansion; an action outside delegated authori
 
 ## Exceptions and retirements
 
-1. Incorrect test - fix or remove the test. (None recorded.)
-2. Incorrect or outdated documentation - correct the documentation. (Step `z03-spec-revision` and step `z06-documents` hold the known items.)
+1. Incorrect test - fix or remove the test. Each test below changed its expected outcome because the audit finding or the issue file says that the old outcome was wrong. The step file of the regime plan holds the detail.
+   - `esign`, step `e05-missing-facts` (ESIGN-F10): a required record that a party cannot keep or reproduce gives `review_required`.
+   - `esign`, step `e01-hardware-and-cites`: `test_no_statement_fails_each_rule` expects `satisfied` for the hardware rule.
+   - `fcra`, step `e06-pricing-method` (FCRA-F16): probe P14 gives `unable_to_determine`, not `does_not_apply`.
+   - `respa`, step `e09-exemption-result` (RESPA-F25): `test_conflicting_facts_need_review` expects `unable_to_determine` for `RESPA-AFBA-REQUIRED-USE`. Counsel or the owner can add the review outcome to the specification.
+   - `trid`, step `e06-good-faith`: `test_no_tolerance_bona_fide_charges_are_not_tested` expects `unable_to_determine` (probe P9).
+   - `cev`, step `e04-property-classes`: `test_officer` follows the specification.
+   - `terr`, step `e01-open-condition`: the test of the old outcome follows probes P1, P1b, P1d and P1e.
+   - `brr`, step `e01-waiver-form`: the `syndicated` fixture of `test_waiver_form` records `sba_guaranteed: False`, and a new row with no SBA fact gives `unable_to_determine`.
+   - `atr`, step `e10-prepayment-offers`: the failing fixture case expects 27 duties.
+   - Shared loans, step `z01-join`: `hvcre` gives Non-HVCRE with Not Applicable for a loan that closed before the effective date; `atr` and `fcra` give Compliant for the sample loan; `fzd` gives Flood Insurance Required with Compliant. The `vmi` shared tests that expected "VMI Collection Deficiency" follow the new result.
+   - Convention S-1 (a recorded failure with coverage not determined gives Potential Issue) and convention S-2 (a duty whose time limit has not passed gives Unable To Determine) changed the expected result of each affected regime test. Each regime plan records the case.
+2. Incorrect or outdated documentation - correct the documentation. Steps `z03-spec-revision`, `z06-documents` and `z09-memory-sweep` corrected it. Open: the links of `docs/audit-2026-12.md` must point to `plans/archive/regaudit/` after the plan folders move; the tables of `docs/kickoff.md` still list the questions of 2026-12-10.
 3. Requirement withdrawn. The catalog option `templates: model` is retired by R3 (author default; the owner confirms with the approval of this file). The bound of 250 000 bytes for the auditor request is retired by R4.
-4. Valid requirement with a tolerated violation. (None recorded. A finding that no regime plan acts on is in `reference/regime-decisions.md`, part "Findings with no step", with its reason.)
+4. Valid requirement with a tolerated violation.
+   - R1 (limit of the citation): F3 says to cut the paragraphs of a governing section to two levels. A cut gives a parent paragraph that `test_code_wording_citations` rejects, and it saves no words. `short_citations` keeps each paragraph in full. The count rule is as F3 states.
+   - R7 (pinned text): no pinned source exists for 12 CFR 613.3010(c) and (d) (`elig`), 12 CFR 614.4070(d) (`terr`), 12 CFR 614.4260(c) (`hvcre`) and section 609(g) of the FCRA (`fcra`). Each scope note names the paragraph, and the issue file of the regime holds the question.
+   - R13 (live check): the narrator was `gpt-6-luna`, not a Claude model (owner decision, 2026-12-13). The sample loan passed. In the every-regime fixture, one narrative (`respa/seeded`) was code-written because the guard rejected the model text. `plans/regaudit/results.md` holds the numbers.
+   - A finding that no regime plan acts on is in `reference/regime-decisions.md`, part "Findings with no step", with its reason.
+
+Requirements met with a limit: R1 (the citation limit above), R7 (the four open paragraphs above) and R13 (the narrator and the one code-written narrative above). Each other requirement is met as written.

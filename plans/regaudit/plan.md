@@ -120,7 +120,29 @@ The regime plans have 353 steps in total. S1 is a wrong answer: the evaluator ca
 
 ## After the run
 
+The numbers come from `records/measure-opening.json` (after the opening steps) and `records/measure-final.json` (after the series). The loan is the fixture in which each regime fails. The words are the sum for the 19 regimes.
+
+| Measure | After the opening steps | After the series |
+| --- | --- | --- |
+| Findings (all regimes) | 201 | 223 |
+| Examiner lines printed | 200 | 212 |
+| Examiner finding words | 7 463 | 7 763 |
+| Loan-officer sheet words | 1 066 | 1 063 |
+| Examiner narrative words | 967 | 728 |
+| Longest examiner line (words) | 123 (`hmda`) | 58 (`atr`, `fcra`) |
+| Largest model request (bytes) | 51 521 (`fcra`) | 58 818 (`atr`) |
+| Regimes over the page | 0 | 0 |
+| Lines or sheet lines outside their limit | 0 | 0 |
+
+Each request is under the 60 000 byte limit. The sums are from the two record files. The finding count rose because the regime plans added rules for duties that the audit found missing.
+
+Items that wait for the owner:
+
 1. Read `plans/regaudit/results.md` and `docs/audit-2026-12.md`.
 2. Give `reference/regime-decisions.md` to counsel. Each answer with a basis is a reading that counsel must confirm, and an agenda item for the lender.
-3. Move the 20 plan folders to `plans/archive/`, run `python3 scripts/build_indexes.py`, and merge the plan branch.
-4. Put the tag `v1.0.0` on the merge commit.
+3. Decide the four paragraphs with no pinned source (12 CFR 613.3010(c) and (d), 12 CFR 614.4070(d), 12 CFR 614.4260(c), section 609(g) of the FCRA): pin the text, or keep the more restrictive reading.
+4. Decide whether the review outcome of `RESPA-AFBA-REQUIRED-USE` joins the specification (`respa`).
+5. Decide whether to keep the F3 citation rule as built (each paragraph in full), because a cut to two levels gives a parent paragraph that the test rejects.
+6. Decide whether to run the live check again with a Claude narrator when the Anthropic API has funds. The check used `gpt-6-luna`, and one narrative of the every-regime fixture was code-written.
+7. Move the 20 plan folders to `plans/archive/`, change the links of `docs/audit-2026-12.md` to `plans/archive/regaudit/`, run `python3 scripts/build_indexes.py`, and merge the plan branch.
+8. Put the tag `v1.0.0` on the merge commit.
