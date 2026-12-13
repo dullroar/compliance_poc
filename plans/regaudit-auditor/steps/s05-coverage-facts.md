@@ -1,6 +1,6 @@
 ---
 id: s05-coverage-facts
-status: pending
+status: done
 depends_on: [s04-same-event]
 touches:
   - specs/regimes/auditor.md
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T06:03:55Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # New requirements compare the HPML flag of ATR and the coverage facts that the regimes share
