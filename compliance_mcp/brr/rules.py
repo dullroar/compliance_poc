@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.1.1"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _THREE_RIGHTS = {"distressed_loan_restructuring", "credit_review", "right_of_first_refusal"}
 _CONTENT = ("states_interest_rate", "states_effective_interest_rate", "states_stock_amount", "states_origination_charges")
@@ -353,15 +353,24 @@ def _waiver(run: _Run) -> None:
     names = ("voluntary", "in_writing", "clearly_explains_rights")
     failed = any(waiver.get(n) is False for n in names)
     unknown = [f"waiver.{n}" for n in names if waiver.get(n) is None]
+    # The counsel statement is a condition of a waiver that rests on 617.7010(c) only.
+    # Paragraph (b) paths: SBA guarantee and loan sale. Paragraph (c) path: syndication.
     counsel = waiver.get("states_legal_counsel")
-    if counsel is not True:
-        if is_syndication is True:
+    if counsel is not True and syndicated is not False:
+        paragraph_b = _any(sba, sale)
+        if syndicated is True and paragraph_b is False:
             if counsel is False:
                 failed = True
             else:
                 unknown.append("waiver.states_legal_counsel")
-        elif is_syndication is None:
-            unknown.append("syndication.with_non_system_lenders")
+        elif syndicated is True:
+            # Both paragraphs are open: the record does not show which one applies.
+            unknown.append("waiver.states_legal_counsel")
+        else:
+            unknown += [f"syndication.{n}" for n in ("with_non_system_lenders", "each_lender_direct_contract",
+                                                      "created_to_avoid_borrower_rights",
+                                                      "act_otherwise_requires_borrower_rights")
+                        if syndication.get(n) is None]
     if obtained is None:
         failed, unknown = False, ["waiver_obtained"]
     run.verdict("BRR-WAIVER-FORM", form, failed, unknown)
