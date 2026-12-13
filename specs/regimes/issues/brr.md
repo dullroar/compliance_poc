@@ -227,6 +227,30 @@ Status: deferred
 - Text: none.
 - Code: when the case records that a disclosure or a notice was not provided, the code does not use its date. For the effective interest rate disclosure it also does not use its content. When the loan did not close, the rules give `unable_to_determine`. The same applies to a meeting date of information when the case records that the applicant was not informed.
 - Specification: silent on facts that are in conflict.
+- Answer (plan `regaudit-brr`, step s03-decisions-and-conflicts): "Order of the rules" now says that two recorded facts in conflict give `unable_to_determine` and name both facts. A recorded "no notice" is a failure only when a decision is recorded (audit findings BRR-F02 and BRR-F09). The rules BRR-CRC-DECISION, BRR-DECISION-NOTICE, BRR-DECISION-RECIPIENT and the three BRR-ADVERSE content rules give `unable_to_determine` with `decision` as the missing fact when no decision is recorded. BRR-ADVERSE-REASONS, BRR-ADVERSE-REVIEW-RIGHT and BRR-ADVERSE-REVIEW-PROCESS also give `unable_to_determine` when it is not recorded that the decision is adverse. BRR-EIR-RECIPIENT, BRR-EIR-STOCK-RISK and BRR-EIR-ADJUSTABLE give `unable_to_determine` when it is not recorded that the rule applies to the loan, also when the loan closed with no disclosure. The approved loan that is recorded as not closed (probe P9) is covered by the same rule. Probes: P5 (meeting held, no decision), P5b (meeting not yet held) and P6 (pending application) give `unable_to_determine`; P4, P16 and P7c are in the entry "Facts in conflict".
+- Status stays `deferred` until the evaluator step applies it. Counsel confirms.
+
+## Facts in conflict
+
+Kind: unclear
+Status: deferred
+
+- Text: 12 CFR 617.7300 requires "prompt written notice of its decision". 12 CFR 617.7310(e) sets "not later than 30 days after the meeting" and requires notice "After making its decision". 12 CFR 617.7310(d) says "an applicant may request an independent collateral evaluation". The pinned text gives no outcome for a notice that is older than the decision or for a decision that is older than the meeting.
+- Code: the code gives `satisfied` for a notice dated before the decision (probe P4) and for a CRC decision dated before the meeting (probe P16). It gives `does_not_apply` for a recorded refusal of an evaluation when no request is recorded (probe P7c).
+- Specification (revision 4): silent.
+- Answer (plan `regaudit-brr`, step s03-decisions-and-conflicts; audit finding BRR-F04): two recorded facts in conflict give `unable_to_determine`, and the rule names both facts. BRR-DECISION-NOTICE is `satisfied` only when the notice is dated on the decision date. A notice dated before it gives `unable_to_determine` (P4). BRR-CRC-DECISION gives `unable_to_determine` when the committee decision is dated before the meeting (P16). A recorded refusal of an independent collateral evaluation counts as a request, so BRR-CRC-EVALUATION is `not_satisfied` for it (P7c).
+- Basis: the three quoted sentences, all pinned. Confidence: medium (the behavior is certain; the pinned text does not say how to read a conflict, so this is the more restrictive reading). Counsel confirms.
+- Status stays `deferred` until the evaluator step applies it.
+
+## BRR-DECISION-RECIPIENT and the designated applicant
+
+Kind: gap
+Status: deferred
+
+- Text: 12 CFR 617.7300: the lender "may send the original notice to the applicant designated to receive notices and may send copies to all other applicants".
+- Code: the case has one list of who received "the original or a copy". No fact holds the designated applicant, and the code reads none.
+- Specification (revision 4): the rule reads the primary applicants and who received the original or a copy. It does not tell the original from a copy, and it does not read the designated applicant. The outcomes need neither.
+- Answer (audit finding BRR-F10): no change of the outcomes. A later step can add the two facts. No code change in this plan.
 
 ## BRR-WAIVER-PERMITTED when two paths are open
 
@@ -248,6 +272,7 @@ Status: deferred
 - Text: 12 CFR 617.7310(e) says to notify after the decision.
 - Code: `unable_to_determine`, because the two dates are in conflict.
 - Specification: silent.
+- Answer (plan `regaudit-brr`, step s03-decisions-and-conflicts): the general rule in "Order of the rules" covers it. A written notice dated before the committee decision gives `unable_to_determine`, and the rule names both dates. See the entry "Facts in conflict".
 
 ## BRR-CRC-RECORD when no decision date is recorded
 
@@ -257,6 +282,7 @@ Status: deferred
 - Text: 12 CFR 617.7315 requires the disposition of each review.
 - Code: a meeting occurred when the case records a decision date or a meeting date on or before the review date. With no meeting date and no decision date, the rule is `unable_to_determine`. With no decision date after the 30-day decision period, the rule is also `unable_to_determine`.
 - Specification: a disposition is due after a decision. It does not say how the case shows that no decision exists.
+- Answer (plan `regaudit-brr`, step s03-decisions-and-conflicts): no decision exists when no decision date is recorded. With no decision date, no disposition is due. A disposition recorded as absent is `not_satisfied` only when a decision date is recorded. With no meeting date and no decision date, or with no decision date after the 30-day decision period, the rule is `unable_to_determine` and names `decision_date` as the missing fact.
 
 ## BRR day counts have no pinned effective date
 
