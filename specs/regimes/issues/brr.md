@@ -16,6 +16,7 @@ Status: closed
 - Specification: no requirement from 617.7135. BRR-EIR-FORM tests the ban on unrelated information with the quoted words only.
 Decision (orchestrator, owner direction 2026-12-10): the disclosures of 617.7135 stay out of scope until that section is pinned. No rule is written without its text.
 Answer (audit of 2026-12-11, class 2): the pinned text of 617.7135 has notices of a rate change, a one-time notice after April 1, 2010 and a notice of a stock increase during the term. All of them come after closing. One line under "Out of scope" answers the question: the disclosures of 617.7135 are servicing duties, and a loan file at origination does not show them. A later specification step writes the line. Counsel confirms the list.
+Specification (step s07-scope-and-wording): "Out of scope" has the line for the disclosures after closing (12 CFR 617.7135). The pinned list of sources in "Scope" does not name 617.7135, because no rule reads it.
 
 ## Section 617.7015 is not pinned
 
@@ -137,6 +138,7 @@ Status: closed
 - Code: no code yet.
 - Specification: no requirement. The request normally comes after closing and is close to loan pricing and servicing.
 - Answer (audit of 2026-12-11, class 2): the pinned text makes the duty depend on a request of the borrower. A later specification step adds a line under "Out of scope" and a sentence to the `scope_note`. Counsel confirms.
+Specification (step s07-scope-and-wording): "Out of scope" has the line for 12 CFR 617.7200(a)-(c). The sentence of the `scope_note` in `compliance_mcp/brr/regime.yaml` is a change for a later step (BRR-F13).
 
 ## Other CRC duties
 
@@ -151,6 +153,7 @@ Status: open
 - Answer (plan `regaudit-brr`, decision 6): Yes, the CRC review covers three lender duties. They become three rules with the mark V: BRR-CRC-APPEARANCE (617.7310(b)), BRR-CRC-COPIES (617.7310(c), due on a request, as 12 U.S.C. 2200 says) and BRR-CRC-CONSIDERATION (617.7310(d)(3)). A fact that is not recorded gives `unable_to_determine`.
 - Basis: (1) https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617 - 617.7310(b): "Each applicant or borrower who has requested a review may appear in person before the CRC"; (c): "is entitled to a copy of each independent collateral evaluation used by the qualified lender". (2) https://www.govinfo.gov/content/pkg/USCODE-2023-title12/html/USCODE-2023-title12-chap23-subchapIV-partC-sec2202.htm - 12 U.S.C. 2202(c) and (d)(2): "may appear in person before the credit review committee"; "shall consider the results of such appraisal in any final determination". (3) https://www.govinfo.gov/content/pkg/USCODE-2023-title12/html/USCODE-2023-title12-chap23-subchapIV-partC-sec2200.htm - 12 U.S.C. 2200: on request, "copies of each appraisal of the borrower's assets made or used by the qualified lender". (4) FCA page https://www.fca.gov/bank-oversight/guidance-faqs/borrower-rights, updated 2026-03-05, question 35 (guidance, not a pinned source): "On the request of the borrower, a qualified lender must provide copies of all collateral evaluations". Confidence: high.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Counsel confirms that the copy of 617.7310(c) is due on a request and not without one.
+- Specification (step s07-scope-and-wording): "Scope" names the eight CRC rules. "Out of scope" has two lines for the duties that get no rule: the duty of the board to establish the CRCs and to select its members (12 CFR 617.7305), and the duties of the applicant in 12 CFR 617.7310(d)(2).
 
 ## BRR-EIR-STOCK-RISK when the loan requires no new purchase of stock
 
@@ -308,6 +311,18 @@ Status: closed
 - Code: no code yet.
 - Specification: no requirement. Restructuring is loan servicing and is out of scope.
 - Answer (audit of 2026-12-11, class 2): the "Out of scope" lines of the specification already hold it. The entry is closed.
+
+## Wording, pointers and result mapping (step s07-scope-and-wording)
+
+Kind: unclear
+Status: applied
+
+- Text: 12 CFR 617.7120(a) says "easy to read and understand". 12 CFR 617.7310(d)(1) says that the CRC provides the list of evaluators and that the qualified lender provides the copy of part 614, subpart F. The definitions of 12 CFR 617.7000 are "for the purposes of this part".
+- Code: not changed by this step. The wording of `rules.py`, `input.schema.json` and the catalog still has the short forms of audit finding BRR-F12 (items 2 and 3). Later steps (m01-messages, c01-catalog) change them.
+- Specification (revision 4): BRR-EIR-FORM says "easy to read and understand". BRR-CRC-EVALUATION names the CRC for the list and the lender for the copy. "Scope" says "under this part".
+- Pointers: the specification named the loan origination IDs AR-09, DL-18, N-04, N-05 and N-09 in prose, and no requirement had a `los` field. No file of this repository says which requirement each ID is, and a guess can give a wrong pointer. This step deletes the prose line and adds no `los` field (audit finding BRR-F15 item 5). A person with the loan origination specification can add the IDs. The parent plan writes the entry of `docs/suite.md`.
+- Result mapping: the specification now has a "Result mapping" section. Suite convention S-1 applies: a failure is Non-Compliant only when the record shows that the duty exists. When BRR-COVERAGE or the fact that decides whether the rule applies is `unable_to_determine`, the result is Potential Issue with the status Unable To Determine. The code of the result mapping is a change for a later step. Suite convention S-3 does not apply, because each requirement has the mark V.
+- Cites: each authority of a requirement has its own `cite`. The cites of 12 CFR 617.7010(c), 617.7305, 617.7310(b), (d)(1), (d)(3) and (e) have the point of the quote. The quotes are not changed.
 
 ## Citations in code-written wording with no authority
 

@@ -18,13 +18,11 @@ The evaluator reviews one loan file at origination: one application, the decisio
 - whether a waiver of borrower rights was permitted, also for a loan sale;
 - whether a loan that was designated for sale into a secondary market is outside the CRC rules;
 - whether the notice of the decision on the application was given and had the required content;
-- whether a requested review of an adverse credit decision followed the credit review committee (CRC) duties that a loan file can show.
+- whether a requested review of an adverse credit decision followed the credit review committee (CRC) duties that a loan file can show. The eight CRC rules are BRR-CRC-MEMBERS, BRR-CRC-MEETING-NOTICE, BRR-CRC-APPEARANCE, BRR-CRC-COPIES, BRR-CRC-EVALUATION, BRR-CRC-CONSIDERATION, BRR-CRC-DECISION and BRR-CRC-RECORD.
 
 The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
 
 The pinned sources are 12 CFR 617.7000, 617.7005, 617.7010, 617.7015, 617.7100, 617.7105, 617.7110, 617.7115, 617.7120, 617.7125, 617.7130, 617.7200, 617.7300, 617.7305, 617.7310 and 617.7315 in `compliance_mcp/brr/pack/sources/`.
-
-The loan origination specification has this regime under AR-09, DL-18, N-04, N-05 and N-09. It is not a source.
 
 Order of the rules:
 
@@ -43,12 +41,23 @@ Order of the rules:
 
 All periods are in calendar days.
 
+## Result mapping
+
+- Non-Compliant: a rule is `not_satisfied` and the record shows that the duty exists.
+- Potential Issue, status Unable To Determine (suite convention S-1): a rule is `not_satisfied`, and BRR-COVERAGE is `unable_to_determine`, or the fact that decides whether the rule applies is `unable_to_determine`. That fact is the result of BRR-EIR-COVERAGE for the effective interest rate rules, the result of BRR-ADVERSE-DECISION for the adverse decision rules and the CRC rules, and the secondary market designation facts for the CRC rules. The record still names the failure. It is not Non-Compliant.
+- Suite convention S-3 does not apply. Each requirement has the mark V and the basis `regulatory`. No requirement has the mark P or S.
+
 ## Out of scope
 
 - Distressed loan restructuring, restructuring directives and the right of first refusal. They are loan servicing.
 - The notices of default, acceleration, repossession, foreclosure, eviction and the right to cure.
 - The cost of funds of the lender. Funds pricing, loan servicing and the general ledger are always out of scope.
 - The value of the effective interest rate. The evaluator does not calculate it again. It reads what the case records about the method and the inputs.
+- The review of the interest rate on request, and the two written explanations that follow it (12 CFR 617.7200(a)-(c)). The duty starts with a request of the borrower, which a loan file at origination does not show. BRR-RATE-REVIEW-NOTICE tests the notice of the right only.
+- The disclosures after closing (12 CFR 617.7135): the notice of a rate change, the one-time notice of the index information, and the notice of an increase of the stock purchase requirement. They are servicing duties.
+- The duty of the board to establish the CRCs and to select its members (12 CFR 617.7305). The rule BRR-CRC-MEMBERS reads the members of one review only.
+- The duties of the applicant in 12 CFR 617.7310(d)(2): to contract with the evaluator, to pay, and to complete the evaluation in a reasonable period of time.
+- The policies and procedures of the institution for the effective interest rate (12 CFR 617.7125(c)), the participation in state mediation programs (12 CFR 617.7315) and the rules of electronic commerce in part 609.
 - Duties of the board and of the institution that one loan file cannot show. The issue file `specs/regimes/issues/brr.md` lists them with the other duties that this specification leaves out.
 
 ## Requirements
@@ -57,7 +66,7 @@ All periods are in calendar days.
 
 Is this a loan of a qualified lender? The rule reads the kind of lender, whether the borrower is a farmer, rancher, or producer or harvester of aquatic products, and, for another financing institution, whether the loan is discounted or pledged under section 1.7(b)(1) of the Act.
 
-A loan of a covered borrower also covers the other credit needs of the borrower. A non-agricultural purpose does not remove the loan from the regime. The pinned definition of a loan names these borrowers only, so the regime gives no rights under this subpart to another borrower, for example a rural homeowner.
+A loan of a covered borrower also covers the other credit needs of the borrower. A non-agricultural purpose does not remove the loan from the regime. The pinned definition of a loan names these borrowers only, so the regime gives no rights under this part to another borrower, for example a rural homeowner.
 
 - `applies`: the lender is a System institution other than a bank for cooperatives, or another financing institution and the loan is discounted or pledged, and the borrower is of a covered kind.
 - `does_not_apply`: the case records that the lender is not a qualified lender, or that the borrower is not of a covered kind.
@@ -152,7 +161,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 ### BRR-EIR-FORM
 
-Did the disclosure have the required form? The rule reads whether it is clear and conspicuous, in writing, easy to read, in a form that the borrower can keep, and not combined with information that is not directly related.
+Did the disclosure have the required form? The rule reads whether it is clear and conspicuous, in writing, easy to read and understand, in a form that the borrower can keep, and not combined with information that is not directly related.
 
 - `satisfied`: each of these facts is recorded as met.
 - `not_satisfied`: one or more is recorded as not met.
@@ -358,10 +367,10 @@ authority:
     cite: "12 CFR 617.7010(b)"
     quote: "A borrower may waive rights relating to distressed loan restructuring, credit reviews, and the right of first refusal when a loan is guaranteed by the Small Business Administration or in connection with a loan sale as provided in § 617.7015."
   - source: ecfr-12-cfr-617-7010-2026-12-07
-    cite: "12 CFR 617.7010(c)"
+    cite: "12 CFR 617.7010(c), syndication waiver"
     quote: "A borrower may waive all borrower rights provided for in part 617 of these regulations in connection with a loan syndication transaction with non-System lenders that are otherwise not required by section 4.14A(a)(6) of the Act to provide borrower rights."
   - source: ecfr-12-cfr-617-7010-2026-12-07
-    cite: "12 CFR 617.7010(c)"
+    cite: "12 CFR 617.7010(c), loan syndication"
     quote: "a “loan syndication” is a multi-lender transaction in which each member of the lending syndicate has a direct contractual relationship with the borrower, but does not include a transaction created for the primary purpose of avoiding borrower rights."
   - source: ecfr-12-cfr-617-7015-2026-12-10
     cite: "12 CFR 617.7015(c)(1)(ii)"
@@ -405,10 +414,10 @@ authority:
     cite: "12 CFR 617.7010(b)"
     quote: "Waivers obtained pursuant to this paragraph must be voluntary and in writing. The document evidencing the waiver must clearly explain the rights the borrower is being asked to waive."
   - source: ecfr-12-cfr-617-7010-2026-12-07
-    cite: "12 CFR 617.7010(c)"
+    cite: "12 CFR 617.7010(c), form"
     quote: "Waivers obtained pursuant to this paragraph must be voluntary and in writing. The document evidencing the waiver must clearly disclose the rights the borrower is waiving."
   - source: ecfr-12-cfr-617-7010-2026-12-07
-    cite: "12 CFR 617.7010(c)"
+    cite: "12 CFR 617.7010(c), counsel statement"
     quote: "Additionally, the borrower's written waiver must contain a statement that the borrower was represented by legal counsel in connection with execution of the waiver."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
@@ -560,10 +569,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-617-7305-2026-12-07
-    cite: "12 CFR 617.7305"
+    cite: "12 CFR 617.7305, farmer-elected board member"
     quote: "CRC members are selected by the board of directors of each qualified lender and must include at least one of the qualified lender's farmer-elected board members."
   - source: ecfr-12-cfr-617-7305-2026-12-07
-    cite: "12 CFR 617.7305"
+    cite: "12 CFR 617.7305, loan officer"
     quote: "The loan officer involved in the adverse credit decision being reviewed may not serve on the CRC when it reviews that loan."
   - source: ecfr-12-cfr-617-7015-2026-12-10
     cite: "12 CFR 617.7015(b)(1)"
@@ -613,10 +622,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-617-7310-2026-12-07
-    cite: "12 CFR 617.7310(b)"
+    cite: "12 CFR 617.7310(b), appearance in person"
     quote: "Each applicant or borrower who has requested a review may appear in person before the CRC."
   - source: ecfr-12-cfr-617-7310-2026-12-07
-    cite: "12 CFR 617.7310(b)"
+    cite: "12 CFR 617.7310(b), counsel or other representative"
     quote: "The applicant or borrower may be accompanied by counsel or other representative when seeking a reversal of a decision on a loan or an application for restructuring."
   - source: ecfr-12-cfr-617-7015-2026-12-10
     cite: "12 CFR 617.7015(b)(1)"
@@ -659,7 +668,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 ### BRR-CRC-EVALUATION
 
-When the applicant requested an independent collateral evaluation in the review, did the committee provide the required list and the copy of part 614, subpart F? The rule reads the request date, the list date, the number of independent evaluators on the list, and the copy.
+When the applicant requested an independent collateral evaluation in the review, did the committee provide the required list, and did the lender provide the copy of part 614, subpart F? The rule reads the request date, the list date, the number of independent evaluators on the list, and the copy.
 
 The right covers any interest in property that secures the loan or is offered as security, except stock or participation certificates of the lender. The words "agricultural real estate" in the first sentence of 12 CFR 617.7310(d) do not limit it. The case has no fact about the kind of collateral, and a refused request stays `not_satisfied`.
 
@@ -682,10 +691,10 @@ authority:
     cite: "12 U.S.C. 2202(d)(1)"
     quote: "a request for an independent appraisal, by an accredited appraiser, of any interests in property securing the loan (other than the stock or participation certificates of the qualified lender held by the borrower)"
   - source: ecfr-12-cfr-617-7310-2026-12-07
-    cite: "12 CFR 617.7310(d)(1)"
+    cite: "12 CFR 617.7310(d)(1), list of evaluators"
     quote: "The CRC must provide the applicant or borrower with a list of three independent evaluators approved by the qualified lender within 30 days of the request for an independent collateral evaluation."
   - source: ecfr-12-cfr-617-7310-2026-12-07
-    cite: "12 CFR 617.7310(d)(1)"
+    cite: "12 CFR 617.7310(d)(1), copy of part 614, subpart F"
     quote: "The qualified lender must provide the applicant or borrower a copy of part 614, subpart F, for presentation to the selected independent evaluator."
   - source: ecfr-12-cfr-617-7015-2026-12-10
     cite: "12 CFR 617.7015(b)(1)"
@@ -713,10 +722,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-617-7310-2026-12-07
-    cite: "12 CFR 617.7310(d)(3)"
+    cite: "12 CFR 617.7310(d)(3), consideration of the evaluation"
     quote: "The CRC will consider the results of any independent collateral evaluation before making a final determination with respect to the loan or restructuring"
   - source: ecfr-12-cfr-617-7310-2026-12-07
-    cite: "12 CFR 617.7310(d)(3)"
+    cite: "12 CFR 617.7310(d)(3), evaluation that does not conform"
     quote: "except the CRC is not required to consider a collateral evaluation that does not conform to the collateral evaluation standards described in part 614, subpart F, of this chapter."
   - source: ecfr-12-cfr-617-7310-2026-12-07
     cite: "12 CFR 617.7310(d)(2)"
@@ -747,10 +756,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-617-7310-2026-12-07
-    cite: "12 CFR 617.7310(e)"
+    cite: "12 CFR 617.7310(e), decision in 30 days"
     quote: "The CRC must reach a decision, and it must be the final decision of the qualified lender, not later than 30 days after the meeting on the request under review."
   - source: ecfr-12-cfr-617-7310-2026-12-07
-    cite: "12 CFR 617.7310(e)"
+    cite: "12 CFR 617.7310(e), written notice"
     quote: "After making its decision, the committee must promptly notify the applicant or borrower in writing of the decision and the reasons for the decision."
   - source: ecfr-12-cfr-617-7015-2026-12-10
     cite: "12 CFR 617.7015(b)(1)"
