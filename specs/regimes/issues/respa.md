@@ -44,6 +44,7 @@ Status: applied
 - Code: the evaluator follows the specification.
 - Specification: the case records the primary purpose. Open question: how does the institution decide the primary purpose of a loan that is secured by a farm home and also finances the farm?
 Decision (orchestrator, owner direction 2026-12-10): the use of the largest part of the proceeds decides the primary purpose. The lender records it, and a farm home as collateral does not change an agricultural primary purpose.
+Institution practice (RESPA-F17, step s02-citations): this proceeds test is not in the specification. `RESPA-EXEMPT-BUSINESS-PURPOSE` says that the lender applies 12 CFR 1026.3(a)(1) and its Commentary and records the result. The proceeds test is how this institution finds that result. Counsel confirms it. The pinned files do not hold the Commentary.
 
 ## RESPA-EXEMPT-VACANT-LAND: the two sentences differ
 
@@ -171,7 +172,7 @@ Status: applied
 - Code: a payment that is more than the exact one-twelfth by less than one cent is not `satisfied`.
 - Specification: `RESPA-ESCROW-MONTHLY-PAYMENT` now states this reading.
 Decision (orchestrator, owner direction 2026-12-10): a payment is in whole cents, so the limit is one-twelfth rounded up to the next cent. This replaces the reading above.
-Reading of the institution (RESPA-F17, owner question 6, decided by the plan author for the owner on 2026-12-11; counsel must confirm): the rounding to the next cent is an institution reading. The pinned text states no rounding. A later step labels it in the specification and keeps the outcome.
+Reading of the institution (RESPA-F17, owner question 6, decided by the plan author for the owner on 2026-12-11; counsel must confirm): the rounding to the next cent is an institution reading. The pinned text states no rounding. Step s02-citations labels it in the specification and keeps the outcome. The third institution reading is the start date of the pack values in `thresholds.yaml`, which is made up for the demonstration (RESPA-F17, item 3). No outcome changes in this step.
 
 ## Section 8: duties that a loan file cannot show
 
@@ -193,6 +194,7 @@ Status: applied
 - Code: the code-written wording cites: 12 CFR 1024.20(a) (`RESPA-COUNSELING-LIST-TIMING`); 1024.17(c) (`RESPA-ESCROW-CUSHION`); section 1024.14 (the record retention rule).
 - Specification: no change.
 - Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote. The record retention message now cites only 1024.14(h) and 1024.15(d).
+- Correction (RESPA-F14, step s02-citations, plan regaudit-respa): the two parent authorities "12 CFR 1024.17(c)" and "12 CFR 1024.20(a)" are removed from the specification. Their quotes were the text of (c)(1) and (a)(1), so the cite did not name the paragraph of the quote. A message cites the exact paragraph: "12 CFR 1024.17(c)(5) and (c)(8)" for the cushion, "12 CFR 1024.20(a)(1)" for the list, and the definition paragraphs for the coverage rules. The messages and the catalog cites change in steps `m01-messages` and `c01-catalog`. Until then the code-written wording still cites the parent paragraphs.
 
 ## RESPA-ESCROW-STATEMENT-TIMING: an account at settlement that is not a loan condition
 

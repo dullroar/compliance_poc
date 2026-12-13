@@ -3,7 +3,7 @@ gist: "Read me when: you change the RESPA evaluator, its tests, its response tem
 regime: respa
 prefix: RESPA
 title: Real Estate Settlement Procedures Act (Regulation X), origination
-revision: 5
+revision: 6
 ---
 
 # Real Estate Settlement Procedures Act (Regulation X), origination - regime specification
@@ -20,9 +20,15 @@ The evaluator reviews one loan file at origination. It decides:
 
 The facts come from the case. The evaluator does not read documents and does not calculate an escrow account analysis. It compares the amounts that the file records. A fact that is not recorded is never compliance.
 
-The pinned sources are 12 CFR 1024.2, 1024.5, 1024.14, 1024.15, 1024.17 and 1024.20 in `compliance_mcp/respa/pack/sources/`. The pack also holds 12 CFR 1024.3, 1026.2, 1026.3, 1026.20 and 1026.40, 12 U.S.C. 2604, 2607 and 2609, 78 FR 79730 and 59 FR 6506. No requirement quotes them yet. The issue file `specs/regimes/issues/respa.md` records what each one decides.
+The pinned sources are 12 CFR 1024.2, 1024.5, 1024.14, 1024.15, 1024.17 and 1024.20 in `compliance_mcp/respa/pack/sources/`. The pack also holds 12 CFR 1024.3, 1026.2, 1026.3, 1026.20 and 1026.40, 12 U.S.C. 2604, 2607 and 2609, 78 FR 79730 and 59 FR 6506. Only RESPA-EXEMPT-BUSINESS-PURPOSE quotes one of them, 12 CFR 1026.3(a)(1). The other requirements do not quote them yet. The issue file `specs/regimes/issues/respa.md` records what each one decides.
 
-The numbers (5 years, 45 calendar days, three business days, 30 days, one-sixth, one-twelfth, two years, $1,000,000) are in the quoted regulation text or in the pinned definition that the rule quotes. This specification has no institution policy value.
+The numbers (5 years, 45 calendar days, three business days, 30 days, one-sixth, one-twelfth, two years, $1,000,000) are in the quoted regulation text or in the pinned definition that the rule quotes. This specification has three institution readings. They are not words of the regulation, and counsel must confirm them:
+
+- The monthly escrow limit is one-twelfth rounded up to the next whole cent (RESPA-ESCROW-MONTHLY-PAYMENT).
+- The lender finds the primary purpose of the credit with the test of 12 CFR 1026.3(a)(1) and its Commentary, and the institution applies its own proceeds test (see the issue file). The evaluator reads only the recorded result (RESPA-EXEMPT-BUSINESS-PURPOSE).
+- The start date of the pack values in `thresholds.yaml` is made up for the demonstration. A review date before it gives `unable_to_determine`.
+
+The issue file `specs/regimes/issues/respa.md` records each reading.
 
 The partial exemption of 12 CFR 1024.5(d) removes sections 1024.6, 1024.7, 1024.8, 1024.10 and 1024.33(a) for some loans. It does not remove a duty of this specification.
 
@@ -88,22 +94,22 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1024-2-2026-12-07
-    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(A)"
+    cite: "12 CFR 1024.2(b)(1)(ii)(A)"
     quote: "Is made in whole or in part by any lender that is either regulated by or whose deposits or accounts are insured by any agency of the Federal Government;"
   - source: ecfr-12-cfr-1024-2-2026-12-07
-    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(B)"
+    cite: "12 CFR 1024.2(b)(1)(ii)(B)"
     quote: "Is made in whole or in part, or is insured, guaranteed, supplemented, or assisted in any way:"
   - source: ecfr-12-cfr-1024-2-2026-12-07
-    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(C)"
+    cite: "12 CFR 1024.2(b)(1)(ii)(C)"
     quote: "Is intended to be sold by the originating lender to the Federal National Mortgage Association, the Government National Mortgage Association, the Federal Home Loan Mortgage Corporation"
   - source: ecfr-12-cfr-1024-2-2026-12-07
-    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(D)"
+    cite: "12 CFR 1024.2(b)(1)(ii)(D)"
     quote: "that makes or invests in residential real estate loans aggregating more than $1,000,000 per year."
   - source: ecfr-12-cfr-1024-2-2026-12-07
-    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(E)"
+    cite: "12 CFR 1024.2(b)(1)(ii)(E)"
     quote: "Is originated either by a dealer or, if the obligation is to be assigned to any maker of mortgage loans specified in paragraphs (1)(ii)(A) through (D) of this definition, by a mortgage broker; or"
   - source: ecfr-12-cfr-1024-2-2026-12-07
-    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(F)"
+    cite: "12 CFR 1024.2(b)(1)(ii)(F)"
     quote: "Is the subject of a home equity conversion mortgage, also frequently called a “reverse mortgage,” issued by any maker of mortgage loans specified in paragraphs (1)(ii)(A) through (D) of this definition."
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
@@ -131,7 +137,7 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 ### RESPA-EXEMPT-BUSINESS-PURPOSE
 
-Is the credit primarily for a business, commercial or agricultural purpose? The rule reads the primary purpose of the credit. A lien on a farm home does not change an agricultural primary purpose. The lender finds the primary purpose from the use of the largest part of the proceeds and records it. The evaluator does not derive it from the collateral.
+Is the credit primarily for a business, commercial or agricultural purpose? The rule reads the primary purpose of the credit. A lien on a farm home does not change an agricultural primary purpose. The lender applies 12 CFR 1026.3(a)(1) and its Commentary, and records the result. The evaluator does not derive it from the collateral.
 
 - `applies`: the primary purpose is not business, commercial or agricultural.
 - `does_not_apply`: the primary purpose is business, commercial or agricultural.
@@ -147,6 +153,9 @@ authority:
   - source: ecfr-12-cfr-1024-5-2026-12-07
     cite: "12 CFR 1024.5(a)"
     quote: "RESPA and this part apply to federally related mortgage loans, except as provided in paragraphs (b) and (d) of this section."
+  - source: ecfr-12-cfr-1026-3-2026-12-10
+    cite: "12 CFR 1026.3(a)(1)"
+    quote: "An extension of credit primarily for a business, commercial or agricultural purpose."
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -243,6 +252,30 @@ authority:
   - source: ecfr-12-cfr-1024-14-2026-12-07
     cite: "12 CFR 1024.14(b)"
     quote: "No person shall give and no person shall accept any fee, kickback or other thing of value pursuant to any agreement or understanding, oral or otherwise, that business incident to or part of a settlement service involving a federally related mortgage loan shall be referred to any person."
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(g)(1)"
+    quote: "Fees, salaries, compensation, or other payments. (1) Section 8 of RESPA permits:"
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(g)(1)(i)"
+    quote: "A payment to an attorney at law for services actually rendered;"
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(g)(1)(ii)"
+    quote: "A payment by a title company to its duly appointed agent for services actually performed in the issuance of a policy of title insurance;"
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(g)(1)(iii)"
+    quote: "A payment by a lender to its duly appointed agent or contractor for services actually performed in the origination, processing, or funding of a loan;"
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(g)(1)(iv)"
+    quote: "A payment to any person of a bona fide salary or compensation or other payment for goods or facilities actually furnished or for services actually performed;"
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(g)(1)(v)"
+    quote: "A payment pursuant to cooperative brokerage and referral arrangements or agreements between real estate agents and real estate brokers."
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(g)(1)(vi)"
+    quote: "Normal promotional and educational activities that are not conditioned on the referral of business and that do not involve the defraying of expenses that otherwise would be incurred by persons in a position to refer settlement services or business incident thereto; or"
+  - source: ecfr-12-cfr-1024-14-2026-12-07
+    cite: "12 CFR 1024.14(g)(1)(vii)"
+    quote: "An employer's payment to its own employees for any referral activities."
   - source: ecfr-12-cfr-1024-14-2026-12-07
     cite: "12 CFR 1024.14(e)"
     quote: "When a thing of value is received repeatedly and is connected in any way with the volume or value of the business referred, the receipt of the thing of value is evidence that it is made pursuant to an agreement or understanding for the referral of business."
@@ -352,6 +385,8 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Did the person who referred require the use of the affiliated provider? The rule reads whether the use was required, who required it and the kind of provider. A lender can require the borrower or seller to pay for an attorney, a credit reporting agency or a real estate appraiser that the lender chose to represent the lender's interest. An attorney can arrange a title insurance policy for a client as part of the representation.
 
+The definition of "required use" in 12 CFR 1024.2(b) has an exception. The offering of a package (or combination of settlement services), or of discounts or rebates for the purchase of multiple settlement services, is not a required use. The file records the fact "use was required" with this definition. The package or discount must be optional to the purchaser, and a discount must be a true discount below the prices that are otherwise generally available.
+
 - `does_not_apply`: there is no referral to an affiliated provider.
 - `satisfied`: the use was not required, or one of the two exceptions applies.
 - `not_satisfied`: the use was required and no exception applies.
@@ -364,6 +399,9 @@ authority:
   - source: ecfr-12-cfr-1024-15-2026-12-07
     cite: "12 CFR 1024.15(b)(2)"
     quote: "No person making a referral has required (as defined in § 1024.2, “required use”) any person to use any particular provider of settlement services or business incident thereto, except if such person is a lender, for requiring a buyer, borrower or seller to pay for the services of an attorney, credit reporting agency, or real estate appraiser chosen by the lender to represent the lender's interest in a real estate transaction"
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Required use)"
+    quote: "However, the offering of a package (or combination of settlement services) or the offering of discounts or rebates to consumers for the purchase of multiple settlement services does not constitute a required use. Any package or discount must be optional to the purchaser."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -452,14 +490,14 @@ authority:
     cite: "12 CFR 1024.17(c)(5)"
     quote: "The cushion must be no greater than one-sixth"
   - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(5)"
+    quote: "of the estimated total annual disbursements from the escrow account."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(c)(8)"
     quote: "If any such documents provide for lower cushion limits, then the terms of the loan documents apply."
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(d)(2)(ii)"
     quote: "the lowest monthly target balance for the account shall be less than or equal to one-sixth of the estimated total annual escrow account disbursements or a lesser amount specified by state law or the mortgage document."
-  - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(c)"
-    quote: "(c) Limits on payments to escrow accounts. (1) A lender or servicer (hereafter servicer) shall not require a borrower to deposit into any escrow account, created in connection with a federally related mortgage loan, more than the following amounts:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -482,6 +520,9 @@ authority:
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(c)(1)(i)"
     quote: "In addition, the servicer may charge the borrower a cushion that shall be no greater than one-sixth"
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(1)(i)"
+    quote: "of the estimated total annual payments from the escrow account."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -495,7 +536,7 @@ Is the monthly escrow payment that the loan sets within the limit? The rule read
 - `not_satisfied`: the monthly payment is more than that amount, and the file records no such amount for the whole excess.
 - `unable_to_determine`: the monthly payment or the annual payments are not recorded.
 
-A payment is an amount in whole cents. One-twelfth of a total is often not a whole number of cents, so the limit is one-twelfth rounded up to the next whole cent. A payment that is one cent or more above that amount is more than the limit.
+Institution reading (not a word of the regulation; counsel must confirm): the quoted text states no rounding. The institution reads a payment as an amount in whole cents. One-twelfth of a total is often not a whole number of cents, so the limit is one-twelfth rounded up to the next whole cent. A payment that is one cent or more above that amount is more than the limit. See the issue "RESPA-ESCROW-MONTHLY-PAYMENT: rounding".
 
 ```yaml
 basis: regulatory
@@ -506,7 +547,13 @@ authority:
     quote: "Throughout the life of an escrow account, the servicer may charge the borrower a monthly sum equal to one-twelfth"
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(c)(1)(ii)"
+    quote: "of the total annual escrow payments which the servicer reasonably anticipates paying from the account."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(1)(ii)"
     quote: "In addition, the servicer may add an amount to maintain a cushion no greater than one-sixth"
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(1)(ii)"
+    quote: "of the estimated total annual payments from the account."
 outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
 ```
 
@@ -547,6 +594,12 @@ The last day is 45 calendar days after settlement.
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(b) (Delivery)"
+    quote: "the placing of a document in the United States mail, first-class postage paid, addressed to the last known address of the recipient. Hand delivery also constitutes delivery."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(b) (Submission)"
+    quote: "Submission (of an escrow account statement) means the delivery of the statement."
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(g)(1)"
     quote: "the servicer shall submit an initial escrow account statement to the borrower at settlement or within 45 calendar days of settlement for escrow accounts that are established as a condition of the loan."
@@ -612,8 +665,14 @@ authority:
     cite: "12 CFR 1024.20(c)(2)"
     quote: "A lender is not required to provide an applicant for a mortgage loan secured by a timeshare, as described under 11 U.S.C. 101(53D)"
   - source: ecfr-12-cfr-1024-20-2026-12-07
-    cite: "12 CFR 1024.20(a)"
-    quote: "(a) Provision of list. (1) Except as otherwise provided in this section, not later than three business days after a lender, mortgage broker, or dealer receives an application, or information sufficient to complete an application, the lender must provide the loan applicant with a clear and conspicuous written list of homeownership counseling organizations that provide relevant counseling services in the loan applicant's location. The list of homeownership counseling organizations distributed to each loan applicant under this section shall be obtained no earlier than 30 days prior to the time when the list is provided to the loan applicant from either:"
+    cite: "12 CFR 1024.20(a)(3)"
+    quote: "A mortgage broker or dealer may provide the list of homeownership counseling organizations required under this section to any loan applicant from whom it receives or for whom it prepares an application."
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Business day)"
+    quote: "a day on which the offices of the business entity are open to the public for carrying on substantially all of the entity's business functions."
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Application)"
+    quote: "means the submission of a borrower's financial information in anticipation of a credit decision relating to a federally related mortgage loan"
 outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
 ```
 
@@ -633,6 +692,9 @@ authority:
   - source: ecfr-12-cfr-1024-20-2026-12-07
     cite: "12 CFR 1024.20(a)(1)"
     quote: "shall be obtained no earlier than 30 days prior to the time when the list is provided to the loan applicant from either:"
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(a)(1)(i)"
+    quote: "The Web site maintained by the Bureau for lenders to use in complying with the requirements of this section; or"
   - source: ecfr-12-cfr-1024-20-2026-12-07
     cite: "12 CFR 1024.20(a)(1)(ii)"
     quote: "Data made available by the Bureau or HUD for lenders to use in complying with the requirements of this section, provided that the data is used in accordance with instructions provided with the data."
