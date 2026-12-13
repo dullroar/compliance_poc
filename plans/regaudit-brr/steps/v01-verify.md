@@ -1,6 +1,6 @@
 ---
 id: v01-verify
-status: pending
+status: blocked
 depends_on: [a01-prompt]
 touches:
   - plans/regaudit-brr/records/verify.txt
