@@ -1,6 +1,6 @@
 ---
 id: e11-missing-facts
-status: pending
+status: done
 depends_on: [e10-term-rules]
 touches:
   - compliance_mcp/mla/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 scripts/trace_spec.py mla --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:49:54Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The record names the right missing fact, and the pack values cover the whole compliance period
@@ -61,6 +61,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 scripts/trace_spec.py mla --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator`. Result: all three parts pass (45 tests). Date: 2026-12-12.
+
 ## Resume notes
 
 (none)
+- MLA-F10 part 1 was already fixed: a recorded `purchase_credit_has_other_money` is not a missing fact.
+- S-3 does not apply (no `institution_policy` rule). S-4: `thresholds.yaml` keeps `regulatory_values`; it was never `institution_policy`.
+- The missing fact `pack_values_for_review_date` is now `pack_values_for_obligation_date`.

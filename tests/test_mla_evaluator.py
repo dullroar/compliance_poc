@@ -222,10 +222,23 @@ class CoverageTests(CaseTest):
         self.assertEqual(record["compliance_result"], "Unable To Determine")
         self.assertIn("primary_purpose", {m["field"] for m in record["missing_facts"]})
 
-    def test_a_review_date_before_the_pack_values_is_never_a_pass(self):
-        record = evaluate_mla(make(review_date="2025-12-01"))
-        self.assertEqual(outcomes(record)["MLA-RATE-CAP"], "unable_to_determine")
-        self.assertNotEqual(record["compliance_result"], "Compliant")
+    def test_the_obligation_date_selects_the_pack_values_not_the_review_date(self):
+        # MLA-F17, probe P13: the values are the same on a review date before 2026, so all rules run.
+        record = evaluate_mla(make(review_date="2025-12-31"))
+        found = outcomes(record)
+        self.assertEqual((found["MLA-COVERAGE-PURPOSE"], found["MLA-RATE-CAP"]), ("applies", "satisfied"))
+        self.assertNotIn("pack_values_for_obligation_date", {m["field"] for m in record["missing_facts"]})
+
+    def test_a_date_before_the_compliance_date_is_never_a_pass(self):
+        for case in (make(obligation_date="2016-10-02"), make(obligation_date=DROP, application_date="2016-10-02")):
+            record = evaluate_mla(case)
+            self.assertEqual(outcomes(record)["MLA-RATE-CAP"], "unable_to_determine")
+            self.assertIn("pack_values_for_obligation_date", {m["field"] for m in record["missing_facts"]})
+            self.assertNotEqual(record["compliance_result"], "Compliant")
+        # The first day of the compliance date has values. Without both dates the review date selects them.
+        self.assertEqual(outcomes(evaluate_mla(make(obligation_date="2016-10-03")))["MLA-RATE-CAP"], "satisfied")
+        self.assertEqual(outcomes(evaluate_mla(make(obligation_date=DROP, application_date=DROP,
+                                                    review_date="2016-10-02")))["MLA-RATE-CAP"], "unable_to_determine")
 
 
 class StatusTests(CaseTest):
@@ -654,6 +667,72 @@ class SampleCaseTests(unittest.TestCase):
             record = evaluate_mla(case)
             self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("mla", m["field"]).generic], [])
             examiner.render(record, "mla")
+
+    def labels(self, case, rule_id):
+        """The labels of the facts that the examiner paragraph of an unable_to_determine rule names."""
+        record = evaluate_mla(case)
+        self.assertEqual(outcomes(record)[rule_id], "unable_to_determine", rule_id)
+        finding = next(r for r in record["rule_results"] if r["rule_id"] == rule_id)
+        return examiner.not_recorded(finding, record, "mla")
+
+    def test_each_unable_to_determine_paragraph_names_one_missing_fact(self):
+        # MLA-F10 part 2: a fact that two rules need has a rule-specific name for the second rule.
+        cases = (
+            ("MLA-STATUS-SAFE-HARBOR", make(borrowers=[{"id": "b1", "status_check": {
+                "method": "dod_database", "result": "not_covered", "date": "2026-11-05", "record_kept": True}}],
+                obligation_date=DROP, application_date="2026-11-01"), "the obligation date for the status check"),
+            ("MLA-STATUS-NO-LOOKBACK", make(obligation_date=DROP), "the obligation date for the database queries"),
+            ("MLA-PROHIBIT-ACCOUNT-ACCESS", make(mapr=DROP, account_access=[
+                {"type": "security_interest_in_deposits", "other_law": "does_not_prohibit"}]),
+             "the MAPR for the account access test"),
+            ("MLA-PROHIBIT-ACCOUNT-ACCESS", make(credit_type=DROP, account_access=[
+                {"type": "security_interest_in_deposits", "other_law": "does_not_prohibit"}]),
+             "the credit type for the account access test"),
+            ("MLA-PROHIBIT-ACCOUNT-ACCESS", make(billing_cycle_maprs=[None], account_access=[
+                {"type": "security_interest_in_deposits", "other_law": "does_not_prohibit"}]),
+             "billing cycle MAPR values for the account access test"),
+            ("MLA-CHARGES-AGREED", make(charges=DROP), "the list of charges for the agreement test"),
+            ("MLA-CHARGES-AGREED", make(charges=[charge(type="other")], has_finance_charge=True),
+             "the finance charge in the list for the agreement test"),
+            ("MLA-PROHIBIT-VEHICLE-TITLE", make(vehicle_title_secures_credit=True,
+                                                lender_chartered_bank_savings_or_credit_union=DROP),
+             "the lender charter for the vehicle title test"),
+            ("MLA-PROHIBIT-ALLOTMENT", make(allotment_required=True, lender_is_military_welfare_or_relief_society=DROP),
+             "the lender status as a military relief society"),
+        )
+        for rule_id, case, label in cases:
+            with self.subTest(rule=rule_id, label=label):
+                self.assertEqual(self.labels(case, rule_id), [label])
+
+    def test_the_shared_fact_is_named_for_each_rule_that_needs_it(self):
+        record = evaluate_mla(make(mapr=DROP, account_access=[{"type": "security_interest_in_deposits",
+                                                                "other_law": "does_not_prohibit"}]))
+        fields = {m["field"] for m in record["missing_facts"]}
+        self.assertEqual({"mapr", "account_access.mapr"} - fields, set())
+        for rule_id, label in (("MLA-RATE-CAP", "the MAPR"), ("MLA-PROHIBIT-ACCOUNT-ACCESS", "the MAPR for the account access test")):
+            finding = next(r for r in record["rule_results"] if r["rule_id"] == rule_id)
+            self.assertEqual(examiner.not_recorded(finding, record, "mla"), [label])
+
+    def test_every_unable_to_determine_rule_of_a_sample_names_a_missing_fact(self):
+        sparse = make(borrowers=[{"id": "b1", "status_check": {}}], charges=[{}], database_queries=[{}], mapr=DROP,
+                      obligation_date=DROP, application_date=DROP, vehicle_title_secures_credit=True,
+                      lender_chartered_bank_savings_or_credit_union=DROP,
+                      account_access=[{}, {"type": "security_interest_in_deposits"}])
+        bare_terms = make(disclosures={"mapr_statement": {}, "payment_obligation": {}, "oral": {}, "regulation_z": {}},
+                          refinance={}, terms={}, allotment_required=True, credit_type=DROP,
+                          lender_is_military_welfare_or_relief_society=DROP)
+        for case in (sparse, bare_terms, self.cases["fails"]):
+            record = evaluate_mla(case)
+            for finding in (r for r in record["rule_results"] if r["outcome"] == "unable_to_determine"):
+                self.assertTrue(examiner.not_recorded(finding, record, "mla"), finding["rule_id"])
+
+    def test_a_recorded_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        # Suite convention S-1: the duty is not shown, so a failure is not a violation.
+        record = evaluate_mla(make(mapr=40, primary_purpose=DROP))
+        self.assertEqual(outcomes(record)["MLA-RATE-CAP"], "not_satisfied")
+        self.assertEqual(outcomes(record)["MLA-COVERAGE-PURPOSE"], "unable_to_determine")
+        self.assertEqual((record["compliance_result"], record["determination_status"]),
+                         ("Potential Issue", "Unable To Determine"))
 
 
 if __name__ == "__main__":

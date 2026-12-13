@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.10"
+EVALUATOR_VERSION = "0.1.11"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _PURPOSE = "MLA-COVERAGE-PURPOSE"
@@ -99,9 +99,9 @@ class _Case:
         return None if value is None else as_date(value, path)
 
     def value(self, name: str, unknown: list[str]) -> Any:
-        """A value of the regulation from the pack, for the review date."""
+        """A value of the regulation from the pack, for the date that selects the pack values."""
         if self.values is None:
-            unknown.append("pack_values_for_review_date")
+            unknown.append("pack_values_for_obligation_date")
             return None
         return self.values[name]
 
@@ -211,8 +211,8 @@ def _conclusive_timing(c: _Case, checked: date | None, unknown: list[str]) -> bo
             waiting = True
         elif checked <= obligated:
             return True
-    if waiting:
-        unknown.append("obligation_date")
+    if waiting:  # A rule-specific name, because MLA-DISCLOSURE-TIMING also needs the obligation date (MLA-F10).
+        unknown.append("borrowers.status_check.obligation_date")
         return None
     # A firm offer: the check is made when the lender makes the offer, and the response is in time.
     if offered and checked == offered:
@@ -335,7 +335,9 @@ def _no_lookback(c: _Case) -> dict[str, Any]:
         return c.unable(rid, ["database_queries"], message)
     unknown: list[str] = []
     failed = False
-    obligated = c.need_date("obligation_date", unknown) if queries else None
+    obligated = c.date("obligation_date") if queries else None
+    if queries and obligated is None:
+        unknown.append("database_queries.obligation_date")
     for item in queries:
         asked, as_of = item.get("query_date"), item.get("status_as_of_date")
         asked = None if asked is None else as_date(asked, "query_date")
@@ -353,7 +355,7 @@ def _no_lookback(c: _Case) -> dict[str, Any]:
 
 # Cost of the credit
 
-def _maprs(c: _Case, unknown: list[str]) -> list[float]:
+def _maprs(c: _Case, unknown: list[str], prefix: str = "") -> list[float]:
     """Each recorded MAPR. An open-end case can give one for each billing cycle.
 
     The type of credit decides the necessary value. Closed-end credit needs `mapr`. Open-end credit needs `mapr` at the
@@ -361,12 +363,16 @@ def _maprs(c: _Case, unknown: list[str]) -> list[float]:
     """
     single, cycles = c.get("mapr"), c.get("billing_cycle_maprs") or []
     found = [value for value in (single, *cycles) if value is not None]
-    if c.need("credit_type", unknown) in ("closed_end", "open_end") and single is None:
-        unknown.append("mapr")
+    # The prefix gives the second rule that needs these facts its own field names (MLA-F10).
+    kind = c.get("credit_type")
+    if kind is None:
+        unknown.append(f"{prefix}credit_type")
+    if kind in ("closed_end", "open_end") and single is None:
+        unknown.append(f"{prefix}mapr")
     elif single is None and not found:
-        unknown.append("mapr")
+        unknown.append(f"{prefix}mapr")
     if None in cycles:
-        unknown.append("billing_cycle_maprs")
+        unknown.append(f"{prefix}billing_cycle_maprs")
     return found
 
 
@@ -442,10 +448,10 @@ def _charges_agreed(c: _Case) -> dict[str, Any]:
     rid = "MLA-CHARGES-AGREED"
     message = "Each charge is in the agreement or note and law permits it (32 CFR 232.4(a))."
     charges = c.get("charges")
-    if charges is None:
-        return c.unable(rid, ["charges"], message)
+    if charges is None:  # Rule-specific names, because MLA-MAPR-CHARGES also needs the list (MLA-F10).
+        return c.unable(rid, ["charges.agreement_list"], message)
     failed = False
-    unknown: list[str] = ["charges.finance_charge"] if _finance_charge_conflict(c, charges) else []
+    unknown: list[str] = ["charges.agreement_finance_charge"] if _finance_charge_conflict(c, charges) else []
     for item in charges:
         for name in ("stated_in_agreement", "permitted_by_law"):
             if item.get(name) is False:
@@ -482,8 +488,11 @@ def _payment_obligation(c: _Case) -> dict[str, Any]:
                      "The borrower gets a clear description of the payment obligation (32 CFR 232.6(a)(3)).")
 
 
-def _item_times(c: _Case, paths: list[str]) -> tuple[bool, bool, list[str]]:
-    """Whether an item is missing, whether an item is late, and the facts not recorded."""
+def _item_times(c: _Case, paths: list[str], obligation: str = "obligation_date") -> tuple[bool, bool, list[str]]:
+    """Whether an item is missing, whether an item is late, and the facts not recorded.
+
+    `obligation` is the name that a missing obligation date gets. A second rule has its own name (MLA-F10).
+    """
     missing = late = False
     unknown: list[str] = []
     for path in paths:
@@ -491,7 +500,9 @@ def _item_times(c: _Case, paths: list[str]) -> tuple[bool, bool, list[str]]:
             missing = True
             continue
         given = c.need_date(f"{path}.date", unknown)
-        obligated = c.need_date("obligation_date", unknown)
+        obligated = c.date("obligation_date")
+        if obligated is None:
+            unknown.append(obligation)
         if not given or not obligated or given < obligated:
             continue
         if given > obligated:
@@ -505,8 +516,8 @@ def _item_times(c: _Case, paths: list[str]) -> tuple[bool, bool, list[str]]:
     return missing, late, unknown
 
 
-def _timed(c: _Case, rid: str, paths: list[str], message: str) -> dict[str, Any]:
-    missing, late, unknown = _item_times(c, paths)
+def _timed(c: _Case, rid: str, paths: list[str], message: str, obligation: str = "obligation_date") -> dict[str, Any]:
+    missing, late, unknown = _item_times(c, paths, obligation)
     # A time after the obligation is a matter for a reviewer only when the case records that Regulation Z permits it.
     permitted = c.get("disclosures.regulation_z_permits_later_time") is True
     failed = missing or (late and not permitted)
@@ -528,7 +539,7 @@ def _regulation_z(c: _Case) -> dict[str, Any]:
     message = "The borrower gets the disclosures of Regulation Z, before or at the obligation (32 CFR 232.6(a)(2))."
     if _not_new(c):
         return c.result(rid, "does_not_apply", message)
-    return _timed(c, rid, ["disclosures.regulation_z"], message)
+    return _timed(c, rid, ["disclosures.regulation_z"], message, "disclosures.regulation_z.obligation_date")
 
 
 def _written(c: _Case) -> dict[str, Any]:
@@ -571,13 +582,16 @@ def _toll_free(c: _Case) -> dict[str, Any]:
     # "If applicable" means that the creditor relies on the number. A creditor who gave the information in person does not.
     if person is True:
         return c.result(rid, "does_not_apply", message)
-    number = c.need("disclosures.oral.toll_free_number_provided", unknown)
+    # Rule-specific names for the two facts that MLA-DISCLOSURE-ORAL also needs (MLA-F10).
+    number = c.get("disclosures.oral.toll_free_number_provided")
+    if number is None:
+        unknown.append("disclosures.toll_free.number_provided")
     if number is False and person is not None:
         # With no number in use the condition of this rule is not met. MLA-DISCLOSURE-ORAL decides the oral duty.
         return c.result(rid, "does_not_apply", message)
     if number is not True:
         if person is None:
-            unknown.append("disclosures.oral.in_person")
+            unknown.append("disclosures.toll_free.in_person")
         return c.unable(rid, unknown, message)
     form = c.get("disclosures.oral.number_on_application_form")
     notice = c.get("disclosures.oral.number_on_written_disclosure")
@@ -587,7 +601,7 @@ def _toll_free(c: _Case) -> dict[str, Any]:
                     (("number_on_application_form", form), ("number_on_written_disclosure", notice)) if value is None]
     if shown is False and person is None:
         # The number is on neither document. Whether the creditor relies on it depends on the in-person fact.
-        return c.unable(rid, unknown + ["disclosures.oral.in_person"], message)
+        return c.unable(rid, unknown + ["disclosures.toll_free.in_person"], message)
     return c.verdict(rid, shown is False, unknown, message)
 
 
@@ -682,7 +696,7 @@ def _account_access(c: _Case) -> dict[str, Any]:
         review = review or other_law == "may_prohibit"
     if limited:  # The required transfer, the required deposit and the security interest need a MAPR within the limit.
         cap = c.value("mapr_cap_percent", unknown)
-        found = _maprs(c, unknown)
+        found = _maprs(c, unknown, "account_access.")
         failed = failed or (cap is not None and any(value > cap for value in found))
     return c.verdict(rid, failed, list(dict.fromkeys(unknown)), message, review)
 
@@ -697,8 +711,8 @@ def _vehicle_title(c: _Case) -> dict[str, Any]:
     title = c.need("vehicle_title_secures_credit", unknown)
     if title is False:
         return c.result(rid, "satisfied", message)
-    if chartered is None:
-        unknown.append("lender_chartered_bank_savings_or_credit_union")
+    if chartered is None:  # A rule-specific name, because MLA-PROHIBIT-ROLLOVER also needs the charter (MLA-F10).
+        unknown.append("vehicle_title_secures_credit.lender_charter")
     if unknown:
         return c.unable(rid, unknown, message)
     return c.result(rid, "not_satisfied", message)
@@ -785,7 +799,9 @@ def evaluate_mla(case: dict[str, Any]) -> dict[str, Any]:
     validate_instance(case, pack.input_schema, "canonical MLA input")
     review = as_date(case["review_date"], "review_date")
     base = base_record("mla", EVALUATOR_VERSION, pack, case, review)
-    values = threshold_record(pack.files["thresholds"], review)
+    # The obligation date selects the pack values, then the application date, then the review date (MLA-F17).
+    selector = as_date(case.get("obligation_date") or case.get("application_date") or case["review_date"], "obligation_date")
+    values = threshold_record(pack.files["thresholds"], selector)
     base["threshold_record"] = values
     rules = base["rule_results"]
     c = _Case(case, base["facts_used"], base["missing_facts"], values)
