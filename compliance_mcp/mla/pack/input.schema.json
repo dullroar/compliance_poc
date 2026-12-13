@@ -134,10 +134,8 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "type": {"enum": ["electronic_fund_transfer_repayment", "direct_deposit_salary", "security_interest_in_deposits", "check_or_other"]},
-          "other_law_prohibits": {"type": "boolean", "description": "Other law prohibits the use or may prohibit it."},
-          "funds_deposited_after_credit": {"type": "boolean"},
-          "account_established_for_credit": {"type": "boolean"}
+          "type": {"enum": ["electronic_fund_transfer_repayment", "direct_deposit_salary", "security_interest_in_deposits", "borrower_authorized_payment", "remotely_created_check_or_payment_order", "post_dated_check", "other_method"]},
+          "other_law": {"enum": ["does_not_prohibit", "prohibits", "may_prohibit"], "description": "What the record says about other law and this use."}
         }
       }
     },
