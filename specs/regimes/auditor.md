@@ -67,6 +67,8 @@ there is a finding or a missing agent. If not, it is Compliant.
 - A new decision about a regime, or a change of a domain agent result.
 - The text of a regulation and its interpretation. `AUD-AUTHORITY` does not judge if a quote supports a rule.
 - Which of two different values is correct.
+- A comparison of `cev_case.business_loan` with the purpose of the credit, and of `mla_case.installments` with the loan
+  term. Each names a different fact (see the issue file).
 - Funds pricing, loan servicing and the general ledger.
 
 ## Requirements
@@ -191,6 +193,177 @@ authority:
   - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
     quote: "The institution uses one application date, one consummation date and one decision date for all regimes. This is a more restrictive reading of the institution than the separate definitions in Regulations B, C and Z."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-HPML-FLAG
+
+The ATR flag for a higher-priced mortgage loan must agree with the HPML classification. The evaluator compares
+`atr_case.higher_priced_mortgage_loan` with the classification of the HPML result. The classification `HPML` states true.
+The classification `Not HPML` states false. Any other classification gives no statement. The check runs when the ATR case
+gives the flag and the HPML classification is `HPML` or `Not HPML`. The outcome is `satisfied` when they agree and
+`not_satisfied` when they differ. A difference does not say which value is correct. The severity is High.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The ATR flag for a higher-priced mortgage loan must agree with the HPML classification when the classification is HPML or Not HPML. The severity is High."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-PURPOSE
+
+The purpose of the credit must be the same in each case that gives it. The evaluator reads `hpml_case.consumer_purpose`,
+`trid_case.consumer_purpose`, `primary_purpose` of the ATR, RESPA, MLA and FCRA cases, `fzd_case.credit_purpose`,
+`hmda_case.business_commercial_purpose` and `esign_case.primary_purpose`. The pack table of values that agree says which
+values state a consumer purpose and which do not (for example `consumer_purpose` true and `primary_purpose` `consumer`).
+A value that is in no row, such as `undetermined` or `other`, gives no statement. The evaluator does not read
+`cev_case.business_loan`, which names the kind of borrower. The check runs when two or more cases give a statement. The
+outcome is `satisfied` when the statements agree and `not_satisfied` when one differs. The severity is High.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The purpose of the credit must be the same in each case that gives it, and the table of shared facts and the table of values that agree name each field and each value. The severity is High."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-LIEN
+
+The lien position must be the same in each case that gives it. The evaluator reads `hpml_case.lien_position`,
+`fzd_case.lien_position`, `atr_case.lien_position`, `respa_case.security.lien_position` and `hmda_case.lar.lien_status`.
+The pack table of values that agree maps the HMDA values `first_lien` and `subordinate_lien` to `first` and `subordinate`.
+The RESPA value `none` and any other value give no statement. The check runs when two or more cases give a statement. The
+outcome is `satisfied` when the statements agree and `not_satisfied` when one differs. The severity is High.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The lien position must be the same in each case that gives it, and the table of shared facts and the table of values that agree name each field and each value. The severity is High."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-DWELLING
+
+The fact that the credit is secured by a dwelling, and the number of dwelling units, must be the same in each case that
+gives them. The evaluator makes two comparisons, and each has its own rule result:
+
+- Secured by a dwelling: `hmda_case.secured_by_dwelling`, `vmi_case.secured_by_dwelling`, `atr_case.secured_by_dwelling`,
+  `mla_case.secured_by_dwelling` and `hpml_case.secured_by_principal_dwelling`. The HPML value counts only when it is true,
+  and true agrees with secured by a dwelling. A value of false gives no statement, because a dwelling that is not the
+  principal dwelling is still a dwelling.
+- Dwelling units: `hpml_case.units`, `vmi_case.dwelling_units` and `hmda_case.lar.total_units`.
+
+A comparison runs when two or more of its values are present. The outcome is `satisfied` when the values agree and
+`not_satisfied` when one differs. The severity is High.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The fact that the credit is secured by a dwelling, and the number of dwelling units, must be the same in each case that gives them, and the table of shared facts and the table of values that agree name each field and each value. The severity is High."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-CREDIT-TYPE
+
+The fact that the credit is closed-end must be the same in each case that gives it. The evaluator reads
+`hpml_case.closed_end`, `trid_case.closed_end`, `hmda_case.credit_structure`, `fcra_case.credit_type` and
+`mla_case.credit_type`. The pack table of values that agree maps `true` to `closed_end` and `false` to `open_end`. The
+check runs when two or more cases give a value. The outcome is `satisfied` when the values agree and `not_satisfied` when
+one differs. The severity is High.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The fact that the credit is closed-end must be the same in each case that gives it, and the table of shared facts and the table of values that agree name each field and each value. The severity is High."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-TERM
+
+The loan term in months must be the same in each case that gives it. The evaluator compares
+`hmda_case.lar.loan_term_months`, `fzd_case.term_months` and `atr_case.loan_term_months`. The evaluator does not read
+`mla_case.installments`, which is a number of installments and not a number of months. The check runs when two or more of
+these values are present. The outcome is `satisfied` when they are equal and `not_satisfied` when one differs. The severity
+is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The loan term in months must be the same in each case that gives it, and the table of shared facts names each field. The severity is Moderate."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-BORROWERS
+
+The number of borrowers must be the same in each case that gives it. The evaluator reduces each value to one borrower or
+two or more borrowers. It reads `ecoa_case.joint_application`, `hmda_case.lar_context.co_applicant_present`,
+`brr_case.borrower_count` and the number of entries of `fcra_case.consumers`. The pack table of values that agree gives
+the reduction. The check runs when two or more cases give a statement. The outcome is `satisfied` when the statements agree
+and `not_satisfied` when one differs. The severity is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The number of borrowers, one or two or more, must be the same in each case that gives it, and the table of shared facts and the table of values that agree name each field and each value. The severity is Moderate."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-DECISION
+
+The credit decision must be the same in each case that gives it. The evaluator reads `ecoa_case.decision_type`,
+`brr_case.decision`, `fcra_case.action` and `hmda_case.action_taken`. The pack table of values that agree sorts the values
+into three groups: approved, denied, and not decided (withdrawn or closed as incomplete). A value that is in no group, such
+as a counteroffer, gives no statement. The check runs when two or more cases give a statement. The outcome is `satisfied`
+when the groups are the same and `not_satisfied` when one differs. The severity is High.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The credit decision must be the same in each case that gives it, and the table of shared facts and the table of values that agree name each field and each value. The severity is High."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-COVERAGE-FLAGS
+
+The coverage flags of the HMDA case must agree with the results of the TRID and ATR agents. The evaluator makes two
+comparisons, and each has its own rule result. `hmda_case.lar_context.subject_to_1026_19f` is compared with the TRID
+classification. `hmda_case.lar_context.subject_to_1026_43c` is compared with the ATR classification. The classification
+`Covered` states true and `Not Covered` states false. Any other classification gives no statement. A comparison runs when
+the flag is a boolean and the classification is `Covered` or `Not Covered`. The outcome is `satisfied` when they agree and
+`not_satisfied` when they differ. A difference does not say which value is correct. The severity is High.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The coverage flags of the HMDA case must agree with the TRID result and the ATR result, and the table of shared facts names each field. The severity is High."
 outcomes: [satisfied, not_satisfied]
 ```
 
