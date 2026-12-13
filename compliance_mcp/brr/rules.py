@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.8"
+EVALUATOR_VERSION = "0.1.9"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _THREE_RIGHTS = {"distressed_loan_restructuring", "credit_review", "right_of_first_refusal"}
 _CONTENT = ("states_interest_rate", "states_effective_interest_rate", "states_stock_amount", "states_origination_charges")
@@ -79,9 +79,9 @@ class _Run:
         self.adverse_unknown: list[str] = []
 
     def missing(self, field: str, reason: str = "needed by this rule and not recorded") -> None:
-        entry = {"field": field, "reason": reason}
-        if entry not in self.record["missing_facts"]:
-            self.record["missing_facts"].append(entry)
+        # One entry for each field. The first reason stays: a date before the pack window keeps its own reason.
+        if all(m["field"] != field for m in self.record["missing_facts"]):
+            self.record["missing_facts"].append({"field": field, "reason": reason})
 
     def add(self, rule_id: str, outcome: str, message: str, unknown: tuple[str, ...] | list[str] = ()) -> str:
         if outcome == "unable_to_determine":
@@ -781,16 +781,26 @@ def evaluate_brr(case: dict[str, Any]) -> dict[str, Any]:
             _adverse_notice_content(run, adverse)
             _credit_review(run)
 
-    outcomes = {r["outcome"] for r in record["rule_results"]}
+    by_id = {r["rule_id"]: r["outcome"] for r in record["rule_results"]}
+    outcomes = set(by_id.values())
     status = "Determined"
     if coverage == "does_not_apply":
         classification, result = "Not Covered", "Not Applicable"
     elif coverage == "unable_to_determine":
-        classification, status, result = "Unable To Determine", "Unable To Determine", "Unable To Determine"
+        # Suite convention S-1: a recorded failure with coverage not determined is a Potential Issue.
+        classification, status = "Unable To Determine", "Unable To Determine"
+        result = "Potential Issue" if "not_satisfied" in outcomes else "Unable To Determine"
     else:
         classification = "Covered"
-        if "not_satisfied" in outcomes:
+        failed = {i for i, o in by_id.items() if o == "not_satisfied"}
+        # The duty may not exist when the fact that decides whether the rule applies is not determined (S-1).
+        doubtful = {i for i in failed if (i.startswith("BRR-EIR-") and by_id.get("BRR-EIR-COVERAGE") == "unable_to_determine")
+                    or ((i.startswith("BRR-ADVERSE-") or i.startswith("BRR-CRC-"))
+                        and by_id.get("BRR-ADVERSE-DECISION") == "unable_to_determine")}
+        if failed - doubtful:
             result = "Non-Compliant"
+        elif doubtful:
+            result, status = "Potential Issue", "Unable To Determine"
         elif outcomes & {"unable_to_determine", "review_required"}:
             result = "Potential Issue"
             status = "Review Required" if "review_required" in outcomes else "Determined"
