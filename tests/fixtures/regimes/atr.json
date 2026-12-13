@@ -33,7 +33,7 @@
     },
     "determination": {"made": true, "date": "2026-11-20", "conclusion": "cannot_repay"},
     "income_or_assets_considered": false,
-    "relied_on_dwelling_value": true,
+    "dwelling_value_counted_as_asset": true,
     "relies_on_employment_income": true,
     "employment_status_considered": false,
     "payment": {
@@ -44,15 +44,18 @@
       "introductory_rate": 4.0,
       "monthly": false,
       "fully_amortizing": false,
-      "substantially_equal": false
+      "substantially_equal": false,
+      "monthly_payment": 1500
     },
     "apr": 12.0,
     "apor": 6.4,
     "rate_can_change_in_first_five_years": false,
     "lien_position": "first",
     "qm_designation": "general",
-    "simultaneous_loan": {"known": true, "type": "home_equity_line_of_credit", "payment_considered": false},
-    "mortgage_related_obligations": [{"kind": "property_tax", "monthly_amount": 300, "included_amount": 0}],
+    "simultaneous_loan": {"known": true, "monthly_payment": 400, "type": "home_equity_line_of_credit", "payment_considered": false,
+                          "record_type": "stated", "record_prepared_by": "consumer", "record_reviewed_by": "none"},
+    "mortgage_related_obligations": [{"kind": "property_tax", "monthly_amount": 300, "included_amount": 0,
+                                      "record_type": "stated", "record_prepared_by": "consumer", "record_reviewed_by": "none"}],
     "debts_considered": false,
     "relies_on_credit_report": false,
     "debts": [
@@ -67,10 +70,11 @@
         "record_prepared_by": "consumer"
       }
     ],
-    "total_monthly_debt_obligations": 2800,
+    "total_monthly_debt_obligations": 1000,
     "total_monthly_income": 5000,
     "dti": {"measure": "debt_to_income", "value": 30},
     "credit_history_considered": false,
+    "credit_history_record": {"record_type": "stated", "record_prepared_by": "consumer", "record_reviewed_by": "none"},
     "income_items": [{"id": "sample-income", "kind": "income", "record_type": "stated", "record_prepared_by": "consumer"}],
     "employment_verification": {"method": "none"},
     "payments_substantially_equal": false,
@@ -98,6 +102,11 @@
       "max_percent_year_1": 5,
       "max_percent_year_2": 4,
       "max_percent_year_3": 3,
+      "offered_through_mortgage_broker": true,
+      "broker_given_alternative": false,
+      "broker_agreement_to_present_alternative": false,
+      "table_funded_for_assignee": true,
+      "assignee_alternative_presented": false,
       "alternative": {"offered": false}
     }
   },

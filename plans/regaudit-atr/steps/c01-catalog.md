@@ -1,6 +1,6 @@
 ---
 id: c01-catalog
-status: pending
+status: done
 depends_on: [m01-messages]
 touches:
   - compliance_common/templates/catalog/atr.yaml
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_wording.py atr --marker && PYTHONPATH=tests python3 scripts/trace_spec.py atr && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator
 requirements: [R3]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:08:56Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The catalog entries feed the examiner line and the loan-officer sheet
@@ -53,6 +53,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_wording.py atr --marker && PYTHONPATH=tests python3 scripts/trace_spec.py atr && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator`
+Result: each of the three commands exits 0 (71 evaluator tests ran). Date: 2026-12-12.
+Shared tests were not run. A shared test that reads the catalog or the marker may need the closing steps of plan `regaudit`.
 
 ## Resume notes
 

@@ -1,6 +1,6 @@
 ---
 id: e11-test-gaps
-status: pending
+status: done
 depends_on: [e10-prepayment-offers]
 touches:
   - compliance_mcp/atr/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 scripts/trace_spec.py atr --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:00:45Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each boundary that the audit names has a test
@@ -59,6 +59,16 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 scripts/trace_spec.py atr --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator`
+Result: pass (31 requirements; 71 tests OK). Date: 2026-12-12.
+
+- Added the boundary cases of ATR-F18 to the existing test methods.
+- Fixed `ATR-DTI-AGREEMENT`: its `unable_to_determine` outcome now has the basis `institution_policy` (trace_spec failed on it).
+- S-1: a `not_satisfied` rule with the classification `Unable To Determine` now gives `Potential Issue` (before: `Non-Compliant`), as the specification states. A test covers it.
+- S-3: no test added. `ATR-DTI-AGREEMENT` never gives `not_satisfied` (specification, suite convention S-3), so the case cannot arise.
+- S-4: `annual_amounts.yaml` is already `reference_data`; `thresholds.yaml` holds institution tolerances. No change.
+- `EVALUATOR_VERSION` and the pack version are now 0.1.11.
 
 ## Resume notes
 

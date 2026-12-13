@@ -16,6 +16,7 @@
     "security_is_timeshare_interest": {"type": "boolean"},
     "repayment_exemption": {"enum": ["none", "reverse_mortgage", "bridge_loan", "construction_phase", "housing_finance_agency", "community_development_financial_institution", "downpayment_assistance_provider", "community_housing_development_organization", "emergency_economic_stabilization_program", "nonprofit_501c3"]},
     "exemption_term_months": {"type": "integer", "minimum": 0},
+    "permanent_phase_in_this_case": {"type": "boolean"},
     "chdo_commitment_and_home_project": {"type": "boolean"},
     "refinance": {
       "type": "object",
@@ -54,7 +55,7 @@
       }
     },
     "income_or_assets_considered": {"type": "boolean"},
-    "relied_on_dwelling_value": {"type": "boolean"},
+    "dwelling_value_counted_as_asset": {"type": "boolean"},
     "relies_on_employment_income": {"type": "boolean"},
     "employment_status_considered": {"type": "boolean"},
     "payment": {
@@ -83,18 +84,31 @@
     "apr_at_maximum_rate": {"type": "number"},
     "rate_can_change_in_first_five_years": {"type": "boolean"},
     "lien_position": {"enum": ["first", "subordinate"]},
-    "qm_designation": {"enum": ["none", "general", "small_creditor", "other"]},
+    "qm_designation": {"enum": ["none", "general", "small_creditor", "agency", "seasoned"]},
     "simultaneous_loan": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "known": {"type": "boolean"},
+        "monthly_payment": {"type": "number", "minimum": 0, "description": "The payment on the simultaneous loan that the determination considered."},
         "type": {"enum": ["covered_transaction", "home_equity_line_of_credit"]},
         "payment_considered": {"type": "boolean"},
         "calculated_per_paragraph_c5": {"type": "boolean"},
         "mortgage_obligations_taken_into_account": {"type": "boolean"},
         "uses_periodic_payment_of_the_plan": {"type": "boolean"},
-        "uses_amount_drawn_at_or_before_consummation": {"type": "boolean"}
+        "uses_amount_drawn_at_or_before_consummation": {"type": "boolean"},
+        "record_type": {"enum": ["none", "stated", "filed_tax_return", "creditor_account_record", "creditor_employee_record", "other_record"], "description": "none = no record; stated = a statement of the consumer. other_record = a record that (b)(13)(i) decides by its preparer and reviewer, such as a written verification from the third-party creditor."},
+        "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]},
+        "record_reviewed_by": {"enum": ["none", "third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]}
+      }
+    },
+    "credit_history_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {"enum": ["none", "stated", "filed_tax_return", "creditor_account_record", "creditor_employee_record", "other_record"], "description": "none = no record; stated = a statement of the consumer. other_record = a record that (b)(13)(i) decides by its preparer and reviewer, such as a credit report or a record of a nontraditional credit reference."},
+        "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]},
+        "record_reviewed_by": {"enum": ["none", "third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]}
       }
     },
     "mortgage_related_obligations": {
@@ -106,7 +120,10 @@
         "properties": {
           "kind": {"type": "string"},
           "monthly_amount": {"type": "number", "minimum": 0},
-          "included_amount": {"type": "number", "minimum": 0}
+          "included_amount": {"type": "number", "minimum": 0},
+          "record_type": {"enum": ["none", "stated", "filed_tax_return", "creditor_account_record", "creditor_employee_record", "other_record"], "description": "none = no record; stated = a statement of the consumer. other_record = a record that (b)(13)(i) decides by its preparer and reviewer, such as a record of a taxing authority for a property tax."},
+          "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]},
+          "record_reviewed_by": {"enum": ["none", "third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]}
         }
       }
     },
@@ -125,8 +142,10 @@
           "stated_on_application": {"type": "boolean"},
           "shown_on_credit_report": {"type": "boolean"},
           "included_in_total": {"type": "boolean"},
-          "record_type": {"type": "string", "description": "none = no record; stated = a statement of the consumer. filed_tax_return, creditor_account_record and creditor_employee_record = records of (b)(13)(ii) to (iv)."},
-          "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "mortgage_broker", "creditor_agent"]}
+          "exclusion_reason": {"enum": ["paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation", "credit_report_item_inaccurate_or_disputed"], "description": "The reason that an item is not in the total. It has no effect on an item that is in the total."},
+          "record_type": {"enum": ["none", "stated", "filed_tax_return", "creditor_account_record", "creditor_employee_record", "other_record"], "description": "none = no record; stated = a statement of the consumer. filed_tax_return, creditor_account_record and creditor_employee_record = records of (b)(13)(ii) to (iv). other_record = a record that (b)(13)(i) decides by its preparer and reviewer."},
+          "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]},
+          "record_reviewed_by": {"enum": ["none", "third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]}
         }
       }
     },
@@ -150,8 +169,9 @@
         "properties": {
           "id": {"type": "string"},
           "kind": {"enum": ["income", "asset"]},
-          "record_type": {"type": "string", "description": "none = no record; stated = a statement of the consumer. filed_tax_return, creditor_account_record and creditor_employee_record = records of (b)(13)(ii) to (iv)."},
-          "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "mortgage_broker", "creditor_agent"]}
+          "record_type": {"enum": ["none", "stated", "filed_tax_return", "creditor_account_record", "creditor_employee_record", "other_record"], "description": "none = no record; stated = a statement of the consumer. filed_tax_return, creditor_account_record and creditor_employee_record = records of (b)(13)(ii) to (iv). other_record = a record that (b)(13)(i) decides by its preparer and reviewer."},
+          "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]},
+          "record_reviewed_by": {"enum": ["none", "third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]}
         }
       }
     },
@@ -160,8 +180,9 @@
       "additionalProperties": false,
       "properties": {
         "method": {"enum": ["third_party_record", "oral", "none"]},
-        "record_type": {"type": "string", "description": "creditor_employee_record = a record of (b)(13)(iv)."},
-        "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "mortgage_broker", "creditor_agent"]},
+        "record_type": {"enum": ["none", "stated", "filed_tax_return", "creditor_account_record", "creditor_employee_record", "other_record"], "description": "creditor_employee_record = a record of (b)(13)(iv). other_record = a record that (b)(13)(i) decides by its preparer and reviewer."},
+        "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]},
+          "record_reviewed_by": {"enum": ["none", "third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]},
         "creditor_prepared_record": {"type": "boolean"}
       }
     },
@@ -193,10 +214,16 @@
       "additionalProperties": false,
       "properties": {
         "has_penalty": {"type": "boolean"},
+        "permitted_by_other_law": {"type": "boolean"},
         "period_months": {"type": "integer", "minimum": 0},
         "max_percent_year_1": {"type": "number", "minimum": 0},
         "max_percent_year_2": {"type": "number", "minimum": 0},
         "max_percent_year_3": {"type": "number", "minimum": 0},
+        "offered_through_mortgage_broker": {"type": "boolean"},
+        "broker_given_alternative": {"type": "boolean"},
+        "broker_agreement_to_present_alternative": {"type": "boolean"},
+        "table_funded_for_assignee": {"type": "boolean"},
+        "assignee_alternative_presented": {"type": "boolean"},
         "alternative": {
           "type": "object",
           "additionalProperties": false,

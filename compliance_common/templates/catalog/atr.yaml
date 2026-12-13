@@ -4,10 +4,9 @@ rules:
     kind: G
     basis: regulation
     cite: 12 CFR 1026.3(a)(1); 12 CFR 1026.3(a)(2); 12 CFR 1026.3(a)
-    requirement: Business, commercial or agricultural credit, or credit to other than a natural person, is exempt.
-    action: Record the primary purpose of the credit and whether the borrower is a natural person.
+    requirement: Credit primarily for a business, commercial or agricultural purpose, or to other than a natural person, is exempt.
+    action: Record the primary purpose of the credit and the borrower type.
     who: loan operations
-    refer: The loan purpose or the borrower type is not recorded.
   - match: ATR-APPLIES-SCOPE
     kind: G
     basis: regulation
@@ -15,23 +14,20 @@ rules:
     requirement: The section covers dwelling-secured consumer credit, but no home equity line or timeshare plan.
     action: Record the dwelling security, the line of credit fact and the timeshare fact.
     who: loan operations
-    refer: The facts that show whether the section covers this loan are missing.
   - match: ATR-APPLIES-REPAYMENT
     kind: G
     basis: regulation
     cite: 12 CFR 1026.43(a)(3)(i); 12 CFR 1026.43(a)(3)(ii); 12 CFR 1026.43(a)(3)(iii); 12 CFR 1026.43(a)(3)(iv); 12 CFR 1026.43(a)(3)(v)(A); 12 CFR 1026.43(a)(3)(v)(B); 12 CFR 1026.43(a)(3)(v)(C); 12 CFR 1026.43(a)(3)(vi); 12 CFR 1026.43(a)(3)
     requirement: Some loan types are exempt from the repayment ability and qualified mortgage paragraphs.
-    action: Record the exemption type, and the term of a bridge loan or a construction phase.
+    action: Record the exemption type, the temporary phase term and the permanent phase fact.
     who: loan operations
-    refer: The exemption type or the facts of the exemption are not recorded.
   - match: ATR-APPLIES-REFINANCE
     kind: R
     basis: regulation
-    cite: 12 CFR 1026.43(d)(2)(i); 12 CFR 1026.43(d)(2)(ii); 12 CFR 1026.43(d)(2)(iii); 12 CFR 1026.43(d)(2)(iv); 12 CFR 1026.43(d)(2)(v); 12 CFR 1026.43(d)(2)(vi); 12 CFR 1026.43(d)(3)(ii); 12 CFR 1026.43(d)(1)(i)(A); 12 CFR 1026.43(d)(1)(ii)(A); 12 CFR 1026.43(d)(1)(ii)(B); 12 CFR 1026.43(d)(1)(ii)(E); 12 CFR 1026.43(d)(1)(ii)(C); 12 CFR 1026.43(d)(1)(ii)(D); 12 CFR 1026.43(d)
+    cite: 12 CFR 1026.43(d)(2)(i); 12 CFR 1026.43(d)(2)(ii); 12 CFR 1026.43(d)(2)(iii); 12 CFR 1026.43(d)(2)(iv); 12 CFR 1026.43(d)(2)(v); 12 CFR 1026.43(d)(2)(vi); 12 CFR 1026.43(d)(3)(ii); 12 CFR 1026.43(d)(1)(i)(A); 12 CFR 1026.43(d)(1)(ii)(A); 12 CFR 1026.43(d)(1)(ii)(B); 12 CFR 1026.43(d)(1)(ii)(E); 12 CFR 1026.43(d)(1)(ii)(C); 12 CFR 1026.43(d)(1)(ii)(D); 12 CFR 1026.43(d); 12 CFR 1026.43(d)(3); Supplement I to 12 CFR part 1026, comment 43(d)(2)(ii)-1
     requirement: A claimed refinancing exemption needs each of its conditions.
-    action: Record each condition, and judge whether the new payment is materially lower.
+    action: Record each condition and the two payments; judge whether the payment is materially lower.
     who: compliance reviewer
-    refer: A reviewer must check the claimed exemption for refinancing a non-standard mortgage.
   - match: ATR-DETERMINATION
     kind: V
     basis: regulation
@@ -39,15 +35,13 @@ rules:
     requirement: The creditor must determine at or before consummation that the consumer can repay.
     action: Record the determination, its date, its conclusion and the consummation date.
     who: underwriting
-    refer: A timely determination of the ability to repay is not shown.
   - match: ATR-CONSIDER-INCOME
     kind: P
     basis: regulation
     cite: 12 CFR 1026.43(c)(2)(i)
     requirement: The creditor must consider income or assets, other than the value of the dwelling.
-    action: Record that income or assets were considered without reliance on the dwelling value.
+    action: Record that income or assets were considered without counting the dwelling value.
     who: underwriting
-    refer: Consideration of income or assets is not shown.
   - match: ATR-CONSIDER-EMPLOYMENT
     kind: P
     basis: regulation
@@ -55,15 +49,13 @@ rules:
     requirement: A creditor that relies on employment income must consider the current employment status.
     action: Record the reliance on employment income and the consideration of the status.
     who: underwriting
-    refer: Consideration of the employment status is not shown.
   - match: ATR-PAYMENT-CALCULATION
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.43(c)(2)(iii); 12 CFR 1026.43(c)(5)(i)(A); 12 CFR 1026.43(c)(5)(i)(B); 12 CFR 1026.43(c)(5)(ii)(A); 12 CFR 1026.43(c)(5)(ii)(A); 12 CFR 1026.43(c)(5)(ii)(B); 12 CFR 1026.43(c)(5)(ii)(C); 12 CFR 1026.43(b)(4); 12 CFR 1026.43(c)(5)
+    cite: 12 CFR 1026.43(c)(2)(iii); 12 CFR 1026.43(c)(5)(i)(A); 12 CFR 1026.43(c)(5)(i)(B); 12 CFR 1026.43(c)(5)(ii)(A)(1); 12 CFR 1026.43(c)(5)(ii)(A)(2); 12 CFR 1026.43(c)(5)(ii)(B)(2); 12 CFR 1026.43(c)(5)(ii)(C)(2); 12 CFR 1026.43(b)(4); 12 CFR 1026.43(c)(5)
     requirement: The considered monthly payment must follow the method for the loan features.
     action: Record the payment, its rates and basis, or correct the calculation.
     who: underwriting
-    refer: The considered monthly payment is not shown as correctly calculated.
   - match: ATR-SIMULTANEOUS-LOAN
     kind: P
     basis: regulation
@@ -71,7 +63,6 @@ rules:
     requirement: The creditor must consider the payment on a known simultaneous loan.
     action: Record the simultaneous loan, its type, its payment and the payment method.
     who: underwriting
-    refer: The payment on a simultaneous loan is not shown as considered.
   - match: ATR-MORTGAGE-OBLIGATIONS
     kind: V
     basis: regulation
@@ -79,23 +70,27 @@ rules:
     requirement: The creditor must consider the monthly payment for mortgage-related obligations.
     action: Record each obligation and include it in the amount that the determination uses.
     who: underwriting
-    refer: A mortgage-related obligation is not shown in the considered amount.
   - match: ATR-CONSIDER-DEBTS
     kind: P
     basis: regulation
-    cite: 12 CFR 1026.43(c)(2)(vi)
+    cite: 12 CFR 1026.43(c)(2)(vi); Supplement I to 12 CFR part 1026, comment 43(c)(2)(vi)-1; Supplement I to 12 CFR part 1026, comment 43(c)(3)-3, debt not listed; Supplement I to 12 CFR part 1026, comment 43(c)(3)-3, inaccurate report
     requirement: The creditor must consider current debt obligations, alimony and child support.
-    action: Record the consideration, and put each debt of the application in the total.
+    action: Put each recorded debt in the total, or record why it is left out.
     who: underwriting
-    refer: A debt of the application is not shown as considered.
   - match: ATR-CONSIDER-DTI
     kind: P
     basis: regulation
-    cite: 12 CFR 1026.43(c)(2)(vii); 12 CFR 1026.43(c)(7)(ii)(A); 12 CFR 1026.43(c)(7)(ii)(B); 12 CFR 1026.43(c)(7)
+    cite: 12 CFR 1026.43(c)(2)(vii); 12 CFR 1026.43(c)(7)(ii)(A); 12 CFR 1026.43(c)(7)(ii)(B); 12 CFR 1026.43(c)(7); 12 CFR 1026.43(c)(7)(i)(A); 12 CFR 1026.43(c)(7)(i)(B)
     requirement: The creditor must consider the debt-to-income ratio or the residual income.
-    action: Record the measure, its value and the totals, and make them agree.
+    action: Record the measure and its value. Make the total cover its recorded parts.
     who: underwriting
-    refer: The debt-to-income ratio or residual income is absent or does not agree.
+  - match: ATR-DTI-AGREEMENT
+    kind: P
+    basis: institution policy
+    cite: 'ATR pack: agreement tolerances of the debt-to-income value'
+    requirement: The recorded debt-to-income ratio or residual income agrees with the two totals within the tolerance.
+    action: Correct the recorded value or the totals, or explain the difference.
+    who: underwriting
   - match: ATR-CONSIDER-CREDIT-HISTORY
     kind: P
     basis: regulation
@@ -103,31 +98,48 @@ rules:
     requirement: The creditor must consider the credit history of the consumer.
     action: Record that the credit history was considered.
     who: underwriting
-    refer: Consideration of the credit history is not shown.
   - match: ATR-VERIFY-INCOME
     kind: P
     basis: regulation
     cite: 12 CFR 1026.43(c)(4); 12 CFR 1026.43(b)(13)(i); 12 CFR 1026.43(b)(13)(ii); 12 CFR 1026.43(b)(13)(iii); 12 CFR 1026.43(b)(13)(iv)
-    requirement: Relied-on income or assets need verification with third-party records.
-    action: Get a third-party record for each item and record who prepared it.
+    requirement: Relied-on income or assets need verification with third-party records, prepared or reviewed by a third party.
+    action: Get a third-party record for each item; record its preparer and reviewer.
     who: underwriting
-    refer: An income or asset item is not shown as verified with a third-party record.
   - match: ATR-VERIFY-EMPLOYMENT
     kind: P
     basis: regulation
-    cite: 12 CFR 1026.43(c)(3); 12 CFR 1026.43(c)(3)(ii); 12 CFR 1026.43(b)(13)(iv)
+    cite: 12 CFR 1026.43(c)(3); 12 CFR 1026.43(c)(3)(ii); 12 CFR 1026.43(b)(13)(iv); 12 CFR 1026.43(b)(13)(i)
     requirement: Relied-on employment status needs verification; an oral verification needs a creditor record.
     action: Record the verification method and the record that supports it.
     who: underwriting
-    refer: The employment status is not shown as verified.
   - match: ATR-VERIFY-DEBTS
     kind: P
     basis: regulation
-    cite: 12 CFR 1026.43(c)(3); 12 CFR 1026.43(c)(3)(iii); 12 CFR 1026.43(b)(13)(ii); 12 CFR 1026.43(b)(13)(iii)
+    cite: 12 CFR 1026.43(c)(3); 12 CFR 1026.43(c)(3)(iii); 12 CFR 1026.43(b)(13)(i); 12 CFR 1026.43(b)(13)(ii); 12 CFR 1026.43(b)(13)(iii)
     requirement: Debts, alimony and child support need verification with third-party records.
     action: Record a third-party record for each obligation, or the credit report facts.
     who: underwriting
-    refer: A debt, alimony or child support obligation is not shown as verified.
+  - match: ATR-VERIFY-OBLIGATIONS
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1026.43(c)(3); 12 CFR 1026.43(b)(13)(i); Supplement I to 12 CFR part 1026, comment 43(c)(3)-5
+    requirement: Mortgage-related obligations need verification with third-party records.
+    action: Get a third-party record for each obligation; record its preparer and reviewer.
+    who: underwriting
+  - match: ATR-VERIFY-SIMULTANEOUS-LOAN
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1026.43(c)(3); 12 CFR 1026.43(b)(13)(i); Supplement I to 12 CFR part 1026, comment 43(c)(3)-4
+    requirement: A known simultaneous loan needs verification with a third-party record.
+    action: Get a third-party record of the loan; record its preparer and reviewer.
+    who: underwriting
+  - match: ATR-VERIFY-CREDIT-HISTORY
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1026.43(c)(3); 12 CFR 1026.43(b)(13)(i); Supplement I to 12 CFR part 1026, comment 43(c)(3)-7
+    requirement: The credit history needs verification with a third-party record.
+    action: Get a third-party record of the credit history; record its preparer and reviewer.
+    who: underwriting
   - match: ATR-QM-PAYMENTS
     kind: V
     basis: regulation
@@ -135,7 +147,6 @@ rules:
     requirement: A general qualified mortgage has substantially equal payments and no prohibited feature.
     action: Record the payment features, or correct the qualified mortgage designation.
     who: compliance reviewer
-    refer: The payment features of the qualified mortgage are not shown as permitted.
   - match: ATR-QM-TERM
     kind: V
     basis: regulation
@@ -143,31 +154,27 @@ rules:
     requirement: The term of a general qualified mortgage does not exceed 30 years.
     action: Record the loan term, or correct the qualified mortgage designation.
     who: compliance reviewer
-    refer: The term of the qualified mortgage is not shown as within the limit.
   - match: ATR-QM-POINTS-FEES
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.43(e)(3)(i)(A); 12 CFR 1026.43(e)(3)(i)(B); 12 CFR 1026.43(e)(3)(i)(C); 12 CFR 1026.43(e)(3)(i)(D); 12 CFR 1026.43(e)(3)(i)(E); 12 CFR 1026.43(e)(3)(ii); 12 CFR 1026.43(e)(3)
+    cite: 12 CFR 1026.43(e)(3)(i)(A); 12 CFR 1026.43(e)(3)(i)(B); 12 CFR 1026.43(e)(3)(i)(C); 12 CFR 1026.43(e)(3)(i)(D); 12 CFR 1026.43(e)(3)(i)(E); 12 CFR 1026.43(e)(3)(ii); 91 FR 80837, comment 43(e)(3)(ii)-1.x (2024); 91 FR 80837, comment 43(e)(3)(ii)-1.xi.A and B (2025); 91 FR 80837, comment 43(e)(3)(ii)-1.xi.C to E (2025); 91 FR 80837, comment 43(e)(3)(ii)-1.xii (2026); 91 FR 80837, comment 43(e)(3)(ii)-1.xiii (2027); 12 CFR 1026.43(e)(3)
     requirement: Points and fees of a general qualified mortgage stay within the loan amount limit.
     action: Record the amounts and the consummation date, or correct the designation.
     who: compliance reviewer
-    refer: The points and fees are not shown as within the qualified mortgage limit.
   - match: ATR-QM-UNDERWRITING
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.43(e)(2)(iv); 12 CFR 1026.43(e)(2)(iv)(A); 12 CFR 1026.43(e)(2)(iv)(B)
+    cite: 12 CFR 1026.43(e)(2)(iv); 12 CFR 1026.43(e)(2)(iv)(A); 12 CFR 1026.43(e)(2)(iv)(B)(1); 12 CFR 1026.43(e)(2)(iv)(B)(2)
     requirement: A general qualified mortgage uses the maximum rate of the first five years.
     action: Record the underwriting rate, maximum rate, payment basis and obligations.
     who: underwriting
-    refer: The qualified mortgage underwriting is not shown as correct.
   - match: ATR-QM-PRICE
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.43(e)(2)(vi); 12 CFR 1026.43(e)(2)(vi)(A); 12 CFR 1026.43(e)(2)(vi)(B); 12 CFR 1026.43(e)(2)(vi)(C); 12 CFR 1026.43(e)(2)(vi)(D); 12 CFR 1026.43(e)(2)(vi)(E); 12 CFR 1026.43(e)(2)(vi)(F)
+    cite: 12 CFR 1026.43(e)(2)(vi); 12 CFR 1026.43(e)(2)(vi)(A); 12 CFR 1026.43(e)(2)(vi)(B); 12 CFR 1026.43(e)(2)(vi)(C); 12 CFR 1026.43(e)(2)(vi)(D); 12 CFR 1026.43(e)(2)(vi)(E); 12 CFR 1026.43(e)(2)(vi)(F); 91 FR 80837, comment 43(e)(2)(vi)-3.iii (2024); 91 FR 80837, comment 43(e)(2)(vi)-3.iv.A and B (2025); 91 FR 80837, comment 43(e)(2)(vi)-3.v (2026); 91 FR 80837, comment 43(e)(2)(vi)-3.vi (2027)
     requirement: The annual percentage rate stays below the qualified mortgage price limit.
     action: Record the rate facts, or correct the qualified mortgage designation.
     who: compliance reviewer
-    refer: The price of the qualified mortgage is not shown as within the limit.
   - match: ATR-QM-PACE
     kind: V
     basis: regulation
@@ -175,15 +182,13 @@ rules:
     requirement: A PACE transaction is not a qualified mortgage.
     action: Record the PACE fact, and correct the designation of a PACE transaction.
     who: compliance reviewer
-    refer: The PACE fact or the qualified mortgage designation needs correction.
   - match: ATR-PREPAY-PERMITTED
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.43(g)(1); 12 CFR 1026.43(g)(1)(ii)(A); 12 CFR 1026.43(g)(1)(ii)(B); 12 CFR 1026.43(g)(1)(ii)(C)
-    requirement: A prepayment penalty needs a fixed-rate qualified mortgage that is not higher-priced.
-    action: Record the rate, designation and price facts, or remove the penalty.
+    cite: 12 CFR 1026.43(g)(1); 12 CFR 1026.43(g)(1)(i); 12 CFR 1026.43(g)(6); 12 CFR 1026.43(a)(3); 12 CFR 1026.43(b)(1); 12 CFR 1026.43(g)(1)(ii)(A); 12 CFR 1026.43(g)(1)(ii)(B); 12 CFR 1026.43(g)(1)(ii)(C)
+    requirement: A prepayment penalty needs a qualified mortgage with an annual percentage rate that cannot increase, that is not a higher-priced mortgage loan.
+    action: Record the rate, designation, price and other-law facts, or remove the penalty.
     who: compliance reviewer
-    refer: The loan is not shown as one that can have a prepayment penalty.
   - match: ATR-PREPAY-LIMITS
     kind: V
     basis: regulation
@@ -191,313 +196,415 @@ rules:
     requirement: A prepayment penalty has limits on its period and its percentage.
     action: Record the penalty period and percentages, or correct the penalty terms.
     who: closing staff
-    refer: The prepayment penalty is not shown as within its limits.
   - match: ATR-PREPAY-ALTERNATIVE
     kind: P
     basis: regulation
-    cite: 12 CFR 1026.43(g)(3); 12 CFR 1026.43(g)(3)(i); 12 CFR 1026.43(g)(3)(ii); 12 CFR 1026.43(g)(3)(v)
+    cite: 12 CFR 1026.43(g)(3); 12 CFR 1026.43(g)(3)(i); 12 CFR 1026.43(g)(3)(ii); 12 CFR 1026.43(g)(3)(iii); 12 CFR 1026.43(g)(3)(iv); 12 CFR 1026.43(g)(3)(v)
     requirement: A penalty loan needs an offer of a qualifying loan without a penalty.
     action: Record the alternative offer and each of its conditions.
     who: closing staff
-    refer: A qualifying offer without a prepayment penalty is not shown.
+  - match: ATR-PREPAY-BROKER
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1026.43(g)(4); 12 CFR 1026.43(g)(4)(i); 12 CFR 1026.43(g)(4)(ii); 12 CFR 1026.36(a)(2); Supplement I to 12 CFR part 1026, comment 43(g)(4)-1; 12 CFR 1026.43(g)(6)
+    requirement: A penalty loan that a broker offers needs an alternative for the broker and an agreement.
+    action: Record that the broker has the alternative and the agreement to present one.
+    who: closing staff
+  - match: ATR-PREPAY-ORIGINATOR
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1026.43(g)(5); 12 CFR 1026.36(a)(1)(i); Supplement I to 12 CFR part 1026, comment 43(g)(5)-1; 12 CFR 1026.43(g)(6)
+    requirement: A table-funded penalty loan needs an alternative that the consumer receives.
+    action: Record that the consumer received an alternative without a prepayment penalty.
+    who: closing staff
 fields:
   - match: primary_purpose
     rule: ATR-APPLIES-PURPOSE
     route: refer
+    source: loan file
     label: the primary purpose of the credit
-    why: Loan operations must record the primary purpose of the credit.
+    why: A business, commercial or agricultural purpose puts the loan outside this section.
   - match: borrower_is_natural_person
     rule: ATR-APPLIES-PURPOSE
     route: refer
+    source: loan file
     label: the borrower type
-    why: Loan operations must record whether the borrower is a natural person.
+    why: Credit to other than a natural person is exempt.
   - match: secured_by_dwelling
     rule: ATR-APPLIES-SCOPE
     route: refer
+    source: loan file
     label: whether a dwelling secures the loan
-    why: Loan operations must record whether a dwelling secures the loan.
+    why: The section covers only credit that a dwelling secures.
   - match: is_home_equity_line_of_credit
     rule: ATR-APPLIES-SCOPE
     route: refer
+    source: loan file
     label: the home equity line fact
-    why: Loan operations must record whether the loan is a home equity line of credit.
+    why: A home equity line of credit is outside the section.
   - match: security_is_timeshare_interest
     rule: ATR-APPLIES-SCOPE
     route: refer
+    source: loan file
     label: the timeshare fact
-    why: Loan operations must record whether the security is a timeshare interest.
+    why: Credit that a timeshare interest secures is outside the section.
   - match: repayment_exemption
     rule: ATR-APPLIES-REPAYMENT
     route: refer
+    source: loan file
     label: the exemption type
-    why: Loan operations must record the exemption type, or that there is none.
+    why: Some loan types are exempt from the repayment ability paragraphs.
   - match: exemption_term_months
     rule: ATR-APPLIES-REPAYMENT
     route: refer
+    source: loan file
     label: the term of the temporary phase
-    why: Loan operations must record the term of the bridge loan or construction phase.
+    why: The exemption of a bridge loan or construction phase depends on this term.
+  - match: permanent_phase_in_this_case
+    rule: ATR-APPLIES-REPAYMENT
+    route: refer
+    source: loan file
+    label: the permanent phase fact
+    why: The permanent phase of a construction loan is not exempt.
   - match: chdo_commitment_and_home_project
     rule: ATR-APPLIES-REPAYMENT
     route: refer
+    source: loan file
     label: the housing organization commitment
-    why: Loan operations must record the commitment and the project of the housing organization.
+    why: The exemption of a housing organization loan needs this commitment and project.
   - match: refinance.*
     rule: ATR-APPLIES-REFINANCE
     route: refer
+    source: loan file
     label: refinancing exemption facts
-    why: 'Compliance must record this refinancing fact: {1}.'
+    why: 'The refinancing exemption needs this fact: {1}.'
   - match: determination.*
     rule: ATR-DETERMINATION
     route: refer
+    source: loan file
     label: the repayment ability determination
-    why: 'Underwriting must record this item of the determination: {1}.'
+    why: 'This item of the determination shows its timing and conclusion: {1}.'
   - match: consummation_date
     rule: ATR-*
     route: refer
+    source: closing file
     label: the consummation date
-    why: Closing staff must record the consummation date.
+    why: The consummation date selects the annual amounts and tests the timing.
   - match: income_or_assets_considered
     rule: ATR-CONSIDER-INCOME
     route: refer
+    source: loan file
     label: consideration of income or assets
-    why: Underwriting must record whether it considered income or assets.
-  - match: relied_on_dwelling_value
+    why: The determination must consider income or assets.
+  - match: dwelling_value_counted_as_asset
     rule: ATR-CONSIDER-INCOME
     route: refer
-    label: reliance on the dwelling value
-    why: Underwriting must record whether it relied on the value of the dwelling.
+    source: loan file
+    label: dwelling value counted as asset
+    why: The value of the dwelling does not count as an asset.
   - match: relies_on_employment_income
     rule: ATR-*-EMPLOYMENT
     route: refer
+    source: loan file
     label: reliance on employment income
-    why: Underwriting must record whether it relied on employment income.
+    why: Reliance on employment income triggers the employment status duties.
   - match: employment_status_considered
     rule: ATR-CONSIDER-EMPLOYMENT
     route: refer
+    source: loan file
     label: consideration of employment status
-    why: Underwriting must record whether it considered the current employment status.
+    why: A creditor that relies on employment income must consider the status.
   - match: payment.*
     rule: ATR-PAYMENT-CALCULATION
     route: refer
+    source: loan file
     label: payment calculation facts
-    why: 'Underwriting must record this payment fact: {1}.'
+    why: 'The method of the payment calculation reads this fact: {1}.'
   - match: maximum_loan_amount
     rule: ATR-PAYMENT-CALCULATION
     route: refer
+    source: loan file
     label: the maximum loan amount
-    why: Underwriting must record the maximum loan amount.
+    why: The payment of some loan types uses the maximum loan amount.
   - match: loan_amount
     rule: ATR-*
     route: refer
+    source: loan file
     label: the loan amount
-    why: Loan operations must record the loan amount.
+    why: The loan amount selects the tier of each limit.
   - match: apr
     rule: ATR-*
     route: refer
+    source: closing file
     label: the annual percentage rate
-    why: Loan operations must record the annual percentage rate.
+    why: The rate spread against the average prime offer rate uses this rate.
   - match: apor
     rule: ATR-*
     route: refer
+    source: institution records
     label: the average prime offer rate
-    why: Loan operations must record the average prime offer rate at the rate set date.
+    why: The rate spread uses the rate for the rate set date.
   - match: lien_position
     rule: ATR-*
     route: refer
+    source: loan file
     label: the lien position
-    why: Loan operations must record the lien position.
+    why: The lien position selects the limit of the rate spread.
   - match: qm_designation
     rule: ATR-*
     route: refer
+    source: loan file
     label: the qualified mortgage designation
-    why: Compliance must record the qualified mortgage type that the file claims, or none.
+    why: The designation selects which qualified mortgage tests run.
   - match: simultaneous_loan.*
-    rule: ATR-SIMULTANEOUS-LOAN
+    rule: ATR-*SIMULTANEOUS-LOAN
     route: refer
+    source: loan file
     label: simultaneous loan facts
-    why: 'Underwriting must record this simultaneous loan fact: {1}.'
+    why: 'The consideration and the verification of the loan read this fact: {1}.'
   - match: mortgage_related_obligations
-    rule: ATR-MORTGAGE-OBLIGATIONS
+    rule: ATR-*-OBLIGATIONS
     route: refer
+    source: loan file
     label: the mortgage-related obligations
-    why: Underwriting must record the mortgage-related obligations of the property.
+    why: The determination must count each mortgage-related obligation.
   - match: mortgage_related_obligations.*
-    rule: ATR-MORTGAGE-OBLIGATIONS
+    rule: ATR-*-OBLIGATIONS
     route: refer
-    label: obligation amounts
-    why: 'Underwriting must record this item for each obligation: {1}.'
+    source: loan file
+    label: obligation amounts and records
+    why: 'The amount and the record of each obligation decide the result: {1}.'
   - match: debts_considered
     rule: ATR-CONSIDER-DEBTS
     route: refer
+    source: loan file
     label: consideration of debts
-    why: Underwriting must record whether it considered debts, alimony and child support.
+    why: The determination must consider debts, alimony and child support.
   - match: debts
     rule: ATR-*-DEBTS
     route: refer
+    source: credit report
     label: the debts of the consumer
-    why: Underwriting must record the debts, or that there are none.
+    why: Each recorded debt must be in the total or have a reason.
   - match: debts.included_in_total
     rule: ATR-CONSIDER-DEBTS
     route: refer
+    source: loan file
     label: debts in the total
-    why: Underwriting must record whether each debt is in the total.
+    why: A debt that the total leaves out is a finding.
+  - match: debts.exclusion_reason
+    rule: ATR-CONSIDER-DEBTS
+    route: refer
+    source: loan file
+    label: reasons that debts are left out
+    why: An accepted reason sends a left-out debt to a reviewer.
   - match: debts.monthly_amount
     rule: ATR-CONSIDER-DEBTS
     route: refer
+    source: credit report
     label: monthly debt amounts
-    why: Underwriting must record the monthly amount of each debt.
+    why: The total of the debts must cover each monthly amount.
   - match: debts.record_type
     rule: ATR-VERIFY-DEBTS
     route: refer
+    source: loan file
     label: debt record types
-    why: Underwriting must record the record type for each debt.
+    why: Only a third-party record verifies a debt.
   - match: debts.record_prepared_by
     rule: ATR-VERIFY-DEBTS
     route: refer
+    source: loan file
     label: who prepared the debt records
-    why: Underwriting must record who prepared each debt record.
+    why: The preparer decides whether the record is a third-party record.
+  - match: debts.record_reviewed_by
+    rule: ATR-VERIFY-DEBTS
+    route: refer
+    source: loan file
+    label: who reviewed the debt records
+    why: A third party that reviewed a record makes it a third-party record.
   - match: debts.shown_on_credit_report
     rule: ATR-VERIFY-DEBTS
     route: refer
+    source: credit report
     label: debts on the credit report
-    why: Underwriting must record whether the credit report shows each debt.
+    why: A debt that the credit report shows needs no other record.
   - match: debts.stated_on_application
     rule: ATR-VERIFY-DEBTS
     route: refer
+    source: customer
     label: debts on the application
-    why: Underwriting must record whether the application states each debt.
+    why: A stated debt that the report omits needs no other verification.
   - match: relies_on_credit_report
     rule: ATR-VERIFY-DEBTS
     route: refer
+    source: loan file
     label: reliance on a credit report
-    why: Underwriting must record whether it relied on a credit report.
+    why: The exception for a debt that the report omits needs this reliance.
   - match: total_monthly_debt_obligations
     rule: ATR-CONSIDER-*
     route: refer
+    source: loan file
     label: the total monthly debt obligations
-    why: Underwriting must record the total monthly debt obligations.
+    why: The total must cover its recorded parts.
   - match: total_monthly_income
     rule: ATR-CONSIDER-DTI
     route: refer
+    source: loan file
     label: the total monthly income
-    why: Underwriting must record the total monthly income.
+    why: The debt-to-income ratio and the residual income use it.
   - match: dti.*
     rule: ATR-CONSIDER-DTI
     route: refer
+    source: loan file
     label: the debt-to-income or residual measure
-    why: 'Underwriting must record this item of the measure: {1}.'
+    why: 'The consideration of the measure reads this item: {1}.'
   - match: credit_history_considered
     rule: ATR-CONSIDER-CREDIT-HISTORY
     route: refer
+    source: loan file
     label: consideration of credit history
-    why: Underwriting must record whether it considered the credit history.
+    why: The determination must consider the credit history.
+  - match: credit_history_record.*
+    rule: ATR-VERIFY-CREDIT-HISTORY
+    route: refer
+    source: credit report
+    label: credit history record facts
+    why: 'Only a third-party record verifies the credit history: {1}.'
   - match: income_items
     rule: ATR-VERIFY-INCOME
     route: refer
+    source: loan file
     label: the income and asset items
-    why: Underwriting must record each income or asset item that it relied on.
+    why: Each relied-on item needs a third-party record.
   - match: income_items.*
     rule: ATR-VERIFY-INCOME
     route: refer
+    source: loan file
     label: income and asset records
-    why: 'Underwriting must record this item for each income or asset: {1}.'
+    why: 'The record of each item decides the verification: {1}.'
   - match: employment_verification.*
     rule: ATR-VERIFY-EMPLOYMENT
     route: refer
+    source: loan file
     label: employment verification facts
-    why: 'Underwriting must record this item of the employment verification: {1}.'
+    why: 'The method of verification decides the result: {1}.'
   - match: payments_substantially_equal
     rule: ATR-QM-PAYMENTS
     route: refer
+    source: loan file
     label: whether payments are substantially equal
-    why: Loan operations must record whether the periodic payments are substantially equal.
+    why: A general qualified mortgage needs substantially equal payments.
   - match: principal_can_increase
     rule: ATR-QM-PAYMENTS
     route: refer
+    source: loan file
     label: whether principal can increase
-    why: Loan operations must record whether the principal balance can increase.
+    why: A general qualified mortgage allows no increase of the principal.
   - match: principal_deferral_allowed
     rule: ATR-QM-PAYMENTS
     route: refer
+    source: loan file
     label: whether principal can be deferred
-    why: Loan operations must record whether the consumer can defer principal.
+    why: A general qualified mortgage allows no deferral of the principal.
   - match: balloon_payment
     rule: ATR-QM-PAYMENTS
     route: refer
+    source: loan file
     label: the balloon payment fact
-    why: Loan operations must record whether the loan has a balloon payment.
+    why: A general qualified mortgage has no balloon payment.
   - match: loan_term_months
     rule: ATR-*
     route: refer
+    source: loan file
     label: the loan term
-    why: Loan operations must record the loan term in months.
+    why: A general qualified mortgage has a term of at most 30 years.
   - match: total_loan_amount
     rule: ATR-QM-POINTS-FEES
     route: refer
+    source: closing file
     label: the total loan amount
-    why: Loan operations must record the total loan amount.
+    why: The points and fees limit uses the total loan amount.
   - match: total_points_and_fees
     rule: ATR-QM-POINTS-FEES
     route: refer
+    source: closing file
     label: the total points and fees
-    why: Loan operations must record the total points and fees.
+    why: The total is compared with the limit for the loan amount.
   - match: pack_amounts_for_consummation_date
     rule: ATR-QM-*
     route: refer
+    source: institution records
     label: pack amounts for the consummation date
-    why: Compliance must check this loan, because the rule pack has no amounts for the date.
+    why: The rule pack holds annual amounts for the years 2024 to 2027 only.
   - match: underwriting.*
     rule: ATR-QM-UNDERWRITING
     route: refer
+    source: loan file
     label: qualified mortgage underwriting facts
-    why: 'Underwriting must record this item of the underwriting: {1}.'
+    why: 'The underwriting test reads this item: {1}.'
   - match: rate_can_change_in_first_five_years
     rule: ATR-QM-PRICE
     route: refer
+    source: loan file
     label: whether the rate can change early
-    why: Loan operations must record whether the rate can change in the first five years.
+    why: A rate that can change early uses the maximum rate for the spread.
   - match: apr_at_maximum_rate
     rule: ATR-QM-PRICE
     route: refer
+    source: closing file
     label: the APR at the maximum rate
-    why: Loan operations must record the annual percentage rate determined with the maximum rate.
+    why: The spread test of an adjustable loan uses this rate.
   - match: manufactured_home
     rule: ATR-QM-PRICE
     route: refer
+    source: loan file
     label: the manufactured home fact
-    why: Loan operations must record whether a manufactured home secures the loan.
+    why: A manufactured home has its own spread limit.
   - match: pace_transaction
     rule: ATR-QM-PACE
     route: refer
+    source: loan file
     label: the PACE fact
-    why: Loan operations must record whether the loan is a PACE transaction.
+    why: A PACE transaction is not a qualified mortgage.
   - match: apr_can_increase
     rule: ATR-PREPAY-PERMITTED
     route: refer
+    source: loan file
     label: whether the APR can increase
-    why: Loan operations must record whether the annual percentage rate can increase.
+    why: A prepayment penalty needs a rate that cannot increase.
   - match: higher_priced_mortgage_loan
     rule: ATR-PREPAY-PERMITTED
     route: refer
-    label: the higher-priced loan result
-    why: Compliance must record whether the loan is a higher-priced mortgage loan.
+    source: institution records
+    label: the higher-priced mortgage loan result
+    why: A higher-priced mortgage loan cannot have a prepayment penalty.
   - match: result:*
     rule: ATR-PREPAY-PERMITTED
     route: refer
+    source: institution records
     label: other ability to repay results
-    why: Compliance must resolve the open results that the prepayment penalty rule reads.
+    why: The prepayment penalty rule reads the result of each other rule.
+  - match: prepayment_penalty.permitted_by_other_law
+    rule: ATR-PREPAY-PERMITTED
+    route: refer
+    source: loan file
+    label: whether other law permits the penalty
+    why: A penalty that other law does not permit is not allowed.
   - match: prepayment_penalty.*
     rule: ATR-PREPAY-*
     route: refer
+    source: closing file
     label: prepayment penalty facts
-    why: 'Closing staff must record this prepayment penalty fact: {1}.'
+    why: 'The penalty rules read this fact: {1}.'
   - match: prepayment_penalty.alternative.*
     rule: ATR-PREPAY-ALTERNATIVE
     route: refer
+    source: closing file
     label: alternative loan offer facts
-    why: 'Closing staff must record this fact of the alternative offer: {1}.'
+    why: 'The offer of a loan without a penalty needs this fact: {1}.'
   - match: rate_type
     rule: ATR-PREPAY-ALTERNATIVE
     route: refer
+    source: loan file
     label: the interest rate type
-    why: Loan operations must record the type of interest rate.
+    why: The alternative offer must have a fixed rate or a step rate.
