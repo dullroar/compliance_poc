@@ -2,6 +2,10 @@ key: llim
 prefix: LLIM
 title: "Lending and leasing limit of a direct lender association"
 order: 19
-scope_note: "This review does not calculate the limit base from the general ledger, apply the limits of a bank or monitor the loan after it is made."
-examiner_limit: 130
-narrative_contract: 1
+scope_note: >-
+  This review uses the recorded limit base and covers direct lender associations at origination.
+  It applies the transition rule only to advances on commitments that the file shows were made
+  before July 1, 2012, when the 15 percent limit took effect. Old loans stay in the total for a new loan.
+  The institution's own policy limits are outside this review.
+examiner_limit: 60
+narrative_contract: 2

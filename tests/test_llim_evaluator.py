@@ -1066,7 +1066,9 @@ class SampleCaseTests(unittest.TestCase):
         self.assertEqual(len(found), 13)
         self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("llim", m["field"]).generic], [])
         self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
-        examiner.render(record, "llim")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
+        findings = examiner.render(record, "llim")
+        self.assertTrue(findings)
+        self.assertEqual([line["rule_id"] for line in findings if line["over_limit"]], [])
 
     def test_the_case_that_is_not_covered(self):
         record = evaluate_llim(self.cases["not_applicable"])
@@ -1078,10 +1080,13 @@ class SampleCaseTests(unittest.TestCase):
         self.assertEqual({entry["match"]: entry["cite"] for entry in data["rules"]},
                          {item["id"]: "; ".join(item["citations"]) for item in spec})
         for entry in data["rules"]:
-            self.assertLessEqual(len(entry["refer"].split()), 20, entry["match"])
+            self.assertNotIn("refer", entry, entry["match"])
+            self.assertLessEqual(len(entry["requirement"].split()), 25, entry["match"])
+            self.assertLessEqual(len(entry["action"].split()), 14, entry["match"])
         for entry in data["fields"]:
-            self.assertLessEqual(len(entry["label"].split()), 8, entry["match"])
-            self.assertLessEqual(len(entry["why"].split()), 20, entry["match"])
+            self.assertEqual(entry["route"], "refer", entry["match"])
+            self.assertLessEqual(len(entry["label"].split()), 6, entry["match"])
+            self.assertLessEqual(len(entry["why"].split()), 14, entry["match"])
 
     def test_each_fact_of_the_input_has_a_field_entry(self):
         def names(node):
