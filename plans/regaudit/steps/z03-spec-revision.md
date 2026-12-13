@@ -1,6 +1,6 @@
 ---
 id: z03-spec-revision
-status: pending
+status: done
 depends_on: [z02-source-registry]
 touches:
   - specs/regimes/README.md
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py --all --current && python3 scripts/check_context.py
 requirements: [R9]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T08:28:40Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The specification index is current, and the suite conventions are written down
