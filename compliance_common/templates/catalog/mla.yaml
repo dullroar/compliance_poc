@@ -185,11 +185,11 @@ rules:
     who: compliance reviewer
     refer: Prepayment with no penalty fee is not shown.
 fields:
-  - match: pack_values_for_review_date
+  - match: pack_values_for_obligation_date
     rule: MLA-*
     route: refer
-    label: rule values for review date
-    why: The rule pack has no values for this review date, so a reviewer must check it.
+    label: rule values for the obligation date
+    why: The rule pack has no values for the obligation date, so a reviewer must check it.
   - match: borrower_is_natural_person
     rule: MLA-COVERAGE-PURPOSE
     route: refer
@@ -570,3 +570,63 @@ fields:
     route: refer
     label: the allotment condition
     why: Loan operations must record whether an allotment to repay is a condition of the credit.
+  - match: lender_is_military_welfare_or_relief_society
+    rule: MLA-PROHIBIT-ALLOTMENT
+    route: refer
+    label: the lender status as a military relief society
+    why: The institution must record whether the lender is a military welfare society or a relief society.
+  - match: disclosures.toll_free.number_provided
+    rule: MLA-DISCLOSURE-TOLL-FREE-NUMBER
+    route: refer
+    label: the toll-free number for the toll-free test
+    why: Closing staff must record whether the lender gave a toll-free number for the oral information.
+  - match: disclosures.toll_free.in_person
+    rule: MLA-DISCLOSURE-TOLL-FREE-NUMBER
+    route: refer
+    label: the in-person information for the toll-free test
+    why: Closing staff must record whether the lender gave the oral information in person.
+  - match: disclosures.regulation_z.obligation_date
+    rule: MLA-DISCLOSURE-REGULATION-Z
+    route: refer
+    label: the obligation date for the Regulation Z disclosures
+    why: Closing staff must record the date the borrower became obligated or opened the account.
+  - match: borrowers.status_check.obligation_date
+    rule: MLA-STATUS-SAFE-HARBOR
+    route: refer
+    label: the obligation date for the status check
+    why: Closing staff must record the date the borrower became obligated, to show that the status check was in time.
+  - match: database_queries.obligation_date
+    rule: MLA-STATUS-NO-LOOKBACK
+    route: refer
+    label: the obligation date for the database queries
+    why: Closing staff must record the date the borrower became obligated, to show when each query was made.
+  - match: account_access.credit_type
+    rule: MLA-PROHIBIT-ACCOUNT-ACCESS
+    route: refer
+    label: the credit type for the account access test
+    why: Loan operations must record whether the credit is closed-end or open-end.
+  - match: account_access.mapr
+    rule: MLA-PROHIBIT-ACCOUNT-ACCESS
+    route: refer
+    label: the MAPR for the account access test
+    why: The institution must record the MAPR, which is not the annual percentage rate.
+  - match: account_access.billing_cycle_maprs
+    rule: MLA-PROHIBIT-ACCOUNT-ACCESS
+    route: refer
+    label: billing cycle MAPR values for the account access test
+    why: The institution must record the MAPR of each billing cycle.
+  - match: charges.agreement_list
+    rule: MLA-CHARGES-AGREED
+    route: refer
+    label: the list of charges for the agreement test
+    why: Loan operations must record each charge of the loan, or that there is none.
+  - match: charges.agreement_finance_charge
+    rule: MLA-CHARGES-AGREED
+    route: refer
+    label: the finance charge in the list for the agreement test
+    why: Loan operations must record the finance charge in the list of charges, or that the credit has none.
+  - match: vehicle_title_secures_credit.lender_charter
+    rule: MLA-PROHIBIT-VEHICLE-TITLE
+    route: refer
+    label: the lender charter for the vehicle title test
+    why: The institution must record whether the lender is a bank, savings association or credit union.
