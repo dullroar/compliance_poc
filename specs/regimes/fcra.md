@@ -21,6 +21,8 @@ The facts come from the case. The evaluator does not read documents. A fact that
 
 For each rule, a recorded failure gives `not_satisfied` only when the coverage rule of the duty is `applies`. When the coverage rule, or a fact that it needs, is `unable_to_determine`, the rule gives `unable_to_determine`, also when a failure is recorded. The message names the missing coverage fact. The result is then Potential Issue with the status Unable To Determine (suite convention S-1), not Non-Compliant. With no recorded failure, a duty that is not decided gives `unable_to_determine`, also when each item is present.
 
+Suite convention S-3 does not apply: each requirement has the mark V and the basis `regulatory`, and none has the mark P or S. A `not_satisfied` rule therefore always has the basis `regulatory`, and it can give Non-Compliant.
+
 When the two coverage rules, FCRA-THIRD-PARTY-NOTICE and FCRA-AFFILIATE-NOTICE are all `does_not_apply`, the record holds only those four rules, the classification is "Not Covered" and the compliance result is `Not Applicable`. For a covered loan, the result is `Not Applicable` only when no rule is `satisfied`, `not_satisfied` or open. A covered loan on which no notice is due can have a rule that is `satisfied`, for example FCRA-RBP-CUTOFF-RECALCULATION. The result is then `Compliant`.
 
 Two groups of duties have different limits:
@@ -30,12 +32,14 @@ Two groups of duties have different limits:
 
 The case records the classifications of 12 CFR 1022.71: annual percentage rate, closed-end credit, consummation, firm offer of credit, material terms and open-end credit plan (paragraphs (b), (c), (e), (m), (n) and (p)). Paragraphs (n) and (o) give the meaning of the direct comparison fact, `pricing.terms_materially_less_favorable`: the material terms are compared, and a term is materially less favorable when the cost of credit to the first consumer is significantly greater than the cost to the other consumer. The pack does not pin the terms of Regulation Z (12 CFR part 1026). The institution of this demonstration makes the classifications of consumer and adverse action in this way:
 
-- A natural person is a consumer, also a sole proprietor. A partnership, a corporation and another entity are not.
-- A denial is adverse action. A counteroffer that the applicant does not accept is adverse action, and so is the denial of an incomplete application.
+- A natural person is a consumer, also a sole proprietor. A partnership, a corporation and another entity are not. Support: 15 U.S.C. 1681a(c), "The term "consumer" means an individual."
+- A denial is adverse action. A counteroffer that the applicant does not accept is adverse action, and so is the denial of an incomplete application. Support: 15 U.S.C. 1681a(k)(1)(A) gives adverse action "the same meaning as in section 1691(d)(6) of this title". 15 U.S.C. 1691(d)(6) names "a refusal to grant credit in substantially the amount or on substantially the terms requested". 12 CFR 1002.2(c)(1)(i) names a refusal "unless the creditor makes a counteroffer (to grant credit in a different amount or on other terms) and the applicant uses or expressly accepts the credit offered".
+- Credit on less favorable terms that the consumer accepts is not adverse action (12 CFR 1002.2(c)(1)(i)). The risk-based pricing rules cover it. The notice "was designed to be a substitute for adverse action notices when a consumer received less favorable credit terms" (75 FR 2724, at 2730).
+- Policy of the institution: 15 U.S.C. 1681a(k)(1)(B)(iv) reads "an action taken or determination that is" made in connection with an application or a transaction that a consumer started, and adverse to the interests of the consumer. The institution reads it as the clause for transactions other than credit. For credit, it classifies adverse action by clause (k)(1)(A) only. This is a policy of the institution (decision 7, plan `regaudit-fcra`). The staff report of the Federal Trade Commission, "40 Years of Experience with the Fair Credit Reporting Act" (July 2011), comment 603(k)(1)(B)(iv)-1, supports the reading. Its URL is https://www.ftc.gov/sites/default/files/documents/reports/40-years-experience-fair-credit-reporting-act-ftc-staff-report-summary-interpretations/110720fcrareport.pdf. It is guidance, it is not law and it is not pinned. Counsel confirms the reading (issue file).
 
 The pinned text sets no day count for a reasonable period or for "as soon as reasonably practicable". The institution sets none either. The lender judges each case and records the judgment.
 
-The pack values apply to a review date from 2026-01-01. That date is made up for the demonstration.
+The pack values apply from 2011-12-30. That is the effective date of the interim final rule that made 12 CFR part 1022 (76 FR 79308; decision 5). Sections 1022.70 to 1022.75 have no later amendment, and the pinned 15 U.S.C. 1681m has no amendment after 2010. When the review date or the decision date is before 2011-12-30, a rule that reads a pack value is `unable_to_determine`.
 
 A lender has two ways to meet the risk-based pricing duty:
 
@@ -74,6 +78,18 @@ authority:
   - source: usc-15-1681m-2024
     cite: "15 U.S.C. 1681m(a)"
     quote: "If any person takes any adverse action with respect to any consumer that is based in whole or in part on any information contained in a consumer report, the person shall—"
+  - source: usc-15-1681a-2024
+    cite: "15 U.S.C. 1681a(c)"
+    quote: "The term \"consumer\" means an individual."
+  - source: usc-15-1681a-2024
+    cite: "15 U.S.C. 1681a(k)(1)(A)"
+    quote: "has the same meaning as in section 1691(d)(6) of this title; and"
+  - source: usc-15-1691-2024
+    cite: "15 U.S.C. 1691(d)(6)"
+    quote: "the term \"adverse action\" means a denial or revocation of credit, a change in the terms of an existing credit arrangement, or a refusal to grant credit in substantially the amount or on substantially the terms requested."
+  - source: ecfr-12-cfr-1002-2-2026-12-10
+    cite: "12 CFR 1002.2(c)(1)(i)"
+    quote: "A refusal to grant credit in substantially the amount or on substantially the terms requested in an application unless the creditor makes a counteroffer (to grant credit in a different amount or on other terms) and the applicant uses or expressly accepts the credit offered;"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -224,13 +240,13 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1022-72-2026-12-07
-    cite: "12 CFR 1022.72(b)(1)(iii)(C)"
+    cite: "12 CFR 1022.72(b)(1)(iii)(C), two years"
     quote: "A person using the credit score proxy method must recalculate its cutoff score(s) no less than every two years in the manner described in paragraph (b)(1)(iii)(A) of this section."
   - source: ecfr-12-cfr-1022-72-2026-12-07
-    cite: "12 CFR 1022.72(b)(1)(iii)(C)"
+    cite: "12 CFR 1022.72(b)(1)(iii)(C), one year"
     quote: "within one year after it begins using a cutoff score derived from market research, third-party data, or information from a party which it acquired, with which it merged, or from which it acquired the portfolio."
   - source: ecfr-12-cfr-1022-72-2026-12-07
-    cite: "12 CFR 1022.72(b)(1)(iii)(C)"
+    cite: "12 CFR 1022.72(b)(1)(iii)(C), new consumers"
     quote: "However, the person must recalculate its cutoff score(s) in the manner described in paragraph (b)(1)(iii)(A) of this section within two years, if it has granted, extended, or provided credit to some new consumers during that two-year period."
   - source: fr-75-2724-2010-01-15
     cite: "75 FR 2724, at 2740"
@@ -370,10 +386,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1022-73-2026-12-07
-    cite: "12 CFR 1022.73(b)(1)"
+    cite: "12 CFR 1022.73(b)(1), notice form"
     quote: "The risk-based pricing notice required by § 1022.72(a), (c), or (d) must be:"
   - source: ecfr-12-cfr-1022-73-2026-12-07
-    cite: "12 CFR 1022.73(b)(1)"
+    cite: "12 CFR 1022.73(b)(1), clear and conspicuous"
     quote: "Clear and conspicuous; and (ii) Provided to the consumer in oral, written, or electronic form."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
@@ -621,10 +637,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1022-75-2026-12-07
-    cite: "12 CFR 1022.75(c)(1)"
+    cite: "12 CFR 1022.75(c)(1), notice with a score"
     quote: "Whether the consumers have the same address or not, the person must provide a separate notice to each consumer if a notice includes a credit score(s). Each separate notice that includes a credit score(s) must contain only the credit score(s) of the consumer to whom the notice is provided, and not the credit score(s) of the other consumer."
   - source: ecfr-12-cfr-1022-75-2026-12-07
-    cite: "12 CFR 1022.75(c)(1)"
+    cite: "12 CFR 1022.75(c)(1), notice with no score"
     quote: "If the consumers have the same address, and the notice does not include a credit score(s), a person may satisfy the requirements by providing a single notice addressed to both consumers."
   - source: ecfr-12-cfr-1022-75-2026-12-07
     cite: "12 CFR 1022.75(c)(2)"
@@ -764,10 +780,10 @@ basis: regulatory
 mark: V
 authority:
   - source: usc-15-1681m-2024
-    cite: "15 U.S.C. 1681m(b)(1)"
+    cite: "15 U.S.C. 1681m(b)(1), condition"
     quote: "Whenever credit for personal, family, or household purposes involving a consumer is denied or the charge for such credit is increased either wholly or partly because of information obtained from a person other than a consumer reporting agency"
   - source: usc-15-1681m-2024
-    cite: "15 U.S.C. 1681m(b)(1)"
+    cite: "15 U.S.C. 1681m(b)(1), right to request"
     quote: "The user of such information shall clearly and accurately disclose to the consumer his right to make such written request at the time such adverse action is communicated to the consumer."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
@@ -789,7 +805,7 @@ basis: regulatory
 mark: V
 authority:
   - source: usc-15-1681m-2024
-    cite: "15 U.S.C. 1681m(b)(1)"
+    cite: "15 U.S.C. 1681m(b)(1), disclosure on request"
     quote: "the user of such information shall, within a reasonable period of time, upon the consumer's written request for the reasons for such adverse action received within sixty days after learning of such adverse action, disclose the nature of the information to the consumer."
 outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
