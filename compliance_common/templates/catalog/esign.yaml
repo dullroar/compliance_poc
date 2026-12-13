@@ -169,6 +169,8 @@ fields:
      why: Record whether a law requires the information to be given to a consumer in writing.}
   - {match: electronic_record_used, rule: ESIGN-COVERAGE, route: refer, label: the use of electronic records,
      why: Record whether the lender used an electronic record to give a required record.}
+  - {match: electronic_recipient_count, rule: ESIGN-CONSENT-AFFIRMATIVE, route: refer, source: closing file,
+     label: the electronic-only recipient count, why: The count shows whether the file accounts for every electronic-only recipient.}
   - {match: electronic_records, rule: 'ESIGN-*', route: refer, source: closing file, label: the electronic record list,
      why: The list identifies which records the lender delivered electronically.}
   - {match: electronic_records.*.date, rule: 'ESIGN-*', route: refer, source: closing file, label: the electronic record date,
@@ -287,6 +289,104 @@ fields:
      source: closing file, label: the statement and confirmation order, why: The order shows whether confirmation followed the revised statement.}
   - {match: change.new_confirmation.before_next_record, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer, source: closing file,
      label: the confirmation and delivery order, why: The order shows whether confirmation came before the next delivery.}
+  - {match: consumers.*.consent.given, rule: 'ESIGN-*', route: refer, source: closing file,
+     label: the consumer's consent, why: The consent shows whether the consumer agreed to electronic delivery.}
+  - {match: consumers.*.consent.affirmative, rule: ESIGN-CONSENT-AFFIRMATIVE, route: refer, source: closing file,
+     label: the affirmative consent, why: The recorded choice shows whether the consumer affirmatively agreed.}
+  - {match: consumers.*.consent.date, rule: 'ESIGN-*', route: refer, source: closing file,
+     label: the consent date, why: The date places consent in order with statements and delivery.}
+  - {match: consumers.*.consent.time, rule: ESIGN-CONSENT-AFFIRMATIVE, route: refer, source: closing file,
+     label: the consent time, why: The time can show whether consent came before delivery that day.}
+  - {match: consumers.*.consent.manner, rule: ESIGN-ACCESS-DEMONSTRATION, route: refer, source: closing file,
+     label: the manner of consent, why: The manner shows whether the consumer consented electronically.}
+  - {match: consumers.*.consent.electronic_confirmation, rule: ESIGN-ACCESS-DEMONSTRATION, route: refer, source: closing file,
+     label: the electronic confirmation, why: The confirmation shows whether the consumer confirmed a paper or oral consent electronically.}
+  - {match: consumers.*.consent.confirmation_date, rule: ESIGN-ACCESS-DEMONSTRATION, route: refer, source: closing file,
+     label: the confirmation date, why: The date places the confirmation in order with delivery.}
+  - {match: consumers.*.consent.confirmation_time, rule: ESIGN-ACCESS-DEMONSTRATION, route: refer, source: closing file,
+     label: the confirmation time, why: The time can show whether confirmation came before delivery that day.}
+  - {match: consumers.*.consent.confirmation_before_record, rule: ESIGN-ACCESS-DEMONSTRATION, route: refer, source: closing file,
+     label: the confirmation and delivery order, why: The order shows whether confirmation came before the first electronic-only delivery.}
+  - {match: consumers.*.consent.form_used, rule: ESIGN-ACCESS-DEMONSTRATION, route: refer, source: closing file,
+     label: the form of consent, why: The form shows whether the consumer used the same form as the records.}
+  - {match: consumers.*.consent.shows_access, rule: ESIGN-ACCESS-DEMONSTRATION, route: refer, source: closing file,
+     label: the access demonstration result, why: A reviewer judges whether the consumer demonstrated access to the delivery form.}
+  - {match: consumers.*.withdrawal.withdrew, rule: ESIGN-CONSENT-NOT-WITHDRAWN, route: refer, source: closing file,
+     label: the withdrawal of consent, why: This shows whether the consumer withdrew consent.}
+  - {match: consumers.*.withdrawal.received_date, rule: ESIGN-CONSENT-NOT-WITHDRAWN, route: refer, source: closing file,
+     label: the withdrawal receipt date, why: The date shows which records the lender delivered after receipt.}
+  - {match: consumers.*.statement.provided, rule: 'ESIGN-STATEMENT-*', route: refer, source: closing file,
+     label: the consent statement delivery, why: This shows whether the consumer received the consent statement.}
+  - {match: consumers.*.statement.date, rule: ESIGN-STATEMENT-TIMING, route: refer, source: closing file,
+     label: the consent statement date, why: The date places the statement in order with consent.}
+  - {match: consumers.*.statement.given_before_consent, rule: ESIGN-STATEMENT-TIMING, route: refer, source: closing file,
+     label: the statement and consent order, why: The order shows whether the statement came before consent.}
+  - {match: consumers.*.statement.clear_and_conspicuous, rule: ESIGN-STATEMENT-CONSPICUOUS, route: refer, source: closing file,
+     label: the statement clarity check, why: This shows whether the statement was clear and conspicuous.}
+  - {match: consumers.*.statement.states_paper_option, rule: ESIGN-STATEMENT-PAPER-OPTION, route: refer, source: closing file,
+     label: the paper option disclosure, why: This shows whether the statement gave the paper or nonelectronic option.}
+  - {match: consumers.*.statement.states_withdrawal_right, rule: ESIGN-STATEMENT-WITHDRAWAL-RIGHT, route: refer, source: closing file,
+     label: the withdrawal right disclosure, why: This shows whether the statement gave the right to withdraw consent.}
+  - {match: consumers.*.statement.withdrawal_terms_stated, rule: 'ESIGN-*', route: refer, source: closing file,
+     label: the original withdrawal terms, why: The terms show what the consent statement disclosed about withdrawal.}
+  - {match: consumers.*.statement.consent_scope, rule: ESIGN-STATEMENT-CONSENT-SCOPE, route: refer, source: closing file,
+     label: the consent scope, why: The scope shows which transactions or records the statement covered.}
+  - {match: consumers.*.statement.categories_identified, rule: ESIGN-STATEMENT-CONSENT-SCOPE, route: refer, source: closing file,
+     label: the categories of records, why: This shows whether the statement identified the categories covered by consent.}
+  - {match: consumers.*.statement.describes_withdrawal_procedure, rule: ESIGN-STATEMENT-WITHDRAWAL-PROCEDURE, route: refer,
+     source: closing file, label: the withdrawal procedure, why: This shows whether the statement described how to withdraw consent.}
+  - {match: consumers.*.statement.describes_contact_update, rule: ESIGN-STATEMENT-CONTACT-UPDATE, route: refer, source: closing file,
+     label: the contact update procedure, why: This shows whether the statement described how to update electronic contact information.}
+  - {match: consumers.*.statement.states_paper_copy_method, rule: ESIGN-STATEMENT-PAPER-COPY, route: refer, source: closing file,
+     label: the paper copy method, why: This shows whether the statement explained how to get a paper copy.}
+  - {match: consumers.*.statement.states_paper_copy_fee, rule: ESIGN-STATEMENT-PAPER-COPY-FEE, route: refer, source: closing file,
+     label: the paper copy fee, why: This shows whether the statement disclosed if a copy fee applies.}
+  - {match: consumers.*.hardware_statement.provided, rule: ESIGN-HARDWARE-SOFTWARE-STATEMENT, route: refer, source: closing file,
+     label: the hardware and software statement, why: This shows whether the consumer received the requirements statement.}
+  - {match: consumers.*.hardware_statement.date, rule: ESIGN-HARDWARE-SOFTWARE-STATEMENT, route: refer, source: closing file,
+     label: the requirements statement date, why: The date places the requirements statement in order with consent.}
+  - {match: consumers.*.hardware_statement.given_before_consent, rule: ESIGN-HARDWARE-SOFTWARE-STATEMENT, route: refer,
+     source: closing file, label: the requirements and consent order, why: The order shows whether the requirements statement came before consent.}
+  - {match: consumers.*.hardware_statement.states_access_requirements, rule: ESIGN-HARDWARE-SOFTWARE-STATEMENT, route: refer,
+     source: closing file, label: the access requirements, why: This shows whether the requirements statement covered access.}
+  - {match: consumers.*.hardware_statement.states_retention_requirements, rule: ESIGN-HARDWARE-SOFTWARE-STATEMENT, route: refer,
+     source: closing file, label: the retention requirements, why: This shows whether the requirements statement covered retention.}
+  - {match: consumers.*.change.occurred, rule: 'ESIGN-CHANGE-*', route: refer, source: institution records,
+     label: the change of requirements, why: A change with a material risk triggers the revised requirements rules.}
+  - {match: consumers.*.change.date, rule: 'ESIGN-CHANGE-*', route: refer, source: institution records,
+     label: the change date, why: The date places the change in order with confirmation and delivery.}
+  - {match: consumers.*.change.time, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer, source: institution records,
+     label: the change time, why: The time can show whether confirmation followed the change that day.}
+  - {match: consumers.*.change.revised_statement.provided, rule: 'ESIGN-CHANGE-*', route: refer, source: closing file,
+     label: the revised statement delivery, why: This shows whether the consumer got the revised statement.}
+  - {match: consumers.*.change.revised_statement.date, rule: 'ESIGN-CHANGE-*', route: refer, source: closing file,
+     label: the revised statement date, why: The date places the statement in order with confirmation and delivery.}
+  - {match: consumers.*.change.revised_statement.time, rule: 'ESIGN-CHANGE-*', route: refer, source: closing file,
+     label: the revised statement time, why: The time can establish order when events share a date.}
+  - {match: consumers.*.change.revised_statement.given_before_next_record, rule: ESIGN-CHANGE-REQUIREMENTS-STATEMENT, route: refer,
+     source: closing file, label: the statement and delivery order, why: The order shows whether revised requirements came before delivery.}
+  - {match: consumers.*.change.revised_statement.states_access_requirements, rule: ESIGN-CHANGE-REQUIREMENTS-STATEMENT, route: refer,
+     source: closing file, label: the revised access requirements, why: This shows whether the revised statement covered access.}
+  - {match: consumers.*.change.revised_statement.states_retention_requirements, rule: ESIGN-CHANGE-REQUIREMENTS-STATEMENT, route: refer,
+     source: closing file, label: the revised retention requirements, why: This shows whether the revised statement covered retention.}
+  - {match: consumers.*.change.revised_statement.states_withdrawal_right, rule: ESIGN-CHANGE-WITHDRAWAL-TERMS, route: refer,
+     source: closing file, label: the revised withdrawal right, why: This shows whether the revised statement disclosed a free right to withdraw.}
+  - {match: consumers.*.change.applied_withdrawal_terms, rule: ESIGN-CHANGE-WITHDRAWAL-TERMS, route: refer, source: closing file,
+     label: the revised withdrawal terms, why: The terms show whether the lender imposed a fee or an undisclosed condition.}
+  - {match: consumers.*.change.new_confirmation.given_electronically, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer,
+     source: closing file, label: the new electronic confirmation, why: This shows whether the consumer consented or confirmed again electronically.}
+  - {match: consumers.*.change.new_confirmation.shows_access, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer, source: closing file,
+     label: the new access demonstration, why: This shows whether the consumer demonstrated access under the revised requirements.}
+  - {match: consumers.*.change.new_confirmation.date, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer, source: closing file,
+     label: the new confirmation date, why: The date places the confirmation in order with the change and delivery.}
+  - {match: consumers.*.change.new_confirmation.time, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer, source: closing file,
+     label: the new confirmation time, why: The time can establish order when events share a date.}
+  - {match: consumers.*.change.new_confirmation.after_change, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer, source: closing file,
+     label: the change and confirmation order, why: The order shows whether confirmation followed the change.}
+  - {match: consumers.*.change.new_confirmation.after_revised_statement, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer,
+     source: closing file, label: the statement and confirmation order, why: The order shows whether confirmation followed the revised statement.}
+  - {match: consumers.*.change.new_confirmation.before_next_record, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer,
+     source: closing file, label: the confirmation and delivery order, why: The order shows whether confirmation came before the next delivery.}
   - {match: 'electronic_records.*.required_by_prior_law', rule: ESIGN-RECEIPT-ACKNOWLEDGMENT, route: refer,
      source: closing file, label: the record's receipt requirement,
      why: This determines whether the electronic method needed to provide receipt verification or acknowledgment.}

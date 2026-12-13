@@ -5,6 +5,16 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["review_date"],
+  "if": {"required": ["consumers"]},
+  "then": {
+    "not": {"anyOf": [
+      {"required": ["consent"]},
+      {"required": ["statement"]},
+      {"required": ["hardware_statement"]},
+      {"required": ["withdrawal"]},
+      {"required": ["change"]}
+    ]}
+  },
   "properties": {
     "case_id": {"type": "string"},
     "review_date": {"type": "string", "format": "date", "description": "As-of date of the review of the file"},
@@ -12,6 +22,7 @@
     "primary_purpose": {"type": "string", "enum": ["personal_family_household", "agricultural", "business"], "description": "The primary purpose of the products or services that the individual obtains through the transaction. A consumer obtains them primarily for personal, family or household purposes (15 U.S.C. 7006(1))"},
     "writing_required": {"type": "boolean", "description": "A law requires information about the transaction to be given to a consumer in writing"},
     "electronic_record_used": {"type": "boolean", "description": "The lender used an electronic record to give a required record"},
+    "electronic_recipient_count": {"type": "integer", "minimum": 0, "description": "The number of consumers to whom the lender gave a required record only in electronic form. Omit the count when it is not recorded"},
     "in_interstate_commerce": {"type": "boolean", "description": "false: the transaction is not in or affecting interstate or foreign commerce"},
     "prior_consent": {
       "type": "object",
@@ -30,6 +41,7 @@
         "additionalProperties": false,
         "properties": {
           "id": {"type": "string"},
+          "recipients": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}, "description": "The IDs of the consumers who received this record. Omit the list when the record counts for every consumer"},
           "date": {"type": "string", "format": "date"},
           "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "The time of the record. It records the order of events within one day"},
           "required_record": {"type": "boolean", "description": "A law requires this information in writing"},
@@ -44,6 +56,44 @@
         }
       }
     },
+    "consumers": {
+      "type": "array",
+      "description": "One entry with a distinct ID for each consumer to whom the lender gave a required record only in electronic form. Use this list or the single consumer objects",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1, "description": "The ID used in the recipients of an electronic record"},
+          "consent": {"$ref": "#/$defs/consent"},
+          "statement": {"$ref": "#/$defs/statement"},
+          "hardware_statement": {"$ref": "#/$defs/hardware_statement"},
+          "withdrawal": {"$ref": "#/$defs/withdrawal"},
+          "change": {"$ref": "#/$defs/change"}
+        }
+      }
+    },
+    "consent": {"$ref": "#/$defs/consent"},
+    "withdrawal": {"$ref": "#/$defs/withdrawal"},
+    "withdrawal_terms": {
+      "type": "array",
+      "description": "Each fee, condition and consequence of a withdrawal. An empty list: there is none.",
+      "items": {"$ref": "#/$defs/term"}
+    },
+    "statement": {"$ref": "#/$defs/statement"},
+    "hardware_statement": {"$ref": "#/$defs/hardware_statement"},
+    "change": {"$ref": "#/$defs/change"},
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type"],
+        "properties": {"id": {"type": "string"}, "type": {"type": "string"}}
+      }
+    }
+  },
+  "$defs": {
     "consent": {
       "type": "object",
       "additionalProperties": false,
@@ -71,11 +121,6 @@
         "effective_date": {"type": "string", "format": "date"},
         "elected_after_change_failure": {"type": "boolean", "description": "The consumer treats a failure under the change rules as a withdrawal"}
       }
-    },
-    "withdrawal_terms": {
-      "type": "array",
-      "description": "Each fee, condition and consequence of a withdrawal. An empty list: there is none.",
-      "items": {"$ref": "#/$defs/term"}
     },
     "statement": {
       "type": "object",
@@ -150,17 +195,6 @@
         }
       }
     },
-    "evidence": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["id", "type"],
-        "properties": {"id": {"type": "string"}, "type": {"type": "string"}}
-      }
-    }
-  },
-  "$defs": {
     "term": {
       "type": "object",
       "additionalProperties": false,
