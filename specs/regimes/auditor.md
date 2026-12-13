@@ -33,6 +33,12 @@ A consistency check compares only the values that the case gives. When the case 
 the check gives no rule result. No result does not mean that the values agree. A check that finds a difference is a
 cross-regime finding, with a severity of High, Moderate or Low.
 
+A check on related facts reads recorded facts only. A related fact is a status that two cases record with different
+fields, and the pack table of related facts holds it apart from the table of shared facts. When a fact that the check needs
+is not recorded, the check gives no rule result, never `satisfied` and never `not_satisfied`. The record lists it as a
+check that did not run, with that fact. `AUD-SHARED-GAP` and `AUD-DATES` do not read the table of related facts, so a
+missing farmer fact in two cases is not one shared gap.
+
 An isolated finding is a domain agent that has a rule result with the outcome `not_satisfied`, `unable_to_determine`,
 `review_required` or `not_eligible`. It is also a domain agent whose compliance result is not Compliant and not Not
 Applicable, when no rule result of that agent is a finding. A null or unknown compliance result counts the same. The
@@ -440,6 +446,52 @@ authority:
   - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
     quote: "The VMI flag for a loan that HMDA reports must agree with the HMDA coverage result. The severity is Moderate."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-FARMER-HVCRE
+
+The farmer status that the ELIG case records must be the same as the bona fide farmer fact of the HVCRE case. The pack
+table of related facts gives the fields. The ELIG farmer status is "yes" when `elig_case.owns_agricultural_land` or
+`elig_case.produces_agricultural_products` is true, or when `elig_case.produces_or_harvests_aquatic_products`,
+`elig_case.aquatic_for_economic_gain` and `elig_case.aquatic_in_open_waters_uncontrolled` are all true. It is "no" when
+both farmer facts are false and one aquatic fact is false. If not, it is not recorded. The HVCRE fact is
+`hvcre_case.property.bona_fide_farmer`, one of the three facts that replace `property.agricultural_land_bona_fide_farmer`.
+The HVCRE fact is "yes" when true and "no" when false. The check runs when both statuses are recorded. The outcome is
+`satisfied` when the statuses are equal and `not_satisfied` when they differ. A difference names both regimes and does not
+say which status is correct. When a status is not recorded, the check gives no rule result. The outcome is never
+`satisfied` and never `not_satisfied` then. The record lists the check as a check that did not run, with the fact that is
+not recorded. The severity is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The farmer status that the ELIG case records must be the same as the bona fide farmer fact of the HVCRE case, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-FARMER-YBS
+
+The farmer status that the ELIG case records must be the same as the producer status of the persons who signed the note
+in the YBS case. The check runs only when `elig_case.borrower_type` is `individual`. The ELIG farmer status is the one of
+`AUD-FARMER-HVCRE`. The evaluator reads `is_agricultural_producer` of each subject of `ybs_case.subjects` whose ID is in
+`ybs_case.primary_obligor_ids`. The YBS status is "yes" when one of these persons is true and "no" when each of them is
+false. If not, it is not recorded. The check runs when both statuses are recorded. The outcome is `satisfied` when the
+statuses are equal and `not_satisfied` when they differ. A difference names both regimes and does not say which status is
+correct. When a status is not recorded, the check gives no rule result. The outcome is never `satisfied` and never
+`not_satisfied` then. The record lists the check as a check that did not run, with the fact that is not recorded. The
+severity is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "When the ELIG borrower is an individual, the farmer status that the ELIG case records must be the same as the producer fact of each primary obligor of the YBS case, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate."
 outcomes: [satisfied, not_satisfied]
 ```
 
