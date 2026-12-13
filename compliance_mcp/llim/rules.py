@@ -7,7 +7,7 @@ Each rule reads recorded facts. A fact that is not recorded is never compliance.
 from __future__ import annotations
 
 import calendar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -16,7 +16,7 @@ from typing import Any, Iterable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.2.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -308,6 +308,7 @@ def _attributed(entry: RelatedLoan, net: Decimal) -> tuple[Decimal, Decimal, lis
 
 @dataclass
 class Totals:
+    gross: Decimal = ZERO  # Recorded amounts before exclusions.
     recorded: Decimal = ZERO  # Recorded amounts minus each `satisfied` exclusion.
     low: Decimal = ZERO  # Also minus each exclusion that is `unable_to_determine`.
     high: Decimal = ZERO  # Also with each amount that an unrecorded attribution fact can add.
@@ -318,27 +319,32 @@ class Totals:
 class Level:
     """The items that one inclusion rule tests."""
     amount: Decimal = ZERO  # The part of the total in the file that these items need.
+    minimum: Decimal = ZERO  # The amount needed even if each unresolved exclusion applies.
     omitted: bool = False
-    gaps: list[str] | None = None
+    gaps: list[str] = field(default_factory=list)
 
-    def __post_init__(self) -> None:
-        self.gaps = []
-
-    def hold(self, item: dict[str, Any], needed: Decimal) -> None:
+    def hold(self, in_total: bool | None, needed: Decimal, minimum: Decimal) -> None:
         self.amount += needed
-        if needed > ZERO and item.get("in_total") is False:
-            self.omitted = True
-        if needed > ZERO and item.get("in_total") is None:
+        self.minimum += minimum
+        if needed > ZERO and in_total is False:
+            if minimum > ZERO:
+                self.omitted = True
+            else:
+                self.gaps.append("exclusion_claims")
+        if needed > ZERO and in_total is None:
             self.gaps.append("in_total")
 
 
-def _count(totals: Totals, claims: list[Claim], item: str, amount: Decimal) -> Decimal:
+def _count(totals: Totals, claims: list[Claim], item: str, amount: Decimal) -> tuple[Decimal, Decimal]:
     excluded = _excluded(claims, item, amount)
+    recorded = amount - excluded
+    minimum = amount - _excluded(claims, item, amount, with_unknown=True)
+    totals.gross += amount
     totals.excluded += excluded
-    totals.recorded += amount - excluded
-    totals.high += amount - excluded
-    totals.low += amount - _excluded(claims, item, amount, with_unknown=True)
-    return amount - excluded
+    totals.recorded += recorded
+    totals.high += recorded
+    totals.low += minimum
+    return recorded, minimum
 
 
 def _totals(case: Case, claims: list[Claim], related: list[RelatedLoan]) -> tuple[Totals, list[Level], list[str]]:
@@ -351,7 +357,7 @@ def _totals(case: Case, claims: list[Claim], related: list[RelatedLoan]) -> tupl
         own.gaps.append("new_amount")
         raising.append("new_amount")
     else:
-        own.amount += _count(totals, claims, NEW, _money(new))
+        own.hold(True, *_count(totals, claims, NEW, _money(new)))
 
     for key, level, measure in (("borrower_loans", own, _loan_amount), ("purchased_interests", bought, _interest_amount)):
         if case.get(key) is None:
@@ -361,7 +367,7 @@ def _totals(case: Case, claims: list[Claim], related: list[RelatedLoan]) -> tupl
             amount, gaps = measure(item)
             level.gaps += gaps
             raising += gaps
-            level.hold(item, _count(totals, claims, item["id"], amount))
+            level.hold(item.get("in_total"), *_count(totals, claims, item["id"], amount))
 
     if case.get("related_borrowers") is None:
         attributed.gaps.append("related_borrowers")
@@ -377,6 +383,7 @@ def _totals(case: Case, claims: list[Claim], related: list[RelatedLoan]) -> tupl
         net = amount - _excluded(claims, loan["id"], amount)
         recorded, possible, why = _attributed(entry, net)
         least = _attributed(entry, amount - _excluded(claims, loan["id"], amount, with_unknown=True))[0]
+        totals.gross += _attributed(entry, amount)[0]
         totals.recorded += recorded
         totals.low += least
         totals.high += possible
@@ -385,31 +392,37 @@ def _totals(case: Case, claims: list[Claim], related: list[RelatedLoan]) -> tupl
         if entry.full[0] is True or entry.liable[0] is True:
             attributed.gaps += gaps
             raising += gaps
-            attributed.hold(loan, recorded)
+            attributed.hold(loan.get("in_total"), recorded, least)
         elif entry.full[0] is None or entry.liable[0] is None:
             raising += gaps
     return totals, [own, bought, attributed], raising
 
 
-def _held(case: Case, levels: list[Level], number: int) -> Verdict:
+def _held(file_total: Decimal | None, levels: list[Level], number: int) -> Verdict:
     """Does the total in the file hold the amounts of a level? It must also be large enough for the levels before it."""
-    level, file_total = levels[number], case.get("total_in_file")
-    short = file_total is not None and _money(file_total) < sum((item.amount for item in levels[:number + 1]), ZERO)
-    gaps = [*level.gaps, *([] if file_total is not None else ["total_in_file"])]
+    level = levels[number]
+    if file_total is None:
+        return _duty(level.omitted, [*level.gaps, "total_in_file"])
+    required = levels[:number + 1]
+    short = file_total < sum((item.minimum for item in required), ZERO)
+    gaps = [*level.gaps]
+    if not short and file_total < sum((item.amount for item in required), ZERO):
+        gaps.append("exclusion_claims")
     return _duty(level.omitted or short, gaps)
 
 
-def _purchased(case: Case, levels: list[Level]) -> Verdict:
+def _purchased(case: Case, file_total: Decimal | None, levels: list[Level]) -> Verdict:
     interests = case.get("purchased_interests")
     if interests is None:
         return UNKNOWN, ["purchased_interests"]
     if not interests:
-        # A purchase transaction makes a purchased interest, so an empty list is in conflict with it.
-        return (UNKNOWN, ["purchased_interests"]) if case.get("transaction_kind") == "purchase" else (NA, [])
-    return _held(case, levels, 1)
+        # The new amount already holds the interest bought in this transaction.
+        return NA, []
+    return _held(file_total, levels, 1)
 
 
-def _designation(case: Case, rules: list[Verdict], related: list[RelatedLoan], levels: list[Level]) -> Verdict:
+def _designation(file_total: Decimal | None, rules: list[Verdict], related: list[RelatedLoan],
+                 levels: list[Level]) -> Verdict:
     if all(outcome == NA for outcome, _ in rules):
         return NA, []
     attributed = [entry for entry in related if entry.loan is not None
@@ -417,7 +430,7 @@ def _designation(case: Case, rules: list[Verdict], related: list[RelatedLoan], l
     gaps = [name for outcome, names in rules if outcome == UNKNOWN for name in names]
     failed = False
     if any(outcome == APPLIES for outcome, _ in rules):
-        held = _held(case, levels, 2)
+        held = _held(file_total, levels, 2)
         failed = held[0] == FAIL or any(entry.loan.get("designated_related") is False for entry in attributed)
         gaps += held[1]
         gaps += ["designated_related" for entry in attributed if entry.loan.get("designated_related") is None]
@@ -468,11 +481,14 @@ def _merger(case: Case, limits: Limits) -> Verdict:
     return _verdict(_all(_is(case, "extension_or_renewal"), in_time, within))
 
 
-def _limit(base: str, merger: str, totals: Totals, ceiling: Decimal | None, raising: list[str]) -> Verdict:
+def _limit(base: str, merger: str, totals: Totals, ceiling: Decimal | None, raising: list[str],
+           file_total_conflict: bool) -> Verdict:
     if base != PASS:
         return UNKNOWN, ["limit_base_as_of_date"] if base == FAIL else []
     if ceiling is None:
         return UNKNOWN, ["loan_date"]
+    if file_total_conflict and totals.low <= ceiling:
+        return UNKNOWN, ["total_in_file"]
     if merger == PASS and totals.recorded > ceiling:
         return REVIEW, []
     if totals.low > ceiling and merger != PASS:
@@ -568,10 +584,15 @@ def evaluate_llim(case: Case) -> dict[str, Any]:
         outcome, gaps = verdict
         rules.append(rule(rule_id, outcome, "regulatory", _MESSAGES[rule_id]))
         if outcome == UNKNOWN:
-            # One entry for each unrecorded fact; the first rule that needs it names it.
+            # The first rule that needs a fact names it.
             for name in gaps:
                 if not any(m["field"] == name for m in missing):
-                    missing.append({"field": name, "reason": f"needed for {rule_id}"})
+                    reason = f"needed for {rule_id}"
+                    if name == "total_in_file" and case.get(name) is not None:
+                        reason = f"the file total exceeds the gross recorded total for {rule_id}"
+                    elif name == "exclusion_claims":
+                        reason = f"an unresolved exclusion claim can change {rule_id}"
+                    missing.append({"field": name, "reason": reason})
         return outcome
 
     def done(classification: str, compliance: str, status: str) -> dict[str, Any]:
@@ -587,10 +608,13 @@ def evaluate_llim(case: Case) -> dict[str, Any]:
     claims = _claims(case, item_ids)
     related = _related_loans(case, limits)
     totals, levels, raising = _totals(case, claims, related)
+    file_total = case.get("total_in_file")
+    file_total = None if file_total is None else _money(file_total)
+    file_total_conflict = file_total is not None and file_total > totals.gross
 
     limit_base = add("LLIM-LIMIT-BASE", _limit_base(case))
-    add("LLIM-TOTAL-INCLUSIONS", _held(case, levels, 0))
-    add("LLIM-PURCHASED-INTERESTS", _purchased(case, levels))
+    add("LLIM-TOTAL-INCLUSIONS", (UNKNOWN, ["total_in_file"]) if file_total_conflict else _held(file_total, levels, 0))
+    add("LLIM-PURCHASED-INTERESTS", _purchased(case, file_total, levels))
     attribution = [
         _attribution(case, _liability_of),
         _attribution(case, lambda item: _interdependence(item, limits)),
@@ -604,14 +628,14 @@ def evaluate_llim(case: Case) -> dict[str, Any]:
         if exceptions else (NA, []))
     add("LLIM-ATTRIBUTION-INTERDEPENDENCE", attribution[1])
     add("LLIM-ATTRIBUTION-CONTROL", attribution[2])
-    add("LLIM-RELATED-DESIGNATION", _designation(case, attribution, related, levels))
+    add("LLIM-RELATED-DESIGNATION", _designation(file_total, attribution, related, levels))
     for kind, rule_id in _EXCLUSIONS.items():
         add(rule_id, _exclusion_rule(claims, kind))
 
     amount = case.get("limit_base_amount")
     ceiling = None if amount is None or limits is None else _money(amount) * _money(limits["limit_percent"]) / 100
     merger_verdict = _merger(case, limits)
-    limit_verdict = _limit(limit_base, merger_verdict[0], totals, ceiling, raising)
+    limit_verdict = _limit(limit_base, merger_verdict[0], totals, ceiling, raising, file_total_conflict)
     limit = add("LLIM-LIMIT", limit_verdict)
     merger = add("LLIM-MERGER-ADVANCE", merger_verdict)
     add("LLIM-VIOLATION-PLAN", _violation_plan(case, limit, merger, limits))
