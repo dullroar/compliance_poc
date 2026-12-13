@@ -36,7 +36,8 @@ def _bad_rules(decision: dict[str, Any]) -> list[dict[str, Any]]:
 def _short_examiner_narrative(decision: dict[str, Any], domain: str, open_rules: list[str]) -> str:
     """The code-written examiner narrative: at most MAX_NARRATIVE_WORDS words, two or three sentences, built from the record only.
 
-    The rule IDs that do not fit are counted ("and 4 more"); the scope note is kept only when it fits. Nothing is cut in a sentence."""
+    The rule IDs that do not fit are counted ("and 4 more"); the scope note is kept only when the words and the sentences fit
+    within the limits of the narrative check. Nothing is cut in a sentence."""
     first = (f"The review classified this case as '{decision['final_classification']}' with the result '{decision['compliance_result']}' "
              f"(determination status: {decision['determination_status']}).")
     if not open_rules:
@@ -51,8 +52,10 @@ def _short_examiner_narrative(decision: dict[str, Any], domain: str, open_rules:
             shown.pop()
     text = first + " " + second
     note = SCOPE_NOTES.get(domain, "").strip()
-    if note and len((text + " " + note).split()) <= MAX_NARRATIVE_WORDS:
-        text += " " + note
+    if note:
+        joined = text + " " + note
+        if len(joined.split()) <= MAX_NARRATIVE_WORDS and len(_SENTENCE_END.findall(joined)) <= MAX_SENTENCES:
+            text = joined
     return text
 
 

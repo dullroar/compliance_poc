@@ -68,7 +68,7 @@ def compress_citations(cite: str) -> str:
     """The citations of one `cite`, compressed with no loss (F3): one entry for each section, then its paragraphs.
 
     `12 CFR 1003.4(a)(12)(i); 12 CFR 1003.4(a)(12); 12 CFR 1003.2(b)(2)` becomes `12 CFR 1003.4(a)(12)(i), (a)(12); 1003.2(b)(2)`.
-    The title (`12 CFR`, `15 U.S.C.`) is written again only when it changes. A repeat of a paragraph is written once. A citation
+    The title (`12 CFR`, `15 U.S.C.`) is written again only when it changes; a statute names its title for each section. A repeat of a paragraph is written once. A citation
     that has no title, section and paragraphs (an appendix, a note about a threshold) stays as it is."""
     groups: dict[tuple[str, str], list[str]] = {}
     order: list[tuple[str, str] | str] = []
@@ -103,7 +103,8 @@ def compress_citations(cite: str) -> str:
             body = section + ", " + ", ".join(named)
         else:
             body = section + named[0] + "".join(", " + p for p in named[1:])
-        out.append((item_title + " " if item_title != title else "") + body)
+        # A bare section of a statute is not a citation that the checker can read, so a statute keeps its title for each section.
+        out.append((item_title + " " if item_title != title or not item_title.endswith("CFR") else "") + body)
         title = item_title
     return "; ".join(out)
 
@@ -112,7 +113,11 @@ def findings(decision: dict[str, Any]) -> list[dict[str, Any]]:
     """The failing rule results, each with its subject id where the record has subjects (the top-level list does not carry it)."""
     subjects = decision.get("subject_results") or []
     if subjects:
-        return [{**r, "subject_id": s["subject_id"]} for s in subjects for r in s.get("rule_results", []) if r["outcome"] in FINDING_OUTCOMES]
+        found = [{**r, "subject_id": s["subject_id"]} for s in subjects for r in s.get("rule_results", []) if r["outcome"] in FINDING_OUTCOMES]
+        # A rule of the whole case (for example the YBS rules of the primary obligors) is in the top-level list only.
+        of_subjects = {r["rule_id"] for s in subjects for r in s.get("rule_results", [])}
+        return found + [{**r, "subject_id": r.get("subject_id")} for r in decision.get("rule_results", [])
+                        if r["outcome"] in FINDING_OUTCOMES and r["rule_id"] not in of_subjects]
     return [{**r, "subject_id": r.get("subject_id")} for r in decision.get("rule_results", []) if r["outcome"] in FINDING_OUTCOMES]
 
 

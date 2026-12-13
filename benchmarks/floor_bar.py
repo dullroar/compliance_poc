@@ -43,7 +43,7 @@ T5_COUNTS = {"hmda": 4}                                         # every other ro
 
 
 def sentences(text: str) -> list[str]:
-    return [s for s in re.split(r"(?<=[.!?])\s+", (text or "").strip()) if s]
+    return [s for s in re.split(r"(?<!U\.S\.C\.)(?<=[.!?])\s+", (text or "").strip()) if s]      # "U.S.C. 1602" is one sentence
 
 
 def _is_code(record: dict[str, Any]) -> bool:

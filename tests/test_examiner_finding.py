@@ -118,9 +118,9 @@ class OneLinePerFindingTests(unittest.TestCase):
             self.assertFalse([p for p in lines for f in p["findings"] if f["outcome"] == "not_eligible"])
 
     def test_two_subjects_with_the_same_gap_get_two_distinct_lines(self):
-        people = [{"id": "p1", "type": "person", "is_agricultural_producer": True, "years_farming": 10, "annual_gross_ag_sales": 1},
-                  {"id": "p2", "type": "person", "is_agricultural_producer": True, "years_farming": 3, "annual_gross_ag_sales": 1}]
-        case = {"case_id": "YBS-TEST", "evaluation_date": "2026-06-01", "subjects": people, "determination_subject_ids": ["p1", "p2"],
+        people = [{"id": "p1", "type": "person", "is_agricultural_producer": True, "years_farming": 10, "annual_gross_cash_farm_income": 1},
+                  {"id": "p2", "type": "person", "is_agricultural_producer": True, "years_farming": 3, "annual_gross_cash_farm_income": 1}]
+        case = {"case_id": "YBS-TEST", "evaluation_date": "2026-06-01", "loan_origination_date": "2026-06-01", "subjects": people, "primary_obligor_ids": ["p1", "p2"],
                 "evidence": [{"id": "app", "type": "application"}]}
         paragraphs = render(rf.evaluate("ybs", case), "ybs")
         dob = [p for p in paragraphs if p["rule_id"] == "YBS-PERSON-YOUNG-DOB"]
