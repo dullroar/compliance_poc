@@ -53,12 +53,12 @@ Status: deferred
 ## Content of 15 U.S.C. 1681g(f)(1)
 
 Kind: gap
-Status: open
+Status: applied
 
 - Text: 15 U.S.C. 1681m(a)(2)(B) requires the information of 1681g(f)(1)(B) to (E). The pack now pins section 1681g (2024 edition). The four items are the range, the key factors (at most 4, subject to paragraph (9)), the date and the name of the provider.
-- Code: no code yet.
-- Specification: FCRA-ADVERSE-SCORE reads one recorded fact for the completeness of that information. The items of 12 CFR 1022.73(a)(1)(ix) are for risk-based pricing and are not used here.
-- Decision (decision 6): FCRA-ADVERSE-SCORE tests each item: the range, the key factors (at most 4, or 5 when the number of enquiries is a key factor), the date and the name of the provider. An item that is not recorded gives `unable_to_determine`. A later step (specification `adverse-score-items`, evaluator `adverse-score-items`) applies it.
+- Code: no code yet. The evaluator step `adverse-score-items` applies the specification.
+- Specification: FCRA-ADVERSE-SCORE reads one recorded fact for each item: the range (B), the key factors (C), the date (D) and the name of the provider (E). It also reads the number of key factors and whether the number of enquiries is a key factor. It keeps one requirement ID. The items of 12 CFR 1022.73(a)(1)(ix) are for risk-based pricing and are not used here.
+- Decision (decision 6): FCRA-ADVERSE-SCORE tests each item: the range, the key factors (at most 4, or 5 when the number of enquiries is a key factor), the date and the name of the provider. An item that the case records as absent gives `not_satisfied`. An item that is not recorded gives `unable_to_determine`. The specification has an authority for each of (f)(1)(B), (C), (D), (E) and (f)(9).
 - Basis: (1) https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681g.htm - (f)(1)(C): "the key factors that adversely affected the credit score of the consumer in the model used, the total number of which shall not exceed 4". (2) The same URL - (f)(9): the enquiries factor "shall be included in the disclosure pursuant to paragraph (1)(C) without regard to the numerical limitation". (3) Pinned text of 15 U.S.C. 1681m(a)(2)(B) (`15-usc-1681m.htm`): the notice holds "the information set forth in subparagraphs (B) through (E) of section 1681g(f)(1) of this title". Confidence: high.
 - Note: Counsel confirms the maximum of 5 key factors when the number of enquiries is a key factor. The text says only that the limit of 4 does not count that factor.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
@@ -76,12 +76,13 @@ Status: closed
 ## Section 609(g) disclosure
 
 Kind: gap
-Status: open
+Status: closed
 
 - Text: 12 CFR 1022.74(d) refers to the information and the notice of section 609(g) of the FCRA. The pack now pins 15 U.S.C. 1681g, which holds section 1681g(g).
 - Code: no code yet.
 - Specification: the case records whether that information is present, and the date of that disclosure.
-- Decision: the audit says that the pinned 1022.74(d)(1)(ii)(D) needs only the one fact, and that the entry can close when section 1681g is pinned. The wording of the specification and the schema still say that the pack does not pin the section. A later step applies the decision and reads 1681g(g) to confirm it. If the pinned text of 1681g(g) needs more than the one fact, the more restrictive reading stays and the question is open for counsel.
+- Decision: the pinned section holds 1681g(g). Paragraph (g)(1)(A) and (D) name the content: a copy of the information of subsection (f), and the notice to home loan applicants. The pinned 1022.74(d)(1)(ii)(D) needs only the one fact that this information is present, so the content rule keeps its one fact. The entry closes. The wording of the specification and the schema that still say that the pack does not pin the section is for a later step to change.
+- Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 
 ## Reasonable periods have no policy value

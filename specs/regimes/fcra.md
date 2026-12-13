@@ -666,12 +666,14 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 When a credit score was used for the adverse action, did the consumer get the score and its information?
 
-The rule reads whether a score was used, whether the score was disclosed, whether the information of 15 U.S.C. 1681g(f)(1)(B) to (E) was disclosed, and the form of the disclosure. The pack does not pin section 1681g. The case records whether that information is complete.
+The rule reads whether a score was used, whether the score was disclosed, and the form of the disclosure. It reads one recorded fact for each item of 15 U.S.C. 1681g(f)(1)(B) to (E): the range of possible scores (B), the key factors (C), the date on which the score was created (D), and the name of the person that provided the score or the file (E). It also reads the number of key factors and whether the number of enquiries is a key factor.
+
+The maximum number of key factors is the pack value `key_factors_maximum` (4). When the number of enquiries is a key factor, the maximum is `key_factors_maximum_with_enquiries` (5), because that factor does not count against the limit (1681g(f)(9)).
 
 - `does_not_apply`: the adverse action duties do not apply, or no score was used.
-- `satisfied`: the score and the information were disclosed in writing or electronically.
-- `not_satisfied`: the score or the information was not disclosed, or the disclosure was only oral.
-- `unable_to_determine`: one of these facts is not recorded and no failure is recorded.
+- `satisfied`: the score was disclosed in writing or electronically, each of the four items is recorded as given, and the number of key factors is not over the maximum.
+- `not_satisfied`: the score was not disclosed, the disclosure was only oral, the case records that an item is absent, or the number of key factors is over the maximum.
+- `unable_to_determine`: no failure is recorded, and one of these facts is not recorded: the score disclosure, an item, or the number of key factors. An item that is not recorded never gives `satisfied`.
 
 ```yaml
 basis: regulatory
@@ -686,6 +688,21 @@ authority:
   - source: usc-15-1681m-2024
     cite: "15 U.S.C. 1681m(a)(2)(B)"
     quote: "of the information set forth in subparagraphs (B) through (E) of section 1681g(f)(1) of this title;"
+  - source: usc-15-1681g-2024
+    cite: "15 U.S.C. 1681g(f)(1)(B)"
+    quote: "(B) the range of possible credit scores under the model used;"
+  - source: usc-15-1681g-2024
+    cite: "15 U.S.C. 1681g(f)(1)(C)"
+    quote: "(C) all of the key factors that adversely affected the credit score of the consumer in the model used, the total number of which shall not exceed 4, subject to paragraph (9);"
+  - source: usc-15-1681g-2024
+    cite: "15 U.S.C. 1681g(f)(1)(D)"
+    quote: "(D) the date on which the credit score was created; and"
+  - source: usc-15-1681g-2024
+    cite: "15 U.S.C. 1681g(f)(1)(E)"
+    quote: "(E) the name of the person or entity that provided the credit score or credit file upon which the credit score was created."
+  - source: usc-15-1681g-2024
+    cite: "15 U.S.C. 1681g(f)(9)"
+    quote: "If a key factor that adversely affects the credit score of a consumer consists of the number of enquiries made with respect to a consumer report, that factor shall be included in the disclosure pursuant to paragraph (1)(C) without regard to the numerical limitation in such paragraph."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
