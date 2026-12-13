@@ -1,6 +1,6 @@
 ---
 id: e06-applicability-and-results
-status: pending
+status: done
 depends_on: [e05-other-verification]
 touches:
   - compliance_mcp/atr/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:52:37Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The right rules run, and a qualified mortgage or a claimed refinance with a paragraph (c) finding is a question for a reviewer
