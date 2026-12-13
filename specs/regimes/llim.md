@@ -466,13 +466,13 @@ mark: V
 authority:
   - source: ecfr-12-cfr-614-4361-2026-12-10
     cite: "12 CFR 614.4361(b)"
-    quote: "A commitment made prior to the effective date of these regulations which exceeds the lending and leasing limit may be funded to the full extent of the legal commitment."
+    quote: "A commitment made prior to the effective date of these regulations which exceeds the lending and leasing limit may be funded to the full extent of the legal commitment. Any advances that exceed the lending and leasing limit are subject to the provisions prescribed in § 614.4360."
   - source: fr-77-39387
     cite: "77 FR 39387 (2012-07-03), notice of the effective date of the final rule 76 FR 29992, DATES"
-    quote: "the regulation amending 12 CFR part 614 published on May 24, 2011 (76 FR 29992) is effective July 1, 2012."
+    quote: "Under the authority of 12 U.S.C. 2252, the regulation amending 12 CFR part 614 published on May 24, 2011 (76 FR 29992) is effective July 1, 2012."
   - source: fr-75-50936
     cite: "75 FR 50936 (2010-08-18), proposed rule, lending and leasing limits and risk management, part III.H"
-    quote: "provided such loans complied with the regulatory lending limit when made."
+    quote: "However, we want to make clear that this section should be read as providing that certain nonconforming loans (including commitments) made or attributed to a borrower prior to the effective date of existing subpart J, or the amendments proposed herein, will not be considered a violation of the lending and leasing limits during the existing contract terms of such loans, provided such loans complied with the regulatory lending limit when made."
 outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
 ```
 

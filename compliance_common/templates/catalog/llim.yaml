@@ -123,7 +123,7 @@ rules:
   - match: LLIM-LIMIT
     kind: V
     basis: regulation
-    cite: 12 CFR 614.4353; 12 CFR 614.4360(a); 12 CFR 614.4360(d)
+    cite: 12 CFR 614.4353; 12 CFR 614.4361(a); 12 CFR 614.4360(a); 12 CFR 614.4360(d)
     requirement: The total of the borrower must not exceed 15 percent of the limit base on the loan date.
     action: Record each fact that can raise the total, and reduce an amount over the limit.
     who: compliance reviewer
@@ -136,6 +136,14 @@ rules:
     action: Record the merger date, the transaction type and the advances, and keep them within the permitted limits.
     who: credit analyst
     refer: The extension after a merger or acquisition is not shown as permitted.
+  - match: LLIM-TRANSITION-COMMITMENT
+    kind: V
+    basis: regulation
+    cite: 12 CFR 614.4361(b); 77 FR 39387 (2012-07-03), notice of the effective date of the final rule 76 FR 29992, DATES; 75 FR 50936 (2010-08-18), proposed rule, lending and leasing limits and risk management, part III.H
+    requirement: An unchanged commitment made within the lending limit before July 1, 2012 may be funded up to its legal amount.
+    action: Verify the commitment date, original limit, contract terms, legal amount and total funding.
+    who: credit analyst
+    refer: The advance requires a review of the transition conditions.
   - match: LLIM-VIOLATION-PLAN
     kind: P
     basis: regulation
