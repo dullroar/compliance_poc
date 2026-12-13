@@ -1,6 +1,6 @@
 ---
 id: s01-issues
-status: pending
+status: blocked
 depends_on: []
 touches:
   - specs/regimes/auditor.md
