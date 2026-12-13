@@ -33,6 +33,19 @@ The pinned regulation text is 12 CFR 1026.35 in `compliance_mcp/hpml/pack/source
 - The exemption of 1026.35(b)(2)(vi). It applies only to a creditor that is an insured depository institution or an insured credit union. The evaluator does not accept it.
 - The issue file `specs/regimes/issues/hpml.md` lists each other duty that the evaluator does not decide.
 
+## Compliance result and classification
+
+The evaluator maps the rule outcomes to the classification, the status and the compliance result:
+
+- "Not Covered": HPML-SCOPE is `does_not_apply`. The result is "Not Applicable".
+- "Not HPML": HPML-SPREAD is `does_not_apply`. The result is "Not Applicable".
+- "HPML": HPML-SPREAD is `applies`. The result is "Non-Compliant" if one duty rule is `not_satisfied`. Otherwise it is "Potential Issue" if one duty rule is `unable_to_determine`. Otherwise it is "Compliant".
+- "Unable To Determine": the rate window, the spread or a fact that the spread needs is `unable_to_determine`. The status is "Unable To Determine".
+
+**S-1.** S-1 applies, because HPML-SPREAD decides whether the regime covers the transaction. When a duty rule is `not_satisfied` and the coverage is `unable_to_determine`, the compliance result is "Potential Issue" and the status is "Unable To Determine", not "Non-Compliant". The record then lists the duty rules. A recorded failure is a violation only when the record shows that the duty exists. When no duty rule is `not_satisfied`, the result is "Unable To Determine".
+
+**S-3.** S-3 does not apply. The only requirement with the basis `institution_policy` is HPML-RATE-WINDOW (mark S). Its only outcome is `unable_to_determine`, so it is never `not_satisfied`. Every duty rule has the basis `regulatory`, so each `not_satisfied` rule gives "Non-Compliant".
+
 ## Requirements
 
 ### HPML-RATE-WINDOW

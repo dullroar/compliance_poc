@@ -70,6 +70,8 @@ The orchestrator added this step on 2026-12-12, after this plan was done. The la
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: the command in the front matter. Each part passed on 2026-12-12 (run one part at a time). The specification now has the part "Compliance result and classification" with S-1 (applies) and S-3 (does not apply). The code already followed the mapping, so no code changed. Two tests were added to `tests/test_hpml_evaluator.py`.
+
 ## Resume notes
 
 (none)
