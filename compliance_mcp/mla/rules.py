@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.9"
+EVALUATOR_VERSION = "0.1.10"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _PURPOSE = "MLA-COVERAGE-PURPOSE"
@@ -614,17 +614,24 @@ def _term(c: _Case, rule_id: str, path: str, message: str) -> dict[str, Any]:
     return c.verdict(rule_id, value is True, [] if value is not None else [path], message)
 
 
+def _savings_clause(c: _Case) -> bool:
+    """True when the agreement has a savings clause that limits the prohibited terms to borrowers who are not covered."""
+    return c.get("terms.savings_clause_excludes_covered_borrowers") is True
+
+
 def _waiver(c: _Case) -> dict[str, Any]:
-    return _term(c, "MLA-PROHIBIT-WAIVER", "terms.requires_waiver_of_legal_recourse",
-                 "The terms require no waiver of a right to legal recourse (32 CFR 232.8(b)).")
+    rid = "MLA-PROHIBIT-WAIVER"
+    message = "The terms require no waiver of a right to legal recourse (32 CFR 232.8(b))."
+    if _savings_clause(c):
+        return c.result(rid, "satisfied", message)
+    return _term(c, rid, "terms.requires_waiver_of_legal_recourse", message)
 
 
 def _arbitration(c: _Case) -> dict[str, Any]:
     rid = "MLA-PROHIBIT-ARBITRATION"
     message = "The covered borrower does not have to submit to arbitration (32 CFR 232.8(c); 10 U.S.C. 987(f)(4))."
     required = c.get("terms.requires_arbitration")
-    excluded = c.get("terms.arbitration_clause_excludes_covered_borrowers")
-    if required is False or excluded is True:
+    if required is False or _savings_clause(c):
         return c.result(rid, "satisfied", message)
     if required is True:
         return c.result(rid, "not_satisfied", message)
@@ -634,6 +641,8 @@ def _arbitration(c: _Case) -> dict[str, Any]:
 def _notice_provisions(c: _Case) -> dict[str, Any]:
     rid = "MLA-PROHIBIT-NOTICE-PROVISIONS"
     message = "The terms have no onerous legal notice provision and no demand for unreasonable notice (232.8(c), (d))."
+    if _savings_clause(c):
+        return c.result(rid, "satisfied", message)
     review = c.get("terms.notice_provision_review")
     unknown = [] if review is not None else ["terms.notice_provision_review"]
     return c.verdict(rid, review == "onerous_or_unreasonable", unknown, message, review == "not_judged")
@@ -698,14 +707,24 @@ def _vehicle_title(c: _Case) -> dict[str, Any]:
 def _allotment(c: _Case) -> dict[str, Any]:
     rid = "MLA-PROHIBIT-ALLOTMENT"
     message = "A military allotment to repay is not a condition of the credit (32 CFR 232.8(g))."
-    if c.get("lender_is_military_welfare_or_relief_society") is True:
+    society = c.get("lender_is_military_welfare_or_relief_society")
+    if society is True:
         return c.result(rid, "does_not_apply", message)
-    return _term(c, rid, "allotment_required", message)
+    required = c.get("allotment_required")
+    if required is None:
+        return c.unable(rid, ["allotment_required"], message)
+    if required is False:
+        return c.result(rid, "satisfied", message)
+    if society is None:  # A fact that is not recorded is never compliance.
+        return c.unable(rid, ["lender_is_military_welfare_or_relief_society"], message)
+    return c.result(rid, "not_satisfied", message)
 
 
 def _prepayment(c: _Case) -> dict[str, Any]:
     rid = "MLA-PROHIBIT-PREPAYMENT"
     message = "The covered borrower can prepay all or part of the credit with no penalty fee (32 CFR 232.8(h))."
+    if _savings_clause(c):
+        return c.result(rid, "satisfied", message)
     permitted = c.get("terms.prepayment_permitted")
     fee = c.get("terms.prepayment_penalty_fee")
     unknown = [f"terms.{name}" for name, value in

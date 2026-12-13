@@ -127,7 +127,7 @@
       "properties": {
         "requires_waiver_of_legal_recourse": {"type": "boolean"},
         "requires_arbitration": {"type": "boolean"},
-        "arbitration_clause_excludes_covered_borrowers": {"type": "boolean"},
+        "savings_clause_excludes_covered_borrowers": {"type": "boolean", "description": "The agreement has a savings clause that limits the prohibited terms to borrowers who are not covered."},
         "notice_provision_review": {"enum": ["none", "acceptable", "onerous_or_unreasonable", "not_judged"], "description": "not_judged = a notice term for disputes with no judgment."},
         "prepayment_permitted": {"type": "boolean"},
         "prepayment_penalty_fee": {"type": "boolean"}

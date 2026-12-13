@@ -529,8 +529,21 @@ class ProhibitionTests(CaseTest):
                 (make(**{name: bad}), "not_satisfied"),
                 (make(**{name: DROP}), "unable_to_determine"),
             ))
-        self.check(make(terms__requires_arbitration=True, terms__arbitration_clause_excludes_covered_borrowers=True),
+        # MLA-F18 item 5: the savings clause covers the four terms. Probe P18 keeps `satisfied`.
+        self.check(make(terms__requires_arbitration=True, terms__savings_clause_excludes_covered_borrowers=True),
                    "MLA-PROHIBIT-ARBITRATION", "satisfied")
+        self.check(make(terms__requires_arbitration=DROP, terms__savings_clause_excludes_covered_borrowers=True),
+                   "MLA-PROHIBIT-ARBITRATION", "satisfied")
+        for rule_id, name, bad in (("MLA-PROHIBIT-WAIVER", "terms__requires_waiver_of_legal_recourse", True),
+                                   ("MLA-PROHIBIT-ARBITRATION", "terms__requires_arbitration", True),
+                                   ("MLA-PROHIBIT-NOTICE-PROVISIONS", "terms__notice_provision_review",
+                                    "onerous_or_unreasonable"),
+                                   ("MLA-PROHIBIT-PREPAYMENT", "terms__prepayment_penalty_fee", True)):
+            self.table(rule_id, (
+                (make(**{name: bad, "terms__savings_clause_excludes_covered_borrowers": True}), "satisfied"),
+                (make(**{name: bad, "terms__savings_clause_excludes_covered_borrowers": False}), "not_satisfied"),
+                (make(**{name: bad, "terms__savings_clause_excludes_covered_borrowers": DROP}), "not_satisfied"),
+            ))
         self.check(make(terms__notice_provision_review="not_judged"), "MLA-PROHIBIT-NOTICE-PROVISIONS", "review_required")
 
     def test_account_access(self):
@@ -579,6 +592,9 @@ class ProhibitionTests(CaseTest):
             (good_case(), "satisfied"),
             (make(allotment_required=True), "not_satisfied"),
             (make(allotment_required=DROP), "unable_to_determine"),
+            # MLA-F18 item 3: a society fact that is not recorded is not a pass.
+            (make(allotment_required=True, lender_is_military_welfare_or_relief_society=False), "not_satisfied"),
+            (make(allotment_required=True, lender_is_military_welfare_or_relief_society=DROP), "unable_to_determine"),
         ))
 
     def test_prepayment(self):
