@@ -18,11 +18,12 @@ Status: deferred
 ## MLA-RATE-CAP: a split word in the pinned statute
 
 Kind: error
-Status: deferred
+Status: closed
 
 - Text: the pinned file of 10 U.S.C. 987 has a page marker inside the word "annual" in subsection (b). The text of the checker does not have the word whole.
 - Code: the evaluator follows the specification.
 - Specification: the quote of 10 U.S.C. 987(b) starts after that word. The quote of 32 CFR 232.4(b) states the full duty.
+- Answer (audit of 2026-12-11, class 2): the pinned file has `an<!-- PDFPage:895 -->nual` in 987(b). The quote that starts after the word is correct, and 232.4(b) states the full duty. No legal question is open.
 
 ## MLA-COVERAGE-PURPOSE: primary purpose of a farm loan
 
@@ -33,15 +34,23 @@ Status: applied
 - Code: the evaluator follows the specification.
 - Specification: the case records the primary purpose. When it is not recorded, the outcome is `unable_to_determine`. Open question: how does the institution decide the primary purpose of a loan to a family farm?
 Decision (orchestrator, owner direction 2026-12-10): the use of the largest part of the proceeds decides it, and the lender records it. A loan to produce agricultural products has an agricultural purpose and is not consumer credit.
+Decision (plan `regaudit-mla`, MLA-F12, narrows the owner direction of 2026-12-10): Regulation Z decides the primary purpose, as 232.3(s) says. The proceeds test is an institution aid. It does not override the factors of comments 3(a)-1 and 3(a)-3 of Supplement I to 12 CFR part 1026 (not pinned). No outcome changes. The step `scope-and-terms` moves the proceeds test out of the requirement with the mark V into a note. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: high. Counsel must also confirm the institution aid for a loan with a farm part and a household part.
+Basis: (1) https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.3 - 232.3(s): "Words that are not defined in this part have the same meanings given to them in Regulation Z". (2) https://www.consumerfinance.gov/rules-policy/regulations/1026/interp-3/ - comment 3(a)-1: "A creditor must determine in each case if the transaction is primarily for an exempt purpose." Comment 3(a)-3 lists five factors and no proceeds test. (3) https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, footnote 4: "this part should wherever possible be interpreted consistently with Regulation Z as it evolves".
 
 ## MLA-COVERAGE-EXCEPTION: purchase credit with other money
 
 Kind: unclear
-Status: deferred
+Status: open
 
 - Text: 232.3(f)(2)(ii) and (iii) remove a transaction "expressly intended to finance the purchase" when the purchased property secures it. The text does not say what applies when the credit also gives money for another purpose.
 - Code: the evaluator follows the specification.
-- Specification: the more restrictive reading. The outcome is `unable_to_determine`, so the duties are evaluated.
+- Specification: the more restrictive reading. The outcome is `unable_to_determine`, so the duties are evaluated. Steps `interpretations` (specification) and `e06-coverage-exception` (evaluator) change this.
+- Audit (2026-12-11, class 3): The Department answered it. 81 FR 58840, answer 2, put back by 85 FR 11842 ("Any credit transaction that provides purchase money secured financing of personal property along with additional "cash-out" financing is not eligible for the exception"), so the outcome should be `applies` after the pin. See also MLA-F10 for the wrong missing fact.
+- Question: does purchase credit that also finances another amount stay consumer credit?
+- Decision: yes. Purchase credit that finances another amount is consumer credit, and the exception does not apply. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: high.
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-2020-02-28/html/2020-04041.htm - 85 FR 11842 withdraws the 2017 answer 2 and restores the 2016 answer: "a loan must finance only the acquisition of personal property". (2) https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, answer 2.
+- History: 85 FR 11842 withdrew answer 2 of 82 FR 58739. A search on 2026-12-11 found no later interpretive rule.
+- Open for counsel: the reading for a motor vehicle with other money, on which the Department takes no position after the withdrawal (confidence medium for that part).
 
 ## MLA-COVERAGE: creditor
 
@@ -64,11 +73,12 @@ Status: deferred
 ## MLA-COVERAGE-BORROWER: paragraph reference in 232.3(g)(4)
 
 Kind: error
-Status: deferred
+Status: closed
 
 - Text: 232.3(g)(4) refers to "a dependent (as defined in paragraph (g)(2) of this section)". Paragraph (g)(3) defines "dependent".
 - Code: the evaluator follows the specification.
 - Specification: not used by a rule. At origination only the status on the obligation date counts. The end of a covered status after that date is a servicing event.
+- Answer (audit of 2026-12-11, class 2): the pinned text has the wrong reference "(g)(2)" for "dependent". No rule uses the paragraph at origination, so nothing changes.
 
 ## MLA-STATUS-SAFE-HARBOR: own method
 
@@ -87,15 +97,21 @@ Status: deferred
 - Text: 10 U.S.C. 987(e)(1) makes a refinance by the same creditor unlawful for any creditor. 32 CFR 232.8(a) limits "creditor" for this paragraph to a payday-type lender that is not a bank, savings association or credit union. 10 U.S.C. 987(i)(5) and (h)(2)(D) give the definition of "creditor" to the regulation.
 - Code: the evaluator follows the specification.
 - Specification: follows 232.8(a), because the statute gives the definition to the regulation. This is not the more restrictive reading of the statute words. A reviewer must confirm it.
+- Answer (audit of 2026-12-11, class 2): 10 U.S.C. 987(i)(5)(A)(ii) makes a creditor a person who "meets such additional criteria as are specified for such purpose in regulations", and 987(h)(2)(D) gives the definition to the regulation. The step `citations` adds that quote as an authority. Counsel must still confirm the reading.
 
 ## MLA-PROHIBIT-ACCOUNT-ACCESS: exceptions that the statute does not have
 
 Kind: unclear
-Status: deferred
+Status: open
 
 - Text: 32 CFR 232.8(e) permits three uses of account access when the MAPR is within the limit. 10 U.S.C. 987(e)(5) has no such words.
 - Code: the evaluator follows the specification.
-- Specification: follows 232.8(e).
+- Specification: follows 232.8(e). Steps `access-and-terms` (specification) and `e07-account-access` (evaluator) change this.
+- Audit (2026-12-11, class 3): the rule also fails uses that the Department reads as not prohibited. See MLA-F02.
+- Question: which uses of account access does 232.8(e) prohibit, when the Department has interpreted the paragraph?
+- Decision: a security interest that the covered borrower grants, a check that the borrower tenders and a payment that the borrower authorizes are not prohibited. A remotely created check or payment order, and a post-dated check taken at or near the time of the credit, are prohibited. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: high.
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, answer 16: "In no case does paragraph (e) prevent covered borrowers from tendering a check or authorizing access". (2) https://www.govinfo.gov/content/pkg/FR-2017-12-14/html/2017-26974.htm - 82 FR 58739, answers 17 and 18: 232.8(e) "does not prohibit covered borrowers from granting a security interest".
+- Open for counsel: the weight of an interpretive rule against the words of 232.8(e)(3).
 
 ## MLA-PROHIBIT-VEHICLE-TITLE: a Farm Credit institution
 
@@ -110,20 +126,24 @@ Decision (orchestrator, owner direction 2026-12-10): no. A Farm Credit System ch
 ## Regulation Z disclosures under 232.6(a)(2)
 
 Kind: gap
-Status: deferred
+Status: open
 
 - Text: 232.6(a)(2) requires each disclosure of Regulation Z, only in accordance with Regulation Z. 10 U.S.C. 987(c)(2) presents the disclosures under the terms of that regulation.
 - Code: the evaluator follows the specification.
-- Specification: no requirement. The regimes of Regulation Z decide those disclosures.
+- Specification: no requirement. The regimes of Regulation Z decide those disclosures. Steps `disclosures` (specification) and `e09-disclosures` (evaluator) change this.
+- Audit (2026-12-11, class 3): the entry and the out-of-scope line of the specification say that the regimes of Regulation Z decide these disclosures. But the `trid` regime reviews only mortgage transactions under 12 CFR 1026.19(e) and (f), and a dwelling-secured loan is never consumer credit here (232.3(f)(2)(i)). So no regime tests the Regulation Z disclosures of a loan that this regime covers. Confidence: likely.
+- Question: does this regime add a requirement for the Regulation Z disclosures of 232.6(a)(2)?
+- Decision: yes. A new requirement reads two recorded facts: the Regulation Z disclosures were given, and they were given before or at the obligation. It does not test their content. The owner accepted this default on 2026-12-11. Counsel must confirm.
 
 ## New disclosures on a refinance or renewal
 
 Kind: gap
-Status: deferred
+Status: open
 
 - Text: 232.6(e) requires new disclosures only when the transaction is a new transaction that needs disclosures under Regulation Z. 232.6(b)(1) does not require the statement and the payment description more than once.
 - Code: the evaluator follows the specification.
-- Specification: no requirement. The evaluator reviews one new transaction at origination. A case for a refinance that is not a new transaction can give a result that is too strict.
+- Specification: no requirement. The evaluator reviews one new transaction at origination. A case for a refinance that is not a new transaction can give a result that is too strict. Steps `disclosures` (specification) and `e09-disclosures` (evaluator) change this.
+- Audit (2026-12-11, class 3): the entry itself says that the result can be too strict. 232.6(e) gives the test, so add one recorded fact (the refinance is a new transaction under Regulation Z) and `does_not_apply` for the five disclosure rules when it is false.
 
 ## Open-end fee in a billing cycle with no balance
 
@@ -200,6 +220,8 @@ Status: applied
 - Code: when a borrower is not covered and a status rule is `not_satisfied`, the compliance result is `Non-Compliant`, not `Not Applicable`. This is the more restrictive reading.
 - Specification: "Order of the rules" now states this reading.
 Decision (orchestrator, owner direction 2026-12-10): the ban applies to any consumer who entered into a credit transaction, as 232.5(b)(2)(i)(B) says. A lookback is `Non-Compliant` also when the borrower is not covered.
+Decision (plan `regaudit-mla`, question 2, with item 3 of MLA-F16): 232.2(a)(1) does not remove the ban for a consumer who is not covered. The owner direction stays. An open lookback rule for a borrower who is not covered gives `Potential Issue` and the status `Unable To Determine` (MLA-F04). The rule does not run for a credit that MLA-COVERAGE-PURPOSE or MLA-COVERAGE-EXCEPTION removes, because only a consumer credit transaction can have a covered borrower. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: medium. Counsel must confirm that 232.2(a)(1) does not remove the ban for a consumer who is not covered, and that the ban does not reach a credit that is not consumer credit.
+Basis: (1) https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.5 - 232.5(b)(2)(i)(B) names a consumer, not a covered borrower: "At any time after a consumer has entered into a transaction or established an account involving an extension of credit". (2) https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, answer 10: the ban "prohibits a creditor from accessing the DMDC database after the time a consumer entered into a transaction". (3) https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.3 - 232.3(g)(1) ties the status to consumer credit: "a consumer who, at the time the consumer becomes obligated on a consumer credit transaction".
 
 ## MLA-DISCLOSURE-TOLL-FREE-NUMBER: no number and no oral information in person
 
@@ -209,6 +231,10 @@ Status: applied
 - Text: 232.6(d)(2)(iii) applies "if applicable" to a toll-free number.
 - Code: when the case records that the lender uses no number and records the in-person fact as false, the outcome is `does_not_apply`. MLA-DISCLOSURE-ORAL gives `not_satisfied` for that loan. When the in-person fact is not recorded, the outcome is `unable_to_determine`.
 - Specification: `MLA-DISCLOSURE-TOLL-FREE-NUMBER` now says that the condition is not met when the lender uses no number.
+- Audit (MLA-F14, 2026-12-11): the rule fails when the creditor gave the oral information in person and the number is on neither document. 232.6(d)(2)(ii) gives two means joined by "or".
+- Question: does "if applicable" in 232.6(d)(2)(iii) mean "if the creditor relies on the toll-free number"?
+- Decision: yes. The words mean: if the creditor elects the toll-free number as its means to give the oral information. When the case records that the creditor gave the information in person, the rule is `does_not_apply`. When that fact is not recorded and the number is on neither document, the outcome is `unable_to_determine`. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: medium. Counsel must confirm the case in which the creditor gave the information in person and also gave a number that is on neither document. The step `disclosures` changes the specification.
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-2015-07-22/html/2015-17480.htm - 80 FR 43560, 43588: "if a creditor elects to provide the toll-free number, then the creditor must include that number". (2) https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, answer 13: "If the creditor decides to provide the borrower with a toll-free telephone number". (3) https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.6 - 232.6(d)(2)(ii).
 
 ## MLA-PROHIBIT-ACCOUNT-ACCESS: other law not recorded
 
@@ -231,11 +257,17 @@ Status: applied
 ## Interpretations of the Department of Defense
 
 Kind: gap
-Status: deferred
+Status: open
 
-- Text: the pinned files hold the regulation and the statute only. They hold no interpretive rule of the Department.
+- Text: the pinned files held the regulation and the statute only. They held no interpretive rule of the Department. The operator has now pinned 81 FR 58840, 82 FR 58739 and 85 FR 11842 (plan `regaudit`, step `a11-pin-sources`).
 - Code: the evaluator follows the specification.
-- Specification: no requirement from an interpretation. A reviewer must check the interpretive rules before a rule reads a case such as purchase credit with other money.
+- Specification: no requirement from an interpretation yet. Steps `interpretations` and `access-and-terms` (specification) and the evaluator steps that follow them apply the rules.
+- Audit (2026-12-11, class 3): pin 81 FR 58840 (FR Doc. 2016-20486), 82 FR 58739 (FR Doc. 2017-26974) and 85 FR 11842 (FR Doc. 2020-04041). They are official interpretations, and they decide MLA-F02, MLA-F06, the purchase credit entry, and parts of MLA-F16, MLA-F18 and MLA-F21.
+- Question: does the regime apply the interpretive rules of the Department?
+- Decision: yes. The regime applies answers 2 (as 85 FR 11842 restores it), 10, 13, 14, 15, 16, 19 and 20, and answers 17 and 18 as 82 FR 58739 amends them. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: high.
+- Basis: (1) https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840 states official interpretations. (2) https://www.govinfo.gov/content/pkg/FR-2017-12-14/html/2017-26974.htm - 82 FR 58739. (3) https://www.govinfo.gov/content/pkg/FR-2020-02-28/html/2020-04041.htm - 85 FR 11842.
+- History: 85 FR 11842 withdrew answer 2 of 82 FR 58739. A search on 2026-12-11 found no later interpretive rule.
+- Open for counsel: the weight of an interpretive rule against the words of the regulation.
 
 ## Citations in code-written wording with no authority
 
@@ -247,3 +279,50 @@ Status: applied
 - Code: the code-written wording cites: 32 CFR 232.3(g) (`MLA-COVERAGE-BORROWER`); 232.3(f)(2) (`MLA-COVERAGE-EXCEPTION`); 232.6(d)(2) (`MLA-DISCLOSURE-ORAL`); 232.4(c) and (d) (`MLA-MAPR-CHARGES`); 232.5(b) (`MLA-STATUS-SAFE-HARBOR`).
 - Specification: no change.
 - Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote.
+
+## Results: the compliance result when the coverage is not determined
+
+Kind: contradiction
+Status: open
+
+- Text: 232.2(a)(1) applies the part only to a covered borrower: "Nothing in this part applies to a credit transaction or account relating to a consumer who is not a covered borrower at the time he or she becomes obligated".
+- Code: `_compliance_result` gives `Non-Compliant` for each `not_satisfied`, before it reads the classification (MLA-F03). When the coverage is `Unable To Determine`, a failed cost or term rule gives `Non-Compliant`. When the lookback rule is `unable_to_determine` for a borrower who is not covered, the result is `Not Applicable` and the status `Determined` (MLA-F04).
+- Specification: no section states the mapping from outcomes to the result. The step `results` adds a section "Results". The step `result-mapping` (evaluator) follows it.
+- Question: when the coverage is not determined and a cost, information or term rule is `not_satisfied`, is the result Non-Compliant, as the shared convention of the suite gives it?
+- Decision: no, for this regime. The result is `Potential Issue` and the status stays `Unable To Determine`. A `not_satisfied` status rule stays Non-Compliant. For MLA-F04, an open lookback rule for a borrower who is not covered gives `Potential Issue` and `Unable To Determine` (see "MLA-STATUS-NO-LOOKBACK"). The owner accepted this default on 2026-12-11. Counsel must confirm. The suite owner must decide the shared convention. If the answer is "yes", the step `results` records Non-Compliant as a more restrictive reading, and the evaluator step does MLA-F04 only.
+- Basis: 32 CFR 232.2(a)(1) (pinned).
+
+## MLA-STATUS-SAFE-HARBOR: a check during the processing of the application
+
+Kind: unclear
+Status: open
+
+- Text: 232.5(b)(3)(i) and (ii) permit the determination "solely at the time" a consumer initiates the transaction or applies, or 30 days before. 82 FR 58739, answer 20, reads this to include a check "during the course of the creditor's processing of that application".
+- Code: the check is in time only from 30 days before the application date to the application date (MLA-F06). A check after the application and before the obligation is late.
+- Specification: the step `interpretations` changes it. The check is in time from 30 days before the initiation or application up to the obligation date.
+- Question: is a status check up to the obligation date in time?
+- Decision: yes. Answer 20 of 82 FR 58739 applies. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: high. The firm offer case (see "date of the check for a firm offer") does not change.
+- Basis: https://www.govinfo.gov/content/pkg/FR-2017-12-14/html/2017-26974.htm - 82 FR 58739, answer 20: a check is in time "during the course of the creditor's processing of that application".
+
+## MLA-CHARGES-AGREED: each charge or the charges of the MAPR
+
+Kind: unclear
+Status: open
+
+- Text: 232.4(a) names "an MAPR". 10 U.S.C. 987(a) and (i)(3) read "interest" as "all cost elements associated with the extension of credit".
+- Code: the rule fails for a charge of the type `other` that is not in the MAPR (MLA-F11).
+- Specification: the only authority is 232.4(a). The step `citations` adds 987(a) and 987(i)(3). The outcomes stay.
+- Question: does MLA-CHARGES-AGREED test each charge, or only the charges of the MAPR?
+- Decision: each charge. 232.4(a) follows 987(a), and 987(i)(3) gives "interest" the meaning of each cost of the credit. Decided by the plan author for the owner on 2026-12-11; counsel must confirm that the statute decides for a charge that is not in the MAPR, for example a late fee. Confidence: medium.
+- Basis: (1) https://www.govinfo.gov/content/pkg/USCODE-2024-title10/html/USCODE-2024-title10-subtitleA-partII-chap49-sec987.htm - 987(i)(3): interest "includes all cost elements associated with the extension of credit, including fees, service charges, renewal charges". (2) https://www.govinfo.gov/content/pkg/FR-2015-07-22/html/2015-17480.htm - 80 FR 43560, 43580: "the Department adopts Sec. 232.4(a), which tracks the restrictions under 10 U.S.C. 987(a)".
+- Open for the wording: the text says "Authorized", and the specification says "law permits". The step `scope-and-terms` uses one word.
+
+## MLA-STATUS-NO-LOOKBACK: readings that the specification does not record
+
+Kind: unclear
+Status: open
+
+- Text: 232.5(b)(2)(i)(B) forbids the query "At any time after" the transaction, for the status "as of the date of that transaction". 81 FR 58840, answer 10, reads the ban as a ban on access for a specific purpose, not on a query for another purpose.
+- Code (MLA-F16): (1) a query on the obligation date is never a lookback (`asked <= obligated`). (2) A query after the obligation that asks the status as of a date before the obligation date is `not_satisfied`. This is a more restrictive reading.
+- Specification: does not record items 1 and 2 as readings. The step `results` records them in MLA-STATUS-NO-LOOKBACK. Item 3 of MLA-F16 is decided in "MLA-STATUS-NO-LOOKBACK: a failure on a loan that the regime does not cover".
+- Decision: record items 1 and 2 as readings. The case has no time for a query, so item 1 cannot be tested more finely. Decided by the plan author for the owner on 2026-12-11; counsel must confirm.

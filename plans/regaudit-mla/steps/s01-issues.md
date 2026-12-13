@@ -60,6 +60,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate: `python3 scripts/check_regime_spec.py mla` (ok, 22 requirements) and `PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec` (ok, 22 traced). Run as two commands because the shell denied the combined `&&` line. Date: 2026-12-12.
+- `fetch_sources.py manifest mla` added 5 sources. All were fetched.
+
 ## Resume notes
 
 (none)
