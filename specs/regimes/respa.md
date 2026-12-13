@@ -3,7 +3,7 @@ gist: "Read me when: you change the RESPA evaluator, its tests, its response tem
 regime: respa
 prefix: RESPA
 title: Real Estate Settlement Procedures Act (Regulation X), origination
-revision: 4
+revision: 5
 ---
 
 # Real Estate Settlement Procedures Act (Regulation X), origination - regime specification
@@ -20,7 +20,7 @@ The evaluator reviews one loan file at origination. It decides:
 
 The facts come from the case. The evaluator does not read documents and does not calculate an escrow account analysis. It compares the amounts that the file records. A fact that is not recorded is never compliance.
 
-The pinned sources are 12 CFR 1024.2, 1024.5, 1024.14, 1024.15, 1024.17 and 1024.20 in `compliance_mcp/respa/pack/sources/`.
+The pinned sources are 12 CFR 1024.2, 1024.5, 1024.14, 1024.15, 1024.17 and 1024.20 in `compliance_mcp/respa/pack/sources/`. The pack also holds 12 CFR 1024.3, 1026.2, 1026.3, 1026.20 and 1026.40, 12 U.S.C. 2604, 2607 and 2609, 78 FR 79730 and 59 FR 6506. No requirement quotes them yet. The issue file `specs/regimes/issues/respa.md` records what each one decides.
 
 The numbers (5 years, 45 calendar days, three business days, 30 days, one-sixth, one-twelfth, two years, $1,000,000) are in the quoted regulation text or in the pinned definition that the rule quotes. This specification has no institution policy value.
 
