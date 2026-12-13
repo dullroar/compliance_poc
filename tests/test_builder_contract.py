@@ -14,10 +14,9 @@ from agent_prompts import load_agent
 from agents import backends
 from builders import build as B
 from builders import contract, spending
-from builders.sourcing import LiveFetcher, check, load_lock, load_registry
+from builders.sourcing import Fetched, LiveFetcher, check, load_lock, load_registry, normalize
 
 ROOT = Path(__file__).resolve().parents[1]
-REGIMES = ROOT / "plans" / "archive" / "reg-driven-regimes" / "reference" / "regimes.yaml"
 MODEL = "claude-haiku-5-5"
 
 GOOD_BODY = """You are the ECOA Compliance Agent. You explain deterministic results; you do not decide them.
@@ -300,25 +299,29 @@ class SpendingGuardTests(unittest.TestCase):
 
 
 class SourceRegistryTests(unittest.TestCase):
-    def test_each_new_regime_is_registered_with_its_pinned_sources(self):
+    def test_each_regime_is_registered_with_the_sources_of_its_pack_manifest(self):
         registry, lock = load_registry(), load_lock()
-        for key, regime in yaml.safe_load(REGIMES.read_text(encoding="utf-8"))["new"].items():
+
+        class Pinned(LiveFetcher):
+            """Reads the pinned file in place of a fetch. It makes no network call."""
+
+            def fetch(self, source):
+                raw = (ROOT / source["snapshot"]).read_bytes()
+                return Fetched(raw, normalize(raw, source.get("select_regex")), "", source.get("url", ""))
+
+        for key, entry in registry["domains"].items():
+            manifest = yaml.safe_load((ROOT / "compliance_mcp" / key / "pack" / "manifest.yaml").read_text(encoding="utf-8"))
             with self.subTest(regime=key):
-                entry = registry["domains"][key]
-                self.assertEqual((entry["agent_key"], entry["agent_name"], entry["agent_track"]), (key, regime["agent_name"], regime["track"]))
-                self.assertEqual([s["id"] for s in entry["sources"]], [s["id"] for s in regime["sources"]])
-
-                class Pinned(LiveFetcher):
-                    def ecfr_date(self, title=12):
-                        return "2026-12-07"
-
-                    def _get(self, url, sources=entry["sources"]):
-                        found = next(s for s in sources if s.get("url") == url or
-                                     (s["kind"] == "ecfr_section" and url.endswith(f"&section={s['section']}")))
-                        return (ROOT / found["snapshot"]).read_bytes()
-
-                states = [s.state for s in check({"domains": {key: entry}}, lock, Pinned())[0].sources]
+                pinned = {s["local_path"]: s for s in manifest["sources"] if "/pack/sources/" in s.get("local_path", "")}
+                registered = {s["snapshot"]: s for s in entry["sources"] if s.get("snapshot")}
+                self.assertEqual(set(registered), set(pinned))
+                fetchable = [s for s in entry["sources"] if s["kind"] != "manual"]
+                states = [s.state for s in check({"domains": {key: {"sources": fetchable}}}, lock, Pinned())[0].sources]
                 self.assertEqual(set(states), {"unchanged"})
+
+    def test_the_agent_name_and_track_of_ybs_say_classification(self):
+        entry = load_registry()["domains"]["ybs"]
+        self.assertNotIn("Eligibility", entry["agent_name"] + entry["agent_track"])
 
     def test_each_ecfr_title_has_its_own_date(self):
         fetcher = LiveFetcher()

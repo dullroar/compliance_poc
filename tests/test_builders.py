@@ -89,7 +89,8 @@ class ChangeDetectionTests(unittest.TestCase):
         by_domain = {s.domain: s for s in check(registry, lock, fetcher)}
         self.assertTrue(by_domain["trid"].needs_build)
         self.assertFalse(by_domain["hpml"].needs_build)
-        self.assertEqual([s.state for s in by_domain["trid"].sources], ["changed", "unchanged"])
+        trid_states = [s.state for s in by_domain["trid"].sources]
+        self.assertEqual((trid_states[0], set(trid_states[1:])), ("changed", {"unchanged"}))
         hpml_states = {s.source_id: s.state for s in by_domain["hpml"].sources}
         self.assertEqual((hpml_states["ffiec-apor-legacy-csv"], hpml_states["cfpb-ffiec-rate-spread-api"]), ("manual", "manual"))
         del fetcher.texts["ecfr-12-cfr-1026-2"]

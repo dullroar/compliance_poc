@@ -1,6 +1,6 @@
 ---
 id: z02-source-registry
-status: pending
+status: done
 depends_on: [z01-join]
 touches:
   - builders/sources.yaml
@@ -11,9 +11,9 @@ lane: none
 gate: PYTHONPATH=tests python3 -m unittest tests.test_builder_contract tests.test_builders && python3 scripts/check_regime_spec.py --all --current
 requirements: [R7]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T08:27:16Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The source registry of the builders names each pinned source
@@ -48,6 +48,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `PYTHONPATH=tests python3 -m unittest tests.test_builder_contract tests.test_builders && python3 scripts/check_regime_spec.py --all --current`
+Result: 38 tests ok; 19 regime specifications ok. Date: 2026-12-13.
+Change: 75 sources added to 18 regimes in `builders/sources.yaml`, with 75 lock entries made from the pinned files. No source was waived. The registry test now compares with the pack manifests. The `ybs` entry now says "Classification" in `agent_name` and `agent_track`.
+
 ## Resume notes
 
-(none)
+- The header line of `prompts/ybs.md` still says "Eligibility" in Name and Track. `prompts/` is outside `touches` of this step. Build the prompt again (`python3 -m builders.build body --domain ybs --file <body file>`) in the step that owns the prompts, so that the header follows the registry.
