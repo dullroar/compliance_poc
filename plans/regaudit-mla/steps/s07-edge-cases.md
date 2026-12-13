@@ -1,6 +1,6 @@
 ---
 id: s07-edge-cases
-status: pending
+status: done
 depends_on: [s06-disclosures]
 touches:
   - specs/regimes/mla.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla && PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:34:36Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The specification states each edge case where the code and the text differ
