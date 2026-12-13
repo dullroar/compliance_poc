@@ -38,28 +38,28 @@ python3 scripts/trace_spec.py <key>
 
 ## Regimes and deferred issues
 
-The count is the number of entries with the status `deferred` on 2026-12-10. These entries are the open questions of a regime.
+The counts are the number of entries with the status `open` and with the status `deferred` in the issue file of each regime. The revision and the title are those of the specification. These entries are the open questions of a regime.
 
-| Key | Regime | Deferred issues |
-| --- | --- | --- |
-| [atr](./atr.md) | Ability to repay and qualified mortgages | [14](./issues/atr.md) |
-| [auditor](./auditor.md) | Cross-regime audit | [5](./issues/auditor.md) |
-| [brr](./brr.md) | Farm Credit borrower rights at origination | [18](./issues/brr.md) |
-| [cev](./cev.md) | Collateral evaluation | [10](./issues/cev.md) |
-| [ecoa](./ecoa.md) | Equal Credit Opportunity Act (Regulation B) | [15](./issues/ecoa.md) |
-| [elig](./elig.md) | Eligibility of the borrower and scope of financing | [18](./issues/elig.md) |
-| [esign](./esign.md) | Consumer consent to electronic records (E-SIGN Act) | [11](./issues/esign.md) |
-| [fcra](./fcra.md) | Fair Credit Reporting Act: adverse action and risk-based pricing notices | [16](./issues/fcra.md) |
-| [fzd](./fzd.md) | Flood zone determination and flood insurance | [10](./issues/fzd.md) |
-| [hmda](./hmda.md) | Home Mortgage Disclosure Act (Regulation C) | [18](./issues/hmda.md) |
-| [hpml](./hpml.md) | Higher-priced mortgage loans (Regulation Z) | [11](./issues/hpml.md) |
-| [hvcre](./hvcre.md) | High volatility commercial real estate | [3](./issues/hvcre.md) |
-| [llim](./llim.md) | Lending and leasing limit of a direct lender association | [20](./issues/llim.md) |
-| [mla](./mla.md) | Military Lending Act | [16](./issues/mla.md) |
-| [respa](./respa.md) | Real Estate Settlement Procedures Act (Regulation X), origination | [9](./issues/respa.md) |
-| [terr](./terr.md) | Loans and chartered territory | [10](./issues/terr.md) |
-| [trid](./trid.md) | Regulation Z coverage and the timing of the integrated disclosures | [7](./issues/trid.md) |
-| [vmi](./vmi.md) | Voluntary monitoring information (Regulation B) | [6](./issues/vmi.md) |
-| [ybs](./ybs.md) | Young, beginning and small farmers and ranchers | [6](./issues/ybs.md) |
+| Key | Regime | Revision | Open issues | Deferred issues |
+| --- | --- | --- | --- | --- |
+| [atr](./atr.md) | Ability to repay and qualified mortgages | 5 | [15](./issues/atr.md) | [12](./issues/atr.md) |
+| [auditor](./auditor.md) | Cross-regime audit | 3 | [14](./issues/auditor.md) | [1](./issues/auditor.md) |
+| [brr](./brr.md) | Farm Credit borrower rights at origination | 4 | [8](./issues/brr.md) | [13](./issues/brr.md) |
+| [cev](./cev.md) | Collateral evaluation | 4 | [12](./issues/cev.md) | [6](./issues/cev.md) |
+| [ecoa](./ecoa.md) | Equal Credit Opportunity Act (Regulation B) | 4 | [16](./issues/ecoa.md) | [10](./issues/ecoa.md) |
+| [elig](./elig.md) | Eligibility of the borrower and scope of financing | 3 | [7](./issues/elig.md) | [9](./issues/elig.md) |
+| [esign](./esign.md) | Consumer consent to electronic records (E-SIGN Act) | 4 | [12](./issues/esign.md) | [4](./issues/esign.md) |
+| [fcra](./fcra.md) | Fair Credit Reporting Act: adverse action and risk-based pricing notices | 5 | [4](./issues/fcra.md) | [9](./issues/fcra.md) |
+| [fzd](./fzd.md) | Flood zone determination and flood insurance (12 CFR part 614, subpart S) | 3 | [10](./issues/fzd.md) | [10](./issues/fzd.md) |
+| [hmda](./hmda.md) | Home Mortgage Disclosure Act (Regulation C) | 3 | [1](./issues/hmda.md) | [15](./issues/hmda.md) |
+| [hpml](./hpml.md) | Higher-priced mortgage loans (Regulation Z) | 3 | [4](./issues/hpml.md) | [12](./issues/hpml.md) |
+| [hvcre](./hvcre.md) | High volatility commercial real estate (12 CFR 628.2) | 3 | [11](./issues/hvcre.md) | 0 |
+| [llim](./llim.md) | Lending and leasing limit of a direct lender association | 3 | [2](./issues/llim.md) | [4](./issues/llim.md) |
+| [mla](./mla.md) | Military Lending Act (32 CFR 232) | 5 | [13](./issues/mla.md) | [10](./issues/mla.md) |
+| [respa](./respa.md) | Real Estate Settlement Procedures Act (Regulation X), origination | 6 | [7](./issues/respa.md) | [6](./issues/respa.md) |
+| [terr](./terr.md) | Loans and chartered territory | 4 | [3](./issues/terr.md) | [13](./issues/terr.md) |
+| [trid](./trid.md) | Coverage and timing of the integrated disclosures (12 CFR 1026.19(e) and (f)) | 4 | [13](./issues/trid.md) | [9](./issues/trid.md) |
+| [vmi](./vmi.md) | Voluntary monitoring information (Regulation B) | 5 | [9](./issues/vmi.md) | [5](./issues/vmi.md) |
+| [ybs](./ybs.md) | Young, beginning and small farmers and ranchers (12 CFR 614.4165) | 3 | [12](./issues/ybs.md) | [2](./issues/ybs.md) |
 
-The total is 223.
+The total is 173 open issues and 150 deferred issues.

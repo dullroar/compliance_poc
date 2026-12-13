@@ -49,6 +49,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py --all --current && python3 scripts/check_context.py`
+Result: exit 0 on 2026-12-13.
+Notes: the index now has the revision, the open count (173) and the deferred count (150) of each regime. `docs/regimes.md` has the part "Suite conventions" and the `PYTHONPATH=tests` fix. The auditor issue file already had the six comparisons with reasons (question 14), so it is unchanged. `specs/README.md` does not exist, so it is unchanged.
+
 ## Resume notes
 
 (none)
