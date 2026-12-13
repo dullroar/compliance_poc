@@ -49,6 +49,7 @@ def case(**changes):
         case_id="esign-1", review_date="2026-06-01", recipient_is_individual=True,
         primary_purpose="personal_family_household", writing_required=True,
         electronic_record_used=True, in_interstate_commerce=True, electronic_records=[item()],
+        electronic_recipient_count=1,
         consent={"given": True, "affirmative": True, "date": "2026-03-02", "manner": "electronic", "form_used": "pdf",
                  "shows_access": True},
         withdrawal={"withdrew": False}, withdrawal_terms=[{"id": "paper-fee", "kind": "fee"}],
@@ -61,6 +62,13 @@ def case(**changes):
                             "states_retention_requirements": True},
         change={"occurred": False})
     return merge(base, changes)
+
+
+def joint_case(**changes):
+    value = case(electronic_recipient_count=2)
+    facts = {key: value.pop(key) for key in ("consent", "statement", "hardware_statement", "withdrawal", "change")}
+    value["consumers"] = [dict(facts, id="c1"), dict(facts, id="c2")]
+    return merge(value, changes)
 
 
 def changed(**changes):
@@ -235,6 +243,88 @@ class ConsentTests(RuleTests):
         self.check(self.ID, UNABLE, electronic_records=DROP)
         self.check(self.ID, UNABLE, electronic_records=[item(date=DROP)])
         self.check(self.ID, UNABLE, electronic_records=[item(date="2026-03-01", required_record=DROP)])
+
+
+class ConsumerTests(unittest.TestCase):
+    def consent_result(self, record):
+        return next(rule for rule in record["rule_results"] if rule["rule_id"] == ConsentTests.ID)
+
+    def test_one_of_two_consumers_without_consent_fails(self):
+        sample = joint_case()
+        sample["consumers"][1]["consent"] = {"given": False}
+        for count in (2, 3, DROP):
+            with self.subTest(count=count):
+                record = evaluate_esign(merge(sample, {"electronic_recipient_count": count}))
+                result = self.consent_result(record)
+                self.assertEqual((result["outcome"], result["consumer_ids"]), (NOT, ["c2"]))
+                self.assertEqual(record["compliance_result"], "Non-Compliant")
+                withdrawal = next(rule for rule in record["rule_results"] if rule["rule_id"] == WithdrawalTests.ID)
+                self.assertEqual(withdrawal["consumer_ids"], ["c1"])
+
+    def test_two_consumers_who_consented_pass(self):
+        record = evaluate_esign(joint_case())
+        result = self.consent_result(record)
+        self.assertEqual((result["outcome"], result["consumer_ids"]), (SAT, ["c1", "c2"]))
+        self.assertEqual(record["compliance_result"], "Compliant")
+        self.assertEqual(record["missing_facts"], [])
+
+    def test_no_recipient_count_is_unable(self):
+        for sample in (case(), joint_case()):
+            record = evaluate_esign(merge(sample, {"electronic_recipient_count": DROP}))
+            self.assertEqual(outcomes(record)[ConsentTests.ID], UNABLE)
+            self.assertEqual([fact["field"] for fact in record["missing_facts"]], ["electronic_recipient_count"])
+
+    def test_fewer_consumers_than_the_count_is_unable(self):
+        for sample in (case(electronic_recipient_count=2), joint_case(electronic_recipient_count=3),
+                       joint_case(consumers=[])):
+            record = evaluate_esign(sample)
+            self.assertEqual(outcomes(record)[ConsentTests.ID], UNABLE)
+            self.assertEqual([fact["field"] for fact in record["missing_facts"]], ["electronic_recipient_count"])
+
+    def test_zero_recipients_with_paper_delivery_needs_no_consent(self):
+        sample = joint_case(consumers=[], electronic_recipient_count=0,
+                            electronic_records=[item(electronic_only=False)])
+        record = evaluate_esign(sample)
+        self.assertEqual(outcomes(record)[ConsentTests.ID], NA)
+        self.assertEqual(record["missing_facts"], [])
+
+    def test_single_consumer_objects_support_a_named_recipient(self):
+        record = evaluate_esign(case(electronic_records=[item(recipients=["c1"])]))
+        self.assertEqual(outcomes(record)[ConsentTests.ID], SAT)
+
+    def test_a_consumer_reads_only_the_records_they_received(self):
+        sample = joint_case(electronic_records=[item(recipients=["c1"]),
+                                                item(id="r2", recipients=["c2"], date="2026-03-07",
+                                                     electronic_form="html")])
+        sample["consumers"][1]["consent"] = merge(sample["consumers"][1]["consent"],
+                                                  {"date": "2026-03-06", "form_used": "html"})
+        record = evaluate_esign(sample)
+        self.assertEqual(outcomes(record)[ConsentTests.ID], SAT)
+        self.assertEqual(outcomes(record)[AccessTests.ID], SAT)
+        sample["electronic_records"][1].pop("date")
+        record = evaluate_esign(sample)
+        self.assertEqual(self.consent_result(record)["consumer_ids"], ["c2"])
+        self.assertIn("electronic_records.1.date", [fact["field"] for fact in record["missing_facts"]])
+
+    def test_the_worst_withdrawal_outcome_wins_and_missing_facts_name_the_consumer(self):
+        sample = joint_case()
+        sample["consumers"][0]["withdrawal"] = {"withdrew": True, "received_date": "2026-03-04"}
+        sample["consumers"][1]["withdrawal"] = {}
+        sample["consumers"][1]["consent"] = merge(sample["consumers"][1]["consent"], {"date": DROP})
+        record = evaluate_esign(sample)
+        withdrawal = next(rule for rule in record["rule_results"] if rule["rule_id"] == WithdrawalTests.ID)
+        self.assertEqual((withdrawal["outcome"], withdrawal["consumer_ids"]), (REVIEW, ["c1"]))
+        fields = [fact["field"] for fact in record["missing_facts"]]
+        self.assertEqual(fields, ["consumers.1.consent.date", "consumers.1.withdrawal.withdrew"])
+        self.assertTrue(all(not resolve_field("esign", field).generic for field in fields))
+        examiner.render(record, "esign")
+
+    def test_count_is_unresolved_when_recipient_ids_disagree(self):
+        sample = joint_case(electronic_records=[item(recipients=["c1", "c2", "c3"])])
+        for candidate in (sample, joint_case(consumers=[sample["consumers"][0]] * 2)):
+            record = evaluate_esign(candidate)
+            self.assertEqual(outcomes(record)[ConsentTests.ID], UNABLE)
+            self.assertIn("electronic_recipient_count", [fact["field"] for fact in record["missing_facts"]])
 
 
 class WithdrawalTests(RuleTests):
@@ -605,6 +695,11 @@ class SchemaTests(unittest.TestCase):
     def test_an_unpinned_exemption_is_rejected(self):
         with self.assertRaises(EvaluatorValidationError):
             evaluate_esign(case(electronic_records=[item(consent_exemption_cite="12 CFR 1026.17(a)(1)")]))
+
+    def test_consumer_list_and_single_consumer_objects_cannot_mix(self):
+        for field in ("consent", "statement", "hardware_statement", "withdrawal", "change"):
+            with self.subTest(field=field), self.assertRaises(EvaluatorValidationError):
+                evaluate_esign(joint_case(**{field: {}}))
 
 
 ContractTests = contract_tests("esign", evaluate_esign, validate_esign_rule_pack, validate_esign_decision_record,

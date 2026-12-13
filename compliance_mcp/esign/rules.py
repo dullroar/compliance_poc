@@ -13,10 +13,15 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.5"
+EVALUATOR_VERSION = "0.1.6"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ORAL = ("oral_communication", "oral_recording")
+_CONSENT_ID = "ESIGN-CONSENT-AFFIRMATIVE"
 _CHANGE_IDS = ("ESIGN-CHANGE-REQUIREMENTS-STATEMENT", "ESIGN-CHANGE-WITHDRAWAL-TERMS", "ESIGN-CHANGE-NEW-DEMONSTRATION")
+_CONSUMER_FIELDS = {"consent", "statement", "hardware_statement", "withdrawal", "change"}
+_CONSUMER_OUTCOMES = ("not_satisfied", "review_required", "unable_to_determine", "satisfied", "does_not_apply")
+_INCOMPLETE_RECIPIENTS = "The case lacks a complete count and list of electronic-only recipients."
+_PAPER_OR_EXEMPT = "Each required record was also given on paper or has a recorded consent exemption."
 
 
 def _pack() -> Pack:
@@ -39,12 +44,17 @@ def _d(source: dict[str, Any], key: str) -> date | None:
 class _Run:
     """The state of one evaluation."""
 
-    def __init__(self, case: dict[str, Any], record: dict[str, Any], limits: dict[str, Any] | None):
+    def __init__(self, case: dict[str, Any], record: dict[str, Any], limits: dict[str, Any] | None,
+                 *, consumer: dict[str, Any] | None = None, consumer_index: int | None = None):
         self.case, self.record, self.limits = case, record, limits
-        self.consent = case.get("consent") or {}
-        self.statement = case.get("statement") or {}
+        self.consumer = consumer
+        self.consumer_index = consumer_index
+        self.consent = (consumer or {}).get("consent") or {}
+        self.statement = (consumer or {}).get("statement") or {}
 
     def missing(self, field: str) -> None:
+        if self.consumer_index is not None and field.split(".", 1)[0] in _CONSUMER_FIELDS:
+            field = f"consumers.{self.consumer_index}.{field}"
         entry = {"field": field, "reason": "needed by this rule and not recorded"}
         if entry not in self.record["missing_facts"]:
             self.record["missing_facts"].append(entry)
@@ -53,7 +63,9 @@ class _Run:
         if outcome == "unable_to_determine":
             for field in unknown:
                 self.missing(field)
-        self.record["rule_results"].append(rule(rule_id, outcome, "regulatory", message))
+        self.record["rule_results"].append({
+            "rule_id": rule_id, "outcome": outcome, "basis": "regulatory", "message": message,
+        })
         return outcome
 
     def verdict(self, rule_id: str, message: str, failed: bool, unknown: list[str], review: bool = False) -> str:
@@ -70,7 +82,9 @@ class _Run:
         """The electronic records that can be a required record: (index, record, recorded as required)."""
         return [(i, r, r.get("required_record") is True)
                 for i, r in enumerate(self.case.get("electronic_records") or [])
-                if r.get("required_record") is not False and (include_exempt or not r.get("consent_exemption_cite"))]
+                if r.get("required_record") is not False
+                and (include_exempt or not r.get("consent_exemption_cite"))
+                and (self.consumer is None or "recipients" not in r or self.consumer.get("id") in r["recipients"])]
 
     def only_electronic(self, *, include_exempt: bool = False) -> list[tuple[int, dict[str, Any], bool]]:
         """The records that can be a required record given only electronically: (index, record, recorded as both)."""
@@ -124,12 +138,11 @@ def _coverage(run: _Run) -> str:
 
 def _consent_affirmative(run: _Run) -> None:
     consent = run.consent
-    rule_id = "ESIGN-CONSENT-AFFIRMATIVE"
+    rule_id = _CONSENT_ID
     message = "The consumer consents affirmatively before the lender uses the electronic record (15 U.S.C. 7001(c)(1)(A))."
     candidates = run.only_electronic()
     if not candidates and run.records():
-        run.add(rule_id, "does_not_apply",
-                "Each required record was also given on paper or has a recorded consent exemption.")
+        run.add(rule_id, "does_not_apply", _PAPER_OR_EXEMPT)
         return
     if consent.get("given") is False:
         run.add(rule_id, "not_satisfied", "The case records that the consumer gave no consent.")
@@ -157,7 +170,7 @@ def _consent_affirmative(run: _Run) -> None:
 
 
 def _consent_not_withdrawn(run: _Run) -> None:
-    withdrawal = run.case.get("withdrawal") or {}
+    withdrawal = (run.consumer or {}).get("withdrawal") or {}
     message = "The lender stops electronic delivery after a withdrawal of consent (15 U.S.C. 7001(c)(4))."
     elected = withdrawal.get("elected_after_change_failure") is True
     withdrew = True if elected else withdrawal.get("withdrew")
@@ -255,7 +268,7 @@ def _consent_scope(run: _Run) -> None:
 
 
 def _hardware_statement(run: _Run) -> None:
-    statement = run.case.get("hardware_statement") or {}
+    statement = (run.consumer or {}).get("hardware_statement") or {}
     message = "The consumer gets the hardware and software requirements before consent (15 U.S.C. 7001(c)(1)(C)(i))."
     provided = statement.get("provided")
     if provided is False:
@@ -415,7 +428,7 @@ def _change_demonstration(run: _Run, change: dict[str, Any]) -> None:
 
 
 def _changes(run: _Run) -> None:
-    change = run.case.get("change") or {}
+    change = (run.consumer or {}).get("change") or {}
     occurred = change.get("occurred")
     if occurred is True:
         _change_statement(run, change)
@@ -515,9 +528,60 @@ def _consumer_rules(run: _Run) -> None:
     if consented:
         _access_demonstration(run)
         _changes(run)
-    _receipt_acknowledgment(run)
-    _oral_communication(run)
-    _record_retainable(run)
+
+
+def _evaluate_consumers(run: _Run, pack: Pack) -> None:
+    case = run.case
+    listed = case.get("consumers")
+    count = case.get("electronic_recipient_count")
+    recipient_ids = {recipient for _, item, _ in run.only_electronic(include_exempt=True)
+                     for recipient in item.get("recipients", [])}
+    if listed is None:
+        # The single objects name no recipient. Match them to an ID only when it is unambiguous.
+        named = recipient_ids or {recipient for _, item, _ in run.records() for recipient in item.get("recipients", [])}
+        consumers = [dict(case, id=next(iter(named)) if len(named) == 1 else None)]
+        incomplete = count not in (0, 1) or len(recipient_ids) > 1
+    else:
+        consumers = listed
+        ids = {consumer["id"] for consumer in consumers}
+        incomplete = count != len(ids) or len(ids) != len(consumers) or not recipient_ids <= ids
+    if count == 0 and any(sure for _, _, sure in run.only_electronic()):
+        incomplete = True
+    if not consumers:
+        if incomplete:
+            run.add(_CONSENT_ID, "unable_to_determine", _INCOMPLETE_RECIPIENTS, ["electronic_recipient_count"])
+        elif not run.only_electronic() and run.records():
+            run.add(_CONSENT_ID, "does_not_apply", _PAPER_OR_EXEMPT)
+        else:
+            run.add(_CONSENT_ID, "unable_to_determine",
+                    "The case lacks delivery facts for the required records.", ["electronic_records"])
+        return
+
+    results: dict[str, list[tuple[str | None, dict[str, Any]]]] = {}
+    for index, consumer in enumerate(consumers):
+        local = {"rule_results": [], "missing_facts": []}
+        evaluation = _Run(case, local, run.limits, consumer=consumer,
+                          consumer_index=index if listed is not None else None)
+        _consumer_rules(evaluation)
+        for fact in local["missing_facts"]:
+            run.missing(fact["field"])
+        for result in local["rule_results"]:
+            results.setdefault(result["rule_id"], []).append((consumer.get("id") if listed is not None else None, result))
+
+    for rule_id in pack.files["authorities"]["rules"]:
+        if rule_id not in results:
+            continue
+        entries = results[rule_id]
+        worst = min((result for _, result in entries), key=lambda result: _CONSUMER_OUTCOMES.index(result["outcome"]))
+        if rule_id == _CONSENT_ID and incomplete and worst["outcome"] != "not_satisfied":
+            run.add(rule_id, "unable_to_determine", _INCOMPLETE_RECIPIENTS, ["electronic_recipient_count"])
+        else:
+            run.record["rule_results"].append(worst)
+        aggregate = run.record["rule_results"][-1]
+        if listed is not None:
+            aggregate["consumer_ids"] = list(dict.fromkeys(
+                consumer_id for consumer_id, result in entries if result["outcome"] == aggregate["outcome"]
+            ))
 
 
 def evaluate_esign(case: dict[str, Any]) -> dict[str, Any]:
@@ -535,8 +599,12 @@ def evaluate_esign(case: dict[str, Any]) -> dict[str, Any]:
 
     coverage = _coverage(run)
     if coverage != "does_not_apply":
-        _consumer_rules(run)
+        _evaluate_consumers(run, pack)
+        _receipt_acknowledgment(run)
+        _oral_communication(run)
+        _record_retainable(run)
 
+    record["rule_results"] = [rule(**result) for result in record["rule_results"]]
     outcomes = {r["outcome"] for r in record["rule_results"]}
     status = "Determined"
     if coverage == "does_not_apply":
