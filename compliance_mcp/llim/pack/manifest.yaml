@@ -1,5 +1,5 @@
 id: llim
-version: 0.2.5
+version: 0.2.6
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-12-09'
@@ -105,3 +105,8 @@ sources:
   issue_date: '2010-08-18'
   local_path: compliance_mcp/llim/pack/sources/fr-2010-20367.htm
   sha256: ce3a85dce4f9fb546983f4b1c2100b2dd0465fc10bcbb215bd9a24136d8b85bb
+- id: pack-llim-thresholds
+  type: reference_data
+  citation: LLIM pack percentages, periods and effective date (12 CFR 614.4353, 614.4359 and 614.4360, and 77 FR 39387)
+  local_path: compliance_mcp/llim/pack/thresholds.yaml
+  sha256: 1399aca0a68f9726af601cc96bf8a9d57369633500a0a2bfc8d2ad6c6cf069df

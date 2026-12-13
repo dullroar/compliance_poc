@@ -311,6 +311,6 @@ Kind: unclear
 Status: applied
 
 - Text: the last amendment note in the pinned sections is of 2021-10-01 (614.4351). That amendment changed none of the values. The 15 percent limit of 614.4353 is from the amendment that 77 FR 39387 dates 2012-07-01 (pinned: `fr-2012-16318.htm`). 614.4359 and 614.4360 are from 1999.
-- Code: the pack values start on 2021-10-01. For an earlier date of the loan, the evaluator compares no percentage or period.
-- Specification: silent. Step `e07-missing-reasons` gives the pack values the right label and start date. The 2012-07-01 date is also the date of LLIM-TRANSITION-COMMITMENT.
+- Applied in `e07-missing-reasons`. The pack uses `reference_data` under suite convention S-4. Its values start on 2012-07-01, the effective date of the 15 percent limit in pinned source `fr-77-39387`. The other percentages and periods were already in effect.
+- For a loan before 2012-07-01, the evaluator reports that the pack has no values for the recorded date. LLIM-TRANSITION-COMMITMENT uses the same effective date.
 - Closed: class 2 answer of the audit report. Counsel confirms.
