@@ -15,7 +15,7 @@ The evaluator reviews one loan file at origination. It decides:
 - whether the loan is a federally related mortgage loan that Regulation X covers;
 - whether the recorded fees and referral arrangements stay in the limits of section 8;
 - whether an affiliated business arrangement meets the conditions of its exemption;
-- whether the escrow account that is set up at settlement stays in the limits and has an initial statement;
+- whether each escrow account that is set up at or before settlement stays in the limits and has an initial statement, and whether loan approval depends on an agreement about the disbursement basis;
 - whether the applicant got the list of homeownership counseling organizations in time and in the required form.
 
 The facts come from the case. The evaluator does not read documents and does not calculate an escrow account analysis. It compares the amounts that the file records. A fact that is not recorded is never compliance.
@@ -40,13 +40,13 @@ The loan origination specification has this regime under AR-20 (reserved). It is
 - When one coverage rule is `does_not_apply`, the evaluator gives the coverage rules only.
 - When a coverage rule is `unable_to_determine` and no coverage rule is `does_not_apply`, the evaluator gives all other rules that the facts reach.
 - The affiliated business arrangement rules are `does_not_apply` when the file records that there is no referral to an affiliated provider.
-- The escrow rules are `does_not_apply` when the file records that no escrow account is established as a condition of the loan or at settlement.
+- The escrow rules are `does_not_apply` when the file records that no escrow account is established at or before settlement.
 - When the file does not record whether an arrangement or an account exists, the rules that depend on it are `unable_to_determine`.
 
 ## Out of scope
 
 - Mortgage servicing (12 CFR part 1024 subpart C).
-- Each escrow duty after the loan closes. The one exception is the initial escrow account statement of an account that is a condition of the loan, which the text permits within 45 calendar days of settlement.
+- Each escrow duty after the loan closes. The two exceptions are the initial escrow account statement, which the text permits within 45 calendar days of settlement or of the establishment of the account, and the voluntary agreement of 12 CFR 1024.17(f)(2)(iii), which changes the limits of paragraph (c).
 - The special information booklet, the good faith estimate and the settlement statement. The pack does not pin their sections.
 - The calculation of an escrow account analysis.
 - Funds pricing, loan servicing and the general ledger.
@@ -479,8 +479,11 @@ The limit is one-sixth of the estimated total annual disbursements, or the lower
 
 - `does_not_apply`: no escrow account is established.
 - `satisfied`: the cushion is not more than the limit. A cushion of zero is satisfied.
-- `not_satisfied`: the cushion is more than the limit.
+- `review_required`: the cushion is more than the limit, and the file records a voluntary agreement of 12 CFR 1024.17(f)(2)(iii) for one escrow accounting year.
+- `not_satisfied`: the cushion is more than the limit, and the file records no such agreement or records one for more than one escrow accounting year.
 - `unable_to_determine`: the cushion or the annual disbursements are not recorded.
+
+Probe P23: a cushion of 700 with a limit of 600 is `not_satisfied` with no agreement, and `review_required` with a recorded agreement for one escrow accounting year.
 
 ```yaml
 basis: regulatory
@@ -498,7 +501,10 @@ authority:
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(d)(2)(ii)"
     quote: "the lowest monthly target balance for the account shall be less than or equal to one-sixth of the estimated total annual escrow account disbursements or a lesser amount specified by state law or the mortgage document."
-outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(f)(2)(iii)"
+    quote: "the servicer and the borrower may enter into a voluntary agreement for the forthcoming escrow accounting year for the borrower to deposit funds into the escrow account for that year greater than the limits established under paragraph (c) of this section. Such an agreement shall cover only one escrow accounting year"
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
 ```
 
 ### RESPA-ESCROW-SETTLEMENT-DEPOSIT
@@ -507,7 +513,8 @@ Is the escrow charge at settlement within the limit? The rule reads the amount c
 
 - `does_not_apply`: no escrow account is established.
 - `satisfied`: the amount charged is not more than the sufficient amount plus the cushion limit.
-- `not_satisfied`: the amount charged is more than that sum.
+- `review_required`: the amount charged is more than that sum, and the file records a voluntary agreement of 12 CFR 1024.17(f)(2)(iii) for one escrow accounting year.
+- `not_satisfied`: the amount charged is more than that sum, and the file records no such agreement or records one for more than one escrow accounting year.
 - `unable_to_determine`: the amount charged, the sufficient amount or the annual payments are not recorded.
 
 ```yaml
@@ -523,18 +530,25 @@ authority:
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(c)(1)(i)"
     quote: "of the estimated total annual payments from the escrow account."
-outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(f)(2)(iii)"
+    quote: "the servicer and the borrower may enter into a voluntary agreement for the forthcoming escrow accounting year for the borrower to deposit funds into the escrow account for that year greater than the limits established under paragraph (c) of this section. Such an agreement shall cover only one escrow accounting year"
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
 ```
 
 ### RESPA-ESCROW-MONTHLY-PAYMENT
 
-Is the monthly escrow payment that the loan sets within the limit? The rule reads the monthly escrow payment, the estimated total annual escrow payments and a recorded amount that is added to maintain the cushion.
+Is the monthly escrow payment that the loan sets within the limit? The rule reads the monthly escrow payment, the number of escrow payments in a year, the estimated total annual escrow payments, a recorded amount that is added to maintain the cushion and a recorded voluntary agreement.
+
+The text sets the limits for monthly payments and says that for "biweekly or any other payment period" the requirements "shall be modified accordingly". It gives no formula for another period. With a recorded number of escrow payments in a year other than 12, the rule is `review_required`.
 
 - `does_not_apply`: no escrow account is established.
-- `satisfied`: the monthly payment is not more than one-twelfth of the annual payments, rounded up to the next whole cent.
-- `review_required`: the monthly payment is more than that amount, and the file records the whole excess as an amount to maintain a cushion.
-- `not_satisfied`: the monthly payment is more than that amount, and the file records no such amount for the whole excess.
+- `satisfied`: the number of escrow payments in a year is 12 or is not recorded as another number, and the monthly payment is not more than one-twelfth of the annual payments, rounded up to the next whole cent.
+- `review_required`: the file records a number of escrow payments in a year other than 12. Or the monthly payment is more than that amount, and the file records the whole excess as an amount to maintain a cushion. Or the monthly payment is more than that amount, and the file records a voluntary agreement of 12 CFR 1024.17(f)(2)(iii) for one escrow accounting year.
+- `not_satisfied`: the number of payments is 12, the monthly payment is more than that amount, the file records no such amount for the whole excess, and the file records no such agreement or records one for more than one escrow accounting year.
 - `unable_to_determine`: the monthly payment or the annual payments are not recorded.
+
+Probe P22: a payment of 900 with annual disbursements of 3600 and a recorded number of 4 payments in a year is `review_required`. With 12 payments in a year the same payment is `not_satisfied`.
 
 Institution reading (not a word of the regulation; counsel must confirm): the quoted text states no rounding. The institution reads a payment as an amount in whole cents. One-twelfth of a total is often not a whole number of cents, so the limit is one-twelfth rounded up to the next whole cent. A payment that is one cent or more above that amount is more than the limit. See the issue "RESPA-ESCROW-MONTHLY-PAYMENT: rounding".
 
@@ -554,6 +568,12 @@ authority:
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(c)(1)(ii)"
     quote: "of the estimated total annual payments from the account."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(a)"
+    quote: "If an escrow account involves biweekly or any other payment period, the requirements in this section shall be modified accordingly."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(f)(2)(iii)"
+    quote: "the servicer and the borrower may enter into a voluntary agreement for the forthcoming escrow accounting year for the borrower to deposit funds into the escrow account for that year greater than the limits established under paragraph (c) of this section. Such an agreement shall cover only one escrow accounting year"
 outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
 ```
 
@@ -581,14 +601,16 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 ### RESPA-ESCROW-STATEMENT-TIMING
 
-Did the borrower get the initial escrow account statement in time? The rule reads the settlement date, the delivery date of the statement and the review date. This rule is for an account that is a condition of the loan.
+Did the borrower get the initial escrow account statement in time? The rule reads whether an account is established, whether it is a condition of the loan, the settlement date, the date on which the account was established, the delivery date of the statement and the review date. This rule is for each account that is established at or before settlement, also an account that is not a condition of the loan.
 
-The last day is 45 calendar days after settlement.
+The last day is 45 calendar days after settlement for an account that is a condition of the loan. For another account it is 45 calendar days after `escrow.established_date`.
 
-- `does_not_apply`: no escrow account is established as a condition of the loan.
+- `does_not_apply`: the file records that no escrow account is established.
 - `satisfied`: the delivery date is on or before the last day. A statement at settlement is satisfied.
 - `not_satisfied`: the delivery date is after the last day, or the file records no delivery and the review date is after the last day.
-- `unable_to_determine`: the settlement date or the delivery is not recorded, or no delivery is recorded and the last day has not passed.
+- `unable_to_determine`: it is not recorded whether an account is established. Or the account is established and is a condition of the loan, and the settlement date is not recorded. Or the account is established and is not a condition of the loan, and `escrow.established_date` is not recorded. Or the delivery is not recorded. Or no delivery is recorded and the last day has not passed.
+
+An account that is established and is not a condition of the loan is never `does_not_apply`. Probe P5: with the account established, `escrow.condition_of_loan` false, no delivery and no `escrow.established_date`, the rule is `unable_to_determine` and the missing fact is `escrow.established_date`. With `escrow.established_date` 2026-11-02, no delivery and a review date of 2027-06-01, it is `not_satisfied`.
 
 ```yaml
 basis: regulatory
@@ -603,12 +625,24 @@ authority:
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(g)(1)"
     quote: "the servicer shall submit an initial escrow account statement to the borrower at settlement or within 45 calendar days of settlement for escrow accounts that are established as a condition of the loan."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(c)(2)"
+    quote: "Upon completing the initial escrow account analysis, the servicer must prepare and deliver an initial escrow account statement to the borrower, as set forth in paragraph (g) of this section."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(g)(2)"
+    quote: "For escrow accounts established after settlement (and which are not a condition of the loan), a servicer shall submit an initial escrow account statement to a borrower within 45 calendar days of the date of establishment of the escrow account."
+  - source: usc-12-2609
+    cite: "12 U.S.C. 2609(c)(1)(A)"
+    quote: "Any servicer that has established an escrow account in connection with a federally related mortgage loan shall submit to the borrower for which the escrow account has been established a statement"
+  - source: usc-12-2609
+    cite: "12 U.S.C. 2609(c)(1)(B)"
+    quote: "shall be submitted to the borrower at closing with respect to the property for which the mortgage loan is made or not later than the expiration of the 45-day period beginning on the date of the establishment of the escrow account."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
 ### RESPA-ESCROW-STATEMENT-CONTENT
 
-Does the initial escrow account statement have the required content? The rule reads each of these items: the monthly mortgage payment, the part that goes into escrow, the itemized estimated charges, their anticipated disbursement dates, the cushion, the trial running balance, and each discretionary payment that is part of the monthly payment.
+Does the initial escrow account statement have the required content? The rule reads each of these items: the monthly mortgage payment, the part that goes into escrow, the itemized estimated charges, their anticipated disbursement dates, the cushion, the trial running balance, each discretionary payment that is part of the monthly payment, the form of the statement and the identification of each payee. The form item is that the statement is a separate document, or the file records that it is part of the HUD-1 or HUD-1A settlement statement. The payee items are that the statement identifies each taxing body or insurer (by name or by the use of the funds), and that it shows each payment and disbursement date of a payee that gets more than one payment in the escrow account computation year.
 
 - `does_not_apply`: no escrow account is established.
 - `satisfied`: each required item is recorded as present.
@@ -628,6 +662,34 @@ authority:
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(l)"
     quote: "Any borrower's discretionary payment (such as credit life or disability insurance) made as part of a monthly mortgage payment is to be noted on the initial and annual statements."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(g)(1)(ii)"
+    quote: "If the servicer does not incorporate the initial escrow account statement into the HUD-1 or HUD-1A settlement statement, then the servicer shall submit the initial escrow account statement to the borrower as a separate document."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(h)(3)"
+    quote: "If a particular payee, such as a taxing body, receives more than one payment during the escrow account computation year, the statement shall indicate each payment and disbursement date."
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(h)(3)"
+    quote: "If there are several taxing authorities or insurers, the statement shall identify each taxing body or insurer"
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### RESPA-ESCROW-DISBURSEMENT-BASIS
+
+Does loan approval or a loan term depend on the borrower's agreement to a different disbursement basis or date? The rule reads one fact: whether the file records that loan approval or a term of the loan is conditioned on the borrower's agreement to a different disbursement basis (installment or annual) or disbursement date for property taxes.
+
+- `does_not_apply`: no escrow account is established.
+- `satisfied`: the file records that neither loan approval nor any term of the loan is conditioned on such an agreement.
+- `not_satisfied`: the file records that loan approval or a term of the loan is conditioned on such an agreement.
+- `unable_to_determine`: the fact is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1024-17-2026-12-07
+    cite: "12 CFR 1024.17(k)(4)"
+    quote: "The borrower must voluntarily agree; neither loan approval nor any term of the loan may be conditioned on the borrower's agreeing to a different disbursement basis or disbursement date."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 

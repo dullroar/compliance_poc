@@ -31,8 +31,8 @@ Status: deferred
 
 - Text: 1024.17(c)(7) limits the estimate of a disbursement, with a Consumer Price Index value. 1024.17(c)(9) sets the collection for items billed for more than one year. 1024.17(g)(2) sets a time for an account that is set up after settlement and is not a condition of the loan. 1024.17(h) gives a format in Public Guidance Documents. 1024.17(k)(4) says that loan approval and loan terms must not depend on an agreement about the disbursement basis.
 - Audit correction (RESPA-F01, RESPA-F09, known issues review): (g)(2) is part of "RESPA-ESCROW-STATEMENT-TIMING: an account at settlement that is not a loan condition". 1024.17(g)(1)(ii) (the statement is a separate document unless it is in the HUD-1 or HUD-1A) and (h)(3) (the statement shows each payee, each payment and each disbursement date) are pinned text with duties. The pinned text of (h)(3) is not a format in documents that are not pinned. A later step puts both in the content rule. (k)(4) is a prohibition at loan approval that one recorded fact can decide. (c)(7) and (c)(9) stay open.
-- Code: the evaluator follows the specification.
-- Specification: no requirement. A loan file does not show most of these. The pinned files do not hold the Public Guidance Documents or the index values. The (k)(4) condition is a candidate for a later revision.
+- Code: the evaluator follows the specification, which now holds (g)(1)(ii), (h)(3) and (k)(4) (step s03-escrow). The code does not hold them yet: steps `e01-escrow-statement` and `e02-escrow-limits` change it.
+- Specification: step s03-escrow adds three things. RESPA-ESCROW-STATEMENT-CONTENT has the separate-document item of (g)(1)(ii) and the payee and date items of (h)(3), with quotes. RESPA-ESCROW-DISBURSEMENT-BASIS is a new requirement for (k)(4): one recorded fact decides, which is whether loan approval or a loan term depends on the borrower's agreement to a different disbursement basis or date. RESPA-ESCROW-STATEMENT-TIMING holds (g)(2) (see "RESPA-ESCROW-STATEMENT-TIMING: an account at settlement that is not a loan condition"). The evaluator tests no other duty of this entry. A loan file does not show (c)(7) and (c)(9). The pinned files do not hold the Public Guidance Documents or the index values. Those two stay deferred.
 
 ## RESPA-EXEMPT-BUSINESS-PURPOSE: Regulation Z test is not pinned
 
@@ -204,7 +204,7 @@ Status: open
 - Finding: RESPA-F01. Owner question 1.
 - Text: 12 CFR 1024.17(c)(2), "the servicer must prepare and deliver an initial escrow account statement to the borrower, as set forth in paragraph (g) of this section". 12 U.S.C. 2609(c)(1)(A), "Any servicer that has established an escrow account in connection with a federally related mortgage loan shall submit to the borrower" the statement. 12 U.S.C. 2609(c)(1)(B), "at closing ... or not later than the expiration of the 45-day period beginning on the date of the establishment of the escrow account". 12 U.S.C. 2609 is now pinned.
 - Code: `RESPA-ESCROW-STATEMENT-TIMING` gives `does_not_apply` when `escrow.condition_of_loan` is false, also for an established account. A file with no statement can be Compliant.
-- Specification: the more restrictive reading is the decision below.
+- Specification: step s03-escrow applies the decision below. RESPA-ESCROW-STATEMENT-TIMING is for each account established at or before settlement, with quotes of (c)(2), (g)(2) and 12 U.S.C. 2609(c)(1)(A) and (B). With an account that is established, is not a loan condition and has no recorded `escrow.established_date`, the rule is `unable_to_determine`. It is `does_not_apply` only when the file records that no account is established. Probe P5 (no established date, no statement, review date 2027-06-01) gives `unable_to_determine` with `escrow.established_date` as the missing fact. With the date recorded as 2026-11-02, no statement and the same review date, it gives `not_satisfied`. The code changes in step `e01-escrow-statement`.
 - Decision (decided by the plan author for the owner on 2026-12-11; counsel must confirm): yes. The rule applies to each account established at or before settlement. For an account that is not a loan condition the last day is 45 calendar days after `escrow.established_date`. For a loan condition account the last day stays 45 calendar days after settlement. The rule is `does_not_apply` only when no account is established. Basis: https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap27-sec2609.htm (12 U.S.C. 2609(c)(1)(A) and (B)); https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1024&section=1024.17 (the pinned 12 CFR 1024.17(c)(2)). Confidence: high. Counsel confirms that 12 CFR 1024.17(g)(1) sets no earlier day than 45 calendar days for an account at settlement that is not a loan condition.
 
 ## RESPA-ESCROW-*: voluntary agreement above the limits
@@ -215,7 +215,7 @@ Status: open
 - Finding: RESPA-F07.
 - Text: 12 CFR 1024.17(f)(2)(iii), "the servicer and the borrower may enter into a voluntary agreement for the forthcoming escrow accounting year for the borrower to deposit funds into the escrow account for that year greater than the limits established under paragraph (c) of this section". Such an agreement covers one escrow accounting year only.
 - Code: a deposit above a limit is always `not_satisfied`. The schema has no fact for the agreement.
-- Specification: the audit asks that an amount above a limit with a recorded voluntary agreement for one escrow accounting year, made after the initial analysis, is `review_required` in RESPA-ESCROW-CUSHION, RESPA-ESCROW-SETTLEMENT-DEPOSIT and RESPA-ESCROW-MONTHLY-PAYMENT. The pinned text supports this. Open question for counsel: can the agreement apply to the initial escrow accounting year? A later step makes the change.
+- Specification: step s03-escrow makes the change. In RESPA-ESCROW-CUSHION, RESPA-ESCROW-SETTLEMENT-DEPOSIT and RESPA-ESCROW-MONTHLY-PAYMENT, an amount above the limit with a recorded voluntary agreement of 1024.17(f)(2)(iii) for one escrow accounting year is `review_required`. A recorded agreement that covers more than one escrow accounting year is not an agreement of (f)(2)(iii): the amount stays `not_satisfied`. The text says "After an initial or annual escrow analysis has been performed", so the agreement can apply to the first year after the initial analysis. Probe P23 (cushion 700, limit 600) gives `not_satisfied` with no agreement and `review_required` with the agreement. Open question for counsel: can the agreement apply to the escrow accounting year of the initial analysis itself? The code changes in step `e02-escrow-limits`.
 
 ## RESPA-ESCROW-MONTHLY-PAYMENT: payment periods that are not monthly
 
@@ -225,7 +225,7 @@ Status: open
 - Finding: RESPA-F08.
 - Text: 12 CFR 1024.17(a), "If an escrow account involves biweekly or any other payment period, the requirements in this section shall be modified accordingly."
 - Code: the rule tests one-twelfth for each account. A quarterly payment fails.
-- Specification: record the number of escrow payments in a year. For 12 the rule stays as it is. For another number the rule is `review_required`, because the text gives no formula. A division of the annual payments by that number is an institution reading that the owner can add. Counsel confirms the reading.
+- Specification: step s03-escrow quotes 1024.17(a) in RESPA-ESCROW-MONTHLY-PAYMENT and records the number of escrow payments in a year. For 12 the rule stays as it is. For another number the rule is `review_required`, because the text gives no formula. Probe P22 (a payment of 900, annual disbursements 3600, 4 payments in a year) gives `review_required`. A division of the annual payments by that number is an institution reading that the owner can add. Counsel confirms the reading. The code changes in step `e02-escrow-limits`.
 
 ## RESPA-ESCROW-STATEMENT-CONTENT: the separate document
 
@@ -235,7 +235,7 @@ Status: open
 - Finding: RESPA-F09.
 - Text: 12 CFR 1024.17(g)(1)(ii), "If the servicer does not incorporate the initial escrow account statement into the HUD-1 or HUD-1A settlement statement, then the servicer shall submit the initial escrow account statement to the borrower as a separate document."
 - Code: the seven items of the content rule have no item for this duty.
-- Specification: add one item: the statement is a separate document, or it is part of the HUD-1 or HUD-1A. A later step may also hold 12 CFR 1024.17(h)(3) here. An electronic statement uses 12 CFR 1024.3 (see "RESPA-AFBA-DISCLOSURE: a separate electronic document").
+- Specification: step s03-escrow adds to RESPA-ESCROW-STATEMENT-CONTENT one item for (g)(1)(ii): the statement is a separate document, or it is part of the HUD-1 or HUD-1A. It also holds 12 CFR 1024.17(h)(3): the statement identifies each payee, or the use of the funds, and shows each payment and disbursement date of a payee that gets more than one payment. An electronic statement uses 12 CFR 1024.3 (see "RESPA-AFBA-DISCLOSURE: a separate electronic document"). The code changes in step `e01-escrow-statement`.
 
 ## RESPA-AFBA-RETURN: a payment that 1024.14(g) lists and bona fide loans
 
