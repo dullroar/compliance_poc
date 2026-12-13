@@ -1,6 +1,6 @@
 ---
 id: z10-close
-status: pending
+status: done
 depends_on: [z09-memory-sweep]
 touches:
   - plans/regaudit/spec.md
@@ -10,9 +10,9 @@ lane: none
 gate: grep -q '^Status: complete' plans/regaudit/spec.md && python3 scripts/check_context.py
 requirements: [R12]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T13:34:44Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Close the plan specification
