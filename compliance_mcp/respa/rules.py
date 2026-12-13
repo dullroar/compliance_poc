@@ -17,13 +17,13 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.2.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _TIMING = "RESPA-COUNSELING-LIST-TIMING"
 _STATEMENT_ITEMS = (
     "monthly_mortgage_payment", "escrow_portion", "itemized_estimated_charges", "anticipated_disbursement_dates",
-    "cushion", "trial_running_balance")
+    "cushion", "trial_running_balance", "identifies_each_payee")
 _LENDER_FLAGS = (
     "federally_regulated_or_insured", "federal_agency_or_program_assisted", "intends_to_sell_to_named_agency",
     "originated_by_dealer_or_mortgage_broker")
@@ -522,18 +522,20 @@ def _preaccrual(c: _Case) -> dict[str, Any]:
 def _statement_timing(c: _Case) -> dict[str, Any]:
     rid = "RESPA-ESCROW-STATEMENT-TIMING"
     message = "The initial escrow account statement is given at settlement or in 45 days (12 CFR 1024.17(g)(1))."
-    if c.get("escrow.condition_of_loan") is False:
-        return c.result(rid, "does_not_apply", message)
     gate = _escrow_gate(c, rid, message)
     if gate:
         return gate
     unknown: list[str] = []
-    c.need("escrow.condition_of_loan", unknown)
-    settled = c.need_date("settlement_date", unknown)
+    condition = c.need("escrow.condition_of_loan", unknown)
+    # The 45 days start at settlement for a loan-condition account, else at the date the account is established.
+    if condition is False:
+        start = c.need_date("escrow.established_date", unknown)
+    else:
+        start = c.need_date("settlement_date", unknown)
     delivered = c.get("escrow.initial_statement_delivered")
     sent = None if delivered is False else c.date("escrow.initial_statement_date")
     days = c.value("initial_statement_days", unknown)
-    last = None if settled is None or days is None else settled + timedelta(days=days)
+    last = None if start is None or days is None else start + timedelta(days=days)
     failed = False
     if delivered is False:
         failed = bool(last and c.review > last)
@@ -543,8 +545,6 @@ def _statement_timing(c: _Case) -> dict[str, Any]:
         unknown.append("escrow.initial_statement_date")
     else:
         failed = bool(last and sent > last)
-    # An account that is not recorded as a condition of the loan cannot show a failure of this duty.
-    failed = failed and c.get("escrow.condition_of_loan") is True
     return c.verdict(rid, failed, unknown, message)
 
 
@@ -561,9 +561,19 @@ def _statement_content(c: _Case) -> dict[str, Any]:
     names = _STATEMENT_ITEMS
     if c.need("escrow.discretionary_payment_in_monthly_payment", unknown) is True:
         names += ("discretionary_payments_noted",)
+    if c.need("escrow.payee_with_several_payments", unknown) is True:
+        names += ("shows_each_payment_and_disbursement_date",)
     failed = False
     for name in names:
         failed = c.need(f"escrow.statement_content.{name}", unknown) is False or failed
+    # Form (1024.17(g)(1)(ii)): a separate document, or a statement that is part of the HUD-1 or HUD-1A.
+    separate = c.get("escrow.statement_content.separate_document")
+    if separate is not True and c.get("escrow.statement_content.part_of_hud_1") is not True:
+        if separate is False and c.get("escrow.statement_content.part_of_hud_1") is False:
+            failed = True
+        else:
+            unknown.append("escrow.statement_content.separate_document" if separate is None
+                           else "escrow.statement_content.part_of_hud_1")
     return c.verdict(rid, failed, unknown, message)
 
 

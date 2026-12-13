@@ -587,6 +587,11 @@ fields:
     route: refer
     label: discretionary payments in the monthly payment
     why: Closing staff must record whether the monthly payment has a discretionary payment.
+  - match: escrow.payee_with_several_payments
+    rule: RESPA-ESCROW-STATEMENT-CONTENT
+    route: refer
+    label: a payee with more than one payment in the year
+    why: Closing staff must record whether a payee receives more than one payment in the escrow account computation year.
   - match: escrow.statement_content.*
     rule: RESPA-ESCROW-STATEMENT-CONTENT
     route: refer

@@ -192,6 +192,7 @@
         "initial_statement_date": {"type": "string", "format": "date"},
         "statement_prepared": {"type": "boolean"},
         "discretionary_payment_in_monthly_payment": {"type": "boolean"},
+        "payee_with_several_payments": {"type": "boolean", "description": "A payee, such as a taxing body, receives more than one payment in the escrow account computation year."},
         "statement_content": {
           "type": "object",
           "additionalProperties": false,
@@ -202,7 +203,11 @@
             "anticipated_disbursement_dates": {"type": "boolean"},
             "cushion": {"type": "boolean"},
             "trial_running_balance": {"type": "boolean"},
-            "discretionary_payments_noted": {"type": "boolean"}
+            "discretionary_payments_noted": {"type": "boolean"},
+            "separate_document": {"type": "boolean", "description": "The statement is a separate document."},
+            "part_of_hud_1": {"type": "boolean", "description": "The statement is part of the HUD-1 or HUD-1A settlement statement."},
+            "identifies_each_payee": {"type": "boolean", "description": "The statement identifies each taxing body or insurer."},
+            "shows_each_payment_and_disbursement_date": {"type": "boolean", "description": "The statement shows each payment and disbursement date of a payee with more than one payment in the year."}
           }
         }
       }
