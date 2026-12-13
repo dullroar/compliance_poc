@@ -1,6 +1,6 @@
 ---
 id: s07-coverage-result
-status: pending
+status: done
 depends_on: [s06-disclosure-timing]
 touches:
   - specs/regimes/respa.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:49:43Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Coverage holds the creditor condition and the limits of refinancing, and the result mapping is written
