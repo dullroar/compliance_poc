@@ -24,7 +24,7 @@ rules:
   - match: HVCRE-RECLASS-CONDITIONS
     kind: R
     basis: regulation
-    cite: 12 CFR 628.2, HVCRE exposure paragraph (6); 89 FR 25117, 25130
+    cite: "12 CFR 628.2, HVCRE exposure paragraph (6); 89 FR 25117, 25130, 12 CFR 628.32(j) as adopted"
     requirement: An institution may reclassify an HVCRE exposure only when the development is substantially complete and cash flow supports debt service under permanent-financing criteria.
     action: Record the evidence for each condition of the reclassification.
     who: compliance reviewer

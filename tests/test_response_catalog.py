@@ -112,10 +112,17 @@ class CatalogIntegrityTests(unittest.TestCase):
         self.assertIn("614.4940", pinned)
         self.assertIn("232.4", pinned)
         self.assertIn("7001", pinned)
+        # A section that a pinned Federal Register document adopts is pinned through that document, when the cite names the
+        # document and says "as adopted" (HVCRE: 89 FR 25117 adopts 12 CFR 628.32(j); no eCFR snapshot of 628.32 is pinned).
+        pinned_fr = {p.stem.replace("-fr-", " FR ") for p in (ROOT / "compliance_mcp").glob("*/pack/sources/*-fr-*")}
         for domain, rules, _ in self.entries():
             for entry in rules:
                 with self.subTest(domain=domain, rule=entry["match"]):
+                    adopted = {section for document, section in
+                               re.findall(r"(\d+ FR \d+)(?:, \d+)*, \d+ CFR (\d{3,4}\.\d+)(?:\([a-z0-9]+\))* as adopted", entry["cite"])
+                               if document in pinned_fr}
                     sections = set(re.findall(r"\b(\d{3,4}\.\d+)", entry["cite"])) | set(re.findall(r"U\.S\.C\. (?:§ ?)?(\d+[a-z]?)", entry["cite"]))
+                    sections -= adopted
                     sections |= {f"{part}.supplement.i" for part in re.findall(r"Supplement I to \d+ CFR part (\d+)", entry["cite"])}   # a comment of a supplement
                     if entry["basis"] == "regulation":
                         self.assertTrue(sections, "a regulation entry must cite a section")
