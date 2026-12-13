@@ -16,7 +16,7 @@ from typing import Any, Iterable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.1"
+EVALUATOR_VERSION = "0.2.2"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -123,17 +123,19 @@ def _money(value: Any) -> Decimal:
 
 # --- Applicability and the limit base -------------------------------------------------------------------------------
 
-def _coverage(case: Case) -> Verdict:
+def _coverage(case: Case) -> tuple[Verdict, bool]:
+    """Give the verdict and whether only the transaction is out of scope."""
     lender, kind, borrower = case.get("lender_kind"), case.get("transaction_kind"), case.get("borrower_kind")
     system_borrower = borrower == "system_association_or_other_financing_institution"
     complies = case.get("borrower_complies_with_system_borrower_criteria")
-    if (lender not in (None, "direct_lender_association") or kind == "none_of_these"
-            or (system_borrower and complies is True)):
-        return NA, []
+    if lender not in (None, "direct_lender_association") or (system_borrower and complies is True):
+        return (NA, []), False
+    if kind == "none_of_these":
+        return (NA, []), True
     gaps = [name for name in ("lender_kind", "transaction_kind", "borrower_kind") if case.get(name) is None]
     if system_borrower and complies is None:
         gaps.append("borrower_complies_with_system_borrower_criteria")
-    return (UNKNOWN, gaps) if gaps else (APPLIES, [])
+    return ((UNKNOWN, gaps) if gaps else (APPLIES, [])), False
 
 
 def _limit_base(case: Case) -> Verdict:
@@ -512,15 +514,20 @@ def _violation_plan(case: Case, limit: str, merger: str, limits: Limits) -> Verd
         return UNKNOWN, ["violation_identified_date"]
     if limits is None:
         return UNKNOWN, ["loan_date"]
-    deadline = as_date(found_on, "violation_identified_date") + timedelta(days=limits["violation_plan_days"])
+    identified_date = as_date(found_on, "violation_identified_date")
+    written = case.get("violation_plan_date")
+    written_date = None if written is None else as_date(written, "violation_plan_date")
+    if written_date is not None and written_date < identified_date:
+        return UNKNOWN, []  # Both dates are recorded, but they conflict.
+    deadline = identified_date + timedelta(days=limits["violation_plan_days"])
     ended = as_date(case["review_date"], "review_date") > deadline
     filed = case.get("violation_plan_in_loan_file")
     if filed is None:
         return UNKNOWN, ["violation_plan_in_loan_file"]
     if filed is False:
         return (FAIL, []) if ended else (UNKNOWN, ["violation_plan_in_loan_file"])
-    written, actions = case.get("violation_plan_date"), case.get("violation_plan_has_specific_actions")
-    if written is not None and as_date(written, "violation_plan_date") > deadline:
+    actions = case.get("violation_plan_has_specific_actions")
+    if written_date is not None and written_date > deadline:
         return FAIL, []
     if actions is False:
         return (FAIL, []) if ended else (UNKNOWN, ["violation_plan_has_specific_actions"])
@@ -601,9 +608,15 @@ def evaluate_llim(case: Case) -> dict[str, Any]:
         validate_instance(base, pack.decision_schema, "LLIM decision record")
         return base
 
-    coverage = add("LLIM-COVERAGE", _coverage(case))
+    coverage_verdict, only_transaction_excluded = _coverage(case)
+    coverage = add("LLIM-COVERAGE", coverage_verdict)
     if coverage == NA:
-        return done("Not Covered", "Not Applicable", "Determined")
+        plan = NA
+        if only_transaction_excluded and (case.get("violation_identified") is True or "violation_identified_date" in case):
+            merger, _ = _merger(case, limits)
+            plan = add("LLIM-VIOLATION-PLAN", _violation_plan(case, NA, merger, limits))
+        compliance = {NA: "Not Applicable", FAIL: "Non-Compliant", UNKNOWN: "Potential Issue", PASS: "Compliant"}[plan]
+        return done("Not Covered", compliance, "Determined")
 
     claims = _claims(case, item_ids)
     related = _related_loans(case, limits)

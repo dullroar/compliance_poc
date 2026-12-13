@@ -557,8 +557,54 @@ class ViolationPlanTests(RuleTest):
     def facts(self, **changes):
         return case(new_amount=2000, **violation(**changes))
 
+    def test_a_transaction_that_makes_no_loan_still_checks_a_recorded_violation(self):
+        for filed, outcome, compliance in (
+            (False, FAIL, "Non-Compliant"),
+            (DROP, UNKNOWN, "Potential Issue"),
+            (True, SAT, "Compliant"),
+        ):
+            with self.subTest(filed=filed):
+                facts = case(transaction_kind="none_of_these", **violation(
+                    violation_identified_date="2026-01-01",
+                    violation_plan_in_loan_file=filed,
+                    violation_plan_date="2026-01-02" if filed is True else DROP,
+                    violation_plan_has_specific_actions=True if filed is True else DROP,
+                ))
+                record = evaluate_llim(facts)
+                self.assertEqual(outcomes(record), {"LLIM-COVERAGE": NA, self.ID: outcome})
+                self.assertEqual(record["final_classification"], "Not Covered")
+                self.assertEqual(record["determination_status"], "Determined")
+                self.assertEqual(record["compliance_result"], compliance)
+
+    def test_a_transaction_that_makes_no_loan_checks_a_recorded_identification_date(self):
+        record = evaluate_llim(case(transaction_kind="none_of_these", violation_identified_date="2026-01-01"))
+        self.assertEqual(outcomes(record), {"LLIM-COVERAGE": NA, self.ID: UNKNOWN})
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+
+    def test_a_transaction_that_makes_no_loan_keeps_the_merger_exemption(self):
+        facts = case(transaction_kind="none_of_these", new_amount=0, total_in_file=2000,
+                     borrower_loans=[loan(unpaid_balance=1900)], **merger(),
+                     **violation(violation_plan_in_loan_file=False))
+        record = evaluate_llim(facts)
+        self.assertEqual(outcomes(record), {"LLIM-COVERAGE": NA, self.ID: NA})
+        self.assertEqual(record["compliance_result"], "Not Applicable")
+
+    def test_no_plan_check_without_a_recorded_violation_or_for_an_excluded_party(self):
+        for facts in (
+            case(transaction_kind="none_of_these", violation_identified=False),
+            case(transaction_kind="none_of_these", lender_kind="other", **violation()),
+            case(transaction_kind="none_of_these", **violation(),
+                 borrower_kind="system_association_or_other_financing_institution",
+                 borrower_complies_with_system_borrower_criteria=True),
+        ):
+            with self.subTest(facts=facts):
+                record = evaluate_llim(facts)
+                self.assertEqual(outcomes(record), {"LLIM-COVERAGE": NA})
+                self.assertEqual(record["compliance_result"], "Not Applicable")
+
     def test_satisfied(self):
         self.check(self.ID, SAT, self.facts())
+        self.check(self.ID, SAT, self.facts(violation_plan_date="2026-03-21"))
         self.check(self.ID, SAT, self.facts(violation_plan_date="2026-06-19"))
 
     def test_not_satisfied(self):
@@ -579,6 +625,13 @@ class ViolationPlanTests(RuleTest):
                                                 violation_plan_in_loan_file=False))
         self.check(self.ID, UNKNOWN, case(new_amount=2000))
         self.check(self.ID, UNKNOWN, case(violation_identified_date="2026-06-01"))
+
+    def test_a_plan_dated_before_identification_is_unable_to_determine(self):
+        record = evaluate_llim(self.facts(violation_plan_date="2025-01-01"))
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertNotIn("violation_plan_date", missing(record))
+        self.assertNotIn("violation_identified_date", missing(record))
+
 
 CATALOG = Path(__file__).parents[1] / "compliance_common" / "templates" / "catalog" / "llim.yaml"
 

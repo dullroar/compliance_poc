@@ -1,6 +1,6 @@
 ---
 id: e03-coverage-and-plan
-status: pending
+status: done
 depends_on: [e02-related-amounts]
 touches:
   - compliance_mcp/llim/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py llim --current && PYTHONPATH=tests python3 -m unittest tests.test_llim_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T04:11:33Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The coverage gate keeps the violation plan, and the plan dates are checked
