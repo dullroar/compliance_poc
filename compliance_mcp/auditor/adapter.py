@@ -20,6 +20,7 @@ CASE_FIELDS = {
                   "lien_position", "units", "closed_end"),
     "fzd_case": ("loan_balance", "credit_purpose", "lien_position", "term_months"),
     "hvcre_case": ("credit_facility_amount",),
+    "ybs_case": ("primary_obligor_ids",),
     "vmi_case": ("principal_residence", "hmda_reportable", "secured_by_dwelling", "dwelling_units"),
     "atr_case": ("loan_amount", "apr", "apor", "higher_priced_mortgage_loan", "primary_purpose", "lien_position", "secured_by_dwelling",
                  "loan_term_months"),
@@ -28,7 +29,8 @@ CASE_FIELDS = {
     "llim_case": ("new_amount",),
     "respa_case": ("application_date", "settlement_date", "primary_purpose"),
     "mla_case": ("application_date", "obligation_date", "primary_purpose", "secured_by_dwelling", "credit_type"),
-    "elig_case": ("closing_date",),
+    "elig_case": ("closing_date", "borrower_type", "owns_agricultural_land", "produces_agricultural_products", "produces_or_harvests_aquatic_products",
+                  "aquatic_for_economic_gain", "aquatic_in_open_waters_uncontrolled"),
     "trid_case": ("consumer_purpose", "closed_end"),
     "fcra_case": ("primary_purpose", "credit_type", "action"),
     "esign_case": ("primary_purpose",),
@@ -53,6 +55,10 @@ def _audit_case(name: str, case: dict[str, Any]) -> dict[str, Any]:
         keep["lar_context"] = {k: v for k, v in case["lar_context"].items() if k in _LAR_CONTEXT_FIELDS}
     if name == "respa_case" and isinstance((case.get("security") or {}).get("lien_position"), str):
         keep["security"] = {"lien_position": case["security"]["lien_position"]}
+    if name == "hvcre_case" and isinstance((case.get("property") or {}).get("bona_fide_farmer"), bool):
+        keep["property"] = {"bona_fide_farmer": case["property"]["bona_fide_farmer"]}
+    if name == "ybs_case" and isinstance(case.get("subjects"), list):
+        keep["subjects"] = [{k: v[k] for k in ("id", "type", "is_agricultural_producer") if k in v} for v in case["subjects"] if isinstance(v, dict)]
     if name == "fcra_case" and isinstance(case.get("consumers"), list):
         keep["consumers"] = [{} for _ in case["consumers"]]       # AUD-BORROWERS reads the count only
     if name == "vmi_case" and isinstance((case.get("monitoring") or {}).get("items"), dict):

@@ -112,6 +112,22 @@ rules:
     action: Confirm the coverage of the regime and correct the HMDA flag or the input that differs.
     who: loan operations
     refer: A coverage flag of the HMDA case differs from the TRID result or the ATR result.
+  - match: AUD-FARMER-HVCRE
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The farmer status that the ELIG case records must be the same as the bona fide farmer fact of the HVCRE case.
+    action: Confirm the farmer status of the borrower and correct the ELIG input or the HVCRE input that differs.
+    who: loan operations
+    refer: The farmer status of the ELIG case differs from the bona fide farmer fact of the HVCRE case.
+  - match: AUD-FARMER-YBS
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: When the ELIG borrower is an individual, the farmer status that the ELIG case records must be the same as the producer fact of each primary obligor of the YBS case.
+    action: Confirm the farmer status of the borrower and correct the ELIG input or the YBS input that differs.
+    who: loan operations
+    refer: The farmer status of the ELIG case differs from the producer fact of the primary obligors of the YBS case.
   - match: AUD-CASE-ID
     kind: V
     basis: institution policy

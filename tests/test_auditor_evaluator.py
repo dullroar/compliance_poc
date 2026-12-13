@@ -11,7 +11,8 @@ from compliance_common.narrative import deterministic_narrative
 from compliance_mcp.auditor import evaluate_auditor, validate_auditor_decision_record, validate_auditor_rule_pack
 from compliance_common.pack import load_yaml
 from compliance_mcp.auditor.adapter import tool_arguments
-from compliance_mcp.auditor.rules import COVERAGE_FACTS, SHARED_FACTS
+from compliance_mcp.auditor.rules import (COVERAGE_FACTS, ELIG_AQUATIC_FIELDS, ELIG_BORROWER_TYPE, ELIG_FARMER_FIELDS, HVCRE_FARMER_FIELD,
+                                          SHARED_FACTS, YBS_OBLIGOR_FIELD)
 from compliance_mcp.auditor.server import server
 from evaluator_contract import contract_tests, outcomes
 from orchestrator.config import load_agents
@@ -573,6 +574,106 @@ class AuditorRecordFactTests(unittest.TestCase):
         self.assertNotIn("hmda_case.amount", entry["values_lacked"])
         r = small_case({"hmda_case": {"amount": 425000}, "hpml_case": {"principal_obligation": 425000}})
         self.assertNotIn("AUD-AMOUNT", [c["check"] for c in r["auditor_evaluation"]["checks_not_run"]])
+
+
+YES_ELIG = {"elig_case.owns_agricultural_land": True, "elig_case.produces_agricultural_products": False}
+NO_ELIG = {"elig_case.owns_agricultural_land": False, "elig_case.produces_agricultural_products": False,
+           "elig_case.produces_or_harvests_aquatic_products": False}
+
+
+def ybs_values(*producers, obligors=None):
+    """The YBS case: one subject for each producer value, all of them primary obligors unless `obligors` names them."""
+    subjects = [{"id": f"P{i}", "type": "person", "is_agricultural_producer": v} for i, v in enumerate(producers)]
+    return {"ybs_case": {"subjects": subjects, "primary_obligor_ids": [s["id"] for s in subjects] if obligors is None else obligors}}
+
+
+def not_run(r):
+    return {c["check"]: c["values_lacked"] for c in r["auditor_evaluation"]["checks_not_run"]}
+
+
+class AuditorFarmerStatusTests(unittest.TestCase):
+    """AUD-FARMER-HVCRE and AUD-FARMER-YBS compare the farmer status of the ELIG case (AUD-F05)."""
+
+    def run_case(self, elig, hvcre=None, ybs=None, borrower="individual"):
+        cases = {"elig_case": {**{k.partition(".")[2]: v for k, v in elig.items()}, "borrower_type": borrower}}
+        if hvcre is not None:
+            cases["hvcre_case"] = {"property": {"bona_fide_farmer": hvcre}}
+        cases.update(ybs or {})
+        return small_case(cases)
+
+    def test_hvcre_facts_that_agree(self):
+        for elig, hvcre in ((YES_ELIG, True), (NO_ELIG, False)):
+            r = self.run_case(elig, hvcre)
+            self.assertEqual(outcomes(r)["AUD-FARMER-HVCRE"], "satisfied")
+            self.assertNotIn("AUD-FARMER-HVCRE", cross_ids(r))
+
+    def test_hvcre_facts_that_differ(self):
+        for elig, hvcre in ((YES_ELIG, False), (NO_ELIG, True)):
+            r = self.run_case(elig, hvcre)
+            self.assertEqual(cross_ids(r), ["AUD-FARMER-HVCRE"])
+            finding = r["auditor_evaluation"]["cross_regime_findings"][0]
+            self.assertEqual(finding["affected_agents"], ["elig", "hvcre"])
+            self.assertEqual(finding["severity"], "Moderate")
+
+    def test_the_aquatic_facts_make_a_yes(self):
+        aquatic = {"elig_case.owns_agricultural_land": False, "elig_case.produces_agricultural_products": False, "elig_case.produces_or_harvests_aquatic_products": True,
+                   "elig_case.aquatic_for_economic_gain": True, "elig_case.aquatic_in_open_waters_uncontrolled": True}
+        self.assertEqual(outcomes(self.run_case(aquatic, True))["AUD-FARMER-HVCRE"], "satisfied")
+        self.assertEqual(cross_ids(self.run_case(aquatic, False)), ["AUD-FARMER-HVCRE"])
+
+    def test_an_absent_farmer_fact_gives_no_result_of_the_two_rules(self):
+        r = self.run_case({}, True, ybs_values(True))
+        self.assertNotIn("AUD-FARMER-HVCRE", outcomes(r))
+        self.assertNotIn("AUD-FARMER-YBS", outcomes(r))
+        self.assertEqual(cross_ids(r), [])
+        lacked = not_run(r)
+        self.assertIn("elig_case.owns_agricultural_land", lacked["AUD-FARMER-HVCRE"])
+        self.assertIn("elig_case.owns_agricultural_land", lacked["AUD-FARMER-YBS"])
+        r = self.run_case(YES_ELIG)
+        self.assertEqual(not_run(r)["AUD-FARMER-HVCRE"], ["hvcre_case.property.bona_fide_farmer"])
+        self.assertEqual(not_run(r)["AUD-FARMER-YBS"], ["ybs_case.primary_obligor_ids"])
+        self.assertEqual(not_run(self.run_case(YES_ELIG, True, ybs_values(None)))["AUD-FARMER-YBS"], ["ybs_case.subjects.is_agricultural_producer"])
+
+    def test_a_partial_elig_status_is_not_recorded(self):
+        r = self.run_case({"elig_case.owns_agricultural_land": False, "elig_case.produces_agricultural_products": False}, True)
+        self.assertNotIn("AUD-FARMER-HVCRE", outcomes(r))
+        self.assertIn("elig_case.aquatic_for_economic_gain", not_run(r)["AUD-FARMER-HVCRE"])
+
+    def test_ybs_facts_that_agree(self):
+        for elig, producers in ((YES_ELIG, (True,)), (YES_ELIG, (False, True)), (NO_ELIG, (False,)), (NO_ELIG, (False, False))):
+            r = self.run_case(elig, None, ybs_values(*producers))
+            self.assertEqual(outcomes(r)["AUD-FARMER-YBS"], "satisfied")
+
+    def test_ybs_facts_that_differ(self):
+        for elig, producers in ((YES_ELIG, (False,)), (NO_ELIG, (False, True))):
+            r = self.run_case(elig, None, ybs_values(*producers))
+            self.assertEqual(cross_ids(r), ["AUD-FARMER-YBS"])
+            self.assertEqual(r["auditor_evaluation"]["cross_regime_findings"][0]["affected_agents"], ["elig", "ybs"])
+
+    def test_only_the_primary_obligors_count(self):
+        ybs = ybs_values(False, True, obligors=["P0"])             # P1 is a guarantor
+        self.assertEqual(cross_ids(self.run_case(YES_ELIG, None, ybs)), ["AUD-FARMER-YBS"])
+
+    def test_a_legal_entity_borrower_gives_no_ybs_result_and_no_entry_of_checks_not_run(self):
+        r = self.run_case(YES_ELIG, True, ybs_values(False), borrower="legal_entity")
+        self.assertNotIn("AUD-FARMER-YBS", outcomes(r))
+        self.assertNotIn("AUD-FARMER-YBS", not_run(r))
+        self.assertEqual(outcomes(r)["AUD-FARMER-HVCRE"], "satisfied")
+
+    def test_the_adapter_passes_the_farmer_facts(self):
+        loan = {"elig_case": {**{k.partition(".")[2]: v for k, v in YES_ELIG.items()}, "borrower_type": "individual", "unrelated": 1},
+                "hvcre_case": {"property": {"bona_fide_farmer": True, "other": 2}},
+                "ybs_case": {"primary_obligor_ids": ["P0"], "subjects": [{"id": "P0", "type": "person", "is_agricultural_producer": True, "date_of_birth": "2000-01-01"}]}}
+        case = tool_arguments({"loan_data": loan, "agent_results": {}})[0]["case"]["cases"]
+        self.assertEqual(case["elig_case"], {"owns_agricultural_land": True, "produces_agricultural_products": False, "borrower_type": "individual"})
+        self.assertEqual(case["hvcre_case"]["property"], {"bona_fide_farmer": True})
+        self.assertEqual(case["ybs_case"], {"primary_obligor_ids": ["P0"], "subjects": [{"id": "P0", "type": "person", "is_agricultural_producer": True}]})
+
+    def test_the_field_paths_of_the_code_are_in_the_pack_policy(self):
+        policy = load_yaml(Path(__file__).resolve().parents[1] / "compliance_mcp" / "auditor" / "pack" / "audit-policy.yaml")["related_facts"]["farmer_status"]
+        text = " ".join(str(v) for v in policy.values())
+        for path in (*ELIG_FARMER_FIELDS, *ELIG_AQUATIC_FIELDS, HVCRE_FARMER_FIELD, ELIG_BORROWER_TYPE, YBS_OBLIGOR_FIELD):
+            self.assertIn(path, text)
 
 
 class AuditorCompletenessTests(unittest.TestCase):

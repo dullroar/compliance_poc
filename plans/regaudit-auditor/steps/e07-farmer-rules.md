@@ -1,6 +1,6 @@
 ---
 id: e07-farmer-rules
-status: pending
+status: done
 depends_on: [e06-record-facts]
 touches:
   - compliance_mcp/auditor/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T06:25:42Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The farmer status of the ELIG case is compared with the HVCRE and YBS cases
@@ -62,6 +62,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate (run as two commands): `python3 scripts/check_regime_spec.py auditor --current` gave "ok auditor: 30 requirements". `python3 -m unittest tests.test_auditor_evaluator` ran 82 tests, OK. Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+(none) Each fact that the specification names exists in the schemas of `elig`, `hvcre` and `ybs`. The issue file needed no new entry. `pack/input.schema.json` has `cases` as free objects, so it needed no change. An ELIG case with no `borrower_type` lists AUD-FARMER-YBS as a check that did not run, with `elig_case.borrower_type` as the lacking fact.
