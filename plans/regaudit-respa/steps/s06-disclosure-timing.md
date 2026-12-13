@@ -1,6 +1,6 @@
 ---
 id: s06-disclosure-timing
-status: pending
+status: done
 depends_on: [s05-affiliated-business]
 touches:
   - specs/regimes/respa.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:48:11Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The disclosure timing rule follows 12 U.S.C. 2607(c)(4)(A) for a lender referral and for a telephone referral
