@@ -17,6 +17,9 @@ Checks (each a rule; a failed check is a cross-regime finding):
   AUD-DATES-*       application, consummation and decision dates equal across each case of the table of shared facts
   AUD-FARMER-HVCRE, AUD-FARMER-YBS
                     the farmer status of the ELIG case agrees with the HVCRE fact and with the YBS producer fact (related facts)
+  AUD-REGZ-COVERAGE the statements of the cases about Regulation Z agree (related facts)
+  AUD-ESIGN-TRID, AUD-ESIGN-RESPA
+                    an electronic delivery of a TRID or RESPA disclosure has an E-Sign electronic record and a consent (related facts)
   AUD-CASE-ID       one loan, one case id
   AUD-DEMOGRAPHICS  VMI says monitoring data was provided/declined-and-noted while HMDA's LAR lacks it
   AUD-OCCUPANCY     principal-residence facts agree across VMI, HPML and HMDA
@@ -40,7 +43,7 @@ from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.3.7"
+EVALUATOR_VERSION = "0.3.8"
 CLEAN_RESULTS = ("Compliant", "Not Applicable")      # Pass needs each domain result to be one of these
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
@@ -119,6 +122,21 @@ YBS_OBLIGOR_FIELD = "ybs_case.primary_obligor_ids"
 YBS_SUBJECT_FIELD = "ybs_case.subjects." + YBS_PRODUCER_FIELD
 ELIG_BORROWER_TYPE = "elig_case.borrower_type"
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+# The Regulation Z coverage statements and the electronic delivery facts (AUD-F05). The field paths are the ones of
+# `related_facts.regulation_z_coverage`, `electronic_delivery_trid` and `electronic_delivery_respa` in pack/audit-policy.yaml. A test compares both.
+MLA_REGZ_FIELD = "mla_case.regulation_z_exempt_or_not_subject"      # true: not subject
+HMDA_REGZ_FIELD = "hmda_case.subject_to_reg_z"                       # true: subject
+REGZ_CLASSIFICATION_FIELDS = ("trid_result.classification", "atr_result.classification", "hpml_result.classification")
+TRID_DISCLOSURE_FIELDS = ("trid_case.loan_estimate", "trid_case.closing_disclosure", "trid_case.corrected_closing_disclosures",
+                          "trid_case.revised_closing_disclosure")
+ESIGN_USED_FIELD = "esign_case.electronic_record_used"
+ESIGN_CONSUMER_FIELDS = ("esign_case.consumers", "esign_case.consent", "esign_case.withdrawal")
+CONSENT_GIVEN, CONSENT_DATE = "consent.given", "consent.date"
+WITHDRAWN, WITHDRAWAL_EFFECTIVE, WITHDRAWAL_RECEIVED = "withdrawal.withdrew", "withdrawal.effective_date", "withdrawal.received_date"
+RESPA_ELECTRONIC_FIELD = "respa_case.affiliated_business.disclosure.electronic"
+RESPA_ELECTRONIC_CONSENT_FIELD = "respa_case.affiliated_business.disclosure.electronic_consent_recorded"
+RESPA_COUNSELING_METHOD_FIELD = "respa_case.counseling_list.delivery_method"
+RESPA_COUNSELING_CONSENT_FIELD = "respa_case.counseling_list.electronic_consent_recorded"
 
 
 def _evaluation_date(value: Any) -> date | None:
@@ -321,6 +339,168 @@ def _farmer_checks(f: _Findings, cases: dict[str, Any]) -> None:
 
 
 @lru_cache(maxsize=None)
+def _covered_classifications() -> frozenset[str]:
+    """The classifications that say subject to Regulation Z, as the pack policy file lists them. A classification that is not in the list gives no statement."""
+    policy = load_yaml(PACK_DIR / "audit-policy.yaml")
+    return frozenset(policy["related_facts"]["regulation_z_coverage"]["covered_classifications"])
+
+
+def _regz_check(f: _Findings, cases: dict[str, Any], results: dict[str, Any]) -> None:
+    """AUD-REGZ-COVERAGE. A statement is True for subject and False for not subject. Two classifications alone give no rule result."""
+    statements: dict[str, bool] = {}
+    lacked: list[str] = []
+    mla, hmda = _flag(cases, MLA_REGZ_FIELD), _flag(cases, HMDA_REGZ_FIELD)
+    for path, statement in ((MLA_REGZ_FIELD, None if mla is None else not mla), (HMDA_REGZ_FIELD, hmda)):
+        if statement is None:
+            lacked.append(path)
+        else:
+            statements[path] = statement
+    case_facts = len(statements)
+    for path in REGZ_CLASSIFICATION_FIELDS:
+        classification = (results.get(path.partition(".")[0].removesuffix("_result")) or {}).get("classification")
+        if classification in _covered_classifications():
+            statements[f"{path} ({classification})"] = True
+        else:
+            lacked.append(path)
+    if case_facts == 0 or len(statements) < 2:
+        f.not_run.append({"check": "AUD-REGZ-COVERAGE", "values_lacked": lacked})
+        return
+    ok = len(set(statements.values())) == 1
+    detail = "; ".join(f"{path} says {'subject' if value else 'not subject'}" for path, value in statements.items())
+    f.check("AUD-REGZ-COVERAGE", ok, f"Regulation Z coverage {'agrees' if ok else 'DIFFERS'} across cases: {detail}.",
+            agents=[_agent_of(path) for path in statements], severity="High",
+            root_cause="The coverage of Regulation Z is recorded differently in different regimes' inputs",
+            action="Confirm the coverage of Regulation Z and correct the inputs that differ.")
+
+
+def _text(value: Any) -> Any:
+    return value if isinstance(value, str) else None
+
+
+def _consumers(cases: dict[str, Any]) -> list[dict[str, Any]]:
+    """The E-Sign consumers: each entry of `esign_case.consumers`, or the single consent and withdrawal objects as one consumer."""
+    listed = _get(cases, "esign_case", "consumers")
+    if isinstance(listed, list):
+        return [c for c in listed if isinstance(c, dict)]
+    consent, withdrawal = _get(cases, "esign_case", "consent"), _get(cases, "esign_case", "withdrawal")
+    return [{"consent": consent, "withdrawal": withdrawal}] if isinstance(consent, dict) or isinstance(withdrawal, dict) else []
+
+
+def _consent_given(consumer: dict[str, Any]) -> bool | None:
+    given = (consumer.get("consent") or {}).get("given") if isinstance(consumer.get("consent"), dict) else None
+    return given if isinstance(given, bool) else None
+
+
+def _consent_state(consumer: dict[str, Any], first: date) -> tuple[str, list[str]]:
+    """(counts, fails or unknown, the facts that it lacks) of one consumer against the first electronic delivery date."""
+    given = _consent_given(consumer)
+    if given is False:
+        return "fails", []
+    if given is None:
+        return "unknown", ["esign_case." + CONSENT_GIVEN]
+    consent_date = _evaluation_date((consumer.get("consent") or {}).get("date"))
+    if consent_date is None:
+        return "unknown", ["esign_case." + CONSENT_DATE]
+    if consent_date > first:
+        return "fails", []
+    withdrawal = consumer.get("withdrawal") if isinstance(consumer.get("withdrawal"), dict) else {}
+    withdrew = withdrawal.get("withdrew")
+    if withdrew is False:
+        return "counts", []
+    if not isinstance(withdrew, bool):
+        return "unknown", ["esign_case." + WITHDRAWN]
+    effective, received = _evaluation_date(withdrawal.get("effective_date")), _evaluation_date(withdrawal.get("received_date"))
+    when = effective or received
+    if when is None:
+        return "unknown", ["esign_case." + WITHDRAWAL_EFFECTIVE]
+    return ("fails", []) if when < first else ("counts", [])
+
+
+def _first_electronic_delivery(cases: dict[str, Any]) -> tuple[bool, date | None, list[str]]:
+    """(the check runs, the first electronic delivery date, the facts that it lacks). A bad date is not recorded."""
+    found: list[tuple[str, Any]] = []
+    for path in TRID_DISCLOSURE_FIELDS:
+        value = _get(cases, *path.split("."))
+        found.extend((path, v) for v in (value if isinstance(value, list) else [value]))
+    electronic = [(path, d) for path, d in found if isinstance(d, dict) and d.get("delivery_method") == "electronic"]
+    if not electronic:
+        return False, None, []
+    dates = [_evaluation_date(d.get("delivery_date")) for _, d in electronic]
+    lacked = sorted({path + ".delivery_date" for (path, _), when in zip(electronic, dates) if when is None})
+    return True, (None if lacked else min(d for d in dates if d)), lacked
+
+
+def _esign_trid_check(f: _Findings, cases: dict[str, Any]) -> None:
+    """AUD-ESIGN-TRID. It runs only when a TRID disclosure has the delivery method electronic."""
+    runs, first, lacked = _first_electronic_delivery(cases)
+    if not runs:
+        return
+    used = _flag(cases, ESIGN_USED_FIELD)
+    if first is None:
+        f.not_run.append({"check": "AUD-ESIGN-TRID", "values_lacked": lacked})
+        return
+    states = [_consent_state(c, first) for c in _consumers(cases)]
+    counts = any(s == "counts" for s, _ in states)
+    all_fail = bool(states) and all(s == "fails" for s, _ in states)
+    if used is False:
+        reason = "the E-Sign case records no electronic record"
+    elif all_fail:
+        reason = "no consent of the E-Sign case counts"
+    elif used is True and counts:
+        reason = ""
+    else:
+        missing = [] if used is not None else [ESIGN_USED_FIELD]
+        missing += [p for s, ps in states if s == "unknown" for p in ps] if not counts else []
+        f.not_run.append({"check": "AUD-ESIGN-TRID", "values_lacked": missing or list(ESIGN_CONSUMER_FIELDS)})
+        return
+    ok = not reason
+    f.check("AUD-ESIGN-TRID", ok, (f"The E-Sign case records an electronic record and a consent that counts at the first electronic delivery on {first.isoformat()}." if ok
+                                   else f"The TRID case first delivers electronically on {first.isoformat()}, and {reason}."),
+            agents=["esign", "trid"], severity="High", root_cause="The consent to electronic delivery is recorded differently in different regimes' inputs",
+            action="Confirm the electronic delivery and the consent, and correct the inputs that differ.")
+
+
+def _respa_consent(cases: dict[str, Any]) -> tuple[bool | None, list[str]]:
+    """(the RESPA consent fact, the electronic disclosures that have no recorded consent). Only a field of an electronic disclosure counts."""
+    parts = []
+    if _flag(cases, RESPA_ELECTRONIC_FIELD) is True:
+        parts.append((RESPA_ELECTRONIC_CONSENT_FIELD, _flag(cases, RESPA_ELECTRONIC_CONSENT_FIELD)))
+    if _get(cases, "respa_case", "counseling_list", "delivery_method") == "electronic":
+        parts.append((RESPA_COUNSELING_CONSENT_FIELD, _flag(cases, RESPA_COUNSELING_CONSENT_FIELD)))
+    values = [v for _, v in parts]
+    lacked = [p for p, v in parts if v is None]
+    if False in values:
+        return False, lacked
+    return (True if True in values else None), lacked
+
+
+def _esign_respa_check(f: _Findings, cases: dict[str, Any]) -> None:
+    """AUD-ESIGN-RESPA. It runs only when the RESPA case records an electronic disclosure."""
+    if not (_flag(cases, RESPA_ELECTRONIC_FIELD) is True or _get(cases, "respa_case", "counseling_list", "delivery_method") == "electronic"):
+        return
+    used, (respa, respa_lacked) = _flag(cases, ESIGN_USED_FIELD), _respa_consent(cases)
+    given = [_consent_given(c) for c in _consumers(cases)]
+    esign = True if True in given else (False if given and all(g is False for g in given) else None)
+    if used is False:
+        reason = "the E-Sign case records no electronic record"
+    elif respa is not None and esign is not None and respa is not esign:
+        reason = f"the RESPA case records the consent as {'given' if respa else 'not given'} and the E-Sign case as {'given' if esign else 'not given'}"
+    elif used is True and respa is not None and esign is not None:
+        reason = ""
+    else:
+        missing = [] if used is not None else [ESIGN_USED_FIELD]
+        missing += respa_lacked if respa is None else []
+        missing += ["esign_case." + CONSENT_GIVEN] if esign is None else []
+        f.not_run.append({"check": "AUD-ESIGN-RESPA", "values_lacked": missing or [RESPA_ELECTRONIC_CONSENT_FIELD]})
+        return
+    ok = not reason
+    f.check("AUD-ESIGN-RESPA", ok, ("The RESPA case and the E-Sign case record the same consent to electronic delivery." if ok
+                                    else f"The RESPA case records an electronic disclosure, and {reason}."),
+            agents=["esign", "respa"], severity="Moderate", root_cause="The consent to electronic delivery is recorded differently in different regimes' inputs",
+            action="Confirm the electronic delivery and the consent, and correct the inputs that differ.")
+
+
+@lru_cache(maxsize=None)
 def _pack_of(key: str) -> tuple[frozenset[str], dict[str, Any]]:
     """(the source hashes that the rule pack of a domain record lists, its authority table). Empty for no regime."""
     if key not in regimes.keys():                      # the key comes from the case; never make a path from other text
@@ -418,6 +598,9 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
                                  ("AUD-COVERAGE-FLAGS-ATR", "HMDA flag subject_to_1026_43c and the ATR classification", "coverage_flags_atr")):
         _compare_coverage(f, cases, results, rule_id, label, fact, "High", "Confirm the coverage of the regime and correct the flag or the input that differs.")
     _farmer_checks(f, cases)
+    _regz_check(f, cases, results)
+    _esign_trid_check(f, cases)
+    _esign_respa_check(f, cases)
     ids = {name: _get(cases, name, "case_id") for name in cases}
     ids["loan_file"] = loan_case_id          # the case ID of the loan file is one of the compared values; it names no agent
     _compare(f, "AUD-CASE-ID", "Case id", ids, {n: n.removesuffix("_case") for n in cases}, "Low", "Confirm all inputs describe the same loan.")

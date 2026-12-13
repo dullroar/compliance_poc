@@ -128,6 +128,30 @@ rules:
     action: Confirm the farmer status of the borrower and correct the ELIG input or the YBS input that differs.
     who: loan operations
     refer: The farmer status of the ELIG case differs from the producer fact of the primary obligors of the YBS case.
+  - match: AUD-REGZ-COVERAGE
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The statements of the cases about Regulation Z must agree.
+    action: Confirm the coverage of Regulation Z and correct the inputs that differ.
+    who: compliance reviewer
+    refer: A case says that Regulation Z applies and another case says that it does not.
+  - match: AUD-ESIGN-TRID
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: When a TRID disclosure is delivered electronically, the E-Sign case must record an electronic record and a consent dated on or before the first electronic delivery.
+    action: Confirm the electronic delivery and the consent, and correct the inputs that differ.
+    who: loan operations
+    refer: The E-Sign case records no consent that counts at the first electronic delivery of a TRID disclosure.
+  - match: AUD-ESIGN-RESPA
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: When the RESPA case records an electronic disclosure, the E-Sign case must record an electronic record and the same consent fact.
+    action: Confirm the electronic delivery and the consent, and correct the inputs that differ.
+    who: loan operations
+    refer: The consent facts of the RESPA case and of the E-Sign case differ.
   - match: AUD-CASE-ID
     kind: V
     basis: institution policy
