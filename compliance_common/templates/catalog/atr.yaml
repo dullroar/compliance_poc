@@ -509,6 +509,11 @@ fields:
     route: refer
     label: other ability to repay results
     why: Compliance must resolve the open results that the prepayment penalty rule reads.
+  - match: prepayment_penalty.permitted_by_other_law
+    rule: ATR-PREPAY-PERMITTED
+    route: refer
+    label: whether other law permits the penalty
+    why: Compliance must record whether other law permits the prepayment penalty.
   - match: prepayment_penalty.*
     rule: ATR-PREPAY-*
     route: refer

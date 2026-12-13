@@ -58,6 +58,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator`
+Result: pass (66 tests OK). Date: 2026-12-12.
+Versions: evaluator and pack are 0.1.9. The tests of other regimes were not run.
+
 ## Resume notes
 
 (none)

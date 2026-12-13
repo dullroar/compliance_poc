@@ -66,7 +66,7 @@ def refinance_claim():
 
 def penalty_case(**penalty):
     return make(prepayment_penalty={
-        "has_penalty": True, "period_months": 36, "max_percent_year_1": 2, "max_percent_year_2": 2, "max_percent_year_3": 1,
+        "has_penalty": True, "permitted_by_other_law": True, "period_months": 36, "max_percent_year_1": 2, "max_percent_year_2": 2, "max_percent_year_3": 1,
         "alternative": {"offered": True, "apr_can_increase": False, "rate_type": "fixed", "loan_term_months": 360,
                         "payments_substantially_equal": True, "principal_can_increase": False,
                         "principal_deferral_allowed": False, "balloon_payment": False,
@@ -743,6 +743,27 @@ class PrepaymentTests(_Base):
         self.check(rid, "review_required", make(penalty_case(), qm_designation="small_creditor"))
         self.check(rid, "not_satisfied", make(penalty_case(), qm_designation="seasoned"))
         self.check(rid, "unable_to_determine", make(penalty_case(), higher_priced_mortgage_loan=DROP))
+
+    def test_penalty_needs_the_other_law_fact(self):
+        # P16: the evaluator reads the fact and does not decide the other law.
+        rid = "ATR-PREPAY-PERMITTED"
+        self.check(rid, "not_satisfied", penalty_case(permitted_by_other_law=False))
+        record = self.check(rid, "unable_to_determine", make(penalty_case(), prepayment_penalty__permitted_by_other_law=DROP))
+        self.assertIn("prepayment_penalty.permitted_by_other_law", [m["field"] for m in record["missing_facts"]])
+        # A recorded failure wins over a missing fact.
+        self.check(rid, "not_satisfied", make(penalty_case(), prepayment_penalty__permitted_by_other_law=DROP, apr_can_increase=True))
+
+    def test_no_consummation_date_gives_review_required(self):
+        # P9: paragraph (g)(6) says that paragraph (g) is not violated by a loan that is not consummated.
+        record = self.check("ATR-PREPAY-PERMITTED", "review_required",
+                            make(penalty_case(), qm_designation="none", consummation_date=DROP))
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.check("ATR-PREPAY-PERMITTED", "review_required", make(penalty_case(permitted_by_other_law=False), consummation_date=DROP))
+        self.check("ATR-PREPAY-LIMITS", "review_required", make(penalty_case(period_months=37), consummation_date=DROP))
+        self.check("ATR-PREPAY-ALTERNATIVE", "review_required",
+                   make(penalty_case(alternative={"offered": False}), consummation_date=DROP))
+        # With a consummation date the same facts stay not_satisfied.
+        self.check("ATR-PREPAY-PERMITTED", "not_satisfied", make(penalty_case(), qm_designation="none"))
 
     def test_limits(self):
         rid = "ATR-PREPAY-LIMITS"
