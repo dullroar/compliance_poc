@@ -1,6 +1,6 @@
 ---
 id: e03-coverage-rules
-status: pending
+status: done
 depends_on: [e02-same-event]
 touches:
   - compliance_mcp/auditor/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T06:18:41Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The HPML flag and the coverage facts are compared
