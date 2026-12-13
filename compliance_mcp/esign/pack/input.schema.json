@@ -24,7 +24,7 @@
     },
     "electronic_records": {
       "type": "array",
-      "description": "Each electronic record of the loan",
+      "description": "Each electronic record of the loan. An empty list is unrecorded when electronic_record_used is true",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -59,7 +59,7 @@
         "confirmation_time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
         "confirmation_before_record": {"type": "boolean", "description": "Order flag. true: the confirmation came before the first required record that the lender gave only electronically. false: after it"},
         "form_used": {"type": "string", "description": "The electronic form that the consumer used to consent or to confirm"},
-        "shows_access": {"type": "boolean", "description": "false: the manner did not show access"}
+        "shows_access": {"type": "boolean", "description": "The reviewer's recorded judgment of whether the electronic consent or confirmation reasonably showed that the consumer could access the information in the form used for delivery"}
       }
     },
     "withdrawal": {

@@ -1,6 +1,6 @@
 ---
 id: e05-missing-facts
-status: pending
+status: done
 depends_on: [e04-record-facts]
 touches:
   - compliance_mcp/esign/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T03:33:17Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each missing fact names the right field, a record that is not retainable needs a review, and the result follows the specification
@@ -59,6 +59,12 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- On 2026-12-12, `python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator` exited 0. The check verified 20 requirements. All 76 evaluator tests passed.
+- `PYTHONPATH=tests python3 scripts/trace_spec.py esign --no-catalog` traced 20 requirements and exited 0.
+- The evaluator and pack are version 0.1.5.
+- Incorrect test expectations were corrected under ESIGN-F10. The tests now expect `review_required` for a required record that a party cannot keep or reproduce. This result also applies when a different record lacks facts about retention.
+- `tests/test_every_regime_fixture.py` and `tests/test_code_wording_citations.py` use the shared fixture with the loan-level `receipt_acknowledgment` field from before E04. The schema rejects that field. Step `z01-join` of plan `regaudit` updates the shared fixture. This step did not run those tests.
 
 ## Resume notes
 

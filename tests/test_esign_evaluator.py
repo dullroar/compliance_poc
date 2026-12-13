@@ -49,7 +49,8 @@ def case(**changes):
         case_id="esign-1", review_date="2026-06-01", recipient_is_individual=True,
         primary_purpose="personal_family_household", writing_required=True,
         electronic_record_used=True, in_interstate_commerce=True, electronic_records=[item()],
-        consent={"given": True, "affirmative": True, "date": "2026-03-02", "manner": "electronic", "form_used": "pdf"},
+        consent={"given": True, "affirmative": True, "date": "2026-03-02", "manner": "electronic", "form_used": "pdf",
+                 "shows_access": True},
         withdrawal={"withdrew": False}, withdrawal_terms=[{"id": "paper-fee", "kind": "fee"}],
         statement={"provided": True, "date": "2026-03-01", "clear_and_conspicuous": True, "states_paper_option": True,
                    "states_withdrawal_right": True, "withdrawal_terms_stated": ["paper-fee"],
@@ -111,9 +112,18 @@ class ResultTests(unittest.TestCase):
         self.assertIn("primary_purpose", [m["field"] for m in record["missing_facts"]])
 
     def test_a_failure_and_a_review_give_the_results(self):
-        self.assertEqual(evaluate_esign(case(consent={"affirmative": False}))["compliance_result"], "Non-Compliant")
         record = evaluate_esign(case(consent={"form_used": "html"}))
         self.assertEqual((record["compliance_result"], record["determination_status"]), ("Potential Issue", "Review Required"))
+        record = evaluate_esign(case(consent={"form_used": "html", "affirmative": False}))
+        self.assertEqual((record["compliance_result"], record["determination_status"]), ("Non-Compliant", "Determined"))
+
+    def test_a_failure_with_unknown_coverage_is_a_potential_issue(self):
+        # Probe P7. The record does not establish coverage, and it records a failure.
+        record = evaluate_esign(case(recipient_is_individual=DROP, consent={"affirmative": False}))
+        self.assertEqual(outcomes(record)["ESIGN-COVERAGE"], UNABLE)
+        self.assertEqual(outcomes(record)["ESIGN-CONSENT-AFFIRMATIVE"], NOT)
+        self.assertEqual((record["final_classification"], record["determination_status"], record["compliance_result"]),
+                         ("Unable To Determine", "Unable To Determine", "Potential Issue"))
 
     def test_the_pack_date_is_in_the_pinned_text(self):
         self.assertIn("shall be effective on October 1, 2000", normalize(SOURCE.read_bytes()))
@@ -194,12 +204,30 @@ class ConsentTests(RuleTests):
         exempt = item(id="appraisal-notice", consent_exemption_cite="12 CFR 1002.4(d)(2)")
         self.check(self.ID, NA, electronic_records=[exempt], consent={"given": False})
 
+    def test_each_required_record_was_also_given_on_paper(self):
+        # Probe P5.
+        paper = [item(electronic_only=False), item(id="r2", electronic_only=False)]
+        record = evaluate_esign(case(electronic_records=paper))
+        self.assertEqual(outcomes(record)[self.ID], NA)
+        self.assertEqual(record["missing_facts"], [])
+        self.assertEqual(record["compliance_result"], "Compliant")
+
     def test_no_consent_removes_the_rules_that_need_it(self):
-        without = run(consent={"given": False})
+        # Probe P6.
+        record = evaluate_esign(merge(changed(), {"consent": {"given": False, "date": DROP}}))
+        without = outcomes(record)
         self.assertEqual(without[self.ID], NOT)
         for rule_id in ("ESIGN-CONSENT-NOT-WITHDRAWN", "ESIGN-ACCESS-DEMONSTRATION") + CHANGE:
             self.assertNotIn(rule_id, without)
         self.assertEqual(without["ESIGN-STATEMENT-TIMING"], UNABLE)
+        self.assertEqual(without["ESIGN-HARDWARE-SOFTWARE-STATEMENT"], UNABLE)
+        self.assertEqual([fact["field"] for fact in record["missing_facts"]], ["consent.given"])
+
+    def test_no_consent_preserves_recorded_statement_failures(self):
+        for hardware in ({"provided": False}, {"states_access_requirements": False}, {"states_retention_requirements": False}):
+            result = run(consent={"given": False}, statement={"provided": False}, hardware_statement=hardware)
+            self.assertEqual(result["ESIGN-STATEMENT-TIMING"], NOT)
+            self.assertEqual(result["ESIGN-HARDWARE-SOFTWARE-STATEMENT"], NOT)
 
     def test_unable(self):
         for name in ("given", "affirmative", "date"):
@@ -240,6 +268,15 @@ class WithdrawalTests(RuleTests):
         received = {"withdrew": True, "received_date": "2026-03-04"}
         self.check(self.ID, UNABLE, withdrawal=received, electronic_records=DROP)
         self.check(self.ID, UNABLE, withdrawal=received, electronic_records=[item(date=DROP)])
+
+    def test_an_empty_record_list_does_not_establish_delivery_before_withdrawal(self):
+        # Probe P4.
+        received = {"withdrew": True, "received_date": "2026-03-04"}
+        record = evaluate_esign(case(withdrawal=received, electronic_records=[]))
+        result = outcomes(record)
+        for rule_id in (self.ID, ConsentTests.ID, AccessTests.ID, ReceiptTests.ID, OralTests.ID, RetainableTests.ID):
+            self.assertEqual(result[rule_id], UNABLE, rule_id)
+        self.assertEqual([fact["field"] for fact in record["missing_facts"]], ["electronic_records"])
 
 
 class StatementTests(RuleTests):
@@ -332,7 +369,15 @@ class AccessTests(RuleTests):
 
     def test_review_required(self):
         self.check(self.ID, REVIEW, consent={"form_used": "web-portal"})
+        self.check(self.ID, REVIEW, consent={"form_used": "web-portal", "shows_access": DROP})
         self.check(self.ID, REVIEW, consent=merge(self.PAPER, {"confirmation_date": "2026-03-06"}))
+
+    def test_equal_forms_without_an_access_result_are_unable(self):
+        # Probe P9.
+        record = evaluate_esign(case(consent={"shows_access": DROP}))
+        self.assertEqual(outcomes(record)[self.ID], UNABLE)
+        self.assertEqual([fact["field"] for fact in record["missing_facts"]], ["consent.shows_access"])
+        self.assertEqual((record["compliance_result"], record["determination_status"]), ("Potential Issue", "Determined"))
 
     def test_access_ignores_the_date_and_form_of_an_exempt_record(self):
         early = item(id="appraisal-notice", date="2026-03-01", electronic_form="html")
@@ -370,6 +415,15 @@ class ChangeTests(RuleTests):
         result = run_changed()
         for rule_id in CHANGE:
             self.assertEqual(result[rule_id], SAT)
+
+    def test_an_empty_record_list_leaves_the_change_timing_unknown(self):
+        # Probe P4b.
+        record = evaluate_esign(merge(changed(), {"electronic_records": []}))
+        result = outcomes(record)
+        self.assertEqual(result[CHANGE[0]], UNABLE)
+        self.assertEqual(result[CHANGE[1]], SAT)
+        self.assertEqual(result[CHANGE[2]], UNABLE)
+        self.assertEqual([fact["field"] for fact in record["missing_facts"]], ["electronic_records"])
 
     def test_requirements_statement(self):
         rule_id = CHANGE[0]
@@ -473,10 +527,16 @@ class RetainableTests(RuleTests):
 
     def test_outcomes(self):
         self.check(self.ID, SAT)
-        self.check(self.ID, NOT, electronic_records=[item(retainable=False)])
+        self.check(self.ID, REVIEW, electronic_records=[item(retainable=False)])
+        self.check(self.ID, REVIEW, electronic_records=[item(retainable=DROP), item(id="r2", retainable=False)])
         self.check(self.ID, UNABLE, electronic_records=[item(retainable=DROP)])
         self.check(self.ID, UNABLE, electronic_records=[item(retainable=False, required_record=DROP)])
         self.check(self.ID, UNABLE, electronic_records=DROP)
+
+    def test_a_record_that_is_not_retainable_needs_review(self):
+        record = evaluate_esign(case(electronic_records=[item(retainable=False)]))
+        self.assertEqual(outcomes(record)[self.ID], REVIEW)
+        self.assertEqual((record["compliance_result"], record["determination_status"]), ("Potential Issue", "Review Required"))
 
 
 class SampleCaseTests(unittest.TestCase):
@@ -492,6 +552,7 @@ class SampleCaseTests(unittest.TestCase):
         found = outcomes(record)
         self.assertEqual(found.pop("ESIGN-COVERAGE"), APPLIES)
         self.assertEqual(len(found), 19)  # Each requirement other than the coverage rule.
+        self.assertEqual(found.pop(RetainableTests.ID), REVIEW)
         self.assertEqual({rule_id: o for rule_id, o in found.items() if o not in (NOT, UNABLE)}, {})
         self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("esign", m["field"]).generic], [])
         self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
@@ -509,6 +570,24 @@ class SampleCaseTests(unittest.TestCase):
             record = evaluate_esign(sample)
             self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("esign", m["field"]).generic], [])
             examiner.render(record, "esign")
+
+    def test_shared_missing_facts_have_labels_for_each_rule(self):
+        samples = (
+            (case(consent={"given": DROP}), "consent.given", (ConsentTests.ID, AccessTests.ID)),
+            (case(consent={"given": False}), "consent.given", ("ESIGN-STATEMENT-TIMING", HardwareStatementTests.ID)),
+            (case(electronic_records=[item(required_record=DROP, retainable=False)]),
+             "electronic_records.0.required_record", (RetainableTests.ID,)),
+            (merge(changed(), {"electronic_records": []}), "electronic_records", (CHANGE[0], CHANGE[2])),
+        )
+        for sample, field, rule_ids in samples:
+            record = evaluate_esign(sample)
+            label = resolve_field("esign", field).label
+            findings = {finding["rule_id"]: finding for finding in examiner.findings(record)}
+            for rule_id in rule_ids:
+                with self.subTest(field=field, rule_id=rule_id):
+                    finding = findings[rule_id]
+                    self.assertEqual(finding["outcome"], UNABLE)
+                    self.assertIn(label, examiner.not_recorded(finding, record, "esign"))
 
     def test_each_catalog_cite_is_the_citations_of_the_requirement(self):
         spec = (Path(__file__).parents[1] / "specs" / "regimes" / "esign.md").read_text(encoding="utf-8")
