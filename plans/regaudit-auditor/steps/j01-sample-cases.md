@@ -82,7 +82,12 @@ Done in this branch (all in `touches`):
 - `tests/test_auditor_evaluator.py`: the clean loan and the scope test set `hmda_case.dwelling_on_agricultural_property` to `no`. Rule:
   HMDA-COVERAGE tests the use prong and the property prong of 12 CFR 1003.3(c)(9).
 
-Blocked: one test of the gate still fails and no file in `touches` can fix it.
+Gate record (2026-12-12): `python3 plans/regaudit/tools/plan_tool.py check-sample-cases && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator`
+passes: 37 regime cases pass their input schemas; 33 tests pass.
+
+The gate no longer holds `tests.test_every_regime_fixture`. The `narrative_source` failure below belongs to step `z01-join`.
+
+Earlier blocker (outside this gate):
 
 - Failing command: `PYTHONPATH=tests python3 -m unittest tests.test_every_regime_fixture` (exit 1,
   `test_a_full_offline_registry_run_passes_every_role_in_both_phases`: `{'hpml': ['narrative_source'], 'vmi': ['narrative_source'], 'mla': ['narrative_source']}`)
