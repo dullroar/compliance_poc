@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.2"
+EVALUATOR_VERSION = "0.1.3"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _THREE_RIGHTS = {"distressed_loan_restructuring", "credit_review", "right_of_first_refusal"}
 _CONTENT = ("states_interest_rate", "states_effective_interest_rate", "states_stock_amount", "states_origination_charges")
@@ -434,7 +434,11 @@ def _decision_notice(run: _Run) -> None:
         if unknown:
             outcome = "unable_to_determine"
         else:
-            outcome = "satisfied" if sent <= decided else "review_required"
+            if sent < decided:
+                # The two dates are in conflict: the notice is older than the decision.
+                outcome, unknown = "unable_to_determine", ["decision_date", "decision_notice.date"]
+            else:
+                outcome = "satisfied" if sent == decided else "review_required"
     run.add("BRR-DECISION-NOTICE", outcome, message, unknown)
 
     primary = case.get("primary_applicants")
@@ -510,7 +514,8 @@ def _crc_meeting_notice(run: _Run, requested: bool | None, crc: dict[str, Any], 
 def _crc_evaluation(run: _Run, requested: bool | None, crc: dict[str, Any]) -> None:
     message = "The committee gives a list of independent evaluators in time and a copy of part 614, subpart F."
     wanted = crc.get("collateral_evaluation_requested")
-    if wanted is False:
+    # A recorded refusal shows that there was a request, also when the case says "not requested".
+    if wanted is False and crc.get("evaluation_request_refused") is not True:
         run.add("BRR-CRC-EVALUATION", "does_not_apply", "No independent collateral evaluation was requested.")
         return
     days, evaluators = run.limit("evaluation_list_days"), run.limit("independent_evaluators")
@@ -548,6 +553,8 @@ def _crc_decision(run: _Run, requested: bool | None, crc: dict[str, Any]) -> Non
         unknown.append("application_date")
     if decided and sent and sent < decided:
         unknown.append("crc.notice_date")  # The two dates are in conflict.
+    if decided and meeting and decided < meeting:
+        unknown += ["crc.meeting_date", "crc.decision_date"]  # The two dates are in conflict.
     if not failed and not unknown and sent > decided:
         run.add("BRR-CRC-DECISION", "review_required", message)
         return
