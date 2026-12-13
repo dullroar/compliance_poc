@@ -59,6 +59,15 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --stage spec`.
+Result: both commands passed (11 requirements) on 2026-12-12. I ran them as two separate commands.
+
+Notes for later steps:
+
+- `pack/authorities.yaml` is not in `touches`, so it is not exported yet. `check_regime_spec.py --current auditor` fails until a later step runs `--export auditor`.
+- The manifest `files:` list does not name `audit-policy.yaml`. The evaluator code and the pack hash tests are not changed.
+- The code still rounds with half to even. The code step must use round half up (AUD-F17).
+
 ## Resume notes
 
 (none)

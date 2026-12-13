@@ -73,12 +73,25 @@ dates yet. Question 7 of plan `regaudit-auditor` decides that the two `transacti
 ## Policy text of the consistency checks
 
 Kind: gap
-Status: deferred
+Status: applied
 
-The only policy source of the pack holds the list of expected agents. No pinned file states the consistency checks, the
-severities, the rounding of the rate spread or the conclusion of the audit. These are in the code. The specification names
-the policy source with the citation `Institution audit policy` and the mark S. The source does not hold the words of that
-policy.
+The only policy source of the pack held the list of expected agents. No pinned file stated the consistency checks, the
+severities, the rounding of the rate spread or the conclusion of the audit. These were in the code. The pack file
+`audit-policy.yaml` (source `pack-auditor-audit-policy`) now holds the present checks, the severities, the conclusion and
+the rounding rule. The file is policy that was made up for the demonstration, and the mark stays S. Each requirement with
+the cite `Institution audit policy` quotes it. The shared-fact table of the later steps is not in the file yet. The
+question "what is the real policy of the institution" stays open: the institution decides, with counsel.
+
+## Rounding of the rate spread (AUD-F17)
+
+Kind: unclear
+Status: applied
+
+The specification said that both spread values are rounded to three decimal places, and did not name the rounding rule.
+The code uses the default rounding of `Decimal.quantize` (half to even), so a value at x.xxx5 had an outcome that depended
+on the digit before it. The HMDA rule compares the values with no rounding. The policy file now names the rule: round half
+up, away from zero, on the decimal value as the case gives it. The code step changes `rules.py` and adds the boundary
+tests. The difference from the HMDA rule stays: the audit rounds, and the HMDA rule does not.
 
 ## Checks that do not run
 
