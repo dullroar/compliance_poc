@@ -1343,6 +1343,136 @@ class AuditorCompletenessTests(unittest.TestCase):
         self.assertIsNone(tool_arguments({"loan_data": {}})[0])
 
 
+PACK_DIR = Path(__file__).resolve().parents[1] / "compliance_mcp" / "auditor" / "pack"
+CLEAN = {"classification": "Covered", "compliance_result": "Compliant", "rules": []}
+FINDING = {"rule_id": "HMDA-X", "outcome": "not_satisfied", "basis": "institution_policy"}      # a policy rule needs no authority
+
+
+class AuditorExpectedAgentsTests(unittest.TestCase):
+    def test_the_expected_agents_of_the_pack_are_the_registry(self):
+        expected = load_yaml(PACK_DIR / "thresholds.yaml")["expected_agents"]
+        self.assertEqual(sorted(expected), sorted(DOMAINS))
+        self.assertEqual(sorted(expected), sorted(key for key in load_agents() if key not in ("auditor", "narrative")))
+        self.assertEqual(len(expected), len(set(expected)))
+
+
+class AuditorConclusionTests(unittest.TestCase):
+    """The classification, the determination status and the compliance result of each line of the conclusion (AUD-F14)."""
+
+    def conclusion(self, r):
+        return r["final_classification"], r["determination_status"], r["compliance_result"]
+
+    def test_no_agent_result_is_unable_to_determine_in_all_three(self):
+        self.assertEqual(self.conclusion(evaluate_auditor({"results": {}})), ("Unable To Determine",) * 3)
+
+    def test_two_cross_regime_findings(self):
+        r = small_case({"hmda_case": {"amount": 1, "case_id": "A"}, "hpml_case": {"principal_obligation": 2, "case_id": "B"}})
+        self.assertEqual(self.conclusion(r), ("Multiple Cross-Regime Deficiencies", "Determined", "Potential Issue"))
+
+    def test_one_cross_regime_finding(self):
+        r = small_case({"hmda_case": {"amount": 1}, "hpml_case": {"principal_obligation": 2}})
+        self.assertEqual(cross_ids(r), ["AUD-AMOUNT"])
+        self.assertEqual(self.conclusion(r), ("Cross-Regime Deficiency", "Determined", "Potential Issue"))
+
+    def test_isolated_findings_only(self):
+        r = small_case(results={"hmda": {**CLEAN, "rules": [FINDING]}})
+        self.assertEqual(cross_ids(r), [])
+        self.assertEqual(self.conclusion(r), ("Isolated Findings", "Determined", "Potential Issue"))
+
+    def test_pass_is_determined(self):
+        self.assertEqual(self.conclusion(small_case()), ("Pass", "Determined", "Compliant"))
+
+    def test_no_finding_and_a_missing_agent_is_unable_to_determine(self):
+        r = small_case(expected_agents=["added"])
+        self.assertEqual(self.conclusion(r), ("Unable To Determine", "Unable To Determine", "Potential Issue"))
+
+    def test_a_finding_and_a_missing_agent_is_determined(self):
+        r = small_case({"hmda_case": {"amount": 1}, "hpml_case": {"principal_obligation": 2}}, expected_agents=["added"])
+        self.assertEqual(self.conclusion(r), ("Cross-Regime Deficiency", "Determined", "Potential Issue"))
+
+    def test_a_finding_of_this_audit_alone_is_a_potential_issue_not_non_compliant(self):      # suite convention S-3
+        r = small_case({"hmda_case": {"amount": 1}, "hpml_case": {"principal_obligation": 2}})
+        self.assertEqual(outcomes(r)["AUD-AMOUNT"], "not_satisfied")
+        self.assertEqual([x["outcome"] for x in r["rule_results"] if x["rule_id"] != "AUD-AMOUNT"].count("not_satisfied"), 0)
+        self.assertEqual(r["compliance_result"], "Potential Issue")
+
+    def test_a_non_compliant_domain_result_gives_non_compliant(self):
+        r = small_case(results={"hmda": {**CLEAN, "compliance_result": "Non-Compliant"}})
+        self.assertEqual(r["compliance_result"], "Non-Compliant")
+
+    def test_the_priorities_are_by_severity_then_the_isolated_findings(self):
+        cases = {"hmda_case": {"amount": 1, "case_id": "A"}, "hpml_case": {"principal_obligation": 2, "case_id": "B", "lien_position": "first"},
+                 "fzd_case": {"lien_position": "subordinate"}}
+        r = small_case(cases, results={"hmda": {**CLEAN, "rules": [FINDING]}})
+        found = {c["id"]: c["severity"] for c in r["auditor_evaluation"]["cross_regime_findings"]}
+        self.assertEqual(found, {"AUD-AMOUNT": "Moderate", "AUD-CASE-ID": "Low", "AUD-LIEN": "High"})
+        issues = [p["issue"] for p in r["auditor_evaluation"]["remediation_priorities"]]
+        self.assertEqual([p["priority"] for p in r["auditor_evaluation"]["remediation_priorities"]], [1, 2, 3, 4])
+        self.assertTrue(issues[0].startswith("Lien position"))
+        self.assertTrue(issues[1].startswith("Loan amount"))
+        self.assertTrue(issues[2].startswith("Case id"))
+        self.assertTrue(issues[3].startswith("hmda:"))
+
+
+class AuditorRateSpreadRoundingTests(unittest.TestCase):
+    """Both values are rounded to three decimal places, half up, away from zero (AUD-F17)."""
+
+    def spread(self, reported, computed=1.26):
+        r = small_case({"hmda_case": {"reported_rate_spread": reported}}, results={"hpml": {**CLEAN, "evaluation": {"spread": computed}}})
+        return outcomes(r)["AUD-RATE-SPREAD"]
+
+    def test_a_value_at_x_xxx5_rounds_up(self):
+        self.assertEqual(self.spread(1.2605), "not_satisfied")      # 1.261 against 1.260; half to even would give 1.260
+        self.assertEqual(self.spread(1.2615), "not_satisfied")      # 1.262 against 1.260
+        self.assertEqual(self.spread(1.261, 1.2605), "satisfied")    # the computed value rounds up too
+        self.assertEqual(self.spread(1.262, 1.2615), "satisfied")
+
+    def test_a_value_below_x_xxx5_rounds_down(self):
+        self.assertEqual(self.spread(1.2604), "satisfied")
+        self.assertEqual(self.spread(1.2595), "satisfied")          # 1.2595 rounds up to 1.260
+        self.assertEqual(self.spread(1.2594), "not_satisfied")      # 1.259 against 1.260
+
+    def test_a_negative_value_at_x_xxx5_rounds_away_from_zero(self):
+        self.assertEqual(self.spread(-1.2605, -1.261), "satisfied")
+        self.assertEqual(self.spread(-1.2605, -1.26), "not_satisfied")
+
+
+class AuditorCheckGapTests(unittest.TestCase):
+    """The test gaps of AUD-F18 that no earlier step closed."""
+
+    def test_demographics_with_a_declined_item(self):
+        vmi = {"vmi_case": {"monitoring": {"items": {"race": {"requested": True, "declined": True}}}}}
+        r = small_case({**vmi, "hmda_case": {"lar": {}}})
+        self.assertEqual(outcomes(r)["AUD-DEMOGRAPHICS"], "not_satisfied")
+        r = small_case({**vmi, "hmda_case": {"lar": {"applicant": {"race": ["White"]}}}})
+        self.assertEqual(outcomes(r)["AUD-DEMOGRAPHICS"], "satisfied")
+
+    def test_scope_with_vmi_reportable_and_hmda_not_covered(self):
+        r = small_case({"vmi_case": {"hmda_reportable": True}}, results={"hmda": {**CLEAN, "classification": "Not Covered", "compliance_result": "Not Applicable"}})
+        self.assertEqual(outcomes(r)["AUD-SCOPE"], "not_satisfied")
+        self.assertIn("AUD-SCOPE", cross_ids(r))
+
+    def test_scope_with_potentially_covered_gives_no_result(self):
+        r = small_case({"vmi_case": {"hmda_reportable": True}}, results={"hmda": {**CLEAN, "classification": "Potentially Covered"}})
+        self.assertNotIn("AUD-SCOPE", outcomes(r))
+
+    def test_dates_with_an_hmda_action_that_is_not_originated(self):
+        cases = {"hmda_case": {"action_taken": "denied", "action_taken_date": "2024-05-02"}, "trid_case": {"consummation_date": "2024-06-03"}}
+        self.assertNotIn("AUD-DATES-CONSUMMATION", outcomes(small_case(cases)))
+
+    def test_occupancy_with_a_second_residence(self):
+        r = small_case({"vmi_case": {"principal_residence": True}, "hmda_case": {"lar": {"occupancy_type": "second_residence"}}})
+        self.assertEqual(outcomes(r)["AUD-OCCUPANCY"], "not_satisfied")
+        r = small_case({"vmi_case": {"principal_residence": True}, "hmda_case": {"lar": {"occupancy_type": "principal_residence"}}})
+        self.assertEqual(outcomes(r)["AUD-OCCUPANCY"], "satisfied")
+
+    def test_a_check_with_one_value_gives_no_result(self):
+        r = small_case({"vmi_case": {"principal_residence": True}, "hmda_case": {"reported_rate_spread": 1.26}})
+        self.assertNotIn("AUD-OCCUPANCY", outcomes(r))
+        self.assertNotIn("AUD-RATE-SPREAD", outcomes(r))
+        self.assertIn("AUD-OCCUPANCY", [c["check"] for c in r["auditor_evaluation"]["checks_not_run"]])
+
+
 def good_case():
     loan = copy.deepcopy(SAMPLE)
     args, _ = tool_arguments({"loan_data": loan, "agent_results": assembled(loan)})

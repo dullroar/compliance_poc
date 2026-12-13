@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import re
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -45,7 +45,7 @@ from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.3.9"
+EVALUATOR_VERSION = "0.3.10"
 CLEAN_RESULTS = ("Compliant", "Not Applicable")      # Pass needs each domain result to be one of these
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
@@ -696,7 +696,7 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
     hmda_computed = (results.get("hmda", {}).get("evaluation") or {}).get("rate_spread_computed")
     hpml_spread = (results.get("hpml", {}).get("evaluation") or {}).get("spread")
     if hmda_rs is not None and hpml_spread is not None:
-        ok = _equal(Decimal(str(hmda_rs)).quantize(Decimal("0.001")), Decimal(str(hpml_spread)).quantize(Decimal("0.001")))
+        ok = _equal(Decimal(str(hmda_rs)).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP), Decimal(str(hpml_spread)).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP))
         f.check("AUD-RATE-SPREAD", ok, f"HMDA reported rate spread {hmda_rs}; HPML computed APR minus APOR = {hpml_spread}" + (f"; HMDA recomputed {hmda_computed}" if hmda_computed else "") + ".",
                 agents=["hmda", "hpml"], severity="High", root_cause="The HMDA reported rate spread was not derived from the same APR and APOR evidence HPML used",
                 action="Recompute the HMDA rate spread as APR minus the APOR for the rate-set date and correct the LAR entry.")
