@@ -159,6 +159,11 @@ class CoverageTests(CaseTest):
             (two, "applies"),
             (civilian(), "does_not_apply"),
             (borrower({"result": "inconclusive"}, active_duty_order_30_days_or_fewer=True), "does_not_apply"),
+            # An inconclusive check is no determination. The recorded status decides (MLA-F01).
+            (borrower({"result": "inconclusive"}), "applies"),
+            (borrower({"result": "inconclusive"}, active_duty=DROP, active_duty_order_30_days_or_fewer=DROP,
+                      active_guard_reserve=DROP, dependent_of_covered_member=DROP), "unable_to_determine"),
+            (borrower({"result": "inconclusive"}, active_duty=False, dependent_of_covered_member=True), "applies"),
             # A conclusive determination wins over a recorded status.
             (borrower({"result": "not_covered"}), "does_not_apply"),
             (make(borrowers=DROP), "unable_to_determine"),

@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.1.1"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _PURPOSE = "MLA-COVERAGE-PURPOSE"
@@ -249,7 +249,8 @@ def _borrower_status(c: _Case, item: dict[str, Any]) -> tuple[str, list[str]]:
     """The coverage of one borrower: applies, does_not_apply or unable_to_determine."""
     check = item.get("status_check") or {}
     result = check.get("result")
-    conclusive = result is not None and _determination(c, check)[0] == "satisfied"
+    # An inconclusive result is not a determination. The recorded facts decide.
+    conclusive = result in ("covered", "not_covered") and _determination(c, check)[0] == "satisfied"
     if conclusive:
         return ("applies" if result == "covered" else "does_not_apply"), []
     unknown: list[str] = []
