@@ -17,7 +17,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.0"
+EVALUATOR_VERSION = "0.3.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _TIMING = "RESPA-COUNSELING-LIST-TIMING"
@@ -460,6 +460,14 @@ def _cushion_limit(c: _Case, unknown: list[str]) -> tuple[Fraction | None, Fract
     return (limit if lower is None else min(limit, lower)), lower
 
 
+def _with_agreement(c: _Case, rule_id: str, failed: bool, unknown: list[str], message: str) -> dict[str, Any]:
+    """An amount above a limit is `review_required` when the file records a voluntary agreement of 12 CFR
+    1024.17(f)(2)(iii) for one escrow accounting year. An agreement for more years is not such an agreement."""
+    if failed and c.get("escrow.voluntary_agreement_years") == 1:
+        return c.result(rule_id, "review_required", message)
+    return c.verdict(rule_id, failed, unknown, message)
+
+
 def _cushion(c: _Case) -> dict[str, Any]:
     rid = "RESPA-ESCROW-CUSHION"
     message = "The cushion is not more than one-sixth of the annual disbursements, or a lower limit (1024.17(c))."
@@ -471,7 +479,7 @@ def _cushion(c: _Case) -> dict[str, Any]:
     limit, lower = _cushion_limit(c, unknown)
     bound = lower if limit is None else limit
     failed = cushion is not None and bound is not None and cushion > bound
-    return c.verdict(rid, failed, unknown, message)
+    return _with_agreement(c, rid, failed, unknown, message)
 
 
 def _settlement_deposit(c: _Case) -> dict[str, Any]:
@@ -485,7 +493,7 @@ def _settlement_deposit(c: _Case) -> dict[str, Any]:
     sufficient = _amount(c.need("escrow.sufficient_amount_to_initial_payment", unknown))
     limit, _ = _cushion_limit(c, unknown)
     failed = None not in (charged, sufficient, limit) and charged > sufficient + limit
-    return c.verdict(rid, failed, unknown, message)
+    return _with_agreement(c, rid, failed, unknown, message)
 
 
 def _monthly_payment(c: _Case) -> dict[str, Any]:
@@ -500,11 +508,15 @@ def _monthly_payment(c: _Case) -> dict[str, Any]:
     divisor = c.value("monthly_payment_divisor", unknown)
     # A payment is in whole cents, so the limit is the share rounded up to the next cent.
     limit = None if None in (annual, divisor) else Fraction(math.ceil(annual / divisor * 100), 100)
+    # 1024.17(a): for another payment period the requirements are modified. The text gives no formula.
+    periods = c.get("escrow.payments_per_year")
+    if periods not in (None, 12):
+        return c.verdict(rid, False, unknown, message) if unknown else c.result(rid, "review_required", message)
     if None not in (monthly, limit) and monthly > limit:
         added = _amount(c.get("escrow.cushion_maintenance_amount"))
         if added is not None and added >= monthly - limit:
             return c.result(rid, "review_required", message)
-        return c.verdict(rid, True, [], message)
+        return _with_agreement(c, rid, True, [], message)
     return c.verdict(rid, False, unknown, message)
 
 
@@ -517,6 +529,17 @@ def _preaccrual(c: _Case) -> dict[str, Any]:
     unknown: list[str] = []
     used = c.need("escrow.uses_pre_accrual", unknown)
     return c.verdict(rid, used is True, unknown, message)
+
+
+def _disbursement_basis(c: _Case) -> dict[str, Any]:
+    rid = "RESPA-ESCROW-DISBURSEMENT-BASIS"
+    message = "Loan approval and the loan terms do not depend on an agreement about the disbursement basis (12 CFR 1024.17(k)(4))."
+    gate = _escrow_gate(c, rid, message)
+    if gate:
+        return gate
+    unknown: list[str] = []
+    conditioned = c.need("escrow.disbursement_basis_condition", unknown)
+    return c.verdict(rid, conditioned is True, unknown, message)
 
 
 def _statement_timing(c: _Case) -> dict[str, Any]:
@@ -653,7 +676,7 @@ def _list_form(c: _Case) -> dict[str, Any]:
 _DUTIES = (
     _referral_fee, _unearned_fee, _disclosure, _disclosure_content, _disclosure_timing, _required_use, _return,
     _retention, _analysis, _cushion, _settlement_deposit, _monthly_payment, _preaccrual, _statement_timing,
-    _statement_content, _list_timing, _list_source, _list_form)
+    _statement_content, _disbursement_basis, _list_timing, _list_source, _list_form)
 
 
 def _evaluate_rules(c: _Case, rules: list) -> str:

@@ -49,6 +49,7 @@ def good_case():
             "sufficient_amount_to_initial_payment": 900, "monthly_payment": 300, "uses_pre_accrual": False,
             "initial_statement_delivered": True, "initial_statement_date": "2026-11-02", "statement_prepared": True,
             "discretionary_payment_in_monthly_payment": False, "payee_with_several_payments": False,
+            "disbursement_basis_condition": False,
             "statement_content": {name: True for name in (
                 "monthly_mortgage_payment", "escrow_portion", "itemized_estimated_charges",
                 "anticipated_disbursement_dates", "cushion", "trial_running_balance", "identifies_each_payee",
@@ -103,7 +104,7 @@ class FixtureTests(unittest.TestCase):
         validate_respa_decision_record(record)
         self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
         duties = {rule_id: outcome for rule_id, outcome in outcomes(record).items() if rule_id not in COVERAGE}
-        self.assertEqual(len(duties), 18)
+        self.assertEqual(len(duties), 19)
         self.assertEqual(set(duties.values()), {"not_satisfied"})
 
     def test_the_agricultural_loan_is_not_applicable(self):
@@ -149,7 +150,7 @@ class ClassificationTests(unittest.TestCase):
         record = evaluate_respa(good_case())
         self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Compliant"))
         self.assertEqual(record["missing_facts"], [])
-        self.assertEqual(len(record["rule_results"]), 25)
+        self.assertEqual(len(record["rule_results"]), 26)
         self.assertTrue(record["authorities"])
         self.assertTrue(all(r["authority"] for r in record["rule_results"]))
 
@@ -162,7 +163,7 @@ class ClassificationTests(unittest.TestCase):
     def test_an_unknown_coverage_runs_all_rules(self):
         record = evaluate_respa(make(property__location=DROP))
         self.assertEqual(record["final_classification"], "Unable To Determine")
-        self.assertEqual(len(record["rule_results"]), 25)
+        self.assertEqual(len(record["rule_results"]), 26)
 
     def test_empty_case_is_never_compliance(self):
         record = evaluate_respa({"case_id": "E", "review_date": "2026-11-30"})
@@ -435,6 +436,11 @@ class CushionTests(_EscrowBase):
         self.check("satisfied", escrow__cushion=0)
         self.check("not_satisfied", escrow__cushion=600.01)
         self.check("not_satisfied", escrow__lower_cushion_limit=500)
+        # RESPA-F07, probe P23: a cushion of 700 with a limit of 600.
+        self.check("not_satisfied", escrow__cushion=700)
+        self.check("review_required", escrow__cushion=700, escrow__voluntary_agreement_years=1)
+        self.check("not_satisfied", escrow__cushion=700, escrow__voluntary_agreement_years=2)
+        self.check("satisfied", escrow__cushion=600, escrow__voluntary_agreement_years=1)
         self.check("unable_to_determine", escrow__annual_disbursements=DROP)
         self.check_gate()
 
@@ -445,6 +451,8 @@ class SettlementDepositTests(_EscrowBase):
     def test_outcomes(self):
         self.check("satisfied")
         self.check("not_satisfied", escrow__charged_at_settlement=1500.01)
+        self.check("review_required", escrow__charged_at_settlement=1500.01, escrow__voluntary_agreement_years=1)
+        self.check("not_satisfied", escrow__charged_at_settlement=1500.01, escrow__voluntary_agreement_years=2)
         self.check("unable_to_determine", escrow__sufficient_amount_to_initial_payment=DROP)
         self.check_gate()
 
@@ -461,6 +469,25 @@ class MonthlyPaymentTests(_EscrowBase):
         self.check("satisfied", escrow__monthly_payment=300.09, escrow__annual_disbursements=3601)
         self.check("not_satisfied", escrow__monthly_payment=300.10, escrow__annual_disbursements=3601)
         self.check("unable_to_determine", escrow__monthly_payment=DROP)
+        # RESPA-F07: a voluntary agreement for one escrow accounting year.
+        self.check("review_required", escrow__monthly_payment=300.01, escrow__voluntary_agreement_years=1)
+        self.check("not_satisfied", escrow__monthly_payment=300.01, escrow__voluntary_agreement_years=2)
+        # RESPA-F08, probe P22: a quarterly payment of 900 with annual disbursements of 3600.
+        self.check("not_satisfied", escrow__monthly_payment=900, escrow__payments_per_year=12)
+        self.check("not_satisfied", escrow__monthly_payment=900)
+        self.check("review_required", escrow__monthly_payment=900, escrow__payments_per_year=4)
+        self.check("unable_to_determine", escrow__monthly_payment=DROP, escrow__payments_per_year=4)
+        self.check("satisfied", escrow__payments_per_year=12)
+        self.check_gate()
+
+
+class DisbursementBasisTests(_EscrowBase):
+    rule_id = "RESPA-ESCROW-DISBURSEMENT-BASIS"
+
+    def test_outcomes(self):
+        self.check("satisfied")
+        self.check("not_satisfied", escrow__disbursement_basis_condition=True)
+        self.check("unable_to_determine", escrow__disbursement_basis_condition=DROP)
         self.check_gate()
 
 
