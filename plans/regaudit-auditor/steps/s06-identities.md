@@ -1,6 +1,6 @@
 ---
 id: s06-identities
-status: pending
+status: done
 depends_on: [s05-coverage-facts]
 touches:
   - specs/regimes/auditor.md
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T06:06:06Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Shared gaps, the case ID, the evaluation date, the rule IDs and the authority IDs are defined
@@ -56,6 +56,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --stage spec`.
+Result: both checks pass (20 requirements). Date: 2026-12-12.
+Policy file `audit-policy.yaml` is now version 4. Its hash in `manifest.yaml` is updated. The tests of the pack hash and `pack/authorities.yaml` (generated, `spec_revision` 2) are for the code steps. A shared or evaluator test that quotes the old rule IDs can fail until step `e05-rule-ids`.
 
 ## Resume notes
 

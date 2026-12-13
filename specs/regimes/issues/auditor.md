@@ -185,13 +185,18 @@ code step `e01-not-clean-result` changes `rules.py`.
 ## AUD-SHARED-GAP field names
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 The code compares only the last part of each field name. Two different facts with the same last part, for example two
 `amount` fields, show as one shared gap. This gives a false finding: `date` in BRR and flood is one example. It also
 misses a true shared gap: HMDA names the missing APOR fact `apr/apor` and HPML names it `apor`, so the two results are
-not one gap (finding AUD-F06). The specification keeps the behavior of the code until a pack table of shared facts
-replaces the match on the last part of the name.
+not one gap (finding AUD-F06). The specification now replaces the match on the last part of the name. A missing fact is
+the field with the prefix of the case of its agent, and a name such as `apr/apor` gives each field. Two missing facts are
+one fact when the table of shared facts lists both full field paths under one shared fact. A missing fact with no row in
+the table is not shared with another agent result, so the audit gives no finding for it. This is the more restrictive
+reading for a false finding and the less restrictive reading for a gap that the table does not list: a later pack
+version adds each shared fact that is missing. Each shared gap has its own rule ID (see "Rule IDs of a check with more
+than one result"). The code step `e04-shared-gap` builds it.
 
 ## Compliance result with a missing agent and no finding
 
@@ -275,10 +280,16 @@ second paragraph for one rule ID, so code writes the paragraphs. The AUD-AUTHORI
 over the word limit of 110 words in the compact form.
 
 Question: Does each comparison get its own rule ID, or does the examiner check match paragraphs by order? Default of this
-plan: one rule ID for each comparison (for example `AUD-PRICING-APR`, `AUD-DATES-CLOSING`), in this regime only. The
-shared `check_paragraphs` does not change. The AUD-AUTHORITY message gives the count of rule results and the first three
-IDs. Who decides: the owner. Alternative: match by order, which changes `compliance_common/narrative.py` in plan
-`regaudit`.
+plan: one rule ID for each comparison, in this regime only. The shared `check_paragraphs` does not change. The
+AUD-AUTHORITY message gives the count of rule results and the first three IDs. Who decides: the owner. Alternative: match
+by order, which changes `compliance_common/narrative.py` in plan `regaudit`.
+
+The specification now uses the default. Five checks make more than one comparison, and their requirements have a rule ID
+with a `*` part: `AUD-PRICING-*` (APR, APOR, TABLE-DATE, PRODUCT), `AUD-DATES-*` (APPLICATION, CONSUMMATION, DECISION),
+`AUD-DWELLING-*` (SECURED, UNITS), `AUD-COVERAGE-FLAGS-*` (TRID, ATR) and `AUD-SHARED-GAP-*` (one for each shared fact).
+The term "closing" is not part of an ID: AUD-DATES has one consummation date (see "One term for each compared date"). The
+policy file lists the IDs. The entry stays open until the owner confirms it. The code step `e05-rule-ids` and the later
+steps build the IDs, the catalog and the tests.
 
 ## AUD-AUTHORITY authority table of the pack (AUD-F19)
 
@@ -291,6 +302,10 @@ the pack. A record with an invented authority gives `satisfied`.
 Question: Does AUD-AUTHORITY get a fourth condition: an authority of the record has an ID that the authority table of the
 pack does not have? Default of this plan: yes. Who decides: the owner. Alternative: no new condition, and this entry stays
 open.
+
+The specification now has the fourth condition. The authority table of the pack is `pack/authorities.yaml` of the agent
+of the record. The check compares the ID of each authority, and not its cite. The entry stays open until the owner
+confirms it. The code step `e06-record-facts` builds it.
 
 ## Standard prompt block (AUD-F20)
 
@@ -307,12 +322,50 @@ authorities a quote. Who decides: the owner of plan `regaudit`.
 ## APOR gap that AUD-SHARED-GAP misses (AUD-F06)
 
 Kind: error
-Status: open
+Status: applied
 
 HPML names the missing fact `apor` and HMDA names it `apr/apor`. The match on the last part of the name misses this gap,
 and the audit gives no cross-regime finding. Default of this plan: a pack table of shared facts gives the full field path
 of each case, and two missing facts are one gap when the table gives both paths to one fact. The issue "AUD-SHARED-GAP
-field names" holds the behavior of the code. Who decides: the owner.
+field names" holds the behavior of the code. Who decides: the owner. The specification now follows the default: `apor` of
+the HPML result is `hpml_case.apor`, `apr/apor` of the HMDA result gives `hmda_case.apr` and `hmda_case.apor`, and the
+table lists `hpml_case.apor` and `hmda_case.apor` under the shared fact `apor`. The two results are one shared gap with
+the rule ID `AUD-SHARED-GAP-APOR`.
+
+## Evaluation date of the audit (AUD-F07)
+
+Kind: gap
+Status: applied
+
+The specification did not name the evaluation date. The code took the latest of seven date fields of the cases, so the
+date of the record was a date of the loan and not the date of the review. With no date it gave 1970-01-01, and with a date
+that is not ISO it raised an error that is not a validation error. The specification now says that the evaluation date is
+`case_information.review_date` of the loan file, and that the adapter passes it as `review_date`. A value that is absent
+or is not a calendar date in the form YYYY-MM-DD is not used: the record names the value and gives no evaluation date.
+The evaluator never takes a date of a case, never gives 1970-01-01 and never raises an error for it. The pack policy file
+holds the rule. The code step `e06-record-facts` changes `adapter.py`, `rules.py` and the input schema.
+
+## A missing evaluation date and the conclusion (AUD-F07)
+
+Kind: unclear
+Status: open
+
+The specification does not say if a missing or bad `review_date` stops Pass. It says only that the record names the value.
+The more restrictive reading is that Pass needs a valid evaluation date. The specification does not take it, because
+decision 6 of plan `regaudit-auditor` sets no minimum for Pass and the audit has no regulation that requires the date.
+
+Question: Does a missing or bad `review_date` change the conclusion? Default of this plan: no. The record lists the value
+in the checks that did not run. Who decides: the owner of the audit policy.
+
+## Case ID of the loan file (AUD-F08)
+
+Kind: gap
+Status: applied
+
+AUD-CASE-ID compared only the case IDs of the cases. The record has the case ID of the loan file, and it can differ from
+each case ID while the check is satisfied. The specification now says that the case ID of the loan file,
+`case_information.case_id`, is one of the compared values. The check runs when two or more values are present, with the
+loan file ID as one of them. The code step `e06-record-facts` builds it.
 
 ## Decision date of CEV and ELIG (question 7)
 
