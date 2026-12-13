@@ -1,6 +1,6 @@
 ---
 id: s04-access-and-terms
-status: pending
+status: done
 depends_on: [s03-interpretations]
 touches:
   - specs/regimes/mla.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla && PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:29:04Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The account access rule and the four term rules follow the interpretive rules
