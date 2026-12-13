@@ -207,7 +207,11 @@ class StatementTests(RuleTests):
         result = run(statement={"provided": False})
         for name in ABOUT_STATEMENT:
             self.assertEqual(result[f"ESIGN-STATEMENT-{name}"], NOT, name)
-        self.assertEqual(result["ESIGN-HARDWARE-SOFTWARE-STATEMENT"], NOT)
+        self.assertEqual(result["ESIGN-HARDWARE-SOFTWARE-STATEMENT"], SAT)
+
+    def test_hardware_rule_reads_only_its_own_statement(self):
+        self.check("ESIGN-HARDWARE-SOFTWARE-STATEMENT", NOT, hardware_statement={"provided": False})
+        self.check("ESIGN-HARDWARE-SOFTWARE-STATEMENT", SAT, statement={"provided": False})
 
     def test_an_unrecorded_statement_meets_no_rule(self):
         result = run(statement=DROP)

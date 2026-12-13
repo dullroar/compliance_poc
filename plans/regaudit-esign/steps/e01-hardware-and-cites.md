@@ -1,6 +1,6 @@
 ---
 id: e01-hardware-and-cites
-status: pending
+status: done
 depends_on: [s07-cites-and-result]
 touches:
   - compliance_mcp/esign/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:21:48Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The hardware rule reads its own statement, and the catalog cites follow the changed authorities
@@ -58,6 +58,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator`
+Result: both parts pass (20 requirements; 54 tests OK). Date: 2026-12-12.
+Changes: `_hardware_statement` no longer reads the requirements statement; new test `test_hardware_rule_reads_only_its_own_statement`; `test_no_statement_fails_each_rule` now expects satisfied for the hardware rule; evaluator and pack version 0.1.1; authorities exported. The catalog cites already matched the specification, so `esign.yaml` is unchanged.
 
 ## Resume notes
 
