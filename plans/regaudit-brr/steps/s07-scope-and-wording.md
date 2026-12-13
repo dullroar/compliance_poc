@@ -1,6 +1,6 @@
 ---
 id: s07-scope-and-wording
-status: pending
+status: done
 depends_on: [s06-crc-duties]
 touches:
   - specs/regimes/brr.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions brr
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:18:23Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Scope, "Out of scope" and the wording follow the text
