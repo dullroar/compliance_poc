@@ -58,6 +58,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate: `python3 scripts/check_regime_spec.py mla && PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec` (run as two commands).
+- Result: `ok mla: 22 requirements` and `ok mla: 22 requirements traced (stage spec)`.
+- Date: 2026-12-12.
+- Probes: P14 is `satisfied`, P14b is `review_required` (a record that other law prohibits the use is `not_satisfied`), P18 is `satisfied`.
+- Shared tests may fail until the evaluator steps run: `tests/test_mla_evaluator.py` lines 373 and 375.
+
 ## Resume notes
 
 (none)

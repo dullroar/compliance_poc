@@ -478,7 +478,7 @@ outcomes: [does_not_apply, not_satisfied, unable_to_determine]
 
 Is the borrower free of a required waiver of legal rights? The rule reads the recorded terms of the credit agreement.
 
-- `satisfied`: the case records that the terms require no waiver of a right to legal recourse under State or Federal law.
+- `satisfied`: the case records that the terms require no waiver of a right to legal recourse under State or Federal law, or records a savings clause that limits the waiver to borrowers who are not covered. A savings clause is a term of the credit agreement that limits the prohibited term to borrowers who are not covered (81 FR 58840, answer 15).
 - `not_satisfied`: a term requires such a waiver.
 - `unable_to_determine`: the terms are not recorded.
 
@@ -489,6 +489,9 @@ authority:
   - source: ecfr-32-cfr-232-8-2026-12-07
     cite: "32 CFR 232.8(b)"
     quote: "The covered borrower is required to waive the covered borrower's right to legal recourse under any otherwise applicable provision of State or Federal law, including any provision of the Servicemembers Civil Relief Act"
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 15"
+    quote: "a creditor may include a proscribed term under Sec. 232.8, such as a mandatory arbitration clause, within a standard written credit agreement with a covered borrower, provided that the agreement includes a contractual ``savings'' clause limiting the application of the proscribed term to only non-covered borrowers, consistent with any other applicable law."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -496,7 +499,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Is the borrower free of required arbitration? The rule reads the recorded terms of the credit agreement.
 
-- `satisfied`: the case records that no term requires arbitration of a dispute, or that a general arbitration clause does not apply to a covered borrower.
+- `satisfied`: the case records that no term requires arbitration of a dispute, or records a savings clause that limits the arbitration term to borrowers who are not covered. A savings clause is a term of the credit agreement that limits the prohibited term to borrowers who are not covered (81 FR 58840, answer 15).
 - `not_satisfied`: a term requires the covered borrower to submit to arbitration.
 - `unable_to_determine`: the terms are not recorded.
 
@@ -510,6 +513,9 @@ authority:
   - source: usc-10-987-2024
     cite: "10 U.S.C. 987(f)(4)"
     quote: "no agreement to arbitrate any dispute involving the extension of consumer credit shall be enforceable against any covered member or dependent of such a member"
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 15"
+    quote: "a creditor may include a proscribed term under Sec. 232.8, such as a mandatory arbitration clause, within a standard written credit agreement with a covered borrower, provided that the agreement includes a contractual ``savings'' clause limiting the application of the proscribed term to only non-covered borrowers, consistent with any other applicable law."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -517,7 +523,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Is the borrower free of an onerous legal notice provision and of a demand for unreasonable notice before legal action? The rule reads the recorded result of the review of the terms. The evaluator does not judge a term.
 
-- `satisfied`: the case records that the terms have neither.
+- `satisfied`: the case records that the terms have neither, or records a savings clause that limits each such term to borrowers who are not covered. A savings clause is a term of the credit agreement that limits the prohibited term to borrowers who are not covered (81 FR 58840, answer 15).
 - `not_satisfied`: the case records that a term is onerous or demands unreasonable notice.
 - `review_required`: the case records a notice term for disputes with no judgment of it.
 - `unable_to_determine`: the terms are not recorded.
@@ -532,19 +538,22 @@ authority:
   - source: ecfr-32-cfr-232-8-2026-12-07
     cite: "32 CFR 232.8(d)"
     quote: "The creditor demands unreasonable notice from the covered borrower as a condition for legal action."
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 15"
+    quote: "a creditor may include a proscribed term under Sec. 232.8, such as a mandatory arbitration clause, within a standard written credit agreement with a covered borrower, provided that the agreement includes a contractual ``savings'' clause limiting the application of the proscribed term to only non-covered borrowers, consistent with any other applicable law."
 outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 ```
 
 ### MLA-PROHIBIT-ACCOUNT-ACCESS
 
-Does the lender use a check or another method of access to an account of the borrower in a way that the text does not permit? The rule reads each method of access, and the MAPR.
+Does the lender use a check or another method of access to an account of the borrower in a way that the text prohibits? The rule reads each method of access, the record of other law, and the MAPR. It follows the interpretive rules of the Department (81 FR 58840, answer 16; 82 FR 58739, answers 17 and 18). It does not test the time of the deposit or the purpose of the account.
 
-Three uses are permitted only when the MAPR is 36 percent or less: a required electronic fund transfer for repayment, a required direct deposit of salary, and a security interest in funds deposited after the credit in an account that was established for the credit.
+The Department reads 232.8(e) as a ban on the creditor's own use of an account. A payment that the covered borrower tenders or authorizes is not prohibited. A security interest or a statutory lien in an account is not prohibited. Each of these uses needs a MAPR of 36 percent or less and a record that other law does not prohibit it.
 
-- `satisfied`: the case records no method of access, or only permitted uses with a MAPR of 36 percent or less, and records for each use that no other law prohibits it.
-- `not_satisfied`: the lender uses another method of access, or one of the three uses with a MAPR greater than 36 percent.
-- `review_required`: the case records one of the three uses and that other law prohibits it or may prohibit it.
-- `unable_to_determine`: the methods of access or the necessary MAPR are not recorded, or the case does not record whether other law prohibits a use. The text permits each use only when other law does not prohibit it.
+- `not_satisfied`: the case records a remotely created check or payment order, or a post-dated check taken at or near the time of the credit, or a use that other law prohibits, or a required electronic fund transfer, a required direct deposit or a security interest with a MAPR greater than 36 percent.
+- `satisfied`: the case records no method of access, or only these uses: a payment that the covered borrower tenders or authorizes, a required electronic fund transfer, a required direct deposit, a security interest or a statutory lien in an account. Each use has a record that other law does not prohibit it, and the MAPR is 36 percent or less where a limit applies.
+- `review_required`: the case records that other law may prohibit a use, or the method of access is none of the named ones.
+- `unable_to_determine`: the methods of access, the fact about other law, or a necessary MAPR are not recorded. A fact that is not recorded is never compliance.
 
 ```yaml
 basis: regulatory
@@ -556,6 +565,18 @@ authority:
   - source: ecfr-32-cfr-232-8-2026-12-07
     cite: "32 CFR 232.8(e)"
     quote: "(1) Require an electronic fund transfer to repay a consumer credit transaction, unless otherwise prohibited by law; (2) Require direct deposit of the consumer's salary as a condition of eligibility for consumer credit, unless otherwise prohibited by law; or (3) If not otherwise prohibited by applicable law, take a security interest in funds deposited after the extension of credit in an account established in connection with the consumer credit transaction."
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 16"
+    quote: "In no case does paragraph (e) prevent covered borrowers from tendering a check or authorizing access to a deposit, savings, or other financial account to repay a creditor. Section 232.8(e) also does not prohibit a covered borrower from authorizing automatically recurring payments, provided that such recurring payments comply with other laws"
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 16"
+    quote: "Sec. 232.8(e) prohibits a creditor from using the borrower's account information to create a remotely created check or remotely created payment order in order to collect payments on consumer credit from a covered borrower. Similarly, a creditor may not use a post-dated check provided at or around the time credit is extended that deprives the borrower of control over payment decisions"
+  - source: fr-82-58739
+    cite: "82 FR 58739, answer 17"
+    quote: "The prohibition in Sec. 232.8(e) does not prohibit covered borrowers from granting a security interest to a creditor in the covered borrower's checking, savings, or other financial account, provided that it is not otherwise prohibited by other applicable law and the creditor complies with all other provisions of the MLA regulation, including the limitation on the MAPR to 36 percent."
+  - source: fr-82-58739
+    cite: "82 FR 58739, answer 18"
+    quote: "Section 232.8(e) does not prohibit a creditor from exercising rights to take a security interest in funds deposited into a covered borrower's account at any time, including enforcing statutory liens, provided that it is not otherwise prohibited by other applicable law and the creditor complies with all other provisions of the MLA regulation, including the limitation on the MAPR to 36 percent."
 outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 ```
 
@@ -604,7 +625,7 @@ outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 
 Can the borrower prepay all or part of the credit with no penalty fee? The rule reads the recorded prepayment terms.
 
-- `satisfied`: the case records that prepayment is permitted and has no penalty fee.
+- `satisfied`: the case records that prepayment is permitted and has no penalty fee, or records a savings clause that limits the prohibition or the fee to borrowers who are not covered. A savings clause is a term of the credit agreement that limits the prohibited term to borrowers who are not covered (81 FR 58840, answer 15).
 - `not_satisfied`: a term prohibits prepayment, or charges a fee for prepayment of all or part of the credit.
 - `unable_to_determine`: the terms are not recorded.
 
@@ -615,5 +636,8 @@ authority:
   - source: ecfr-32-cfr-232-8-2026-12-07
     cite: "32 CFR 232.8(h)"
     quote: "The covered borrower is prohibited from prepaying the consumer credit or is charged a penalty fee for prepaying all or part of the consumer credit."
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 15"
+    quote: "a creditor may include a proscribed term under Sec. 232.8, such as a mandatory arbitration clause, within a standard written credit agreement with a covered borrower, provided that the agreement includes a contractual ``savings'' clause limiting the application of the proscribed term to only non-covered borrowers, consistent with any other applicable law."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```

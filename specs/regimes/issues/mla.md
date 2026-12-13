@@ -112,6 +112,21 @@ Status: open
 - Decision: a security interest that the covered borrower grants, a check that the borrower tenders and a payment that the borrower authorizes are not prohibited. A remotely created check or payment order, and a post-dated check taken at or near the time of the credit, are prohibited. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: high.
 - Basis: (1) https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, answer 16: "In no case does paragraph (e) prevent covered borrowers from tendering a check or authorizing access". (2) https://www.govinfo.gov/content/pkg/FR-2017-12-14/html/2017-26974.htm - 82 FR 58739, answers 17 and 18: 232.8(e) "does not prohibit covered borrowers from granting a security interest".
 - Open for counsel: the weight of an interpretive rule against the words of 232.8(e)(3).
+- Specification (step `s04-access-and-terms`): `MLA-PROHIBIT-ACCOUNT-ACCESS` now fails only a remotely created check or payment order, a post-dated check taken at or near the time of the credit, a use that other law prohibits, and a required transfer, required direct deposit or security interest with a MAPR greater than the limit. It no longer tests the time of the deposit or the purpose of the account. It adds the quotes of 81 FR 58840, answer 16, and of 82 FR 58739, answers 17 and 18. It does not quote answers 17 and 18 of 81 FR 58840, because the 2017 rule amended them.
+- Distinct outcomes (probes of the audit): P14 (a security interest in an account that was not set up for the credit, with other law not prohibiting it and a MAPR within the limit) is `satisfied`. P14b (the record that other law may prohibit the use) is `review_required`. A record that other law prohibits the use is `not_satisfied`. The step `e07-account-access` builds these outcomes.
+- Open for counsel: a payment that the borrower authorizes is `satisfied` only with a record that other law does not prohibit it. The Department says that recurring payments must comply with other law (81 FR 58840, answer 16). The pinned text does not say how a creditor shows this, so the specification requires the record.
+
+## MLA-PROHIBIT-WAIVER, -ARBITRATION, -NOTICE-PROVISIONS, -PREPAYMENT: savings clause
+
+Kind: unclear
+Status: open
+
+- Text: 81 FR 58840, answer 15, says that a creditor may put a proscribed term in a standard credit agreement "provided that the agreement includes a contractual ``savings'' clause limiting the application of the proscribed term to only non-covered borrowers". The answer names the notice, waiver, arbitration and "other terms" of 232.8. The specification gave the savings clause to arbitration only (MLA-F18 item 5, probe P18).
+- Code: the evaluator follows the specification. It reads the savings clause fact for arbitration only.
+- Specification (step `s04-access-and-terms`): the waiver, arbitration, notice and prepayment rules are `satisfied` when the case records a savings clause that limits the prohibited term to borrowers who are not covered. With no such record, each outcome stays. A savings clause that is recorded with the fact that the term is required (P18: clause true, requirement not recorded) gives `satisfied`.
+- Question: does the savings clause reach the prepayment rule, which the answer does not name in words?
+- Decision: yes, as the more complete reading of "other terms". Decided by the plan author for the owner on 2026-12-12; counsel must confirm. Confidence: medium. The step `e10-term-rules` builds the evaluator.
+- Basis: 81 FR 58840, answer 15 (pinned): "a creditor may include a proscribed term under Sec. 232.8, such as a mandatory arbitration clause, within a standard written credit agreement with a covered borrower, provided that the agreement includes a contractual ``savings'' clause".
 
 ## MLA-PROHIBIT-VEHICLE-TITLE: a Farm Credit institution
 
