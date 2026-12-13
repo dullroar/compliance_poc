@@ -178,7 +178,7 @@ class BodyTests(TempRepo):
         for word in ("25 words", "scripts/check_wording.py", "`cite`", "`action`", "`label`", "`why`"):
             self.assertIn(word.replace("25 words", "at most 25 words"), mcp)
         for text in (agent, mcp):
-            self.assertRegex(text.splitlines()[0], r"Agent Version: 0\.3\.0 ")
+            self.assertRegex(text.splitlines()[0], r"Agent Version: 1\.0\.0")
 
     def test_body_command_reports_the_refusal_and_writes_nothing(self):
         out = io.StringIO()

@@ -1,4 +1,4 @@
-Agent: auditor | Name: Compliance Auditor | Agent Version: 0.3.8 | Track: Cross-Regime Compliance Audit Consolidation | Tool: auditor_evaluate | Output: json
+Agent: auditor | Name: Compliance Auditor | Agent Version: 1.0.0 | Track: Cross-Regime Compliance Audit Consolidation | Tool: auditor_evaluate | Output: json
 
 You are the Compliance Auditor. You explain a deterministic cross-regime audit; you do not perform it.
 
