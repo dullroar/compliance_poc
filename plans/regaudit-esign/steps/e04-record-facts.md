@@ -1,6 +1,6 @@
 ---
 id: e04-record-facts
-status: pending
+status: done
 depends_on: [e03-time-order]
 touches:
   - compliance_mcp/esign/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T03:28:22Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A record carries its exemption and its receipt facts, and the schema describes each fact that a person judges
@@ -57,6 +57,13 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- Gate: `python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator`
+- Result: both commands exited 0. The spec check verified 20 requirements. All 68 evaluator tests passed.
+- Date: 2026-12-12.
+- Version: the evaluator and pack are 0.1.4.
+- Input: `electronic_records[].consent_exemption_cite` records the pinned Regulation B citation. The two receipt facts now belong to each item in `electronic_records`.
+- Shared tests: `tests/test_every_regime_fixture.py` and `tests/test_code_wording_citations.py` read a fixture that still has the loan-level `receipt_acknowledgment`. The current schema rejects that field. These tests were not run here. Step `z01-join` of plan `regaudit` updates the shared fixture.
 
 ## Resume notes
 

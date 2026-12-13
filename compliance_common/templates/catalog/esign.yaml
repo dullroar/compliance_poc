@@ -263,7 +263,9 @@ fields:
      why: Record whether the new confirmation shows access under the revised requirements.}
   - {match: change.new_confirmation.date, rule: ESIGN-CHANGE-NEW-DEMONSTRATION, route: refer, label: the date of the new confirmation,
      why: Record the date of the new confirmation.}
-  - {match: receipt_acknowledgment.required_by_prior_law, rule: ESIGN-RECEIPT-ACKNOWLEDGMENT, route: refer, label: the receipt requirement of older law,
-     why: Record whether an older law requires verification or acknowledgment of receipt.}
-  - {match: receipt_acknowledgment.method_provided_it, rule: ESIGN-RECEIPT-ACKNOWLEDGMENT, route: refer, label: the receipt acknowledgment,
-     why: Record whether the electronic method gave the verification or acknowledgment.}
+  - {match: 'electronic_records.*.required_by_prior_law', rule: ESIGN-RECEIPT-ACKNOWLEDGMENT, route: refer,
+     source: closing file, label: the record's receipt requirement,
+     why: This determines whether the electronic method needed to provide receipt verification or acknowledgment.}
+  - {match: 'electronic_records.*.method_provided_it', rule: ESIGN-RECEIPT-ACKNOWLEDGMENT, route: refer,
+     source: closing file, label: the record's receipt confirmation,
+     why: This shows whether the electronic method provided the required verification or acknowledgment.}

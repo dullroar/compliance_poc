@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.3"
+EVALUATOR_VERSION = "0.1.4"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ORAL = ("oral_communication", "oral_recording")
 _CHANGE_IDS = ("ESIGN-CHANGE-REQUIREMENTS-STATEMENT", "ESIGN-CHANGE-WITHDRAWAL-TERMS", "ESIGN-CHANGE-NEW-DEMONSTRATION")
@@ -66,16 +66,16 @@ class _Run:
             outcome = "review_required" if review else "satisfied"
         return self.add(rule_id, outcome, message, unknown)
 
-    def records(self) -> list[tuple[int, dict[str, Any], bool]]:
+    def records(self, *, include_exempt: bool = True) -> list[tuple[int, dict[str, Any], bool]]:
         """The electronic records that can be a required record: (index, record, recorded as required)."""
         return [(i, r, r.get("required_record") is True)
                 for i, r in enumerate(self.case.get("electronic_records") or [])
-                if r.get("required_record") is not False]
+                if r.get("required_record") is not False and (include_exempt or not r.get("consent_exemption_cite"))]
 
-    def only_electronic(self) -> list[tuple[int, dict[str, Any], bool]]:
+    def only_electronic(self, *, include_exempt: bool = False) -> list[tuple[int, dict[str, Any], bool]]:
         """The records that can be a required record given only electronically: (index, record, recorded as both)."""
         return [(i, r, sure and r.get("electronic_only") is True)
-                for i, r, sure in self.records() if r.get("electronic_only") is not False]
+                for i, r, sure in self.records(include_exempt=include_exempt) if r.get("electronic_only") is not False]
 
     def first_only_electronic(self) -> tuple[date | None, str | None]:
         return _earliest([r for _, r, sure in self.only_electronic() if sure and r.get("date")])
@@ -125,11 +125,15 @@ def _coverage(run: _Run) -> str:
 def _consent_affirmative(run: _Run) -> None:
     consent = run.consent
     message = "The consumer consents affirmatively before the lender uses the electronic record (15 U.S.C. 7001(c)(1)(A))."
+    candidates = run.only_electronic()
+    if not candidates and run.only_electronic(include_exempt=True):
+        run.add("ESIGN-CONSENT-AFFIRMATIVE", "does_not_apply",
+                "The case records a consent exemption for each required record given only electronically.")
+        return
     given, affirmative = consent.get("given"), consent.get("affirmative")
     when = _d(consent, "date")
     unknown = [f"consent.{n}" for n, v in (("given", given), ("affirmative", affirmative), ("date", when)) if v is None]
     failed = given is False or affirmative is False
-    candidates = run.only_electronic()
     if not candidates:
         unknown.append("electronic_records")
     for index, item, sure in candidates:
@@ -265,6 +269,10 @@ def _hardware_statement(run: _Run) -> None:
 def _access_demonstration(run: _Run) -> None:
     consent = run.consent
     message = "The consumer consents or confirms electronically in a manner that reasonably shows access (15 U.S.C. 7001(c)(1)(C)(ii))."
+    records = run.records(include_exempt=False)
+    if not records and run.records():
+        # Each required record is exempt, so there is no form for which to show access.
+        return
     manner, confirmed = consent.get("manner"), consent.get("electronic_confirmation")
     if consent.get("shows_access") is False or (manner in ("paper", "oral") and confirmed is False):
         run.add("ESIGN-ACCESS-DEMONSTRATION", "not_satisfied", message)
@@ -292,7 +300,6 @@ def _access_demonstration(run: _Run) -> None:
     used = consent.get("form_used")
     if used is None:
         unknown.append("consent.form_used")
-    records = run.records()
     if not records:
         unknown.append("electronic_records")
     for index, item, _ in records:
@@ -417,20 +424,31 @@ def _changes(run: _Run) -> None:
 
 
 def _receipt_acknowledgment(run: _Run) -> None:
-    receipt = run.case.get("receipt_acknowledgment") or {}
+    rule_id = "ESIGN-RECEIPT-ACKNOWLEDGMENT"
     message = "The electronic method gives the verification or acknowledgment of receipt that an older law requires."
-    required, given = receipt.get("required_by_prior_law"), receipt.get("method_provided_it")
-    if required is False:
-        run.add("ESIGN-RECEIPT-ACKNOWLEDGMENT", "does_not_apply", "No record of the loan has such a requirement.")
+    records = run.case.get("electronic_records") or []
+    unknown = [] if records else ["electronic_records"]
+    applies = failed = False
+    for index, item in enumerate(records):
+        required = item.get("required_by_prior_law")
+        if required is None:
+            unknown.append(f"electronic_records.{index}.required_by_prior_law")
+        elif required:
+            applies = True
+            given = item.get("method_provided_it")
+            if given is None:
+                unknown.append(f"electronic_records.{index}.method_provided_it")
+            elif not given:
+                failed = True
+    if not applies and not unknown:
+        run.add(rule_id, "does_not_apply", "No record of the loan has such a requirement.")
         return
-    unknown = [f"receipt_acknowledgment.{n}" for n, v in (("required_by_prior_law", required), ("method_provided_it", given))
-               if v is None]
-    run.verdict("ESIGN-RECEIPT-ACKNOWLEDGMENT", message, required is True and given is False, unknown)
+    run.verdict(rule_id, message, failed, unknown)
 
 
 def _oral_communication(run: _Run) -> None:
     message = "An oral communication or a recording of one is not an electronic record (15 U.S.C. 7001(c)(6))."
-    candidates = run.only_electronic()
+    candidates = run.only_electronic(include_exempt=True)
     unknown = [] if run.case.get("electronic_records") else ["electronic_records"]
     failed = review = False
     for index, item, sure in candidates:

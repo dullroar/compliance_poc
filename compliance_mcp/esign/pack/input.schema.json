@@ -34,6 +34,9 @@
           "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "The time of the record. It records the order of events within one day"},
           "required_record": {"type": "boolean", "description": "A law requires this information in writing"},
           "electronic_only": {"type": "boolean", "description": "false: the information was also given on paper"},
+          "consent_exemption_cite": {"type": "string", "enum": ["12 CFR 1002.4(d)(2)"], "description": "Record this citation for a disclosure listed in that paragraph and provided on or with an application that the applicant accessed electronically. Omit it when no exemption is recorded"},
+          "required_by_prior_law": {"type": "boolean", "description": "true: a law enacted before June 30, 2000 expressly requires this record to be provided or made available by a specified method that requires verification or acknowledgment of receipt (15 U.S.C. 7001(c)(2)(B))"},
+          "method_provided_it": {"type": "boolean", "description": "Whether the electronic method gave the verification or acknowledgment of receipt that the law requires for this record"},
           "form": {"enum": ["document", "oral_communication", "oral_recording"]},
           "oral_permitted_by_other_law": {"type": "boolean"},
           "electronic_form": {"type": "string", "description": "The electronic form of the record, for example a file format or a portal"},
@@ -45,7 +48,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "given": {"type": "boolean", "description": "false: the consumer gave no consent"},
+        "given": {"type": "boolean", "description": "true: the consumer consented to the use of the record in electronic form. The reviewer checks whether the record is within the scope of the consent. false: the consumer gave no consent for this use"},
         "affirmative": {"type": "boolean", "description": "false: for example a consent from silence or from a preset choice"},
         "date": {"type": "string", "format": "date"},
         "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
@@ -84,7 +87,7 @@
         "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
         "given_before_consent": {"type": "boolean"},
         "clear_and_conspicuous": {"type": "boolean"},
-        "states_paper_option": {"type": "boolean"},
+        "states_paper_option": {"type": "boolean", "description": "true: the consent statement tells the consumer about each right or option to get the record on paper or in nonelectronic form. If no such right or option exists, record true only when the statement says so"},
         "states_withdrawal_right": {"type": "boolean"},
         "withdrawal_terms_stated": {"type": "array", "items": {"type": "string"}, "description": "The ids of the withdrawal terms that the statement gives"},
         "consent_scope": {"enum": ["one_transaction", "identified_categories", "not_stated"]},
@@ -145,14 +148,6 @@
             "shows_access": {"type": "boolean"}
           }
         }
-      }
-    },
-    "receipt_acknowledgment": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "required_by_prior_law": {"type": "boolean"},
-        "method_provided_it": {"type": "boolean"}
       }
     },
     "evidence": {
