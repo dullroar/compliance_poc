@@ -147,6 +147,7 @@ Status: open
 - Decision: the plan adds requirements for paragraphs (g)(4) and (g)(5): `ATR-PREPAY-BROKER` and `ATR-PREPAY-ORIGINATOR`. The duties are in the pinned text. Supplement I and 12 CFR 1026.36 are now pinned (`12-cfr-1026-supplement-i.xml`, `12-cfr-1026-36.xml`) for what a file shows and for the two definitions.
 - Basis: comments 43(g)(4)-1 and 43(g)(5)-1 of Supplement I (a rate sheet to the mortgage broker; a creditor that uses table funding is a loan originator); 1026.36(a)(2) (a mortgage broker is a loan originator that is not an employee of the creditor); comment 25(c)(3)-2 (retain evidence of the alternative offer). URL: https://www.ecfr.gov/api/versioner/v1/full/2026-12-08/title-12.xml?part=1026&appendix=Supplement%20I%20to%20Part%201026 and https://www.ecfr.gov/api/versioner/v1/full/2026-12-08/title-12.xml?part=1026&section=1026.36. Confidence: medium. Comment 25(c)(3)-2 is not in a pinned file, so no requirement quotes it.
 - Question for counsel: which facts of a file of this institution show an offer through a mortgage broker, and a table-funded loan?
+- Specification (step s05-payment-and-penalties): `ATR-PREPAY-PERMITTED` has the authority (g)(1)(i) and reads the fact `prepayment_penalty.permitted_by_other_law`. It also has the authority (g)(6), which says that paragraph (g) applies only to a loan that is consummated with a prepayment penalty. The three `ATR-PREPAY-*` requirements give `review_required` for a failed condition when the file has no consummation date. The requirements for paragraphs (g)(4) and (g)(5) stay open for a later step. (Audit findings ATR-F09 and ATR-F19, probes P9 and P16.)
 
 ## ATR-PREPAY-PERMITTED for a loan that is exempt from repayment ability
 
@@ -157,6 +158,7 @@ Status: deferred
 - Code: none.
 - Specification: the prepayment rules run for an exempt loan, and a penalty on such a loan is `not_satisfied`. This is the more restrictive reading.
 - Class 2 answer (plan author for the owner, 2026-12-11; counsel confirms): the pinned text supports the rule as written. Paragraph (a)(3) takes these loans out "For purposes of paragraphs (c) through (f)" only, so paragraph (g) applies. Paragraph (g)(1)(ii)(B) needs a qualified mortgage "under paragraph (e)(2), (e)(4), (e)(5), (e)(6), or (f)", and these paragraphs do not reach these loans. The specification records this chain.
+- Specification (step s05-payment-and-penalties): `ATR-PREPAY-PERMITTED` records the chain of (a)(3), (b)(1) and (g)(1)(ii)(B). The question stays on the list for counsel.
 
 ## Evasion with open-end credit
 
@@ -320,6 +322,18 @@ Status: open
 - Decision (owner accepted the default of the plan author, 2026-12-11; counsel must confirm): the designation `agency` ((e)(4)) gives `review_required`. The designation `seasoned` ((e)(7)) gives `not_satisfied`.
 - Question for counsel: does paragraph (i)(2) reach a PACE transaction that is an agency qualified mortgage of (e)(4)?
 - Alternative: with the answer yes, `agency` also gives `not_satisfied`.
+- Specification (step s05-payment-and-penalties): the designation `other` is split into `agency` and `seasoned`. `ATR-QM-PACE` gives `review_required` for `agency` and `not_satisfied` for `seasoned`. (Probe P8.)
+
+## ATR-PAYMENT-CALCULATION with the designation small_creditor
+
+Kind: unclear
+Status: open
+
+- Text: 12 CFR 1026.43(b)(4) sets the limit of 3.5 points "for a first-lien covered transaction that is a qualified mortgage under paragraph (e)(5), (e)(6), or (f) of this section". The limit is for a loan that is such a qualified mortgage, not for a loan that the file calls one. Audit finding ATR-F16.
+- Code: for a first-lien balloon loan with a spread from 1.5 to less than 3.5 and the designation `small_creditor`, `ATR-PAYMENT-CALCULATION` gives `satisfied` on the payment of the first five years. `ATR-QM-PAYMENTS` gives `review_required` for the same designation, because the evaluator does not test it.
+- Decision (plan author, more restrictive reading; counsel must confirm): in that band, when the payment does not meet the schedule maximum, `ATR-PAYMENT-CALCULATION` gives `review_required`. The evaluator does not test the designation.
+- Question for counsel: may the evaluator take the designation `small_creditor` as the fact of (b)(4)?
+- Specification (step s05-payment-and-penalties): `ATR-PAYMENT-CALCULATION` has the outcome `review_required`. (Probe P21.)
 
 ## One simultaneous loan and the fact higher_priced_mortgage_loan
 

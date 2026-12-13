@@ -31,7 +31,7 @@ The loan origination specification has this regime under 038, AR-22 (reserved). 
 - When `ATR-APPLIES-REPAYMENT` gives `does_not_apply`, the repayment ability and qualified mortgage requirements do not run. The prepayment penalty requirements still run.
 - When `ATR-APPLIES-REPAYMENT` gives `does_not_apply`, `ATR-APPLIES-REFINANCE` does not run, because paragraph (d) is one of the paragraphs (c) through (f) that the exemption removes.
 - When an `ATR-APPLIES-*` requirement gives `unable_to_determine` or `review_required`, the other requirements still run.
-- The `ATR-QM-*` requirements, except `ATR-QM-PACE`, read the fact "qualified mortgage designation". The values are `none`, `general` (paragraph (e)(2)), `small_creditor` (paragraph (e)(5), (e)(6) or (f)) and `other` (paragraph (e)(4) or (e)(7)). `none` gives `does_not_apply`. `small_creditor` and `other` give `review_required`. A designation that is not recorded gives `unable_to_determine`. Only `general` gives a test.
+- The `ATR-QM-*` requirements, except `ATR-QM-PACE`, read the fact "qualified mortgage designation". The values are `none`, `general` (paragraph (e)(2)), `small_creditor` (paragraph (e)(5), (e)(6) or (f)) `agency` (paragraph (e)(4)) and `seasoned` (paragraph (e)(7)). `none` gives `does_not_apply`. `small_creditor` and `agency` give `review_required`. `seasoned` gives `review_required`, except in `ATR-QM-PACE` and `ATR-PREPAY-PERMITTED`, which give `not_satisfied`. A designation that is not recorded gives `unable_to_determine`. Only `general` gives a test.
 - The evaluator checks the repayment ability requirements also for a loan that is a qualified mortgage. It does not give the safe harbor or the presumption of compliance. The next two points change only the compliance result of a failed requirement.
 - Paragraph (c)(2) begins "Except as provided otherwise in paragraphs (d), (e), and (f)", so a creditor of a qualified mortgage need not meet each factor of paragraph (c). The requirements that only paragraph (c) requires are `ATR-DETERMINATION`, `ATR-CONSIDER-EMPLOYMENT`, `ATR-PAYMENT-CALCULATION`, `ATR-SIMULTANEOUS-LOAN`, `ATR-MORTGAGE-OBLIGATIONS`, `ATR-CONSIDER-CREDIT-HISTORY` and `ATR-VERIFY-EMPLOYMENT`. When the designation is `general`, each `ATR-QM-*` result is `satisfied`, `ATR-CONSIDER-INCOME`, `ATR-CONSIDER-DEBTS`, `ATR-CONSIDER-DTI`, `ATR-VERIFY-INCOME` and `ATR-VERIFY-DEBTS` are `satisfied`, and the loan is not a higher-priced covered transaction, a `not_satisfied` result of one of these seven requirements gives the classification `Potential Issue` and the compliance result `Review Required`, not `Non-Compliant`. The result stays `Non-Compliant` when any other requirement is `not_satisfied`. `ATR-QM-PACE` is an `ATR-QM-*` result of this test. (Probe cases Q2 and Q3.)
 - The test "not a higher-priced covered transaction" of that mapping uses the rate spread of 1026.43(b)(4). For a loan whose interest rate may or will change within the first five years after the first regular periodic payment is due, the annual percentage rate of the test treats the maximum interest rate that may apply in that period as the rate for the full term, as the second sentence of (b)(4) says. When the file does not record that annual percentage rate, the test is not met.
@@ -314,7 +314,8 @@ The rule reads the payment considered, the payment type of the loan (amortizing,
 - An interest-only loan: the greater rate, and equal monthly principal and interest payments that repay the loan amount over the term that remains at recast.
 - A negative amortization loan: the greater rate, and equal monthly principal and interest payments that repay the maximum loan amount over the term that remains at recast.
 - The loan is higher-priced when the spread is 1.5 points or more for a first lien, 3.5 points or more for a first lien that has the designation `small_creditor`, and 3.5 points or more for a subordinate lien.
-- `satisfied` when the applicable method is met, `not_satisfied` when a recorded fact fails it or no payment was considered, `unable_to_determine` when a necessary fact is not recorded.
+- A first-lien balloon loan with the designation `small_creditor`, a spread of 1.5 points or more and less than 3.5 points, and a payment that does not meet the schedule maximum gives `review_required`. The loan is higher-priced only if the loan is not a qualified mortgage of (e)(5), (e)(6) or (f), and the evaluator does not test the designation. (Probe P21.)
+- `satisfied` when the applicable method is met, `not_satisfied` when a recorded fact fails it or no payment was considered, `review_required` in the case above, `unable_to_determine` when a necessary fact is not recorded.
 
 ```yaml
 basis: regulatory
@@ -347,7 +348,7 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(c)(5)"
     quote: "(5) Payment calculation —(i) General rule. Except as provided in paragraph (c)(5)(ii) of this section, a creditor must make the consideration required under paragraph (c)(2)(iii) of this section using:"
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required]
 ```
 
 ### ATR-SIMULTANEOUS-LOAN
@@ -840,7 +841,8 @@ The rule reads whether the loan is a PACE transaction and the qualified mortgage
 
 - `does_not_apply`: the loan is not a PACE transaction.
 - `satisfied`: the loan is a PACE transaction with the designation `none`.
-- `not_satisfied`: the loan is a PACE transaction with another designation.
+- `review_required`: the loan is a PACE transaction with the designation `agency`. Paragraph (i)(2) lists (e)(2), (e)(5), (e)(7) and (f), and does not list (e)(4). (Probe P8.)
+- `not_satisfied`: the loan is a PACE transaction with the designation `general`, `small_creditor` or `seasoned`.
 - `unable_to_determine`: the PACE fact or the designation is not recorded.
 
 ```yaml
@@ -853,20 +855,24 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(b)(15)"
     quote: "means financing to cover the costs of home improvements that results in a tax assessment on the real property of the consumer."
-outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
 
 ### ATR-PREPAY-PERMITTED
 
 Is a prepayment penalty permitted for this loan?
 
-The rule reads whether the loan has a prepayment penalty, whether the annual percentage rate can increase after consummation, the qualified mortgage designation, the results of the `ATR-QM-*` requirements, the results of the income and debt requirements (`ATR-CONSIDER-INCOME`, `ATR-CONSIDER-DEBTS`, `ATR-CONSIDER-DTI`, `ATR-VERIFY-INCOME`, `ATR-VERIFY-DEBTS`) and whether the loan is a higher-priced mortgage loan under 12 CFR 1026.35(a) (a fact of the case). The rule does not decide whether other law permits the penalty.
+The rule reads whether the loan has a prepayment penalty, whether the annual percentage rate can increase after consummation, the qualified mortgage designation, the results of the `ATR-QM-*` requirements, the results of the income and debt requirements (`ATR-CONSIDER-INCOME`, `ATR-CONSIDER-DEBTS`, `ATR-CONSIDER-DTI`, `ATR-VERIFY-INCOME`, `ATR-VERIFY-DEBTS`) and whether the loan is a higher-priced mortgage loan under 12 CFR 1026.35(a) (a fact of the case). It also reads the fact `prepayment_penalty.permitted_by_other_law`. The rule does not decide whether other law permits the penalty. It reads the fact that the file records.
+
+A loan that is exempt from repayment ability stays under paragraph (g). Paragraph (a)(3) removes these loans only "For purposes of paragraphs (c) through (f)". Paragraph (b)(1) makes a covered transaction any consumer credit transaction secured by a dwelling, other than a transaction that paragraph (a) exempts, and paragraph (a)(3) is not that kind of exemption for (g). Paragraph (g)(1)(ii)(B) needs a qualified mortgage under (e)(2), (e)(4), (e)(5), (e)(6) or (f), and these paragraphs do not reach an exempt loan. So a penalty on an exempt loan is `not_satisfied`. This is the more restrictive reading. The issue file keeps it for counsel.
+
+Paragraph (g)(6) says that paragraph (g) applies only if a covered transaction is consummated with a prepayment penalty. The three `ATR-PREPAY-*` requirements read the terms with which the loan is, or will be, consummated. When the file has no consummation date, a failed condition of these requirements gives `review_required`, not `not_satisfied`. The message says that the penalty must be removed before consummation. (Probe P9.)
 
 - `does_not_apply`: the loan has no prepayment penalty.
-- `not_satisfied`: the rate can increase, or the designation is `none`, or `ATR-APPLIES-REPAYMENT` gives `does_not_apply`, or one of the listed results is `not_satisfied`, or the loan is a higher-priced mortgage loan.
-- `review_required`: the designation is `small_creditor` or `other`, and no recorded fact gives `not_satisfied`.
-- `satisfied`: the rate cannot increase, the designation is `general`, each listed result is `satisfied` (`ATR-QM-PACE` can be `does_not_apply`), and the loan is not a higher-priced mortgage loan.
-- `unable_to_determine`: a necessary fact is not recorded, and no recorded fact gives `not_satisfied`.
+- `not_satisfied`: the rate can increase, or the designation is `none` or `seasoned`, or `ATR-APPLIES-REPAYMENT` gives `does_not_apply`, or one of the listed results is `not_satisfied`, or the loan is a higher-priced mortgage loan, or `prepayment_penalty.permitted_by_other_law` is false. With no consummation date, each of these gives `review_required`.
+- `review_required`: the designation is `small_creditor` or `agency`, and no recorded fact gives `not_satisfied`. Also, a failed condition above when the file has no consummation date.
+- `satisfied`: the rate cannot increase, the designation is `general`, each listed result is `satisfied` (`ATR-QM-PACE` can be `does_not_apply`), the loan is not a higher-priced mortgage loan, and `prepayment_penalty.permitted_by_other_law` is true. (Probe P16.)
+- `unable_to_determine`: a necessary fact is not recorded, including `prepayment_penalty.permitted_by_other_law`, and no recorded fact gives `not_satisfied`.
 
 ```yaml
 basis: regulatory
@@ -875,6 +881,18 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(g)(1)"
     quote: "A covered transaction must not include a prepayment penalty unless:"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(g)(1)(i)"
+    quote: "(i) The prepayment penalty is otherwise permitted by law; and"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(g)(6)"
+    quote: "This paragraph (g) applies only if a covered transaction is consummated with a prepayment penalty and is not violated if:"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(a)(3)"
+    quote: "For purposes of paragraphs (c) through (f) of this section:"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(b)(1)"
+    quote: "means a consumer credit transaction that is secured by a dwelling, as defined in § 1026.2(a)(19), including any real property attached to a dwelling, other than a transaction exempt from coverage under paragraph (a) of this section."
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(g)(1)(ii)(A)"
     quote: "Has an annual percentage rate that cannot increase after consummation;"
@@ -896,6 +914,7 @@ The rule reads the penalty period in months after consummation and the highest p
 - `does_not_apply`: the loan has no prepayment penalty.
 - `satisfied`: the penalty does not apply after 36 months, is not more than 2 percent in the first two years and is not more than 1 percent in the third year.
 - `not_satisfied`: one limit is exceeded.
+- `review_required`: one limit is exceeded and the file has no consummation date (paragraph (g)(6)).
 - `unable_to_determine`: the penalty fact, the period or a percentage is not recorded, and no recorded value exceeds a limit.
 
 ```yaml
@@ -917,7 +936,7 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(g)(2)"
     quote: "(2) Limits on prepayment penalties. A prepayment penalty:"
-outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
 
 ### ATR-PREPAY-ALTERNATIVE
@@ -929,6 +948,7 @@ The rule reads the alternative offer: whether it was made, whether its rate cann
 - `does_not_apply`: the loan has no prepayment penalty.
 - `satisfied`: the offer was made and each condition is met.
 - `not_satisfied`: no offer was made, or a condition fails.
+- `review_required`: no offer was made, or a condition fails, and the file has no consummation date (paragraph (g)(6)).
 - `unable_to_determine`: a necessary fact is not recorded, and no recorded fact fails a condition.
 
 ```yaml
@@ -947,5 +967,5 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(g)(3)(v)"
     quote: "Is a transaction for which the creditor has a good faith belief that the consumer likely qualifies, based on the information known to the creditor at the time the creditor offers the covered transaction without a prepayment penalty."
-outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
