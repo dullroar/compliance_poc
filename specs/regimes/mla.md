@@ -3,7 +3,7 @@ gist: "Read me when: you change the MLA evaluator, its tests, its response templ
 regime: mla
 prefix: MLA
 title: Military Lending Act (32 CFR 232)
-revision: 4
+revision: 5
 ---
 
 # Military Lending Act (32 CFR 232) - regime specification
@@ -36,11 +36,24 @@ Order of the rules:
 - The evaluator always gives MLA-COVERAGE-PURPOSE.
 - When MLA-COVERAGE-PURPOSE is `does_not_apply`, the evaluator gives no other rule.
 - When MLA-COVERAGE-EXCEPTION is `does_not_apply`, the evaluator gives no other rule.
+- The two status rules do not run for a credit that a coverage rule removes. 32 CFR 232.3(g)(1) defines a covered borrower only for a consumer credit transaction, so only a consumer credit transaction can have a covered borrower.
 - In all other cases the evaluator gives MLA-COVERAGE-BORROWER, MLA-STATUS-SAFE-HARBOR and MLA-STATUS-NO-LOOKBACK.
 - When MLA-COVERAGE-BORROWER is `does_not_apply`, the evaluator gives no rule about cost, information or terms.
 - When MLA-COVERAGE-BORROWER is `applies` or `unable_to_determine`, the evaluator gives all those rules.
 - When the loan has more than one borrower, one covered borrower is enough for `applies`.
 - The two status rules run also for a borrower who is not covered. A `not_satisfied` status rule then gives the compliance result `Non-Compliant`, not `Not Applicable`. 32 CFR 232.2(a)(1) can be read the other way. The specification applies the ban of 232.5(b)(2)(i)(B) as written, because it names any consumer who entered into a credit transaction.
+
+## Results
+
+The evaluator maps the rule outcomes to the classification, the compliance result and the status as follows.
+
+- With the classification `Unable To Determine`, a cost, information or term rule that is `not_satisfied` gives the result `Potential Issue`, not `Non-Compliant`. The status stays `Unable To Determine`. 32 CFR 232.2(a)(1) applies the part only to a covered borrower, and the evaluator cannot say that the borrower is covered.
+- With the classification `Covered`, a `not_satisfied` rule gives `Non-Compliant`.
+- A `not_satisfied` status rule gives `Non-Compliant` for each classification of a credit that has a status rule. See "Order of the rules".
+- A status rule with `unable_to_determine` gives the result `Potential Issue` and the status `Unable To Determine`. This is also true when the classification is `Not Covered`. The result is not `Not Applicable` and the status is not `Determined`.
+- Absence of a fact is never compliance.
+
+The suite owner has not decided the shared convention that gives `Non-Compliant` for a `not_satisfied` rule when the coverage is not determined. This regime applies the mapping above. The issue file records the question.
 
 ## Out of scope
 
@@ -48,7 +61,7 @@ Order of the rules:
 - A real query of the covered-borrower database. The case gives the result.
 - The calculation of the MAPR and of the annual percentage rate. The case gives the values.
 - The content of each disclosure under Regulation Z. The regime of that regulation decides it.
-- Billing cycles of open-end credit after the loan closes.
+- The billing cycles of open-end credit that the case does not record. MLA-RATE-CAP tests each cycle that the case records.
 - Funds pricing, loan servicing and the general ledger.
 - The other duties and provisions that the issue file `specs/regimes/issues/mla.md` lists.
 
@@ -196,6 +209,12 @@ Did the lender keep away from the Department database for the status on an earli
 - `not_satisfied`: a query after the obligation date asked for that status.
 - `unable_to_determine`: the queries or a necessary date are not recorded.
 
+Readings:
+
+- A query on the obligation date is never a lookback. The ban reads "At any time after" the transaction, and the case has no time of day for a query, so the evaluator cannot test a query on that date more finely.
+- A query after the obligation date that asks the status as of a date before the obligation date is `not_satisfied`. The text names the status "as of the date of that transaction". This is the more restrictive reading.
+- A query for another purpose, such as the present status of a borrower, is not a lookback. The ban concerns a query to ascertain the status on the obligation date.
+
 ```yaml
 basis: regulatory
 mark: V
@@ -203,16 +222,22 @@ authority:
   - source: ecfr-32-cfr-232-5-2026-12-07
     cite: "32 CFR 232.5(b)(2)(i)(B)"
     quote: "a creditor (including an assignee) may not, directly or indirectly, obtain any information from any database maintained by the Department to ascertain whether a consumer had been a covered borrower as of the date of that transaction or as of the date that account was established."
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 10"
+    quote: "the plain language of the regulation does not prohibit a creditor or assignee from accessing the DMDC database for other purposes, such as determining whether a previously covered borrower retains that status."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
 ### MLA-RATE-CAP
 
-Is the MAPR not greater than 36 percent? The rule reads whether the credit is closed-end or open-end and the MAPR that the case gives. For open-end credit it reads the MAPR of each billing cycle that the case records.
+Is the MAPR not greater than 36 percent? The rule reads whether the credit is closed-end or open-end and the MAPR that the case gives. The type decides which values are necessary:
 
-- `satisfied`: each recorded MAPR is 36 percent or less.
+- Closed-end credit needs `mapr`.
+- Open-end credit needs `mapr` at the opening of the account. The rule also tests the MAPR of each billing cycle that the case records.
+
+- `satisfied`: each necessary value is recorded, and each recorded MAPR is 36 percent or less.
 - `not_satisfied`: a recorded MAPR is greater than 36 percent.
-- `unable_to_determine`: the MAPR is not recorded, or the type of credit is not recorded and no recorded MAPR is greater than 36 percent. Open-end credit has a limit for each billing cycle, so the type decides which values are necessary. A Regulation Z annual percentage rate is not the MAPR.
+- `unable_to_determine`: a necessary value is not recorded and no recorded MAPR is greater than 36 percent. This includes closed-end credit with no `mapr`, also when the case records a billing cycle value; open-end credit with no `mapr`; and a type of credit that is not recorded. A Regulation Z annual percentage rate is not the MAPR.
 
 ```yaml
 basis: regulatory
