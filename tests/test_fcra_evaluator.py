@@ -555,6 +555,50 @@ class AffiliateTests(_Base):
         self.check(rid, "unable_to_determine", affiliate_case(**{prefix + "request_received_date": DROP}))
 
 
+class OpenDutyTests(_Base):
+    """A recorded failure gives `not_satisfied` only when the coverage rule of the duty is `applies` (S-1)."""
+
+    def open_adverse(self, **changes):
+        case = make(action_is_adverse=DROP, action_based_on_consumer_report=DROP,
+                    adverse_action_notice={"sent": False}, **changes)
+        return case
+
+    def test_q1_no_notice_with_open_adverse_coverage(self):
+        record = self.check("FCRA-ADVERSE-NOTICE", "unable_to_determine", self.open_adverse())
+        self.assertEqual(outcomes(record)["FCRA-COVERAGE-ADVERSE-ACTION"], "unable_to_determine")
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.assertEqual(record["determination_status"], "Unable To Determine")
+        self.assertIn("result:FCRA-COVERAGE-ADVERSE-ACTION", [m["field"] for m in record["missing_facts"]])
+
+    def test_q2_agricultural_purpose(self):
+        record = self.check("FCRA-ADVERSE-NOTICE", "unable_to_determine", self.open_adverse(primary_purpose="agricultural"))
+        self.assertNotEqual(record["compliance_result"], "Non-Compliant")
+        self.assertEqual(record["determination_status"], "Unable To Determine")
+
+    def test_p3_direct_comparison_without_the_comparison_fact(self):
+        case = make(pricing={"method": "direct_comparison"}, risk_based_pricing_notice={"provided": False})
+        record = self.check("FCRA-RBP-NOTICE-TIMING", "unable_to_determine", case)
+        self.assertEqual(outcomes(record)["FCRA-RBP-REQUIRED"], "unable_to_determine")
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.assertEqual(record["determination_status"], "Unable To Determine")
+
+    def test_failure_with_a_shown_duty_stays_not_satisfied(self):
+        record = self.check("FCRA-ADVERSE-NOTICE", "not_satisfied", denial_case(adverse_action_notice__sent=False))
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_disclosure_timing_with_open_duty(self):
+        # A sent adverse action notice may remove the duty, and the adverse action coverage is open.
+        case = make(notice_approach="credit_score_disclosure", credit_score_disclosure={"provided": False},
+                    action_is_adverse=DROP, action_based_on_consumer_report=DROP,
+                    adverse_action_notice={"sent": True, "only_notice_was_risk_based_pricing": False})
+        self.check("FCRA-CSD-TIMING", "unable_to_determine", case)
+
+    def test_no_unable_status_with_non_compliant_result(self):
+        for case in (self.open_adverse(), self.open_adverse(primary_purpose="agricultural"), good_case()):
+            record = evaluate_fcra(case)
+            self.assertFalse(record["determination_status"] == "Unable To Determine" and record["compliance_result"] == "Non-Compliant")
+
+
 class SampleCaseTests(unittest.TestCase):
     """The sample cases of the fixture. The shared loan files get them in a later step."""
 

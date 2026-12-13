@@ -1,6 +1,6 @@
 ---
 id: e02-open-duty
-status: pending
+status: done
 depends_on: [e01-open-end-timing]
 touches:
   - compliance_mcp/fcra/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py fcra --current && PYTHONPATH=tests python3 -m unittest tests.test_fcra_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:11:48Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A recorded failure on an open duty gives unable_to_determine and Potential Issue
@@ -57,6 +57,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py fcra --current && PYTHONPATH=tests python3 -m unittest tests.test_fcra_evaluator`.
+Result: `ok fcra: 22 requirements`; 53 tests, OK. Date: 2026-12-12.
 
 ## Resume notes
 
