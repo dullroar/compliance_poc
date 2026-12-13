@@ -1,6 +1,6 @@
 ---
 id: e06-coverage-exception
-status: pending
+status: done
 depends_on: [e05-status-cases]
 touches:
   - compliance_mcp/mla/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:41:38Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Purchase credit that finances another amount is consumer credit
