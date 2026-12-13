@@ -223,12 +223,13 @@ Status: applied
 ## FCRA-RBP-CUTOFF-RECALCULATION: a lender that gives the credit score disclosure
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 12 CFR 1022.72(b)(1)(iii)(C) says "A person using the credit score proxy method must recalculate its cutoff score(s)". 12 CFR 1022.74(d)(1) and (e)(1) need no method.
 - Code: a lender with the disclosure approach and the proxy method that has an old cutoff score gets `not_satisfied` and `Non-Compliant` (probe P4b). A lender with no recorded method gets `unable_to_determine` (probe P4).
 - Question (FCRA-F06): does a lender that gives each consumer a credit score disclosure and records the proxy method have the duty to recalculate its cutoff score?
 - Decision (decision 3): No, when the file shows the disclosure. FCRA-RBP-CUTOFF-RECALCULATION is `does_not_apply` when the notice approach of the credit is the credit score disclosure and the case records that the disclosure was provided. When the disclosure is not recorded or was not provided, the present outcome stays. This changes the first default of this input ("yes, the present outcome stays"). A later step (specification `prescreened-and-cutoff`, evaluator `pricing-method`) applies it.
+- Specification (step s05-prescreened-and-cutoff): FCRA-RBP-CUTOFF-RECALCULATION now states both cases of `does_not_apply` (the lender uses no method to find who is due a notice, and the disclosure approach with a recorded disclosure) and quotes the preamble at 2740. The evaluator step `pricing-method` applies it in code.
 - Basis: (1) https://www.govinfo.gov/content/pkg/FR-2010-01-15/html/E9-30678.htm - 75 FR 2724, at 2740: with the disclosure to each consumer, "a creditor would not need to apply a test to determine which consumers likely were offered or received materially less favorable material terms". (2) Pinned text of 12 CFR 1022.72(b)(1)(i) (`12-cfr-1022-72.xml`): the credit score proxy method is a way in which a person "may comply with the requirements of paragraph (a) of this section". (3) Pinned text of 12 CFR 1022.74(d)(1) and (e)(1) (`12-cfr-1022-74.xml`): with the disclosure, "A person is not required to provide a risk-based pricing notice to a consumer" under paragraph (a) of section 1022.72. Confidence: medium.
 - Note: Counsel confirms that the recalculation duty of 12 CFR 1022.72(b)(1)(iii)(C) does not reach a credit for which the lender gives the disclosure. The rule text does not say this in those words.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
@@ -236,12 +237,13 @@ Status: open
 ## FCRA-RBP-REQUIRED: the prescreened exception and a later consumer report
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 12 CFR 1022.74(c)(1) has two conditions: the report "is a prescreened list" and the person uses it "for the purpose of making a firm offer of credit to the consumer". The specification quotes only (c)(1)(ii) and reads one fact, `prescreened_firm_offer`.
 - Code: probe P5: a score of 640, a cutoff score of 720, terms set from the score, `prescreened_firm_offer: true` and no notice gives `FCRA-RBP-REQUIRED: does_not_apply` and `Compliant`.
 - Question (FCRA-F07): does the exception cover a later use of a full consumer report that sets the terms?
 - Decision (decision 2): No. The exception covers only the use of the prescreened list to make the firm offer. FCRA-RBP-REQUIRED gives `does_not_apply` for it only when the case also records that the lender set no material term from a consumer report after the consumer responded. In each other case the notice stays due by the method. A later step (specification `prescreened-and-cutoff`, evaluator `prescreened-exception`) applies it.
+- Specification (step s05-prescreened-and-cutoff): FCRA-RBP-REQUIRED now states the two facts, quotes 12 CFR 1022.74(c)(1)(i) and quotes the preamble at 2739. The evaluator step `prescreened-exception` applies it in code and adds the fact to the schema.
 - Basis: (1) https://www.govinfo.gov/content/pkg/FR-2010-01-15/html/E9-30678.htm - 75 FR 2724, at 2739 (preamble of the final rule): the exception "did not eliminate the requirement to provide a risk-based pricing notice later in connection with the credit extension". (2) The same URL, the example at 2739: when the consumer "does not receive the lowest rate, the creditor generally would be required to provide a risk-based pricing notice". Paragraph (c) was "adopted as proposed". (3) https://www.govinfo.gov/content/pkg/FR-2008-05-19/html/E8-10640.htm - 73 FR 28966 (proposed rule): the same statement, that the exception "applies only when a consumer report is used to set the terms offered in a prescreened solicitation". (4) Pinned text of 12 CFR 1022.74(c)(1) (`12-cfr-1022-74.xml`): both conditions are in the rule text. Confidence: high.
 - Note: Counsel confirms the reading. The two conditions are in the rule text; the statement on the later credit extension is in the preamble. The preamble is now pinned (`fr-75-2724.htm`).
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
