@@ -1,6 +1,6 @@
 ---
 id: c01-catalog
-status: pending
+status: done
 depends_on: [m01-messages]
 touches:
   - compliance_common/templates/catalog/llim.yaml
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_wording.py llim --marker && PYTHONPATH=tests python3 scripts/trace_spec.py llim && PYTHONPATH=tests python3 -m unittest tests.test_llim_evaluator
 requirements: [R3]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T04:41:53Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The catalog entries carry the definitions and the scope note states the real limits
