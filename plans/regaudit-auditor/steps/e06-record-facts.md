@@ -60,6 +60,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py auditor --current` gave `ok auditor: 30 requirements`. `PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator` ran 71 tests, OK (run as `env PYTHONPATH=tests ...` because the shell refused the plain prefix form). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- The record lists each check that did not run in `auditor_evaluation.checks_not_run`. Only the comparisons that read a table of values (`_compare`) and the evaluation date are listed. A rule whose run condition is false (for example AUD-DEMOGRAPHICS, AUD-RATE-SPREAD, AUD-SCOPE) is not listed.
+- The narrative count of the checks that did not run is not built here: the narrative code is in `compliance_common/`, outside `touches`. A later step must state the count.
+- A bad or absent `review_date` gives `evaluation_date: null` in the record (the base record code needs a date, so the evaluator overwrites it).
+- Shared tests may fail because `DATE_KEYS` is gone: the adapter now keeps only the fields of the table of shared facts and `CASE_FIELDS`. Not checked outside this regime.

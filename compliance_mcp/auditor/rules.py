@@ -27,6 +27,7 @@ The regime specification is specs/regimes/auditor.md.
 """
 from __future__ import annotations
 
+import re
 from datetime import date
 from decimal import Decimal
 from functools import lru_cache
@@ -37,7 +38,7 @@ from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.3.5"
+EVALUATOR_VERSION = "0.3.6"
 CLEAN_RESULTS = ("Compliant", "Not Applicable")      # Pass needs each domain result to be one of these
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
@@ -107,7 +108,17 @@ COVERAGE_COMPARISONS = (
     ("AUD-BORROWERS", "Number of borrowers", "Moderate", "Confirm the number of borrowers and correct the inputs that differ.", "borrower_count"),
     ("AUD-DECISION", "Credit decision", "High", "Confirm the credit decision and correct the inputs that differ.", "credit_decision"),
 )
-DATE_KEYS = ("action_taken_date", "consummation_date", "transaction_date", "loan_date", "evaluation_date", "decision_date", "application_received_date")
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _evaluation_date(value: Any) -> date | None:
+    """The review date of the loan file, only when it is a calendar date in the form YYYY-MM-DD. Never a date of a case."""
+    if not isinstance(value, str) or not _ISO_DATE.fullmatch(value):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
 
 
 def _pack() -> Pack:
@@ -149,6 +160,7 @@ class _Findings:
     def __init__(self) -> None:
         self.rules: list[dict[str, Any]] = []
         self.cross: list[dict[str, Any]] = []
+        self.not_run: list[dict[str, Any]] = []        # each check that did not run, with the values that it lacked
 
     def check(self, rule_id: str, ok: bool | None, message: str, *, agents: list[str], severity: str, root_cause: str, action: str) -> None:
         """ok True: consistent; False: conflict (finding); None: not enough data to compare (silent, no rule)."""
@@ -162,11 +174,12 @@ class _Findings:
 def _compare(f: _Findings, rule_id: str, label: str, values: dict[str, Any], agents: dict[str, str], severity: str, action: str) -> None:
     present = {k: v for k, v in values.items() if v is not None}
     if len(present) < 2:
+        f.not_run.append({"check": rule_id, "values_lacked": [k for k, v in values.items() if v is None]})
         return
     first = next(iter(present.values()))
     ok = all(_equal(first, v) for v in present.values())
     detail = ", ".join(f"{k}={v}" for k, v in present.items())
-    f.check(rule_id, ok, f"{label} {'agrees' if ok else 'DIFFERS'} across cases: {detail}.", agents=sorted({agents[k] for k in present}),
+    f.check(rule_id, ok, f"{label} {'agrees' if ok else 'DIFFERS'} across cases: {detail}.", agents=sorted({agents[k] for k in present if k in agents}),
             severity=severity, root_cause=f"{label} is recorded differently in different regimes' inputs", action=action)
 
 
@@ -270,6 +283,10 @@ def _authority_conditions(key: str, result: dict[str, Any]) -> list[str]:
     hashes = result.get("source_hashes") or []              # each different source hash of the authorities, one time
     if (authorities and not hashes) or any(h not in listed for h in hashes):
         found.append("an authority names a source hash that the rule pack does not list")
+    known = {entry["id"] for entries in table.values() for entry in entries["authority"]}
+    unknown = sorted({str(a.get("id")) for a in authorities if a.get("id") not in known})      # the ID is compared, not the cite
+    if unknown:
+        found.append(f"an authority has an ID that the authority table of the pack does not have ({', '.join(unknown)})")
     summary = result.get("narrative") or {}
     parts = [summary.get(k) for k in ("reasoning", "examiner_narrative", "status_change_narrative")]
     parts += summary.get("data_gaps_followups") or []
@@ -318,7 +335,7 @@ def _shared_gaps(results: dict[str, Any]) -> dict[str, set[str]]:
     return {fact: agents for fact, agents in seen.items() if len(agents) >= 2}
 
 
-def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, Any]) -> _Findings:
+def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, Any], loan_case_id: Any = None) -> _Findings:
     f = _Findings()
     hmda_rs = _get(cases, "hmda_case", "reported_rate_spread")
     hmda_computed = (results.get("hmda", {}).get("evaluation") or {}).get("rate_spread_computed")
@@ -338,6 +355,7 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
                                  ("AUD-COVERAGE-FLAGS-ATR", "HMDA flag subject_to_1026_43c and the ATR classification", "coverage_flags_atr")):
         _compare_coverage(f, cases, results, rule_id, label, fact, "High", "Confirm the coverage of the regime and correct the flag or the input that differs.")
     ids = {name: _get(cases, name, "case_id") for name in cases}
+    ids["loan_file"] = loan_case_id          # the case ID of the loan file is one of the compared values; it names no agent
     _compare(f, "AUD-CASE-ID", "Case id", ids, {n: n.removesuffix("_case") for n in cases}, "Low", "Confirm all inputs describe the same loan.")
     # VMI says it asked / got the monitoring data; HMDA's LAR must then carry it
     vmi_items = (_get(cases, "vmi_case", "monitoring", "items") or {})
@@ -375,8 +393,10 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
     validate_instance(case, pack.input_schema, "canonical auditor input")
     t = pack.files["thresholds"]
     results, cases = case["results"], case.get("cases") or {}
-    dates = sorted(str(v) for c in cases.values() if isinstance(c, dict) for k, v in c.items() if k in DATE_KEYS and isinstance(v, str))
-    base = base_record("auditor", EVALUATOR_VERSION, pack, case, date.fromisoformat(dates[-1] if dates else "1970-01-01"))
+    review_date = case.get("review_date")
+    evaluation_date = _evaluation_date(review_date)
+    base = base_record("auditor", EVALUATOR_VERSION, pack, case, evaluation_date or date.min)
+    base["evaluation_date"] = evaluation_date.isoformat() if evaluation_date else None      # a bad or absent review date gives no date
     rules, missing = base["rule_results"], base["missing_facts"]
     expected = list(dict.fromkeys([*t["expected_agents"], *case.get("expected_agents", [])]))      # a case can add, never remove
     failed = case.get("failed_agents") or []
@@ -386,7 +406,10 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
         missing.append({"field": f"agent:{k}", "reason": "no result from this agent" + (" (the agent call failed)" if k in failed else "") + "; it is never assumed to pass or fail"})
     rules.append(rule("AUD-AGENTS", "unable_to_determine" if absent else "satisfied", "institution_policy",
                       f"Missing agent result(s): {', '.join(absent)}." if absent else f"All {len(expected)} expected agents reported."))
-    ev: dict[str, Any] = {"agents_reviewed": sorted(results), "agents_missing": absent}
+    ev: dict[str, Any] = {"agents_reviewed": sorted(results), "agents_missing": absent, "checks_not_run": []}
+    if evaluation_date is None:         # the record names the value and gives no evaluation date
+        ev["checks_not_run"].append({"check": "evaluation date", "values_lacked": ["case_information.review_date"],
+                                     "value": None if review_date is None else str(review_date)[:40]})
 
     def done(classification: str, status: str, result: str) -> dict[str, Any]:
         base["auditor_evaluation"] = ev
@@ -397,8 +420,9 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
     if not results:
         ev.update(cross_regime_findings=[], isolated_findings=[], remediation_priorities=[])
         return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
-    checks = _cross_checks(results, cases, t)
+    checks = _cross_checks(results, cases, t, case.get("case_id"))
     rules.extend(checks.rules)
+    ev["checks_not_run"].extend(checks.not_run)
     explained = {rid for c in checks.cross for rid in EXPLAINS.get(c["id"], set())}
     isolated = []
     for key in sorted(results):
