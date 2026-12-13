@@ -1,6 +1,6 @@
 ---
 id: s06-identities
-status: pending
+status: done
 depends_on: [s05-coverage-facts]
 touches:
   - specs/regimes/auditor.md
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T06:06:06Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Shared gaps, the case ID, the evaluation date, the rule IDs and the authority IDs are defined
