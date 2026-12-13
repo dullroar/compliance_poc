@@ -66,7 +66,7 @@ The suite owner has not decided the shared convention that gives `Non-Compliant`
 - The Servicemembers Civil Relief Act.
 - A real query of the database. The case gives the result.
 - The calculation of the MAPR and of the annual percentage rate. The case gives the values.
-- The content of each disclosure under Regulation Z. The regime of that regulation decides it.
+- The content of each disclosure under Regulation Z. MLA-DISCLOSURE-REGULATION-Z reads only whether the lender gave them and when. No other regime tests them for a loan that this regime covers: the `trid` regime reviews only mortgage transactions under 12 CFR 1026.19(e) and (f), and a loan secured by a dwelling is never consumer credit here (32 CFR 232.3(f)(2)(i)).
 - The billing cycles of open-end credit that the case does not record. MLA-RATE-CAP tests each cycle that the case records.
 - Funds pricing, loan servicing and the general ledger.
 - 32 CFR 232.9 to 232.13: penalties and remedies, administrative enforcement, the Servicemembers Civil Relief Act protections that are unaffected, effective dates and compliance dates. The pack pins only 232.12 and 232.13. These sections give no duty that a loan file shows at origination.
@@ -350,6 +350,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Did the covered borrower get a statement of the MAPR? A description of the charges, as in the model statement, meets the duty. A number is not necessary. The rule reads the recorded content of the statement. When the transaction has more than one lender, a statement from one of them is enough.
 
+- `does_not_apply`: the case records that the transaction is a refinance or renewal that is not a new transaction under Regulation Z (32 CFR 232.6(e)). With that fact not recorded, the other outcomes stand.
 - `satisfied`: the case records a statement of the MAPR.
 - `not_satisfied`: the case records that no lender gave one.
 - `unable_to_determine`: it is not recorded.
@@ -367,13 +368,17 @@ authority:
   - source: ecfr-32-cfr-232-6-2026-12-07
     cite: "32 CFR 232.6(b)(2)"
     quote: "If a transaction involves more than one creditor, then only one of those creditors must provide the disclosures in accordance with this section."
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(e)"
+    quote: "The refinancing or renewal of consumer credit requires new disclosures under this section only when the transaction for that credit would be considered a new transaction that requires disclosures under Regulation Z."
+outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 ```
 
 ### MLA-DISCLOSURE-PAYMENT-OBLIGATION
 
 Did the covered borrower get a clear description of the payment obligation? A payment schedule (closed-end) or an account-opening disclosure (open-end) under Regulation Z meets the duty. The rule reads the recorded content.
 
+- `does_not_apply`: the refinance fact of MLA-DISCLOSURE-MAPR-STATEMENT is recorded as "not a new transaction".
 - `satisfied`: the case records such a description, schedule or disclosure.
 - `not_satisfied`: the case records that none was given.
 - `unable_to_determine`: it is not recorded.
@@ -385,15 +390,20 @@ authority:
   - source: ecfr-32-cfr-232-6-2026-12-07
     cite: "32 CFR 232.6(a)(3)"
     quote: "A clear description of the payment obligation of the covered borrower, as applicable. A payment schedule (in the case of closed-end credit) or account-opening disclosure (in the case of open-end credit) provided pursuant to paragraph (a)(2) of this section satisfies this requirement."
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(e)"
+    quote: "The refinancing or renewal of consumer credit requires new disclosures under this section only when the transaction for that credit would be considered a new transaction that requires disclosures under Regulation Z."
+outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 ```
 
 ### MLA-DISCLOSURE-TIMING
 
-Did the covered borrower get the statement of the MAPR and the payment description before or when the covered borrower became obligated? The rule reads the date and time of each and the obligation date and time.
+Did the covered borrower get the statement of the MAPR and the payment description before or when the covered borrower became obligated? The rule reads the date and time of each written item, the date and time of the oral information given in person (or the record that the lender gave it at the obligation), and the obligation date and time. A toll-free number is in time when the document that shows it was in time. The oral information that the lender gave in person has the same outcomes as a written item.
 
+- `does_not_apply`: the refinance fact of MLA-DISCLOSURE-MAPR-STATEMENT is recorded as "not a new transaction".
 - `satisfied`: each was given before or at the obligation.
 - `not_satisfied`: one was given after the obligation, or was not given.
+- `review_required`: one was given after the obligation, and the case records that Regulation Z permits the later time (for example a request for credit by mail, telephone or fax under 12 CFR 1026.17(g)). The reviewer decides if that time applies. With no such record, `not_satisfied` stays.
 - `unable_to_determine`: a date is not recorded, or two equal dates have no recorded order and the case does not record that the item was given at the obligation.
 
 ```yaml
@@ -403,13 +413,26 @@ authority:
   - source: ecfr-32-cfr-232-6-2026-12-07
     cite: "32 CFR 232.6(a)"
     quote: "a creditor shall provide to the covered borrower the following information before or at the time the borrower becomes obligated on the transaction or establishes an account for the consumer credit:"
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(d)(2)(i)"
+    quote: "The creditor also shall orally provide the information required by paragraphs (a)(1) and (3) of this section."
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 13"
+    quote: "Since Sec.  232.6(d)(2) permits creditors to provide oral disclosures by providing a toll-free telephone number, such information must be available from the time the creditor provides the toll-free telephone number."
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 14"
+    quote: "Thus, the disclosures required in Sec.  232.6(a) may be provided at the time prescribed in Regulation Z."
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(e)"
+    quote: "The refinancing or renewal of consumer credit requires new disclosures under this section only when the transaction for that credit would be considered a new transaction that requires disclosures under Regulation Z."
+outcomes: [does_not_apply, satisfied, not_satisfied, review_required, unable_to_determine]
 ```
 
 ### MLA-DISCLOSURE-WRITTEN
 
 Did the covered borrower get the statement of the MAPR and the payment description in writing, in a form that the covered borrower can keep? The rule reads the recorded form of each.
 
+- `does_not_apply`: the refinance fact of MLA-DISCLOSURE-MAPR-STATEMENT is recorded as "not a new transaction".
 - `satisfied`: each was in writing in a form that the covered borrower can keep.
 - `not_satisfied`: one was not in writing, was in a form that the covered borrower cannot keep, or was not given.
 - `unable_to_determine`: the form is not recorded.
@@ -421,13 +444,17 @@ authority:
   - source: ecfr-32-cfr-232-6-2026-12-07
     cite: "32 CFR 232.6(d)(1)"
     quote: "The creditor shall provide the information required by paragraphs (a)(1) and (3) of this section in writing in a form the covered borrower can keep."
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(e)"
+    quote: "The refinancing or renewal of consumer credit requires new disclosures under this section only when the transaction for that credit would be considered a new transaction that requires disclosures under Regulation Z."
+outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 ```
 
 ### MLA-DISCLOSURE-ORAL
 
 Did the covered borrower also get the statement of the MAPR and the payment description orally? The rule reads whether the lender gave them in person or gave a toll-free telephone number for them.
 
+- `does_not_apply`: the refinance fact of MLA-DISCLOSURE-MAPR-STATEMENT is recorded as "not a new transaction".
 - `satisfied`: the lender gave the information in person, or gave a toll-free number that delivers it.
 - `not_satisfied`: the case records that the lender did neither.
 - `unable_to_determine`: it is not recorded.
@@ -448,17 +475,23 @@ authority:
   - source: ecfr-32-cfr-232-6-2026-12-07
     cite: "32 CFR 232.6(d)(2)"
     quote: "(2) Oral disclosures. (i) In general. The creditor also shall orally provide the information required by paragraphs (a)(1) and (3) of this section."
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(e)"
+    quote: "The refinancing or renewal of consumer credit requires new disclosures under this section only when the transaction for that credit would be considered a new transaction that requires disclosures under Regulation Z."
+outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 ```
 
 ### MLA-DISCLOSURE-TOLL-FREE-NUMBER
 
 When the lender uses a toll-free number for the oral information, is the number on the application form or on a written disclosure? The rule reads the manner of the oral information and the documents that show the number.
 
-- `does_not_apply`: the lender uses no toll-free number, and the case records whether the lender gave the information in person. The condition "if applicable" is then not met. When the lender gave nothing in person, MLA-DISCLOSURE-ORAL is `not_satisfied`.
+"If applicable" means "if the lender relies on the toll-free number" as its means to give the oral information.
+
+- `does_not_apply`: the case records that the lender gave the information in person, also when a number exists. Or the lender uses no toll-free number, and the case records whether the lender gave the information in person; the condition "if applicable" is then not met. When the lender gave nothing in person, MLA-DISCLOSURE-ORAL is `not_satisfied`.
+- `does_not_apply`: also when the refinance fact of MLA-DISCLOSURE-MAPR-STATEMENT is recorded as "not a new transaction".
 - `satisfied`: the number is on the application form or on a written disclosure.
-- `not_satisfied`: it is on neither.
-- `unable_to_determine`: the manner or the documents are not recorded.
+- `not_satisfied`: the case records that the lender did not give the information in person, and the number is on neither.
+- `unable_to_determine`: the manner or the documents are not recorded, or the in-person fact is not recorded and the number is on neither document.
 
 ```yaml
 basis: regulatory
@@ -467,7 +500,42 @@ authority:
   - source: ecfr-32-cfr-232-6-2026-12-07
     cite: "32 CFR 232.6(d)(2)(iii)"
     quote: "If applicable, the toll-free telephone number must be included on— (A) A form the creditor directs the consumer to use to apply for the transaction or account involving consumer credit; or (B) A written disclosure the creditor provides to the covered borrower, pursuant to paragraph (d)(1) of this section."
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 13"
+    quote: "If the creditor decides to provide the borrower with a toll-free telephone number, the toll- free telephone number must be provided on i) a form the creditor directs the consumer to use to apply for the transaction or account, or ii) the written disclosure of the information that is required under Sec.  232.6(d)(1)."
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(e)"
+    quote: "The refinancing or renewal of consumer credit requires new disclosures under this section only when the transaction for that credit would be considered a new transaction that requires disclosures under Regulation Z."
 outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
+```
+
+### MLA-DISCLOSURE-REGULATION-Z
+
+Did the covered borrower get the disclosures of Regulation Z, before or at the obligation? The rule reads two recorded facts: the lender gave the Regulation Z disclosures, and the lender gave them before or at the obligation. It does not test their content. The Regulation Z rules decide the content and the form of each disclosure. When Regulation Z permits a later time, 232.6(a)(2) applies that time.
+
+- `satisfied`: the case records that the lender gave the disclosures, before or at the obligation.
+- `not_satisfied`: the case records that the lender did not give them, or gave them after the obligation.
+- `review_required`: the lender gave them after the obligation, and the case records that Regulation Z permits the later time (12 CFR 1026.17(g)). With no such record, `not_satisfied` stays.
+- `does_not_apply`: the case records that the transaction is a refinance or renewal that is not a new transaction under Regulation Z (32 CFR 232.6(e)). With that fact not recorded, the other outcomes stand.
+- `unable_to_determine`: a fact or a date is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(a)(2)"
+    quote: "Any disclosure required by Regulation Z, which shall be provided only in accordance with the requirements of Regulation Z that apply to that disclosure; and"
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(a)"
+    quote: "a creditor shall provide to the covered borrower the following information before or at the time the borrower becomes obligated on the transaction or establishes an account for the consumer credit:"
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 14"
+    quote: "Thus, the disclosures required in Sec.  232.6(a) may be provided at the time prescribed in Regulation Z."
+  - source: ecfr-32-cfr-232-6-2026-12-07
+    cite: "32 CFR 232.6(e)"
+    quote: "The refinancing or renewal of consumer credit requires new disclosures under this section only when the transaction for that credit would be considered a new transaction that requires disclosures under Regulation Z."
+outcomes: [does_not_apply, satisfied, not_satisfied, review_required, unable_to_determine]
 ```
 
 ### MLA-PROHIBIT-ROLLOVER
