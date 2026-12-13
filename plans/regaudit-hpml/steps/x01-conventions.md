@@ -14,8 +14,6 @@ touches:
 lane: none
 gate: python3 plans/regaudit/tools/plan_tool.py check-conventions hpml && python3 scripts/check_regime_spec.py hpml --current && PYTHONPATH=tests python3 scripts/trace_spec.py hpml && python3 scripts/check_wording.py hpml --marker && PYTHONPATH=tests python3 -m unittest tests.test_hpml_evaluator && python3 -m builders.build verify-prompts --domain hpml && python3 scripts/check_context.py
 requirements: [R1, R2]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""
