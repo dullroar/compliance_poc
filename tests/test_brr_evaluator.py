@@ -15,7 +15,7 @@ DROP = object()  # A change to this value removes the fact.
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "regimes" / "brr.json"
 FORM = ("clear_and_conspicuous", "in_writing", "easy_to_read", "keepable", "not_combined_with_unrelated")
 CRC_IDS = ("BRR-CRC-MEMBERS", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-APPEARANCE", "BRR-CRC-COPIES", "BRR-CRC-EVALUATION",
-           "BRR-CRC-DECISION", "BRR-CRC-RECORD")
+           "BRR-CRC-CONSIDERATION", "BRR-CRC-DECISION", "BRR-CRC-RECORD")
 
 
 def merge(base, changes):
@@ -69,7 +69,9 @@ def denied(**changes):
              "representative_refused": False, "evaluation_used_by_lender": True, "evaluation_copy_requested": True,
              "evaluation_copy_refused": False, "evaluation_copy_provided": True, "collateral_evaluation_requested": True,
              "evaluation_request_date": "2026-03-10", "evaluator_list_date": "2026-04-09", "evaluator_count": 3,
-             "part_614_subpart_f_copy_provided": True, "decision_date": "2026-05-01", "notice_sent": True,
+             "part_614_subpart_f_copy_provided": True, "evaluation_delivered": True,
+             "evaluation_delivery_date": "2026-04-20", "evaluation_conforms": True, "committee_considered_evaluation": True,
+             "decision_date": "2026-05-01", "notice_sent": True,
              "notice_date": "2026-05-01", "notice_in_writing": True, "notice_has_reasons": True, "request_in_file": True,
              "minutes_in_file": True, "disposition_in_file": True})
     return merge(base, changes)
@@ -611,6 +613,33 @@ class BRRTests(unittest.TestCase):
             ({"crc": {"collateral_evaluation_requested": DROP}}, UNABLE),
         ], denied)
 
+    def test_crc_consideration(self):
+        self.check("BRR-CRC-CONSIDERATION", [
+            ({}, SAT),
+            ({"review_requested": False}, NA),
+            ({"crc": {"collateral_evaluation_requested": False}}, NA),
+            ({"crc": {"evaluation_request_refused": True}}, NA),
+            ({"crc": {"evaluation_conforms": False}}, NA),
+            ({"crc": {"evaluation_conforms": False, "committee_considered_evaluation": False}}, NA),
+            ({"crc": {"committee_considered_evaluation": False}}, NOT),
+            ({"crc": {"committee_considered_evaluation": False, "evaluation_delivery_date": DROP}}, NOT),
+            ({"crc": {"evaluation_delivery_date": "2026-05-10"}}, REVIEW),
+            ({"crc": {"evaluation_delivered": False, "evaluation_delivery_date": DROP}}, REVIEW),
+            ({"crc": {"evaluation_conforms": DROP}}, UNABLE),
+            ({"crc": {"evaluation_conforms": DROP, "committee_considered_evaluation": False}}, UNABLE),
+            ({"crc": {"committee_considered_evaluation": DROP}}, UNABLE),
+            ({"crc": {"evaluation_delivered": DROP}}, UNABLE),
+            ({"crc": {"evaluation_delivery_date": DROP}}, UNABLE),
+            ({"crc": {"decision_date": DROP, "notice_date": DROP, "notice_sent": DROP}}, UNABLE),
+            ({"crc": {"decision_date": DROP, "notice_date": DROP, "notice_sent": DROP, "committee_considered_evaluation": False}}, UNABLE),
+            ({"crc": {"collateral_evaluation_requested": DROP}}, UNABLE),
+            ({"review_requested": DROP}, UNABLE),
+        ], denied)
+
+    def test_crc_consideration_of_a_designated_loan(self):
+        for changes in ({}, {"crc": {"committee_considered_evaluation": False}}):
+            self.assertEqual(outcomes(evaluate_brr(designated(**changes)))["BRR-CRC-CONSIDERATION"], NA)
+
     def test_crc_decision(self):
         none_yet = {"decision_date": DROP, "notice_date": DROP, "notice_sent": DROP}
         self.check("BRR-CRC-DECISION", [
@@ -664,7 +693,7 @@ class BRRTests(unittest.TestCase):
         found = outcomes(record)
         applies = {"BRR-COVERAGE", "BRR-EIR-COVERAGE", "BRR-ADVERSE-DECISION"}
         self.assertEqual({found.pop(i) for i in applies}, {APPLIES})
-        self.assertEqual(len(found), 24)
+        self.assertEqual(len(found), 25)
         self.assertEqual({k: v for k, v in found.items() if v not in (NOT, UNABLE, REVIEW)}, {})
         record = evaluate_brr(cases["not_applicable"])
         validate_brr_decision_record(record)

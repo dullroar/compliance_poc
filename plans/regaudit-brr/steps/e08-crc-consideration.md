@@ -57,6 +57,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py brr --current && PYTHONPATH=tests python3 -m unittest tests.test_brr_evaluator`
+Result: spec check ok (28 requirements); 51 tests OK. Date: 2026-12-12.
+Changes: new rule BRR-CRC-CONSIDERATION and four `crc` facts; EVALUATOR_VERSION and pack version 0.1.8; the count of rules in the sample test is 25. Shared tests of other regimes were not run.
+
 ## Resume notes
 
 (none)
