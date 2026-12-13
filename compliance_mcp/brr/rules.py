@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.4"
+EVALUATOR_VERSION = "0.1.5"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _THREE_RIGHTS = {"distressed_loan_restructuring", "credit_review", "right_of_first_refusal"}
 _CONTENT = ("states_interest_rate", "states_effective_interest_rate", "states_stock_amount", "states_origination_charges")
@@ -22,6 +22,11 @@ _NOTICE_FORM = ("clear_and_conspicuous", "in_writing", "easy_to_read", "keepable
 _ADJUSTMENT = ("adjustment_circumstances", "adjustment_limits", "adjustment_frequency",
                "adjustment_amount_or_frequency_limitations", "adjustment_factors")
 _INDEX = ("index_information_source", "index_notice_timing")
+_SALE_DISCLOSURE = ("in_writing_before_consent", "describes_rights_waived", "states_term_changes_if_not_sold",
+                    "states_waiver_not_effective_unless_sold", "states_rights_return_on_repurchase")
+_DESIGNATION_FIRST_DAY = date(1996, 2, 10)
+_DESIGNATION_DAYS = 180
+_CRC_IDS = ("BRR-CRC-MEMBERS", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-EVALUATION", "BRR-CRC-DECISION", "BRR-CRC-RECORD")
 _PROCESS = ("explains_process", "explains_collateral_review", "names_contact", "explains_right_to_appear")
 
 
@@ -383,18 +388,25 @@ def _waiver(run: _Run) -> None:
                       _not(syndication.get("created_to_avoid_borrower_rights")),
                       _not(syndication.get("act_otherwise_requires_borrower_rights")))
     sba = _all(case.get("sba_guaranteed"), three)
-    sale = _all(waiver.get("relies_on_loan_sale"), three)
+    # The loan sale path (12 CFR 617.7015(c)): four items disclosed in writing before the consent, a signed consent,
+    # and a loan that was not made conditioned on the consent.
+    disclosure = waiver.get("sale_disclosure") or {}
+    sale_items = {f"waiver.sale_disclosure.{n}": disclosure.get(n) for n in _SALE_DISCLOSURE}
+    sale_items["waiver.signed_consent_states_waiver"] = waiver.get("signed_consent_states_waiver")
+    conditioned = waiver.get("loan_conditioned_on_consent")
+    sale_items["waiver.loan_conditioned_on_consent"] = None if conditioned is None else not conditioned
+    sale = _all(waiver.get("relies_on_loan_sale"), three, *sale_items.values())
     unknown = [f"syndication.{n}" for n in ("with_non_system_lenders", "each_lender_direct_contract",
                                              "created_to_avoid_borrower_rights", "act_otherwise_requires_borrower_rights")
                if syndication.get(n) is None and syndicated is None]
     unknown += [name for name, value in (("sba_guaranteed", case.get("sba_guaranteed")), ("waiver.rights_waived", rights),
                                          ("waiver.relies_on_loan_sale", waiver.get("relies_on_loan_sale"))) if value is None]
+    if sale is None and waiver.get("relies_on_loan_sale") is not False and three is not False:
+        unknown += [name for name, value in sale_items.items() if value is None]
     if obtained is None:
         outcome, unknown = "unable_to_determine", ["waiver_obtained"]
-    elif _any(syndicated, sba) is True:
+    elif _any(syndicated, sba, sale) is True:
         outcome = "satisfied"
-    elif sale is True:
-        outcome = "review_required"
     elif _any(syndicated, sba, sale) is False:
         outcome = "not_satisfied"
     else:
@@ -625,11 +637,48 @@ def _crc_record(run: _Run, requested: bool | None, crc: dict[str, Any], meeting_
     run.verdict("BRR-CRC-RECORD", message, any(crc.get(n) is False for n in due), unknown)
 
 
+def _designation(run: _Run) -> tuple[bool | None, list[str]]:
+    """Does the secondary market designation remove the CRC rules? True, False, or None when a fact is not recorded."""
+    market = run.case.get("secondary_market") or {}
+    # A loan that was not made (a denied application) keeps the CRC rules. So does a designation that is not recorded.
+    if not run.closed or market.get("designated_when_made") is not True:
+        return False, []
+    if run.closing_date and run.closing_date < _DESIGNATION_FIRST_DAY:
+        return False, []
+    designated, sold_on = _d(market, "designation_date"), _d(market, "sale_date")
+    if sold_on:
+        sold = sold_on <= run.review_date
+    else:
+        sold = None if market.get("sold") is True else False  # A sale that is not recorded is no sale.
+    if sold:
+        return True, []
+    within = None if designated is None else (run.review_date - designated).days <= _DESIGNATION_DAYS
+    if within is False and sold is False:
+        return False, []
+    missing = []
+    if designated is None:
+        missing.append("secondary_market.designation_date")
+    if sold is None:
+        missing.append("secondary_market.sale_date")
+    return (True if within else None), missing
+
+
 def _credit_review(run: _Run) -> None:
     requested, crc = run.case.get("review_requested"), run.case.get("crc") or {}
     if requested is False:
         for rule_id in ("BRR-CRC-MEMBERS", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-EVALUATION", "BRR-CRC-DECISION", "BRR-CRC-RECORD"):
             run.add(rule_id, "does_not_apply", "No review of the credit decision was requested.")
+        return
+    removed, missing = _designation(run)
+    if removed is True:
+        for rule_id in _CRC_IDS:
+            run.add(rule_id, "does_not_apply", "The loan was designated for sale into a secondary market (12 CFR 617.7015(b)).")
+        return
+    if removed is None:
+        for rule_id in _CRC_IDS:
+            run.add(rule_id, "unable_to_determine",
+                    "It is not recorded whether the secondary market designation removes the CRC rules (12 CFR 617.7015(b)).",
+                    missing)
         return
     meeting = _d(crc, "meeting_date")
     if crc.get("decision_date") or (meeting and meeting <= run.review_date):
