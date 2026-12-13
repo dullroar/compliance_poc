@@ -93,11 +93,15 @@
       "properties": {
         "mapr_statement": {"$ref": "#/$defs/disclosure"},
         "payment_obligation": {"$ref": "#/$defs/disclosure"},
+        "regulation_z_permits_later_time": {"type": "boolean", "description": "Regulation Z permits a time after the obligation, for example a request for credit by mail, telephone or fax (12 CFR 1026.17(g))."},
         "oral": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "in_person": {"type": "boolean"},
+            "date": {"type": "string", "format": "date", "description": "The date of the oral information given in person."},
+            "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
+            "given_at_obligation": {"type": "boolean"},
             "toll_free_number_provided": {"type": "boolean", "description": "A number that delivers the oral information."},
             "number_on_application_form": {"type": "boolean"},
             "number_on_written_disclosure": {"type": "boolean"}
@@ -151,7 +155,7 @@
         "provided": {"type": "boolean"},
         "date": {"type": "string", "format": "date"},
         "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
-        "given_at_closing": {"type": "boolean"},
+        "given_at_obligation": {"type": "boolean"},
         "in_writing": {"type": "boolean"},
         "consumer_can_keep": {"type": "boolean"}
       }

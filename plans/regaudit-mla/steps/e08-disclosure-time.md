@@ -58,6 +58,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator`
+Result: both parts passed (spec check ok, 38 tests OK). Run as two commands, because one Bash call allows one simple command. Date: 2026-12-12.
+
 ## Resume notes
 
 (none)
+- The `--export mla` run wrote no change to the authorities file.
+- Evaluator and pack version are now 0.1.8.
+- Oral information in person is tested in MLA-DISCLOSURE-TIMING. A toll-free number has no time of its own: it is in time with the document that shows it.
