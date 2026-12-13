@@ -214,6 +214,7 @@
       "additionalProperties": false,
       "properties": {
         "has_penalty": {"type": "boolean"},
+        "permitted_by_other_law": {"type": "boolean"},
         "period_months": {"type": "integer", "minimum": 0},
         "max_percent_year_1": {"type": "number", "minimum": 0},
         "max_percent_year_2": {"type": "number", "minimum": 0},

@@ -16,7 +16,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.8"
+EVALUATOR_VERSION = "0.1.9"
 _EXCLUSION_REASONS = ("paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation",
                       "credit_report_item_inaccurate_or_disputed")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
@@ -790,23 +790,36 @@ def _penalty_gate(c: _Case, rule_id: str, message: str) -> dict[str, Any] | None
     return None
 
 
+def _before_consummation(c: _Case, result: dict[str, Any]) -> dict[str, Any]:
+    """Paragraph (g)(6): with no consummation date, a failed prepayment condition waits for a reviewer.
+
+    The file can be a review before consummation. Then the creditor can still remove the penalty."""
+    if result["outcome"] != "not_satisfied" or c.get("consummation_date") is not None:
+        return result
+    return _result(result["rule_id"], "review_required",
+                   "The file records a failed prepayment penalty condition and no consummation date. "
+                   "The penalty must be removed before consummation (1026.43(g)(6)).")
+
+
 def _prepay_permitted(c: _Case, outcomes: dict[str, str]) -> dict[str, Any]:
     rid = "ATR-PREPAY-PERMITTED"
-    message = ("A prepayment penalty is permitted only for a fixed-APR qualified mortgage "
-               "that is not higher-priced (1026.43(g)(1)).")
+    message = ("A prepayment penalty is permitted only for a fixed-APR qualified mortgage that is not higher-priced, "
+               "and only if other law permits it (1026.43(g)(1)).")
     gate = _penalty_gate(c, rid, message)
     if gate:
         return gate
     can_increase, designation = c.get("apr_can_increase"), c.get("qm_designation")
     hpml = c.get("higher_priced_mortgage_loan")
+    other_law = c.get("prepayment_penalty.permitted_by_other_law")
     listed = {r: outcomes.get(r) for r in (*_QM_RULES, *_INCOME_DEBT_RULES)}
-    if (can_increase is True or designation in ("none", "seasoned") or hpml is True
+    if (can_increase is True or designation in ("none", "seasoned") or hpml is True or other_law is False
             or outcomes.get("ATR-APPLIES-REPAYMENT") == "does_not_apply" or "not_satisfied" in listed.values()):
-        return _result(rid, "not_satisfied", message)
+        return _before_consummation(c, _result(rid, "not_satisfied", message))
     if designation in ("small_creditor", "agency"):
         return _result(rid, "review_required", "A reviewer must confirm the qualified mortgage type before a penalty is permitted.")
     unknown = [f for f, v in (("apr_can_increase", can_increase), ("qm_designation", designation),
-                              ("higher_priced_mortgage_loan", hpml)) if v is None]
+                              ("higher_priced_mortgage_loan", hpml),
+                              ("prepayment_penalty.permitted_by_other_law", other_law)) if v is None]
     for name, outcome in listed.items():
         if outcome != "satisfied" and not (name == "ATR-QM-PACE" and outcome == "does_not_apply"):
             unknown.append(f"result:{name}")
@@ -829,7 +842,7 @@ def _prepay_limits(c: _Case) -> dict[str, Any]:
             failed = failed or _dec(percent) > limit
         elif period is None or period > 12 * (year - 1):
             unknown.append(field)
-    return c.verdict(rid, failed, unknown, message)
+    return _before_consummation(c, c.verdict(rid, failed, unknown, message))
 
 
 def _prepay_alternative(c: _Case) -> dict[str, Any]:
@@ -839,7 +852,8 @@ def _prepay_alternative(c: _Case) -> dict[str, Any]:
     if gate:
         return gate
     if c.get("prepayment_penalty.alternative.offered") is False:
-        return _result(rid, "not_satisfied", "The file records that no alternative loan was offered (1026.43(g)(3)).")
+        return _before_consummation(
+            c, _result(rid, "not_satisfied", "The file records that no alternative loan was offered (1026.43(g)(3))."))
     prefix = "prepayment_penalty.alternative."
     failed, unknown = c.flags({prefix + name: wanted for name, wanted in (
         ("offered", True), ("apr_can_increase", False), ("payments_substantially_equal", True), ("principal_can_increase", False),
@@ -850,7 +864,7 @@ def _prepay_alternative(c: _Case) -> dict[str, Any]:
         unknown += [f for f, v in ((prefix + name, offered), (name, loan)) if v is None]
         if offered is not None and loan is not None and offered != loan:
             failed = True
-    return c.verdict(rid, failed, unknown, message)
+    return _before_consummation(c, c.verdict(rid, failed, unknown, message))
 
 
 def _evaluate_rules(c: _Case, rules: list) -> str:
