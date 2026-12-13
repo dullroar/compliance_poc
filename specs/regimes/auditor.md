@@ -495,6 +495,75 @@ authority:
 outcomes: [satisfied, not_satisfied]
 ```
 
+### AUD-REGZ-COVERAGE
+
+The statements of the cases about Regulation Z must agree. The pack table of related facts gives the fields and the
+classifications. A statement says "subject" when `mla_case.regulation_z_exempt_or_not_subject` is false, when
+`hmda_case.subject_to_reg_z` is true, or when the classification of the TRID, ATR or HPML result is a covered
+classification. The covered classifications are `TRID Covered`, `Covered`, `Exempt From Repayment Ability`, `HPML` and
+`Not HPML`. A statement says "not subject" when the MLA fact is true or the HMDA fact is false. Each other classification,
+a null value and a missing field give no statement. The outcome is `not_satisfied` when one statement says subject and one
+says not subject. The outcome is `satisfied` when a case fact (MLA or HMDA) and one more statement agree. Two classifications
+alone give no rule result, and so do fewer than two statements. The record lists the check as a check that did not run,
+with the facts that are not recorded. A difference names both statements and does not say which one is correct. The check
+does not say that a disclosure rule of Regulation Z failed. The domain regimes decide that. The severity is High.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The statements of the cases about Regulation Z must agree, and the table of related facts names each field and each classification. A check on related facts reads recorded facts only. The severity is High."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-ESIGN-TRID
+
+The check runs when the TRID case records a Loan Estimate or a Closing Disclosure, also a revised or corrected one, with the
+delivery method `electronic`. If not, the run condition is false: the check gives no rule result and the record does not list
+it as a check that did not run. The first electronic delivery date is the earliest delivery date of these disclosures. The
+evaluator reads `esign_case.electronic_record_used` and, for each consumer of the E-Sign case, `consent.given`,
+`consent.date` and the withdrawal. A consent counts when `consent.given` is true, the consent date is on or before the first
+electronic delivery date, and the consumer did not withdraw before that date. The outcome is `not_satisfied` when
+`electronic_record_used` is false, or each consumer has `consent.given` false, or each consent is dated after the first
+electronic delivery date or was withdrawn before it. The outcome is `satisfied` when the record is used and one consumer has
+a consent that counts. When a fact that the outcome needs is not recorded, the check gives no rule result and the record
+lists it as a check that did not run, with that fact. The check states a difference between two cases. It does not say that
+a disclosure rule of Regulation Z or of the E-Sign Act failed. The domain regimes decide that. The severity is High.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "When the TRID case records a Loan Estimate or a Closing Disclosure with the delivery method electronic, the E-Sign case must record an electronic record and a consent that is dated on or before the first electronic delivery date and was not withdrawn before it, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is High."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-ESIGN-RESPA
+
+The check runs when the RESPA case records a disclosure as electronic: the affiliated business disclosure with
+`electronic` true, or the counseling list with the delivery method `electronic`. If not, the run condition is false: the
+check gives no rule result and the record does not list it as a check that did not run. The evaluator reads
+`esign_case.electronic_record_used`, `consent.given` of each consumer of the E-Sign case, and the RESPA consent fact
+`electronic_consent_recorded`. The outcome is `not_satisfied` when `electronic_record_used` is false, or when the RESPA
+consent fact is true and each consumer has `consent.given` false, or the reverse. The outcome is `satisfied` when the
+record is used and the consent facts agree. When a fact that the outcome needs is not recorded, the check gives no rule
+result and the record lists it as a check that did not run, with that fact. The check does not say that a disclosure rule
+of RESPA or of the E-Sign Act failed. The domain regimes decide that. The severity is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "When the RESPA case records a disclosure as electronic, the E-Sign case must record an electronic record, and the consent facts of the RESPA case and of the E-Sign case must agree, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate."
+outcomes: [satisfied, not_satisfied]
+```
+
 ### AUD-SHARED-GAP-*
 
 A fact that is missing in two or more agent results is one shared gap. A missing fact of an agent result is the field that

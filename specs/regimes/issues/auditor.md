@@ -463,6 +463,14 @@ confirms that a partial exemption, such as 12 CFR 1026.3(h), is not an exempt tr
 
 Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 
+The specification now has `AUD-REGZ-COVERAGE`. The policy file holds the statements in its table of related facts, with the
+list of covered classifications: `TRID Covered`, `Covered`, `Exempt From Repayment Ability`, `HPML` and `Not HPML`. Each
+other classification gives no statement. One statement of subject and one of not subject give `not_satisfied`. A case fact
+(MLA or HMDA) and one more statement that agree give `satisfied`. Two classifications alone, or fewer than two statements,
+give no rule result, and the record lists the check as a check that did not run. The requirement has the mark S, not V. The
+auditor regime has no regulation, and the pinned source of the pack is the policy file. The quotes of the basis above are
+in the pinned sources of the MLA and TRID regimes. The code step builds the check.
+
 ## Electronic delivery and the E-Sign consent (question 11)
 
 Kind: gap
@@ -487,6 +495,17 @@ Confidence: high. The `esign` regime judges a consent on the delivery date with 
 finding for it.
 
 Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+The specification now has `AUD-ESIGN-TRID` and `AUD-ESIGN-RESPA`, both with the mark S. The auditor regime has no
+regulation, so no requirement of this step has the mark V. Each requirement states the difference between two cases. Neither
+requirement says that a disclosure rule of Regulation Z, RESPA or the E-Sign Act failed. The domain regimes decide that.
+`AUD-ESIGN-TRID` runs when a Loan Estimate, a Closing Disclosure, or a revised or corrected one has the delivery method
+`electronic`. The first electronic delivery date is the earliest of these dates. A withdrawal counts as before that date
+when the withdrawal date (the effective date, or the received date when there is none) is earlier. `AUD-ESIGN-RESPA` runs
+when the RESPA case records the affiliated business disclosure as electronic or the counseling list with the delivery
+method `electronic`. The RESPA schema holds the consent as `electronic_consent_recorded` in each of these two objects.
+A rule whose run condition is false gives no rule result and no entry in the list of checks that did not run. The code step
+builds the checks.
 
 ## Community property and marital status facts of ECOA and VMI (question 12)
 

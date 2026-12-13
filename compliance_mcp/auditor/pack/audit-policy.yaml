@@ -1,5 +1,5 @@
 id: auditor-audit-policy
-version: 5
+version: 6
 source_type: institution_policy
 citation: Institution audit policy
 status: made_up_for_the_demonstration
@@ -29,6 +29,9 @@ checks:
   AUD-AUTHORITY: Each domain record must stay inside its authorities. A record also stays inside its authorities when each authority ID of the record is in the authority table of its pack. The severity is High.
   AUD-FARMER-HVCRE: The farmer status that the ELIG case records must be the same as the bona fide farmer fact of the HVCRE case, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate.
   AUD-FARMER-YBS: When the ELIG borrower is an individual, the farmer status that the ELIG case records must be the same as the producer fact of each primary obligor of the YBS case, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate.
+  AUD-REGZ-COVERAGE: The statements of the cases about Regulation Z must agree, and the table of related facts names each field and each classification. A check on related facts reads recorded facts only. The severity is High.
+  AUD-ESIGN-TRID: When the TRID case records a Loan Estimate or a Closing Disclosure with the delivery method electronic, the E-Sign case must record an electronic record and a consent that is dated on or before the first electronic delivery date and was not withdrawn before it, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is High.
+  AUD-ESIGN-RESPA: When the RESPA case records a disclosure as electronic, the E-Sign case must record an electronic record, and the consent facts of the RESPA case and of the E-Sign case must agree, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate.
 shared_facts:
   note: Each fact lists the full field path of each case that gives it. A check compares the values of these paths and no others. A path that has a condition gives its value only when the condition is true.
   loan_amount:
@@ -196,6 +199,31 @@ related_facts:
     ybs_fields: The field is_agricultural_producer of each subject of ybs_case.subjects whose id is in ybs_case.primary_obligor_ids. The YBS status is yes when one of these persons is true. It is no when each of them is false. If not, it is not recorded.
     ybs_condition: AUD-FARMER-YBS runs only when elig_case.borrower_type is individual.
     outcome: Equal statuses give satisfied. Different statuses give not_satisfied. A difference does not say which status is correct.
+  regulation_z_coverage:
+    check: AUD-REGZ-COVERAGE
+    subject_statements: A statement says subject when mla_case.regulation_z_exempt_or_not_subject is false, when hmda_case.subject_to_reg_z is true, or when the classification of trid_result, atr_result or hpml_result is in the list of covered classifications.
+    not_subject_statements: A statement says not subject when mla_case.regulation_z_exempt_or_not_subject is true or when hmda_case.subject_to_reg_z is false.
+    covered_classifications: [TRID Covered, Covered, Exempt From Repayment Ability, HPML, Not HPML]
+    no_statement: Each other classification, a null value and a missing field give no statement.
+    case_facts: mla_case.regulation_z_exempt_or_not_subject and hmda_case.subject_to_reg_z.
+    outcome: One statement of subject and one statement of not subject give not_satisfied. A case fact and one more statement that agree give satisfied. Two classifications alone give no rule result. A check with fewer than two statements gives no rule result. A difference does not say which statement is correct.
+  electronic_delivery_trid:
+    check: AUD-ESIGN-TRID
+    run_condition: The check runs when trid_case.loan_estimate, trid_case.closing_disclosure, an entry of trid_case.corrected_closing_disclosures or trid_case.revised_closing_disclosure has the delivery_method electronic. A check whose run condition is false gives no rule result and is not listed as a check that did not run.
+    first_electronic_delivery_date: The earliest delivery_date of these disclosures that have the delivery_method electronic.
+    esign_fields: esign_case.electronic_record_used and, for each consumer of esign_case.consumers (the single objects esign_case.consent and esign_case.withdrawal count as one consumer), consent.given, consent.date, withdrawal.withdrew, withdrawal.effective_date and withdrawal.received_date.
+    consent_on_time: A consent counts when consent.given is true, consent.date is on or before the first electronic delivery date, and the consumer did not withdraw before that date. A withdrawal is before that date when withdrawal.withdrew is true and withdrawal.effective_date, or withdrawal.received_date when there is no effective date, is before that date.
+    not_satisfied: electronic_record_used is false, or each consumer has consent.given false, or each consent is dated after the first electronic delivery date or was withdrawn before it.
+    satisfied: electronic_record_used is true and one consumer has a consent that counts.
+    not_recorded: When a fact that the outcome needs is not recorded, the check gives no rule result and is listed as a check that did not run, with that fact. The audit states the difference. It does not decide whether the disclosure rule of Regulation Z failed.
+  electronic_delivery_respa:
+    check: AUD-ESIGN-RESPA
+    run_condition: The check runs when respa_case.affiliated_business.disclosure.electronic is true or respa_case.counseling_list.delivery_method is electronic. A check whose run condition is false gives no rule result and is not listed as a check that did not run.
+    respa_consent_fields: respa_case.affiliated_business.disclosure.electronic_consent_recorded and respa_case.counseling_list.electronic_consent_recorded. The RESPA consent fact is true when each of the recorded fields that belongs to an electronic disclosure is true. It is false when one of them is false.
+    esign_consent_fact: The E-Sign consent fact is true when one consumer of esign_case.consumers has consent.given true. It is false when each consumer has consent.given false.
+    not_satisfied: electronic_record_used is false, or the RESPA consent fact is true and each consumer has consent.given false, or the reverse.
+    satisfied: electronic_record_used is true and the consent facts agree.
+    not_recorded: When a fact that the outcome needs is not recorded, the check gives no rule result and is listed as a check that did not run, with that fact. The audit states the difference. It does not decide whether the disclosure rule of RESPA failed.
 values_that_agree:
   note: Two fields that use different lists of values agree when their values are in the same row of a table. A value that is in no row gives no statement for the check. A null value gives no statement. This table is policy that was made up for the demonstration.
   purpose:
