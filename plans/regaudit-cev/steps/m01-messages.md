@@ -1,6 +1,6 @@
 ---
 id: m01-messages
-status: pending
+status: done
 depends_on: [e08-missing-tests]
 touches:
   - compliance_mcp/cev/*
@@ -13,9 +13,9 @@ requirements: [R3]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:04:22Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The rule messages state the item, the failed condition and the amounts
