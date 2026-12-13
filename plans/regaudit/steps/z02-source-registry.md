@@ -1,6 +1,6 @@
 ---
 id: z02-source-registry
-status: pending
+status: done
 depends_on: [z01-join]
 touches:
   - builders/sources.yaml
@@ -11,9 +11,9 @@ lane: none
 gate: PYTHONPATH=tests python3 -m unittest tests.test_builder_contract tests.test_builders && python3 scripts/check_regime_spec.py --all --current
 requirements: [R7]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T08:27:16Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The source registry of the builders names each pinned source
