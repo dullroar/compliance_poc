@@ -57,5 +57,13 @@
     "recipient_is_individual": false,
     "writing_required": true,
     "electronic_record_used": true
+  },
+  "agricultural_individual": {
+    "case_id": "esign-agricultural-operating-loan-to-an-individual",
+    "review_date": "2026-06-01",
+    "recipient_is_individual": true,
+    "primary_purpose": "agricultural",
+    "writing_required": true,
+    "electronic_record_used": true
   }
 }
