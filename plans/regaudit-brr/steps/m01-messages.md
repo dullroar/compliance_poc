@@ -1,6 +1,6 @@
 ---
 id: m01-messages
-status: pending
+status: done
 depends_on: [e09-boundary-tests]
 touches:
   - compliance_mcp/brr/*
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_wording.py brr --messages && PYTHONPATH=tests python3 scripts/trace_spec.py brr --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_brr_evaluator
 requirements: [R3]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:33:32Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The rule messages state the fact of the case
