@@ -112,6 +112,14 @@ class CoverageTests(CevCase):
         self.assertEqual(len(record["rule_results"]), 24)
         self.assertIn("lender_is_system_institution", self.missing(record))
 
+    def test_a_recorded_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        """Suite convention S-1: the record names the failure and is not Non-Compliant."""
+        record = self.check("CEV-EVALUATION-WRITTEN", FAIL, one(
+            lender_is_system_institution=DROP, evaluation={"written": False}))
+        self.assertEqual(outcomes(record)["CEV-COVERAGE"], UNKNOWN)
+        self.assertEqual((record["final_classification"], record["compliance_result"]),
+                         ("Unable To Determine", "Potential Issue"))
+
     def test_a_conflict_about_the_collateral_is_not_a_removal(self):
         self.check("CEV-COVERAGE", UNKNOWN, case(property_taken_as_security_or_leased=False))
 
@@ -142,6 +150,22 @@ class AppraisalRequiredTests(CevCase):
             with self.subTest(exception=name):
                 record = self.check(self.rule, NA, case(**facts))
                 self.assertEqual(record["cev_evaluation"]["exceptions_met"], [name])
+
+    def test_exception_c5i_alone_is_enough(self):
+        """614.4260(c)(5)(i): no new funds beyond closing costs. A material change is not needed."""
+        record = self.check(self.rule, NA, case(transaction_type="subsequent_transaction",
+                                                new_funds_beyond_closing_costs=False))
+        self.assertEqual(record["cev_evaluation"]["exceptions_met"], ["subsequent_transaction"])
+        record = self.check(self.rule, NA, case(transaction_type="subsequent_transaction",
+                                                new_funds_beyond_closing_costs=False,
+                                                material_change_threatens_collateral_protection=True))
+        self.assertEqual(record["cev_evaluation"]["exceptions_met"], ["subsequent_transaction"])
+
+    def test_the_business_loan_exception_ends_above_1000000(self):
+        facts = dict(repayment_depends_on_real_estate_income=False)
+        self.check(self.rule, NA, case(transaction_value=1000000, **facts))
+        record = self.check(self.rule, "applies", case(transaction_value=1000001, **facts))
+        self.assertNotIn("business_loan", record["cev_evaluation"]["exceptions_met"])
 
     def test_an_exception_with_one_condition_not_recorded_is_not_met(self):
         self.check(self.rule, "applies", case(collateral=[real(item={"lien_taken_in_abundance_of_caution": True})]))
@@ -428,6 +452,8 @@ class PropertyKindTests(CevCase):
         self.check(rule, UNKNOWN, one(item={"income_capacity_developed": DROP}))
         self.check(rule, UNKNOWN, one(transaction_value=DROP))
         self.check(rule, NA, one(transaction_value=250000))
+        self.check(rule, SAT, one(transaction_value=250001))
+        self.check(rule, FAIL, one(transaction_value=250001, item={"income_capacity_developed": False}))
         self.check(rule, NA, one(item={"supports_principal_repayment": False}))
         self.check(rule, NA, case(collateral=[personal()]))
 
@@ -445,6 +471,18 @@ class PropertyKindTests(CevCase):
         self.check(rule, FAIL, case(collateral=[personal(item={"evaluation_in_file": False, "evaluation": DROP})]))
         self.check(rule, UNKNOWN, case(collateral=[personal(evaluation={"condition": DROP})]))
         self.check(rule, NA, one())
+
+    def test_personal_content_where_applicable_items(self):
+        rule = "CEV-PERSONAL-CONTENT"
+        absent = {"species_or_variety": "not_applicable", "measure_or_weight": "not_applicable"}
+        self.check(rule, SAT, case(collateral=[personal(evaluation=absent)]))
+        for name in ("species_or_variety", "measure_or_weight"):
+            with self.subTest(item=name):
+                self.check(rule, SAT, case(collateral=[personal(evaluation={name: "present"})]))
+                self.check(rule, FAIL, case(collateral=[personal(evaluation={name: "absent"})]))
+        for name in ("quality", "condition", "date_stated"):
+            with self.subTest(item=name):
+                self.check(rule, FAIL, case(collateral=[personal(evaluation={name: False})]))
 
     def test_intangible_content(self):
         rule = "CEV-INTANGIBLE-CONTENT"
@@ -530,7 +568,10 @@ class IndependenceTests(CevCase):
         self.assertEqual(record["compliance_result"], "Non-Compliant")
         self.check(rule, SAT, case(collateral=[personal(person=both)]))
         no_review = {"internal_controls_require_prior_approval_or_post_review": False}
-        self.check(rule, FAIL, case(collateral=[personal(person=both)], **no_review))
+        record = self.check(rule, FAIL, case(collateral=[personal(person=both)], **no_review))
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+        record = self.check(rule, SAT, case(collateral=[personal(person=both)]))
+        self.assertEqual(record["compliance_result"], "Compliant")
         self.check(rule, UNKNOWN, case(collateral=[personal(person=both)],
                                        internal_controls_require_prior_approval_or_post_review=DROP))
         self.check(rule, UNKNOWN, case(collateral=[personal(person={"is_officer_or_employee": True, "fee_appraiser": False,
@@ -599,6 +640,10 @@ class IndependenceTests(CevCase):
         self.check(rule, UNKNOWN, one(person={"engaged_by": DROP}))
         self.check(rule, UNKNOWN, one(person={"fee_appraiser": DROP}))
         self.check(rule, NA, one(person={"fee_appraiser": False, "engaged_by": DROP}))
+        record = self.check(rule, FAIL, one(person={"engaged_by": "borrower"}))
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+        record = self.check(rule, SAT, one(person={"engaged_by": "us_government_agency"}))
+        self.assertEqual(record["compliance_result"], "Compliant")
 
     def test_purchase_role(self):
         rule = "CEV-PURCHASE-APPRAISER-ROLE"
