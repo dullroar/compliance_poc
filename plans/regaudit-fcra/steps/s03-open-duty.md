@@ -1,6 +1,6 @@
 ---
 id: s03-open-duty
-status: pending
+status: done
 depends_on: [s02-open-end-timing]
 touches:
   - specs/regimes/fcra.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py fcra && PYTHONPATH=tests python3 scripts/trace_spec.py fcra --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:01:00Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A recorded failure is a violation only when the record shows that the duty exists
