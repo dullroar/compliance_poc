@@ -61,6 +61,10 @@ The evaluator maps the rule outcomes to the classification, the compliance resul
 - A status rule with `unable_to_determine` gives the result `Potential Issue` and the status `Unable To Determine`. This is also true when the classification is `Not Covered`. The result is not `Not Applicable` and the status is not `Determined`.
 - Absence of a fact is never compliance.
 
+Suite convention S-1 applies. MLA-COVERAGE-BORROWER is the coverage rule: it decides whether the regime covers the transaction. A recorded failure is a violation only when the record shows that the duty exists. When a cost, information or term rule is `not_satisfied` and MLA-COVERAGE-BORROWER or the fact that decides the coverage is `unable_to_determine`, the compliance result is `Potential Issue` and the status is `Unable To Determine`, not `Non-Compliant`. The first item of this list states this mapping. A `not_satisfied` status rule keeps the result `Non-Compliant`, by the owner direction of 2026-12-10 (see "Order of the rules").
+
+Suite convention S-3 does not apply. Each requirement has the mark V and the basis `regulatory`. No requirement has the mark P or S.
+
 The suite owner has not decided the shared convention that gives `Non-Compliant` for a `not_satisfied` rule when the coverage is not determined. This regime applies the mapping above. The issue file records the question.
 
 ## Out of scope
@@ -144,10 +148,10 @@ authority:
     cite: "32 CFR 232.3(f)(2)"
     quote: "(2) Exceptions. Notwithstanding paragraph (f)(1) of this section, consumer credit does not mean:"
   - source: fr-85-11842
-    cite: "85 FR 11842, answer 2"
+    cite: "85 FR 11842, answer 2, purchase money only"
     quote: "To qualify for the purchase money exception from the definition of consumer credit, a loan must finance only the acquisition of personal property."
   - source: fr-85-11842
-    cite: "85 FR 11842, answer 2"
+    cite: "85 FR 11842, answer 2, cash-out financing"
     quote: "Any credit transaction that provides purchase money secured financing of personal property along with additional ``cash-out'' financing is not eligible for the exception under Sec.  232.3(f)(2)(iii) and must comply with the provisions set forth in the MLA regulation."
   - source: fr-81-58840
     cite: "81 FR 58840, answer 19"
@@ -187,9 +191,6 @@ authority:
   - source: ecfr-32-cfr-232-3-2026-12-07
     cite: "32 CFR 232.3(f)(2)(v)"
     quote: "Any credit transaction or account for credit for which a creditor determines that a consumer is not a covered borrower by using a method and by complying with the recordkeeping requirement set forth in § 232.5(b)."
-  - source: ecfr-32-cfr-232-3-2026-12-07
-    cite: "32 CFR 232.3(g)"
-    quote: "(g)(1) Covered borrower means a consumer who, at the time the consumer becomes obligated on a consumer credit transaction or establishes an account for consumer credit, is a covered member (as defined in paragraph (g)(2) of this section) or a dependent (as defined in paragraph (g)(3) of this section) of a covered member."
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -220,7 +221,7 @@ authority:
     cite: "32 CFR 232.5(b)(3)"
     quote: "shall be deemed to be conclusive with respect to that transaction or account involving consumer credit between the creditor and that consumer, so long as that creditor timely creates and thereafter maintains a record of the information so obtained."
   - source: ecfr-32-cfr-232-5-2026-12-07
-    cite: "32 CFR 232.5(b)(3)"
+    cite: "32 CFR 232.5(b)(3)(i) and (ii)"
     quote: "(i) A consumer initiates the transaction or 30 days prior to that time; (ii) A consumer applies to establish the account or 30 days prior to that time; or"
   - source: ecfr-32-cfr-232-5-2026-12-07
     cite: "32 CFR 232.5(b)(3)(iii)"
@@ -231,9 +232,6 @@ authority:
   - source: fr-81-58840
     cite: "81 FR 58840, answer 10"
     quote: "To benefit from the safe harbor provision, a creditor must determine a consumer's covered borrower status at or before the time of the transaction or the time an account is established and make a record of the determination."
-  - source: ecfr-32-cfr-232-5-2026-12-07
-    cite: "32 CFR 232.5(b)"
-    quote: "(b) Safe harbor —(1) In general. A creditor may conclusively determine whether credit is offered or extended to a covered borrower, and thus may be subject to 10 U.S.C. 987 and the requirements of this part, by assessing the status of a consumer in accordance with this paragraph (b)."
 outcomes: [does_not_apply, satisfied, review_required, unable_to_determine]
 ```
 
@@ -321,21 +319,17 @@ authority:
   - source: ecfr-32-cfr-232-4-2026-12-07
     cite: "32 CFR 232.4(d)(1)"
     quote: "For consumer credit extended in a credit card account under an open-end (not home-secured) consumer credit plan, a bona fide fee, other than a periodic rate, is not a charge required to be included in the MAPR"
-  - source: ecfr-32-cfr-232-4-2026-12-07
-    cite: "32 CFR 232.4(c)"
-    quote: "(c) Calculation of the MAPR. —(1) Charges included in the MAPR. The charges for the MAPR shall include, as applicable to the extension of consumer credit:"
-  - source: ecfr-32-cfr-232-4-2026-12-07
-    cite: "32 CFR 232.4(d)"
-    quote: "(d) Bona fide fee charged to a credit card account —(1) In general. For consumer credit extended in a credit card account under an open-end (not home-secured) consumer credit plan, a bona fide fee, other than a periodic rate, is not a charge required to be included in the MAPR pursuant to paragraph (c)(1) of this section. The exclusion provided for any bona fide fee under this paragraph (d) applies only to the extent that the charge by the creditor is a bona fide fee, and must be reasonable for that type of fee."
 outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 ```
 
 ### MLA-CHARGES-AGREED
 
-Does the covered borrower pay only a cost that the credit agreement or the promissory note states and that law permits? The rule reads, for each charge, whether the agreement states it, and the recorded result of the check that law permits it.
+Does the covered borrower pay only a cost that the credit agreement or the promissory note states and that law authorizes? The rule reads, for each charge, whether the agreement states it, and the recorded result of the check that law authorizes it.
 
-- `satisfied`: each charge is in the agreement or note and the case records that law permits it.
-- `not_satisfied`: a charge is not in the agreement or note, or the case records that law does not permit it.
+The rule tests each charge of the credit, also a charge that is not in the MAPR. 232.4(a) names "an MAPR", but it follows 10 U.S.C. 987(a), and 987(i)(3) gives "interest" the meaning of each cost element of the credit. For a charge that is not in the MAPR, the rule follows the statute. The issue file records the question for counsel.
+
+- `satisfied`: each charge is in the agreement or note and the case records that law authorizes it.
+- `not_satisfied`: a charge is not in the agreement or note, or the case records that law does not authorize it.
 - `unable_to_determine`: one of these facts is not recorded. Also, the case records that the credit has a finance charge and the list has no charge of the type `finance_charge` (conflict), as in MLA-MAPR-CHARGES.
 
 ```yaml
@@ -345,6 +339,12 @@ authority:
   - source: ecfr-32-cfr-232-4-2026-12-07
     cite: "32 CFR 232.4(a)"
     quote: "may not require the covered borrower to pay an MAPR for the credit with respect to such extension of credit, except as: (1) Agreed to under the terms of the credit agreement or promissory note; (2) Authorized by applicable State or Federal law; and (3) Not specifically prohibited by this part."
+  - source: usc-10-987-2024
+    cite: "10 U.S.C. 987(a)"
+    quote: "shall not require the member or dependent to pay interest with respect to the extension of such credit, except as— (1) agreed to under the terms of the credit agreement or promissory note; (2) authorized by applicable State or Federal law; and (3) not specifically prohibited by this section."
+  - source: usc-10-987-2024
+    cite: "10 U.S.C. 987(i)(3)"
+    quote: "The term \"interest\" includes all cost elements associated with the extension of credit, including fees, service charges, renewal charges, credit insurance premiums, any ancillary product sold with any extension of credit to a servicemember or the servicemember's dependent, as applicable, and any other charge or premium with respect to the extension of consumer credit."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -475,9 +475,6 @@ authority:
     cite: "10 U.S.C. 987(c)(1)"
     quote: "a creditor shall provide to the member or dependent the following information orally and in writing before the issuance of the credit:"
   - source: ecfr-32-cfr-232-6-2026-12-07
-    cite: "32 CFR 232.6(d)(2)"
-    quote: "(2) Oral disclosures. (i) In general. The creditor also shall orally provide the information required by paragraphs (a)(1) and (3) of this section."
-  - source: ecfr-32-cfr-232-6-2026-12-07
     cite: "32 CFR 232.6(e)"
     quote: "The refinancing or renewal of consumer credit requires new disclosures under this section only when the transaction for that credit would be considered a new transaction that requires disclosures under Regulation Z."
 outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
@@ -554,10 +551,13 @@ mark: V
 authority:
   - source: ecfr-32-cfr-232-8-2026-12-07
     cite: "32 CFR 232.8(a)"
-    quote: "The creditor rolls over, renews, repays, refinances, or consolidates any consumer credit extended to the covered borrower by the same creditor with the proceeds of other consumer credit extended by that creditor to the same covered borrower. This paragraph shall not apply to a transaction when the same creditor extends consumer credit to a covered borrower to refinance or renew an extension of credit that was not covered by this paragraph because the consumer was not a covered borrower at the time of the original transaction."
-  - source: ecfr-32-cfr-232-8-2026-12-07
-    cite: "32 CFR 232.8(a)"
-    quote: "means a person engaged in the business of extending consumer credit subject to applicable law to engage in deferred presentment transactions or similar payday loan transactions (as described in the relevant law), provided however, that the term does not include a person that is chartered or licensed under Federal or State law as a bank, savings association, or credit union."
+    quote: "The creditor rolls over, renews, repays, refinances, or consolidates any consumer credit extended to the covered borrower by the same creditor with the proceeds of other consumer credit extended by that creditor to the same covered borrower. This paragraph shall not apply to a transaction when the same creditor extends consumer credit to a covered borrower to refinance or renew an extension of credit that was not covered by this paragraph because the consumer was not a covered borrower at the time of the original transaction. For the purposes of this paragraph, the term “creditor” means a person engaged in the business of extending consumer credit subject to applicable law to engage in deferred presentment transactions or similar payday loan transactions (as described in the relevant law), provided however, that the term does not include a person that is chartered or licensed under Federal or State law as a bank, savings association, or credit union."
+  - source: usc-10-987-2024
+    cite: "10 U.S.C. 987(i)(5)(A)(ii)"
+    quote: "meets such additional criteria as are specified for such purpose in regulations prescribed under this section"
+  - source: usc-10-987-2024
+    cite: "10 U.S.C. 987(h)(2)(D)"
+    quote: "Definitions of \"creditor\" under paragraph (5) and \"consumer credit\" under paragraph (6) of subsection (i), consistent with the provisions of this section."
 outcomes: [does_not_apply, not_satisfied, unable_to_determine]
 ```
 
@@ -598,6 +598,9 @@ authority:
     cite: "32 CFR 232.8(c)"
     quote: "The creditor requires the covered borrower to submit to arbitration or imposes other onerous legal notice provisions in the case of a dispute."
   - source: usc-10-987-2024
+    cite: "10 U.S.C. 987(e)(3)"
+    quote: "the creditor requires the borrower to submit to arbitration or imposes onerous legal notice provisions in the case of a dispute"
+  - source: usc-10-987-2024
     cite: "10 U.S.C. 987(f)(4)"
     quote: "no agreement to arbitrate any dispute involving the extension of consumer credit shall be enforceable against any covered member or dependent of such a member"
   - source: fr-81-58840
@@ -625,6 +628,9 @@ authority:
   - source: ecfr-32-cfr-232-8-2026-12-07
     cite: "32 CFR 232.8(d)"
     quote: "The creditor demands unreasonable notice from the covered borrower as a condition for legal action."
+  - source: usc-10-987-2024
+    cite: "10 U.S.C. 987(e)(3)"
+    quote: "the creditor requires the borrower to submit to arbitration or imposes onerous legal notice provisions in the case of a dispute"
   - source: fr-81-58840
     cite: "81 FR 58840, answer 15"
     quote: "a creditor may include a proscribed term under Sec. 232.8, such as a mandatory arbitration clause, within a standard written credit agreement with a covered borrower, provided that the agreement includes a contractual ``savings'' clause limiting the application of the proscribed term to only non-covered borrowers, consistent with any other applicable law."
@@ -650,13 +656,13 @@ authority:
     cite: "32 CFR 232.8(e)"
     quote: "The creditor uses a check or other method of access to a deposit, savings, or other financial account maintained by the covered borrower, except that, in connection with a consumer credit transaction with an MAPR consistent with § 232.4(b), the creditor may:"
   - source: ecfr-32-cfr-232-8-2026-12-07
-    cite: "32 CFR 232.8(e)"
+    cite: "32 CFR 232.8(e)(1) to (3)"
     quote: "(1) Require an electronic fund transfer to repay a consumer credit transaction, unless otherwise prohibited by law; (2) Require direct deposit of the consumer's salary as a condition of eligibility for consumer credit, unless otherwise prohibited by law; or (3) If not otherwise prohibited by applicable law, take a security interest in funds deposited after the extension of credit in an account established in connection with the consumer credit transaction."
   - source: fr-81-58840
-    cite: "81 FR 58840, answer 16"
+    cite: "81 FR 58840, answer 16, payment that the borrower authorizes"
     quote: "In no case does paragraph (e) prevent covered borrowers from tendering a check or authorizing access to a deposit, savings, or other financial account to repay a creditor. Section 232.8(e) also does not prohibit a covered borrower from authorizing automatically recurring payments, provided that such recurring payments comply with other laws"
   - source: fr-81-58840
-    cite: "81 FR 58840, answer 16"
+    cite: "81 FR 58840, answer 16, remotely created check and post-dated check"
     quote: "Sec. 232.8(e) prohibits a creditor from using the borrower's account information to create a remotely created check or remotely created payment order in order to collect payments on consumer credit from a covered borrower. Similarly, a creditor may not use a post-dated check provided at or around the time credit is extended that deprives the borrower of control over payment decisions"
   - source: fr-82-58739
     cite: "82 FR 58739, answer 17"
