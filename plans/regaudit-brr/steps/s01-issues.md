@@ -1,6 +1,6 @@
 ---
 id: s01-issues
-status: pending
+status: done
 depends_on: []
 touches:
   - specs/regimes/brr.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:09:53Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The issue file records each decided question, each gap and each reading
@@ -60,6 +60,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec`
+Result: both parts ok (25 requirements). Date: 2026-12-12.
+The manifest command added 6 sources (617.7015, 617.7135, 12 USC 2199, 2200, 2202, 69 FR 16455). All were fetched.
+
 ## Resume notes
 
 (none)
+Note: the URLs for 12 USC 2201, 2202a and the FCA page are guidance in the issue file only. They are not pinned. I did not check their quotes against a pinned file.
