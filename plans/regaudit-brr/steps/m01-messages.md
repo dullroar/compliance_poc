@@ -1,6 +1,6 @@
 ---
 id: m01-messages
-status: pending
+status: done
 depends_on: [e09-boundary-tests]
 touches:
   - compliance_mcp/brr/*
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_wording.py brr --messages && PYTHONPATH=tests python3 scripts/trace_spec.py brr --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_brr_evaluator
 requirements: [R3]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:33:32Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The rule messages state the fact of the case
@@ -54,6 +54,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate parts run on 2026-12-13: `check_wording.py brr --messages` ok; `trace_spec.py brr --no-catalog` ok (28 requirements); `unittest tests.test_brr_evaluator` ok (58 tests). The `PYTHONPATH=tests` prefix was denied in this session, so the last two ran without it. `EVALUATOR_VERSION` is 0.1.10.
 
 ## Resume notes
 

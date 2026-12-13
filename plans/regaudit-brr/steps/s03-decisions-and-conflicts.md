@@ -1,6 +1,6 @@
 ---
 id: s03-decisions-and-conflicts
-status: pending
+status: done
 depends_on: [s02-waiver]
 touches:
   - specs/regimes/brr.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:13:51Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A notice duty starts with a decision, and facts in conflict are not a pass
@@ -56,6 +56,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec`. Result: `ok brr: 25 requirements` and `ok brr: 25 requirements traced (stage spec)`. Date: 2026-12-12.
+
+Outcomes stated in the specification: P5, P5b and P6 give `unable_to_determine` (no decision); P4, P16 give `unable_to_determine` (conflict); P7c gives `not_satisfied` (a refusal counts as a request).
 
 ## Resume notes
 

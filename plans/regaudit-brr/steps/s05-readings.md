@@ -1,6 +1,6 @@
 ---
 id: s05-readings
-status: pending
+status: done
 depends_on: [s04-rate-review]
 touches:
   - specs/regimes/brr.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:15:46Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The stock risk statement, the collateral evaluation and the last day for an existing borrower follow the decided readings
@@ -58,6 +58,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py brr` gave `ok brr: 25 requirements`. `python3 scripts/trace_spec.py brr --stage spec` gave `ok brr: 25 requirements traced (stage spec)`. Date: 2026-12-12. The shell denied the `PYTHONPATH=tests` prefix, so I ran the trace command without it.
+
 ## Resume notes
 
-(none)
+(none) The manifest needed no change: the three U.S.C. sources were already pinned. `scripts/check_context.py` reports a stale index `memory/AGENTS.md`. That file is outside `touches` and outside the gate.

@@ -44,6 +44,7 @@
       }
     },
     "stock_purchase_required": {"type": "boolean"},
+    "borrower_holds_stock": {"type": "boolean", "description": "The borrower holds stock or participation certificates of the lender"},
     "origination_charges_exist": {"type": "boolean"},
     "rate_can_change": {"type": "boolean"},
     "tied_to_external_index": {"type": "boolean"},
@@ -90,7 +91,12 @@
       "additionalProperties": false,
       "properties": {
         "provided": {"type": "boolean"},
-        "date": {"type": "string", "format": "date"}
+        "date": {"type": "string", "format": "date"},
+        "in_writing": {"type": "boolean"},
+        "clear_and_conspicuous": {"type": "boolean"},
+        "easy_to_read": {"type": "boolean"},
+        "keepable": {"type": "boolean"},
+        "recipients": {"type": "array", "items": {"type": "string"}, "description": "Who received the notice"}
       }
     },
     "waiver_obtained": {"type": "boolean"},
@@ -108,7 +114,32 @@
         "voluntary": {"type": "boolean"},
         "in_writing": {"type": "boolean"},
         "clearly_explains_rights": {"type": "boolean"},
-        "states_legal_counsel": {"type": "boolean"}
+        "states_legal_counsel": {"type": "boolean"},
+        "sale_disclosure": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The written disclosure before the consent to a loan sale (12 CFR 617.7015(c)(2))",
+          "properties": {
+            "in_writing_before_consent": {"type": "boolean"},
+            "describes_rights_waived": {"type": "boolean"},
+            "states_term_changes_if_not_sold": {"type": "boolean"},
+            "states_waiver_not_effective_unless_sold": {"type": "boolean"},
+            "states_rights_return_on_repurchase": {"type": "boolean"}
+          }
+        },
+        "signed_consent_states_waiver": {"type": "boolean", "description": "The borrower signed a written consent to the sale that clearly states the waiver of statutory borrower rights (12 CFR 617.7015(c)(1)(ii))"},
+        "loan_conditioned_on_consent": {"type": "boolean", "description": "The loan was made conditioned on the consent to the sale and the waiver (12 CFR 617.7015(c)(4))"}
+      }
+    },
+    "secondary_market": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The secondary market designation of the loan (12 CFR 617.7015(b))",
+      "properties": {
+        "designated_when_made": {"type": "boolean"},
+        "designation_date": {"type": "string", "format": "date"},
+        "sold": {"type": "boolean"},
+        "sale_date": {"type": "string", "format": "date"}
       }
     },
     "sba_guaranteed": {"type": "boolean"},
@@ -153,12 +184,22 @@
         "meeting_date": {"type": "string", "format": "date"},
         "applicant_informed": {"type": "boolean"},
         "applicant_informed_date": {"type": "string", "format": "date"},
+        "appearance_refused": {"type": "boolean", "description": "the committee refused a personal appearance"},
+        "representative_refused": {"type": "boolean", "description": "the committee refused counsel or another representative"},
+        "evaluation_used_by_lender": {"type": "boolean", "description": "the lender used a collateral evaluation"},
+        "evaluation_copy_requested": {"type": "boolean"},
+        "evaluation_copy_refused": {"type": "boolean"},
+        "evaluation_copy_provided": {"type": "boolean", "description": "the applicant got a copy of each evaluation that the lender used"},
         "collateral_evaluation_requested": {"type": "boolean"},
         "evaluation_request_date": {"type": "string", "format": "date"},
         "evaluation_request_refused": {"type": "boolean"},
         "evaluator_list_date": {"type": "string", "format": "date"},
-        "evaluator_count": {"type": "integer", "minimum": 0},
+        "evaluator_count": {"type": "integer", "minimum": 0, "description": "independent evaluators approved by the lender on the list"},
         "part_614_subpart_f_copy_provided": {"type": "boolean"},
+        "evaluation_delivered": {"type": "boolean", "description": "the applicant delivered the requested independent collateral evaluation"},
+        "evaluation_delivery_date": {"type": "string", "format": "date"},
+        "evaluation_conforms": {"type": "boolean", "description": "the evaluation conforms to part 614, subpart F"},
+        "committee_considered_evaluation": {"type": "boolean"},
         "decision_date": {"type": "string", "format": "date"},
         "notice_sent": {"type": "boolean"},
         "notice_date": {"type": "string", "format": "date"},
