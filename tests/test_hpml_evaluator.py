@@ -1,15 +1,20 @@
 import asyncio
 import hashlib
 import unittest
+from decimal import Decimal
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 import yaml
 
 from compliance_common.mcp_client import call_tool
+from compliance_common.templates.catalog import resolve_field
 from compliance_common.pack import EvaluatorValidationError
 from compliance_mcp.hpml import evaluate_hpml, validate_hpml_decision_record, validate_hpml_rule_pack
+from compliance_mcp.hpml.rules import _FLIP_CONDITIONS
 from compliance_mcp.hpml.server import server as hpml_server
 
+_CRITERIA = ("refinance_credit_risk_criterion_met", "refinance_payment_criterion_met", "refinance_proceeds_criterion_met")
 REF = {"table_date": "2026-05-28", "product": "30-year fixed", "source": "FFIEC APOR table"}
 
 
@@ -18,17 +23,21 @@ def case(**changes):
                  lien_position="first", principal_obligation=400000, apr=7.25, apor=5.75, apor_reference=REF,
                  escrow_established_before_consummation=True, appraisal_requirements_met=True,
                  application_date="2026-05-01", consummation_date="2026-07-01",
+                 creditor_open_days=["mon", "tue", "wed", "thu", "fri"],
                  second_appraisal={"finances_acquisition": True, "seller_acquisition_date": "2020-03-02",
                                    "seller_acquisition_price": 300000, "consumer_agreement_date": "2026-04-20",
-                                   "consumer_agreement_price": 450000},
+                                   "consumer_agreement_price": 450000, "prior_sale_source_documents": True},
                  appraisal_disclosure={"provided": True, "date": "2026-05-04", "in_writing": True, "business_days": 1},
                  appraisal_copy={"appraisal_performed": True, "copies": [copy_record()]})
     value.update(changes)
+    if value["creditor_open_days"] is None:  # None removes the open days
+        del value["creditor_open_days"]
     return value
 
 
 def copy_record(**changes):
-    value = {"provided": True, "date": "2026-06-22", "business_days_before_consummation": 7, "consumer_charged": False}
+    value = {"provided": True, "date": "2026-06-22", "delivery_basis": "actual_receipt",
+             "business_days_before_consummation": 7, "consumer_charged": False}
     value.update(changes)
     return {k: v for k, v in value.items() if v is not None}
 
@@ -131,6 +140,23 @@ class HPMLObligationTests(unittest.TestCase):
         self.assertEqual(result["compliance_result"], "Non-Compliant")
         self.assertEqual(result["final_classification"], "HPML")
 
+    def test_s1_recorded_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        # Suite convention S-1: the coverage is unable_to_determine (no conforming limit), and the escrow duty failed.
+        result = evaluate_hpml(case(principal_obligation=900000, escrow_established_before_consummation=False))
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        self.assertEqual(outcomes(result)["HPML-SPREAD"], "unable_to_determine")
+        self.assertEqual(outcomes(result)["HPML-ESCROW"], "not_satisfied")
+        self.assertEqual(result["compliance_result"], "Potential Issue")
+        self.assertEqual(result["determination_status"], "Unable To Determine")
+
+    def test_s3_does_not_apply_every_failing_rule_is_regulatory(self):
+        # Suite convention S-3 does not apply: the only institution_policy rule never fails.
+        result = evaluate_hpml(case(escrow_established_before_consummation=False, appraisal_requirements_met=False))
+        failed = [r for r in result["rule_results"] if r["outcome"] == "not_satisfied"]
+        self.assertTrue(failed)
+        self.assertEqual({r["basis"] for r in failed}, {"regulatory"})
+        self.assertEqual(result["compliance_result"], "Non-Compliant")
+
     def test_unknown_obligation_facts_are_a_potential_issue(self):
         value = case()
         del value["appraisal_requirements_met"]
@@ -168,10 +194,42 @@ class HPMLObligationTests(unittest.TestCase):
 
     def test_exemption_conditions(self):
         not_met = dict(appraisal_requirements_met=False)
-        for name in ("refinance", "reverse_mortgage", "bridge_loan_12_months_or_less"):
+        for name in ("reverse_mortgage", "bridge_loan_12_months_or_less"):
             self.assertEqual(outcome_of("HPML-APPRAISAL", appraisal_exemption=name, **not_met), "does_not_apply", name)
-        self.assertEqual(outcome_of("HPML-APPRAISAL", appraisal_exemption="refinance", lien_position="subordinate",
-                                    apr=9.25, **not_met), "not_satisfied")
+        criteria = dict.fromkeys(_CRITERIA, True)
+        refinance = dict(appraisal_exemption="refinance", **not_met)
+        self.assertEqual(outcome_of("HPML-APPRAISAL", **refinance, **criteria), "does_not_apply")
+        self.assertEqual(outcome_of("HPML-APPRAISAL", lien_position="subordinate", apr=9.25, **refinance, **criteria),
+                         "not_satisfied")
+        for field in _CRITERIA:  # One criterion recorded as not met removes the exemption.
+            self.assertEqual(outcome_of("HPML-APPRAISAL", **refinance, **{**criteria, field: False}), "not_satisfied", field)
+            partial = {k: v for k, v in criteria.items() if k != field}  # One criterion not recorded.
+            result = evaluate_hpml(case(**refinance, **partial))
+            self.assertEqual(outcomes(result)["HPML-APPRAISAL"], "unable_to_determine", field)
+            self.assertEqual(missing_fields(result), {field})
+        # A recorded failure wins over a criterion that is not recorded.
+        self.assertEqual(outcome_of("HPML-APPRAISAL", **refinance, refinance_payment_criterion_met=False), "not_satisfied")
+        # Probe P2: a small credit amount exemption counts only up to the amount of the year of consummation.
+        small = dict(appraisal_exemption="small_credit_amount", **not_met)
+        self.assertEqual(outcome_of("HPML-APPRAISAL", **small), "not_satisfied")  # 400,000
+        self.assertEqual(outcome_of("HPML-APPRAISAL", principal_obligation=34200, **small), "does_not_apply")
+        self.assertEqual(outcome_of("HPML-APPRAISAL", principal_obligation=34201, **small), "not_satisfied")
+        self.assertEqual(outcome_of("HPML-APPRAISAL", principal_obligation=33500, consummation_date="2025-12-30", **small),
+                         "does_not_apply")
+        self.assertEqual(outcome_of("HPML-APPRAISAL", principal_obligation=34200, consummation_date="2025-12-30", **small),
+                         "not_satisfied")
+        for changes, field in (({"consummation_date": "2014-12-30"}, "appraisal_exemption"), ({"consummation_date": None}, "consummation_date")):
+            value = case(principal_obligation=20000, **small)
+            if changes["consummation_date"] is None:
+                del value["consummation_date"]
+            else:
+                value.update(changes)
+            result = evaluate_hpml(value)
+            self.assertEqual(outcomes(result)["HPML-APPRAISAL"], "unable_to_determine", changes)
+            self.assertIn(field, missing_fields(result))
+        # The other duties follow the same exemption state.
+        self.assertEqual(outcome_of("HPML-APPRAISAL-DISCLOSURE", principal_obligation=34200, **small), "does_not_apply")
+        self.assertNotEqual(outcome_of("HPML-APPRAISAL-DISCLOSURE", **small), "does_not_apply")
         self.assertEqual(outcome_of("HPML-APPRAISAL", appraisal_exemption="new_manufactured_home_and_land", **not_met),
                          "not_satisfied")
         home = dict(appraisal_exemption="manufactured_home_without_land", **not_met)
@@ -210,7 +268,20 @@ class HPMLSecondAppraisalTests(unittest.TestCase):
                                            ("2025-10-21", 600000, "does_not_apply")):  # 181 days
             with self.subTest(days_date=days_date, price=price):
                 self.assertEqual(self.second(seller_acquisition_date=days_date, consumer_agreement_price=price,
-                                             appraisals=one), expected)
+                                             prior_sale_source_documents=True, appraisals=one), expected)
+
+    def test_prior_sale_source_documents(self):
+        # 181 days and a 100 percent rise: the dates and prices show that two appraisals are not necessary.
+        far = {"seller_acquisition_date": "2025-10-21", "consumer_agreement_price": 600000}
+        one = two_appraisals()[:1]
+        self.assertEqual(self.second(**far, prior_sale_source_documents=True, appraisals=one), "does_not_apply")
+        for label, value in (("false", False), ("not recorded", None)):
+            with self.subTest(label):
+                result = evaluate_hpml(case(second_appraisal=flip(**far, prior_sale_source_documents=value, appraisals=one)))
+                self.assertEqual(outcomes(result)["HPML-APPRAISAL-SECOND"], "unable_to_determine")
+                self.assertIn("second_appraisal.prior_sale_source_documents", missing_fields(result))
+                # Two appraisals that meet all conditions still satisfy the rule.
+                self.assertEqual(self.second(**far, prior_sale_source_documents=value), "satisfied")
 
     def test_does_not_apply(self):
         self.assertEqual(self.second(finances_acquisition=False), "does_not_apply")
@@ -254,17 +325,65 @@ class HPMLDisclosureTests(unittest.TestCase):
         self.assertEqual(self.disclosure(in_writing=False), "not_satisfied")
         self.assertEqual(self.disclosure(provided=False, date=None, business_days=None), "not_satisfied")
 
+    def test_probe_hpml_f01_statement_not_given_before_the_period_ends(self):
+        def outcome(**changes):
+            value = case(application_date="2026-06-29", appraisal_disclosure={"provided": False}, **changes)
+            del value["consummation_date"]
+            return evaluate_hpml(value)
+        probe = outcome(review_date="2026-06-30")
+        self.assertEqual(outcomes(probe)["HPML-APPRAISAL-DISCLOSURE"], "unable_to_determine")
+        self.assertNotIn("review_date", missing_fields(probe))
+        self.assertNotEqual(probe["compliance_result"], "Non-Compliant")
+        self.assertEqual(outcomes(outcome())["HPML-APPRAISAL-DISCLOSURE"], "unable_to_determine")
+        self.assertIn("review_date", missing_fields(outcome()))
+
+    def test_statement_not_given_after_the_period_ends(self):
+        def outcome(**changes):
+            value = case(application_date="2026-06-29", appraisal_disclosure={"provided": False}, **changes)
+            del value["consummation_date"]
+            return outcomes(evaluate_hpml(value))["HPML-APPRAISAL-DISCLOSURE"]
+        self.assertEqual(outcome(review_date="2026-07-02"), "unable_to_determine")  # 3 business days: still open
+        self.assertEqual(outcome(review_date="2026-07-03"), "not_satisfied")  # 4 business days
+        self.assertEqual(outcome(review_date="2026-07-03", creditor_open_days=None), "unable_to_determine")
+
     def test_period_starts_at_a_later_determination(self):
         late = dict(date="2026-06-04", higher_priced_determination_date="2026-06-01")
         self.assertEqual(self.disclosure(**late), "satisfied")
-        self.assertEqual(self.disclosure(date="2026-06-04", business_days=24), "not_satisfied")
+        self.assertEqual(self.disclosure(date="2026-06-05", higher_priced_determination_date="2026-06-01", business_days=4),
+                         "not_satisfied")
 
     def test_unrecorded_or_impossible_facts(self):
-        for key in ("date", "in_writing", "business_days"):
+        for key in ("date", "in_writing"):
             with self.subTest(key):
                 self.assertEqual(self.disclosure(**{key: None}), "unable_to_determine")
-        self.assertEqual(self.disclosure(date="2026-05-02", business_days=2), "unable_to_determine")
         self.assertEqual(self.disclosure(date="2026-04-30"), "unable_to_determine")
+
+    def test_probe_p4_supplied_count_does_not_decide(self):
+        # 30 calendar days after the application with a supplied count of 3.
+        self.assertEqual(self.disclosure(date="2026-05-31", business_days=3), "unable_to_determine")
+        self.assertEqual(self.disclosure(date="2026-05-31", business_days=None), "not_satisfied")
+
+    def test_probe_p4b_calendar_days_decide_without_open_days(self):
+        def outcome(**changes):
+            value = {"provided": True, "in_writing": True, **changes}
+            return outcome_of("HPML-APPRAISAL-DISCLOSURE", creditor_open_days=None, appraisal_disclosure=value)
+        self.assertEqual(outcome(date="2026-05-04"), "satisfied")  # 3 calendar days
+        self.assertEqual(outcome(date="2026-05-05"), "unable_to_determine")  # 4 calendar days
+
+    def test_period_that_crosses_a_closed_day(self):
+        # Application on Friday 2026-05-01. Mon to Fri open: Monday, Tuesday and Wednesday are days 1 to 3.
+        self.assertEqual(self.disclosure(date="2026-05-06", business_days=None), "satisfied")
+        self.assertEqual(self.disclosure(date="2026-05-07", business_days=None), "not_satisfied")
+        # With Saturday open, Saturday is day 1 and Tuesday is day 3.
+        saturday = ["mon", "tue", "wed", "thu", "fri", "sat"]
+        for sent, expected in (("2026-05-05", "satisfied"), ("2026-05-06", "not_satisfied")):
+            with self.subTest(sent):
+                self.assertEqual(outcome_of("HPML-APPRAISAL-DISCLOSURE", creditor_open_days=saturday,
+                                            appraisal_disclosure={"provided": True, "in_writing": True, "date": sent}), expected)
+
+    def test_supplied_count_that_differs_from_the_computed_count(self):
+        self.assertEqual(self.disclosure(date="2026-05-07", business_days=3), "unable_to_determine")
+        self.assertEqual(self.disclosure(date="2026-05-06", business_days=2), "unable_to_determine")
 
     def test_exemption(self):
         self.assertEqual(outcome_of("HPML-APPRAISAL-DISCLOSURE", appraisal_exemption="initial_construction"), "does_not_apply")
@@ -288,6 +407,50 @@ class HPMLCopyTests(unittest.TestCase):
         self.assertEqual(self.copy_outcome(self.one(consumer_charged=True)), "not_satisfied")
         self.assertEqual(self.copy_outcome(self.one(provided=False, date=None)), "not_satisfied")
 
+    def test_probe_p5b_calendar_days_decide_without_open_days(self):
+        def outcome(**changes):
+            return self.copy_outcome(self.one(business_days_before_consummation=None, **changes), creditor_open_days=None)
+        self.assertEqual(outcome(date="2026-06-29"), "not_satisfied")  # 2 calendar days before consummation
+        self.assertEqual(outcome(date="2026-06-28"), "unable_to_determine")  # 3 calendar days: the open days decide
+
+    def test_period_that_crosses_a_closed_day(self):
+        # Copy on Friday 2026-06-26, consummation on Wednesday 2026-07-01: 5 calendar days.
+        def outcome(open_days):
+            return self.copy_outcome(self.one(date="2026-06-26", business_days_before_consummation=None),
+                                     creditor_open_days=open_days)
+        self.assertEqual(outcome(["mon", "tue", "wed", "thu", "fri"]), "satisfied")  # Monday, Tuesday and Wednesday
+        self.assertEqual(outcome(["mon", "wed", "fri"]), "not_satisfied")  # Monday and Wednesday: 2 days
+        self.assertEqual(outcome(["mon", "tue", "wed", "sat"]), "satisfied")  # Saturday open: 4 days
+
+    def test_probe_f03_mailed_copy_is_delivered_three_business_days_later(self):
+        # Mailed Friday 2026-06-26, consummation Wednesday 2026-07-01: delivery is on the consummation date.
+        mailed = self.one(date="2026-06-26", delivery_basis="mailed", business_days_before_consummation=None)
+        self.assertEqual(self.copy_outcome(mailed), "not_satisfied")
+        # Mailed Monday 2026-06-22: delivery on Thursday 2026-06-25, then Fri, Mon, Tue, Wed = 4 business days.
+        early = self.one(date="2026-06-22", delivery_basis="mailed", business_days_before_consummation=None)
+        self.assertEqual(self.copy_outcome(early), "satisfied")
+        # Mailed Wednesday 2026-06-24: delivery Monday 2026-06-29, then Tue and Wed = 2 business days.
+        late = self.one(date="2026-06-24", delivery_basis="mailed", business_days_before_consummation=None)
+        self.assertEqual(self.copy_outcome(late), "not_satisfied")
+        # Without the open days, a mailed copy that calendar days do not decide is unable_to_determine.
+        self.assertEqual(self.copy_outcome(early, creditor_open_days=None), "unable_to_determine")
+
+    def test_actual_receipt_date_is_the_delivery_date(self):
+        received = self.one(date="2026-06-26", delivery_basis="actual_receipt", business_days_before_consummation=None)
+        self.assertEqual(self.copy_outcome(received), "satisfied")
+
+    def test_copy_date_without_a_basis_is_unable_to_determine(self):
+        record = self.one(date="2026-06-22", delivery_basis=None)
+        result = evaluate_hpml(case(appraisal_copy=record))
+        self.assertEqual(outcomes(result)["HPML-APPRAISAL-COPY"], "unable_to_determine")
+        self.assertIn("appraisal_copy.copies.delivery_basis", missing_fields(result))
+        # A recorded date that is less than 3 calendar days before consummation fails on any basis.
+        late = self.one(date="2026-06-29", delivery_basis=None, business_days_before_consummation=None)
+        self.assertEqual(self.copy_outcome(late), "not_satisfied")
+
+    def test_supplied_count_that_differs_from_the_computed_count(self):
+        self.assertEqual(self.copy_outcome(self.one(date="2026-06-26", business_days_before_consummation=5)), "unable_to_determine")
+
     def test_loan_that_is_not_consummated(self):
         value = case(review_date="2026-08-01")
         del value["consummation_date"]
@@ -299,14 +462,35 @@ class HPMLCopyTests(unittest.TestCase):
         del value["review_date"]
         self.assertEqual(outcomes(evaluate_hpml(value))["HPML-APPRAISAL-COPY"], "unable_to_determine")
 
+    def test_probe_p7_copy_not_yet_due_has_no_missing_fact(self):
+        value = case(review_date="2026-06-10")
+        del value["consummation_date"]
+        value["appraisal_copy"] = {"appraisal_performed": True, "not_consummated_determination_date": "2026-06-01",
+                                   "copies": [copy_record(provided=False, date=None)]}
+        result = evaluate_hpml(value)
+        self.assertEqual(outcomes(result)["HPML-APPRAISAL-COPY"], "unable_to_determine")
+        self.assertNotIn("review_date", missing_fields(result))
+
+    def test_probe_q3_second_appraisal_missing_date_has_a_catalog_route(self):
+        for field in ("consummation_date", "review_date"):
+            for rule_id in ("HPML-APPRAISAL-SECOND", "HPML-APPRAISAL-COPY", "HPML-APPRAISAL-DISCLOSURE"):
+                self.assertTrue(fnmatchcase(rule_id, resolve_field("hpml", field).rule), (field, rule_id))
+
     def test_unrecorded_or_impossible_facts(self):
-        for key in ("date", "business_days_before_consummation", "consumer_charged"):
+        for key in ("date", "consumer_charged"):
             with self.subTest(key):
                 self.assertEqual(self.copy_outcome(self.one(**{key: None})), "unable_to_determine")
         self.assertEqual(self.copy_outcome(self.one(business_days_before_consummation=10)), "unable_to_determine")
+        self.assertEqual(self.copy_outcome(self.one(business_days_before_consummation=None)), "satisfied")
         self.assertEqual(self.copy_outcome({}), "unable_to_determine")
         self.assertEqual(self.copy_outcome(second_appraisal=flip()), "unable_to_determine")
         self.assertEqual(self.copy_outcome({"appraisal_performed": False}), "unable_to_determine")
+
+    def test_probe_f02_no_appraisal_with_a_written_appraisal_recorded(self):
+        result = evaluate_hpml(case(appraisal_requirements_met=False, appraisal_copy={"appraisal_performed": False},
+                                    second_appraisal=flip()))
+        self.assertEqual(outcomes(result)["HPML-APPRAISAL-COPY"], "unable_to_determine")
+        self.assertIn("appraisal_copy.appraisal_performed", missing_fields(result))
 
     def test_does_not_apply_without_an_appraisal_or_with_an_exemption(self):
         self.assertEqual(self.copy_outcome({"appraisal_performed": False}, appraisal_requirements_met=False), "does_not_apply")
@@ -328,6 +512,12 @@ class HPMLSpreadFactTests(unittest.TestCase):
         self.assertEqual(result["hpml_evaluation"]["conforming_limit_source"], "pinned_baseline")
         self.assertEqual(result["final_classification"], "HPML")
 
+    def test_probe_f13_supplied_limit_below_the_baseline_above_the_baseline(self):
+        result = evaluate_hpml(case(principal_obligation=900000, applicable_conforming_limit=300000,
+                                    conforming_limit_source="x", apr=7.75))
+        self.assertEqual(outcomes(result)["HPML-SPREAD"], "unable_to_determine")
+        self.assertIn("applicable_conforming_limit", missing_fields(result))
+
     def test_limit_above_the_baseline_needs_a_source(self):
         result = evaluate_hpml(case(principal_obligation=900000, applicable_conforming_limit=950000))
         self.assertEqual(outcomes(result)["HPML-SPREAD"], "unable_to_determine")
@@ -344,6 +534,107 @@ class HPMLSpreadFactTests(unittest.TestCase):
         self.assertTrue(record["authorities"])
 
 
+class HPMLBoundaryTests(unittest.TestCase):
+    """Cases of audit finding HPML-F14."""
+
+    def classify(self, **changes):
+        return evaluate_hpml(case(**changes))["final_classification"]
+
+    def test_principal_equal_to_a_supplied_limit_above_the_baseline_is_within_the_limit(self):
+        limit = dict(applicable_conforming_limit=900000, conforming_limit_source="FHFA 2026", apr=7.25)
+        result = evaluate_hpml(case(principal_obligation=900000, **limit))
+        self.assertEqual(result["hpml_evaluation"]["threshold"], "1.5")
+        self.assertEqual(result["final_classification"], "HPML")
+        result = evaluate_hpml(case(principal_obligation=900001, **limit))
+        self.assertEqual(result["hpml_evaluation"]["threshold"], "2.5")
+        self.assertEqual(result["final_classification"], "Not HPML")
+
+    def test_pinned_baseline_of_2025_and_a_year_with_no_baseline(self):
+        base = dict(rate_set_date="2025-06-02", apor_reference={**REF, "table_date": "2025-05-28"})
+        self.assertEqual(evaluate_hpml(case(principal_obligation=806500, **base))["hpml_evaluation"]["conforming_limit_source"],
+                         "pinned_baseline")
+        over = evaluate_hpml(case(principal_obligation=806501, **base))
+        self.assertEqual(over["final_classification"], "Unable To Determine")
+        self.assertIn("applicable_conforming_limit", missing_fields(over))
+        for year, table in (("2024-06-03", "2024-05-29"), ("2027-06-07", "2027-06-02")):
+            with self.subTest(year):
+                value = dict(rate_set_date=year, apor_reference={**REF, "table_date": table})
+                result = evaluate_hpml(case(**value))
+                self.assertEqual(result["final_classification"], "Unable To Determine")
+                self.assertIn("applicable_conforming_limit", missing_fields(result))
+                supplied = evaluate_hpml(case(applicable_conforming_limit=766550, conforming_limit_source="FHFA", **value))
+                self.assertEqual(supplied["final_classification"], "HPML")
+
+    def test_window_boundary(self):
+        def classify(rate_set, table):
+            return self.classify(rate_set_date=rate_set, apor_reference={**REF, "table_date": table},
+                                 applicable_conforming_limit=417000, conforming_limit_source="FHFA")
+        self.assertEqual(classify("2014-01-09", "2014-01-06"), "Unable To Determine")
+        self.assertEqual(classify("2014-01-10", "2014-01-06"), "HPML")
+
+    def test_subordinate_lien_above_the_baseline_needs_no_limit(self):
+        result = evaluate_hpml(case(lien_position="subordinate", principal_obligation=900000, apr=9.25))
+        self.assertEqual(result["final_classification"], "HPML")
+        self.assertNotIn("applicable_conforming_limit", missing_fields(result))
+
+    def test_exemption_that_is_not_documented_does_not_count(self):
+        for name in ("reverse_mortgage", "mobile_home_boat_trailer", "small_credit_amount"):
+            with self.subTest(name):
+                self.assertEqual(outcome_of("HPML-APPRAISAL", appraisal_requirements_met=False, appraisal_exemption=name,
+                                            appraisal_exemption_documented=False, principal_obligation=20000), "not_satisfied")
+
+    def test_each_appraisal_exemption_name_removes_the_duty(self):
+        for name in ("qualified_mortgage", "mobile_home_boat_trailer", "initial_construction",
+                     "bridge_loan_12_months_or_less", "reverse_mortgage"):
+            with self.subTest(name):
+                for rule_id in ("HPML-APPRAISAL", "HPML-APPRAISAL-SECOND", "HPML-APPRAISAL-DISCLOSURE", "HPML-APPRAISAL-COPY"):
+                    self.assertEqual(outcome_of(rule_id, appraisal_requirements_met=False, appraisal_exemption=name),
+                                     "does_not_apply", rule_id)
+
+    def test_each_second_appraisal_exemption_name_removes_the_duty(self):
+        names = ("government_agency", "foreclosure_acquirer", "nonprofit_program", "inheritance_or_court_order",
+                 "relocation", "servicemember_orders", "disaster_area", "rural_county")
+        for name in names:
+            with self.subTest(name):
+                self.assertEqual(outcome_of("HPML-APPRAISAL-SECOND", second_appraisal=flip(exemption=name, appraisals=None)),
+                                 "does_not_apply")
+
+    def test_seller_acquisition_date_after_the_agreement_date(self):
+        # The dates cannot be true. Two appraisals that meet all conditions still satisfy the rule.
+        value = flip(seller_acquisition_date="2026-05-01")
+        self.assertEqual(outcome_of("HPML-APPRAISAL-SECOND", second_appraisal=value), "satisfied")
+
+    def test_prior_sale_undeterminable_after_diligence_with_two_good_appraisals(self):
+        value = flip(prior_sale_undeterminable_after_diligence=True)
+        self.assertEqual(outcome_of("HPML-APPRAISAL-SECOND", second_appraisal=value), "satisfied")
+
+    def test_disclosure_on_the_application_date(self):
+        value = {"provided": True, "in_writing": True, "date": "2026-05-01"}
+        self.assertEqual(outcome_of("HPML-APPRAISAL-DISCLOSURE", appraisal_disclosure=value), "satisfied")
+
+    def test_disclosure_before_a_later_determination_date(self):
+        value = {"provided": True, "in_writing": True, "date": "2026-05-04", "higher_priced_determination_date": "2026-06-01"}
+        self.assertEqual(outcome_of("HPML-APPRAISAL-DISCLOSURE", appraisal_disclosure=value), "satisfied")
+
+    def test_commitment_to_a_non_exempt_acquirer_with_an_established_account(self):
+        self.assertEqual(outcome_of("HPML-ESCROW", escrow_exemption_documented=True,
+                                    escrow_commitment_to_nonexempt_acquirer=True), "satisfied")
+
+    def test_suite_s1_recorded_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        def without_apor(**changes):
+            return evaluate_hpml({k: v for k, v in case(**changes).items() if k != "apor"})
+        result = without_apor(escrow_established_before_consummation=False)
+        self.assertEqual(outcomes(result)["HPML-SPREAD"], "unable_to_determine")
+        self.assertEqual(outcomes(result)["HPML-ESCROW"], "not_satisfied")
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        self.assertEqual(result["determination_status"], "Unable To Determine")
+        self.assertEqual(result["compliance_result"], "Potential Issue")
+        # Without a recorded failure the record stays Unable To Determine and holds no duty line.
+        quiet = without_apor()
+        self.assertEqual(quiet["compliance_result"], "Unable To Determine")
+        self.assertNotIn("HPML-ESCROW", outcomes(quiet))
+
+
 class HPMLContractTests(unittest.TestCase):
     def test_pack_sources_and_contracts_validate(self):
         validate_hpml_rule_pack()
@@ -358,6 +649,26 @@ class HPMLContractTests(unittest.TestCase):
         text = (root / "compliance_mcp/hpml/pack/sources/12-cfr-1026-35.xml").read_text(encoding="utf-8")
         for needle in ("By 1.5 or more percentage points", "By 2.5 or more percentage points", "By 3.5 or more percentage points"):
             self.assertIn(needle, text)
+
+    def test_constants_of_the_evaluator_match_the_pinned_text(self):
+        root = Path(__file__).resolve().parents[1]
+        text = (root / "compliance_mcp/hpml/pack/sources/12-cfr-1026-35.xml").read_text(encoding="utf-8")
+        # 1026.35(c)(4)(i): 90 or fewer days and more than 10 percent; 91 to 180 days and more than 20 percent.
+        self.assertEqual(_FLIP_CONDITIONS, ((90, Decimal("0.10")), (180, Decimal("0.20"))))
+        for needle in ("90 or fewer days", "by more than 10 percent", "91 to 180 days", "by more than 20 percent"):
+            self.assertIn(needle, text)
+        # 1026.35(c)(5)(ii) and (c)(6)(ii): the third business day, three business days and 30 days.
+        for needle in ("no later than the third business day after the creditor receives", "No later than three business days prior to consummation",
+                       "no later than 30 days after the creditor determines that the loan will not be con"):
+            self.assertIn(needle, text)
+        # 1026.35(a)(2): the table of the average prime offer rate is updated at least weekly (the 7 days of the APOR age).
+        self.assertIn("updated at least weekly", text)
+
+    def test_threshold_operator_of_the_pack_is_gte(self):
+        # The code compares with >= ("or more"); the pack states the same operator.
+        root = Path(__file__).resolve().parents[1]
+        records = yaml.safe_load((root / "compliance_mcp/hpml/pack/thresholds.yaml").read_text(encoding="utf-8"))["records"]
+        self.assertEqual({r["operator"] for r in records}, {"gte"})
 
     def test_schema_rejects_malformed_input_and_output(self):
         with self.assertRaisesRegex(EvaluatorValidationError, "Additional properties"):

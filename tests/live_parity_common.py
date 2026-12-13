@@ -30,7 +30,6 @@ from agents.runner import DEFAULT_OPTIONS
 from compliance_common.assemble import DECISION_OWNED
 from compliance_common.narrative import deterministic_narrative
 from compliance_common.narrative_schema import NARRATIVE_SCHEMA
-from compliance_common.templates import examiner
 from compliance_common.tools import TOOL_FIRST_MARKER, rejects_forced_tool_choice
 from orchestrator import batch
 from orchestrator.a2a_client import send as a2a_send
@@ -38,6 +37,12 @@ from orchestrator.batch import AUDITOR_KEYS, domain_keys, run_batch, run_narrati
 from orchestrator.config import load_agents
 
 from test_agent_parity import SAMPLE, authority, parts
+
+# Owner decision of 2026-12-11 (memory/claude-only-testing.md): no local model is in a test, a live check or a benchmark.
+# Each opt-in live test that calls a local Ollama model is skipped while this is False, also when its RUN_LIVE_* variable is set.
+# This is the one switch that puts local models back. Change it only when the owner says so.
+LOCAL_MODELS_IN_TESTING = False
+LOCAL_MODELS_SKIP_REASON = "LOCAL_MODELS_IN_TESTING is False in tests/live_parity_common.py (testing uses Claude only; memory/claude-only-testing.md)"
 
 PHASES = ("model", "seeded")
 GOOD_SOURCES = ("model", "model_retry")
@@ -60,11 +65,11 @@ GUARD_RETRIES = DEFAULT_OPTIONS["max_retries"]         # taken from the runner, 
 # The request limit of one run, for each provider (owner decision 2026-12-10). Each limit is the worst case of one run with
 # every registered domain regime (18), the auditor and the narrative role:
 #   total = 19 tool roles x (model phase + seeded phase) + narrative role x 2 phases
-#   anthropic: 19 x (4 + 3) + 2 = 135, of which the auditor 4 + 3 = 7
-#   openai:    19 x (4 + 2) + 2 = 116, of which the auditor 4 + 2 = 6
-# The auditor has its own input bound of 250000 bytes. Each other role keeps 100000 bytes. The cost bound of one run is
-#   anthropic: 128 x 0.0310112 + 7 x 0.320056  = USD 6.2098256 (ceiling USD 7)
-#   openai:    110 x 0.0617584 + 6 x 0.1442584 = USD 7.6589744 (ceiling USD 8)
+#   anthropic: 19 x (4 + 3) + 2 = 135
+#   openai:    19 x (4 + 2) + 2 = 116
+# Each role has an input bound of 100000 bytes. The cost bound of one run is
+#   anthropic: 135 x 0.0310112 = USD 4.186512  (ceiling USD 7)
+#   openai:    116 x 0.0617584 = USD 7.1639744 (ceiling USD 8)
 RUN_REQUEST_LIMITS = {"anthropic": 135, "openai": 116}
 
 # The domain roles of a live parity run, in registry order; the auditor and the narrative role follow them.
@@ -204,7 +209,7 @@ def _check(record: dict[str, Any], name: str, passed: bool) -> None:
 def violation_kind(violation: str) -> str:
     """A label for a narrative-guard violation. The text itself can quote model output, so only the kind is ever recorded."""
     for prefix, kind in (("the number", "number"), ("the date", "date"), ("the identifier", "identifier"),
-                         ("the reply was not valid JSON", "invalid_json"), ("the narrative is empty", "empty"),
+                         ("the reply was not valid JSON", "invalid_json"), ("the narrative is empty", "empty"), ("the examiner narrative is empty", "empty"),
                          ("the narrative describes violations", "contradiction"), ("the narrative claims compliance", "contradiction"),
                          ("the reply did not contain", "missing_narrative")):
         if violation.startswith(prefix):
@@ -400,8 +405,16 @@ def _decision_in(items: list[Any]) -> dict[str, Any] | None:
             with contextlib.suppress(ValueError):
                 value, _ = json.JSONDecoder().raw_decode(text.lstrip())
                 if isinstance(value, dict) and "decision_id" in value:
-                    found = value
+                    found = _from_view(value)
     return found
+
+
+def _from_view(value: dict[str, Any]) -> dict[str, Any]:
+    """A request holds the narration view of a record (formats.md F6). The scripted model reads the rules and the verdict from it."""
+    if "finding_rules" not in value:
+        return value
+    others = [dict(zip(("rule_id", "outcome"), text.rsplit(":", 1))) for text in value.get("other_rules", [])]
+    return {**value, "rule_results": [*value["finding_rules"], *others], "evaluator": {"name": "view", "version": "0"}}
 
 
 class ScriptedProvider(RoleScoped):
@@ -471,13 +484,10 @@ class ScriptedProvider(RoleScoped):
             return ""
         if decision is None:
             return "I will answer without the tool."
-        narrative = deterministic_narrative(decision, AGENTS[self.role]["tool"].removesuffix("_evaluate"))
+        narrative = {"examiner_narrative": deterministic_narrative(decision, AGENTS[self.role]["tool"].removesuffix("_evaluate"))["examiner_narrative"]}
         if self.narrative == "ungrounded":
-            narrative["reasoning"] += " The borrower also owes 987654321 dollars under file ZZ-987654321."
-        domain = AGENTS[self.role]["tool"].removesuffix("_evaluate")
-        record = {k: v for k, v in decision.items() if k != "examiner_paragraph_drafts"}
-        paragraphs = [{"rule_id": d["rule_id"], "text": d["draft"]} for d in examiner.drafts(record, domain)]     # a faithful model echoes the drafts
-        return json.dumps({"narrative": narrative, "examiner_paragraphs": paragraphs})
+            narrative["examiner_narrative"] += " The borrower also owes 987654321 dollars under file ZZ-987654321."
+        return json.dumps({"narrative": narrative})
 
     @staticmethod
     def _after_marker(body: dict) -> bool:

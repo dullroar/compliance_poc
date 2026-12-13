@@ -16,6 +16,10 @@
     "decision_id"
   ],
   "properties": {
+    "auditor_evaluation": {"type": "object", "properties": {"checks_not_run": {"type": "array", "items": {
+      "type": "object", "required": ["check", "values_lacked"],
+      "properties": {"check": {"type": "string"}, "values_lacked": {"type": "array", "items": {"type": "string"}},
+        "value": {"type": ["string", "null"]}}}}}},
     "authorities": {"type": "array", "items": {
       "type": "object", "required": ["id", "source", "cite", "source_sha256"], "additionalProperties": false,
       "properties": {"id": {"type": "string"}, "source": {"type": "string"}, "cite": {"type": "string"},

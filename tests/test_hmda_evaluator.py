@@ -13,11 +13,12 @@ PERSON = {"ethnicity": ["Not Hispanic or Latino"], "race": ["White"], "sex": ["m
 LAR = {
     "uli": ULI, "loan_type_government_program": "not_insured_or_guaranteed", "loan_purpose": "home_purchase", "preapproval": "not_requested",
     "construction_method": "site_built", "occupancy_type": "principal_residence", "loan_amount": 425000,
-    "property_address": "1234 Rural Route 2", "property_state": "IL", "property_county": "Shelby", "property_census_tract": "17173960200",
-    "applicant": dict(PERSON), "co_applicant": {**PERSON, "sex": ["female"]}, "age": 34, "income": 120,
+    # HMDA-F19: Sangamon County, Illinois has more than 30,000 people and lies in an MSA. The tract is an illustration.
+    "property_address": "1234 Rural Route 2", "property_state": "IL", "property_county": "Sangamon", "property_census_tract": "17167000100",
+    "applicant": dict(PERSON), "co_applicant": {**PERSON, "sex": ["female"]}, "age": 34, "co_applicant_age": 36, "income": 120,
     "lien_status": "first_lien", "credit_scores": [{"score": 720, "model": "FICO", "version": "Score 8"}],
     "total_loan_costs": 9500, "total_borrower_paid_charges": 7000, "discount_points": 0, "lender_credits": 0, "interest_rate": 7.85,
-    "prepayment_penalty_term_months": 0, "debt_to_income_ratio": 38.5, "combined_loan_to_value_ratio": 72, "loan_term_months": 360,
+    "prepayment_penalty_term_months": "not_applicable", "debt_to_income_ratio": 38.5, "combined_loan_to_value_ratio": 72, "loan_term_months": 360,
     "non_amortizing_features": {"balloon_payment": False, "interest_only_payments": False, "negative_amortization": False, "other_non_fully_amortizing": False},
     "property_value": 590000, "total_units": 1, "application_channel": {"submitted_directly": True, "initially_payable_to_institution": True},
     "nmls_identifier": "987654", "reverse_mortgage": False, "open_end_line_of_credit": False, "business_or_commercial_purpose": False,
@@ -26,15 +27,15 @@ CTX = {"partial_exemption": False, "institution_type": "other", "sold_same_year"
        "income_considered": True, "credit_score_relied_on": True, "dti_relied_on": True, "cltv_relied_on": True, "value_relied_on": True, "rate_may_change": False,
        "aus_used": False, "is_manufactured_home": False, "is_multifamily": False, "property_in_msa_with_office": True, "county_population_over_30000": True,
        "co_applicant_present": True, "application_mode": "in_person", "applicant_is_natural_person": True, "co_applicant_is_natural_person": True,
-       "subject_to_cra_data_reporting": False}
+       "subject_to_cra_data_reporting": False, "has_prepayment_penalty": False}
 PURCHASE_EXCLUSIONS = ("pool_interest_purchase", "servicing_rights_purchase", "merger_acquisition_purchase", "partial_interest_purchase")
 
 
 def case(**changes):
     value = dict(financial_institution=True, credit_structure="closed_end", secured_by_dwelling=True, amount=425000, loan_purpose="home_purchase",
-                 agricultural_purpose="not_primarily", business_commercial_purpose="not_primarily", exclusions=dict(EXCL),
+                 agricultural_purpose="not_primarily", dwelling_on_agricultural_property="no", business_commercial_purpose="not_primarily", exclusions=dict(EXCL),
                  prior_year_originations={"closed_end": [300, 320]}, action_taken="originated", action_taken_date="2024-05-01",
-                 application_date="2024-03-15", apr=8.12, apor=6.86, reported_rate_spread=1.26, lar=copy.deepcopy(LAR), lar_context=dict(CTX))
+                 application_date="2024-03-15", subject_to_reg_z=True, assumption=False, reverse_mortgage=False, apr=8.12, apor=6.86, reported_rate_spread=1.26, lar=copy.deepcopy(LAR), lar_context=dict(CTX))
     value.update(changes)
     return value
 
@@ -78,8 +79,29 @@ class HMDACoverageTests(unittest.TestCase):
             with self.subTest(key=key):
                 r = evaluate_hmda(case(exclusions={**EXCL, key: True}))
                 self.assertEqual((r["final_classification"], outcomes(r)["HMDA-EXCL-" + key.upper().replace("_", "-")]), ("Covered", "does_not_apply"))
+
+    def test_a_fiduciary_application_needs_review(self):
+        for action in ("denied", "withdrawn", "closed_incomplete", "approved_not_accepted"):
+            with self.subTest(action=action):
+                r = evaluate_hmda(case(exclusions={**EXCL, "fiduciary_capacity": True}, action_taken=action))
+                self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), ("Potentially Covered", "Review Required", "Potential Issue"))
+                self.assertEqual(outcomes(r)["HMDA-EXCL-FIDUCIARY-CAPACITY"], "review_required")
+        for action in ("originated", "purchased"):
+            r = evaluate_hmda(case(exclusions={**EXCL, "fiduciary_capacity": True}, action_taken=action))
+            self.assertEqual((r["final_classification"], outcomes(r)["HMDA-EXCL-FIDUCIARY-CAPACITY"]), ("Not Covered", "applies"))
+
+    def test_the_coverage_messages_state_the_fact_of_the_case(self):
         r = evaluate_hmda(case(exclusions={**EXCL, "fiduciary_capacity": True}, action_taken="denied"))
-        self.assertEqual((r["final_classification"], outcomes(r)["HMDA-EXCL-FIDUCIARY-CAPACITY"]), ("Covered", "does_not_apply"))
+        message = next(x["message"] for x in r["rule_results"] if x["rule_id"] == "HMDA-EXCL-FIDUCIARY-CAPACITY")
+        self.assertIn("denied", message)
+        self.assertIn("originated or purchased", message)
+        self.assertLessEqual(len(message.split()), 25)
+        for rule_id in ("HMDA-INSTITUTION", "HMDA-DWELLING"):
+            message = next(x["message"] for x in evaluate_hmda(case())["rule_results"] if x["rule_id"] == rule_id)
+            self.assertTrue(message.startswith("The case records that"), message)
+        r = evaluate_hmda(case(exclusions={**EXCL, "pool_interest_purchase": True}, action_taken="purchased"))
+        message = next(x["message"] for x in r["rule_results"] if x["rule_id"] == "HMDA-EXCL-POOL-INTEREST-PURCHASE")
+        self.assertTrue(message.startswith("The case records that"), message)
 
     def test_the_new_york_consolidation_needs_the_same_calendar_year(self):
         flags = {**EXCL, "ny_supplemental_consolidation": True}
@@ -119,6 +141,33 @@ class HMDACoverageTests(unittest.TestCase):
         for purpose in ("home_purchase", "home_improvement", "refinance", "cash_out_refinance"):
             self.assertEqual(evaluate_hmda(case(business_commercial_purpose="primarily", loan_purpose=purpose))["final_classification"], "Covered", purpose)
 
+    def test_a_dwelling_on_agricultural_property_is_excluded(self):
+        r = evaluate_hmda(case(dwelling_on_agricultural_property="yes"))
+        self.assertEqual((r["final_classification"], r["compliance_result"], outcomes(r)["HMDA-EXCL-AGRICULTURAL"]), ("Not Covered", "Not Applicable", "applies"))
+
+    def test_the_use_prong_excludes_when_the_property_prong_is_not_recorded(self):
+        c = case(agricultural_purpose="primarily")
+        del c["dwelling_on_agricultural_property"]
+        self.assertEqual(evaluate_hmda(c)["final_classification"], "Not Covered")
+
+    def test_the_property_prong_not_recorded_is_unable_to_determine(self):
+        c = case()
+        del c["dwelling_on_agricultural_property"]
+        r = evaluate_hmda(c)
+        self.assertEqual((r["final_classification"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine"))
+        self.assertIn("dwelling_on_agricultural_property", [m["field"] for m in r["missing_facts"]])
+
+    def test_the_use_prong_not_recorded_is_unable_to_determine(self):
+        c = case()
+        del c["agricultural_purpose"]
+        r = evaluate_hmda(c)
+        self.assertEqual((r["final_classification"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine"))
+        self.assertIn("agricultural_purpose", [m["field"] for m in r["missing_facts"]])
+
+    def test_an_undetermined_property_prong_is_potentially_covered_for_review(self):
+        r = evaluate_hmda(case(dwelling_on_agricultural_property="undetermined"))
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), ("Potentially Covered", "Review Required", "Potential Issue"))
+
     def test_undetermined_purpose_is_potentially_covered_for_review(self):
         for field in ("agricultural_purpose", "business_commercial_purpose"):
             r = evaluate_hmda(case(**{field: "undetermined", "loan_purpose": "other"}))
@@ -127,6 +176,13 @@ class HMDACoverageTests(unittest.TestCase):
     def test_reporting_findings_are_still_produced_while_coverage_is_undecided(self):
         r = evaluate_hmda(case(agricultural_purpose="undetermined", reported_rate_spread=2.37))
         self.assertEqual((r["final_classification"], r["compliance_result"], outcomes(r)["HMDA-RATE-SPREAD"]), ("Potentially Covered", "Potential Issue", "not_satisfied"))
+
+    def test_s1_a_recorded_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        c = case(reported_rate_spread=2.37)
+        del c["agricultural_purpose"]
+        r = evaluate_hmda(c)
+        self.assertEqual(outcomes(r)["HMDA-RATE-SPREAD"], "not_satisfied")
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine", "Potential Issue"))
 
     def test_missing_exclusion_facts_are_unable_to_determine_not_assumed(self):
         for label, value in {"no agricultural flag": case(), "no volume": case(prior_year_originations={}), "partial exclusions": case(exclusions={"unimproved_land": False})}.items():
@@ -293,6 +349,15 @@ class HMDAULITests(unittest.TestCase):
         self.assertIn("23-45", valid_uli("10Bx939c5543TqA1144M99")[0])
         self.assertIn("letters and numerals", valid_uli("10Bx939c5543TqA1144M999143X-8")[0])
         self.assertEqual(items(evaluate_hmda(with_lar(uli="10Bx939c5543TqA1144M999143X39")))["1"], "not_satisfied")
+        # HMDA-F03: the validation procedure gives remainder 1, but the last two characters are letters.
+        self.assertIn("two numerals", valid_uli("10Bx939c5543TqA1144M999143XQY")[0])
+        self.assertEqual(items(evaluate_hmda(with_lar(uli="10Bx939c5543TqA1144M999143XQY")))["1"], "not_satisfied")
+
+    def test_a_nuli_with_no_uli_and_no_valid_partial_exemption_is_not_satisfied(self):
+        c = case()
+        del c["lar"]["uli"]
+        c["lar"]["nuli"] = "LOAN2024001"
+        self.assertEqual(items(evaluate_hmda(c))["1"], "not_satisfied")
 
     def test_any_generated_uli_validates(self):
         for base in ("549300ABCDEF12345678LOAN0001", "5493001KJTIIGC8Y1R12" + "A" * 23):
@@ -431,6 +496,26 @@ class HMDASpecificationTests(unittest.TestCase):
         self.check(c, 4, "not_satisfied")
         for action in ("preapproval_denied", "preapproval_approved_not_accepted"):
             self.check(case(action_taken=action), 4, "not_satisfied")
+        # "requested" is not valid in the six cases of HMDA-LAR-04
+        open_end = dict(credit_structure="open_end", prior_year_originations={"open_end": [300, 320]})
+        for label, c in (("open_end", case(**open_end)),("reverse", case(reverse_mortgage=True)),
+                         ("multifamily", with_lar(ctx={"is_multifamily": True})), ("purchased", case(action_taken="purchased")),
+                         ("denied", case(action_taken="denied", reported_rate_spread=None)), ("withdrawn", case(action_taken="withdrawn", reported_rate_spread=None))):
+            with self.subTest(case=label):
+                c["lar"]["preapproval"] = "requested"
+                self.check(c, 4, "not_satisfied")
+        c = case(action_taken="preapproval_denied", reported_rate_spread=None, **open_end)
+        c["lar"]["preapproval"] = "requested"
+        self.check(c, 4, "not_satisfied")
+        # "requested" stays valid for a preapproval request that is denied
+        c = case(action_taken="preapproval_denied", reported_rate_spread=None)
+        c["lar"]["preapproval"] = "requested"
+        self.assertEqual(items(evaluate_hmda(c))["4"], "satisfied")
+        # a deciding fact that is not recorded leaves the item open
+        c = case()
+        del c["reverse_mortgage"]
+        c["lar"]["preapproval"] = "requested"
+        self.check(c, 4, "unable_to_determine")
 
     def test_values_that_are_not_valid(self):
         cases = [(5, {"is_manufactured_home": True}, {}), (11, {"sold_same_year": True}, {"purchaser_type": 5}),
@@ -445,14 +530,20 @@ class HMDASpecificationTests(unittest.TestCase):
             with self.subTest(item=number):
                 self.check(with_lar(ctx=ctx, **sets), number, "not_satisfied")
 
-    def test_more_denial_reasons_than_the_pack_limit_are_an_institution_policy_finding(self):
+    def test_more_than_four_denial_reasons_are_a_regulatory_finding(self):
         r = evaluate_hmda(case(action_taken="denied", denial_reasons=list("abcde"), reported_rate_spread=None))
         found = [x for x in r["rule_results"] if x["rule_id"] == "HMDA-LAR-DENIAL-REASON-LIMIT"]
-        self.assertEqual([(x["outcome"], x["basis"]) for x in found], [("not_satisfied", "institution_policy")])
+        self.assertEqual([(x["outcome"], x["basis"]) for x in found], [("not_satisfied", "regulatory")])
         self.assertNotIn("HMDA-LAR-16", outcomes(r))
         self.assertEqual(items(r)["16"], "not_satisfied")
         r = evaluate_hmda(case(action_taken="denied", denial_reasons=["a", "b", "c", "d", " "], reported_rate_spread=None))
         self.assertEqual((outcomes(r)["HMDA-LAR-16"], outcomes(r)["HMDA-LAR-DENIAL-REASON-LIMIT"]), ("not_satisfied", "not_satisfied"))
+
+    def test_a_multifamily_dwelling_with_fewer_than_five_units_is_not_valid(self):
+        r = evaluate_hmda(with_lar(ctx={"is_multifamily": True}, total_units=1, multifamily_affordable_units=0))
+        self.assertEqual(items(r)["31"], "not_satisfied")
+        r = evaluate_hmda(with_lar(ctx={"is_multifamily": True}, total_units=5, multifamily_affordable_units=0))
+        self.assertEqual(items(r)["31"], "satisfied")
 
     def test_preapproval_approved_but_not_accepted_has_a_rate_spread_and_an_interest_rate(self):
         c = case(action_taken="preapproval_approved_not_accepted")
@@ -485,18 +576,103 @@ class HMDASpecificationTests(unittest.TestCase):
         del c["lar_context"]["subject_to_cra_data_reporting"]
         r = self.check(c, 9, "unable_to_determine")
         self.assertIn("lar_context.subject_to_cra_data_reporting", [m["field"] for m in r["missing_facts"]])
-        self.check(with_lar(property_address="not_applicable"), 9, "not_satisfied")
+        self.check(with_lar(property_address="not_applicable", ctx={"property_address_known": True}), 9, "not_satisfied")
         self.check(with_lar(removes=["property_county"], property_state="Illinois"), 9, "not_satisfied")
+
+    def test_not_applicable_reports_that_the_interpretations_permit(self):
+        """The six probe cases of HMDA-F01: a valid "not applicable" report is satisfied, an unrecorded deciding fact leaves the item open."""
+        # Item 9, address: a preapproval with no known property address.
+        self.check(with_lar(ctx={"property_address_known": False}, property_address="not_applicable"), 9, "satisfied")
+        r = self.check(with_lar(property_address="not_applicable"), 9, "unable_to_determine")
+        self.assertIn("lar_context.property_address_known", [m["field"] for m in r["missing_facts"]])
+        # Item 9, location: a denied application whose State, county and tract were not known.
+        gone = {"property_address": "not_applicable", "property_state": "not_applicable", "property_county": "not_applicable", "property_census_tract": "not_applicable"}
+        denied = case(action_taken="denied", reported_rate_spread=None, denial_reasons=["credit history"])
+        denied["lar"].update(gone)
+        denied["lar_context"].update({"property_address_known": False, "property_location_known": False})
+        self.check(denied, 9, "satisfied")
+        denied["lar_context"]["property_location_known"] = True
+        self.check(denied, 9, "not_satisfied")
+        del denied["lar_context"]["property_location_known"]
+        r = self.check(denied, 9, "unable_to_determine")
+        self.assertIn("lar_context.property_location_known", [m["field"] for m in r["missing_facts"]])
+        loan = with_lar(property_county="not_applicable", ctx={"property_location_known": False})
+        self.check(loan, 9, "not_satisfied")                                          # a loan that closed has its county
+        # Item 22: no prepayment penalty.
+        self.check(with_lar(), 22, "satisfied")
+        self.check(with_lar(ctx={"has_prepayment_penalty": True}), 22, "not_satisfied")
+        c = with_lar()
+        del c["lar_context"]["has_prepayment_penalty"]
+        r = self.check(c, 22, "unable_to_determine")
+        self.assertIn("lar_context.has_prepayment_penalty", [m["field"] for m in r["missing_facts"]])
+        self.check(with_lar(prepayment_penalty_term_months=36, ctx={"has_prepayment_penalty": True}), 22, "satisfied")
+        # Item 25: a reverse mortgage has no definite term.
+        reverse = case(reverse_mortgage=True)
+        reverse["lar"].update(loan_term_months="not_applicable", reverse_mortgage=True)
+        reverse["lar_context"]["has_definite_term"] = False
+        self.check(reverse, 25, "satisfied")
+        reverse["lar_context"]["has_definite_term"] = True
+        self.check(reverse, 25, "not_satisfied")
+        del reverse["lar_context"]["has_definite_term"]
+        self.check(reverse, 25, "unable_to_determine")
+        # Item 10, income of a multifamily dwelling.
+        self.check(with_lar(income="not_applicable", ctx={"is_multifamily": True, "loan_to_employee": False}, multifamily_affordable_units=1, total_units=5), 10, "satisfied")
+        self.check(with_lar(income="not_applicable", ctx={"is_multifamily": False, "loan_to_employee": False}), 10, "not_satisfied")
+        r = self.check(with_lar(income="not_applicable"), 10, "unable_to_determine")
+        self.assertIn("lar_context.loan_to_employee", [m["field"] for m in r["missing_facts"]])
+        self.check(with_lar(income="not_applicable", ctx={"loan_to_employee": True}), 10, "satisfied")
+        # Item 33: a withdrawn application whose initial payee was not determined.
+        withdrawn = case(action_taken="withdrawn", reported_rate_spread=None)
+        withdrawn["lar"]["application_channel"] = {"submitted_directly": True, "initially_payable_to_institution": "not_applicable"}
+        withdrawn["lar_context"]["initially_payable_determined"] = False
+        self.check(withdrawn, 33, "satisfied")
+        withdrawn["lar_context"]["initially_payable_determined"] = True
+        self.check(withdrawn, 33, "not_satisfied")
+        del withdrawn["lar_context"]["initially_payable_determined"]
+        self.check(withdrawn, 33, "unable_to_determine")
+        originated = with_lar(application_channel={"submitted_directly": True, "initially_payable_to_institution": "not_applicable"}, ctx={"initially_payable_determined": False})
+        self.check(originated, 33, "not_satisfied")
+
+    def test_originator_with_no_nmlsr_identifier(self):
+        self.check(with_lar(nmls_identifier="not_applicable", ctx={"mlo_has_nmlsr_id": False}), 34, "satisfied")
+        self.check(with_lar(nmls_identifier="not_applicable", ctx={"mlo_has_nmlsr_id": True}), 34, "not_satisfied")
+        r = self.check(with_lar(nmls_identifier="not_applicable"), 34, "unable_to_determine")
+        self.assertIn("lar_context.mlo_has_nmlsr_id", [m["field"] for m in r["missing_facts"]])
+        purchased = case(action_taken="purchased", reported_rate_spread=None)
+        purchased["lar"]["nmls_identifier"] = "not_applicable"
+        purchased["lar_context"].update({"mlo_has_nmlsr_id": True, "purchased_before_nmlsr_dates": True, "sold_same_year": False})
+        self.check(purchased, 34, "satisfied")
+        purchased["lar_context"]["purchased_before_nmlsr_dates"] = False
+        self.check(purchased, 34, "not_satisfied")
+        del purchased["lar_context"]["purchased_before_nmlsr_dates"]
+        self.check(purchased, 34, "unable_to_determine")
 
     def test_an_applicant_who_is_not_a_natural_person(self):
         entity = {"applicant_is_natural_person": False}
         self.check(with_lar(ctx=entity), 10, "not_satisfied")
-        self.check(with_lar(ctx=entity, applicant="not_applicable"), 10, "satisfied")
-        self.check(with_lar(ctx={"co_applicant_is_natural_person": False}, co_applicant="not_applicable"), 10, "satisfied")
+        # Age and income are "not applicable" too (comments 4(a)(10)(ii)-4 and (iii)-7); a number is not valid.
+        self.check(with_lar(ctx=entity, applicant="not_applicable"), 10, "not_satisfied")
+        self.check(with_lar(ctx=entity, applicant="not_applicable", age="not_applicable"), 10, "not_satisfied")
+        self.check(with_lar(ctx=entity, applicant="not_applicable", income="not_applicable"), 10, "not_satisfied")
+        self.check(with_lar(ctx=entity, applicant="not_applicable", age="not_applicable", income="not_applicable"), 10, "satisfied")
+        co_entity = {"co_applicant_is_natural_person": False}
+        self.check(with_lar(ctx=co_entity, co_applicant="not_applicable"), 10, "not_satisfied")       # co-applicant age is a number
+        self.check(with_lar(ctx=co_entity, co_applicant="not_applicable", co_applicant_age="not_applicable"), 10, "satisfied")
+        self.check(with_lar(co_applicant_age="not_applicable"), 10, "not_satisfied")                  # a natural person
+        self.check(with_lar(removes=["co_applicant_age"]), 10, "unable_to_determine")
         c = with_lar(applicant="not_applicable")
         del c["lar_context"]["applicant_is_natural_person"]
         r = self.check(c, 10, "unable_to_determine")
         self.assertIn("lar_context.applicant_is_natural_person", [m["field"] for m in r["missing_facts"]])
+
+    def test_a_negative_income_is_a_valid_report(self):
+        self.check(with_lar(income=-15), 10, "satisfied")
+        self.check(with_lar(income="lots"), 10, "not_satisfied")
+
+    def test_an_absent_co_applicant(self):
+        declined = {"ethnicity": ["information_not_provided"], "race": ["information_not_provided"], "sex": ["information_not_provided"]}
+        for mode in ("in_person", "mail", "internet", "telephone"):
+            self.check(with_lar(co_applicant={**PERSON, **declined}, ctx={"application_mode": mode}), 10, "satisfied")
 
     def test_demographic_reports_that_are_not_recorded(self):
         alone = {"co_applicant_present": False}
@@ -529,6 +705,128 @@ class HMDASpecificationTests(unittest.TestCase):
         r = self.check(c, 17, "unable_to_determine")
         self.assertIn("lar_context.subject_to_1026_19f", [m["field"] for m in r["missing_facts"]])
 
+    def test_applicability_facts_not_recorded_leave_the_items_open(self):
+        for fact in ("subject_to_reg_z", "assumption", "reverse_mortgage"):
+            with self.subTest(fact=fact):
+                c = case()
+                del c[fact]
+                r = evaluate_hmda(c)
+                self.assertEqual((outcomes(r)["HMDA-RATE-SPREAD"], items(r)["12"]), ("unable_to_determine", "unable"))
+                self.assertIn(fact, [m["field"] for m in r["missing_facts"]])
+                if fact != "assumption":                       # items 22 and 36 do not read the assumption fact
+                    self.assertEqual(items(r)["22" if fact == "subject_to_reg_z" else "36"], "unable")
+        r = evaluate_hmda(case(subject_to_reg_z=True, business_commercial_purpose="primarily"))
+        self.assertEqual((outcomes(r)["HMDA-RATE-SPREAD"], items(r)["12"], items(r)["22"]), ("unable_to_determine", "unable", "unable"))
+        self.assertIn("business_commercial_purpose", [m["field"] for m in r["missing_facts"]])
+        # the probe of the deferred issue: a business-purpose loan with no `subject_to_reg_z` is never `satisfied`
+        c = case(business_commercial_purpose="primarily")
+        del c["subject_to_reg_z"]
+        r = evaluate_hmda(c)
+        self.assertNotEqual(outcomes(r)["HMDA-RATE-SPREAD"], "satisfied")
+        self.assertEqual(items(r)["22"], "unable")
+
+    def test_a_valid_partial_exemption_with_a_wrong_rate_spread_is_not_satisfied(self):
+        exempt = HMDAPartialExemptionTests().exempt_case()
+        exempt["reported_rate_spread"] = 2.37
+        r = evaluate_hmda(exempt)
+        self.assertEqual((outcomes(r)["HMDA-PARTIAL-EXEMPTION"], outcomes(r)["HMDA-RATE-SPREAD"], items(r)["12"]), ("satisfied", "not_satisfied", "not_satisfied"))
+        exempt["reported_rate_spread"] = None
+        r = evaluate_hmda(exempt)
+        self.assertEqual((outcomes(r)["HMDA-RATE-SPREAD"], items(r)["12"]), ("does_not_apply", "exempt"))
+
+
+class HMDAAuditGapTests(unittest.TestCase):
+    """The test gaps of finding HMDA-F18, and the suite conventions."""
+
+    def check(self, value, number, expected):
+        r = evaluate_hmda(value)
+        self.assertEqual(items(r)[str(number)], {"unable_to_determine": "unable"}.get(expected, expected))
+        return r
+
+    def open_end(self, **changes):
+        c = case(credit_structure="open_end", prior_year_originations={"open_end": [300, 320]}, **changes)
+        c["lar"]["open_end_line_of_credit"] = True
+        return c
+
+    def test_business_purpose_with_the_loan_purpose_not_recorded_is_unable_to_determine(self):
+        c = case(business_commercial_purpose="primarily")
+        del c["loan_purpose"]
+        r = evaluate_hmda(c)
+        # The register still shows loan purpose, so item 3 reads a recorded value against a case that has none (S-1: Potential Issue, not Non-Compliant).
+        self.assertEqual((r["final_classification"], r["determination_status"]), ("Unable To Determine", "Unable To Determine"))
+        self.assertNotEqual(r["compliance_result"], "Non-Compliant")
+        self.assertEqual(outcomes(r)["HMDA-COVERAGE"], "unable_to_determine")
+        self.assertIn("loan_purpose", [m["field"] for m in r["missing_facts"]])
+        self.assertNotIn("HMDA-EXCL-BUSINESS", outcomes(r))
+
+    def test_the_missing_temporary_financing_fact_cites_no_paragraph_without_an_authority(self):
+        c = case(exclusions={k: v for k, v in EXCL.items() if k != "temporary_financing"})
+        r = evaluate_hmda(c)
+        reasons = {m["field"]: m["reason"] for m in r["missing_facts"]}
+        self.assertEqual(r["final_classification"], "Unable To Determine")
+        self.assertNotIn("1003.3(c)(3)", reasons["exclusions.temporary_financing"])
+
+    def test_an_open_end_line_of_credit_through_the_register_items(self):
+        r = evaluate_hmda(self.open_end())
+        self.assertEqual((r["final_classification"], outcomes(r)["HMDA-COVERAGE"]), ("Covered", "applies"))
+        self.assertEqual(sorted(map(int, items(r))), list(range(1, 39)))
+        self.assertEqual(items(r)["37"], "satisfied")
+        self.assertEqual(r["hmda_evaluation"]["lar_summary"]["not_satisfied"], 0)
+        self.check(self.open_end(), 37, "satisfied")
+        wrong = self.open_end()
+        wrong["lar"]["open_end_line_of_credit"] = False
+        self.check(wrong, 37, "not_satisfied")
+
+    def test_the_boundaries_of_the_applicant_age(self):
+        for age in (0, 150):
+            with self.subTest(age=age):
+                self.check(with_lar(age=age), 10, "satisfied")
+        for age in (-1, 151):
+            with self.subTest(age=age):
+                self.check(with_lar(age=age), 10, "not_satisfied")
+
+    def test_the_length_of_the_uli(self):
+        base = "549300ABCDEF12345678LOAN0001"
+        for length in (23, 45):
+            body = (base + "A" * 30)[:length - 2]
+            self.assertEqual(valid_uli(body + uli_check_digits(body)), [], length)
+        long_body = (base + "A" * 30)[:44]
+        too_long = long_body + uli_check_digits(long_body)
+        self.assertEqual(len(too_long), 46)
+        self.assertIn("23-45", valid_uli(too_long)[0])
+        self.check(with_lar(uli=too_long), 1, "not_satisfied")
+
+    def test_the_county_population_fact_not_recorded_leaves_item_9_open(self):
+        c = case()
+        del c["lar_context"]["county_population_over_30000"]
+        r = self.check(c, 9, "unable_to_determine")
+        self.assertIn("lar_context.county_population_over_30000", [m["field"] for m in r["missing_facts"]])
+
+    def test_an_absent_co_applicant_reported_as_information_not_provided(self):
+        declined = {"ethnicity": ["information_not_provided"], "race": ["information_not_provided"], "sex": ["information_not_provided"]}
+        for mode in ("in_person", "mail", "internet", "telephone"):
+            with self.subTest(mode=mode):
+                r = evaluate_hmda(with_lar(co_applicant={**PERSON, **declined}, ctx={"co_applicant_present": False, "application_mode": mode}))
+                self.assertEqual(items(r)["10"], "not_satisfied")          # appendix B paragraph 5: an absent co-applicant is reported "no co-applicant"
+
+    def test_the_deemed_branch_office_decides_the_location_items(self):
+        removed = ["property_state", "property_county", "property_census_tract"]
+        # With no home or branch office, deemed or real, in the MSA, the location is not reported and item 9 is satisfied.
+        self.check(with_lar(ctx={"property_in_msa_with_office": False, "subject_to_cra_data_reporting": False}, removes=removed), 9, "satisfied")
+        # With a deemed branch office, the State and county are reported.
+        self.check(with_lar(ctx={"property_in_msa_with_office": True}, removes=["property_state", "property_county"]), 9, "unable_to_determine")
+
+    def test_a_recorded_failure_while_coverage_is_open_is_a_potential_issue(self):
+        """Suite convention S-1."""
+        c = case(prior_year_originations={}, action_taken_date="2024-03-14")
+        r = evaluate_hmda(c)
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine", "Potential Issue"))
+        self.assertEqual((outcomes(r)["HMDA-COVERAGE"], outcomes(r)["HMDA-ACTION"]), ("unable_to_determine", "not_satisfied"))
+        # With no failure in the record, the result stays Unable To Determine and the register rules do not show.
+        r = evaluate_hmda(case(prior_year_originations={}))
+        self.assertEqual((r["determination_status"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine"))
+        self.assertNotIn("HMDA-ACTION", outcomes(r))
+
 
 class HMDAContractAndSampleTests(unittest.TestCase):
     def test_the_pack_pins_every_one_of_the_38_items(self):
@@ -539,6 +837,52 @@ class HMDAContractAndSampleTests(unittest.TestCase):
         self.assertEqual({i["number"] for i in meta["items"] if i["optional"] is True}, {12, *range(15, 31), *range(32, 39)})
         self.assertEqual({i["number"] for i in meta["items"] if i["optional"] == "partial"}, {1, 9})
         self.assertTrue(all(i["cite"].startswith("12 CFR 1003.4(a)(") for i in meta["items"]))
+
+
+class HMDACatalogTests(unittest.TestCase):
+    """Finding HMDA-F12 and the wording of the catalog: each missing fact names its own item, and no entry has a retired term."""
+
+    def test_the_catalog_has_none_of_the_retired_terms(self):
+        from pathlib import Path
+        text = (Path(__file__).resolve().parents[1] / "compliance_common/templates/catalog/hmda.yaml").read_text(encoding="utf-8")
+        for term in ("hOEPA", "nMLS", "register context flag"):
+            with self.subTest(term=term):
+                self.assertNotIn(term, text)
+
+    def test_each_context_fact_has_an_entry_with_its_own_rule_id(self):
+        from compliance_common.templates.catalog import resolve_field
+        for fact in sorted(case()["lar_context"].keys() | {"loan_to_employee", "mlo_has_nmlsr_id", "purchased_before_nmlsr_dates", "has_definite_term",
+                                                           "initially_payable_determined", "property_address_known", "property_location_known", "cra_poor_rating"}):
+            with self.subTest(fact=fact):
+                entry = resolve_field("hmda", f"lar_context.{fact}")
+                self.assertFalse(entry.generic)
+                self.assertRegex(entry.rule, r"^HMDA-[A-Z0-9-]+$")
+                self.assertNotIn("*", entry.rule)
+                self.assertEqual(entry.route, "refer")
+
+    def test_demographic_fields_and_income_and_preapproval_have_their_own_entries(self):
+        from compliance_common.templates.catalog import resolve_field
+        self.assertEqual(resolve_field("hmda", "lar.applicant.race").label, "applicant race")
+        self.assertEqual(resolve_field("hmda", "lar.co-applicant.sex").label, "co-applicant sex")
+        self.assertIn("collected", resolve_field("hmda", "lar.applicant.collected_by_visual_observation_or_surname").label)
+        self.assertEqual(resolve_field("hmda", "lar.income").route, "refer")
+        self.assertEqual(resolve_field("hmda", "lar.preapproval").route, "refer")
+        self.assertIn("paragraph 10", resolve_field("hmda", "lar.applicant").why)
+        self.assertIn("paragraph 10", resolve_field("hmda", "lar.co_applicant").why)
+
+    def test_a_missing_context_fact_adds_no_label_to_a_finding_of_another_item(self):
+        from compliance_common.templates import examiner
+        c = case()
+        del c["lar_context"]["dti_relied_on"]
+        del c["lar"]["loan_amount"]
+        r = evaluate_hmda(c)
+        by_rule = {f["rule_id"]: examiner.not_recorded(f, r, "hmda") for f in examiner.findings(r)}
+        self.assertEqual(by_rule["HMDA-LAR-23"], ["debt-to-income ratio used"])
+        self.assertEqual(by_rule["HMDA-LAR-07"], ["loan amount"])
+        self.assertNotIn("debt-to-income ratio used", by_rule["HMDA-LAR-07"])
+        for rule_id, labels in by_rule.items():
+            if rule_id not in ("HMDA-LAR-23", "HMDA-LAR-ITEMS"):
+                self.assertNotIn("debt-to-income ratio used", labels, rule_id)
 
 
 Contract = contract_tests("hmda", evaluate_hmda, validate_hmda_rule_pack, validate_hmda_decision_record, server, case,

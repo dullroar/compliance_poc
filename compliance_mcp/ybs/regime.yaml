@@ -2,5 +2,6 @@ key: ybs
 prefix: YBS
 title: "Young, beginning and small farmers and ranchers (12 CFR 614.4165)"
 order: 1
-scope_note: "This review applies the institution's pilot policy for the thresholds and the entity-attribution method; the Farm Credit regulation requires the program but does not supply those values."
-examiner_limit: 90
+scope_note: "The definitions of Young, Beginning and Small follow FCA Bookletter BL-040 (revised 2023) and the FCA YBS FAQ as institution policy; the regulation requires the program and does not define them. This review does not test if the loan is program credit or if the borrower is in the territory. A classification is not a finding on the program duties of the association."
+examiner_limit: 60
+narrative_contract: 2

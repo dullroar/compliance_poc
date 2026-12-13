@@ -105,6 +105,7 @@ async def run_batch(loan_data: Any, config: dict[str, dict], agents: list[str] |
     report_rate_limits(results)
     report_code_answered(results)
     results["auditor"] = await _one("auditor", config, auditor_input(loan_data, results), verbose)
+    report_over_page(results)
     return results
 
 
@@ -137,6 +138,13 @@ def report_code_answered(results: dict[str, dict]) -> None:
     if answered:
         print(f"  {len(answered)} {'role' if len(answered) == 1 else 'roles'} answered by code, the regime does not apply: {', '.join(answered)}",
               file=sys.stderr, flush=True)
+
+
+def report_over_page(results: dict[str, dict]) -> None:
+    """One line for each regime whose finding lines are over a page (the result of the regime has `over_page`)."""
+    from compliance_common.templates import report
+    for key in report.over_page_regimes(_as_text_or_parsed(results)):
+        print(f"  [{key}] the finding lines are over a page; the section is printed in full", file=sys.stderr, flush=True)
 
 
 def auditor_input(loan_data: Any, results: dict[str, dict]) -> dict[str, Any]:

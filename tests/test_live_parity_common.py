@@ -5,6 +5,7 @@ import unittest
 from agent_prompts import AGENTS
 from agents.backends import Backend
 from compliance_common.narrative import deterministic_narrative
+from live_parity_common import _from_view
 from live_parity_common import (GOOD_SOURCES, LIVE_PARITY_DOMAINS, PHASES, RUN_REQUEST_LIMITS, ScriptedProvider, registry_roles, role_failures,
                                 run_registry, violation_kind, paragraph_failures, worst_case_requests, worst_case_table)
 from orchestrator.batch import domain_keys
@@ -31,9 +32,9 @@ class RoleFake:
     def _reply(self, role, decision):
         if not AGENTS[role].get("tool"):
             return "# Compliance narrative\n\nSynthetic report."
-        narrative = deterministic_narrative(decision, AGENTS[role]["tool"].removesuffix("_evaluate"))
+        narrative = {"examiner_narrative": deterministic_narrative(decision, AGENTS[role]["tool"].removesuffix("_evaluate"))["examiner_narrative"]}
         if self.ungrounded:
-            narrative["reasoning"] += " The borrower also owes 987654321 dollars."
+            narrative["examiner_narrative"] += " The borrower also owes 987654321 dollars."
         return json.dumps({"narrative": narrative})
 
     def complete_with_tool(self, system, messages, spec, execute, calls_made, force_first=True):
@@ -53,7 +54,7 @@ class RoleFake:
             return self._reply(role, None)
         text = messages[-1]["content"] if "TOOL RESULT" in messages[-1]["content"] else next(m["content"] for m in messages if "TOOL RESULT" in m["content"])
         decision, _ = json.JSONDecoder().raw_decode(text.split("explain it, do not change it)\n", 1)[1])
-        return self._reply(role, decision)
+        return self._reply(role, _from_view(decision))                 # the request holds the narration view of the record
 
 
 class RegistryTests(unittest.TestCase):
@@ -269,10 +270,9 @@ class ScriptedProviderTests(unittest.TestCase):
         self.assertTrue(all(0 < size <= anthropic_input_bound(role) for role, size in sizes.items()), sizes)
 
     def test_no_request_of_a_run_over_all_regimes_is_over_the_input_bound(self):
-        # The auditor request holds each case of the loan. The every-regime loan is the largest case that the repository has.
+        # Each role has the same bound. The every-regime loan is the largest case that the repository has.
         for provider, input_bound in (("anthropic", anthropic_input_bound), ("openai", openai_input_bound)):
-            self.assertEqual({input_bound(role) for role in ROLES if role != "auditor"}, {100_000})
-            self.assertEqual(input_bound("auditor"), 250_000)
+            self.assertEqual({input_bound(role) for role in ROLES}, {100_000})
             for name, loan in (("sample", SAMPLE), ("every_regime", load_every_regime())):
                 script = ScriptedProvider(provider=provider, caps=False)
                 for phase in PHASES:
@@ -303,6 +303,26 @@ class BoundsTests(unittest.TestCase):
             worst_case_requests("ollama", "model", "ybs")
         with self.assertRaises(ValueError):
             worst_case_requests("openai", "other", "ybs")
+
+
+class LocalModelsOutOfTestingTests(unittest.TestCase):
+    """Owner decision of 2026-12-11: a live test of a local model is skipped, also when its RUN_LIVE_* variable is set."""
+
+    def test_switch_is_off(self):
+        import live_parity_common
+        self.assertIs(live_parity_common.LOCAL_MODELS_IN_TESTING, False)
+
+    def test_ollama_live_test_is_skipped_with_variable_set(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"RUN_LIVE_OLLAMA_TESTS": "1"}):
+            import test_ybs_gemma_integration as module
+            suite = unittest.defaultTestLoader.loadTestsFromTestCase(module.YBSGemmaIntegrationTests)
+            result = unittest.TestResult()
+            suite.run(result)
+        self.assertEqual(result.testsRun, 1)
+        self.assertEqual(len(result.skipped), 1)
+        self.assertIn("LOCAL_MODELS_IN_TESTING", result.skipped[0][1])
 
 
 if __name__ == "__main__":

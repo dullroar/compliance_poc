@@ -15,13 +15,13 @@ from compliance_mcp.ybs import evaluate_ybs
 
 GOOD_TEXT = ("The deterministic review classified this case as Young + Beginning + Small with the result Compliant. "
              "Every rule in the decision record was satisfied or did not apply, and the record lists no missing facts.")
-NARRATIVE = {"narrative": {"reasoning": GOOD_TEXT, "examiner_narrative": GOOD_TEXT, "data_gaps_followups": []}, "examiner_paragraphs": []}
+NARRATIVE = {"narrative": {"examiner_narrative": GOOD_TEXT}}
 
 
 def person(**changes):
     value = {
         "id": "p1", "type": "person", "is_agricultural_producer": True,
-        "date_of_birth": "1991-06-02", "years_farming": 10, "annual_gross_ag_sales": 400000,
+        "date_of_birth": "1991-06-02", "years_farming": 10, "annual_gross_cash_farm_income": 300000,
     }
     value.update(changes)
     return value
@@ -29,8 +29,8 @@ def person(**changes):
 
 def ybs_case(subjects):
     return {
-        "case_id": "YBS-OPENAI-TEST", "evaluation_date": "2026-06-01", "subjects": subjects,
-        "determination_subject_ids": [subject["id"] for subject in subjects],
+        "case_id": "YBS-OPENAI-TEST", "evaluation_date": "2026-06-01", "loan_origination_date": "2026-06-01", "subjects": subjects,
+        "primary_obligor_ids": [subject["id"] for subject in subjects],
         "evidence": [{"id": "app", "type": "application"}],
     }
 
@@ -163,7 +163,7 @@ class OpenAIBackendTests(unittest.TestCase):
     def test_model_tool_mode_forces_one_evaluator_and_runner_pins_canonical_facts(self):
         canonical = ybs_case([person()])
         payload = {"case_information": {"case_id": "YBS-OPENAI-TEST"}, "ybs_case": canonical}
-        tampered = {"case": ybs_case([person(date_of_birth="1960-01-01", years_farming=40, annual_gross_ag_sales=9_000_000)])}
+        tampered = {"case": ybs_case([person(date_of_birth="1960-01-01", years_farming=40, annual_gross_cash_farm_income=9_000_000)])}
         client = _FakeOpenAI([
             response(output=[function_call(json.dumps(tampered))]),
             response(json.dumps(NARRATIVE)),
@@ -198,7 +198,7 @@ class OpenAIBackendTests(unittest.TestCase):
     def test_ungrounded_openai_narrative_is_retried_then_replaced(self):
         canonical = ybs_case([person()])
         payload = {"case_information": {"case_id": "YBS-OPENAI-TEST"}, "ybs_case": canonical}
-        invented = {"narrative": dict(NARRATIVE["narrative"], reasoning=GOOD_TEXT + " The unsupported amount is 987654321.")}
+        invented = {"narrative": dict(NARRATIVE["narrative"], examiner_narrative=GOOD_TEXT + " The unsupported amount is 987654321.")}
         raw = json.dumps(invented)
         client = _FakeOpenAI([
             response(output=[function_call(json.dumps({"case": canonical}))]),

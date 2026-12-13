@@ -1,5 +1,5 @@
 id: cev
-version: 0.1.0
+version: 0.1.9
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-12-09'
@@ -65,3 +65,35 @@ sources:
   issue_date: '2026-12-07'
   local_path: compliance_mcp/cev/pack/sources/12-cfr-614-4266.xml
   sha256: 93120023bb27a7abe49c339d750ce592c28cd11253c6069bb8936f1e8ce9fca3
+- id: ecfr-12-cfr-614-4267-2026-12-10
+  type: regulatory
+  citation: 12 CFR 614.4267
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-10/title-12.xml?part=614&section=614.4267
+  retrieved_date: '2026-12-12'
+  issue_date: '2026-12-10'
+  local_path: compliance_mcp/cev/pack/sources/12-cfr-614-4267.xml
+  sha256: 5c1c7a716c29bbde87e34fd1c5d58df818d24718a50fb1d0efb8affa8e4b7b91
+- id: ecfr-12-cfr-618-8430-2026-12-10
+  type: regulatory
+  citation: 12 CFR 618.8430
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-10/title-12.xml?part=618&section=618.8430
+  retrieved_date: '2026-12-12'
+  issue_date: '2026-12-10'
+  local_path: compliance_mcp/cev/pack/sources/12-cfr-618-8430.xml
+  sha256: e3d7cd236aa99b4dbeecea5eb9b227e25e59034226e1dd9aea0446660ec73016
+- id: fr-59-46725
+  type: regulatory
+  citation: 59 FR 46725 (Sept. 12, 1994)
+  url: https://www.govinfo.gov/content/pkg/FR-1994-09-12/html/94-22220.htm
+  retrieved_date: '2026-12-12'
+  issue_date: '1994-09-12'
+  local_path: compliance_mcp/cev/pack/sources/fr-59-46725.htm
+  sha256: 2e05e8f20134931bc3ca33cc3f06a7fd4ae7b9afd5cd4cdc8597ec0c9b487383
+- id: fr-60-2683
+  type: regulatory
+  citation: 60 FR 2683 (Jan. 11, 1995)
+  url: https://www.govinfo.gov/content/pkg/FR-1995-01-11/html/95-678.htm
+  retrieved_date: '2026-12-12'
+  issue_date: '1995-01-11'
+  local_path: compliance_mcp/cev/pack/sources/fr-60-2683.htm
+  sha256: 79d370a38e6988f3a9420c5ab4e4a280f02e0e9364cf77eaf94df7b8f6cc65c5

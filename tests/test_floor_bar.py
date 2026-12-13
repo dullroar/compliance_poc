@@ -83,8 +83,10 @@ class CheckTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertFalse(bar.t4(record(paragraphs=[paragraph(), bad])))
         self.assertTrue(bar.t4(record(paragraphs=[paragraph(words=limit), paragraph(words=examiner.FLOOR), paragraph(source="model_retry")])))
-        self.assertFalse(bar.t4(record(role="ybs", paragraphs=[paragraph(words=examiner.LIMITS["hmda"])])))      # each regime has its own limit
-        self.assertTrue(bar.t4(record(role="hmda", paragraphs=[paragraph(words=examiner.LIMITS["hmda"])])))
+        # Each regime has its own limit. The regimes share one limit now, so the test gives HMDA a larger limit for this check.
+        with mock.patch.dict(examiner.LIMITS, {"hmda": examiner.LIMITS["ybs"] + 20}):
+            self.assertFalse(bar.t4(record(role="ybs", paragraphs=[paragraph(words=examiner.LIMITS["hmda"])])))
+            self.assertTrue(bar.t4(record(role="hmda", paragraphs=[paragraph(words=examiner.LIMITS["hmda"])])))
 
     def test_t4_fails_for_each_way_a_sheet_item_can_miss_its_limits(self):
         bad_items = {"customer, three sentences": {"kind": "customer", "sentences": 3, "max_sentence_words": 10},
@@ -613,9 +615,12 @@ class ConstantsTests(unittest.TestCase):
                 sheet = loan_officer.render(decision)
                 for kind, key in (("customer", "needed_from_customer"), ("refer", "refer_to_compliance")):
                     for item in sheet[key]:
-                        parts = bar.sentences(item["text"])
+                        text = item["text"]
+                        if not text:            # the tight form of a rule entry has no `refer`: the sheet prints no text for it
+                            continue
+                        parts = bar.sentences(text)
                         entry = {"kind": kind, "sentences": len(parts), "max_sentence_words": max(len(p.split()) for p in parts)}
-                        self.assertTrue(bar._item_ok(entry), (domain, label, item["text"]))
+                        self.assertTrue(bar._item_ok(entry), (domain, label, text))
                         checked += 1
         self.assertGreater(checked, 200)
 

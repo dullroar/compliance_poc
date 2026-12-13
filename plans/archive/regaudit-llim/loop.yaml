@@ -1,0 +1,13 @@
+# Run settings for plan regaudit-llim. The steps make one chain, so one job.
+# Model-neutral (owner, 2026-12-12): Claude Sonnet at medium effort starts each agent step; on a usage limit series.py hands the plan to Codex. The cost figures do not limit the run.
+jobs: 1
+max_attempts: 3
+max_step_usd: 40
+max_usd: 0
+step_timeout_minutes: 120
+gate_timeout_minutes: 45
+claude_model_standard: sonnet
+claude_model_light: sonnet
+claude_effort_standard: medium
+claude_effort_light: medium
+gate_shell: bash

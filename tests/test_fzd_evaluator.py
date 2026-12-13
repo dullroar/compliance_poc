@@ -14,8 +14,9 @@ def case(**changes):
                  determination={"completed": True, "standard_form_used": True, "retained": True, "date": "2024-03-20"},
                  sfha={"in_sfha": True, "flood_insurance_available": True, "zone": "AE"},
                  insurance={"type": "nfip", "in_force": True, "coverage_amount": 250000, "max_available_coverage": 250000, "effective_date": "2024-04-30", "expiration_date": "2025-04-30"},
-                 notice={"borrower_date": "2024-04-20", "servicer_date": "2024-04-22", "record_retained": True, "contents": dict(NOTICE_CONTENTS)},
-                 escrow={"escrowed": True, "notice_given_with_flood_notice": True})
+                 notice={"borrower_date": "2024-04-20", "servicer_date": "2024-04-22", "borrower_receipt_retained": True, "servicer_receipt_retained": True, "contents": dict(NOTICE_CONTENTS)},
+                 escrow={"escrowed": True, "notice_given_with_flood_notice": True},
+                 fema_servicer_notice={"given": True})
     value.update(changes)
     return value
 
@@ -50,11 +51,33 @@ class FZDApplicabilityTests(unittest.TestCase):
         self.assertEqual(evaluate_fzd(case(collateral={}))["final_classification"], "Unable To Determine")
 
     def test_deficient_determination_makes_the_sfha_status_unreliable(self):
-        for change in ({"standard_form_used": False}, {"retained": False}, {"completed": False}, {"date": "2024-05-02"}):
+        for change in ({"standard_form_used": False}, {"completed": False}):
             with self.subTest(change=change):
                 r = evaluate_fzd(case(determination={"completed": True, "standard_form_used": True, "retained": True, "date": "2024-03-20", **change}))
                 self.assertEqual((r["final_classification"], outcomes(r)["FZD-DETERMINATION"], r["compliance_result"]), ("Potential Flood Compliance Issue", "not_satisfied", "Non-Compliant"))
         self.assertEqual(evaluate_fzd(case(determination={}))["final_classification"], "Unable To Determine")
+
+    def test_form_retention_gap_does_not_hide_missing_insurance(self):
+        form = {"completed": True, "standard_form_used": True, "retained": True, "date": "2024-03-20"}
+        probes = {
+            "P2a": {**form, "retained": False},
+            "P2b": {k: v for k, v in form.items() if k != "retained"},
+            "P2c": {k: v for k, v in form.items() if k != "date"},
+            "late": {**form, "date": "2024-05-02"},
+        }
+        for name, det in probes.items():
+            with self.subTest(probe=name):
+                r = evaluate_fzd(case(determination=det, insurance={"type": "none"}, escrow={"escrowed": False}))
+                self.assertEqual(outcomes(r)["FZD-INSURANCE"], "not_satisfied")
+                self.assertNotEqual(outcomes(r)["FZD-DETERMINATION"], "satisfied")
+                self.assertEqual((r["final_classification"], r["compliance_result"]), ("Flood Insurance Required", "Non-Compliant"))
+        # A form that is not retained fails only FZD-DETERMINATION when the insurance is in order.
+        ok = evaluate_fzd(case(determination={**form, "retained": False}))
+        self.assertEqual((outcomes(ok)["FZD-DETERMINATION"], outcomes(ok)["FZD-INSURANCE"], ok["compliance_result"]), ("not_satisfied", "satisfied", "Non-Compliant"))
+
+    def test_form_dated_on_the_transaction_date_is_satisfied(self):
+        r = evaluate_fzd(case(determination={"completed": True, "standard_form_used": True, "retained": True, "date": "2024-05-01"}))
+        self.assertEqual((outcomes(r)["FZD-DETERMINATION"], r["compliance_result"]), ("satisfied", "Compliant"))
 
 
 class FZDInsuranceTests(unittest.TestCase):
@@ -73,8 +96,44 @@ class FZDInsuranceTests(unittest.TestCase):
         self.assertEqual(outcomes(self.ins(in_force=False))["FZD-INSURANCE"], "not_satisfied")
         self.assertEqual(self.ins(type="none")["compliance_result"], "Non-Compliant")
 
+    def test_in_force_false_with_valid_dates_is_not_satisfied(self):
+        r = self.ins(in_force=False, effective_date="2024-04-01", expiration_date="2025-04-01")
+        self.assertEqual((outcomes(r)["FZD-INSURANCE"], r["compliance_result"]), ("not_satisfied", "Non-Compliant"))
+
+    def test_no_insurance_record_lists_the_missing_type(self):
+        value = case()
+        del value["insurance"]
+        r = evaluate_fzd(value)
+        self.assertEqual((outcomes(r)["FZD-INSURANCE"], r["compliance_result"]), ("not_satisfied", "Non-Compliant"))
+        self.assertIn("insurance.type", [m["field"] for m in r["missing_facts"]])
+
+    def test_small_loan_and_state_property_are_exempt(self):
+        def run(**changes):
+            return evaluate_fzd(case(insurance={"type": "none"}, **changes))
+
+        for balance, term in ((5000, 12), (4000, 6)):
+            with self.subTest(balance=balance, term=term):
+                r = run(original_principal_balance=balance, term_months=term)
+                got = outcomes(r)
+                self.assertEqual((got["FZD-INSURANCE"], got["FZD-ESCROW"], got["FZD-FORCE-PLACEMENT"]), ("does_not_apply",) * 3)
+                self.assertEqual(got["FZD-DETERMINATION"], "satisfied")
+                self.assertEqual(got["FZD-NOTICE"], "satisfied")
+                self.assertEqual(r["compliance_result"], "Compliant")
+        for balance, term in ((5000.01, 12), (5000, 13)):
+            with self.subTest(balance=balance, term=term):
+                r = run(original_principal_balance=balance, term_months=term)
+                self.assertEqual((outcomes(r)["FZD-INSURANCE"], r["compliance_result"]), ("not_satisfied", "Non-Compliant"))
+        unknown = run(term_months=12)
+        self.assertEqual(outcomes(unknown)["FZD-INSURANCE"], "unable_to_determine")
+        self.assertIn("original_principal_balance", [m["field"] for m in unknown["missing_facts"]])
+        state = run(collateral={"structure": "building", "residential": True, "personal_property": False, "state_owned_self_insured": True})
+        self.assertEqual((outcomes(state)["FZD-INSURANCE"], state["compliance_result"]), ("does_not_apply", "Compliant"))
+        absent = run(collateral={"structure": "building", "residential": True, "personal_property": False, "state_owned_self_insured": False})
+        self.assertEqual(outcomes(absent)["FZD-INSURANCE"], "not_satisfied")
+
     def test_policy_term_must_cover_the_transaction_date(self):
         self.assertEqual(outcomes(self.ins(effective_date="2024-05-01"))["FZD-INSURANCE"], "satisfied")
+        self.assertEqual(outcomes(self.ins(expiration_date="2024-05-01"))["FZD-INSURANCE"], "satisfied")   # P11b: ends on the transaction date
         self.assertEqual(outcomes(self.ins(effective_date="2024-05-02"))["FZD-INSURANCE"], "not_satisfied")
         self.assertEqual(outcomes(self.ins(expiration_date="2024-04-30"))["FZD-INSURANCE"], "not_satisfied")
 
@@ -107,8 +166,24 @@ class FZDInsuranceTests(unittest.TestCase):
 
         cover = {"personal_property_coverage_amount": 100000, "personal_property_max_available_coverage": 100000}
         self.assertEqual(outcomes(run(True, **cover))["FZD-INSURANCE"], "satisfied")
+        # One required amount: lesser of the balance 425000 and the sum of the maximums 350000. Total cover 349999 is short.
         self.assertEqual(outcomes(run(True, **{**cover, "personal_property_coverage_amount": 99999}))["FZD-INSURANCE"], "not_satisfied")
         self.assertEqual(outcomes(run(True))["FZD-INSURANCE"], "unable_to_determine")
+        # P5: balance 200000, building 150000 of 150000, contents 50000 of 100000. The total meets the balance.
+        p5 = evaluate_fzd(case(loan_balance=200000, collateral={"structure": "building", "residential": True, "personal_property": True},
+                               insurance={**case()["insurance"], "coverage_amount": 150000, "max_available_coverage": 150000,
+                                          "personal_property_coverage_amount": 50000, "personal_property_max_available_coverage": 100000}))
+        self.assertEqual((outcomes(p5)["FZD-INSURANCE"], p5["fzd_evaluation"]["required_coverage"]), ("satisfied", "200000"))
+        # P5b: balance 100000, building 100000, contents 60000. The total is more than the balance.
+        p5b = evaluate_fzd(case(loan_balance=100000, collateral={"structure": "building", "residential": True, "personal_property": True},
+                                insurance={**case()["insurance"], "coverage_amount": 100000, "max_available_coverage": 500000,
+                                           "personal_property_coverage_amount": 60000, "personal_property_max_available_coverage": 500000}))
+        self.assertEqual(outcomes(p5b)["FZD-INSURANCE"], "satisfied")
+        # Each cover must be more than zero.
+        zero = run(True, **{**cover, "personal_property_coverage_amount": 0, "coverage_amount": 250000})
+        self.assertEqual((outcomes(zero)["FZD-INSURANCE"], zero["compliance_result"]), ("not_satisfied", "Non-Compliant"))
+        no_building = run(True, **{**cover, "coverage_amount": 0, "personal_property_coverage_amount": 350000, "personal_property_max_available_coverage": 350000})
+        self.assertEqual(outcomes(no_building)["FZD-INSURANCE"], "not_satisfied")
         silent = evaluate_fzd(case(collateral={"structure": "building", "residential": True}))
         self.assertEqual((outcomes(silent)["FZD-INSURANCE"], silent["compliance_result"]), ("unable_to_determine", "Potential Issue"))
 
@@ -128,8 +203,10 @@ class FZDNoticeEscrowAndMonitoringTests(unittest.TestCase):
         self.assertEqual(self.notice(), "satisfied")
         self.assertEqual(self.notice(borrower_date="2024-05-01"), "review_required")        # same day: reasonable-time judgment
         self.assertEqual(self.notice(borrower_date="2024-05-02"), "not_satisfied")
-        self.assertEqual(self.notice(record_retained=False), "not_satisfied")
-        self.assertEqual(self.notice(record_retained=None), "unable_to_determine")
+        for field in ("borrower_receipt_retained", "servicer_receipt_retained"):
+            with self.subTest(field=field):
+                self.assertEqual(self.notice(**{field: False}), "not_satisfied")
+                self.assertEqual(self.notice(**{field: None}), "unable_to_determine")
         n = dict(case()["notice"])
         del n["servicer_date"]
         self.assertEqual(outcomes(evaluate_fzd(case(notice=n)))["FZD-NOTICE"], "unable_to_determine")
@@ -138,6 +215,43 @@ class FZDNoticeEscrowAndMonitoringTests(unittest.TestCase):
         for key in NOTICE_CONTENTS:
             with self.subTest(key=key):
                 self.assertEqual(self.notice(contents={**NOTICE_CONTENTS, key: False}), "not_satisfied")
+
+    def test_b3_statement_only_where_insurance_is_available(self):
+        """P3: element (b)(3) is due "where applicable", that is where insurance is available."""
+        def run(available, b3):
+            sfha = {"in_sfha": True, "zone": "AE"}
+            if available is not None:
+                sfha["flood_insurance_available"] = available
+            contents = {**NOTICE_CONTENTS, "nfip_private_availability": b3}
+            return evaluate_fzd(case(sfha=sfha, notice={**case()["notice"], "contents": contents}))
+
+        for b3 in (False, None):
+            with self.subTest(available=False, b3=b3):
+                r = run(False, b3)
+                self.assertEqual(outcomes(r)["FZD-NOTICE"], "satisfied")
+                self.assertNotIn("notice.contents.nfip_private_availability", [m["field"] for m in r["missing_facts"]])
+        self.assertEqual(outcomes(run(True, False))["FZD-NOTICE"], "not_satisfied")
+        self.assertEqual(outcomes(run(True, None))["FZD-NOTICE"], "unable_to_determine")
+        # Availability not recorded: the element stays necessary.
+        self.assertEqual(outcomes(run(None, False))["FZD-NOTICE"], "not_satisfied")
+        self.assertEqual(outcomes(run(None, None))["FZD-NOTICE"], "unable_to_determine")
+        # The other five elements stay necessary where insurance is not available.
+        other = {**NOTICE_CONTENTS, "warning": False}
+        r = evaluate_fzd(case(sfha={"in_sfha": True, "flood_insurance_available": False}, notice={**case()["notice"], "contents": other}))
+        self.assertEqual(outcomes(r)["FZD-NOTICE"], "not_satisfied")
+
+    def test_notice_days_before_the_transaction(self):
+        """P10: the pack value (10 days) sets "a reasonable time". The transaction date is 2024-05-01."""
+        for date, expected in (("2024-04-21", "satisfied"), ("2024-04-20", "satisfied"), ("2024-04-22", "review_required"),
+                               ("2024-04-30", "review_required"), ("2024-05-01", "review_required"), ("2024-05-02", "not_satisfied")):
+            with self.subTest(borrower_date=date):
+                self.assertEqual(self.notice(borrower_date=date), expected)
+        # A retained assurance follows the same number of days.
+        n = {k: v for k, v in case()["notice"].items() if k not in ("borrower_date", "borrower_receipt_retained")}
+        for date, expected in (("2024-04-21", "satisfied"), ("2024-04-30", "review_required")):
+            with self.subTest(assurance=date):
+                r = evaluate_fzd(case(notice={**n, "seller_assurance": {"provided_date": date, "retained": True}}))
+                self.assertEqual(outcomes(r)["FZD-NOTICE"], expected)
 
     def escrow(self, **changes):
         return outcomes(evaluate_fzd(case(**changes)))["FZD-ESCROW"]
@@ -151,11 +265,43 @@ class FZDNoticeEscrowAndMonitoringTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertEqual(self.escrow(**{"escrow": {"escrowed": False}, **change}), "does_not_apply")
         self.assertEqual(self.escrow(term_months=13, escrow={"escrowed": False}), "not_satisfied")
-        self.assertEqual(self.escrow(transaction_date="2015-12-31", determination={"completed": True, "standard_form_used": True, "retained": True, "date": "2015-12-01"},
-                                     insurance={**case()["insurance"], "effective_date": "2015-12-01", "expiration_date": "2016-12-01"},
-                                     notice={**case()["notice"], "borrower_date": "2015-12-20", "servicer_date": "2015-12-21"}), "does_not_apply")
         non_resi = evaluate_fzd(case(collateral={"structure": "building", "residential": False}))
         self.assertEqual(outcomes(non_resi)["FZD-ESCROW"], "does_not_apply")
+
+    def test_unrecorded_escrow_exception_fact_is_not_a_failure(self):
+        off = {"escrowed": False}
+        # P6a: no term. P6c: no lien position. P6b: subordinate lien, senior cover not recorded.
+        def without(key, **changes):
+            value = case(**{"escrow": off, **changes})
+            value.pop(key, None)
+            return value
+
+        for label, value, field in (("P6a", without("term_months"), "term_months"), ("P6c", without("lien_position"), "lien_position"),
+                                    ("P6b", without("senior_lien_flood_insured", lien_position="subordinate"), "senior_lien_flood_insured")):
+            with self.subTest(probe=label):
+                r = evaluate_fzd(value)
+                self.assertEqual(outcomes(r)["FZD-ESCROW"], "unable_to_determine")
+                self.assertIn(field, [m["field"] for m in r["missing_facts"]])
+                self.assertNotEqual(r["compliance_result"], "Non-Compliant")
+        # Escrow that is recorded stays satisfied; a recorded subordinate lien without senior cover still fails.
+        recorded = without("term_months", escrow={"escrowed": True})
+        self.assertEqual(outcomes(evaluate_fzd(recorded))["FZD-ESCROW"], "satisfied")
+        self.assertEqual(self.escrow(escrow=off, lien_position="subordinate", senior_lien_flood_insured=False), "not_satisfied")
+
+    def test_transaction_before_the_pack_start_is_not_judged(self):
+        record = evaluate_fzd(case())["threshold_record"]
+        self.assertEqual(record["effective_start"], "2019-07-01")
+        self.assertIn("FZD-NOTICE", outcomes(evaluate_fzd(case(transaction_date="2019-07-01"))))   # the start date itself is judged
+        for label, date in (("P12", "2015-07-20"), ("P12 day before", "2019-06-30"), ("P12 old date", "2015-12-31")):
+            with self.subTest(probe=label):
+                r = evaluate_fzd(case(transaction_date=date))
+                self.assertEqual((r["final_classification"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine"))
+                self.assertEqual(list(outcomes(r)), ["FZD-APPLICABILITY"])
+                self.assertIn("transaction_date", [m["field"] for m in r["missing_facts"]])
+        # P12b: a private discretionary policy of 2018 is not judged under 614.4930(c)(3)(iv).
+        r = evaluate_fzd(case(transaction_date="2018-05-01", insurance={**case()["insurance"], "type": "private_discretionary"}))
+        self.assertNotIn("FZD-INSURANCE", outcomes(r))
+        self.assertEqual(r["compliance_result"], "Unable To Determine")
 
     def test_notice_is_due_when_the_designation_is_open(self):
         open_availability = evaluate_fzd(case(sfha={"in_sfha": True}))
@@ -178,8 +324,35 @@ class FZDNoticeEscrowAndMonitoringTests(unittest.TestCase):
         self.assertEqual(run(date="2024-05-02"), "not_satisfied")
         self.assertEqual(run(retained=False), "unable_to_determine")
         self.assertEqual(run(retained=None), "unable_to_determine")
-        self.assertEqual(run(record_retained=False), "not_satisfied")
+        self.assertEqual(run(servicer_receipt_retained=False), "not_satisfied")
+        self.assertEqual(run(servicer_receipt_retained=None), "unable_to_determine")
         self.assertEqual(run(servicer_date="2024-04-22", contents={}), "unable_to_determine")
+
+    def test_assurance_needs_no_borrower_receipt(self):
+        """P4: a retained assurance and a retained servicer record are enough. No record of receipt by the borrower exists."""
+        base = {k: v for k, v in case()["notice"].items() if k not in ("borrower_date", "borrower_receipt_retained")}
+        for borrower_receipt in ({}, {"borrower_receipt_retained": False}, {"borrower_receipt_retained": None}):
+            with self.subTest(borrower_receipt=borrower_receipt):
+                n = {**base, **borrower_receipt, "seller_assurance": {"provided_date": "2024-04-10", "retained": True}}
+                self.assertEqual(outcomes(evaluate_fzd(case(notice=n)))["FZD-NOTICE"], "satisfied")
+        # A notice of the institution together with an assurance: the borrower record is necessary again.
+        both = {**case()["notice"], "seller_assurance": {"provided_date": "2024-04-10", "retained": True}}
+        self.assertEqual(outcomes(evaluate_fzd(case(notice=both)))["FZD-NOTICE"], "satisfied")
+        for value, expected in ((False, "not_satisfied"), (None, "unable_to_determine")):
+            with self.subTest(value=value):
+                n = {**both, "borrower_receipt_retained": value}
+                self.assertEqual(outcomes(evaluate_fzd(case(notice=n)))["FZD-NOTICE"], expected)
+
+    def test_assurance_not_retained_gives_a_message_about_the_assurance(self):
+        """P16: the message names the assurance, not a missing borrower notice date."""
+        n = {k: v for k, v in case()["notice"].items() if k != "borrower_date"}
+        for retained in (False, None):
+            with self.subTest(retained=retained):
+                r = evaluate_fzd(case(notice={**n, "seller_assurance": {"provided_date": "2024-04-10", "retained": retained}}))
+                rule_ = next(x for x in r["rule_results"] if x["rule_id"] == "FZD-NOTICE")
+                self.assertEqual(rule_["outcome"], "unable_to_determine")
+                self.assertIn("assurance", rule_["message"])
+                self.assertNotIn("No borrower notice date", rule_["message"])
 
     def test_escrow_for_a_mobile_home_and_an_unknown_residential_status(self):
         mobile = {"structure": "mobile_home", "residential": False, "personal_property": False}
@@ -215,6 +388,75 @@ class FZDNoticeEscrowAndMonitoringTests(unittest.TestCase):
         self.assertEqual(lapse(review_date="2024-07-17", coverage_restored_date="2024-07-16"), "satisfied")
         self.assertEqual(lapse(), "unable_to_determine")
         self.assertEqual(outcomes(evaluate_fzd(case()))["FZD-FORCE-PLACEMENT"], "does_not_apply")
+        # P11d: cover restored on day 46 is too late.
+        self.assertEqual(lapse(review_date="2024-07-17", coverage_restored_date="2024-07-17"), "not_satisfied")
+        # P11e: a force placement date before the notification goes to review.
+        self.assertEqual(lapse(review_date="2024-08-01", force_placed_date="2024-01-01"), "review_required")
+        self.assertEqual(lapse(review_date="2024-08-01", force_placed_date="2024-06-01"), "satisfied")   # on the notification date
+
+    def test_own_servicer_needs_no_servicer_date(self):
+        def notice(drop_date=True, **changes):
+            n = {k: v for k, v in case()["notice"].items() if not (drop_date and k == "servicer_date")}
+            n.update(changes)
+            r = evaluate_fzd(case(notice=n))
+            return outcomes(r)["FZD-NOTICE"], r
+
+        self.assertEqual(notice(institution_is_servicer=True)[0], "satisfied")
+        self.assertEqual(notice(institution_is_servicer=True, servicer_receipt_retained=False)[0], "not_satisfied")
+        self.assertEqual(notice(institution_is_servicer=True, servicer_receipt_retained=None)[0], "unable_to_determine")
+        # P15: not recorded, or false, with no servicer date.
+        for value in ({}, {"institution_is_servicer": None}, {"institution_is_servicer": False}):
+            with self.subTest(value=value):
+                outcome, r = notice(**value)
+                self.assertEqual(outcome, "unable_to_determine")
+                fields = [m["field"] for m in r["missing_facts"]]
+                self.assertIn("notice.servicer_date", fields)
+                self.assertIn("notice.institution_is_servicer", fields)
+
+    def test_own_servicer_with_an_nfip_policy_is_the_notice_to_fema(self):
+        no_given = {}
+        private = {**case()["insurance"], "type": "private_discretionary"}
+
+        def run(own=True, **changes):
+            n = {**case()["notice"], "institution_is_servicer": own}
+            return evaluate_fzd(case(notice=n, **changes))
+
+        r = run(fema_servicer_notice=no_given)
+        self.assertEqual(outcomes(r)["FZD-SERVICER-IDENTITY"], "satisfied")
+        self.assertNotIn("fema_servicer_notice.given", [m["field"] for m in r["missing_facts"]])
+        # A private policy is not the notice to FEMA.
+        self.assertEqual(outcomes(run(fema_servicer_notice=no_given, insurance=private))["FZD-SERVICER-IDENTITY"], "unable_to_determine")
+        self.assertEqual(outcomes(run(fema_servicer_notice={"given": True}, insurance=private))["FZD-SERVICER-IDENTITY"], "satisfied")
+        # Another servicer: the fact is necessary.
+        self.assertEqual(outcomes(run(own=False, fema_servicer_notice=no_given))["FZD-SERVICER-IDENTITY"], "unable_to_determine")
+        self.assertEqual(outcomes(run(own=None, fema_servicer_notice={"given": False}))["FZD-SERVICER-IDENTITY"], "not_satisfied")
+
+    def test_recorded_failure_with_open_coverage_is_a_potential_issue(self):
+        """S-1: a failed form retention with unrecorded availability is not a violation, because the duty is not shown."""
+        form = {"completed": True, "standard_form_used": True, "retained": False, "date": "2024-03-20"}
+        r = evaluate_fzd(case(determination=form, sfha={"in_sfha": True}))
+        self.assertEqual(outcomes(r)["FZD-DETERMINATION"], "not_satisfied")
+        self.assertEqual(outcomes(r)["FZD-APPLICABILITY"], "unable_to_determine")
+        self.assertEqual((r["determination_status"], r["compliance_result"]), ("Unable To Determine", "Potential Issue"))
+
+    def test_notice_of_the_servicer_to_fema(self):
+        def run(**changes):
+            return outcomes(evaluate_fzd(case(**changes)))
+
+        self.assertEqual(run()["FZD-SERVICER-IDENTITY"], "satisfied")
+        self.assertEqual(run(fema_servicer_notice={"given": False})["FZD-SERVICER-IDENTITY"], "not_satisfied")
+        for absent in ({}, {"given": None}):
+            r = evaluate_fzd(case(fema_servicer_notice=absent))
+            self.assertEqual(outcomes(r)["FZD-SERVICER-IDENTITY"], "unable_to_determine")
+            self.assertIn("fema_servicer_notice.given", [m["field"] for m in r["missing_facts"]])
+        no_record = case()
+        del no_record["fema_servicer_notice"]
+        self.assertEqual(outcomes(evaluate_fzd(no_record))["FZD-SERVICER-IDENTITY"], "unable_to_determine")
+        # Due when the property is in an SFHA, also where insurance is not available.
+        self.assertEqual(run(sfha={"in_sfha": True, "flood_insurance_available": False}, fema_servicer_notice={"given": False})["FZD-SERVICER-IDENTITY"], "not_satisfied")
+        self.assertEqual(evaluate_fzd(case(fema_servicer_notice={"given": False}))["compliance_result"], "Non-Compliant")
+        # Not due outside an SFHA.
+        self.assertNotIn("FZD-SERVICER-IDENTITY", run(sfha={"in_sfha": False}))
 
 
 Contract = contract_tests("fzd", evaluate_fzd, validate_fzd_rule_pack, validate_fzd_decision_record, server, case,

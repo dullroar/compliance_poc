@@ -62,8 +62,9 @@ class FixtureTests(unittest.TestCase):
                     self.assertEqual(role_failures(record), [], f"{record['role']}/{phase}")
                     if record["role"] in DOMAINS:
                         sources = record["paragraph_sources"]
-                        self.assertGreaterEqual(sum(sources.values()), 1, f"{record['role']}: no examiner paragraph was asked of the model")
-                        self.assertEqual(set(sources), {"model"}, f"{record['role']}: {sources}")
+                        self.assertGreaterEqual(sum(sources.values()), 1, f"{record['role']}: no examiner paragraph")
+                        self.assertEqual(set(sources), {"code"}, f"{record['role']}: {sources}")      # code writes each paragraph
+                        self.assertEqual(record["narrative_source"], "model", record["role"])
 
 
 if __name__ == "__main__":

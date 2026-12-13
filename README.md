@@ -6,6 +6,13 @@ Supports Anthropic, local Ollama, and optional OpenAI runtime narrators. Each ag
 system prompt in `prompts/<key>.md`. Each regime has a specification with quotes from the pinned regulation text in
 [`specs/regimes/`](specs/regimes/README.md). Versions live inside the prompt header, not in filenames; git carries history.
 
+**Testing uses Claude only for now (owner decision of 2026-12-11).** A live check uses the Anthropic API, inside the spending
+rules of `AGENTS.md`. The local Ollama code stays, and so do its offline tests. Each live test of a local model is skipped, also
+when its `RUN_LIVE_*` variable is set. To put local models back, set `LOCAL_MODELS_IN_TESTING = True` in
+`tests/live_parity_common.py`, when the owner says so. See `memory/claude-only-testing.md`.
+The plans are model-neutral (owner decision of 2026-12-12): a plan agent step names no agent. Claude starts it, and
+`plans/archive/regaudit/tools/series.py` hands the plan to Codex when Claude reaches a usage limit. Live checks still use Claude only.
+
 **What is proven and what is not:** a script proved that each quote is in the pinned regulation text. Nothing proves that a
 rule reads the regulation correctly. No lawyer reviewed the specifications.
 
@@ -15,6 +22,7 @@ Read next:
 - [docs/traceability.md](docs/traceability.md): each requirement with its citations and tested outcomes (generated).
 - [docs/kickoff.md](docs/kickoff.md): the material and the open questions for a project team and a vendor.
 - [docs/suite.md](docs/suite.md): this repository and the loan origination proof of concept.
+- [docs/audit-2026-12.md](docs/audit-2026-12.md): the audit of each regime against its regulation, December 2026, for an examiner.
 - [docs/design/](docs/design/README.md): architectural decisions and constraints.
 
 The regimes are `atr`, `brr`, `cev`, `ecoa`, `elig`, `esign`, `fcra`, `fzd`, `hmda`, `hpml`, `hvcre`, `llim`, `mla`,
@@ -165,7 +173,7 @@ canonical cases.
 
 TRID covers 12 CFR 1026.19(e)/(f): Loan Estimate within 3 creditor business days of application and
 7 business days before consummation, Closing Disclosure 3 business days before consummation (mail and
-electronic delivery presumed received 3 business days later), a new wait after APR/product/prepayment-penalty
+electronic delivery presumed received 3 business days after delivery; an earlier receipt counts only when the case records evidence of it, TRID-F01), a new wait after APR/product/prepayment-penalty
 changes, and zero/10% good-faith tolerances with the 60-day refund cure. Both Regulation Z business-day
 definitions are implemented (`compliance_common/calendar.py`). The holiday calendar takes each holiday on its
 own date (a Saturday holiday is not moved to Friday); compliance should confirm that reading.
@@ -344,8 +352,10 @@ Two further opt-in gates run the whole registry (all 18 domain roles, the audito
 the narrative role, in the model-directed and seeded phases) on the synthetic sample
 loan and report per-role cost, latency and narrative sources. One run is limited to
 135 requests for Anthropic and 116 for OpenAI. Each request is limited to 100,000
-bytes, and each auditor request to 250,000 bytes, because it holds every case of the
-loan. The reservation ceiling of one run is USD 7 for Anthropic and USD 8 for OpenAI:
+bytes, with no larger bound for any role. A model request holds a narration view of the
+decision record, not the full record: a finding rule with its message and its authorities,
+each other rule with its ID and outcome only, the missing facts, and the classification, the
+result and the status. The full record stays in the result and in the logs. The reservation ceiling of one run is USD 7 for Anthropic and USD 8 for OpenAI:
 
 ```bash
 RUN_LIVE_ANTHROPIC_PARITY=1 python3 -m unittest discover -s tests -p test_anthropic_live_parity.py -v
@@ -468,7 +478,7 @@ Machine-specific settings (provider, model, `OLLAMA_NUM_CTX`, `OLLAMA_TIMEOUT`, 
 in files outside the repo, e.g. an env file plus a copy of `agents.yaml` passed with `--config`. The agents spawn the
 MCP evaluators themselves over stdio (`python -m compliance_mcp.<domain>.server`), so no MCP registration is needed.
 Model choice on an 8 GB GPU: Ollama can use only ~6 GB of it, so set `OLLAMA_NUM_CTX` deliberately. `granite4.1:3b` stays fully
-on the GPU up to a 32k context and runs the eight evaluator-backed agents in ~15 s each; `granite4.1:8b` and `gemma4:26b` spill to
+on the GPU up to a 32k context and ran the eight evaluator-backed agents of the 2026 measurement in ~15 s each; `granite4.1:8b` and `gemma4:26b` spill to
 the CPU and are several times slower. Agents can use different models (`provider`/`model` per agent in the config), and a stronger
 model is worth using for the cross-regime auditor and the narrative report, where small models were weaker.
 The Ollama backend logs prompt/output token counts and warns when a prompt fills `OLLAMA_NUM_CTX` (silent truncation).
@@ -481,8 +491,8 @@ key. The regulation text of a narrator comes from the decision record: its `auth
 hash and the issue date for the rules that it holds. Each result records them as `authorities_given`. A citation that the record does
 not have is rejected: one retry, then code writes the text. `agents.yaml` options per agent: `tool_mode: model` (default; the first
 Anthropic call is forced to use the tool; otherwise the harness covers a model that does not call it) or `seeded` (the harness makes the
-call and presents it as the agent's own first step; use it for small local models, which do not call tools reliably), `templates`,
-`include_regulations` (default off; on adds the full pinned text to the prompt, for a comparison run) and
+call and presents it as the agent's own first step; use it for small local models, which do not call tools reliably), `templates`
+(retired; it has no effect), `include_regulations` (default off; on adds the full pinned text to the prompt, for a comparison run) and
 `skip_model_when_not_applicable` (default on).
 
 With `skip_model_when_not_applicable`, a regime that the evaluator finds `Not Applicable`, with no missing fact and no open outcome,
@@ -497,15 +507,32 @@ Every result carries `response_templates` next to the decision record, both writ
 - `loan_officer`: what the customer's file still needs (`needed_from_customer`, short plain sentences; where the applicant may decline,
   it says to ask, that they may decline, and to record the decline) and what to refer to compliance (`refer_to_compliance`: facts about
   what the institution did, reviewer judgments and values that break a rule). A fact about what the institution did is never a customer request.
-- `examiner`: one paragraph per finding in the order Requirement, Condition, Basis, Effect, Action, under a per-regime word limit
-  (`examiner_limit` in `compliance_mcp/<key>/regime.yaml`, floor 25). An HMDA result with more than 20 findings groups the LAR item
-  findings by LAR section.
+- `examiner`: one line per finding. The rule ID and the citations point to the requirement, and the line does not explain it. A line
+  has the outcome, a message of at most 25 words that says what the record shows, and the action. A regime with more than 12 findings
+  groups the `unable_to_determine` findings that only name missing facts into one line. The HMDA register items group by LAR section.
+  The loan-officer sheet has the parts "Get" (what to get, from whom, and why), "Do" and "With others".
 
-`templates: model` (default in `agents.yaml`) shows the model a code-written draft of each paragraph in the tool result and asks the same
-narrative call to rephrase it. Each paragraph is checked on its own (parts and order, rule id and citation, the record's own words, the
-outcome and result, length, no number, date or identifier the record lacks, no contradiction); one that fails drives the single retry, and
-then code writes it. Each paragraph's `source` is `model`, `model_retry` or `code`. `templates: code` asks the model for nothing extra (no
-extra output or request) and code writes every paragraph, which is the arm to compare when measuring a model. The sheet is always code.
+A model writes one text for a regime: `examiner_narrative`, at most 80 words in two to four sentences. The narrative call asks for
+nothing else. The guard checks it (length, sentence count, no number, date or identifier that the record lacks, only the citations of the
+record, no contradiction of the result). A narrative that fails drives the single retry, and then code writes it. Code writes
+`reasoning` and `data_gaps_followups` from the decision record in each run, and it writes each finding line and the sheet. Each
+line's `source` is `code`. The option `templates` is retired: it is accepted, `model` logs one warning, and code is used.
+
+An examiner section for a regime looks like this (an example for the `cev` regime, not a real result):
+
+```text
+### Collateral evaluation: Covered (Non-Compliant)
+
+<examiner narrative, at most 80 words, from the model or from code>
+
+- **CEV-APPRAISER-LICENSED** (12 CFR 614.4260(b)(1)) unable to determine: The credential of the appraiser is not recorded. Action: Record the credential, or get an appraisal from a licensed appraiser.
+```
+
+Page limits: one printed page holds about 500 words. For `sample_loan.json`, the sheet, the narrative and the finding lines of
+one regime are together at most 500 words. For the loan in which every regime fails, the finding lines of one regime are at most
+420 words (12 findings or fewer) or 900 words (in all cases), and the sheet is at most 250 words. A section over its limit is never cut:
+the result has `over_page: true`. The forms and limits are in [docs/regimes.md](docs/regimes.md#the-forms-of-a-result).
+The measurement behind them is in [docs/audit-2026-12.md](docs/audit-2026-12.md) and [docs/design/point-to-the-regulation.md](docs/design/point-to-the-regulation.md).
 A report is `batch ... --narrative-out`: code assembles the summary, the results table, the sheets and the findings; the model writes
 only the summary, and if it is over 150 words or adds a fact, code writes the summary and the CLI says so.
 `OLLAMA_THINK=true` turns on hidden reasoning for models that have it (off by default: it multiplies latency).
@@ -520,7 +547,7 @@ utilization, CPU cores Ollama uses, its RAM, and what is left free for everythin
 
 #### Non-Gemma comparison on the sample loan (2026-10-12)
 
-The four installed small local models were compared with `tool_mode: seeded`, all eight domain agents, a 32,768-token context, temperature 0.2,
+In 2026-10, the four installed small local models were compared with `tool_mode: seeded`, all eight domain agents of that time, a 32,768-token context, temperature 0.2,
 four CPU threads, and seeds 42 and 7 (one run per model/agent/seed). The accuracy score is a heuristic measure of narrative faithfulness, not
 the compliance decision. Means below cover 16 agent runs per model; seconds per agent are the mean across those runs.
 
@@ -536,8 +563,8 @@ do not establish a reliable accuracy ranking. LFM2.5 was fastest per agent, but 
 TRID narrative was rejected by the grounding guard. Granite was a strong speed/fit compromise, while Qwen had the highest mean score in this
 small run. All four models fit on the GPU in this configuration.
 
-Each model was also run once through the complete sample pipeline, including the eight domain agents, the cross-regime auditor, and the final
-report. The eight domain agents and auditor took a summed 68-98 seconds per model; report generation added about 38 seconds for Granite,
+Each model was also run once in 2026-10 through the complete sample pipeline of that time, including the eight domain agents, the cross-regime auditor, and the final
+report. In that 2026-10 run, the eight domain agents and auditor took a summed 68-98 seconds per model; report generation added about 38 seconds for Granite,
 65 for Qwen, 41 for LFM2.5, and 101 for Ministral. All four produced the same core deterministic outcomes and auditor decision. The full
 reports were not uniformly reliable: LFM2.5's exported Markdown included an inline `<think>` block and instruction-like prompt text, and its
 TRID narrative fell back to the deterministic version after unsupported numbers were rejected. Treat reports as drafts for review, not as
@@ -554,7 +581,7 @@ python -m benchmarks.model_bench \
 ```
 
 Repeat with `OLLAMA_SEED=7` and a different output file for the second seed. The full-pipeline command requires a config copy that sets
-`tool_mode: seeded` on the eight tool-backed domain agents; point `--config` at that copy:
+`tool_mode: seeded` on the tool-backed domain agents (eight in the 2026-10 run, 18 now); point `--config` at that copy:
 
 ```bash
 OLLAMA_NUM_CTX=32768 OLLAMA_NUM_THREAD=4 OLLAMA_TEMPERATURE=0.2 OLLAMA_SEED=42 \
@@ -567,7 +594,7 @@ Change the model and output filenames to repeat the full run for each candidate.
 with `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`, `OLLAMA_NUM_PARALLEL=1`, and `OLLAMA_MAX_LOADED_MODELS=1`; these service-level
 settings were active during the comparison, but were not varied as part of it.
 
-The practical starting choice remains `granite4.1:3b` for the eight domain agents and `qwen3.5:4b` for synthesis when prioritizing a clearer
+The practical starting choice in the 2026-10 comparison was `granite4.1:3b` for the eight domain agents and `qwen3.5:4b` for synthesis when prioritizing a clearer
 cross-regime report over latency. This is a role-based starting point, not a winning-model claim: all compliance outcomes are code-owned and
 all generated narratives and reports require review. Small local models are not dependable MCP tool callers, so use `tool_mode: seeded`.
 On Ollama, a seeded agent's final response is constrained to `compliance_common/narrative_schema.py`; it writes reasoning, examiner narrative,

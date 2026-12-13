@@ -3,7 +3,7 @@ gist: "Read me when: you change the HPML evaluator, its tests, its response temp
 regime: hpml
 prefix: HPML
 title: Higher-priced mortgage loans (Regulation Z)
-revision: 2
+revision: 3
 ---
 
 # Higher-priced mortgage loans (Regulation Z) - regime specification
@@ -28,8 +28,23 @@ The pinned regulation text is 12 CFR 1026.35 in `compliance_mcp/hpml/pack/source
 - The structure of a loan as an open-end plan to evade the section (1026.35(d)).
 - High-cost mortgage status, ability to repay, and the timing and content of other disclosures.
 - The content of an appraisal report and the elements of appendix N.
-- The official commentary and the other sections of part 1026. The pack does not pin them.
+- The official commentary and the other sections of part 1026, except the pinned parts: 12 CFR 1026.2 and Supplement I to part 1026.
+- Earlier versions of 12 CFR 1026.35. The evaluator applies the text issued 2026-10-07 to each rate-set date. A PACE exemption on a rate-set date before 2026-03-01 is a known limit.
+- The exemption of 1026.35(b)(2)(vi). It applies only to a creditor that is an insured depository institution or an insured credit union. The evaluator does not accept it.
 - The issue file `specs/regimes/issues/hpml.md` lists each other duty that the evaluator does not decide.
+
+## Compliance result and classification
+
+The evaluator maps the rule outcomes to the classification, the status and the compliance result:
+
+- "Not Covered": HPML-SCOPE is `does_not_apply`. The result is "Not Applicable".
+- "Not HPML": HPML-SPREAD is `does_not_apply`. The result is "Not Applicable".
+- "HPML": HPML-SPREAD is `applies`. The result is "Non-Compliant" if one duty rule is `not_satisfied`. Otherwise it is "Potential Issue" if one duty rule is `unable_to_determine`. Otherwise it is "Compliant".
+- "Unable To Determine": the rate window, the spread or a fact that the spread needs is `unable_to_determine`. The status is "Unable To Determine".
+
+**S-1.** S-1 applies, because HPML-SPREAD decides whether the regime covers the transaction. When a duty rule is `not_satisfied` and the coverage is `unable_to_determine`, the compliance result is "Potential Issue" and the status is "Unable To Determine", not "Non-Compliant". The record then lists the duty rules. A recorded failure is a violation only when the record shows that the duty exists. When no duty rule is `not_satisfied`, the result is "Unable To Determine".
+
+**S-3.** S-3 does not apply. The only requirement with the basis `institution_policy` is HPML-RATE-WINDOW (mark S). Its only outcome is `unable_to_determine`, so it is never `not_satisfied`. Every duty rule has the basis `regulatory`, so each `not_satisfied` rule gives "Non-Compliant".
 
 ## Requirements
 
@@ -70,13 +85,14 @@ Is the loan a higher-priced mortgage loan? The spread is the APR minus the APOR.
 
 - `applies`: the spread is equal to or more than the threshold.
 - `does_not_apply`: the spread is less than the threshold.
-- `unable_to_determine`: the APOR or its reference (table date, product and source) is not recorded or cannot be used, or the necessary conforming limit or its source is not recorded.
+- `unable_to_determine`: the APOR or its reference (table date, product and source) is not recorded or cannot be used, or the necessary conforming limit or its source is not recorded, or the supplied conforming limit is lower than the pinned baseline of the year and the loan is above the baseline.
 
 Readings of this specification:
 
 - An APOR can be used only if its table date is on or before the rate-set date and less than 7 days before it.
 - A first-lien principal obligation that is not more than the pinned one-unit baseline of the rate-set year is within the limit. A supplied limit does not change this.
 - Above the baseline, or when the pack has no baseline for the year, the case must supply the applicable limit and the source of the limit.
+- A supplied limit that is lower than the pinned baseline of the year cannot be used for a loan above the baseline. No limit is lower than the baseline. The outcome is `unable_to_determine`, and the loan does not move to the threshold of 2.5 points.
 
 ```yaml
 basis: regulatory
@@ -94,6 +110,12 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(a)(2)"
     quote: "The Bureau publishes average prime offer rates for a broad range of types of transactions in a table updated at least weekly"
+  - source: fhfa-2026-cll-release
+    cite: "FHFA announces conforming loan limit values for 2026, one-unit limit"
+    quote: "the 2026 CLL value for one-unit properties will be $832,750, an increase of $26,250 from 2025"
+  - source: fhfa-2026-cll-release
+    cite: "FHFA announces conforming loan limit values for 2026, high-cost areas"
+    quote: "the applicable loan limit will be higher than the baseline loan limit"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -136,12 +158,20 @@ An exemption of 1026.35(c)(2) counts only if the case names it. The same exempti
 - A new manufactured home with land is exempt only from the interior visit. The other duties apply.
 - A manufactured home without land is exempt only if the consumer got a copy of the manufacturer's invoice, the cost estimate or the valuation that 1026.35(c)(2)(viii)(B) names, no later than three business days before consummation.
 
+Three named exemptions have conditions that the case must record:
+
+- `small_credit_amount`: the exemption counts only if the principal obligation is equal to or less than the threshold amount for the year of consummation. The pack value file `appraisal_exemption_amounts.yaml` holds the amounts by year, from comment 35(c)(2)(ii)-3. A principal obligation above the amount removes the exemption. An amount that is not recorded, or a year with no amount in the pack, gives `unable_to_determine`.
+- `refinance`: the exemption counts only if the case records that the three criteria of 1026.35(c)(2)(vii)(A) to (C) are met, and the lien is a first lien. A criterion that is recorded as not met removes the exemption. A criterion that is not recorded gives `unable_to_determine`.
+- `mobile_home_boat_trailer`: a mobile home is not a manufactured home (comment 35(c)(2)(iii)-1). A manufactured home has the exemption of (c)(2)(viii) and not this one.
+
+The exemption `qualified_mortgage` stays a named fact. A reviewer confirms that the loan is a qualified mortgage.
+
 Outcomes:
 
-- `does_not_apply`: the case names an exemption of 1026.35(c)(2) that removes the duty, and its conditions are recorded and met.
+- `does_not_apply`: the case names an exemption of 1026.35(c)(2) that removes the duty, and its conditions, which include the amount or the criteria above, are recorded and met.
 - `satisfied`: the case records that the appraisal met the requirements.
 - `not_satisfied`: the case records that the requirements were not met, and no exemption applies.
-- `unable_to_determine`: the appraisal fact is not recorded; or an exemption is recorded without its name or without a necessary condition, and the appraisal is not recorded as met.
+- `unable_to_determine`: the appraisal fact is not recorded; or an exemption is recorded without its name or without a necessary condition, an amount or a criterion, and the appraisal is not recorded as met.
 
 ```yaml
 basis: regulatory
@@ -156,6 +186,18 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(2)(vii)"
     quote: "An extension of credit that is a refinancing secured by a first lien, with refinancing defined as in § 1026.20(a) (except that the creditor need not be the original creditor or a holder or servicer of the original obligation), provided that the refinancing meets the following criteria:"
+  - source: ecfr-12-cfr-1026-35-2026-10-07
+    cite: "12 CFR 1026.35(c)(2)(vii)(C)"
+    quote: "The proceeds from the refinancing are used solely to satisfy the existing obligation and amounts attributed solely to the costs of the refinancing"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-3"
+    quote: "From January 1, 2026, through December 31, 2026, the threshold amount is $34,200."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-4"
+    quote: "A transaction is exempt under § 1026.35(c)(2)(ii) if the creditor makes an extension of credit at consummation that is equal to or below the threshold amount in effect at the time of consummation."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 35(c)(2)(iii)-1"
+    quote: "For purposes of the exemption in § 1026.35(c)(2)(iii), a mobile home does not include a manufactured home, as defined in § 1026.35(c)(1)(ii)."
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(2)(viii)(A)"
     quote: "A new manufactured home and land, but the exemption shall only apply to the requirement in paragraph (c)(3)(i) of this section that the appraiser conduct a physical visit of the interior of the new manufactured home; or"
@@ -177,12 +219,14 @@ Two appraisals are necessary if the loan finances the acquisition and one of the
 
 The two appraisals meet the duty only if all of these are true: both are written, obtained before consummation and meet 1026.35(c)(3)(i); two different appraisers performed them; one of them has the analysis of 1026.35(c)(4)(iv); and the consumer paid for no more than one. When the creditor could not determine the prior sale facts, the analysis is necessary only to the extent that the information can be determined.
 
+The creditor must obtain two appraisals unless it can show by reasonable diligence that the duty does not apply. The creditor acts with reasonable diligence if it bases its determination on information in written source documents. The case records this in the fact `prior_sale_source_documents`: the prior sale date and price come from written source documents. An oral statement of an interested party is not a written source document.
+
 Outcomes:
 
-- `does_not_apply`: a 1026.35(c)(2) exemption applies; or the loan does not finance the acquisition; or the case names an exemption of 1026.35(c)(4)(vii); or the recorded dates and prices show that neither price condition is true.
+- `does_not_apply`: a 1026.35(c)(2) exemption applies; or the loan does not finance the acquisition; or the case names an exemption of 1026.35(c)(4)(vii); or the recorded dates and prices show that neither price condition is true and `prior_sale_source_documents` is true.
 - `satisfied`: two appraisals are recorded that meet all conditions. This is also the outcome when the case cannot show whether two were necessary.
 - `not_satisfied`: two appraisals are necessary, and a condition is recorded as not met.
-- `unable_to_determine`: the case cannot show whether two appraisals are necessary and does not record two that meet all conditions; or two are necessary and a condition is not recorded.
+- `unable_to_determine`: the case cannot show whether two appraisals are necessary and does not record two that meet all conditions; or two are necessary and a condition is not recorded; or the recorded dates and prices show that neither price condition is true and `prior_sale_source_documents` is false or not recorded.
 
 ```yaml
 basis: regulatory
@@ -196,19 +240,25 @@ authority:
     quote: "The two appraisals required under paragraph (c)(4)(i) of this section may not be performed by the same certified or licensed appraiser."
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(4)(iv)"
-    quote: "One of the two required appraisals must include an analysis of: (A) The difference between the price at which the seller acquired the property and the price that the consumer is obligated to pay to acquire the property"
+    quote: "One of the two required appraisals must include an analysis of: (A) The difference between the price at which the seller acquired the property and the price that the consumer is obligated to pay to acquire the property, as specified in the consumer's agreement to acquire the property from the seller; (B) Changes in market conditions between the date the seller acquired the property and the date of the consumer's agreement to acquire the property; and (C) Any improvements made to the property between the date the seller acquired the property and the date of the consumer's agreement to acquire the property."
+  - source: ecfr-12-cfr-1026-35-2026-10-07
+    cite: "12 CFR 1026.35(c)(4)(iii)"
+    quote: "If two appraisals must be obtained under paragraph (c)(4)(i) of this section, each appraisal shall meet the requirements of paragraph (c)(3)(i) of this section."
+  - source: ecfr-12-cfr-1026-35-2026-10-07
+    cite: "12 CFR 1026.35(c)(2)"
+    quote: "Unless otherwise specified, the requirements in paragraph (c)(3) through (6) of this section do not apply to the following types of transactions:"
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(4)(v)"
     quote: "If the creditor must obtain two appraisals under paragraph (c)(4)(i) of this section, the creditor may charge the consumer for only one of the appraisals."
+  - source: ecfr-12-cfr-1026-35-2026-10-07
+    cite: "12 CFR 1026.35(c)(4)(vi)(A)"
+    quote: "A creditor must obtain two written appraisals under paragraph (c)(4)(i) of this section unless the creditor can demonstrate by exercising reasonable diligence that the requirement to obtain two appraisals does not apply."
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(4)(vi)(B)"
     quote: "If, after exercising reasonable diligence, a creditor cannot determine whether the conditions in paragraphs (c)(4)(i)(A) and (c)(4)(i)(B) are present and therefore must obtain two written appraisals"
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(4)(vii)"
     quote: "The additional appraisal required under paragraph (c)(4)(i) of this section shall not apply to extensions of credit that finance a consumer's acquisition of property:"
-  - source: ecfr-12-cfr-1026-35-2026-10-07
-    cite: "12 CFR 1026.35(c)(4)"
-    quote: "(4) Additional appraisal for certain higher-priced mortgage loans —(i) In general. Except as provided in paragraphs (c)(2) and (c)(4)(vii) of this section, a creditor shall not extend a higher-priced mortgage loan to a consumer to finance the acquisition of the consumer's principal dwelling without obtaining, prior to consummation, two written appraisals, if:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -216,29 +266,35 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Did the creditor give the written appraisal statement in time?
 
-The statement is due no later than the third business day after the creditor receives the application. If the case records that the loan became higher-priced after the application, the period starts on the date of that determination. The disclosure of 12 CFR 1002.14(a)(2) meets this duty. The case supplies the number of business days from the start date to the delivery or mailing date.
+The statement is due no later than the third business day after the creditor receives the application. If the case records that the loan became higher-priced after the application, the period starts on the date of that determination. The disclosure of 12 CFR 1002.14(a)(2) meets this duty.
+
+A business day is a day on which the offices of the creditor are open to the public for carrying on substantially all of its business functions (12 CFR 1026.2(a)(6), general definition). 1026.35 is not in the list of sections for the specific definition. The case records the open days of the creditor in the fact `creditor_open_days`. The evaluator counts the business days from the start date to the delivery or mailing date, and to `review_date`, from these open days. The case does not supply a count.
+
+Without `creditor_open_days`, the calendar days decide only when they alone decide the outcome. A business day is a calendar day, so the count of business days is never more than the count of calendar days. A statement delivered or mailed no more than 3 calendar days after the start date is on time. Any other outcome needs the open days.
+
+The period has ended when the case records the consummation date, or when the number of business days from the start date to `review_date` is more than 3. The start date is the application date, or the later determination date.
 
 - `does_not_apply`: a 1026.35(c)(2) exemption applies.
-- `satisfied`: a written statement was delivered or mailed no later than the third business day.
-- `not_satisfied`: the statement was late, was not in writing or is recorded as not given.
-- `unable_to_determine`: a necessary fact is not recorded, or the number of business days is more than the number of calendar days between the two dates.
+- `satisfied`: a written statement was delivered or mailed no later than the third business day, or no more than 3 calendar days after the start date.
+- `not_satisfied`: the statement was late by the count of business days, was not in writing, or is recorded as not given and the period has ended.
+- `unable_to_determine`: a necessary fact is not recorded; or the calendar days do not decide the outcome and `creditor_open_days` is not recorded; or the statement is recorded as not given and the case does not show that the period has ended.
 
 ```yaml
 basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
-    cite: "12 CFR 1026.35(c)(5)(i)"
-    quote: "a creditor shall disclose the following statement, in writing, to a consumer who applies for a higher-priced mortgage loan:"
+    cite: "12 CFR 1026.35(c)(2)"
+    quote: "Unless otherwise specified, the requirements in paragraph (c)(3) through (6) of this section do not apply to the following types of transactions:"
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(5)(i)"
-    quote: "Compliance with the disclosure requirement in Regulation B, 12 CFR 1002.14(a)(2), satisfies the requirements of this paragraph."
+    quote: "a creditor shall disclose the following statement, in writing, to a consumer who applies for a higher-priced mortgage loan: “We may order an appraisal to determine the property's value and charge you for this appraisal. We will give you a copy of any appraisal, even if your loan does not close. You can pay for an additional appraisal for your own use at your own cost.” Compliance with the disclosure requirement in Regulation B, 12 CFR 1002.14(a)(2), satisfies the requirements of this paragraph."
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(5)(ii)"
-    quote: "shall be delivered or placed in the mail no later than the third business day after the creditor receives the consumer's application for a higher-priced mortgage loan subject to paragraph (c) of this section."
-  - source: ecfr-12-cfr-1026-35-2026-10-07
-    cite: "12 CFR 1026.35(c)(5)(ii)"
-    quote: "the disclosure shall be delivered or placed in the mail not later than the third business day after the creditor determines that the loan is a higher-priced mortgage loan subject to paragraph (c) of this section."
+    quote: "shall be delivered or placed in the mail no later than the third business day after the creditor receives the consumer's application for a higher-priced mortgage loan subject to paragraph (c) of this section. In the case of a loan that is not a higher-priced mortgage loan subject to paragraph (c) of this section at the time of application, but becomes a higher-priced mortgage loan subject to paragraph (c) of this section after application, the disclosure shall be delivered or placed in the mail not later than the third business day after the creditor determines that the loan is a higher-priced mortgage loan subject to paragraph (c) of this section."
+  - source: ecfr-12-cfr-1026-2-2026-12-10
+    cite: "12 CFR 1026.2(a)(6)"
+    quote: "means a day on which the creditor's offices are open to the public for carrying on substantially all of its business functions."
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(5)"
     quote: "(5) Required disclosure —(i) In general. Except as provided in paragraph (c)(2) of this section, a creditor shall disclose the following statement, in writing, to a consumer who applies for a higher-priced mortgage loan: “We may order an appraisal to determine the property's value and charge you for this appraisal. We will give you a copy of any appraisal, even if your loan does not close. You can pay for an additional appraisal for your own use at your own cost.” Compliance with the disclosure requirement in Regulation B, 12 CFR 1002.14(a)(2), satisfies the requirements of this paragraph."
@@ -249,12 +305,20 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Did the consumer get a free copy of each written appraisal in time?
 
-For a loan that is consummated, each copy is due no later than three business days before consummation. For a loan that is not consummated, each copy is due no later than 30 days after the creditor determines that the loan will not be consummated. The case supplies the number of business days from the date of the copy to consummation.
+For a loan that is consummated, each copy is due no later than three business days before consummation. For a loan that is not consummated, each copy is due no later than 30 days after the creditor determines that the loan will not be consummated. The evaluator counts the business days from the date of the copy to consummation. A business day is a day on which the offices of the creditor are open to the public for carrying on substantially all of its business functions (12 CFR 1026.2(a)(6), general definition). The case records the open days of the creditor in the fact `creditor_open_days`. The case does not supply a count. Without `creditor_open_days`, the calendar days decide only when they alone decide the outcome: a business day is a calendar day, so a copy delivered less than 3 calendar days before consummation is late. Any other outcome needs the open days.
 
-- `does_not_apply`: a 1026.35(c)(2) exemption applies, or the case records that no written appraisal was performed. HPML-APPRAISAL reports the missing appraisal.
-- `satisfied`: each copy was provided in time and without a charge.
-- `not_satisfied`: a copy was late, is recorded as not provided after the due date, or had a charge.
-- `unable_to_determine`: a necessary fact is not recorded, or the number of business days is more than the number of calendar days between the two dates.
+The date of a copy is the delivery date. To "provide" a copy means to deliver it. The case records the basis of the date in the fact `delivery_basis`:
+
+- `actual_receipt`: the recorded date is the date on which evidence shows that the consumer received the copy. The date is the delivery date. For an electronic copy, the receipt must rest on consent that complies with the E-Sign Act.
+- `mailed`: the recorded date is the date of mailing or of delivery to the last-known address. Delivery occurs three business days after that date, or at actual receipt if that is earlier. The delivery date is the recorded date plus three business days.
+- Not recorded: the basis is a missing fact. The outcome is `unable_to_determine` unless another fact decides the outcome.
+
+The consumer cannot waive the timing of a copy. A waiver is not a fact of this rule.
+
+- `does_not_apply`: a 1026.35(c)(2) exemption applies, or the case records that no written appraisal was performed and no other fact records one. HPML-APPRAISAL reports the missing appraisal.
+- `satisfied`: each copy was delivered in time and without a charge.
+- `not_satisfied`: a copy was delivered late by the count of business days, or less than 3 calendar days before consummation; or is recorded as not provided after the due date; or had a charge.
+- `unable_to_determine`: a necessary fact is not recorded, which includes `delivery_basis`; or the calendar days do not decide the outcome and `creditor_open_days` is not recorded; or the case records `appraisal_performed: false` together with a written appraisal (for example a written appraisal in the second appraisal facts, or an appraisal that met the requirements); or the copy is not yet due, which means that the loan will not be consummated, the review date is inside the 30 days of 1026.35(c)(6)(ii)(B), and the copy is recorded as not provided. A copy that is not yet due has no missing fact.
 
 ```yaml
 basis: regulatory
@@ -266,11 +330,17 @@ authority:
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(6)(ii)"
     quote: "(A) No later than three business days prior to consummation of the loan; or (B) In the case of a loan that is not consummated, no later than 30 days after the creditor determines that the loan will not be consummated."
+  - source: ecfr-12-cfr-1026-2-2026-12-10
+    cite: "12 CFR 1026.2(a)(6)"
+    quote: "means a day on which the creditor's offices are open to the public for carrying on substantially all of its business functions."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 35(c)(6)(ii)-1"
+    quote: "Delivery occurs three business days after mailing or delivering the copies to the last-known address of the applicant, or when evidence indicates actual receipt by the applicant (which, in the case of electronic receipt, must be based upon consent that complies with the E-Sign Act), whichever is earlier."
   - source: ecfr-12-cfr-1026-35-2026-10-07
     cite: "12 CFR 1026.35(c)(6)(iv)"
     quote: "A creditor shall not charge the consumer for a copy of a written appraisal required to be provided to the consumer pursuant to paragraph (c)(6)(i) of this section."
   - source: ecfr-12-cfr-1026-35-2026-10-07
-    cite: "12 CFR 1026.35(c)(6)"
-    quote: "(6) Copy of appraisals —(i) In general. Except as provided in paragraph (c)(2) of this section, a creditor shall provide to the consumer a copy of any written appraisal performed in connection with a higher-priced mortgage loan pursuant to paragraphs (c)(3) and (c)(4) of this section."
+    cite: "12 CFR 1026.35(c)(2)"
+    quote: "Unless otherwise specified, the requirements in paragraph (c)(3) through (6) of this section do not apply to the following types of transactions:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```

@@ -31,7 +31,8 @@
         "rule_id": {"type": "string"},
         "outcome": {"enum": ["applies", "does_not_apply", "eligible", "not_eligible", "not_satisfied", "review_required", "satisfied", "unable_to_determine"]},
         "basis": {"enum": ["regulatory", "institution_policy"]},
-        "message": {"type": "string"}
+        "message": {"type": "string"},
+        "consumer_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "description": "The listed consumers whose result matched this rule outcome"}
       }
     }},
     "facts_used": {"type": "array", "items": {"type": "object", "required": ["field", "value"]}},

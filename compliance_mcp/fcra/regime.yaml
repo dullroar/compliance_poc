@@ -2,5 +2,6 @@ key: fcra
 prefix: FCRA
 title: "Fair Credit Reporting Act: adverse action and risk-based pricing notices"
 order: 13
-scope_note: "This review does not set a price, read the notices, or decide identity theft duties, furnisher duties or account review."
-examiner_limit: 115
+scope_note: "This review does not set a price, read the notices, or decide identity theft duties, furnisher duties or account review. It does not test when the adverse action notice was given, judge a reasonable period, test the items of the credit score notice or written solicitations, or apply a model form safe harbor. It takes the classifications consumer and adverse action from the case. The pack holds the text in force from 2011-12-30."
+examiner_limit: 60
+narrative_contract: 2

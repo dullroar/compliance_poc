@@ -4,6 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
+from compliance_common.templates import examiner
 from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.respa import evaluate_respa, validate_respa_decision_record, validate_respa_rule_pack
 from compliance_mcp.respa.server import server
@@ -21,7 +22,8 @@ def good_case():
     return {
         "case_id": "RESPA-TEST-1", "review_date": "2026-11-30", "application_date": "2026-10-01",
         "settlement_date": "2026-11-02", "primary_purpose": "consumer",
-        "reverse_mortgage": False, "timeshare_loan": False, "home_equity_line": False,
+        "reverse_mortgage": False, "reverse_mortgage_subject_to_1026_33": False,
+        "timeshare_loan": False, "home_equity_line": False,
         "security": {"lien_position": "first", "installment_land_contract": False},
         "property": {"residential": True, "one_to_four_family_structure": True, "manufactured_home": False,
                      "location": "state"},
@@ -32,7 +34,8 @@ def good_case():
         "vacant_land": {"property_is_vacant": False},
         "transaction": {"kind": "new_loan"},
         "referral_payments": [],
-        "settlement_charges": [{"id": "a", "service": "performed", "duplicate_of_another_charge": False}],
+        "settlement_charges": [{"id": "a", "service": "performed", "duplicate_of_another_charge": False,
+                                "added_service_by_referral_source": False}],
         "referral_to_affiliated_provider": True,
         "affiliated_business": {
             "disclosure": {"given": True, "written": True, "appendix_d_format": True, "separate_paper": True,
@@ -48,10 +51,12 @@ def good_case():
             "cushion": 600, "annual_disbursements": 3600, "charged_at_settlement": 1500,
             "sufficient_amount_to_initial_payment": 900, "monthly_payment": 300, "uses_pre_accrual": False,
             "initial_statement_delivered": True, "initial_statement_date": "2026-11-02", "statement_prepared": True,
-            "discretionary_payment_in_monthly_payment": False,
+            "discretionary_payment_in_monthly_payment": False, "payee_with_several_payments": False,
+            "disbursement_basis_condition": False,
             "statement_content": {name: True for name in (
                 "monthly_mortgage_payment", "escrow_portion", "itemized_estimated_charges",
-                "anticipated_disbursement_dates", "cushion", "trial_running_balance")}},
+                "anticipated_disbursement_dates", "cushion", "trial_running_balance", "identifies_each_payee",
+                "separate_document")}},
         "counseling_list": {
             "third_business_day": "2026-10-06", "provided": True, "provided_date": "2026-10-05", "provided_by": "lender",
             "source": "bureau_website", "obtained_date": "2026-09-20", "written": True, "clear_and_conspicuous": True,
@@ -102,7 +107,7 @@ class FixtureTests(unittest.TestCase):
         validate_respa_decision_record(record)
         self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
         duties = {rule_id: outcome for rule_id, outcome in outcomes(record).items() if rule_id not in COVERAGE}
-        self.assertEqual(len(duties), 18)
+        self.assertEqual(len(duties), 19)
         self.assertEqual(set(duties.values()), {"not_satisfied"})
 
     def test_the_agricultural_loan_is_not_applicable(self):
@@ -115,13 +120,15 @@ class FixtureTests(unittest.TestCase):
 class CatalogTests(unittest.TestCase):
     def test_each_rule_and_each_missing_fact_has_its_words(self):
         content = {"account_established": True, "condition_of_loan": True, "statement_prepared": True,
-                   "discretionary_payment_in_monthly_payment": True}
+                   "discretionary_payment_in_monthly_payment": True, "payee_with_several_payments": True}
         cases = [
             {}, {"escrow": content}, {"escrow": {**content, "initial_statement_delivered": True}},
             {"temporary": {"temporary_financing": True}, "vacant_land": {"property_is_vacant": True}},
             {"vacant_land": {"proceeds_will_construct_or_place_home": True}},
             {"transaction": {"kind": "assumption"}}, {"transaction": {"kind": "conversion"}},
             {"transaction": {"kind": "secondary_market_transfer"}},
+            {"transaction": {"kind": "change_not_a_refinancing", "same_lender": True}},
+            {"lender": {"annual_residential_real_estate_loans": 5000000}},
             {"referral_payments": [{}], "settlement_charges": [{"id": "a", "added_service_by_referral_source": True}],
              "section_8_documents": [{"id": "d"}], "counseling_list": {"source": "bureau_or_hud_data",
                                                                        "delivery_method": "electronic"}},
@@ -131,6 +138,9 @@ class CatalogTests(unittest.TestCase):
             {"referral_to_affiliated_provider": True, "affiliated_business": {
                 "referred_by": "attorney_or_law_firm", "attorney_requires_title_agent": True, "use_required": True,
                 "provider_kind": "title_insurance"}},
+            {"referral_to_affiliated_provider": True, "affiliated_business": {
+                "disclosure": {"given": True, "electronic": True}}},
+            {"affiliated_business": {"disclosure": {"given": True}}, "section_8_documents": []},
             {"referral_to_affiliated_provider": True, "affiliated_business": {"lender_requires_provider": True}},
             {"referral_to_affiliated_provider": True, "affiliated_business": {"lender_requires_provider": False}},
         ]
@@ -143,12 +153,22 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(sorted(rule_id for rule_id in rules if resolve_rule(rule_id).generic), [])
 
 
+class ExaminerRenderTests(unittest.TestCase):
+    def test_the_empty_case_renders_in_strict_mode_within_the_line_limit(self):
+        examiner.render(evaluate_respa({"case_id": "C", "review_date": "2026-11-30"}), "respa", strict=True)
+        lines = examiner.render(evaluate_respa(make(lender=DROP)), "respa", strict=True)
+        by_rule = {line["rule_id"]: line for line in lines}
+        lender = by_rule["RESPA-COVERAGE-LENDER"]            # its six cites made the longest line before RESPA-F21
+        self.assertFalse(lender["over_limit"], lender["text"])
+        self.assertLessEqual(len(lender["text"].split()), examiner.LIMITS["respa"], lender["text"])
+
+
 class ClassificationTests(unittest.TestCase):
     def test_good_case_is_compliant(self):
         record = evaluate_respa(good_case())
         self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Compliant"))
         self.assertEqual(record["missing_facts"], [])
-        self.assertEqual(len(record["rule_results"]), 25)
+        self.assertEqual(len(record["rule_results"]), 26)
         self.assertTrue(record["authorities"])
         self.assertTrue(all(r["authority"] for r in record["rule_results"]))
 
@@ -161,7 +181,7 @@ class ClassificationTests(unittest.TestCase):
     def test_an_unknown_coverage_runs_all_rules(self):
         record = evaluate_respa(make(property__location=DROP))
         self.assertEqual(record["final_classification"], "Unable To Determine")
-        self.assertEqual(len(record["rule_results"]), 25)
+        self.assertEqual(len(record["rule_results"]), 26)
 
     def test_empty_case_is_never_compliance(self):
         record = evaluate_respa({"case_id": "E", "review_date": "2026-11-30"})
@@ -173,6 +193,47 @@ class ClassificationTests(unittest.TestCase):
         record = evaluate_respa(make(review_date="2025-12-31"))
         self.assertEqual(outcomes(record)["RESPA-ESCROW-CUSHION"], "unable_to_determine")
         self.assertNotEqual(record["compliance_result"], "Compliant")
+
+    def test_a_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        """Probe P1: a duty of Regulation X exists only for a covered loan (RESPA-F22)."""
+        record = evaluate_respa(make(primary_purpose=DROP, escrow__uses_pre_accrual=True))
+        self.assertEqual(outcomes(record)["RESPA-ESCROW-PREACCRUAL"], "not_satisfied")
+        self.assertEqual((record["final_classification"], record["determination_status"], record["compliance_result"]),
+                         ("Unable To Determine", "Unable To Determine", "Potential Issue"))
+
+    def _exemption(self, **changes):
+        record = evaluate_respa(make(affiliated_business__disclosure__given=False, **changes))
+        validate_respa_decision_record(record)
+        self.assertEqual(outcomes(record)["RESPA-AFBA-DISCLOSURE"], "not_satisfied")
+        return record
+
+    def test_a_failed_exemption_with_a_thing_of_value_is_non_compliant(self):
+        record = self._exemption()
+        self.assertEqual((record["determination_status"], record["compliance_result"]), ("Determined", "Non-Compliant"))
+        record = self._exemption(affiliated_business__payments=[{"kind": "other"}])
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_a_failed_exemption_with_no_thing_of_value_is_a_potential_issue(self):
+        for payments in ([], [{"kind": "listed_in_1024_14_g"}]):
+            record = self._exemption(affiliated_business__payments=payments)
+            self.assertEqual(outcomes(record)["RESPA-AFBA-RETURN"], "satisfied")
+            self.assertEqual((record["final_classification"], record["determination_status"],
+                              record["compliance_result"]), ("Covered", "Review Required", "Potential Issue"))
+
+    def test_a_failed_exemption_with_no_recorded_payment_list_is_a_potential_issue(self):
+        record = self._exemption(affiliated_business__payments=DROP)
+        self.assertEqual((record["determination_status"], record["compliance_result"]),
+                         ("Review Required", "Potential Issue"))
+
+    def test_a_failed_return_rule_is_non_compliant(self):
+        record = evaluate_respa(make(affiliated_business__payments=[{"kind": "other"}]))
+        self.assertEqual(outcomes(record)["RESPA-AFBA-RETURN"], "not_satisfied")
+        self.assertEqual((record["determination_status"], record["compliance_result"]), ("Determined", "Non-Compliant"))
+
+    def test_a_failed_exemption_and_another_failed_duty_is_non_compliant(self):
+        record = self._exemption(affiliated_business__payments=[], escrow__uses_pre_accrual=True)
+        self.assertEqual(outcomes(record)["RESPA-ESCROW-PREACCRUAL"], "not_satisfied")
+        self.assertEqual((record["determination_status"], record["compliance_result"]), ("Determined", "Non-Compliant"))
 
     def test_a_failure_and_a_review(self):
         failed = evaluate_respa(make(escrow__uses_pre_accrual=True))
@@ -207,10 +268,25 @@ class LenderTests(_Base):
 
     def test_outcomes(self):
         self.check("applies")
-        self.check("applies", **{**self.NONE, "lender__annual_residential_real_estate_loans": 1000001})
+        self.check("applies", **{**self.NONE, "lender__annual_residential_real_estate_loans": 1000001,
+                                 "lender__creditor_under_15_usc_1602g": True,
+                                 "lender__state_agency_or_instrumentality": False})
         self.check("applies", **{**self.NONE, "reverse_mortgage": True})
         self.check("does_not_apply", **self.NONE)
         self.check("unable_to_determine", **self.NONE, lender__intends_to_sell_to_named_agency=DROP)
+
+    def test_the_creditor_path_needs_a_creditor_that_is_not_a_state_agency(self):
+        """Probe P10: a lender over the limit with each other fact false is not covered by the volume alone."""
+        over = {**self.NONE, "lender__annual_residential_real_estate_loans": 1000001}
+        self.check("unable_to_determine", **over)
+        self.check("unable_to_determine", **over, lender__creditor_under_15_usc_1602g=True)
+        self.check("unable_to_determine", **over, lender__state_agency_or_instrumentality=False)
+        self.check("does_not_apply", **over, lender__creditor_under_15_usc_1602g=False)
+        self.check("does_not_apply", **over, lender__creditor_under_15_usc_1602g=True,
+                   lender__state_agency_or_instrumentality=True)
+        record = self.check("unable_to_determine", **over)
+        self.assertEqual({m["field"] for m in record["missing_facts"]},
+                         {"lender.creditor_under_15_usc_1602g", "lender.state_agency_or_instrumentality"})
 
 
 class StateTests(_Base):
@@ -245,6 +321,7 @@ class TemporaryFinancingTests(_Base):
         self.check("does_not_apply", case, temporary__term_months=36, temporary__borrower_is_bona_fide_builder=True)
         self.check("does_not_apply", temporary__bridge_or_swing_loan=True)
         self.check("applies", case, temporary__term_months=24)
+        self.check("does_not_apply", case, temporary__term_months=23)  # a construction loan under two years
         self.check("applies", case, temporary__permanent_financing_commitment=True)
         self.check("unable_to_determine", case, temporary__finances_transfer_to_first_user=DROP)
         self.check("unable_to_determine", case, temporary__term_months=DROP)
@@ -267,6 +344,8 @@ class VacantLandTests(_Base):
         self.check("applies", case, vacant_land__months_from_settlement_to_home=24)
         self.check("applies", case, vacant_land__lien_on_that_property=True)
         self.check("does_not_apply", case)
+        self.check("applies", case, vacant_land__months_from_settlement_to_home=24)
+        self.check("does_not_apply", case, vacant_land__months_from_settlement_to_home=25)  # a home after two years
         self.check("does_not_apply", case, vacant_land__proceeds_will_construct_or_place_home=False)
         self.check("unable_to_determine", case, vacant_land__lien_on_that_property=DROP)
         self.check("unable_to_determine", case, vacant_land__proceeds_will_construct_or_place_home=DROP)
@@ -288,18 +367,43 @@ class TransactionTests(_Base):
         self.check("unable_to_determine", transaction={"kind": "secondary_market_transfer"})
         self.check("unable_to_determine", transaction=DROP)
 
+    CHANGE = {"kind": "change_not_a_refinancing", "same_lender": True, "refinancing_exclusion": "renewal_single_payment",
+              "exclusion_conditions_met": True}
+
+    def test_a_change_that_is_not_a_refinancing(self):
+        record = self.check("does_not_apply", transaction=self.CHANGE)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+        self.check("applies", transaction={**self.CHANGE, "same_lender": False})
+        self.check("applies", transaction={**self.CHANGE, "exclusion_conditions_met": False})
+        for name in ("refinancing_exclusion", "same_lender", "exclusion_conditions_met"):
+            self.check("unable_to_determine", transaction={k: v for k, v in self.CHANGE.items() if k != name})
+        for paragraph in ("apr_reduction", "court_proceeding", "workout", "optional_insurance_renewal"):
+            self.check("does_not_apply", transaction={**self.CHANGE, "refinancing_exclusion": paragraph})
+
 
 class ReferralFeeTests(_Base):
     rule_id = "RESPA-REFERRAL-FEE"
 
     def test_outcomes(self):
         self.check("satisfied")
-        self.check("satisfied", referral_payments=[{"permitted_kind": "employer_to_own_employee"}])
+        self.check("satisfied", referral_payments=[
+            {"permitted_kind": "employer_to_own_employee", "repeated_and_connected_to_volume": False}])
+        self.check("satisfied", referral_payments=[
+            {"permitted_kind": "bona_fide_compensation", "repeated_and_connected_to_volume": False,
+             "price_reasonably_related_to_market_value": True}])
         self.check("not_satisfied", referral_payments=[{"permitted_kind": "not_permitted"}])
         self.check("review_required", referral_payments=[
             {"permitted_kind": "bona_fide_compensation", "repeated_and_connected_to_volume": True}])
         self.check("unable_to_determine", referral_payments=DROP)
         self.check("unable_to_determine", referral_payments=[{}])
+        # P8: a payment with only a recorded kind is not a pass
+        self.check("unable_to_determine", referral_payments=[{"permitted_kind": "bona_fide_compensation"}])
+        self.check("unable_to_determine", referral_payments=[{"permitted_kind": "employer_to_own_employee"}])
+        self.check("unable_to_determine", referral_payments=[
+            {"permitted_kind": "attorney_services", "repeated_and_connected_to_volume": False}])
+        self.check("review_required", referral_payments=[
+            {"permitted_kind": "attorney_services", "repeated_and_connected_to_volume": False,
+             "price_reasonably_related_to_market_value": False}])
 
 
 class UnearnedFeeTests(_Base):
@@ -314,6 +418,13 @@ class UnearnedFeeTests(_Base):
             {**charge, "added_service_by_referral_source": True, "actual_necessary_and_distinct": False}])
         self.check("unable_to_determine", settlement_charges=[{"id": "a", "duplicate_of_another_charge": False}])
         self.check("unable_to_determine", settlement_charges=DROP)
+        # F19: the added-service facts are needed
+        self.check("unable_to_determine", settlement_charges=[
+            {"id": "a", "service": "performed", "duplicate_of_another_charge": False}])
+        self.check("unable_to_determine", settlement_charges=[
+            {**charge, "added_service_by_referral_source": True}])
+        self.check("satisfied", settlement_charges=[
+            {**charge, "added_service_by_referral_source": True, "actual_necessary_and_distinct": True}])
 
 
 class DisclosureTests(_Base):
@@ -329,6 +440,16 @@ class DisclosureTests(_Base):
         self.check("unable_to_determine", referral_to_affiliated_provider=DROP)
         self.check("does_not_apply", referral_to_affiliated_provider=False)
 
+    def test_electronic_disclosure(self):
+        """RESPA-F12: a separate electronic document needs the recorded consent (12 CFR 1024.3)."""
+        electronic = {"affiliated_business__disclosure__electronic": True}
+        self.check("satisfied", affiliated_business__disclosure__electronic_consent_recorded=True, **electronic)
+        self.check("not_satisfied", affiliated_business__disclosure__electronic_consent_recorded=False, **electronic)
+        self.check("unable_to_determine", **electronic)
+        self.check("satisfied", affiliated_business__disclosure__electronic=False)
+        self.check("review_required", affiliated_business__disclosure__electronic_consent_recorded=False,
+                   affiliated_business__bona_fide_error_claimed=True, **electronic)
+
 
 class DisclosureContentTests(_Base):
     rule_id = "RESPA-AFBA-DISCLOSURE-CONTENT"
@@ -340,6 +461,15 @@ class DisclosureContentTests(_Base):
         self.check("unable_to_determine", affiliated_business__disclosure__states_estimated_charge=DROP)
         self.check("does_not_apply", referral_to_affiliated_provider=False)
 
+    def test_claimed_bona_fide_error_gives_review(self):
+        """RESPA-F04, probes P2a and P2c: a failure with a claimed bona fide error is `review_required`."""
+        claim = {"affiliated_business__bona_fide_error_claimed": True}
+        self.check("review_required", affiliated_business__disclosure__states_estimated_charge=False, **claim)
+        self.check("review_required", affiliated_business__disclosure__given=False, **claim)
+        self.check("not_satisfied", affiliated_business__disclosure__states_estimated_charge=False,
+                   affiliated_business__bona_fide_error_claimed=False)
+        self.check("satisfied", **claim)
+
 
 class DisclosureTimingTests(_Base):
     rule_id = "RESPA-AFBA-DISCLOSURE-TIMING"
@@ -349,7 +479,7 @@ class DisclosureTimingTests(_Base):
         self.check("satisfied")
         self.check("not_satisfied", late)
         self.check("not_satisfied", affiliated_business__lender_requires_provider=True)
-        self.check("not_satisfied", late, affiliated_business__referred_by="lender")
+        self.check("unable_to_determine", late, affiliated_business__referred_by="lender")
         self.check("satisfied", late, affiliated_business__referred_by="lender",
                    affiliated_business__good_faith_estimate_or_statement_date="2026-10-20")
         self.check("not_satisfied", affiliated_business__referred_by="attorney_or_law_firm",
@@ -359,6 +489,38 @@ class DisclosureTimingTests(_Base):
         self.check("unable_to_determine", affiliated_business__disclosure__date=DROP)
         self.check("unable_to_determine", affiliated_business__referral_date=DROP)
         self.check("does_not_apply", referral_to_affiliated_provider=False)
+
+    def test_loan_estimate_date_gives_the_time(self):
+        """RESPA-F06, probe P24: a lender disclosure on or before the Loan Estimate is in time."""
+        lender = make(affiliated_business__disclosure__date="2026-10-20", affiliated_business__referred_by="lender")
+        self.check("satisfied", lender, affiliated_business__loan_estimate_date="2026-10-20")
+        self.check("not_satisfied", lender, affiliated_business__loan_estimate_date="2026-10-10")
+        self.check("unable_to_determine", lender)
+
+    def test_telephone_referral(self):
+        """RESPA-F24: a referral by telephone with a verbal disclosure gives 3 business days."""
+        phone = make(affiliated_business__disclosure__date="2026-10-20", affiliated_business__referral_by_telephone=True,
+                     affiliated_business__verbal_disclosure_during_call=True,
+                     affiliated_business__third_business_day_after_referral="2026-10-25")
+        self.check("satisfied", phone)
+        self.check("not_satisfied", phone, affiliated_business__third_business_day_after_referral="2026-10-15")
+        self.check("not_satisfied", phone, affiliated_business__verbal_disclosure_during_call=False)
+        self.check("unable_to_determine", phone, affiliated_business__verbal_disclosure_during_call=DROP)
+        self.check("unable_to_determine", phone, affiliated_business__third_business_day_after_referral=DROP)
+        lender = make(phone, affiliated_business__referred_by="lender")
+        self.check("review_required", lender, affiliated_business__loan_estimate_date="2026-10-10")
+        self.check("unable_to_determine", lender)
+        self.check("not_satisfied", lender, affiliated_business__loan_estimate_date="2026-10-10",
+                   affiliated_business__verbal_disclosure_during_call=False)
+
+    def test_claimed_bona_fide_error_gives_review(self):
+        """RESPA-F04, probes P2a and P2b: a failure with a claimed bona fide error is `review_required`."""
+        claim = {"affiliated_business__bona_fide_error_claimed": True}
+        late = make(affiliated_business__disclosure__date="2026-10-20")
+        self.check("review_required", late, **claim)
+        self.check("review_required", affiliated_business__disclosure__given=False, **claim)
+        self.check("not_satisfied", late, affiliated_business__bona_fide_error_claimed=False)
+        self.check("satisfied", **claim)
 
 
 class RequiredUseTests(_Base):
@@ -380,6 +542,30 @@ class RequiredUseTests(_Base):
         self.check("unable_to_determine", affiliated_business__use_required=DROP)
         self.check("does_not_apply", referral_to_affiliated_provider=False)
 
+    def test_conflicting_facts_need_review(self):
+        """RESPA-F25, probe P11: the lender requires the provider and the file says that use is not required."""
+        self.check("unable_to_determine",affiliated_business__lender_requires_provider=True,
+                   affiliated_business__use_required=False)
+        self.check("satisfied", affiliated_business__lender_requires_provider=False,
+                   affiliated_business__use_required=False)
+
+
+class BonaFideErrorResultTests(unittest.TestCase):
+    """RESPA-F24, probes P2a, P2b and P2c: the result is Potential Issue and the status is Review Required."""
+
+    def test_the_result_of_each_claimed_error(self):
+        claim = {"affiliated_business__bona_fide_error_claimed": True}
+        for changes in (
+            {"affiliated_business__disclosure__given": False},
+            {"affiliated_business__disclosure__date": "2026-10-20"},
+            {"affiliated_business__disclosure__states_estimated_charge": False},
+        ):
+            record = evaluate_respa(make(**changes, **claim))
+            validate_respa_decision_record(record)
+            self.assertEqual(record["compliance_result"], "Potential Issue", changes)
+            self.assertEqual(record["determination_status"], "Review Required", changes)
+            self.assertNotIn("not_satisfied", outcomes(record).values(), changes)
+
 
 class ReturnTests(_Base):
     rule_id = "RESPA-AFBA-RETURN"
@@ -392,6 +578,23 @@ class ReturnTests(_Base):
             {"kind": "return_on_ownership_or_franchise", "varies_with_referrals": True}])
         self.check("unable_to_determine", affiliated_business__payments=[{"kind": "return_on_ownership_or_franchise"}])
         self.check("unable_to_determine", affiliated_business__payments=DROP)
+        # P3: a payment that 1024.14(g) lists is not tested for variation with referrals
+        self.check("satisfied", affiliated_business__payments=[
+            {"kind": "listed_in_1024_14_g", "varies_with_referrals": True}])
+        # P26: a bona fide loan, advance or contribution is permitted with an ordinary business purpose
+        loan = {"kind": "bona_fide_loan_advance_or_contribution"}
+        self.check("satisfied", affiliated_business__payments=[{**loan, "ordinary_business_purpose": True}])
+        self.check("unable_to_determine", affiliated_business__payments=[loan])
+        self.check("not_satisfied", affiliated_business__payments=[{**loan, "ordinary_business_purpose": False}])
+        self.check("not_satisfied", affiliated_business__payments=[
+            {**loan, "ordinary_business_purpose": True, "varies_with_referrals": True}])
+        self.check("not_satisfied", affiliated_business__payments=[{"kind": "other", "varies_with_referrals": False}])
+        self.check("not_satisfied", affiliated_business__payments=[
+            {"kind": "return_on_ownership_or_franchise", "varies_with_referrals": False,
+             "adjusted_on_previous_referrals": True}])
+        self.check("not_satisfied", affiliated_business__payments=[
+            {"kind": "return_on_ownership_or_franchise", "varies_with_referrals": False,
+             "no_business_motive_other_than_referral_counts": True}])
         self.check("does_not_apply", referral_to_affiliated_provider=False)
 
 
@@ -404,7 +607,15 @@ class RetentionTests(_Base):
         self.check("not_satisfied", section_8_documents=[{"id": "d", "kept": False}])
         self.check("unable_to_determine", section_8_documents=[{"id": "d", "kept": True}])
         self.check("unable_to_determine", section_8_documents=DROP)
-        self.check("does_not_apply", section_8_documents=[])
+        self.check("does_not_apply", section_8_documents=[], affiliated_business__disclosure__given=False)
+
+    def test_given_disclosure_needs_a_retained_document(self):
+        """RESPA-F05, probe P4: a given disclosure is a document of 12 CFR 1024.15(d)."""
+        self.check("unable_to_determine", section_8_documents=[])
+        self.check("does_not_apply", section_8_documents=[], referral_to_affiliated_provider=False,
+                   affiliated_business__disclosure__given=False)
+        record = self.check("unable_to_determine", section_8_documents=[])
+        self.assertIn("section_8_documents", [item["field"] for item in record["missing_facts"]])
 
 
 class _EscrowBase(_Base):
@@ -420,6 +631,7 @@ class AnalysisTests(_EscrowBase):
         self.check("satisfied")
         self.check("not_satisfied", escrow__analysis_made=False)
         self.check("not_satisfied", escrow__analysis_date="2026-11-03")
+        self.check("satisfied", escrow__analysis_date="2026-11-02")  # RESPA-F24, probe P21: on the date of the account
         self.check("not_satisfied", escrow__analysis_method="single_item")
         self.check("unable_to_determine", escrow__analysis_method=DROP)
         self.check_gate()
@@ -433,6 +645,11 @@ class CushionTests(_EscrowBase):
         self.check("satisfied", escrow__cushion=0)
         self.check("not_satisfied", escrow__cushion=600.01)
         self.check("not_satisfied", escrow__lower_cushion_limit=500)
+        # RESPA-F07, probe P23: a cushion of 700 with a limit of 600.
+        self.check("not_satisfied", escrow__cushion=700)
+        self.check("review_required", escrow__cushion=700, escrow__voluntary_agreement_years=1)
+        self.check("not_satisfied", escrow__cushion=700, escrow__voluntary_agreement_years=2)
+        self.check("satisfied", escrow__cushion=600, escrow__voluntary_agreement_years=1)
         self.check("unable_to_determine", escrow__annual_disbursements=DROP)
         self.check_gate()
 
@@ -443,6 +660,8 @@ class SettlementDepositTests(_EscrowBase):
     def test_outcomes(self):
         self.check("satisfied")
         self.check("not_satisfied", escrow__charged_at_settlement=1500.01)
+        self.check("review_required", escrow__charged_at_settlement=1500.01, escrow__voluntary_agreement_years=1)
+        self.check("not_satisfied", escrow__charged_at_settlement=1500.01, escrow__voluntary_agreement_years=2)
         self.check("unable_to_determine", escrow__sufficient_amount_to_initial_payment=DROP)
         self.check_gate()
 
@@ -459,6 +678,25 @@ class MonthlyPaymentTests(_EscrowBase):
         self.check("satisfied", escrow__monthly_payment=300.09, escrow__annual_disbursements=3601)
         self.check("not_satisfied", escrow__monthly_payment=300.10, escrow__annual_disbursements=3601)
         self.check("unable_to_determine", escrow__monthly_payment=DROP)
+        # RESPA-F07: a voluntary agreement for one escrow accounting year.
+        self.check("review_required", escrow__monthly_payment=300.01, escrow__voluntary_agreement_years=1)
+        self.check("not_satisfied", escrow__monthly_payment=300.01, escrow__voluntary_agreement_years=2)
+        # RESPA-F08, probe P22: a quarterly payment of 900 with annual disbursements of 3600.
+        self.check("not_satisfied", escrow__monthly_payment=900, escrow__payments_per_year=12)
+        self.check("not_satisfied", escrow__monthly_payment=900)
+        self.check("review_required", escrow__monthly_payment=900, escrow__payments_per_year=4)
+        self.check("unable_to_determine", escrow__monthly_payment=DROP, escrow__payments_per_year=4)
+        self.check("satisfied", escrow__payments_per_year=12)
+        self.check_gate()
+
+
+class DisbursementBasisTests(_EscrowBase):
+    rule_id = "RESPA-ESCROW-DISBURSEMENT-BASIS"
+
+    def test_outcomes(self):
+        self.check("satisfied")
+        self.check("not_satisfied", escrow__disbursement_basis_condition=True)
+        self.check("unable_to_determine", escrow__disbursement_basis_condition=DROP)
         self.check_gate()
 
 
@@ -483,8 +721,36 @@ class StatementTimingTests(_EscrowBase):
         self.check("unable_to_determine", escrow__initial_statement_delivered=False, review_date="2026-12-17")
         self.check("unable_to_determine", settlement_date=DROP)
         self.check("unable_to_determine", escrow__condition_of_loan=DROP)
-        self.check("does_not_apply", escrow__condition_of_loan=False)
         self.check_gate()
+
+    def test_account_that_is_not_a_loan_condition_has_a_statement_test(self):
+        """RESPA-F01, probe P5: the account is established at settlement and is not a loan condition."""
+        not_condition = {"escrow__condition_of_loan": False}
+        self.check("satisfied", **not_condition)
+        self.check("not_satisfied", escrow__initial_statement_delivered=False, escrow__initial_statement_date=DROP,
+                   review_date="2027-06-01", **not_condition)
+        # The last day is 45 calendar days after `escrow.established_date`, not after settlement.
+        self.check("satisfied", escrow__established_date="2026-11-10", escrow__initial_statement_date="2026-12-25",
+                   review_date="2026-12-30", **not_condition)
+        self.check("not_satisfied", escrow__established_date="2026-11-10", escrow__initial_statement_date="2026-12-26",
+                   review_date="2026-12-30", **not_condition)
+        self.check("unable_to_determine", escrow__initial_statement_delivered=False, escrow__initial_statement_date=DROP,
+                   escrow__established_date="2026-11-10", review_date="2026-12-25", **not_condition)
+        self.check("not_satisfied", escrow__initial_statement_delivered=False, escrow__initial_statement_date=DROP,
+                   escrow__established_date="2026-11-10", review_date="2026-12-26", **not_condition)
+
+    def test_missing_date_of_the_account_is_not_compliance(self):
+        record = self.check("unable_to_determine", escrow__condition_of_loan=False, escrow__established_date=DROP,
+                            escrow__initial_statement_delivered=False, escrow__initial_statement_date=DROP,
+                            review_date="2027-06-01")
+        self.assertIn("escrow.established_date", [item["field"] for item in record["missing_facts"]])
+
+    def test_condition_account_last_day_is_not_moved_by_the_date_of_the_account(self):
+        self.check("not_satisfied", escrow__established_date="2026-12-01", escrow__initial_statement_date="2026-12-18",
+                   review_date="2026-12-30")
+
+    def test_no_account_is_does_not_apply(self):
+        self.check("does_not_apply", escrow__account_established=False, escrow__condition_of_loan=False)
 
 
 class StatementContentTests(_EscrowBase):
@@ -501,6 +767,27 @@ class StatementContentTests(_EscrowBase):
         self.check("unable_to_determine", escrow__statement_content__cushion=DROP)
         self.check_gate()
 
+    def test_form_of_the_statement(self):
+        """RESPA-F09: a separate document, or a statement that is part of the HUD-1 or HUD-1A."""
+        self.check("satisfied", escrow__statement_content__separate_document=False,
+                   escrow__statement_content__part_of_hud_1=True)
+        self.check("not_satisfied", escrow__statement_content__separate_document=False,
+                   escrow__statement_content__part_of_hud_1=False)
+        self.check("unable_to_determine", escrow__statement_content__separate_document=False)
+        self.check("unable_to_determine", escrow__statement_content__separate_document=DROP)
+        self.check("unable_to_determine", escrow__statement_content__separate_document=DROP,
+                   escrow__statement_content__part_of_hud_1=False)
+
+    def test_payees_of_the_statement(self):
+        """12 CFR 1024.17(h)(3): each payee, and each payment date of a payee with several payments."""
+        self.check("not_satisfied", escrow__statement_content__identifies_each_payee=False)
+        self.check("unable_to_determine", escrow__statement_content__identifies_each_payee=DROP)
+        several = {"escrow__payee_with_several_payments": True}
+        self.check("unable_to_determine", **several)
+        self.check("satisfied", escrow__statement_content__shows_each_payment_and_disbursement_date=True, **several)
+        self.check("not_satisfied", escrow__statement_content__shows_each_payment_and_disbursement_date=False, **several)
+        self.check("unable_to_determine", escrow__payee_with_several_payments=DROP)
+
 
 class ListTimingTests(_Base):
     rule_id = "RESPA-COUNSELING-LIST-TIMING"
@@ -511,13 +798,23 @@ class ListTimingTests(_Base):
         self.check("not_satisfied", counseling_list__provided_date="2026-10-07")
         self.check("not_satisfied", counseling_list__provided=False)
         self.check("not_satisfied", counseling_list__provided_by="other")
-        self.check("review_required", counseling_list__provided=False, home_equity_line=True)
+        self.check("not_satisfied", counseling_list__provided=False, home_equity_line=True)
+        self.check("not_satisfied", counseling_list__provided_date="2026-10-07", home_equity_line=True)
+        self.check("satisfied", counseling_list__provided_date="2026-10-06")  # on the third business day
+        self.check("satisfied", counseling_list__provided_date="2026-10-06", home_equity_line=True)
         self.check("unable_to_determine", counseling_list__third_business_day=DROP)
         self.check("unable_to_determine", counseling_list=DROP)
-        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06")
-        self.check("does_not_apply", reverse_mortgage=True)
-        self.check("does_not_apply", timeshare_loan=True)
+        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06")  # P6
+        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06",
+                   home_equity_line=True)
+        self.check("not_satisfied", counseling_list__provided=False, review_date="2026-10-07")
+        self.check("does_not_apply", reverse_mortgage_subject_to_1026_33=True)
+        self.check("not_satisfied", reverse_mortgage=True, counseling_list__provided_date="2026-10-07")
+        self.check("unable_to_determine", reverse_mortgage_subject_to_1026_33=DROP, counseling_list=DROP)
         self.check("does_not_apply", application_denied_or_withdrawn_date="2026-10-06")
+        self.check("not_satisfied", application_denied_or_withdrawn_date="2026-10-07",
+                   counseling_list__provided=False)
+        self.check("does_not_apply", timeshare_loan=True)
 
 
 class ListSourceTests(_Base):
@@ -529,9 +826,14 @@ class ListSourceTests(_Base):
                    counseling_list__data_used_per_instructions=True, counseling_list__obtained_date="2026-09-05")
         self.check("not_satisfied", counseling_list__obtained_date="2026-09-04")
         self.check("not_satisfied", counseling_list__source="other")
-        self.check("not_satisfied", counseling_list__provided=False)
+        self.check("not_satisfied", counseling_list__provided=False, review_date="2026-10-07")
+        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06")  # P6
+        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06",
+                   home_equity_line=True)
+        self.check("not_satisfied", counseling_list__provided=False, home_equity_line=True)  # P7
+        self.check("satisfied", counseling_list__provided_date="2026-10-06")
         self.check("unable_to_determine", counseling_list__obtained_date=DROP)
-        self.check("does_not_apply", reverse_mortgage=True)
+        self.check("does_not_apply", reverse_mortgage_subject_to_1026_33=True)
 
 
 class ListFormTests(_Base):
@@ -544,9 +846,81 @@ class ListFormTests(_Base):
         self.check("not_satisfied", counseling_list__delivery_method="electronic",
                    counseling_list__electronic_consent_recorded=False)
         self.check("not_satisfied", counseling_list__written=False)
-        self.check("not_satisfied", counseling_list__provided=False)
+        self.check("not_satisfied", counseling_list__delivery_method="other")
+        self.check("not_satisfied", counseling_list__provided=False, review_date="2026-10-07")
+        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06")  # P6
+        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06",
+                   home_equity_line=True)
+        self.check("not_satisfied", counseling_list__provided=False, home_equity_line=True)  # P7
         self.check("unable_to_determine", counseling_list__serves_applicant_location=DROP)
         self.check("does_not_apply", timeshare_loan=True)
+
+
+class MessageTests(unittest.TestCase):
+    """RESPA-F13, F14, F18, F25: a message states the fact of the case and differs for each outcome."""
+
+    @staticmethod
+    def messages(**changes):
+        record = evaluate_respa(make(**changes))
+        return {r["rule_id"]: (r["outcome"], r["message"]) for r in record["rule_results"]}
+
+    def test_not_satisfied_differs_from_satisfied(self):
+        good = self.messages()
+        cases = {
+            "RESPA-REFERRAL-FEE": {"referral_payments": [{"permitted_kind": "not_permitted",
+                                                         "repeated_and_connected_to_volume": False}]},
+            "RESPA-UNEARNED-FEE": {"settlement_charges": [{"id": "a", "service": "none",
+                                                          "duplicate_of_another_charge": False,
+                                                          "added_service_by_referral_source": False}]},
+            "RESPA-AFBA-DISCLOSURE": {"affiliated_business__disclosure__written": False},
+            "RESPA-AFBA-DISCLOSURE-CONTENT": {"affiliated_business__disclosure__states_estimated_charge": False},
+            "RESPA-AFBA-DISCLOSURE-TIMING": {"affiliated_business__disclosure__date": "2026-10-06"},
+            "RESPA-AFBA-REQUIRED-USE": {"affiliated_business__use_required": True,
+                                        "affiliated_business__provider_kind": "other"},
+            "RESPA-AFBA-RETURN": {"affiliated_business__payments": [{"kind": "other"}]},
+            "RESPA-RECORD-RETENTION": {"section_8_documents": [{"id": "d1", "kept": False, "retention_years": 5}]},
+            "RESPA-ESCROW-ANALYSIS": {"escrow__analysis_method": "single_item"},
+            "RESPA-ESCROW-CUSHION": {"escrow__cushion": 700},
+            "RESPA-ESCROW-SETTLEMENT-DEPOSIT": {"escrow__charged_at_settlement": 2000},
+            "RESPA-ESCROW-MONTHLY-PAYMENT": {"escrow__monthly_payment": 400},
+            "RESPA-ESCROW-PREACCRUAL": {"escrow__uses_pre_accrual": True},
+            "RESPA-ESCROW-STATEMENT-TIMING": {"escrow__initial_statement_date": "2026-12-30"},
+            "RESPA-ESCROW-STATEMENT-CONTENT": {"escrow__statement_content__cushion": False},
+            "RESPA-ESCROW-DISBURSEMENT-BASIS": {"escrow__disbursement_basis_condition": True},
+            "RESPA-COUNSELING-LIST-TIMING": {"counseling_list__provided_date": "2026-10-07"},
+            "RESPA-COUNSELING-LIST-SOURCE": {"counseling_list__source": "other"},
+            "RESPA-COUNSELING-LIST-FORM": {"counseling_list__written": False},
+        }
+        for rule_id, changes in cases.items():
+            with self.subTest(rule_id):
+                outcome, bad = self.messages(**changes)[rule_id]
+                self.assertEqual(outcome, "not_satisfied")
+                self.assertEqual(good[rule_id][0], "satisfied")
+                self.assertNotEqual(bad, good[rule_id][1])
+
+    def test_messages_have_the_recorded_values(self):
+        self.assertIn("2026-10-07", self.messages(counseling_list__provided_date="2026-10-07")["RESPA-COUNSELING-LIST-TIMING"][1])
+        self.assertIn("700", self.messages(escrow__cushion=700)["RESPA-ESCROW-CUSHION"][1])
+
+    def test_coverage_message_names_the_fact(self):
+        outcome, message = self.messages(primary_purpose="business")["RESPA-EXEMPT-BUSINESS-PURPOSE"]
+        self.assertEqual(outcome, "does_not_apply")
+        self.assertIn("business", message)
+        self.assertNotIn("closing", message.lower())
+        self.assertNotIn("CFR", message)
+
+    def test_afba_failure_does_not_say_a_fee_was_paid(self):
+        for rule_id, changes in (("RESPA-AFBA-DISCLOSURE", {"affiliated_business__disclosure__written": False}),
+                                 ("RESPA-AFBA-REQUIRED-USE", {"affiliated_business__use_required": True,
+                                                              "affiliated_business__provider_kind": "other"})):
+            outcome, message = self.messages(**changes)[rule_id]
+            self.assertEqual(outcome, "not_satisfied")
+            self.assertNotIn("referral fee", message.lower())
+
+    def test_missing_fact_message_names_the_field(self):
+        outcome, message = self.messages(escrow__uses_pre_accrual=DROP)["RESPA-ESCROW-PREACCRUAL"]
+        self.assertEqual(outcome, "unable_to_determine")
+        self.assertIn("escrow.uses_pre_accrual", message)
 
 
 if __name__ == "__main__":

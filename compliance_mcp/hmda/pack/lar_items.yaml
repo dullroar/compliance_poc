@@ -3,8 +3,15 @@ authority_note: 'All 38 numbered items of 12 CFR 1003.4(a). `optional` marks the
   address only], (a)(12) and (a)(15)-(30), (a)(32)-(38). Value domains come from the regulation, Appendix
   B and Appendix C only; the FFIEC Filing Instructions Guide code lists are not pinned.'
 citation: HMDA pack LAR item table (12 CFR 1003.4(a))
-source_type: institution_policy
+source_type: regulatory
 partial_exemption_origination_limit: 500
+limits:
+  uli_min_length: 23
+  uli_max_length: 45
+  nuli_max_length: 22
+  max_age_years: 150
+  percentage_upper_bound: 100
+  multifamily_minimum_units: 5
 items:
 - number: 1
   name: Universal loan identifier and application date
@@ -139,7 +146,7 @@ items:
   cite: 12 CFR 1003.4(a)(33)
   optional: true
 - number: 34
-  name: NMLS identifier
+  name: NMLSR identifier
   cite: 12 CFR 1003.4(a)(34)
   optional: true
 - number: 35

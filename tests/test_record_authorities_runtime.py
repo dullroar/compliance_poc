@@ -15,7 +15,7 @@ from compliance_mcp.ecoa.server import server as ecoa_server
 
 from test_ecoa_evaluator import case
 
-# One finding (a marital status inquiry), so that the model has one examiner paragraph to write.
+# One finding (a marital status inquiry), so that the record has one finding to narrate.
 PAYLOAD = {"case_information": {"case_id": "AUTH-TEST"},
            "ecoa_case": case(marital_status_inquiry={"asked": True, "credit_type": "individual_unsecured"})}
 RECORD = evaluate_ecoa(PAYLOAD["ecoa_case"])
@@ -26,10 +26,8 @@ TEXT = (f"The deterministic review classified this case as '{RECORD['final_class
         f"'{RECORD['compliance_result']}'. The record states each rule outcome.")
 
 
-def reply(cite: str, paragraphs: list | None = None) -> dict:
-    text = f"{TEXT} See ({cite})."
-    return {"narrative": {"reasoning": text, "examiner_narrative": text, "data_gaps_followups": []},
-            "examiner_paragraphs": paragraphs or []}
+def reply(cite: str) -> dict:
+    return {"narrative": {"examiner_narrative": f"{TEXT} See ({cite})."}}
 
 
 class Backend:
@@ -46,8 +44,6 @@ class Backend:
         result = execute(spec["name"], {})
         self.shown.append(result)
         calls_made.append({"name": spec["name"], "arguments": {}, "result": result})
-        drafts = [{"rule_id": d["rule_id"], "text": d["draft"]} for d in result.get("examiner_paragraph_drafts", [])]
-        self.output = {**self.output, "examiner_paragraphs": drafts}
         return json.dumps(self.output)
 
     def complete(self, system, messages, json_mode=True, schema=None):
@@ -89,7 +85,6 @@ class RunnerTests(unittest.TestCase):
                 backend, result = run(cite)
                 self.assertEqual(result["narrative_guard"]["violations"], [])
                 self.assertEqual((result["parsed"]["narrative_source"], backend.retries), ("model", []))
-                self.assertEqual(result["narrative_guard"]["paragraph_violations"], {})
 
     def test_a_citation_that_the_record_lacks_is_rejected_retried_once_then_written_by_code(self):
         self.assertNotIn(OTHER, CITES)
@@ -101,22 +96,12 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(result["parsed"]["narrative_source"], "deterministic_fallback")
         self.assertNotIn(OTHER, result["parsed"]["compliance_determination_summary"]["reasoning"])
 
-    def test_an_examiner_paragraph_with_a_citation_that_the_record_lacks_is_written_by_code(self):
-        class Adds(Backend):
-            def complete_with_tool(self, *args, **kwargs):
-                output = json.loads(super().complete_with_tool(*args, **kwargs))
-                first = output["examiner_paragraphs"][0]
-                first["text"] = first["text"].replace("Action:", f"Action: Under {OTHER},")
-                self.output = output
-                return json.dumps(output)
-
-        backend = Adds(reply(MARITAL))
-        result = run_agent("ecoa", PAYLOAD, backend, tool_target=ecoa_server)
-        self.assertEqual(len(backend.retries), 1)
-        paragraph = result["parsed"]["response_templates"]["examiner"][0]
-        self.assertEqual(paragraph["source"], "code")
-        self.assertNotIn(OTHER, paragraph["text"])
-        self.assertTrue(any(OTHER in v for v in result["narrative_guard"]["paragraph_violations"][paragraph["rule_id"]]))
+    def test_the_examiner_paragraphs_are_written_by_code_whatever_the_model_cites(self):
+        _, result = run(OTHER)
+        paragraphs = result["parsed"]["response_templates"]["examiner"]
+        self.assertTrue(paragraphs)
+        self.assertEqual({p["source"] for p in paragraphs}, {"code"})
+        self.assertNotIn(OTHER, " ".join(p["text"] for p in paragraphs))
 
 
 class CitationTests(unittest.TestCase):

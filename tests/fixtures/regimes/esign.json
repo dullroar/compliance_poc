@@ -2,9 +2,11 @@
   "fails": {
     "case_id": "esign-fails-1",
     "review_date": "2026-06-01",
-    "recipient_is_consumer": true,
+    "recipient_is_individual": true,
+    "primary_purpose": "personal_family_household",
     "writing_required": true,
     "electronic_record_used": true,
+    "electronic_recipient_count": 1,
     "in_interstate_commerce": true,
     "electronic_records": [
       {
@@ -15,7 +17,8 @@
         "form": "oral_recording",
         "oral_permitted_by_other_law": false,
         "electronic_form": "audio",
-        "retainable": false
+        "retainable": false,
+        "required_by_prior_law": true
       }
     ],
     "consent": {
@@ -46,13 +49,20 @@
       "revised_statement": {"provided": false},
       "applied_withdrawal_terms": [{"id": "closing-fee", "kind": "fee"}],
       "new_confirmation": {"given_electronically": false}
-    },
-    "receipt_acknowledgment": {"required_by_prior_law": true}
+    }
   },
   "not_applicable": {
     "case_id": "esign-agricultural-operating-loan-to-a-company",
     "review_date": "2026-06-01",
-    "recipient_is_consumer": false,
+    "recipient_is_individual": false,
+    "writing_required": true,
+    "electronic_record_used": true
+  },
+  "agricultural_individual": {
+    "case_id": "esign-agricultural-operating-loan-to-an-individual",
+    "review_date": "2026-06-01",
+    "recipient_is_individual": true,
+    "primary_purpose": "agricultural",
     "writing_required": true,
     "electronic_record_used": true
   }

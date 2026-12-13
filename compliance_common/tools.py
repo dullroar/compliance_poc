@@ -11,6 +11,8 @@ import json
 import re
 from typing import Any, Callable
 
+from .narration import compact, wire
+
 ToolSpec = dict[str, Any]
 Execute = Callable[[str, dict[str, Any]], dict[str, Any]]
 
@@ -65,19 +67,19 @@ def seed_anthropic(spec: ToolSpec, arguments: dict[str, Any], result: dict[str, 
     """The assistant's tool_use and the matching tool_result, as if the model had made the call itself."""
     call_id = "toolu_seeded_1"
     return [{"role": "assistant", "content": [{"type": "tool_use", "id": call_id, "name": spec["name"], "input": arguments}]},
-            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": call_id, "content": json.dumps(result)}]}]
+            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": call_id, "content": wire(result)}]}]
 
 
 def seed_ollama(spec: ToolSpec, arguments: dict[str, Any], result: dict[str, Any]) -> list[dict[str, Any]]:
     return [{"role": "assistant", "content": "", "tool_calls": [{"function": {"name": spec["name"], "arguments": arguments}}]},
-            {"role": "tool", "tool_name": spec["name"], "content": json.dumps(result)}]
+            {"role": "tool", "tool_name": spec["name"], "content": wire(result)}]
 
 
 def seed_openai(spec: ToolSpec, arguments: dict[str, Any], result: dict[str, Any]) -> list[dict[str, Any]]:
     """A completed Responses API function exchange, as if the model had called the evaluator."""
     call_id = "call_seeded_1"
-    return [{"type": "function_call", "call_id": call_id, "name": spec["name"], "arguments": json.dumps(arguments)},
-            {"type": "function_call_output", "call_id": call_id, "output": json.dumps(result)}]
+    return [{"type": "function_call", "call_id": call_id, "name": spec["name"], "arguments": compact(arguments)},
+            {"type": "function_call_output", "call_id": call_id, "output": wire(result)}]
 
 
 def run_anthropic_tool_loop(client: Any, spec: ToolSpec, execute: Execute, *, model: str, system: str,
@@ -110,7 +112,7 @@ def run_anthropic_tool_loop(client: Any, spec: ToolSpec, execute: Execute, *, mo
             result = execute(call.name, call.input)
             if calls_made is not None:
                 calls_made.append({"name": call.name, "arguments": call.input, "result": result})
-            results.append({"type": "tool_result", "tool_use_id": call.id, "content": json.dumps(result)})
+            results.append({"type": "tool_result", "tool_use_id": call.id, "content": wire(result)})
         working.append({"role": "user", "content": results})
 
 
@@ -133,7 +135,7 @@ def run_ollama_tool_loop(request: Callable[[dict[str, Any]], dict[str, Any]], sp
             result = execute(function["name"], arguments)
             if calls_made is not None:
                 calls_made.append({"name": function["name"], "arguments": arguments, "result": result})
-            working["messages"].append({"role": "tool", "tool_name": function["name"], "content": json.dumps(result)})
+            working["messages"].append({"role": "tool", "tool_name": function["name"], "content": wire(result)})
 
 
 def run_openai_tool_loop(client: Any, spec: ToolSpec, execute: Execute, *, model: str, system: str,
@@ -173,4 +175,4 @@ def run_openai_tool_loop(client: Any, spec: ToolSpec, execute: Execute, *, model
             result = execute(call.name, arguments)
             if calls_made is not None:
                 calls_made.append({"name": call.name, "arguments": arguments, "result": result})
-            working.append({"type": "function_call_output", "call_id": call.call_id, "output": json.dumps(result)})
+            working.append({"type": "function_call_output", "call_id": call.call_id, "output": wire(result)})

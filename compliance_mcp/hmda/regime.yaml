@@ -2,5 +2,6 @@ key: hmda
 prefix: HMDA
 title: "Home Mortgage Disclosure Act (Regulation C)"
 order: 4
-scope_note: "This review does not check the Filing Instructions Guide code lists or file format, the correctness of the context flags supplied, quarterly recording or annual submission timing, preapproval requests, purchased loans, assumptions, or construction-to-permanent loans."
-examiner_limit: 200
+scope_note: "This review does not check the Filing Instructions Guide, filing and publication of the register, quarterly recording, fair lending, CRA data reporting or the criteria of 1003.2(g). It does not check that a reported value matches the loan documents. For purchased loans, it does not check the reuse of the earlier ULI. For preapproval requests, it does not check which requests the register holds."
+examiner_limit: 60
+narrative_contract: 2

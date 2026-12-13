@@ -24,6 +24,7 @@ def case(**changes):
     # Application Mon 2026-05-04; consummation Fri 2026-06-12.
     value = dict(
         closed_end=True, secured_by_real_property_or_cooperative_unit=True, consumer_purpose=True,
+        consumer_natural_person=True,
         cd_changes_requiring_new_waiting_period=[],
         application_received_date="2026-05-04", consummation_date="2026-06-12",
         loan_estimate=dict(delivery_date="2026-05-06", delivery_method="in_person"),
@@ -82,6 +83,51 @@ class TRIDTimingTests(unittest.TestCase):
         self.assertEqual(outcomes(evaluate_trid(case(**late)))["TRID-LE-3DAY"], "satisfied")
         self.assertEqual(outcomes(evaluate_trid(case(creditor_open_days=["mon", "tue", "wed", "thu", "fri", "sat"], **late)))["TRID-LE-3DAY"], "not_satisfied")
 
+    def test_holiday_inside_the_three_creditor_days_is_not_guessed(self):
+        # Probe P1a. Application Fri 2026-05-22; Memorial Day is Mon 2026-05-25.
+        # Open on the holiday: due Wed 05-27. Closed on the holiday: due Thu 05-28.
+        late = case(application_received_date="2026-05-22", loan_estimate=dict(delivery_date="2026-05-28", delivery_method="in_person"))
+        result = evaluate_trid(late)
+        self.assertEqual(outcomes(result)["TRID-LE-3DAY"], "unable_to_determine")
+        self.assertEqual(result["compliance_result"], "Potential Issue")
+        self.assertIn("creditor_closed_dates", [m["field"] for m in result["missing_facts"]])
+        # A delivery on time by both counts needs no closed dates.
+        early = case(application_received_date="2026-05-22", loan_estimate=dict(delivery_date="2026-05-27", delivery_method="in_person"))
+        self.assertEqual(outcomes(evaluate_trid(early))["TRID-LE-3DAY"], "satisfied")
+        # A delivery late by both counts is a firm failure.
+        later = case(application_received_date="2026-05-22", loan_estimate=dict(delivery_date="2026-05-29", delivery_method="in_person"))
+        self.assertEqual(outcomes(evaluate_trid(later))["TRID-LE-3DAY"], "not_satisfied")
+
+    def test_recorded_closed_date_decides_the_three_day_deadline(self):
+        # Probe P1b and the empty list.
+        late = dict(application_received_date="2026-05-22", loan_estimate=dict(delivery_date="2026-05-28", delivery_method="in_person"))
+        closed = evaluate_trid(case(creditor_closed_dates=["2026-05-25"], **late))
+        self.assertEqual(outcomes(closed)["TRID-LE-3DAY"], "satisfied")
+        self.assertEqual(closed["compliance_result"], "Compliant")
+        self.assertNotIn("creditor_closed_dates", [m["field"] for m in closed["missing_facts"]])
+        open_all = evaluate_trid(case(creditor_closed_dates=[], **late))
+        self.assertEqual(outcomes(open_all)["TRID-LE-3DAY"], "not_satisfied")
+        self.assertEqual(open_all["compliance_result"], "Non-Compliant")
+
+    def test_saturday_holiday_and_its_observed_friday_for_the_specific_business_days(self):
+        # Probe P12. 2026-07-04 is a Saturday. Fri 07-03 stays a business day (comment 2(a)(6)-2).
+        # Consummation Tue 2026-07-07: Mon 07-06, Fri 07-03, Thu 07-02 are the three days.
+        base = dict(consummation_date="2026-07-07", loan_estimate=dict(delivery_date="2026-05-06", delivery_method="in_person"))
+        on_time = case(closing_disclosure=dict(delivery_date="2026-07-02", delivery_method="in_person"), **base)
+        late = case(closing_disclosure=dict(delivery_date="2026-07-03", delivery_method="in_person"), **base)
+        self.assertEqual(evaluate_trid(on_time)["trid_evaluation"]["TRID-CD-3DAY_deadline"], "2026-07-02")
+        self.assertEqual(outcomes(evaluate_trid(on_time))["TRID-CD-3DAY"], "satisfied")
+        self.assertEqual(outcomes(evaluate_trid(late))["TRID-CD-3DAY"], "not_satisfied")
+
+    def test_loan_estimate_dated_before_the_application_is_conflicting_evidence(self):
+        # Probe P11.
+        result = evaluate_trid(case(loan_estimate=dict(delivery_date="2026-05-01", delivery_method="in_person")))
+        found = outcomes(result)
+        self.assertEqual((found["TRID-LE-3DAY"], found["TRID-LE-7DAY"]), ("unable_to_determine", "unable_to_determine"))
+        self.assertEqual(result["compliance_result"], "Potential Issue")
+        reasons = [m["reason"] for m in result["missing_facts"]]
+        self.assertTrue(any("conflicting evidence" in r for r in reasons))
+
     def test_loan_estimate_seven_business_day_boundary_and_waiver(self):
         self.assertEqual(outcomes(evaluate_trid(case(loan_estimate=dict(delivery_date="2026-06-04", delivery_method="in_person"))))["TRID-LE-7DAY"], "satisfied")
         late = case(loan_estimate=dict(delivery_date="2026-06-05", delivery_method="in_person"), application_received_date="2026-06-04")
@@ -103,6 +149,45 @@ class TRIDTimingTests(unittest.TestCase):
         late = evaluate_trid(case(closing_disclosure=dict(delivery_date="2026-06-06", delivery_method="electronic")))
         self.assertEqual(outcomes(late)["TRID-CD-3DAY"], "not_satisfied")
 
+    def test_recorded_receipt_evidence_replaces_the_presumption(self):
+        # Probe P2a: emailed Mon 06-08 is presumed received Thu 06-11; the limit is Tue 06-09.
+        base = dict(delivery_date="2026-06-08", delivery_method="electronic")
+        self.assertEqual(outcomes(evaluate_trid(case(closing_disclosure=base)))["TRID-CD-3DAY"], "not_satisfied")
+        proved = dict(base, receipt_date="2026-06-08", receipt_evidence_documented=True)
+        result = evaluate_trid(case(closing_disclosure=proved))
+        self.assertEqual(outcomes(result)["TRID-CD-3DAY"], "satisfied")
+        self.assertEqual(result["trid_evaluation"]["TRID-CD-3DAY_receipt_date"], "2026-06-08")
+
+    def test_receipt_date_without_the_evidence_flag_keeps_the_presumption(self):
+        for flag in ({}, {"receipt_evidence_documented": False}):
+            cd = dict(delivery_date="2026-06-08", delivery_method="electronic", receipt_date="2026-06-08", **flag)
+            result = evaluate_trid(case(closing_disclosure=cd))
+            self.assertEqual(outcomes(result)["TRID-CD-3DAY"], "not_satisfied")
+            self.assertEqual(result["trid_evaluation"]["TRID-CD-3DAY_receipt_date"], "2026-06-11")
+
+    def test_recorded_receipt_date_that_is_not_credible_keeps_the_presumption(self):
+        # Before the delivery date, or not earlier than the presumed date: the presumption stands.
+        for received in ("2026-06-05", "2026-06-11", "2026-06-12"):
+            cd = dict(delivery_date="2026-06-08", delivery_method="electronic", receipt_date=received, receipt_evidence_documented=True)
+            result = evaluate_trid(case(closing_disclosure=cd))
+            self.assertEqual(result["trid_evaluation"]["TRID-CD-3DAY_receipt_date"], "2026-06-11")
+
+    def test_recorded_receipt_evidence_applies_to_the_revised_and_loan_estimates(self):
+        proved = dict(delivery_date="2026-06-08", delivery_method="mail", receipt_date="2026-06-09", receipt_evidence_documented=True)
+        result = evaluate_trid(case(cd_changes_requiring_new_waiting_period=["loan_product_changed"], revised_closing_disclosure=proved))
+        self.assertEqual(outcomes(result)["TRID-CD-REVISED-3DAY"], "satisfied")
+        le = dict(delivery_date="2026-06-01", delivery_method="electronic", receipt_date="2026-06-02", receipt_evidence_documented=True)
+        self.assertEqual(evaluate_trid(case(loan_estimate=le))["trid_evaluation"]["loan_estimate"]["presumed_receipt"], "2026-06-02")
+
+    def test_waiver_with_a_mailed_disclosure_counts_only_if_receipt_is_by_consummation(self):
+        # TRID-F16 item 4: mailed Thu 06-11 is presumed received after consummation Fri 06-12, so the waiver fails.
+        mailed = dict(delivery_date="2026-06-11", delivery_method="mail", waiver_documented=True)
+        result = evaluate_trid(case(closing_disclosure=mailed, loan_estimate=mailed))
+        self.assertEqual((outcomes(result)["TRID-LE-7DAY"], outcomes(result)["TRID-CD-3DAY"]), ("not_satisfied", "not_satisfied"))
+        proved = dict(mailed, receipt_date="2026-06-12", receipt_evidence_documented=True)
+        result = evaluate_trid(case(closing_disclosure=proved))
+        self.assertEqual(outcomes(result)["TRID-CD-3DAY"], "does_not_apply")
+
     def test_closing_disclosure_waiver(self):
         waived = case(closing_disclosure=dict(delivery_date="2026-06-11", delivery_method="in_person", waiver_documented=True))
         self.assertEqual(outcomes(evaluate_trid(waived))["TRID-CD-3DAY"], "does_not_apply")
@@ -123,6 +208,81 @@ class TRIDTimingTests(unittest.TestCase):
         self.assertEqual(outcomes(ok)["TRID-CD-CORRECTED"], "satisfied")
         self.assertEqual(outcomes(late)["TRID-CD-CORRECTED"], "not_satisfied")
 
+    def test_two_corrected_disclosures_each_get_their_limit(self):
+        # Comment 19(f)(2)(ii)-1.iii: a prepayment penalty is added (new waiting period), then removed (no new wait).
+        # Consummation Fri 2026-06-12: the new waiting period limit is Tue 2026-06-09.
+        def run(first, second):
+            return evaluate_trid(case(cd_changes_requiring_new_waiting_period=["prepayment_penalty_added"],
+                                      corrected_closing_disclosures=[dict(first, changes=["prepayment_penalty_added"]), dict(second, changes=[])]))
+        in_person = lambda day: dict(delivery_date=day, delivery_method="in_person")
+        ok = run(in_person("2026-06-09"), in_person("2026-06-12"))
+        self.assertEqual((outcomes(ok)["TRID-CD-REVISED-3DAY"], outcomes(ok)["TRID-CD-CORRECTED"]), ("satisfied", "satisfied"))
+        late_first = run(in_person("2026-06-11"), in_person("2026-06-12"))
+        self.assertEqual((outcomes(late_first)["TRID-CD-REVISED-3DAY"], outcomes(late_first)["TRID-CD-CORRECTED"]), ("not_satisfied", "satisfied"))
+        late_second = run(in_person("2026-06-09"), dict(delivery_date="2026-06-12", delivery_method="mail"))
+        self.assertEqual((outcomes(late_second)["TRID-CD-REVISED-3DAY"], outcomes(late_second)["TRID-CD-CORRECTED"]), ("satisfied", "not_satisfied"))
+        messages = {r["rule_id"]: r["message"] for r in late_second["rule_results"]}
+        self.assertIn("Corrected Closing Disclosure 2", messages["TRID-CD-CORRECTED"])
+        self.assertEqual(len(late_second["trid_evaluation"]["corrected_closing_disclosures"]), 2)
+
+    def test_the_worst_outcome_of_the_entries_is_the_result(self):
+        entries = [dict(delivery_date="2026-06-11", delivery_method="in_person", changes=["apr_inaccurate"]),
+                   dict(delivery_date="2026-06-09", delivery_method="in_person", changes=["loan_product_changed"])]
+        result = evaluate_trid(case(cd_changes_requiring_new_waiting_period=["apr_inaccurate", "loan_product_changed"], corrected_closing_disclosures=entries))
+        self.assertEqual(outcomes(result)["TRID-CD-REVISED-3DAY"], "not_satisfied")
+        self.assertIn("Corrected Closing Disclosure 1", {r["rule_id"]: r["message"] for r in result["rule_results"]}["TRID-CD-REVISED-3DAY"])
+        self.assertEqual(result["compliance_result"], "Non-Compliant")
+
+    def test_a_recorded_change_that_no_entry_corrects_is_not_decided(self):
+        entry = dict(delivery_date="2026-06-09", delivery_method="in_person", changes=["apr_inaccurate"])
+        result = evaluate_trid(case(cd_changes_requiring_new_waiting_period=["apr_inaccurate", "prepayment_penalty_added"], corrected_closing_disclosures=[entry]))
+        self.assertEqual(outcomes(result)["TRID-CD-REVISED-3DAY"], "unable_to_determine")
+        self.assertEqual(result["compliance_result"], "Potential Issue")
+
+    def test_the_old_single_form_gives_the_same_outcome_as_a_one_entry_list(self):
+        delivery = dict(delivery_date="2026-06-11", delivery_method="mail")
+        for changes in (["loan_product_changed"], [], None):
+            old, new = case(revised_closing_disclosure=delivery), case(corrected_closing_disclosures=[dict(delivery, **({} if changes is None else dict(changes=changes)))])
+            for value in (old, new):
+                if changes is None:
+                    del value["cd_changes_requiring_new_waiting_period"]
+                else:
+                    value["cd_changes_requiring_new_waiting_period"] = changes
+            self.assertEqual(outcomes(evaluate_trid(old)), outcomes(evaluate_trid(new)))
+
+    def test_new_waiting_period_applies_to_a_timeshare(self):
+        # TRID-F16 item 5: the limit of TRID-CD-REVISED-3DAY also applies to a timeshare (more restrictive reading).
+        def run(day):
+            entry = dict(delivery_date=day, delivery_method="in_person", changes=["prepayment_penalty_added"])
+            return evaluate_trid(case(timeshare=True, cd_changes_requiring_new_waiting_period=["prepayment_penalty_added"], corrected_closing_disclosures=[entry]))
+        self.assertEqual(outcomes(run("2026-06-11"))["TRID-CD-REVISED-3DAY"], "not_satisfied")
+        self.assertEqual(outcomes(run("2026-06-09"))["TRID-CD-REVISED-3DAY"], "satisfied")
+
+    def test_a_recorded_failure_with_coverage_not_determined_follows_the_stated_mapping(self):
+        # Suite convention S-1. A timing failure with an unrecorded scope fact gives Potential Issue
+        # with the classification and the status Unable To Determine (see the issue file).
+        value = case(closing_disclosure=dict(delivery_date="2026-06-11", delivery_method="in_person"))
+        del value["consumer_natural_person"]
+        result = evaluate_trid(value)
+        self.assertEqual(outcomes(result)["TRID-SCOPE"], "unable_to_determine")
+        self.assertEqual(outcomes(result)["TRID-CD-3DAY"], "not_satisfied")
+        self.assertEqual((result["final_classification"], result["determination_status"], result["compliance_result"]),
+                         ("Unable To Determine", "Unable To Determine", "Potential Issue"))
+        unfailed = case()
+        del unfailed["consumer_natural_person"]
+        unfailed_result = evaluate_trid(unfailed)
+        self.assertEqual(unfailed_result["compliance_result"], "Potential Issue")
+        self.assertEqual(unfailed_result["final_classification"], "Review Required")
+
+    def test_rules_with_the_basis_institution_policy_never_fail_a_case(self):
+        # Suite convention S-3: TRID-CREDITOR-OPEN-DAYS and TRID-HOLIDAY-CALENDAR only give applies or does_not_apply.
+        for value in (case(), case(creditor_open_days=["mon", "tue", "wed", "thu", "fri"])):
+            result = evaluate_trid(value)
+            policy = [r for r in result["rule_results"] if r["basis"] == "institution_policy"]
+            self.assertTrue(policy)
+            self.assertTrue(all(r["outcome"] in ("applies", "does_not_apply") for r in policy))
+            self.assertEqual(result["compliance_result"], "Compliant")
+
     def test_missing_disclosures_never_guess(self):
         value = case()
         del value["loan_estimate"], value["closing_disclosure"]
@@ -142,6 +302,65 @@ class TRIDScopeAndToleranceTests(unittest.TestCase):
         old = evaluate_trid(case(application_received_date="2015-09-01", consummation_date="2015-10-20"))
         self.assertEqual(old["final_classification"], "Unable To Determine")
         self.assertEqual(outcomes(old), {"TRID-APPLICATION-WINDOW": "unable_to_determine"})
+        self.assertIn("before 2015-10-03", old["rule_results"][0]["message"])
+
+    def test_application_window_starts_on_2018_10_01(self):
+        before = evaluate_trid(case(application_received_date="2018-09-30", consummation_date="2018-11-20"))
+        self.assertEqual(outcomes(before), {"TRID-APPLICATION-WINDOW": "unable_to_determine"})
+        self.assertEqual(before["final_classification"], "Unable To Determine")
+        self.assertIn("from 2015-10-03 to 2018-09-30", before["rule_results"][0]["message"])
+        self.assertEqual(before["rule_results"][0]["basis"], "regulatory")
+        on = evaluate_trid(case(application_received_date="2018-10-01", consummation_date="2018-11-20",
+                                loan_estimate=dict(delivery_date="2018-10-03", delivery_method="in_person"),
+                                closing_disclosure=dict(delivery_date="2018-11-14", delivery_method="in_person")))
+        self.assertNotIn("TRID-APPLICATION-WINDOW", outcomes(on))
+        self.assertEqual(outcomes(on)["TRID-SCOPE"], "applies")
+        self.assertEqual(on["final_classification"], "TRID Covered")
+
+    def test_reverse_mortgage_and_timeshare_default_to_false(self):
+        value = case()
+        self.assertNotIn("reverse_mortgage", value)
+        self.assertNotIn("timeshare", value)
+        result = evaluate_trid(value)
+        self.assertEqual(outcomes(result)["TRID-SCOPE"], "applies")
+        self.assertEqual(outcomes(result)["TRID-LE-7DAY"], "satisfied")
+        self.assertNotIn({"field": "timeshare", "value": True}, result["facts_used"])
+        self.assertIn({"field": "not_reverse_mortgage", "value": True}, result["facts_used"])
+        late = evaluate_trid(case(closing_disclosure=dict(delivery_date="2026-06-12", delivery_method="in_person")))
+        self.assertEqual(outcomes(late)["TRID-CD-3DAY"], "not_satisfied")
+
+    def test_natural_person_decides_scope(self):
+        corporation = evaluate_trid(case(consumer_natural_person=False))
+        self.assertEqual((outcomes(corporation), corporation["compliance_result"]), ({"TRID-SCOPE": "does_not_apply"}, "Not Applicable"))
+        self.assertIn("the borrower is not a natural person", corporation["rule_results"][0]["message"])
+        self.assertEqual(corporation["final_classification"], "Not Covered")
+        value = case()
+        del value["consumer_natural_person"]
+        unknown = evaluate_trid(value)
+        self.assertEqual(outcomes(unknown)["TRID-SCOPE"], "unable_to_determine")
+        self.assertEqual(outcomes(unknown)["TRID-LE-3DAY"], "satisfied")
+        self.assertEqual((unknown["final_classification"], unknown["compliance_result"]), ("Review Required", "Potential Issue"))
+        self.assertIn("consumer_natural_person", [m["field"] for m in unknown["missing_facts"]])
+        self.assertNotIn("consumer_purpose", [m["field"] for m in unknown["missing_facts"]])
+        # A trust for tax or estate planning counts as a natural person: the fact is recorded true.
+        trust = evaluate_trid(case(consumer_natural_person=True))
+        self.assertEqual(outcomes(trust)["TRID-SCOPE"], "applies")
+
+    def test_a_false_fact_wins_over_an_unrecorded_one(self):
+        value = case(consumer_purpose=False)
+        del value["consumer_natural_person"]
+        result = evaluate_trid(value)
+        self.assertEqual(outcomes(result), {"TRID-SCOPE": "does_not_apply"})
+
+    def test_partial_exemption_of_1026_3h_decides_scope(self):
+        exempt = evaluate_trid(case(partial_exemption_1026_3h=True))
+        self.assertEqual((outcomes(exempt), exempt["compliance_result"]), ({"TRID-SCOPE": "does_not_apply"}, "Not Applicable"))
+        self.assertIn("the case records a partial exemption", exempt["rule_results"][0]["message"])
+        for changes in ({"partial_exemption_1026_3h": False}, {}):
+            with self.subTest(changes=changes):
+                result = evaluate_trid(case(**changes))
+                self.assertEqual(outcomes(result)["TRID-SCOPE"], "applies")
+                self.assertEqual(result["compliance_result"], "Compliant")
 
     def test_zero_tolerance_any_increase_is_an_excess(self):
         charges = [dict(id="orig", category="zero_tolerance", disclosed_amount=1000, actual_amount=1000.01)]
@@ -161,9 +380,40 @@ class TRIDScopeAndToleranceTests(unittest.TestCase):
         self.assertEqual(outcomes(over)["TRID-TOLERANCE"], "not_satisfied")
         self.assertEqual(over["trid_evaluation"]["tolerance"]["ten_percent_excess"], "0.01")
 
-    def test_no_tolerance_bona_fide_charges_are_not_tested(self):
-        charges = [dict(id="prepaid", category="no_tolerance_bona_fide", disclosed_amount=100, actual_amount=900)]
-        self.assertEqual(outcomes(evaluate_trid(case(charges=charges)))["TRID-TOLERANCE"], "satisfied")
+    def test_no_tolerance_bona_fide_charges_need_recorded_facts(self):
+        # Probe P9: a charge of 100 that became 900, with no recorded facts.
+        charge = dict(id="prepaid", category="no_tolerance_bona_fide", disclosed_amount=100, actual_amount=900)
+        result = evaluate_trid(case(charges=[charge]))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "unable_to_determine")
+        self.assertIn("charges.bona_fide_facts", [m["field"] for m in result["missing_facts"]])
+        self.assertNotEqual(result["compliance_result"], "Compliant")
+        facts = dict(charge, estimate_best_information=True, paid_to_creditor_or_affiliate=False)
+        self.assertEqual(outcomes(evaluate_trid(case(charges=[facts])))["TRID-TOLERANCE"], "satisfied")
+        both = dict(charge, estimate_best_information=True, bona_fide=True)
+        self.assertEqual(outcomes(evaluate_trid(case(charges=[both])))["TRID-TOLERANCE"], "satisfied")
+        failed = evaluate_trid(case(charges=[dict(both, bona_fide=False)]))
+        self.assertEqual(outcomes(failed)["TRID-TOLERANCE"], "not_satisfied")
+        self.assertEqual(failed["trid_evaluation"]["tolerance"]["total_excess"], "800")
+
+    def test_reduced_lender_credit_is_a_zero_tolerance_excess(self):
+        # Probe P4: disclosed 750, received 500.
+        credits = dict(disclosed_total=750, actual_total=500)
+        result = evaluate_trid(case(lender_credits=credits))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "not_satisfied")
+        self.assertEqual(result["trid_evaluation"]["tolerance"]["total_excess"], "250")
+        self.assertEqual(outcomes(evaluate_trid(case(lender_credits=dict(disclosed_total=750, actual_total=900))))["TRID-TOLERANCE"], "satisfied")
+        documented = dict(credits, revised_total=500, revision_reason="consumer_requested", revision_documented=True)
+        self.assertEqual(outcomes(evaluate_trid(case(lender_credits=documented)))["TRID-TOLERANCE"], "satisfied")
+        unrecorded = evaluate_trid(case())
+        self.assertIn("lender credits are untested", [r for r in unrecorded["rule_results"] if r["rule_id"] == "TRID-TOLERANCE"][0]["message"])
+
+    def test_recording_fee_with_zero_tolerance_category_is_conflicting_evidence(self):
+        # Probe P10.
+        charges = [dict(id="record", category="zero_tolerance", disclosed_amount=100, actual_amount=100, recording_fee=True)]
+        result = evaluate_trid(case(charges=charges))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "unable_to_determine")
+        reasons = [m["reason"] for m in result["missing_facts"] if m["field"] == "charges.recording_fee"]
+        self.assertTrue(reasons and "conflicting evidence" in reasons[0])
 
     def test_documented_revision_resets_the_baseline_but_undocumented_does_not(self):
         base = dict(id="orig", category="zero_tolerance", disclosed_amount=1000, actual_amount=1200, revised_amount=1200, revision_reason="changed_circumstance_settlement")
@@ -188,6 +438,30 @@ class TRIDScopeAndToleranceTests(unittest.TestCase):
         self.assertEqual(evaluate_trid(case(charges=charges))["compliance_result"], "Potential Issue")
         self.assertEqual(evaluate_trid(case(charges=charges, review_date="2026-08-11"))["compliance_result"], "Potential Issue")
         self.assertEqual(evaluate_trid(case(charges=charges, review_date="2026-08-12"))["compliance_result"], "Non-Compliant")
+
+
+    def test_failed_cure_on_the_record_is_non_compliant(self):
+        charges = [dict(id="orig", category="zero_tolerance", disclosed_amount=1000, actual_amount=1100)]   # day 60: 2026-08-11
+        p5a = evaluate_trid(case(charges=charges, tolerance_refund=dict(
+            amount=100, date="2026-08-12", corrected_disclosure_delivery_date="2026-08-12")))
+        p5b = evaluate_trid(case(charges=charges, tolerance_refund=dict(
+            amount=100, date="2026-07-01", corrected_disclosure_delivery_date="2026-08-12")))
+        for result in (p5a, p5b):
+            self.assertEqual((outcomes(result)["TRID-TOLERANCE"], result["compliance_result"]), ("not_satisfied", "Non-Compliant"))
+            self.assertNotIn("review_date", [m["field"] for m in result["missing_facts"]])
+
+    def test_uncured_excess_with_no_review_date_reports_the_missing_fact(self):
+        charges = [dict(id="orig", category="zero_tolerance", disclosed_amount=1000, actual_amount=1100)]
+        p5c = evaluate_trid(case(charges=charges))
+        self.assertEqual(p5c["compliance_result"], "Potential Issue")
+        self.assertIn("review_date", [m["field"] for m in p5c["missing_facts"]])
+        dated = evaluate_trid(case(charges=charges, review_date="2026-08-11"))
+        self.assertNotIn("review_date", [m["field"] for m in dated["missing_facts"]])
+
+    def test_late_refund_without_corrected_disclosure_date_is_non_compliant(self):
+        charges = [dict(id="orig", category="zero_tolerance", disclosed_amount=1000, actual_amount=1100)]
+        result = evaluate_trid(case(charges=charges, tolerance_refund=dict(amount=100, date="2026-08-12")))
+        self.assertEqual(result["compliance_result"], "Non-Compliant")
 
 
 class TRIDSpecificationTests(unittest.TestCase):
@@ -259,6 +533,108 @@ class TRIDSpecificationTests(unittest.TestCase):
         self.assertEqual(outcomes(run(1050, recording_fee=True))["TRID-TOLERANCE"], "satisfied")
         self.assertEqual(outcomes(run(1050, paid_to_creditor_or_affiliate=True))["TRID-TOLERANCE"], "not_satisfied")
         self.assertEqual(outcomes(run(1050, consumer_permitted_to_shop=False))["TRID-TOLERANCE"], "not_satisfied")
+
+    def test_ten_percent_baseline_leaves_out_services_not_performed(self):
+        def run(**pest_facts):
+            return evaluate_trid(case(charges=[
+                dict(id="pest", category="ten_percent_tolerance", disclosed_amount=500, actual_amount=0, **SHOPPABLE, **pest_facts),
+                dict(id="title", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=1500, **SHOPPABLE)]))
+        not_done = run(service_performed=False)    # probe P3: baseline 1000, limit 1100, excess 400
+        self.assertEqual(outcomes(not_done)["TRID-TOLERANCE"], "not_satisfied")
+        self.assertEqual(not_done["trid_evaluation"]["tolerance"]["ten_percent_baseline"], "1000")
+        self.assertEqual(float(not_done["trid_evaluation"]["tolerance"]["ten_percent_excess"]), 400)
+        done = run(service_performed=True)         # the estimate stays: baseline 1500, no excess
+        self.assertEqual(outcomes(done)["TRID-TOLERANCE"], "satisfied")
+        self.assertEqual(done["trid_evaluation"]["tolerance"]["ten_percent_baseline"], "1500")
+        unknown = run()                            # the two cases differ
+        self.assertEqual(outcomes(unknown)["TRID-TOLERANCE"], "unable_to_determine")
+        self.assertEqual([m["field"] for m in unknown["missing_facts"]], ["service_performed"])
+        self.assertEqual(unknown["compliance_result"], "Potential Issue")
+
+    def test_unrecorded_service_fact_does_not_matter_when_the_result_is_the_same(self):
+        def run(actual, **facts):
+            return evaluate_trid(case(charges=[
+                dict(id="pest", category="ten_percent_tolerance", disclosed_amount=500, actual_amount=0, **SHOPPABLE, **facts),
+                dict(id="title", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=actual, **SHOPPABLE)]))
+        self.assertEqual(outcomes(run(1000))["TRID-TOLERANCE"], "satisfied")      # within the limit in both cases
+        self.assertEqual(outcomes(run(1800))["TRID-TOLERANCE"], "not_satisfied")  # an excess in both cases
+        # The fact is tested only for an actual amount of 0: a charge with an amount keeps its estimate.
+        paid = evaluate_trid(case(charges=[
+            dict(id="pest", category="ten_percent_tolerance", disclosed_amount=500, actual_amount=100, **SHOPPABLE),
+            dict(id="title", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=1500, **SHOPPABLE)]))
+        self.assertEqual(outcomes(paid)["TRID-TOLERANCE"], "satisfied")
+        self.assertNotIn("service_performed", [m["field"] for m in paid["missing_facts"]])
+
+    def test_service_not_performed_is_ignored_for_a_zero_tolerance_charge(self):
+        result = evaluate_trid(case(charges=[
+            dict(id="orig", category="zero_tolerance", disclosed_amount=500, actual_amount=0, service_performed=False)]))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "satisfied")
+
+    def test_service_fact_and_group_facts_are_both_reported_when_both_matter(self):
+        result = evaluate_trid(case(charges=[
+            dict(id="pest", category="ten_percent_tolerance", disclosed_amount=500, actual_amount=0),
+            dict(id="title", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=1500, **SHOPPABLE)]))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "unable_to_determine")
+        self.assertIn("service_performed", [m["field"] for m in result["missing_facts"]])
+
+    def test_changed_circumstance_that_raises_the_total_by_exactly_ten_percent_is_ignored(self):
+        def run(revised):
+            return evaluate_trid(case(charges=[
+                dict(id="a", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=revised, revised_amount=revised,
+                     revision_reason="changed_circumstance_settlement", revision_documented=True, **SHOPPABLE),
+                dict(id="b", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=1200, **SHOPPABLE)]))
+        exact = run(1200)   # the group rises from 2000 by 200: exactly 10 percent
+        self.assertEqual(outcomes(exact)["TRID-TOLERANCE"], "not_satisfied")
+        self.assertIn("ignored", exact["trid_evaluation"]["tolerance"]["notes"][0])
+        self.assertEqual(outcomes(run(1201))["TRID-TOLERANCE"], "satisfied")
+
+    def test_documented_revision_for_another_reason_replaces_the_baseline(self):
+        def run(**revision):
+            return evaluate_trid(case(charges=[dict(id="a", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=1300,
+                                                    **SHOPPABLE, **revision)]))
+        revised = run(revised_amount=1300, revision_reason="consumer_requested", revision_documented=True)
+        self.assertEqual(outcomes(revised)["TRID-TOLERANCE"], "satisfied")
+        self.assertEqual(outcomes(run())["TRID-TOLERANCE"], "not_satisfied")
+
+    def test_lower_revised_amount_does_not_lower_the_zero_tolerance_baseline(self):
+        # Probe P15: disclosed 1000, documented revised 800, actual 900.
+        def run(**extra):
+            charge = dict(id="fee", category="zero_tolerance", disclosed_amount=1000, actual_amount=900, revised_amount=800, **extra)
+            return evaluate_trid(case(charges=[charge]))
+        used = run(revision_reason="consumer_requested", revision_documented=True)
+        self.assertEqual(outcomes(used)["TRID-TOLERANCE"], "satisfied")
+        self.assertTrue(any("800" in n and "not used" in n for n in used["trid_evaluation"]["tolerance"]["notes"]))
+        lock = run(revision_reason="interest_rate_dependent", revision_documented=True)
+        self.assertEqual(outcomes(lock)["TRID-TOLERANCE"], "not_satisfied")
+        self.assertEqual(lock["trid_evaluation"]["tolerance"]["total_excess"], "100")
+        silent = run()
+        self.assertEqual(outcomes(silent)["TRID-TOLERANCE"], "unable_to_determine")
+        self.assertIn("revision_reason", [m["field"] for m in silent["missing_facts"]])
+
+    def test_ten_percent_baseline_compares_totals(self):
+        charges = [
+            dict(id="a", category="ten_percent_tolerance", disclosed_amount=1000, actual_amount=1300, revised_amount=1300,
+                 revision_reason="changed_circumstance_settlement", revision_documented=True, **SHOPPABLE),
+            dict(id="b", category="ten_percent_tolerance", disclosed_amount=500, actual_amount=600, revised_amount=400,
+                 revision_reason="changed_circumstance_settlement", revision_documented=True, **SHOPPABLE)]
+        result = evaluate_trid(case(charges=charges))
+        tolerance = result["trid_evaluation"]["tolerance"]
+        self.assertEqual((tolerance["ten_percent_baseline"], tolerance["ten_percent_allowed"], tolerance["total_excess"]), ("1700", "1870.0", "30.0"))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "not_satisfied")
+
+    def test_lender_credit_baseline_after_a_lower_revision_and_a_rate_lock(self):
+        credits = dict(disclosed_total=750, actual_total=800)
+        higher = dict(credits, revised_total=900, revision_reason="consumer_requested", revision_documented=True)
+        self.assertEqual(outcomes(evaluate_trid(case(lender_credits=higher)))["TRID-TOLERANCE"], "satisfied")
+        lock = evaluate_trid(case(lender_credits=dict(higher, revision_reason="interest_rate_dependent")))
+        self.assertEqual(outcomes(lock)["TRID-TOLERANCE"], "not_satisfied")
+        self.assertEqual(lock["trid_evaluation"]["tolerance"]["total_excess"], "100")
+
+    def test_many_charges_with_unrecorded_group_facts_are_not_compliance(self):
+        charges = [dict(id=f"c{i}", category="ten_percent_tolerance", disclosed_amount=100, actual_amount=100) for i in range(13)]
+        result = evaluate_trid(case(charges=charges))
+        self.assertEqual(outcomes(result)["TRID-TOLERANCE"], "unable_to_determine")
+        self.assertIn("charges.group_facts", [m["field"] for m in result["missing_facts"]])
 
     def test_changed_circumstance_must_raise_the_ten_percent_total_by_more_than_ten_percent(self):
         def run(revised):

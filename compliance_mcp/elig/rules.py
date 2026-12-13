@@ -12,9 +12,10 @@ from pathlib import Path
 from typing import Any, Callable
 
 from compliance_common.decision import base_record, finalize, rule
+from compliance_mcp.elig.messages import say
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.1.8"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -30,7 +31,8 @@ Limits = dict[str, Any] | None
 _CATEGORIES = ("farmer", "aquatic", "processing_marketing", "farm_related_service", "rural_home")
 _PERSON_BASES = ("farmer", "aquatic", "processing_marketing")
 _ADMITTED = ("us_citizen", "permanent_resident", "authorizing_visa")
-_PERMITTED_USES = {"capital_structures", "equipment", "initial_working_capital"}
+_PREFERRED_KINDS = ("mortgage", "family_needs")
+_PERMITTED_USES ={"capital_structures", "equipment", "initial_working_capital"}
 
 
 def _pack() -> Pack:
@@ -106,10 +108,14 @@ def _coverage(case: Case) -> Verdict:
     if case.get("similar_entity_participation") is True:
         return UNKNOWN, []
     lender = case.get("lender_kind")
-    if case.get("act_title") == "III" or lender in ("bank_for_cooperatives", "not_farm_credit"):
+    # Title III removes the regime only for the lenders that lend under it (619.9060, 619.9020).
+    if lender in ("bank_for_cooperatives", "not_farm_credit"):
+        return NA, []
+    if case.get("act_title") == "III" and lender == "agricultural_credit_bank":
         return NA, []
     gaps = [name for name in ("act_title", "lender_kind", "similar_entity_participation") if case.get(name) is None]
-    if gaps or lender == "other_financing_institution":
+    # An association or a Farm Credit Bank does not lend under title III: a wrong record or a participation.
+    if gaps or lender == "other_financing_institution" or case.get("act_title") == "III":
         return UNKNOWN, gaps
     return APPLIES, []
 
@@ -141,15 +147,34 @@ def _legal_entity(case: Case) -> Verdict:
     return verdict
 
 
+def _preferred_kinds(case: Case) -> Condition:
+    """Each kind of other credit is a mortgage or family needs. Kinds that are not recorded are not known."""
+    kinds = case.get("other_credit_kinds")
+    if not kinds:
+        return None, ["other_credit_kinds"]
+    return all(kind in _PREFERRED_KINDS for kind in kinds), []
+
+
+def _preferred_position(case: Case) -> Condition:
+    """A preferred part-time farmer whose other credit is only a mortgage or family needs (613.3005)."""
+    return _all(_fact(case, "preferred_part_time_farmer"), _preferred_kinds(case))
+
+
 def _total_agricultural(case: Case) -> Verdict:
-    # A met condition of `satisfied` is enough. `not_satisfied` needs all four facts, each as not met.
+    # A met condition of `satisfied` is enough. `not_satisfied` needs all conditions, each as not met.
     return _verdict(_any(_fact(case, "full_time_farmer"), _not(_fact(case, "includes_nonagricultural_credit")),
-                         _fact(case, "total_credit_primarily_agricultural"), _fact(case, "preferred_part_time_farmer")))
+                         _fact(case, "total_credit_primarily_agricultural"), _preferred_position(case)))
 
 
 def _nonfarm_purpose(case: Case) -> Verdict:
-    return _verdict(_any(_not(_fact(case, "business_essentially_other_than_farming")),
-                         _not(_fact(case, "includes_nonagricultural_credit"))))
+    other = _all(_fact(case, "business_essentially_other_than_farming"), _fact(case, "includes_nonagricultural_credit"))
+    if other[0] is not True:
+        return _verdict(_not(other))
+    # The preferred position covers a mortgage and family needs only. Even then a reviewer judges the case.
+    preferred = _preferred_position(case)
+    if preferred[0] is None:
+        return UNKNOWN, preferred[1]
+    return (REVIEW if preferred[0] else FAIL), []
 
 
 # --- Processing and marketing ---------------------------------------------------------------------------------------
@@ -182,14 +207,41 @@ def _paths(case: Case, limits: Limits) -> list[Condition]:
     ]
 
 
+def _paths_conflict(case: Case, limits: Limits) -> bool:
+    """Path 4 reads a throughput share of 20 percent or more. The same case says that no owner produces throughput."""
+    share, produce = case.get("eligible_owner_regular_throughput_percent"), case.get("eligible_owners_regularly_produce_throughput")
+    if share is None or produce is not False or limits is None:
+        return False
+    return Decimal(str(share)) >= Decimal(str(limits["owner_throughput_percent"]))
+
+
+def _pm_eligibility(case: Case, limits: Limits, paths: list[Condition]) -> Verdict:
+    """A path is met only when the recorded facts do not conflict (specification, ELIG-PM-ELIGIBILITY)."""
+    if _paths_conflict(case, limits):
+        return UNKNOWN, ["eligible_owner_regular_throughput_percent", "eligible_owners_regularly_produce_throughput"]
+    return _verdict(_any(*paths))
+
+
+def _pm_basis(case: Case) -> Verdict:
+    """613.3010(a): financing of a processing or marketing operation needs a path, so it is not given under another basis."""
+    return _verdict(_not(_fact(case, "finances_processing_marketing")))
+
+
 def _dated(case: Case, flag: str, date_field: str) -> Verdict:
     """A file record that must exist at or before the time of the loan."""
     exists, written = case.get(flag), case.get(date_field)
+    closed, closing = case.get("loan_closed"), case.get("closing_date")
     if exists is False:
+        # The limit is the time the loan is made. Before a closing, the record can still arrive.
+        if closing is None and closed is False:
+            return UNKNOWN, [flag]
+        if closed is None and closing is None:
+            return UNKNOWN, ["loan_closed"]
+        if closed is False:
+            return UNKNOWN, ["loan_closed"]  # The record is in conflict.
         return FAIL, []
     if exists is None and written is None:
         return UNKNOWN, [flag]
-    closed, closing = case.get("loan_closed"), case.get("closing_date")
     if closing is not None:
         if closed is False:
             return UNKNOWN, ["loan_closed"]  # The record is in conflict.
@@ -204,24 +256,22 @@ def _dated(case: Case, flag: str, date_field: str) -> Verdict:
     return (PASS if as_date(written, date_field) <= as_date(closing, "closing_date") else FAIL), []
 
 
-def _entity_record(case: Case, path_one: Condition, flag: str, date_field: str) -> Verdict:
-    relied = case.get("pm_relied_path")
-    if relied is None:
-        return UNKNOWN, ["pm_relied_path"]
-    if relied != 1:
-        return _dated(case, flag, date_field)
-    # Path 1 removes the duty only when the facts show that the borrower meets it.
-    value, gaps = path_one
-    if value is True:
+def _entity_record(case: Case, flag: str, date_field: str) -> Verdict:
+    """The duty of 613.3010(d) is for each legal entity, on each path. Only an individual is outside it."""
+    kind = case.get("borrower_type")
+    if kind is None:
+        return UNKNOWN, ["borrower_type"]
+    if kind == "individual":
         return NA, []
-    return UNKNOWN, gaps or ["pm_relied_path"]
+    return _dated(case, flag, date_field)
 
 
-def _integration(case: Case) -> Verdict:
+def _integration(case: Case, paths_met: list[int]) -> Verdict:
     relied = case.get("pm_relied_path")
     if relied is None:
         return UNKNOWN, ["pm_relied_path"]
-    if relied != 5:
+    # A loan to a borrower that meets only path 5 is made under paragraph (a)(5), whatever path is recorded.
+    if relied != 5 and paths_met != [5]:
         return NA, []
     return _verdict(_all(*(_fact(case, name) for name in (
         "integration_considered_shared_resources", "integration_considered_coordination_or_reliance",
@@ -261,8 +311,17 @@ def _service_limit(case: Case) -> Verdict:
 # --- Rural homes ----------------------------------------------------------------------------------------------------
 
 def _rural_homeowner(case: Case) -> Verdict:
-    return _verdict(_all(_fact(case, "borrower_type", "individual"), _fact(case, "resides_in_rural_area"),
-                         _not(_any(_farmer(case), _aquatic(case)))))
+    resides = _fact(case, "resides_in_rural_area")
+    others = _all(_fact(case, "borrower_type", "individual"), _not(_any(_farmer(case), _aquatic(case))))
+    if resides[0] is not False or others[0] is False:
+        return _verdict(_all(resides, others))
+    # The borrower does not reside in a rural area. The principal residence fact decides (specification).
+    occupy = _fact(case, "borrower_will_occupy_as_principal_residence")
+    if occupy[0] is False:
+        return FAIL, []
+    if others[0] is None or occupy[0] is None:
+        return UNKNOWN, others[1] + occupy[1]
+    return REVIEW, []
 
 
 def _rural_area(case: Case, limits: Limits) -> Verdict:
@@ -294,7 +353,11 @@ def _rural_price(case: Case) -> Verdict:
         return UNKNOWN, gaps
     if Decimal(str(case["home_value"])) <= Decimal(str(case["housing_data_75th_percentile_value"])):
         return PASS, []
-    return (REVIEW if case.get("lender_determined_moderately_priced") is True else FAIL), []
+    # The 75th percentile is a line of deemed compliance, not a cap. The lender determination decides above it.
+    determined = case.get("lender_determined_moderately_priced")
+    if determined is None:
+        return UNKNOWN, ["lender_determined_moderately_priced"]
+    return (REVIEW if determined else FAIL), []
 
 
 def _rural_purpose(case: Case) -> Verdict:
@@ -313,32 +376,6 @@ def _one_home(case: Case) -> Verdict:
 
 # --- Record ---------------------------------------------------------------------------------------------------------
 
-_MESSAGES = {
-    "ELIG-COVERAGE": "These eligibility rules apply to a loan of a Farm Credit bank or association under title I or II.",
-    "ELIG-BORROWER-CATEGORY": "The lender must rely on a category of eligible borrower.",
-    "ELIG-PERSON-STATUS": "An individual must be a citizen or a lawfully admitted foreign national.",
-    "ELIG-LEGAL-ENTITY": "An entity must be established under a recognized law and be authorized to conduct a business.",
-    "ELIG-FARMER": "A bona fide farmer or rancher owns agricultural land or produces agricultural products.",
-    "ELIG-AQUATIC": "A producer or harvester of aquatic products works for economic gain in open waters.",
-    "ELIG-SPECULATION": "Speculative appreciation of agricultural assets must not be a primary factor of the credit.",
-    "ELIG-TOTAL-AGRICULTURAL": "Credit to a less than full-time farmer must be primarily agricultural in total.",
-    "ELIG-NONFARM-PURPOSE": "A business that is essentially other than farming gets credit for agricultural needs only.",
-    "ELIG-PM-ELIGIBILITY": "A processing or marketing borrower must meet one of the five paths of eligibility.",
-    "ELIG-PM-DOCUMENTATION": "The file must document the eligibility of a legal entity at or before the loan.",
-    "ELIG-PM-INTENT": "The file must document the plan of a legal entity to keep its eligibility during the loan.",
-    "ELIG-PM-INTEGRATION": "The determination of functional integration must consider the required factors.",
-    "ELIG-SERVICE-BORROWER": "A service borrower must furnish farm-related services to farmers and ranchers.",
-    "ELIG-SERVICE-PURPOSE": "The activity that the loan finances depends on the share of income from farm-related services.",
-    "ELIG-SERVICE-LIMIT": "A lender under the limited authority finances only capital structures, equipment and initial working capital.",
-    "ELIG-RURAL-HOMEOWNER": "A rural homeowner is an individual in a rural area who is not a farmer or aquatic producer.",
-    "ELIG-RURAL-AREA": "The home must be in open country or in a small town or village.",
-    "ELIG-RURAL-DWELLING": "The home must be a single-family principal residence that the borrower owns and occupies.",
-    "ELIG-RURAL-PRICE": "The home must be moderately priced.",
-    "ELIG-RURAL-PURPOSE": "The purpose of a rural home loan must be a permitted purpose.",
-    "ELIG-RURAL-ONE-HOME": "A borrower can have System loans on only one rural home.",
-}
-
-
 def evaluate_elig(case: Case) -> dict[str, Any]:
     """Evaluate a canonical eligibility case without network or model calls."""
     if not isinstance(case, dict):
@@ -356,7 +393,7 @@ def evaluate_elig(case: Case) -> dict[str, Any]:
 
     def add(rule_id: str, verdict: Verdict) -> None:
         outcome, gaps = verdict
-        rules.append(rule(rule_id, outcome, "regulatory", _MESSAGES[rule_id]))
+        rules.append(rule(rule_id, outcome, "regulatory", say(rule_id, outcome, case, gaps, limits, paths_met)))
         if outcome == UNKNOWN:
             # One entry for each unrecorded fact; the first rule that needs it names it.
             for name in gaps:
@@ -389,14 +426,17 @@ def evaluate_elig(case: Case) -> dict[str, Any]:
     if basis in ("farmer", "aquatic"):
         add("ELIG-TOTAL-AGRICULTURAL", _total_agricultural(case))
         add("ELIG-NONFARM-PURPOSE", _nonfarm_purpose(case))
+    if basis in ("farmer", "aquatic", "farm_related_service", "rural_home"):
+        add("ELIG-PM-BASIS", _pm_basis(case))
     if basis == "processing_marketing":
-        paths = _paths(case, limits)
-        paths_met += [number for number, (value, _) in enumerate(paths, 1) if value]
-        add("ELIG-PM-ELIGIBILITY", _verdict(_any(*paths)))
-        add("ELIG-PM-DOCUMENTATION", _entity_record(case, paths[0], "eligibility_documentation_in_file",
+        paths =_paths(case, limits)
+        met_here = [number for number, (value, _) in enumerate(paths, 1) if value]
+        paths_met += met_here
+        add("ELIG-PM-ELIGIBILITY", _pm_eligibility(case, limits, paths))
+        add("ELIG-PM-DOCUMENTATION", _entity_record(case, "eligibility_documentation_in_file",
                                                     "eligibility_documentation_date"))
-        add("ELIG-PM-INTENT", _entity_record(case, paths[0], "maintenance_plan_in_file", "maintenance_plan_date"))
-        add("ELIG-PM-INTEGRATION", _integration(case))
+        add("ELIG-PM-INTENT", _entity_record(case, "maintenance_plan_in_file", "maintenance_plan_date"))
+        add("ELIG-PM-INTEGRATION", _integration(case, met_here))
     if basis == "farm_related_service":
         add("ELIG-SERVICE-BORROWER", _service_borrower(case))
         add("ELIG-SERVICE-PURPOSE", _service_purpose(case, limits))
@@ -409,9 +449,11 @@ def evaluate_elig(case: Case) -> dict[str, Any]:
         add("ELIG-RURAL-PURPOSE", _rural_purpose(case))
         add("ELIG-RURAL-ONE-HOME", _one_home(case))
 
-    if coverage[0] == UNKNOWN:
-        return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
     outcomes = {r["outcome"] for r in rules}
+    if coverage[0] == UNKNOWN:
+        # A recorded failure stays visible when the coverage is not known (specification, part "Result").
+        return done("Unable To Determine", "Potential Issue" if FAIL in outcomes else "Unable To Determine",
+                    "Unable To Determine")
     compliance = ("Non-Compliant" if FAIL in outcomes
                   else "Potential Issue" if outcomes & {UNKNOWN, REVIEW} else "Compliant")
     return done("Covered", compliance, "Review Required" if REVIEW in outcomes else "Determined")

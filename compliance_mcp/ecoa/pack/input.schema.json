@@ -17,6 +17,12 @@
     "business_revenue_over_1m": {
       "type": "boolean"
     },
+    "application_by_telephone_only": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "joint_application": {
       "type": "boolean"
     },
@@ -62,6 +68,10 @@
         "notice_date": {
           "type": "string",
           "format": "date"
+        },
+        "notice_sent": {
+          "type": "boolean",
+          "description": "true: the creditor sent the counteroffer notice; false: the creditor did not send it"
         },
         "accepted": {
           "type": [
@@ -128,8 +138,26 @@
                 "boolean",
                 "null"
               ]
+            },
+            "right_disclosure_terms": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "right_disclosure_contact": {
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
+        },
+        "right_disclosed_at_application": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "reasons_basis": {
           "enum": [
@@ -151,12 +179,26 @@
         }
       }
     },
+    "incomplete_matters_applicant_can_complete": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "true: the application is incomplete on matters that the applicant can complete (1002.9(c)(1)); false: it is not"
+    },
     "incompleteness_notice": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "sent": {
           "type": "boolean"
+        },
+        "applicant_responded": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "true: the applicant responded in the designated period; false: the applicant did not respond"
         },
         "date": {
           "type": "string",
@@ -230,6 +272,30 @@
         },
         "signature_required_by_state_law_to_reach_collateral": {
           "type": "boolean"
+        },
+        "joint_intent_evidenced": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "credit_secured": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "signed_only_instrument_to_reach_collateral": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "spouse_required_as_additional_party": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     },
@@ -243,6 +309,7 @@
             "favors_elderly",
             "credit_scoring_non_negative",
             "judgmental_pertinent_element",
+            "capacity_to_contract",
             "other"
           ]
         },
@@ -251,6 +318,42 @@
             "none",
             "judgmental_pertinent_element",
             "other"
+          ]
+        }
+      }
+    },
+    "status_inquiry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contemplated": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "applicant_inquired": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "prohibited_basis_use": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "considered": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "permitted_by_law": {
+          "type": [
+            "boolean",
+            "null"
           ]
         }
       }

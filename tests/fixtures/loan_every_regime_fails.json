@@ -44,8 +44,9 @@
     "appraisal_date": "2024-03-28",
     "flood_determination_completed": true,
     "flood_determination_date": "2024-03-20",
-    "flood_zone": "X",
-    "sfha_indicator": false
+    "flood_zone": "AE",
+    "sfha_indicator": true,
+    "sfha_scope": "Only the dwelling is in the special flood hazard area."
   },
   "timeline_information": {
     "application_received_date": "2024-03-15",
@@ -221,14 +222,18 @@
   "ybs_case": {
     "case_id": "TEST-2024-001",
     "evaluation_date": "2024-06-01",
+    "loan_origination_date": "2024-05-01",
     "reporting_period": "2024",
+    "primary_obligor_ids": [
+      "borrower-1"
+    ],
     "subjects": [
       {
         "id": "borrower-1",
         "type": "person",
         "date_of_birth": "1989-09-15",
         "years_farming": 4,
-        "annual_gross_ag_sales": 185000
+        "annual_gross_cash_farm_income": 185000
       }
     ]
   },
@@ -267,10 +272,14 @@
     "case_id": "TEST-2024-001",
     "financial_institution": true,
     "credit_structure": "closed_end",
+    "subject_to_reg_z": true,
+    "assumption": false,
+    "reverse_mortgage": false,
     "secured_by_dwelling": true,
     "amount": 425000,
     "loan_purpose": "home_purchase",
     "agricultural_purpose": "undetermined",
+    "dwelling_on_agricultural_property": "undetermined",
     "business_commercial_purpose": "not_primarily",
     "exclusions": {
       "fiduciary_capacity": false,
@@ -338,7 +347,7 @@
       "total_borrower_paid_charges": 7000,
       "discount_points": 0,
       "lender_credits": 0,
-      "debt_to_income_ratio": 38.5,
+      "debt_to_income_ratio": 39.33,
       "combined_loan_to_value_ratio": 72.0,
       "credit_scores": [
         {
@@ -372,6 +381,7 @@
   },
   "ecoa_case": {
     "case_id": "TEST-2024-001",
+    "prohibited_basis_use": {"considered": false},
     "joint_application": true,
     "application_received_date": "2024-03-15",
     "application_complete_date": "2024-03-15",
@@ -397,6 +407,9 @@
     "principal_residence": true,
     "secured_by_dwelling": true,
     "dwelling_units": 1,
+    "applicant_natural_person": true,
+    "written_application": true,
+    "co_applicant_present": false,
     "hmda_reportable": true,
     "application_channel": "face_to_face",
     "monitoring": {
@@ -428,7 +441,8 @@
     },
     "firewall": {
       "underwriting_access_restricted": true,
-      "decision_makers_without_access": true
+      "decision_makers_without_access": true,
+      "audit_logging": false
     }
   },
   "fzd_case": {
@@ -452,12 +466,12 @@
     "sfha": {
       "in_sfha": true,
       "flood_insurance_available": true,
-      "zone": "X"
+      "zone": "AE"
     }
   },
   "hvcre_case": {
     "case_id": "TEST-2024-001",
-    "loan_date": "2025-06-01",
+    "loan_date": "2026-01-01",
     "credit_facility_amount": 900000,
     "primarily_finances_adc": true,
     "purpose_income_producing": true,
@@ -510,7 +524,7 @@
       "conclusion": "cannot_repay"
     },
     "income_or_assets_considered": false,
-    "relied_on_dwelling_value": true,
+    "dwelling_value_counted_as_asset": true,
     "relies_on_employment_income": true,
     "employment_status_considered": false,
     "payment": {
@@ -809,7 +823,7 @@
     },
     "account_access": [
       {
-        "type": "check_or_other"
+        "type": "remotely_created_check_or_payment_order"
       }
     ],
     "vehicle_title_secures_credit": true,
@@ -912,7 +926,12 @@
     "adverse_action_notice": {
       "sent": false,
       "score_disclosed": false,
-      "score_information_complete": false,
+      "score": {
+        "range": false,
+        "key_factors": false,
+        "date": false,
+        "provider_name": false
+      },
       "agencies": [
         {
           "name_given": false,
@@ -950,7 +969,9 @@
   "esign_case": {
     "case_id": "TEST-2024-001",
     "review_date": "2026-06-01",
-    "recipient_is_consumer": true,
+    "recipient_is_individual": true,
+    "primary_purpose": "personal_family_household",
+    "electronic_recipient_count": 1,
     "writing_required": true,
     "electronic_record_used": true,
     "in_interstate_commerce": true,
@@ -963,7 +984,9 @@
         "form": "oral_recording",
         "oral_permitted_by_other_law": false,
         "electronic_form": "audio",
-        "retainable": false
+        "retainable": false,
+        "required_by_prior_law": true,
+        "method_provided_it": false
       }
     ],
     "consent": {
@@ -1014,9 +1037,6 @@
       "new_confirmation": {
         "given_electronically": false
       }
-    },
-    "receipt_acknowledgment": {
-      "required_by_prior_law": true
     }
   },
   "brr_case": {
@@ -1220,7 +1240,7 @@
             "qualified_for_property_type": false,
             "interest_in_loan_or_property": true,
             "is_director": true,
-            "is_officer_or_employee": true,
+            "is_officer_or_employee": false,
             "part_in_credit_decision": true,
             "participated_in_purchase_decision": true,
             "credential_state": "NE",

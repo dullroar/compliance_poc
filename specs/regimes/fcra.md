@@ -3,7 +3,7 @@ gist: "Read me when: you change the FCRA evaluator, its tests, its response temp
 regime: fcra
 prefix: FCRA
 title: "Fair Credit Reporting Act: adverse action and risk-based pricing notices"
-revision: 4
+revision: 5
 ---
 
 # Fair Credit Reporting Act: adverse action and risk-based pricing notices - regime specification
@@ -19,23 +19,27 @@ The evaluator reviews one loan file at origination. It decides:
 
 The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
 
-For each rule, a recorded failure gives `not_satisfied`, also when the file does not show whether the duty applies. With no recorded failure, a duty that is not decided gives `unable_to_determine`, also when each item is present.
+For each rule, a recorded failure gives `not_satisfied` only when the coverage rule of the duty is `applies`. When the coverage rule, or a fact that it needs, is `unable_to_determine`, the rule gives `unable_to_determine`, also when a failure is recorded. The message names the missing coverage fact. The result is then Potential Issue with the status Unable To Determine (suite convention S-1), not Non-Compliant. With no recorded failure, a duty that is not decided gives `unable_to_determine`, also when each item is present.
 
-When the two coverage rules, FCRA-THIRD-PARTY-NOTICE and FCRA-AFFILIATE-NOTICE are all `does_not_apply`, the record holds only those four rules, the classification is "Not Covered" and the compliance result is `Not Applicable`. A covered loan on which no notice is due also has the result `Not Applicable`.
+Suite convention S-3 does not apply: each requirement has the mark V and the basis `regulatory`, and none has the mark P or S. A `not_satisfied` rule therefore always has the basis `regulatory`, and it can give Non-Compliant.
+
+When the two coverage rules, FCRA-THIRD-PARTY-NOTICE and FCRA-AFFILIATE-NOTICE are all `does_not_apply`, the record holds only those four rules, the classification is "Not Covered" and the compliance result is `Not Applicable`. For a covered loan, the result is `Not Applicable` only when no rule is `satisfied`, `not_satisfied` or open. A covered loan on which no notice is due can have a rule that is `satisfied`, for example FCRA-RBP-CUTOFF-RECALCULATION. The result is then `Compliant`.
 
 Two groups of duties have different limits:
 
 - The risk-based pricing rules apply only to credit that is primarily for personal, family or household purposes. Credit for a business or agricultural purpose is outside them.
 - The adverse action duties of 15 U.S.C. 1681m(a) and (b)(2) have no purpose limit in the pinned text. The evaluator applies them to a consumer applicant for each loan purpose, also a loan to a natural person for a business or agricultural purpose.
 
-The case records these classifications. The institution of this demonstration makes them in this way:
+The case records the classifications of 12 CFR 1022.71: annual percentage rate, closed-end credit, consummation, firm offer of credit, material terms and open-end credit plan (paragraphs (b), (c), (e), (m), (n) and (p)). Paragraphs (n) and (o) give the meaning of the direct comparison fact, `pricing.terms_materially_less_favorable`: the material terms are compared, and a term is materially less favorable when the cost of credit to the first consumer is significantly greater than the cost to the other consumer. The pack does not pin the terms of Regulation Z (12 CFR part 1026). The institution of this demonstration makes the classifications of consumer and adverse action in this way:
 
-- A natural person is a consumer, also a sole proprietor. A partnership, a corporation and another entity are not.
-- A denial is adverse action. A counteroffer that the applicant does not accept is adverse action, and so is the denial of an incomplete application.
+- A natural person is a consumer, also a sole proprietor. A partnership, a corporation and another entity are not. Support: 15 U.S.C. 1681a(c), "The term "consumer" means an individual."
+- A denial is adverse action. A counteroffer that the applicant does not accept is adverse action, and so is the denial of an incomplete application. Support: 15 U.S.C. 1681a(k)(1)(A) gives adverse action "the same meaning as in section 1691(d)(6) of this title". 15 U.S.C. 1691(d)(6) names "a refusal to grant credit in substantially the amount or on substantially the terms requested". 12 CFR 1002.2(c)(1)(i) names a refusal "unless the creditor makes a counteroffer (to grant credit in a different amount or on other terms) and the applicant uses or expressly accepts the credit offered".
+- Credit on less favorable terms that the consumer accepts is not adverse action (12 CFR 1002.2(c)(1)(i)). The risk-based pricing rules cover it. The notice "was designed to be a substitute for adverse action notices when a consumer received less favorable credit terms" (75 FR 2724, at 2730).
+- Policy of the institution: 15 U.S.C. 1681a(k)(1)(B)(iv) reads "an action taken or determination that is" made in connection with an application or a transaction that a consumer started, and adverse to the interests of the consumer. The institution reads it as the clause for transactions other than credit. For credit, it classifies adverse action by clause (k)(1)(A) only. This is a policy of the institution (decision 7, plan `regaudit-fcra`). The staff report of the Federal Trade Commission, "40 Years of Experience with the Fair Credit Reporting Act" (July 2011), comment 603(k)(1)(B)(iv)-1, supports the reading. Its URL is https://www.ftc.gov/sites/default/files/documents/reports/40-years-experience-fair-credit-reporting-act-ftc-staff-report-summary-interpretations/110720fcrareport.pdf. It is guidance, it is not law and it is not pinned. Counsel confirms the reading (issue file).
 
 The pinned text sets no day count for a reasonable period or for "as soon as reasonably practicable". The institution sets none either. The lender judges each case and records the judgment.
 
-The pack values apply to a review date from 2026-01-01. That date is made up for the demonstration.
+The pack values apply from 2011-12-30. That is the effective date of the interim final rule that made 12 CFR part 1022 (76 FR 79308; decision 5). Sections 1022.70 to 1022.75 have no later amendment, and the pinned 15 U.S.C. 1681m has no amendment after 2010. When the review date or the decision date is before 2011-12-30, a rule that reads a pack value is `unable_to_determine`.
 
 A lender has two ways to meet the risk-based pricing duty:
 
@@ -74,6 +78,18 @@ authority:
   - source: usc-15-1681m-2024
     cite: "15 U.S.C. 1681m(a)"
     quote: "If any person takes any adverse action with respect to any consumer that is based in whole or in part on any information contained in a consumer report, the person shall—"
+  - source: usc-15-1681a-2024
+    cite: "15 U.S.C. 1681a(c)"
+    quote: "The term \"consumer\" means an individual."
+  - source: usc-15-1681a-2024
+    cite: "15 U.S.C. 1681a(k)(1)(A)"
+    quote: "has the same meaning as in section 1691(d)(6) of this title; and"
+  - source: usc-15-1691-2024
+    cite: "15 U.S.C. 1691(d)(6)"
+    quote: "the term \"adverse action\" means a denial or revocation of credit, a change in the terms of an existing credit arrangement, or a refusal to grant credit in substantially the amount or on substantially the terms requested."
+  - source: ecfr-12-cfr-1002-2-2026-12-10
+    cite: "12 CFR 1002.2(c)(1)(i)"
+    quote: "A refusal to grant credit in substantially the amount or on substantially the terms requested in an application unless the creditor makes a counteroffer (to grant credit in a different amount or on other terms) and the applicant uses or expressly accepts the credit offered;"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -114,13 +130,45 @@ The rule reads the method that the lender uses and the facts of that method:
 
 - direct comparison: whether the terms are materially less favorable;
 - credit score proxy: the consumer's credit score and the cutoff score. A score lower than the cutoff score makes a notice due. A consumer with no available score is due a notice;
-- tiered pricing: the number of tiers and the tier of the consumer. Tier 1 is the lowest price. With four or fewer tiers, each consumer below tier 1 is due a notice. With five or more tiers, the top group has two tiers or more and 30 to 40 percent of the tiers. The rule uses the smallest such group. When no whole number of tiers is in that range, the top group is the two top tiers.
+- tiered pricing: the number of tiers and the tier of the consumer. Tier 1 is the lowest price. With four or fewer tiers, each consumer below tier 1 is due a notice. With five or more tiers, the top group has two tiers or more and 30 to 40 percent of the tiers, and the number of tiers sets the permitted groups (see below). The lender's top group is a recorded fact (`pricing.top_group_tiers`).
+
+For five or more tiers, the permitted groups are the whole numbers of tiers from 2 up that are 30 to 40 percent of the tiers. When no whole number is in that range, the only permitted group is the two top tiers (decision 4; this holds for seven tiers). The rule decides in this order:
+
+- A consumer in a tier of the smallest permitted group is due no notice.
+- A consumer below the largest permitted group is due a notice.
+- A consumer between them: the recorded top group decides. The consumer is due no notice when the tier is in the recorded top group, and is due a notice when it is not. When the top group is not recorded, the rule is `unable_to_determine` and names the fact.
+- A recorded top group that is larger than the largest permitted group does not remove a notice. A recorded top group that is smaller than the smallest permitted group does not add a tier.
+
+The outcomes for the usual numbers of tiers, where tier 1 is the lowest price:
+
+| Tiers | Permitted groups | No notice | Notice | Decided by the recorded top group |
+| --- | --- | --- | --- | --- |
+| 7 | 2 | tier 1 to 2 | tier 3 and below, also with a recorded top group of 3 or more | none; with no recorded group the outcome is the same |
+| 10 | 3 to 4 | tier 1 to 3 | tier 5 and below | tier 4 |
+| 13 | 4 to 5 | tier 1 to 4 | tier 6 and below | tier 5 |
+| 15 | 5 to 6 | tier 1 to 5 | tier 7 and below | tier 6 |
+| 20 | 6 to 8 | tier 1 to 6 | tier 9 and below | tier 7 to 8 |
+
+Without a recorded top group, a consumer in a tier of the last column gives `unable_to_determine`. With a recorded top group, that consumer gets no notice only when the tier is in the group.
+
+Choice of the product: the text does not name the case of seven tiers. The product reads it as the two top tiers, because that reading gives more notices (issue file, "Tiered pricing with five or more tiers").
 
 It also reads the exceptions: specific terms that the consumer applied for and got, an adverse action notice, and a prescreened firm offer.
 
 - `applies`: the method makes a notice due and no exception applies.
 - `does_not_apply`: the risk-based pricing rules do not apply, the method makes no notice due, or one exception applies. The specific terms exception does not apply when the lender set the terms from a consumer report after the application.
 - `unable_to_determine`: the method or a fact of the method is not recorded, no exception is recorded, and the lender does not use a credit score disclosure.
+
+The prescreened exception has two conditions in the text: the report is a prescreened list, and the person uses it to make a firm offer of credit. The preamble of the final rule adds that the exception covers only the use of the list at the pre-application stage. It does not remove the notice later in connection with the credit extension (decision 2). The exception applies only when the case records both facts:
+
+- the credit is a prescreened firm offer (`prescreened_firm_offer` is true);
+- the lender set no material term from a consumer report after the consumer responded to the offer.
+
+For probe P5 (a score below the cutoff score, terms set from the score, a prescreened firm offer, no notice):
+
+- The fact "no material term set from a consumer report after the response" is true: `does_not_apply`.
+- The fact is false: the exception does not apply, and the method decides. Here the score is below the cutoff score, so the result is `applies`.
+- The fact is not recorded: the exception does not apply, and the notice stays due by the method, so the result is `applies`. When the method itself is not recorded, the result is `unable_to_determine`.
 
 An exception applies only when each of its facts is recorded. In all other cases the notice stays due. The adverse action exception also needs adverse action coverage that is `applies`, and a notice that is not only a risk-based pricing notice.
 
@@ -152,8 +200,14 @@ authority:
     cite: "12 CFR 1022.74(b)"
     quote: "A person is not required to provide a risk-based pricing notice to the consumer under § 1022.72(a), (c), or (d) if the person provides an adverse action notice to the consumer under section 615(a) of the FCRA."
   - source: ecfr-12-cfr-1022-74-2026-12-07
+    cite: "12 CFR 1022.74(c)(1)(i)"
+    quote: "Obtains a consumer report that is a prescreened list as described in section 604(c)(2) of the FCRA; and"
+  - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(c)(1)(ii)"
     quote: "Uses the consumer report for the purpose of making a firm offer of credit to the consumer."
+  - source: fr-75-2724-2010-01-15
+    cite: "75 FR 2724, at 2739"
+    quote: "The Agencies noted that this exception applied only when a consumer report is used to set the terms offered in a prescreened solicitation to a consumer at the pre-application stage, and did not eliminate the requirement to provide a risk-based pricing notice later in connection with the credit extension"
   - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(d)(1)(ii)"
     quote: "The person provides to each consumer described in paragraph (d)(1)(i) of this section a notice that contains the following:"
@@ -171,24 +225,32 @@ The rule reads the date of the last calculation, the source of the cutoff score,
 
 For a cutoff score from the lender's own consumers, the calculation must not be more than two years old. For a cutoff score from market research, a third party or an acquired portfolio, the lender must calculate its own score within one year of first use. That period can become two years when the lender did not have sufficient data in the first year. It can be longer only when the lender records that it gave no credit to new consumers.
 
-- `does_not_apply`: the lender does not use the credit score proxy method for this credit.
+- `does_not_apply`: the lender does not use the credit score proxy method for this credit. This also holds in two further cases (decision 3, FCRA-F06):
+  - The lender uses no method to find who is due a notice. This is the fact "the lender uses no method to find who is due a notice". The case records it, and no cutoff score is then in use.
+  - The notice approach of the credit is the credit score disclosure, and the case records that the disclosure was provided. With the disclosure to each consumer, the lender applies no test to find who is due a notice, so the recalculation duty does not reach that credit. Probe P4b (a disclosure approach, the proxy method and an old cutoff score) gives `does_not_apply` when the disclosure is recorded as provided.
+- When the disclosure is not recorded, or was not provided, the present outcomes stay. Probe P4 (a lender with no recorded method) stays `unable_to_determine`, unless the case records the fact that the lender uses no method.
 - `satisfied`: the cutoff score is current.
 - `not_satisfied`: the recalculation is late.
 - `unable_to_determine`: the method, a date or the source is not recorded, or a fact that extends the period is not recorded.
+
+Choice of the product: the text says "no less than every two years" and does not name the day of the test. The product tests the age of the calculation on the decision date of the loan.
 
 ```yaml
 basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1022-72-2026-12-07
-    cite: "12 CFR 1022.72(b)(1)(iii)(C)"
+    cite: "12 CFR 1022.72(b)(1)(iii)(C), two years"
     quote: "A person using the credit score proxy method must recalculate its cutoff score(s) no less than every two years in the manner described in paragraph (b)(1)(iii)(A) of this section."
   - source: ecfr-12-cfr-1022-72-2026-12-07
-    cite: "12 CFR 1022.72(b)(1)(iii)(C)"
+    cite: "12 CFR 1022.72(b)(1)(iii)(C), one year"
     quote: "within one year after it begins using a cutoff score derived from market research, third-party data, or information from a party which it acquired, with which it merged, or from which it acquired the portfolio."
   - source: ecfr-12-cfr-1022-72-2026-12-07
-    cite: "12 CFR 1022.72(b)(1)(iii)(C)"
+    cite: "12 CFR 1022.72(b)(1)(iii)(C), new consumers"
     quote: "However, the person must recalculate its cutoff score(s) in the manner described in paragraph (b)(1)(iii)(A) of this section within two years, if it has granted, extended, or provided credit to some new consumers during that two-year period."
+  - source: fr-75-2724-2010-01-15
+    cite: "75 FR 2724, at 2740"
+    quote: "Thus, a creditor would not need to apply a test to determine which consumers likely were offered or received materially less favorable material terms."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -198,10 +260,12 @@ When a risk-based pricing notice is due, did the consumer get it in time?
 
 The rule reads whether the credit is closed-end or open-end, the date of the notice, the date on which the lender told the consumer of the approval, and the date of consummation or of the first transaction.
 
-- `does_not_apply`: no notice is due, or the lender relies on a credit score disclosure instead.
+- `does_not_apply`: no notice is due, or the lender relies on a credit score disclosure instead. The lender relies on the disclosure when the case records that the credit score disclosure was provided and no notice was provided.
 - `satisfied`: the notice date is on or after the date of the approval message, and before consummation (closed-end) or before the first transaction (open-end).
-- `not_satisfied`: the notice is early or late, or the case records that the consumer got no notice and no disclosure. A notice on the day of consummation or of the first transaction is in time only when the case records that it came before it.
-- `unable_to_determine`: whether a notice is due, a date, or the type of credit is not recorded.
+- `not_satisfied`: the notice is early or late, or the case records that the consumer got no notice and also records that no credit score disclosure was provided, and the coverage rule shows that a notice is due. A recorded "no notice" alone does not fail the rule. A notice on the day of consummation or of the first transaction is in time only when the case records that it came before it.
+- `unable_to_determine`: whether a notice is due, a date, or the type of credit is not recorded. This also holds when the case records that the consumer got no notice and the coverage rule is `unable_to_determine`. The message names the missing coverage fact, and the result is Potential Issue with the status Unable To Determine (S-1). It also holds when the case records no notice and does not record whether the credit score disclosure was provided: the message names that fact. It also holds when the recorded notice approach is the risk-based pricing notice, the case records no notice, and the file holds the disclosure: the recorded approach and the document differ, and the message names the difference. The text needs no election of an approach (12 CFR 1022.74(d)(1) and (e)(1)), so the document in the file decides, and the disclosure rules test the disclosure.
+
+Choice of the product: the text sets the earliest time as the moment the lender communicates the approval. The product treats a notice on the day of the approval message as in time, with no fact about the order. It does not treat a notice on the day of consummation or of the first transaction in that way.
 
 ```yaml
 basis: regulatory
@@ -217,7 +281,7 @@ authority:
     cite: "12 CFR 1022.73(c)(1)(ii)"
     quote: "In the case of credit granted, extended, or provided under an open-end credit plan, before the first transaction is made under the plan, but not earlier than the time the decision to approve an application for, or a grant, extension, or other provision of, credit is communicated to the consumer by the person required to provide the notice; or"
   - source: ecfr-12-cfr-1022-73-2026-12-07
-    cite: "12 CFR 1022.73(c)"
+    cite: "12 CFR 1022.73(c)(1)"
     quote: "(c) Timing —(1) General. Except as provided in paragraph (c)(3) of this section, a risk-based pricing notice must be provided to the consumer:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
@@ -273,7 +337,7 @@ The rule reads whether a score was used, the six items of 12 CFR 1022.73(a)(1)(i
 - `does_not_apply`: no notice is due, the lender relies on a credit score disclosure instead, or no score was used.
 - `satisfied`: each item is present, the score is a score that the lender used, and the number of key factors is in the limit.
 - `not_satisfied`: one item is recorded as absent, the score is not one that the lender used, or there are more than four key factors (five when one is the number of enquiries).
-- `unable_to_determine`: no failure is recorded, and one fact or more is not recorded.
+- `unable_to_determine`: no failure is recorded, and one fact or more is not recorded. This also holds when the method is the credit score proxy, the case records a credit score, and the case records that no score was used in the terms. The two facts conflict: the proxy method compares the score of each consumer with the cutoff score. The message names the conflict, and the rule does not choose one of the facts (issue file, "FCRA-RBP-NOTICE-SCORE: the proxy method and no score in the terms").
 
 ```yaml
 basis: regulatory
@@ -303,9 +367,6 @@ authority:
   - source: ecfr-12-cfr-1022-73-2026-12-07
     cite: "12 CFR 1022.73(d)(1)"
     quote: "When a person obtains or creates two or more credit scores and uses one of those credit scores in setting the material terms of credit, for example, by using the low, middle, high, or most recent score, the notices described in paragraphs (a)(1) and (2) of this section must include that credit score"
-  - source: ecfr-12-cfr-1022-73-2026-12-07
-    cite: "12 CFR 1022.73(d)"
-    quote: "(d) Multiple credit scores —(1) In general. When a person obtains or creates two or more credit scores and uses one of those credit scores in setting the material terms of credit, for example, by using the low, middle, high, or most recent score, the notices described in paragraphs (a)(1) and (2) of this section must include that credit score and information relating to that credit score required by paragraphs (a)(1)(ix) and (a)(2)(ix). When a person obtains or creates two or more credit scores and uses multiple credit scores in setting the material terms of credit by, for example, computing the average of all the credit scores obtained or created, the notices described in paragraphs (a)(1) and (2) of this section must include one of those credit scores and information relating to credit scores required by paragraphs (a)(1)(ix) and (a)(2)(ix). The notice may, at the person's option, include more than one credit score, along with the additional information specified in paragraphs (a)(1)(ix) and (a)(2)(ix) of this section for each credit score disclosed."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -325,10 +386,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1022-73-2026-12-07
-    cite: "12 CFR 1022.73(b)(1)"
+    cite: "12 CFR 1022.73(b)(1), notice form"
     quote: "The risk-based pricing notice required by § 1022.72(a), (c), or (d) must be:"
   - source: ecfr-12-cfr-1022-73-2026-12-07
-    cite: "12 CFR 1022.73(b)(1)"
+    cite: "12 CFR 1022.73(b)(1), clear and conspicuous"
     quote: "Clear and conspicuous; and (ii) Provided to the consumer in oral, written, or electronic form."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
@@ -365,7 +426,7 @@ authority:
     quote: "The information required to be disclosed to the consumer pursuant to section 609(g) of the FCRA;"
   - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(d)(1)(ii)(E)"
-    quote: "The distribution of credit scores among consumers who are scored under the same scoring model that is used to generate the consumer's credit score using the same scale as that of the credit score that is provided to the consumer, presented in the form of a bar graph containing a minimum of six bars"
+    quote: "The distribution of credit scores among consumers who are scored under the same scoring model that is used to generate the consumer's credit score using the same scale as that of the credit score that is provided to the consumer, presented in the form of a bar graph containing a minimum of six bars that illustrates the percentage of consumers with credit scores within the range of scores reflected in each bar or by other clear and readily understandable graphical means, or a clear and readily understandable statement informing the consumer how his or her credit score compares to the scores of other consumers."
   - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(d)(1)(ii)(F)"
     quote: "A statement that the consumer is encouraged to verify the accuracy of the information contained in the consumer report and has the right to dispute any inaccurate information in the report;"
@@ -419,7 +480,7 @@ authority:
     quote: "The range of possible credit scores under the model used to generate the credit score;"
   - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(e)(1)(ii)(F)"
-    quote: "The distribution of credit scores among consumers who are scored under the same scoring model that is used to generate the consumer's credit score using the same scale as that of the credit score that is provided to the consumer, presented in the form of a bar graph containing a minimum of six bars"
+    quote: "The distribution of credit scores among consumers who are scored under the same scoring model that is used to generate the consumer's credit score using the same scale as that of the credit score that is provided to the consumer, presented in the form of a bar graph containing a minimum of six bars that illustrates the percentage of consumers with credit scores within the range of scores reflected in each bar, or by other clear and readily understandable graphical means, or a clear and readily understandable statement informing the consumer how his or her credit score compares to the scores of other consumers."
   - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(e)(1)(ii)(G)"
     quote: "The date on which the credit score was created;"
@@ -504,12 +565,16 @@ Did the consumer get the credit score disclosure in time?
 
 The rule reads the kind of disclosure, the date of the notice, the date on which the lender got or requested the score, the date of the disclosure under section 609(g), the date of consummation or of the first transaction, and the recorded judgment whether the notice came as soon as reasonably practicable.
 
-For a loan that residential property secures, the notice comes with the section 609(g) disclosure. For other credit and for a consumer with no score, it comes as soon as reasonably practicable. A notice on the day of the score or of the score request meets that standard. No notice can come after consummation or after the first transaction.
+For a loan that residential property secures, the notice comes with the section 609(g) disclosure. For other credit and for a consumer with no score, it comes as soon as reasonably practicable. No notice can come after consummation or after the first transaction.
+
+The last day differs by kind of notice. The (d) notice and the (e) notice on an open-end plan come before the first transaction. A (d) or (e) notice on the day of the first transaction is in time only when the case records that it came before the transaction. The (f) notice, the notice for closed-end credit and the notice for a consumer with no score are in time on the day of consummation or on the day of the first transaction.
+
+Choice of the product: the text does not say when a notice is "as soon as reasonably practicable". The product treats a notice on the day of the score or of the score request as meeting that standard. The recorded judgment of the lender decides in each other case.
 
 - `does_not_apply`: no notice is due, or the lender does not use a credit score disclosure.
 - `satisfied`: the notice meets the time rule of its kind.
-- `not_satisfied`: the notice is after consummation or after the first transaction, it did not come with the section 609(g) disclosure, or the recorded judgment is that it was not as soon as reasonably practicable. It is also not satisfied when the case records that the consumer got no notice.
-- `unable_to_determine`: a date or the judgment that the rule needs is not recorded.
+- `not_satisfied`: the notice is after consummation or after the first transaction, a (d) or (e) notice on an open-end plan is on the day of the first transaction and the case records that it did not come before the transaction, it did not come with the section 609(g) disclosure, or the recorded judgment is that it was not as soon as reasonably practicable. It is also not satisfied when the case records that the consumer got no notice and the coverage rule shows that a notice is due.
+- `unable_to_determine`: a date or the judgment that the rule needs is not recorded. This also holds when the case records that the consumer got no notice and the coverage rule is `unable_to_determine`. The message names the missing coverage fact, and the result is Potential Issue with the status Unable To Determine (S-1). For a (d) or (e) notice on an open-end plan, the order of the notice and the first transaction is also needed when both fall on the same day.
 
 ```yaml
 basis: regulatory
@@ -572,17 +637,14 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1022-75-2026-12-07
-    cite: "12 CFR 1022.75(c)(1)"
+    cite: "12 CFR 1022.75(c)(1), notice with a score"
     quote: "Whether the consumers have the same address or not, the person must provide a separate notice to each consumer if a notice includes a credit score(s). Each separate notice that includes a credit score(s) must contain only the credit score(s) of the consumer to whom the notice is provided, and not the credit score(s) of the other consumer."
   - source: ecfr-12-cfr-1022-75-2026-12-07
-    cite: "12 CFR 1022.75(c)(1)"
+    cite: "12 CFR 1022.75(c)(1), notice with no score"
     quote: "If the consumers have the same address, and the notice does not include a credit score(s), a person may satisfy the requirements by providing a single notice addressed to both consumers."
   - source: ecfr-12-cfr-1022-75-2026-12-07
     cite: "12 CFR 1022.75(c)(2)"
     quote: "a person must provide a separate notice to each consumer to satisfy the exceptions in § 1022.74(d), (e), or (f). Whether the consumers have the same address or not, the person must provide a separate notice to each consumer."
-  - source: ecfr-12-cfr-1022-75-2026-12-07
-    cite: "12 CFR 1022.75(c)"
-    quote: "(c) Multiple consumers —(1) Risk-based pricing notices. In a transaction involving two or more consumers who are granted, extended, or otherwise provided credit, a person must provide a notice to each consumer to satisfy the requirements of § 1022.72(a) or (c). Whether the consumers have the same address or not, the person must provide a separate notice to each consumer if a notice includes a credit score(s). Each separate notice that includes a credit score(s) must contain only the credit score(s) of the consumer to whom the notice is provided, and not the credit score(s) of the other consumer. If the consumers have the same address, and the notice does not include a credit score(s), a person may satisfy the requirements by providing a single notice addressed to both consumers."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -594,8 +656,8 @@ The rule reads whether a notice of the action went to the consumer, and its form
 
 - `does_not_apply`: the adverse action duties do not apply.
 - `satisfied`: an oral, written or electronic notice of the adverse action went to the consumer.
-- `not_satisfied`: the case records that no notice went to the consumer, or that the only notice was a risk-based pricing notice.
-- `unable_to_determine`: it is not recorded whether a notice went, or whether the duties apply.
+- `not_satisfied`: the coverage rule is `applies`, and the case records that no notice went to the consumer, or that the only notice was a risk-based pricing notice.
+- `unable_to_determine`: it is not recorded whether a notice went, or whether the duties apply. This also holds when the case records that no notice went and the coverage rule FCRA-COVERAGE-ADVERSE-ACTION is `unable_to_determine`. The message names the missing coverage fact, and the result is Potential Issue with the status Unable To Determine (S-1).
 
 ```yaml
 basis: regulatory
@@ -614,12 +676,14 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 When a credit score was used for the adverse action, did the consumer get the score and its information?
 
-The rule reads whether a score was used, whether the score was disclosed, whether the information of 15 U.S.C. 1681g(f)(1)(B) to (E) was disclosed, and the form of the disclosure. The pack does not pin section 1681g. The case records whether that information is complete.
+The rule reads whether a score was used, whether the score was disclosed, and the form of the disclosure. It reads one recorded fact for each item of 15 U.S.C. 1681g(f)(1)(B) to (E): the range of possible scores (B), the key factors (C), the date on which the score was created (D), and the name of the person that provided the score or the file (E). It also reads the number of key factors and whether the number of enquiries is a key factor.
+
+The maximum number of key factors is the pack value `key_factors_maximum` (4). When the number of enquiries is a key factor, the maximum is `key_factors_maximum_with_enquiries` (5), because that factor does not count against the limit (1681g(f)(9)).
 
 - `does_not_apply`: the adverse action duties do not apply, or no score was used.
-- `satisfied`: the score and the information were disclosed in writing or electronically.
-- `not_satisfied`: the score or the information was not disclosed, or the disclosure was only oral.
-- `unable_to_determine`: one of these facts is not recorded and no failure is recorded.
+- `satisfied`: the score was disclosed in writing or electronically, each of the four items is recorded as given, and the number of key factors is not over the maximum.
+- `not_satisfied`: the score was not disclosed, the disclosure was only oral, the case records that an item is absent, or the number of key factors is over the maximum.
+- `unable_to_determine`: no failure is recorded, and one of these facts is not recorded: the score disclosure, an item, or the number of key factors. An item that is not recorded never gives `satisfied`.
 
 ```yaml
 basis: regulatory
@@ -634,6 +698,21 @@ authority:
   - source: usc-15-1681m-2024
     cite: "15 U.S.C. 1681m(a)(2)(B)"
     quote: "of the information set forth in subparagraphs (B) through (E) of section 1681g(f)(1) of this title;"
+  - source: usc-15-1681g-2024
+    cite: "15 U.S.C. 1681g(f)(1)(B)"
+    quote: "(B) the range of possible credit scores under the model used;"
+  - source: usc-15-1681g-2024
+    cite: "15 U.S.C. 1681g(f)(1)(C)"
+    quote: "(C) all of the key factors that adversely affected the credit score of the consumer in the model used, the total number of which shall not exceed 4, subject to paragraph (9);"
+  - source: usc-15-1681g-2024
+    cite: "15 U.S.C. 1681g(f)(1)(D)"
+    quote: "(D) the date on which the credit score was created; and"
+  - source: usc-15-1681g-2024
+    cite: "15 U.S.C. 1681g(f)(1)(E)"
+    quote: "(E) the name of the person or entity that provided the credit score or credit file upon which the credit score was created."
+  - source: usc-15-1681g-2024
+    cite: "15 U.S.C. 1681g(f)(9)"
+    quote: "If a key factor that adversely affects the credit score of a consumer consists of the number of enquiries made with respect to a consumer report, that factor shall be included in the disclosure pursuant to paragraph (1)(C) without regard to the numerical limitation in such paragraph."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -641,11 +720,11 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Did the consumer get the identity of the consumer reporting agency and the statement about its role?
 
-The rule reads the name, the address and the telephone number of each agency that furnished a report, whether the agency is nationwide, whether the number is toll-free, and the statement that the agency did not make the decision.
+The rule reads the name, the address and the telephone number of each agency that furnished a report, whether the agency is nationwide, whether the number is toll-free, and the statement. The statement has two halves: the agency did not make the decision to take the adverse action, and the agency is unable to provide the consumer the specific reasons why the adverse action was taken.
 
 - `does_not_apply`: the adverse action duties do not apply.
 - `satisfied`: each item is recorded as given. For a nationwide agency, the number is its toll-free number.
-- `not_satisfied`: one item is recorded as not given.
+- `not_satisfied`: one item is recorded as not given, or the statement lacks one of its two halves.
 - `unable_to_determine`: no item is recorded as not given, and one item or more is not recorded.
 
 ```yaml
@@ -689,9 +768,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 When information from a third party that is not a consumer reporting agency caused a denial or a higher charge, did the lender tell the consumer of the right to ask for the reasons?
 
-The rule reads the loan purpose, the action, the source of the information, and the disclosure of the right to make a written request within sixty days.
+The rule reads the loan purpose, the action, the source of the information, whether that information bears upon the consumer's credit worthiness, credit standing, credit capacity, character, general reputation, personal characteristics, or mode of living, and the disclosure of the right to make a written request within sixty days.
 
-- `does_not_apply`: the applicant is not a consumer, the credit is not for personal, family or household purposes, there is no denial and no higher charge, or no third party information caused it.
+- `does_not_apply`: the applicant is not a consumer, the credit is not for personal, family or household purposes, there is no denial and no higher charge, no third party information caused it, or the information does not bear upon the consumer in the way that 1681m(b)(1) names.
 - `satisfied`: the lender disclosed the right at the time it told the consumer of the action.
 - `not_satisfied`: the lender did not disclose the right, or disclosed it at another time, before or after. The text says "at the time".
 - `unable_to_determine`: one of these facts is not recorded and no recorded fact excludes the duty.
@@ -701,10 +780,10 @@ basis: regulatory
 mark: V
 authority:
   - source: usc-15-1681m-2024
-    cite: "15 U.S.C. 1681m(b)(1)"
+    cite: "15 U.S.C. 1681m(b)(1), condition"
     quote: "Whenever credit for personal, family, or household purposes involving a consumer is denied or the charge for such credit is increased either wholly or partly because of information obtained from a person other than a consumer reporting agency"
   - source: usc-15-1681m-2024
-    cite: "15 U.S.C. 1681m(b)(1)"
+    cite: "15 U.S.C. 1681m(b)(1), right to request"
     quote: "The user of such information shall clearly and accurately disclose to the consumer his right to make such written request at the time such adverse action is communicated to the consumer."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
@@ -726,7 +805,7 @@ basis: regulatory
 mark: V
 authority:
   - source: usc-15-1681m-2024
-    cite: "15 U.S.C. 1681m(b)(1)"
+    cite: "15 U.S.C. 1681m(b)(1), disclosure on request"
     quote: "the user of such information shall, within a reasonable period of time, upon the consumer's written request for the reasons for such adverse action received within sixty days after learning of such adverse action, disclose the nature of the information to the consumer."
 outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
@@ -735,9 +814,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_
 
 When information from an affiliate caused adverse action, did the lender notify the consumer?
 
-The rule reads whether the information came from a person under common ownership or control, whether it is only about that person's own transactions with the consumer, whether it is in a consumer report, and the content of the notice.
+The rule reads whether the action was taken in a transaction that the consumer started, whether the information came from a person under common ownership or control, whether it bears on the credit worthiness, credit standing, credit capacity, character, general reputation, personal characteristics, or mode of living of the consumer, whether it is only about that person's own transactions with the consumer, whether it is in a consumer report, and the content of the notice.
 
-- `does_not_apply`: the applicant is not a consumer, there is no adverse action, or no affiliate information of this kind was a basis for it.
+- `does_not_apply`: the applicant is not a consumer, there is no adverse action, the transaction was not started by the consumer, or no affiliate information of this kind was a basis for it. Information of this kind does not bear on the consumer in the way that (C)(i)(II) names, is only about the transactions or experiences between the consumer and the furnisher, or is in a consumer report.
 - `satisfied`: the notice of the action went to the consumer with the statement that the consumer can get the information.
 - `not_satisfied`: no notice went, or it lacks the statement.
 - `unable_to_determine`: one of these facts is not recorded and no recorded fact excludes the duty.
@@ -750,11 +829,20 @@ authority:
     cite: "15 U.S.C. 1681m(b)(2)(A)(i)"
     quote: "notify the consumer of the action, including a statement that the consumer may obtain the information in accordance with clause (ii); and"
   - source: usc-15-1681m-2024
+    cite: "15 U.S.C. 1681m(b)(2)(B)"
+    quote: "An action referred to in subparagraph (A) is an adverse action described in section 1681a(k)(1)(A) of this title, taken in connection with a transaction initiated by the consumer, or any adverse action described in clause (i) or (ii) of section 1681a(k)(1)(B) of this title."
+  - source: usc-15-1681m-2024
     cite: "15 U.S.C. 1681m(b)(2)(C)(i)(I)"
     quote: "is furnished to the person taking the action by a person related by common ownership or affiliated by common corporate control to the person taking the action; and"
   - source: usc-15-1681m-2024
-    cite: "15 U.S.C. 1681m(b)(2)(C)(ii)"
+    cite: "15 U.S.C. 1681m(b)(2)(C)(i)(II)"
+    quote: "bears on the credit worthiness, credit standing, credit capacity, character, general reputation, personal characteristics, or mode of living of the consumer; and"
+  - source: usc-15-1681m-2024
+    cite: "15 U.S.C. 1681m(b)(2)(C)(ii)(I)"
     quote: "information solely as to transactions or experiences between the consumer and the person furnishing the information; or"
+  - source: usc-15-1681m-2024
+    cite: "15 U.S.C. 1681m(b)(2)(C)(ii)(II)"
+    quote: "information in a consumer report."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 

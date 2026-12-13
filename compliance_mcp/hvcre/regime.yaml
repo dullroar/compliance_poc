@@ -2,5 +2,6 @@ key: hvcre
 prefix: HVCRE
 title: "High volatility commercial real estate"
 order: 8
-scope_note: "This review does not validate any appraisal, assign regulatory capital or a risk rating, or apply the Appendix A loan-to-value limit unless one is supplied."
-examiner_limit: 110
+scope_note: "This review does not validate any appraisal or evaluation, assign regulatory capital or a risk rating, or test the underwriting criteria for permanent financings. The case supplies these facts and the evaluator does not check them: agricultural land, bona fide farmer status, the permission to use an evaluation in place of an appraisal, the sufficiency of cash flow and a material change after closing. The date 2026-01-01 is FCA guidance, not regulation text."
+examiner_limit: 60
+narrative_contract: 2

@@ -24,7 +24,7 @@ from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load
 
 from .lar import evaluate_items, partial_exemption_status
 
-EVALUATOR_VERSION = "0.3.0"
+EVALUATOR_VERSION = "0.3.9"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 RATE_SPREAD_ACTIONS = {"originated", "approved_not_accepted", "preapproval_approved_not_accepted"}
 # 1003.3(c)(4), (5), (6) and (8) exclude a purchase; (c)(1) excludes a loan that was originated or purchased.
@@ -38,6 +38,17 @@ _EXCLUSION_CITES = {
     "pool_interest_purchase": "1003.3(c)(4)", "servicing_rights_purchase": "1003.3(c)(5)",
     "merger_acquisition_purchase": "1003.3(c)(6)", "partial_interest_purchase": "1003.3(c)(8)",
     "ny_supplemental_consolidation": "1003.3(c)(13)",
+}
+# The fact that each exclusion flag records. The message of a rule states this fact; the rule ID and the catalog point to the paragraph.
+_EXCLUSION_FACTS = {
+    "fiduciary_capacity": "the institution acted in a fiduciary capacity",
+    "unimproved_land": "the loan is secured by unimproved land",
+    "temporary_financing": "the loan is temporary financing",
+    "pool_interest_purchase": "the institution purchased an interest in a pool of loans",
+    "servicing_rights_purchase": "the institution purchased servicing rights",
+    "merger_acquisition_purchase": "the loan was purchased in a merger or acquisition",
+    "partial_interest_purchase": "the institution purchased a partial interest in a loan",
+    "ny_supplemental_consolidation": "the transaction is a New York supplemental consolidation",
 }
 
 
@@ -64,65 +75,79 @@ def _coverage(case: dict[str, Any], t: dict[str, Any], rules: list, facts: list,
     """Return 'Covered', 'Not Covered', 'Potentially Covered' or 'Unable To Determine'."""
     facts.append({"field": "financial_institution", "value": case["financial_institution"]})
     if not case["financial_institution"]:
-        rules.append(rule("HMDA-INSTITUTION", "does_not_apply", "regulatory", "The institution is not a financial institution under 1003.2(g) (or is exempt), so Regulation C does not apply."))
+        rules.append(rule("HMDA-INSTITUTION", "does_not_apply", "regulatory", "The case records that the institution is not a financial institution, or is exempt."))
         return "Not Covered"
-    rules.append(rule("HMDA-INSTITUTION", "applies", "regulatory", "The institution is a financial institution under 1003.2(g)."))
+    rules.append(rule("HMDA-INSTITUTION", "applies", "regulatory", "The case records that the institution is a financial institution."))
 
     structure = case["credit_structure"]
     if not case["secured_by_dwelling"]:
-        rules.append(rule("HMDA-DWELLING", "does_not_apply", "regulatory", "Not secured by a lien on a dwelling, so not a closed-end mortgage loan or open-end line of credit (1003.2(d), (o))."))
+        rules.append(rule("HMDA-DWELLING", "does_not_apply", "regulatory", "The case records that the loan is not secured by a lien on a dwelling."))
         return "Not Covered"
-    rules.append(rule("HMDA-DWELLING", "applies", "regulatory", "Secured by a lien on a dwelling (1003.2(d), (o))."))
+    rules.append(rule("HMDA-DWELLING", "applies", "regulatory", "The case records that the loan is secured by a lien on a dwelling."))
 
-    unknown, excluded = False, False
+    unknown, excluded, review = False, False, False
     flags = case.get("exclusions") or {}
     for key, cite in _EXCLUSION_CITES.items():
         value = flags.get(key)
         if value is None:
-            missing.append({"field": f"exclusions.{key}", "reason": f"needed to test excluded transaction {cite}"})
+            # HMDA-COVERAGE holds no authority for 1003.3(c)(3), so its reason names the exclusion and cites no paragraph.
+            what = "the temporary financing exclusion" if key == "temporary_financing" else f"excluded transaction {cite}"
+            missing.append({"field": f"exclusions.{key}", "reason": f"needed to test {what}"})
             unknown = True
         elif value:
             rule_id = f"HMDA-EXCL-{key.upper().replace('_', '-')}"
-            outcome, message = "applies", f"Excluded transaction under {cite}."
+            fact = _EXCLUSION_FACTS[key]
+            outcome, message = "applies", f"The case records that {fact}."
             if key == "ny_supplemental_consolidation":
                 same_year = flags.get("ny_consolidation_same_year")
                 if same_year is None:
                     missing.append({"field": "exclusions.ny_consolidation_same_year", "reason": f"needed to test excluded transaction {cite}"})
                     unknown = True
-                    outcome, message = "unable_to_determine", f"The year of the final action on the New York consolidation is not recorded ({cite})."
+                    outcome, message = "unable_to_determine", "The case does not record the year of the final action on the New York consolidation."
                 elif not same_year:
-                    outcome, message = "does_not_apply", f"The final action on the consolidation is not in the same calendar year, so the transaction is not excluded ({cite})."
+                    outcome, message = "does_not_apply", "The case records that the final action on the consolidation is not in the same calendar year."
             elif case["action_taken"] not in _EXCLUSION_ACTIONS.get(key, (case["action_taken"],)):
-                outcome, message = "does_not_apply", f"The action is {case['action_taken']}, which the exclusion does not cover ({cite})."
+                if key == "fiduciary_capacity":
+                    outcome, message = "review_required", (
+                        f"The case records fiduciary capacity and the action {case['action_taken']}; a reviewer judges whether the exclusion reaches the request, "
+                        "or only a loan originated or purchased.")
+                    review = True
+                else:
+                    outcome, message = "does_not_apply", f"The case records that {fact} and the action {case['action_taken']}, which this exclusion does not reach."
             rules.append(rule(rule_id, outcome, "regulatory", message))
             excluded = excluded or outcome == "applies"
     amount = Decimal(str(case["amount"]))
     if amount < t["minimum_amount"]:
-        rules.append(rule("HMDA-EXCL-AMOUNT", "applies", "regulatory", f"Total dollar amount {amount} is less than {t['minimum_amount']} (1003.3(c)(7)).", value=str(amount), threshold=str(t["minimum_amount"]), operator="lt"))
+        rules.append(rule("HMDA-EXCL-AMOUNT", "applies", "regulatory", f"The case records a total dollar amount of {amount}, less than {t['minimum_amount']}.", value=str(amount), threshold=str(t["minimum_amount"]), operator="lt"))
         excluded = True
     if excluded:
         return _not_covered(missing)
 
     purpose, agri, business = case.get("loan_purpose"), case.get("agricultural_purpose"), case.get("business_commercial_purpose")
+    prop = case.get("dwelling_on_agricultural_property")
     if agri is None:
-        missing.append({"field": "agricultural_purpose", "reason": "needed to test the agricultural-purpose exclusion (1003.3(c)(9))"})
+        missing.append({"field": "agricultural_purpose", "reason": "needed to test the use-of-funds prong of the agricultural-purpose exclusion (1003.3(c)(9), comment 3(c)(9)-1)"})
+        unknown = True
+    if prop is None:
+        missing.append({"field": "dwelling_on_agricultural_property", "reason": "needed to test the property prong of the agricultural-purpose exclusion (1003.3(c)(9), comment 3(c)(9)-1)"})
         unknown = True
     # The business purpose does not change coverage for a home purchase, home improvement or refinancing (1003.3(c)(10)).
     home_loan = purpose in t["business_purpose_covered_purposes"]
     if business is None and not home_loan:
         missing.append({"field": "business_commercial_purpose", "reason": "needed to test the business-purpose exclusion (1003.3(c)(10))"})
         unknown = True
-    if agri == "primarily":
-        rules.append(rule("HMDA-EXCL-AGRICULTURAL", "applies", "regulatory", "Used primarily for agricultural purposes (1003.3(c)(9))."))
+    if agri == "primarily" or prop == "yes":
+        prong = "the funds are used primarily for agricultural purposes" if agri == "primarily" else "the loan is secured by a dwelling on real property used primarily for agricultural purposes"
+        rules.append(rule("HMDA-EXCL-AGRICULTURAL", "applies", "regulatory", f"The case records that {prong}."))
         return _not_covered(missing)
     if business == "primarily":
         if home_loan:
-            rules.append(rule("HMDA-EXCL-BUSINESS", "does_not_apply", "regulatory", f"Business or commercial purpose, but a {purpose} loan stays covered (1003.3(c)(10))."))
+            rules.append(rule("HMDA-EXCL-BUSINESS", "does_not_apply", "regulatory", f"The case records a primarily business or commercial purpose and the loan purpose {purpose}."))
         elif purpose is None:
             missing.append({"field": "loan_purpose", "reason": "needed because a business-purpose loan is covered only if home purchase, home improvement or refinancing"})
             unknown = True
         else:
-            rules.append(rule("HMDA-EXCL-BUSINESS", "applies", "regulatory", "Primarily business or commercial purpose and not a home purchase, home improvement or refinancing (1003.3(c)(10))."))
+            rules.append(rule("HMDA-EXCL-BUSINESS", "applies", "regulatory", f"The case records a primarily business or commercial purpose and the loan purpose {purpose}, not a home purchase, home improvement or refinancing."))
             return _not_covered(missing)
     vol = case.get("prior_year_originations") or {}
     limit = t["closed_end_minimum_originations"] if structure == "closed_end" else t["open_end_minimum_originations"]
@@ -132,15 +157,15 @@ def _coverage(case: dict[str, Any], t: dict[str, Any], rules: list, facts: list,
         missing.append({"field": f"prior_year_originations.{structure}", "reason": f"needed to test the volume exclusion {cite}"})
         unknown = True
     elif min(counts) < limit:
-        rules.append(rule("HMDA-EXCL-VOLUME", "applies", "regulatory", f"Fewer than {limit} {structure.replace('_', '-')} originations in one of the two preceding calendar years ({cite}).", value=min(counts), threshold=limit, operator="lt"))
+        rules.append(rule("HMDA-EXCL-VOLUME", "applies", "regulatory", f"The case records {min(counts)} {structure.replace('_', '-')} originations in one of the two preceding calendar years, fewer than {limit}.", value=min(counts), threshold=limit, operator="lt"))
         return _not_covered(missing)
     if unknown:
-        rules.append(rule("HMDA-COVERAGE", "unable_to_determine", "regulatory", "Coverage cannot be settled from the facts supplied; see missing_facts."))
+        rules.append(rule("HMDA-COVERAGE", "unable_to_determine", "regulatory", "The case does not record the facts that settle coverage; the missing facts list them."))
         return "Unable To Determine"
-    if agri == "undetermined" or (business == "undetermined" and not home_loan):
-        rules.append(rule("HMDA-COVERAGE", "review_required", "regulatory", "The primary agricultural or business purpose is undetermined; an exclusion under 1003.3(c)(9) or (10) may apply."))
+    if review or "undetermined" in (agri, prop) or (business == "undetermined" and not home_loan):
+        rules.append(rule("HMDA-COVERAGE", "review_required", "regulatory", "The case leaves a coverage question for review: a fiduciary request, or an undetermined agricultural or business purpose."))
         return "Potentially Covered"
-    rules.append(rule("HMDA-COVERAGE", "applies", "regulatory", "No exclusion under 1003.3(c) applies; the transaction is a covered loan (1003.2(e))."))
+    rules.append(rule("HMDA-COVERAGE", "applies", "regulatory", "The case records no fact that excludes the transaction."))
     return "Covered"
 
 
@@ -151,32 +176,49 @@ def _reporting(case: dict[str, Any], pack: Pack, rules: list, facts: list, missi
     action_date = as_date(case["action_taken_date"], "action_taken_date")
     app_raw = case.get("application_date")
     if action == "purchased":
-        rules.append(rule("HMDA-ACTION", "satisfied", "regulatory", "Purchased loan; action taken recorded with its date (1003.4(a)(8))."))
+        rules.append(rule("HMDA-ACTION", "satisfied", "regulatory", f"The case records a purchased loan with the action taken date {action_date}."))
     elif app_raw is None:
         missing.append({"field": "application_date", "reason": "required to validate the action chronology (1003.4(a)(1)(ii))"})
-        rules.append(rule("HMDA-ACTION", "unable_to_determine", "regulatory", "Application date is missing, so the action chronology cannot be validated."))
+        rules.append(rule("HMDA-ACTION", "unable_to_determine", "regulatory", "The case does not record the application date."))
     else:
         app = as_date(app_raw, "application_date")
         facts.append({"field": "application_date", "value": app_raw})
         ok = action_date >= app
         rules.append(rule("HMDA-ACTION", "satisfied" if ok else "not_satisfied", "regulatory",
-                          f"Action ({action}) dated {action_date} {'is on or after' if ok else 'PRECEDES'} the application date {app} (1003.4(a)(8))."))
+                          f"The action {action} is dated {action_date}, {'on or after' if ok else 'before'} the application date {app}."))
     # Rate spread (1003.4(a)(12)): APR - APOR, only for originated / approved-not-accepted loans subject to Regulation Z
-    applicable = (action in RATE_SPREAD_ACTIONS and case.get("subject_to_reg_z", True)
-                  and not case.get("assumption", False) and not case.get("reverse_mortgage", False))
+    # Each fact that decides whether the item exists must be recorded; a fact that is not recorded leaves the item open.
+    reg_z, assumption, reverse = case.get("subject_to_reg_z"), case.get("assumption"), case.get("reverse_mortgage")
+    conflict = case.get("business_commercial_purpose") == "primarily" and reg_z is True
+    absent = [name for name, value in (("subject_to_reg_z", reg_z), ("assumption", assumption), ("reverse_mortgage", reverse)) if value is None]
+    if action not in RATE_SPREAD_ACTIONS or reg_z is False or assumption is True or reverse is True:
+        applicable = False
+    elif conflict or absent:
+        applicable = None
+    else:
+        applicable = True
     reported = case.get("reported_rate_spread")
     exemption, exemption_note, exemption_missing = partial_exemption_status(case, pack.files["lar_items"])
     exempt = exemption == "satisfied"
-    if applicable and exempt and reported is None:
-        rules.append(rule("HMDA-RATE-SPREAD", "does_not_apply", "regulatory", "Rate spread is optional data for a validly partially exempt institution and none was reported (1003.3(d)(1)(iii))."))
+    if applicable is None:
+        if conflict:
+            rules.append(rule("HMDA-RATE-SPREAD", "unable_to_determine", "regulatory",
+                              "The case records a primarily business or commercial purpose and also records that the loan is subject to Regulation Z."))
+            missing.extend({"field": name, "reason": "conflicts with business_commercial_purpose; needed to decide if the rate spread exists (1003.4(a)(12))"} for name in ("subject_to_reg_z", "business_commercial_purpose"))
+        else:
+            rules.append(rule("HMDA-RATE-SPREAD", "unable_to_determine", "regulatory",
+                              f"The case does not record the facts that decide whether a rate spread exists: {', '.join(absent)}."))
+            missing.extend({"field": name, "reason": "needed to decide if the rate spread exists (1003.4(a)(12))"} for name in absent)
+    elif applicable and exempt and reported is None:
+        rules.append(rule("HMDA-RATE-SPREAD", "does_not_apply", "regulatory", "The case records a valid partial exemption and no reported rate spread."))
     elif not applicable:
         ok = reported is None
         rules.append(rule("HMDA-RATE-SPREAD", "does_not_apply" if ok else "not_satisfied", "regulatory",
-                          "Rate spread is not applicable to this action or transaction type (1003.4(a)(12))." if ok else
-                          f"A rate spread of {reported} was reported but is not applicable to this action or transaction type (1003.4(a)(12))."))
+                          "The case records an action or transaction type with no rate spread, and none is reported." if ok else
+                          f"The case reports a rate spread of {reported} for an action or transaction type with no rate spread."))
     elif case.get("apr") is None or case.get("apor") is None:
-        missing.append({"field": "apr/apor", "reason": "APR and the APOR (with apor_reference) are required to compute the rate spread (1003.4(a)(12)); use `python -m intake.apor`"})
-        rules.append(rule("HMDA-RATE-SPREAD", "unable_to_determine", "regulatory", "APR or APOR is missing, so the rate spread cannot be computed."))
+        missing.append({"field": "apr/apor", "reason": "APR and the APOR (with apor_reference) are needed to compute the rate spread (1003.4(a)(12))"})
+        rules.append(rule("HMDA-RATE-SPREAD", "unable_to_determine", "regulatory", "The case does not record the APR or the APOR."))
     else:
         difference = Decimal(str(case["apr"])) - Decimal(str(case["apor"]))
         shown = difference.quantize(Decimal("0.001"))
@@ -185,11 +227,11 @@ def _reporting(case: dict[str, Any], pack: Pack, rules: list, facts: list, missi
         facts.extend([{"field": "apr", "value": case["apr"]}, {"field": "apor", "value": case["apor"]}])
         if reported is None:
             missing.append({"field": "reported_rate_spread", "reason": "the LAR rate spread is not supplied; computed value shown"})
-            rules.append(rule("HMDA-RATE-SPREAD", "unable_to_determine", "regulatory", f"No reported rate spread supplied; APR minus APOR is {computed}."))
+            rules.append(rule("HMDA-RATE-SPREAD", "unable_to_determine", "regulatory", f"The case reports no rate spread; APR minus APOR is {computed}."))
         else:
             ok = Decimal(str(reported)) == difference
             rules.append(rule("HMDA-RATE-SPREAD", "satisfied" if ok else "not_satisfied", "regulatory",
-                              f"Reported rate spread {reported} {'matches' if ok else 'DIFFERS FROM'} APR minus APOR = {computed} (1003.4(a)(12)).",
+                              f"The reported rate spread {reported} {'equals' if ok else 'differs from'} APR minus APOR, {computed}.",
                               value=str(reported), threshold=str(computed), operator="eq"))
     # The 38 LAR items of 1003.4(a)
     rs_rule = next(r for r in rules if r["rule_id"] == "HMDA-RATE-SPREAD")
@@ -198,29 +240,29 @@ def _reporting(case: dict[str, Any], pack: Pack, rules: list, facts: list, missi
     items = evaluate_items(case, pack.files["lar_items"], pack.files["appendix_b"], action=action_rule, rate_spread=rs_rule,
                            exempt=exempt, max_denial_reasons=max_reasons)
     if exemption is not None:
-        text = {"satisfied": "A valid partial exemption removes the optional data items (1003.3(d)).",
-                "not_satisfied": f"The claimed partial exemption is not valid: {exemption_note}.",
-                "unable_to_determine": f"The claimed partial exemption cannot be checked: {exemption_note}."}
+        text = {"satisfied": "The case records a valid partial exemption for the optional data items.",
+                "not_satisfied": f"The case claims a partial exemption that is not valid: {exemption_note}.",
+                "unable_to_determine": "The case claims a partial exemption and does not record a fact that the exemption needs."}
         rules.append(rule("HMDA-PARTIAL-EXEMPTION", exemption, "regulatory", text[exemption]))
         missing.extend({"field": field, "reason": "needed to check the claimed partial exemption (1003.3(d))"} for field in exemption_missing)
     names = {m["number"]: m for m in pack.files["lar_items"]["items"]}
     for item in items:
         if item.over_limit:
-            rules.append(rule("HMDA-LAR-DENIAL-REASON-LIMIT", "not_satisfied", "institution_policy", item.over_limit,
+            rules.append(rule("HMDA-LAR-DENIAL-REASON-LIMIT", "not_satisfied", "regulatory", item.over_limit,
                               threshold=max_reasons, operator="lte"))
             if not item.message:                       # the limit is the finding, in place of HMDA-LAR-16
                 continue
         if item.status in ("not_satisfied", "unable"):
             rules.append(rule(f"HMDA-LAR-{item.number:02d}", "not_satisfied" if item.status == "not_satisfied" else "unable_to_determine", "regulatory", item.message))
             for field in item.missing:
-                missing.append({"field": field, "reason": f"needed for LAR item {item.number} ({names[item.number]['name']}) {names[item.number]['cite']}; absence from the input is not proof it is absent from the register"})
+                missing.append({"field": field, "reason": f"needed for LAR item {item.number} ({names[item.number]['name']}) {names[item.number]['cite']}"})
     counts = {k: sum(1 for i in items if i.status == k) for k in ("satisfied", "not_satisfied", "unable", "not_applicable", "exempt")}
     ev["lar_items"] = {str(i.number): i.status for i in items}
     ev["lar_summary"] = counts
     aggregate = "not_satisfied" if counts["not_satisfied"] else ("unable_to_determine" if counts["unable"] else "satisfied")
     rules.append(rule("HMDA-LAR-ITEMS", aggregate, "regulatory",
-                      f"Of the 38 LAR items in 1003.4(a): {counts['satisfied']} satisfied, {counts['not_satisfied']} not satisfied, {counts['unable']} cannot be determined from the input, "
-                      f"{counts['not_applicable']} not applicable, {counts['exempt']} exempt."))
+                      f"The 38 LAR items give {counts['satisfied']} satisfied, {counts['not_satisfied']} not satisfied, {counts['unable']} not determined, "
+                      f"{counts['not_applicable']} not applicable and {counts['exempt']} exempt."))
 
 
 def evaluate_hmda(case: dict[str, Any]) -> dict[str, Any]:
@@ -235,15 +277,27 @@ def evaluate_hmda(case: dict[str, Any]) -> dict[str, Any]:
     facts, missing, rules = base["facts_used"], base["missing_facts"], base["rule_results"]
     ev: dict[str, Any] = {}
     classification = _coverage(case, t, rules, facts, missing)
+    recorded_failure = False
     if classification in ("Covered", "Potentially Covered"):    # reporting checks apply if coverage is confirmed
         _reporting(case, pack, rules, facts, missing, ev)
+    elif classification == "Unable To Determine":
+        # Suite convention S-1: a failure that the record shows is not hidden while coverage is open.
+        # The register checks run on a copy. Only a failure adds its results to the record.
+        scratch_rules, scratch_facts, scratch_missing, scratch_ev = [], [], [], {}
+        _reporting(case, pack, scratch_rules, scratch_facts, scratch_missing, scratch_ev)
+        if any(r["outcome"] == "not_satisfied" for r in scratch_rules):
+            recorded_failure = True
+            rules.extend(scratch_rules)
+            facts.extend(scratch_facts)
+            missing.extend(scratch_missing)
+            ev.update(scratch_ev)
     outcomes = {r["outcome"] for r in rules}
     if classification == "Not Covered":
         status, result = "Determined", "Not Applicable"
     elif classification == "Potentially Covered":
         status, result = "Review Required", "Potential Issue"      # coverage must be settled first; reporting rule outcomes apply if covered
     elif classification == "Unable To Determine":
-        status, result = "Unable To Determine", "Unable To Determine"
+        status, result = "Unable To Determine", ("Potential Issue" if recorded_failure else "Unable To Determine")
     else:
         status = "Determined"
         result = "Non-Compliant" if "not_satisfied" in outcomes else ("Potential Issue" if "unable_to_determine" in outcomes else "Compliant")

@@ -78,7 +78,7 @@
     "adverse_action_notice": {
       "sent": false,
       "score_disclosed": false,
-      "score_information_complete": false,
+      "score": {"range": false, "key_factors": false, "date": false, "provider_name": false, "key_factor_count": 6, "enquiries_is_key_factor": false},
       "agencies": [{"name_given": false, "address_given": false, "telephone_given": false, "nationwide": true, "telephone_is_toll_free": false}],
       "agency_did_not_decide_statement": false,
       "free_report_right_given": false,
@@ -87,6 +87,7 @@
     },
     "third_party": {
       "information_caused_action": true,
+      "information_bears_on_consumer": true,
       "right_disclosed": false,
       "written_request_received": true,
       "consumer_learned_date": "2026-11-02",
@@ -98,6 +99,8 @@
       "from_person_under_common_control": true,
       "only_own_transactions": false,
       "in_consumer_report": false,
+      "transaction_initiated_by_consumer": true,
+      "information_bears_on_consumer": true,
       "notice_sent": false,
       "notice_states_right_to_information": false,
       "notice_date": "2026-09-01",

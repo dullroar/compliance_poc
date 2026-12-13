@@ -6,6 +6,7 @@
     "settlement_date": "2026-10-01",
     "primary_purpose": "consumer",
     "reverse_mortgage": false,
+    "reverse_mortgage_subject_to_1026_33": false,
     "timeshare_loan": false,
     "home_equity_line": false,
     "security": {"lien_position": "first", "installment_land_contract": false},
@@ -54,11 +55,14 @@
       "charged_at_settlement": 2400,
       "sufficient_amount_to_initial_payment": 900,
       "monthly_payment": 400,
+      "payments_per_year": 12,
+      "disbursement_basis_condition": true,
       "uses_pre_accrual": true,
       "initial_statement_delivered": true,
       "initial_statement_date": "2026-11-20",
       "statement_prepared": true,
       "discretionary_payment_in_monthly_payment": true,
+      "payee_with_several_payments": true,
       "statement_content": {
         "monthly_mortgage_payment": false,
         "escrow_portion": false,
@@ -66,7 +70,11 @@
         "anticipated_disbursement_dates": false,
         "cushion": false,
         "trial_running_balance": false,
-        "discretionary_payments_noted": false
+        "discretionary_payments_noted": false,
+        "separate_document": false,
+        "part_of_hud_1": false,
+        "identifies_each_payee": false,
+        "shows_each_payment_and_disbursement_date": false
       }
     },
     "counseling_list": {

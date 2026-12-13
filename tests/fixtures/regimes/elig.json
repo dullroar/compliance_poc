@@ -25,6 +25,21 @@
     "loan_closed": true,
     "closing_date": "2026-06-01"
   },
+  "fails_pm_basis": {
+    "case_id": "elig-fails-pm-basis-1",
+    "transaction_date": "2026-06-01",
+    "act_title": "II",
+    "lender_kind": "association",
+    "similar_entity_participation": false,
+    "eligibility_basis": "farmer",
+    "borrower_type": "individual",
+    "citizenship_status": "us_citizen",
+    "speculative_appreciation_primary_factor": false,
+    "owns_agricultural_land": true,
+    "produces_agricultural_products": true,
+    "full_time_farmer": true,
+    "finances_processing_marketing": true
+  },
   "not_applicable": {
     "case_id": "elig-not-applicable-1",
     "transaction_date": "2026-06-01",

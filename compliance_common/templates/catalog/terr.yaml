@@ -3,143 +3,148 @@ rules:
   - match: TERR-COVERAGE
     kind: G
     basis: regulation
-    cite: 12 CFR 614.4070; 12 CFR 614.4070(a)
-    requirement: The territory rules apply to a title I or II bank or association that finances borrower operations.
+    cite: 12 CFR 614.4070; 12 CFR 614.4070(a); 12 CFR 616.6200
+    requirement: The territory rules apply to a bank or association chartered under title I or II of the Act that finances borrower operations.
     action: Record the kind of lender and the kind of transaction.
     who: loan operations
-    refer: The facts that show whether the territory rules apply are missing.
   - match: TERR-WITHIN-TERRITORY
     kind: G
     basis: regulation
     cite: 12 CFR 614.4070(a)
-    requirement: Operations wholly within the chartered territory can be financed regardless of the applicant's residence.
-    action: Record where the financed operations are against the chartered territory of the lender.
+    requirement: A bank or association may finance operations wholly within its chartered territory regardless of the applicant's residence.
+    action: Record where the financed operations are against the chartered territory.
     who: loan officer
-    refer: The location of the financed operations is not recorded.
   - match: TERR-PARTIAL-NOTICE
     kind: P
     basis: regulation
     cite: 12 CFR 614.4070(b)
-    requirement: A borrower headquartered in territory with operations partly outside needs notice to similar-credit institutions.
-    action: Record each institution that provides similar credit, its notice and the notice date.
+    requirement: The lender gives notice to all Farm Credit institutions providing similar credit when it finances operations partly outside the territory.
+    action: Give notice to each such institution on or before the loan date; record it.
     who: loan officer
-    refer: Notice to each Farm Credit institution that provides similar credit is not shown.
   - match: TERR-PARTIAL-CONCURRENCE
     kind: P
     basis: regulation
     cite: 12 CFR 614.4070(b)
-    requirement: A borrower headquartered outside territory with operations partly within needs concurrence of similar-credit institutions.
-    action: Record each institution that provides similar credit, its concurrence and the date.
+    requirement: The lender obtains concurrence of all Farm Credit institutions providing similar credit when financing operations partly within the territory for a borrower headquartered outside it.
+    action: Obtain concurrence from each such institution on or before the loan date; record it.
     who: loan officer
-    refer: Concurrence of each Farm Credit institution that provides similar credit is not shown.
   - match: TERR-OUTSIDE-CONCURRENCE
     kind: P
     basis: regulation
     cite: 12 CFR 614.4070(c)(1)
-    requirement: A loan for operations wholly outside the territory needs concurrence of similar-credit institutions.
-    action: Record each institution that provides similar credit, its concurrence and the date.
+    requirement: The lender obtains concurrence of all Farm Credit institutions providing similar credit when financing operations wholly outside its territory.
+    action: Obtain concurrence from each such institution on or before the loan date; record it.
     who: loan officer
-    refer: Concurrence for a loan for operations wholly outside the territory is not shown.
   - match: TERR-OUTSIDE-POLICY
     kind: P
     basis: regulation
     cite: 12 CFR 614.4070(c)
-    requirement: Policies of the institutions involved must authorize a loan for operations wholly outside the territory.
-    action: Record whether the policies of the bank and association involved authorize the loan.
+    requirement: The policies of the bank and/or association involved authorize a loan for operations wholly outside the territory.
+    action: Confirm the policies of the bank and/or association authorize the loan; record it.
     who: compliance reviewer
-    refer: Policy authorization for this out-of-territory loan is not shown.
   - match: TERR-OUTSIDE-VOLUME-SHIFT
     kind: P
     basis: regulation
     cite: 12 CFR 614.4070(c)
-    requirement: Out-of-territory loans must not significantly shift loan volume away from the assigned territory.
-    action: Record the lender's determination of the shift in loan volume, with this loan.
+    requirement: A loan for operations wholly outside the territory must not significantly shift loan volume away from the assigned territory.
+    action: Determine the shift in loan volume with this loan; record the determination.
     who: compliance reviewer
-    refer: A determination of no significant shift in loan volume is not shown.
   - match: TERR-OUTSIDE-DESIGNATION
     kind: P
     basis: regulation
     cite: 12 CFR 614.4070(c)(2)
-    requirement: A loan for operations wholly outside the territory must be designated as such a loan.
-    action: Record the designation that identifies the loan as an out-of-territory loan.
+    requirement: A loan for operations wholly outside the territory is designated as such a loan.
+    action: Designate the loan as wholly outside the territory; record the designation.
     who: loan operations
-    refer: The out-of-territory designation of this loan is not shown.
   - match: TERR-OUTSIDE-MONITORING
     kind: P
     basis: regulation
     cite: 12 CFR 614.4070(c)(2)
-    requirement: The lender must monitor the number and volume of out-of-territory loans.
-    action: Record that the monitored number and volume include this loan.
+    requirement: The lender monitors the number and volume of loans for operations wholly outside the territory.
+    action: Add this loan to the monitored number and volume; record it.
     who: loan operations
-    refer: Monitoring of this out-of-territory loan is not shown.
 fields:
   - match: lender_kind
     rule: TERR-COVERAGE
     route: refer
+    source: institution records
     label: the kind of lender
-    why: Loan operations must record the kind of Farm Credit lender.
+    why: Only a title I or II lender is subject to these rules.
   - match: transaction_kind
     rule: TERR-COVERAGE
     route: refer
+    source: loan file
     label: the kind of transaction
-    why: Loan operations must record whether this is a loan, participation, sale or purchase.
+    why: A loan is covered; a participation, sale, purchase or lease is not.
   - match: operations_location
-    rule: TERR-WITHIN-TERRITORY
+    rule: TERR-*
     route: refer
+    source: loan file
     label: the location of the operations
-    why: The loan officer must record where the financed operations are against the chartered territory.
+    why: It decides which rule applies, for operations within, partly outside or wholly outside.
   - match: headquarters_location
     rule: TERR-PARTIAL-*
     route: refer
+    source: loan file
     label: the headquarters of the borrower
-    why: The loan officer must record whether the headquarters is within the territory.
+    why: It decides whether notice or concurrence is the duty for partly outside operations.
   - match: similar_credit_institutions
-    rule: TERR-*-CONCURRENCE
+    rule: TERR-**CE
     route: refer
-    label: the similar-credit institutions
-    why: The loan officer must list each other Farm Credit institution that provides similar credit.
+    source: institution records
+    label: the similar-credit Farm Credit institutions
+    why: Notice or concurrence is owed to each such institution.
   - match: loan_date
-    rule: TERR-*-CONCURRENCE
+    rule: TERR-**CE
     route: refer
+    source: loan file
     label: the date of the loan
-    why: Loan operations must record the date on which the lender makes the loan.
+    why: Notice or concurrence must come on or before the loan date.
   - match: notice_given
     rule: TERR-PARTIAL-NOTICE
     route: refer
+    source: institution records
     label: whether each institution got notice
-    why: The loan officer must record whether each listed institution got notice.
+    why: Each listed institution must get notice for the rule to be met.
   - match: notice_date
     rule: TERR-PARTIAL-NOTICE
     route: refer
+    source: institution records
     label: the date of each notice
-    why: The loan officer must record the date of each notice that was given.
+    why: A notice after the loan date does not count.
   - match: concurrence_given
     rule: TERR-*-CONCURRENCE
     route: refer
+    source: other institution
     label: whether each institution concurred
-    why: The loan officer must record whether each listed institution gave its concurrence.
+    why: Each listed institution must concur for the rule to be met.
   - match: concurrence_date
     rule: TERR-*-CONCURRENCE
     route: refer
+    source: other institution
     label: the date of each concurrence
-    why: The loan officer must record the date of each concurrence that was given.
+    why: A concurrence after the loan date does not count.
   - match: policies_authorize_loan
     rule: TERR-OUTSIDE-POLICY
     route: refer
+    source: institution records
     label: the policy authorization
-    why: A reviewer must record whether the policies of the institutions involved authorize the loan.
+    why: The loan needs authorization by the policies of the bank and/or association.
   - match: volume_shift_determination
     rule: TERR-OUTSIDE-VOLUME-SHIFT
     route: refer
+    source: institution records
     label: the loan volume determination
-    why: A reviewer must record the lender's determination on a significant shift in loan volume.
+    why: The loan must not significantly shift loan volume away from the assigned territory.
   - match: designated_out_of_territory
     rule: TERR-OUTSIDE-DESIGNATION
     route: refer
-    label: the out-of-territory designation
-    why: Loan operations must record whether the loan has the designation.
+    source: loan file
+    label: the designation of this loan
+    why: The loan must be designated as a loan for operations wholly outside.
   - match: included_in_out_of_territory_monitoring
     rule: TERR-OUTSIDE-MONITORING
     route: refer
+    source: institution records
     label: the monitoring of this loan
-    why: Loan operations must record whether the monitored number and volume include this loan.
+    why: The lender must monitor the number and volume of these loans.

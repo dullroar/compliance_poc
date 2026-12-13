@@ -16,6 +16,8 @@ One durable design decision per file: the constraint, the choice, why, and what 
   Read when: changing what a model may write in a result, the decision record assembly, narrative checks, or an evaluator MCP tool.
 * [optional-graph-engine.md](./optional-graph-engine.md).
   Read when: you change the LangGraph batch engine, add a second batch engine, or decide whether to keep, extend or remove LangGraph.
+* [point-to-the-regulation.md](./point-to-the-regulation.md).
+  Read when: changing the text of a finding, a rule message, a template catalog, a response sheet, a narrator prompt or the content of a model request.
 * [provider-and-model-selection.md](./provider-and-model-selection.md).
   Read when: adding a provider, changing the default model or COMPLIANCE_MODEL, or assigning models by role.
 * [raw-and-parsed-results-retained.md](./raw-and-parsed-results-retained.md).

@@ -17,12 +17,7 @@ def loan(subjects):
 
 GOOD_TEXT = ("The deterministic review classified this case as Young + Beginning + Small with the result Compliant. "
              "Every rule in the decision record was satisfied or did not apply, and the record lists no missing facts.")
-NARRATIVE = {"narrative": {"reasoning": GOOD_TEXT, "examiner_narrative": GOOD_TEXT, "data_gaps_followups": []}, "examiner_paragraphs": []}
-
-
-def echo_drafts(result):
-    """What a faithful model replies for the examiner paragraphs: each draft in the tool result, unchanged."""
-    return [{"rule_id": d["rule_id"], "text": d["draft"]} for d in result.get("examiner_paragraph_drafts", [])]
+NARRATIVE = {"narrative": {"examiner_narrative": GOOD_TEXT}}
 
 
 class FakeBackend:
@@ -65,7 +60,10 @@ class AgentRunnerTests(unittest.TestCase):
         self.assertFalse(guard["passed"])
         self.assertEqual(guard["model_proposed_classification"], "Not Eligible")
         self.assertEqual(set(guard["stripped_fields"]), {"domain_determination", "determination_status", "threshold_evaluation"})
-        self.assertEqual(parsed["compliance_determination_summary"]["reasoning"], GOOD_TEXT)
+        summary = parsed["compliance_determination_summary"]
+        self.assertEqual(summary["examiner_narrative"], GOOD_TEXT)                       # the one text that the model writes
+        self.assertTrue(summary["reasoning"].startswith("The deterministic review (ybs 0.5.1)"))     # code writes the rest
+        self.assertEqual(summary["data_gaps_followups"], [])
         self.assertEqual(parsed["narrative_source"], "model")
         self.assertEqual(parsed["agent_metadata"]["agent_version"], AGENTS["ybs"]["version"])
         self.assertEqual(result["tool_calls"], [{"name": "ybs_evaluate", "by": "model"}])
@@ -78,7 +76,7 @@ class AgentRunnerTests(unittest.TestCase):
         self.assertEqual(result["parsed"]["domain_determination"]["classification"], "Young + Beginning + Small")
 
     def test_not_eligible_is_not_reported_as_compliant(self):
-        old = person(date_of_birth="1960-01-01", years_farming=40, annual_gross_ag_sales=9_000_000)
+        old = person(date_of_birth="1960-01-01", years_farming=40, annual_gross_cash_farm_income=9_000_000)
         result = self.run_ybs(loan([old]), FakeBackend(NARRATIVE))
         self.assertEqual(result["parsed"]["domain_determination"]["classification"], "Not Eligible")
         self.assertEqual(result["parsed"]["determination_status"]["result"], "Not Applicable")
@@ -202,7 +200,7 @@ class ContradictionWatchdogTests(unittest.TestCase):
     def test_check_narrative_applies_the_cross_regime_allowance_only_when_asked(self):
         from compliance_common.narrative import check_narrative
         decision = {"compliance_result": "Non-Compliant", "final_classification": "Multiple Cross-Regime Deficiencies", "decision_id": "d", "rule_results": []}
-        narrative = {"reasoning": self.CROSS_REGIME, "examiner_narrative": self.CROSS_REGIME, "data_gaps_followups": []}
+        narrative = {"examiner_narrative": self.CROSS_REGIME}
         self.assertEqual(check_narrative(narrative, decision, {}, "", cross_regime=True), [])
         self.assertTrue(any("claims compliance" in v for v in check_narrative(narrative, decision, {}, "")))
 
@@ -210,7 +208,7 @@ class ContradictionWatchdogTests(unittest.TestCase):
         from compliance_mcp.auditor.server import server as auditor_server
         from test_auditor_evaluator import SAMPLE, assembled
         payload = {"loan_data": SAMPLE, "agent_results": assembled(SAMPLE)}
-        text = dict(NARRATIVE["narrative"], reasoning=self.CROSS_REGIME, examiner_narrative=self.CROSS_REGIME)
+        text = {"examiner_narrative": self.CROSS_REGIME}
 
         class Backend:
             provider, model = "fake", "fake-1"
@@ -218,12 +216,11 @@ class ContradictionWatchdogTests(unittest.TestCase):
 
             def complete_with_tool(self, system, messages, spec, execute, calls_made, force_first=True):
                 calls_made.append({"name": spec["name"], "arguments": {}, "result": execute(spec["name"], {})})
-                self.paragraphs = echo_drafts(calls_made[-1]["result"])
-                return json.dumps({"narrative": text, "examiner_paragraphs": self.paragraphs})
+                return json.dumps({"narrative": text})
 
             def complete(self, system, messages, json_mode=True, schema=None):
                 self.retries += 1
-                return json.dumps({"narrative": text, "examiner_paragraphs": self.paragraphs})
+                return json.dumps({"narrative": text})
 
         backend = Backend()
         result = run_agent("auditor", payload, backend, tool_target=auditor_server)
@@ -232,8 +229,8 @@ class ContradictionWatchdogTests(unittest.TestCase):
         self.assertEqual(result["narrative_guard"]["violations"], [])
 
     def test_a_narrative_claiming_compliance_on_a_non_compliant_result_is_rejected_then_replaced_by_code(self):
-        wrong = dict(NARRATIVE["narrative"], reasoning="The loan is fully compliant and meets all criteria. " * 4)
-        VMI = {"vmi_case": {"evaluation_date": "2024-05-01", "primarily_purchase_or_refinance": True, "principal_residence": True, "secured_by_dwelling": True,
+        wrong = {"examiner_narrative": "The loan is fully compliant and meets all criteria. The file has no open item."}
+        VMI = {"vmi_case": {"evaluation_date": "2024-05-01", "applicant_natural_person": True, "primarily_purchase_or_refinance": True, "principal_residence": True, "secured_by_dwelling": True,
                             "dwelling_units": 1, "monitoring": {"items": {"marital_status": {"requested": False}}}}}
 
         class Stubborn:
@@ -275,7 +272,9 @@ class NarrativeSchemaTests(unittest.TestCase):
         for key in NARRATIVE_SCHEMA["properties"]["narrative"]["required"]:
             self.assertIn(f'"{key}"', contract)
         jsonschema.validate(NARRATIVE, NARRATIVE_SCHEMA)
-        for broken in ({"narrative": {"reasoning": "x"}}, {**NARRATIVE, "surprise": 1}, {"narrative": {**NARRATIVE["narrative"], "extra": 1}}):
+        self.assertEqual(list(NARRATIVE_SCHEMA["properties"]["narrative"]["properties"]), ["examiner_narrative"])        # the one text of the model
+        for broken in ({"narrative": {"reasoning": "x"}}, {**NARRATIVE, "surprise": 1}, {"narrative": {**NARRATIVE["narrative"], "extra": 1}},
+                       {**NARRATIVE, "examiner_paragraphs": []}):
             with self.assertRaises(jsonschema.ValidationError):
                 jsonschema.validate(broken, NARRATIVE_SCHEMA)
 
@@ -306,7 +305,7 @@ class FactCheckTests(unittest.TestCase):
         return run_agent("ybs", self.LOAN, backend_cls({"narrative": narrative}), tool_target=ybs_server)
 
     def test_an_invented_number_date_or_identifier_is_rejected_and_the_retry_is_told_why(self):
-        bad = dict(NARRATIVE["narrative"], reasoning=GOOD_TEXT + " The borrower earned 777,123 dollars on 2019-03-04 under file TEST-2004-001.")
+        bad = {"examiner_narrative": GOOD_TEXT + " The borrower earned 777,123 dollars on 2019-03-04 under file TEST-2004-001."}
         seen = []
 
         class Learns(FakeBackend):
@@ -315,21 +314,54 @@ class FactCheckTests(unittest.TestCase):
                 return json.dumps(NARRATIVE)
         result = self.run_with(bad, Learns)
         self.assertEqual(result["parsed"]["narrative_source"], "model_retry")
-        self.assertEqual(result["parsed"]["compliance_determination_summary"]["reasoning"], GOOD_TEXT)
+        self.assertEqual(result["parsed"]["compliance_determination_summary"]["examiner_narrative"], GOOD_TEXT)
         for needle in ("777,123", "2019-03-04", "TEST-2004-001"):
             self.assertIn(needle, seen[0])
         self.assertIn("model_retry", result["narrative_guard"]["source"])
         self.assertGreaterEqual(len(result["narrative_guard"]["violations"]), 3)
 
     def test_figures_from_the_record_the_case_and_the_regulation_pass(self):
-        ok = dict(NARRATIVE["narrative"], reasoning=GOOD_TEXT + " Case TEST-2024-001 was reviewed under the YBS pilot threshold schedule v0.1, young age limit.")
+        ok = {"examiner_narrative": GOOD_TEXT + " Case TEST-2024-001 was reviewed under the YBS pilot threshold schedule v0.1, young age limit."}
         result = self.run_with(ok)
         self.assertEqual(result["parsed"]["narrative_source"], "model")
         self.assertEqual(result["narrative_guard"]["violations"], [])
 
     def test_an_empty_or_tiny_narrative_is_not_accepted(self):
-        result = self.run_with({"reasoning": "ok", "examiner_narrative": "", "data_gaps_followups": []})
+        result = self.run_with({"examiner_narrative": ""})
         self.assertNotEqual(result["parsed"]["narrative_source"], "model")
+
+    def test_a_narrative_over_80_words_or_outside_two_to_four_sentences_is_not_accepted(self):
+        long_text = GOOD_TEXT + " " + " ".join(["The record lists the rules in order."] * 12)
+        one = "The deterministic review classified this case as Young + Beginning + Small with the result Compliant and no open item."
+        five = " ".join(["The review is Compliant."] * 5)
+        for label, text, needle in (("long", long_text, "limit is 80"), ("one sentence", one, "write 2 to 4"), ("five sentences", five, "write 2 to 4")):
+            with self.subTest(label):
+                seen = []
+
+                class Learns(FakeBackend):
+                    def complete(self, system, messages, json_mode=True, schema=None):
+                        seen.append(messages[-1]["content"])
+                        return json.dumps(NARRATIVE)
+                result = self.run_with({"examiner_narrative": text}, Learns)
+                self.assertEqual(result["parsed"]["narrative_source"], "model_retry")
+                self.assertIn(needle, seen[0])
+
+    def test_the_code_written_examiner_narrative_has_at_most_80_words(self):
+        from compliance_common.narrative import deterministic_narrative
+        decision = {"final_classification": "Many Findings", "compliance_result": "Non-Compliant", "determination_status": "Determined",
+                    "evaluator": {"name": "x", "version": "1"}, "missing_facts": [],
+                    "rule_results": [{"rule_id": f"RULE-{n}-LONG-IDENTIFIER", "outcome": "not_satisfied", "message": "m"} for n in range(150)]}
+        text = deterministic_narrative(decision, "ybs")["examiner_narrative"]
+        self.assertLessEqual(len(text.split()), 80)
+        self.assertIn("more", text)
+        self.assertIn("RULE-0-LONG-IDENTIFIER", text)
+
+    def test_a_backend_that_answers_with_no_text_gives_a_result_in_which_code_wrote_each_text(self):
+        result = run_agent("ybs", self.LOAN, FakeBackend({}), tool_target=ybs_server)
+        summary = result["parsed"]["compliance_determination_summary"]
+        self.assertEqual(result["parsed"]["narrative_source"], "deterministic_fallback")
+        self.assertTrue(summary["reasoning"] and summary["examiner_narrative"])
+        self.assertLessEqual(len(summary["examiner_narrative"].split()), 80)
 
     def test_evidence_data_quality_and_change_blocks_come_from_code_not_the_model(self):
         output = dict(NARRATIVE, evidence_assessment={"rating": "Great", "primary_evidence_present": ["Imaginary appraisal"]})
@@ -381,9 +413,9 @@ class AllToolBackedAgentsTests(unittest.TestCase):
             "hmda": ("Potentially Covered", "Potential Issue", "hmda_evaluation"),
             "ecoa": ("No Adverse Action", "Potential Issue", "ecoa_evaluation"),
             "vmi": ("VMI Collection Deficiency", "Non-Compliant", "vmi_evaluation"),
-            "fzd": ("Flood Insurance Not Required", "Not Applicable", "fzd_evaluation"),
-            "hvcre": ("Non-HVCRE", "Compliant", "hvcre_evaluation"),
-            "atr": ("Covered", "Potential Issue", "atr_evaluation"),
+            "fzd": ("Flood Insurance Required", "Compliant", "fzd_evaluation"),
+            "hvcre": ("Non-HVCRE", "Not Applicable", "hvcre_evaluation"),
+            "atr": ("Covered", "Compliant", "atr_evaluation"),
             "respa": ("Covered", "Compliant", "respa_evaluation"),
             "mla": ("Not Covered", "Not Applicable", "mla_evaluation"),
             "fcra": ("Covered", "Compliant", "fcra_evaluation"),

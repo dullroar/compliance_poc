@@ -11,6 +11,7 @@ import copy
 import importlib
 import json
 import unittest
+from compliance_common.narration import input_digest
 from pathlib import Path
 
 import httpx
@@ -26,7 +27,6 @@ from compliance_common import regimes
 from compliance_common.mcp_client import call_tool, list_tool_specs, stdio_target
 from compliance_common.narrative import deterministic_narrative
 from compliance_common.narrative_schema import NARRATIVE_SCHEMA
-from compliance_common.templates import examiner
 from orchestrator.a2a_client import AgentTaskError, send
 from orchestrator.config import load_agents
 
@@ -35,6 +35,7 @@ from test_esign_evaluator import case as consent_case
 from test_mla_evaluator import good_case as military_case
 from test_fzd_evaluator import case as flood_case
 from test_hpml_evaluator import case as higher_priced_case
+from test_hvcre_evaluator import case as hvcre_case
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = json.loads((ROOT / "sample_loan.json").read_text(encoding="utf-8"))
@@ -46,6 +47,8 @@ SAMPLE["fzd_case"] = flood_case(case_id=SAMPLE["fzd_case"]["case_id"])
 # The sample loan is outside the military lending and E-SIGN rules too.
 SAMPLE["mla_case"] = {**military_case(), "case_id": SAMPLE["mla_case"]["case_id"]}
 SAMPLE["esign_case"] = consent_case(case_id=SAMPLE["esign_case"]["case_id"])
+# The sample loan closed in 2024, before the effective date of the HVCRE rule, so the regime gives Not Applicable for it too.
+SAMPLE["hvcre_case"] = {**hvcre_case(), "case_id": SAMPLE["hvcre_case"]["case_id"]}
 REGISTRY = load_agents()
 DOMAINS = [k for k in REGISTRY if AGENTS[k].get("tool") and k != "auditor"]
 URL = "http://parity.test/"
@@ -74,8 +77,7 @@ class FakeModel:
 
     def __init__(self, key, decision, *, calls_tool=True, tamper=None, extra=None, reply=None):
         self.calls_tool, self.tamper = calls_tool, tamper
-        self.output = reply if reply is not None else {"narrative": deterministic_narrative(decision, key),
-                                                       "examiner_paragraphs": [{"rule_id": d["rule_id"], "text": d["draft"]} for d in examiner.drafts(decision, key)],
+        self.output = reply if reply is not None else {"narrative": {"examiner_narrative": deterministic_narrative(decision, key)["examiner_narrative"]},
                                                        **(extra or {})}
         self.seeded, self.prompts, self.schemas = [], [], []
 
@@ -301,7 +303,10 @@ class ToolModeTests(unittest.TestCase):
                 seeded = FakeModel(key, direct)
                 result = run_agent(key, payload, seeded, tool_target=server, options={"tool_mode": "seeded"})
                 self.assertEqual((result["tool_mode"], result["tool_calls"]), ("seeded", [{"name": adapter.TOOL, "by": "seeded"}]))
-                self.assertEqual(seeded.seeded[0][0], canonical)
+                if key == "auditor":                    # no case in its narration: the case ID and the hash of the input
+                    self.assertEqual(seeded.seeded[0][0], {"case_id": canonical["case"].get("case_id"), "input_sha256": input_digest(canonical)})
+                else:
+                    self.assertEqual(seeded.seeded[0][0], canonical)
                 self.assertEqual(authority(seeded.seeded[0][1]), authority(direct))
                 self.assertEqual(seeded.schemas, [NARRATIVE_SCHEMA])
                 self.assertEqual(authority(result["decision"]), authority(direct))
@@ -343,8 +348,7 @@ class NarrativeGuardTests(unittest.TestCase):
             with self.subTest(role=key):
                 server, _, _ = parts(key)
                 payload, direct = role_input(key)
-                narrative = deterministic_narrative(direct, key)
-                narrative["reasoning"] += " The borrower also owes 987654321 dollars under file ZZ-987654321."
+                narrative = {"examiner_narrative": "The borrower also owes 987654321 dollars under file ZZ-987654321. The review is open."}
                 backend = FakeModel(key, direct, reply={"narrative": narrative})
                 result = run_agent(key, payload, backend, tool_target=server)
                 guard = result["narrative_guard"]

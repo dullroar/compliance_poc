@@ -43,7 +43,7 @@ def role_results(templates="code", empty_hmda=False):
             payload = {"case_information": {"case_id": "T-1"}, "hmda_case": case}
         server, _, _ = runtime.parity.parts(key)
         model = runtime.Model(key, [])
-        model.script = [lambda drafts, model=model: {"narrative": model.narrative(), "examiner_paragraphs": [{"rule_id": d["rule_id"], "text": d["draft"]} for d in drafts]}]
+        model.script = [lambda model=model: {"narrative": model.narrative()}]
         results[key] = run(key, payload, model, tool_target=server, options={"templates": templates})["parsed"]
     return results
 
@@ -79,9 +79,11 @@ class AssemblyTests(unittest.TestCase):
             for p in templates["examiner"]:
                 with self.subTest(role=key, rule=p["rule_id"]):
                     self.assertIn(p["text"], self.report)
-            for item in templates["loan_officer"]["needed_from_customer"] + templates["loan_officer"]["refer_to_compliance"]:
+            for item in templates["loan_officer"]["needed_from_customer"]:      # a request is printed with its reason; a referral prints rule IDs only
                 with self.subTest(role=key, item=item["text"]):
                     self.assertIn(item["text"], self.report)
+            for line in report.regime_view(key, parsed)["sheet"]:
+                self.assertIn(line, self.report)
 
     def test_the_auditor_findings_are_in_their_own_section_and_domain_findings_are_not(self):
         examiner_part, _, cross = self.report.partition("## Cross-regime findings")
@@ -98,7 +100,7 @@ class AssemblyTests(unittest.TestCase):
             for p in parsed["response_templates"]["examiner"]:
                 for rule_id in p["rule_ids"]:
                     with self.subTest(role=key, rule=rule_id):
-                        self.assertEqual(self.report.count(f"[{p['rule_id']};"), 1)
+                        self.assertEqual(self.report.count(p["text"]), 1)
                         self.assertIn(rule_id, self.report)
 
     def test_the_results_table_states_each_roles_classification_and_result(self):
@@ -111,9 +113,9 @@ class AssemblyTests(unittest.TestCase):
     def test_assembly_is_deterministic_and_adds_no_text_beyond_the_parts(self):
         self.assertEqual(self.report, report.build_report(self.results, GOOD_SUMMARY))
         parts = " ".join(p["text"] for r in self.results.values() for p in r["response_templates"]["examiner"])
-        sheet = " ".join(i["text"] + " " + i["label"] for r in self.results.values() for k in ("needed_from_customer", "refer_to_compliance")
-                         for i in r["response_templates"]["loan_officer"][k])
-        overhead = len(self.report.split()) - len(parts.split()) - len(sheet.split()) - len(GOOD_SUMMARY.split())
+        sheet = " ".join(line for k, r in self.results.items() for line in report.regime_view(k, r)["sheet"])
+        narratives = " ".join(report.regime_view(k, r)["narrative"] for k, r in self.results.items() if r["response_templates"]["examiner"])
+        overhead = len(self.report.split()) - len(parts.split()) - len(sheet.split()) - len(GOOD_SUMMARY.split()) - len(narratives.split())
         self.assertLess(overhead, 60 + 40 * len(self.results), "headings, the table and list marks only")
 
     def test_a_role_with_no_result_is_listed_and_never_reads_as_a_pass(self):
@@ -132,7 +134,7 @@ class AssemblyTests(unittest.TestCase):
         clean = {k: dict(v, response_templates={"templates": "code", "loan_officer": {"needed_from_customer": [], "refer_to_compliance": []}, "examiner": []})
                  for k, v in self.results.items()}
         text = report.build_report(clean, None)
-        for line in ("Nothing is needed from the customer.", "Nothing to refer.", "No regime has an open finding.", "The auditor reported no cross-regime finding."):
+        for line in ("No regime has a sheet line.", "No regime has an open finding.", "The auditor reported no cross-regime finding."):
             self.assertIn(line, text)
 
 
@@ -234,7 +236,7 @@ class SummaryTests(unittest.TestCase):
 class PromptTests(unittest.TestCase):
     def test_the_narrative_prompt_asks_for_one_short_summary_and_nothing_else(self):
         prompt = AGENTS["narrative"]["system_prompt"]
-        self.assertEqual(AGENTS["narrative"]["version"], "0.3.1")
+        self.assertEqual(AGENTS["narrative"]["version"], "1.0.0")
         self.assertIn("ONE paragraph of at most 150 words", prompt)
         for gone in ("Loan Officer Coaching Narrative", "Examiner Narrative", "Compliance Officer Narrative", "Internal Audit Narrative", "Executive Summary",
                      "Remediation", "coaching"):

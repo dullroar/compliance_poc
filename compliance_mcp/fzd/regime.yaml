@@ -1,6 +1,7 @@
 key: fzd
 prefix: FZD
-title: "Flood insurance for loans secured by buildings"
+title: "Flood zone determination and flood insurance (12 CFR part 614, subpart S)"
 order: 7
-scope_note: "This review does not make a flood-zone determination, and does not assess map revisions (LOMA/LOMR), multiple structures or parcels, or life-of-loan tracking systems."
-examiner_limit: 115
+scope_note: "This review does not make a flood zone determination or read flood maps. It does not test servicing duties: the escrow account, the refund of force-placed insurance, the change of servicer notice to FEMA, or life-of-loan tracking. It tests policy cover on the transaction date only. It does not test the wording of notice forms, escrow payment frequency, determination fees, a refused private policy, a loan secured by more than one building or parcel, or the detached-structure exemption."
+examiner_limit: 60
+narrative_contract: 2

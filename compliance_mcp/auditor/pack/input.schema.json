@@ -10,6 +10,7 @@
     "case_id": {
       "type": "string"
     },
+    "review_date": {},
     "expected_agents": {
       "type": "array",
       "items": {
@@ -39,9 +40,13 @@
             ]
           },
           "compliance_result": {
-            "type": [
-              "string",
-              "null"
+            "enum": [
+              "Compliant",
+              "Non-Compliant",
+              "Potential Issue",
+              "Not Applicable",
+              "Unable To Determine",
+              null
             ]
           },
           "decision_id": {

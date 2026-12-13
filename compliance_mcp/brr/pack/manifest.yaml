@@ -1,5 +1,5 @@
 id: brr
-version: 0.1.0
+version: 0.1.9
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-12-09'
@@ -129,3 +129,51 @@ sources:
   issue_date: '2026-12-07'
   local_path: compliance_mcp/brr/pack/sources/12-cfr-617-7315.xml
   sha256: 76be61454087d05c629af15bf0cf28b0c4b0084095ce69f524973661501e7555
+- id: ecfr-12-cfr-617-7015-2026-12-10
+  type: regulatory
+  citation: 12 CFR 617.7015
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-10/title-12.xml?part=617&section=617.7015
+  retrieved_date: '2026-12-12'
+  issue_date: '2026-12-10'
+  local_path: compliance_mcp/brr/pack/sources/12-cfr-617-7015.xml
+  sha256: 1befa7755216737fe7de40720409e561f3d99db6c8e827fd41900020f4c79569
+- id: ecfr-12-cfr-617-7135-2026-12-10
+  type: regulatory
+  citation: 12 CFR 617.7135
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-10/title-12.xml?part=617&section=617.7135
+  retrieved_date: '2026-12-12'
+  issue_date: '2026-12-10'
+  local_path: compliance_mcp/brr/pack/sources/12-cfr-617-7135.xml
+  sha256: abc5901890c5d51be94de96c87793e65f2d5a060b36f141bd2a9db1919c5579f
+- id: usc-12-2199
+  type: regulatory
+  citation: 12 U.S.C. 2199
+  url: https://www.govinfo.gov/content/pkg/USCODE-2023-title12/html/USCODE-2023-title12-chap23-subchapIV-partC-sec2199.htm
+  retrieved_date: '2026-12-12'
+  issue_date: ''
+  local_path: compliance_mcp/brr/pack/sources/12-usc-2199.htm
+  sha256: 11685c8883aacc8bd12692a5faa88c52df9044a1a0143c5c15a92593077db1b4
+- id: usc-12-2200
+  type: regulatory
+  citation: 12 U.S.C. 2200
+  url: https://www.govinfo.gov/content/pkg/USCODE-2023-title12/html/USCODE-2023-title12-chap23-subchapIV-partC-sec2200.htm
+  retrieved_date: '2026-12-12'
+  issue_date: ''
+  local_path: compliance_mcp/brr/pack/sources/12-usc-2200.htm
+  sha256: 14aec95b64abd9d8aa68ceab2ab4af59ad2c9c71b8e04f2434bcf771c8d9a5fb
+- id: usc-12-2202
+  type: regulatory
+  citation: 12 U.S.C. 2202
+  url: https://www.govinfo.gov/content/pkg/USCODE-2023-title12/html/USCODE-2023-title12-chap23-subchapIV-partC-sec2202.htm
+  retrieved_date: '2026-12-12'
+  issue_date: ''
+  local_path: compliance_mcp/brr/pack/sources/12-usc-2202.htm
+  sha256: 179f0603399b3bbdfec3911baaf77a4fd0642bb20b39b0dcb2740f124e29d034
+- id: fr-69-16455
+  type: regulatory
+  citation: 69 FR 16455 (Mar. 30, 2004), final rule on effective interest rate disclosure
+  url: https://www.govinfo.gov/content/pkg/FR-2004-03-30/html/04-6968.htm
+  retrieved_date: '2026-12-12'
+  issue_date: ''
+  local_path: compliance_mcp/brr/pack/sources/fr-69-16455.htm
+  sha256: 718dc311a5e3e8be2ac666b47adcbf0263ca336d1f33820d7c895a63e647ac25

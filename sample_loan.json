@@ -44,8 +44,9 @@
     "appraisal_date": "2024-03-28",
     "flood_determination_completed": true,
     "flood_determination_date": "2024-03-20",
-    "flood_zone": "X",
-    "sfha_indicator": false
+    "flood_zone": "AE",
+    "sfha_indicator": true,
+    "sfha_scope": "Only the dwelling is in the special flood hazard area."
   },
   "timeline_information": {
     "application_received_date": "2024-03-15",
@@ -221,7 +222,11 @@
   "ybs_case": {
     "case_id": "TEST-2024-001",
     "evaluation_date": "2024-06-01",
+    "loan_origination_date": "2024-05-01",
     "reporting_period": "2024",
+    "primary_obligor_ids": [
+      "borrower-1"
+    ],
     "subjects": [
       {
         "id": "borrower-1",
@@ -229,7 +234,7 @@
         "is_agricultural_producer": true,
         "date_of_birth": "1989-09-15",
         "years_farming": 4,
-        "annual_gross_ag_sales": 185000
+        "annual_gross_cash_farm_income": 185000
       }
     ]
   },
@@ -237,6 +242,7 @@
     "case_id": "TEST-2024-001",
     "closed_end": true,
     "secured_by_real_property_or_cooperative_unit": true,
+    "consumer_natural_person": true,
     "consumer_purpose": true,
     "cd_changes_requiring_new_waiting_period": [],
     "application_received_date": "2024-03-15",
@@ -272,10 +278,14 @@
     "case_id": "TEST-2024-001",
     "financial_institution": true,
     "credit_structure": "closed_end",
+    "subject_to_reg_z": true,
+    "assumption": false,
+    "reverse_mortgage": false,
     "secured_by_dwelling": true,
     "amount": 425000,
     "loan_purpose": "home_purchase",
     "agricultural_purpose": "undetermined",
+    "dwelling_on_agricultural_property": "undetermined",
     "business_commercial_purpose": "not_primarily",
     "exclusions": {
       "fiduciary_capacity": false,
@@ -343,7 +353,7 @@
       "total_borrower_paid_charges": 7000,
       "discount_points": 0,
       "lender_credits": 0,
-      "debt_to_income_ratio": 38.5,
+      "debt_to_income_ratio": 39.33,
       "combined_loan_to_value_ratio": 72.0,
       "credit_scores": [
         {
@@ -377,6 +387,7 @@
   },
   "ecoa_case": {
     "case_id": "TEST-2024-001",
+    "prohibited_basis_use": {"considered": false},
     "joint_application": true,
     "application_received_date": "2024-03-15",
     "application_complete_date": "2024-03-15",
@@ -402,6 +413,9 @@
     "principal_residence": true,
     "secured_by_dwelling": true,
     "dwelling_units": 1,
+    "applicant_natural_person": true,
+    "written_application": true,
+    "co_applicant_present": false,
     "hmda_reportable": true,
     "application_channel": "face_to_face",
     "monitoring": {
@@ -433,7 +447,8 @@
     },
     "firewall": {
       "underwriting_access_restricted": true,
-      "decision_makers_without_access": true
+      "decision_makers_without_access": true,
+      "audit_logging": false
     }
   },
   "fzd_case": {
@@ -443,10 +458,12 @@
     "credit_purpose": "consumer",
     "lien_position": "first",
     "loan_balance": 425000,
+    "original_principal_balance": 425000,
     "term_months": 360,
     "collateral": {
       "structure": "building",
-      "residential": true
+      "residential": true,
+      "personal_property": false
     },
     "determination": {
       "completed": true,
@@ -455,9 +472,35 @@
       "date": "2024-03-20"
     },
     "sfha": {
-      "in_sfha": false,
+      "in_sfha": true,
       "flood_insurance_available": true,
-      "zone": "X"
+      "zone": "AE"
+    },
+    "insurance": {
+      "type": "nfip",
+      "in_force": true,
+      "coverage_amount": 250000,
+      "max_available_coverage": 250000,
+      "effective_date": "2024-05-01",
+      "expiration_date": "2025-05-01"
+    },
+    "notice": {
+      "borrower_date": "2024-04-12",
+      "institution_is_servicer": true,
+      "borrower_receipt_retained": true,
+      "servicer_receipt_retained": true,
+      "contents": {
+        "warning": true,
+        "purchase_requirement_description": true,
+        "nfip_private_availability": true,
+        "same_coverage_private_statement": true,
+        "compare_policies_statement": true,
+        "disaster_relief_statement": true
+      }
+    },
+    "escrow": {
+      "escrowed": true,
+      "notice_given_with_flood_notice": true
     }
   },
   "hvcre_case": {
@@ -466,7 +509,8 @@
     "credit_facility_amount": 425000,
     "primarily_finances_adc": false,
     "purpose_income_producing": false,
-    "dependent_on_future_income_or_sales": false
+    "dependent_on_future_income_or_sales": false,
+    "material_change_after_closing": false
   },
   "atr_case": {
     "case_id": "TEST-2024-001",
@@ -481,7 +525,7 @@
     "refinance": {"exemption_claimed": false},
     "determination": {"made": true, "date": "2024-04-10", "conclusion": "can_repay"},
     "income_or_assets_considered": true,
-    "relied_on_dwelling_value": false,
+    "dwelling_value_counted_as_asset": false,
     "relies_on_employment_income": true,
     "employment_status_considered": true,
     "payment": {
@@ -490,6 +534,7 @@
       "rate_used": 7.85,
       "fully_indexed_rate": 7.85,
       "introductory_rate": 7.85,
+      "monthly_payment": 3070,
       "monthly": true,
       "fully_amortizing": true,
       "substantially_equal": true
@@ -500,7 +545,7 @@
     "lien_position": "first",
     "qm_designation": "none",
     "simultaneous_loan": {"known": false},
-    "mortgage_related_obligations": [{"kind": "property_tax", "monthly_amount": 450, "included_amount": 450}],
+    "mortgage_related_obligations": [{"kind": "property_tax", "monthly_amount": 450, "included_amount": 450, "record_type": "other_record", "record_prepared_by": "third_party"}, {"kind": "flood_insurance", "monthly_amount": 100, "included_amount": 100, "record_type": "other_record", "record_prepared_by": "third_party"}],
     "debts_considered": true,
     "relies_on_credit_report": true,
     "debts": [
@@ -511,15 +556,16 @@
         "stated_on_application": true,
         "shown_on_credit_report": true,
         "included_in_total": true,
-        "record_type": "credit_report",
+        "record_type": "other_record",
         "record_prepared_by": "third_party"
       }
     ],
-    "total_monthly_debt_obligations": 4620,
+    "total_monthly_debt_obligations": 4720,
     "total_monthly_income": 12000,
-    "dti": {"measure": "debt_to_income", "value": 38.5},
+    "dti": {"measure": "debt_to_income", "value": 39.33},
     "credit_history_considered": true,
-    "income_items": [{"id": "income-1", "kind": "income", "record_type": "tax_return", "record_prepared_by": "third_party"}],
+    "credit_history_record": {"record_type": "other_record", "record_prepared_by": "third_party"},
+    "income_items": [{"id": "income-1", "kind": "income", "record_type": "filed_tax_return", "record_prepared_by": "third_party"}],
     "employment_verification": {"method": "oral", "creditor_prepared_record": true},
     "payments_substantially_equal": true,
     "principal_can_increase": false,
@@ -564,7 +610,7 @@
     "vacant_land": {"property_is_vacant": false},
     "transaction": {"kind": "new_loan"},
     "referral_payments": [],
-    "settlement_charges": [{"id": "title", "service": "performed", "duplicate_of_another_charge": false}],
+    "settlement_charges": [{"id": "title", "service": "performed", "duplicate_of_another_charge": false, "added_service_by_referral_source": false}],
     "referral_to_affiliated_provider": false,
     "section_8_documents": [{"id": "closing-file", "kept": true, "retention_years": 5}],
     "escrow": {
@@ -575,11 +621,13 @@
       "analysis_date": "2024-04-26",
       "analysis_method": "aggregate",
       "cushion": 900,
-      "annual_disbursements": 5400,
+      "annual_disbursements": 6600,
       "charged_at_settlement": 2250,
       "sufficient_amount_to_initial_payment": 1350,
-      "monthly_payment": 450,
+      "monthly_payment": 550,
       "uses_pre_accrual": false,
+      "disbursement_basis_condition": false,
+      "payee_with_several_payments": false,
       "initial_statement_delivered": true,
       "initial_statement_date": "2024-05-01",
       "statement_prepared": true,
@@ -590,7 +638,9 @@
         "itemized_estimated_charges": true,
         "anticipated_disbursement_dates": true,
         "cushion": true,
-        "trial_running_balance": true
+        "trial_running_balance": true,
+        "separate_document": true,
+        "identifies_each_payee": true
       }
     },
     "counseling_list": {
@@ -637,7 +687,7 @@
     "consummation_date": "2024-05-01",
     "secured_by_one_to_four_residential_units": true,
     "notice_approach": "credit_score_disclosure",
-    "pricing": {"method": "credit_score_proxy", "credit_score": 720, "cutoff_score": 720},
+    "pricing": {"method": "credit_score_proxy", "credit_score": 720, "cutoff_score": 740},
     "cutoff": {"source": "own_consumers", "last_calculation_date": "2023-12-01"},
     "credit_score_used_in_terms": true,
     "credit_score_disclosure": {
@@ -671,14 +721,18 @@
         "score_unavailable_statement": true
       }
     },
-    "consumers": [{"id": "c1"}],
+    "consumers": [
+      {"id": "c1", "notice_received": true, "joint_notice": false, "notice_includes_score": true, "includes_score_of_another_consumer": false},
+      {"id": "c2", "notice_received": true, "joint_notice": false, "notice_includes_score": true, "includes_score_of_another_consumer": false}
+    ],
     "third_party": {"information_caused_action": false},
     "affiliate_information": {"basis_for_action": false}
   },
   "esign_case": {
     "case_id": "TEST-2024-001",
     "review_date": "2024-06-01",
-    "recipient_is_consumer": true,
+    "recipient_is_individual": true,
+    "primary_purpose": "personal_family_household",
     "writing_required": true,
     "electronic_record_used": false
   },
@@ -710,7 +764,7 @@
   },
   "elig_case": {
     "case_id": "TEST-2024-001",
-    "transaction_date": "2024-05-01",
+    "transaction_date": "2024-04-10",
     "act_title": "II",
     "lender_kind": "association",
     "similar_entity_participation": false,
@@ -722,6 +776,7 @@
     "produces_agricultural_products": true,
     "full_time_farmer": true,
     "includes_nonagricultural_credit": false,
+    "finances_processing_marketing": false,
     "total_credit_primarily_agricultural": true,
     "preferred_part_time_farmer": false,
     "business_essentially_other_than_farming": false
@@ -737,7 +792,7 @@
   },
   "cev_case": {
     "case_id": "TEST-2024-001",
-    "transaction_date": "2024-05-01",
+    "transaction_date": "2024-04-10",
     "lender_is_system_institution": true,
     "property_taken_as_security_or_leased": true,
     "transaction_type": "new_loan",
@@ -767,6 +822,7 @@
           "purpose_and_highest_best_use": true,
           "supports_estimate_and_rationale": true,
           "property_identified_and_described": true,
+          "value_date_stated": true,
           "depth_of_analysis": true,
           "income_producing_capacity": "present",
           "marketing_period": "present",

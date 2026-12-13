@@ -57,7 +57,7 @@
       "prepayment_permitted": true,
       "prepayment_penalty_fee": true
     },
-    "account_access": [{"type": "check_or_other"}],
+    "account_access": [{"type": "remotely_created_check_or_payment_order"}],
     "vehicle_title_secures_credit": true,
     "lender_is_military_welfare_or_relief_society": false,
     "allotment_required": true
