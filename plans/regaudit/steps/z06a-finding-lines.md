@@ -1,6 +1,6 @@
 ---
 id: z06a-finding-lines
-status: pending
+status: done
 depends_on: [z06-documents]
 touches:
   - compliance_common/templates/examiner.py
@@ -16,9 +16,9 @@ lane: none
 gate: python3 plans/regaudit/tools/measure.py check --stage final && python3 scripts/check_regime_spec.py --all --current && PYTHONPATH=tests python3 scripts/trace_spec.py --all && python3 scripts/check_wording.py --all --marker && python3 plans/regaudit/tools/plan_tool.py suite && python3 scripts/check_context.py
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T09:05:34Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each finding line and each page of the two loans is inside its limit
