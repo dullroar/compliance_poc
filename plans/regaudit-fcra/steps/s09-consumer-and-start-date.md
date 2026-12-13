@@ -1,6 +1,6 @@
 ---
 id: s09-consumer-and-start-date
-status: pending
+status: done
 depends_on: [s08-scope-and-cites]
 touches:
   - specs/regimes/fcra.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py fcra && PYTHONPATH=tests python3 scripts/trace_spec.py fcra --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions fcra
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:08:37Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The Scope quotes the definitions of consumer and adverse action and gives the date from which the pinned text is in force
