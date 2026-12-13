@@ -39,7 +39,7 @@ def merge(base, changes):
 
 def item(**changes):
     value = {"id": "r1", "date": "2026-03-05", "required_record": True, "electronic_only": True, "form": "document",
-             "electronic_form": "pdf", "retainable": True}
+             "electronic_form": "pdf", "retainable": True, "required_by_prior_law": False}
     return merge(value, changes)
 
 
@@ -58,7 +58,7 @@ def case(**changes):
                    "states_paper_copy_method": True, "states_paper_copy_fee": True},
         hardware_statement={"provided": True, "date": "2026-03-01", "states_access_requirements": True,
                             "states_retention_requirements": True},
-        change={"occurred": False}, receipt_acknowledgment={"required_by_prior_law": False})
+        change={"occurred": False})
     return merge(base, changes)
 
 
@@ -184,6 +184,16 @@ class ConsentTests(RuleTests):
         self.check(self.ID, NOT, consent={"date": "2026-03-05", "given_before_record": False})
         self.check(self.ID, NOT, consent={"date": "2026-03-05", "time": "11:00"}, electronic_records=[item(time="10:00")])
 
+    def test_an_exempt_record_before_consent_does_not_fail(self):
+        early = item(id="appraisal-notice", date="2026-02-20")
+        self.check(self.ID, NOT, electronic_records=[early, item()])
+        exempt = merge(early, {"consent_exemption_cite": "12 CFR 1002.4(d)(2)"})
+        self.check(self.ID, SAT, electronic_records=[exempt, item()])
+
+    def test_the_only_record_is_exempt(self):
+        exempt = item(id="appraisal-notice", consent_exemption_cite="12 CFR 1002.4(d)(2)")
+        self.check(self.ID, NA, electronic_records=[exempt], consent={"given": False})
+
     def test_no_consent_removes_the_rules_that_need_it(self):
         without = run(consent={"given": False})
         self.assertEqual(without[self.ID], NOT)
@@ -211,6 +221,11 @@ class WithdrawalTests(RuleTests):
     def test_not_satisfied(self):
         self.check(self.ID, NOT, withdrawal={"withdrew": True, "received_date": "2026-03-03",
                                              "effective_date": "2026-03-05"})
+
+    def test_an_exempt_record_after_withdrawal_does_not_fail(self):
+        withdrawal = {"withdrew": True, "received_date": "2026-03-06", "effective_date": "2026-03-07"}
+        exempt = item(id="appraisal-notice", date="2026-03-08", consent_exemption_cite="12 CFR 1002.4(d)(2)")
+        self.check(self.ID, SAT, withdrawal=withdrawal, electronic_records=[item(), exempt])
 
     def test_review_required(self):
         self.check(self.ID, REVIEW, withdrawal={"withdrew": True, "received_date": "2026-03-04"})
@@ -319,6 +334,13 @@ class AccessTests(RuleTests):
         self.check(self.ID, REVIEW, consent={"form_used": "web-portal"})
         self.check(self.ID, REVIEW, consent=merge(self.PAPER, {"confirmation_date": "2026-03-06"}))
 
+    def test_access_ignores_the_date_and_form_of_an_exempt_record(self):
+        early = item(id="appraisal-notice", date="2026-03-01", electronic_form="html")
+        self.check(self.ID, REVIEW, consent=self.PAPER, electronic_records=[early, item()])
+        exempt = merge(early, {"consent_exemption_cite": "12 CFR 1002.4(d)(2)"})
+        self.check(self.ID, SAT, consent=self.PAPER, electronic_records=[exempt, item()])
+        self.assertNotIn(self.ID, run(electronic_records=[exempt]))
+
     def test_unable(self):
         self.check(self.ID, UNABLE, consent={"manner": DROP})
         self.check(self.ID, UNABLE, consent={"form_used": DROP})
@@ -406,12 +428,24 @@ class ReceiptTests(RuleTests):
     ID = "ESIGN-RECEIPT-ACKNOWLEDGMENT"
 
     def test_outcomes(self):
-        self.check(self.ID, NA)
-        needed = {"required_by_prior_law": True}
-        self.check(self.ID, SAT, receipt_acknowledgment=merge(needed, {"method_provided_it": True}))
-        self.check(self.ID, NOT, receipt_acknowledgment=merge(needed, {"method_provided_it": False}))
-        self.check(self.ID, UNABLE, receipt_acknowledgment=needed)
-        self.check(self.ID, UNABLE, receipt_acknowledgment=DROP)
+        no_requirement = item(id="r2")
+        confirmed = item(required_by_prior_law=True, method_provided_it=True)
+        self.check(self.ID, NA, electronic_records=[item(), no_requirement])
+        self.check(self.ID, SAT, electronic_records=[confirmed, no_requirement])
+        failed = item(id="r2", required_by_prior_law=True, method_provided_it=False)
+        self.check(self.ID, NOT, electronic_records=[confirmed, failed])
+        unknown = item(id="r3", required_by_prior_law=DROP)
+        self.check(self.ID, NOT, electronic_records=[confirmed, unknown, failed])
+        self.check(self.ID, UNABLE, electronic_records=DROP)
+        self.check(self.ID, UNABLE, electronic_records=[])
+
+    def test_missing_facts_name_the_record_and_the_fact(self):
+        unknown = item(required_by_prior_law=DROP)
+        needed = item(id="r2", required_by_prior_law=True)
+        record = evaluate_esign(case(electronic_records=[unknown, needed]))
+        self.assertEqual(outcomes(record)[self.ID], UNABLE)
+        self.assertEqual([entry["field"] for entry in record["missing_facts"]],
+                         ["electronic_records.0.required_by_prior_law", "electronic_records.1.method_provided_it"])
 
 
 class OralTests(RuleTests):
@@ -488,6 +522,10 @@ class SchemaTests(unittest.TestCase):
     def test_an_unknown_value_is_rejected(self):
         with self.assertRaises(EvaluatorValidationError):
             evaluate_esign(case(consent={"manner": "silence"}))
+
+    def test_an_unpinned_exemption_is_rejected(self):
+        with self.assertRaises(EvaluatorValidationError):
+            evaluate_esign(case(electronic_records=[item(consent_exemption_cite="12 CFR 1026.17(a)(1)")]))
 
 
 ContractTests = contract_tests("esign", evaluate_esign, validate_esign_rule_pack, validate_esign_decision_record,

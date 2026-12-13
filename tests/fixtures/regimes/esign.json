@@ -16,7 +16,8 @@
         "form": "oral_recording",
         "oral_permitted_by_other_law": false,
         "electronic_form": "audio",
-        "retainable": false
+        "retainable": false,
+        "required_by_prior_law": true
       }
     ],
     "consent": {
@@ -47,8 +48,7 @@
       "revised_statement": {"provided": false},
       "applied_withdrawal_terms": [{"id": "closing-fee", "kind": "fee"}],
       "new_confirmation": {"given_electronically": false}
-    },
-    "receipt_acknowledgment": {"required_by_prior_law": true}
+    }
   },
   "not_applicable": {
     "case_id": "esign-agricultural-operating-loan-to-a-company",
