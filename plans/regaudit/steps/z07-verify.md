@@ -1,6 +1,6 @@
 ---
 id: z07-verify
-status: pending
+status: done
 depends_on: [z06a-finding-lines]
 touches:
   - plans/regaudit/records/measure-final.json
@@ -9,9 +9,9 @@ gate: python3 plans/regaudit/tools/plan_tool.py verify && bash scripts/test_dock
 requirements: [R12]
 agent: script
 run: python3 plans/regaudit/tools/measure.py record plans/regaudit/records/measure-final.json
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: script cli-default
+claimed_at: "2026-12-13T09:18:24Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Run the combined validation
