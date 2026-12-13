@@ -23,6 +23,10 @@ Run me when: a step of plan regaudit names me in its `run` or `gate` line.
   plan_tool.py check-memory-sweep plans/regaudit/records/memory-sweep.md names each file of memory/ (the index files aside)
                                   with its outcome (kept, corrected or retired) and has a line `Swept: YYYY-MM-DD`. Added by
                                   the orchestrator on 2026-12-12 (owner: sweep the memory before the plan is archived).
+  plan_tool.py check-sample-cases each regime case of sample_loan.json and tests/fixtures/loan_every_regime_fails.json (and
+                                  sample_ybs_case.json) passes the input schema of its evaluator. Added by the orchestrator on
+                                  2026-12-12: the auditor tests build their input from these cases, so a regime plan that changes
+                                  an input schema leaves the auditor plan blocked until the shared cases follow.
   plan_tool.py verify             check-install, check-markers 2, the three regime checkers for each regime, the prompts, the
                                   traceability file, measure.py check --stage final, check-versions, then suite
 """
@@ -213,11 +217,35 @@ def check_memory_sweep() -> int:
     return 1 if bad else 0
 
 
+SAMPLE_FILES = ("sample_loan.json", "tests/fixtures/loan_every_regime_fails.json")
+
+
+def check_sample_cases() -> int:
+    import importlib
+    import json
+    sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
+    bad, checked = 0, 0
+    cases = [(name, key[: -len("_case")], case) for name in SAMPLE_FILES
+             for key, case in json.loads((ROOT / name).read_text(encoding="utf-8")).items() if key.endswith("_case")]
+    cases.append(("sample_ybs_case.json", "ybs", json.loads((ROOT / "sample_ybs_case.json").read_text(encoding="utf-8"))))
+    for name, key, case in cases:
+        evaluate = getattr(importlib.import_module(f"compliance_mcp.{key}"), f"evaluate_{key}")
+        try:
+            evaluate(case)
+            checked += 1
+        except Exception as error:  # the evaluator names the field that the schema rejects
+            bad += fail(f"{name}: {key}_case: {str(error)[:300]}")
+    if not bad:
+        print(f"ok   sample cases: {checked} regime cases pass the input schemas of their evaluators")
+    return 1 if bad else 0
+
+
 def main(argv: list[str]) -> int:
     if len(argv) == 2 and argv[0] == "check-conventions":
         return check_conventions(argv[1])
     commands = {"install": install, "check-install": check_install, "check-versions": check_versions, "suite": suite, "verify": verify,
-                "check-counts": check_counts, "check-memory-sweep": check_memory_sweep}
+                "check-counts": check_counts, "check-memory-sweep": check_memory_sweep,
+                "check-sample-cases": check_sample_cases}
     if len(argv) == 2 and argv[0] == "check-markers" and argv[1].isdigit():
         return check_markers(int(argv[1]))
     if len(argv) != 1 or argv[0] not in commands:
