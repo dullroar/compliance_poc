@@ -95,7 +95,7 @@ class AuditorOnTheSampleTests(unittest.TestCase):
     def test_priorities_put_cross_regime_issues_first(self):
         priorities = audit()["auditor_evaluation"]["remediation_priorities"]
         self.assertEqual([p["priority"] for p in priorities], list(range(1, len(priorities) + 1)))
-        self.assertTrue(priorities[0]["issue"].startswith("HMDA reported rate spread"))
+        self.assertTrue(priorities[0]["issue"].startswith("The HMDA rate spread differs"))
 
     def test_fixing_the_two_conflicts_leaves_only_isolated_findings(self):
         def fix(loan):
@@ -121,7 +121,7 @@ class AuditorChecksTests(unittest.TestCase):
 
     def test_closing_date_conflict_across_trid_flood_and_hvcre(self):
         r = audit(mutate=lambda l: l["fzd_case"].update(transaction_date="2024-05-02"))
-        finding = [c for c in r["auditor_evaluation"]["cross_regime_findings"] if "Closing" in c["impact_summary"]][0]
+        finding = [c for c in r["auditor_evaluation"]["cross_regime_findings"] if "Consummation date" in c["impact_summary"]][0]
         self.assertIn("fzd", finding["affected_agents"])
 
     def test_scope_disagreement_between_vmi_and_hmda(self):
@@ -134,6 +134,19 @@ class AuditorChecksTests(unittest.TestCase):
     def test_a_fact_missing_in_the_sample_loan_gives_no_shared_gap_without_a_shared_fact(self):
         r = audit()
         self.assertEqual([i for i in cross_ids(r) if i.startswith("AUD-SHARED-GAP")], [])
+
+    def test_the_occupancy_message_shows_the_recorded_occupancy_type(self):
+        r = audit(mutate=lambda l: l["hmda_case"]["lar"].update(occupancy_type="second_residence"))
+        summary = [c["impact_summary"] for c in r["auditor_evaluation"]["cross_regime_findings"] if c["id"] == "AUD-OCCUPANCY"][0]
+        self.assertIn("second residence", summary)
+        for word in ("True", "False", "hmda_case", "vmi_case"):
+            self.assertNotIn(word, summary)
+
+    def test_the_rate_spread_and_scope_messages_say_agrees_or_differs(self):
+        r = audit()
+        self.assertIn("differs", [x["message"] for x in r["rule_results"] if x["rule_id"] == "AUD-RATE-SPREAD"][0])
+        r = audit(mutate=lambda l: l["hmda_case"].update(reported_rate_spread=1.26))
+        self.assertIn("agrees", [x["message"] for x in r["rule_results"] if x["rule_id"] == "AUD-RATE-SPREAD"][0])
 
     def test_booleans_are_never_compared_as_numbers(self):
         """Regression: bool is an int subclass; comparing True to a number crashed Decimal()."""
@@ -170,7 +183,9 @@ class AuditorSharedFactTests(unittest.TestCase):
             with self.subTest(path=path):
                 r = small_case(shared_pair(fact, path, bad, good))
                 self.assertEqual(cross_ids(r), [rule_id])
-                self.assertIn(path, r["auditor_evaluation"]["cross_regime_findings"][0]["impact_summary"])
+                summary = r["auditor_evaluation"]["cross_regime_findings"][0]["impact_summary"]
+                self.assertIn(path.partition("_case.")[0].upper(), summary)      # the message names the regime, never the field path
+                self.assertNotIn(path, summary)
                 self.assertEqual(outcomes(small_case(shared_pair(fact, path, good, good)))[rule_id], "satisfied")
 
     def test_the_atr_loan_amount_is_compared(self):
@@ -320,7 +335,9 @@ class AuditorCoverageFactTests(unittest.TestCase):
                     r = audit_values({path: bad[path], other: good[other]})
                     self.assertEqual(cross_ids(r), [rule_id])
                     self.assertEqual(outcomes(r)[rule_id], "not_satisfied")
-                    self.assertIn(path, r["auditor_evaluation"]["cross_regime_findings"][0]["impact_summary"])
+                    summary = r["auditor_evaluation"]["cross_regime_findings"][0]["impact_summary"]
+                    self.assertIn(path.partition(".")[0].removesuffix("_case").removesuffix("_result").upper(), summary)      # the regime, never the field path
+                    self.assertNotIn(path, summary)
 
     def test_the_findings_have_the_severity_of_the_specification(self):
         high = {"AUD-HPML-FLAG", "AUD-PURPOSE", "AUD-LIEN", "AUD-DWELLING-SECURED", "AUD-DWELLING-UNITS", "AUD-CREDIT-TYPE", "AUD-DECISION",
@@ -564,7 +581,7 @@ class AuditorRecordFactTests(unittest.TestCase):
     def test_the_loan_file_case_id_is_compared(self):
         r = small_case({"hmda_case": {"case_id": "L-1"}, "hpml_case": {"case_id": "L-1"}}, case_id="OTHER-LOAN-9")
         self.assertEqual(cross_ids(r), ["AUD-CASE-ID"])
-        self.assertIn("loan_file=OTHER-LOAN-9", r["auditor_evaluation"]["cross_regime_findings"][0]["impact_summary"])
+        self.assertIn("loan file record OTHER-LOAN-9", r["auditor_evaluation"]["cross_regime_findings"][0]["impact_summary"])
         self.assertEqual(r["auditor_evaluation"]["cross_regime_findings"][0]["affected_agents"], ["hmda", "hpml"])
         self.assertEqual(outcomes(small_case({"hmda_case": {"case_id": "L-1"}}, case_id="L-1"))["AUD-CASE-ID"], "satisfied")
         self.assertEqual(cross_ids(small_case({"hmda_case": {"case_id": "L-1"}}, case_id="L-2")), ["AUD-CASE-ID"])
