@@ -167,6 +167,35 @@ class BRRTests(unittest.TestCase):
         for name in ("TIMING", "RECIPIENT", "FORM", "CONTENT", "STOCK-RISK", "LOAN-OPTIONS", "ADJUSTABLE"):
             self.assertEqual(found[f"BRR-EIR-{name}"], NOT, name)
 
+    def test_closed_with_no_disclosure_and_an_unrecorded_fact(self):
+        # Probe P8: the facts that decide whether the rule applies are not recorded.
+        found = outcomes(evaluate_brr(case(eir_disclosure={"provided": False}, borrower_count=DROP, rate_can_change=DROP,
+                                           stock_purchase_required=DROP)))
+        for name in ("RECIPIENT", "STOCK-RISK", "ADJUSTABLE"):
+            self.assertEqual(found[f"BRR-EIR-{name}"], UNABLE, name)
+        for name in ("TIMING", "FORM", "CONTENT", "LOAN-OPTIONS"):
+            self.assertEqual(found[f"BRR-EIR-{name}"], NOT, name)
+        # Probe P18: an unrecorded rate type with an item recorded as absent.
+        self.check("BRR-EIR-ADJUSTABLE", [({"rate_can_change": DROP, "eir_disclosure": {"adjustment_limits": False}}, UNABLE)])
+        self.check("BRR-EIR-STOCK-RISK", [
+            ({"stock_purchase_required": DROP, "eir_disclosure": {"stock_risk_statement": "absent"}}, UNABLE)])
+
+    def test_approved_loan_recorded_as_not_closed(self):
+        # Probe P9: the loan is approved, the case records it as not closed and the disclosure as not provided.
+        found = outcomes(evaluate_brr(case(loan_closed=False, closing_date=DROP, eir_disclosure={"provided": False})))
+        self.assertEqual(found["BRR-EIR-TIMING"], UNABLE)
+        self.assertNotIn(NOT, [v for k, v in found.items() if k.startswith("BRR-EIR-")])
+
+    def test_pending_application_has_no_failure(self):
+        # Probe P6: no decision and no notice sent.
+        record = evaluate_brr(case(decision=DROP, decision_date=DROP, loan_closed=False, closing_date=DROP,
+                                   decision_notice={"sent": False, "date": DROP, "in_writing": DROP, "recipients": DROP}))
+        found = outcomes(record)
+        for name in ("BRR-DECISION-NOTICE", "BRR-DECISION-RECIPIENT", "BRR-ADVERSE-REASONS", "BRR-ADVERSE-REVIEW-RIGHT",
+                     "BRR-ADVERSE-REVIEW-PROCESS"):
+            self.assertEqual(found[name], UNABLE, name)
+        self.assertNotIn(NOT, found.values())
+
     def test_eir_recipient(self):
         named = {"in_writing_by_all_borrowers": True, "person": "b"}
         self.check("BRR-EIR-RECIPIENT", [
@@ -321,7 +350,12 @@ class BRRTests(unittest.TestCase):
             ({"decision_notice": {"in_writing": False}}, NOT),
             ({"decision_date": DROP}, UNABLE),
             ({"decision_notice": {"date": DROP}}, UNABLE),
+            ({"decision": DROP, "decision_date": DROP, "decision_notice": {"sent": False}}, UNABLE),
+            ({"decision": DROP, "decision_notice": {"sent": False}}, NOT),
+            ({"decision_date": DROP, "decision_notice": {"sent": False}}, NOT),
         ])
+        found = evaluate_brr(case(decision=DROP, decision_date=DROP, decision_notice={"sent": False}))
+        self.assertIn({"field": "decision", "reason": "needed by this rule and not recorded"}, found["missing_facts"])
 
     def test_decision_recipient(self):
         self.check("BRR-DECISION-RECIPIENT", [
@@ -329,6 +363,7 @@ class BRRTests(unittest.TestCase):
             ({"decision": "withdrawn_before_decision"}, NA),
             ({"decision_notice": {"recipients": ["a"]}}, NOT),
             ({"decision_notice": {"sent": False}}, NOT),
+            ({"decision": DROP, "decision_date": DROP, "decision_notice": {"sent": False}}, UNABLE),
             ({"primary_applicants": DROP}, UNABLE),
             ({"decision_notice": {"recipients": DROP}}, UNABLE),
         ])
@@ -340,6 +375,8 @@ class BRRTests(unittest.TestCase):
             ({"decision_notice": {"reasons": "not_specific"}}, NOT),
             ({"decision_notice": {"sent": False}}, NOT),
             ({"decision_notice": {"reasons": DROP}}, UNABLE),
+            ({"decision": DROP, "decision_date": DROP, "decision_notice": {"sent": False}}, UNABLE),
+            ({"decision": "approved", "requested_amount": DROP, "approved_amount": 1, "decision_notice": {"sent": False}}, UNABLE),
         ], denied)
 
     def test_adverse_review_right(self):
@@ -350,6 +387,8 @@ class BRRTests(unittest.TestCase):
             ({"decision_notice": {"sent": False}}, NOT),
             ({"decision_notice": {"review_request_days": DROP}}, UNABLE),
             ({"decision_notice": {"states_written_request_period": DROP}}, UNABLE),
+            ({"decision": DROP, "decision_date": DROP, "decision_notice": {"sent": False}}, UNABLE),
+            ({"decision": "approved", "requested_amount": DROP, "approved_amount": 1, "decision_notice": {"sent": False}}, UNABLE),
         ], denied)
 
     def test_adverse_review_process(self):
@@ -358,6 +397,8 @@ class BRRTests(unittest.TestCase):
             ({"decision_notice": {"names_contact": False}}, NOT),
             ({"decision_notice": {"sent": False}}, NOT),
             ({"decision_notice": {"explains_process": DROP}}, UNABLE),
+            ({"decision": DROP, "decision_date": DROP, "decision_notice": {"sent": False}}, UNABLE),
+            ({"decision": "approved", "requested_amount": DROP, "approved_amount": 1, "decision_notice": {"sent": False}}, UNABLE),
         ], denied)
 
     def test_no_review_requested(self):
@@ -407,6 +448,9 @@ class BRRTests(unittest.TestCase):
             ({"crc": {"notice_date": "2026-05-04"}}, REVIEW),
             ({"crc": {"decision_date": "2026-05-02", "notice_date": "2026-05-02"}}, NOT),
             ({"crc": none_yet}, NOT),
+            ({"crc": {"decision_date": DROP, "notice_date": DROP, "notice_sent": False}, "review_date": "2026-04-15"}, UNABLE),
+            ({"crc": {"decision_date": DROP, "notice_date": DROP, "notice_sent": False}, "review_date": "2026-03-20"}, UNABLE),
+            ({"crc": {"decision_date": DROP, "notice_date": DROP, "notice_in_writing": False}, "review_date": "2026-04-15"}, UNABLE),
             ({"crc": {"notice_has_reasons": False}}, NOT),
             ({"crc": {"notice_in_writing": False}}, NOT),
             ({"crc": {"notice_sent": False}}, NOT),
