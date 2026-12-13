@@ -19,7 +19,7 @@ The evaluator reviews one loan file at origination. It decides:
 
 The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
 
-For each rule, a recorded failure gives `not_satisfied`, also when the file does not show whether the duty applies. With no recorded failure, a duty that is not decided gives `unable_to_determine`, also when each item is present.
+For each rule, a recorded failure gives `not_satisfied` only when the coverage rule of the duty is `applies`. When the coverage rule, or a fact that it needs, is `unable_to_determine`, the rule gives `unable_to_determine`, also when a failure is recorded. The message names the missing coverage fact. The result is then Potential Issue with the status Unable To Determine (suite convention S-1), not Non-Compliant. With no recorded failure, a duty that is not decided gives `unable_to_determine`, also when each item is present.
 
 When the two coverage rules, FCRA-THIRD-PARTY-NOTICE and FCRA-AFFILIATE-NOTICE are all `does_not_apply`, the record holds only those four rules, the classification is "Not Covered" and the compliance result is `Not Applicable`. A covered loan on which no notice is due also has the result `Not Applicable`.
 
@@ -202,8 +202,8 @@ The rule reads whether the credit is closed-end or open-end, the date of the not
 
 - `does_not_apply`: no notice is due, or the lender relies on a credit score disclosure instead.
 - `satisfied`: the notice date is on or after the date of the approval message, and before consummation (closed-end) or before the first transaction (open-end).
-- `not_satisfied`: the notice is early or late, or the case records that the consumer got no notice and no disclosure. A notice on the day of consummation or of the first transaction is in time only when the case records that it came before it.
-- `unable_to_determine`: whether a notice is due, a date, or the type of credit is not recorded.
+- `not_satisfied`: the notice is early or late, or the case records that the consumer got no notice and no disclosure, and the coverage rule shows that a notice is due. A notice on the day of consummation or of the first transaction is in time only when the case records that it came before it.
+- `unable_to_determine`: whether a notice is due, a date, or the type of credit is not recorded. This also holds when the case records that the consumer got no notice and the coverage rule is `unable_to_determine`. The message names the missing coverage fact, and the result is Potential Issue with the status Unable To Determine (S-1).
 
 Choice of the product: the text sets the earliest time as the moment the lender communicates the approval. The product treats a notice on the day of the approval message as in time, with no fact about the order. It does not treat a notice on the day of consummation or of the first transaction in that way.
 
@@ -516,8 +516,8 @@ Choice of the product: the text does not say when a notice is "as soon as reason
 
 - `does_not_apply`: no notice is due, or the lender does not use a credit score disclosure.
 - `satisfied`: the notice meets the time rule of its kind.
-- `not_satisfied`: the notice is after consummation or after the first transaction, a (d) or (e) notice on an open-end plan is on the day of the first transaction and the case records that it did not come before the transaction, it did not come with the section 609(g) disclosure, or the recorded judgment is that it was not as soon as reasonably practicable. It is also not satisfied when the case records that the consumer got no notice.
-- `unable_to_determine`: a date or the judgment that the rule needs is not recorded. For a (d) or (e) notice on an open-end plan, the order of the notice and the first transaction is also needed when both fall on the same day.
+- `not_satisfied`: the notice is after consummation or after the first transaction, a (d) or (e) notice on an open-end plan is on the day of the first transaction and the case records that it did not come before the transaction, it did not come with the section 609(g) disclosure, or the recorded judgment is that it was not as soon as reasonably practicable. It is also not satisfied when the case records that the consumer got no notice and the coverage rule shows that a notice is due.
+- `unable_to_determine`: a date or the judgment that the rule needs is not recorded. This also holds when the case records that the consumer got no notice and the coverage rule is `unable_to_determine`. The message names the missing coverage fact, and the result is Potential Issue with the status Unable To Determine (S-1). For a (d) or (e) notice on an open-end plan, the order of the notice and the first transaction is also needed when both fall on the same day.
 
 ```yaml
 basis: regulatory
@@ -602,8 +602,8 @@ The rule reads whether a notice of the action went to the consumer, and its form
 
 - `does_not_apply`: the adverse action duties do not apply.
 - `satisfied`: an oral, written or electronic notice of the adverse action went to the consumer.
-- `not_satisfied`: the case records that no notice went to the consumer, or that the only notice was a risk-based pricing notice.
-- `unable_to_determine`: it is not recorded whether a notice went, or whether the duties apply.
+- `not_satisfied`: the coverage rule is `applies`, and the case records that no notice went to the consumer, or that the only notice was a risk-based pricing notice.
+- `unable_to_determine`: it is not recorded whether a notice went, or whether the duties apply. This also holds when the case records that no notice went and the coverage rule FCRA-COVERAGE-ADVERSE-ACTION is `unable_to_determine`. The message names the missing coverage fact, and the result is Potential Issue with the status Unable To Determine (S-1).
 
 ```yaml
 basis: regulatory
