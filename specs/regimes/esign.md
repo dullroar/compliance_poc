@@ -31,6 +31,7 @@ Terms:
 - The **consent statement** is the clear and conspicuous statement that the consumer gets before consent (15 U.S.C. 7001(c)(1)(B)).
 - The **requirements statement** is the statement of the hardware and software requirements for access to and retention of the electronic records that the consumer gets before consent (15 U.S.C. 7001(c)(1)(C)(i)). It is not part of the consent statement.
 - The **revised statement** is the statement that the lender gives after a change of the hardware or software requirements with a material risk. It holds the revised requirements and the right to withdraw consent (15 U.S.C. 7001(c)(1)(D)(i)).
+- An **exempt record** is a required record that the case records as exempt from the consumer consent provision by a regulation, for example the disclosures of 12 CFR 1002.4(d)(2) that accompany an application that the applicant accessed in electronic form (an appraisal notice is one). A fact that is not recorded means not exempt. ESIGN-CONSENT-AFFIRMATIVE, ESIGN-CONSENT-NOT-WITHDRAWN and ESIGN-ACCESS-DEMONSTRATION do not count an exempt record as a required record that the lender gave only electronically. Probe P14: a case that records the appraisal notice as exempt gives `satisfied` for ESIGN-CONSENT-AFFIRMATIVE when the consent came before each other required record that the lender gave only electronically.
 - The **manner** of a consent or of a confirmation is its form: electronic, paper or oral. Whether a consent is affirmative is a separate fact.
 
 Order of the rules:
@@ -46,6 +47,8 @@ Order of the rules:
 - Record retention after the loan closes (15 U.S.C. 7001(d)).
 - The content and the time of each disclosure under other law. The regime of that law decides them.
 - The agreement of a party that is not a consumer to electronic records (15 U.S.C. 7001(b)(2)). The regime has no rule for it. See the issue "ESIGN-COVERAGE: no exemption for an agricultural or business purpose" in `specs/regimes/issues/esign.md`.
+- The notices that 15 U.S.C. 7003(b)(2)(B) names (default, acceleration, repossession, foreclosure, eviction, or the right to cure, under a credit agreement secured by a primary residence). They come after origination. 15 U.S.C. 7003 is not pinned. See the issue "Texts that the pack does not pin: 15 U.S.C. 7003 and 12 CFR part 609" in `specs/regimes/issues/esign.md`.
+- The exemption of 15 U.S.C. 7004(d)(1) and the like sentence of 12 CFR 1026.17(a)(1) for records of Regulation Z. Neither text is pinned. See the issue "ESIGN-CONSENT-AFFIRMATIVE: an exempt record" in `specs/regimes/issues/esign.md`. Only 12 CFR 1002.4(d)(2) is a rule of this regime.
 - Funds pricing, loan servicing and the general ledger.
 - The other duties and provisions that the issue file `specs/regimes/issues/esign.md` lists.
 
@@ -82,11 +85,11 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 ### ESIGN-CONSENT-AFFIRMATIVE
 
-Did the consumer consent affirmatively before the lender used the electronic record? The rule reads the consent, whether the consent is affirmative, the consent date and time, and the date and time of the first required record that the lender gave only electronically.
+Did the consumer consent affirmatively before the lender used the electronic record? The rule reads the consent, whether the consent is affirmative, the consent date and time, and the date and time of the first required record that the lender gave only electronically. An exempt record is not that record: the rule does not count it.
 
 A date gives no order within one day. The case records the order with a `time` on each item of `electronic_records` and on the consent, or with an order flag. The same date with no recorded order is not compliance.
 
-- `does_not_apply`: the case records that the lender gave each required record also on paper. The paper copy meets the writing requirement, so no record depends on the consent.
+- `does_not_apply`: the case records that the lender gave each required record also on paper, or that each required record that the lender gave only electronically is an exempt record. The paper copy meets the writing requirement, and an exempt record needs no consent, so no record depends on the consent.
 - `satisfied`: the consumer gave an affirmative consent before the date of that record, or on that date when the case records that the consent came first.
 - `not_satisfied`: the case records no consent, a consent that is not affirmative (for example, a consent from silence or from a preset choice), or a consent after that record (a later date, or the same date with a recorded order that puts the consent last).
 - `unable_to_determine`: the consent, whether it is affirmative, or one of the dates is not recorded, or the list `electronic_records` is empty or not recorded, or the consent and that record have the same date with no recorded order. A consent time with no time on the record does not record the order (probes P1 and P1b). When the case records no consent, the missing fact is the consent, not `consent.date`.
@@ -98,12 +101,17 @@ authority:
   - source: usc-15-7001-2024
     cite: "15 U.S.C. 7001(c)(1)(A)"
     quote: "the consumer has affirmatively consented to such use and has not withdrawn such consent;"
+  - source: ecfr-12-cfr-1002-4-2026-12-10
+    cite: "12 CFR 1002.4(d)(2)"
+    quote: "Where the disclosures under §§ 1002.5(b)(1), 1002.5(b)(2), 1002.5(d)(1), 1002.5(d)(2), 1002.13, and 1002.14(a)(2) accompany an application accessed by the applicant in electronic form, these disclosures may be provided to the applicant in electronic form on or with the application form, without regard to the consumer consent or other provisions of the E-Sign Act."
 outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 ```
 
 ### ESIGN-CONSENT-NOT-WITHDRAWN
 
 Was each required record that the lender gave only electronically given while the consumer had not withdrawn consent? The rule reads whether the consumer withdrew, the date that the lender received the withdrawal, the date that the lender put it into effect, the election of the consumer after a failure under the change rules, and the dates of the electronic records.
+
+The rule does not count an exempt record.
 
 The text gives the lender a reasonable period of time and states no number of days. The pack has no institution value for it. A reviewer judges that period.
 
@@ -307,7 +315,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-ACCESS-DEMONSTRATION
 
-Did the consumer consent, or confirm the consent, electronically in a manner that reasonably shows access to the information in the electronic form that the lender uses? The rule reads the manner of the consent or the confirmation, the electronic form that the consumer used, the electronic form of the records, and the recorded result `shows_access`. A person records that result. The evaluator does not decide it from two names of forms.
+Did the consumer consent, or confirm the consent, electronically in a manner that reasonably shows access to the information in the electronic form that the lender uses? The rule reads the manner of the consent or the confirmation, the electronic form that the consumer used, the electronic form of the records, and the recorded result `shows_access`. A person records that result. The evaluator does not decide it from two names of forms. The rule does not count an exempt record.
 
 The date of an electronic confirmation of a paper or oral consent follows the same order rule as the consent date in ESIGN-CONSENT-AFFIRMATIVE: a date before the first electronic-only required record, or the same date with a recorded order that puts the confirmation first, is in time. A confirmation that is after that record is late.
 
@@ -400,12 +408,12 @@ outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-RECEIPT-ACKNOWLEDGMENT
 
-If an older law requires a delivery method with verification or acknowledgment of receipt, did the electronic method give it? The rule reads whether a law enacted before the E-SIGN Act expressly requires such a method for a record of the loan, and what the electronic method gave.
+If an older law requires a delivery method with verification or acknowledgment of receipt, did the electronic method give it? The rule reads the receipt facts of each record, because 15 U.S.C. 7001(c)(2)(B) is a rule for each record. For each record, the case records whether a law enacted before the E-SIGN Act expressly requires such a method for that record, and what the electronic method gave for that record. Two records can have different results. The fact `consent.given` means a consent to the use of that record. A record that is inside the scope of the consent is a fact that a person judges and records.
 
 - `does_not_apply`: the case records that no record of the loan has such a requirement.
-- `satisfied`: the electronic method gave the verification or acknowledgment that the law requires.
-- `not_satisfied`: it did not.
-- `unable_to_determine`: the requirement or what the method gave is not recorded.
+- `satisfied`: for each record with such a requirement, the electronic method gave the verification or acknowledgment that the law requires.
+- `not_satisfied`: for one record with such a requirement, it did not.
+- `unable_to_determine`: for a record, the requirement or what the method gave is not recorded, and no other record is `not_satisfied`.
 
 ```yaml
 basis: regulatory

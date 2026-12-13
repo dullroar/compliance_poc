@@ -11,7 +11,7 @@ rules:
   - match: ESIGN-CONSENT-AFFIRMATIVE
     kind: V
     basis: regulation
-    cite: 15 U.S.C. 7001(c)(1)(A)
+    cite: 15 U.S.C. 7001(c)(1)(A); 12 CFR 1002.4(d)(2)
     requirement: The consumer must consent affirmatively before the lender uses the electronic record.
     action: Record the consent, its manner, its date and the dates of the electronic records.
     who: loan operations
