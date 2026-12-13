@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.2"
+EVALUATOR_VERSION = "0.1.3"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ORAL = ("oral_communication", "oral_recording")
 _CHANGE_IDS = ("ESIGN-CHANGE-REQUIREMENTS-STATEMENT", "ESIGN-CHANGE-WITHDRAWAL-TERMS", "ESIGN-CHANGE-NEW-DEMONSTRATION")
@@ -77,9 +77,29 @@ class _Run:
         return [(i, r, sure and r.get("electronic_only") is True)
                 for i, r, sure in self.records() if r.get("electronic_only") is not False]
 
-    def first_only_electronic(self) -> date | None:
-        dates = [_d(r, "date") for _, r, sure in self.only_electronic() if sure and r.get("date")]
-        return min(dates) if dates else None
+    def first_only_electronic(self) -> tuple[date | None, str | None]:
+        return _earliest([r for _, r, sure in self.only_electronic() if sure and r.get("date")])
+
+
+def _earliest(items: list[dict[str, Any]]) -> tuple[date | None, str | None]:
+    """The earliest date of the items, and its time. The time is None when a record of that date has no time."""
+    dates = [_d(r, "date") for r in items]
+    if not dates:
+        return None, None
+    first = min(d for d in dates if d)
+    times = [r.get("time") for r in items if _d(r, "date") == first]
+    return first, (min(times) if all(times) else None)
+
+
+def _before(a_date: date | None, a_time: str | None, b_date: date | None, b_time: str | None,
+            flag: bool | None = None) -> bool | None:
+    """True when event A is before event B, False when after, None when the order is not recorded.
+    A date gives no order within one day: the same date needs two different times or the order flag."""
+    if a_date and b_date and a_date != b_date:
+        return a_date < b_date
+    if a_date and b_date and a_time and b_time and a_time != b_time:
+        return a_time < b_time
+    return flag
 
 
 def _unclear_record(index: int, record: dict[str, Any], names: tuple[str, ...]) -> list[str]:
@@ -114,10 +134,15 @@ def _consent_affirmative(run: _Run) -> None:
         unknown.append("electronic_records")
     for index, item, sure in candidates:
         sent = _d(item, "date")
-        if sent and when and when <= sent:
+        first = _before(when, consent.get("time"), sent, item.get("time"), consent.get("given_before_record"))
+        if sent and when and first is True:
             continue
-        if sent and when and sure:
+        if sent and when and sure and first is False:
             failed = True
+        elif sent and when and first is None:
+            # The same date with no recorded order is not compliance.
+            unknown += [f"electronic_records.{index}.time", "consent.time"]
+            unknown += _unclear_record(index, item, ("required_record", "electronic_only"))
         else:
             unknown += _unclear_record(index, item, ("date", "required_record", "electronic_only"))
     run.verdict("ESIGN-CONSENT-AFFIRMATIVE", message, failed, unknown)
@@ -253,11 +278,17 @@ def _access_demonstration(run: _Run) -> None:
             unknown.append("consent.electronic_confirmation")
         else:
             # A confirmation after the first record that was only electronic is for a reviewer.
-            confirmation, first = _d(consent, "confirmation_date"), run.first_only_electronic()
+            confirmation = _d(consent, "confirmation_date")
+            first, first_time = run.first_only_electronic()
             if confirmation is None:
                 unknown.append("consent.confirmation_date")
-            elif first and confirmation > first:
-                review = True
+            elif first:
+                early = _before(confirmation, consent.get("confirmation_time"), first, first_time,
+                                consent.get("confirmation_before_record"))
+                if early is False:
+                    review = True
+                elif early is None:
+                    unknown += ["consent.confirmation_time", "consent.confirmation_before_record"]
     used = consent.get("form_used")
     if used is None:
         unknown.append("consent.form_used")
@@ -273,19 +304,19 @@ def _access_demonstration(run: _Run) -> None:
     run.verdict("ESIGN-ACCESS-DEMONSTRATION", message, False, unknown, review)
 
 
-def _next_record(run: _Run, change_date: date | None) -> tuple[date | None, list[str]]:
-    """The date of the next electronic record on or after the change, and the facts that can hide an earlier one."""
+def _next_record(run: _Run, change_date: date | None) -> tuple[date | None, str | None, list[str]]:
+    """The date and time of the next electronic record on or after the change, and the facts that can hide an earlier one."""
     unknown = [] if change_date else ["change.date"]
     if run.case.get("electronic_records") is None:
         unknown.append("electronic_records")
-    dates = []
+    later = []
     for index, item, _ in run.records():
         sent = _d(item, "date")
         if sent is None:
             unknown.append(f"electronic_records.{index}.date")
         elif change_date and sent >= change_date:
-            dates.append(sent)
-    return (min(dates) if dates else None), unknown
+            later.append(item)
+    return (*_earliest(later), unknown)
 
 
 def _change_statement(run: _Run, change: dict[str, Any]) -> None:
@@ -297,10 +328,16 @@ def _change_statement(run: _Run, change: dict[str, Any]) -> None:
         return
     names = ("states_access_requirements", "states_retention_requirements")
     sent = _d(statement, "date")
-    later, unknown = _next_record(run, _d(change, "date"))
+    later, later_time, unknown = _next_record(run, _d(change, "date"))
     unknown += [f"change.revised_statement.{n}" for n, v in (("provided", provided), ("date", sent)) if v is None]
     unknown += [f"change.revised_statement.{n}" for n in names if statement.get(n) is None]
-    failed = any(statement.get(n) is False for n in names) or bool(sent and later and sent > later)
+    failed = any(statement.get(n) is False for n in names)
+    if sent and later:
+        early = _before(sent, statement.get("time"), later, later_time, statement.get("given_before_next_record"))
+        if early is False:
+            failed = True
+        elif early is None:
+            unknown += ["change.revised_statement.time", "change.revised_statement.given_before_next_record"]
     run.verdict(_CHANGE_IDS[0], message, failed, unknown)
 
 
@@ -332,11 +369,35 @@ def _change_demonstration(run: _Run, change: dict[str, Any]) -> None:
     if given is False or shows is False:
         run.add(_CHANGE_IDS[2], "not_satisfied", message)
         return
-    sent = _d(confirmation, "date")
-    later, unknown = _next_record(run, _d(change, "date"))
+    sent, when = _d(confirmation, "date"), confirmation.get("time")
+    changed = _d(change, "date")  # An unrecorded change date is already a missing fact of _next_record.
+    later, later_time, unknown = _next_record(run, changed)
     unknown += [f"change.new_confirmation.{n}" for n, v in (("given_electronically", given), ("shows_access", shows),
                                                              ("date", sent)) if v is None]
-    run.verdict(_CHANGE_IDS[2], message, bool(sent and later and sent > later), unknown)
+    revised = change.get("revised_statement") or {}
+    failed = False
+    if sent:
+        # The confirmation follows the change, follows the revised statement and comes before the next record.
+        steps = [(changed, change.get("time"), "after_change", ["change.time"]),
+                 (_d(revised, "date"), revised.get("time"), "after_revised_statement", ["change.revised_statement.time"]),
+                 (later, later_time, "before_next_record", [])]
+        if revised.get("provided") is False:
+            steps.pop(1)  # No revised statement gives no order. The statement rule fails.
+        for other, other_time, flag, names in steps:
+            if other is None:
+                if flag == "after_revised_statement":
+                    unknown.append("change.revised_statement.date")
+                continue
+            recorded = confirmation.get(flag)
+            if flag == "before_next_record":
+                in_order = _before(sent, when, other, other_time, recorded)
+            else:
+                in_order = _before(other, other_time, sent, when, recorded)
+            if in_order is False:
+                failed = True
+            elif in_order is None:
+                unknown += [*names, "change.new_confirmation.time", f"change.new_confirmation.{flag}"]
+    run.verdict(_CHANGE_IDS[2], message, failed, unknown)
 
 
 def _changes(run: _Run) -> None:
