@@ -78,11 +78,13 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 ### ESIGN-CONSENT-AFFIRMATIVE
 
-Did the consumer consent affirmatively before the lender used the electronic record? The rule reads the consent, the manner of the consent, the consent date and the date of the first required record that the lender gave only electronically.
+Did the consumer consent affirmatively before the lender used the electronic record? The rule reads the consent, the manner of the consent, the consent date and time, and the date and time of the first required record that the lender gave only electronically.
 
-- `satisfied`: the consumer gave an affirmative consent on or before that date.
-- `not_satisfied`: the case records no consent, a consent that is not affirmative (for example, a consent from silence or from a preset choice), or a consent after that date.
-- `unable_to_determine`: the consent, its manner or one of the dates is not recorded.
+A date gives no order within one day. The case records the order with a `time` on each item of `electronic_records` and on the consent, or with an order flag. The same date with no recorded order is not compliance.
+
+- `satisfied`: the consumer gave an affirmative consent before the date of that record, or on that date when the case records that the consent came first.
+- `not_satisfied`: the case records no consent, a consent that is not affirmative (for example, a consent from silence or from a preset choice), or a consent after that record (a later date, or the same date with a recorded order that puts the consent last).
+- `unable_to_determine`: the consent, its manner or one of the dates is not recorded, or the consent and that record have the same date with no recorded order. A consent time with no time on the record does not record the order (probes P1 and P1b).
 
 ```yaml
 basis: regulatory
@@ -302,10 +304,12 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Did the consumer consent, or confirm the consent, electronically in a manner that reasonably shows access to the information in the electronic form that the lender uses? The rule reads the manner of the consent or the confirmation, the electronic form that the consumer used, and the electronic form of the records.
 
-- `satisfied`: the consumer consented or confirmed electronically, and the form that the consumer used is the form of the records.
+The date of an electronic confirmation of a paper or oral consent follows the same order rule as the consent date in ESIGN-CONSENT-AFFIRMATIVE: a date before the first electronic-only required record, or the same date with a recorded order that puts the confirmation first, is in time. A confirmation that is after that record is late.
+
+- `satisfied`: the consumer consented or confirmed electronically, in time, and the form that the consumer used is the form of the records.
 - `not_satisfied`: the consent is only on paper or only oral with no electronic confirmation, or the case records that the manner did not show access.
-- `review_required`: the consumer consented electronically, but in a form that differs from the form of the records. A reviewer judges whether it reasonably shows access.
-- `unable_to_determine`: the manner or one of the forms is not recorded.
+- `review_required`: the consumer consented electronically, but in a form that differs from the form of the records, or the confirmation is late. A reviewer judges whether it reasonably shows access.
+- `unable_to_determine`: the manner or one of the forms is not recorded, or the confirmation has the same date as that record with no recorded order (probe P12).
 
 ```yaml
 basis: regulatory
@@ -322,9 +326,11 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 After a change of the hardware or software requirements that creates a material risk, did the lender give a statement of the revised requirements? The rule reads whether such a change occurred after the consent and before the loan closed, and the content and date of the statement.
 
 - `does_not_apply`: the case records that no such change occurred.
-- `satisfied`: the lender gave the revised requirements for access and retention, on or before the date of the next electronic record.
+The text states no time for the revised statement. The rule reads "before the next electronic record" as the reading of the institution. The issue file records it for counsel.
+
+- `satisfied`: the lender gave the revised requirements for access and retention before the date of the next electronic record, or on that date when the case records that the statement came first.
 - `not_satisfied`: the lender did not give them, or gave them after a later electronic record.
-- `unable_to_determine`: it is not recorded whether such a change occurred, or the content or date of the statement is not recorded.
+- `unable_to_determine`: it is not recorded whether such a change occurred, or the content or date of the statement is not recorded, or the statement has the same date as the next electronic record with no recorded order.
 
 ```yaml
 basis: regulatory
@@ -360,12 +366,16 @@ outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-CHANGE-NEW-DEMONSTRATION
 
-After such a change, did the lender again meet the consent conditions about hardware and software: the statement of requirements and an electronic consent or confirmation that shows access? The rule reads whether the change occurred and the new confirmation of the consumer.
+After such a change, did the lender again meet the consent conditions about hardware and software: the statement of requirements before the consent and an electronic consent or confirmation that shows access? The rule reads whether the change occurred, the date of the change, the date of the revised statement and the new confirmation of the consumer.
+
+The text states no time for the new confirmation in relation to the next electronic record. The rule reads "before the next electronic record" as the reading of the institution. The issue file records it for counsel.
 
 - `does_not_apply`: the case records that no such change occurred.
-- `satisfied`: the consumer consented or confirmed again electronically, in a manner that shows access under the revised requirements, on or before the date of the next electronic record.
-- `not_satisfied`: there is no new electronic confirmation, or it is after a later electronic record.
-- `unable_to_determine`: it is not recorded whether such a change occurred, or the confirmation or its date is not recorded.
+- `satisfied`: the consumer consented or confirmed again electronically, in a manner that shows access under the revised requirements, on or after the date of the change and after the revised statement, and before the date of the next electronic record (or on that date when the case records that the confirmation came first).
+- `not_satisfied`: there is no new electronic confirmation, or it is before the change, or it is before the revised statement, or it is after a later electronic record.
+- `unable_to_determine`: it is not recorded whether such a change occurred, or the confirmation or its date is not recorded, or the confirmation has the same date as the revised statement or the next electronic record with no recorded order (probe P16).
+
+Probe outcomes: a confirmation two days before the revised statement (P3) and a confirmation before the change (P3b) give `not_satisfied`.
 
 ```yaml
 basis: regulatory
@@ -374,6 +384,9 @@ authority:
   - source: usc-15-7001-2024
     cite: "15 U.S.C. 7001(c)(1)(D)(ii)"
     quote: "(ii) again complies with subparagraph (C)."
+  - source: usc-15-7001-2024
+    cite: "15 U.S.C. 7001(c)(1)(C)(i)"
+    quote: "prior to consenting, is provided with a statement of the hardware and software requirements for access to and retention of the electronic records; and"
   - source: usc-15-7001-2024
     cite: "15 U.S.C. 7001(c)(1)(C)(ii)"
     quote: "consents electronically, or confirms his or her consent electronically, in a manner that reasonably demonstrates that the consumer can access information in the electronic form that will be used to provide the information that is the subject of the consent; and"

@@ -131,7 +131,7 @@ rules:
   - match: ESIGN-CHANGE-NEW-DEMONSTRATION
     kind: V
     basis: regulation
-    cite: 15 U.S.C. 7001(c)(1)(D)(ii); 15 U.S.C. 7001(c)(1)(C)(ii)
+    cite: 15 U.S.C. 7001(c)(1)(D)(ii); 15 U.S.C. 7001(c)(1)(C)(i); 15 U.S.C. 7001(c)(1)(C)(ii)
     requirement: After such a change, the consumer must again consent or confirm electronically and show access.
     action: Record the new electronic confirmation, its date and whether it shows access.
     who: loan operations
