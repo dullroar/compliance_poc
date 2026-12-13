@@ -103,7 +103,9 @@ This work does NOT:
 
 - Basis: inferred (author), from the purpose of the repository (owner, 2026-12-09): the open questions are a deliverable.
 - Rule: `docs/audit-2026-12.md` gives the method of the audit, the result for each regime and the limits of the audit. `docs/design/point-to-the-regulation.md` holds the premise of the tight forms. `docs/regimes.md` and `README.md` are current.
-- Acceptance check: the gate of step `z06-documents`; `python3 scripts/check_context.py`.
+- Rule (owner, 2026-12-12): each count in `README.md`, `docs/` and `specs/README.md` that describes the suite is current. A line about an earlier measurement gives its year.
+- Rule (owner, 2026-12-12): before the plan is archived, each file of `memory/` is swept: it is true after the run, or it is corrected or retired. The record `plans/regaudit/records/memory-sweep.md` gives the outcome of each file.
+- Acceptance check: the gates of steps `z06-documents` and `z09-memory-sweep`; `python3 plans/regaudit/tools/plan_tool.py check-counts`; `python3 plans/regaudit/tools/plan_tool.py check-memory-sweep`; `python3 scripts/check_context.py`.
 
 ### R12. The combined validation passes, and the plan specification is closed
 

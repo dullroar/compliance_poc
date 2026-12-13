@@ -1,7 +1,7 @@
 ---
-id: z09-close
+id: z10-close
 status: pending
-depends_on: [z08-live-check]
+depends_on: [z09-memory-sweep]
 touches:
   - plans/regaudit/spec.md
   - plans/regaudit/plan.md

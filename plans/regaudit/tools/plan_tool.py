@@ -16,6 +16,13 @@ Run me when: a step of plan regaudit names me in its `run` or `gate` line.
                                   check_wording.py rejects a repeat), and it states the suite conventions S-1 and S-3 (the
                                   mapping, or that the convention does not apply). Added to the gate of the last spec step
                                   by the orchestrator on 2026-12-12, after two plans skipped these rules.
+  plan_tool.py check-counts       README.md, docs/ and specs/README.md give the number of domain regimes that compliance_mcp/
+                                  holds (each folder with a regime.yaml, the auditor not counted), and README.md says it near
+                                  the top. A line about an earlier measurement passes when it carries its year. Added by the
+                                  orchestrator on 2026-12-12 (owner: the README and the documents give the current counts).
+  plan_tool.py check-memory-sweep plans/regaudit/records/memory-sweep.md names each file of memory/ (the index files aside)
+                                  with its outcome (kept, corrected or retired) and has a line `Swept: YYYY-MM-DD`. Added by
+                                  the orchestrator on 2026-12-12 (owner: sweep the memory before the plan is archived).
   plan_tool.py verify             check-install, check-markers 2, the three regime checkers for each regime, the prompts, the
                                   traceability file, measure.py check --stage final, check-versions, then suite
 """
@@ -159,10 +166,58 @@ def check_conventions(key: str) -> int:
     return 1 if bad else 0
 
 
+NUMBER_WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+                                              "fifteen sixteen seventeen eighteen nineteen twenty".split())}
+# A phrase that counts the whole suite. A count of a part ("ten regimes failed the audit") does not use one of these.
+SUITE_COUNT = re.compile(r"\b(\d{1,3}|" + "|".join(NUMBER_WORDS) + r")\s+(?:deterministic-evaluator\s+)?"
+                         r"(domain agents|domain regimes|evaluator-backed agents|regime agents)\b", re.I)
+YEAR = re.compile(r"\b(19|20)\d\d\b")
+
+
+def domain_regimes() -> int:
+    return sum(1 for p in (ROOT / "compliance_mcp").glob("*/regime.yaml") if p.parent.name != "auditor")
+
+
+def check_counts() -> int:
+    n, bad = domain_regimes(), 0
+    files = [ROOT / "README.md", ROOT / "specs" / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
+    for path in (f for f in files if f.is_file()):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for m in SUITE_COUNT.finditer(line):
+                said = int(m.group(1)) if m.group(1).isdigit() else NUMBER_WORDS[m.group(1).lower()]
+                if said != n and not YEAR.search(line):
+                    bad += fail(f"{path.relative_to(ROOT)}:{number}: says {m.group(0)!r}; the suite has {n} domain regimes. "
+                                "Correct the count, or give the year of the measurement on the line.")
+    head = "\n".join((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:8])
+    if not re.search(rf"\b{n}\b", head):
+        bad += fail(f"README.md: the first lines do not give the number of domain regimes ({n}).")
+    if not bad:
+        print(f"ok   counts: {n} domain regimes and the auditor; README.md and the documents agree")
+    return 1 if bad else 0
+
+
+def check_memory_sweep() -> int:
+    record = PLAN / "records" / "memory-sweep.md"
+    if not record.is_file():
+        return fail(f"no record of the memory sweep at {record.relative_to(ROOT)}")
+    text, bad = record.read_text(encoding="utf-8"), 0
+    if not re.search(r"^Swept: \d{4}-\d\d-\d\d\b", text, re.M):
+        bad += fail("the record has no line 'Swept: YYYY-MM-DD'")
+    for path in sorted((ROOT / "memory").glob("*.md")):
+        if path.name in ("README.md", "AGENTS.md"):
+            continue
+        if not re.search(rf"^.*{re.escape(path.name)}.*\b(kept|corrected|retired)\b", text, re.M | re.I):
+            bad += fail(f"memory/{path.name} is not in the record with its outcome (kept, corrected or retired)")
+    if not bad:
+        print("ok   memory sweep: each memory file has an outcome")
+    return 1 if bad else 0
+
+
 def main(argv: list[str]) -> int:
     if len(argv) == 2 and argv[0] == "check-conventions":
         return check_conventions(argv[1])
-    commands = {"install": install, "check-install": check_install, "check-versions": check_versions, "suite": suite, "verify": verify}
+    commands = {"install": install, "check-install": check_install, "check-versions": check_versions, "suite": suite, "verify": verify,
+                "check-counts": check_counts, "check-memory-sweep": check_memory_sweep}
     if len(argv) == 2 and argv[0] == "check-markers" and argv[1].isdigit():
         return check_markers(int(argv[1]))
     if len(argv) != 1 or argv[0] not in commands:

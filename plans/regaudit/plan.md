@@ -24,7 +24,7 @@ This file is the high-level plan. See [spec.md](./spec.md) for requirements and 
 
 **The closing steps join the results.** The shared loan files and the shared tests follow the changed regimes. The source registry of the builders gets the new pins. The specification index and the documents are revised, the traceability file is written again, and each built agent gets the version 1.0.0. The combined validation runs the full suite in Docker. One operator step checks the tight forms with a real Claude narrator.
 
-**The plan ends with the specification.** The regime specifications lead the code in each regime plan. Step `z03-spec-revision` brings the index and the suite conventions up to date, and step `z09-close` closes the plan specification.
+**The plan ends with the specification.** The regime specifications lead the code in each regime plan. Step `z03-spec-revision` brings the index and the suite conventions up to date, step `z09-memory-sweep` brings `memory/` up to date, and step `z10-close` closes the plan specification.
 
 ## Who does what
 
@@ -57,7 +57,8 @@ This file is the high-level plan. See [spec.md](./spec.md) for requirements and 
 | `z06-documents` | The documents say what the audit found, what changed and what is open | R11 | Sonnet |
 | `z07-verify` | Run the combined validation | R12 | script |
 | `z08-live-check` | OPERATOR: check the tight forms with a real Claude narrator | R13 | operator |
-| `z09-close` | Close the plan specification | R12 | Sonnet |
+| `z09-memory-sweep` | Each memory file is true after the run | R11 | Sonnet |
+| `z10-close` | Close the plan specification | R12 | Sonnet |
 
 The steps make one chain: each step depends on the step before it.
 
