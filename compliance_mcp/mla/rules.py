@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.7"
+EVALUATOR_VERSION = "0.1.8"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _PURPOSE = "MLA-COVERAGE-PURPOSE"
@@ -477,26 +477,31 @@ def _payment_obligation(c: _Case) -> dict[str, Any]:
 
 def _timing(c: _Case) -> dict[str, Any]:
     rid = "MLA-DISCLOSURE-TIMING"
-    message = "The statement and the payment description come before or at the obligation (32 CFR 232.6(a))."
-    failed = False
+    message = "The statement, the payment description and the oral information come before or at the obligation (32 CFR 232.6(a))."
+    missing = late = False
     unknown: list[str] = []
-    for path in _ITEMS:
+    # The oral information has a time only when the creditor gave it in person. A toll-free number is in time with its document.
+    paths = list(_ITEMS) + (["disclosures.oral"] if c.get("disclosures.oral.in_person") is True else [])
+    for path in paths:
         if c.get(f"{path}.provided") is False:
-            failed = True
+            missing = True
             continue
         given = c.need_date(f"{path}.date", unknown)
         obligated = c.need_date("obligation_date", unknown)
         if not given or not obligated or given < obligated:
             continue
         if given > obligated:
-            failed = True
+            late = True
             continue
         sent, signed = c.get(f"{path}.time"), c.get("obligation_time")
         if sent is not None and signed is not None:
-            failed = failed or sent > signed
-        elif c.get(f"{path}.given_at_closing") is not True:
-            unknown.append(f"{path}.given_at_closing")
-    return c.verdict(rid, failed, list(dict.fromkeys(unknown)), message)
+            late = late or sent > signed
+        elif c.get(f"{path}.given_at_obligation") is not True:
+            unknown.append(f"{path}.given_at_obligation")
+    # A time after the obligation is a matter for a reviewer only when the case records that Regulation Z permits it.
+    permitted = c.get("disclosures.regulation_z_permits_later_time") is True
+    failed = missing or (late and not permitted)
+    return c.verdict(rid, failed, list(dict.fromkeys(unknown)), message, review=late)
 
 
 def _written(c: _Case) -> dict[str, Any]:

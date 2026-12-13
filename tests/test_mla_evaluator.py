@@ -386,13 +386,43 @@ class DisclosureTests(CaseTest):
         self.table("MLA-DISCLOSURE-TIMING", (
             (good_case(), "satisfied"),
             (make(**same, disclosures__mapr_statement__time="14:00"), "satisfied"),
-            (make(**same, disclosures__mapr_statement__given_at_closing=True), "satisfied"),
+            (make(**same, disclosures__mapr_statement__given_at_obligation=True), "satisfied"),
             (make(**same, disclosures__mapr_statement__time="14:01"), "not_satisfied"),
             (make(disclosures__mapr_statement__date="2026-11-11"), "not_satisfied"),
             (make(disclosures__payment_obligation__provided=False), "not_satisfied"),
             (make(**same), "unable_to_determine"),
             (make(disclosures__mapr_statement__date=DROP), "unable_to_determine"),
             (make(obligation_date=DROP), "unable_to_determine"),
+        ))
+
+    def test_timing_oral_in_person(self):
+        person = {"in_person": True, "toll_free_number_provided": False}
+        late = {"disclosures__oral": dict(person, date="2026-11-11")}
+        self.table("MLA-DISCLOSURE-TIMING", (
+            # G6 of MLA-F07: the oral information in person after the obligation.
+            (make(**late), "not_satisfied"),
+            (make(disclosures__oral=dict(person, date="2026-11-10", time="14:01"), obligation_time="14:00"), "not_satisfied"),
+            (make(disclosures__oral=dict(person, date="2026-11-01")), "satisfied"),
+            (make(disclosures__oral=dict(person, date="2026-11-10", given_at_obligation=True)), "satisfied"),
+            (make(disclosures__oral=dict(person, date="2026-11-10")), "unable_to_determine"),
+            (make(disclosures__oral=person), "unable_to_determine"),
+            # A number has no time of its own, and no person gave the information.
+            (make(disclosures__oral={"in_person": False, "toll_free_number_provided": True}), "satisfied"),
+            (make(disclosures__oral={"toll_free_number_provided": True, "date": "2026-11-11"}), "satisfied"),
+        ))
+
+    def test_timing_regulation_z_later_time(self):
+        person = {"in_person": True, "date": "2026-11-11"}
+        self.table("MLA-DISCLOSURE-TIMING", (
+            (make(disclosures__mapr_statement__date="2026-11-11", disclosures__regulation_z_permits_later_time=True),
+             "review_required"),
+            (make(disclosures__oral=person, disclosures__regulation_z_permits_later_time=True), "review_required"),
+            (make(disclosures__mapr_statement__date="2026-11-11", disclosures__regulation_z_permits_later_time=False),
+             "not_satisfied"),
+            (make(disclosures__mapr_statement__date="2026-11-11"), "not_satisfied"),
+            (make(disclosures__mapr_statement__date="2026-11-11", disclosures__payment_obligation__provided=False,
+                  disclosures__regulation_z_permits_later_time=True), "not_satisfied"),
+            (make(disclosures__regulation_z_permits_later_time=True), "satisfied"),
         ))
 
     def test_written(self):
