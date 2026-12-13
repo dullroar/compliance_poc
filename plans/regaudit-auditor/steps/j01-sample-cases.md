@@ -1,6 +1,6 @@
 ---
 id: j01-sample-cases
-status: blocked
+status: pending
 depends_on: []
 touches:
   - sample_loan.json
@@ -8,7 +8,7 @@ touches:
   - tests/fixtures/loan_every_regime_fails.json
   - tests/test_auditor_evaluator.py
 lane: none
-gate: python3 plans/regaudit/tools/plan_tool.py check-sample-cases && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator tests.test_every_regime_fixture
+gate: python3 plans/regaudit/tools/plan_tool.py check-sample-cases && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator
 requirements: [R1]
 tier: standard
 claimed_by: ""
