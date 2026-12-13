@@ -97,13 +97,14 @@ Decision (orchestrator, owner direction 2026-12-10): the institution sets no day
 ## Tiered pricing with five or more tiers
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 12 CFR 1022.72(b)(2)(iii) names "the top two tiers" and a top group of 30 to 40 percent of the tiers. With seven tiers, no whole number of tiers is in that range. With ten tiers, three and four tiers are both in it.
 - Code: no code yet.
-- Specification: FCRA-RBP-REQUIRED uses the smallest top group in the range, and two tiers when no number is in the range. This gives more notices.
+- Specification (before revision 5, step s04-who-is-due): FCRA-RBP-REQUIRED used the smallest top group in the range, and two tiers when no number is in the range. This gave more notices.
+- Specification (revision 5, step s04-who-is-due): FCRA-RBP-REQUIRED now applies decision 4. The permitted groups are the whole numbers from 2 up that are 30 to 40 percent of the tiers, and the two top tiers when none is in that range. A consumer in a tier of the smallest permitted group is due no notice. A consumer below the largest permitted group is due a notice. Between them, the recorded top group decides, and a top group that is not recorded gives `unable_to_determine` that names the fact. A recorded top group that is larger than the text permits does not remove a notice. Outcomes: 7 tiers (permitted group 2): tier 1 to 2 no notice, tier 3 and below a notice, with or without a recorded top group. 10 tiers (3 to 4): tier 4 depends on the recorded top group. 13 tiers (4 to 5): tier 5 depends. 15 tiers (5 to 6): tier 6 depends. 20 tiers (6 to 8): tier 7 and 8 depend. A later step (evaluator `tiered-top-group`) adds the fact `pricing.top_group_tiers` and the tests.
 - Audit (probe P2): with 10 tiers, tier 4 and no notice, the evaluator gives `FCRA-RBP-REQUIRED: applies` and `Non-Compliant`, where a top group of four tiers (40 percent) is in the text. The same holds for 13, 15 and 20 tiers.
-- Decision (decision 4): the two top tiers are always in the top group. For seven tiers, the top group is the two top tiers (28.6 percent; three tiers are 42.9 percent), so a consumer in tier 3 is due a notice. For the other numbers of tiers, the top group of the lender is a recorded fact, and the rule tests that it is in the range. A later step (specification `who-is-due`, evaluator `tiered-top-group`) applies it.
+- Decision (decision 4): the two top tiers are always in the top group. For seven tiers, the top group is the two top tiers (28.6 percent; three tiers are 42.9 percent), so a consumer in tier 3 is due a notice. For the other numbers of tiers, the top group of the lender is a recorded fact, and the rule tests that it is in the range. The specification step `who-is-due` applies it in the specification, and the evaluator step `tiered-top-group` applies it in code.
 - Basis: (1) Pinned text of 12 CFR 1022.72(b)(2)(iii) (`12-cfr-1022-72.xml`): the two top tiers are always in the top group; another tier is in it only when the group is "no less than the top 30 percent but no more than the top 40 percent". (2) https://www.govinfo.gov/content/pkg/FR-2010-01-15/html/E9-30678.htm - 75 FR 2724, at 2735: "the top two (lowest-priced) tiers, plus any other tier that represents at least the top 30 percent but no more than the top 40 percent". The preamble does not name seven tiers. Confidence: medium.
 - Note: Counsel confirms the reading for seven tiers. The text and the preamble do not name that case, and the plan builds the reading that gives more notices.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
@@ -262,6 +263,28 @@ Status: applied
 - Text: 12 CFR 1022.73(c)(1)(ii) requires the notice before the first transaction.
 - Code: a notice on the day of the first transaction is in time only when the case records that it came before the transaction, as for consummation.
 - Specification: `FCRA-RBP-NOTICE-TIMING` now names both days.
+
+## FCRA-RBP-NOTICE-TIMING: no notice and a disclosure in the file
+
+Kind: error
+Status: open
+
+- Text: 12 CFR 1022.74(d)(1) and (e)(1) say that a person "is not required to provide a risk-based pricing notice" when it gives each consumer the credit score disclosure. The text needs no election of an approach.
+- Code: `_notice_timing` fails a recorded "no notice" (`risk_based_pricing_notice.provided: false`) with no regard to the disclosure (FCRA-F03, probes P7 and P7b: a complete credit score disclosure in the file, result `Non-Compliant`).
+- Specification (revision 5, step s04-who-is-due): FCRA-RBP-NOTICE-TIMING gives `not_satisfied` for "no notice" only when the case also records that no credit score disclosure was provided. When the case records the disclosure, the rule gives `does_not_apply`, and the disclosure rules test the disclosure. When the recorded approach is the risk-based pricing notice and the file holds only the disclosure, the recorded approach and the document differ: the rule gives `unable_to_determine` and names the difference. When the disclosure is not recorded, the rule gives `unable_to_determine` and names that fact. A later step (evaluator `notice-or-disclosure`) adds the tests for both probes.
+- Basis: pinned text of 12 CFR 1022.74(d)(1) and (e)(1) (`12-cfr-1022-74.xml`). The reading for a recorded approach that differs from the document is the more restrictive one.
+- Note: Counsel confirms that the document in the file decides, and that a differing approach is a point to resolve and not a failure.
+
+## FCRA-RBP-NOTICE-SCORE: the proxy method and no score in the terms
+
+Kind: unclear
+Status: open
+
+- Text: 12 CFR 1022.72(b)(1)(i) says that a person that sets the material terms "based in whole or in part on a credit score" may use the credit score proxy method. 12 CFR 1022.73(a)(1)(ix) needs the score items "if a credit score … is used in setting the material terms of credit".
+- Code: with the proxy method, a score of 640 and `credit_score_used_in_terms: false`, FCRA-RBP-NOTICE-SCORE gives `does_not_apply` and the result is `Compliant` (FCRA-F16, probe P14).
+- Specification (revision 5, step s04-who-is-due): the case conflicts with itself when the method is the credit score proxy and the case records a score and "no score in the terms". FCRA-RBP-NOTICE-SCORE then gives `unable_to_determine` and names the conflict. The rule does not choose one of the two facts.
+- Basis: pinned text of 12 CFR 1022.72(b)(1)(i) and 1022.73(a)(1)(ix). The proxy method compares the credit score of each consumer with the cutoff score, so the method needs the score in the terms.
+- Note: Counsel confirms that the conflict is a point to resolve. A later step (evaluator `pricing-method`) adds the test.
 
 ## FCRA-CSD-TIMING: the day of the first transaction
 
