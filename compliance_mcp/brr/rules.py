@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.6"
+EVALUATOR_VERSION = "0.1.7"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _THREE_RIGHTS = {"distressed_loan_restructuring", "credit_review", "right_of_first_refusal"}
 _CONTENT = ("states_interest_rate", "states_effective_interest_rate", "states_stock_amount", "states_origination_charges")
@@ -26,7 +26,8 @@ _SALE_DISCLOSURE = ("in_writing_before_consent", "describes_rights_waived", "sta
                     "states_waiver_not_effective_unless_sold", "states_rights_return_on_repurchase")
 _DESIGNATION_FIRST_DAY = date(1996, 2, 10)
 _DESIGNATION_DAYS = 180
-_CRC_IDS = ("BRR-CRC-MEMBERS", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-EVALUATION", "BRR-CRC-DECISION", "BRR-CRC-RECORD")
+_CRC_IDS = ("BRR-CRC-MEMBERS", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-APPEARANCE", "BRR-CRC-COPIES", "BRR-CRC-EVALUATION",
+            "BRR-CRC-DECISION", "BRR-CRC-RECORD")
 _PROCESS = ("explains_process", "explains_collateral_review", "names_contact", "explains_right_to_appear")
 
 
@@ -575,6 +576,33 @@ def _crc_meeting_notice(run: _Run, requested: bool | None, crc: dict[str, Any], 
                 failed, unknown)
 
 
+def _crc_appearance(run: _Run, requested: bool | None, crc: dict[str, Any], meeting_occurred: bool | None) -> None:
+    message = "The applicant may appear in person before the committee with counsel or another representative (12 CFR 617.7310(b))."
+    appearance, representative = crc.get("appearance_refused"), crc.get("representative_refused")
+    unknown = [] if requested else ["review_requested"]
+    unknown += [f"crc.{n}" for n, v in (("appearance_refused", appearance), ("representative_refused", representative))
+                if v is None]
+    if meeting_occurred is not True:
+        unknown.append("crc.meeting_date")  # The meeting did not occur yet, or its date is not recorded.
+    run.verdict("BRR-CRC-APPEARANCE", message, appearance is True or representative is True, unknown)
+
+
+def _crc_copies(run: _Run, requested: bool | None, crc: dict[str, Any]) -> None:
+    message = "The applicant gets a copy of each collateral evaluation that the lender used (12 CFR 617.7310(c))."
+    used, asked = crc.get("evaluation_used_by_lender"), crc.get("evaluation_copy_requested")
+    if used is False or asked is False:
+        run.add("BRR-CRC-COPIES", "does_not_apply", "No collateral evaluation was used, or no copy was requested.")
+        return
+    refused, given, decided = crc.get("evaluation_copy_refused"), crc.get("evaluation_copy_provided"), _d(crc, "decision_date")
+    # The copy is due on a request (12 U.S.C. 2200). A request with no decision yet is not a failure.
+    failed = asked is True and (refused is True or (given is False and decided is not None))
+    unknown = [] if requested else ["review_requested"]
+    unknown += [f"crc.{n}" for n, v in (("evaluation_used_by_lender", used), ("evaluation_copy_requested", asked)) if v is None]
+    if asked is True and given is not True:
+        unknown.append("crc.evaluation_copy_provided" if given is None else "crc.decision_date")
+    run.verdict("BRR-CRC-COPIES", message, failed, unknown)
+
+
 def _crc_evaluation(run: _Run, requested: bool | None, crc: dict[str, Any]) -> None:
     message = "The committee gives a list of independent evaluators in time and a copy of part 614, subpart F."
     wanted = crc.get("collateral_evaluation_requested")
@@ -674,7 +702,7 @@ def _designation(run: _Run) -> tuple[bool | None, list[str]]:
 def _credit_review(run: _Run) -> None:
     requested, crc = run.case.get("review_requested"), run.case.get("crc") or {}
     if requested is False:
-        for rule_id in ("BRR-CRC-MEMBERS", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-EVALUATION", "BRR-CRC-DECISION", "BRR-CRC-RECORD"):
+        for rule_id in _CRC_IDS:
             run.add(rule_id, "does_not_apply", "No review of the credit decision was requested.")
         return
     removed, missing = _designation(run)
@@ -695,6 +723,8 @@ def _credit_review(run: _Run) -> None:
         occurred = False if meeting else None
     _crc_members(run, requested, crc)
     _crc_meeting_notice(run, requested, crc, occurred)
+    _crc_appearance(run, requested, crc, occurred)
+    _crc_copies(run, requested, crc)
     _crc_evaluation(run, requested, crc)
     _crc_decision(run, requested, crc)
     _crc_record(run, requested, crc, occurred)

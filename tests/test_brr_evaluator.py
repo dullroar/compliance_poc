@@ -14,7 +14,8 @@ APPLIES, REVIEW = "applies", "review_required"
 DROP = object()  # A change to this value removes the fact.
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "regimes" / "brr.json"
 FORM = ("clear_and_conspicuous", "in_writing", "easy_to_read", "keepable", "not_combined_with_unrelated")
-CRC_IDS = ("BRR-CRC-MEMBERS", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-EVALUATION", "BRR-CRC-DECISION", "BRR-CRC-RECORD")
+CRC_IDS = ("BRR-CRC-MEMBERS", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-APPEARANCE", "BRR-CRC-COPIES", "BRR-CRC-EVALUATION",
+           "BRR-CRC-DECISION", "BRR-CRC-RECORD")
 
 
 def merge(base, changes):
@@ -64,7 +65,9 @@ def denied(**changes):
                          "review_request_days": 30, "explains_process": True, "explains_collateral_review": True,
                          "names_contact": True, "explains_right_to_appear": True},
         crc={"farmer_elected_board_member_served": True, "loan_officer_served": False, "meeting_date": "2026-04-01",
-             "applicant_informed": True, "applicant_informed_date": "2026-03-17", "collateral_evaluation_requested": True,
+             "applicant_informed": True, "applicant_informed_date": "2026-03-17", "appearance_refused": False,
+             "representative_refused": False, "evaluation_used_by_lender": True, "evaluation_copy_requested": True,
+             "evaluation_copy_refused": False, "evaluation_copy_provided": True, "collateral_evaluation_requested": True,
              "evaluation_request_date": "2026-03-10", "evaluator_list_date": "2026-04-09", "evaluator_count": 3,
              "part_614_subpart_f_copy_provided": True, "decision_date": "2026-05-01", "notice_sent": True,
              "notice_date": "2026-05-01", "notice_in_writing": True, "notice_has_reasons": True, "request_in_file": True,
@@ -552,6 +555,46 @@ class BRRTests(unittest.TestCase):
             ({"crc": {"meeting_date": DROP}}, UNABLE),
         ], denied)
 
+    def test_crc_appearance(self):
+        self.check("BRR-CRC-APPEARANCE", [
+            ({}, SAT),
+            ({"review_requested": False}, NA),
+            ({"crc": {"appearance_refused": True}}, NOT),
+            ({"crc": {"representative_refused": True}}, NOT),
+            ({"crc": {"appearance_refused": True, "meeting_date": DROP}}, NOT),
+            ({"crc": {"appearance_refused": DROP}}, UNABLE),
+            ({"crc": {"representative_refused": DROP}}, UNABLE),
+            ({"crc": {"meeting_date": DROP, "decision_date": DROP}}, UNABLE),
+            ({"crc": {"meeting_date": "2026-07-01", "decision_date": DROP}}, UNABLE),
+            ({"review_requested": DROP}, UNABLE),
+        ], denied)
+
+    def test_crc_appearance_of_a_designated_loan(self):
+        self.assertEqual(outcomes(evaluate_brr(designated()))["BRR-CRC-APPEARANCE"], NA)
+        self.assertEqual(outcomes(evaluate_brr(designated(crc={"appearance_refused": True})))["BRR-CRC-APPEARANCE"], NA)
+
+    def test_crc_copies(self):
+        self.check("BRR-CRC-COPIES", [
+            ({}, SAT),
+            ({"review_requested": False}, NA),
+            ({"crc": {"evaluation_used_by_lender": False}}, NA),
+            ({"crc": {"evaluation_copy_requested": False}}, NA),
+            ({"crc": {"evaluation_copy_requested": False, "evaluation_copy_provided": False}}, NA),
+            ({"crc": {"evaluation_copy_refused": True}}, NOT),
+            ({"crc": {"evaluation_copy_provided": False}}, NOT),
+            ({"crc": {"evaluation_copy_refused": True, "decision_date": DROP}}, NOT),
+            # A request with no decision yet is not a failure.
+            ({"crc": {"evaluation_copy_provided": False, "decision_date": DROP}}, UNABLE),
+            ({"crc": {"evaluation_copy_provided": DROP}}, UNABLE),
+            ({"crc": {"evaluation_used_by_lender": DROP}}, UNABLE),
+            ({"crc": {"evaluation_copy_requested": DROP}}, UNABLE),
+            ({"review_requested": DROP}, UNABLE),
+        ], denied)
+
+    def test_crc_copies_missing_facts(self):
+        record = evaluate_brr(denied(crc={"evaluation_copy_provided": False, "decision_date": DROP}))
+        self.assertIn("crc.decision_date", {m["field"] for m in record["missing_facts"]})
+
     def test_crc_evaluation(self):
         open_list = {"evaluator_list_date": DROP}
         self.check("BRR-CRC-EVALUATION", [
@@ -621,7 +664,7 @@ class BRRTests(unittest.TestCase):
         found = outcomes(record)
         applies = {"BRR-COVERAGE", "BRR-EIR-COVERAGE", "BRR-ADVERSE-DECISION"}
         self.assertEqual({found.pop(i) for i in applies}, {APPLIES})
-        self.assertEqual(len(found), 22)
+        self.assertEqual(len(found), 24)
         self.assertEqual({k: v for k, v in found.items() if v not in (NOT, UNABLE, REVIEW)}, {})
         record = evaluate_brr(cases["not_applicable"])
         validate_brr_decision_record(record)
