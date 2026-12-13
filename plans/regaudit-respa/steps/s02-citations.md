@@ -1,6 +1,6 @@
 ---
 id: s02-citations
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/respa.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:42:10Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each rule cites the paragraphs it depends on, with full quotes and labeled readings
@@ -57,6 +57,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec`
+Result: `ok respa: 25 requirements` and `ok respa: 25 requirements traced (stage spec)`.
+Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- Revision of the specification is now 6.
+- The catalog cites, the rule messages and `pack/authorities.yaml` still hold the old cites. Steps `m01-messages` and `c01-catalog` change them. The export of `authorities.yaml` is outside `touches`.
+- The six (1)(ii) cites of RESPA-COVERAGE-LENDER now have the form "12 CFR 1024.2(b)(1)(ii)(A)". The catalog step must use the same form.
