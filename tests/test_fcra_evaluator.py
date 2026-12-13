@@ -230,6 +230,15 @@ class RequiredTests(_Base):
         self.pricing("unable_to_determine", method="credit_score_proxy", credit_score=700)
         self.pricing("unable_to_determine", method="credit_score_proxy", cutoff_score=720)
 
+    def test_no_method(self):
+        # Probe P4: a lender with no pricing method that gives the disclosure.
+        record = evaluate_fcra(disclosure_case(pricing={"method": "none"}, cutoff=DROP))
+        self.assertEqual("applies", outcomes(record)[self.rid])
+        self.assertEqual("does_not_apply", outcomes(record)["FCRA-RBP-CUTOFF-RECALCULATION"])
+        self.assertEqual("Compliant", record["compliance_result"])
+        # The value none with the notice approach does not show who is due.
+        self.check(self.rid, "unable_to_determine", make(pricing={"method": "none"}))
+
     def test_tiered_pricing(self):
         def tiered(expected, tiers, tier, group=None):
             facts = {"method": "tiered_pricing", "number_of_tiers": tiers, "consumer_tier": tier}
@@ -325,8 +334,18 @@ class CutoffTests(_Base):
         self.cutoff("satisfied", **older, credit_to_new_consumers_since_first_use=False)
         self.cutoff("unable_to_determine", **older)
 
+    def test_disclosure_has_no_cutoff_duty(self):
+        # Probe P4b: a lender that gives the disclosure has no cutoff duty for this credit.
+        old = {"source": "own_consumers", "last_calculation_date": "2020-01-01"}
+        self.check(self.rid, "does_not_apply", disclosure_case(cutoff=old))
+        self.check(self.rid, "does_not_apply", disclosure_case(cutoff=old, pricing={"method": "credit_score_proxy"}))
+        # A disclosure that is not recorded as provided leaves the present outcome.
+        self.check(self.rid, "not_satisfied", disclosure_case(cutoff=old, credit_score_disclosure__provided=DROP))
+        self.check(self.rid, "not_satisfied", disclosure_case(cutoff=old, credit_score_disclosure__provided=False))
+
     def test_other_method(self):
         self.check(self.rid, "does_not_apply", make(pricing={"method": "tiered_pricing"}))
+        self.check(self.rid, "does_not_apply", make(pricing={"method": "none"}))
         self.check(self.rid, "does_not_apply", denial_case(primary_purpose="business"))
         self.check(self.rid, "unable_to_determine", make(decision_date=DROP))
 
@@ -376,7 +395,12 @@ class NoticeTests(_Base):
         score = "risk_based_pricing_notice__score__"
         self.gate(rid)
         self.check(rid, "satisfied", good_case())
-        self.check(rid, "does_not_apply", make(credit_score_used_in_terms=False))
+        # Probe P14: the proxy method and a recorded score conflict with "no score in the terms".
+        record = self.check(rid, "unable_to_determine", make(credit_score_used_in_terms=False))
+        self.assertIn("credit_score_used_in_terms", {m["field"] for m in record["missing_facts"]})
+        self.check(rid, "does_not_apply",
+                   make(credit_score_used_in_terms=False, pricing={"method": "direct_comparison",
+                                                                     "terms_materially_less_favorable": True}))
         five = make(**{score + "key_factor_count": 5})
         self.check(rid, "satisfied", make(five, **{score + "enquiries_is_key_factor": True}))
         self.check(rid, "not_satisfied", make(five, **{score + "enquiries_is_key_factor": False}))

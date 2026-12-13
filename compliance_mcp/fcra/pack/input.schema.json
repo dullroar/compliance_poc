@@ -30,7 +30,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "method": {"enum": ["direct_comparison", "credit_score_proxy", "tiered_pricing"]},
+        "method": {"enum": ["direct_comparison", "credit_score_proxy", "tiered_pricing", "none"], "description": "none = the lender uses no method to find who is due a notice, and gives the credit score disclosure to each consumer."},
         "terms_materially_less_favorable": {"type": "boolean"},
         "credit_score": {"type": "number"},
         "score_available": {"type": "boolean"},
