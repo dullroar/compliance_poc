@@ -693,11 +693,11 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Did the consumer get the identity of the consumer reporting agency and the statement about its role?
 
-The rule reads the name, the address and the telephone number of each agency that furnished a report, whether the agency is nationwide, whether the number is toll-free, and the statement that the agency did not make the decision.
+The rule reads the name, the address and the telephone number of each agency that furnished a report, whether the agency is nationwide, whether the number is toll-free, and the statement. The statement has two halves: the agency did not make the decision to take the adverse action, and the agency is unable to provide the consumer the specific reasons why the adverse action was taken.
 
 - `does_not_apply`: the adverse action duties do not apply.
 - `satisfied`: each item is recorded as given. For a nationwide agency, the number is its toll-free number.
-- `not_satisfied`: one item is recorded as not given.
+- `not_satisfied`: one item is recorded as not given, or the statement lacks one of its two halves.
 - `unable_to_determine`: no item is recorded as not given, and one item or more is not recorded.
 
 ```yaml
@@ -741,9 +741,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 When information from a third party that is not a consumer reporting agency caused a denial or a higher charge, did the lender tell the consumer of the right to ask for the reasons?
 
-The rule reads the loan purpose, the action, the source of the information, and the disclosure of the right to make a written request within sixty days.
+The rule reads the loan purpose, the action, the source of the information, whether that information bears upon the consumer's credit worthiness, credit standing, credit capacity, character, general reputation, personal characteristics, or mode of living, and the disclosure of the right to make a written request within sixty days.
 
-- `does_not_apply`: the applicant is not a consumer, the credit is not for personal, family or household purposes, there is no denial and no higher charge, or no third party information caused it.
+- `does_not_apply`: the applicant is not a consumer, the credit is not for personal, family or household purposes, there is no denial and no higher charge, no third party information caused it, or the information does not bear upon the consumer in the way that 1681m(b)(1) names.
 - `satisfied`: the lender disclosed the right at the time it told the consumer of the action.
 - `not_satisfied`: the lender did not disclose the right, or disclosed it at another time, before or after. The text says "at the time".
 - `unable_to_determine`: one of these facts is not recorded and no recorded fact excludes the duty.
@@ -787,9 +787,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_
 
 When information from an affiliate caused adverse action, did the lender notify the consumer?
 
-The rule reads whether the information came from a person under common ownership or control, whether it is only about that person's own transactions with the consumer, whether it is in a consumer report, and the content of the notice.
+The rule reads whether the action was taken in a transaction that the consumer started, whether the information came from a person under common ownership or control, whether it bears on the credit worthiness, credit standing, credit capacity, character, general reputation, personal characteristics, or mode of living of the consumer, whether it is only about that person's own transactions with the consumer, whether it is in a consumer report, and the content of the notice.
 
-- `does_not_apply`: the applicant is not a consumer, there is no adverse action, or no affiliate information of this kind was a basis for it.
+- `does_not_apply`: the applicant is not a consumer, there is no adverse action, the transaction was not started by the consumer, or no affiliate information of this kind was a basis for it. Information of this kind does not bear on the consumer in the way that (C)(i)(II) names, is only about the transactions or experiences between the consumer and the furnisher, or is in a consumer report.
 - `satisfied`: the notice of the action went to the consumer with the statement that the consumer can get the information.
 - `not_satisfied`: no notice went, or it lacks the statement.
 - `unable_to_determine`: one of these facts is not recorded and no recorded fact excludes the duty.
@@ -802,11 +802,20 @@ authority:
     cite: "15 U.S.C. 1681m(b)(2)(A)(i)"
     quote: "notify the consumer of the action, including a statement that the consumer may obtain the information in accordance with clause (ii); and"
   - source: usc-15-1681m-2024
+    cite: "15 U.S.C. 1681m(b)(2)(B)"
+    quote: "An action referred to in subparagraph (A) is an adverse action described in section 1681a(k)(1)(A) of this title, taken in connection with a transaction initiated by the consumer, or any adverse action described in clause (i) or (ii) of section 1681a(k)(1)(B) of this title."
+  - source: usc-15-1681m-2024
     cite: "15 U.S.C. 1681m(b)(2)(C)(i)(I)"
     quote: "is furnished to the person taking the action by a person related by common ownership or affiliated by common corporate control to the person taking the action; and"
   - source: usc-15-1681m-2024
+    cite: "15 U.S.C. 1681m(b)(2)(C)(i)(II)"
+    quote: "bears on the credit worthiness, credit standing, credit capacity, character, general reputation, personal characteristics, or mode of living of the consumer; and"
+  - source: usc-15-1681m-2024
     cite: "15 U.S.C. 1681m(b)(2)(C)(ii)"
     quote: "information solely as to transactions or experiences between the consumer and the person furnishing the information; or"
+  - source: usc-15-1681m-2024
+    cite: "15 U.S.C. 1681m(b)(2)(C)(ii)(II)"
+    quote: "information in a consumer report."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 

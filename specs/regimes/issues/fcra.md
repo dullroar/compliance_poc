@@ -257,6 +257,19 @@ Status: applied
 - Code: a disclosure date before or after the date of the action message gives `not_satisfied`.
 - Specification: `FCRA-THIRD-PARTY-NOTICE` now names both.
 
+## FCRA-AFFILIATE-NOTICE and FCRA-THIRD-PARTY-NOTICE: conditions of 15 U.S.C. 1681m(b)
+
+Kind: unclear
+Status: open
+
+- Text: 15 U.S.C. 1681m(b)(2)(B) limits the action to one "taken in connection with a transaction initiated by the consumer". (b)(2)(C)(i)(II) limits the information to information that "bears on the credit worthiness, credit standing, credit capacity, character, general reputation, personal characteristics, or mode of living of the consumer". (b)(2)(C)(ii)(II) excludes "information in a consumer report". (b)(1) has the same "bearing upon" words for third party information.
+- Code: the evaluator applies the duties without the two conditions of (b)(2)(B) and (C)(i)(II). The schema has no fact for either condition (FCRA-F05).
+- Question: how does the rule treat a case that does not record the two conditions?
+- Reading: the rule treats each condition as a fact that the case must record. A recorded "no" gives `does_not_apply`. A condition that is not recorded gives `unable_to_determine` when no other recorded fact excludes the duty. This is the more restrictive reading: absence of a fact is never compliance.
+- Specification (step s06-affiliate-conditions): FCRA-AFFILIATE-NOTICE names both conditions and quotes (b)(2)(B), (C)(i)(II) and (C)(ii)(II). FCRA-THIRD-PARTY-NOTICE reads the "bearing upon" words of (b)(1). FCRA-ADVERSE-AGENCY names both halves of the statement of 1681m(a)(3)(B) (FCRA-F11).
+- Open: the schema fact for each condition, the code and the tests. Step `e07-affiliate-conditions` builds them.
+- Note: Counsel confirms that the "bears on" condition is a recorded fact and not a judgment of the lender.
+
 ## FCRA-RBP-NOTICE-TIMING: the day of the first transaction
 
 Kind: unclear
