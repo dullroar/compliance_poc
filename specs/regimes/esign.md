@@ -19,6 +19,8 @@ The evaluator reviews one loan file at origination. It decides:
 - whether the lender did its duties after a change of the hardware or software requirements;
 - whether the electronic record met three limits: acknowledgment of receipt, no oral recording, and a form that can be kept.
 
+A case holds the consent facts of each consumer to whom the lender gave a required record only in electronic form. The fact `electronic_recipient_count` records the number of these consumers. The consent of one consumer never serves for a second consumer.
+
 The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
 
 The pinned source is 15 U.S.C. 7001 (United States Code, 2024 edition) in `compliance_mcp/esign/pack/sources/`. The pack has no institution policy file, so this specification has no institution policy requirement.
@@ -32,6 +34,11 @@ Terms:
 - The **requirements statement** is the statement of the hardware and software requirements for access to and retention of the electronic records that the consumer gets before consent (15 U.S.C. 7001(c)(1)(C)(i)). It is not part of the consent statement.
 - The **revised statement** is the statement that the lender gives after a change of the hardware or software requirements with a material risk. It holds the revised requirements and the right to withdraw consent (15 U.S.C. 7001(c)(1)(D)(i)).
 - An **exempt record** is a required record that the case records as exempt from the consumer consent provision by a regulation, for example the disclosures of 12 CFR 1002.4(d)(2) that accompany an application that the applicant accessed in electronic form (an appraisal notice is one). A fact that is not recorded means not exempt. ESIGN-CONSENT-AFFIRMATIVE, ESIGN-CONSENT-NOT-WITHDRAWN and ESIGN-ACCESS-DEMONSTRATION do not count an exempt record as a required record that the lender gave only electronically. Probe P14: a case that records the appraisal notice as exempt gives `satisfied` for ESIGN-CONSENT-AFFIRMATIVE when the consent came before each other required record that the lender gave only electronically.
+- The list `consumers` has one entry for each consumer to whom the lender gave a required record only in electronic form. An entry has `id`, `consent`, `statement`, `hardware_statement`, `withdrawal` and `change`. The single objects `consent`, `statement`, `hardware_statement`, `withdrawal` and `change` of the case stay valid for a case with one consumer. A case does not hold both forms.
+- The list `electronic_records` has an item for each required record. The field `recipients` of an item names the consumers (by `id`) who got that record. An item with no `recipients` counts for each consumer.
+- The fact `electronic_recipient_count` is the number of consumers to whom the lender gave a required record only in electronic form.
+- Each rule that reads `consent`, `statement`, `hardware_statement`, `withdrawal` or `change` is decided for each consumer. The outcome of the rule is the worst outcome of the consumers, in this order: `not_satisfied`, `review_required`, `unable_to_determine`, `satisfied`, `does_not_apply`. The rule result names each consumer with that outcome. A rule reads, for a consumer, only the records that the consumer got.
+- When `electronic_recipient_count` is not recorded, or the case holds fewer consumers than the count, ESIGN-CONSENT-AFFIRMATIVE is `unable_to_determine`, unless a recorded consumer gives `not_satisfied`.
 - The **manner** of a consent or of a confirmation is its form: electronic, paper or oral. Whether a consent is affirmative is a separate fact.
 
 Order of the rules:
@@ -49,6 +56,7 @@ Order of the rules:
 - The agreement of a party that is not a consumer to electronic records (15 U.S.C. 7001(b)(2)). The regime has no rule for it. See the issue "ESIGN-COVERAGE: no exemption for an agricultural or business purpose" in `specs/regimes/issues/esign.md`.
 - The notices that 15 U.S.C. 7003(b)(2)(B) names (default, acceleration, repossession, foreclosure, eviction, or the right to cure, under a credit agreement secured by a primary residence). They come after origination. 15 U.S.C. 7003 is not pinned. See the issue "Texts that the pack does not pin: 15 U.S.C. 7003 and 12 CFR part 609" in `specs/regimes/issues/esign.md`.
 - The exemption of 15 U.S.C. 7004(d)(1) and the like sentence of 12 CFR 1026.17(a)(1) for records of Regulation Z. Neither text is pinned. See the issue "ESIGN-CONSENT-AFFIRMATIVE: an exempt record" in `specs/regimes/issues/esign.md`. Only 12 CFR 1002.4(d)(2) is a rule of this regime.
+- Which consumer of a joint loan gets a required record. Other law decides it (for example 12 CFR 1026.17(d) and 12 CFR 1002.9(f); neither text is pinned). See the issue "ESIGN-CONSENT-AFFIRMATIVE: a loan with two or more consumers" in `specs/regimes/issues/esign.md`.
 - Funds pricing, loan servicing and the general ledger.
 - The other duties and provisions that the issue file `specs/regimes/issues/esign.md` lists.
 
@@ -93,6 +101,12 @@ A date gives no order within one day. The case records the order with a `time` o
 - `satisfied`: the consumer gave an affirmative consent before the date of that record, or on that date when the case records that the consent came first.
 - `not_satisfied`: the case records no consent, a consent that is not affirmative (for example, a consent from silence or from a preset choice), or a consent after that record (a later date, or the same date with a recorded order that puts the consent last).
 - `unable_to_determine`: the consent, whether it is affirmative, or one of the dates is not recorded, or the list `electronic_records` is empty or not recorded, or the consent and that record have the same date with no recorded order. A consent time with no time on the record does not record the order (probes P1 and P1b). When the case records no consent, the missing fact is the consent, not `consent.date`.
+
+The rule is decided for each consumer in `consumers`, and the worst outcome is the outcome of the rule. The result names each consumer with that outcome. The consent of one consumer never serves for a second consumer.
+
+- Two consumers got a required record only electronically. One consumer consented in time. The other consumer did not consent. The rule is `not_satisfied`, and the result names the second consumer.
+- The case records no `electronic_recipient_count`, or fewer consumers than the count, and no recorded consumer is `not_satisfied`. The rule is `unable_to_determine`. The missing fact is the count or the consumer.
+- A recorded consumer that is `not_satisfied` gives `not_satisfied` also when the count is not recorded.
 
 ```yaml
 basis: regulatory
