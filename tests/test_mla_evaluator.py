@@ -680,25 +680,25 @@ class SampleCaseTests(unittest.TestCase):
         cases = (
             ("MLA-STATUS-SAFE-HARBOR", make(borrowers=[{"id": "b1", "status_check": {
                 "method": "dod_database", "result": "not_covered", "date": "2026-11-05", "record_kept": True}}],
-                obligation_date=DROP, application_date="2026-11-01"), "the obligation date for the status check"),
-            ("MLA-STATUS-NO-LOOKBACK", make(obligation_date=DROP), "the obligation date for the database queries"),
+                obligation_date=DROP, application_date="2026-11-01"), "obligation date for the status check"),
+            ("MLA-STATUS-NO-LOOKBACK", make(obligation_date=DROP), "obligation date for database queries"),
             ("MLA-PROHIBIT-ACCOUNT-ACCESS", make(mapr=DROP, account_access=[
                 {"type": "security_interest_in_deposits", "other_law": "does_not_prohibit"}]),
-             "the MAPR for the account access test"),
+             "the MAPR for the access test"),
             ("MLA-PROHIBIT-ACCOUNT-ACCESS", make(credit_type=DROP, account_access=[
                 {"type": "security_interest_in_deposits", "other_law": "does_not_prohibit"}]),
-             "the credit type for the account access test"),
+             "credit type for the access test"),
             ("MLA-PROHIBIT-ACCOUNT-ACCESS", make(billing_cycle_maprs=[None], account_access=[
                 {"type": "security_interest_in_deposits", "other_law": "does_not_prohibit"}]),
-             "billing cycle MAPR values for the account access test"),
-            ("MLA-CHARGES-AGREED", make(charges=DROP), "the list of charges for the agreement test"),
+             "access test billing cycle MAPRs"),
+            ("MLA-CHARGES-AGREED", make(charges=DROP), "charges for the agreement test"),
             ("MLA-CHARGES-AGREED", make(charges=[charge(type="other")], has_finance_charge=True),
-             "the finance charge in the list for the agreement test"),
+             "the finance charge, agreement test"),
             ("MLA-PROHIBIT-VEHICLE-TITLE", make(vehicle_title_secures_credit=True,
                                                 lender_chartered_bank_savings_or_credit_union=DROP),
-             "the lender charter for the vehicle title test"),
+             "creditor charter for the title test"),
             ("MLA-PROHIBIT-ALLOTMENT", make(allotment_required=True, lender_is_military_welfare_or_relief_society=DROP),
-             "the lender status as a military relief society"),
+             "military relief society status"),
         )
         for rule_id, case, label in cases:
             with self.subTest(rule=rule_id, label=label):
@@ -709,7 +709,7 @@ class SampleCaseTests(unittest.TestCase):
                                                                 "other_law": "does_not_prohibit"}]))
         fields = {m["field"] for m in record["missing_facts"]}
         self.assertEqual({"mapr", "account_access.mapr"} - fields, set())
-        for rule_id, label in (("MLA-RATE-CAP", "the MAPR"), ("MLA-PROHIBIT-ACCOUNT-ACCESS", "the MAPR for the account access test")):
+        for rule_id, label in (("MLA-RATE-CAP", "the MAPR"), ("MLA-PROHIBIT-ACCOUNT-ACCESS", "the MAPR for the access test")):
             finding = next(r for r in record["rule_results"] if r["rule_id"] == rule_id)
             self.assertEqual(examiner.not_recorded(finding, record, "mla"), [label])
 

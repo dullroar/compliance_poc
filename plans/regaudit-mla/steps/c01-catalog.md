@@ -55,6 +55,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_wording.py mla --marker && PYTHONPATH=tests python3 scripts/trace_spec.py mla && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator`
+Result: all three parts pass (wording ok; 23 requirements traced; 45 tests OK). Date: 2026-12-12.
+Label tests in `tests/test_mla_evaluator.py` follow the shorter catalog labels (6 words at most).
+
 ## Resume notes
 
 (none)
