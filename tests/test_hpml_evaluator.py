@@ -140,6 +140,23 @@ class HPMLObligationTests(unittest.TestCase):
         self.assertEqual(result["compliance_result"], "Non-Compliant")
         self.assertEqual(result["final_classification"], "HPML")
 
+    def test_s1_recorded_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        # Suite convention S-1: the coverage is unable_to_determine (no conforming limit), and the escrow duty failed.
+        result = evaluate_hpml(case(principal_obligation=900000, escrow_established_before_consummation=False))
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        self.assertEqual(outcomes(result)["HPML-SPREAD"], "unable_to_determine")
+        self.assertEqual(outcomes(result)["HPML-ESCROW"], "not_satisfied")
+        self.assertEqual(result["compliance_result"], "Potential Issue")
+        self.assertEqual(result["determination_status"], "Unable To Determine")
+
+    def test_s3_does_not_apply_every_failing_rule_is_regulatory(self):
+        # Suite convention S-3 does not apply: the only institution_policy rule never fails.
+        result = evaluate_hpml(case(escrow_established_before_consummation=False, appraisal_requirements_met=False))
+        failed = [r for r in result["rule_results"] if r["outcome"] == "not_satisfied"]
+        self.assertTrue(failed)
+        self.assertEqual({r["basis"] for r in failed}, {"regulatory"})
+        self.assertEqual(result["compliance_result"], "Non-Compliant")
+
     def test_unknown_obligation_facts_are_a_potential_issue(self):
         value = case()
         del value["appraisal_requirements_met"]
