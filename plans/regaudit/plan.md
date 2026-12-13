@@ -22,7 +22,7 @@ This file is the high-level plan. See [spec.md](./spec.md) for requirements and 
 
 **One regime is one plan.** A script wrote each regime plan from a plan input: [reference/regimes/](./reference/regimes/) holds one file for each regime, with the findings of the audit that the plan acts on, the findings that it does not act on, and the questions for the owner. `tools/make_regime_plans.py` reads the inputs and the template. A regime plan has these kinds of step, in this order: the specification, the evaluator, the rule messages, the catalog, the prompt, and a last script step that runs each check of the regime. A regime plan changes only the files of its regime.
 
-**The closing steps join the results.** The shared loan files and the shared tests follow the changed regimes. The source registry of the builders gets the new pins. The specification index and the documents are revised, the traceability file is written again, and each built agent gets the version 1.0.0. The combined validation runs the full suite in Docker. One operator step checks the tight forms with a real Claude narrator.
+**The closing steps join the results.** The shared loan files and the shared tests follow the changed regimes. The source registry of the builders gets the new pins. The specification index and the documents are revised, the traceability file is written again, and each built agent gets the version 1.0.0. The combined validation runs the full suite in Docker. One operator step checks the tight forms with a real model narrator (`gpt-6-luna` by owner decision, 2026-12-13).
 
 **The plan ends with the specification.** The regime specifications lead the code in each regime plan. Step `z03-spec-revision` brings the index and the suite conventions up to date, step `z09-memory-sweep` brings `memory/` up to date, and step `z10-close` closes the plan specification.
 
@@ -57,7 +57,7 @@ This file is the high-level plan. See [spec.md](./spec.md) for requirements and 
 | `z06-documents` | The documents say what the audit found, what changed and what is open | R11 | Sonnet |
 | `z06a-finding-lines` | Each finding line and each page of the two loans is inside its limit | R1 | Sonnet |
 | `z07-verify` | Run the combined validation | R12 | script |
-| `z08-live-check` | OPERATOR: check the tight forms with a real Claude narrator | R13 | operator |
+| `z08-live-check` | OPERATOR: check the tight forms with a real model narrator | R13 | operator |
 | `z09-memory-sweep` | Each memory file is true after the run | R11 | Sonnet |
 | `z10-close` | Close the plan specification | R12 | Sonnet |
 

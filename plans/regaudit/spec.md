@@ -112,10 +112,11 @@ This work does NOT:
 - Basis: documented (`AGENTS.md`).
 - Acceptance check: `python3 plans/regaudit/tools/plan_tool.py verify && bash scripts/test_docker.sh`.
 
-### R13. A real Claude narrator works with the tight forms
+### R13. A real model narrator works with the tight forms
 
 - Basis: inferred (author). The offline suite uses fakes, so it does not prove that a model writes a narrative of 80 words that the guard accepts.
-- Rule: the operator runs the guarded live check with a Claude model through the Anthropic API, inside the spending rules of `AGENTS.md`, and records the numbers in `plans/regaudit/results.md`. No request body and no response body is recorded.
+- Rule: the operator runs the guarded live check with a real model, inside the spending rules of `AGENTS.md`, and records the numbers in `plans/regaudit/results.md`. No request body and no response body is recorded. Owner decision, 2026-12-13: the Anthropic API has no funds, so the check runs `gpt-6-luna` through the OpenAI API, under the OpenAI rules and ledger of `AGENTS.md`.
+- Former rule (kept for the record): the operator ran the check with a Claude model through the Anthropic API, and records the numbers in `plans/regaudit/results.md`. No request body and no response body is recorded.
 - Acceptance check: the gate of step `z08-live-check`.
 
 ## Constraints and assumptions

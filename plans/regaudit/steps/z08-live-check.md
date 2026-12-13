@@ -4,10 +4,12 @@ status: pending
 depends_on: [z07-verify]
 touches:
   - plans/regaudit/results.md
-  - usage/anthropic-api-ledger.jsonl
+  - plans/archive/openai-smoketest/runs.jsonl
+  - plans/archive/live-parity/runs-openai.jsonl
+  - plans/archive/parallelize/runs-openai.jsonl
   - tests/logs/*
 lane: none
-gate: test -s plans/regaudit/results.md && grep -q 'claude-' plans/regaudit/results.md && python3 scripts/check_context.py
+gate: test -s plans/regaudit/results.md && grep -q 'gpt-6-luna' plans/regaudit/results.md && python3 scripts/check_context.py
 requirements: [R13]
 agent: operator
 claimed_by: ""
@@ -15,27 +17,28 @@ claimed_at: ""
 evidence: ""
 ---
 
-# OPERATOR: check the tight forms with a real Claude narrator
+# OPERATOR: check the tight forms with a real model narrator
 
 Write for an agent with no chat history.
 
 ## Read first
 
 - `plans/regaudit/goal.md`, `plan.md` and `spec.md`.
-- `AGENTS.md`, part "Anthropic API spending". Each rule there applies.
-- `tests/test_live_every_regime.py` and `tests/test_anthropic_live_parity.py`: the guarded live run and its bounds.
+- `AGENTS.md`, part "OpenAI API spending". Each rule there applies.
+- `tests/test_live_every_regime.py` and `tests/test_openai_live_parity.py`: the guarded live run and its bounds.
 
 ## Change
 
 - This is an operator step. It makes model calls, so the loop does not do it.
-- Claude only: the narrator is `claude-haiku-5-5` through the Anthropic API. Use no local model and no OpenAI model.
-- Before the run: `python3 scripts/anthropic_cost_estimator.py status`, then `estimate` with the bounds that the test prints, then `reserve`. Stop if the reservation does not fit in the budget of USD 20. Do not reset the ledger.
-- Run the guarded live check of each regime for both shared loans (`RUN_LIVE_EVERY_REGIME=anthropic`, as the docstring of `tests/test_live_every_regime.py` says). Settle the reservation from the usage that the run reports.
+- Owner decision, 2026-12-13: the Anthropic API has no funds, so the narrator is `gpt-6-luna` through the OpenAI Responses API. Use no local model. The owner's OpenAI account holds about USD 18.
+- Verify the rates at the `PRICING_URL` of `tests/test_openai_live_smoke.py` on the day of the run and set its `PRICE_CHECKED` to that Denver date.
+- Before each run: `python3 scripts/openai_cost_estimator.py --model gpt-6-luna --requests 116 --profile parity`. Stop if it does not fit. The guarded test reserves the whole run in `plans/archive/openai-smoketest/runs.jsonl` and settles it. Do not reset the ledger.
+- Run the guarded live check for both shared loans: the sample loan (`RUN_LIVE_OPENAI_PARITY=1`, `tests/test_openai_live_parity.py`) and the every-regime fixture (`RUN_LIVE_EVERY_REGIME=openai`, `tests/test_live_every_regime.py`).
 - Write `plans/regaudit/results.md` (with a `gist`): the model, the date, the requests and the largest request in bytes for each role, how many narratives the guard accepted at the first attempt, after the retry, and how many code wrote; the words of each narrative; the cost. Compare the largest request with the record of 2026-12-10 (171 000 to 244 000 bytes for the auditor). Put no request body and no response body in the file.
 
 ## Done when
 
-- `plans/regaudit/results.md` holds the numbers of a run with a Claude model.
+- `plans/regaudit/results.md` holds the numbers of a run with `gpt-6-luna`.
 - The gate passes.
 
 ## Record

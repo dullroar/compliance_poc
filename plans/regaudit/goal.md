@@ -49,7 +49,7 @@ This plan is a loop of loops. Plan `regaudit` holds the shared work. One plan fo
 - `python3 plans/regaudit/tools/series.py verify` exits with 0.
 - `bash scripts/test_docker.sh` exits with 0.
 - `python3 scripts/check_context.py` and `python3 scripts/plan_preflight.py plans/regaudit` exit with 0.
-- `plans/regaudit/results.md` holds the numbers of a run with a Claude narrator.
+- `plans/regaudit/results.md` holds the numbers of a run with a real narrator (`gpt-6-luna`, owner decision 2026-12-13).
 
 ## Out of scope
 
@@ -71,5 +71,5 @@ The operator is a person, or Claude Opus with the owner at hand. The workers are
 4. Start the driver of this plan: `python3 plans/regaudit/tools/series.py parent`. It runs `ralph-looper` for plan `regaudit` with Claude Sonnet, sets `PYTHONPATH=tests`, and removes each `RUN_LIVE_*` variable, each tracing variable and each variable of another provider from the environment.
 5. The driver stops at step `a11-pin-sources` with exit code 12. On a machine with network access, run `python3 plans/regaudit/tools/fetch_sources.py fetch` in the plan worktree, as the step says. Commit, and start the driver again.
 6. The driver stops at step `m01-series`. Run `python3 plans/regaudit/tools/series.py run --width 3`. It runs the 18 regime plans, three at a time, then the plan of the auditor, and merges each finished plan into the branch `plan/regaudit`. `python3 plans/regaudit/tools/series.py list` shows the state. Start the driver of this plan again when each plan is merged.
-7. The driver stops at step `z08-live-check`. It is the one step with model calls: a Claude narrator through the Anthropic API, inside the spending rules of `AGENTS.md`. Do it as the step says, and start the driver again.
+7. The driver stops at step `z08-live-check`. It is the one step with model calls: a `gpt-6-luna` narrator through the OpenAI API (owner decision, 2026-12-13: the Anthropic API has no funds), inside the OpenAI spending rules of `AGENTS.md`. Do it as the step says, and start the driver again.
 8. After the last step: archive the 20 plan folders, merge the plan branch (`/prit`), and put the tag `v1.0.0` on the merge commit.
