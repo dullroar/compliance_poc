@@ -1,6 +1,6 @@
 ---
 id: m01-series
-status: pending
+status: done
 depends_on: [a11-pin-sources]
 touches:
   - plans/regaudit/records/series.txt
@@ -8,9 +8,9 @@ lane: none
 gate: python3 plans/regaudit/tools/series.py verify
 requirements: [R8]
 agent: operator
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: operator
+claimed_at: "2026-12-13T06:40:23Z"
+evidence: gate passed 2026-12-13 (operator step, driver-verified)
 ---
 
 # OPERATOR: run the regime plans of the series
