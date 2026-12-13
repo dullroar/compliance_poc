@@ -2,6 +2,6 @@ key: atr
 prefix: ATR
 title: "Ability to repay and qualified mortgages"
 order: 10
-scope_note: "This review does not price the loan, judge whether the repayment ability determination was reasonable, or give a qualified mortgage safe harbor."
-examiner_limit: 115
-narrative_contract: 1
+scope_note: "This review does not price the loan, judge whether the repayment ability determination was reasonable and in good faith, or give a qualified mortgage safe harbor or presumption of compliance. It does not test a qualified mortgage of paragraph (e)(4), (e)(5), (e)(6), (e)(7) or (f). It does not decide whether other law permits a prepayment penalty. It does not judge whether a record is reasonably reliable. The annual amounts cover consummation dates from 2024 to 2027."
+examiner_limit: 60
+narrative_contract: 2
