@@ -113,7 +113,32 @@
         "voluntary": {"type": "boolean"},
         "in_writing": {"type": "boolean"},
         "clearly_explains_rights": {"type": "boolean"},
-        "states_legal_counsel": {"type": "boolean"}
+        "states_legal_counsel": {"type": "boolean"},
+        "sale_disclosure": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The written disclosure before the consent to a loan sale (12 CFR 617.7015(c)(2))",
+          "properties": {
+            "in_writing_before_consent": {"type": "boolean"},
+            "describes_rights_waived": {"type": "boolean"},
+            "states_term_changes_if_not_sold": {"type": "boolean"},
+            "states_waiver_not_effective_unless_sold": {"type": "boolean"},
+            "states_rights_return_on_repurchase": {"type": "boolean"}
+          }
+        },
+        "signed_consent_states_waiver": {"type": "boolean", "description": "The borrower signed a written consent to the sale that clearly states the waiver of statutory borrower rights (12 CFR 617.7015(c)(1)(ii))"},
+        "loan_conditioned_on_consent": {"type": "boolean", "description": "The loan was made conditioned on the consent to the sale and the waiver (12 CFR 617.7015(c)(4))"}
+      }
+    },
+    "secondary_market": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The secondary market designation of the loan (12 CFR 617.7015(b))",
+      "properties": {
+        "designated_when_made": {"type": "boolean"},
+        "designation_date": {"type": "string", "format": "date"},
+        "sold": {"type": "boolean"},
+        "sale_date": {"type": "string", "format": "date"}
       }
     },
     "sba_guaranteed": {"type": "boolean"},

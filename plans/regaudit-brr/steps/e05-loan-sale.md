@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate part 1: `python3 scripts/check_regime_spec.py brr --current` gave "ok brr: 28 requirements" on 2026-12-12.
+Gate part 2: the Bash tool denied the form with the `PYTHONPATH=tests` prefix. The same suite ran as `python3 -m unittest tests.test_brr_evaluator`: 45 tests, OK.
+
 ## Resume notes
 
-(none)
+- The driver must run the gate again, because the exact `PYTHONPATH=tests` form was denied here.
+- The catalog `brr.yaml` has no change: the tests of this regime pass without a new entry.

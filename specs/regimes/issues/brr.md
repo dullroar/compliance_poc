@@ -21,10 +21,10 @@ Specification (step s07-scope-and-wording): "Out of scope" has the line for the 
 ## Section 617.7015 is not pinned
 
 Kind: gap
-Status: open
+Status: closed
 
 - Text: 12 CFR 617.7010(b) permits a waiver "in connection with a loan sale as provided in § 617.7015". The pack now pins 617.7015 (`12-cfr-617-7015.xml`).
-- Code: no code yet.
+- Code (step e05-loan-sale, evaluator 0.1.5): the loan sale path of BRR-WAIVER-PERMITTED reads the facts `waiver.sale_disclosure`, `waiver.signed_consent_states_waiver` and `waiver.loan_conditioned_on_consent`. The rule no longer gives `review_required`. Each BRR-CRC rule reads `secondary_market` (`designated_when_made`, `designation_date`, `sold`, `sale_date`).
 - Specification: BRR-WAIVER-PERMITTED gives `review_required` for a waiver that relies on a loan sale.
 - Audit finding BRR-F05 names three items of 617.7015 that no line holds:
   1. The conditions of the loan sale waiver: a written disclosure to the borrower of four items before the consent, and a signed written consent that "clearly states the borrower waives statutory borrower rights" (617.7015(c)(1)(ii) and (c)(2)).

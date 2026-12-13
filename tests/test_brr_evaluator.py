@@ -85,6 +85,22 @@ def waiver(**changes):
     return merge(value, changes)
 
 
+def sale(**changes):
+    """A waiver of the three rights in connection with a loan sale that met each condition of 12 CFR 617.7015(c)."""
+    value = waiver(relies_on_loan_sale=True, signed_consent_states_waiver=True, loan_conditioned_on_consent=False,
+                   sale_disclosure={"in_writing_before_consent": True, "describes_rights_waived": True,
+                                    "states_term_changes_if_not_sold": True, "states_waiver_not_effective_unless_sold": True,
+                                    "states_rights_return_on_repurchase": True})
+    return merge(value, changes)
+
+
+def designated(**changes):
+    """A loan that was made in part, designated for sale when it was made, with a review of the adverse decision."""
+    base = {"decision": "approved", "requested_amount": 100000, "approved_amount": 50000, "loan_closed": True,
+            "closing_date": "2026-03-05", "secondary_market": {"designated_when_made": True, "designation_date": "2026-03-05"}}
+    return denied(**merge(base, changes))
+
+
 def existing(**changes):
     value = {"advance_under_future_advance_contract": False, "new_note": True, "new_note_date": "2026-03-02",
              "new_stock_purchase": False, "added_origination_charge": False}
@@ -317,16 +333,29 @@ class BRRTests(unittest.TestCase):
             ({}, NA),
             ({**obtained, **every, "syndication": syndication()}, SAT),
             ({**obtained, "sba_guaranteed": True}, SAT),
-            ({**obtained, "waiver": waiver(relies_on_loan_sale=True)}, REVIEW),
+            ({**obtained, "waiver": sale()}, SAT),
+            # The loan sale path is closed by a recorded fact.
+            ({**obtained, "waiver": sale(loan_conditioned_on_consent=True)}, NOT),
+            ({**obtained, "waiver": sale(signed_consent_states_waiver=False)}, NOT),
+            ({**obtained, "waiver": sale(sale_disclosure={"states_rights_return_on_repurchase": False})}, NOT),
+            ({**obtained, "waiver": sale(sale_disclosure={"in_writing_before_consent": False})}, NOT),
+            ({**obtained, "waiver": sale(rights_waived=["other"])}, NOT),
+            # The path is open while a fact is not recorded.
+            ({**obtained, "waiver": sale(loan_conditioned_on_consent=DROP)}, UNABLE),
+            ({**obtained, "waiver": sale(signed_consent_states_waiver=DROP)}, UNABLE),
+            ({**obtained, "waiver": sale(sale_disclosure=DROP)}, UNABLE),
+            # A met path wins over a closed path, and a closed loan sale path does not close the SBA path.
+            ({**obtained, "sba_guaranteed": True, "waiver": sale(loan_conditioned_on_consent=True)}, SAT),
             (obtained, NOT),
             ({**obtained, **every, "sba_guaranteed": True}, NOT),
             ({**obtained, **every, "syndication": syndication(created_to_avoid_borrower_rights=True)}, NOT),
             ({"waiver_obtained": DROP}, UNABLE),
             ({**obtained, "sba_guaranteed": DROP}, UNABLE),
         ])
-        record = evaluate_brr(case(**{**obtained, "waiver": waiver(relies_on_loan_sale=True)}))
-        self.assertEqual((record["compliance_result"], record["determination_status"]),
-                         ("Potential Issue", "Review Required"))
+        # The rule no longer gives review_required for a loan sale.
+        record = evaluate_brr(case(**{**obtained, "waiver": sale()}))
+        self.assertNotIn(REVIEW, outcomes(record).values())
+        self.assertEqual(outcomes(record)["BRR-WAIVER-PERMITTED"], SAT)
 
     def test_waiver_form(self):
         plain = {"waiver_obtained": True, "syndication": {"with_non_system_lenders": False}}
@@ -441,6 +470,53 @@ class BRRTests(unittest.TestCase):
     def test_no_review_requested(self):
         found = outcomes(evaluate_brr(denied(review_requested=False, crc=DROP)))
         self.assertEqual([found[i] for i in CRC_IDS], [NA] * len(CRC_IDS))
+
+    def test_secondary_market_designation(self):
+        # The designation date is 2026-03-05. The 180 days end on 2026-09-01. The review date is 2026-06-01.
+        removed = [
+            {},  # Inside the 180 days, not sold.
+            {"review_date": "2026-09-01"},
+            {"secondary_market": {"sold": True, "sale_date": "2026-04-01"}},
+            {"review_date": "2026-12-01", "secondary_market": {"sold": True, "sale_date": "2026-12-01"}},
+            {"review_date": "2026-09-02", "secondary_market": {"sold": True, "sale_date": "2026-09-02"}},
+            # A sale after the review date, inside the 180 days.
+            {"secondary_market": {"sold": True, "sale_date": "2026-07-01"}},
+            # The loan was made, but no review was requested.
+            {"review_requested": False},
+        ]
+        kept = [
+            {"review_date": "2026-09-02"},  # After the 180 days with no sale.
+            {"review_date": "2026-09-02", "secondary_market": {"sold": False}},
+            {"review_date": "2026-09-02", "secondary_market": {"sold": True, "sale_date": "2026-10-01"}},
+            {"decision": "denied", "approved_amount": DROP, "loan_closed": False, "closing_date": DROP},  # No loan made.
+            {"secondary_market": DROP},  # No recorded designation.
+            {"secondary_market": {"designated_when_made": False}},
+            {"secondary_market": {"designated_when_made": DROP}},
+        ]
+        unknown = [
+            {"secondary_market": {"designation_date": DROP}},
+            {"review_date": "2026-09-02", "secondary_market": {"sold": True}},
+        ]
+        for changes in removed:
+            with self.subTest(changes=changes):
+                found = outcomes(evaluate_brr(designated(**changes)))
+                expected = NA
+                self.assertEqual([found[i] for i in CRC_IDS], [expected] * len(CRC_IDS))
+        for changes in kept:
+            with self.subTest(changes=changes):
+                found = outcomes(evaluate_brr(designated(**changes)))
+                self.assertEqual(found["BRR-CRC-MEMBERS"], SAT)
+                self.assertNotIn(NA, [found[i] for i in CRC_IDS])
+        for changes in unknown:
+            with self.subTest(changes=changes):
+                found = outcomes(evaluate_brr(designated(**changes)))
+                self.assertEqual([found[i] for i in CRC_IDS], [UNABLE] * len(CRC_IDS))
+
+    def test_designation_removes_no_other_rule(self):
+        found = outcomes(evaluate_brr(designated()))
+        for rule_id in ("BRR-EIR-TIMING", "BRR-DECISION-NOTICE", "BRR-ADVERSE-REVIEW-RIGHT"):
+            self.assertIn(rule_id, found)
+            self.assertNotEqual(found[rule_id], NA)
 
     def test_crc_members(self):
         self.check("BRR-CRC-MEMBERS", [
