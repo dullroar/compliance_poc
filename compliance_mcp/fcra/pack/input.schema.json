@@ -36,7 +36,8 @@
         "score_available": {"type": "boolean"},
         "cutoff_score": {"type": "number"},
         "number_of_tiers": {"type": "integer", "minimum": 1},
-        "consumer_tier": {"type": "integer", "minimum": 1, "description": "Tier 1 has the lowest price."}
+        "consumer_tier": {"type": "integer", "minimum": 1, "description": "Tier 1 has the lowest price."},
+        "top_group_tiers": {"type": "integer", "minimum": 1, "description": "The number of top tiers (tier 1 up) that the lender treats as the top group. Needed only when the consumer tier is between the smallest and the largest permitted group."}
       }
     },
     "specific_terms": {

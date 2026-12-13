@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.3"
+EVALUATOR_VERSION = "0.1.4"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _REQUIRED = "FCRA-RBP-REQUIRED"
@@ -203,12 +203,26 @@ def _method_due(c: _Case, unknown: list[str]) -> bool | None:
             return None
         if tiers <= most:
             return tier > 1
-        # The smallest top group of two tiers or more that is in the range; two tiers when no number is in it.
+        # The permitted groups are the whole numbers of tiers, from the minimum, that are in the percent range.
+        # When no number is in the range, the only permitted group is the minimum (two top tiers).
         low, high = c.values["top_group_minimum_percent"], c.values["top_group_maximum_percent"]
-        top = max(2, -(-tiers * low // 100))
-        if top * 100 > tiers * high:
-            top = 2
-        return tier > top
+        floor = c.value("top_group_minimum_tiers", unknown)
+        if floor is None:
+            return None
+        smallest = max(floor, -(-tiers * low // 100))
+        largest = tiers * high // 100
+        if largest < smallest:
+            smallest = largest = floor
+        if tier <= smallest:
+            return False
+        if tier > largest:
+            return True
+        group = c.get("pricing.top_group_tiers")
+        if group is None:
+            unknown.append("pricing.top_group_tiers")
+            return None
+        # A recorded group above the largest permitted group does not remove a notice: tier <= largest here.
+        return tier > group
     return None
 
 

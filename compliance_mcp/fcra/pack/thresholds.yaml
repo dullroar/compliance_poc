@@ -12,6 +12,7 @@ records:
     tiers_with_one_top_tier_maximum: 4
     top_group_minimum_percent: 30
     top_group_maximum_percent: 40
+    top_group_minimum_tiers: 2
     key_factors_maximum: 4
     key_factors_maximum_with_enquiries: 5
     third_party_request_days: 60

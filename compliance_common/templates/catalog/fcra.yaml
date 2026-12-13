@@ -297,6 +297,11 @@ fields:
     route: refer
     label: the pricing method
     why: The institution must record how it finds who is due a notice.
+  - match: pricing.top_group_tiers
+    rule: FCRA-RBP-REQUIRED
+    route: refer
+    label: the top group of the tiered method
+    why: Loan operations must record how many top tiers the lender treats as the top group.
   - match: pricing.*
     rule: FCRA-RBP-REQUIRED
     route: refer
