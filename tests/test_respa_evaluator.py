@@ -21,7 +21,8 @@ def good_case():
     return {
         "case_id": "RESPA-TEST-1", "review_date": "2026-11-30", "application_date": "2026-10-01",
         "settlement_date": "2026-11-02", "primary_purpose": "consumer",
-        "reverse_mortgage": False, "timeshare_loan": False, "home_equity_line": False,
+        "reverse_mortgage": False, "reverse_mortgage_subject_to_1026_33": False,
+        "timeshare_loan": False, "home_equity_line": False,
         "security": {"lien_position": "first", "installment_land_contract": False},
         "property": {"residential": True, "one_to_four_family_structure": True, "manufactured_home": False,
                      "location": "state"},
@@ -589,13 +590,23 @@ class ListTimingTests(_Base):
         self.check("not_satisfied", counseling_list__provided_date="2026-10-07")
         self.check("not_satisfied", counseling_list__provided=False)
         self.check("not_satisfied", counseling_list__provided_by="other")
-        self.check("review_required", counseling_list__provided=False, home_equity_line=True)
+        self.check("not_satisfied", counseling_list__provided=False, home_equity_line=True)
+        self.check("not_satisfied", counseling_list__provided_date="2026-10-07", home_equity_line=True)
+        self.check("satisfied", counseling_list__provided_date="2026-10-06")  # on the third business day
+        self.check("satisfied", counseling_list__provided_date="2026-10-06", home_equity_line=True)
         self.check("unable_to_determine", counseling_list__third_business_day=DROP)
         self.check("unable_to_determine", counseling_list=DROP)
-        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06")
-        self.check("does_not_apply", reverse_mortgage=True)
-        self.check("does_not_apply", timeshare_loan=True)
+        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06")  # P6
+        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06",
+                   home_equity_line=True)
+        self.check("not_satisfied", counseling_list__provided=False, review_date="2026-10-07")
+        self.check("does_not_apply", reverse_mortgage_subject_to_1026_33=True)
+        self.check("not_satisfied", reverse_mortgage=True, counseling_list__provided_date="2026-10-07")
+        self.check("unable_to_determine", reverse_mortgage_subject_to_1026_33=DROP, counseling_list=DROP)
         self.check("does_not_apply", application_denied_or_withdrawn_date="2026-10-06")
+        self.check("not_satisfied", application_denied_or_withdrawn_date="2026-10-07",
+                   counseling_list__provided=False)
+        self.check("does_not_apply", timeshare_loan=True)
 
 
 class ListSourceTests(_Base):
@@ -607,9 +618,14 @@ class ListSourceTests(_Base):
                    counseling_list__data_used_per_instructions=True, counseling_list__obtained_date="2026-09-05")
         self.check("not_satisfied", counseling_list__obtained_date="2026-09-04")
         self.check("not_satisfied", counseling_list__source="other")
-        self.check("not_satisfied", counseling_list__provided=False)
+        self.check("not_satisfied", counseling_list__provided=False, review_date="2026-10-07")
+        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06")  # P6
+        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06",
+                   home_equity_line=True)
+        self.check("not_satisfied", counseling_list__provided=False, home_equity_line=True)  # P7
+        self.check("satisfied", counseling_list__provided_date="2026-10-06")
         self.check("unable_to_determine", counseling_list__obtained_date=DROP)
-        self.check("does_not_apply", reverse_mortgage=True)
+        self.check("does_not_apply", reverse_mortgage_subject_to_1026_33=True)
 
 
 class ListFormTests(_Base):
@@ -622,7 +638,12 @@ class ListFormTests(_Base):
         self.check("not_satisfied", counseling_list__delivery_method="electronic",
                    counseling_list__electronic_consent_recorded=False)
         self.check("not_satisfied", counseling_list__written=False)
-        self.check("not_satisfied", counseling_list__provided=False)
+        self.check("not_satisfied", counseling_list__delivery_method="other")
+        self.check("not_satisfied", counseling_list__provided=False, review_date="2026-10-07")
+        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06")  # P6
+        self.check("unable_to_determine", counseling_list__provided=False, review_date="2026-10-06",
+                   home_equity_line=True)
+        self.check("not_satisfied", counseling_list__provided=False, home_equity_line=True)  # P7
         self.check("unable_to_determine", counseling_list__serves_applicant_location=DROP)
         self.check("does_not_apply", timeshare_loan=True)
 

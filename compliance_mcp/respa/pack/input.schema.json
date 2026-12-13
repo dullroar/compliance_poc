@@ -14,6 +14,7 @@
     "application_denied_or_withdrawn_date": {"type": "string", "format": "date"},
     "primary_purpose": {"enum": ["consumer", "business", "commercial", "agricultural"]},
     "reverse_mortgage": {"type": "boolean", "description": "A home equity conversion mortgage that a maker of mortgage loans of the definition issues."},
+    "reverse_mortgage_subject_to_1026_33": {"type": "boolean", "description": "A reverse mortgage transaction subject to 12 CFR 1026.33(a). It removes the counseling list duty (12 CFR 1024.20(c)(1))."},
     "timeshare_loan": {"type": "boolean"},
     "home_equity_line": {"type": "boolean"},
     "security": {
@@ -229,7 +230,7 @@
         "written": {"type": "boolean"},
         "clear_and_conspicuous": {"type": "boolean"},
         "serves_applicant_location": {"type": "boolean"},
-        "delivery_method": {"enum": ["in_person", "mailed", "delivered", "electronic", "other"]},
+        "delivery_method": {"enum": ["in_person", "mailed", "delivered", "electronic", "other"], "description": "How the list reached the applicant. The value other means the list was not delivered by a permitted means (12 CFR 1024.20(a)(4))."},
         "electronic_consent_recorded": {"type": "boolean"}
       }
     }

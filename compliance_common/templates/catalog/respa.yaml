@@ -615,6 +615,11 @@ fields:
     route: refer
     label: an item of the initial escrow statement
     why: 'Closing staff must record whether the statement has this item: {1}.'
+  - match: reverse_mortgage_subject_to_1026_33
+    rule: RESPA-COUNSELING-LIST-TIMING
+    route: refer
+    label: whether this is a reverse mortgage transaction subject to 12 CFR 1026.33(a)
+    why: Loan operations must record whether the loan is a reverse mortgage transaction of 12 CFR 1026.33(a).
   - match: counseling_list.third_business_day
     rule: RESPA-COUNSELING-LIST-TIMING
     route: refer
