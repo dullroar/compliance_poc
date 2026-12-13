@@ -1,6 +1,6 @@
 ---
 id: s01-issues
-status: pending
+status: done
 depends_on: []
 touches:
   - specs/regimes/fcra.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py fcra && PYTHONPATH=tests python3 scripts/trace_spec.py fcra --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:59:05Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Record the decisions of 2026-12-11 and the answers of the audit in the issue file
