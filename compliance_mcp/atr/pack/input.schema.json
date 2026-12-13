@@ -89,6 +89,7 @@
       "additionalProperties": false,
       "properties": {
         "known": {"type": "boolean"},
+        "monthly_payment": {"type": "number", "minimum": 0, "description": "The payment on the simultaneous loan that the determination considered."},
         "type": {"enum": ["covered_transaction", "home_equity_line_of_credit"]},
         "payment_considered": {"type": "boolean"},
         "calculated_per_paragraph_c5": {"type": "boolean"},
@@ -125,6 +126,7 @@
           "stated_on_application": {"type": "boolean"},
           "shown_on_credit_report": {"type": "boolean"},
           "included_in_total": {"type": "boolean"},
+          "exclusion_reason": {"enum": ["paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation", "credit_report_item_inaccurate_or_disputed"], "description": "The reason that an item is not in the total. It has no effect on an item that is in the total."},
           "record_type": {"type": "string", "description": "none = no record; stated = a statement of the consumer. filed_tax_return, creditor_account_record and creditor_employee_record = records of (b)(13)(ii) to (iv)."},
           "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "mortgage_broker", "creditor_agent"]}
         }

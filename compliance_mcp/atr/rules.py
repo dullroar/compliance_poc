@@ -16,7 +16,9 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.1.1"
+_EXCLUSION_REASONS = ("paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation",
+                      "credit_report_item_inaccurate_or_disputed")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _CONSUMER_PURPOSE = "consumer"
@@ -384,12 +386,13 @@ def _debts_considered(c: _Case) -> dict[str, Any]:
     failed = considered is False
     unknown = [f for f, v in (("debts_considered", considered), ("debts", debts), ("total_monthly_debt_obligations", total))
                if v is None]
-    included = Decimal(0)
-    for item in debts or []:
-        if item.get("stated_on_application") is False and item.get("included_in_total") is not True:
-            continue  # The rule tests the debts of the application.
+    included, reviewed = Decimal(0), False
+    for item in debts or []:  # Each recorded item is tested, also an item that only the credit report shows.
         if item.get("included_in_total") is False:
-            failed = True
+            if item.get("exclusion_reason") in _EXCLUSION_REASONS:
+                reviewed = True
+            else:
+                failed = True
         elif item.get("included_in_total") is None:
             unknown.append("debts.included_in_total")
         elif item.get("monthly_amount") is None:
@@ -398,8 +401,49 @@ def _debts_considered(c: _Case) -> dict[str, Any]:
             included += _dec(item["monthly_amount"])
     if total is not None and _dec(total) < included:
         failed = True
-    return c.verdict("ATR-CONSIDER-DEBTS", failed, unknown,
-                     "Current debt obligations, alimony and child support must be considered (1026.43(c)(2)(vi)).")
+    message = "Current debt obligations, alimony and child support must be considered (1026.43(c)(2)(vi))."
+    if reviewed and not failed and not unknown:
+        return _result("ATR-CONSIDER-DEBTS", "review_required", message)
+    return c.verdict("ATR-CONSIDER-DEBTS", failed, unknown, message)
+
+
+def _debt_parts(c: _Case) -> tuple[Decimal, list[str]]:
+    """The sum of the recorded parts of the total monthly debt obligations, and the parts that are not recorded."""
+    parts, unknown = Decimal(0), []
+
+    def add(path: str) -> None:
+        nonlocal parts
+        value = c.get(path)
+        if value is None:
+            unknown.append(path)
+        else:
+            parts += _dec(value)
+
+    add("payment.monthly_payment")
+    if c.get("simultaneous_loan.known") is True:
+        add("simultaneous_loan.monthly_payment")
+    elif c.get("simultaneous_loan.known") is None:
+        unknown.append("simultaneous_loan.known")
+    obligations = c.get("mortgage_related_obligations")
+    if obligations is None:
+        unknown.append("mortgage_related_obligations")
+    for item in obligations or []:
+        if item.get("included_amount") is None:
+            unknown.append("mortgage_related_obligations.included_amount")
+        else:
+            parts += _dec(item["included_amount"])
+    debts = c.get("debts")
+    if debts is None:
+        unknown.append("debts")
+    for item in debts or []:
+        if item.get("included_in_total") is None:
+            unknown.append("debts.included_in_total")
+        elif item["included_in_total"]:
+            if item.get("monthly_amount") is None:
+                unknown.append("debts.monthly_amount")
+            else:
+                parts += _dec(item["monthly_amount"])
+    return parts, unknown
 
 
 def _dti(c: _Case) -> dict[str, Any]:
@@ -411,6 +455,11 @@ def _dti(c: _Case) -> dict[str, Any]:
     value, debts, income = c.get("dti.value"), c.get("total_monthly_debt_obligations"), c.get("total_monthly_income")
     unknown = [f for f, v in (("dti.measure", measure), ("dti.value", value), ("total_monthly_debt_obligations", debts),
                               ("total_monthly_income", income)) if v is None]
+    parts, missing_parts = _debt_parts(c)
+    if debts is not None and _dec(debts) < parts:  # The total is less than its recorded parts (1026.43(c)(7)(i)(A)).
+        return _result(rid, "not_satisfied", "The total monthly debt obligations is less than the sum of its recorded parts.",
+                       total=str(debts), parts=str(parts))
+    unknown += missing_parts
     if c.threshold is None:
         unknown.append("consummation_date")
     if not unknown and measure == "debt_to_income" and _dec(income) <= 0:
