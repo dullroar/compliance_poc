@@ -137,6 +137,18 @@ class RecordTests(RuleTest):
         self.assertEqual(record["determination_status"], "Unable To Determine")
         self.assertEqual(record["compliance_result"], "Potential Issue")
 
+    def test_unknown_coverage_with_only_a_failed_permission_is_a_potential_issue(self):
+        sale = claim("loan_sale", sold_without_recourse=False)
+        record = evaluate_llim(case(lender_kind=DROP, exclusion_claims=[sale]))
+        found = outcomes(record)
+        self.assertEqual(found["LLIM-COVERAGE"], UNKNOWN)
+        self.assertEqual(found["LLIM-LIMIT"], SAT)
+        self.assertEqual({rule_id for rule_id, outcome in found.items() if outcome == FAIL},
+                         {"LLIM-EXCLUSION-LOAN-SALE"})
+        self.assertEqual(record["final_classification"], "Unable To Determine")
+        self.assertEqual(record["determination_status"], "Unable To Determine")
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+
     def test_a_loan_id_is_used_one_time(self):
         with self.assertRaisesRegex(EvaluatorValidationError, "unique"):
             evaluate_llim(case(borrower_loans=[loan(), loan()]))
@@ -214,6 +226,14 @@ class TotalInclusionTests(RuleTest):
         self.check(self.ID, FAIL, case(borrower_loans=[loan(in_total=False)]))
         self.check(self.ID, FAIL, case(total_in_file=600, borrower_loans=[loan(charged_off_uncollected=50)]))
 
+    def test_only_the_collectible_part_of_a_charge_off_counts(self):
+        charged = loan(charged_off_uncollected=50, charged_off_not_legally_collectible=20)
+        facts = case(total_in_file=630, borrower_loans=[charged])
+        record = evaluate_llim(facts)
+        self.assertEqual(outcomes(record)[self.ID], SAT)
+        self.assertEqual(record["llim_evaluation"]["recorded_total"], 630)
+        self.check(self.ID, FAIL, change(facts, total_in_file=629))
+
     def test_unable_to_determine(self):
         self.check(self.ID, UNKNOWN, case(borrower_loans=DROP))
         self.check(self.ID, UNKNOWN, case(borrower_loans=[loan(undisbursed_commitment=DROP)]))
@@ -269,6 +289,17 @@ class PurchasedInterestTests(RuleTest):
     def test_a_shortfall_that_depends_on_an_exclusion_on_a_purchased_interest(self):
         sale = claim("loan_sale", loan_id="P1", amount=120, sold_without_recourse=DROP)
         self.check(self.ID, UNKNOWN, case(purchased_interests=[interest()], exclusion_claims=[sale]))
+
+    def test_a_purchased_interest_exclusion_is_capped_at_the_interest_amount(self):
+        for claimed, excluded, total in ((50, 50, 670), (200, 120, 600)):
+            with self.subTest(claimed=claimed):
+                sale = claim("loan_sale", loan_id="P1", amount=claimed)
+                record = evaluate_llim(case(total_in_file=total, purchased_interests=[interest()],
+                                            exclusion_claims=[sale]))
+                self.assertEqual(outcomes(record)["LLIM-EXCLUSION-LOAN-SALE"], SAT)
+                self.assertEqual(outcomes(record)[self.ID], SAT)
+                self.assertEqual(record["llim_evaluation"]["recorded_total"], total)
+                self.assertEqual(record["llim_evaluation"]["excluded_amount"], excluded)
 
 
 class LiabilityTests(RuleTest):
@@ -420,6 +451,47 @@ class DesignationTests(RuleTest):
         self.check(self.ID, UNKNOWN, facts)
         self.check(self.ID, FAIL, change(facts, total_in_file=699))
 
+    def test_exclusion_reduces_the_loan_before_the_liability_cap(self):
+        # P51: 600 of own loans and new credit plus 100 of attributed liability.
+        borrower = related(related_loan(unpaid_balance=400, borrower_liable=True, liability_amount=250))
+        for excluded, total in ((300, 700), (100, 850)):
+            with self.subTest(excluded=excluded):
+                sale = claim("loan_sale", loan_id="R1", amount=excluded)
+                facts = case(total_in_file=total, related_borrowers=[borrower], exclusion_claims=[sale])
+                record = evaluate_llim(facts)
+                found = outcomes(record)
+                self.assertEqual(found["LLIM-EXCLUSION-LOAN-SALE"], SAT)
+                self.assertEqual(found["LLIM-ATTRIBUTION-LIABILITY"], APPLIES)
+                self.assertEqual(found[self.ID], SAT)
+                self.assertEqual(record["llim_evaluation"]["recorded_total"], total)
+                self.check(self.ID, FAIL, change(facts, total_in_file=total - 1))
+
+    def test_attribution_applies_when_any_related_borrower_qualifies(self):
+        # P52: a recorded condition takes precedence over an unrecorded condition.
+        uncertain = related(related_loan(borrower_liable=DROP), related_loan(id="R2"),
+                            assets_or_operations_commingled=DROP, borrower_stock_percent=DROP)
+        attributed = related(related_loan(id="R3", borrower_liable=True, liability_amount=200), id="B3",
+                             assets_or_operations_commingled=True, borrower_stock_percent=60)
+        rule_ids = ("LLIM-ATTRIBUTION-LIABILITY", "LLIM-ATTRIBUTION-INTERDEPENDENCE", "LLIM-ATTRIBUTION-CONTROL")
+        without_attributed = outcomes(evaluate_llim(case(related_borrowers=[uncertain])))
+        record = evaluate_llim(case(total_in_file=900, related_borrowers=[uncertain, attributed]))
+        with_attributed = outcomes(record)
+        self.assertEqual(len(record["rule_results"]), len(with_attributed))
+        for rule_id in rule_ids:
+            with self.subTest(rule_id=rule_id):
+                self.assertEqual(without_attributed[rule_id], UNKNOWN)
+                self.assertEqual(with_attributed[rule_id], APPLIES)
+
+    def test_a_recorded_designation_failure_takes_precedence_over_a_missing_designation(self):
+        # P52: each attributed loan needs its own designation.
+        other = related(related_loan(id="R3"), id="B3", borrower_stock_percent=60)
+        for first, second, expected in ((DROP, False, FAIL), (DROP, True, UNKNOWN), (True, True, SAT)):
+            with self.subTest(expected=expected):
+                borrower = related(related_loan(designated_related=first),
+                                   related_loan(id="R2", designated_related=second), borrower_stock_percent=60)
+                facts = case(total_in_file=1500, related_borrowers=[borrower, other])
+                self.check(self.ID, expected, facts)
+
 
 class ExclusionTests:
     """The shared tests of the six exclusion rules. `FAILS` and `UNRECORDED` are changes of the claim."""
@@ -476,6 +548,20 @@ class LoanSaleTests(ExclusionTests, RuleTest):
     ID, KIND = "LLIM-EXCLUSION-LOAN-SALE", "loan_sale"
     FAILS = [dict(sold_without_recourse=False), dict(agreement_shares_pro_rata=False)]
     UNRECORDED = ["sold_without_recourse", "agreement_shares_pro_rata"]
+
+    def test_a_failed_claim_takes_precedence_over_an_unresolved_claim(self):
+        # P52: each claim changes only the amount of its own item.
+        permitted = claim("loan_sale", loan_id="new", amount=50)
+        unresolved = claim("loan_sale", loan_id="P1", amount=40, sold_without_recourse=DROP)
+        failed = claim("loan_sale", loan_id="R1", amount=70, sold_without_recourse=False)
+        borrower = related(borrower_stock_percent=60)
+        for claims, expected in (([permitted, unresolved], UNKNOWN), ([permitted, unresolved, failed], FAIL)):
+            with self.subTest(expected=expected):
+                record = evaluate_llim(case(total_in_file=970, purchased_interests=[interest()],
+                                            related_borrowers=[borrower], exclusion_claims=claims))
+                self.assertEqual(outcomes(record)[self.ID], expected)
+                self.assertEqual(record["llim_evaluation"]["recorded_total"], 970)
+                self.assertEqual(record["llim_evaluation"]["recorded_total_less_unproven_exclusions"], 930)
 
 
 class LeaseSaleTests(ExclusionTests, RuleTest):
@@ -658,6 +744,19 @@ class MergerAdvanceTests(RuleTest):
         self.assertEqual(outcomes(record)["LLIM-LIMIT"], FAIL)
         self.assertEqual(outcomes(record)["LLIM-VIOLATION-PLAN"], FAIL)
         self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_the_merger_period_after_february_29_ends_on_february_28(self):
+        # P40 and P40b: the advance and the extension end on either side of the cutoff.
+        dates = (("2025-02-28", "2025-01-31", SAT, REVIEW), ("2025-03-01", "2025-02-28", FAIL, FAIL))
+        for loan_date, base_date, permission, limit in dates:
+            with self.subTest(loan_date=loan_date):
+                facts = case(review_date="2025-03-02", loan_date=loan_date, limit_base_as_of_date=base_date,
+                             transaction_kind="new_advance", new_amount=100, total_in_file=1700,
+                             borrower_loans=[loan(unpaid_balance=1500)],
+                             **merger(merger_or_acquisition_date="2024-02-29", extension_or_renewal_end_date=loan_date))
+                found = outcomes(evaluate_llim(facts))
+                self.assertEqual(found[self.ID], permission)
+                self.assertEqual(found["LLIM-LIMIT"], limit)
 
     def test_an_unrecorded_end_date_prevents_the_permission(self):
         facts = case(new_amount=2000, total_in_file=2500, **merger(extension_or_renewal_end_date=DROP))
@@ -847,6 +946,19 @@ class ViolationPlanTests(RuleTest):
                     "field": name,
                     "reason": "the time to document a plan with specific actions ends on 2026-08-30",
                 }, record["missing_facts"])
+
+    def test_a_missing_plan_is_not_overdue_until_after_day_90(self):
+        # P53: 2026-06-19 is 90 days after the violation was identified.
+        plan = violation(violation_plan_in_loan_file=False, violation_plan_date=DROP,
+                         violation_plan_has_specific_actions=DROP)
+        facts = case(new_amount=2000, total_in_file=2500, review_date="2026-06-19", **plan)
+        record = evaluate_llim(facts)
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertIn({
+            "field": "violation_plan_in_loan_file",
+            "reason": "the time to document a plan with specific actions ends on 2026-06-19",
+        }, record["missing_facts"])
+        self.check(self.ID, FAIL, change(facts, review_date="2026-06-20"))
 
     def test_no_identified_violation_conflicts_with_a_total_over_the_limit(self):
         record = evaluate_llim(case(new_amount=2000, total_in_file=2500, violation_identified=False))
