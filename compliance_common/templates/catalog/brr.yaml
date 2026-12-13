@@ -200,6 +200,14 @@ rules:
     action: Record the request, the list, its number of names and the copy.
     who: loan operations
     refer: The independent collateral evaluation duties are not shown as met.
+  - match: BRR-CRC-CONSIDERATION
+    kind: V
+    basis: regulation
+    cite: 12 CFR 617.7310(d)(3), consideration of the evaluation; 12 CFR 617.7310(d)(3), evaluation that does not conform
+    requirement: The committee considers a conforming independent collateral evaluation before its decision.
+    action: Record the delivery date, the conformance and whether the committee considered the evaluation.
+    who: loan operations
+    refer: The consideration of the evaluation is not shown.
   - match: BRR-CRC-DECISION
     kind: V
     basis: regulation
@@ -637,6 +645,30 @@ fields:
     route: refer
     label: the subpart F copy
     why: Loan operations must record whether the applicant got that copy.
+  - match: crc.evaluation_delivered
+    rule: BRR-CRC-CONSIDERATION
+    route: refer
+    source: institution records
+    label: the delivery of the evaluation
+    why: With no evaluation delivered, the committee has none to consider.
+  - match: crc.evaluation_delivery_date
+    rule: BRR-CRC-CONSIDERATION
+    route: refer
+    source: institution records
+    label: the evaluation delivery date
+    why: A decision before the delivery needs a review.
+  - match: crc.evaluation_conforms
+    rule: BRR-CRC-CONSIDERATION
+    route: refer
+    source: institution records
+    label: the conformance of the evaluation
+    why: The committee need not consider an evaluation that does not conform.
+  - match: crc.committee_considered_evaluation
+    rule: BRR-CRC-CONSIDERATION
+    route: refer
+    source: institution records
+    label: the consideration by the committee
+    why: The committee must consider the evaluation before its decision.
   - match: crc.decision_date
     rule: BRR-CRC-*
     route: refer

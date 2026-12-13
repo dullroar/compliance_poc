@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.7"
+EVALUATOR_VERSION = "0.1.8"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _THREE_RIGHTS = {"distressed_loan_restructuring", "credit_review", "right_of_first_refusal"}
 _CONTENT = ("states_interest_rate", "states_effective_interest_rate", "states_stock_amount", "states_origination_charges")
@@ -26,7 +26,7 @@ _SALE_DISCLOSURE = ("in_writing_before_consent", "describes_rights_waived", "sta
                     "states_waiver_not_effective_unless_sold", "states_rights_return_on_repurchase")
 _DESIGNATION_FIRST_DAY = date(1996, 2, 10)
 _DESIGNATION_DAYS = 180
-_CRC_IDS = ("BRR-CRC-MEMBERS", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-APPEARANCE", "BRR-CRC-COPIES", "BRR-CRC-EVALUATION",
+_CRC_IDS = ("BRR-CRC-MEMBERS", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-APPEARANCE", "BRR-CRC-COPIES", "BRR-CRC-EVALUATION", "BRR-CRC-CONSIDERATION",
             "BRR-CRC-DECISION", "BRR-CRC-RECORD")
 _PROCESS = ("explains_process", "explains_collateral_review", "names_contact", "explains_right_to_appear")
 
@@ -629,6 +629,32 @@ def _crc_evaluation(run: _Run, requested: bool | None, crc: dict[str, Any]) -> N
     run.verdict("BRR-CRC-EVALUATION", message, failed, unknown)
 
 
+def _crc_consideration(run: _Run, requested: bool | None, crc: dict[str, Any]) -> None:
+    message = "The committee considers the independent collateral evaluation before its decision (12 CFR 617.7310(d)(3))."
+    wanted, refused, conforms = crc.get("collateral_evaluation_requested"), crc.get("evaluation_request_refused"), crc.get("evaluation_conforms")
+    # A refused request fails BRR-CRC-EVALUATION. An evaluation that does not conform need not be considered.
+    if (wanted is False) or refused is True or conforms is False:
+        run.add("BRR-CRC-CONSIDERATION", "does_not_apply", "No conforming independent collateral evaluation is due for consideration.")
+        return
+    delivered, arrived, decided = crc.get("evaluation_delivered"), _d(crc, "evaluation_delivery_date"), _d(crc, "decision_date")
+    considered = crc.get("committee_considered_evaluation")
+    # With no decision yet, the committee can still consider the evaluation.
+    failed = conforms is True and considered is False and delivered is True and decided is not None
+    unknown = [] if requested else ["review_requested"]
+    unknown += [f"crc.{n}" for n, v in (("collateral_evaluation_requested", wanted), ("evaluation_delivered", delivered),
+                                        ("evaluation_conforms", conforms), ("decision_date", decided)) if v is None]
+    if delivered is True:
+        unknown += [f"crc.{n}" for n, v in (("evaluation_delivery_date", arrived), ("committee_considered_evaluation", considered))
+                    if v is None]
+    # The committee decided before the evaluation came, or with no evaluation delivered. Counsel must review this case.
+    early = decided is not None and ((delivered is False) or bool(arrived and decided < arrived))
+    if not failed and early and "review_requested" not in unknown and "crc.collateral_evaluation_requested" not in unknown:
+        run.add("BRR-CRC-CONSIDERATION", "review_required",
+                "The committee decided before the applicant delivered the requested evaluation (12 CFR 617.7310(d)(3)).")
+        return
+    run.verdict("BRR-CRC-CONSIDERATION", message, failed, unknown)
+
+
 def _crc_decision(run: _Run, requested: bool | None, crc: dict[str, Any]) -> None:
     message = "The committee decides in time and notifies the applicant in writing with the reasons (12 CFR 617.7310(e))."
     days = run.limit("crc_decision_days")
@@ -726,6 +752,7 @@ def _credit_review(run: _Run) -> None:
     _crc_appearance(run, requested, crc, occurred)
     _crc_copies(run, requested, crc)
     _crc_evaluation(run, requested, crc)
+    _crc_consideration(run, requested, crc)
     _crc_decision(run, requested, crc)
     _crc_record(run, requested, crc, occurred)
 
