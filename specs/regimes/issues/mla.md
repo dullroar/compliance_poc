@@ -253,6 +253,7 @@ Status: applied
 - Text: 232.4(b) has one limit for closed-end credit and for each billing cycle of open-end credit.
 - Code: a MAPR greater than the limit is `not_satisfied`. When the type of credit is not recorded and no MAPR is greater, the outcome is `unable_to_determine`.
 - Specification: `MLA-RATE-CAP` now states this case.
+- Audit (MLA-F05, 2026-12-11): the rule passed a closed-end loan with no `mapr`, and an open-end account with no billing cycle value. Revision 5 of `MLA-RATE-CAP` uses the type: closed-end credit needs `mapr`; open-end credit needs `mapr` at the opening and tests each recorded billing cycle. A missing necessary value is `unable_to_determine`. The out-of-scope line about billing cycles now says that the rule tests only the cycles that the case records. The step `cost-rules` (evaluator) follows it. Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 
 ## Interpretations of the Department of Defense
 
@@ -283,11 +284,11 @@ Status: applied
 ## Results: the compliance result when the coverage is not determined
 
 Kind: contradiction
-Status: open
+Status: applied
 
 - Text: 232.2(a)(1) applies the part only to a covered borrower: "Nothing in this part applies to a credit transaction or account relating to a consumer who is not a covered borrower at the time he or she becomes obligated".
 - Code: `_compliance_result` gives `Non-Compliant` for each `not_satisfied`, before it reads the classification (MLA-F03). When the coverage is `Unable To Determine`, a failed cost or term rule gives `Non-Compliant`. When the lookback rule is `unable_to_determine` for a borrower who is not covered, the result is `Not Applicable` and the status `Determined` (MLA-F04).
-- Specification: no section states the mapping from outcomes to the result. The step `results` adds a section "Results". The step `result-mapping` (evaluator) follows it.
+- Specification: revision 5 adds a section "Results" that states the mapping. The step `result-mapping` (evaluator) follows it.
 - Question: when the coverage is not determined and a cost, information or term rule is `not_satisfied`, is the result Non-Compliant, as the shared convention of the suite gives it?
 - Decision: no, for this regime. The result is `Potential Issue` and the status stays `Unable To Determine`. A `not_satisfied` status rule stays Non-Compliant. For MLA-F04, an open lookback rule for a borrower who is not covered gives `Potential Issue` and `Unable To Determine` (see "MLA-STATUS-NO-LOOKBACK"). The owner accepted this default on 2026-12-11. Counsel must confirm. The suite owner must decide the shared convention. If the answer is "yes", the step `results` records Non-Compliant as a more restrictive reading, and the evaluator step does MLA-F04 only.
 - Basis: 32 CFR 232.2(a)(1) (pinned).
@@ -320,9 +321,9 @@ Status: open
 ## MLA-STATUS-NO-LOOKBACK: readings that the specification does not record
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Text: 232.5(b)(2)(i)(B) forbids the query "At any time after" the transaction, for the status "as of the date of that transaction". 81 FR 58840, answer 10, reads the ban as a ban on access for a specific purpose, not on a query for another purpose.
 - Code (MLA-F16): (1) a query on the obligation date is never a lookback (`asked <= obligated`). (2) A query after the obligation that asks the status as of a date before the obligation date is `not_satisfied`. This is a more restrictive reading.
-- Specification: does not record items 1 and 2 as readings. The step `results` records them in MLA-STATUS-NO-LOOKBACK. Item 3 of MLA-F16 is decided in "MLA-STATUS-NO-LOOKBACK: a failure on a loan that the regime does not cover".
+- Specification: revision 5 records items 1 and 2 as readings in MLA-STATUS-NO-LOOKBACK, and adds the quote of answer 10. Item 3 of MLA-F16 is decided in "MLA-STATUS-NO-LOOKBACK: a failure on a loan that the regime does not cover".
 - Decision: record items 1 and 2 as readings. The case has no time for a query, so item 1 cannot be tested more finely. Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
