@@ -232,6 +232,7 @@ Status: open
 - Code: `ATR-CONSIDER-DTI` gives `not_satisfied` when the recorded value differs from the totals by more than a made-up tolerance (0.05 points, 0.50 dollars). A rounding difference gives `Non-Compliant`.
 - Decision (owner accepted the default of the plan author, 2026-12-11; counsel must confirm): the agreement of the recorded value with the two totals is a requirement of institution policy, `ATR-DTI-AGREEMENT` (mark S, source `pack-atr-thresholds`, outcome `review_required`). `ATR-CONSIDER-DTI` keeps the mark V for "a measure was considered and recorded". The two tolerances stay in "Pack values", outside the dated annual records. The ratio does not depend on the year of the consummation date (ATR-F06).
 - Alternative: with the answer no, `ATR-CONSIDER-DTI` keeps the agreement test with the outcome `not_satisfied`.
+- Specification (revision 5, step s02-consideration): `ATR-DTI-AGREEMENT` is added, and "Pack values" names the two tolerances.
 
 ## A debt that the credit report shows and the total leaves out
 
@@ -243,6 +244,7 @@ Status: open
 - Decision (plan author for the owner, 2026-12-11; counsel must confirm): `ATR-CONSIDER-DEBTS` tests each recorded debt, alimony and child support item. An item with `included_in_total` false and no `exclusion_reason` gives `not_satisfied`. With a reason of the closed list (paid off at or before consummation, likely paid off soon after consummation, credit report item inaccurate or disputed) it gives `review_required`, never `satisfied`. The evaluator does not read the payoff record, because the standard is facts and circumstances. Confidence: medium.
 - Question for counsel: does a debt that is paid off at or before consummation stay a question for a reviewer?
 - Related: no requirement holds what "total monthly debt obligations" contains (ATR-F02). The specification adds the authorities (c)(7)(i)(A) and (B) to `ATR-CONSIDER-DTI`. A total that is less than the sum of its recorded parts gives `not_satisfied`.
+- Specification (revision 5, step s02-consideration): `ATR-CONSIDER-DEBTS` states the outcomes for an item that is left out, with each value of `exclusion_reason` and with none, and quotes comments 43(c)(2)(vi)-1 and 43(c)(3)-3. `ATR-CONSIDER-DTI` states the parts of the total. The evaluator, schema and catalog follow in a later step.
 
 ## Verification of mortgage-related obligations, simultaneous loans and credit history
 
@@ -263,6 +265,7 @@ Status: open
 - Code: `ATR-CONSIDER-INCOME` gives `not_satisfied` when the fact `relied_on_dwelling_value` is true.
 - Decision (owner accepted the default of the plan author, 2026-12-11; counsel must confirm): the fact has the narrow reading "the income or assets that the determination counts include the value of the dwelling that secures the loan". The specification renames it `dwelling_value_counted_as_asset`. The rule does not fail when the creditor also took the loan-to-value ratio into account.
 - Question for counsel: is the narrow reading right?
+- Specification (revision 5, step s02-consideration): `ATR-CONSIDER-INCOME` defines the fact `dwelling_value_counted_as_asset`.
 
 ## PACE transaction with the designation agency or seasoned
 

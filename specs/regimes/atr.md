@@ -3,7 +3,7 @@ gist: "Read me when: you build or change the ATR evaluator, its tests, its respo
 regime: atr
 prefix: ATR
 title: Ability to repay and qualified mortgages
-revision: 4
+revision: 5
 ---
 
 # Ability to repay and qualified mortgages - regime specification
@@ -40,6 +40,11 @@ The loan origination specification has this regime under 038, AR-22 (reserved). 
 The regulation adjusts the dollar amounts of the qualified mortgage limits each year. The rules read these amounts from the pack values, with an effective date: the loan amount tiers and the dollar limits of points and fees, and the loan amount tiers of the rate spread. When the pack has no amount for the consummation date, the rule gives `unable_to_determine`. The percentages and the percentage points are in the quoted text.
 
 The amounts in `pack/thresholds.yaml` are demonstration values for consummation dates in 2026. They are the amounts that the pinned text prints. They are not shown to be the current amounts, because the official commentary that gives them is not pinned. The pack lists the file as an institution policy source. An institution replaces the values with the current amounts for each year.
+
+The pack also holds two agreement tolerances for `ATR-DTI-AGREEMENT`. They are values of institution policy and do not depend on the year of the consummation date:
+
+- `dti_agreement_tolerance_points`: 0.05 percentage points for a debt-to-income ratio.
+- `residual_agreement_tolerance_dollars`: 0.50 dollars for a residual income.
 
 ## Out of scope
 
@@ -245,8 +250,10 @@ los: ["038", "AR-22"]
 
 Did the creditor consider the current or reasonably expected income or assets, other than the value of the dwelling?
 
-- `satisfied`: the file records that the creditor considered income or assets, and did not rely on the value of the dwelling.
-- `not_satisfied`: the file records that the creditor did not consider income or assets, or that it relied on the value of the dwelling.
+The rule reads whether the creditor considered income or assets, and the fact `dwelling_value_counted_as_asset`. This fact is true when the income or assets that the determination counts include the value of the dwelling that secures the loan. It is not true when the creditor only took the loan-to-value ratio into account. The issue file records the question for counsel.
+
+- `satisfied`: the file records that the creditor considered income or assets, and that `dwelling_value_counted_as_asset` is false.
+- `not_satisfied`: the file records that the creditor did not consider income or assets, or that `dwelling_value_counted_as_asset` is true.
 - `unable_to_determine`: a necessary fact is not recorded.
 
 ```yaml
@@ -381,9 +388,12 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Did the creditor consider the current debt obligations, alimony and child support?
 
-- `satisfied`: the file records that the creditor considered them, and each debt of the application is in the total. An empty list of debts is a record that the consumer has no debts.
-- `not_satisfied`: the creditor did not consider them, or a debt of the application is not in the total.
-- `unable_to_determine`: the consideration, the debts of the application or the total is not recorded.
+The rule tests each debt, alimony and child support item that the file records. It tests an item that the application does not state, for example an item that only the credit report shows. The rule reads `debts[].included_in_total` and `debts[].exclusion_reason`. The values of `exclusion_reason` are `paid_off_at_or_before_consummation`, `likely_paid_off_soon_after_consummation` and `credit_report_item_inaccurate_or_disputed`. A reason has no effect on an item that is in the total. The evaluator does not read the payoff record or the dispute record, because the standard is facts and circumstances. An item that is left out with a reason is therefore never `satisfied`.
+
+- `satisfied`: the file records that the creditor considered them, and each recorded item is in the total. An empty list of debts is a record that the consumer has no debts.
+- `not_satisfied`: the creditor did not consider them, or a recorded item is not in the total and has no `exclusion_reason`.
+- `review_required`: no recorded fact gives `not_satisfied`, and a recorded item is not in the total and has an `exclusion_reason` of the three values. A reviewer judges the reason.
+- `unable_to_determine`: the consideration, the recorded items or the total is not recorded, and no recorded fact gives `not_satisfied`.
 
 ```yaml
 basis: regulatory
@@ -392,18 +402,27 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(c)(2)(vi)"
     quote: "The consumer's current debt obligations, alimony, and child support;"
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 43(c)(2)(vi)-1"
+    quote: "Examples of current debt obligations include student loans, automobile loans, revolving debt, and existing mortgages that will not be paid off at or before consummation. Creditors have significant flexibility to consider current debt obligations in light of attendant facts and circumstances, including that an obligation is likely to be paid off soon after consummation."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 43(c)(3)-3"
+    quote: "If a credit report reflects a current debt obligation that a consumer has not listed on the application, the creditor complies with § 1026.43(c)(3) if the creditor considers the existence and amount of the debt obligation as it is reflected in the credit report."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 43(c)(3)-3"
+    quote: "If a creditor knows or has reason to know that a credit report may be inaccurate in whole or in part, the creditor complies with § 1026.43(c)(3) by disregarding an inaccurate or disputed item, items, or credit report, but does not have to obtain additional third-party records."
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 ```
 
 ### ATR-CONSIDER-DTI
 
 Did the creditor consider the monthly debt-to-income ratio or the residual income?
 
-The rule reads which measure the creditor used, its value, the total monthly debt obligations and the total monthly income.
+The rule reads which measure the creditor used, its value, the total monthly debt obligations and the total monthly income. The total monthly debt obligations is the sum of four parts: the payment on the covered transaction (`payment.monthly_payment`), the payment on a simultaneous loan (`simultaneous_loan.monthly_payment`, zero when the file records that no simultaneous loan is known), the included amounts of the mortgage-related obligations and the debts that are in the total. The agreement of the recorded value with the two totals is not tested here. `ATR-DTI-AGREEMENT` tests it.
 
-- `satisfied`: the file records the measure, and the recorded value agrees with the two totals.
-- `not_satisfied`: the creditor considered no measure, or the value does not agree with the totals.
-- `unable_to_determine`: the measure, its value or a total is not recorded.
+- `satisfied`: the file records the measure, its value and the two totals, and the total monthly debt obligations is not less than the sum of its recorded parts.
+- `not_satisfied`: the creditor considered no measure, or the total monthly debt obligations is less than the sum of its recorded parts.
+- `unable_to_determine`: the measure, its value or a total is not recorded, or a part is not recorded, and no recorded fact gives `not_satisfied`.
 
 ```yaml
 basis: regulatory
@@ -421,7 +440,32 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(c)(7)"
     quote: "(7) Monthly debt-to-income ratio or residual income —(i) Definitions. For purposes of this paragraph (c)(7), the following definitions apply:"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(c)(7)(i)(A)"
+    quote: "The term total monthly debt obligations means the sum of: the payment on the covered transaction, as required to be calculated by paragraphs (c)(2)(iii) and (c)(5) of this section; simultaneous loans, as required by paragraphs (c)(2)(iv) and (c)(6) of this section; mortgage-related obligations, as required by paragraph (c)(2)(v) of this section; and current debt obligations, alimony, and child support, as required by paragraph (c)(2)(vi) of this section."
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(c)(7)(i)(B)"
+    quote: "The term total monthly income means the sum of the consumer's current or reasonably expected income, including any income from assets, as required by paragraphs (c)(2)(i) and (c)(4) of this section."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ATR-DTI-AGREEMENT
+
+Does the recorded debt-to-income ratio or residual income agree with the two recorded totals?
+
+The rule reads the measure, its recorded value, the total monthly debt obligations and the total monthly income. It computes the ratio (the total monthly debt obligations divided by the total monthly income, in percent) or the residual income (the total monthly income less the total monthly debt obligations). The text of 1026.43(c)(7) sets no precision for a recorded value, so this is a rule of institution policy. A rounding difference is not a failure of the regulation. The tolerances are in "Pack values".
+
+- `satisfied`: the recorded value differs from the computed value by no more than the tolerance (0.05 points for a ratio, 0.50 dollars for a residual income).
+- `review_required`: the recorded value differs from the computed value by more than the tolerance. A reviewer judges the difference.
+- `unable_to_determine`: the measure, its value or a total is not recorded.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-atr-thresholds
+    cite: "ATR pack: agreement tolerances of the debt-to-income value"
+outcomes: [satisfied, review_required, unable_to_determine]
 ```
 
 ### ATR-CONSIDER-CREDIT-HISTORY
