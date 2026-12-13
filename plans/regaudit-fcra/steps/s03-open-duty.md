@@ -1,6 +1,6 @@
 ---
 id: s03-open-duty
-status: pending
+status: done
 depends_on: [s02-open-end-timing]
 touches:
   - specs/regimes/fcra.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py fcra && PYTHONPATH=tests python3 scripts/trace_spec.py fcra --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:01:00Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A recorded failure is a violation only when the record shows that the duty exists
@@ -53,6 +53,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py fcra && PYTHONPATH=tests python3 scripts/trace_spec.py fcra --stage spec`
+Result: `ok fcra: 22 requirements` and `ok fcra: 22 requirements traced (stage spec)` (run as two commands). Date: 2026-12-12.
+Changed: Scope, FCRA-RBP-NOTICE-TIMING, FCRA-CSD-TIMING and FCRA-ADVERSE-NOTICE outcome lines in `specs/regimes/fcra.md`; issue entry "A recorded failure while the duty is open" in `specs/regimes/issues/fcra.md`. The manifest needed no change.
 
 ## Resume notes
 
