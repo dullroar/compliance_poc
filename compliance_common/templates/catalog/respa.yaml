@@ -260,6 +260,16 @@ fields:
     route: refer
     label: yearly residential real estate lending
     why: A compliance reviewer must record the yearly volume of the lender.
+  - match: lender.creditor_under_15_usc_1602g
+    rule: RESPA-COVERAGE-LENDER
+    route: refer
+    label: whether the lender is a creditor
+    why: A compliance reviewer must record whether the lender is a creditor as 15 U.S.C. 1602(g) defines it.
+  - match: lender.state_agency_or_instrumentality
+    rule: RESPA-COVERAGE-LENDER
+    route: refer
+    label: whether the lender is a State agency or instrumentality
+    why: A compliance reviewer must record whether the lender is an agency or instrumentality of a State.
   - match: lender.originated_by_dealer_or_mortgage_broker
     rule: RESPA-COVERAGE-LENDER
     route: refer
@@ -360,6 +370,21 @@ fields:
     route: refer
     label: the secondary market transfer
     why: Loan operations must record whether the transfer is bona fide.
+  - match: transaction.same_lender
+    rule: RESPA-EXEMPT-TRANSACTION
+    route: refer
+    label: whether the lender is the same lender
+    why: Loan operations must record whether the new obligation is with the same lender as the existing obligation.
+  - match: transaction.refinancing_exclusion
+    rule: RESPA-EXEMPT-TRANSACTION
+    route: refer
+    label: the kind of change that is not a refinancing
+    why: Loan operations must record which of the five kinds of change in the definition Refinancing this is.
+  - match: transaction.exclusion_conditions_met
+    rule: RESPA-EXEMPT-TRANSACTION
+    route: refer
+    label: the conditions of that kind of change
+    why: Loan operations must record whether the conditions of that kind of change are met.
   - match: referral_payments
     rule: RESPA-REFERRAL-FEE
     route: refer

@@ -126,6 +126,8 @@ class CatalogTests(unittest.TestCase):
             {"vacant_land": {"proceeds_will_construct_or_place_home": True}},
             {"transaction": {"kind": "assumption"}}, {"transaction": {"kind": "conversion"}},
             {"transaction": {"kind": "secondary_market_transfer"}},
+            {"transaction": {"kind": "change_not_a_refinancing", "same_lender": True}},
+            {"lender": {"annual_residential_real_estate_loans": 5000000}},
             {"referral_payments": [{}], "settlement_charges": [{"id": "a", "added_service_by_referral_source": True}],
              "section_8_documents": [{"id": "d"}], "counseling_list": {"source": "bureau_or_hud_data",
                                                                        "delivery_method": "electronic"}},
@@ -181,6 +183,13 @@ class ClassificationTests(unittest.TestCase):
         self.assertEqual(outcomes(record)["RESPA-ESCROW-CUSHION"], "unable_to_determine")
         self.assertNotEqual(record["compliance_result"], "Compliant")
 
+    def test_a_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        """Probe P1: a duty of Regulation X exists only for a covered loan (RESPA-F22)."""
+        record = evaluate_respa(make(primary_purpose=DROP, escrow__uses_pre_accrual=True))
+        self.assertEqual(outcomes(record)["RESPA-ESCROW-PREACCRUAL"], "not_satisfied")
+        self.assertEqual((record["final_classification"], record["determination_status"], record["compliance_result"]),
+                         ("Unable To Determine", "Unable To Determine", "Potential Issue"))
+
     def test_a_failure_and_a_review(self):
         failed = evaluate_respa(make(escrow__uses_pre_accrual=True))
         self.assertEqual(failed["compliance_result"], "Non-Compliant")
@@ -214,10 +223,25 @@ class LenderTests(_Base):
 
     def test_outcomes(self):
         self.check("applies")
-        self.check("applies", **{**self.NONE, "lender__annual_residential_real_estate_loans": 1000001})
+        self.check("applies", **{**self.NONE, "lender__annual_residential_real_estate_loans": 1000001,
+                                 "lender__creditor_under_15_usc_1602g": True,
+                                 "lender__state_agency_or_instrumentality": False})
         self.check("applies", **{**self.NONE, "reverse_mortgage": True})
         self.check("does_not_apply", **self.NONE)
         self.check("unable_to_determine", **self.NONE, lender__intends_to_sell_to_named_agency=DROP)
+
+    def test_the_creditor_path_needs_a_creditor_that_is_not_a_state_agency(self):
+        """Probe P10: a lender over the limit with each other fact false is not covered by the volume alone."""
+        over = {**self.NONE, "lender__annual_residential_real_estate_loans": 1000001}
+        self.check("unable_to_determine", **over)
+        self.check("unable_to_determine", **over, lender__creditor_under_15_usc_1602g=True)
+        self.check("unable_to_determine", **over, lender__state_agency_or_instrumentality=False)
+        self.check("does_not_apply", **over, lender__creditor_under_15_usc_1602g=False)
+        self.check("does_not_apply", **over, lender__creditor_under_15_usc_1602g=True,
+                   lender__state_agency_or_instrumentality=True)
+        record = self.check("unable_to_determine", **over)
+        self.assertEqual({m["field"] for m in record["missing_facts"]},
+                         {"lender.creditor_under_15_usc_1602g", "lender.state_agency_or_instrumentality"})
 
 
 class StateTests(_Base):
@@ -252,6 +276,7 @@ class TemporaryFinancingTests(_Base):
         self.check("does_not_apply", case, temporary__term_months=36, temporary__borrower_is_bona_fide_builder=True)
         self.check("does_not_apply", temporary__bridge_or_swing_loan=True)
         self.check("applies", case, temporary__term_months=24)
+        self.check("does_not_apply", case, temporary__term_months=23)  # a construction loan under two years
         self.check("applies", case, temporary__permanent_financing_commitment=True)
         self.check("unable_to_determine", case, temporary__finances_transfer_to_first_user=DROP)
         self.check("unable_to_determine", case, temporary__term_months=DROP)
@@ -274,6 +299,8 @@ class VacantLandTests(_Base):
         self.check("applies", case, vacant_land__months_from_settlement_to_home=24)
         self.check("applies", case, vacant_land__lien_on_that_property=True)
         self.check("does_not_apply", case)
+        self.check("applies", case, vacant_land__months_from_settlement_to_home=24)
+        self.check("does_not_apply", case, vacant_land__months_from_settlement_to_home=25)  # a home after two years
         self.check("does_not_apply", case, vacant_land__proceeds_will_construct_or_place_home=False)
         self.check("unable_to_determine", case, vacant_land__lien_on_that_property=DROP)
         self.check("unable_to_determine", case, vacant_land__proceeds_will_construct_or_place_home=DROP)
@@ -294,6 +321,19 @@ class TransactionTests(_Base):
         self.check("does_not_apply", transaction={"kind": "secondary_market_transfer", "bona_fide_transfer": True})
         self.check("unable_to_determine", transaction={"kind": "secondary_market_transfer"})
         self.check("unable_to_determine", transaction=DROP)
+
+    CHANGE = {"kind": "change_not_a_refinancing", "same_lender": True, "refinancing_exclusion": "renewal_single_payment",
+              "exclusion_conditions_met": True}
+
+    def test_a_change_that_is_not_a_refinancing(self):
+        record = self.check("does_not_apply", transaction=self.CHANGE)
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+        self.check("applies", transaction={**self.CHANGE, "same_lender": False})
+        self.check("applies", transaction={**self.CHANGE, "exclusion_conditions_met": False})
+        for name in ("refinancing_exclusion", "same_lender", "exclusion_conditions_met"):
+            self.check("unable_to_determine", transaction={k: v for k, v in self.CHANGE.items() if k != name})
+        for paragraph in ("apr_reduction", "court_proceeding", "workout", "optional_insurance_renewal"):
+            self.check("does_not_apply", transaction={**self.CHANGE, "refinancing_exclusion": paragraph})
 
 
 class ReferralFeeTests(_Base):

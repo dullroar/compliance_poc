@@ -44,6 +44,8 @@
         "federal_agency_or_program_assisted": {"type": "boolean"},
         "intends_to_sell_to_named_agency": {"type": "boolean"},
         "annual_residential_real_estate_loans": {"type": "number", "minimum": 0, "description": "Dollars made or invested in per year."},
+        "creditor_under_15_usc_1602g": {"type": "boolean", "description": "The lender is a creditor as 15 U.S.C. 1602(g) defines it (paragraph (1)(ii)(D) of the definition)."},
+        "state_agency_or_instrumentality": {"type": "boolean", "description": "The lender is an agency or instrumentality of a State. Such a lender is not a creditor for paragraph (1)(ii)(D)."},
         "originated_by_dealer_or_mortgage_broker": {"type": "boolean", "description": "As paragraph (1)(ii)(E) of the definition states it."}
       }
     },
@@ -75,7 +77,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "kind": {"enum": ["new_loan", "refinancing", "assumption", "conversion", "secondary_market_transfer", "table_funded_broker"]},
+        "kind": {"enum": ["new_loan", "refinancing", "assumption", "conversion", "secondary_market_transfer", "table_funded_broker", "change_not_a_refinancing"]},
+        "same_lender": {"type": "boolean", "description": "The new obligation is with the same lender as the existing obligation."},
+        "refinancing_exclusion": {"enum": ["renewal_single_payment", "apr_reduction", "court_proceeding", "workout", "optional_insurance_renewal"], "description": "The paragraph of the definition Refinancing (12 CFR 1024.2(b)): (1) renewal of a single payment obligation, (2) reduction in the annual percentage rate, (3) agreement involving a court proceeding, (4) workout agreement, (5) renewal of optional insurance."},
+        "exclusion_conditions_met": {"type": "boolean", "description": "The conditions of that paragraph are met (for example, no change in the original terms for paragraph (1))."},
         "lender_has_right_to_approve_assumption": {"type": "boolean"},
         "consistent_with_original_instrument": {"type": "boolean"},
         "new_note_required": {"type": "boolean"},

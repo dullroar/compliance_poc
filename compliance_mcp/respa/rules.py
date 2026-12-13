@@ -17,7 +17,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.8.0"
+EVALUATOR_VERSION = "0.9.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _TIMING = "RESPA-COUNSELING-LIST-TIMING"
@@ -140,6 +140,23 @@ def _security(c: _Case) -> dict[str, Any]:
     return c.coverage(rid, False in (residential, has_home, secured), unknown, message)
 
 
+def _creditor_path(c: _Case, loans: Any, minimum: Any, unknown: list[str]) -> bool | None:
+    """Paragraph (1)(ii)(D): a creditor that is not a State agency and that lends more than the minimum a year."""
+    if loans is None or minimum is None:
+        return None
+    if loans <= minimum:
+        return False
+    creditor = c.get("lender.creditor_under_15_usc_1602g")
+    state = c.get("lender.state_agency_or_instrumentality")
+    if creditor is False or state is True:
+        return False
+    if creditor is True and state is False:
+        return True
+    unknown += [f for f, v in (("lender.creditor_under_15_usc_1602g", creditor),
+                               ("lender.state_agency_or_instrumentality", state)) if v is None]
+    return None
+
+
 def _lender(c: _Case) -> dict[str, Any]:
     rid = "RESPA-COVERAGE-LENDER"
     message = "The loan is made, backed, sold or originated in a way that the definition names (12 CFR 1024.2(b))."
@@ -148,7 +165,7 @@ def _lender(c: _Case) -> dict[str, Any]:
     flags.append(c.need("reverse_mortgage", unknown))
     loans = c.need("lender.annual_residential_real_estate_loans", unknown)
     minimum = None if loans is None else c.value("lender_annual_loans_above", unknown)
-    flags.append(None if minimum is None else loans > minimum)
+    flags.append(_creditor_path(c, loans, minimum, unknown))
     if True in flags:
         return c.result(rid, "applies", message)
     return c.coverage(rid, all(flag is False for flag in flags), unknown, message)
@@ -241,6 +258,15 @@ def _transaction(c: _Case) -> dict[str, Any]:
             unknown = []
     elif kind == "secondary_market_transfer":
         excluded = c.need("transaction.bona_fide_transfer", unknown) is True
+    elif kind == "change_not_a_refinancing":
+        # A change of one of the five kinds of the definition "Refinancing" is not a refinancing only with the same
+        # lender and with the conditions of its paragraph met. Else it is a refinancing and the loan is covered.
+        same = c.need("transaction.same_lender", unknown)
+        met = c.need("transaction.exclusion_conditions_met", unknown)
+        if same is False or met is False:
+            return c.result(rid, "applies", message)
+        c.need("transaction.refinancing_exclusion", unknown)
+        excluded = same is True and met is True and not unknown
     return c.coverage(rid, excluded, unknown, message)
 
 
@@ -747,10 +773,12 @@ def _compliance_result(classification: str, rules: list) -> str:
     if classification == "Not Covered":
         return "Not Applicable"
     outcomes = {r["outcome"] for r in rules}
+    if classification == "Unable To Determine":
+        # A duty of Regulation X exists only for a covered loan (12 CFR 1024.5(a)). With coverage not determined, a
+        # recorded failure is a Potential Issue and not a violation (RESPA-F22).
+        return "Potential Issue" if "not_satisfied" in outcomes else "Unable To Determine"
     if "not_satisfied" in outcomes:
         return "Non-Compliant"
-    if classification == "Unable To Determine":
-        return "Unable To Determine"
     if outcomes & {"unable_to_determine", "review_required"}:
         return "Potential Issue"
     return "Compliant"
