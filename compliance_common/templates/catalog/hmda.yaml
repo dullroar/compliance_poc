@@ -473,6 +473,24 @@ fields:
     source: loan file
     label: APR and APOR
     why: The spread is APR minus APOR; python -m intake.apor gives the APOR.
+  - match: subject_to_reg_z
+    rule: HMDA-RATE-SPREAD
+    route: refer
+    source: loan file
+    label: Regulation Z coverage
+    why: Item 12 exists only for a loan subject to Regulation Z.
+  - match: assumption
+    rule: HMDA-RATE-SPREAD
+    route: refer
+    source: loan file
+    label: assumption flag
+    why: Item 12 does not exist for an assumption.
+  - match: reverse_mortgage
+    rule: HMDA-RATE-SPREAD
+    route: refer
+    source: loan file
+    label: reverse mortgage flag
+    why: Item 12 does not exist for a reverse mortgage.
   - match: reported_rate_spread
     rule: HMDA-RATE-SPREAD
     route: refer
@@ -618,7 +636,7 @@ fields:
     route: customer
     source: customer
     label: manufactured home and land
-    why: Item 29 reports whether the loan is secured by the home and the land.
+    why: Item 29 reports whether the lien covers the home and the land.
   - match: lar.manufactured_home_land_property_interest
     rule: HMDA-LAR-30
     route: customer

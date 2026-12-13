@@ -37,6 +37,13 @@ rules:
     requirement: Small means normal annual gross cash farm income under the policy limit on the date the loan is originally made.
     action: Record annual gross cash farm income, with tax records as evidence.
     who: loan officer
+  - match: YBS-ENTITY-SMALL-ATTRIBUTION
+    kind: G
+    basis: institution policy
+    cite: FCA Bookletter BL-040 (revised 2023-12-29), small farmer income limit, record ybs-fca-2024; YBS pilot attribution policy v0.1, entity income
+    requirement: A small entity has normal annual gross cash farm income under the policy limit on the date the loan is originally made.
+    action: Record the annual gross cash farm income of the entity, with tax records.
+    who: loan officer
   - match: YBS-ENTITY-*-CLOSELY-HELD
     kind: G
     basis: institution policy
@@ -82,8 +89,8 @@ rules:
 fields:
   - match: primary_obligor_ids
     rule: YBS-CASE-*-OBLIGORS
-    route: customer
-    source: customer
+    route: refer
+    source: loan file
     label: primary obligors of the loan
     why: The category comes from the note's primary obligors, not a guarantor.
   - match: is_agricultural_producer
@@ -105,7 +112,7 @@ fields:
     label: years of farming
     why: Institution policy tests the Beginning experience limit on the origination date.
   - match: annual_gross_cash_farm_income
-    rule: YBS-PERSON-SMALL-INCOME
+    rule: YBS-PERSON-SMALL-INCOME|YBS-ENTITY-SMALL-ATTRIBUTION
     route: customer
     source: customer
     label: annual gross cash farm income

@@ -97,7 +97,7 @@ class CatalogIntegrityTests(unittest.TestCase):
                     self.assertTrue(hits, "an entry that no rule id uses")
             for entry in fields:
                 with self.subTest(domain=domain, field=entry["match"]):
-                    if "*" in entry["rule"]:               # a family: every id it covers must have a specific entry
+                    if "*" in entry["rule"] or "|" in entry["rule"]:   # a family or a list of ids: every id it covers must have a specific entry
                         family = [i for i in ids - NEVER_EMITTED if catalog.domain_of(i) == domain and catalog._regex(entry["rule"]).match(i)]
                         self.assertTrue(family)
                         self.assertEqual([i for i in family if catalog.resolve_rule(i).generic], [])

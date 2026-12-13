@@ -108,7 +108,34 @@ those changes, as wording only, and does not weaken a test:
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
-## Resume notes
+## Resume notes (second attempt, 2026-12-13)
+
+State: partial. One suite failure remains: `test_code_wording_citations` for `elig`. All other parts of the gate pass (`check_regime_spec --all --current`, `check_wording --all --marker`, and 67 of 68 suite modules). `trace_spec` was not run in this attempt (the shell denied it once); run it again.
+
+- Failing command: `python3 plans/regaudit/tools/plan_tool.py suite` (exit 1, `test_code_wording_citations`: `ELIG-RURAL-PRICE: section 8.0 | The lender relies on the section 8.0 criteria; a reviewer judges whether the home meets them.`)
+- Working revision: the commit of this step file
+- Observed phase: gate
+- Saved work: this commit (catalogs, scope notes, rule messages, shared catalog code, `test_response_catalog.py`, `test_elig_evaluator.py`)
+- Missing permission or path: `compliance_mcp/elig/messages.py` is not in `touches`. The string is at `_price` (line about 309). `rules.py` does not hold it. Decision needed: add `compliance_mcp/elig/messages.py` to `touches`, so that a worker can write "The lender relies on the criteria of the Act for rural home loans; a reviewer judges whether the home meets them." (no section number). A new authority in `pack/authorities.yaml` is not possible: that file is an export of `specs/regimes/elig.md`, and `check_regime_spec` rejects a hand edit.
+- Next verification: `python3 plans/regaudit/tools/plan_tool.py suite`, then `PYTHONPATH=tests python3 scripts/trace_spec.py --all`
+
+### Record of the second attempt (regime wording changes, by test that needed them)
+
+Shared code and tests:
+- `compliance_common/templates/catalog.py` and `loan_officer.py`: a field entry `rule` may list rule IDs with `|` (needed by YBS `annual_gross_cash_farm_income`, which serves a person rule and an entity rule). `tests/test_response_catalog.py` treats a `|` list as a family. `tests/test_elig_evaluator.py`: the scope note check expects "policy and procedures" in place of the removed citation `613.3010(d)`.
+
+Regime files that changed:
+- `catalog/hmda.yaml`: field entries `subject_to_reg_z`, `assumption`, `reverse_mortgage` (rule `HMDA-RATE-SPREAD`); active voice for `lar.manufactured_home_secured_property_type` (`test_response_catalog`, `test_loan_officer_sheet`, `test_floor_bar`).
+- `catalog/ybs.yaml`: `primary_obligor_ids` route is `refer`; new rule entry `YBS-ENTITY-SMALL-ATTRIBUTION`; the income field serves both small-income rules.
+- `catalog/elig.yaml`: `lender_kind` referral is one sentence. `catalog/fzd.yaml`: two coverage texts in active voice. `catalog/brr.yaml`: "borrower" removed from customer text.
+- `catalog/hvcre.yaml`: citation `12 CFR 628.32(j)` removed from `HVCRE-RECLASS-CONDITIONS`.
+- Scope notes (`regime.yaml`) with citations removed or made specific: `hpml`, `ecoa`, `hvcre`, `fcra`, `elig`, `terr`. Messages: `hpml/rules.py` (two reasons), `fzd/rules.py` (`transaction_date` reason), `fcra/rules.py` (section 609(g) wording becomes "credit score notice"; helper `_plain`).
+
+Open items (citation removed, no pinned source or no authority in the record): 12 CFR 628.32 (HVCRE reclassification), 12 CFR 613.3010(c) and (d) in the ELIG scope note, 12 CFR 614.4070(d) in the TERR scope note, 12 CFR 614.4260(c) in the HVCRE scope note, section 609(g) in FCRA wording, section 8.0 in ELIG wording (still in `messages.py`).
+
+Expected results of the shared loans: no change in this attempt.
+
+## Resume notes (first attempt)
 
 State: partial. The gate parts `check_regime_spec`, `trace_spec` and `check_wording` pass. The suite fails in 4 of 68 modules (`test_code_wording_citations`, `test_floor_bar`, `test_loan_officer_sheet`, `test_response_catalog`). Each remaining failure needs a change to a file that this step must not change: a catalog, a scope note in `regime.yaml`, or an evaluator message.
 
