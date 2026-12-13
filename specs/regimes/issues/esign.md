@@ -193,7 +193,8 @@ Status: open
 
 - Question (ESIGN-F03): is a consent, a confirmation or a change duty on the same day as the electronic record, with no recorded order, a pass?
 - Text: the pinned 15 U.S.C. 7001(c)(1) says that the electronic record meets the writing requirement "if— (A) the consumer has affirmatively consented to such use". The pinned (c)(1)(B) puts the statement "prior to consenting". A date gives no order within one day.
-- Code: the consent rule, the late confirmation of ESIGN-ACCESS-DEMONSTRATION and the two dated change rules count the same day as `satisfied` (audit probes P1, P1b, P12, P16). ESIGN-STATEMENT-TIMING gives `unable_to_determine` for two equal dates.
+- Code: the consent rule, the late confirmation of ESIGN-ACCESS-DEMONSTRATION and the two dated change rules count the same day as `satisfied` (audit probes P1, P1b, P12, P16). ESIGN-STATEMENT-TIMING gives `unable_to_determine` for two equal dates. A later step of this plan changes the code.
+- Specification: ESIGN-CONSENT-AFFIRMATIVE, ESIGN-ACCESS-DEMONSTRATION (the confirmation date) and the two dated change rules give `satisfied` for a date before the first electronic-only required record, or for the same date when the case records that the consent or the confirmation came first. The same date with no recorded order gives `unable_to_determine`. The specification states the outcome of probes P1, P1b, P12 and P16.
 - Answer: no. An event on the same day with no recorded order gives `unable_to_determine`, because a fact that is not recorded is never compliance. A consent time of 23:30 on the record date does not change this, because a record carries no time. Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 - Basis:
   1. https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap96-subchapI-sec7001.htm: 15 U.S.C. 7001(c)(1)(A) and (B), quoted above (pinned).
@@ -210,7 +211,9 @@ Status: open
 - Question (ESIGN-F02, with ESIGN-F03): what order of events does 15 U.S.C. 7001(c)(1)(D)(ii) need?
 - Text: the pinned (D)(ii) says that the person "again complies with subparagraph (C)". The pinned (C)(i) puts the statement of hardware and software requirements "prior to consenting". The pinned text states no time for the new confirmation in relation to the next electronic record.
 - Code: the rules test only that each of the two dates is on or before the next electronic record.
-- Specification: the requirement needs a new confirmation on or after the date of the change and after the revised statement. This step does not change the requirement. Step `s03-time-order` does. The rule "on or before the date of the next electronic record" is a reading of the institution, not of the text. It is the less restrictive reading.
+- Specification: the requirement needs a new confirmation on or after the date of the change and after the revised statement. The requirement now has the authority 15 U.S.C. 7001(c)(1)(C)(i). A confirmation before the change or before the revised statement gives `not_satisfied`. The same day with no recorded order gives `unable_to_determine`.
+- Reading for counsel: the rule "on or before the date of the next electronic record" is a reading of the institution. The pinned text states no time for the revised statement or for the new confirmation. The specification keeps the reading for ESIGN-CHANGE-REQUIREMENTS-STATEMENT and ESIGN-CHANGE-NEW-DEMONSTRATION. A date that is the same as the date of the next electronic record, with no recorded order, gives `unable_to_determine`.
+- Facts that record the order: a `time` on each item of `electronic_records`, on the consent, on each confirmation and on the revised statement, or one order flag, for example `statement.given_before_consent`. A date alone records no order within a day.
 - Decision: the same-day answer of ESIGN-F03 applies to these rules.
 
 ## ESIGN-CONSENT-AFFIRMATIVE: an exempt record
