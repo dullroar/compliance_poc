@@ -1,6 +1,6 @@
 ---
 id: e05-prescreened-exception
-status: pending
+status: done
 depends_on: [e04-tiered-top-group]
 touches:
   - compliance_mcp/fcra/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py fcra --current && PYTHONPATH=tests python3 -m unittest tests.test_fcra_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:15:05Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The prescreened exception needs the recorded fact that no consumer report set the terms after the response
