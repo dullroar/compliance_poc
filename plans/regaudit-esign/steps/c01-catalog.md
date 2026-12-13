@@ -1,6 +1,6 @@
 ---
 id: c01-catalog
-status: pending
+status: done
 depends_on: [m01-messages]
 touches:
   - compliance_common/templates/catalog/esign.yaml
@@ -10,12 +10,10 @@ touches:
 lane: none
 gate: python3 scripts/check_wording.py esign --marker && PYTHONPATH=tests python3 scripts/trace_spec.py esign && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator
 requirements: [R3]
-agent: claude
-fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T03:54:23Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The catalog entries feed the examiner line and the loan-officer sheet

@@ -1,6 +1,6 @@
 ---
 id: e02-consumer-purpose
-status: pending
+status: done
 depends_on: [e01-hardware-and-cites]
 touches:
   - compliance_mcp/esign/*
@@ -11,12 +11,10 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator
 requirements: [R2]
-agent: claude
-fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:22:37Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The coverage rule reads the individual and the primary purpose of the loan
@@ -59,6 +57,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator`. Result: passed (57 tests OK). Date: 2026-12-12.
+Shared files `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` still hold `recipient_is_consumer`. Tests that read them can fail until the closing steps of plan `regaudit` repair them.
 
 ## Resume notes
 

@@ -2,6 +2,11 @@ key: esign
 prefix: ESIGN
 title: "Consumer consent to electronic records (E-SIGN Act)"
 order: 14
-scope_note: "This review does not decide the validity of a signature or a contract, record retention after the loan closes, or the content and time of disclosures under other law."
-examiner_limit: 115
-narrative_contract: 1
+scope_note: >-
+  A consumer is an individual with a primarily personal, family or household loan purpose,
+  or the legal representative of that individual. The case includes each consumer who
+  received a required record only in electronic form. The consent checks exclude exempt
+  records. This review does not decide the validity of a signature or a contract, record
+  retention after the loan closes, or the content and time of disclosures under other law.
+examiner_limit: 60
+narrative_contract: 2

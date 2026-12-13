@@ -1,20 +1,19 @@
 ---
 id: s03-time-order
-status: pending
+status: done
 depends_on: [s02-consumer-purpose]
 touches:
   - specs/regimes/esign.md
   - specs/regimes/issues/esign.md
   - compliance_mcp/esign/pack/manifest.yaml
+  - compliance_common/templates/catalog/esign.yaml
 lane: none
 gate: python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec
 requirements: [R1]
-agent: claude
-fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:16:42Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The consent, the confirmation and the change rules need a recorded order of events
@@ -39,13 +38,14 @@ Write for an agent with no chat history.
 
 ## Rules of this kind of step
 
+- Orchestrator, 2026-12-12: `tests/test_esign_evaluator.py` (`test_each_catalog_cite_is_the_citations_of_the_requirement`) checks that the `cite` of each catalog entry joins the cites of its requirement, and the gate of this step runs it. When you add, remove or change an authority of a requirement, change the `cite` of that entry in `compliance_common/templates/catalog/esign.yaml` to match, in the same step. Change nothing else in the catalog: the step `c01-catalog` does the rest.
 - Add or change the issue entry first, then the specification. Raise `revision` by one in the first specification step of this plan only.
 - Each regulatory requirement keeps the mark V and a quote of 30 to 1500 characters that is in a pinned file. Quote the sentence that states the duty.
 - If the pinned text does not support a change that the audit asks for, do not make it: write the difference in the issue file and under "Resume notes".
 
 ## Do not change
 
-- Code, tests, the catalog and the prompt. A later step changes them.
+- Code, tests, the prompt, and the catalog except the cite rule above. A later step changes them.
 - A requirement that no finding of this step names.
 - A file outside `touches`. The gate command.
 
@@ -58,6 +58,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec`. Result: `ok esign: 20 requirements` and `ok esign: 20 requirements traced (stage spec)`. Date: 2026-12-12. The cite test `test_each_catalog_cite_is_the_citations_of_the_requirement` also passes.
 
 ## Resume notes
 

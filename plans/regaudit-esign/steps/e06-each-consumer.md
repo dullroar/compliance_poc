@@ -1,6 +1,6 @@
 ---
 id: e06-each-consumer
-status: pending
+status: done
 depends_on: [e05-missing-facts]
 touches:
   - compliance_mcp/esign/*
@@ -11,12 +11,10 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator
 requirements: [R2]
-agent: claude
-fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T03:40:36Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The evaluator decides the consumer rules for each consumer of the case
