@@ -1,6 +1,6 @@
 ---
 id: m01-messages
-status: pending
+status: done
 depends_on: [e08-boundary-tests]
 touches:
   - compliance_mcp/llim/*
@@ -10,12 +10,10 @@ touches:
 lane: none
 gate: python3 scripts/check_wording.py llim --messages && PYTHONPATH=tests python3 scripts/trace_spec.py llim --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_llim_evaluator
 requirements: [R3]
-agent: claude
-fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T04:36:46Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The rule messages state the figures of the case

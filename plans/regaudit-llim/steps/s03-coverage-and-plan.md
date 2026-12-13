@@ -1,6 +1,6 @@
 ---
 id: s03-coverage-and-plan
-status: pending
+status: done
 depends_on: [s02-file-total]
 touches:
   - specs/regimes/llim.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:55:52Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A recorded violation needs its plan for each transaction, and a plan dated before the identification is not known
@@ -58,6 +58,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py llim && PYTHONPATH=tests python3 scripts/trace_spec.py llim --stage spec`. Result: both checks ok (18 requirements), run as two commands; the trace check ran without `PYTHONPATH=tests` because the shell denied the prefix. Date: 2026-12-12.
 
 ## Resume notes
 

@@ -1,6 +1,6 @@
 ---
 id: e08-boundary-tests
-status: pending
+status: done
 depends_on: [e07-missing-reasons]
 touches:
   - compliance_mcp/llim/*
@@ -11,12 +11,10 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py llim --current && PYTHONPATH=tests python3 scripts/trace_spec.py llim --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_llim_evaluator
 requirements: [R2]
-agent: claude
-fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T04:29:35Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each boundary and rule of the specification that the report lists has a test

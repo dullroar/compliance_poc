@@ -1,6 +1,6 @@
 ---
 id: e05-new-facts
-status: pending
+status: done
 depends_on: [e04-permission-rules]
 touches:
   - compliance_mcp/llim/*
@@ -11,12 +11,10 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py llim --current && PYTHONPATH=tests python3 -m unittest tests.test_llim_evaluator
 requirements: [R2]
-agent: claude
-fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T04:18:21Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The schema holds the merger end date and the kind of liability, and each defined term has its definition

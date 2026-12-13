@@ -1,6 +1,6 @@
 ---
 id: e06-transition
-status: pending
+status: done
 depends_on: [e05-new-facts]
 touches:
   - compliance_mcp/llim/*
@@ -11,12 +11,10 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py llim --current && PYTHONPATH=tests python3 -m unittest tests.test_llim_evaluator
 requirements: [R2]
-agent: claude
-fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T04:21:45Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The evaluator gives LLIM-TRANSITION-COMMITMENT, and a permitted advance on an old commitment is not Non-Compliant

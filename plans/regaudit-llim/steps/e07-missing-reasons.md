@@ -1,6 +1,6 @@
 ---
 id: e07-missing-reasons
-status: pending
+status: done
 depends_on: [e06-transition]
 touches:
   - compliance_mcp/llim/*
@@ -11,12 +11,10 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py llim --current && PYTHONPATH=tests python3 -m unittest tests.test_llim_evaluator
 requirements: [R2]
-agent: claude
-fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T04:25:52Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A recorded fact is never reported as missing, and the pack values have the right label and start date

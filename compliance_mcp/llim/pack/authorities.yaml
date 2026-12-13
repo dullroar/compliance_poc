@@ -1,6 +1,6 @@
 # Generated from specs/regimes/llim.md by scripts/check_regime_spec.py --export llim. Do not edit.
 regime: llim
-spec_revision: 2
+spec_revision: 3
 rules:
   LLIM-COVERAGE:
     basis: regulatory
@@ -14,14 +14,22 @@ rules:
       quote: No direct lender association may make a loan to a borrower if the consolidated amount of
         all loans outstanding and undisbursed commitments to that borrower exceed 15 percent of the association's
         lending and leasing limit base.
-    - id: ecfr-12-cfr-614-4350-2026-12-07:3ab11f66
+    - id: ecfr-12-cfr-614-4350-2026-12-07:2395945e
       source: ecfr-12-cfr-614-4350-2026-12-07
-      cite: 12 CFR 614.4350(c)
+      cite: 12 CFR 614.4350(c), making a loan or lease
       source_sha256: 3f2422a3edc08e6c5b1e5222e504b1a859a95e9b841704499b231329b836fd6d
       issue_date: '2026-12-07'
       quote: An institution “makes a loan or lease” when it enters into a commitment to lend or lease,
         advances new funds, substitutes a different borrower or lessee for a borrower or lessee who is
         released, or where any other person's liability is added to the outstanding loan, lease or commitment.
+    - id: ecfr-12-cfr-614-4350-2026-12-07:8160e95b
+      source: ecfr-12-cfr-614-4350-2026-12-07
+      cite: 12 CFR 614.4350(c), purchased credit
+      source_sha256: 3f2422a3edc08e6c5b1e5222e504b1a859a95e9b841704499b231329b836fd6d
+      issue_date: '2026-12-07'
+      quote: Loan means any extension of, or commitment to extend, credit authorized under the Act whether
+        it results from direct negotiations between a lender and a borrower or is purchased from or discounted
+        for another lender.
     - id: ecfr-12-cfr-614-4350-2026-12-07:72b0f438
       source: ecfr-12-cfr-614-4350-2026-12-07
       cite: 12 CFR 614.4350(a)
@@ -52,6 +60,14 @@ rules:
         of undisbursed commitments except as excluded by paragraph (b) of this section. This amount shall
         include loans that have been charged off on the books of the institution in whole or in part but
         have not been collected, except to the extent that such amounts are not legally collectible;
+    - id: ecfr-12-cfr-614-4350-2026-12-07:a47fe41b
+      source: ecfr-12-cfr-614-4350-2026-12-07
+      cite: 12 CFR 614.4350(c)
+      source_sha256: 3f2422a3edc08e6c5b1e5222e504b1a859a95e9b841704499b231329b836fd6d
+      issue_date: '2026-12-07'
+      quote: The term “loan” includes loans and leases outstanding, obligated but undisbursed commitments
+        to lend or lease, contracts of sale, notes receivable, other similar obligations, guarantees,
+        and all types of leases.
   LLIM-PURCHASED-INTERESTS:
     basis: regulatory
     mark: V
@@ -78,9 +94,15 @@ rules:
     basis: regulatory
     mark: V
     authority:
-    - id: ecfr-12-cfr-614-4359-2026-12-07:d6167ea7
+    - id: ecfr-12-cfr-614-4359-2026-12-07:c2bed6f0
       source: ecfr-12-cfr-614-4359-2026-12-07
-      cite: 12 CFR 614.4359(a)(1)(ii)
+      cite: 12 CFR 614.4359(a)(1)(ii), guarantee exception
+      source_sha256: 2be4c8aed10dfda5cf188cde086655ac14531d97c394ce217eb8273eb9da433d
+      issue_date: '2026-12-07'
+      quote: This section does not require attribution of a guarantee taken out of an abundance of caution.
+    - id: ecfr-12-cfr-614-4359-2026-12-07:10a01de3
+      source: ecfr-12-cfr-614-4359-2026-12-07
+      cite: 12 CFR 614.4359(a)(1)(ii), loan file documentation
       source_sha256: 2be4c8aed10dfda5cf188cde086655ac14531d97c394ce217eb8273eb9da433d
       issue_date: '2026-12-07'
       quote: To qualify for the abundance of caution exception to the requirements of this subpart, the
@@ -91,9 +113,9 @@ rules:
     basis: regulatory
     mark: V
     authority:
-    - id: ecfr-12-cfr-614-4359-2026-12-07:e796fccf
+    - id: ecfr-12-cfr-614-4359-2026-12-07:e9683a21
       source: ecfr-12-cfr-614-4359-2026-12-07
-      cite: 12 CFR 614.4359(a)(2)(i)
+      cite: 12 CFR 614.4359(a)(2)(i), primary source of repayment
       source_sha256: 2be4c8aed10dfda5cf188cde086655ac14531d97c394ce217eb8273eb9da433d
       issue_date: '2026-12-07'
       quote: The borrower shall be considered the primary source of repayment on the loan to the related
@@ -101,6 +123,13 @@ rules:
         gross receipts, and reliance on the income from one another is such that, regardless of the solvency
         and liquidity of the borrower's operations, the debt service obligation of the related borrower
         could not be met if income flow from the borrower is interrupted or terminated.
+    - id: ecfr-12-cfr-614-4359-2026-12-07:1b717684
+      source: ecfr-12-cfr-614-4359-2026-12-07
+      cite: 12 CFR 614.4359(a)(2)(i), gross receipts
+      source_sha256: 2be4c8aed10dfda5cf188cde086655ac14531d97c394ce217eb8273eb9da433d
+      issue_date: '2026-12-07'
+      quote: For the purpose of this paragraph, gross receipts include, but are not limited to, revenues,
+        intercompany loans, dividends and capital contributions.
     - id: ecfr-12-cfr-614-4359-2026-12-07:f985cf35
       source: ecfr-12-cfr-614-4359-2026-12-07
       cite: 12 CFR 614.4359(a)(2)(ii)
@@ -165,6 +194,20 @@ rules:
       quote: Each institution shall make provisions for appropriately designating loans to a related borrower
         that are combined with the borrower's loan and attributed to the borrower to ensure that loans
         to the borrower are within the lending and leasing limits.
+    - id: ecfr-12-cfr-614-4358-2026-12-07:d8be6c9e
+      source: ecfr-12-cfr-614-4358-2026-12-07
+      cite: 12 CFR 614.4358(a)(3)
+      source_sha256: f41231797805aa0051b062c8c12c46626034e434a31be28c2486b75a4cb9baba
+      issue_date: '2026-12-07'
+      quote: Loans attributed to a borrower in accordance with § 614.4359.
+    - id: ecfr-12-cfr-614-4359-2026-12-07:a2c04350
+      source: ecfr-12-cfr-614-4359-2026-12-07
+      cite: 12 CFR 614.4359(a)
+      source_sha256: 2be4c8aed10dfda5cf188cde086655ac14531d97c394ce217eb8273eb9da433d
+      issue_date: '2026-12-07'
+      quote: 'For the purpose of applying the lending and leasing limit to the indebtedness of a borrower,
+        loans to a related borrower shall be combined with loans outstanding to the borrower and attributed
+        to the borrower when any one of the following three conditions exist:'
   LLIM-EXCLUSION-US-GUARANTY:
     basis: regulatory
     mark: V
@@ -318,6 +361,12 @@ rules:
       quote: No direct lender association may make a loan to a borrower if the consolidated amount of
         all loans outstanding and undisbursed commitments to that borrower exceed 15 percent of the association's
         lending and leasing limit base.
+    - id: ecfr-12-cfr-614-4361-2026-12-10:5ec01e9d
+      source: ecfr-12-cfr-614-4361-2026-12-10
+      cite: 12 CFR 614.4361(a)
+      source_sha256: 94cf898f982b9f29adf713a829268ced3e83c46c26b204d322901ee51647617c
+      issue_date: '2026-12-10'
+      quote: A new loan must conform with the rules set forth in this subpart.
     - id: ecfr-12-cfr-614-4360-2026-12-07:00947dec
       source: ecfr-12-cfr-614-4360-2026-12-07
       cite: 12 CFR 614.4360(a)
@@ -359,6 +408,36 @@ rules:
       source_sha256: 68bc158918e5f3c119808fab973c54eeb14c52fef35b25ff9fb61b0565619cc3
       issue_date: '2026-12-07'
       quote: 110 percent of the average of the advances to the borrower in the past 3 calendar years.
+  LLIM-TRANSITION-COMMITMENT:
+    basis: regulatory
+    mark: V
+    authority:
+    - id: ecfr-12-cfr-614-4361-2026-12-10:71b9b63b
+      source: ecfr-12-cfr-614-4361-2026-12-10
+      cite: 12 CFR 614.4361(b)
+      source_sha256: 94cf898f982b9f29adf713a829268ced3e83c46c26b204d322901ee51647617c
+      issue_date: '2026-12-10'
+      quote: A commitment made prior to the effective date of these regulations which exceeds the lending
+        and leasing limit may be funded to the full extent of the legal commitment. Any advances that
+        exceed the lending and leasing limit are subject to the provisions prescribed in § 614.4360.
+    - id: fr-77-39387:eae949ba
+      source: fr-77-39387
+      cite: 77 FR 39387 (2012-07-03), notice of the effective date of the final rule 76 FR 29992, DATES
+      source_sha256: 5efd9dc40e59ec59c554bca17ea086b0d683a6a75a7c266e22cc25953ef03b09
+      issue_date: '2012-07-03'
+      quote: Under the authority of 12 U.S.C. 2252, the regulation amending 12 CFR part 614 published
+        on May 24, 2011 (76 FR 29992) is effective July 1, 2012.
+    - id: fr-75-50936:3feca5d2
+      source: fr-75-50936
+      cite: 75 FR 50936 (2010-08-18), proposed rule, lending and leasing limits and risk management, part
+        III.H
+      source_sha256: ce3a85dce4f9fb546983f4b1c2100b2dd0465fc10bcbb215bd9a24136d8b85bb
+      issue_date: '2010-08-18'
+      quote: However, we want to make clear that this section should be read as providing that certain
+        nonconforming loans (including commitments) made or attributed to a borrower prior to the effective
+        date of existing subpart J, or the amendments proposed herein, will not be considered a violation
+        of the lending and leasing limits during the existing contract terms of such loans, provided such
+        loans complied with the regulatory lending limit when made.
   LLIM-VIOLATION-PLAN:
     basis: regulatory
     mark: V

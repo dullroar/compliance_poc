@@ -1,6 +1,6 @@
 ---
 id: s01-issues
-status: pending
+status: done
 depends_on: []
 touches:
   - specs/regimes/llim.md
@@ -12,9 +12,9 @@ requirements: [R1]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T22:54:15Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # Record the decisions of the plan, the open questions and the answers of the audit in the issue file
@@ -61,6 +61,14 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate: `python3 scripts/check_regime_spec.py llim && PYTHONPATH=tests python3 scripts/trace_spec.py llim --stage spec`
+- Result: `ok llim: 18 requirements` and `ok llim: 18 requirements traced (stage spec)`. Run as two commands.
+- Date: 2026-12-12
+
 ## Resume notes
 
-(none)
+- `fetch_sources.py manifest llim` fetched all six new sources. None was left out.
+- The issue file has entries for LLIM-F02, LLIM-F10, LLIM-F11, the four questions, and the class 2 answers. Closed entries have the status `applied`.
+- Not done, by design: `specs/regimes/README.md` (count of deferred issues) is outside `touches`. The count of llim is now lower than the 20 in the table. A later step of plan `regaudit-llim` or the closing step of `regaudit` must update it.
+- 58 FR 40311 is a PDF and is not pinned. The issue file names it and does not quote it.
+- Open: the status of "LLIM-COVERAGE" and "LLIM-TOTAL-INCLUSIONS" (class 3) is unchanged. Steps `s02` and `s03` handle them.
