@@ -1,6 +1,6 @@
 ---
 id: s07-cites-and-result
-status: pending
+status: done
 depends_on: [s06-each-consumer]
 touches:
   - specs/regimes/esign.md
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions esign
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:21:12Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each requirement cites its subclause, ESIGN-RECORD-RETAINABLE asks for a review, and the specification states the result
