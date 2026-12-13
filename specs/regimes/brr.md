@@ -285,12 +285,20 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### BRR-RATE-REVIEW-NOTICE
 
-When the lender offers more than one rate of interest, did the borrower get notice of the right to a review of the rate no later than closing? The rule reads whether the lender offers more than one rate, the notice date and the closing date. It applies also to a loan that is subject to the Truth in Lending Act. See the issue file.
+When the lender offers more than one rate of interest, did the borrower get notice of the right to a review of the rate no later than closing? The rule reads whether the loan is subject to the Truth in Lending Act, whether the lender offers more than one rate, the notice date, the closing date, the form of the notice, the number of borrowers and the recipients of the notice. See the issue file.
 
-- `does_not_apply`: the lender offers one rate only.
-- `satisfied`: the notice date is on or before the closing date.
-- `not_satisfied`: the notice date is after the closing date, or the case records that the loan closed with no notice.
-- `unable_to_determine`: the number of rates, the notice date or the closing date is not recorded.
+The pinned final rule 69 FR 16455 shows that subpart C is 12 CFR 617.7200 alone. Its preamble can be a further authority for the Truth in Lending Act and for one notice for one loan. The notice is information that subpart C requires, so 12 CFR 617.7120(a) gives its form and 12 CFR 617.7100(b) gives its recipient.
+
+Form facts: the notice is clear and conspicuous, it is in writing, it is easy to read and understand, and it is in a form that the borrower may keep. These are the facts that BRR-EIR-FORM reads for 12 CFR 617.7120(a). The rule does not read the ban on unrelated information of 12 CFR 617.7120(b).
+
+Recipient facts: the number of borrowers, a written designation by all borrowers, who received the notice, and whether that person is a borrower who is primarily liable for repayment of the loan. With one borrower the rule reads no recipient.
+
+- `does_not_apply`: the case records that the loan is subject to the Truth in Lending Act (12 CFR 617.7100(a)), or the lender offers one rate only. When the Truth in Lending Act fact is not recorded, the rule reads the other facts, as the rules after BRR-EIR-COVERAGE do.
+- `satisfied`: the notice date is on or before the closing date, each form fact is recorded as met, and the recipient is permitted. With one borrower, the recipient is permitted. With more than one borrower, the person that all borrowers designated in writing received the notice or, with no designation, a primarily liable borrower received it.
+- `not_satisfied`: the notice date is after the closing date, or the case records that the loan closed with no notice, or one form fact is recorded as not met, or the notice went to no permitted recipient. With more than one borrower and a designation, a notice to another person only is `not_satisfied`. With no designation, a notice to no primarily liable borrower is `not_satisfied`.
+- `unable_to_determine`: none of the above is recorded as failed, and the number of rates, the notice date, the closing date, a form fact, the number of borrowers, or (with more than one borrower) the recipients or the designation is not recorded.
+
+A fact recorded as not met gives `not_satisfied` also when another fact is not recorded.
 
 ```yaml
 basis: regulatory
@@ -299,6 +307,15 @@ authority:
   - source: ecfr-12-cfr-617-7200-2026-12-07
     cite: "12 CFR 617.7200"
     quote: "A qualified lender that offers more than one rate of interest to borrowers must notify each borrower of the right to request a review of the interest rate charged on his or her loan no later than the time of loan closing."
+  - source: ecfr-12-cfr-617-7120-2026-12-07
+    cite: "12 CFR 617.7120(a)"
+    quote: "clearly and conspicuously in writing, in a form that is easy to read and understand and that the borrower may keep; and"
+  - source: ecfr-12-cfr-617-7100-2026-12-07
+    cite: "12 CFR 617.7100(a)"
+    quote: "A qualified lender must make the disclosures required by subparts B and C of this part to borrowers for all loans not subject to the Truth in Lending Act."
+  - source: ecfr-12-cfr-617-7100-2026-12-07
+    cite: "12 CFR 617.7100(b)"
+    quote: "For a single loan involving more than one borrower, a qualified lender is required to provide only one set of disclosures to borrowers. All borrowers may designate, in writing, one person who will receive the effective interest rate disclosure. If the borrowers do not designate a particular recipient, the lender may provide the disclosure to at least one of the borrowers who is primarily liable for repayment of the loan."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
