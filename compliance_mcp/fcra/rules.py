@@ -3,7 +3,7 @@
 It follows the regime specification `specs/regimes/fcra.md` (12 CFR 1022.70 to 1022.75 and 15 U.S.C. 1681m).
 Each rule ID is a requirement ID of that file.
 
-The facts come from the case. A fact that is not recorded is never compliance. A recorded failure wins over a missing fact.
+The facts come from the case. A fact that is not recorded is never compliance. A recorded failure wins over a missing fact, except when the coverage rule of the duty is open.
 The evaluator does not price the loan, does not read documents and does not decide a reasonable period.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.1"
+EVALUATOR_VERSION = "0.1.2"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _REQUIRED = "FCRA-RBP-REQUIRED"
@@ -67,6 +67,7 @@ class _Case:
     def __init__(self, case: dict[str, Any], facts: list, missing: list, values: dict[str, Any] | None):
         self.case, self.facts, self.missing, self.values = case, facts, missing, values
         self.outcomes: dict[str, str] = {}
+        self.suppressed: set[str] = set()  # rules with a recorded failure and an open duty
         self._used: set[str] = set()
         self._absent: set[str] = set()
 
@@ -112,10 +113,20 @@ class _Case:
                 self.missing.append({"field": field, "reason": f"needed to test {rule_id}"})
         return self.result(rule_id, "unable_to_determine", message)
 
-    def verdict(self, rule_id: str, failed: bool, unknown: list[str], message: str) -> dict[str, Any]:
-        """A recorded failure wins. Else each unrecorded fact is reported and the duty is not shown as met."""
+    def verdict(self, rule_id: str, failed: bool, unknown: list[str], message: str,
+                coverage: tuple[str, ...] = ()) -> dict[str, Any]:
+        """A recorded failure gives `not_satisfied` only when the duty is shown (suite convention S-1).
+
+        A fact of `unknown` that is a coverage result ("result:...") or is named in `coverage` leaves the duty open.
+        Then the rule is `unable_to_determine`, also with a recorded failure, and the result is Potential Issue.
+        Else each unrecorded fact is reported and the duty is not shown as met.
+        """
         if failed:
-            return self.result(rule_id, "not_satisfied", message)
+            open_duty = [f for f in unknown if f.startswith("result:") or f in coverage]
+            if not open_duty:
+                return self.result(rule_id, "not_satisfied", message)
+            self.suppressed.add(rule_id)
+            return self.unable(rule_id, unknown, message)
         if unknown:
             return self.unable(rule_id, unknown, message)
         return self.result(rule_id, "satisfied", message)
@@ -311,7 +322,7 @@ def _notice_timing(c: _Case) -> dict[str, Any]:
     if gate:
         return gate
     if c.get("risk_based_pricing_notice.provided") is False:
-        return c.verdict(rid, True, [], message)
+        return c.verdict(rid, True, unknown, message)
     sent = c.need_date("risk_based_pricing_notice.date", unknown)
     approved = c.need_date("approval_communicated_date", unknown)
     end, _ = _credit_end(c, unknown)
@@ -433,7 +444,7 @@ def _disclosure_timing(c: _Case) -> dict[str, Any]:
     if gate:
         return gate
     if c.get("credit_score_disclosure.provided") is False:
-        return c.verdict(rid, True, [], message)
+        return c.verdict(rid, True, unknown, message)
     kind = _disclosure_kind(c, unknown)
     sent = c.need_date("credit_score_disclosure.date", unknown)
     end, credit_type = _credit_end(c, unknown)
@@ -599,7 +610,8 @@ def _third_party_notice(c: _Case) -> dict[str, Any]:
         told = c.need_date("action_communicated_date", unknown)
         stated = c.need_date("third_party.right_disclosure_date", unknown)
         failed = bool(told and stated and stated != told)
-    return c.verdict(rid, failed, unknown, message)
+    return c.verdict(rid, failed, unknown, message,
+                     ("applicant_is_consumer", "primary_purpose", "third_party.information_caused_action", "action", "charge_increased"))
 
 
 def _third_party_disclosure(c: _Case) -> dict[str, Any]:
@@ -649,7 +661,7 @@ def _affiliate_notice(c: _Case) -> dict[str, Any]:
         return c.result(rid, "does_not_apply", message)
     unknown = [field for field, (value, _) in facts.items() if value is None]
     failed, absent = c.flags("affiliate_information", ("notice_sent", "notice_states_right_to_information"))
-    return c.verdict(rid, failed, unknown + absent, message)
+    return c.verdict(rid, failed, unknown + absent, message, tuple(facts))
 
 
 def _affiliate_disclosure(c: _Case, review: date) -> dict[str, Any]:
@@ -701,12 +713,14 @@ def _evaluate_rules(c: _Case, rules: list, review: date) -> str:
     return "Unable To Determine"
 
 
-def _compliance_result(classification: str, rules: list) -> str:
+def _compliance_result(classification: str, rules: list, suppressed: set[str] = frozenset()) -> str:
     if classification == "Not Covered":
         return "Not Applicable"
     outcomes = {r["outcome"] for r in rules}
     if "not_satisfied" in outcomes:
         return "Non-Compliant"
+    if suppressed:  # a recorded failure on a duty that is not shown (S-1)
+        return "Potential Issue"
     if classification == "Unable To Determine":
         return "Unable To Determine"
     if outcomes & {"unable_to_determine", "review_required"}:
@@ -728,9 +742,9 @@ def evaluate_fcra(case: dict[str, Any]) -> dict[str, Any]:
     rules = base["rule_results"]
     c = _Case(case, base["facts_used"], base["missing_facts"], values)
     classification = _evaluate_rules(c, rules, review)
-    result = _compliance_result(classification, rules)
+    result = _compliance_result(classification, rules, c.suppressed)
     outcomes = {r["outcome"] for r in rules}
-    if classification == "Unable To Determine":
+    if classification == "Unable To Determine" or (c.suppressed and "not_satisfied" not in outcomes):
         status = "Unable To Determine"
     elif "review_required" in outcomes and "not_satisfied" not in outcomes:
         status = "Review Required"
