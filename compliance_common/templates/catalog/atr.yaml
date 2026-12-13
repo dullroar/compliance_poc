@@ -85,15 +85,15 @@ rules:
     basis: regulation
     cite: 12 CFR 1026.43(c)(2)(vi)
     requirement: The creditor must consider current debt obligations, alimony and child support.
-    action: Record the consideration, and put each debt of the application in the total.
+    action: Record the consideration, and put each recorded debt, also a debt that only the credit report shows, in the total. Record a reason for an item that is left out.
     who: underwriting
-    refer: A debt of the application is not shown as considered.
+    refer: A recorded debt is not in the total, or a reviewer must judge the reason that it is left out.
   - match: ATR-CONSIDER-DTI
     kind: P
     basis: regulation
     cite: 12 CFR 1026.43(c)(2)(vii); 12 CFR 1026.43(c)(7)(ii)(A); 12 CFR 1026.43(c)(7)(ii)(B); 12 CFR 1026.43(c)(7)
     requirement: The creditor must consider the debt-to-income ratio or the residual income.
-    action: Record the measure, its value and the totals, and make them agree.
+    action: Record the measure, its value and the totals, and make them agree. The total of debt obligations holds the loan payment, the simultaneous loan payment, the mortgage-related obligations and the debts.
     who: underwriting
     refer: The debt-to-income ratio or residual income is absent or does not agree.
   - match: ATR-CONSIDER-CREDIT-HISTORY
@@ -341,6 +341,11 @@ fields:
     route: refer
     label: debts in the total
     why: Underwriting must record whether each debt is in the total.
+  - match: debts.exclusion_reason
+    rule: ATR-CONSIDER-DEBTS
+    route: refer
+    label: reasons that debts are left out
+    why: Underwriting must record the reason that each debt is not in the total.
   - match: debts.monthly_amount
     rule: ATR-CONSIDER-DEBTS
     route: refer

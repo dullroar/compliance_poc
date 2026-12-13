@@ -23,7 +23,7 @@ def good_case():
         "income_or_assets_considered": True, "relied_on_dwelling_value": False,
         "relies_on_employment_income": True, "employment_status_considered": True,
         "payment": {"considered": True, "features": [], "rate_used": 6.5, "fully_indexed_rate": 6.5, "introductory_rate": 6.5,
-                    "monthly": True, "fully_amortizing": True, "substantially_equal": True},
+                    "monthly": True, "fully_amortizing": True, "substantially_equal": True, "monthly_payment": 2000},
         "apr": 6.8, "apor": 6.4, "rate_can_change_in_first_five_years": False, "lien_position": "first",
         "qm_designation": "general",
         "simultaneous_loan": {"known": False},
@@ -278,6 +278,53 @@ class AbilityTests(_Base):
         self.check(rid, "not_satisfied", make(debts_considered=False))
         self.check(rid, "not_satisfied", make(total_monthly_debt_obligations=400, dti__value=5))
         self.check(rid, "unable_to_determine", make(total_monthly_debt_obligations=DROP))
+
+    def test_credit_report_debt_left_out_of_the_total_fails(self):
+        """Probe P2: a debt that only the credit report shows is tested like a debt of the application."""
+        report_debt = {"id": "d2", "kind": "debt", "monthly_amount": 900, "stated_on_application": False,
+                       "shown_on_credit_report": True, "included_in_total": False,
+                       "record_type": "credit_report", "record_prepared_by": "third_party"}
+        case = make(debts=[*good_case()["debts"], report_debt])
+        self.check("ATR-CONSIDER-DEBTS", "not_satisfied", case)
+        record = self.check("ATR-CONSIDER-DTI", "satisfied", case)
+        self.assertNotEqual(record["compliance_result"], "Compliant")
+
+    def test_debt_left_out_with_a_reason_is_review_required(self):
+        for reason in ("paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation",
+                       "credit_report_item_inaccurate_or_disputed"):
+            left_out = {"id": "d2", "kind": "debt", "monthly_amount": 900, "stated_on_application": False,
+                        "shown_on_credit_report": True, "included_in_total": False, "exclusion_reason": reason}
+            case = make(debts=[*good_case()["debts"], left_out])
+            self.check("ATR-CONSIDER-DEBTS", "review_required", case)
+        # A reason has no effect on an item that is in the total.
+        in_total = {"id": "d2", "monthly_amount": 0, "included_in_total": True,
+                    "exclusion_reason": "paid_off_at_or_before_consummation"}
+        self.check("ATR-CONSIDER-DEBTS", "satisfied", make(debts=[*good_case()["debts"], in_total]))
+        # A recorded failure wins over a reason.
+        two = [{"id": "a", "included_in_total": False, "exclusion_reason": "credit_report_item_inaccurate_or_disputed"},
+               {"id": "b", "included_in_total": False}]
+        self.check("ATR-CONSIDER-DEBTS", "not_satisfied", make(debts=two))
+
+    def test_total_less_than_its_parts_fails(self):
+        """Probe P3: a total of 500 cannot hold a debt of 500, a tax of 300 and a loan payment."""
+        rid = "ATR-CONSIDER-DTI"
+        self.check(rid, "not_satisfied", make(total_monthly_debt_obligations=500, dti__value=6.25))
+        self.check(rid, "not_satisfied", make(total_monthly_debt_obligations=2799, dti__value=35))
+        self.check(rid, "satisfied", make(total_monthly_debt_obligations=2800))
+        line = {"known": True, "type": "covered_transaction", "payment_considered": True, "monthly_payment": 400}
+        self.check(rid, "not_satisfied", make(simultaneous_loan=line))
+        self.check(rid, "satisfied", make(simultaneous_loan=line, total_monthly_debt_obligations=3200, dti__value=40))
+
+    def test_part_that_is_not_recorded_is_unable_to_determine(self):
+        rid = "ATR-CONSIDER-DTI"
+        self.check(rid, "unable_to_determine", make(payment__monthly_payment=DROP))
+        self.check(rid, "unable_to_determine",
+                   make(simultaneous_loan={"known": True, "type": "covered_transaction", "payment_considered": True}))
+        self.check(rid, "unable_to_determine",
+                   make(mortgage_related_obligations=[{"kind": "hoa", "monthly_amount": 90}]))
+        self.check(rid, "unable_to_determine", make(debts=[{"id": "d", "included_in_total": True}]))
+        # A recorded failure wins over a part that is not recorded.
+        self.check(rid, "not_satisfied", make(payment__monthly_payment=DROP, total_monthly_debt_obligations=700, dti__value=9))
 
     def test_dti(self):
         rid = "ATR-CONSIDER-DTI"

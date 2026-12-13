@@ -44,14 +44,15 @@
       "introductory_rate": 4.0,
       "monthly": false,
       "fully_amortizing": false,
-      "substantially_equal": false
+      "substantially_equal": false,
+      "monthly_payment": 1500
     },
     "apr": 12.0,
     "apor": 6.4,
     "rate_can_change_in_first_five_years": false,
     "lien_position": "first",
     "qm_designation": "general",
-    "simultaneous_loan": {"known": true, "type": "home_equity_line_of_credit", "payment_considered": false},
+    "simultaneous_loan": {"known": true, "monthly_payment": 400, "type": "home_equity_line_of_credit", "payment_considered": false},
     "mortgage_related_obligations": [{"kind": "property_tax", "monthly_amount": 300, "included_amount": 0}],
     "debts_considered": false,
     "relies_on_credit_report": false,
