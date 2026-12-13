@@ -381,7 +381,7 @@ class DisclosureTimingTests(_Base):
         self.check("satisfied")
         self.check("not_satisfied", late)
         self.check("not_satisfied", affiliated_business__lender_requires_provider=True)
-        self.check("not_satisfied", late, affiliated_business__referred_by="lender")
+        self.check("unable_to_determine", late, affiliated_business__referred_by="lender")
         self.check("satisfied", late, affiliated_business__referred_by="lender",
                    affiliated_business__good_faith_estimate_or_statement_date="2026-10-20")
         self.check("not_satisfied", affiliated_business__referred_by="attorney_or_law_firm",
@@ -391,6 +391,29 @@ class DisclosureTimingTests(_Base):
         self.check("unable_to_determine", affiliated_business__disclosure__date=DROP)
         self.check("unable_to_determine", affiliated_business__referral_date=DROP)
         self.check("does_not_apply", referral_to_affiliated_provider=False)
+
+    def test_loan_estimate_date_gives_the_time(self):
+        """RESPA-F06, probe P24: a lender disclosure on or before the Loan Estimate is in time."""
+        lender = make(affiliated_business__disclosure__date="2026-10-20", affiliated_business__referred_by="lender")
+        self.check("satisfied", lender, affiliated_business__loan_estimate_date="2026-10-20")
+        self.check("not_satisfied", lender, affiliated_business__loan_estimate_date="2026-10-10")
+        self.check("unable_to_determine", lender)
+
+    def test_telephone_referral(self):
+        """RESPA-F24: a referral by telephone with a verbal disclosure gives 3 business days."""
+        phone = make(affiliated_business__disclosure__date="2026-10-20", affiliated_business__referral_by_telephone=True,
+                     affiliated_business__verbal_disclosure_during_call=True,
+                     affiliated_business__third_business_day_after_referral="2026-10-25")
+        self.check("satisfied", phone)
+        self.check("not_satisfied", phone, affiliated_business__third_business_day_after_referral="2026-10-15")
+        self.check("not_satisfied", phone, affiliated_business__verbal_disclosure_during_call=False)
+        self.check("unable_to_determine", phone, affiliated_business__verbal_disclosure_during_call=DROP)
+        self.check("unable_to_determine", phone, affiliated_business__third_business_day_after_referral=DROP)
+        lender = make(phone, affiliated_business__referred_by="lender")
+        self.check("review_required", lender, affiliated_business__loan_estimate_date="2026-10-10")
+        self.check("unable_to_determine", lender)
+        self.check("not_satisfied", lender, affiliated_business__loan_estimate_date="2026-10-10",
+                   affiliated_business__verbal_disclosure_during_call=False)
 
     def test_claimed_bona_fide_error_gives_review(self):
         """RESPA-F04, probes P2a and P2b: a failure with a claimed bona fide error is `review_required`."""
