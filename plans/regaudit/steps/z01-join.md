@@ -109,6 +109,12 @@ those changes, as wording only, and does not weaken a test:
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate (2026-12-13): `check_regime_spec --all --current` ok (19 regimes); `trace_spec --all` ok (19 regimes); `check_wording --all --marker` ok; suite: 2132 tests in 68 modules, failed: none.
+
+Expected results of the shared loans that changed (see the first attempt notes below): `hvcre` Non-HVCRE with Not Applicable (the loan closed before the effective date); `atr` Compliant (the amounts of 2024 are in the pack); `fcra` Compliant (the rules of the disclosure are reached); `fzd` Flood Insurance Required with Compliant (the sample is a designated loan).
+
+The HVCRE cite conflict is resolved: the cite of `HVCRE-RECLASS-CONDITIONS` is the traced text, and FR-adopted sections count as pinned. Open items (no pinned source): 12 CFR 613.3010(c) and (d) in the ELIG scope note, 12 CFR 614.4070(d) in the TERR scope note, 12 CFR 614.4260(c) in the HVCRE scope note, section 609(g) in FCRA wording. Regime wording files that changed are listed in the notes of the second attempt.
+
 ## Resume notes (fourth attempt, 2026-12-13)
 
 State: blocked on one conflict between two gate parts. `elig/messages.py` is fixed. `check_regime_spec --all --current`, `check_wording --all --marker` and the suite (68 modules) pass, and `trace_spec --all` passes for 18 of 19 regimes (the YBS catalog cite is now the traced text).
