@@ -43,7 +43,7 @@
             "credential_state": "NE",
             "qualified_real_estate_appraiser": false,
             "in_marketing_lending_collection_or_credit": true,
-            "fee_appraiser": true,
+            "fee_appraiser": false,
             "engaged_by": "borrower"
           }
         }

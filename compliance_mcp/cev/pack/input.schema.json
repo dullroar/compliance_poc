@@ -36,7 +36,7 @@
         "properties": {
           "id": {"type": "string"},
           "kind": {"enum": ["real", "personal", "intangible"], "description": "Fixtures that are valued with the real estate are part of the real item; they are not personal property"},
-          "property_state": {"type": "string"},
+          "property_state": {"type": "string", "pattern": "^[A-Za-z]{2}$", "description": "Two-letter State code"},
           "primary_security": {"type": "boolean"},
           "lien_taken_in_abundance_of_caution": {"type": "boolean", "description": "The lien on this real property was taken in an abundance of caution (12 CFR 614.4240(a)): (1) it is not required by statute, regulation or the institution's policies; and (2) a prudent lender would extend credit based on the borrower's income or other collateral without the real estate, and the decision to extend credit was in fact based on those sources"},
           "lien_statutorily_required": {"type": "boolean", "description": "A statute requires the lien. Such a lien is not taken in an abundance of caution"},
@@ -89,6 +89,7 @@
               "evaluator": {
                 "type": "object",
                 "additionalProperties": false,
+                "not": {"properties": {"fee_appraiser": {"const": true}, "is_officer_or_employee": {"const": true}}, "required": ["fee_appraiser", "is_officer_or_employee"]},
                 "properties": {
                   "person_id": {"type": "string"},
                   "qualified_for_property_type": {"type": "boolean", "description": "The evaluator is qualified for the property type and the work. A State license or certificate alone is not qualification (12 CFR 614.4267(b))"},
@@ -98,12 +99,12 @@
                   "part_in_credit_decision": {"type": "boolean", "description": "Voted on, approved or made, or will make, the credit decision"},
                   "participated_in_purchase_decision": {"type": "boolean"},
                   "credential": {"enum": ["state_certified", "state_licensed", "none"]},
-                  "credential_state": {"type": "string", "description": "State of the permanent certification or license"},
+                  "credential_state": {"type": "string", "pattern": "^[A-Za-z]{2}$", "description": "Two-letter code of the State of the permanent certification or license"},
                   "state_agency_recognizes_credential": {"type": "boolean", "description": "The appraiser licensing agency of the State of the property recognizes the credential"},
                   "qualified_real_estate_appraiser": {"type": "boolean"},
                   "in_marketing_lending_collection_or_credit": {"type": "boolean", "description": "Engaged in these processes of the originating institution, an institution under common management or a purchasing institution"},
                   "deemed_qualified_uspap": {"type": "boolean", "description": "Deemed qualified by the institution under the USPAP Competency and Ethics Provisions"},
-                  "fee_appraiser": {"type": "boolean"},
+                  "fee_appraiser": {"type": "boolean", "description": "A fee appraiser is not an employee of the party that contracts for the appraisal (12 CFR 614.4240(h)). A staff evaluator of another institution under joint management is not a fee appraiser"},
                   "engaged_by": {"enum": ["institution", "institution_agent", "other_system_institution", "us_government_agency", "government_sponsored_enterprise", "title_xi_financial_institution", "borrower", "other"]}
                 }
               }

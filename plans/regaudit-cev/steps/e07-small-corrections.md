@@ -63,6 +63,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py cev --current && PYTHONPATH=tests python3 -m unittest tests.test_cev_evaluator`
+Result: pass (68 tests OK; spec check ok). Date: 2026-12-12.
+Changes: evaluator and pack 0.1.7; no exceptions for a loan with no real property; CEV-EXCEPTION-DOCUMENTED gives `unable_to_determine` for an item with no kind; schema pattern for States and fee appraiser/employee rule; fixture person fixed; thresholds start 1995-01-04 with `reference_data`.
+The issue file `specs/regimes/issues/cev.md` states the new code start date. No catalog change was needed. CEV-F14 item 8 (`sample_loan.json`) is outside `touches` and stays open.
+
 ## Resume notes
 
 (none)

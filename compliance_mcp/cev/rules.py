@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.6"
+EVALUATOR_VERSION = "0.1.7"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -152,6 +152,9 @@ def _exceptions(case: dict[str, Any], items: list, value: Decimal | None, limits
     met = []
     real = [i for i in items if i.get("kind") == "real"]
     kind = case.get("transaction_type")
+    # The exceptions are for a real estate-related financial transaction. With no real property, none applies.
+    if not real and items and all(i.get("kind") for i in items):
+        return met
     if value is not None and limits:
         if value <= limits["appraisal_threshold"]:
             met.append("transaction_value")
@@ -204,13 +207,15 @@ def _exception_documented(case: dict[str, Any], items: list, required: Verdict, 
         if not items or any(i.get("kind") is None for i in items):
             return _of_kind(items, ("real",), lambda item: _unknown(item["id"]))
         return NA, []
+    # An item with no recorded kind can be real property with no appraisal (CEV-F14 item 3).
+    unkinded = [(i["id"], "collateral.kind") for i in items if i.get("kind") is None]
     if required[0] == "applies":
         # An exempt item needs only a valuation; another item can make the appraisal necessary.
         if all(_has_appraisal(i) or not _exempt(case, i) for i in real):
-            return NA, []
+            return (UNKNOWN, unkinded) if unkinded else (NA, [])
         return _check(None, ("exception_justification_in_file", case.get("exception_justification_in_file")))
     if all(_has_appraisal(i) for i in real):
-        return NA, []
+        return (UNKNOWN, unkinded) if unkinded else (NA, [])
     if required[0] == UNKNOWN:
         return UNKNOWN, required[1]
     named = case.get("appraisal_exception_relied_on")
