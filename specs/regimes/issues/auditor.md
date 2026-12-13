@@ -63,9 +63,12 @@ Kind: gap
 Status: deferred
 
 The catalog entry says that the application, decision and closing dates must be consistent. The code compares the
-application date and the closing date. It does not compare a decision date. The ECOA case gives a decision date, but no
-other case gives a date that is defined as the same event. The pack has no text that defines such a pair. The
-specification does not require a comparison of decision dates.
+application date and the closing date. It does not compare a decision date. The audit report names these cases that give a
+decision date: `ecoa_case.decision_date`, `fcra_case.decision_date` and `brr_case.decision_date`. It also names
+`cev_case.transaction_date` and `elig_case.transaction_date`, which their schemas define as the date of the credit
+decision. The pack has no text that defines such a group. The specification does not require a comparison of decision
+dates yet. Question 7 of plan `regaudit-auditor` decides that the two `transaction_date` fields join the comparison (see
+"Decision date of CEV and ELIG").
 
 ## Policy text of the consistency checks
 
@@ -92,8 +95,10 @@ Kind: unclear
 Status: deferred
 
 The code compares only the last part of each field name. Two different facts with the same last part, for example two
-`amount` fields, show as one shared gap. This can give a finding that is not correct, but it cannot hide a finding. The
-specification keeps the behavior of the code.
+`amount` fields, show as one shared gap. This gives a false finding: `date` in BRR and flood is one example. It also
+misses a true shared gap: HMDA names the missing APOR fact `apr/apor` and HPML names it `apor`, so the two results are
+not one gap (finding AUD-F06). The specification keeps the behavior of the code until a pack table of shared facts
+replaces the match on the last part of the name.
 
 ## Compliance result with a missing agent and no finding
 
@@ -129,3 +134,249 @@ Status: deferred
 
 The plan requirement names the narrative of an agent. The specification does not apply the rule to the examiner paragraphs
 of the response templates. The runner judges the citations of those paragraphs, and the auditor does not check them again.
+
+## One term for each compared date (AUD-F10)
+
+Kind: unclear
+Status: open
+
+The code uses three terms for one compared value: consummation, closing and action. Regulation Z defines consummation as
+the time that the consumer becomes contractually obligated, and that is not closing. The three application dates have
+three definitions in Regulations B, C and Z. Regulation C lets the institution report the date on the form. Two correct
+inputs can differ, and the action text says to correct the inputs that differ.
+
+Question: Which dates of the cases are the same event? Default of this plan: the institution uses one application date,
+one consummation date and one decision date for all regimes. This is a more restrictive policy reading. A difference is a
+finding that names the dates and does not say which one is correct. Who decides: the institution, with counsel.
+Alternative: compare only dates with the same definition. The comparisons then cover fewer dates, and AUD-DATES can lose
+the application date comparison.
+
+## Conclusion of the audit (AUD-F14)
+
+Kind: gap
+Status: open
+
+The specification gives the determination status only for "No agent result". It does not name the remediation priorities,
+the root cause, the recommended action or the outcome of each agent. When the audit has findings and an expected agent is
+missing, the code gives the status Determined.
+
+Question: Is the determination status Determined or Review Required in that case? Default of this plan: Determined, as
+the code does today. The specification states it. Who decides: the owner of the audit policy. Alternative: Review
+Required changes the status in `rules.py`.
+
+## Rule IDs of a check with more than one result (AUD-F16)
+
+Kind: unclear
+Status: open
+
+Two findings of one check have one rule ID, for example two AUD-PRICING results. The shared examiner check refuses a
+second paragraph for one rule ID, so code writes the paragraphs. The AUD-AUTHORITY message lists each rule ID and can be
+over the word limit of 110 words in the compact form.
+
+Question: Does each comparison get its own rule ID, or does the examiner check match paragraphs by order? Default of this
+plan: one rule ID for each comparison (for example `AUD-PRICING-APR`, `AUD-DATES-CLOSING`), in this regime only. The
+shared `check_paragraphs` does not change. The AUD-AUTHORITY message gives the count of rule results and the first three
+IDs. Who decides: the owner. Alternative: match by order, which changes `compliance_common/narrative.py` in plan
+`regaudit`.
+
+## AUD-AUTHORITY authority table of the pack (AUD-F19)
+
+Kind: gap
+Status: open
+
+The three conditions of AUD-AUTHORITY do not compare the authority IDs or cites of the record with the authority table of
+the pack. A record with an invented authority gives `satisfied`.
+
+Question: Does AUD-AUTHORITY get a fourth condition: an authority of the record has an ID that the authority table of the
+pack does not have? Default of this plan: yes. Who decides: the owner. Alternative: no new condition, and this entry stays
+open.
+
+## Standard prompt block (AUD-F20)
+
+Kind: unclear
+Status: open
+
+Two sentences of the standard prompt block are not true for the auditor. One says that the agent calls the tool with the
+audit input of the user message, but the user message of the auditor has no audit input. The other says that each
+authority has a quote, but the auditor authorities have no quote today. The standard block is outside this regime. It is
+built by `builders/`. This regime does not change it. Plan `regaudit` changes the standard block for a regime with
+`NARRATE_CASE = False` and for authorities with no quote. Step `s02-audit-policy` of this plan gives the auditor
+authorities a quote. Who decides: the owner of plan `regaudit`.
+
+## APOR gap that AUD-SHARED-GAP misses (AUD-F06)
+
+Kind: error
+Status: open
+
+HPML names the missing fact `apor` and HMDA names it `apr/apor`. The match on the last part of the name misses this gap,
+and the audit gives no cross-regime finding. Default of this plan: a pack table of shared facts gives the full field path
+of each case, and two missing facts are one gap when the table gives both paths to one fact. The issue "AUD-SHARED-GAP
+field names" holds the behavior of the code. Who decides: the owner.
+
+## Decision date of CEV and ELIG (question 7)
+
+Kind: gap
+Status: open
+
+Question: Do `cev_case.transaction_date` and `elig_case.transaction_date` join the decision date comparison of AUD-DATES?
+Decision: yes. This changes the default of question 1 ("AUD-DATES decision date" and "One term for each compared date"),
+which left the two dates out because the sample loan held the closing date there. AUD-DATES compares both fields with the
+decision dates of ECOA, FCRA and BRR.
+
+Basis: (1) `compliance_mcp/cev/pack/input.schema.json` and `compliance_mcp/elig/pack/input.schema.json` (repository files,
+no URL): each describes `transaction_date` as the "Date of the credit decision". (2) `plans/regaudit/reference/shared-work.md`
+(repository file, no URL): step `z01-join` sets `cev_case.transaction_date` of the shared loans to the date of the credit
+decision. Confidence: medium. The institution confirms that one decision date serves the five regimes. No regulation text
+was read for this answer.
+
+Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+## Farmer status of ELIG and HVCRE (question 8)
+
+Kind: gap
+Status: open
+
+Question: Does the audit compare the bona fide farmer fact of the HVCRE case with the farmer facts of the ELIG case?
+Decision: yes. New requirement `AUD-FARMER-HVCRE` (institution policy, mark S, severity Moderate). It takes the farmer
+status from the recorded ELIG facts of 12 CFR 613.3000(a)(1) and (a)(4) and compares it with the HVCRE fact. A fact that
+is not recorded gives no result.
+
+Basis: (1) https://www.law.cornell.edu/cfr/text/12/628.2 - the agricultural exclusion of an HVCRE exposure: "financing for
+the agricultural and aquatic needs of bona fide farmers, ranchers, and producers and harvesters of aquatic products under
+[section] 613.3000 of this chapter". (2) https://www.law.cornell.edu/cfr/text/12/613.3000 - (a)(1): "Bona fide farmer or
+rancher means a person owning agricultural land or engaged in the production of agricultural products, including aquatic
+products under controlled conditions." Confidence: high. Counsel confirms that the two cases record the same borrower when
+a loan has two or more borrowers.
+
+Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+## Producer status of YBS and farmer status of ELIG (question 9)
+
+Kind: gap
+Status: open
+
+Question: Does the audit compare the producer fact of the YBS case with the farmer facts of the ELIG case? Decision: yes.
+New requirement `AUD-FARMER-YBS` (mark S, severity Moderate), only when the ELIG borrower is an individual. It compares
+the ELIG farmer status with `is_agricultural_producer` of the persons in `primary_obligor_ids`. Plan `regaudit-ybs` gives
+that fact the meaning of 12 CFR 613.3000(a)(1) and (a)(4), so the two cases record one status.
+
+Basis: (1) https://www.fca.gov/template-fca/bank/YBS_FAQs_Final.pdf - FCA FAQ of 2025-08-21, question 9: "If a borrower is
+eligible for Farm Credit System financing under [section] 613.3000 and meets the definitions of a young, beginning, and/or
+small farmer". (2) The same FAQ, question 5: "If the minor is a bona fide farmer as defined in [section] 613.3000(a)(1) and
+they are legally signed on the note as a primary obligor". (3) https://www.law.cornell.edu/cfr/text/12/614.4165 -
+(a)(1)(i): "Loans made to farmers, ranchers, and producers or harvesters of aquatic products under title I or II of the
+Act". Confidence: medium. Counsel confirms the link from 12 CFR 613.3000(a) to 12 CFR 614.4165. Only guidance makes it.
+
+Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+## Regulation Z coverage of MLA, HMDA, TRID, ATR and HPML (question 10)
+
+Kind: gap
+Status: open
+
+Question: Does the audit compare the Regulation Z result of the MLA case with the coverage that TRID, ATR and HPML find?
+Decision: yes. New requirement `AUD-REGZ-COVERAGE` (mark S, severity High). `mla_case.regulation_z_exempt_or_not_subject`
+true and `hmda_case.subject_to_reg_z` false say "not subject". The opposite values and a covered classification of TRID,
+ATR or HPML say "subject". Two statements that differ are a finding. AUD-DWELLING also reads the HPML principal dwelling
+fact.
+
+Basis: (1) https://www.law.cornell.edu/cfr/text/32/232.3 - (f)(2)(iv): "Any credit transaction that is an exempt
+transaction for the purposes of Regulation Z (other than a transaction exempt under 12 CFR 1026.29)". (2) The same page,
+(f)(2)(i): "A residential mortgage, which is any credit transaction secured by an interest in a dwelling". (3)
+https://www.consumerfinance.gov/rules-policy/regulations/1026/3/ - 12 CFR 1026.3: "The following transactions are not
+subject to this part"; 1026.19(e) and (f), 1026.35 and 1026.43 are sections of that part. Confidence: high. Counsel
+confirms that a partial exemption, such as 12 CFR 1026.3(h), is not an exempt transaction of 32 CFR 232.3(f)(2)(iv).
+
+Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+## Electronic delivery and the E-Sign consent (question 11)
+
+Kind: gap
+Status: open
+
+Question: Does the audit compare a disclosure that another case records as delivered by electronic means with the consent
+facts of the E-Sign case? Decision: yes. New requirements `AUD-ESIGN-TRID` (mark S, severity High) and `AUD-ESIGN-RESPA`
+(mark S, severity Moderate). An electronic Loan Estimate or Closing Disclosure differs from an E-Sign case that records no
+electronic record, no consent, or no consent on or before the delivery date. The audit states the difference. It does not
+decide 12 CFR 1026.19.
+
+Basis: (1) https://www.consumerfinance.gov/rules-policy/regulations/1026/interp-19/ - comment 19(e)(1)(iv)-2: "the creditor
+did not obtain the consumer's consent to receive disclosures via email prior to delivering the disclosures, then the
+creditor does not comply". Comment 19(f)(1)(iii)-2 says the same for the Closing Disclosure. (2)
+https://www.consumerfinance.gov/rules-policy/regulations/1026/37/ - 1026.37(o)(3)(iii): "subject to compliance with the
+consumer consent and other applicable provisions of the Electronic Signatures in Global and National Commerce Act". (3)
+https://www.consumerfinance.gov/rules-policy/regulations/1026/38/ - 1026.38(t)(3)(iii) has the same sentence. The
+paragraphs 1026.19(e)(1)(iv) and (f)(1)(iii) do not name the E-Sign Act; their comments and these two paragraphs do. (4)
+https://www.consumerfinance.gov/rules-policy/regulations/1024/20/ - 12 CFR 1024.20(a)(4): "The list may be provided in
+electronic form, subject to compliance with the consumer consent and other applicable provisions" of the E-Sign Act.
+Confidence: high. The `esign` regime judges a consent on the delivery date with no recorded order. The audit gives no
+finding for it.
+
+Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+## Community property and marital status facts of ECOA and VMI (question 12)
+
+Kind: gap
+Status: open
+
+Question: Does the audit compare the community property fact and the marital status inquiry facts of the ECOA and VMI
+cases? Decision: yes for the two facts that both cases record. New requirement `AUD-MARITAL` (mark S, severity Moderate)
+compares `community_property` and the fact of individual unsecured credit. No for `asked`, `requested` and `terms_valid`:
+ECOA records the inquiry of the credit decision, and VMI the request for monitoring. The plans of `ecoa` and `vmi` build
+one reading of 12 CFR 1002.5(d)(1), so the audit does not compare their outcomes.
+
+Basis: (1) https://www.consumerfinance.gov/rules-policy/regulations/1002/5/ - 12 CFR 1002.5(d)(1): "unless the applicant
+resides in a community property state or is relying on property located in such a state". (2)
+`plans/regaudit/reference/audits/ecoa.md`, finding ECOA-F18 (repository file, no URL): the code and the catalog limit
+`asked` to the credit decision process, and 12 CFR 1002.5(a)(2) keeps the request for monitoring apart. Confidence: high.
+Nothing for counsel in this plan. The reading of 12 CFR 1002.5(d)(1) is a question of the plans of `ecoa` and `vmi`.
+
+Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+## Escrow account, natural person, open days and lender kind (question 13)
+
+Kind: gap
+Status: open
+
+Question: Which other facts that two regimes record does the audit compare? Decision: four new requirements with the mark
+S: `AUD-ESCROW` (RESPA against FZD and HPML), `AUD-NATURAL-PERSON` (ATR, MLA, TRID), `AUD-OPEN-DAYS` (TRID, HPML) and
+`AUD-LENDER-KIND` (BRR, ELIG, LLIM, TERR, CEV). AUD-PURPOSE also reads `esign_case.primary_purpose`. This follows the
+decision of question 2: each shared coverage fact gets a requirement.
+
+Basis: (1) https://www.consumerfinance.gov/rules-policy/regulations/1026/35/ - 1026.35(b)(1): "unless an escrow account is
+established before consummation for payment of property taxes and premiums for mortgage-related insurance required by the
+creditor". (2) https://www.consumerfinance.gov/rules-policy/regulations/1026/2/ - 1026.2(a)(6): "Business day means a day
+on which the creditor's offices are open to the public for carrying on substantially all of its business functions." (3)
+https://www.consumerfinance.gov/rules-policy/regulations/1026/3/ - 1026.3(a)(2): "An extension of credit to other than a
+natural person, including credit to government agencies or instrumentalities." (4) `compliance_mcp/<key>/pack/input.schema.json`
+of `brr`, `elig`, `llim` and `terr` (repository files, no URL): each case has a `lender_kind` with its own list of values.
+Confidence: medium. The institution confirms the table of lender classes. No regulation gives one table for the five facts.
+
+Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+## Comparisons that are not built (question 14)
+
+Kind: gap
+Status: open
+
+Question: Which comparisons across regimes does this plan not build, and why? Decision: six, each with an "Out of scope"
+line.
+
+1. Electronic appraisal copy of HPML against the E-Sign consent. Reason: the HPML case records no electronic copy.
+2. Electronic notice of BRR against the E-Sign consent. Reason: BRR has its own agreement fact for a borrower who can be a
+   business.
+3. YBS program credit and territory. Reason: the YBS case records neither fact.
+4. RESPA business days. Reason: the case records a day, not the open days.
+5. Reverse mortgage facts. Reason: RESPA splits its fact, and HMDA has its own definition.
+6. `asked`, `requested` and `terms_valid` of ECOA and VMI (question 12). Reason: the two cases record different events.
+
+Basis: (1) https://www.consumerfinance.gov/rules-policy/regulations/1026/35/ - 1026.35(c)(6)(iii): "may be provided to the
+applicant in electronic form, subject to compliance with the consumer consent and other applicable provisions" of the
+E-Sign Act. The HPML case has no fact for it. (2) https://www.law.cornell.edu/cfr/text/12/614.4165 - (a)(1)(i) limits
+program credit to loans "under title I or II of the Act". The YBS case has no fact for the title or the territory. (3)
+`plans/regaudit/reference/shared-work.md`, part "For the auditor and for the documents" (repository file, no URL): an ECOA
+application that is closed as incomplete does not alone make a notice duty of `fcra`, so the audit does not compare the
+two. Confidence: medium. A later plan adds a check when a regime records the missing fact, for example an electronic
+delivery value in the HPML case.
+
+Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
