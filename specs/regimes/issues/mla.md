@@ -298,6 +298,7 @@ Status: applied
 - Code: the code-written wording cites: 32 CFR 232.3(g) (`MLA-COVERAGE-BORROWER`); 232.3(f)(2) (`MLA-COVERAGE-EXCEPTION`); 232.6(d)(2) (`MLA-DISCLOSURE-ORAL`); 232.4(c) and (d) (`MLA-MAPR-CHARGES`); 232.5(b) (`MLA-STATUS-SAFE-HARBOR`).
 - Specification: no change.
 - Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote.
+- Correction (audit of 2026-12-11, MLA-F09): a parent paragraph is not an authority for the quote of its child. The specification removes the five parent authorities (232.3(g), 232.4(c), 232.4(d), 232.5(b), 232.6(d)(2)). Each quote has its own paragraph: 232.5(b)(3)(i) and (ii), 232.8(a) once, and 232.8(e)(1) to (3). Two authorities that repeated a cite now name the point of the quote (81 FR 58840, answer 16; 85 FR 11842, answer 2). The specification adds 10 U.S.C. 987(e)(3) to MLA-PROHIBIT-ARBITRATION and MLA-PROHIBIT-NOTICE-PROVISIONS, and 987(i)(5)(A)(ii) and 987(h)(2)(D) to MLA-PROHIBIT-ROLLOVER. The evaluator messages and the catalog still hold the old cites. Later steps change them.
 
 ## Results: the compliance result when the coverage is not determined
 
@@ -330,11 +331,11 @@ Status: open
 
 - Text: 232.4(a) names "an MAPR". 10 U.S.C. 987(a) and (i)(3) read "interest" as "all cost elements associated with the extension of credit".
 - Code: the rule fails for a charge of the type `other` that is not in the MAPR (MLA-F11).
-- Specification: the only authority is 232.4(a). The step `citations` adds 987(a) and 987(i)(3). The outcomes stay.
+- Specification: the requirement now cites 232.4(a), 10 U.S.C. 987(a) and 987(i)(3), and says that the rule follows the statute for a charge that is not in the MAPR. The outcomes stay. The text says "authorized", and the requirement uses that word.
 - Question: does MLA-CHARGES-AGREED test each charge, or only the charges of the MAPR?
 - Decision: each charge. 232.4(a) follows 987(a), and 987(i)(3) gives "interest" the meaning of each cost of the credit. Decided by the plan author for the owner on 2026-12-11; counsel must confirm that the statute decides for a charge that is not in the MAPR, for example a late fee. Confidence: medium.
 - Basis: (1) https://www.govinfo.gov/content/pkg/USCODE-2024-title10/html/USCODE-2024-title10-subtitleA-partII-chap49-sec987.htm - 987(i)(3): interest "includes all cost elements associated with the extension of credit, including fees, service charges, renewal charges". (2) https://www.govinfo.gov/content/pkg/FR-2015-07-22/html/2015-17480.htm - 80 FR 43560, 43580: "the Department adopts Sec. 232.4(a), which tracks the restrictions under 10 U.S.C. 987(a)".
-- Open for the wording: the text says "Authorized", and the specification says "law permits". The step `scope-and-terms` uses one word.
+- Open for the wording: the catalog and the label of the field `permitted_by_law` still say "permits". The catalog step changes the catalog.
 
 ## MLA-PROHIBIT-PREPAYMENT: "penalty or fee" in the statute
 
