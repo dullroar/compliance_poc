@@ -407,6 +407,17 @@ a loan has two or more borrowers.
 
 Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 
+The specification now has `AUD-FARMER-HVCRE`. The policy file holds a table of related facts, apart from the table of
+shared facts. A related fact is a status that two cases record with different fields, so AUD-SHARED-GAP and AUD-DATES do
+not read the table. A check on related facts reads recorded facts only. A fact that is not recorded gives no rule result,
+never `satisfied` and never `not_satisfied`, and the record lists the check as a check that did not run, with that fact.
+The ELIG farmer status is "yes" when `owns_agricultural_land` or `produces_agricultural_products` is true, or when
+`produces_or_harvests_aquatic_products`, `aquatic_for_economic_gain` and `aquatic_in_open_waters_uncontrolled` are all
+true. It is "no" when both farmer facts are false and one aquatic fact is false. If not, it is not recorded. The HVCRE fact
+is `hvcre_case.property.bona_fide_farmer`, one of the three facts that replace
+`property.agricultural_land_bona_fide_farmer`. Both cases record the same borrower only when the loan has one borrower:
+counsel confirms the case of two or more borrowers. The code step `e07-farmer-rules` builds the check.
+
 ## Producer status of YBS and farmer status of ELIG (question 9)
 
 Kind: gap
@@ -425,6 +436,12 @@ they are legally signed on the note as a primary obligor". (3) https://www.law.c
 Act". Confidence: medium. Counsel confirms the link from 12 CFR 613.3000(a) to 12 CFR 614.4165. Only guidance makes it.
 
 Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+The specification now has `AUD-FARMER-YBS`. It runs when `elig_case.borrower_type` is `individual`. It reads
+`is_agricultural_producer` of each subject whose ID is in `primary_obligor_ids` of the YBS case. The YBS status is "yes"
+when one person is true and "no" when each is false. If not, it is not recorded, and the check gives no rule result and is
+listed as a check that did not run. A guarantor is not a primary obligor, so the check does not read a guarantor. The code
+step `e07-farmer-rules` builds the check.
 
 ## Regulation Z coverage of MLA, HMDA, TRID, ATR and HPML (question 10)
 

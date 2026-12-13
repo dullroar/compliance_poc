@@ -1,5 +1,5 @@
 id: auditor-audit-policy
-version: 4
+version: 5
 source_type: institution_policy
 citation: Institution audit policy
 status: made_up_for_the_demonstration
@@ -27,6 +27,8 @@ checks:
   AUD-SCOPE: The VMI flag for a loan that HMDA reports must agree with the HMDA coverage result. The severity is Moderate.
   AUD-SHARED-GAP: A fact that is missing in two or more agent results is one shared gap. Two missing facts are one fact when the table of shared facts gives both field paths to one shared fact. The severity is Moderate.
   AUD-AUTHORITY: Each domain record must stay inside its authorities. A record also stays inside its authorities when each authority ID of the record is in the authority table of its pack. The severity is High.
+  AUD-FARMER-HVCRE: The farmer status that the ELIG case records must be the same as the bona fide farmer fact of the HVCRE case, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate.
+  AUD-FARMER-YBS: When the ELIG borrower is an individual, the farmer status that the ELIG case records must be the same as the producer fact of each primary obligor of the YBS case, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate.
 shared_facts:
   note: Each fact lists the full field path of each case that gives it. A check compares the values of these paths and no others. A path that has a condition gives its value only when the condition is true.
   loan_amount:
@@ -183,6 +185,17 @@ shared_facts:
     conditions:
       trid_result.classification: The value counts only when it is Covered (statement true) or Not Covered (statement false). It is compared with subject_to_1026_19f only.
       atr_result.classification: The value counts only when it is Covered (statement true) or Not Covered (statement false). It is compared with subject_to_1026_43c only.
+related_facts:
+  note: A related fact is a status that two cases record with different fields. The table of shared facts does not hold it, so AUD-SHARED-GAP and AUD-DATES do not read this table. A check on related facts reads recorded facts only. When a fact that the check needs is not recorded, the check gives no rule result, never satisfied and never not_satisfied. The record lists the check as a check that did not run, with that fact. This table is policy that was made up for the demonstration.
+  farmer_status:
+    checks: AUD-FARMER-HVCRE and AUD-FARMER-YBS
+    elig_yes: The ELIG farmer status is yes when elig_case.owns_agricultural_land or elig_case.produces_agricultural_products is true, or when elig_case.produces_or_harvests_aquatic_products, elig_case.aquatic_for_economic_gain and elig_case.aquatic_in_open_waters_uncontrolled are all true.
+    elig_no: The ELIG farmer status is no when elig_case.owns_agricultural_land and elig_case.produces_agricultural_products are both false and one of the three aquatic facts is false.
+    elig_not_recorded: In each other case the ELIG farmer status is not recorded.
+    hvcre_field: hvcre_case.property.bona_fide_farmer. The value true is yes and the value false is no. A null value is not recorded.
+    ybs_fields: The field is_agricultural_producer of each subject of ybs_case.subjects whose id is in ybs_case.primary_obligor_ids. The YBS status is yes when one of these persons is true. It is no when each of them is false. If not, it is not recorded.
+    ybs_condition: AUD-FARMER-YBS runs only when elig_case.borrower_type is individual.
+    outcome: Equal statuses give satisfied. Different statuses give not_satisfied. A difference does not say which status is correct.
 values_that_agree:
   note: Two fields that use different lists of values agree when their values are in the same row of a table. A value that is in no row gives no statement for the check. A null value gives no statement. This table is policy that was made up for the demonstration.
   purpose:
