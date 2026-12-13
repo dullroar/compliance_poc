@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.2"
+EVALUATOR_VERSION = "0.1.3"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _PURPOSE = "MLA-COVERAGE-PURPOSE"
@@ -339,10 +339,16 @@ def _no_lookback(c: _Case) -> dict[str, Any]:
 # Cost of the credit
 
 def _maprs(c: _Case, unknown: list[str]) -> list[float]:
-    """Each recorded MAPR. An open-end case gives one for each billing cycle."""
+    """Each recorded MAPR. An open-end case can give one for each billing cycle.
+
+    The type of credit decides the necessary value. Closed-end credit needs `mapr`. Open-end credit needs `mapr` at the
+    opening of the account. A billing cycle value never replaces `mapr`, but each recorded one is tested.
+    """
     single, cycles = c.get("mapr"), c.get("billing_cycle_maprs") or []
     found = [value for value in (single, *cycles) if value is not None]
-    if not found:
+    if c.need("credit_type", unknown) in ("closed_end", "open_end") and single is None:
+        unknown.append("mapr")
+    elif single is None and not found:
         unknown.append("mapr")
     if None in cycles:
         unknown.append("billing_cycle_maprs")
@@ -353,11 +359,15 @@ def _rate_cap(c: _Case) -> dict[str, Any]:
     rid = "MLA-RATE-CAP"
     message = "The MAPR is not greater than 36 percent (32 CFR 232.4(b); 10 U.S.C. 987(b))."
     unknown: list[str] = []
-    c.need("credit_type", unknown)
     cap = c.value("mapr_cap_percent", unknown)
     found = _maprs(c, unknown)
     failed = cap is not None and any(value > cap for value in found)
     return c.verdict(rid, failed, unknown, message)
+
+
+def _finance_charge_conflict(c: _Case, charges: list) -> bool:
+    """Whether the case records a finance charge and the list has no charge of that type (conflict)."""
+    return c.get("has_finance_charge") is True and not any(item.get("type") == "finance_charge" for item in charges)
 
 
 def _application_fee_excluded(c: _Case, item: dict[str, Any], unknown: list[str]) -> bool:
@@ -380,7 +390,7 @@ def _mapr_charges(c: _Case) -> dict[str, Any]:
     if charges is None:
         return c.unable(rid, ["charges"], message)
     failed, review = False, False
-    unknown: list[str] = []
+    unknown: list[str] = ["charges.finance_charge"] if _finance_charge_conflict(c, charges) else []
     for item in charges:
         kind, included = item.get("type"), item.get("included_in_mapr")
         if kind is None:
@@ -420,7 +430,7 @@ def _charges_agreed(c: _Case) -> dict[str, Any]:
     if charges is None:
         return c.unable(rid, ["charges"], message)
     failed = False
-    unknown: list[str] = []
+    unknown: list[str] = ["charges.finance_charge"] if _finance_charge_conflict(c, charges) else []
     for item in charges:
         for name in ("stated_in_agreement", "permitted_by_law"):
             if item.get(name) is False:

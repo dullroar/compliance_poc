@@ -262,26 +262,47 @@ class StatusTests(CaseTest):
 
 class CostTests(CaseTest):
     def test_rate_cap(self):
-        open_end = make(credit_type="open_end", mapr=DROP, billing_cycle_maprs=[20, 36])
+        open_end = make(credit_type="open_end", billing_cycle_maprs=[20, 36])
         self.table("MLA-RATE-CAP", (
             (make(mapr=36), "satisfied"),
             (open_end, "satisfied"),
             (make(mapr=36.01), "not_satisfied"),
             (make(open_end, billing_cycle_maprs=[20, 37]), "not_satisfied"),
+            (make(open_end, mapr=DROP, billing_cycle_maprs=[20, 37]), "not_satisfied"),
             (make(mapr=DROP), "unable_to_determine"),
             (make(open_end, billing_cycle_maprs=[20, None]), "unable_to_determine"),
             (make(credit_type=DROP), "unable_to_determine"),
+            # P4b: closed-end credit with no `mapr` and one stray billing cycle value.
+            (make(mapr=DROP, billing_cycle_maprs=[20]), "unable_to_determine"),
+            # P4: open-end credit with `mapr` only is satisfied; with no `mapr` it is not.
+            (make(credit_type="open_end"), "satisfied"),
+            (make(open_end, mapr=DROP), "unable_to_determine"),
+            # P4c: open-end credit with no `mapr` and an empty list of cycles.
+            (make(credit_type="open_end", mapr=DROP, billing_cycle_maprs=[]), "unable_to_determine"),
         ))
 
     def test_mapr_charges(self):
         small = {"lender_is_federal_credit_union_or_insured_depository": True, "short_term_small_amount_loan": True}
         fee = charge(type="application_fee", charged_not_more_than_once_in_12_months=True)
         bona_fide = charge(type="participation_fee", excluded_as_bona_fide_fee=True, periodic_rate=False)
+        listed = charge(included_in_mapr=True)
         self.table("MLA-MAPR-CHARGES", (
             (good_case(), "satisfied"),
-            (make(charges=[]), "satisfied"),
-            (make(charges=[charge(type="other")]), "satisfied"),
-            (make(**small, charges=[fee]), "satisfied"),
+            (make(charges=[], has_finance_charge=False, installments=5), "satisfied"),
+            (make(charges=[listed, charge(type="other")]), "satisfied"),
+            (make(**small, charges=[listed, fee]), "satisfied"),
+            (make(charges=[listed, charge(type="debt_cancellation", included_in_mapr=True)]), "satisfied"),
+            (make(charges=[listed, charge(type="debt_suspension", included_in_mapr=True)]), "satisfied"),
+            (make(charges=[listed, charge(type="debt_cancellation")]), "not_satisfied"),
+            (make(charges=[listed, charge(type="debt_suspension")]), "not_satisfied"),
+            (make(charges=[listed, charge(type="debt_cancellation", excluded_as_bona_fide_fee=True)]), "not_satisfied"),
+            (make(charges=[listed, charge(type="debt_suspension", excluded_as_bona_fide_fee=True)]), "not_satisfied"),
+            (make(charges=[listed, charge(type="debt_cancellation", included_in_mapr=DROP)]), "unable_to_determine"),
+            (make(charges=[listed, charge(type="debt_suspension", included_in_mapr=DROP)]), "unable_to_determine"),
+            # P5: a finance charge is recorded and the list has no charge of that type (conflict).
+            (make(charges=[]), "unable_to_determine"),
+            (make(charges=[charge(type="other")]), "unable_to_determine"),
+            (make(**small, charges=[fee]), "unable_to_determine"),
             (make(charges=[charge()]), "not_satisfied"),
             (make(charges=[charge(type="credit_insurance", excluded_as_bona_fide_fee=True)]), "not_satisfied"),
             (make(charges=[charge(type="ancillary_product")]), "not_satisfied"),
@@ -307,6 +328,10 @@ class CostTests(CaseTest):
             (make(charges=[charge(permitted_by_law=False)]), "not_satisfied"),
             (make(charges=[charge(permitted_by_law=DROP)]), "unable_to_determine"),
             (make(charges=DROP), "unable_to_determine"),
+            # P5: a finance charge is recorded and the list has no charge of that type (conflict).
+            (make(charges=[]), "unable_to_determine"),
+            (make(charges=[charge(type="other")]), "unable_to_determine"),
+            (make(charges=[], has_finance_charge=False, installments=5), "satisfied"),
         ))
 
 

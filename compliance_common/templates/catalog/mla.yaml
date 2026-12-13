@@ -342,6 +342,11 @@ fields:
     route: refer
     label: the charge type
     why: Loan operations must record the type of each charge.
+  - match: charges.finance_charge
+    rule: MLA-MAPR-CHARGES
+    route: refer
+    label: the finance charge in the list
+    why: Loan operations must record the finance charge in the list of charges, or that the credit has none.
   - match: charges.included_in_mapr
     rule: MLA-MAPR-CHARGES
     route: refer
