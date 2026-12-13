@@ -1,6 +1,6 @@
 ---
 id: z09-memory-sweep
-status: pending
+status: done
 depends_on: [z08-live-check]
 touches:
   - memory/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 plans/regaudit/tools/plan_tool.py check-memory-sweep && python3 scripts/build_indexes.py --check && python3 plans/regaudit/tools/plan_tool.py check-counts && python3 scripts/check_context.py
 requirements: [R11]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T13:33:13Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each memory file is true after the run
@@ -67,6 +67,9 @@ agent.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 plans/regaudit/tools/plan_tool.py check-memory-sweep && python3 scripts/build_indexes.py --check && python3 plans/regaudit/tools/plan_tool.py check-counts && python3 scripts/check_context.py`
+Result: all four checks passed. Date: 2026-12-13.
 
 ## Resume notes
 
