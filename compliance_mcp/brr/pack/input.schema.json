@@ -44,6 +44,7 @@
       }
     },
     "stock_purchase_required": {"type": "boolean"},
+    "borrower_holds_stock": {"type": "boolean", "description": "The borrower holds stock or participation certificates of the lender"},
     "origination_charges_exist": {"type": "boolean"},
     "rate_can_change": {"type": "boolean"},
     "tied_to_external_index": {"type": "boolean"},
@@ -187,7 +188,7 @@
         "evaluation_request_date": {"type": "string", "format": "date"},
         "evaluation_request_refused": {"type": "boolean"},
         "evaluator_list_date": {"type": "string", "format": "date"},
-        "evaluator_count": {"type": "integer", "minimum": 0},
+        "evaluator_count": {"type": "integer", "minimum": 0, "description": "independent evaluators approved by the lender on the list"},
         "part_614_subpart_f_copy_provided": {"type": "boolean"},
         "decision_date": {"type": "string", "format": "date"},
         "notice_sent": {"type": "boolean"},

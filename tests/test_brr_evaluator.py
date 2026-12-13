@@ -174,6 +174,12 @@ class BRRTests(unittest.TestCase):
             ({**old, "transaction": existing(new_stock_purchase=True, new_stock_purchase_date="2026-02-27")}, NOT),
             ({**old, "transaction": existing(added_origination_charge=True)}, UNABLE),
             ({**old, "transaction": existing(new_note=False)}, SAT),
+            # Probe P13: closing 2026-03-05, new note 2026-03-10, disclosure 2026-03-08.
+            ({**old, "transaction": existing(new_note_date="2026-03-10"), "eir_disclosure": {"date": "2026-03-08"}}, NOT),
+            ({**old, "transaction": existing(new_note_date="2026-03-10"), "eir_disclosure": {"date": "2026-03-05"}}, SAT),
+            # A closed loan with an event date and no closing date: the closing date can be earlier.
+            ({**old, "transaction": existing(new_note_date="2026-03-10"), "closing_date": DROP}, UNABLE),
+            ({**old, "transaction": existing(new_note_date="2026-02-28"), "closing_date": DROP}, NOT),
             ({**old, "transaction": advance}, NA),
             ({**old, "transaction": DROP}, UNABLE),
         ])
@@ -242,7 +248,15 @@ class BRRTests(unittest.TestCase):
     def test_eir_stock_risk(self):
         self.check("BRR-EIR-STOCK-RISK", [
             ({}, SAT),
-            ({"stock_purchase_required": False}, NA),
+            ({"stock_purchase_required": False, "borrower_holds_stock": False}, NA),
+            # Probe P10: no new purchase, an absent statement and a borrower who holds stock.
+            ({"stock_purchase_required": False, "borrower_holds_stock": True,
+              "eir_disclosure": {"stock_risk_statement": "absent"}}, NOT),
+            ({"stock_purchase_required": False, "borrower_holds_stock": True}, SAT),
+            ({"stock_purchase_required": False, "eir_disclosure": {"stock_risk_statement": "absent"}}, UNABLE),
+            ({"stock_purchase_required": False}, UNABLE),
+            ({"stock_purchase_required": DROP, "borrower_holds_stock": True,
+              "eir_disclosure": {"stock_risk_statement": "absent"}}, NOT),
             ({"eir_disclosure": {"stock_risk_statement": "incomplete"}}, NOT),
             ({"eir_disclosure": {"stock_risk_statement": "absent"}}, NOT),
             ({"eir_disclosure": {"stock_risk_statement": DROP}}, UNABLE),

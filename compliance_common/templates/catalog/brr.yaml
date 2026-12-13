@@ -346,6 +346,11 @@ fields:
     route: refer
     label: whether stock is required
     why: Loan operations must record whether the loan requires a stock purchase.
+  - match: borrower_holds_stock
+    rule: BRR-EIR-STOCK-RISK
+    route: refer
+    label: whether the borrower holds stock
+    why: Loan operations must record whether the borrower holds stock or participation certificates of the lender.
   - match: eir_disclosure.stock_risk_statement
     rule: BRR-EIR-STOCK-RISK
     route: refer
