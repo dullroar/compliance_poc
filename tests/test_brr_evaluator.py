@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from compliance_common.pack import EvaluatorValidationError
+from compliance_common.templates.examiner import not_recorded, render
 from compliance_mcp.brr import evaluate_brr, validate_brr_decision_record, validate_brr_rule_pack
 from compliance_mcp.brr.adapter import TOOL, tool_arguments
 from compliance_mcp.brr.server import server
@@ -767,6 +768,16 @@ class BRRTests(unittest.TestCase):
         validate_brr_decision_record(record)
         self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
         self.assertEqual((list(outcomes(record)), record["missing_facts"]), (["BRR-COVERAGE"], []))
+
+    def test_rate_review_finding_names_the_missing_closing_date(self):
+        # BRR-F11: the closing date belongs to BRR-RATE-REVIEW-NOTICE as well as to BRR-EIR-TIMING.
+        record = evaluate_brr(case(closing_date=DROP))
+        finding = next(r for r in record["rule_results"] if r["rule_id"] == "BRR-RATE-REVIEW-NOTICE")
+        self.assertIn(finding["outcome"], (UNABLE, REVIEW, NOT))
+        self.assertIn("closing_date", [f["field"] for f in record["missing_facts"]])
+        self.assertIn("the closing date", not_recorded(finding, record, "brr"))
+        paragraph = next(r for r in render(record, "brr") if r["rule_id"] == "BRR-RATE-REVIEW-NOTICE")
+        self.assertIn("12 CFR 617.7200", paragraph["text"])
 
     def test_input_must_be_an_object(self):
         with self.assertRaises(EvaluatorValidationError):

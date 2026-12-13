@@ -2,6 +2,6 @@ key: brr
 prefix: BRR
 title: "Farm Credit borrower rights at origination"
 order: 15
-scope_note: "This review does not decide distressed loan restructuring, the notices of loan servicing or the value of the effective interest rate."
-examiner_limit: 115
-narrative_contract: 1
+scope_note: "This review does not decide distressed loan restructuring, the right of first refusal, the notices of loan servicing or the value of the effective interest rate. It does not decide the rate review on request, the disclosures after closing, the duties of the applicant for an independent evaluation, or the policies of the institution. It reads the record of one credit review only."
+examiner_limit: 60
+narrative_contract: 2

@@ -4,10 +4,9 @@ rules:
     kind: G
     basis: regulation
     cite: 12 CFR 617.7000 (Loan); 12 CFR 617.7000 (Qualified lender)(1); 12 CFR 617.7000 (Qualified lender)(2)
-    requirement: Borrower rights apply to a loan of a qualified lender to a farmer, rancher, or aquatic producer or harvester.
+    requirement: Borrower rights apply to a loan of a qualified lender to a farmer, rancher, or producer or harvester of aquatic products.
     action: Record the kind of lender, any discount or pledge, and the kind of borrower.
     who: loan operations
-    refer: The facts that show whether borrower rights apply are missing.
   - match: BRR-EIR-COVERAGE
     kind: G
     basis: regulation
@@ -15,15 +14,13 @@ rules:
     requirement: The effective interest rate disclosures apply to loans that are not subject to the Truth in Lending Act.
     action: Record whether the loan is subject to the Truth in Lending Act.
     who: loan operations
-    refer: It is not recorded whether the Truth in Lending Act applies.
   - match: BRR-EIR-TIMING
     kind: V
     basis: regulation
-    cite: 12 CFR 617.7105(a); 12 CFR 617.7105(b)(1); 12 CFR 617.7105(b)(2)
-    requirement: The written effective interest rate disclosure is due no later than closing, or on the date of a listed event.
+    cite: 12 CFR 617.7105(a); 12 U.S.C. 2199(a); 12 CFR 617.7105(b)(1); 12 CFR 617.7105(b)(2)
+    requirement: The written effective interest rate disclosure is due no later than closing, or on or before the date of a listed event.
     action: Record the disclosure, closing and event dates, or review the late disclosure.
     who: closing staff
-    refer: The written effective interest rate disclosure is not shown as timely.
   - match: BRR-EIR-RECIPIENT
     kind: P
     basis: regulation
@@ -31,31 +28,27 @@ rules:
     requirement: The disclosure goes to the person that all borrowers designated, or to a borrower who is primarily liable.
     action: Record the borrowers, any written designation and who received the disclosure.
     who: closing staff
-    refer: The disclosure is not shown to reach a permitted recipient.
   - match: BRR-EIR-FORM
     kind: P
     basis: regulation
     cite: 12 CFR 617.7120(a); 12 CFR 617.7120(b)
-    requirement: The disclosure is clear, written, easy to read, keepable and not combined with unrelated information.
+    requirement: The disclosure is clear and conspicuous, written, easy to read and understand, keepable and not combined with unrelated information.
     action: Check the disclosure given and record each form item.
     who: compliance reviewer
-    refer: The disclosure is not shown to have the required form.
   - match: BRR-EIR-CONTENT
     kind: P
     basis: regulation
     cite: 12 CFR 617.7130(a)(1); 12 CFR 617.7130(a)(2)-(4)
-    requirement: The disclosure states the interest rate, effective interest rate, required stock and included origination charges.
+    requirement: The disclosure states the interest rate, effective interest rate, stock or participation certificates required and included origination charges.
     action: Check the disclosure given and record each rate and cost item.
     who: compliance reviewer
-    refer: The disclosure is not shown to give each rate and cost item.
   - match: BRR-EIR-STOCK-RISK
     kind: P
     basis: regulation
-    cite: 12 CFR 617.7130(a)(5)
-    requirement: The disclosure says that required stock is at risk and is retired only at the discretion of the board.
+    cite: 12 CFR 617.7130(a)(5); 12 U.S.C. 2199(a)(5)
+    requirement: The disclosure says that required stock or participation certificates are at risk and are retired only at the discretion of the board.
     action: Record whether stock is required and what the risk statement says.
     who: compliance reviewer
-    refer: The statement that required stock is at risk is not shown.
   - match: BRR-EIR-LOAN-OPTIONS
     kind: P
     basis: regulation
@@ -63,7 +56,6 @@ rules:
     requirement: The disclosure gives the types of loans, with the terms and borrower rights of each type.
     action: Record whether the disclosure explains the loan options.
     who: compliance reviewer
-    refer: The explanation of the loan options is not shown.
   - match: BRR-EIR-ADJUSTABLE
     kind: P
     basis: regulation
@@ -71,7 +63,6 @@ rules:
     requirement: An adjustable rate loan disclosure gives how, when and why the rate can change, with any index information.
     action: Record the rate type, the index fact and each adjustment item.
     who: compliance reviewer
-    refer: The adjustable rate information is not shown as complete.
   - match: BRR-EIR-CALCULATION
     kind: V
     basis: regulation
@@ -79,31 +70,27 @@ rules:
     requirement: The effective interest rate uses discounted cash flow with principal, interest, stock cost and origination charges.
     action: Record the method and each input, or correct the calculation.
     who: loan operations
-    refer: The effective interest rate method or inputs are not shown as correct.
   - match: BRR-RATE-REVIEW-NOTICE
     kind: V
     basis: regulation
-    cite: 12 CFR 617.7200
+    cite: 12 CFR 617.7200; 12 CFR 617.7120(a); 12 CFR 617.7100(a); 12 CFR 617.7100(b)
     requirement: A lender with more than one rate gives notice of the right to a rate review no later than closing.
     action: Record the number of rates and the notice and closing dates.
     who: closing staff
-    refer: Timely notice of the right to a rate review is not shown.
   - match: BRR-WAIVER-PERMITTED
     kind: R
     basis: regulation
-    cite: 12 CFR 617.7010(a); 12 CFR 617.7010(b); 12 CFR 617.7010(c); 12 CFR 617.7010(c)
+    cite: 12 CFR 617.7010(a); 12 CFR 617.7010(b); 12 CFR 617.7010(c), syndication waiver; 12 CFR 617.7010(c), loan syndication; 12 CFR 617.7015(c)(1)(ii); 12 CFR 617.7015(c)(2); 12 CFR 617.7015(c)(2)(i); 12 CFR 617.7015(c)(2)(ii); 12 CFR 617.7015(c)(2)(iii); 12 CFR 617.7015(c)(2)(iv); 12 CFR 617.7015(c)(4)
     requirement: Borrower rights can be waived only in the listed cases, such as certain guaranteed, sold or syndicated loans.
     action: Review the waiver and record the facts that permit it.
     who: compliance reviewer
-    refer: The waiver of borrower rights is not shown as permitted.
   - match: BRR-WAIVER-FORM
     kind: P
     basis: regulation
-    cite: 12 CFR 617.7010(b); 12 CFR 617.7010(c)
+    cite: 12 CFR 617.7010(b); 12 CFR 617.7010(c), form; 12 CFR 617.7010(c), counsel statement
     requirement: A waiver is voluntary, written and clear; a syndication waiver states that legal counsel represented the borrower.
     action: Check the waiver document and record each form item.
     who: compliance reviewer
-    refer: The waiver is not shown to have the required form.
   - match: BRR-ELECTRONIC-DELIVERY
     kind: P
     basis: regulation
@@ -111,7 +98,6 @@ rules:
     requirement: Electronic delivery of borrower rights disclosures needs the agreement of the parties.
     action: Record the delivery method and the agreement of the parties.
     who: loan operations
-    refer: Agreement to electronic delivery is not shown.
   - match: BRR-ADVERSE-DECISION
     kind: G
     basis: regulation
@@ -119,15 +105,13 @@ rules:
     requirement: A refusal, or an approval of less than the requested amount, is an adverse credit decision.
     action: Record the decision, the requested amount and the approved amount.
     who: loan officer
-    refer: It is not recorded whether the decision is adverse.
   - match: BRR-DECISION-NOTICE
     kind: R
     basis: regulation
     cite: 12 CFR 617.7300
-    requirement: The lender decides as quickly as possible and gives the applicant prompt written notice.
+    requirement: The applicant gets prompt written notice of the decision.
     action: Record the dates and form of the notice, and judge its promptness.
     who: compliance reviewer
-    refer: Prompt written notice of the decision is not shown.
   - match: BRR-DECISION-RECIPIENT
     kind: P
     basis: regulation
@@ -135,7 +119,6 @@ rules:
     requirement: Each primary applicant receives the notice of the decision or a copy of it.
     action: Record the primary applicants and who received the notice.
     who: loan officer
-    refer: Notice to each primary applicant is not shown.
   - match: BRR-ADVERSE-REASONS
     kind: P
     basis: regulation
@@ -143,7 +126,6 @@ rules:
     requirement: The notice of an adverse credit decision gives the specific reasons.
     action: Send or record a notice with the specific reasons.
     who: loan officer
-    refer: Specific reasons for the adverse decision are not shown.
   - match: BRR-ADVERSE-REVIEW-RIGHT
     kind: V
     basis: regulation
@@ -151,445 +133,538 @@ rules:
     requirement: The notice states the right to a review and the time for a written request after receipt.
     action: Correct or record the statements of the review right and period.
     who: loan officer
-    refer: The statement of the review right and period is not shown.
   - match: BRR-ADVERSE-REVIEW-PROCESS
     kind: P
     basis: regulation
     cite: 12 CFR 617.7300(d)
-    requirement: The notice explains the review process, collateral evaluation review, access contact and right to appear.
+    requirement: The notice explains the review process, independent collateral evaluation review process, access contact and right to appear.
     action: Correct or record each item of the review process explanation.
     who: loan officer
-    refer: The explanation of the review process is not shown as complete.
   - match: BRR-CRC-MEMBERS
     kind: P
     basis: regulation
-    cite: 12 CFR 617.7305; 12 CFR 617.7305
+    cite: 12 CFR 617.7305, farmer-elected board member; 12 CFR 617.7305, loan officer; 12 CFR 617.7015(b)(1); 12 CFR 617.7015(b)(2)
     requirement: The credit review committee has a farmer-elected board member and not the loan officer of the decision.
     action: Record the committee members, or repeat the review with permitted members.
     who: compliance reviewer
-    refer: A permitted credit review committee is not shown.
   - match: BRR-CRC-MEETING-NOTICE
     kind: V
     basis: regulation
-    cite: 12 CFR 617.7310(a)
-    requirement: The lender informs the applicant of the committee meeting in advance.
+    cite: 12 CFR 617.7310(a); 12 CFR 617.7015(b)(1); 12 CFR 617.7015(b)(2)
+    requirement: The lender informs the applicant of the committee meeting 15 days in advance.
     action: Record the date the applicant was informed and the meeting date.
     who: loan operations
-    refer: Advance notice of the committee meeting is not shown.
   - match: BRR-CRC-APPEARANCE
     kind: V
     basis: regulation
-    cite: 12 CFR 617.7310(b), appearance in person; 12 CFR 617.7310(b), counsel or other representative
+    cite: 12 CFR 617.7310(b), appearance in person; 12 CFR 617.7310(b), counsel or other representative; 12 CFR 617.7015(b)(1); 12 CFR 617.7015(b)(2)
     requirement: The applicant may appear in person before the committee with counsel or another representative.
     action: Record whether the committee refused an appearance or a representative.
     who: loan operations
-    refer: The right to appear is not shown as met.
   - match: BRR-CRC-COPIES
     kind: V
     basis: regulation
-    cite: 12 CFR 617.7310(c); 12 U.S.C. 2200
+    cite: 12 CFR 617.7310(c); 12 U.S.C. 2200; 12 CFR 617.7015(b)(1); 12 CFR 617.7015(b)(2)
     requirement: On request, the applicant gets a copy of each collateral evaluation that the lender used.
     action: Record the copy request, any refusal and the copy given.
     who: loan operations
-    refer: The copy of each evaluation is not shown as given.
   - match: BRR-CRC-EVALUATION
     kind: V
     basis: regulation
-    cite: 12 CFR 617.7310(d); 12 CFR 617.7310(d)(1); 12 CFR 617.7310(d)(1)
-    requirement: On request, the committee gives a timely list of independent evaluators and a copy of part 614, subpart F.
+    cite: 12 CFR 617.7310(d); 12 CFR 617.7310(d) (second sentence); 12 U.S.C. 2202(d)(1); 12 CFR 617.7310(d)(1), list of evaluators; 12 CFR 617.7310(d)(1), copy of part 614, subpart F; 12 CFR 617.7015(b)(1); 12 CFR 617.7015(b)(2)
+    requirement: On request, the committee gives a timely list of independent evaluators and the lender gives a copy of part 614, subpart F.
     action: Record the request, the list, its number of names and the copy.
     who: loan operations
-    refer: The independent collateral evaluation duties are not shown as met.
   - match: BRR-CRC-CONSIDERATION
     kind: V
     basis: regulation
-    cite: 12 CFR 617.7310(d)(3), consideration of the evaluation; 12 CFR 617.7310(d)(3), evaluation that does not conform
+    cite: 12 CFR 617.7310(d)(3), consideration of the evaluation; 12 CFR 617.7310(d)(3), evaluation that does not conform; 12 CFR 617.7310(d)(2); 12 CFR 617.7015(b)(1); 12 CFR 617.7015(b)(2)
     requirement: The committee considers a conforming independent collateral evaluation before its decision.
     action: Record the delivery date, the conformance and whether the committee considered the evaluation.
     who: loan operations
-    refer: The consideration of the evaluation is not shown.
   - match: BRR-CRC-DECISION
     kind: V
     basis: regulation
-    cite: 12 CFR 617.7310(e); 12 CFR 617.7310(e)
+    cite: 12 CFR 617.7310(e), decision in 30 days; 12 CFR 617.7310(e), written notice; 12 CFR 617.7015(b)(1); 12 CFR 617.7015(b)(2)
     requirement: The committee decides in time and promptly notifies the applicant in writing with the reasons.
     action: Record the meeting, decision and notice facts, and judge promptness.
     who: compliance reviewer
-    refer: A timely written committee decision with reasons is not shown.
   - match: BRR-CRC-RECORD
     kind: P
     basis: regulation
-    cite: 12 CFR 617.7315
+    cite: 12 CFR 617.7315; 12 CFR 617.7015(b)(1); 12 CFR 617.7015(b)(2)
     requirement: The lender keeps each review request, the meeting minutes and the disposition of each review.
     action: Put the request, minutes and disposition that are due in the file.
     who: loan operations
-    refer: The record of the credit review is not shown as complete.
 fields:
   - match: lender_kind
     rule: BRR-COVERAGE
     route: refer
+    source: institution records
     label: the kind of lender
-    why: Loan operations must record what kind of lender made the loan.
+    why: Only a qualified lender owes borrower rights.
   - match: discounted_or_pledged_under_1_7_b_1
     rule: BRR-COVERAGE
     route: refer
-    label: the discount or pledge of the loan
-    why: Loan operations must record whether the loan is discounted or pledged.
+    source: institution records
+    label: discount or pledge of the loan
+    why: A discount or pledge decides if another institution is a qualified lender.
   - match: borrower_farmer_rancher_or_aquatic
     rule: BRR-COVERAGE
     route: customer
-    label: whether you farm, ranch or fish
-    why: We need to know if you farm, ranch, or produce or harvest aquatic products.
+    source: customer
+    label: farming, ranching or aquatic production
+    why: Borrower rights cover a farmer, rancher, or producer or harvester of aquatic products.
   - match: subject_to_tila
     rule: BRR-EIR-COVERAGE
     route: refer
+    source: loan file
     label: Truth in Lending coverage
-    why: Loan operations must record whether the Truth in Lending Act applies.
+    why: The effective interest rate disclosure applies only to loans outside that Act.
   - match: existing_borrower
     rule: BRR-EIR-TIMING
     route: refer
+    source: institution records
     label: existing borrower status
-    why: Loan operations must record whether this is an existing borrower.
+    why: The disclosure due date differs for an existing borrower.
   - match: transaction.new_note
     rule: BRR-EIR-TIMING
     route: refer
+    source: closing file
     label: whether a new note exists
-    why: Closing staff must record whether the borrower signed a new note.
+    why: A new note can start a new disclosure due date.
   - match: transaction.new_note_date
     rule: BRR-EIR-TIMING
     route: refer
+    source: closing file
     label: the new note date
-    why: Closing staff must record the date of the new note.
+    why: The disclosure is due on or before this date.
   - match: transaction.new_stock_purchase
     rule: BRR-EIR-TIMING
     route: refer
+    source: closing file
     label: whether more stock was bought
-    why: Closing staff must record whether new funds required more stock.
+    why: A stock purchase for new funds can start a new due date.
   - match: transaction.new_stock_purchase_date
     rule: BRR-EIR-TIMING
     route: refer
+    source: closing file
     label: the stock purchase date
-    why: Closing staff must record the date of the stock purchase.
+    why: The disclosure is due on or before this date.
   - match: transaction.added_origination_charge
     rule: BRR-EIR-TIMING
     route: refer
+    source: closing file
     label: whether a charge was added
-    why: Closing staff must record whether new funds required an added charge.
+    why: A charge added for new funds can start a new due date.
   - match: transaction.added_origination_charge_date
     rule: BRR-EIR-TIMING
     route: refer
+    source: closing file
     label: the added charge date
-    why: Closing staff must record the date of the added charge.
+    why: The disclosure is due on or before this date.
   - match: transaction.advance_under_future_advance_contract
     rule: BRR-EIR-TIMING
     route: refer
+    source: closing file
     label: future advance contract status
-    why: Closing staff must record whether a future advance contract covers the funds.
+    why: An advance under an earlier contract needs no new disclosure date.
   - match: closing_date
-    rule: BRR-EIR-TIMING
+    rule: BRR-*
     route: refer
+    source: closing file
     label: the closing date
-    why: Closing staff must record the date the loan closed.
+    why: The disclosure and the rate review notice are due by this date.
   - match: eir_disclosure.date
     rule: BRR-EIR-TIMING
     route: refer
+    source: closing file
     label: the disclosure date
-    why: Closing staff must record the date of the disclosure.
+    why: The date shows if the disclosure was on time.
   - match: eir_disclosure.in_writing
     rule: BRR-EIR-*
     route: refer
+    source: closing file
     label: whether the disclosure was written
-    why: Closing staff must record whether the disclosure was in writing.
+    why: Only a written disclosure meets the duty.
   - match: borrower_count
     rule: BRR-EIR-RECIPIENT
     route: refer
+    source: loan file
     label: the number of borrowers
-    why: Loan operations must record how many borrowers the loan has.
+    why: The count shows who can receive the disclosure.
   - match: eir_disclosure.recipients
     rule: BRR-EIR-RECIPIENT
     route: refer
+    source: closing file
     label: who received the disclosure
-    why: Closing staff must record who received the disclosure.
+    why: The recipient must be a permitted person.
   - match: recipient_designation.in_writing_by_all_borrowers
     rule: BRR-EIR-RECIPIENT
     route: refer
+    source: closing file
     label: the written designation
-    why: Closing staff must record whether all borrowers designated a recipient.
+    why: A designation counts only when all borrowers signed it.
   - match: recipient_designation.person
     rule: BRR-EIR-RECIPIENT
     route: refer
+    source: closing file
     label: the designated recipient
-    why: Closing staff must record whom the borrowers designated.
+    why: The designated person is a permitted recipient.
   - match: primarily_liable_borrowers
     rule: BRR-EIR-RECIPIENT
     route: refer
+    source: loan file
     label: the primarily liable borrowers
-    why: Loan operations must record who is primarily liable for repayment.
+    why: A borrower who is primarily liable is a permitted recipient.
   - match: eir_disclosure.clear_and_conspicuous
     rule: BRR-EIR-FORM
     route: refer
+    source: closing file
     label: clear and conspicuous form
-    why: A reviewer must record whether the disclosure was clear and conspicuous.
+    why: The disclosure must be clear and conspicuous to count.
   - match: eir_disclosure.easy_to_read
     rule: BRR-EIR-FORM
     route: refer
+    source: closing file
     label: easy to read form
-    why: A reviewer must record whether the disclosure was easy to read.
+    why: The disclosure must be easy to read and understand to count.
   - match: eir_disclosure.keepable
     rule: BRR-EIR-FORM
     route: refer
+    source: closing file
     label: a copy the borrower can keep
-    why: A reviewer must record whether the borrower can keep the disclosure.
+    why: The borrower must be able to keep the disclosure.
   - match: eir_disclosure.not_combined_with_unrelated
     rule: BRR-EIR-FORM
     route: refer
+    source: closing file
     label: separation from unrelated information
-    why: A reviewer must record whether unrelated information was combined with it.
+    why: Unrelated information in the disclosure fails its form.
   - match: eir_disclosure.states_interest_rate
     rule: BRR-EIR-CONTENT
     route: refer
+    source: closing file
     label: the stated interest rate
-    why: A reviewer must record whether the disclosure states the interest rate.
+    why: The disclosure must give the interest rate.
   - match: eir_disclosure.states_effective_interest_rate
     rule: BRR-EIR-CONTENT
     route: refer
+    source: closing file
     label: the stated effective interest rate
-    why: A reviewer must record whether the disclosure states the effective rate.
+    why: The disclosure must give the effective interest rate.
   - match: eir_disclosure.states_stock_amount
     rule: BRR-EIR-CONTENT
     route: refer
+    source: closing file
     label: the stated stock amount
-    why: A reviewer must record whether the disclosure states the required stock.
+    why: The disclosure must give the stock or certificates required.
   - match: eir_disclosure.states_origination_charges
     rule: BRR-EIR-CONTENT
     route: refer
+    source: closing file
     label: the stated origination charges
-    why: A reviewer must record whether the disclosure states the origination charges.
+    why: The disclosure must give the included origination charges.
   - match: stock_purchase_required
     rule: BRR-EIR-STOCK-RISK
     route: refer
+    source: loan file
     label: whether stock is required
-    why: Loan operations must record whether the loan requires a stock purchase.
+    why: The risk statement is due only when stock is required.
   - match: borrower_holds_stock
     rule: BRR-EIR-STOCK-RISK
     route: refer
+    source: institution records
     label: whether the borrower holds stock
-    why: Loan operations must record whether the borrower holds stock or participation certificates of the lender.
+    why: Held stock or certificates change the risk statement duty.
   - match: eir_disclosure.stock_risk_statement
     rule: BRR-EIR-STOCK-RISK
     route: refer
+    source: closing file
     label: the stock risk statement
-    why: A reviewer must record what the disclosure says about stock risk.
+    why: The disclosure must say that the stock is at risk.
   - match: eir_disclosure.loan_options_explained
     rule: BRR-EIR-LOAN-OPTIONS
     route: refer
+    source: closing file
     label: the loan options explanation
-    why: A reviewer must record whether the disclosure explains the loan options.
+    why: The disclosure must explain the types of loan.
   - match: rate_can_change
     rule: BRR-EIR-ADJUSTABLE
     route: refer
+    source: loan file
     label: whether the rate can change
-    why: Loan operations must record whether the interest rate can change.
+    why: An adjustable rate loan needs added disclosure items.
   - match: tied_to_external_index
     rule: BRR-EIR-ADJUSTABLE
     route: refer
+    source: loan file
     label: the external index tie
-    why: Loan operations must record whether an external index sets the rate.
+    why: An external index adds index information to the disclosure.
   - match: eir_disclosure.adjustment_*
     rule: BRR-EIR-ADJUSTABLE
     route: refer
+    source: closing file
     label: rate adjustment information
-    why: 'A reviewer must record this adjustment item: {1}.'
+    why: 'The disclosure must give this adjustment item: {1}.'
   - match: eir_disclosure.index_*
     rule: BRR-EIR-ADJUSTABLE
     route: refer
+    source: closing file
     label: rate index information
-    why: 'A reviewer must record this index item: {1}.'
+    why: 'The disclosure must give this index item: {1}.'
   - match: eir_calculation.method
     rule: BRR-EIR-CALCULATION
     route: refer
+    source: loan file
     label: the calculation method
-    why: Loan operations must record the effective interest rate method.
+    why: The rate must come from discounted cash flow.
   - match: eir_calculation.includes_*
     rule: BRR-EIR-CALCULATION
     route: refer
+    source: loan file
     label: calculation inputs
-    why: 'Loan operations must record whether the calculation includes {1}.'
+    why: 'The rate must include {1}.'
+  - match: origination_charges_exist
+    rule: BRR-EIR-CALCULATION
+    route: refer
+    source: closing file
+    label: whether origination charges exist
+    why: Charges that exist must be in the rate.
   - match: more_than_one_rate_offered
     rule: BRR-RATE-REVIEW-NOTICE
     route: refer
+    source: institution records
     label: the number of rates offered
-    why: Loan operations must record whether the lender offers more than one rate.
+    why: The notice is due only when the lender has more than one rate.
   - match: rate_review_notice.date
     rule: BRR-RATE-REVIEW-NOTICE
     route: refer
+    source: closing file
     label: the rate review notice date
-    why: Closing staff must record the date of the rate review notice.
+    why: The notice is due no later than closing.
   - match: rate_review_notice.recipients
     rule: BRR-RATE-REVIEW-NOTICE
     route: refer
+    source: closing file
     label: who received the rate review notice
-    why: Closing staff must record who received the rate review notice.
+    why: The notice must reach a permitted recipient.
   - match: rate_review_notice.*
     rule: BRR-RATE-REVIEW-NOTICE
     route: refer
-    label: the form of the rate review notice
-    why: 'Closing staff must record this form item of the rate review notice: {1}.'
+    source: closing file
+    label: rate review notice form
+    why: 'The notice must meet this form item: {1}.'
   - match: waiver_obtained
     rule: BRR-WAIVER-*
     route: refer
+    source: closing file
     label: whether a waiver exists
-    why: A reviewer must record whether a waiver of borrower rights was obtained.
+    why: The waiver rules apply only when a waiver was obtained.
   - match: waiver.rights_waived
     rule: BRR-WAIVER-PERMITTED
     route: refer
+    source: closing file
     label: the rights waived
-    why: A reviewer must record which rights the waiver covers.
+    why: Some paths allow a waiver of three rights only.
   - match: waiver.relies_on_loan_sale
     rule: BRR-WAIVER-PERMITTED
     route: refer
+    source: closing file
     label: reliance on a loan sale
-    why: A reviewer must record whether the waiver relies on a loan sale.
+    why: The loan sale path has its own conditions.
+  - match: waiver.sale_disclosure.*
+    rule: BRR-WAIVER-PERMITTED
+    route: refer
+    source: closing file
+    label: loan sale disclosure item
+    why: 'The sale disclosure must meet this item: {1}.'
+  - match: waiver.signed_consent_states_waiver
+    rule: BRR-WAIVER-PERMITTED
+    route: refer
+    source: closing file
+    label: the signed consent to the sale
+    why: The sale path needs a signed consent that states the waiver.
+  - match: waiver.loan_conditioned_on_consent
+    rule: BRR-WAIVER-PERMITTED
+    route: refer
+    source: closing file
+    label: loan conditioned on the consent
+    why: A loan made on condition of the consent fails the sale path.
   - match: sba_guaranteed
     rule: BRR-WAIVER-PERMITTED
     route: refer
+    source: loan file
     label: the SBA guarantee
-    why: Loan operations must record whether the SBA guarantees the loan.
+    why: An SBA guarantee is one permitted waiver path.
   - match: syndication.*
     rule: BRR-WAIVER-*
     route: refer
+    source: loan file
     label: loan syndication facts
-    why: 'A reviewer must record this syndication fact: {1}.'
+    why: 'The syndication path depends on this fact: {1}.'
   - match: waiver.voluntary
     rule: BRR-WAIVER-FORM
     route: refer
+    source: closing file
     label: whether the waiver was voluntary
-    why: A reviewer must record whether the waiver was voluntary.
+    why: A waiver that is not voluntary is not valid.
   - match: waiver.in_writing
     rule: BRR-WAIVER-FORM
     route: refer
+    source: closing file
     label: whether the waiver was written
-    why: A reviewer must record whether the waiver was in writing.
+    why: A waiver must be in writing.
   - match: waiver.clearly_explains_rights
     rule: BRR-WAIVER-FORM
     route: refer
+    source: closing file
     label: the explanation of waived rights
-    why: A reviewer must record whether the waiver explains the rights clearly.
+    why: A waiver must explain the waived rights clearly.
   - match: waiver.states_legal_counsel
     rule: BRR-WAIVER-FORM
     route: refer
+    source: closing file
     label: the legal counsel statement
-    why: A reviewer must record whether the waiver states legal counsel.
+    why: A syndication waiver must state that counsel represented the borrower.
   - match: electronic_delivery_used
     rule: BRR-ELECTRONIC-DELIVERY
     route: refer
+    source: loan file
     label: the delivery method
-    why: Loan operations must record whether any notice went by electronic means.
+    why: The agreement duty applies only to electronic delivery.
   - match: electronic_delivery_agreed
     rule: BRR-ELECTRONIC-DELIVERY
     route: refer
+    source: loan file
     label: agreement to electronic delivery
-    why: Loan operations must record whether the parties agreed to it.
+    why: Electronic delivery needs the agreement of the parties.
   - match: decision
     rule: BRR-ADVERSE-DECISION
     route: refer
+    source: loan file
     label: the credit decision
-    why: The loan officer must record the decision on the application.
+    why: A refusal is an adverse credit decision.
   - match: requested_amount
     rule: BRR-ADVERSE-DECISION
     route: refer
+    source: loan file
     label: the requested amount
-    why: The loan officer must record the amount that the applicant requested.
+    why: An approval below this amount is an adverse decision.
   - match: approved_amount
     rule: BRR-ADVERSE-DECISION
     route: refer
+    source: loan file
     label: the approved amount
-    why: The loan officer must record the approved amount.
+    why: An amount below the request is an adverse decision.
   - match: decision_date
     rule: BRR-DECISION-NOTICE
     route: refer
+    source: loan file
     label: the decision date
-    why: The loan officer must record the date of the decision.
+    why: Notice is judged against this date.
   - match: decision_notice.date
     rule: BRR-DECISION-NOTICE
     route: refer
+    source: loan file
     label: the decision notice date
-    why: The loan officer must record the date of the notice.
+    why: The date shows if notice was prompt.
   - match: decision_notice.in_writing
     rule: BRR-DECISION-NOTICE
     route: refer
+    source: loan file
     label: whether the notice was written
-    why: The loan officer must record whether the notice was written.
+    why: The notice of the decision must be in writing.
   - match: primary_applicants
     rule: BRR-DECISION-RECIPIENT
     route: refer
+    source: loan file
     label: the primary applicants
-    why: The loan officer must record each primary applicant.
+    why: Each primary applicant must get the notice or a copy.
   - match: decision_notice.recipients
     rule: BRR-DECISION-RECIPIENT
     route: refer
+    source: loan file
     label: who received the notice
-    why: The loan officer must record who received the notice or a copy.
+    why: The record must show who got the notice or a copy.
   - match: decision_notice.reasons
     rule: BRR-ADVERSE-REASONS
     route: refer
+    source: loan file
     label: the reasons in the notice
-    why: The loan officer must record whether the notice gives specific reasons.
+    why: An adverse decision notice must give specific reasons.
   - match: decision_notice.states_review_right
     rule: BRR-ADVERSE-REVIEW-RIGHT
     route: refer
+    source: loan file
     label: the review right statement
-    why: The loan officer must record whether the notice states the review right.
+    why: The notice must state the right to a review.
   - match: decision_notice.states_written_request_period
     rule: BRR-ADVERSE-REVIEW-RIGHT
     route: refer
+    source: loan file
     label: the request period statement
-    why: The loan officer must record whether the notice states the request period.
+    why: The notice must state the time for a written request.
   - match: decision_notice.review_request_days
     rule: BRR-ADVERSE-REVIEW-RIGHT
     route: refer
+    source: loan file
     label: the stated request period
-    why: The loan officer must record the period that the notice states.
+    why: The period that the notice states is tested against the rule.
   - match: decision_notice.explains_*
     rule: BRR-ADVERSE-REVIEW-PROCESS
     route: refer
+    source: loan file
     label: review process explanation
-    why: 'The loan officer must record whether the notice explains {1}.'
+    why: 'The notice must explain {1}.'
   - match: decision_notice.names_contact
     rule: BRR-ADVERSE-REVIEW-PROCESS
     route: refer
+    source: loan file
     label: the access contact
-    why: The loan officer must record whether the notice names a contact.
+    why: The notice must say whom to contact for information.
   - match: application_date
     rule: BRR-*
     route: refer
+    source: loan file
     label: a covered application date
-    why: A reviewer must check that the rule pack covers the application date.
+    why: The rule pack covers applications from a set date.
   - match: review_requested
     rule: BRR-CRC-*
     route: refer
+    source: institution records
     label: whether a review was requested
-    why: Loan operations must record whether the applicant requested a review.
+    why: The committee duties start with a request for review.
   - match: crc.farmer_elected_board_member_served
     rule: BRR-CRC-MEMBERS
     route: refer
+    source: institution records
     label: the farmer-elected board member
-    why: Loan operations must record whether a farmer-elected board member served.
+    why: The committee must include a farmer-elected board member.
   - match: crc.loan_officer_served
     rule: BRR-CRC-MEMBERS
     route: refer
+    source: institution records
     label: the loan officer's committee role
-    why: Loan operations must record whether the loan officer served.
+    why: The loan officer of the decision cannot serve.
   - match: crc.meeting_date
     rule: BRR-CRC-*
     route: refer
+    source: institution records
     label: the committee meeting date
-    why: Loan operations must record the date of the committee meeting.
+    why: Notice, appearance and decision duties run from this date.
+  - match: crc.applicant_informed
+    rule: BRR-CRC-MEETING-NOTICE
+    route: refer
+    source: institution records
+    label: whether the applicant was informed
+    why: A meeting held with no advance notice fails the duty.
   - match: crc.applicant_informed_date
     rule: BRR-CRC-MEETING-NOTICE
     route: refer
+    source: institution records
     label: the meeting information date
-    why: Loan operations must record when the applicant was informed.
+    why: The applicant needs 15 days before the meeting.
   - match: crc.appearance_refused
     rule: BRR-CRC-APPEARANCE
     route: refer
@@ -614,6 +689,12 @@ fields:
     source: institution records
     label: the applicant's copy request
     why: The copy is due on a request.
+  - match: crc.evaluation_copy_refused
+    rule: BRR-CRC-COPIES
+    route: refer
+    source: institution records
+    label: a refused evaluation copy
+    why: A refused copy fails the duty.
   - match: crc.evaluation_copy_provided
     rule: BRR-CRC-COPIES
     route: refer
@@ -621,30 +702,41 @@ fields:
     label: the evaluation copy given
     why: A copy not given after the decision fails the duty.
   - match: crc.collateral_evaluation_requested
-    rule: BRR-CRC-EVALUATION
+    rule: BRR-CRC-*
     route: refer
+    source: institution records
     label: the evaluation request
-    why: Loan operations must record whether an independent evaluation was requested.
+    why: The evaluator list and the copy are due on a request.
   - match: crc.evaluation_request_date
     rule: BRR-CRC-EVALUATION
     route: refer
+    source: institution records
     label: the evaluation request date
-    why: Loan operations must record the date of the evaluation request.
+    why: The list is due in time after this date.
+  - match: crc.evaluation_request_refused
+    rule: BRR-CRC-*
+    route: refer
+    source: institution records
+    label: a refused evaluation request
+    why: A refused request fails the evaluator list duty.
   - match: crc.evaluator_list_date
     rule: BRR-CRC-EVALUATION
     route: refer
+    source: institution records
     label: the evaluator list date
-    why: Loan operations must record when the evaluator list was provided.
+    why: The list must come in time to allow an evaluation.
   - match: crc.evaluator_count
     rule: BRR-CRC-EVALUATION
     route: refer
+    source: institution records
     label: the number of evaluators
-    why: Loan operations must record how many evaluators the list names.
+    why: The list must name enough independent evaluators.
   - match: crc.part_614_subpart_f_copy_provided
     rule: BRR-CRC-EVALUATION
     route: refer
+    source: institution records
     label: the subpart F copy
-    why: Loan operations must record whether the applicant got that copy.
+    why: The lender must give the applicant a copy of that subpart.
   - match: crc.evaluation_delivered
     rule: BRR-CRC-CONSIDERATION
     route: refer
@@ -672,35 +764,60 @@ fields:
   - match: crc.decision_date
     rule: BRR-CRC-*
     route: refer
+    source: institution records
     label: the committee decision date
-    why: Loan operations must record the date of the committee decision.
+    why: The decision must come in time and before the notice.
+  - match: crc.notice_sent
+    rule: BRR-CRC-DECISION
+    route: refer
+    source: institution records
+    label: whether the committee notice was sent
+    why: The applicant must get notice of the decision.
   - match: crc.notice_date
     rule: BRR-CRC-DECISION
     route: refer
+    source: institution records
     label: the committee notice date
-    why: Loan operations must record the date of the committee notice.
+    why: The date shows if notice was prompt.
   - match: crc.notice_in_writing
     rule: BRR-CRC-DECISION
     route: refer
+    source: institution records
     label: whether the committee notice was written
-    why: Loan operations must record whether the notice was in writing.
+    why: The committee notice must be in writing.
   - match: crc.notice_has_reasons
     rule: BRR-CRC-DECISION
     route: refer
+    source: institution records
     label: reasons in the committee notice
-    why: Loan operations must record whether the notice gives the reasons.
+    why: The committee notice must give the reasons.
   - match: crc.request_in_file
     rule: BRR-CRC-RECORD
     route: refer
+    source: institution records
     label: the review request record
-    why: Loan operations must record whether the file holds the request.
+    why: The lender must keep each review request.
   - match: crc.minutes_in_file
     rule: BRR-CRC-RECORD
     route: refer
+    source: institution records
     label: the meeting minutes record
-    why: Loan operations must record whether the file holds the minutes.
+    why: The lender must keep the meeting minutes.
   - match: crc.disposition_in_file
     rule: BRR-CRC-RECORD
     route: refer
+    source: institution records
     label: the review disposition record
-    why: Loan operations must record whether the file holds the disposition.
+    why: The lender must keep the disposition of each review.
+  - match: secondary_market.designation_date
+    rule: BRR-CRC-*
+    route: refer
+    source: institution records
+    label: the secondary market designation date
+    why: A recent designation can remove the committee duties.
+  - match: secondary_market.sale_date
+    rule: BRR-CRC-*
+    route: refer
+    source: institution records
+    label: the loan sale date
+    why: A sale after designation can remove the committee duties.
