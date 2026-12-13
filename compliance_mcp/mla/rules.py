@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.3"
+EVALUATOR_VERSION = "0.1.4"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _PURPOSE = "MLA-COVERAGE-PURPOSE"
@@ -199,9 +199,21 @@ def _conclusive_timing(c: _Case, checked: date | None, unknown: list[str]) -> bo
         return None
     if before is None or limit is None:
         return None
+    obligated = c.date("obligation_date")
+    waiting = False
     for event in (initiated, applied):
-        if event and timedelta(0) <= event - checked <= timedelta(days=before):
+        if event is None or checked < event - timedelta(days=before):
+            continue
+        if checked <= event:
             return True
+        # After the initiation or application date, the check is in time up to the obligation date.
+        if obligated is None:
+            waiting = True
+        elif checked <= obligated:
+            return True
+    if waiting:
+        unknown.append("obligation_date")
+        return None
     # A firm offer: the check is made when the lender makes the offer, and the response is in time.
     if offered and checked == offered:
         if answered is None:

@@ -234,7 +234,12 @@ class StatusTests(CaseTest):
             (make(civilian({"date": "2026-09-01"}), **offer, firm_offer_response_date="2026-11-01"), "review_required"),
             (civilian({"method": "own_method"}), "review_required"),
             (civilian({"date": "2026-10-01"}), "review_required"),
-            (civilian({"date": "2026-11-02"}), "review_required"),
+            (civilian({"date": "2026-11-02"}), "satisfied"),
+            # Probe P12 (MLA-F20): a check up to the obligation date is in time.
+            (civilian({"date": "2026-11-05"}), "satisfied"),
+            (civilian({"date": "2026-11-10"}), "satisfied"),
+            (civilian({"date": "2026-11-11"}), "review_required"),
+            (make(civilian({"date": "2026-11-05"}), obligation_date=DROP), "unable_to_determine"),
             (civilian({"record_kept": False}), "review_required"),
             (civilian({"method": DROP}), "unable_to_determine"),
             (civilian({"date": DROP}), "unable_to_determine"),
