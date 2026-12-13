@@ -644,5 +644,8 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
     else:
         result = "Compliant"
     if unrecorded:
+        if result == "Non-Compliant":
+            # Suite convention S-1: a recorded failure with coverage not determined is a Potential Issue.
+            return done("Unable To Determine", "Unable To Determine", "Potential Issue")
         return done("Review Required", "Review Required", result)
     return done("TRID Covered", "Determined", result)

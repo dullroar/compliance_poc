@@ -259,18 +259,20 @@ class TRIDTimingTests(unittest.TestCase):
         self.assertEqual(outcomes(run("2026-06-09"))["TRID-CD-REVISED-3DAY"], "satisfied")
 
     def test_a_recorded_failure_with_coverage_not_determined_follows_the_stated_mapping(self):
-        # Suite convention S-1. The specification maps a timing failure to Non-Compliant and an
-        # unrecorded scope fact to the classification Review Required (see the issue file).
+        # Suite convention S-1. A timing failure with an unrecorded scope fact gives Potential Issue
+        # with the classification and the status Unable To Determine (see the issue file).
         value = case(closing_disclosure=dict(delivery_date="2026-06-11", delivery_method="in_person"))
         del value["consumer_natural_person"]
         result = evaluate_trid(value)
         self.assertEqual(outcomes(result)["TRID-SCOPE"], "unable_to_determine")
         self.assertEqual(outcomes(result)["TRID-CD-3DAY"], "not_satisfied")
         self.assertEqual((result["final_classification"], result["determination_status"], result["compliance_result"]),
-                         ("Review Required", "Review Required", "Non-Compliant"))
+                         ("Unable To Determine", "Unable To Determine", "Potential Issue"))
         unfailed = case()
         del unfailed["consumer_natural_person"]
-        self.assertEqual(evaluate_trid(unfailed)["compliance_result"], "Potential Issue")
+        unfailed_result = evaluate_trid(unfailed)
+        self.assertEqual(unfailed_result["compliance_result"], "Potential Issue")
+        self.assertEqual(unfailed_result["final_classification"], "Review Required")
 
     def test_rules_with_the_basis_institution_policy_never_fail_a_case(self):
         # Suite convention S-3: TRID-CREDITOR-OPEN-DAYS and TRID-HOLIDAY-CALENDAR only give applies or does_not_apply.

@@ -1,6 +1,6 @@
 ---
 id: x01-conventions
-status: pending
+status: done
 depends_on: [v01-verify]
 touches:
   - specs/regimes/trid.md
@@ -15,9 +15,9 @@ lane: none
 gate: python3 plans/regaudit/tools/plan_tool.py check-conventions trid && python3 scripts/check_regime_spec.py trid --current && PYTHONPATH=tests python3 scripts/trace_spec.py trid && python3 scripts/check_wording.py trid --marker && PYTHONPATH=tests python3 -m unittest tests.test_trid_evaluator && python3 -m builders.build verify-prompts --domain trid && python3 scripts/check_context.py
 requirements: [R1, R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:13:59Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The specification states the suite conventions S-1 and S-3, and the evaluator follows them
@@ -73,3 +73,9 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 ## Resume notes
 
 (none)
+
+## Result
+
+Gate (each part run alone) passed on 2026-12-12: check-conventions, check_regime_spec, trace_spec, check_wording, tests.test_trid_evaluator (73 tests), verify-prompts, check_context.
+The specification now states S-1 and S-3. The code gives "Potential Issue" with "Unable To Determine" for S-1. S-3 changes no result; a test shows it.
+Shared files: `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` need no change from this step.
