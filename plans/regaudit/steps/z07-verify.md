@@ -1,6 +1,6 @@
 ---
 id: z07-verify
-status: pending
+status: blocked
 depends_on: [z06-documents]
 touches:
   - plans/regaudit/records/measure-final.json
