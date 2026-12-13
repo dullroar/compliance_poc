@@ -1,6 +1,6 @@
 ---
 id: s01-issues
-status: pending
+status: done
 depends_on: []
 touches:
   - specs/regimes/respa.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:40:14Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The issue file records each open question, reading for counsel and gap of the audit
@@ -60,6 +60,14 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate: `python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec`
+- Result: `ok respa: 25 requirements` and `ok respa: 25 requirements traced (stage spec)`.
+- Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- `fetch_sources.py manifest respa` added all 10 sources. None failed.
+- This step raised `revision` of `specs/regimes/respa.md` from 4 to 5. Later steps must not raise it again.
+- This step changed no requirement. It changed the scope line on pinned sources only. Later steps make the requirement changes that the issue entries name.
+- The issue entry "Counseling list: more than one lender or applicant" has the status `applied` (closed with the (a)(6) answer), because the existing status words are open, applied and deferred.
+- Shared-file note (RESPA-F25): `sample_loan.json` needs a repair by the parent plan.
