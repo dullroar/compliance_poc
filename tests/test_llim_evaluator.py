@@ -2,6 +2,7 @@
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import yaml
 
@@ -10,6 +11,7 @@ from compliance_common.pack import EvaluatorValidationError
 from compliance_common.templates import examiner
 from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.llim import evaluate_llim, validate_llim_decision_record, validate_llim_rule_pack
+from compliance_mcp.llim import rules as llim_rules
 from compliance_mcp.llim.adapter import tool_arguments, unavailable
 from compliance_mcp.llim.server import server as llim_server
 from evaluator_contract import contract_tests, outcomes
@@ -95,6 +97,10 @@ def missing(record):
     return {m["field"] for m in record["missing_facts"]}
 
 
+def message(record, rule_id):
+    return next(result["message"] for result in record["rule_results"] if result["rule_id"] == rule_id)
+
+
 Contract = contract_tests("llim", evaluate_llim, validate_llim_rule_pack, validate_llim_decision_record, llim_server,
                           case, ["15 percent of the association", "50 percent or more", "25 percent or more",
                                  "110 percent", "within 90 days"])
@@ -119,6 +125,21 @@ class RecordTests(RuleTest):
 
     def test_a_failed_rule_is_non_compliant(self):
         self.assertEqual(evaluate_llim(case(new_amount=2000))["compliance_result"], "Non-Compliant")
+
+    def test_messages_use_the_selected_pack_percent_and_plan_period(self):
+        def select_thresholds(*args):
+            return {**threshold_record(*args), "limit_percent": 12, "violation_plan_days": 20}
+
+        threshold_record = llim_rules.threshold_record
+        facts = case(new_amount=1000, total_in_file=1500,
+                     **violation(violation_identified_date="2026-05-01", violation_plan_in_loan_file=False,
+                                 violation_plan_date=DROP))
+        with patch.object(llim_rules, "threshold_record", side_effect=select_thresholds):
+            record = evaluate_llim(facts)
+        self.assertEqual(outcomes(record)["LLIM-LIMIT"], FAIL)
+        self.assertIn("1500 exceeds the 1200 limit (12 percent of the 10000 base)", message(record, "LLIM-LIMIT"))
+        self.assertEqual(outcomes(record)["LLIM-VIOLATION-PLAN"], FAIL)
+        self.assertIn("20-day deadline of 2026-05-21", message(record, "LLIM-VIOLATION-PLAN"))
 
     def test_a_loan_outside_the_regime_is_not_applicable(self):
         record = evaluate_llim(case(lender_kind="bank_for_cooperatives"))
@@ -580,6 +601,21 @@ class PoolerSaleTests(ExclusionTests, RuleTest):
 
 
 class PermissionResultTests(RuleTest):
+    def test_exclusion_messages_name_the_failed_conditions(self):
+        for kind, changes, reason in (
+            ("us_guaranty", {"evidence_guaranty_unenforceable": True}, "is unenforceable"),
+            ("system_guaranty", {"reviewing_institution_is_guarantor": True}, "reviewing institution is the guarantor"),
+            ("us_obligations", {"current_market_value": 150}, "market value of 150 is below the claimed amount of 200"),
+            ("loan_sale", {"sold_without_recourse": False}, "loan sale has recourse"),
+            ("lease_sale", {"lease_payments_shared_pro_rata": False}, "lease payments are not shared pro rata"),
+            ("pooler_sale", {"pooler_certified_by_farmer_mac": False}, "pooler lacks Farmer Mac certification"),
+        ):
+            with self.subTest(kind=kind):
+                rule_id = "LLIM-EXCLUSION-" + kind.upper().replace("_", "-")
+                record = evaluate_llim(case(exclusion_claims=[claim(kind, **changes)]))
+                self.assertEqual(outcomes(record)[rule_id], FAIL)
+                self.assertIn(reason, message(record, rule_id))
+
     def test_failed_exclusion_with_the_amount_in_the_total_is_a_potential_issue(self):
         # P7 and P8: the exclusion fails, but the file includes the amount.
         for rule_id, exclusion in (
@@ -735,6 +771,11 @@ class MergerAdvanceTests(RuleTest):
         self.assertEqual(outcomes(record)["LLIM-LIMIT"], FAIL)
         self.assertEqual(record["compliance_result"], "Non-Compliant")
 
+    def test_excess_advance_message_names_the_merger_date_and_cap(self):
+        record = evaluate_llim(case(new_amount=2000, total_in_file=2500, **merger(advances_in_merger_period=111)))
+        self.assertIn("Advances of 111 after the 2025-06-15 merger or acquisition exceed the cap of 110",
+                      message(record, self.ID))
+
     def test_an_extension_ending_after_the_anniversary_does_not_qualify(self):
         facts = case(loan_date="2026-05-15", limit_base_as_of_date="2026-04-30", new_amount=2000,
                      total_in_file=2500, **merger(extension_or_renewal_end_date="2026-06-16"),
@@ -805,6 +846,12 @@ class TransitionCommitmentTests(RuleTest):
         self.assertEqual(record["llim_evaluation"]["excluded_amount"], 0)
         self.assertEqual(record["compliance_result"], "Potential Issue")
         self.assertEqual(record["determination_status"], "Review Required")
+
+    def test_transition_review_messages_name_the_recorded_amounts_and_permission(self):
+        record = evaluate_llim(self.facts(commitment_amount=2100))
+        self.assertIn("2012-06-30 commitment for 2100 has 2000 funded", message(record, self.ID))
+        self.assertIn("1600 exceeds the 1500 limit and needs review under LLIM-TRANSITION-COMMITMENT",
+                      message(record, "LLIM-LIMIT"))
 
     def test_a_recorded_violation_still_needs_a_plan(self):
         record = evaluate_llim(self.facts(**violation(violation_plan_in_loan_file=False)))
