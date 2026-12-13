@@ -57,6 +57,26 @@ The classification, the status and the compliance result follow from the rule ou
 
 A duty of Regulation X exists only for a covered loan: 12 CFR 1024.5(a) says that "RESPA and this part apply to federally related mortgage loans". When coverage is not determined, the evaluator cannot state that a recorded failure is a violation. The result is then Potential Issue, not Non-Compliant. This is the owner decision of 2026-12-11 (RESPA-F22). The code gives Non-Compliant in this case until step `e08-coverage-result` changes it.
 
+### A failed condition of the affiliated business exemption
+
+The five RESPA-AFBA rules test the conditions of the exemption. 12 CFR 1024.15(b): "An affiliated business arrangement is not a violation of section 8 of RESPA (12 U.S.C. 2607) and of § 1024.14 if the conditions set forth in this section are satisfied." A `not_satisfied` outcome of RESPA-AFBA-DISCLOSURE, RESPA-AFBA-DISCLOSURE-CONTENT, RESPA-AFBA-DISCLOSURE-TIMING or RESPA-AFBA-REQUIRED-USE means that the arrangement has no exemption. It does not by itself record a violation. The prohibition is in 12 CFR 1024.14(b): "No person shall give and no person shall accept any fee, kickback or other thing of value pursuant to any agreement or understanding". A thing of value is broad. 12 CFR 1024.14(d) includes "retained or increased earnings, increased equity in a parent or subsidiary entity". 12 CFR 1024.14(e): the receipt of a thing of value that is repeated and connected with the volume or value of the business referred "is evidence that it is made pursuant to an agreement or understanding for the referral of business".
+
+For a covered loan, the result of such a rule follows this mapping. The facts are in `affiliated_business.payments`.
+
+| Case | Status | Result |
+| --- | --- | --- |
+| A rule listed above is `not_satisfied`, and `affiliated_business.payments` records a thing of value of the kind `return_on_ownership_or_franchise` or `other`, which 12 CFR 1024.14(g) does not list | Determined | Non-Compliant |
+| Same, and another duty rule is `not_satisfied` | Determined | Non-Compliant |
+| A rule listed above is `not_satisfied`, and `affiliated_business.payments` is a recorded list with no such thing of value (the list is empty, or each payment is a kind that 1024.14(g) lists), and no other duty rule is `not_satisfied` | Review Required | Potential Issue |
+| A rule listed above is `not_satisfied`, and `affiliated_business.payments` is not recorded, and no other duty rule is `not_satisfied` | Review Required | Potential Issue, never Compliant |
+| RESPA-AFBA-RETURN is `not_satisfied` | Determined | Non-Compliant |
+
+RESPA-AFBA-RETURN is `not_satisfied` only for a recorded thing of value that 12 CFR 1024.14(g) does not list or that 12 CFR 1024.15(b)(3) does not permit. The arrangement then records a thing of value with no exemption, so the result is Non-Compliant.
+
+With an empty list, the evaluator cannot see a thing of value. A reviewer confirms that no thing of value goes to the person who refers: the list shows what the file records, not what the parties pay. The rows for the coverage rules above apply to this mapping as well: when coverage is not determined, the result is Potential Issue.
+
+S-1 applies. The regime has coverage rules, and the first table states the result when a coverage fact is missing. S-3 does not apply: each requirement has the mark V and the basis `regulatory`. This mapping is the decision of RESPA-F18 (owner question 7). The code follows in step `e09-exemption-result`. Counsel confirms the reading (see the issue file).
+
 ## Out of scope
 
 - Mortgage servicing (12 CFR part 1024 subpart C).
@@ -190,16 +210,16 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1024-5-2026-12-07
-    cite: "12 CFR 1024.5(b)(3)"
+    cite: "12 CFR 1024.5(b)(3), construction loan used as permanent financing"
     quote: "The exemption for temporary financing does not apply to a loan made to finance construction of 1- to 4-family residential property if the loan is used as, or may be converted to, permanent financing by the same lender or is used to finance transfer of title to the first user."
   - source: ecfr-12-cfr-1024-5-2026-12-07
-    cite: "12 CFR 1024.5(b)(3)"
+    cite: "12 CFR 1024.5(b)(3), commitment for permanent financing"
     quote: "If a lender issues a commitment for permanent financing, with or without conditions, the loan is covered by this part."
   - source: ecfr-12-cfr-1024-5-2026-12-07
-    cite: "12 CFR 1024.5(b)(3)"
+    cite: "12 CFR 1024.5(b)(3), term of two years or more"
     quote: "other than a loan to a bona fide builder (a person who regularly constructs 1- to 4-family residential structures for sale or lease), is subject to this part if its term is for two years or more."
   - source: ecfr-12-cfr-1024-5-2026-12-07
-    cite: "12 CFR 1024.5(b)(3)"
+    cite: "12 CFR 1024.5(b)(3), security interest"
     quote: "in which a lender takes a security interest in otherwise covered 1- to 4-family residential property is not covered by RESPA and this part."
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
@@ -217,10 +237,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1024-5-2026-12-07
-    cite: "12 CFR 1024.5(b)(4)"
+    cite: "12 CFR 1024.5(b)(4), two years"
     quote: "Any loan secured by vacant or unimproved property, unless within two years from the date of the settlement of the loan, a structure or a manufactured home will be constructed or placed on the real property using the loan proceeds."
   - source: ecfr-12-cfr-1024-5-2026-12-07
-    cite: "12 CFR 1024.5(b)(4)"
+    cite: "12 CFR 1024.5(b)(4), lien on that property"
     quote: "If a loan for a structure or manufactured home to be placed on vacant or unimproved property will be secured by a lien on that property, the transaction is covered by this part."
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
@@ -248,13 +268,13 @@ authority:
     cite: "12 CFR 1024.5(b)(6)"
     quote: "Any conversion of a federally related mortgage loan to different terms that are consistent with provisions of the original mortgage instrument, as long as a new note is not required"
   - source: ecfr-12-cfr-1024-5-2026-12-07
-    cite: "12 CFR 1024.5(b)(7)"
+    cite: "12 CFR 1024.5(b)(7), secondary market transfer"
     quote: "A bona fide transfer of a loan obligation in the secondary market is not covered by RESPA and this part"
   - source: ecfr-12-cfr-1024-5-2026-12-07
-    cite: "12 CFR 1024.5(b)(7)"
+    cite: "12 CFR 1024.5(b)(7), table funding"
     quote: "Mortgage broker transactions that are table-funded are not secondary market transactions."
   - source: ecfr-12-cfr-1024-5-2026-12-07
-    cite: "12 CFR 1024.5(b)(7)"
+    cite: "12 CFR 1024.5(b)(7), dealer loan"
     quote: "Neither the creation of a dealer loan or dealer consumer credit contract, nor the first assignment of such loan or contract to a lender, is a secondary market transaction"
   - source: ecfr-12-cfr-1024-2-2026-12-07
     cite: "12 CFR 1024.2(b) (Refinancing)"
@@ -330,10 +350,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1024-14-2026-12-07
-    cite: "12 CFR 1024.14(c)"
+    cite: "12 CFR 1024.14(c), split of a charge"
     quote: "No person shall give and no person shall accept any portion, split, or percentage of any charge made or received for the rendering of a settlement service in connection with a transaction involving a federally related mortgage loan other than for services actually performed."
   - source: ecfr-12-cfr-1024-14-2026-12-07
-    cite: "12 CFR 1024.14(c)"
+    cite: "12 CFR 1024.14(c), unearned fee"
     quote: "A charge by a person for which no or nominal services are performed or for which duplicative fees are charged is an unearned fee and violates this section."
   - source: ecfr-12-cfr-1024-14-2026-12-07
     cite: "12 CFR 1024.14(g)(3)"
@@ -344,6 +364,8 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 ### RESPA-AFBA-DISCLOSURE
 
 Did the person who referred business to an affiliated provider give a written disclosure on a separate paper? The rule reads the referral, the disclosure, its format and whether it was separate. "Separate" is a separate paper, or a separate electronic document with the consumer consent of the E-Sign Act that the file records (12 CFR 1024.3). The E-Sign Act is not pinned: the file records the consent. A claim of a bona fide error is a matter for a reviewer.
+
+The disclosure is a condition of the exemption. The statute permits an affiliated business arrangement "so long as" the conditions are met, and 12 CFR 1024.15(b) says that the arrangement is not a violation "if the conditions set forth in this section are satisfied". `not_satisfied` means that the arrangement has no exemption. It does not by itself state a violation (see "Classification and result").
 
 - `does_not_apply`: there is no referral to an affiliated provider.
 - `satisfied`: a written disclosure in the format of the Affiliated Business Arrangement Disclosure Statement was given on a separate paper, or as a separate electronic document with recorded consent.
@@ -356,10 +378,16 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1024-15-2026-12-07
-    cite: "12 CFR 1024.15(b)(1)"
+    cite: "12 CFR 1024.15(b), first sentence"
+    quote: "An affiliated business arrangement is not a violation of section 8 of RESPA (12 U.S.C. 2607) and of § 1024.14 if the conditions set forth in this section are satisfied."
+  - source: usc-12-2607
+    cite: "12 U.S.C. 2607(c)(4), so long as"
+    quote: "affiliated business arrangements so long as (A) a disclosure is made of the existence of such an arrangement to the person being referred"
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(1), written disclosure"
     quote: "The person making each referral has provided to each person whose business is referred a written disclosure, in the format of the Affiliated Business Arrangement Disclosure Statement set forth in appendix D of this part"
   - source: ecfr-12-cfr-1024-15-2026-12-07
-    cite: "12 CFR 1024.15(b)(1)"
+    cite: "12 CFR 1024.15(b)(1), separate piece of paper"
     quote: "The disclosures must be provided on a separate piece of paper no later than the time of each referral"
   - source: ecfr-12-cfr-1024-3-2026-12-10
     cite: "12 CFR 1024.3"
@@ -372,7 +400,7 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_
 
 ### RESPA-AFBA-DISCLOSURE-CONTENT
 
-Does the disclosure state the relationship and the charge? The rule reads whether the disclosure explains the nature of the relationship, with the ownership and financial interest, and gives an estimated charge or range of charges of the provider.
+Does the disclosure state the relationship and the charge? The rule reads whether the disclosure explains the nature of the relationship, with the ownership and financial interest, and gives an estimated charge or range of charges of the provider. This is a condition of the exemption. `not_satisfied` means that the arrangement has no exemption.
 
 - `does_not_apply`: there is no referral to an affiliated provider.
 - `satisfied`: both items are recorded as present.
@@ -385,6 +413,9 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b), first sentence"
+    quote: "An affiliated business arrangement is not a violation of section 8 of RESPA (12 U.S.C. 2607) and of § 1024.14 if the conditions set forth in this section are satisfied."
+  - source: ecfr-12-cfr-1024-15-2026-12-07
     cite: "12 CFR 1024.15(b)(1)"
     quote: "of the nature of the relationship (explaining the ownership and financial interest) between the provider of settlement services (or business incident thereto) and the person making the referral and of an estimated charge or range of charges generally made by such provider"
   - source: ecfr-12-cfr-1024-15-2026-12-07
@@ -395,7 +426,7 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_
 
 ### RESPA-AFBA-DISCLOSURE-TIMING
 
-Was the disclosure given in time? The rule reads the disclosure date, the referral date, who made the referral, whether the lender requires the provider, the application date, the date of the estimates (`affiliated_business.loan_estimate_date`, and the date of a good faith estimate or of a statement under section 1024.7(d)), and for a referral by telephone the facts `referral_by_telephone`, `verbal_disclosure_during_call` and `third_business_day_after_referral`.
+Was the disclosure given in time? The time is a condition of the exemption. `not_satisfied` means that the arrangement has no exemption. The rule reads the disclosure date, the referral date, who made the referral, whether the lender requires the provider, the application date, the date of the estimates (`affiliated_business.loan_estimate_date`, and the date of a good faith estimate or of a statement under section 1024.7(d)), and for a referral by telephone the facts `referral_by_telephone`, `verbal_disclosure_during_call` and `third_business_day_after_referral`.
 
 Section 1024.15(b) says that paragraph (b)(1) does not apply to the extent that it is inconsistent with 12 U.S.C. 2607(c)(4)(A). The rule reads both texts. The test of the time is by date. A disclosure on the day of the referral, after the referral, is in time.
 
@@ -418,6 +449,9 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b), first sentence"
+    quote: "An affiliated business arrangement is not a violation of section 8 of RESPA (12 U.S.C. 2607) and of § 1024.14 if the conditions set forth in this section are satisfied."
+  - source: ecfr-12-cfr-1024-15-2026-12-07
     cite: "12 CFR 1024.15(b)(1)"
     quote: "no later than the time of each referral or, if the lender requires use of a particular provider, the time of loan application"
   - source: ecfr-12-cfr-1024-15-2026-12-07
@@ -430,13 +464,13 @@ authority:
     cite: "12 CFR 1024.15(b)(1)(iii)"
     quote: "Failure to comply with the disclosure requirements of this section may be overcome if the person making a referral can prove by a preponderance of the evidence that procedures reasonably adopted to result in compliance with these conditions have been maintained"
   - source: ecfr-12-cfr-1024-15-2026-12-07
-    cite: "12 CFR 1024.15(b)"
+    cite: "12 CFR 1024.15(b), inconsistency with the statute"
     quote: "Paragraph (b)(1) of this section shall not apply to the extent it is inconsistent with section 8(c)(4)(A) of RESPA (12 U.S.C. 2607(c)(4)(A))."
   - source: usc-12-2607
-    cite: "12 U.S.C. 2607(c)(4)(A)(ii)"
+    cite: "12 U.S.C. 2607(c)(4)(A)(ii), three business days"
     quote: "in the case of a referral made by telephone, within 3 business days after the referral by telephone"
   - source: usc-12-2607
-    cite: "12 U.S.C. 2607(c)(4)(A)(ii)"
+    cite: "12 U.S.C. 2607(c)(4)(A)(ii), abbreviated verbal disclosure"
     quote: "an abbreviated verbal disclosure of the existence of the arrangement and the fact that a written disclosure will be provided within 3 business days shall be made to the person being referred during the telephone referral"
   - source: usc-12-2607
     cite: "12 U.S.C. 2607(c)(4)(A)(iii)"
@@ -455,7 +489,7 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_
 
 ### RESPA-AFBA-REQUIRED-USE
 
-Did the person who referred require the use of the affiliated provider? The rule reads whether the use was required, who required it and the kind of provider. A lender can require the borrower or seller to pay for an attorney, a credit reporting agency or a real estate appraiser that the lender chose to represent the lender's interest. An attorney can arrange a title insurance policy for a client as part of the representation.
+Did the person who referred require the use of the affiliated provider? A required use is a failed condition of the exemption. `not_satisfied` means that the arrangement has no exemption. The rule reads whether the use was required, who required it and the kind of provider. A lender can require the borrower or seller to pay for an attorney, a credit reporting agency or a real estate appraiser that the lender chose to represent the lender's interest. An attorney can arrange a title insurance policy for a client as part of the representation.
 
 The definition of "required use" in 12 CFR 1024.2(b) has an exception. The offering of a package (or combination of settlement services), or of discounts or rebates for the purchase of multiple settlement services, is not a required use. The file records the fact "use was required" with this definition. The package or discount must be optional to the purchaser, and a discount must be a true discount below the prices that are otherwise generally available.
 
@@ -469,6 +503,9 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b), first sentence"
+    quote: "An affiliated business arrangement is not a violation of section 8 of RESPA (12 U.S.C. 2607) and of § 1024.14 if the conditions set forth in this section are satisfied."
+  - source: ecfr-12-cfr-1024-15-2026-12-07
     cite: "12 CFR 1024.15(b)(2)"
     quote: "No person making a referral has required (as defined in § 1024.2, “required use”) any person to use any particular provider of settlement services or business incident thereto, except if such person is a lender, for requiring a buyer, borrower or seller to pay for the services of an attorney, credit reporting agency, or real estate appraiser chosen by the lender to represent the lender's interest in a real estate transaction"
   - source: ecfr-12-cfr-1024-2-2026-12-07
@@ -479,7 +516,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 ### RESPA-AFBA-RETURN
 
-Is the return on ownership or franchise the only thing of value from the arrangement, other than the permitted payments? The rule reads the payments of the arrangement and the basis of each payment. A payment that section 1024.14(g) lists is not tested for variation with referrals. An employer's payment to its own employees is one of them. A bona fide business loan, advance or capital or equity contribution between affiliates is not prohibited, with an ordinary business purpose and no referral fee.
+Is the return on ownership or franchise the only thing of value from the arrangement, other than the permitted payments? A thing of value of another kind is a failed condition of the exemption. `not_satisfied` means that the arrangement has no exemption, and the recorded thing of value then has no exemption (see "Classification and result"). The rule reads the payments of the arrangement and the basis of each payment. A payment that section 1024.14(g) lists is not tested for variation with referrals. An employer's payment to its own employees is one of them. A bona fide business loan, advance or capital or equity contribution between affiliates is not prohibited, with an ordinary business purpose and no referral fee.
 
 - `does_not_apply`: there is no referral to an affiliated provider.
 - `satisfied`: each recorded thing of value is a payment that 1024.14(g) lists, a bona fide loan, advance or contribution between affiliates with a recorded ordinary business purpose, or a bona fide return on an ownership interest or franchise relationship that is none of the payments of (b)(3)(ii) and (iv).
@@ -490,6 +527,9 @@ Is the return on ownership or franchise the only thing of value from the arrange
 basis: regulatory
 mark: V
 authority:
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b), first sentence"
+    quote: "An affiliated business arrangement is not a violation of section 8 of RESPA (12 U.S.C. 2607) and of § 1024.14 if the conditions set forth in this section are satisfied."
   - source: ecfr-12-cfr-1024-15-2026-12-07
     cite: "12 CFR 1024.15(b)(3)"
     quote: "The only thing of value that is received from the arrangement other than payments listed in § 1024.14(g) is a return on an ownership interest or franchise relationship."
@@ -575,10 +615,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(c)(5)"
+    cite: "12 CFR 1024.17(c)(5), cushion limit"
     quote: "The cushion must be no greater than one-sixth"
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(c)(5)"
+    cite: "12 CFR 1024.17(c)(5), annual disbursements"
     quote: "of the estimated total annual disbursements from the escrow account."
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(c)(8)"
@@ -607,13 +647,13 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(c)(1)(i)"
+    cite: "12 CFR 1024.17(c)(1)(i), initial deposit"
     quote: "At the time a servicer creates an escrow account for a borrower, the servicer may charge the borrower an amount sufficient to pay the charges respecting the mortgaged property, such as taxes and insurance, which are attributable to the period from the date such payment(s) were last paid until the initial payment date."
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(c)(1)(i)"
+    cite: "12 CFR 1024.17(c)(1)(i), cushion"
     quote: "In addition, the servicer may charge the borrower a cushion that shall be no greater than one-sixth"
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(c)(1)(i)"
+    cite: "12 CFR 1024.17(c)(1)(i), annual payments"
     quote: "of the estimated total annual payments from the escrow account."
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(f)(2)(iii)"
@@ -642,16 +682,16 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(c)(1)(ii)"
+    cite: "12 CFR 1024.17(c)(1)(ii), monthly sum"
     quote: "Throughout the life of an escrow account, the servicer may charge the borrower a monthly sum equal to one-twelfth"
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(c)(1)(ii)"
+    cite: "12 CFR 1024.17(c)(1)(ii), annual escrow payments"
     quote: "of the total annual escrow payments which the servicer reasonably anticipates paying from the account."
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(c)(1)(ii)"
+    cite: "12 CFR 1024.17(c)(1)(ii), cushion"
     quote: "In addition, the servicer may add an amount to maintain a cushion no greater than one-sixth"
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(c)(1)(ii)"
+    cite: "12 CFR 1024.17(c)(1)(ii), annual payments"
     quote: "of the estimated total annual payments from the account."
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(a)"
@@ -739,10 +779,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(g)(1)(i)"
+    cite: "12 CFR 1024.17(g)(1)(i), payment and charges"
     quote: "The initial escrow account statement shall include the amount of the borrower's monthly mortgage payment and the portion of the monthly payment going into the escrow account and shall itemize the estimated taxes, insurance premiums, and other charges that the servicer reasonably anticipates to be paid from the escrow account during the escrow account computation year and the anticipated disbursement dates of those charges."
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(g)(1)(i)"
+    cite: "12 CFR 1024.17(g)(1)(i), cushion and trial balance"
     quote: "The initial escrow account statement shall indicate the amount that the servicer selects as a cushion. The statement shall include a trial running balance for the account."
   - source: ecfr-12-cfr-1024-17-2026-12-07
     cite: "12 CFR 1024.17(l)"
@@ -751,10 +791,10 @@ authority:
     cite: "12 CFR 1024.17(g)(1)(ii)"
     quote: "If the servicer does not incorporate the initial escrow account statement into the HUD-1 or HUD-1A settlement statement, then the servicer shall submit the initial escrow account statement to the borrower as a separate document."
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(h)(3)"
+    cite: "12 CFR 1024.17(h)(3), several payments"
     quote: "If a particular payee, such as a taxing body, receives more than one payment during the escrow account computation year, the statement shall indicate each payment and disbursement date."
   - source: ecfr-12-cfr-1024-17-2026-12-07
-    cite: "12 CFR 1024.17(h)(3)"
+    cite: "12 CFR 1024.17(h)(3), several payees"
     quote: "If there are several taxing authorities or insurers, the statement shall identify each taxing body or insurer"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
@@ -813,10 +853,10 @@ authority:
     cite: "12 CFR 1024.20(b)"
     quote: "may comply with the timing and delivery requirements set out in either paragraph (a) of this section or 12 CFR 1026.40(b)."
   - source: ecfr-12-cfr-1026-40-2026-12-10
-    cite: "12 CFR 1026.40(b)"
+    cite: "12 CFR 1026.40(b), time of application"
     quote: "The disclosures and brochure required by paragraphs (d) and (e) of this section shall be provided at the time an application is provided to the consumer."
   - source: ecfr-12-cfr-1026-40-2026-12-10
-    cite: "12 CFR 1026.40(b)"
+    cite: "12 CFR 1026.40(b), three business days"
     quote: "The disclosures and the brochure may be delivered or placed in the mail not later than three business days following receipt of a consumer's application in the case of applications contained in magazines or other publications, or when the application is received by telephone or through an intermediary agent or broker."
   - source: ecfr-12-cfr-1026-2-2026-12-10
     cite: "12 CFR 1026.2(a)(6)"
