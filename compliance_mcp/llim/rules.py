@@ -16,7 +16,7 @@ from typing import Any, Iterable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.2"
+EVALUATOR_VERSION = "0.2.3"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -44,6 +44,7 @@ _EXCLUSIONS = {
     "lease_sale": "LLIM-EXCLUSION-LEASE-SALE",
     "pooler_sale": "LLIM-EXCLUSION-POOLER-SALE",
 }
+_PERMISSIONS = {*_EXCLUSIONS.values(), "LLIM-ABUNDANCE-OF-CAUTION", "LLIM-MERGER-ADVANCE"}
 
 
 def _pack() -> Pack:
@@ -195,6 +196,7 @@ class Claim:
     kind: str
     item: str | None
     amount: Decimal | None
+    separate_portion: bool
     verdict: Verdict
 
 
@@ -206,7 +208,7 @@ def _claims(case: Case, item_ids: set[str]) -> list[Claim]:
         if item not in item_ids and verdict[0] != FAIL:
             verdict = UNKNOWN, [*verdict[1], "loan_id"]  # No recorded amount can take this exclusion.
         amount = None if claim.get("amount") is None else _money(claim["amount"])
-        found.append(Claim(claim["type"], item, amount, verdict))
+        found.append(Claim(claim["type"], item, amount, claim.get("separate_portion", False), verdict))
     return found
 
 
@@ -217,12 +219,29 @@ def _exclusion_rule(claims: list[Claim], kind: str) -> Verdict:
     return _duty(any(outcome == FAIL for outcome, _ in found), [name for _, names in found for name in names])
 
 
-def _excluded(claims: list[Claim], item: str, amount: Decimal, *, with_unknown: bool = False) -> Decimal:
-    """The amount that leaves one item. Claims on one item can overlap, so only the largest claim counts."""
-    outcomes = (PASS, UNKNOWN) if with_unknown else (PASS,)
-    taken = [amount if claim.amount is None else claim.amount
-             for claim in claims if claim.item == item and claim.verdict[0] in outcomes]
-    return min(max(taken, default=ZERO), amount)
+@dataclass(frozen=True)
+class Exclusions:
+    recorded: Decimal
+    if_separate: Decimal  # If all satisfied claims cover separate portions.
+    possible: Decimal  # If unresolved claims also apply and cover separate portions.
+
+
+def _excluded(claims: list[Claim], item: str, amount: Decimal) -> Exclusions:
+    separate, possibly_overlapping, unresolved = ZERO, [], ZERO
+    for claim in claims:
+        if claim.item != item:
+            continue
+        claimed = amount if claim.amount is None else claim.amount
+        if claim.verdict[0] == UNKNOWN:
+            unresolved += claimed
+        elif claim.verdict[0] == PASS:
+            if claim.separate_portion:
+                separate += claimed
+            else:
+                possibly_overlapping.append(claimed)
+    recorded = separate + max(possibly_overlapping, default=ZERO)
+    if_separate = separate + sum(possibly_overlapping, ZERO)
+    return Exclusions(min(recorded, amount), min(if_separate, amount), min(if_separate + unresolved, amount))
 
 
 # --- Related borrowers (12 CFR 614.4359) ----------------------------------------------------------------------------
@@ -312,6 +331,7 @@ def _attributed(entry: RelatedLoan, net: Decimal) -> tuple[Decimal, Decimal, lis
 class Totals:
     gross: Decimal = ZERO  # Recorded amounts before exclusions.
     recorded: Decimal = ZERO  # Recorded amounts minus each `satisfied` exclusion.
+    if_separate: Decimal = ZERO  # Recorded total if satisfied claims cover separate portions.
     low: Decimal = ZERO  # Also minus each exclusion that is `unable_to_determine`.
     high: Decimal = ZERO  # Also with each amount that an unrecorded attribution fact can add.
     excluded: Decimal = ZERO
@@ -321,7 +341,7 @@ class Totals:
 class Level:
     """The items that one inclusion rule tests."""
     amount: Decimal = ZERO  # The part of the total in the file that these items need.
-    minimum: Decimal = ZERO  # The amount needed even if each unresolved exclusion applies.
+    minimum: Decimal = ZERO  # The amount needed even if all eligible claims apply to separate portions.
     omitted: bool = False
     gaps: list[str] = field(default_factory=list)
 
@@ -339,11 +359,12 @@ class Level:
 
 def _count(totals: Totals, claims: list[Claim], item: str, amount: Decimal) -> tuple[Decimal, Decimal]:
     excluded = _excluded(claims, item, amount)
-    recorded = amount - excluded
-    minimum = amount - _excluded(claims, item, amount, with_unknown=True)
+    recorded = amount - excluded.recorded
+    minimum = amount - excluded.possible
     totals.gross += amount
-    totals.excluded += excluded
+    totals.excluded += excluded.recorded
     totals.recorded += recorded
+    totals.if_separate += amount - excluded.if_separate
     totals.high += recorded
     totals.low += minimum
     return recorded, minimum
@@ -381,11 +402,13 @@ def _totals(case: Case, claims: list[Claim], related: list[RelatedLoan]) -> tupl
             continue
         loan = entry.loan
         amount, gaps = _loan_amount(loan)
-        net = amount - _excluded(claims, loan["id"], amount)
+        excluded = _excluded(claims, loan["id"], amount)
+        net = amount - excluded.recorded
         recorded, possible, why = _attributed(entry, net)
-        least = _attributed(entry, amount - _excluded(claims, loan["id"], amount, with_unknown=True))[0]
+        least = _attributed(entry, amount - excluded.possible)[0]
         totals.gross += _attributed(entry, amount)[0]
         totals.recorded += recorded
+        totals.if_separate += _attributed(entry, amount - excluded.if_separate)[0]
         totals.low += least
         totals.high += possible
         totals.excluded += amount - net
@@ -449,12 +472,14 @@ def _add_years(day: date, years: int) -> date:
     return day.replace(year=year, day=min(day.day, calendar.monthrange(year, day.month)[1]))
 
 
-def _merger(case: Case, limits: Limits) -> Verdict:
+def _merger(case: Case, limits: Limits, *, within_limit: bool = False) -> Verdict:
     cause = case.get("excess_from_merger_or_acquisition")
     if cause is None:
         return UNKNOWN, ["excess_from_merger_or_acquisition"]
     if cause is False:
         return NA, []
+    if within_limit:
+        return UNKNOWN, []  # The recorded cause says that the total exceeds the limit.
 
     merged, made = case.get("merger_or_acquisition_date"), case.get("loan_date")
     gaps = [name for name, value in (("merger_or_acquisition_date", merged), ("loan_date", made)) if value is None]
@@ -492,6 +517,8 @@ def _limit(base: str, merger: str, totals: Totals, ceiling: Decimal | None, rais
     if file_total_conflict and totals.low <= ceiling:
         return UNKNOWN, ["total_in_file"]
     if merger == PASS and totals.recorded > ceiling:
+        if totals.if_separate <= ceiling:
+            return UNKNOWN, ["exclusion_claims"]
         return REVIEW, []
     if totals.low > ceiling and merger != PASS:
         return FAIL, []
@@ -647,7 +674,9 @@ def evaluate_llim(case: Case) -> dict[str, Any]:
 
     amount = case.get("limit_base_amount")
     ceiling = None if amount is None or limits is None else _money(amount) * _money(limits["limit_percent"]) / 100
-    merger_verdict = _merger(case, limits)
+    within_limit = (limit_base == PASS and ceiling is not None and not file_total_conflict
+                    and not raising and totals.high <= ceiling)
+    merger_verdict = _merger(case, limits, within_limit=within_limit)
     limit_verdict = _limit(limit_base, merger_verdict[0], totals, ceiling, raising, file_total_conflict)
     limit = add("LLIM-LIMIT", limit_verdict)
     merger = add("LLIM-MERGER-ADVANCE", merger_verdict)
@@ -662,9 +691,11 @@ def evaluate_llim(case: Case) -> dict[str, Any]:
         all_amounts_recorded=not raising,
     )
 
-    if coverage == UNKNOWN:
-        return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
     outcomes = {r["outcome"] for r in rules}
-    compliance = ("Non-Compliant" if FAIL in outcomes
-                  else "Potential Issue" if outcomes & {UNKNOWN, REVIEW} else "Compliant")
+    if coverage == UNKNOWN:
+        compliance = "Potential Issue" if FAIL in outcomes else "Unable To Determine"
+        return done("Unable To Determine", compliance, "Unable To Determine")
+    failed_duty = any(r["outcome"] == FAIL and r["rule_id"] not in _PERMISSIONS for r in rules)
+    compliance = ("Non-Compliant" if failed_duty
+                  else "Potential Issue" if outcomes & {FAIL, UNKNOWN, REVIEW} else "Compliant")
     return done("Covered", compliance, "Review Required" if REVIEW in outcomes else "Determined")

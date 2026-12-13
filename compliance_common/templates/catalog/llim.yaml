@@ -219,6 +219,8 @@ fields:
      why: Record whether each attributed loan is designated as a loan of a related borrower.}
   - {match: exclusion_claims, rule: LLIM-LIMIT, route: refer, label: the exclusion claims,
      why: Record each exclusion claim and its conditions.}
+  - {match: separate_portion, rule: LLIM-LIMIT, route: refer, source: loan file,
+     label: the separate portion, why: Separate portions can be excluded together.}
   - {match: loan_id, rule: LLIM-EXCLUSION-*, route: refer, label: the loan of the claim,
      why: Record the loan or purchased interest that holds each claimed portion.}
   - {match: documented_in_loan_file, rule: LLIM-EXCLUSION-*, route: refer, label: the claim documentation,

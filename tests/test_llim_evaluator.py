@@ -129,6 +129,13 @@ class RecordTests(RuleTest):
         self.assertEqual(len(record["rule_results"]), 18)
         self.assertEqual(record["compliance_result"], "Unable To Determine")
 
+    def test_unknown_coverage_with_a_failed_rule_is_a_potential_issue(self):
+        record = evaluate_llim(case(lender_kind=DROP, new_amount=2000, total_in_file=2500))
+        self.assertEqual(outcomes(record)["LLIM-LIMIT"], FAIL)
+        self.assertEqual(record["final_classification"], "Unable To Determine")
+        self.assertEqual(record["determination_status"], "Unable To Determine")
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+
     def test_a_loan_id_is_used_one_time(self):
         with self.assertRaisesRegex(EvaluatorValidationError, "unique"):
             evaluate_llim(case(borrower_loans=[loan(), loan()]))
@@ -461,6 +468,35 @@ class PoolerSaleTests(ExclusionTests, RuleTest):
                   "subordinated_interest_purchased_for_title_viii"]
 
 
+class PermissionResultTests(RuleTest):
+    def test_failed_exclusion_with_the_amount_in_the_total_is_a_potential_issue(self):
+        # P7 and P8: the exclusion fails, but the file includes the amount.
+        for rule_id, exclusion in (
+            (UsGuarantyTests.ID, claim("us_guaranty", can_demonstrate_guaranty_compliance=False)),
+            (LoanSaleTests.ID, claim("loan_sale", sold_without_recourse=False)),
+        ):
+            with self.subTest(rule_id=rule_id):
+                facts = case(exclusion_claims=[exclusion])
+                record = evaluate_llim(facts)
+                self.assertEqual(outcomes(record)[rule_id], FAIL)
+                self.assertEqual(outcomes(record)["LLIM-TOTAL-INCLUSIONS"], SAT)
+                self.assertEqual(outcomes(record)["LLIM-LIMIT"], SAT)
+                self.assertEqual(record["compliance_result"], "Potential Issue")
+
+                omitted = evaluate_llim(change(facts, total_in_file=400))
+                self.assertEqual(outcomes(omitted)["LLIM-TOTAL-INCLUSIONS"], FAIL)
+                self.assertEqual(omitted["compliance_result"], "Non-Compliant")
+
+    def test_failed_abundance_of_caution_claim_is_a_potential_issue(self):
+        guaranteed = related_loan(borrower_liable=True, liability_amount=300, abundance_of_caution_claimed=True,
+                                  guarantee_analysis_in_file=False, loan_supports_decision_without_guarantee=True)
+        record = evaluate_llim(case(total_in_file=900, related_borrowers=[related(guaranteed)]))
+        self.assertEqual(outcomes(record)["LLIM-ABUNDANCE-OF-CAUTION"], FAIL)
+        self.assertEqual(outcomes(record)["LLIM-RELATED-DESIGNATION"], SAT)
+        self.assertEqual(outcomes(record)["LLIM-LIMIT"], SAT)
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+
+
 class LimitTests(RuleTest):
     ID = "LLIM-LIMIT"
 
@@ -522,33 +558,82 @@ class LimitTests(RuleTest):
 
     def test_claims_on_one_loan_do_not_add(self):
         claims = [claim("us_guaranty"), claim("loan_sale")]
-        self.assertEqual(evaluate_llim(case(exclusion_claims=claims))["llim_evaluation"]["recorded_total"], 400)
+        record = evaluate_llim(case(exclusion_claims=claims))
+        self.assertEqual(record["llim_evaluation"]["recorded_total"], 400)
+        self.assertEqual(outcomes(record)[self.ID], SAT)
+
+    def test_claims_that_can_change_the_limit_need_evidence_of_separate_portions(self):
+        # P50: a guaranty and a sale each cover 400 of a 2000 loan.
+        guaranty = claim("us_guaranty", loan_id="new", amount=400)
+        sale = claim("loan_sale", loan_id="new", amount=400)
+        facts = case(new_amount=2000, borrower_loans=[], total_in_file=1200, exclusion_claims=[guaranty, sale])
+        record = evaluate_llim(facts)
+        self.assertEqual(outcomes(record)[UsGuarantyTests.ID], SAT)
+        self.assertEqual(outcomes(record)[LoanSaleTests.ID], SAT)
+        self.assertEqual(outcomes(record)["LLIM-TOTAL-INCLUSIONS"], UNKNOWN)
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertEqual(record["llim_evaluation"]["recorded_total"], 1600)
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+
+        separate = evaluate_llim(change(facts, exclusion_claims=[guaranty, change(sale, separate_portion=True)]))
+        self.assertEqual(outcomes(separate)["LLIM-TOTAL-INCLUSIONS"], SAT)
+        self.assertEqual(outcomes(separate)[self.ID], SAT)
+        self.assertEqual(separate["llim_evaluation"]["recorded_total"], 1200)
+        self.assertEqual(separate["compliance_result"], "Compliant")
+
+        self.check(self.ID, FAIL, change(facts, limit_base_amount=7000))
+        self.check(self.ID, UNKNOWN, change(facts, **merger()))
+
+    def test_separate_claims_on_an_attributed_loan_are_capped_at_the_loan_amount(self):
+        guaranteed = related(related_loan(), borrower_stock_percent=60)
+        claims = [claim("us_guaranty", loan_id="R1"), claim("loan_sale", loan_id="R1", separate_portion=True)]
+        facts = case(related_borrowers=[guaranteed], exclusion_claims=claims)
+        record = evaluate_llim(facts)
+        self.assertEqual(record["llim_evaluation"]["recorded_total"], 600)
+        self.assertEqual(record["llim_evaluation"]["excluded_amount"], 300)
+        self.assertEqual(outcomes(record)["LLIM-RELATED-DESIGNATION"], SAT)
 
 
 class MergerAdvanceTests(RuleTest):
     ID = "LLIM-MERGER-ADVANCE"
 
     def test_satisfied(self):
-        self.check(self.ID, SAT, case(**merger()))
-        self.check(self.ID, SAT, case(**merger(advances_second_prior_year=DROP, advances_third_prior_year=DROP)))
-        self.check(self.ID, SAT, case(**merger(advances_in_merger_period=220, advances_second_prior_year=200,
+        self.check(self.ID, SAT, case(new_amount=2000, **merger()))
+        self.check(self.ID, SAT, case(new_amount=2000,
+                                     **merger(advances_second_prior_year=DROP, advances_third_prior_year=DROP)))
+        self.check(self.ID, SAT, case(new_amount=2000,
+                                     **merger(advances_in_merger_period=220, advances_second_prior_year=200,
                                               advances_third_prior_year=300)))
 
     def test_not_satisfied(self):
-        self.check(self.ID, FAIL, case(**merger(advances_in_merger_period=111)))
-        self.check(self.ID, FAIL, case(**merger(extension_or_renewal=False)))
-        self.check(self.ID, FAIL, case(**merger(merger_or_acquisition_date="2025-06-14")))
+        self.check(self.ID, FAIL, case(new_amount=2000, **merger(advances_in_merger_period=111)))
+        self.check(self.ID, FAIL, case(new_amount=2000, **merger(extension_or_renewal=False)))
+        self.check(self.ID, FAIL, case(new_amount=2000, **merger(merger_or_acquisition_date="2025-06-14")))
+
+        record = evaluate_llim(case(new_amount=2000, total_in_file=2500, **merger(extension_or_renewal=False)))
+        self.assertEqual(outcomes(record)["LLIM-LIMIT"], FAIL)
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
 
     def test_does_not_apply(self):
         self.check(self.ID, NA, case())
+        self.check(self.ID, NA, case(new_amount=2000))
+
+    def test_claimed_merger_excess_conflicts_with_a_total_within_the_limit(self):
+        # P21: the recorded total is 600 against a limit of 1500.
+        record = evaluate_llim(case(**merger(extension_or_renewal=False)))
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertEqual(outcomes(record)["LLIM-LIMIT"], SAT)
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.assertNotIn("excess_from_merger_or_acquisition", missing(record))
 
     def test_unable_to_determine(self):
         self.check(self.ID, UNKNOWN, case(excess_from_merger_or_acquisition=DROP))
         for name in ("merger_or_acquisition_date", "extension_or_renewal", "advances_in_merger_period",
                      "advances_prior_year"):
             with self.subTest(name=name):
-                self.check(self.ID, UNKNOWN, case(**merger(advances_second_prior_year=DROP, **{name: DROP})))
-        self.check(self.ID, UNKNOWN, case(**merger(merger_or_acquisition_date="2026-07-01")))
+                self.check(self.ID, UNKNOWN, case(new_amount=2000,
+                                                  **merger(advances_second_prior_year=DROP, **{name: DROP})))
+        self.check(self.ID, UNKNOWN, case(new_amount=2000, **merger(merger_or_acquisition_date="2026-07-01")))
 
 
 class ViolationPlanTests(RuleTest):
