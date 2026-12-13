@@ -68,7 +68,8 @@ def changed(**changes):
              "revised_statement": {"provided": True, "date": "2026-03-04", "states_access_requirements": True,
                                    "states_retention_requirements": True, "states_withdrawal_right": True},
              "applied_withdrawal_terms": [],
-             "new_confirmation": {"given_electronically": True, "date": "2026-03-05", "shows_access": True}}
+             "new_confirmation": {"given_electronically": True, "date": "2026-03-05", "shows_access": True,
+                                  "before_next_record": True}}
     return case(change=merge(value, changes))
 
 
@@ -167,11 +168,21 @@ class ConsentTests(RuleTests):
 
     def test_satisfied(self):
         self.check(self.ID, SAT)
-        self.check(self.ID, SAT, consent={"date": "2026-03-05"})
+        # A consent on the date of the record is in time only with a recorded order.
+        self.check(self.ID, SAT, consent={"date": "2026-03-05", "given_before_record": True})
+        self.check(self.ID, SAT, consent={"date": "2026-03-05", "time": "09:00"}, electronic_records=[item(time="10:00")])
+
+    def test_same_day_consent_is_unable(self):
+        self.check(self.ID, UNABLE, consent={"date": "2026-03-05"})
+        # Probe P1b: a consent time with no time on the record does not record the order.
+        self.check(self.ID, UNABLE, consent={"date": "2026-03-05", "time": "23:30"})
+        self.check(self.ID, UNABLE, consent={"date": "2026-03-05", "time": "10:00"}, electronic_records=[item(time="10:00")])
 
     def test_not_satisfied(self):
         self.check(self.ID, NOT, consent={"affirmative": False})
         self.check(self.ID, NOT, consent={"date": "2026-03-06"})
+        self.check(self.ID, NOT, consent={"date": "2026-03-05", "given_before_record": False})
+        self.check(self.ID, NOT, consent={"date": "2026-03-05", "time": "11:00"}, electronic_records=[item(time="10:00")])
 
     def test_no_consent_removes_the_rules_that_need_it(self):
         without = run(consent={"given": False})
@@ -314,6 +325,10 @@ class AccessTests(RuleTests):
         self.check(self.ID, UNABLE, consent={"given": DROP})
         self.check(self.ID, UNABLE, consent={"manner": "paper"})
         self.check(self.ID, UNABLE, consent=merge(self.PAPER, {"confirmation_date": DROP}))
+        # Probe P12: a confirmation on the date of the first record, with no recorded order.
+        self.check(self.ID, UNABLE, consent=merge(self.PAPER, {"confirmation_date": "2026-03-05"}))
+        self.check(self.ID, SAT, consent=merge(self.PAPER, {"confirmation_date": "2026-03-05", "confirmation_before_record": True}))
+        self.check(self.ID, REVIEW, consent=merge(self.PAPER, {"confirmation_date": "2026-03-05", "confirmation_before_record": False}))
         self.check(self.ID, UNABLE, electronic_records=[item(electronic_form=DROP)])
         self.check(self.ID, UNABLE, electronic_records=[])
 
@@ -341,6 +356,34 @@ class ChangeTests(RuleTests):
         for changes in ({"provided": DROP}, {"date": DROP}, {"states_retention_requirements": DROP}):
             self.check_change(rule_id, UNABLE, revised_statement=changes)
         self.check_change(rule_id, UNABLE, date=DROP)
+
+    def test_revised_statement_on_the_date_of_the_next_record(self):
+        # Probe P16: the same date with no recorded order is not compliance.
+        same_day = {"date": "2026-03-05"}
+        self.check_change(CHANGE[0], UNABLE, revised_statement=same_day)
+        self.check_change(CHANGE[0], SAT, revised_statement=merge(same_day, {"given_before_next_record": True}))
+        self.check_change(CHANGE[0], NOT, revised_statement=merge(same_day, {"given_before_next_record": False}))
+
+    def test_confirmation_before_the_change_fails(self):
+        # Probe P3b: the confirmation is before the change.
+        self.check_change(CHANGE[2], NOT, date="2026-03-04", new_confirmation={"date": "2026-03-02"})
+        self.check_change(CHANGE[2], NOT, date="2026-03-04", new_confirmation={"date": "2026-03-04", "after_change": False})
+
+    def test_confirmation_before_the_revised_statement_fails(self):
+        # Probe P3: the confirmation is two days before the revised statement.
+        self.check_change(CHANGE[2], NOT, date="2026-03-02",
+                          revised_statement={"date": "2026-03-04"}, new_confirmation={"date": "2026-03-02"})
+        self.check_change(CHANGE[2], NOT, new_confirmation={"date": "2026-03-04", "after_revised_statement": False})
+
+    def test_confirmation_on_the_date_of_the_change_or_statement_is_unable(self):
+        # Probe P16: the same date with no recorded order is not compliance.
+        self.check_change(CHANGE[2], UNABLE, new_confirmation={"date": "2026-03-04"})
+        self.check_change(CHANGE[2], SAT, new_confirmation={"date": "2026-03-04", "after_change": True,
+                                                            "after_revised_statement": True, "before_next_record": True})
+        self.check_change(CHANGE[2], UNABLE, new_confirmation={"before_next_record": DROP})
+        self.check_change(CHANGE[2], NOT, new_confirmation={"before_next_record": False})
+        self.check_change(CHANGE[2], SAT, time="09:00", revised_statement={"time": "09:30"},
+                          new_confirmation={"date": "2026-03-04", "time": "10:00"})
 
     def test_withdrawal_terms(self):
         rule_id = CHANGE[1]

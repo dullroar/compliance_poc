@@ -31,6 +31,7 @@
         "properties": {
           "id": {"type": "string"},
           "date": {"type": "string", "format": "date"},
+          "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "The time of the record. It records the order of events within one day"},
           "required_record": {"type": "boolean", "description": "A law requires this information in writing"},
           "electronic_only": {"type": "boolean", "description": "false: the information was also given on paper"},
           "form": {"enum": ["document", "oral_communication", "oral_recording"]},
@@ -48,9 +49,12 @@
         "affirmative": {"type": "boolean", "description": "false: for example a consent from silence or from a preset choice"},
         "date": {"type": "string", "format": "date"},
         "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
+        "given_before_record": {"type": "boolean", "description": "Order flag. true: the consent came before the first required record that the lender gave only electronically. false: after it"},
         "manner": {"enum": ["electronic", "paper", "oral"]},
         "electronic_confirmation": {"type": "boolean", "description": "The consumer confirmed a paper or oral consent electronically"},
         "confirmation_date": {"type": "string", "format": "date"},
+        "confirmation_time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
+        "confirmation_before_record": {"type": "boolean", "description": "Order flag. true: the confirmation came before the first required record that the lender gave only electronically. false: after it"},
         "form_used": {"type": "string", "description": "The electronic form that the consumer used to consent or to confirm"},
         "shows_access": {"type": "boolean", "description": "false: the manner did not show access"}
       }
@@ -109,12 +113,15 @@
       "properties": {
         "occurred": {"type": "boolean", "description": "A change with a material risk, after the consent and before the loan closed"},
         "date": {"type": "string", "format": "date"},
+        "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
         "revised_statement": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "provided": {"type": "boolean"},
             "date": {"type": "string", "format": "date"},
+            "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
+            "given_before_next_record": {"type": "boolean", "description": "Order flag. true: the revised statement came before the next electronic record. false: after it"},
             "states_access_requirements": {"type": "boolean"},
             "states_retention_requirements": {"type": "boolean"},
             "states_withdrawal_right": {"type": "boolean", "description": "The right to withdraw with no fee and no new condition or consequence"}
@@ -131,6 +138,10 @@
           "properties": {
             "given_electronically": {"type": "boolean"},
             "date": {"type": "string", "format": "date"},
+            "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
+            "after_change": {"type": "boolean", "description": "Order flag. true: the confirmation came after the change. false: before it"},
+            "after_revised_statement": {"type": "boolean", "description": "Order flag. true: the confirmation came after the revised statement. false: before it"},
+            "before_next_record": {"type": "boolean", "description": "Order flag. true: the confirmation came before the next electronic record. false: after it"},
             "shows_access": {"type": "boolean"}
           }
         }

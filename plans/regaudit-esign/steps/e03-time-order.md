@@ -1,6 +1,6 @@
 ---
 id: e03-time-order
-status: pending
+status: done
 depends_on: [e02-consumer-purpose]
 touches:
   - compliance_mcp/esign/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:24:35Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The evaluator gives a pass only for a recorded order of events
@@ -58,6 +58,14 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate: `python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator`
+- Result: both parts exit 0. The spec check prints `ok esign: 20 requirements`. The tests run 62 tests, all OK.
+- Date: 2026-12-12
+- Version: `EVALUATOR_VERSION` and the pack version are 0.1.3.
+- Shared tests: none were run. A shared loan file with a consent on the date of the first record now gives `unable_to_determine` for that rule. The closing steps of plan `regaudit` repair the shared files.
+
 ## Resume notes
 
-(none)
+- The order facts are `time` on each electronic record and the order flags `consent.given_before_record`, `consent.confirmation_time`, `consent.confirmation_before_record`, `change.time`, `change.revised_statement.time`, `change.revised_statement.given_before_next_record`, `change.new_confirmation.time`, `after_change`, `after_revised_statement` and `before_next_record`.
+- The spec leaves the names of the flags open ("an order flag"). I chose these names. I made no change to `specs/regimes/esign.md` or to the issue file.
+- Not done, because no finding of this step names it: the (C)(i) authority of ESIGN-CHANGE-NEW-DEMONSTRATION in the spec and the catalog cite. A specification step owns the spec. The catalog needed no change for the tests to pass.
