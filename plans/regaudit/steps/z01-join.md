@@ -109,6 +109,21 @@ those changes, as wording only, and does not weaken a test:
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+## Resume notes (fourth attempt, 2026-12-13)
+
+State: blocked on one conflict between two gate parts. `elig/messages.py` is fixed. `check_regime_spec --all --current`, `check_wording --all --marker` and the suite (68 modules) pass, and `trace_spec --all` passes for 18 of 19 regimes (the YBS catalog cite is now the traced text).
+
+The conflict: `trace_spec` requires the cite of `HVCRE-RECLASS-CONDITIONS` in `compliance_common/templates/catalog/hvcre.yaml` to be `12 CFR 628.2, HVCRE exposure paragraph (6); 89 FR 25117, 25130, 12 CFR 628.32(j) as adopted`. `tests/test_response_catalog.py` (regulation entries cite a pinned section) rejects 12 CFR 628.32, which has no pinned source. The catalog holds the cite without 628.32(j), so the suite passes and `trace_spec` fails for `hvcre`. Both cannot pass without a change to a protected check, to the HVCRE specification, or a pinned source for 12 CFR 628.32.
+
+- Failing command: `python3 scripts/trace_spec.py --all` (exit 1, `FAIL hvcre: catalog entry HVCRE-RECLASS-CONDITIONS: 'cite' must be '... 12 CFR 628.32(j) as adopted'`)
+- Working revision: the commit of this step file
+- Observed phase: gate
+- Saved work: this commit
+- Missing permission or path: a decision. Either pin a source for 12 CFR 628.32 (adds `628.32` to the pinned set), or change the HVCRE specification so that the cite omits 628.32(j).
+- Next verification: `python3 scripts/trace_spec.py --all`, then `python3 plans/regaudit/tools/plan_tool.py suite`
+
+Expected results of the shared loans: no change in this attempt.
+
 ## Resume notes (third attempt, 2026-12-13)
 
 State: blocked. The one remaining fix is in `compliance_mcp/elig/messages.py` line 309, which is outside `touches`. No other file holds the string. The orchestrator must add `compliance_mcp/elig/messages.py` to `touches`. Then a worker changes the line to "The lender relies on the criteria of the Act for rural home loans; a reviewer judges whether the home meets them." and runs the suite and `trace_spec`.

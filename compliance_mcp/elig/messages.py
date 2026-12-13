@@ -306,7 +306,7 @@ def _price(case: Case, outcome: str, gaps: list[str], limits: Limits, paths: lis
         return f"The home value {value} is not above the 75th percentile value {line}."
     if outcome == "review_required":
         if case.get("price_determination_basis") == "section_8_0_criteria":
-            return "The lender relies on the section 8.0 criteria; a reviewer judges whether the home meets them."
+            return "The lender relies on the criteria of the Act for rural home loans; a reviewer judges whether the home meets them."
         return (f"The home value {value} is above the 75th percentile value {line}; the lender found it moderately priced "
                 "and a reviewer judges the documentation.")
     if outcome == "not_satisfied":
