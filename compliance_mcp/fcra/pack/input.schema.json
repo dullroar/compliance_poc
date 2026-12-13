@@ -111,6 +111,7 @@
         "score_obtained_date": {"type": "string", "format": "date"},
         "score_requested_date": {"type": "string", "format": "date"},
         "as_soon_as_practicable": {"type": "boolean"},
+        "provided_before_first_transaction": {"type": "boolean", "description": "For an open-end plan: the notice came before the first transaction. Needed only when the notice and the first transaction fall on the same day."},
         "clear_and_conspicuous": {"type": "boolean"},
         "in_writing": {"type": "boolean"},
         "consumer_can_keep": {"type": "boolean"},

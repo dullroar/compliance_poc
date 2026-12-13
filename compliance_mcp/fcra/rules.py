@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.1.1"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _REQUIRED = "FCRA-RBP-REQUIRED"
@@ -436,8 +436,14 @@ def _disclosure_timing(c: _Case) -> dict[str, Any]:
         return c.verdict(rid, True, [], message)
     kind = _disclosure_kind(c, unknown)
     sent = c.need_date("credit_score_disclosure.date", unknown)
-    end, _ = _credit_end(c, unknown)
+    end, credit_type = _credit_end(c, unknown)
     failed = bool(sent and end and sent > end)
+    if kind in ("residential", "other") and credit_type == "open_end" and sent and end and sent == end:
+        before = c.get("credit_score_disclosure.provided_before_first_transaction")
+        if before is False:
+            failed = True
+        elif before is None:
+            unknown.append("credit_score_disclosure.provided_before_first_transaction")
     if kind == "residential":
         with_609g = c.need_date("credit_score_disclosure.section_609g_date", unknown)
         failed = failed or bool(sent and with_609g and sent != with_609g)
