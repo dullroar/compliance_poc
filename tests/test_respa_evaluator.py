@@ -190,6 +190,40 @@ class ClassificationTests(unittest.TestCase):
         self.assertEqual((record["final_classification"], record["determination_status"], record["compliance_result"]),
                          ("Unable To Determine", "Unable To Determine", "Potential Issue"))
 
+    def _exemption(self, **changes):
+        record = evaluate_respa(make(affiliated_business__disclosure__given=False, **changes))
+        validate_respa_decision_record(record)
+        self.assertEqual(outcomes(record)["RESPA-AFBA-DISCLOSURE"], "not_satisfied")
+        return record
+
+    def test_a_failed_exemption_with_a_thing_of_value_is_non_compliant(self):
+        record = self._exemption()
+        self.assertEqual((record["determination_status"], record["compliance_result"]), ("Determined", "Non-Compliant"))
+        record = self._exemption(affiliated_business__payments=[{"kind": "other"}])
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_a_failed_exemption_with_no_thing_of_value_is_a_potential_issue(self):
+        for payments in ([], [{"kind": "listed_in_1024_14_g"}]):
+            record = self._exemption(affiliated_business__payments=payments)
+            self.assertEqual(outcomes(record)["RESPA-AFBA-RETURN"], "satisfied")
+            self.assertEqual((record["final_classification"], record["determination_status"],
+                              record["compliance_result"]), ("Covered", "Review Required", "Potential Issue"))
+
+    def test_a_failed_exemption_with_no_recorded_payment_list_is_a_potential_issue(self):
+        record = self._exemption(affiliated_business__payments=DROP)
+        self.assertEqual((record["determination_status"], record["compliance_result"]),
+                         ("Review Required", "Potential Issue"))
+
+    def test_a_failed_return_rule_is_non_compliant(self):
+        record = evaluate_respa(make(affiliated_business__payments=[{"kind": "other"}]))
+        self.assertEqual(outcomes(record)["RESPA-AFBA-RETURN"], "not_satisfied")
+        self.assertEqual((record["determination_status"], record["compliance_result"]), ("Determined", "Non-Compliant"))
+
+    def test_a_failed_exemption_and_another_failed_duty_is_non_compliant(self):
+        record = self._exemption(affiliated_business__payments=[], escrow__uses_pre_accrual=True)
+        self.assertEqual(outcomes(record)["RESPA-ESCROW-PREACCRUAL"], "not_satisfied")
+        self.assertEqual((record["determination_status"], record["compliance_result"]), ("Determined", "Non-Compliant"))
+
     def test_a_failure_and_a_review(self):
         failed = evaluate_respa(make(escrow__uses_pre_accrual=True))
         self.assertEqual(failed["compliance_result"], "Non-Compliant")
@@ -499,7 +533,7 @@ class RequiredUseTests(_Base):
 
     def test_conflicting_facts_need_review(self):
         """RESPA-F25, probe P11: the lender requires the provider and the file says that use is not required."""
-        self.check("review_required", affiliated_business__lender_requires_provider=True,
+        self.check("unable_to_determine",affiliated_business__lender_requires_provider=True,
                    affiliated_business__use_required=False)
         self.check("satisfied", affiliated_business__lender_requires_provider=False,
                    affiliated_business__use_required=False)

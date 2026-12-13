@@ -17,7 +17,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.9.0"
+EVALUATOR_VERSION = "0.10.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _TIMING = "RESPA-COUNSELING-LIST-TIMING"
@@ -433,9 +433,10 @@ def _required_use(c: _Case) -> dict[str, Any]:
     unknown: list[str] = []
     required = c.need("affiliated_business.use_required", unknown)
     failed = False
-    # RESPA-F25: the two facts record one thing. A file that disagrees with itself needs a reviewer.
+    # RESPA-F25: the two facts record one thing. A file that disagrees with itself does not state whether the use was
+    # required. The specification lists no review outcome for this rule, so the outcome is unable_to_determine.
     if required is False and c.get("affiliated_business.lender_requires_provider") is True:
-        return c.result(rid, "review_required", message)
+        return c.unable(rid, ["affiliated_business.use_required"], message)
     if required is True:
         kind = c.need("affiliated_business.provider_kind", unknown)
         if kind in _REPRESENTATIVES:
@@ -769,7 +770,26 @@ def _evaluate_rules(c: _Case, rules: list) -> str:
     return "Unable To Determine" if "unable_to_determine" in gates else "Covered"
 
 
-def _compliance_result(classification: str, rules: list) -> str:
+# The conditions of the affiliated business exemption (12 CFR 1024.15(b)). A failed condition means that the
+# arrangement has no exemption. It records a violation only with a thing of value (RESPA-F18).
+_EXEMPTION_CONDITIONS = frozenset({
+    "RESPA-AFBA-DISCLOSURE", "RESPA-AFBA-DISCLOSURE-CONTENT", "RESPA-AFBA-DISCLOSURE-TIMING",
+    "RESPA-AFBA-REQUIRED-USE"})
+_THINGS_OF_VALUE = ("return_on_ownership_or_franchise", "other")
+
+
+def _exemption_failure_only(case: dict[str, Any], rules: list) -> bool:
+    """True when a failed exemption condition is the only failure and no recorded thing of value is outside 1024.14(g)."""
+    failed = {r["rule_id"] for r in rules if r["outcome"] == "not_satisfied"}
+    if not failed or not failed <= _EXEMPTION_CONDITIONS:
+        return False
+    payments = (case.get("affiliated_business") or {}).get("payments")
+    if not isinstance(payments, list):
+        return True
+    return not any(isinstance(p, dict) and p.get("kind") in _THINGS_OF_VALUE for p in payments)
+
+
+def _compliance_result(classification: str, rules: list, case: dict[str, Any] | None = None) -> str:
     if classification == "Not Covered":
         return "Not Applicable"
     outcomes = {r["outcome"] for r in rules}
@@ -778,6 +798,8 @@ def _compliance_result(classification: str, rules: list) -> str:
         # recorded failure is a Potential Issue and not a violation (RESPA-F22).
         return "Potential Issue" if "not_satisfied" in outcomes else "Unable To Determine"
     if "not_satisfied" in outcomes:
+        if _exemption_failure_only(case or {}, rules):
+            return "Potential Issue"
         return "Non-Compliant"
     if outcomes & {"unable_to_determine", "review_required"}:
         return "Potential Issue"
@@ -797,10 +819,12 @@ def evaluate_respa(case: dict[str, Any]) -> dict[str, Any]:
     rules = base["rule_results"]
     c = _Case(case, base["facts_used"], base["missing_facts"], values, review)
     classification = _evaluate_rules(c, rules)
-    result = _compliance_result(classification, rules)
+    result = _compliance_result(classification, rules, case)
     outcomes = {r["outcome"] for r in rules}
     if classification == "Unable To Determine":
         status = "Unable To Determine"
+    elif classification == "Covered" and result == "Potential Issue" and "not_satisfied" in outcomes:
+        status = "Review Required"  # a failed exemption condition with no recorded thing of value
     elif classification == "Covered" and "review_required" in outcomes and "not_satisfied" not in outcomes:
         status = "Review Required"
     else:
