@@ -58,6 +58,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --stage spec`
+Result: `ok auditor: 20 requirements` and `ok auditor: 20 requirements traced (stage spec)`. Date: 2026-12-12.
+Added AUD-HPML-FLAG, AUD-PURPOSE, AUD-LIEN, AUD-DWELLING, AUD-CREDIT-TYPE, AUD-TERM, AUD-BORROWERS, AUD-DECISION and
+AUD-COVERAGE-FLAGS. Out of scope with an issue entry: `cev_case.business_loan` and `mla_case.installments`.
+
 ## Resume notes
 
 (none)

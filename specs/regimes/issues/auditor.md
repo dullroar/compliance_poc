@@ -83,6 +83,49 @@ is approved, and `llim_case.new_amount` counts only when it is more than zero. T
 `atr_case.total_loan_amount`, which is a different amount. The ATR flag for a higher-priced mortgage loan is not part of
 this entry: a later step adds its requirement. The code step `e02-same-event` reads the table.
 
+## ATR flag and coverage facts that the regimes share (AUD-F04, AUD-F05)
+
+Kind: gap
+Status: applied
+
+The audit read neither the ATR flag for a higher-priced mortgage loan nor the coverage facts that decide whether a regime
+applies. A wrong value gave Not Covered and Not Applicable, which is a clean result, and the audit gave Pass. Question 2 of
+plan `regaudit-auditor` decides that each fact gets a requirement. The specification adds nine requirements, all with the
+mark S: `AUD-HPML-FLAG`, `AUD-PURPOSE`, `AUD-LIEN`, `AUD-DWELLING`, `AUD-CREDIT-TYPE`, `AUD-TERM`, `AUD-BORROWERS`,
+`AUD-DECISION` and `AUD-COVERAGE-FLAGS`. Later steps add the requirements for the Regulation Z coverage, the farmer status
+and the other shared facts. The policy file holds the field paths and the tables of values that agree.
+These tables are institution policy that was made up for the demonstration. No pinned text of a regulation gives them, and
+counsel confirms them.
+
+Decisions of the specification:
+
+- A value that is not one of the listed values gives no statement. Examples: `undetermined` in the HMDA business purpose,
+  `other` in the MLA purpose, a null value. The check never reads the absence of a fact as agreement.
+- `AUD-DWELLING` reads `hpml_case.secured_by_principal_dwelling` as a statement only when it is true. True agrees with
+  secured by a dwelling. False gives no statement, because a dwelling that is not the principal dwelling is still a dwelling.
+- `AUD-PURPOSE` reads `esign_case.primary_purpose` (plan `regaudit-esign` adds it). The value `personal_family_household`
+  agrees with `consumer`.
+- `AUD-LIEN` reads the HMDA value `first_lien` as `first`, and `subordinate_lien` as `subordinate`. The RESPA value `none`
+  gives no statement.
+- `AUD-DECISION` compares three groups: approved, denied, and withdrawn or closed as incomplete. A value that does not fit a
+  group, such as a counteroffer, gives no statement.
+- `AUD-COVERAGE-FLAGS` compares `hmda_case.lar_context.subject_to_1026_19f` with the TRID classification, and
+  `subject_to_1026_43c` with the ATR classification. A classification of Covered or Not Covered gives a statement. Other
+  classifications give none.
+- The audit states the difference. It does not say which value is correct, and it does not decide a regime again.
+
+Left out, with the reason:
+
+- `cev_case.business_loan`. It follows the definition of a business loan in 12 CFR 614.4240(e), which names the kind of
+  borrower. The other purpose facts name the purpose of the credit. The two can differ for one loan. A later plan can add the
+  fact when the CEV case records the purpose.
+- `hmda_case.lar.lien_status` codes other than the two above.
+- The units of the dwelling are in `AUD-DWELLING` for the three cases that record them. Other unit facts are not compared.
+
+Basis: the audit report of 2026-12-11, findings AUD-F04 and AUD-F05, and 12 CFR 1026.43(g)(1)(ii)(C) as the ATR
+specification quotes it ("Is not a higher-priced mortgage loan, as defined in § 1026.35(a)."). No regulation of the audit
+regime was read for the tables. Counsel confirms the tables of values.
+
 ## Policy text of the consistency checks
 
 Kind: gap
