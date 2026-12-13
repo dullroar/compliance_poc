@@ -657,6 +657,48 @@ class IndependenceTests(CevCase):
         self.check(rule, UNKNOWN, one(transaction_type=DROP))
 
 
+class MessageTests(CevCase):
+    """A message states the item, the failed condition and the amounts of the record."""
+
+    @staticmethod
+    def message(record, rule_id):
+        return next(r["message"] for r in record["rule_results"] if r["rule_id"] == rule_id)
+
+    def test_a_failure_names_the_item_the_condition_and_the_amounts(self):
+        licensed = real(person={"credential": "state_licensed"})
+        record = self.check("CEV-APPRAISER-CERTIFIED", FAIL, case(transaction_value=1200000, collateral=[licensed]))
+        text = self.message(record, "CEV-APPRAISER-CERTIFIED")
+        for part in ("farm", "1,200,000", "1,000,000", "evaluator.credential"):
+            self.assertIn(part, text)
+        self.assertLessEqual(len(text.split()), 25)
+
+    def test_the_required_message_gives_the_value_and_the_threshold(self):
+        text = self.message(evaluate_cev(case()), "CEV-APPRAISAL-REQUIRED")
+        self.assertIn("real estate-related financial transaction", text)
+        self.assertIn("400,000", text)
+        self.assertIn("250,000", text)
+
+    def test_each_rule_that_needs_a_missing_fact_names_it(self):
+        record = evaluate_cev(case(transaction_value=DROP))
+        for rule_id in ("CEV-APPRAISAL-REQUIRED", "CEV-APPRAISER-LICENSED", "CEV-APPRAISER-CERTIFIED"):
+            self.assertIn("transaction_value", self.message(record, rule_id))
+        reason = next(m["reason"] for m in record["missing_facts"] if m["field"] == "transaction_value")
+        self.assertIn("CEV-APPRAISER-LICENSED", reason)
+
+    def test_a_failure_in_one_item_names_that_item(self):
+        absent = personal(item={"id": "tractor", "evaluation_in_file": False})
+        record = self.check("CEV-PERSONAL-CONTENT", FAIL, case(collateral=[real(), absent]))
+        text = self.message(record, "CEV-PERSONAL-CONTENT")
+        self.assertIn("tractor", text)
+        self.assertNotIn("must", text)
+
+    def test_a_rule_gives_one_message_for_each_outcome(self):
+        texts = {self.message(evaluate_cev(value), "CEV-APPRAISER-CERTIFIED") for value in (
+            case(), case(transaction_value=1200000), case(transaction_value=DROP),
+            case(transaction_value=1200000, collateral=[real(person={"credential": "state_licensed"})]))}
+        self.assertEqual(len(texts), 4)
+
+
 class RecordTests(unittest.TestCase):
     def test_two_items_with_one_id_are_rejected(self):
         with self.assertRaisesRegex(EvaluatorValidationError, "different id"):
