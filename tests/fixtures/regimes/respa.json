@@ -6,6 +6,7 @@
     "settlement_date": "2026-10-01",
     "primary_purpose": "consumer",
     "reverse_mortgage": false,
+    "reverse_mortgage_subject_to_1026_33": false,
     "timeshare_loan": false,
     "home_equity_line": false,
     "security": {"lien_position": "first", "installment_land_contract": false},

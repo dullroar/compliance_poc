@@ -17,7 +17,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.3.0"
+EVALUATOR_VERSION = "0.4.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _TIMING = "RESPA-COUNSELING-LIST-TIMING"
@@ -604,7 +604,7 @@ def _statement_content(c: _Case) -> dict[str, Any]:
 
 def _list_timing(c: _Case) -> dict[str, Any]:
     message = "The applicant gets the counseling list not later than the third business day (12 CFR 1024.20(a))."
-    reverse, timeshare = c.get("reverse_mortgage"), c.get("timeshare_loan")
+    reverse, timeshare = c.get("reverse_mortgage_subject_to_1026_33"), c.get("timeshare_loan")
     if True in (reverse, timeshare):
         return c.result(_TIMING, "does_not_apply", message)
     unknown: list[str] = []
@@ -627,9 +627,7 @@ def _list_timing(c: _Case) -> dict[str, Any]:
         unknown.append("counseling_list.provided_date")
     else:
         late = bool(last and sent > last)
-    if late:
-        if c.get("home_equity_line") is True:
-            return c.result(_TIMING, "review_required", message)
+    if late:  # a home equity line has no later day (12 CFR 1026.40(b))
         return c.verdict(_TIMING, True, [], message)
     return c.verdict(_TIMING, False, unknown, message)
 
@@ -639,8 +637,8 @@ def _list_source(c: _Case) -> dict[str, Any]:
     message = "The list is from a permitted source and was obtained 30 days or less before (12 CFR 1024.20(a)(1))."
     if c.outcomes[_TIMING] == "does_not_apply":
         return c.result(rid, "does_not_apply", message)
-    if c.get("counseling_list.provided") is False:
-        return c.verdict(rid, True, [], message)
+    if c.get("counseling_list.provided") is False:  # a list that is not yet due breaks no duty
+        return c.verdict(rid, c.outcomes[_TIMING] == "not_satisfied", ["counseling_list.provided"], message)
     unknown: list[str] = []
     source = c.need("counseling_list.source", unknown)
     instructed = c.need("counseling_list.data_used_per_instructions", unknown) if source == "bureau_or_hud_data" else None
@@ -660,8 +658,8 @@ def _list_form(c: _Case) -> dict[str, Any]:
     message = "The list is written, clear, local and delivered in a permitted way (12 CFR 1024.20(a)(1) and (4))."
     if c.outcomes[_TIMING] == "does_not_apply":
         return c.result(rid, "does_not_apply", message)
-    if c.get("counseling_list.provided") is False:
-        return c.verdict(rid, True, [], message)
+    if c.get("counseling_list.provided") is False:  # a list that is not yet due breaks no duty
+        return c.verdict(rid, c.outcomes[_TIMING] == "not_satisfied", ["counseling_list.provided"], message)
     unknown: list[str] = []
     failed = False
     for name in ("written", "clear_and_conspicuous", "serves_applicant_location"):
