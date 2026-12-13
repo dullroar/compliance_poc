@@ -243,7 +243,12 @@ fields:
     rule: ATR-APPLIES-REPAYMENT
     route: refer
     label: the term of the temporary phase
-    why: Loan operations must record the term of the bridge loan or construction phase.
+    why: Loan operations must record the initial term of the bridge loan or construction phase.
+  - match: permanent_phase_in_this_case
+    rule: ATR-APPLIES-REPAYMENT
+    route: refer
+    label: the permanent phase fact
+    why: Loan operations must record whether the case holds the permanent phase of the loan.
   - match: chdo_commitment_and_home_project
     rule: ATR-APPLIES-REPAYMENT
     route: refer

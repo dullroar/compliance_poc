@@ -142,8 +142,65 @@ class ClassificationTests(_Base):
         record = evaluate_atr(make(repayment_exemption="reverse_mortgage"))
         self.assertEqual(record["final_classification"], "Exempt From Repayment Ability")
         self.assertEqual(record["compliance_result"], "Not Applicable")
-        self.assertNotIn("ATR-DETERMINATION", outcomes(record))
-        self.assertIn("ATR-PREPAY-LIMITS", outcomes(record))
+        self.assertEqual(set(outcomes(record)), {"ATR-APPLIES-PURPOSE", "ATR-APPLIES-SCOPE", "ATR-APPLIES-REPAYMENT",
+                                                 "ATR-PREPAY-PERMITTED", "ATR-PREPAY-LIMITS", "ATR-PREPAY-ALTERNATIVE"})
+
+    def test_exempt_loan_does_not_run_the_refinance_rule(self):
+        # Probe P4a: the refinance facts are not recorded. Probe P4b: the file does not claim the exemption.
+        for case in (make(repayment_exemption="reverse_mortgage", refinance=DROP), make(repayment_exemption="reverse_mortgage")):
+            record = evaluate_atr(case)
+            validate_atr_decision_record(record)
+            self.assertEqual(set(outcomes(record)), {"ATR-APPLIES-PURPOSE", "ATR-APPLIES-SCOPE", "ATR-APPLIES-REPAYMENT",
+                                                     "ATR-PREPAY-PERMITTED", "ATR-PREPAY-LIMITS", "ATR-PREPAY-ALTERNATIVE"})
+            self.assertEqual((record["final_classification"], record["compliance_result"], record["determination_status"]),
+                             ("Exempt From Repayment Ability", "Not Applicable", "Determined"))
+            self.assertEqual(record["missing_facts"], [])
+
+    def test_construction_phase_loan_with_the_permanent_phase_runs_the_duties(self):
+        # Probe P10.
+        exempt = make(repayment_exemption="construction_phase", exemption_term_months=12)
+        self.assertEqual(evaluate_atr(exempt)["final_classification"], "Exempt From Repayment Ability")
+        for fact, classification in ((True, "Covered"), (False, "Exempt From Repayment Ability")):
+            record = self.check("ATR-APPLIES-REPAYMENT", "applies" if fact else "does_not_apply",
+                                make(exempt, permanent_phase_in_this_case=fact))
+            self.assertEqual(record["final_classification"], classification)
+            self.assertEqual("ATR-DETERMINATION" in outcomes(record), fact)
+        self.check("ATR-APPLIES-REPAYMENT", "applies", make(exempt, exemption_term_months=DROP, permanent_phase_in_this_case=True))
+
+    def test_general_qm_with_a_paragraph_c_finding_is_a_potential_issue(self):
+        loan = {"known": True, "type": "covered_transaction", "payment_considered": False, "monthly_payment": 400,
+                "record_type": "other_record", "record_prepared_by": "third_party"}
+        cases = {"Q2": make(credit_history_considered=False),  # Probe Q2
+                 "Q3": make(simultaneous_loan=loan, total_monthly_debt_obligations=3200, dti__value=40)}  # Probe Q3
+        for name, case in cases.items():
+            record = evaluate_atr(case)
+            validate_atr_decision_record(record)
+            self.assertIn("not_satisfied", outcomes(record).values(), name)
+            self.assertEqual((record["compliance_result"], record["determination_status"]), ("Potential Issue", "Review Required"), name)
+        # A failed rule of another kind, a higher-priced loan and a loan that is not a general qualified mortgage stay Non-Compliant.
+        for case in (make(cases["Q2"], income_or_assets_considered=False),
+                     make(cases["Q2"], apor=5.0),
+                     make(cases["Q2"], qm_designation="none")):
+            self.assertEqual(evaluate_atr(case)["compliance_result"], "Non-Compliant")
+
+    def test_higher_priced_test_of_the_mapping_uses_the_apr_at_the_maximum_rate(self):
+        failing = make(credit_history_considered=False, rate_can_change_in_first_five_years=True, apr_at_maximum_rate=6.5)
+        self.assertEqual(evaluate_atr(failing)["compliance_result"], "Potential Issue")
+        # The APR at the maximum rate is 1.5 points or more above the APOR: the loan is higher-priced.
+        self.assertEqual(evaluate_atr(make(failing, apr_at_maximum_rate=8.0))["compliance_result"], "Non-Compliant")
+        # The APR at the maximum rate is not recorded: the test is not met.
+        self.assertEqual(evaluate_atr(make(failing, apr_at_maximum_rate=DROP))["compliance_result"], "Non-Compliant")
+
+    def test_claimed_refinance_with_a_paragraph_c_finding_is_review_required(self):
+        # Probe P22c.
+        record = evaluate_atr(make(refinance=refinance_claim(), credit_history_considered=False))
+        validate_atr_decision_record(record)
+        self.assertEqual(outcomes(record)["ATR-APPLIES-REFINANCE"], "review_required")
+        self.assertEqual(outcomes(record)["ATR-CONSIDER-CREDIT-HISTORY"], "not_satisfied")
+        self.assertEqual((record["compliance_result"], record["determination_status"]), ("Potential Issue", "Review Required"))
+        # A failed rule that paragraph (c) alone does not require keeps the result Non-Compliant.
+        other = evaluate_atr(make(refinance=refinance_claim(), credit_history_considered=False, income_or_assets_considered=False))
+        self.assertEqual(other["compliance_result"], "Non-Compliant")
 
     def test_empty_case_is_never_compliance(self):
         record = evaluate_atr({"case_id": "E", "review_date": "2026-11-30"})

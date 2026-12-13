@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator`. Result: both parts pass (61 tests, OK; run without the `PYTHONPATH` prefix because the shell denied the prefix). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- The step text says the higher-priced test reads `underwriting.maximum_rate_first_five_years`. The specification (line 37) says it reads the APR at the maximum rate. I built the specification: `_higher_priced` reads `apr_at_maximum_rate` when `rate_can_change_in_first_five_years` is true. A missing value means the test is not met, so no relief.
+- Not done (later steps): the `does_not_apply` outcome of `ATR-APPLIES-REFINANCE` for a payment reduction of 10 percent or more, the `agency` and `seasoned` designations, and the status rule of suite convention S-1.
+- Pack version and `EVALUATOR_VERSION` are 0.1.6.

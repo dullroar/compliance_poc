@@ -16,7 +16,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.5"
+EVALUATOR_VERSION = "0.1.6"
 _EXCLUSION_REASONS = ("paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation",
                       "credit_report_item_inaccurate_or_disputed")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
@@ -27,6 +27,9 @@ _EXEMPT_ALWAYS = {"reverse_mortgage", "housing_finance_agency", "community_devel
 _TERM_EXEMPTIONS = {"bridge_loan", "construction_phase"}
 _QM_RULES = ("ATR-QM-PAYMENTS", "ATR-QM-TERM", "ATR-QM-POINTS-FEES", "ATR-QM-UNDERWRITING", "ATR-QM-PRICE", "ATR-QM-PACE")
 _INCOME_DEBT_RULES = ("ATR-CONSIDER-INCOME", "ATR-CONSIDER-DEBTS", "ATR-CONSIDER-DTI", "ATR-VERIFY-INCOME", "ATR-VERIFY-DEBTS")
+# The requirements that only paragraph (c) requires (specs/regimes/atr.md, "How the requirements work together").
+_PARAGRAPH_C_ONLY = ("ATR-DETERMINATION", "ATR-CONSIDER-EMPLOYMENT", "ATR-PAYMENT-CALCULATION", "ATR-SIMULTANEOUS-LOAN",
+                     "ATR-MORTGAGE-OBLIGATIONS", "ATR-CONSIDER-CREDIT-HISTORY", "ATR-VERIFY-EMPLOYMENT")
 _NEW_STANDARD_MONTHS = 480
 _NEW_FIXED_MONTHS = 60
 
@@ -144,6 +147,9 @@ def _repayment(c: _Case) -> dict[str, Any]:
     if kind in _EXEMPT_ALWAYS:
         return result("does_not_apply")
     if kind in _TERM_EXEMPTIONS:
+        # The permanent phase is a case of its own (comment 43(a)(3)-2); a case that holds it is not exempt.
+        if kind == "construction_phase" and c.get("permanent_phase_in_this_case") is True:
+            return result("applies")
         term = c.get("exemption_term_months")
         if term is None:
             return c.unable("ATR-APPLIES-REPAYMENT", ["exemption_term_months"], message)
@@ -256,7 +262,9 @@ def _employment_considered(c: _Case) -> dict[str, Any]:
 
 def _higher_priced(c: _Case) -> bool | None:
     """Whether the loan is a higher-priced covered transaction (1026.43(b)(4)). None when the case cannot show it."""
-    apr, apor, lien = c.get("apr"), c.get("apor"), c.get("lien_position")
+    # For a rate that can change in the first five years, the test uses the APR at the maximum rate ((b)(4), second sentence).
+    apr_field = "apr_at_maximum_rate" if c.get("rate_can_change_in_first_five_years") else "apr"
+    apr, apor, lien = c.get(apr_field), c.get("apor"), c.get("lien_position")
     if apr is None or apor is None or lien is None:
         return None
     spread = _dec(apr) - _dec(apor)
@@ -823,9 +831,10 @@ def _evaluate_rules(c: _Case, rules: list) -> str:
     if "does_not_apply" in coverage:
         return "Not Covered"
     repayment = _repayment(c)
-    rules.extend([repayment, _refinance(c)])
+    rules.append(repayment)
     exempt = repayment["outcome"] == "does_not_apply"
     if not exempt:
+        rules.append(_refinance(c))  # Paragraph (d) is one of the paragraphs that the exemption removes.
         rules.extend(step(c) for step in (
             _determination, _income, _employment_considered, _payment, _simultaneous, _obligations, _debts_considered,
             _dti, _dti_agreement, _credit_history, _verify_income, _verify_employment, _verify_debts,
@@ -838,10 +847,29 @@ def _evaluate_rules(c: _Case, rules: list) -> str:
     return "Exempt From Repayment Ability" if exempt else "Covered"
 
 
-def _compliance_result(classification: str, rules: list) -> str:
+def _paragraph_c_relief(c: _Case, rules: list) -> bool:
+    """Whether each failed rule is one that only paragraph (c) requires, and the file shows a way out of paragraph (c).
+
+    The way out is a qualified mortgage that is not higher-priced (1026.43(e)(1)), or a refinancing exemption that waits
+    for a reviewer (1026.43(d)(3)). A failed rule of another kind keeps the result Non-Compliant."""
+    outcomes = {r["rule_id"]: r["outcome"] for r in rules}
+    failed = {rule_id for rule_id, outcome in outcomes.items() if outcome == "not_satisfied"}
+    if not failed or not failed <= set(_PARAGRAPH_C_ONLY):
+        return False
+    if outcomes.get("ATR-APPLIES-REFINANCE") == "review_required":
+        return True
+    if c.get("qm_designation") != "general" or _higher_priced(c) is not False:
+        return False
+    qm_met = all(outcomes.get(r) == "satisfied" or (r == "ATR-QM-PACE" and outcomes.get(r) == "does_not_apply") for r in _QM_RULES)
+    return qm_met and all(outcomes.get(r) == "satisfied" for r in _INCOME_DEBT_RULES)
+
+
+def _compliance_result(classification: str, rules: list, relief: bool = False) -> str:
     if classification == "Not Covered":
         return "Not Applicable"
     outcomes = {r["outcome"] for r in rules}
+    if relief:
+        return "Potential Issue"
     if "not_satisfied" in outcomes:
         return "Non-Compliant"
     if classification == "Unable To Determine":
@@ -866,11 +894,12 @@ def evaluate_atr(case: dict[str, Any]) -> dict[str, Any]:
     rules = base["rule_results"]
     c = _Case(case, base["facts_used"], base["missing_facts"], threshold, pack.files["thresholds"])
     classification = _evaluate_rules(c, rules)
-    result = _compliance_result(classification, rules)
+    relief = classification == "Covered" and _paragraph_c_relief(c, rules)
+    result = _compliance_result(classification, rules, relief)
     outcomes = {r["outcome"] for r in rules}
     if classification == "Unable To Determine":
         status = "Unable To Determine"
-    elif classification != "Not Covered" and "review_required" in outcomes and "not_satisfied" not in outcomes:
+    elif relief or (classification != "Not Covered" and "review_required" in outcomes and "not_satisfied" not in outcomes):
         status = "Review Required"
     else:
         status = "Determined"
