@@ -1,6 +1,6 @@
 ---
 id: s04-same-event
-status: pending
+status: done
 depends_on: [s03-conclusion]
 touches:
   - specs/regimes/auditor.md
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T06:01:52Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # AUD-AMOUNT, AUD-DATES and AUD-PRICING name each field of each case that gives the value
@@ -57,6 +57,11 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- Gate: `python3 scripts/check_regime_spec.py auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --stage spec`
+- Result: `ok auditor: 11 requirements` and `ok auditor: 11 requirements traced (stage spec)`. Date: 2026-12-12.
+- Policy file `audit-policy.yaml` is version 3. It has the table of shared facts and the record of the one-date reading. The manifest hash is updated.
+- Expected shared test failure: the evaluator tests of `auditor` still follow the old fields until step `e02-same-event`.
 
 ## Resume notes
 

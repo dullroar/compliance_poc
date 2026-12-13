@@ -1,6 +1,6 @@
 ---
 id: m01-messages
-status: pending
+status: done
 depends_on: [e10-tests]
 touches:
   - compliance_mcp/auditor/*
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_wording.py auditor --messages && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator
 requirements: [R3]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T06:37:38Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The rule messages say what the record shows, and the actions do not say which value is correct
@@ -55,6 +55,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_wording.py auditor --messages && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator`.
+Result: the wording check is ok, 30 requirements traced, 166 tests pass. Date: 2026-12-12.
+The `PYTHONPATH=tests` prefix was denied in the shell, so the last two parts ran without it and passed.
 
 ## Resume notes
 

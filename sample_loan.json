@@ -221,7 +221,11 @@
   "ybs_case": {
     "case_id": "TEST-2024-001",
     "evaluation_date": "2024-06-01",
+    "loan_origination_date": "2024-05-01",
     "reporting_period": "2024",
+    "primary_obligor_ids": [
+      "borrower-1"
+    ],
     "subjects": [
       {
         "id": "borrower-1",
@@ -229,7 +233,7 @@
         "is_agricultural_producer": true,
         "date_of_birth": "1989-09-15",
         "years_farming": 4,
-        "annual_gross_ag_sales": 185000
+        "annual_gross_cash_farm_income": 185000
       }
     ]
   },
@@ -237,6 +241,7 @@
     "case_id": "TEST-2024-001",
     "closed_end": true,
     "secured_by_real_property_or_cooperative_unit": true,
+    "consumer_natural_person": true,
     "consumer_purpose": true,
     "cd_changes_requiring_new_waiting_period": [],
     "application_received_date": "2024-03-15",
@@ -272,10 +277,14 @@
     "case_id": "TEST-2024-001",
     "financial_institution": true,
     "credit_structure": "closed_end",
+    "subject_to_reg_z": true,
+    "assumption": false,
+    "reverse_mortgage": false,
     "secured_by_dwelling": true,
     "amount": 425000,
     "loan_purpose": "home_purchase",
     "agricultural_purpose": "undetermined",
+    "dwelling_on_agricultural_property": "undetermined",
     "business_commercial_purpose": "not_primarily",
     "exclusions": {
       "fiduciary_capacity": false,
@@ -377,6 +386,7 @@
   },
   "ecoa_case": {
     "case_id": "TEST-2024-001",
+    "prohibited_basis_use": {"considered": false},
     "joint_application": true,
     "application_received_date": "2024-03-15",
     "application_complete_date": "2024-03-15",
@@ -402,6 +412,9 @@
     "principal_residence": true,
     "secured_by_dwelling": true,
     "dwelling_units": 1,
+    "applicant_natural_person": true,
+    "written_application": true,
+    "co_applicant_present": false,
     "hmda_reportable": true,
     "application_channel": "face_to_face",
     "monitoring": {
@@ -433,7 +446,8 @@
     },
     "firewall": {
       "underwriting_access_restricted": true,
-      "decision_makers_without_access": true
+      "decision_makers_without_access": true,
+      "audit_logging": false
     }
   },
   "fzd_case": {
@@ -466,7 +480,8 @@
     "credit_facility_amount": 425000,
     "primarily_finances_adc": false,
     "purpose_income_producing": false,
-    "dependent_on_future_income_or_sales": false
+    "dependent_on_future_income_or_sales": false,
+    "material_change_after_closing": false
   },
   "atr_case": {
     "case_id": "TEST-2024-001",
@@ -481,7 +496,7 @@
     "refinance": {"exemption_claimed": false},
     "determination": {"made": true, "date": "2024-04-10", "conclusion": "can_repay"},
     "income_or_assets_considered": true,
-    "relied_on_dwelling_value": false,
+    "dwelling_value_counted_as_asset": false,
     "relies_on_employment_income": true,
     "employment_status_considered": true,
     "payment": {
@@ -490,6 +505,7 @@
       "rate_used": 7.85,
       "fully_indexed_rate": 7.85,
       "introductory_rate": 7.85,
+      "monthly_payment": 3070,
       "monthly": true,
       "fully_amortizing": true,
       "substantially_equal": true
@@ -500,7 +516,7 @@
     "lien_position": "first",
     "qm_designation": "none",
     "simultaneous_loan": {"known": false},
-    "mortgage_related_obligations": [{"kind": "property_tax", "monthly_amount": 450, "included_amount": 450}],
+    "mortgage_related_obligations": [{"kind": "property_tax", "monthly_amount": 450, "included_amount": 450, "record_type": "other_record", "record_prepared_by": "third_party"}],
     "debts_considered": true,
     "relies_on_credit_report": true,
     "debts": [
@@ -511,7 +527,7 @@
         "stated_on_application": true,
         "shown_on_credit_report": true,
         "included_in_total": true,
-        "record_type": "credit_report",
+        "record_type": "other_record",
         "record_prepared_by": "third_party"
       }
     ],
@@ -519,7 +535,8 @@
     "total_monthly_income": 12000,
     "dti": {"measure": "debt_to_income", "value": 38.5},
     "credit_history_considered": true,
-    "income_items": [{"id": "income-1", "kind": "income", "record_type": "tax_return", "record_prepared_by": "third_party"}],
+    "credit_history_record": {"record_type": "other_record", "record_prepared_by": "third_party"},
+    "income_items": [{"id": "income-1", "kind": "income", "record_type": "filed_tax_return", "record_prepared_by": "third_party"}],
     "employment_verification": {"method": "oral", "creditor_prepared_record": true},
     "payments_substantially_equal": true,
     "principal_can_increase": false,
@@ -564,7 +581,7 @@
     "vacant_land": {"property_is_vacant": false},
     "transaction": {"kind": "new_loan"},
     "referral_payments": [],
-    "settlement_charges": [{"id": "title", "service": "performed", "duplicate_of_another_charge": false}],
+    "settlement_charges": [{"id": "title", "service": "performed", "duplicate_of_another_charge": false, "added_service_by_referral_source": false}],
     "referral_to_affiliated_provider": false,
     "section_8_documents": [{"id": "closing-file", "kept": true, "retention_years": 5}],
     "escrow": {
@@ -580,6 +597,8 @@
       "sufficient_amount_to_initial_payment": 1350,
       "monthly_payment": 450,
       "uses_pre_accrual": false,
+      "disbursement_basis_condition": false,
+      "payee_with_several_payments": false,
       "initial_statement_delivered": true,
       "initial_statement_date": "2024-05-01",
       "statement_prepared": true,
@@ -590,7 +609,9 @@
         "itemized_estimated_charges": true,
         "anticipated_disbursement_dates": true,
         "cushion": true,
-        "trial_running_balance": true
+        "trial_running_balance": true,
+        "separate_document": true,
+        "identifies_each_payee": true
       }
     },
     "counseling_list": {
@@ -678,7 +699,8 @@
   "esign_case": {
     "case_id": "TEST-2024-001",
     "review_date": "2024-06-01",
-    "recipient_is_consumer": true,
+    "recipient_is_individual": true,
+    "primary_purpose": "personal_family_household",
     "writing_required": true,
     "electronic_record_used": false
   },
@@ -722,6 +744,7 @@
     "produces_agricultural_products": true,
     "full_time_farmer": true,
     "includes_nonagricultural_credit": false,
+    "finances_processing_marketing": false,
     "total_credit_primarily_agricultural": true,
     "preferred_part_time_farmer": false,
     "business_essentially_other_than_farming": false
@@ -767,6 +790,7 @@
           "purpose_and_highest_best_use": true,
           "supports_estimate_and_rationale": true,
           "property_identified_and_described": true,
+          "value_date_stated": true,
           "depth_of_analysis": true,
           "income_producing_capacity": "present",
           "marketing_period": "present",
