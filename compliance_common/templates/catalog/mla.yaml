@@ -512,21 +512,11 @@ fields:
     route: refer
     label: the access method type
     why: Loan operations must record the type of each access method.
-  - match: account_access.other_law_prohibits
+  - match: account_access.other_law
     rule: MLA-PROHIBIT-ACCOUNT-ACCESS
     route: refer
     label: the check of other law
-    why: Loan operations must record whether other law prohibits the use of each access method.
-  - match: account_access.funds_deposited_after_credit
-    rule: MLA-PROHIBIT-ACCOUNT-ACCESS
-    route: refer
-    label: timing of secured deposits
-    why: Loan operations must record whether the funds were deposited after the credit.
-  - match: account_access.account_established_for_credit
-    rule: MLA-PROHIBIT-ACCOUNT-ACCESS
-    route: refer
-    label: purpose of the secured account
-    why: Loan operations must record whether the account was established for the credit.
+    why: Loan operations must record whether other law prohibits, may prohibit or does not prohibit each use.
   - match: vehicle_title_secures_credit
     rule: MLA-PROHIBIT-VEHICLE-TITLE
     route: refer

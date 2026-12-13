@@ -454,17 +454,29 @@ class ProhibitionTests(CaseTest):
         self.check(make(terms__notice_provision_review="not_judged"), "MLA-PROHIBIT-NOTICE-PROVISIONS", "review_required")
 
     def test_account_access(self):
-        transfer = {"type": "electronic_fund_transfer_repayment", "other_law_prohibits": False}
-        deposit = {"type": "security_interest_in_deposits", "funds_deposited_after_credit": True,
-                   "account_established_for_credit": True, "other_law_prohibits": False}
+        transfer = {"type": "electronic_fund_transfer_repayment", "other_law": "does_not_prohibit"}
+        deposit = {"type": "security_interest_in_deposits", "other_law": "does_not_prohibit"}
+        authorized = {"type": "borrower_authorized_payment", "other_law": "does_not_prohibit"}
         self.table("MLA-PROHIBIT-ACCOUNT-ACCESS", (
             (good_case(), "satisfied"),
             (make(account_access=[transfer, dict(transfer, type="direct_deposit_salary"), deposit]), "satisfied"),
+            # Probe P14 (MLA-F02): a security interest with a MAPR within the limit is not prohibited.
+            (make(account_access=[deposit]), "satisfied"),
+            (make(account_access=[authorized]), "satisfied"),
+            (make(account_access=[authorized], mapr=37), "satisfied"),  # The MAPR limit does not apply to it.
+            (make(account_access=[deposit], mapr=37), "not_satisfied"),
+            (make(account_access=[dict(transfer, type="direct_deposit_salary")], mapr=37), "not_satisfied"),
             (make(account_access=[{"type": "electronic_fund_transfer_repayment"}]), "unable_to_determine"),
-            (make(account_access=[{"type": "check_or_other"}]), "not_satisfied"),
+            (make(account_access=[{"type": "remotely_created_check_or_payment_order"}]), "not_satisfied"),
+            (make(account_access=[{"type": "post_dated_check"}]), "not_satisfied"),
+            (make(account_access=[{"type": "other_method"}]), "review_required"),
             (make(account_access=[transfer], mapr=37), "not_satisfied"),
-            (make(account_access=[dict(deposit, account_established_for_credit=False)]), "not_satisfied"),
-            (make(account_access=[dict(transfer, other_law_prohibits=True)]), "review_required"),
+            (make(account_access=[dict(transfer, other_law="prohibits")]), "not_satisfied"),
+            (make(account_access=[dict(authorized, other_law="prohibits")]), "not_satisfied"),
+            (make(account_access=[{"type": "borrower_authorized_payment"}]), "unable_to_determine"),
+            # Probe P14b (MLA-F02): the record that other law may prohibit the use.
+            (make(account_access=[dict(deposit, other_law="may_prohibit")]), "review_required"),
+            (make(account_access=[dict(transfer, other_law="may_prohibit")]), "review_required"),
             (make(account_access=DROP), "unable_to_determine"),
             (make(account_access=[{}]), "unable_to_determine"),
             (make(account_access=[transfer], mapr=DROP), "unable_to_determine"),

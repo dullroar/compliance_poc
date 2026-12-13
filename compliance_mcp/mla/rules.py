@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.6"
+EVALUATOR_VERSION = "0.1.7"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _PURPOSE = "MLA-COVERAGE-PURPOSE"
@@ -595,6 +595,10 @@ def _notice_provisions(c: _Case) -> dict[str, Any]:
     return c.verdict(rid, review == "onerous_or_unreasonable", unknown, message, review == "not_judged")
 
 
+_PROHIBITED_ACCESS = ("remotely_created_check_or_payment_order", "post_dated_check")
+_MAPR_LIMITED_ACCESS = ("electronic_fund_transfer_repayment", "direct_deposit_salary", "security_interest_in_deposits")
+
+
 def _account_access(c: _Case) -> dict[str, Any]:
     rid = "MLA-PROHIBIT-ACCOUNT-ACCESS"
     message = "The lender uses access to an account of the borrower only as 32 CFR 232.8(e) permits."
@@ -604,31 +608,26 @@ def _account_access(c: _Case) -> dict[str, Any]:
     if not methods:
         return c.result(rid, "satisfied", message)
     unknown: list[str] = []
-    failed, review, permitted = False, False, False
+    failed, review, limited = False, False, False
     for item in methods:
         kind = item.get("type")
         if kind is None:
             unknown.append("account_access.type")
             continue
-        if kind == "check_or_other":
+        if kind in _PROHIBITED_ACCESS:  # The Department reads these as prohibited, whatever other law says.
             failed = True
             continue
-        if kind == "security_interest_in_deposits":
-            later, own = item.get("funds_deposited_after_credit"), item.get("account_established_for_credit")
-            state = _all(later, own)
-            if state is False:
-                failed = True
-                continue
-            if state is None:
-                unknown += [f"account_access.{name}" for name, value in
-                            (("funds_deposited_after_credit", later), ("account_established_for_credit", own))
-                            if value is None]
-        permitted = True
-        prohibited = item.get("other_law_prohibits")
-        if prohibited is None:  # Each permitted use depends on this. A fact that is not recorded is not a pass.
-            unknown.append("account_access.other_law_prohibits")
-        review = review or prohibited is True
-    if permitted:  # A permitted use needs a MAPR within the limit.
+        if kind == "other_method":  # A method that the rule does not name needs a reviewer.
+            review = True
+            continue
+        if kind in _MAPR_LIMITED_ACCESS:
+            limited = True
+        other_law = item.get("other_law")
+        if other_law is None:  # Each permitted use depends on this. A fact that is not recorded is not a pass.
+            unknown.append("account_access.other_law")
+        failed = failed or other_law == "prohibits"
+        review = review or other_law == "may_prohibit"
+    if limited:  # The required transfer, the required deposit and the security interest need a MAPR within the limit.
         cap = c.value("mapr_cap_percent", unknown)
         found = _maprs(c, unknown)
         failed = failed or (cap is not None and any(value > cap for value in found))
