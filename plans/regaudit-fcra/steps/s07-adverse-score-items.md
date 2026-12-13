@@ -1,6 +1,6 @@
 ---
 id: s07-adverse-score-items
-status: pending
+status: done
 depends_on: [s06-affiliate-conditions]
 touches:
   - specs/regimes/fcra.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py fcra && PYTHONPATH=tests python3 scripts/trace_spec.py fcra --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:05:35Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # FCRA-ADVERSE-SCORE names each item of 15 U.S.C. 1681g(f)(1)(B) to (E)
