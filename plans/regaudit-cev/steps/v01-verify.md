@@ -1,6 +1,6 @@
 ---
 id: v01-verify
-status: pending
+status: done
 depends_on: [a01-prompt]
 touches:
   - plans/regaudit-cev/records/verify.txt
@@ -9,9 +9,9 @@ gate: python3 scripts/check_regime_spec.py cev --current && PYTHONPATH=tests pyt
 requirements: [R5]
 agent: script
 run: python3 plans/regaudit/tools/series.py stamp regaudit-cev
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: script cli-default
+claimed_at: "2026-12-13T00:08:07Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Run each check of the regime
