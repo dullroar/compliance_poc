@@ -1,6 +1,6 @@
 ---
 id: e04-section-8-payments
-status: pending
+status: done
 depends_on: [e03-counseling-list]
 touches:
   - compliance_mcp/respa/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa --current && PYTHONPATH=tests python3 -m unittest tests.test_respa_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:57:57Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A permitted payment passes, and a payment with missing facts is not a pass
