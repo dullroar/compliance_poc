@@ -1,6 +1,6 @@
 ---
 id: s06-crc-duties
-status: pending
+status: done
 depends_on: [s05-readings]
 touches:
   - specs/regimes/brr.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:16:41Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The right to appear, the copies of evaluations and the use of the independent evaluation are rules
