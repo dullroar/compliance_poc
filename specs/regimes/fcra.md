@@ -3,7 +3,7 @@ gist: "Read me when: you change the FCRA evaluator, its tests, its response temp
 regime: fcra
 prefix: FCRA
 title: "Fair Credit Reporting Act: adverse action and risk-based pricing notices"
-revision: 4
+revision: 5
 ---
 
 # Fair Credit Reporting Act: adverse action and risk-based pricing notices - regime specification
@@ -176,6 +176,8 @@ For a cutoff score from the lender's own consumers, the calculation must not be 
 - `not_satisfied`: the recalculation is late.
 - `unable_to_determine`: the method, a date or the source is not recorded, or a fact that extends the period is not recorded.
 
+Choice of the product: the text says "no less than every two years" and does not name the day of the test. The product tests the age of the calculation on the decision date of the loan.
+
 ```yaml
 basis: regulatory
 mark: V
@@ -202,6 +204,8 @@ The rule reads whether the credit is closed-end or open-end, the date of the not
 - `satisfied`: the notice date is on or after the date of the approval message, and before consummation (closed-end) or before the first transaction (open-end).
 - `not_satisfied`: the notice is early or late, or the case records that the consumer got no notice and no disclosure. A notice on the day of consummation or of the first transaction is in time only when the case records that it came before it.
 - `unable_to_determine`: whether a notice is due, a date, or the type of credit is not recorded.
+
+Choice of the product: the text sets the earliest time as the moment the lender communicates the approval. The product treats a notice on the day of the approval message as in time, with no fact about the order. It does not treat a notice on the day of consummation or of the first transaction in that way.
 
 ```yaml
 basis: regulatory
@@ -504,12 +508,16 @@ Did the consumer get the credit score disclosure in time?
 
 The rule reads the kind of disclosure, the date of the notice, the date on which the lender got or requested the score, the date of the disclosure under section 609(g), the date of consummation or of the first transaction, and the recorded judgment whether the notice came as soon as reasonably practicable.
 
-For a loan that residential property secures, the notice comes with the section 609(g) disclosure. For other credit and for a consumer with no score, it comes as soon as reasonably practicable. A notice on the day of the score or of the score request meets that standard. No notice can come after consummation or after the first transaction.
+For a loan that residential property secures, the notice comes with the section 609(g) disclosure. For other credit and for a consumer with no score, it comes as soon as reasonably practicable. No notice can come after consummation or after the first transaction.
+
+The last day differs by kind of notice. The (d) notice and the (e) notice on an open-end plan come before the first transaction. A (d) or (e) notice on the day of the first transaction is in time only when the case records that it came before the transaction. The (f) notice, the notice for closed-end credit and the notice for a consumer with no score are in time on the day of consummation or on the day of the first transaction.
+
+Choice of the product: the text does not say when a notice is "as soon as reasonably practicable". The product treats a notice on the day of the score or of the score request as meeting that standard. The recorded judgment of the lender decides in each other case.
 
 - `does_not_apply`: no notice is due, or the lender does not use a credit score disclosure.
 - `satisfied`: the notice meets the time rule of its kind.
-- `not_satisfied`: the notice is after consummation or after the first transaction, it did not come with the section 609(g) disclosure, or the recorded judgment is that it was not as soon as reasonably practicable. It is also not satisfied when the case records that the consumer got no notice.
-- `unable_to_determine`: a date or the judgment that the rule needs is not recorded.
+- `not_satisfied`: the notice is after consummation or after the first transaction, a (d) or (e) notice on an open-end plan is on the day of the first transaction and the case records that it did not come before the transaction, it did not come with the section 609(g) disclosure, or the recorded judgment is that it was not as soon as reasonably practicable. It is also not satisfied when the case records that the consumer got no notice.
+- `unable_to_determine`: a date or the judgment that the rule needs is not recorded. For a (d) or (e) notice on an open-end plan, the order of the notice and the first transaction is also needed when both fall on the same day.
 
 ```yaml
 basis: regulatory

@@ -263,6 +263,18 @@ Status: applied
 - Code: a notice on the day of the first transaction is in time only when the case records that it came before the transaction, as for consummation.
 - Specification: `FCRA-RBP-NOTICE-TIMING` now names both days.
 
+## FCRA-CSD-TIMING: the day of the first transaction
+
+Kind: error
+Status: open
+
+- Text: 12 CFR 1022.74(d)(3) and (e)(3) say "before the first transaction is made under an open-end credit plan". 12 CFR 1022.74(f)(4) says "when the first transaction is made", so the same day is in time for the (f) notice.
+- Code: `_disclosure_timing` fails only a notice that is later than the end date (FCRA-F01, probe: an open-end case with a notice on the day of the first transaction gives `satisfied` and `Compliant`).
+- Specification (revision 5): for a (d) or (e) notice on an open-end plan, a notice on the day of the first transaction is in time only when the case records that it came before the transaction. For the (f) notice and for closed-end credit, a notice on the day of consummation or of the first transaction is in time. A later step (evaluator `open-end-timing`) adds the fact and the test.
+- Choices of the product (FCRA-F16): the text does not state three points, and the specification now names each as a choice of the product: (1) a (d), (e) or (f) notice on the day of the score or of the score request meets "as soon as reasonably practicable" (FCRA-CSD-TIMING); (2) a notice on the day of the approval message is in time with no fact about the order, and a notice on the day of consummation or of the first transaction is not (FCRA-RBP-NOTICE-TIMING); (3) the cutoff score is tested on the decision date (FCRA-RBP-CUTOFF-RECALCULATION). The code of FCRA-F16 (the top group minimum, the proxy method conflict) is for later steps.
+- Basis: pinned text of 12 CFR 1022.74(d)(3), (e)(3) and (f)(4) (`12-cfr-1022-74.xml`).
+- Note: Counsel confirms the three choices. The text does not state them.
+
 ## A recorded failure while the duty is open
 
 Kind: unclear
