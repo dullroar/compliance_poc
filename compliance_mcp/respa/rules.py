@@ -17,7 +17,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.4.0"
+EVALUATOR_VERSION = "0.5.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _TIMING = "RESPA-COUNSELING-LIST-TIMING"
@@ -249,6 +249,9 @@ _COVERAGE = (_security, _lender, _state, _business, _temporary, _vacant_land, _t
 
 # Section 8
 
+_PRICE_KINDS = ("attorney_services", "title_agent_services", "lender_agent_services", "bona_fide_compensation")
+
+
 def _referral_fee(c: _Case) -> dict[str, Any]:
     rid = "RESPA-REFERRAL-FEE"
     message = "No thing of value is given or accepted for a referral (12 CFR 1024.14(b))."
@@ -257,11 +260,16 @@ def _referral_fee(c: _Case) -> dict[str, Any]:
     failed, review = False, False
     for item in payments or []:
         kind = item.get("permitted_kind")
+        repeated = item.get("repeated_and_connected_to_volume")
+        price = item.get("price_reasonably_related_to_market_value")
         if kind is None:
             unknown.append("referral_payments.permitted_kind")
+        if repeated is None:
+            unknown.append("referral_payments.repeated_and_connected_to_volume")
+        if price is None and kind in _PRICE_KINDS:  # the kinds of 12 CFR 1024.14(g)(1)(i) to (iv)
+            unknown.append("referral_payments.price_reasonably_related_to_market_value")
         failed = failed or kind == "not_permitted"
-        review = review or item.get("repeated_and_connected_to_volume") is True
-        review = review or item.get("price_reasonably_related_to_market_value") is False
+        review = review or repeated is True or price is False
     if not failed and review:
         return c.result(rid, "review_required", message)
     return c.verdict(rid, failed, unknown, message)
@@ -281,6 +289,8 @@ def _unearned_fee(c: _Case) -> dict[str, Any]:
             unknown.append("settlement_charges.service")
         if duplicate is None:
             unknown.append("settlement_charges.duplicate_of_another_charge")
+        if added is None:
+            unknown.append("settlement_charges.added_service_by_referral_source")
         if added is True and distinct is None:
             unknown.append("settlement_charges.actual_necessary_and_distinct")
     return c.verdict(rid, failed, unknown, message)
@@ -393,11 +403,21 @@ def _return(c: _Case) -> dict[str, Any]:
     failed = False
     for item in payments or []:
         kind, varies = item.get("kind"), item.get("varies_with_referrals")
-        failed = failed or kind == "other" or varies is True
         if kind is None:
             unknown.append("affiliated_business.payments.kind")
-        if kind == "return_on_ownership_or_franchise" and varies is None:
-            unknown.append("affiliated_business.payments.varies_with_referrals")
+        elif kind == "other":
+            failed = True
+        elif kind == "return_on_ownership_or_franchise":
+            # Variation is tested for a return only: 12 CFR 1024.15(b)(3)(ii) and (iv).
+            failed = failed or varies is True or item.get("adjusted_on_previous_referrals") is True
+            failed = failed or item.get("no_business_motive_other_than_referral_counts") is True
+            if varies is None:
+                unknown.append("affiliated_business.payments.varies_with_referrals")
+        elif kind == "bona_fide_loan_advance_or_contribution":  # 12 CFR 1024.15(b)(3)(i)(B)
+            purpose = item.get("ordinary_business_purpose")
+            failed = failed or purpose is False or varies is True
+            if purpose is None:
+                unknown.append("affiliated_business.payments.ordinary_business_purpose")
     return c.verdict(rid, failed, unknown, message)
 
 

@@ -150,8 +150,11 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "kind": {"enum": ["listed_in_1024_14_g", "return_on_ownership_or_franchise", "other"]},
-              "varies_with_referrals": {"type": "boolean"}
+              "kind": {"enum": ["listed_in_1024_14_g", "return_on_ownership_or_franchise", "bona_fide_loan_advance_or_contribution", "other"]},
+              "varies_with_referrals": {"type": "boolean", "description": "Tested for a return on ownership or franchise, and for a loan, advance or contribution."},
+              "adjusted_on_previous_referrals": {"type": "boolean", "description": "12 CFR 1024.15(b)(3)(ii)(C): a share that was adjusted on previous relative referrals."},
+              "no_business_motive_other_than_referral_counts": {"type": "boolean", "description": "12 CFR 1024.15(b)(3)(ii)(A): the basis of calculation has no business motive other than the referral counts."},
+              "ordinary_business_purpose": {"type": "boolean", "description": "12 CFR 1024.15(b)(3)(i)(B): a loan, advance or contribution has an ordinary business purpose."}
             }
           }
         }
