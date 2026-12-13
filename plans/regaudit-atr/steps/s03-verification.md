@@ -55,6 +55,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate: `python3 scripts/check_regime_spec.py atr` then `PYTHONPATH=tests python3 scripts/trace_spec.py atr --stage spec`.
+- Result: `ok atr: 29 requirements`, then `ok atr: 29 requirements traced (stage spec)`.
+- Date: 2026-12-12.
+- Outcomes that the specification states: P6 (a record that an accountant reviewed) gives `satisfied`. Q4 (record type `tax_return`, a word outside the closed list) gives `unable_to_determine`; `filed_tax_return` gives `satisfied`. Q5 (a property tax with no record) gives `not_satisfied` for `ATR-VERIFY-OBLIGATIONS`.
+- The step kept `revision: 5`, because step s02 already raised it.
+
 ## Resume notes
 
 (none)

@@ -255,6 +255,27 @@ Status: open
 - Code: none. A file with a property tax that the consumer stated and no record gives `satisfied` for `ATR-MORTGAGE-OBLIGATIONS`.
 - Decision (owner accepted the default of the plan author, 2026-12-11; counsel must confirm): the specification adds `ATR-VERIFY-OBLIGATIONS`, `ATR-VERIFY-SIMULTANEOUS-LOAN` and `ATR-VERIFY-CREDIT-HISTORY`. A record that a third party prepared or reviewed is a third-party record (ATR-F03).
 - Alternative: with the answer defer, the plan removes the step `e05-other-verification` and writes one line under "Out of scope".
+- Specification (revision 5, step s03-verification): the three requirements are added. Each quotes 1026.43(c)(3), (b)(13)(i) and the comment that names its record: 43(c)(3)-4 (simultaneous loan), 43(c)(3)-5 (mortgage-related obligations, a record of a governmental organization for property tax) and 43(c)(3)-7 (credit history, a credit report or a record of a nontraditional credit reference). A file with no record of an obligation gives `not_satisfied`. A record that is not recorded gives `unable_to_determine`. Probe case Q5 (a property tax with no record) therefore gives `not_satisfied` for `ATR-VERIFY-OBLIGATIONS`.
+
+## A record that a third party reviewed
+
+Kind: error
+Status: open
+
+- Text: 12 CFR 1026.43(b)(13)(i): "A document or other record prepared or reviewed by an appropriate person other than the consumer, the creditor, or the mortgage broker, as defined in § 1026.36(a)(2), or an agent of the creditor or mortgage broker;". Comment 43(b)(13)(i)-1 of Supplement I: "a profit-and-loss statement prepared by a self-employed consumer and reviewed by a third-party accountant is a third-party record". Audit finding ATR-F03. Both texts are in pinned files.
+- Code: the three `ATR-VERIFY-*` rules read only who prepared the record. A profit-and-loss statement that the consumer prepared and an accountant reviewed gives `not_satisfied` and `Non-Compliant` (probe P6).
+- Decision (plan author, from the pinned text): the three requirements read the facts `record_prepared_by` and `record_reviewed_by`. The party list adds `mortgage_broker_agent`. A record that a person other than the consumer, the creditor, the mortgage broker or their agents prepared or reviewed is a third-party record. A reviewer from that group, or no reviewer, does not make a record a third-party record. The evaluator reads the party that the file records. It does not decide whether the reviewer is "appropriate". Confidence: high for the rule, medium for "appropriate".
+- Specification (revision 5, step s03-verification): the three `ATR-VERIFY-*` requirements and the new verification requirements state the rule.
+
+## The words of record_type
+
+Kind: gap
+Status: open
+
+- Text: 12 CFR 1026.43(b)(13)(i) to (iv) name the kinds of third-party records. The text names no word for a field of a case. Audit finding ATR-F19, first note.
+- Code: `record_type` is a free string. The code reads five words. A filed tax return that the file records as `tax_return` and that the consumer prepared gives `not_satisfied` (probe Q4), though (b)(13)(ii) counts a filed tax return.
+- Decision (plan author, from the pinned text): the specification lists the words that the rules read, as a closed list: `none`, `stated`, `filed_tax_return`, `creditor_account_record`, `creditor_employee_record` and `other_record`. A word outside the list is not a failure. It gives `unable_to_determine`, so a spelling difference never gives `not_satisfied`. The schema becomes an enum in the evaluator step.
+- Question for counsel: none. The list is a rule of the case format and not a reading of the regulation.
 
 ## Dwelling value as an asset
 
