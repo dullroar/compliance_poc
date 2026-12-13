@@ -33,7 +33,7 @@
     },
     "determination": {"made": true, "date": "2026-11-20", "conclusion": "cannot_repay"},
     "income_or_assets_considered": false,
-    "relied_on_dwelling_value": true,
+    "dwelling_value_counted_as_asset": true,
     "relies_on_employment_income": true,
     "employment_status_considered": false,
     "payment": {
@@ -68,7 +68,7 @@
         "record_prepared_by": "consumer"
       }
     ],
-    "total_monthly_debt_obligations": 2800,
+    "total_monthly_debt_obligations": 1000,
     "total_monthly_income": 5000,
     "dti": {"measure": "debt_to_income", "value": 30},
     "credit_history_considered": false,

@@ -93,9 +93,17 @@ rules:
     basis: regulation
     cite: 12 CFR 1026.43(c)(2)(vii); 12 CFR 1026.43(c)(7)(ii)(A); 12 CFR 1026.43(c)(7)(ii)(B); 12 CFR 1026.43(c)(7)
     requirement: The creditor must consider the debt-to-income ratio or the residual income.
-    action: Record the measure, its value and the totals, and make them agree. The total of debt obligations holds the loan payment, the simultaneous loan payment, the mortgage-related obligations and the debts.
+    action: Record the measure, its value and the totals. The total holds the loan payment, the simultaneous loan payment, the mortgage-related obligations and the debts.
     who: underwriting
-    refer: The debt-to-income ratio or residual income is absent or does not agree.
+    refer: The debt-to-income ratio or residual income is absent, or the total is less than its parts.
+  - match: ATR-DTI-AGREEMENT
+    kind: P
+    basis: institution policy
+    cite: ATR pack, agreement tolerances of the debt-to-income value
+    requirement: The recorded debt-to-income ratio or residual income agrees with the two totals within the tolerance.
+    action: Correct the recorded value or the totals, or explain the difference.
+    who: underwriting
+    refer: The recorded value differs from the totals by more than the tolerance.
   - match: ATR-CONSIDER-CREDIT-HISTORY
     kind: P
     basis: regulation
@@ -261,7 +269,7 @@ fields:
     route: refer
     label: consideration of income or assets
     why: Underwriting must record whether it considered income or assets.
-  - match: relied_on_dwelling_value
+  - match: dwelling_value_counted_as_asset
     rule: ATR-CONSIDER-INCOME
     route: refer
     label: reliance on the dwelling value

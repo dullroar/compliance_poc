@@ -16,7 +16,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.1"
+EVALUATOR_VERSION = "0.1.2"
 _EXCLUSION_REASONS = ("paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation",
                       "credit_report_item_inaccurate_or_disputed")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
@@ -56,8 +56,10 @@ def _months_after(start: date, months: int) -> date:
 class _Case:
     """Reads the facts of a case and keeps the record of the facts used and the facts missing."""
 
-    def __init__(self, case: dict[str, Any], facts: list, missing: list, threshold: dict[str, Any] | None):
+    def __init__(self, case: dict[str, Any], facts: list, missing: list, threshold: dict[str, Any] | None,
+                 policy: dict[str, Any] | None = None):
         self.case, self.facts, self.missing, self.threshold = case, facts, missing, threshold
+        self.policy = policy or {}  # Top-level pack values of institution policy. They do not depend on the year.
         self._used: set[str] = set()
         self._absent: set[str] = set()
 
@@ -230,7 +232,7 @@ def _determination(c: _Case) -> dict[str, Any]:
 
 
 def _income(c: _Case) -> dict[str, Any]:
-    failed, unknown = c.flags({"income_or_assets_considered": True, "relied_on_dwelling_value": False})
+    failed, unknown = c.flags({"income_or_assets_considered": True, "dwelling_value_counted_as_asset": False})
     return c.verdict("ATR-CONSIDER-INCOME", failed, unknown,
                      "Income or assets, other than the value of the dwelling, must be considered (1026.43(c)(2)(i)).")
 
@@ -448,7 +450,7 @@ def _debt_parts(c: _Case) -> tuple[Decimal, list[str]]:
 
 def _dti(c: _Case) -> dict[str, Any]:
     rid = "ATR-CONSIDER-DTI"
-    message = "The debt-to-income ratio or the residual income must be considered and agree with the totals (1026.43(c)(7))."
+    message = "The debt-to-income ratio or the residual income must be considered (1026.43(c)(7))."
     measure = c.get("dti.measure")
     if measure == "none":
         return _result(rid, "not_satisfied", "The file records that the creditor considered no measure (1026.43(c)(2)(vii)).")
@@ -460,20 +462,33 @@ def _dti(c: _Case) -> dict[str, Any]:
         return _result(rid, "not_satisfied", "The total monthly debt obligations is less than the sum of its recorded parts.",
                        total=str(debts), parts=str(parts))
     unknown += missing_parts
-    if c.threshold is None:
-        unknown.append("consummation_date")
+    if not unknown and measure == "debt_to_income" and _dec(income) <= 0:
+        unknown.append("total_monthly_income")
+    return c.verdict(rid, False, unknown, message)
+
+
+def _dti_agreement(c: _Case) -> dict[str, Any]:
+    """Institution policy: the recorded value agrees with the two totals within the pack tolerance. It never reads the pack year."""
+    rid = "ATR-DTI-AGREEMENT"
+    message = "The recorded debt-to-income value agrees with the two totals within the policy tolerance."
+    measure = c.get("dti.measure")
+    if measure == "none":
+        return c.unable(rid, [], message)
+    value, debts, income = c.get("dti.value"), c.get("total_monthly_debt_obligations"), c.get("total_monthly_income")
+    unknown = [f for f, v in (("dti.measure", measure), ("dti.value", value), ("total_monthly_debt_obligations", debts),
+                              ("total_monthly_income", income)) if v is None]
     if not unknown and measure == "debt_to_income" and _dec(income) <= 0:
         unknown.append("total_monthly_income")
     if unknown:
         return c.unable(rid, unknown, message)
     if measure == "debt_to_income":
         computed = (_dec(debts) / _dec(income) * 100).quantize(Decimal("0.0001"), ROUND_HALF_UP)
-        tolerance = _dec(c.threshold["dti_agreement_tolerance_points"])
+        tolerance = _dec(c.policy["dti_agreement_tolerance_points"])
     else:
         computed = _dec(income) - _dec(debts)
-        tolerance = _dec(c.threshold["residual_agreement_tolerance_dollars"])
-    return c.verdict(rid, abs(_dec(value) - computed) > tolerance, [], message,
-                     value=str(value), computed=str(computed))
+        tolerance = _dec(c.policy["residual_agreement_tolerance_dollars"])
+    outcome = "review_required" if abs(_dec(value) - computed) > tolerance else "satisfied"
+    return rule(rid, outcome, "institution_policy", message, value=str(value), computed=str(computed))
 
 
 def _credit_history(c: _Case) -> dict[str, Any]:
@@ -768,7 +783,7 @@ def _evaluate_rules(c: _Case, rules: list) -> str:
     if not exempt:
         rules.extend(step(c) for step in (
             _determination, _income, _employment_considered, _payment, _simultaneous, _obligations, _debts_considered,
-            _dti, _credit_history, _verify_income, _verify_employment, _verify_debts,
+            _dti, _dti_agreement, _credit_history, _verify_income, _verify_employment, _verify_debts,
             _qm_payments, _qm_term, _qm_points, _qm_underwriting, _qm_price, _qm_pace))
     outcomes = {r["rule_id"]: r["outcome"] for r in rules}
     rules.extend([_prepay_permitted(c, outcomes), _prepay_limits(c), _prepay_alternative(c)])
@@ -803,7 +818,7 @@ def evaluate_atr(case: dict[str, Any]) -> dict[str, Any]:
     threshold = threshold_record(pack.files["thresholds"], as_date(consummated, "consummation_date")) if consummated else None
     base["threshold_record"] = threshold
     rules = base["rule_results"]
-    c = _Case(case, base["facts_used"], base["missing_facts"], threshold)
+    c = _Case(case, base["facts_used"], base["missing_facts"], threshold, pack.files["thresholds"])
     classification = _evaluate_rules(c, rules)
     result = _compliance_result(classification, rules)
     outcomes = {r["outcome"] for r in rules}

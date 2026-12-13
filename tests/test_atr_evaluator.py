@@ -20,7 +20,7 @@ def good_case():
         "secured_by_dwelling": True, "is_home_equity_line_of_credit": False, "security_is_timeshare_interest": False,
         "repayment_exemption": "none", "refinance": {"exemption_claimed": False},
         "determination": {"made": True, "date": "2026-11-02", "conclusion": "can_repay"},
-        "income_or_assets_considered": True, "relied_on_dwelling_value": False,
+        "income_or_assets_considered": True, "dwelling_value_counted_as_asset": False,
         "relies_on_employment_income": True, "employment_status_considered": True,
         "payment": {"considered": True, "features": [], "rate_used": 6.5, "fully_indexed_rate": 6.5, "introductory_rate": 6.5,
                     "monthly": True, "fully_amortizing": True, "substantially_equal": True, "monthly_payment": 2000},
@@ -112,7 +112,10 @@ class FixtureTests(unittest.TestCase):
         validate_atr_decision_record(record)
         self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
         duties = {rule_id: outcome for rule_id, outcome in outcomes(record).items() if not rule_id.startswith("ATR-APPLIES-")}
-        self.assertEqual(len(duties), 21)
+        self.assertEqual(len(duties), 22)
+        # ATR-DTI-AGREEMENT is a rule of institution policy: it never gives not_satisfied.
+        agreement = duties.pop("ATR-DTI-AGREEMENT")
+        self.assertIn(agreement, {"satisfied", "review_required"})
         self.assertEqual(set(duties.values()), {"not_satisfied"})
 
     def test_the_agricultural_loan_is_not_applicable(self):
@@ -207,7 +210,7 @@ class AbilityTests(_Base):
     def test_income(self):
         rid = "ATR-CONSIDER-INCOME"
         self.check(rid, "satisfied", good_case())
-        self.check(rid, "not_satisfied", make(relied_on_dwelling_value=True))
+        self.check(rid, "not_satisfied", make(dwelling_value_counted_as_asset=True))
         self.check(rid, "unable_to_determine", make(income_or_assets_considered=DROP))
 
     def test_employment(self):
@@ -330,10 +333,42 @@ class AbilityTests(_Base):
         rid = "ATR-CONSIDER-DTI"
         self.check(rid, "satisfied", good_case())
         self.check(rid, "satisfied", make(dti={"measure": "residual_income", "value": 5200}))
-        self.check(rid, "not_satisfied", make(dti__value=34))
+        self.check(rid, "satisfied", make(dti__value=34))  # The agreement is tested by ATR-DTI-AGREEMENT.
         self.check(rid, "not_satisfied", make(dti={"measure": "none"}))
         self.check(rid, "unable_to_determine", make(total_monthly_income=DROP))
         self.check(rid, "unable_to_determine", make(total_monthly_income=0))
+
+    def test_dti_agreement_is_a_question_for_a_reviewer(self):
+        """Probes Q1 and P20: a rounding difference is not a failure of the regulation."""
+        rid = "ATR-DTI-AGREEMENT"
+        self.check(rid, "satisfied", good_case())
+        # Q1: debts 2800, income 8057, computed 34.7511; the recorded whole percent is 35.
+        rounded = make(total_monthly_income=8057, dti__value=35)
+        record = self.check(rid, "review_required", rounded)
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.check("ATR-CONSIDER-DTI", "satisfied", rounded)
+        # P20: computed 35; the tolerance is 0.05 points.
+        self.check(rid, "satisfied", make(dti__value=35.05))
+        self.check(rid, "satisfied", make(dti__value=34.95))
+        self.check(rid, "review_required", make(dti__value=35.06))
+        self.check(rid, "review_required", make(dti__value=34.94))
+        # A residual income: the tolerance is 0.50 dollars.
+        residual = {"measure": "residual_income", "value": 5200}
+        self.check(rid, "satisfied", make(dti={**residual, "value": 5200.5}))
+        self.check(rid, "review_required", make(dti={**residual, "value": 5200.51}))
+        self.check(rid, "unable_to_determine", make(total_monthly_income=DROP))
+        self.check(rid, "unable_to_determine", make(dti={"measure": "none"}))
+
+    def test_dti_does_not_depend_on_the_pack_year(self):
+        """Probe P14: a consummation date outside the pack years does not make the ratio rules unknown."""
+        for day in ("2024-05-01", "2025-12-31", "2027-01-04"):
+            case = make(consummation_date=day, determination__date="2024-04-01")
+            for rid in ("ATR-CONSIDER-DTI", "ATR-DTI-AGREEMENT"):
+                record = self.check(rid, "satisfied", case)
+                self.assertNotIn(("consummation_date", f"needed to test {rid}"),
+                                 [(m["field"], m["reason"]) for m in record["missing_facts"]])
+        self.check("ATR-DTI-AGREEMENT", "review_required", make(consummation_date="2025-12-31", dti__value=36,
+                                                                determination__date="2025-12-01"))
 
     def test_credit_history(self):
         rid = "ATR-CONSIDER-CREDIT-HISTORY"
