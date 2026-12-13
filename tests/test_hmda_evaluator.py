@@ -177,6 +177,13 @@ class HMDACoverageTests(unittest.TestCase):
         r = evaluate_hmda(case(agricultural_purpose="undetermined", reported_rate_spread=2.37))
         self.assertEqual((r["final_classification"], r["compliance_result"], outcomes(r)["HMDA-RATE-SPREAD"]), ("Potentially Covered", "Potential Issue", "not_satisfied"))
 
+    def test_s1_a_recorded_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        c = case(reported_rate_spread=2.37)
+        del c["agricultural_purpose"]
+        r = evaluate_hmda(c)
+        self.assertEqual(outcomes(r)["HMDA-RATE-SPREAD"], "not_satisfied")
+        self.assertEqual((r["final_classification"], r["determination_status"], r["compliance_result"]), ("Unable To Determine", "Unable To Determine", "Potential Issue"))
+
     def test_missing_exclusion_facts_are_unable_to_determine_not_assumed(self):
         for label, value in {"no agricultural flag": case(), "no volume": case(prior_year_originations={}), "partial exclusions": case(exclusions={"unimproved_land": False})}.items():
             with self.subTest(label):
