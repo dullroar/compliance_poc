@@ -1,6 +1,6 @@
 ---
 id: s01-issues
-status: pending
+status: done
 depends_on: []
 touches:
   - specs/regimes/mla.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla && PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:25:04Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Record the decided questions and the audit answers in the issue file
@@ -59,6 +59,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- Gate: `python3 scripts/check_regime_spec.py mla` (ok, 22 requirements) and `PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec` (ok, 22 traced). Run as two commands because the shell denied the combined `&&` line. Date: 2026-12-12.
+- `fetch_sources.py manifest mla` added 5 sources. All were fetched.
 
 ## Resume notes
 

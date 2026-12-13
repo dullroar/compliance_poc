@@ -1,6 +1,6 @@
 ---
 id: s08-citations
-status: pending
+status: done
 depends_on: [s07-edge-cases]
 touches:
   - specs/regimes/mla.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla && PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions mla
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:36:21Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each authority cites the paragraph of its quote, once
@@ -57,6 +57,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py mla && PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions mla`
+Result: all three parts passed (23 requirements; no repeated cite; S-1 and S-3 stated). Date: 2026-12-12.
+Note: the check-conventions part needed S-1 and S-3 lines in "Results". The specification now names both. The mapping did not change.
 
 ## Resume notes
 

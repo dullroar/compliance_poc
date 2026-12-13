@@ -1,6 +1,6 @@
 ---
 id: e01-inconclusive-check
-status: pending
+status: done
 depends_on: [s08-citations]
 touches:
   - compliance_mcp/mla/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:36:57Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # An inconclusive status check is not a determination that the borrower is not covered
@@ -56,6 +56,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py mla --current` (ok, 23 requirements) and `PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator` (33 tests, OK). Date: 2026-12-12.
+Changes: `_borrower_status` is conclusive only for `covered` or `not_covered`; three new rows in `test_borrower`; `EVALUATOR_VERSION` and the pack version are 0.1.1.
 
 ## Resume notes
 

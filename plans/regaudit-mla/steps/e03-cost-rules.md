@@ -1,6 +1,6 @@
 ---
 id: e03-cost-rules
-status: pending
+status: done
 depends_on: [e02-result-mapping]
 touches:
   - compliance_mcp/mla/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:39:12Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # MLA-RATE-CAP uses the type of credit, and the charge rules find a list with no finance charge
@@ -58,6 +58,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator`. Result: passed (36 tests OK). Date: 2026-12-12.
+Changed: `_maprs` and `_rate_cap` use `credit_type` (each type needs `mapr`; cycle values never replace it); `_mapr_charges` and `_charges_agreed` give `unable_to_determine` for a finance charge with no charge of the type `finance_charge`; catalog entry `charges.finance_charge`; evaluator and pack version 0.1.3. Tests: rows P4, P4b, P4c, P5 and `debt_cancellation` / `debt_suspension`. Old rows that expected `satisfied` for a finance charge with no `finance_charge` charge now expect `unable_to_determine` (MLA-F19).
 
 ## Resume notes
 

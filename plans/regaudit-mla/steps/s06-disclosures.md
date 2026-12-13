@@ -1,6 +1,6 @@
 ---
 id: s06-disclosures
-status: pending
+status: done
 depends_on: [s05-scope-and-terms]
 touches:
   - specs/regimes/mla.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla && PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:33:14Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The time of the oral information, the toll-free number, the Regulation Z disclosures and a refinance
@@ -57,6 +57,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py mla` (ok, 23 requirements) and `PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec` (ok, 23 requirements traced). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- The audit says "the five disclosure rules" for the refinance fact. The specification applies it to all six existing disclosure rules and to the new MLA-DISCLOSURE-REGULATION-Z. The issue file records this. Step `e09-disclosures` must follow the specification.
+- The new requirement is MLA-DISCLOSURE-REGULATION-Z. MLA-DISCLOSURE-TIMING and the new rule have the outcome `review_required`.
+- The pinned text of 81 FR 58840 has a line break in "toll-free"; the quote in MLA-DISCLOSURE-TOLL-FREE-NUMBER keeps it as "toll- free".
+- `compliance_mcp/mla/pack/manifest.yaml` needed no change.
