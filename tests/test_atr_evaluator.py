@@ -57,7 +57,7 @@ def refinance_claim():
         "old_introductory_fixed_months": 60, "new_principal_can_increase": False, "new_principal_deferral_allowed": False,
         "new_balloon_payment": False, "new_points_and_fees_within_limit": True,
         "new_proceeds_only_payoff_and_closing_charges": True, "considered_likely_to_prevent_default": True,
-        "new_term_months": 360, "new_rate_fixed_months": 60, "old_monthly_payment": 2200, "new_monthly_payment": 1800,
+        "new_term_months": 360, "new_rate_fixed_months": 60, "old_monthly_payment": 2200, "new_monthly_payment": 2100,
         "application_date": "2026-09-15", "recast_date": "2026-08-01",
         "late_payments_30_days_last_12_months": 0, "late_payments_30_days_last_6_months": 0,
         "old_consummation_date": "2020-05-01", "old_made_under_paragraph_c_or_e": True,
@@ -201,6 +201,36 @@ class ClassificationTests(_Base):
         # A failed rule that paragraph (c) alone does not require keeps the result Non-Compliant.
         other = evaluate_atr(make(refinance=refinance_claim(), credit_history_considered=False, income_or_assets_considered=False))
         self.assertEqual(other["compliance_result"], "Non-Compliant")
+
+    def test_refinance_with_a_ten_percent_lower_payment_is_exempt_from_paragraph_c(self):
+        claim = make(refinance=refinance_claim())
+        for new_payment, outcome in ((1980, "does_not_apply"), (1980.01, "review_required"), (2002, "review_required")):
+            case = make(claim, refinance__new_monthly_payment=new_payment, credit_history_considered=False)
+            record = self.check("ATR-APPLIES-REFINANCE", outcome, case)
+            self.assertEqual(record["final_classification"], "Covered")
+            self.assertEqual("ATR-DETERMINATION" in outcomes(record), outcome == "review_required")
+        exempt = evaluate_atr(make(claim, refinance__new_monthly_payment=1980, credit_history_considered=False))
+        self.assertNotIn("ATR-CONSIDER-CREDIT-HISTORY", outcomes(exempt))
+        self.assertEqual(exempt["compliance_result"], "Compliant")
+        self.assertIn("ATR-CONSIDER-INCOME", outcomes(exempt))
+        self.assertIn("ATR-QM-TERM", outcomes(exempt))
+        self.assertIn("ATR-PREPAY-PERMITTED", outcomes(exempt))
+
+    def test_exempt_refinance_runs_the_income_and_debt_rules_only_with_a_designation(self):
+        claim = make(refinance=refinance_claim(), refinance__new_monthly_payment=1800)
+        general = evaluate_atr(make(claim, qm_designation="general"))
+        for rule_id in ("ATR-CONSIDER-INCOME", "ATR-CONSIDER-DEBTS", "ATR-CONSIDER-DTI", "ATR-VERIFY-INCOME", "ATR-VERIFY-DEBTS"):
+            self.assertIn(rule_id, outcomes(general))
+        self.assertEqual(general["final_classification"], "Covered")
+        none = evaluate_atr(make(claim, qm_designation="none"))
+        self.assertFalse({"ATR-CONSIDER-INCOME", "ATR-CONSIDER-DEBTS", "ATR-CONSIDER-DTI", "ATR-VERIFY-INCOME",
+                          "ATR-VERIFY-DEBTS"} & set(outcomes(none)))
+        self.assertEqual(none["final_classification"], "Covered")
+
+    def test_refinance_with_an_unrecorded_payment_is_unable_to_determine(self):
+        claim = make(refinance=refinance_claim())
+        self.check("ATR-APPLIES-REFINANCE", "unable_to_determine", make(claim, refinance__new_monthly_payment=DROP))
+        self.check("ATR-APPLIES-REFINANCE", "unable_to_determine", make(claim, refinance__old_monthly_payment=DROP))
 
     def test_empty_case_is_never_compliance(self):
         record = evaluate_atr({"case_id": "E", "review_date": "2026-11-30"})

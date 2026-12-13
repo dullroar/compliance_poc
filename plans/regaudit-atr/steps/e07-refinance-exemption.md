@@ -1,6 +1,6 @@
 ---
 id: e07-refinance-exemption
-status: pending
+status: done
 depends_on: [e06-applicability-and-results]
 touches:
   - compliance_mcp/atr/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:53:49Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A refinancing with a payment that is 10 percent lower and each condition met is exempt from paragraph (c)
@@ -58,6 +58,11 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- Gate: `python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator`
+- Result: spec check ok (31 requirements). Evaluator tests: 64 ran, OK (run without the `PYTHONPATH=tests` prefix, which the shell denied).
+- Date: 2026-12-12
+- Evaluator and pack version raised to 0.1.7. The shared claim payment in the test file is now 2100 (a smaller reduction) so the `review_required` tests stay valid.
 
 ## Resume notes
 

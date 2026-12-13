@@ -16,7 +16,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.6"
+EVALUATOR_VERSION = "0.1.7"
 _EXCLUSION_REASONS = ("paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation",
                       "credit_report_item_inaccurate_or_disputed")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
@@ -198,8 +198,11 @@ def _refinance(c: _Case) -> dict[str, Any]:
     rate_fixed = need("refinance.new_rate_fixed_months")
     failed = failed or (rate_fixed is not None and rate_fixed < _NEW_FIXED_MONTHS)
     old_payment, new_payment = need("refinance.old_monthly_payment"), need("refinance.new_monthly_payment")
+    reduced_enough = False
     if old_payment is not None and new_payment is not None:
         failed = failed or _dec(new_payment) >= _dec(old_payment)
+        # Comment 43(d)(2)(ii)-1: a reduction of 10 percent or more is materially lower in all cases. No rounding.
+        reduced_enough = _dec(new_payment) <= _dec(old_payment) * _dec("0.9")
     applied, recast = need("refinance.application_date"), need("refinance.recast_date")
     if applied and recast:
         failed = failed or as_date(applied, "application_date") > _months_after(as_date(recast, "recast_date"), 2)
@@ -219,6 +222,9 @@ def _refinance(c: _Case) -> dict[str, Any]:
         return _result(rid, "applies", "A recorded fact fails a condition of the refinancing exemption (1026.43(d)).")
     if unknown:
         return c.unable(rid, unknown, message)
+    if reduced_enough:
+        return _result(rid, "does_not_apply",
+                       "Each condition is met and the new payment is at least 10 percent lower (1026.43(d)(3)).")
     return _result(rid, "review_required",
                    "All other conditions are met and the new payment is lower. A reviewer judges whether it is materially lower.")
 
@@ -834,12 +840,17 @@ def _evaluate_rules(c: _Case, rules: list) -> str:
     rules.append(repayment)
     exempt = repayment["outcome"] == "does_not_apply"
     if not exempt:
-        rules.append(_refinance(c))  # Paragraph (d) is one of the paragraphs that the exemption removes.
-        rules.extend(step(c) for step in (
-            _determination, _income, _employment_considered, _payment, _simultaneous, _obligations, _debts_considered,
-            _dti, _dti_agreement, _credit_history, _verify_income, _verify_employment, _verify_debts,
-            _verify_obligations, _verify_simultaneous, _verify_credit_history,
-            _qm_payments, _qm_term, _qm_points, _qm_underwriting, _qm_price, _qm_pace))
+        refinance = _refinance(c)  # Paragraph (d) is one of the paragraphs that the exemption removes.
+        rules.append(refinance)
+        if refinance["outcome"] != "does_not_apply":
+            rules.extend(step(c) for step in (_determination, _income, _employment_considered, _payment, _simultaneous,
+                                              _obligations, _debts_considered, _dti, _dti_agreement, _credit_history,
+                                              _verify_income, _verify_employment, _verify_debts, _verify_obligations,
+                                              _verify_simultaneous, _verify_credit_history))
+        elif c.get("qm_designation") != "none":
+            # Paragraph (d)(3) removes paragraph (c) only. The five income and debt rules run for a qualified mortgage claim.
+            rules.extend(step(c) for step in (_income, _debts_considered, _dti, _verify_income, _verify_debts))
+        rules.extend(step(c) for step in (_qm_payments, _qm_term, _qm_points, _qm_underwriting, _qm_price, _qm_pace))
     outcomes = {r["rule_id"]: r["outcome"] for r in rules}
     rules.extend([_prepay_permitted(c, outcomes), _prepay_limits(c), _prepay_alternative(c)])
     if "unable_to_determine" in coverage:
