@@ -59,6 +59,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-12: gate `python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec`. Result: `ok esign: 20 requirements` and `ok esign: 20 requirements traced (stage spec)`.
+
 ## Resume notes
 
 - 2026-12-12, orchestrator: resolved by option (a). The step may now change the catalog cite (see the rule above). The cite of ESIGN-COVERAGE has `; 15 U.S.C. 7006(1)`. Gate passed on 2026-12-12: `python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec` (20 requirements; 53 evaluator tests OK). The notes below are the history of the block.
