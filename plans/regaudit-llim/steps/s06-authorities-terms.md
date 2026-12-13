@@ -1,6 +1,6 @@
 ---
 id: s06-authorities-terms
-status: pending
+status: done
 depends_on: [s05-transition]
 touches:
   - specs/regimes/llim.md
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py llim && PYTHONPATH=tests python3 scripts/trace_spec.py llim --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions llim
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T04:02:49Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The requirements cite the sentences they rest on, and the defined terms and the real limits of the review are stated
