@@ -59,6 +59,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator`
+Result: pass (23 requirements; 40 tests OK). Date: 2026-12-12.
+
+Change: new rule MLA-DISCLOSURE-REGULATION-Z (field `disclosures.regulation_z`); refinance fact `refinance.new_transaction_under_regulation_z` (false gives `does_not_apply` for the seven disclosure rules); `_toll_free` gives `does_not_apply` for `in_person` true, and `unable_to_determine` when `in_person` is not recorded and the number is on neither document. Evaluator and pack version 0.1.9.
+
 ## Resume notes
 
-(none)
+- The shared file `docs/traceability.md` and the shared fixtures lack the new rule. The closing steps of plan `regaudit` repair them.
+- `good_case()` of the test file now records `disclosures.regulation_z`, because a missing fact gives `unable_to_determine` for the new rule.
