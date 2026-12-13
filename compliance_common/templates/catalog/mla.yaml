@@ -206,7 +206,7 @@ fields:
     rule: MLA-COVERAGE-EXCEPTION
     route: refer
     label: dwelling security
-    why: Loan operations must record whether a dwelling secures the credit.
+    why: Loan operations must record whether a dwelling secures the credit. A dwelling includes a condominium unit, cooperative unit, mobile home and manufactured home.
   - match: regulation_z_exempt_or_not_subject
     rule: MLA-COVERAGE-EXCEPTION
     route: refer
@@ -216,7 +216,7 @@ fields:
     rule: MLA-COVERAGE-EXCEPTION
     route: refer
     label: vehicle purchase purpose
-    why: Loan operations must record whether the credit expressly finances a vehicle purchase.
+    why: Loan operations must record whether the credit expressly finances the purchase of a vehicle (self-propelled, for on-road transportation; not a motor home, recreational vehicle, golf cart or motor scooter).
   - match: secured_by_purchased_vehicle
     rule: MLA-COVERAGE-EXCEPTION
     route: refer
@@ -236,7 +236,7 @@ fields:
     rule: MLA-COVERAGE-EXCEPTION
     route: refer
     label: other money in the credit
-    why: Loan operations must record whether the purchase credit also gives money for another purpose.
+    why: Loan operations must record whether the purchase credit also finances an amount that is not the acquisition of the property.
   - match: borrowers
     rule: MLA-COVERAGE-BORROWER
     route: refer

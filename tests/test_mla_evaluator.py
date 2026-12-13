@@ -140,11 +140,16 @@ class CoverageTests(CaseTest):
             (make(**purchase, purchase_credit_has_other_money=False), "does_not_apply"),
             (make(property_purchase_express=True, secured_by_purchased_property=True,
                   purchase_credit_has_other_money=False), "does_not_apply"),
-            (make(**purchase, purchase_credit_has_other_money=True), "unable_to_determine"),
+            # Purchase credit that also finances another amount is consumer credit (MLA-F10, probe P3).
+            (make(**purchase, purchase_credit_has_other_money=True), "applies"),
+            (make(property_purchase_express=True, secured_by_purchased_property=True,
+                  purchase_credit_has_other_money=True), "applies"),
             (make(**purchase), "unable_to_determine"),
             (make(secured_by_dwelling=DROP), "unable_to_determine"),
             (make(vehicle_purchase_express=True), "unable_to_determine"),
         ))
+        record = evaluate_mla(make(**purchase, purchase_credit_has_other_money=True))
+        self.assertNotIn("purchase_credit_has_other_money", str(record["missing_facts"]))
         record = evaluate_mla(make(secured_by_dwelling=True))
         self.assertEqual(set(outcomes(record)), {"MLA-COVERAGE-PURPOSE", "MLA-COVERAGE-EXCEPTION"})
         self.assertEqual(record["compliance_result"], "Not Applicable")

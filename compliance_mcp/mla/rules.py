@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.5"
+EVALUATOR_VERSION = "0.1.6"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _PURPOSE = "MLA-COVERAGE-PURPOSE"
@@ -147,16 +147,16 @@ def _coverage_purpose(c: _Case) -> dict[str, Any]:
 
 
 def _purchase_exception(c: _Case, express: str, secured: str, unknown: list[str]) -> bool | None:
-    """Whether a purchase exception is true. A purchase credit that also gives other money stays open."""
+    """Whether a purchase exception is true. A purchase credit that also finances another amount is no exception."""
     first, second = c.get(express), c.get(secured)
     both = _all(first, second)
     if both is False:
         return False
     other = c.get("purchase_credit_has_other_money") if both else None
-    if both and other is False:
-        return True
+    if both and other is not None:
+        return not other
     unknown += [name for name, value in ((express, first), (secured, second)) if value is None]
-    if both:  # other money, or not recorded
+    if both:  # not recorded whether the credit finances another amount
         unknown.append("purchase_credit_has_other_money")
     return None
 
