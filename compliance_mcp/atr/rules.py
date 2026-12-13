@@ -16,7 +16,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.3"
+EVALUATOR_VERSION = "0.1.4"
 _EXCLUSION_REASONS = ("paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation",
                       "credit_report_item_inaccurate_or_disputed")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
@@ -498,22 +498,30 @@ def _credit_history(c: _Case) -> dict[str, Any]:
 
 # Verification
 
+_RECORD_TYPES = ("none", "stated", "filed_tax_return", "creditor_account_record", "creditor_employee_record", "other_record")
+_OWN_PARTIES = ("consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent")
+
+
 def _third_party(item: dict[str, Any], employment: bool = False) -> bool | str:
-    """Whether the record is a third-party record of 1026.43(b)(13). `employment`: the item is employment status or income."""
-    kind, preparer = item.get("record_type"), item.get("record_prepared_by")
+    """Whether the record is a third-party record of 1026.43(b)(13). `employment`: the item is employment status or income.
+
+    A word of `record_type` outside the closed list is a missing fact, never a failure."""
+    kind, preparer, reviewer = item.get("record_type"), item.get("record_prepared_by"), item.get("record_reviewed_by")
+    if kind not in _RECORD_TYPES:
+        return "record_type"
     if kind in ("none", "stated"):
         return False
-    if kind == "filed_tax_return":  # (b)(13)(ii), also when the consumer prepared it
-        return True
-    if kind == "creditor_account_record":  # (b)(13)(iii)
+    if kind in ("filed_tax_return", "creditor_account_record"):  # (b)(13)(ii) and (iii), also when the consumer prepared it
         return True
     if employment and kind == "creditor_employee_record":  # (b)(13)(iv): the consumer is an employee of that person
         return True
-    if preparer is not None and preparer != "third_party":
-        return False
-    if kind is None:
-        return "record_type"
-    return True if preparer else "record_prepared_by"
+    if preparer == "third_party" or reviewer == "third_party":  # (b)(13)(i): prepared or reviewed by a third party
+        return True
+    if preparer is None:
+        return "record_prepared_by"
+    if reviewer is None:
+        return "record_reviewed_by"
+    return False
 
 
 def _verify_income(c: _Case) -> dict[str, Any]:
@@ -526,12 +534,13 @@ def _verify_employment(c: _Case) -> dict[str, Any]:
     def test() -> tuple[bool, list[str]]:
         method = c.get("employment_verification.method")
         if method == "third_party_record":
-            verdict = _third_party({"record_type": c.get("employment_verification.record_type") or "record",
-                                    "record_prepared_by": c.get("employment_verification.record_prepared_by")},
+            verdict = _third_party({"record_type": c.get("employment_verification.record_type") or "other_record",
+                                    "record_prepared_by": c.get("employment_verification.record_prepared_by"),
+                                    "record_reviewed_by": c.get("employment_verification.record_reviewed_by")},
                                    employment=True)
             if verdict is True:
                 return False, []
-            return verdict is False, [] if verdict is False else ["employment_verification.record_prepared_by"]
+            return verdict is False, [] if verdict is False else [f"employment_verification.{verdict}"]
         if method == "oral":
             return c.flags({"employment_verification.creditor_prepared_record": True})
         return (True, []) if method == "none" else (False, ["employment_verification.method"])
