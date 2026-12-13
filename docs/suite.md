@@ -23,7 +23,7 @@ The IDs come from the `los` fields of the regime specifications, as [traceabilit
 | Equal Credit Opportunity Act (Regulation B) | `ecoa` | none recorded |
 | Eligibility of the borrower and scope of financing | `elig` | none recorded |
 | Consumer consent to electronic records (E-SIGN Act) | `esign` | none recorded |
-| Fair Credit Reporting Act notices | `fcra` | none recorded |
+| Fair Credit Reporting Act: adverse action and risk-based pricing notices | `fcra` | none recorded |
 | Flood zone determination and flood insurance | `fzd` | none recorded |
 | Home Mortgage Disclosure Act (Regulation C) | `hmda` | none recorded |
 | Higher-priced mortgage loans | `hpml` | none recorded |
@@ -32,10 +32,18 @@ The IDs come from the `los` fields of the regime specifications, as [traceabilit
 | Military Lending Act | `mla` | none recorded |
 | Real Estate Settlement Procedures Act at origination | `respa` | none recorded |
 | Loans and chartered territory | `terr` | AR-12, DL-33, N-11 |
-| Integrated disclosures (Regulation Z) | `trid` | none recorded |
+| Coverage and timing of the integrated disclosures (12 CFR 1026.19(e) and (f)) | `trid` | none recorded |
 | Voluntary monitoring information | `vmi` | MI-1, MI-2 |
 | Young, beginning and small farmers and ranchers | `ybs` | AR-14 |
 | Cross-regime audit | `auditor` | none (this repository only) |
+
+The audit of December 2026 found IDs that the specifications named in prose and no requirement carried as a `los` field. A guess can give a wrong pointer, so the table does not list them. A person with the loan origination specification must confirm them:
+
+- `brr`: AR-09, DL-18, N-04, N-05 and N-09.
+- `elig`: AR-10 and AR-11.
+- `hpml`: AR-05 is a candidate for the rule `HPML-SPREAD`. DL-15, DL-16 and DL-17 were not checked.
+
+See [the audit of December 2026](./audit-2026-12.md).
 
 ## In neither repository
 

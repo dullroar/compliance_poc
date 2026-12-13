@@ -1,6 +1,6 @@
 ---
 id: z06-documents
-status: pending
+status: done
 depends_on: [z05-release-versions]
 touches:
   - README.md
@@ -11,9 +11,9 @@ lane: none
 gate: python3 plans/regaudit/tools/plan_tool.py check-counts && test -s docs/audit-2026-12.md && test -s docs/design/point-to-the-regulation.md && grep -q 'point to the regulation' docs/regimes.md && python3 scripts/build_indexes.py --check && python3 scripts/check_context.py
 requirements: [R11]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T08:40:09Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The documents say what the audit found, what changed and what is open
@@ -52,6 +52,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 plans/regaudit/tools/plan_tool.py check-counts && test -s docs/audit-2026-12.md && test -s docs/design/point-to-the-regulation.md && grep -q 'point to the regulation' docs/regimes.md && python3 scripts/build_indexes.py --check && python3 scripts/check_context.py`
+Result: exit 0, every check ok (2026-12-13).
+
 ## Resume notes
 
-(none)
+- `specs/README.md` does not exist, so no count there changed. The index `specs/regimes/README.md` is outside `touches`; its counts were not checked.
+- The links of `docs/audit-2026-12.md` point to `plans/regaudit/reference/audits/`. After the plan folder moves, change them to `plans/archive/regaudit/`.
+- The tables of `docs/kickoff.md` still list the questions of 2026-12-10. Only the counts in the headings changed.

@@ -67,6 +67,20 @@ Four conventions apply to all regimes. The owner decided them on 2026-12-11 (`pl
 - **S-3: only institution policy rules failed.** When each rule that is `not_satisfied` has the basis `institution_policy` (mark P or S), and no regulatory rule failed, the classification is "Potential Issue", not "Non-Compliant". The finding line names the policy. S-3 applies to `atr`, `auditor`, `trid` and `vmi`. `vmi` keeps its own name "Policy Exception". In the other regimes, S-3 does not apply, because no rule that can fail has the basis `institution_policy`.
 - **S-4: the type of a pack value file.** A pack value file that holds only numbers that a regulation, its official commentary or a final rule prints has the source type `reference_data` in the manifest, and each record names its source. It is not `institution_policy`. A value that the institution chose stays in a policy file with the mark P. The manifests of `atr`, `ecoa`, `hpml`, `hvcre` and `llim` use `reference_data`.
 
+## The forms of a result
+
+The rule is: point to the regulation, do not explain it. See [the premise](./design/point-to-the-regulation.md). A printed page holds about 500 words, and the limits come from that number. `scripts/check_wording.py` checks the wording. The marker `narrative_contract: 2` in `regime.yaml` means that a regime follows all six forms.
+
+- **F1. The message of a rule result.** One sentence of at most 25 words. It states the fact that decided the outcome: a value, a date, a party, a count, a fact that is not recorded, or the question for a reviewer. It does not state the requirement and does not use "must" or "shall". It has no citation. A rule gives a different message for each finding outcome.
+- **F2. The template catalog.** A rule entry has `cite`, a `requirement` of at most 25 words, an `action` of at most 14 words and `who` from a fixed list. A field entry has a `label` of at most 6 words, a `source` from a fixed list, a `why` of at most 14 words and a `route` (`customer` or `refer`).
+- **F3. The examiner findings.** One line for each finding: the rule ID, the citations (compressed with no loss), the outcome, the message and the action. A line has at most 60 words. When a regime has more than 12 findings, the `unable_to_determine` findings that only name missing facts become one line, and each rule ID stays in it. The limit is 420 words for 12 findings or fewer and 900 words in all cases. A section over the limit is not cut: the result has `over_page: true`.
+- **F4. The loan-officer sheet.** The parts are "Get" (what to get, from whom, and why), "Do" and "With others". A line has at most 30 words and the sheet at most 250 words. A finding about what the institution did never becomes a request to the customer.
+- **F5. What a model writes.** One examiner narrative of at most 80 words, from the record. Code writes `reasoning`, `data_gaps_followups`, the finding lines and the sheet. The option `templates: model` is retired.
+- **F6. What a model request holds.** Compact JSON. A narration view of the decision record: the finding rules with their messages and authorities, the other rules with ID and outcome only. The auditor request holds no results of the domain agents. The largest request of a role is at most 60 000 bytes.
+- **Both on one page.** For `sample_loan.json`, the sheet, the narrative and the finding lines of a regime together are at most 500 words.
+
+The limits of F3 and F4 are measured with `regime_view` in `compliance_common/templates/report.py`. The report prints what this function gives.
+
 ## Change a regime
 
 The regulation text decides the specification, and the specification decides the code. When the code and the text differ, write an issue, change the specification from the text, increase its `revision`, and then change the code. Do not change a specification to match the code.
