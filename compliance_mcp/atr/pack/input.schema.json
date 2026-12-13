@@ -95,7 +95,19 @@
         "calculated_per_paragraph_c5": {"type": "boolean"},
         "mortgage_obligations_taken_into_account": {"type": "boolean"},
         "uses_periodic_payment_of_the_plan": {"type": "boolean"},
-        "uses_amount_drawn_at_or_before_consummation": {"type": "boolean"}
+        "uses_amount_drawn_at_or_before_consummation": {"type": "boolean"},
+        "record_type": {"enum": ["none", "stated", "filed_tax_return", "creditor_account_record", "creditor_employee_record", "other_record"], "description": "none = no record; stated = a statement of the consumer. other_record = a record that (b)(13)(i) decides by its preparer and reviewer, such as a written verification from the third-party creditor."},
+        "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]},
+        "record_reviewed_by": {"enum": ["none", "third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]}
+      }
+    },
+    "credit_history_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {"enum": ["none", "stated", "filed_tax_return", "creditor_account_record", "creditor_employee_record", "other_record"], "description": "none = no record; stated = a statement of the consumer. other_record = a record that (b)(13)(i) decides by its preparer and reviewer, such as a credit report or a record of a nontraditional credit reference."},
+        "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]},
+        "record_reviewed_by": {"enum": ["none", "third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]}
       }
     },
     "mortgage_related_obligations": {
@@ -107,7 +119,10 @@
         "properties": {
           "kind": {"type": "string"},
           "monthly_amount": {"type": "number", "minimum": 0},
-          "included_amount": {"type": "number", "minimum": 0}
+          "included_amount": {"type": "number", "minimum": 0},
+          "record_type": {"enum": ["none", "stated", "filed_tax_return", "creditor_account_record", "creditor_employee_record", "other_record"], "description": "none = no record; stated = a statement of the consumer. other_record = a record that (b)(13)(i) decides by its preparer and reviewer, such as a record of a taxing authority for a property tax."},
+          "record_prepared_by": {"enum": ["third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]},
+          "record_reviewed_by": {"enum": ["none", "third_party", "consumer", "creditor", "creditor_agent", "mortgage_broker", "mortgage_broker_agent"]}
         }
       }
     },

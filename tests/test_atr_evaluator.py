@@ -28,7 +28,9 @@ def good_case():
         "apr": 6.8, "apor": 6.4, "rate_can_change_in_first_five_years": False, "lien_position": "first",
         "qm_designation": "general",
         "simultaneous_loan": {"known": False},
-        "mortgage_related_obligations": [{"kind": "property_tax", "monthly_amount": 300, "included_amount": 300}],
+        "mortgage_related_obligations": [{"kind": "property_tax", "monthly_amount": 300, "included_amount": 300,
+                                      "record_type": "other_record", "record_prepared_by": "third_party"}],
+        "credit_history_record": {"record_type": "other_record", "record_prepared_by": "third_party"},
         "debts_considered": True, "relies_on_credit_report": True,
         "debts": [{"id": "d1", "kind": "debt", "monthly_amount": 500, "stated_on_application": True,
                    "shown_on_credit_report": True, "included_in_total": True,
@@ -113,7 +115,7 @@ class FixtureTests(unittest.TestCase):
         validate_atr_decision_record(record)
         self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
         duties = {rule_id: outcome for rule_id, outcome in outcomes(record).items() if not rule_id.startswith("ATR-APPLIES-")}
-        self.assertEqual(len(duties), 22)
+        self.assertEqual(len(duties), 25)
         # ATR-DTI-AGREEMENT is a rule of institution policy: it never gives not_satisfied.
         agreement = duties.pop("ATR-DTI-AGREEMENT")
         self.assertIn(agreement, {"satisfied", "review_required"})
@@ -440,6 +442,54 @@ class AbilityTests(_Base):
         self.check("ATR-VERIFY-INCOME", "satisfied", income("filed_tax_return"))
         with self.assertRaises(EvaluatorValidationError):
             evaluate_atr(income("tax_return"))
+
+    def test_verify_obligations(self):
+        rid = "ATR-VERIFY-OBLIGATIONS"
+
+        def tax(**record):
+            return make(mortgage_related_obligations=[{"kind": "property_tax", "monthly_amount": 300, "included_amount": 300, **record}])
+
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "satisfied", tax(record_type="other_record", record_prepared_by="consumer", record_reviewed_by="third_party"))
+        self.check(rid, "not_satisfied", tax(record_type="stated"))
+        self.check(rid, "not_satisfied", tax(record_type="none"))
+        self.check(rid, "not_satisfied", tax(record_type="other_record", record_prepared_by="creditor", record_reviewed_by="none"))
+        self.check(rid, "unable_to_determine", tax())
+        self.check(rid, "unable_to_determine", tax(record_type="other_record"))
+        with self.assertRaises(EvaluatorValidationError):  # The schema holds the closed list of record types.
+            evaluate_atr(tax(record_type="unlisted_record"))
+        self.check(rid, "unable_to_determine", make(mortgage_related_obligations=[]))
+        self.check(rid, "unable_to_determine", make(mortgage_related_obligations=DROP))
+
+    def test_verify_simultaneous_loan(self):
+        rid = "ATR-VERIFY-SIMULTANEOUS-LOAN"
+
+        def loan(**record):
+            return make(simultaneous_loan={"known": True, **record})
+
+        self.check(rid, "does_not_apply", good_case())
+        self.check(rid, "satisfied", loan(record_type="other_record", record_prepared_by="third_party"))
+        self.check(rid, "satisfied", loan(record_type="other_record", record_prepared_by="creditor", record_reviewed_by="third_party"))
+        self.check(rid, "not_satisfied", loan(record_type="stated"))
+        self.check(rid, "not_satisfied", loan(record_type="other_record", record_prepared_by="creditor", record_reviewed_by="none"))
+        self.check(rid, "unable_to_determine", loan())
+        with self.assertRaises(EvaluatorValidationError):
+            evaluate_atr(loan(record_type="unlisted_record"))
+        self.check(rid, "unable_to_determine", make(simultaneous_loan={}))
+
+    def test_verify_credit_history(self):
+        rid = "ATR-VERIFY-CREDIT-HISTORY"
+        self.check(rid, "satisfied", good_case())
+        self.check(rid, "satisfied", make(credit_history_record={
+            "record_type": "other_record", "record_prepared_by": "consumer", "record_reviewed_by": "third_party"}))
+        self.check(rid, "not_satisfied", make(credit_history_record={"record_type": "stated"}))
+        self.check(rid, "not_satisfied", make(credit_history_record={
+            "record_type": "other_record", "record_prepared_by": "creditor", "record_reviewed_by": "none"}))
+        self.check(rid, "unable_to_determine", make(credit_history_record={"record_type": "other_record"}))
+        with self.assertRaises(EvaluatorValidationError):
+            evaluate_atr(make(credit_history_record={"record_type": "unlisted_record"}))
+        self.check(rid, "unable_to_determine", make(credit_history_record={}))
+        self.check(rid, "unable_to_determine", make(credit_history_record=DROP))
 
     def test_verify_employment(self):
         rid = "ATR-VERIFY-EMPLOYMENT"
