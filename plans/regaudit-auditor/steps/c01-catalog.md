@@ -1,6 +1,6 @@
 ---
 id: c01-catalog
-status: pending
+status: done
 depends_on: [m01-messages]
 touches:
   - compliance_common/templates/catalog/auditor.yaml
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_wording.py auditor --marker && PYTHONPATH=tests python3 scripts/trace_spec.py auditor && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator
 requirements: [R3]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T06:39:12Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The catalog and the scope note say what the evaluator compares
