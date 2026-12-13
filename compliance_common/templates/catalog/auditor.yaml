@@ -3,227 +3,199 @@ rules:
   - match: AUD-AGENTS
     kind: G
     basis: institution policy
-    cite: 'Auditor pack: expected agents'
+    cite: 'Auditor pack: expected agents; Institution audit policy'
     requirement: Every expected regime must report a result; a missing agent is never assumed to pass.
     action: Rerun or repair the regime whose result is missing.
     who: loan operations
-    refer: A regime did not report a result.
   - match: AUD-RATE-SPREAD
     kind: V
     basis: institution policy
     cite: Institution audit policy
-    requirement: The rate spread reported for HMDA must agree with the spread computed from the APR minus the APOR.
-    action: Correct the reported rate spread or the APR or APOR input that differs.
+    requirement: The HMDA rate spread must equal the spread computed from the HPML APR minus the APOR, both rounded to three places.
+    action: Confirm the APR, the APOR and the rate spread with the loan file.
     who: loan operations
-    refer: The HMDA rate spread differs from the spread computed from APR minus APOR.
   - match: AUD-PRICING-*
     kind: V
     basis: institution policy
     cite: Institution audit policy
-    requirement: The APR, APOR and rate-set evidence must be the same in the HPML and HMDA cases.
-    action: Correct the pricing input that differs between the cases.
+    requirement: The HPML, HMDA and ATR cases must give the same APR and APOR. HPML and HMDA must give the same APOR table date and product.
+    action: Confirm the pricing figures with the loan file.
     who: loan operations
-    refer: The pricing figures differ between the HPML and HMDA cases.
   - match: AUD-AMOUNT
     kind: V
     basis: institution policy
     cite: Institution audit policy
-    requirement: The loan amount must be the same in every case.
-    action: Correct the loan amount that differs between the cases.
+    requirement: The loan amount must be the same in each case that gives it.
+    action: Confirm the loan amount with the loan file.
     who: loan operations
-    refer: The loan amount differs between cases.
   - match: AUD-DATES-*
     kind: V
     basis: institution policy
-    cite: Institution audit policy
-    requirement: The application and closing dates must be consistent across the cases.
-    action: Correct the date that differs between the cases.
+    cite: 'Institution audit policy, dates of the same event; Institution audit policy, one date for all regimes'
+    requirement: The application date, the consummation date and the decision date must each be the same in each case that gives them.
+    action: Confirm the application, consummation and decision dates with the loan file.
     who: loan operations
-    refer: A date differs between cases.
   - match: AUD-HPML-FLAG
     kind: V
     basis: institution policy
     cite: Institution audit policy
-    requirement: The ATR flag for a higher-priced mortgage loan must agree with the HPML classification when the classification is HPML or Not HPML.
-    action: Confirm the higher-priced mortgage loan status and correct the ATR input or the HPML input that differs.
+    requirement: The ATR flag for a higher-priced mortgage loan must agree with the HPML classification when it is HPML or Not HPML.
+    action: Confirm the higher-priced mortgage loan status with the loan file.
     who: loan operations
-    refer: The ATR flag for a higher-priced mortgage loan differs from the HPML classification.
   - match: AUD-PURPOSE
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The purpose of the credit must be the same in each case that gives it.
-    action: Confirm the purpose of the credit and correct the input that differs.
+    action: Confirm the purpose of the credit with the loan file.
     who: loan operations
-    refer: The purpose of the credit differs between cases.
   - match: AUD-LIEN
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The lien position must be the same in each case that gives it.
-    action: Confirm the lien position and correct the input that differs.
+    action: Confirm the lien position with the loan file.
     who: loan operations
-    refer: The lien position differs between cases.
   - match: AUD-DWELLING-*
     kind: V
     basis: institution policy
     cite: Institution audit policy
-    requirement: The fact that the credit is secured by a dwelling, and the number of dwelling units, must be the same in each case that gives them.
-    action: Confirm the security and the number of dwelling units and correct the input that differs.
+    requirement: The security by a dwelling, and the number of dwelling units, must be the same in each case that gives them.
+    action: Confirm the dwelling security and unit count with the loan file.
     who: loan operations
-    refer: The security by a dwelling or the number of dwelling units differs between cases.
   - match: AUD-CREDIT-TYPE
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The fact that the credit is closed-end must be the same in each case that gives it.
-    action: Confirm the credit structure and correct the input that differs.
+    action: Confirm the credit structure with the loan file.
     who: loan operations
-    refer: The credit structure, closed-end or open-end, differs between cases.
   - match: AUD-TERM
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The loan term in months must be the same in each case that gives it.
-    action: Confirm the loan term and correct the input that differs.
+    action: Confirm the loan term with the loan file.
     who: loan operations
-    refer: The loan term differs between cases.
   - match: AUD-BORROWERS
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The number of borrowers, one or two or more, must be the same in each case that gives it.
-    action: Confirm the number of borrowers and correct the input that differs.
+    action: Confirm the number of borrowers with the loan file.
     who: loan operations
-    refer: The number of borrowers differs between cases.
   - match: AUD-DECISION
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The credit decision must be the same in each case that gives it.
-    action: Confirm the credit decision and correct the input that differs.
+    action: Confirm the credit decision with the loan file.
     who: loan operations
-    refer: The credit decision differs between cases.
   - match: AUD-COVERAGE-FLAGS-*
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The coverage flags of the HMDA case must agree with the TRID result and the ATR result.
-    action: Confirm the coverage of the regime and correct the HMDA flag or the input that differs.
+    action: Confirm the coverage of each regime with the loan file.
     who: loan operations
-    refer: A coverage flag of the HMDA case differs from the TRID result or the ATR result.
   - match: AUD-FARMER-HVCRE
     kind: V
     basis: institution policy
     cite: Institution audit policy
-    requirement: The farmer status that the ELIG case records must be the same as the bona fide farmer fact of the HVCRE case.
-    action: Confirm the farmer status of the borrower and correct the ELIG input or the HVCRE input that differs.
+    requirement: The farmer status of the ELIG case must be the same as the bona fide farmer fact of the HVCRE case.
+    action: Confirm the farmer status of the borrower with the loan file.
     who: loan operations
-    refer: The farmer status of the ELIG case differs from the bona fide farmer fact of the HVCRE case.
   - match: AUD-FARMER-YBS
     kind: V
     basis: institution policy
     cite: Institution audit policy
-    requirement: When the ELIG borrower is an individual, the farmer status that the ELIG case records must be the same as the producer fact of each primary obligor of the YBS case.
-    action: Confirm the farmer status of the borrower and correct the ELIG input or the YBS input that differs.
+    requirement: For an individual ELIG borrower, the ELIG farmer status must equal the producer fact of each YBS primary obligor.
+    action: Confirm the farmer status of the borrower with the loan file.
     who: loan operations
-    refer: The farmer status of the ELIG case differs from the producer fact of the primary obligors of the YBS case.
   - match: AUD-REGZ-COVERAGE
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The statements of the cases about Regulation Z must agree.
-    action: Confirm the coverage of Regulation Z and correct the inputs that differ.
+    action: Confirm the coverage of Regulation Z with the loan file.
     who: compliance reviewer
-    refer: A case says that Regulation Z applies and another case says that it does not.
   - match: AUD-ESIGN-TRID
     kind: V
     basis: institution policy
     cite: Institution audit policy
-    requirement: When a TRID disclosure is delivered electronically, the E-Sign case must record an electronic record and a consent dated on or before the first electronic delivery.
-    action: Confirm the electronic delivery and the consent, and correct the inputs that differ.
+    requirement: A TRID disclosure delivered electronically needs an E-Sign electronic record and a consent dated on or before the first delivery.
+    action: Confirm the electronic delivery and the consent with the loan file.
     who: loan operations
-    refer: The E-Sign case records no consent that counts at the first electronic delivery of a TRID disclosure.
   - match: AUD-ESIGN-RESPA
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: When the RESPA case records an electronic disclosure, the E-Sign case must record an electronic record and the same consent fact.
-    action: Confirm the electronic delivery and the consent, and correct the inputs that differ.
+    action: Confirm the electronic delivery and the consent with the loan file.
     who: loan operations
-    refer: The consent facts of the RESPA case and of the E-Sign case differ.
   - match: AUD-MARITAL
     kind: V
     basis: institution policy
     cite: Institution audit policy
-    requirement: The community property state and the fact of individual unsecured credit must be the same in the ECOA case and in the VMI case.
-    action: Confirm the community property state and the credit type, and correct the inputs that differ.
+    requirement: The ECOA case and the VMI case must record the same community property state and the same fact of individual unsecured credit.
+    action: Confirm the community property state and credit type with the loan file.
     who: loan operations
-    refer: The ECOA case and the VMI case record a different community property state or a different credit type.
   - match: AUD-ESCROW
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The escrow account of the RESPA case must agree with the escrow facts of the FZD case and of the HPML case.
-    action: Confirm the escrow account and correct the inputs that differ.
+    action: Confirm the escrow account with the loan file.
     who: loan operations
-    refer: The RESPA case records no escrow account and the FZD case or the HPML case records an escrow.
   - match: AUD-NATURAL-PERSON
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The natural-person facts of the ATR case, the MLA case and the TRID case must be the same.
-    action: Confirm whether the borrower is a natural person and correct the inputs that differ.
+    action: Confirm whether the borrower is a natural person with the loan file.
     who: loan operations
-    refer: The natural-person facts of the ATR case, the MLA case and the TRID case differ.
   - match: AUD-OPEN-DAYS
     kind: V
     basis: institution policy
     cite: Institution audit policy
-    requirement: The days on which the creditor is open, and the dates on which it was closed, must be the same in the TRID case and in the HPML case.
-    action: Confirm the days on which the creditor is open and the dates on which it was closed, and correct the inputs that differ.
+    requirement: The TRID case and the HPML case must record the same days on which the creditor is open and the same closed dates.
+    action: Confirm the creditor open days and closed dates with the loan file.
     who: loan operations
-    refer: The TRID case and the HPML case record different open days or different closed dates.
   - match: AUD-LENDER-KIND
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The lender values of the BRR, ELIG, LLIM, TERR and CEV cases must have one lender class in common.
-    action: Confirm the kind of lender and correct the inputs that differ.
+    action: Confirm the kind of lender with the loan file.
     who: loan operations
-    refer: Two lender values have no lender class in common.
   - match: AUD-CASE-ID
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: One loan must carry one case id in every case.
-    action: Correct the case id that differs.
+    action: Confirm the case id with the loan file.
     who: loan operations
-    refer: The case id differs between cases.
   - match: AUD-DEMOGRAPHICS
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: Demographic data recorded as provided or declined for monitoring must also appear in the HMDA register.
-    action: Carry the monitoring record into the HMDA register, or explain the difference.
+    action: Confirm the demographic data with the loan file.
     who: loan operations
-    refer: Monitoring data and the HMDA register disagree on demographic items.
   - match: AUD-OCCUPANCY
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The principal-residence fact must agree across the VMI, HPML and HMDA cases.
-    action: Correct the occupancy fact that differs between the cases.
+    action: Confirm the occupancy of the property with the loan file.
     who: loan operations
-    refer: The occupancy fact differs between cases.
   - match: AUD-SCOPE
     kind: V
     basis: institution policy
     cite: Institution audit policy
     requirement: The VMI reportability flag must agree with the HMDA coverage result.
-    action: Correct the reportability flag or the HMDA coverage input.
+    action: Confirm whether the loan is reportable with the loan file.
     who: loan operations
-    refer: VMI and HMDA disagree on whether the loan is reportable.
   - match: AUD-SHARED-GAP-*
     kind: G
     basis: institution policy
@@ -231,18 +203,17 @@ rules:
     requirement: A fact missing in more than one regime is one gap and is closed once.
     action: Obtain the fact once and supply it to every regime that lists it.
     who: loan operations
-    refer: One missing fact blocks more than one regime.
   - match: AUD-AUTHORITY
     kind: P
     basis: institution policy
     cite: Institution audit policy
     requirement: Each domain record and its narrative must stay inside the authorities of the record.
-    action: Run the named agent again with the current rule pack and correct its record or narrative.
+    action: Run the named agent again with the current rule pack.
     who: loan operations
-    refer: A domain record relies on text that is not one of its authorities.
 fields:
   - match: agent:*
     rule: AUD-AGENTS
     route: refer
+    source: institution records
     label: regime result
-    why: The {1} regime gave no result; loan operations must rerun it.
+    why: The audit needs a result from each expected regime.
