@@ -32,7 +32,8 @@ from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.3.0"
+EVALUATOR_VERSION = "0.3.1"
+CLEAN_RESULTS = ("Compliant", "Not Applicable")      # Pass needs each domain result to be one of these
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
 DEMOGRAPHIC_ITEMS = ("ethnicity", "race", "sex", "age")
@@ -225,8 +226,9 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
     base = base_record("auditor", EVALUATOR_VERSION, pack, case, date.fromisoformat(dates[-1] if dates else "1970-01-01"))
     rules, missing = base["rule_results"], base["missing_facts"]
     expected = list(dict.fromkeys([*t["expected_agents"], *case.get("expected_agents", [])]))      # a case can add, never remove
-    absent = [k for k in expected if k not in results]
     failed = case.get("failed_agents") or []
+    # A failed agent that the pack does not list is also a missing result (AUD-AGENTS).
+    absent = [k for k in dict.fromkeys([*expected, *failed]) if k not in results]
     for k in absent:
         missing.append({"field": f"agent:{k}", "reason": "no result from this agent" + (" (the agent call failed)" if k in failed else "") + "; it is never assumed to pass or fail"})
     rules.append(rule("AUD-AGENTS", "unable_to_determine" if absent else "satisfied", "institution_policy",
@@ -248,10 +250,16 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
     isolated = []
     for key in sorted(results):
         r = results[key]
-        bad = [x for x in r.get("rules", []) if x.get("outcome") in BAD and x.get("rule_id") not in explained]
+        finding_rules = [x for x in r.get("rules", []) if x.get("outcome") in BAD]
+        bad = [x for x in finding_rules if x.get("rule_id") not in explained]
         if bad:
             isolated.append({"agent": key, "compliance_result": r.get("compliance_result"), "classification": r.get("classification"),
                              "summary": "; ".join(f"{x['rule_id']} {x['outcome']}" for x in bad[:6]) + (f" (+{len(bad) - 6} more)" if len(bad) > 6 else "")})
+        elif not finding_rules and r.get("compliance_result") not in CLEAN_RESULTS:
+            # A result that is not clean, with no rule result that is a finding (a null or unknown value counts the same).
+            facts = ", ".join(str(m.get("field", "")) for m in r.get("missing_facts", []) if isinstance(m, dict) and m.get("field"))
+            isolated.append({"agent": key, "compliance_result": r.get("compliance_result"), "classification": r.get("classification"),
+                             "summary": f"compliance result {r.get('compliance_result')} with no rule result that is a finding; missing facts: {facts or 'none'}"})
     cross = checks.cross
     priorities = []
     for rank, c in enumerate(sorted(cross, key=lambda c: {"High": 0, "Moderate": 1, "Low": 2}[c["severity"]]), 1):

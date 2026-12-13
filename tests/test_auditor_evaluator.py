@@ -29,6 +29,10 @@ def assembled(loan):
     return out
 
 
+def adapter_of(key):
+    return importlib.import_module(f"compliance_mcp.{key}.adapter")
+
+
 def audit(loan=None, drop=(), mutate=None):
     loan = copy.deepcopy(loan or SAMPLE)
     if mutate:
@@ -152,14 +156,16 @@ class AuditorSpecificationTests(unittest.TestCase):
         self.assertNotIn("AUD-DEMOGRAPHICS", outcomes(r))
 
     def test_the_compliance_result_with_a_missing_agent_and_no_finding(self):
-        for worst, expected in (("Compliant", "Potential Issue"), ("Non-Compliant", "Non-Compliant")):
+        # A Non-Compliant result with no rule result is an isolated finding (AUD-F01), so it is not "no finding".
+        for worst, expected in (("Compliant", ("Unable To Determine", "Potential Issue")), ("Non-Compliant", ("Isolated Findings", "Non-Compliant"))):
             with self.subTest(worst=worst):
                 r = small_case(results={"hmda": {"classification": "Covered", "compliance_result": worst, "rules": []}}, expected_agents=["added"])
-                self.assertEqual((r["final_classification"], r["compliance_result"]), ("Unable To Determine", expected))
+                self.assertEqual((r["final_classification"], r["compliance_result"]), expected)
 
     def test_the_record_carries_the_authorities_of_its_rules(self):
         r = small_case()
-        self.assertEqual([a["cite"] for a in r["authorities"]], ["Auditor pack: expected agents", "Institution audit policy"])
+        # AUD-AGENTS has two authorities since specification revision 3; AUD-AUTHORITY has its own.
+        self.assertEqual([a["cite"] for a in r["authorities"]], ["Auditor pack: expected agents", "Institution audit policy", "Institution audit policy"])
         self.assertTrue(r["rule_results"][0]["authority"])
         self.assertIn("authorities", r["rule_pack"]["file_sha256"])
 
@@ -267,6 +273,51 @@ class AuditorCompletenessTests(unittest.TestCase):
         r = evaluate_auditor(args["case"])
         self.assertIn("hmda", r["auditor_evaluation"]["agents_missing"])
         self.assertIn("the agent call failed", [m["reason"] for m in r["missing_facts"] if m["field"] == "agent:hmda"][0])
+
+    def test_an_absent_case_object_is_not_a_pass(self):
+        loan = copy.deepcopy(SAMPLE)
+        results = assembled(loan)
+        del loan["fzd_case"]
+        results["fzd"] = assemble(AGENTS["fzd"], adapter_of("fzd").unavailable("no case object", loan), {}, {})
+        args, why = tool_arguments({"loan_data": loan, "agent_results": results})
+        self.assertTrue(args, why)
+        r = evaluate_auditor(args["case"])
+        self.assertNotEqual((r["final_classification"], r["compliance_result"]), ("Pass", "Compliant"))
+        self.assertIn("fzd", [i["agent"] for i in r["auditor_evaluation"]["isolated_findings"]])
+
+    def test_a_loan_file_with_no_case_object_is_not_a_pass(self):
+        loan = {"case_information": {"case_id": "X-1"}}
+        results = {}
+        for key in DOMAINS:
+            results[key] = assemble(AGENTS[key], adapter_of(key).unavailable("no case object", loan), {}, {})
+        args, why = tool_arguments({"loan_data": loan, "agent_results": results})
+        self.assertTrue(args, why)
+        r = evaluate_auditor(args["case"])
+        self.assertNotEqual(r["final_classification"], "Pass")
+        self.assertEqual(r["compliance_result"], "Potential Issue")
+        self.assertEqual(len(r["auditor_evaluation"]["isolated_findings"]), len(DOMAINS))
+
+    def test_a_potential_issue_with_no_rule_result_is_an_isolated_finding(self):
+        r = small_case(results={"hmda": {"classification": "Covered", "compliance_result": "Potential Issue", "rules": [], "missing_facts": [{"field": "hmda_case"}]}})
+        isolated = r["auditor_evaluation"]["isolated_findings"]
+        self.assertEqual([i["agent"] for i in isolated], ["hmda"])
+        self.assertIn("Potential Issue", isolated[0]["summary"])
+        self.assertIn("hmda_case", isolated[0]["summary"])
+        self.assertEqual((r["final_classification"], r["compliance_result"]), ("Isolated Findings", "Potential Issue"))
+
+    def test_a_null_compliance_result_is_an_isolated_finding(self):
+        r = small_case(results={"hmda": {"classification": "Covered", "compliance_result": None, "rules": []}})
+        self.assertEqual([i["agent"] for i in r["auditor_evaluation"]["isolated_findings"]], ["hmda"])
+
+    def test_a_not_applicable_result_with_no_rule_result_is_not_a_finding(self):
+        r = small_case(results={"hmda": {"classification": "Not Covered", "compliance_result": "Not Applicable", "rules": []}})
+        self.assertEqual((r["final_classification"], r["compliance_result"]), ("Pass", "Compliant"))
+
+    def test_a_failed_agent_that_the_pack_does_not_list_is_a_missing_result(self):
+        r = small_case(failed_agents=["extra_role"])
+        self.assertIn("extra_role", r["auditor_evaluation"]["agents_missing"])
+        self.assertEqual(outcomes(r)["AUD-AGENTS"], "unable_to_determine")
+        self.assertNotEqual(r["final_classification"], "Pass")
 
     def test_no_results_at_all_is_unable_to_determine(self):
         r = evaluate_auditor({"results": {}})

@@ -39,9 +39,13 @@
             ]
           },
           "compliance_result": {
-            "type": [
-              "string",
-              "null"
+            "enum": [
+              "Compliant",
+              "Non-Compliant",
+              "Potential Issue",
+              "Not Applicable",
+              "Unable To Determine",
+              null
             ]
           },
           "decision_id": {
