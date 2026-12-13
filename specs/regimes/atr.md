@@ -35,7 +35,7 @@ The loan origination specification has this regime under 038, AR-22 (reserved). 
 - The evaluator checks the repayment ability requirements also for a loan that is a qualified mortgage. It does not give the safe harbor or the presumption of compliance. The next two points change only the compliance result of a failed requirement.
 - Paragraph (c)(2) begins "Except as provided otherwise in paragraphs (d), (e), and (f)", so a creditor of a qualified mortgage need not meet each factor of paragraph (c). The requirements that only paragraph (c) requires are `ATR-DETERMINATION`, `ATR-CONSIDER-EMPLOYMENT`, `ATR-PAYMENT-CALCULATION`, `ATR-SIMULTANEOUS-LOAN`, `ATR-MORTGAGE-OBLIGATIONS`, `ATR-CONSIDER-CREDIT-HISTORY` and `ATR-VERIFY-EMPLOYMENT`. When the designation is `general`, each `ATR-QM-*` result is `satisfied`, `ATR-CONSIDER-INCOME`, `ATR-CONSIDER-DEBTS`, `ATR-CONSIDER-DTI`, `ATR-VERIFY-INCOME` and `ATR-VERIFY-DEBTS` are `satisfied`, and the loan is not a higher-priced covered transaction, a `not_satisfied` result of one of these seven requirements gives the classification `Potential Issue` and the compliance result `Review Required`, not `Non-Compliant`. The result stays `Non-Compliant` when any other requirement is `not_satisfied`. `ATR-QM-PACE` is an `ATR-QM-*` result of this test. (Probe cases Q2 and Q3.)
 - The test "not a higher-priced covered transaction" of that mapping uses the rate spread of 1026.43(b)(4). For a loan whose interest rate may or will change within the first five years after the first regular periodic payment is due, the annual percentage rate of the test treats the maximum interest rate that may apply in that period as the rate for the full term, as the second sentence of (b)(4) says. When the file does not record that annual percentage rate, the test is not met.
-- While `ATR-APPLIES-REFINANCE` gives `review_required`, a `not_satisfied` result of a requirement that only paragraph (c) requires gives the same mapping: `Potential Issue` and `Review Required`, not `Non-Compliant`. The exemption of paragraph (d)(3) waits for a reviewer. (Probe case P22c.) When `ATR-APPLIES-REFINANCE` gives `does_not_apply`, the requirements that only paragraph (c) requires do not run.
+- While `ATR-APPLIES-REFINANCE` gives `review_required`, a `not_satisfied` result of a requirement that only paragraph (c) requires gives the same mapping: `Potential Issue` and `Review Required`, not `Non-Compliant`. The exemption of paragraph (d)(3) waits for a reviewer. (Probe case P22c.) When `ATR-APPLIES-REFINANCE` gives `does_not_apply`, the requirements that only paragraph (c) requires do not run. The five income and debt requirements (`ATR-CONSIDER-INCOME`, `ATR-CONSIDER-DEBTS`, `ATR-CONSIDER-DTI`, `ATR-VERIFY-INCOME` and `ATR-VERIFY-DEBTS`) run only when the qualified mortgage designation is not `none`, because paragraph (e)(2)(v) of a qualified mortgage requires them. The `ATR-QM-*` and `ATR-PREPAY-*` requirements run, and the classification stays `Covered`.
 - When `ATR-APPLIES-PURPOSE` or `ATR-APPLIES-SCOPE` gives `unable_to_determine`, the classification is `Unable To Determine`. The compliance result is then `Non-Compliant` when a rule is `not_satisfied`, and `Unable To Determine` in all other cases.
 - A covered loan that is exempt from repayment ability and has no prepayment penalty has the compliance result `Not Applicable`.
 - The `ATR-VERIFY-*` requirements read three facts of each record: `record_type`, `record_prepared_by` and `record_reviewed_by`. The values of the two party facts are `consumer`, `creditor`, `creditor_agent`, `mortgage_broker`, `mortgage_broker_agent` and `third_party`. `record_reviewed_by` also has the value `none`. A record that a person other than the consumer, the creditor, the mortgage broker or their agents prepared or reviewed is a third-party record (1026.43(b)(13)(i)). The evaluator reads the party that the file records. It does not decide whether a reviewer is an appropriate person.
@@ -193,6 +193,8 @@ The conditions are:
 - The consumer made no more than one payment more than 30 days late in the 12 months before the application, and none in the last six months.
 - An old loan that was consummated on or after 2014-01-10 was made under paragraph (c) or (e).
 - The creditor considered whether the new loan likely prevents a default.
+
+With each other condition met, a reduction of 10 percent gives `does_not_apply`, a reduction of less than 10 percent (for example 5 percent) gives `review_required`, and a reduction of zero gives `applies`.
 
 The outcomes are:
 
@@ -1009,5 +1011,73 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(g)(3)(v)"
     quote: "Is a transaction for which the creditor has a good faith belief that the consumer likely qualifies, based on the information known to the creditor at the time the creditor offers the covered transaction without a prepayment penalty."
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
+```
+
+### ATR-PREPAY-BROKER
+
+When the creditor offers a loan with a prepayment penalty through a mortgage broker, did it present the broker an alternative and agree that the broker presents one to the consumer?
+
+The rule reads three facts. `prepayment_penalty.offered_through_mortgage_broker` is true when the creditor offers the covered transaction with a prepayment penalty to the consumer through a mortgage broker, that is, a loan originator that is not an employee of the creditor. `broker_given_alternative` is true when the creditor presented the mortgage broker an alternative covered transaction without a prepayment penalty that satisfies paragraph (g)(3). A rate sheet to the broker that states the terms of the alternative is one way to do it. `broker_agreement_to_present_alternative` is true when the creditor established by agreement that the broker must present the consumer an alternative covered transaction without a prepayment penalty that satisfies paragraph (g)(3), offered by the creditor or by another creditor. The agreement can be part of another agreement with the broker. The rule does not judge whether the alternative satisfies paragraph (g)(3). `ATR-PREPAY-ALTERNATIVE` tests that.
+
+- `does_not_apply`: the loan has no prepayment penalty, or the file records that the offer is not through a mortgage broker.
+- `satisfied`: the loan has a prepayment penalty, the offer is through a mortgage broker, and both `broker_given_alternative` and `broker_agreement_to_present_alternative` are true.
+- `not_satisfied`: the offer is through a mortgage broker and a recorded value of `broker_given_alternative` or of `broker_agreement_to_present_alternative` is false.
+- `review_required`: the condition for `not_satisfied` is met and the file has no consummation date (paragraph (g)(6)).
+- `unable_to_determine`: the penalty fact, the broker fact or one of the two other facts is not recorded, and no recorded fact gives `does_not_apply` or `not_satisfied`. A fact that is not recorded is never a pass.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(g)(4)"
+    quote: "If the creditor offers a covered transaction with a prepayment penalty to the consumer through a mortgage broker, as defined in § 1026.36(a)(2), the creditor must:"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(g)(4)(i)"
+    quote: "Present the mortgage broker an alternative covered transaction without a prepayment penalty that satisfies the requirements of paragraph (g)(3) of this section; and"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(g)(4)(ii)"
+    quote: "Establish by agreement that the mortgage broker must present the consumer an alternative covered transaction without a prepayment penalty that satisfies the requirements of paragraph (g)(3) of this section, offered by:"
+  - source: ecfr-12-cfr-1026-36-2026-12-10
+    cite: "12 CFR 1026.36(a)(2)"
+    quote: "For purposes of this section, a mortgage broker with respect to a particular transaction is any loan originator that is not an employee of the creditor."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 43(g)(4)-1"
+    quote: "Creditors may comply with this requirement by providing a rate sheet to the mortgage broker that states the terms of such an alternative covered transaction without a prepayment penalty."
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(g)(6)"
+    quote: "This paragraph (g) applies only if a covered transaction is consummated with a prepayment penalty and is not violated if:"
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
+```
+
+### ATR-PREPAY-ORIGINATOR
+
+When the creditor is a loan originator that presents a loan for assignment after consummation, did it present an alternative without a prepayment penalty?
+
+The rule reads two facts. `prepayment_penalty.table_funded_for_assignee` is true when the creditor is a loan originator, as defined in 1026.36(a)(1), and presents the consumer a covered transaction offered by a person to which the creditor would assign the covered transaction after consummation. A creditor that makes use of table funding by a third party is such a loan originator. `assignee_alternative_presented` is true when the creditor presented the consumer an alternative covered transaction without a prepayment penalty that satisfies paragraph (g)(3), offered by the assignee or by another person. The rule does not judge whether the alternative satisfies paragraph (g)(3). `ATR-PREPAY-ALTERNATIVE` tests that.
+
+- `does_not_apply`: the loan has no prepayment penalty, or the file records that the loan is not table-funded for an assignee.
+- `satisfied`: the loan has a prepayment penalty, it is table-funded for an assignee, and `assignee_alternative_presented` is true.
+- `not_satisfied`: the loan is table-funded for an assignee and a recorded value of `assignee_alternative_presented` is false.
+- `review_required`: the condition for `not_satisfied` is met and the file has no consummation date (paragraph (g)(6)).
+- `unable_to_determine`: the penalty fact, the table-funding fact or `assignee_alternative_presented` is not recorded, and no recorded fact gives `does_not_apply` or `not_satisfied`. A fact that is not recorded is never a pass.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(g)(5)"
+    quote: "If the creditor is a loan originator, as defined in § 1026.36(a)(1), and the creditor presents the consumer a covered transaction offered by a person to which the creditor would assign the covered transaction after consummation, the creditor must present the consumer an alternative covered transaction without a prepayment penalty that satisfies the requirements of paragraph (g)(3) of this section, offered by:"
+  - source: ecfr-12-cfr-1026-36-2026-12-10
+    cite: "12 CFR 1026.36(a)(1)(i)"
+    quote: "The term “loan originator” includes a creditor that engages in loan origination activities if the creditor does not finance the transaction at consummation out of the creditor's own resources, including by drawing on a bona fide warehouse line of credit or out of deposits held by the creditor."
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 43(g)(5)-1"
+    quote: "Thus, a loan originator includes any creditor that satisfies the definition of loan originator but makes use of “table-funding” by a third party."
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(g)(6)"
+    quote: "This paragraph (g) applies only if a covered transaction is consummated with a prepayment penalty and is not violated if:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
