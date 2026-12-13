@@ -23,7 +23,7 @@ Checks (each a rule; a failed check is a cross-regime finding):
   AUD-MARITAL, AUD-ESCROW, AUD-NATURAL-PERSON, AUD-OPEN-DAYS, AUD-LENDER-KIND
                     the community property state, the escrow account, the natural person, the open days and the lender kind (related facts)
   AUD-CASE-ID       one loan, one case id
-  AUD-DEMOGRAPHICS  VMI says monitoring data was provided/declined-and-noted while HMDA's LAR lacks it
+  AUD-DEMOGRAPHICS  VMI says monitoring data was provided/declined-and-noted while the HMDA register lacks it
   AUD-OCCUPANCY     principal-residence facts agree across VMI, HPML and HMDA
   AUD-SCOPE         VMI's HMDA-reportable flag agrees with HMDA coverage
   AUD-SHARED-GAP-*  the same fact of the table of shared facts, missing in two or more agent results
@@ -45,7 +45,7 @@ from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.3.10"
+EVALUATOR_VERSION = "0.3.11"
 CLEAN_RESULTS = ("Compliant", "Not Applicable")      # Pass needs each domain result to be one of these
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
@@ -74,9 +74,9 @@ SHARED_COMPARISONS = (
     ("apor_table_date", "AUD-PRICING-TABLE-DATE", "APOR table date", "High", "Use one APOR lookup (apor_reference) for both regimes."),
     ("apor_product", "AUD-PRICING-PRODUCT", "APOR product", "High", "Use one APOR lookup (apor_reference) for both regimes."),
     ("loan_amount", "AUD-AMOUNT", "Loan amount", "Moderate", "Confirm the loan amount at closing and correct the inputs that differ."),
-    ("application_date", "AUD-DATES-APPLICATION", "Application date", "Moderate", "Confirm the application date and correct the inputs that differ."),
-    ("consummation_date", "AUD-DATES-CONSUMMATION", "Closing/action date", "Moderate", "Confirm the consummation date and correct the inputs that differ."),
-    ("decision_date", "AUD-DATES-DECISION", "Decision date", "Moderate", "Confirm the decision date and correct the inputs that differ."),
+    ("application_date", "AUD-DATES-APPLICATION", "Application date", "Moderate", "Correct the date that differs between the cases."),
+    ("consummation_date", "AUD-DATES-CONSUMMATION", "Consummation date", "Moderate", "Correct the date that differs between the cases."),
+    ("decision_date", "AUD-DATES-DECISION", "Decision date", "Moderate", "Correct the date that differs between the cases."),
 )
 # The coverage facts that the regimes share (AUD-F04, AUD-F05). Each fact lists its field paths, as in `shared_facts` of the pack
 # policy file. A test compares both lists. A path that ends in `_result.classification` is the classification of an agent result.
@@ -213,15 +213,42 @@ class _Findings:
             self.cross.append({"id": rule_id, "root_cause": root_cause, "affected_agents": sorted(agents), "impact_summary": message, "severity": severity, "recommended_action": action})
 
 
-def _compare(f: _Findings, rule_id: str, label: str, values: dict[str, Any], agents: dict[str, str], severity: str, action: str) -> None:
+def _say(value: Any) -> str:
+    """One recorded value in words: no Python value and no internal name."""
+    if isinstance(value, bool):
+        return "yes" if value else "no"
+    return str(value).replace("_", " ")
+
+
+def _who(names: list[str]) -> str:
+    """The regimes of one value: the names, or the count when there are more than three."""
+    names = list(dict.fromkeys(names))
+    return ", ".join(names) if len(names) <= 3 else f"{len(names)} cases"
+
+
+def _compare(f: _Findings, rule_id: str, label: str, values: dict[str, Any], agents: dict[str, str], severity: str, action: str,
+             shown: dict[str, str] | None = None) -> None:
+    """`shown` gives the words of a key whose compared value is derived, so that the message shows the recorded value."""
     present = {k: v for k, v in values.items() if v is not None}
     if len(present) < 2:
         f.not_run.append({"check": rule_id, "values_lacked": [k for k, v in values.items() if v is None]})
         return
     first = next(iter(present.values()))
     ok = all(_equal(first, v) for v in present.values())
-    detail = ", ".join(f"{k}={v}" for k, v in present.items())
-    f.check(rule_id, ok, f"{label} {'agrees' if ok else 'DIFFERS'} across cases: {detail}.", agents=sorted({agents[k] for k in present if k in agents}),
+    groups: list[tuple[Any, list[str], str]] = []
+    for k, v in present.items():
+        name = agents[k].upper() if k in agents else k.replace("_", " ")
+        for seen, names, _ in groups:
+            if _equal(seen, v):
+                names.append(name)
+                break
+        else:
+            groups.append((v, [name], (shown or {}).get(k, _say(v))))
+    if ok:
+        message = f"{label} agrees across {_who(groups[0][1])}: {_say(first)}."
+    else:
+        message = f"{label} differs: " + "; ".join(f"{_who(names)} record {text}" for _, names, text in groups) + "."
+    f.check(rule_id, ok, message, agents=sorted({agents[k] for k in present if k in agents}),
             severity=severity, root_cause=f"{label} is recorded differently in different regimes' inputs", action=action)
 
 
@@ -336,7 +363,7 @@ def _farmer_check(f: _Findings, rule_id: str, other: str, other_field: str, elig
         return
     word = {True: "yes", False: "no"}
     ok = elig[0] is theirs[0]
-    f.check(rule_id, ok, f"Farmer status {'agrees' if ok else 'DIFFERS'}: the ELIG case records {word[elig[0]]} and {other_field} of the {other.upper()} case records {word[theirs[0]]}.",
+    f.check(rule_id, ok, f"Farmer status {'agrees' if ok else 'differs'}: ELIG records {word[elig[0]]}; {other.upper()} records {word[theirs[0]]}.",
             agents=["elig", other], severity="Moderate", root_cause="The farmer status is recorded differently in different regimes' inputs",
             action="Confirm the farmer status of the borrower and correct the inputs that differ.")
 
@@ -380,8 +407,14 @@ def _regz_check(f: _Findings, cases: dict[str, Any], results: dict[str, Any]) ->
         f.not_run.append({"check": "AUD-REGZ-COVERAGE", "values_lacked": lacked})
         return
     ok = len(set(statements.values())) == 1
-    detail = "; ".join(f"{path} says {'subject' if value else 'not subject'}" for path, value in statements.items())
-    f.check("AUD-REGZ-COVERAGE", ok, f"Regulation Z coverage {'agrees' if ok else 'DIFFERS'} across cases: {detail}.",
+    said = {True: [], False: []}
+    for path, value in statements.items():
+        said[value].append(_agent_of(path).upper())
+    if ok:
+        message = f"Regulation Z coverage agrees across {_who(next(n for n in said.values() if n))}: {'subject' if True in statements.values() else 'not subject'}."
+    else:
+        message = f"Regulation Z coverage differs: {_who(said[True])} say subject; {_who(said[False])} say not subject."
+    f.check("AUD-REGZ-COVERAGE", ok, message,
             agents=[_agent_of(path) for path in statements], severity="High",
             root_cause="The coverage of Regulation Z is recorded differently in different regimes' inputs",
             action="Confirm the coverage of Regulation Z and correct the inputs that differ.")
@@ -398,15 +431,16 @@ def _marital_check(f: _Findings, cases: dict[str, Any]) -> None:
         lacked += [p for p, v in ((ecoa_path, ecoa), (vmi_path, vmi)) if v is None]
         if ecoa is None or vmi is None:
             continue
-        compared.append(f"{ecoa_path}={ecoa} and {vmi_path}={vmi}")
+        fact = "individual unsecured credit" if ecoa_path.endswith(".credit_type") else "community property"
+        compared.append(f"{fact} {_say(ecoa)}" if ecoa is vmi else f"{fact} {_say(ecoa)} in ECOA, {_say(vmi)} in VMI")
         if ecoa is not vmi:
             differing.append(compared[-1])
     if not compared:
         f.not_run.append({"check": "AUD-MARITAL", "values_lacked": lacked})
         return
     ok = not differing
-    f.check("AUD-MARITAL", ok, (f"The ECOA case and the VMI case record the same community property and credit type facts: {'; '.join(compared)}." if ok
-                                else f"The ECOA case and the VMI case record different facts: {'; '.join(differing)}."),
+    f.check("AUD-MARITAL", ok, (f"ECOA and VMI agree: {'; '.join(compared)}." if ok
+                                else f"ECOA and VMI differ: {'; '.join(differing)}."),
             agents=["ecoa", "vmi"], severity="Moderate", root_cause="The community property state and the credit type are recorded differently in different regimes' inputs",
             action="Confirm the community property state and the credit type, and correct the inputs that differ.")
 
@@ -422,8 +456,9 @@ def _escrow_check(f: _Findings, cases: dict[str, Any]) -> None:
         f.not_run.append({"check": "AUD-ESCROW", "values_lacked": [p for p, v in {RESPA_ESCROW_FIELD: respa, **others}.items() if v is None]})
         return
     ok = respa is True
-    f.check("AUD-ESCROW", ok, (f"The RESPA case records an escrow account, and {', '.join(established)} records an escrow too." if ok
-                               else f"The RESPA case records no escrow account, and {', '.join(established)} records an escrow."),
+    names = ", ".join(_agent_of(p).upper() for p in established)
+    f.check("AUD-ESCROW", ok, (f"Escrow account agrees: RESPA records an escrow account, and so does {names}." if ok
+                               else f"Escrow account differs: RESPA records no escrow account, and {names} records one."),
             agents=["respa", *(_agent_of(p) for p in established)], severity="Moderate",
             root_cause="The escrow account is recorded differently in different regimes' inputs",
             action="Confirm the escrow account and correct the inputs that differ.")
@@ -443,15 +478,16 @@ def _open_days_check(f: _Findings, cases: dict[str, Any]) -> None:
             if required:
                 lacked += [p for p, v in ((trid_path, trid), (hpml_path, hpml)) if v is None]
             continue
-        compared.append(trid_path.partition(".")[2])
+        fact = "days when the creditor is open" if trid_path.endswith("open_days") else "dates when the creditor is closed"
+        compared.append(fact)
         if trid != hpml:
-            differing.append(f"{trid_path.partition('.')[2]} ({', '.join(sorted(trid)) or 'none'} against {', '.join(sorted(hpml)) or 'none'})")
+            differing.append(f"{fact} {', '.join(sorted(trid)) or 'none'} in TRID, {', '.join(sorted(hpml)) or 'none'} in HPML")
     if not compared:
         f.not_run.append({"check": "AUD-OPEN-DAYS", "values_lacked": lacked})
         return
     ok = not differing
-    f.check("AUD-OPEN-DAYS", ok, (f"The TRID case and the HPML case record the same {' and '.join(compared)}." if ok
-                                  else f"The TRID case and the HPML case record different values: {'; '.join(differing)}."),
+    f.check("AUD-OPEN-DAYS", ok, (f"TRID and HPML record the same {' and '.join(compared)}." if ok
+                                  else f"TRID and HPML differ: {'; '.join(differing)}."),
             agents=["trid", "hpml"], severity="Low", root_cause="The days on which the creditor is open are recorded differently in different regimes' inputs",
             action="Confirm the days on which the creditor is open and the dates on which it was closed, and correct the inputs that differ.")
 
@@ -478,8 +514,8 @@ def _lender_check(f: _Findings, cases: dict[str, Any]) -> None:
     items = list(statements.items())
     apart = [(a, b) for i, (a, x) in enumerate(items) for b, y in items[i + 1:] if not x & y]
     ok = not apart
-    detail = ", ".join(f"{p}={v}" for p, v in shown.items())
-    f.check("AUD-LENDER-KIND", ok, f"The lender values {'have a lender class in common' if ok else 'have no lender class in common for each pair'}: {detail}.",
+    detail = ", ".join(f"{_agent_of(p).upper()} {_say(v)}" for p, v in shown.items())
+    f.check("AUD-LENDER-KIND", ok, f"Lender kind {'agrees' if ok else 'differs'}: {detail}.",
             agents=[_agent_of(p) for p in (statements if ok else {x for pair in apart for x in pair})], severity="Moderate",
             root_cause="The kind of lender is recorded differently in different regimes' inputs",
             action="Confirm the kind of lender and correct the inputs that differ.")
@@ -634,7 +670,7 @@ def _authority_conditions(key: str, result: dict[str, Any]) -> list[str]:
     authority.attach({"rule_results": regulatory}, table)
     without = sorted({x["rule_id"] for x in regulatory if not held.intersection(x["authority"])})
     if without:
-        found.append(f"regulatory rule results have no authority in the record ({', '.join(without)})")
+        found.append(f"{len(without)} regulatory rule results have no authority in the record ({', '.join(without[:3])}{' and more' if len(without) > 3 else ''})")
     hashes = result.get("source_hashes") or []              # each different source hash of the authorities, one time
     if (authorities and not hashes) or any(h not in listed for h in hashes):
         found.append("an authority names a source hash that the rule pack does not list")
@@ -660,8 +696,12 @@ def _authority_check(f: _Findings, results: dict[str, Any]) -> None:
     if not domains:
         return
     bad = {key: found for key, r in domains.items() if (found := _authority_conditions(key, r))}
-    message = ("Records outside their authorities: " + " ".join(f"{key}: {'; '.join(found)}." for key, found in bad.items())
-               if bad else "Each domain record stays inside its authorities.")
+    if bad:
+        first = next(iter(bad))
+        more = f" {len(bad) - 1} more records are outside their authorities." if len(bad) > 1 else ""
+        message = f"Record outside its authorities, {first}: {'; '.join(bad[first])}.{more}"
+    else:
+        message = "Each domain record stays inside its authorities."
     f.check("AUD-AUTHORITY", not bad, message, agents=list(bad), severity="High",
             root_cause="A domain record or its narrative relies on text that is not an authority of the record",
             action="Run the named agent again with the current rule pack and correct its record or narrative.")
@@ -693,13 +733,12 @@ def _shared_gaps(results: dict[str, Any]) -> dict[str, set[str]]:
 def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, Any], loan_case_id: Any = None) -> _Findings:
     f = _Findings()
     hmda_rs = _get(cases, "hmda_case", "reported_rate_spread")
-    hmda_computed = (results.get("hmda", {}).get("evaluation") or {}).get("rate_spread_computed")
     hpml_spread = (results.get("hpml", {}).get("evaluation") or {}).get("spread")
     if hmda_rs is not None and hpml_spread is not None:
         ok = _equal(Decimal(str(hmda_rs)).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP), Decimal(str(hpml_spread)).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP))
-        f.check("AUD-RATE-SPREAD", ok, f"HMDA reported rate spread {hmda_rs}; HPML computed APR minus APOR = {hpml_spread}" + (f"; HMDA recomputed {hmda_computed}" if hmda_computed else "") + ".",
-                agents=["hmda", "hpml"], severity="High", root_cause="The HMDA reported rate spread was not derived from the same APR and APOR evidence HPML used",
-                action="Recompute the HMDA rate spread as APR minus the APOR for the rate-set date and correct the LAR entry.")
+        f.check("AUD-RATE-SPREAD", ok, f"The HMDA rate spread {'agrees' if ok else 'differs'}: HMDA reports {hmda_rs}, and HPML computes {hpml_spread} from the APR and the APOR.",
+                agents=["hmda", "hpml"], severity="High", root_cause="The rate spread is recorded differently in different regimes' inputs",
+                action="Correct the reported rate spread or the APR or APOR input that differs.")
     for fact, rule_id, label, severity, action in SHARED_COMPARISONS:
         _compare_fields(f, cases, rule_id, label, SHARED_FACTS[fact], severity, action)
     _compare_coverage(f, cases, results, "AUD-HPML-FLAG", "ATR flag for a higher-priced mortgage loan and the HPML classification", "higher_priced_mortgage_loan", "High",
@@ -729,19 +768,21 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
         have = [i for i in DEMOGRAPHIC_ITEMS if (vmi_items.get(i) or {}).get("provided") or (vmi_items.get(i) or {}).get("declined")]
         absent = [i for i in have if not _lar_has(lar, i)]
         f.check("AUD-DEMOGRAPHICS", not absent if have else None,      # no recorded item: nothing to compare, no result
-                (f"VMI records {', '.join(have)} as provided or declined, but the HMDA LAR is missing {', '.join(absent)}." if absent else "VMI's monitoring data and HMDA's LAR demographics are consistent."),
-                agents=["vmi", "hmda"], severity="High", root_cause="Monitoring information collected under Regulation B did not reach the HMDA loan/application register",
-                action="Transfer the collected ethnicity, race, sex and age (and how each was collected) to the LAR, or correct the VMI record.")
+                (f"VMI records {', '.join(have)} as provided or declined, but the HMDA register lacks {', '.join(absent)}." if absent else "The HMDA register has each item that the VMI case records as provided or declined."),
+                agents=["vmi", "hmda"], severity="High", root_cause="The monitoring data and the HMDA register are recorded differently in different regimes' inputs",
+                action="Carry the monitoring record into the HMDA register, or explain the difference.")
     occ = {"vmi_case": _get(cases, "vmi_case", "principal_residence"), "hpml_case": _get(cases, "hpml_case", "secured_by_principal_dwelling")}
     lar_occ = (lar or {}).get("occupancy_type") if isinstance(lar, dict) else None
     if lar_occ is not None:
         occ["hmda_case"] = str(lar_occ).lower().replace(" ", "_") in ("principal_residence", "principal", "1")
-    _compare(f, "AUD-OCCUPANCY", "Principal-residence status", occ, {"vmi_case": "vmi", "hpml_case": "hpml", "hmda_case": "hmda"}, "Moderate", "Confirm occupancy and correct the inputs that differ.")
+    _compare(f, "AUD-OCCUPANCY", "Principal-residence status", occ, {"vmi_case": "vmi", "hpml_case": "hpml", "hmda_case": "hmda"}, "Moderate", "Correct the occupancy fact that differs between the cases.",
+             shown={"hmda_case": f"{_say(lar_occ)} occupancy"} if lar_occ is not None else None)
     vmi_reportable, hmda_class = _get(cases, "vmi_case", "hmda_reportable"), results.get("hmda", {}).get("classification")
     if vmi_reportable is not None and hmda_class in ("Covered", "Not Covered"):
         ok = vmi_reportable == (hmda_class == "Covered")
-        f.check("AUD-SCOPE", ok, f"VMI treats the loan as {'HMDA-reportable' if vmi_reportable else 'not HMDA-reportable'}; HMDA classified it {hmda_class}.",
-                agents=["vmi", "hmda"], severity="Moderate", root_cause="Regimes disagree on whether the loan is HMDA-reportable", action="Align the VMI hmda_reportable flag with the HMDA coverage determination.")
+        f.check("AUD-SCOPE", ok, f"The HMDA scope {'agrees' if ok else 'differs'}: VMI records the loan as {'HMDA-reportable' if vmi_reportable else 'not HMDA-reportable'}, and HMDA classifies it {hmda_class}.",
+                agents=["vmi", "hmda"], severity="Moderate", root_cause="Whether the loan is HMDA-reportable is recorded differently in different regimes' inputs",
+                action="Correct the reportability flag or the HMDA coverage input.")
     # same missing fact reported by two or more agents
     for fact, agents in sorted(_shared_gaps(results).items()):
         f.check("AUD-SHARED-GAP-" + fact.upper().replace("_", "-"), False, f"The fact '{fact}' is missing in {', '.join(sorted(agents))}.", agents=sorted(agents),
