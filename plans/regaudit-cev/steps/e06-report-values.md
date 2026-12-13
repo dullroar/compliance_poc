@@ -1,6 +1,6 @@
 ---
 id: e06-report-values
-status: pending
+status: done
 depends_on: [e05-lease-and-date]
 touches:
   - compliance_mcp/cev/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:59:07Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # A subject that is not appropriate and a single approach are recorded as such
@@ -59,6 +59,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py cev --current && PYTHONPATH=tests python3 -m unittest tests.test_cev_evaluator`. Result: ok, 64 tests passed. Date: 2026-12-12.
+Changes: value `not_appropriate` for the five subjects; field `one_approach_applicable` for CEV-REAL-APPROACHES; description of `qualified_for_property_type`; version 0.1.6 (evaluator and pack). No catalog entry or fixture needed a change.
 
 ## Resume notes
 

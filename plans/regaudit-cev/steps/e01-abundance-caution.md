@@ -1,6 +1,6 @@
 ---
 id: e01-abundance-caution
-status: pending
+status: done
 depends_on: [s07-report-content]
 touches:
   - compliance_mcp/cev/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-12T23:52:46Z"
+evidence: gate passed 2026-12-12 (driver-verified)
 ---
 
 # The abundance of caution fact is on each real property item, and a statutorily required lien defeats the exception
@@ -61,6 +61,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py cev --current && PYTHONPATH=tests python3 -m unittest tests.test_cev_evaluator`. Result: both parts passed (50 tests OK). Date: 2026-12-12.
+The fixture and the catalog do not name the moved fact, so they did not change. The evaluator and pack version is 0.1.1. The prompt version (0.1.2) is outside `touches` and did not change.
 
 ## Resume notes
 
