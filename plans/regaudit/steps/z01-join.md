@@ -1,6 +1,6 @@
 ---
 id: z01-join
-status: pending
+status: done
 depends_on: [m01-series]
 touches:
   - compliance_common/*
@@ -48,9 +48,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py --all --current && PYTHONPATH=tests python3 scripts/trace_spec.py --all && python3 scripts/check_wording.py --all --marker && python3 plans/regaudit/tools/plan_tool.py suite
 requirements: [R9]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T08:25:21Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The shared loan files and the shared tests follow the changed regimes
