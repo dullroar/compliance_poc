@@ -122,11 +122,11 @@ Status: deferred
 ## Graphs of score distribution
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 - Text: 12 CFR 1022.74(d)(1)(ii)(E) and (e)(1)(ii)(F) permit a bar graph with six bars or more, another graph, or a statement that compares the score with the scores of other consumers.
 - Code: no code yet.
-- Specification: the content rules read one recorded fact for this item.
+- Specification: the content rules read one recorded fact for this item. The quote of each rule now runs past "a minimum of six bars" and holds the two other forms (step s08-scope-and-cites).
 
 ## Account review
 
@@ -333,6 +333,7 @@ Status: applied
 - Text: none. This is the form of the result.
 - Code: when the two coverage rules, FCRA-THIRD-PARTY-NOTICE and FCRA-AFFILIATE-NOTICE give `does_not_apply`, the loan is "Not Covered" with the result `Not Applicable`, and the record holds only those four rules. A covered loan on which no notice is due also has the result `Not Applicable`.
 - Specification: "Scope" now states these results.
+- Correction (FCRA-F13, step s08-scope-and-cites): the sentence "A covered loan on which no notice is due also has the result `Not Applicable`" was too wide. With the credit score proxy method and a current cutoff score, FCRA-RBP-CUTOFF-RECALCULATION is `satisfied`, and the code gives `Compliant` (probe P6, the `fcra_case` of `sample_loan.json`). "Scope" now says that the result is `Not Applicable` only when no rule is `satisfied`, `not_satisfied` or open. A later step (evaluator `definitions-and-boundaries`) and the step that changes the sample loan make the code and the sample agree. No regulation text decides the form of the result.
 
 ## Start date of the pack values
 
@@ -367,3 +368,4 @@ Status: applied
 - Code: rule messages, missing-fact and validation reasons or scope notes cite: 1022.74(f)(1) (`FCRA-CSD-NO-SCORE`); 1022.75(c) (`FCRA-NOTICE-EACH-CONSUMER`); 1022.73(a)(1)(ix) and (d) (`FCRA-RBP-NOTICE-SCORE`); 1022.73(c) (`FCRA-RBP-NOTICE-TIMING`).
 - Specification: no change.
 - Decision (step r04): the requirement has each cited paragraph as an authority with a verified quote. The labels that named section 609(g) now cite no paragraph.
+- Correction (FCRA-F09, step s08-scope-and-cites): four authorities cited a parent paragraph for the words of a child paragraph: 12 CFR 1022.73(c) for the words of (c)(1), 12 CFR 1022.73(d) for the words of (d)(1), 12 CFR 1022.75(c) for the words of (c)(1), and 15 U.S.C. 1681m(b)(2)(C)(ii) for the words of (C)(ii)(I). A parent cite claims paragraphs that the rule does not apply. Each now cites the child paragraph. Step r04 had added two authorities only for the parent cites of 1022.73(d) and 1022.75(c). They repeated the child quotes and are removed. The cites in rule messages are the work of step `messages`.
