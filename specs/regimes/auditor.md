@@ -59,6 +59,11 @@ findings.
 The record lists each check that did not run, with the values that it lacked. The narrative states the count of these
 checks. The specification sets no minimum number of checks that ran for Pass.
 
+The evaluation date of the audit is `case_information.review_date` of the loan file. The adapter passes it as
+`review_date`. A `review_date` that is absent, or that is not a calendar date in the form YYYY-MM-DD, is not used. The
+record then names the value and gives no evaluation date. The evaluator never takes a date of a case in its place, never
+gives 1970-01-01 and never raises an error for it. The pack policy file holds this rule.
+
 The compliance result is Non-Compliant when a domain agent result is Non-Compliant. If not, it is Potential Issue when
 there is a finding or a missing agent. If not, it is Compliant.
 
@@ -111,11 +116,12 @@ authority:
 outcomes: [satisfied, not_satisfied]
 ```
 
-### AUD-PRICING
+### AUD-PRICING-*
 
 The HPML case, the HMDA case and the ATR case must give the same pricing evidence. The evaluator compares the APR and the
 APOR of `hpml_case`, `hmda_case` and `atr_case`. It also compares the table date and the product of the APOR reference of
-`hpml_case` and `hmda_case`. The ATR case has no APOR reference. Each item has its own rule result. An item runs when two
+`hpml_case` and `hmda_case`. The ATR case has no APOR reference. Each item has its own rule result and its own rule ID:
+`AUD-PRICING-APR`, `AUD-PRICING-APOR`, `AUD-PRICING-TABLE-DATE` and `AUD-PRICING-PRODUCT`. An item runs when two
 or more of its values are present. The outcome is `satisfied` when the values are equal and `not_satisfied` when one
 differs. The severity is High. The pack table of shared facts gives the field paths.
 
@@ -157,7 +163,7 @@ authority:
 outcomes: [satisfied, not_satisfied]
 ```
 
-### AUD-DATES
+### AUD-DATES-*
 
 The dates of the same event must be the same in each case. The institution uses one application date, one consummation
 date and one decision date for all regimes. This is a more restrictive reading of the institution than the separate
@@ -167,7 +173,8 @@ definitions of Regulations B, C and Z. Each event has one term:
 - The consummation date is the date that a case gives for the time that the borrower became obligated on the loan.
 - The decision date is the date that a case gives for the credit decision.
 
-The evaluator makes three comparisons, and each has its own rule result. The fields are:
+The evaluator makes three comparisons. Each has its own rule result and its own rule ID: `AUD-DATES-APPLICATION`,
+`AUD-DATES-CONSUMMATION` and `AUD-DATES-DECISION`. The fields are:
 
 - Application date: `hmda_case.application_date`, `trid_case.application_received_date`,
   `ecoa_case.application_received_date`, `respa_case.application_date`, `brr_case.application_date`,
@@ -252,10 +259,11 @@ authority:
 outcomes: [satisfied, not_satisfied]
 ```
 
-### AUD-DWELLING
+### AUD-DWELLING-*
 
 The fact that the credit is secured by a dwelling, and the number of dwelling units, must be the same in each case that
-gives them. The evaluator makes two comparisons, and each has its own rule result:
+gives them. The evaluator makes two comparisons. Each has its own rule result and its own rule ID, `AUD-DWELLING-SECURED`
+and `AUD-DWELLING-UNITS`:
 
 - Secured by a dwelling: `hmda_case.secured_by_dwelling`, `vmi_case.secured_by_dwelling`, `atr_case.secured_by_dwelling`,
   `mla_case.secured_by_dwelling` and `hpml_case.secured_by_principal_dwelling`. The HPML value counts only when it is true,
@@ -348,10 +356,11 @@ authority:
 outcomes: [satisfied, not_satisfied]
 ```
 
-### AUD-COVERAGE-FLAGS
+### AUD-COVERAGE-FLAGS-*
 
 The coverage flags of the HMDA case must agree with the results of the TRID and ATR agents. The evaluator makes two
-comparisons, and each has its own rule result. `hmda_case.lar_context.subject_to_1026_19f` is compared with the TRID
+comparisons. Each has its own rule result and its own rule ID, `AUD-COVERAGE-FLAGS-TRID` and `AUD-COVERAGE-FLAGS-ATR`.
+`hmda_case.lar_context.subject_to_1026_19f` is compared with the TRID
 classification. `hmda_case.lar_context.subject_to_1026_43c` is compared with the ATR classification. The classification
 `Covered` states true and `Not Covered` states false. Any other classification gives no statement. A comparison runs when
 the flag is a boolean and the classification is `Covered` or `Not Covered`. The outcome is `satisfied` when they agree and
@@ -369,8 +378,10 @@ outcomes: [satisfied, not_satisfied]
 
 ### AUD-CASE-ID
 
-One loan must have one case ID. The check runs when two or more cases give a case ID. The outcome is `satisfied` when all
-the case IDs are equal and `not_satisfied` when one differs. The severity is Low.
+One loan must have one case ID. The evaluator compares `case_id` of each case and the case ID of the loan file,
+`case_information.case_id`, which the adapter passes as `case_id`. The check runs when two or more of these values are
+present. The loan file ID is one of them, so a loan file ID that no case has is a difference. The outcome is `satisfied`
+when all the case IDs are equal and `not_satisfied` when one differs. The severity is Low.
 
 ```yaml
 basis: institution_policy
@@ -378,7 +389,7 @@ mark: S
 authority:
   - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
-    quote: "One loan must have one case ID in each case that gives it. The severity is Low."
+    quote: "One loan must have one case ID in each case that gives it, and in the loan file. The severity is Low."
 outcomes: [satisfied, not_satisfied]
 ```
 
@@ -432,11 +443,16 @@ authority:
 outcomes: [satisfied, not_satisfied]
 ```
 
-### AUD-SHARED-GAP
+### AUD-SHARED-GAP-*
 
-A fact that is missing in two or more agent results is one shared gap. Two missing facts are the same fact when the last
-part of their field names is the same. Each shared gap gives one rule result with the outcome `not_satisfied`. The rule
-gives no result when no fact is shared. The severity is Moderate.
+A fact that is missing in two or more agent results is one shared gap. A missing fact of an agent result is the field that
+the result names, with the prefix of the case of that agent. For example, the missing fact `apor` of the HPML result is
+`hpml_case.apor`. A missing fact that names more than one field, such as `apr/apor` of the HMDA result, gives each field.
+Two missing facts are the same fact when the pack table of shared facts lists both full field paths under one shared fact.
+The last part of a field name does not decide. A missing fact that has no row in the table is not shared with another agent
+result. Each shared gap gives one rule result with the outcome `not_satisfied` and its own rule ID: `AUD-SHARED-GAP`, a
+hyphen and the name of the shared fact in capital letters, with a hyphen for each underscore (for example
+`AUD-SHARED-GAP-APOR`). The rule gives no result when no fact is shared. The severity is Moderate.
 
 ```yaml
 basis: institution_policy
@@ -444,7 +460,7 @@ mark: S
 authority:
   - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
-    quote: "A fact that is missing in two or more agent results is one shared gap. The severity is Moderate."
+    quote: "A fact that is missing in two or more agent results is one shared gap. Two missing facts are one fact when the table of shared facts gives both field paths to one shared fact. The severity is Moderate."
 outcomes: [not_satisfied]
 ```
 
@@ -456,6 +472,8 @@ result. The outcome is `not_satisfied` when one of these conditions is true for 
 - A regulatory rule result of the record has no authority in the record. This includes a rule result of a subject.
 - An authority of the record names a source hash that the rule pack of that record does not list.
 - A narrative of that agent cites a paragraph that its record lacks.
+- An authority of the record has an ID that the authority table of the pack of that record does not have. The check
+  compares the ID and not the cite.
 
 If no condition is true, the outcome is `satisfied`. The message names each agent and each condition that is true. A
 `not_satisfied` outcome is one cross-regime finding. The severity is High.
@@ -474,6 +492,6 @@ mark: P
 authority:
   - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
-    quote: "Each domain record must stay inside its authorities. The severity is High."
+    quote: "Each domain record must stay inside its authorities. A record also stays inside its authorities when each authority ID of the record is in the authority table of its pack. The severity is High."
 outcomes: [satisfied, not_satisfied]
 ```

@@ -1,5 +1,5 @@
 id: auditor-audit-policy
-version: 3
+version: 4
 source_type: institution_policy
 citation: Institution audit policy
 status: made_up_for_the_demonstration
@@ -21,12 +21,12 @@ checks:
   AUD-BORROWERS: The number of borrowers, one or two or more, must be the same in each case that gives it, and the table of shared facts and the table of values that agree name each field and each value. The severity is Moderate.
   AUD-DECISION: The credit decision must be the same in each case that gives it, and the table of shared facts and the table of values that agree name each field and each value. The severity is High.
   AUD-COVERAGE-FLAGS: The coverage flags of the HMDA case must agree with the TRID result and the ATR result, and the table of shared facts names each field. The severity is High.
-  AUD-CASE-ID: One loan must have one case ID in each case that gives it. The severity is Low.
+  AUD-CASE-ID: One loan must have one case ID in each case that gives it, and in the loan file. The severity is Low.
   AUD-DEMOGRAPHICS: Monitoring data that the VMI case records as provided or declined must also be in the HMDA register. The severity is High.
   AUD-OCCUPANCY: The principal residence fact must be the same in the VMI, HPML and HMDA cases. The severity is Moderate.
   AUD-SCOPE: The VMI flag for a loan that HMDA reports must agree with the HMDA coverage result. The severity is Moderate.
-  AUD-SHARED-GAP: A fact that is missing in two or more agent results is one shared gap. The severity is Moderate.
-  AUD-AUTHORITY: Each domain record must stay inside its authorities. The severity is High.
+  AUD-SHARED-GAP: A fact that is missing in two or more agent results is one shared gap. Two missing facts are one fact when the table of shared facts gives both field paths to one shared fact. The severity is Moderate.
+  AUD-AUTHORITY: Each domain record must stay inside its authorities. A record also stays inside its authorities when each authority ID of the record is in the authority table of its pack. The severity is High.
 shared_facts:
   note: Each fact lists the full field path of each case that gives it. A check compares the values of these paths and no others. A path that has a condition gives its value only when the condition is true.
   loan_amount:
@@ -222,6 +222,20 @@ values_that_agree:
 event_dates:
   terms: The application date is the date that a case gives for the application. The consummation date is the date that a case gives for the time that the borrower became obligated on the loan. The decision date is the date that a case gives for the credit decision.
   reading: The institution uses one application date, one consummation date and one decision date for all regimes. This is a more restrictive reading of the institution than the separate definitions in Regulations B, C and Z. A difference is a finding that names the dates and does not say which date is correct.
+rule_ids:
+  note: A check that makes more than one comparison gives each comparison its own rule ID. The ID is the ID of the check, a hyphen and the name of the comparison.
+  AUD-PRICING: AUD-PRICING-APR, AUD-PRICING-APOR, AUD-PRICING-TABLE-DATE and AUD-PRICING-PRODUCT.
+  AUD-DATES: AUD-DATES-APPLICATION, AUD-DATES-CONSUMMATION and AUD-DATES-DECISION.
+  AUD-DWELLING: AUD-DWELLING-SECURED and AUD-DWELLING-UNITS.
+  AUD-COVERAGE-FLAGS: AUD-COVERAGE-FLAGS-TRID and AUD-COVERAGE-FLAGS-ATR.
+  AUD-SHARED-GAP: One rule ID for each shared gap. The ID is AUD-SHARED-GAP, a hyphen and the name of the shared fact in the table of shared facts, in capital letters, with a hyphen for each underscore.
+shared_gap:
+  note: A missing fact of an agent result is the field that the result names, with the prefix of the case of that agent (for example the missing fact apor of the HPML result is hpml_case.apor). A missing fact that names more than one field, such as apr/apor, gives each field. Two missing facts are one fact when the table of shared facts lists both full field paths under one shared fact. A missing fact with no row in the table is not shared with another agent result.
+evaluation_date:
+  field: The evaluation date of the audit is case_information.review_date of the loan file. The evaluator reads it as review_date.
+  bad_value: A review_date that is absent, or is not a calendar date in the form YYYY-MM-DD, is not used. The record names the value and gives no evaluation date. The evaluator never takes a date of a case in its place, never gives 1970-01-01 and never raises an error for it.
+case_id:
+  fields: The case ID of the loan file is case_information.case_id. It is compared with case_id of each case.
 severities:
   High: A difference that changes a regulatory result or a regulatory report.
   Moderate: A difference in a fact that the regimes share.
