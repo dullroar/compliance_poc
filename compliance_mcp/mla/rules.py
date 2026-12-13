@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.1"
+EVALUATOR_VERSION = "0.1.2"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _PURPOSE = "MLA-COVERAGE-PURPOSE"
@@ -23,6 +23,7 @@ _EXCEPTION = "MLA-COVERAGE-EXCEPTION"
 _BORROWER = "MLA-COVERAGE-BORROWER"
 _SAFE_HARBOR = "MLA-STATUS-SAFE-HARBOR"
 _COVERAGE = (_PURPOSE, _EXCEPTION, _BORROWER)
+_STATUS_RULES = (_SAFE_HARBOR, "MLA-STATUS-NO-LOOKBACK")
 _SAFE_METHODS = ("dod_database", "consumer_report_indicator")
 _LISTED_CHARGES = (
     "credit_insurance", "debt_cancellation", "debt_suspension", "ancillary_product", "finance_charge", "application_fee",
@@ -664,10 +665,22 @@ def _evaluate_rules(c: _Case, rules: list) -> str:
     return "Unable To Determine"
 
 
+def _status_outcomes(rules: list) -> set[str]:
+    """The outcomes of the two status rules."""
+    return {r["outcome"] for r in rules if r["rule_id"] in _STATUS_RULES}
+
+
 def _compliance_result(classification: str, rules: list) -> str:
+    """The result of the section "Results" of the specification."""
     outcomes = {r["outcome"] for r in rules}
-    if "not_satisfied" in outcomes:
+    status = _status_outcomes(rules)
+    if "not_satisfied" in status:
         return "Non-Compliant"
+    if "not_satisfied" in outcomes:
+        # A cost, information or term rule fails. The duty exists only for a covered borrower.
+        return "Potential Issue" if classification == "Unable To Determine" else "Non-Compliant"
+    if "unable_to_determine" in status:
+        return "Potential Issue"
     if classification == "Not Covered":
         return "Not Applicable"
     if classification == "Unable To Determine":
@@ -692,7 +705,7 @@ def evaluate_mla(case: dict[str, Any]) -> dict[str, Any]:
     classification = _evaluate_rules(c, rules)
     result = _compliance_result(classification, rules)
     outcomes = {r["outcome"] for r in rules}
-    if classification == "Unable To Determine":
+    if classification == "Unable To Determine" or "unable_to_determine" in _status_outcomes(rules):
         status = "Unable To Determine"
     elif "review_required" in outcomes and "not_satisfied" not in outcomes:
         status = "Review Required"
