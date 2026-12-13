@@ -1,6 +1,6 @@
 ---
 id: a01-prompt
-status: pending
+status: done
 depends_on: [c01-catalog]
 touches:
   - prompts/respa.md
@@ -9,9 +9,9 @@ lane: none
 gate: python3 -m builders.build verify-prompts --domain respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa
 requirements: [R4]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:22:53Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Build the prompt of the agent again from the specification
