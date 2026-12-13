@@ -84,7 +84,8 @@ class AuditorOnTheSampleTests(unittest.TestCase):
     def test_explained_per_agent_outcomes_are_not_repeated_as_isolated_findings(self):
         isolated = {i["agent"]: i["summary"] for i in audit()["auditor_evaluation"]["isolated_findings"]}
         self.assertNotIn("HMDA-RATE-SPREAD", isolated["hmda"])
-        self.assertNotIn("HMDA-LAR-FIELDS", isolated["hmda"])
+        self.assertNotIn("HMDA-LAR-12", isolated["hmda"])
+        self.assertNotIn("HMDA-LAR-10", isolated["hmda"])
         self.assertIn("VMI-REQUEST-MARITAL-STATUS", isolated["vmi"])
 
     def test_priorities_put_cross_regime_issues_first(self):
@@ -103,9 +104,9 @@ class AuditorOnTheSampleTests(unittest.TestCase):
 class AuditorChecksTests(unittest.TestCase):
     def test_each_consistency_check_catches_its_conflict(self):
         cases = {
-            "AUD-PRICING": lambda l: l["hmda_case"].update(apr=9.5),
+            "AUD-PRICING-APR": lambda l: l["hmda_case"].update(apr=9.5),
             "AUD-AMOUNT": lambda l: l["hmda_case"].update(amount=430000),
-            "AUD-DATES": lambda l: l["trid_case"].update(application_received_date="2024-03-10"),
+            "AUD-DATES-APPLICATION": lambda l: l["trid_case"].update(application_received_date="2024-03-10"),
             "AUD-CASE-ID": lambda l: l["ecoa_case"].update(case_id="OTHER-LOAN"),
             "AUD-OCCUPANCY": lambda l: l["vmi_case"].update(principal_residence=False),
         }
@@ -193,19 +194,19 @@ class AuditorSharedFactTests(unittest.TestCase):
         self.assert_compared("loan_amount", "AUD-AMOUNT", 425000, 300000)
 
     def test_each_application_date_field_is_compared(self):
-        self.assert_compared("application_date", "AUD-DATES", "2024-03-15", "2024-01-02")
+        self.assert_compared("application_date", "AUD-DATES-APPLICATION", "2024-03-15", "2024-01-02")
 
     def test_each_consummation_date_field_is_compared(self):
-        self.assert_compared("consummation_date", "AUD-DATES", "2024-05-01", "2024-07-01")
+        self.assert_compared("consummation_date", "AUD-DATES-CONSUMMATION", "2024-05-01", "2024-07-01")
 
     def test_each_decision_date_field_is_compared(self):
-        self.assert_compared("decision_date", "AUD-DATES", "2024-04-10", "2024-05-01")
+        self.assert_compared("decision_date", "AUD-DATES-DECISION", "2024-04-10", "2024-05-01")
 
     def test_the_atr_apr_and_apor_are_compared(self):
         for fact, good, bad in (("apr", 8.12, 9.99), ("apor", 6.86, 5.0)):
             with self.subTest(fact=fact):
                 r = small_case({"hpml_case": {fact: good}, "atr_case": {fact: bad}})
-                self.assertEqual(cross_ids(r), ["AUD-PRICING"])
+                self.assertEqual(cross_ids(r), ["AUD-PRICING-" + fact.upper()])
                 self.assertEqual(small_case({"hpml_case": {fact: good}, "atr_case": {fact: good}})["rule_results"][-1]["outcome"], "satisfied")
 
     def test_the_approved_amount_counts_only_for_an_approved_decision(self):
@@ -222,7 +223,7 @@ class AuditorSharedFactTests(unittest.TestCase):
 
     def test_an_action_date_counts_only_for_an_originated_loan(self):
         cases = {"hmda_case": {"action_taken": "denied", "action_taken_date": "2024-04-10"}, "trid_case": {"consummation_date": "2024-05-01"}}
-        self.assertNotIn("AUD-DATES", outcomes(small_case(cases)))
+        self.assertEqual([i for i in outcomes(small_case(cases)) if i.startswith("AUD-DATES")], [])
 
     def test_a_field_that_is_not_in_the_table_is_not_compared(self):
         cases = {"atr_case": {"total_loan_amount": 415500}, "hmda_case": {"amount": 425000}}
@@ -432,7 +433,7 @@ class AuditorSpecificationTests(unittest.TestCase):
             with self.subTest(item=item):
                 reference = {"table_date": "2024-04-08", "product": "fixed 30-year"}
                 r = small_case({"hpml_case": {"apor_reference": reference}, "hmda_case": {"apor_reference": {**reference, item: other}}})
-                self.assertEqual(cross_ids(r), ["AUD-PRICING"])
+                self.assertEqual(cross_ids(r), ["AUD-PRICING-" + item.upper().replace("_", "-")])
 
     def test_a_case_cannot_remove_an_expected_agent(self):
         r = evaluate_auditor({"results": {"hmda": {"classification": "Covered", "compliance_result": "Compliant", "rules": []}}, "expected_agents": ["hmda"]})
