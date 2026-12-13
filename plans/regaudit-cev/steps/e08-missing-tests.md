@@ -62,6 +62,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py cev --current && PYTHONPATH=tests python3 scripts/trace_spec.py cev --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_cev_evaluator`
+Result: passed (24 requirements traced, 72 tests OK). Date: 2026-12-12.
+Changes: new tests for CEV-F13 and S-1; evaluator maps a recorded failure with coverage unknown to Potential Issue (spec result mapping); version 0.1.8. S-3 does not apply. S-4: `thresholds.yaml` already has `reference_data`.
+
 ## Resume notes
 
 (none)

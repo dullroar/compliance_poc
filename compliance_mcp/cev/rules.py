@@ -14,7 +14,7 @@ from typing import Any, Callable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.7"
+EVALUATOR_VERSION = "0.1.8"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -664,8 +664,9 @@ def evaluate_cev(case: dict[str, Any]) -> dict[str, Any]:
     add("CEV-FEE-APPRAISER-ENGAGEMENT", _each(items, _fee_appraiser))
     add("CEV-PURCHASE-APPRAISER-ROLE", _purchase_role(case, items))
 
-    if coverage[0] == UNKNOWN:
-        return done("Unable To Determine", "Unable To Determine", met, required[0])
     outcomes = {r["outcome"] for r in rules}
+    if coverage[0] == UNKNOWN:
+        # Suite convention S-1: a recorded failure with coverage not determined is a Potential Issue.
+        return done("Unable To Determine", "Potential Issue" if FAIL in outcomes else "Unable To Determine", met, required[0])
     compliance = "Non-Compliant" if FAIL in outcomes else "Potential Issue" if UNKNOWN in outcomes else "Compliant"
     return done("Covered", compliance, met, required[0])
