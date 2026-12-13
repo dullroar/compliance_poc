@@ -53,7 +53,7 @@ def case(**changes):
     """A base of 10000 gives a limit of 1500. The total is 600."""
     base = dict(case_id="llim-1", review_date="2026-06-20", loan_date="2026-06-15",
                 lender_kind="direct_lender_association", transaction_kind="commitment", borrower_kind="other",
-                limit_base_amount=10000, limit_base_as_of_date="2026-05-31", new_amount=100, total_in_file=5000,
+                limit_base_amount=10000, limit_base_as_of_date="2026-05-31", new_amount=100, total_in_file=600,
                 borrower_loans=[loan()], purchased_interests=[], related_borrowers=[],
                 excess_from_merger_or_acquisition=False)
     return change(base, **changes)
@@ -202,6 +202,25 @@ class TotalInclusionTests(RuleTest):
         self.check(self.ID, UNKNOWN, case(total_in_file=DROP))
         self.check(self.ID, UNKNOWN, case(new_amount=DROP))
 
+    def test_a_shortfall_that_depends_on_an_unresolved_guaranty(self):
+        unproven = claim("us_guaranty", documented_in_loan_file=DROP)
+        record = evaluate_llim(case(total_in_file=400, exclusion_claims=[unproven]))
+        self.assertEqual(outcomes(record)["LLIM-EXCLUSION-US-GUARANTY"], UNKNOWN)
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertEqual(outcomes(record)["LLIM-LIMIT"], SAT)
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.check(self.ID, FAIL, case(total_in_file=399, exclusion_claims=[unproven]))
+
+    def test_an_omitted_loan_that_may_be_fully_excluded(self):
+        sale = claim("loan_sale", amount=500, sold_without_recourse=DROP)
+        facts = case(total_in_file=100, borrower_loans=[loan(in_total=False)], exclusion_claims=[sale])
+        record = evaluate_llim(facts)
+        self.assertEqual(outcomes(record)["LLIM-EXCLUSION-LOAN-SALE"], UNKNOWN)
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        partial = change(sale, amount=499)
+        self.check(self.ID, FAIL, change(facts, total_in_file=600, exclusion_claims=[partial]))
+
 
 class PurchasedInterestTests(RuleTest):
     ID = "LLIM-PURCHASED-INTERESTS"
@@ -211,15 +230,26 @@ class PurchasedInterestTests(RuleTest):
 
     def test_not_satisfied(self):
         self.check(self.ID, FAIL, case(total_in_file=719, purchased_interests=[interest()]))
-        self.check(self.ID, FAIL, case(purchased_interests=[interest(in_total=False)]))
+        self.check(self.ID, FAIL, case(total_in_file=720, purchased_interests=[interest(in_total=False)]))
 
     def test_does_not_apply(self):
         self.check(self.ID, NA, case())
 
+    def test_the_new_amount_holds_the_interest_bought_in_this_transaction(self):
+        record = evaluate_llim(case(transaction_kind="purchase"))
+        self.assertEqual(outcomes(record)[self.ID], NA)
+        self.assertEqual(outcomes(record)["LLIM-LIMIT"], SAT)
+        self.assertEqual(record["llim_evaluation"]["recorded_total"], 600)
+        self.assertNotIn("purchased_interests", missing(record))
+
     def test_unable_to_determine(self):
         self.check(self.ID, UNKNOWN, case(purchased_interests=DROP))
-        self.check(self.ID, UNKNOWN, case(purchased_interests=[interest(amount=DROP)]))
-        self.check(self.ID, UNKNOWN, case(transaction_kind="purchase"))
+        self.check(self.ID, UNKNOWN, case(total_in_file=620, purchased_interests=[interest(amount=DROP)]))
+        self.check(self.ID, UNKNOWN, case(transaction_kind="purchase", purchased_interests=DROP))
+
+    def test_a_shortfall_that_depends_on_an_exclusion_on_a_purchased_interest(self):
+        sale = claim("loan_sale", loan_id="P1", amount=120, sold_without_recourse=DROP)
+        self.check(self.ID, UNKNOWN, case(purchased_interests=[interest()], exclusion_claims=[sale]))
 
 
 class LiabilityTests(RuleTest):
@@ -345,6 +375,12 @@ class DesignationTests(RuleTest):
         self.check(self.ID, UNKNOWN, self.facts(unpaid_balance=DROP))
         self.check(self.ID, UNKNOWN, case(related_borrowers=DROP))
 
+    def test_a_shortfall_that_depends_on_an_exclusion_on_an_attributed_loan(self):
+        sale = claim("loan_sale", loan_id="R1", sold_without_recourse=DROP)
+        facts = change(self.facts(total=700), exclusion_claims=[sale])
+        self.check(self.ID, UNKNOWN, facts)
+        self.check(self.ID, FAIL, change(facts, total_in_file=699))
+
 
 class ExclusionTests:
     """The shared tests of the six exclusion rules. `FAILS` and `UNRECORDED` are changes of the claim."""
@@ -428,6 +464,22 @@ class LimitTests(RuleTest):
         self.check(self.ID, FAIL, case(new_amount=1000.01))
         # The recorded amounts alone are over the limit, so a missing list cannot help.
         self.check(self.ID, FAIL, case(new_amount=2000, related_borrowers=DROP))
+
+    def test_a_file_total_above_the_gross_recorded_total_is_a_conflict(self):
+        record = evaluate_llim(case(total_in_file=5000))
+        self.assertEqual(outcomes(record)["LLIM-TOTAL-INCLUSIONS"], UNKNOWN)
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertIn("total_in_file", missing(record))
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.check(self.ID, FAIL, case(total_in_file=5000, new_amount=1000.01))
+
+    def test_a_file_total_can_equal_the_gross_total_when_an_exclusion_applies(self):
+        sale = claim("loan_sale", loan_id="R1")
+        attributed = related(related_loan(), borrower_stock_percent=60)
+        record = evaluate_llim(case(total_in_file=900, related_borrowers=[attributed], exclusion_claims=[sale]))
+        self.assertEqual(outcomes(record)["LLIM-TOTAL-INCLUSIONS"], SAT)
+        self.assertEqual(outcomes(record)[self.ID], SAT)
+        self.assertEqual(record["llim_evaluation"]["recorded_total"], 700)
 
     def test_review_required(self):
         self.check(self.ID, REVIEW, case(new_amount=2000, **merger()))
