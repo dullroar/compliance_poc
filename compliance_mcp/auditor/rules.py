@@ -7,9 +7,9 @@ regime: it looks for places where regimes disagree about the same fact, share a 
 Checks (each a rule; a failed check is a cross-regime finding):
   AUD-AGENTS        expected agents present (a missing agent is never assumed to pass; a case can only add agents)
   AUD-RATE-SPREAD   HMDA's reported rate spread vs the spread HPML computed from APR - APOR
-  AUD-PRICING       APR, APOR, APOR table date and APOR product equal across the HPML and HMDA cases
-  AUD-AMOUNT        loan amount equal across the HPML, HMDA, flood and HVCRE cases
-  AUD-DATES         application and closing dates consistent across cases
+  AUD-PRICING       APR and APOR equal across the HPML, HMDA and ATR cases; APOR table date and product equal across HPML and HMDA
+  AUD-AMOUNT        loan amount equal across each case of the table of shared facts
+  AUD-DATES         application, consummation and decision dates equal across each case of the table of shared facts
   AUD-CASE-ID       one loan, one case id
   AUD-DEMOGRAPHICS  VMI says monitoring data was provided/declined-and-noted while HMDA's LAR lacks it
   AUD-OCCUPANCY     principal-residence facts agree across VMI, HPML and HMDA
@@ -32,13 +32,39 @@ from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.3.1"
+EVALUATOR_VERSION = "0.3.2"
 CLEAN_RESULTS = ("Compliant", "Not Applicable")      # Pass needs each domain result to be one of these
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
 DEMOGRAPHIC_ITEMS = ("ethnicity", "race", "sex", "age")
 # A cross-regime finding already explains these per-agent rule outcomes, so they are not repeated as isolated findings.
 EXPLAINS = {"AUD-RATE-SPREAD": {"HMDA-RATE-SPREAD"}, "AUD-DEMOGRAPHICS": {"HMDA-LAR-FIELDS"}}
+# The field paths of the table of shared facts in pack/audit-policy.yaml (`shared_facts`). A test compares both lists.
+SHARED_FACTS: dict[str, tuple[str, ...]] = {
+    "loan_amount": ("hpml_case.principal_obligation", "hmda_case.amount", "fzd_case.loan_balance", "hvcre_case.credit_facility_amount",
+                    "atr_case.loan_amount", "brr_case.requested_amount", "brr_case.approved_amount", "cev_case.transaction_value", "llim_case.new_amount"),
+    "apr": ("hpml_case.apr", "hmda_case.apr", "atr_case.apr"),
+    "apor": ("hpml_case.apor", "hmda_case.apor", "atr_case.apor"),
+    "apor_table_date": ("hpml_case.apor_reference.table_date", "hmda_case.apor_reference.table_date"),
+    "apor_product": ("hpml_case.apor_reference.product", "hmda_case.apor_reference.product"),
+    "application_date": ("hmda_case.application_date", "trid_case.application_received_date", "ecoa_case.application_received_date",
+                         "respa_case.application_date", "brr_case.application_date", "hpml_case.application_date", "mla_case.application_date"),
+    "consummation_date": ("trid_case.consummation_date", "fzd_case.transaction_date", "hvcre_case.loan_date", "hmda_case.action_taken_date",
+                          "atr_case.consummation_date", "fcra_case.consummation_date", "respa_case.settlement_date", "mla_case.obligation_date",
+                          "brr_case.closing_date", "terr_case.loan_date", "llim_case.loan_date", "hpml_case.consummation_date", "elig_case.closing_date"),
+    "decision_date": ("ecoa_case.decision_date", "fcra_case.decision_date", "brr_case.decision_date", "cev_case.transaction_date", "elig_case.transaction_date"),
+}
+# (fact, rule ID, label, severity, action) of each comparison that reads the table of shared facts.
+SHARED_COMPARISONS = (
+    ("apr", "AUD-PRICING", "APR", "High", "Reconcile the APR between the cases that give it."),
+    ("apor", "AUD-PRICING", "APOR", "High", "Use one APOR lookup (apor_reference) for the regimes."),
+    ("apor_table_date", "AUD-PRICING", "APOR table date", "High", "Use one APOR lookup (apor_reference) for both regimes."),
+    ("apor_product", "AUD-PRICING", "APOR product", "High", "Use one APOR lookup (apor_reference) for both regimes."),
+    ("loan_amount", "AUD-AMOUNT", "Loan amount", "Moderate", "Confirm the loan amount at closing and correct the inputs that differ."),
+    ("application_date", "AUD-DATES", "Application date", "Moderate", "Confirm the application date and correct the inputs that differ."),
+    ("consummation_date", "AUD-DATES", "Closing/action date", "Moderate", "Confirm the consummation date and correct the inputs that differ."),
+    ("decision_date", "AUD-DATES", "Decision date", "Moderate", "Confirm the decision date and correct the inputs that differ."),
+)
 DATE_KEYS = ("action_taken_date", "consummation_date", "transaction_date", "loan_date", "evaluation_date", "decision_date", "application_received_date")
 
 
@@ -102,6 +128,23 @@ def _compare(f: _Findings, rule_id: str, label: str, values: dict[str, Any], age
             severity=severity, root_cause=f"{label} is recorded differently in different regimes' inputs", action=action)
 
 
+def _fact_value(cases: dict[str, Any], path: str) -> Any:
+    """The value of one field path of the table of shared facts. A path with a condition gives its value only when the condition is true."""
+    value = _get(cases, *path.split("."))
+    if path == "brr_case.approved_amount" and _get(cases, "brr_case", "decision") != "approved":
+        return None
+    if path == "llim_case.new_amount" and not (isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0):
+        return None
+    if path == "hmda_case.action_taken_date" and _get(cases, "hmda_case", "action_taken") != "originated":
+        return None
+    return value if isinstance(value, (str, int, float, bool)) else None
+
+
+def _compare_fields(f: _Findings, cases: dict[str, Any], rule_id: str, label: str, paths: tuple[str, ...], severity: str, action: str) -> None:
+    values = {path: _fact_value(cases, path) for path in paths}
+    _compare(f, rule_id, label, values, {path: path.split("_case.")[0] for path in paths}, severity, action)
+
+
 @lru_cache(maxsize=None)
 def _pack_of(key: str) -> tuple[frozenset[str], dict[str, Any]]:
     """(the source hashes that the rule pack of a domain record lists, its authority table). Empty for no regime."""
@@ -163,20 +206,8 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
         f.check("AUD-RATE-SPREAD", ok, f"HMDA reported rate spread {hmda_rs}; HPML computed APR minus APOR = {hpml_spread}" + (f"; HMDA recomputed {hmda_computed}" if hmda_computed else "") + ".",
                 agents=["hmda", "hpml"], severity="High", root_cause="The HMDA reported rate spread was not derived from the same APR and APOR evidence HPML used",
                 action="Recompute the HMDA rate spread as APR minus the APOR for the rate-set date and correct the LAR entry.")
-    _compare(f, "AUD-PRICING", "APR", {"hpml_case": _get(cases, "hpml_case", "apr"), "hmda_case": _get(cases, "hmda_case", "apr")}, {"hpml_case": "hpml", "hmda_case": "hmda"}, "High", "Reconcile the APR between the HPML and HMDA inputs.")
-    _compare(f, "AUD-PRICING", "APOR", {"hpml_case": _get(cases, "hpml_case", "apor"), "hmda_case": _get(cases, "hmda_case", "apor")}, {"hpml_case": "hpml", "hmda_case": "hmda"}, "High", "Use one APOR lookup (apor_reference) for both regimes.")
-    for item, label in (("table_date", "APOR table date"), ("product", "APOR product")):
-        _compare(f, "AUD-PRICING", label, {"hpml_case": _get(cases, "hpml_case", "apor_reference", item), "hmda_case": _get(cases, "hmda_case", "apor_reference", item)}, {"hpml_case": "hpml", "hmda_case": "hmda"}, "High", "Use one APOR lookup (apor_reference) for both regimes.")
-    _compare(f, "AUD-AMOUNT", "Loan amount",
-             {"hpml_case": _get(cases, "hpml_case", "principal_obligation"), "hmda_case": _get(cases, "hmda_case", "amount"), "fzd_case": _get(cases, "fzd_case", "loan_balance"), "hvcre_case": _get(cases, "hvcre_case", "credit_facility_amount")},
-             {"hpml_case": "hpml", "hmda_case": "hmda", "fzd_case": "fzd", "hvcre_case": "hvcre"}, "Moderate", "Confirm the loan amount at closing and correct the inputs that differ.")
-    _compare(f, "AUD-DATES", "Application date",
-             {"hmda_case": _get(cases, "hmda_case", "application_date"), "trid_case": _get(cases, "trid_case", "application_received_date"), "ecoa_case": _get(cases, "ecoa_case", "application_received_date")},
-             {"hmda_case": "hmda", "trid_case": "trid", "ecoa_case": "ecoa"}, "Moderate", "Confirm the application received date and correct the inputs that differ.")
-    _compare(f, "AUD-DATES", "Closing/action date",
-             {"hmda_case": _get(cases, "hmda_case", "action_taken_date") if _get(cases, "hmda_case", "action_taken") == "originated" else None,
-              "trid_case": _get(cases, "trid_case", "consummation_date"), "fzd_case": _get(cases, "fzd_case", "transaction_date"), "hvcre_case": _get(cases, "hvcre_case", "loan_date")},
-             {"hmda_case": "hmda", "trid_case": "trid", "fzd_case": "fzd", "hvcre_case": "hvcre"}, "Moderate", "Confirm the consummation date and correct the inputs that differ.")
+    for fact, rule_id, label, severity, action in SHARED_COMPARISONS:
+        _compare_fields(f, cases, rule_id, label, SHARED_FACTS[fact], severity, action)
     ids = {name: _get(cases, name, "case_id") for name in cases}
     _compare(f, "AUD-CASE-ID", "Case id", ids, {n: n.removesuffix("_case") for n in cases}, "Low", "Confirm all inputs describe the same loan.")
     # VMI says it asked / got the monitoring data; HMDA's LAR must then carry it

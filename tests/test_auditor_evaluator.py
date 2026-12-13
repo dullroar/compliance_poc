@@ -9,7 +9,9 @@ from compliance_common import regimes
 from compliance_common.assemble import assemble
 from compliance_common.narrative import deterministic_narrative
 from compliance_mcp.auditor import evaluate_auditor, validate_auditor_decision_record, validate_auditor_rule_pack
+from compliance_common.pack import load_yaml
 from compliance_mcp.auditor.adapter import tool_arguments
+from compliance_mcp.auditor.rules import SHARED_FACTS
 from compliance_mcp.auditor.server import server
 from evaluator_contract import contract_tests, outcomes
 from orchestrator.config import load_agents
@@ -33,13 +35,25 @@ def adapter_of(key):
     return importlib.import_module(f"compliance_mcp.{key}.adapter")
 
 
-def audit(loan=None, drop=(), mutate=None):
+def decision_dates_agree(loan):
+    """The sample loan gives the closing date as the CEV and ELIG transaction date. The decision date comparison of AUD-DATES reads
+    these fields, so the audit of a test sees the date of the credit decision there. Plan regaudit repairs the sample loan."""
+    for name in ("cev_case", "elig_case"):
+        loan[name]["transaction_date"] = loan["ecoa_case"]["decision_date"]
+
+
+def audit(loan=None, drop=(), mutate=None, view=None):
+    """`mutate` changes the facts that the domain agents evaluate. `view` changes only the loan that the audit reads."""
     loan = copy.deepcopy(loan or SAMPLE)
     if mutate:
         mutate(loan)
     results = assembled(loan)
     for key in drop:
         results.pop(key)
+    loan = copy.deepcopy(loan)
+    decision_dates_agree(loan)
+    if view:
+        view(loan)
     args, why = tool_arguments({"loan_data": loan, "agent_results": results})
     assert args, why
     return evaluate_auditor(args["case"])
@@ -126,6 +140,99 @@ def small_case(cases=None, results=None, **extra):
     base = {key: {"classification": "Covered", "compliance_result": "Compliant", "rules": []} for key in DOMAINS}
     base.update(results or {})
     return evaluate_auditor({"results": base, "cases": cases or {}, **extra})
+
+
+def shared_pair(fact, path, value, other):
+    """Two cases that give one shared fact: the field under test and the first other field of the table, with `other`."""
+    paths = [p for p in SHARED_FACTS[fact] if p != path]
+    cases = {"hmda_case": {"action_taken": "originated"}, "brr_case": {"decision": "approved"}}      # the conditions of two fields are true
+    for field, v in ((path, value), (paths[0], other)):
+        name, _, rest = field.partition(".")
+        node = cases.setdefault(name, {})
+        *parents, leaf = rest.split(".")
+        for key in parents:
+            node = node.setdefault(key, {})
+        node[leaf] = v
+    return cases
+
+
+class AuditorSharedFactTests(unittest.TestCase):
+    """AUD-AMOUNT, AUD-DATES and AUD-PRICING read each field of the table of shared facts (AUD-F02, AUD-F03, AUD-F04)."""
+
+    def assert_compared(self, fact, rule_id, good, bad):
+        for path in SHARED_FACTS[fact]:
+            with self.subTest(path=path):
+                r = small_case(shared_pair(fact, path, bad, good))
+                self.assertEqual(cross_ids(r), [rule_id])
+                self.assertIn(path, r["auditor_evaluation"]["cross_regime_findings"][0]["impact_summary"])
+                self.assertEqual(outcomes(small_case(shared_pair(fact, path, good, good)))[rule_id], "satisfied")
+
+    def test_the_atr_loan_amount_is_compared(self):
+        r = small_case({"atr_case": {"loan_amount": 999999}, "hmda_case": {"amount": 425000}})
+        self.assertEqual(cross_ids(r), ["AUD-AMOUNT"])
+        self.assertEqual(r["auditor_evaluation"]["cross_regime_findings"][0]["affected_agents"], ["atr", "hmda"])
+
+    def test_the_adapter_passes_each_field_of_the_table(self):
+        loan = copy.deepcopy(SAMPLE)
+        args, _ = tool_arguments({"loan_data": loan, "agent_results": assembled(loan)})
+        for facts in SHARED_FACTS.values():
+            for path in facts:
+                name, _, rest = path.partition(".")
+                source = loan.get(name, {})
+                for key in rest.split("."):
+                    source = source.get(key) if isinstance(source, dict) else None
+                if source is not None:
+                    with self.subTest(path=path):
+                        kept = args["case"]["cases"][name]
+                        for key in rest.split("."):
+                            kept = kept.get(key) if isinstance(kept, dict) else None
+                        self.assertEqual(kept, source)
+
+    def test_each_loan_amount_field_is_compared(self):
+        self.assert_compared("loan_amount", "AUD-AMOUNT", 425000, 300000)
+
+    def test_each_application_date_field_is_compared(self):
+        self.assert_compared("application_date", "AUD-DATES", "2024-03-15", "2024-01-02")
+
+    def test_each_consummation_date_field_is_compared(self):
+        self.assert_compared("consummation_date", "AUD-DATES", "2024-05-01", "2024-07-01")
+
+    def test_each_decision_date_field_is_compared(self):
+        self.assert_compared("decision_date", "AUD-DATES", "2024-04-10", "2024-05-01")
+
+    def test_the_atr_apr_and_apor_are_compared(self):
+        for fact, good, bad in (("apr", 8.12, 9.99), ("apor", 6.86, 5.0)):
+            with self.subTest(fact=fact):
+                r = small_case({"hpml_case": {fact: good}, "atr_case": {fact: bad}})
+                self.assertEqual(cross_ids(r), ["AUD-PRICING"])
+                self.assertEqual(small_case({"hpml_case": {fact: good}, "atr_case": {fact: good}})["rule_results"][-1]["outcome"], "satisfied")
+
+    def test_the_approved_amount_counts_only_for_an_approved_decision(self):
+        cases = {"brr_case": {"approved_amount": 500000, "decision": "denied"}, "hmda_case": {"amount": 425000}}
+        self.assertNotIn("AUD-AMOUNT", outcomes(small_case(cases)))
+        cases["brr_case"]["decision"] = "approved"
+        self.assertEqual(cross_ids(small_case(cases)), ["AUD-AMOUNT"])
+
+    def test_a_new_amount_of_zero_is_not_compared(self):
+        cases = {"llim_case": {"new_amount": 0}, "hmda_case": {"amount": 425000}}
+        self.assertNotIn("AUD-AMOUNT", outcomes(small_case(cases)))
+        cases["llim_case"]["new_amount"] = 100000
+        self.assertEqual(cross_ids(small_case(cases)), ["AUD-AMOUNT"])
+
+    def test_an_action_date_counts_only_for_an_originated_loan(self):
+        cases = {"hmda_case": {"action_taken": "denied", "action_taken_date": "2024-04-10"}, "trid_case": {"consummation_date": "2024-05-01"}}
+        self.assertNotIn("AUD-DATES", outcomes(small_case(cases)))
+
+    def test_a_field_that_is_not_in_the_table_is_not_compared(self):
+        cases = {"atr_case": {"total_loan_amount": 415500}, "hmda_case": {"amount": 425000}}
+        self.assertNotIn("AUD-AMOUNT", outcomes(small_case(cases)))
+
+    def test_the_field_lists_of_the_code_are_the_table_of_the_pack(self):
+        facts = load_yaml(Path(__file__).resolve().parents[1] / "compliance_mcp" / "auditor" / "pack" / "audit-policy.yaml")["shared_facts"]
+        for fact in ("loan_amount", "apr", "apor", "application_date", "consummation_date", "decision_date"):
+            with self.subTest(fact=fact):
+                self.assertEqual(sorted(SHARED_FACTS[fact]), sorted(facts[fact]["fields"]))
+        self.assertEqual(sorted(SHARED_FACTS["apor_table_date"] + SHARED_FACTS["apor_product"]), sorted(facts["apor_reference"]["fields"]))
 
 
 class AuditorSpecificationTests(unittest.TestCase):
@@ -259,9 +366,11 @@ class AuditorCompletenessTests(unittest.TestCase):
             loan["vmi_case"]["monitoring"]["items"]["marital_status"]["terms_valid"] = True
             loan["atr_case"]["consummation_date"] = "2026-05-01"          # the ATR pack amounts cover 2026 only
             loan["brr_case"]["decision_notice"]["date"] = "2024-04-10"    # sent on the date of the decision
-        full = audit(mutate=clean)
+        def same_date(loan):          # the ATR agent keeps its 2026 date; the audit reads the date that the other cases give
+            loan["atr_case"]["consummation_date"] = loan["trid_case"]["consummation_date"]
+        full = audit(mutate=clean, view=same_date)
         self.assertEqual((full["final_classification"], full["compliance_result"]), ("Pass", "Compliant"))
-        partial = audit(mutate=clean, drop=("ybs",))
+        partial = audit(mutate=clean, view=same_date, drop=("ybs",))
         self.assertEqual(partial["final_classification"], "Unable To Determine")
 
     def test_failed_agents_are_reported_as_missing(self):

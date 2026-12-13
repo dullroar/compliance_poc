@@ -59,6 +59,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator`
+Result: both commands pass (spec: 30 requirements; tests: 51 tests OK). Date: 2026-12-12.
+Versions: `EVALUATOR_VERSION` and the pack version are 0.3.2.
+The sample loan gives the CEV and ELIG `transaction_date` as the closing date. The audit tests set it to the decision date in the audit view only (`decision_dates_agree`). Plan `regaudit` repairs `sample_loan.json`. A shared test that audits the sample loan can now show an AUD-DATES decision date finding.
+
 ## Resume notes
 
 (none)
