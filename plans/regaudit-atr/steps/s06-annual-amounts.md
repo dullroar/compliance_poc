@@ -1,6 +1,6 @@
 ---
 id: s06-annual-amounts
-status: pending
+status: done
 depends_on: [s05-payment-and-penalties]
 touches:
   - specs/regimes/atr.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py atr && PYTHONPATH=tests python3 scripts/trace_spec.py atr --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:39:13Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The qualified mortgage limits use the amounts of the official interpretation for each year from 2024 to 2027
