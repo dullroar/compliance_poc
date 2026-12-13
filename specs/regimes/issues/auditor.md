@@ -60,15 +60,28 @@ the absence of a fact is not compliance. The specification says that the check g
 ## AUD-DATES decision date
 
 Kind: gap
-Status: deferred
+Status: applied
 
 The catalog entry says that the application, decision and closing dates must be consistent. The code compares the
 application date and the closing date. It does not compare a decision date. The audit report names these cases that give a
 decision date: `ecoa_case.decision_date`, `fcra_case.decision_date` and `brr_case.decision_date`. It also names
 `cev_case.transaction_date` and `elig_case.transaction_date`, which their schemas define as the date of the credit
-decision. The pack has no text that defines such a group. The specification does not require a comparison of decision
-dates yet. Question 7 of plan `regaudit-auditor` decides that the two `transaction_date` fields join the comparison (see
-"Decision date of CEV and ELIG").
+decision. The pack had no text that defined such a group. The policy file now has the table of shared facts, and the
+specification requires a comparison of the decision dates of these five fields (question 7 of plan `regaudit-auditor`, see
+"Decision date of CEV and ELIG"). The code step `e02-same-event` builds it.
+
+## Fields that AUD-AMOUNT, AUD-DATES and AUD-PRICING do not read (AUD-F02, AUD-F03, AUD-F04)
+
+Kind: gap
+Status: applied
+
+The three requirements named only the cases of the time before the new regimes. Five more cases give the loan amount, four
+more give an application date, nine more give the date of consummation, and the ATR case gives the APR and the APOR. A
+difference in one of them gave Pass. The policy file now has a table of shared facts with the full field path of each case.
+The specification names each field. Two fields have a condition: `brr_case.approved_amount` counts only when the decision
+is approved, and `llim_case.new_amount` counts only when it is more than zero. The table does not hold
+`atr_case.total_loan_amount`, which is a different amount. The ATR flag for a higher-priced mortgage loan is not part of
+this entry: a later step adds its requirement. The code step `e02-same-event` reads the table.
 
 ## Policy text of the consistency checks
 
@@ -79,7 +92,7 @@ The only policy source of the pack held the list of expected agents. No pinned f
 severities, the rounding of the rate spread or the conclusion of the audit. These were in the code. The pack file
 `audit-policy.yaml` (source `pack-auditor-audit-policy`) now holds the present checks, the severities, the conclusion and
 the rounding rule. The file is policy that was made up for the demonstration, and the mark stays S. Each requirement with
-the cite `Institution audit policy` quotes it. The shared-fact table of the later steps is not in the file yet. The
+the cite `Institution audit policy` quotes it. The file also holds the table of shared facts for the amount, the pricing evidence and the dates. Later steps add the other facts. The
 question "what is the real policy of the institution" stays open: the institution decides, with counsel.
 
 ## Rounding of the rate spread (AUD-F17)
@@ -185,6 +198,11 @@ inputs can differ, and the action text says to correct the inputs that differ.
 Question: Which dates of the cases are the same event? Default of this plan: the institution uses one application date,
 one consummation date and one decision date for all regimes. This is a more restrictive policy reading. A difference is a
 finding that names the dates and does not say which one is correct. Who decides: the institution, with counsel.
+
+The specification and the policy file now use the default. AUD-DATES has one defined term for each event: the application
+date, the consummation date and the decision date. The term "closing date" and the term "action date" are gone. The policy
+file records the reading as more restrictive than the definitions of Regulations B, C and Z. The entry stays open until
+the institution and counsel confirm it. The labels and actions of the code and the catalog follow in later steps.
 Alternative: compare only dates with the same definition. The comparisons then cover fewer dates, and AUD-DATES can lose
 the application date comparison.
 
@@ -257,6 +275,9 @@ field names" holds the behavior of the code. Who decides: the owner.
 
 Kind: gap
 Status: open
+
+The specification now holds this decision: AUD-DATES compares `cev_case.transaction_date` and
+`elig_case.transaction_date` with the other decision dates. The entry stays open for counsel.
 
 Question: Do `cev_case.transaction_date` and `elig_case.transaction_date` join the decision date comparison of AUD-DATES?
 Decision: yes. This changes the default of question 1 ("AUD-DATES decision date" and "One term for each compared date"),

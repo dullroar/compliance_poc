@@ -111,9 +111,11 @@ outcomes: [satisfied, not_satisfied]
 
 ### AUD-PRICING
 
-The HPML case and the HMDA case must give the same pricing evidence. The evaluator compares the APR, the APOR, the table
-date of the APOR reference and the product of the APOR reference. Each item that both cases give has its own rule result.
-The outcome is `satisfied` when the two values are equal and `not_satisfied` when they differ. The severity is High.
+The HPML case, the HMDA case and the ATR case must give the same pricing evidence. The evaluator compares the APR and the
+APOR of `hpml_case`, `hmda_case` and `atr_case`. It also compares the table date and the product of the APOR reference of
+`hpml_case` and `hmda_case`. The ATR case has no APOR reference. Each item has its own rule result. An item runs when two
+or more of its values are present. The outcome is `satisfied` when the values are equal and `not_satisfied` when one
+differs. The severity is High. The pack table of shared facts gives the field paths.
 
 ```yaml
 basis: institution_policy
@@ -121,15 +123,27 @@ mark: S
 authority:
   - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
-    quote: "The HPML case and the HMDA case must give the same APR, APOR, APOR table date and APOR product. The severity is High."
+    quote: "The HPML case, the HMDA case and the ATR case must give the same APR and APOR. The HPML case and the HMDA case must give the same APOR table date and APOR product. The table of shared facts names each field. The severity is High."
 outcomes: [satisfied, not_satisfied]
 ```
 
 ### AUD-AMOUNT
 
-The loan amount must be the same in each case. The evaluator compares the HPML principal obligation, the HMDA amount, the
-flood loan balance and the HVCRE credit facility amount. The check runs when two or more of these values are present. The
-outcome is `satisfied` when they are equal and `not_satisfied` when one differs. The severity is Moderate.
+The loan amount must be the same in each case that gives it. The evaluator compares these fields:
+
+- `hpml_case.principal_obligation`
+- `hmda_case.amount`
+- `fzd_case.loan_balance`
+- `hvcre_case.credit_facility_amount`
+- `atr_case.loan_amount`
+- `brr_case.requested_amount`
+- `brr_case.approved_amount`, only when `brr_case.decision` is `approved`
+- `cev_case.transaction_value`
+- `llim_case.new_amount`, only when it is more than zero
+
+The evaluator does not compare `atr_case.total_loan_amount`, which is a different amount. The check runs when two or more
+of these values are present. The outcome is `satisfied` when they are equal and `not_satisfied` when one differs. The
+severity is Moderate. The pack table of shared facts gives the field paths.
 
 ```yaml
 basis: institution_policy
@@ -137,17 +151,35 @@ mark: S
 authority:
   - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
-    quote: "The loan amount must be the same in each case that gives it. The severity is Moderate."
+    quote: "The loan amount must be the same in each case that gives it, and the table of shared facts names each field. The severity is Moderate."
 outcomes: [satisfied, not_satisfied]
 ```
 
 ### AUD-DATES
 
-The dates of the same event must be the same in each case. The evaluator makes two comparisons, and each has its own rule
-result. The first compares the application date of the HMDA, TRID and ECOA cases. The second compares the closing date:
-the TRID consummation date, the flood transaction date, the HVCRE loan date, and the HMDA action date when the HMDA action
-is originated. A comparison runs when two or more of its dates are present. The outcome is `satisfied` when the dates are
-equal and `not_satisfied` when one differs. The severity is Moderate.
+The dates of the same event must be the same in each case. The institution uses one application date, one consummation
+date and one decision date for all regimes. This is a more restrictive reading of the institution than the separate
+definitions of Regulations B, C and Z. Each event has one term:
+
+- The application date is the date that a case gives for the application.
+- The consummation date is the date that a case gives for the time that the borrower became obligated on the loan.
+- The decision date is the date that a case gives for the credit decision.
+
+The evaluator makes three comparisons, and each has its own rule result. The fields are:
+
+- Application date: `hmda_case.application_date`, `trid_case.application_received_date`,
+  `ecoa_case.application_received_date`, `respa_case.application_date`, `brr_case.application_date`,
+  `hpml_case.application_date` and `mla_case.application_date`.
+- Consummation date: `trid_case.consummation_date`, `fzd_case.transaction_date`, `hvcre_case.loan_date`,
+  `atr_case.consummation_date`, `fcra_case.consummation_date`, `respa_case.settlement_date`, `mla_case.obligation_date`,
+  `brr_case.closing_date`, `terr_case.loan_date`, `llim_case.loan_date`, `hpml_case.consummation_date`,
+  `elig_case.closing_date`, and `hmda_case.action_taken_date` only when `hmda_case.action_taken` is `originated`.
+- Decision date: `ecoa_case.decision_date`, `fcra_case.decision_date`, `brr_case.decision_date`,
+  `cev_case.transaction_date` and `elig_case.transaction_date`.
+
+A comparison runs when two or more of its dates are present. The outcome is `satisfied` when the dates are equal and
+`not_satisfied` when one differs. A difference names the dates and does not say which one is correct. The severity is
+Moderate. The pack table of shared facts gives the field paths.
 
 ```yaml
 basis: institution_policy
@@ -155,7 +187,10 @@ mark: S
 authority:
   - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
-    quote: "The application date and the closing date must be the same in each case that gives them. The severity is Moderate."
+    quote: "The application date, the consummation date and the decision date must each be the same in each case that gives them, and the table of shared facts names each field. The severity is Moderate."
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The institution uses one application date, one consummation date and one decision date for all regimes. This is a more restrictive reading of the institution than the separate definitions in Regulations B, C and Z."
 outcomes: [satisfied, not_satisfied]
 ```
 
