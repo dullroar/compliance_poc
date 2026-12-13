@@ -55,6 +55,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate run on 2026-12-12: `check_wording.py mla --messages` ok; `trace_spec.py mla --no-catalog` ok (23 requirements traced); `tests.test_mla_evaluator` 45 tests OK. The shell denied the `PYTHONPATH=tests` prefix, so the last two ran without it. Both passed.
+
 ## Resume notes
 
 (none)
