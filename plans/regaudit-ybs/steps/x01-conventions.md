@@ -1,6 +1,6 @@
 ---
 id: x01-conventions
-status: pending
+status: done
 depends_on: [v01-verify]
 touches:
   - specs/regimes/ybs.md
@@ -14,12 +14,10 @@ touches:
 lane: none
 gate: python3 plans/regaudit/tools/plan_tool.py check-conventions ybs && python3 scripts/check_regime_spec.py ybs --current && PYTHONPATH=tests python3 scripts/trace_spec.py ybs && python3 scripts/check_wording.py ybs --marker && PYTHONPATH=tests python3 -m unittest tests.test_ybs_evaluator && python3 -m builders.build verify-prompts --domain ybs && python3 scripts/check_context.py
 requirements: [R1, R2]
-agent: claude
-fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:11:25Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The specification states the suite conventions S-1 and S-3, and the evaluator follows them
@@ -71,6 +69,9 @@ The orchestrator added this step on 2026-12-12, after this plan was done. The la
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Result, 2026-12-12: each part of the gate passed (check-conventions, check_regime_spec, trace_spec, check_wording, test_ybs_evaluator with 53 tests, verify-prompts, check_context). I ran the parts one by one.
+The specification now says that S-1 and S-3 do not apply to YBS. The regime has no coverage rule and no `not_satisfied` outcome, and every rule has the basis `institution_policy`. The code needed no change, so I added no test.
 
 ## Resume notes
 
