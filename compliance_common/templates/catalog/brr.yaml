@@ -396,6 +396,16 @@ fields:
     route: refer
     label: the rate review notice date
     why: Closing staff must record the date of the rate review notice.
+  - match: rate_review_notice.recipients
+    rule: BRR-RATE-REVIEW-NOTICE
+    route: refer
+    label: who received the rate review notice
+    why: Closing staff must record who received the rate review notice.
+  - match: rate_review_notice.*
+    rule: BRR-RATE-REVIEW-NOTICE
+    route: refer
+    label: the form of the rate review notice
+    why: 'Closing staff must record this form item of the rate review notice: {1}.'
   - match: waiver_obtained
     rule: BRR-WAIVER-*
     route: refer

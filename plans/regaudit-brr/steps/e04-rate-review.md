@@ -59,6 +59,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py brr --current && PYTHONPATH=tests python3 -m unittest tests.test_brr_evaluator`
+Result: passed (43 tests, 28 requirements). Date: 2026-12-12.
+Evaluator and pack version: 0.1.4.
+The shared files `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` are unchanged.
+
 ## Resume notes
 
-(none)
+- For the parent plan: the `brr_case` of `sample_loan.json` needs `rate_review_notice.in_writing`, `clear_and_conspicuous`, `easy_to_read`, `keepable` and `recipients`. Without them the rule gives `unable_to_determine`.
+- `tests/fixtures/regimes/brr.json` holds the new facts. The prompt and the other regime files are for later steps.

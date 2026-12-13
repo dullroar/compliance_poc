@@ -13,11 +13,12 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.3"
+EVALUATOR_VERSION = "0.1.4"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _THREE_RIGHTS = {"distressed_loan_restructuring", "credit_review", "right_of_first_refusal"}
 _CONTENT = ("states_interest_rate", "states_effective_interest_rate", "states_stock_amount", "states_origination_charges")
 _FORM = ("clear_and_conspicuous", "in_writing", "easy_to_read", "keepable", "not_combined_with_unrelated")
+_NOTICE_FORM = ("clear_and_conspicuous", "in_writing", "easy_to_read", "keepable")
 _ADJUSTMENT = ("adjustment_circumstances", "adjustment_limits", "adjustment_frequency",
                "adjustment_amount_or_frequency_limitations", "adjustment_factors")
 _INDEX = ("index_information_source", "index_notice_timing")
@@ -306,20 +307,63 @@ def _rate_review_notice(run: _Run) -> None:
     if not (case.get("decision") == "approved" or run.closed):
         return
     message = "A lender with more than one rate gives notice of the right to a rate review no later than closing (12 CFR 617.7200)."
+    if case.get("subject_to_tila") is True:
+        run.add("BRR-RATE-REVIEW-NOTICE", "does_not_apply",
+                "The loan is subject to the Truth in Lending Act (12 CFR 617.7100(a)).")
+        return
     several = case.get("more_than_one_rate_offered")
     if several is False:
         run.add("BRR-RATE-REVIEW-NOTICE", "does_not_apply", "The lender offers one rate of interest only.")
         return
     notice = case.get("rate_review_notice") or {}
-    sent = None if notice.get("provided") is False else _d(notice, "date")
-    failed = several is True and ((run.closed and notice.get("provided") is False)
+    provided = notice.get("provided") is not False
+    sent = _d(notice, "date") if provided else None
+    failed = several is True and ((run.closed and not provided)
                                   or bool(sent and run.closing_date and sent > run.closing_date))
     unknown = [] if several else ["more_than_one_rate_offered"]
     if sent is None:
         unknown.append("rate_review_notice.date")
     if run.closing_date is None:
         unknown.append("closing_date")
+    # A notice that was not provided has no recorded form and no recipient.
+    if provided:
+        failed = failed or any(notice.get(n) is False for n in _NOTICE_FORM)
+        unknown += [f"rate_review_notice.{n}" for n in _NOTICE_FORM if notice.get(n) is None]
+        recipient_failed, recipient_unknown = _notice_recipient(run, notice)
+        failed = failed or recipient_failed
+        unknown += recipient_unknown
     run.verdict("BRR-RATE-REVIEW-NOTICE", message, failed, unknown)
+
+
+def _notice_recipient(run: _Run, notice: dict[str, Any]) -> tuple[bool, list[str]]:
+    """With more than one borrower, one notice goes to the designated person or to a borrower who is primarily liable."""
+    case = run.case
+    count = case.get("borrower_count")
+    if count == 1:
+        return False, []
+    unknown = [] if count is not None else ["borrower_count"]
+    failed = False
+    got = notice.get("recipients")
+    designation = case.get("recipient_designation") or {}
+    designated = designation.get("in_writing_by_all_borrowers")
+    if got is None:
+        unknown.append("rate_review_notice.recipients")
+    if designated is None:
+        unknown.append("recipient_designation.in_writing_by_all_borrowers")
+    elif designated:
+        person = designation.get("person")
+        if person is None:
+            unknown.append("recipient_designation.person")
+        elif got is not None:
+            failed = person not in got
+    else:
+        liable = case.get("primarily_liable_borrowers")
+        if liable is None:
+            unknown.append("primarily_liable_borrowers")
+        elif got is not None:
+            failed = not set(liable) & set(got)
+    # With an unrecorded borrower count, a failure is not shown: the loan can have one borrower.
+    return failed and count is not None, unknown
 
 
 def _waiver(run: _Run) -> None:

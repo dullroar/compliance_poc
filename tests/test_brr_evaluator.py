@@ -48,7 +48,9 @@ def case(**changes):
         rate_can_change=True, tied_to_external_index=True, eir_disclosure=disclosure,
         eir_calculation={"method": "discounted_cash_flow", "includes_principal_and_interest": True,
                          "includes_stock_cost": True, "includes_origination_charges": True},
-        more_than_one_rate_offered=True, rate_review_notice={"provided": True, "date": "2026-03-05"},
+        more_than_one_rate_offered=True,
+        rate_review_notice={"provided": True, "date": "2026-03-05", "in_writing": True, "clear_and_conspicuous": True,
+                            "easy_to_read": True, "keepable": True, "recipients": ["a"]},
         waiver_obtained=False, electronic_delivery_used=True, electronic_delivery_agreed=True, primary_applicants=["a", "b"],
         decision_notice={"sent": True, "date": "2026-02-20", "in_writing": True, "recipients": ["a", "b"]})
     return merge(base, changes)
@@ -264,13 +266,47 @@ class BRRTests(unittest.TestCase):
     def test_rate_review_notice(self):
         self.check("BRR-RATE-REVIEW-NOTICE", [
             ({}, SAT),
-            ({"subject_to_tila": True}, SAT),
+            # Probe P11: a loan subject to the Truth in Lending Act has no notice duty (12 CFR 617.7100(a)).
+            ({"subject_to_tila": True}, NA),
+            ({"subject_to_tila": True, "rate_review_notice": DROP}, NA),
+            ({"subject_to_tila": DROP}, SAT),
             ({"more_than_one_rate_offered": False}, NA),
             ({"rate_review_notice": {"date": "2026-03-06"}}, NOT),
             ({"rate_review_notice": {"provided": False}}, NOT),
             ({"more_than_one_rate_offered": DROP}, UNABLE),
             ({"rate_review_notice": DROP}, UNABLE),
             ({"closing_date": DROP}, UNABLE),
+            # The written form (BRR-F03; probes P3 and P3b).
+            ({"rate_review_notice": {"in_writing": False}}, NOT),
+            ({"rate_review_notice": {"clear_and_conspicuous": False}}, NOT),
+            ({"rate_review_notice": {"easy_to_read": False}}, NOT),
+            ({"rate_review_notice": {"keepable": False}}, NOT),
+            ({"rate_review_notice": {"keepable": False, "easy_to_read": DROP}}, NOT),
+            ({"rate_review_notice": {"keepable": DROP}}, UNABLE),
+            ({"rate_review_notice": {"in_writing": DROP, "clear_and_conspicuous": DROP}}, UNABLE),
+        ])
+
+    def test_rate_review_notice_recipients(self):
+        # BRR-F08 item 2, probe P21: one notice for one loan with more than one borrower.
+        named = {"in_writing_by_all_borrowers": True, "person": "b"}
+        notice = lambda *people: {"rate_review_notice": {"recipients": list(people)}}
+        self.check("BRR-RATE-REVIEW-NOTICE", [
+            ({}, SAT),  # No designation: the primarily liable borrower "a" got the notice.
+            ({"recipient_designation": named, **notice("b")}, SAT),
+            ({"recipient_designation": named, **notice("a", "b")}, SAT),
+            ({"recipient_designation": named, **notice("a")}, NOT),
+            ({**notice("b")}, NOT),
+            ({**notice("c")}, NOT),
+            ({"borrower_count": 1, **notice("c")}, SAT),
+            ({"borrower_count": 1, "rate_review_notice": {"recipients": DROP}}, SAT),
+            ({"rate_review_notice": {"recipients": DROP}}, UNABLE),
+            ({"borrower_count": DROP}, UNABLE),
+            ({"borrower_count": DROP, **notice("c")}, UNABLE),
+            ({"recipient_designation": DROP}, UNABLE),
+            ({"recipient_designation": {"in_writing_by_all_borrowers": True, "person": DROP}}, UNABLE),
+            ({"primarily_liable_borrowers": DROP}, UNABLE),
+            # A failure of another fact wins over an unrecorded recipient.
+            ({"rate_review_notice": {"recipients": DROP, "keepable": False}}, NOT),
         ])
 
     def test_waiver_permitted(self):
