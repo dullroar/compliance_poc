@@ -5,7 +5,10 @@ authority_note: >-
   commentary that gives the current amounts is not pinned. The amounts below are the amounts that
   the pinned text of 12 CFR 1026.43 prints, used as made-up values for the demonstration. They are
   not shown to be the current amounts. The agreement tolerances are made up for the demonstration.
-  This pack covers consummation dates in 2026 only.
+  This pack covers consummation dates in 2026 only. The two agreement tolerances are values of
+  institution policy. They do not depend on the year.
+dti_agreement_tolerance_points: 0.05
+residual_agreement_tolerance_dollars: 0.5
 records:
   - id: atr-demo-2026
     effective_start: "2026-01-01"
@@ -20,5 +23,3 @@ records:
     rate_spread:
       high_tier_loan_amount: 110260
       low_tier_loan_amount: 66156
-    dti_agreement_tolerance_points: 0.05
-    residual_agreement_tolerance_dollars: 0.5

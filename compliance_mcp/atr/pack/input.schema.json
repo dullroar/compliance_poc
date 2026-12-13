@@ -54,7 +54,7 @@
       }
     },
     "income_or_assets_considered": {"type": "boolean"},
-    "relied_on_dwelling_value": {"type": "boolean"},
+    "dwelling_value_counted_as_asset": {"type": "boolean"},
     "relies_on_employment_income": {"type": "boolean"},
     "employment_status_considered": {"type": "boolean"},
     "payment": {

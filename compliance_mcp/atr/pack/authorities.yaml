@@ -473,7 +473,7 @@ rules:
     - id: pack-atr-thresholds:71ca3deb
       source: pack-atr-thresholds
       cite: 'ATR pack: agreement tolerances of the debt-to-income value'
-      source_sha256: a54da022c9a3c7a19c766c9265c5efc4d22c49917e25c367f0d681ab89330305
+      source_sha256: e600e36d1f3d94b95894dc2006dfa43a15a5bfbc75e7ecddfa2f18cde685a630
   ATR-CONSIDER-CREDIT-HISTORY:
     basis: regulatory
     mark: V

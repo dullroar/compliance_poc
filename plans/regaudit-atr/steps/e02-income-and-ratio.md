@@ -58,6 +58,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator`. Result: `ok atr: 31 requirements`; 46 tests OK. Date: 2026-12-12. The unit tests ran as `python3 -m unittest tests.test_atr_evaluator` because the shell denied the `PYTHONPATH=` prefix form once.
+Versions: evaluator and pack 0.1.1 to 0.1.2. The hash of `thresholds.yaml` is updated in `manifest.yaml` and `authorities.yaml`.
+Shared files not changed: `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` still hold `relied_on_dwelling_value`, and the schema now rejects or ignores it. The closing steps of plan `regaudit` rename it. Shared tests of the sample loan can fail until then.
+
 ## Resume notes
 
 (none)
