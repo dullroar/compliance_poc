@@ -19,7 +19,7 @@ from compliance_common.narrative import allowed_numbers  # noqa: E402
 from compliance_common.templates import catalog  # noqa: E402
 from compliance_common.templates import examiner  # noqa: E402
 from compliance_common.templates.examiner import (GROUP_MIN, GROUP_THRESHOLD, LAR_SECTIONS, LIMITS, compress_citations, findings, over_page,  # noqa: E402
-                                                  render)
+                                                  render, short_citations)
 
 OLD_LABELS = re.compile(r"\b(Requirement|Condition|Basis|Effect):")
 LINE = re.compile(r"^- (\*\*[A-Z][A-Z0-9-]+\*\*|Unable to determine, \d+ rules:)")
@@ -61,7 +61,7 @@ class LineFormTests(unittest.TestCase):
                 text = p["text"]
                 subject = f" (subject {finding['subject_id']})" if finding.get("subject_id") else ""
                 with self.subTest(domain=domain, case=label, rule=p["rule_id"]):
-                    self.assertTrue(text.startswith(f"- **{p['rule_id']}**{subject} ({compress_citations(entry.cite)}) {OUTCOME_WORDS[finding['outcome']]}: "))
+                    self.assertTrue(text.startswith(f"- **{p['rule_id']}**{subject} ({short_citations(entry.cite)}) {OUTCOME_WORDS[finding['outcome']]}: "))
                     self.assertIn(" ".join(finding["message"].split()).rstrip("."), text, "the message of the rule result")
                     self.assertRegex(text, r"Action: \S")
 
@@ -80,7 +80,7 @@ class LineFormTests(unittest.TestCase):
                     continue                                    # the grouped lines have their own tests
                 entry = catalog.resolve_rule(p["rule_id"])
                 allowed = allowed_numbers(record, entry.cite, entry.text(entry.requirement), entry.text(entry.action))
-                shown = p["text"].replace(p["rule_id"], "").replace(compress_citations(entry.cite), "")
+                shown = p["text"].replace(p["rule_id"], "").replace(short_citations(entry.cite), "")
                 with self.subTest(domain=domain, case=label, rule=p["rule_id"]):
                     for token in NUMBER.findall(shown):
                         normal = allowed_numbers(token)
@@ -174,6 +174,22 @@ class CitationTests(unittest.TestCase):
         cite = "12 CFR 1003.4(a)(1); 12 CFR part 1003 Appendix C; 12 CFR 1003.3(d)(5)"
         self.assertEqual(compress_citations(cite), "12 CFR 1003.4(a)(1); 12 CFR part 1003 Appendix C; 12 CFR 1003.3(d)(5)")
         self.assertEqual(compress_citations("HMDA pack thresholds: max_denial_reasons"), "HMDA pack thresholds: max_denial_reasons")
+
+    def test_a_short_cite_is_printed_as_it_is_compressed(self):
+        cite = "12 CFR 1003.4(a)(12)(i); 12 CFR 1003.4(a)(12); 12 CFR 1003.2(b)(2)"
+        self.assertEqual(short_citations(cite), compress_citations(cite))
+
+    def test_a_long_cite_prints_the_governing_section_and_the_count(self):
+        cite = ("Supplement I to 12 CFR part 1026, comment 43(c)(3)-5; 12 CFR 1026.43(c)(3)(i)(A); 12 CFR 1026.43(c)(3)(ii); "
+                "12 CFR 1026.43(b)(13); 12 CFR 1026.37(a)(1); 12 CFR 1026.38(b); 15 U.S.C. 1639c(a)(1)")
+        self.assertGreater(len(compress_citations(cite).split()), 15)
+        self.assertEqual(short_citations(cite), "12 CFR 1026.43(c)(3)(i)(A), (c)(3)(ii), (b)(13) and 4 more in the record")
+        self.assertEqual(short_citations(cite, count=False, force=True), "12 CFR 1026.43(c)(3)(i)(A), (c)(3)(ii), (b)(13)")
+
+    def test_a_cite_with_only_comments_prints_its_first_entry_and_the_count(self):
+        cite = ("Supplement I to 12 CFR part 1026, comment 43(c)(3)-5; Supplement I to 12 CFR part 1026, comment 43(c)(3)-4; "
+                "Supplement I to 12 CFR part 1026, comment 43(c)(3)-7")
+        self.assertEqual(short_citations(cite), "Supplement I to 12 CFR part 1026, comment 43(c)(3)-5 and 2 more in the record")
 
     def test_a_whole_section_and_a_paragraph_of_it_are_both_kept(self):
         self.assertEqual(compress_citations("12 CFR 1026.1; 12 CFR 1026.1(a)"), "12 CFR 1026.1, (a)")

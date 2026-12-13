@@ -109,6 +109,45 @@ def compress_citations(cite: str) -> str:
     return "; ".join(out)
 
 
+CITE_WORDS = 15          # F3: the printed citations of one line have at most this many words.
+_CODE_TITLE = re.compile(r"^\d+ (CFR|U\.S\.C\.)$")
+
+
+def short_citations(cite: str, count: bool = True, force: bool = False) -> str:
+    """The citations that one finding line prints (F3): the compressed `cite` when it has at most 15 words.
+
+    A longer `cite` prints the governing section and `and <n> more in the record`. The governing section is the first entry that is a
+    section of the CFR or of the U.S.C., with its paragraphs, each written once; the entries of the same section join it. A paragraph is
+    never cut, because the grounding check accepts only a paragraph that an authority of the record names. When no entry is such a section, the first entry is printed. `n` is the number of the other entries."""
+    full = compress_citations(cite)
+    if len(full.split()) <= CITE_WORDS and not force:
+        return full
+    entries = [e for e in dict.fromkeys(part.strip() for part in cite.split(";")) if e]
+    if not entries:
+        return full
+    matches = [_CITE.match(e) for e in entries]
+    first = next((i for i, m in enumerate(matches) if m and _CODE_TITLE.match(m["title"])), None)
+    if first is None:
+        return f"{entries[0]} and {len(entries) - 1} more in the record" if len(entries) > 1 and count else entries[0]
+    key = (matches[first]["title"], matches[first]["section"])
+    paragraphs: list[str] = []
+    joined = 0
+    for m in matches:
+        if m and (m["title"], m["section"]) == key:
+            joined += 1
+            # The paragraphs are not cut to two levels: a parent paragraph is not an authority of the record, and the grounding check rejects it.
+            if m["paragraphs"] not in paragraphs:
+                paragraphs.append(m["paragraphs"])
+    named = [p for p in paragraphs if p]
+    head = f"{key[0]} {key[1]}"
+    if named and len(named) < len(paragraphs):         # the whole section and some paragraphs of it
+        head += ", " + ", ".join(named)
+    elif named:
+        head += named[0] + "".join(", " + p for p in named[1:])
+    other = len(entries) - joined
+    return f"{head} and {other} more in the record" if other and count else head
+
+
 def findings(decision: dict[str, Any]) -> list[dict[str, Any]]:
     """The failing rule results, each with its subject id where the record has subjects (the top-level list does not carry it)."""
     subjects = decision.get("subject_results") or []
@@ -144,7 +183,7 @@ def _subject(finding: dict[str, Any]) -> str:
 
 def _line(finding: dict[str, Any]) -> str:
     entry = resolve_rule(finding["rule_id"])
-    return (f"- **{finding['rule_id']}**{_subject(finding)} ({compress_citations(entry.cite)}) {OUTCOME_WORDS[finding['outcome']]}: {_sentence(finding['message'])} "
+    return (f"- **{finding['rule_id']}**{_subject(finding)} ({short_citations(entry.cite)}) {OUTCOME_WORDS[finding['outcome']]}: {_sentence(finding['message'])} "
             f"Action: {_sentence(entry.text(entry.action))}")
 
 
@@ -164,7 +203,10 @@ def _grouped_line(section: dict[str, Any], members: list[dict[str, Any]], decisi
 
 
 def _unable_line(members: list[dict[str, Any]], labels: list[str]) -> str:
-    named = ", ".join(f"{m['rule_id']}{_subject(m)} ({compress_citations(resolve_rule(m['rule_id']).cite)})" for m in members)
+    cites = [short_citations(resolve_rule(m["rule_id"]).cite) for m in members]
+    if sum(len(c.split()) for c in cites) > CITE_WORDS:          # F3: the citations of one line have at most 15 words
+        cites = [short_citations(resolve_rule(m["rule_id"]).cite, count=False, force=True) for m in members]
+    named = ", ".join(f"{m['rule_id']}{_subject(m)} ({c})" for m, c in zip(members, cites))
     return f"- Unable to determine, {len(members)} rules: {named}. Not recorded: {', '.join(labels)}. Action: {GROUP_ACTION}"
 
 

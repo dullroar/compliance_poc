@@ -248,6 +248,8 @@ def _compare(f: _Findings, rule_id: str, label: str, values: dict[str, Any], age
         message = f"{label} agrees across {_who(groups[0][1])}: {_say(first)}."
     else:
         message = f"{label} differs: " + "; ".join(f"{_who(names)} record {text}" for _, names, text in groups) + "."
+        if len(message.split()) > 30:         # a long list of the cases: write the verb once, so that the finding line stays inside its limit
+            message = f"{label} differs: " + "; ".join(f"{_who(names)}: {text}" for _, names, text in groups) + "."
     f.check(rule_id, ok, message, agents=sorted({agents[k] for k in present if k in agents}),
             severity=severity, root_cause=f"{label} is recorded differently in different regimes' inputs", action=action)
 
