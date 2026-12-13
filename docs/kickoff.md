@@ -23,7 +23,9 @@ The values with the mark S were made up for the demonstration. Your institution 
 
 ## Open questions
 
-There are 223 open questions on 2026-12-10. Each one is an entry with the status `deferred` in the issue file of its regime. The heading there has the same topic, and the entry gives the regulation text, the behavior of the code and the present reading. To count the entries again, count the lines that start with `Status: deferred`.
+There are 150 open questions on 2026-12-13. There were 223 on 2026-12-10. Each one is an entry with the status `deferred` in the issue file of its regime. The heading there has the same topic, and the entry gives the regulation text, the behavior of the code and the present reading. To count the entries again, count the lines that start with `Status: deferred`.
+
+The audit of December 2026 closed or changed many of the questions. The number in each heading below is the present count. The tables list the questions that the first discovery found, so the issue file of the regime is the current list. The audit also added answers that counsel must confirm: see [the audit of December 2026](./audit-2026-12.md).
 
 "Who decides" is a proposal for the meeting, not a finding:
 
@@ -33,7 +35,7 @@ There are 223 open questions on 2026-12-10. Each one is an entry with the status
 
 Many questions need more than one of these. The column names the one that decides first.
 
-### Ability to repay and qualified mortgages ([14](../specs/regimes/issues/atr.md))
+### Ability to repay and qualified mortgages ([12](../specs/regimes/issues/atr.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -52,7 +54,7 @@ Many questions need more than one of these. The column names the one that decide
 | Do PACE escrow and PACE company duties apply? | Institution |
 | Which text sets record retention for the determination? | Counsel |
 
-### Cross-regime audit ([5](../specs/regimes/issues/auditor.md))
+### Cross-regime audit ([1](../specs/regimes/issues/auditor.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -62,7 +64,7 @@ Many questions need more than one of these. The column names the one that decide
 | Must shared missing facts use the full field name? | Vendor |
 | Must the auditor check the citations of examiner paragraphs again? | Institution |
 
-### Farm Credit borrower rights ([18](../specs/regimes/issues/brr.md))
+### Farm Credit borrower rights ([13](../specs/regimes/issues/brr.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -85,7 +87,7 @@ Many questions need more than one of these. The column names the one that decide
 | From which effective date do the day counts apply? | Counsel |
 | Must distressed loan rights be part of a servicing review? | Institution |
 
-### Collateral evaluation ([10](../specs/regimes/issues/cev.md))
+### Collateral evaluation ([6](../specs/regimes/issues/cev.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -100,7 +102,7 @@ Many questions need more than one of these. The column names the one that decide
 | How are appraiser credentials and USPAP compliance checked? | Vendor |
 | When is a staff evaluator of another institution under joint management? | Institution |
 
-### Equal Credit Opportunity Act ([15](../specs/regimes/issues/ecoa.md))
+### Equal Credit Opportunity Act ([10](../specs/regimes/issues/ecoa.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -120,7 +122,7 @@ Many questions need more than one of these. The column names the one that decide
 | How does the system record a counteroffer notice that was not sent? | Vendor |
 | Which loan origination IDs match these rules? | Institution |
 
-### Eligibility and scope of financing ([18](../specs/regimes/issues/elig.md))
+### Eligibility and scope of financing ([9](../specs/regimes/issues/elig.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -143,7 +145,7 @@ Many questions need more than one of these. The column names the one that decide
 | Does the lender operate under section 1.7(a)? | Institution |
 | From which effective date do the pack values apply? | Counsel |
 
-### E-SIGN consumer consent ([11](../specs/regimes/issues/esign.md))
+### E-SIGN consumer consent ([4](../specs/regimes/issues/esign.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -159,7 +161,7 @@ Many questions need more than one of these. The column names the one that decide
 | How is the proximity of posted notices kept? | Institution |
 | Do student loans or guaranteed loans occur in the portfolio? | Institution |
 
-### Fair Credit Reporting Act ([16](../specs/regimes/issues/fcra.md))
+### Fair Credit Reporting Act ([9](../specs/regimes/issues/fcra.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -195,7 +197,7 @@ Many questions need more than one of these. The column names the one that decide
 | Do force placement duties belong to a servicing review? | Institution |
 | Which loan origination IDs match these rules? | Institution |
 
-### Home Mortgage Disclosure Act ([18](../specs/regimes/issues/hmda.md))
+### Home Mortgage Disclosure Act ([15](../specs/regimes/issues/hmda.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -218,7 +220,7 @@ Many questions need more than one of these. The column names the one that decide
 | When does a purchased loan have no originator identifier? | Counsel |
 | Which loan origination IDs match these rules? | Institution |
 
-### Higher-priced mortgage loans ([11](../specs/regimes/issues/hpml.md))
+### Higher-priced mortgage loans ([12](../specs/regimes/issues/hpml.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -234,7 +236,7 @@ Many questions need more than one of these. The column names the one that decide
 | How does the lender watch for open-end evasion? | Institution |
 | Which loan origination IDs match these rules? | Institution |
 
-### High volatility commercial real estate ([3](../specs/regimes/issues/hvcre.md))
+### High volatility commercial real estate ([0](../specs/regimes/issues/hvcre.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -242,7 +244,7 @@ Many questions need more than one of these. The column names the one that decide
 | How is the value made, and is it a permitted appraisal or evaluation? | Institution |
 | What is the Appendix A loan-to-value limit for each property type? | Counsel |
 
-### Lending and leasing limit ([20](../specs/regimes/issues/llim.md))
+### Lending and leasing limit ([4](../specs/regimes/issues/llim.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -267,7 +269,7 @@ Many questions need more than one of these. The column names the one that decide
 | What is the compliance result when a claimed exclusion fails but the total is within the limit? | Institution |
 | From which effective date do the pack values apply? | Counsel |
 
-### Military Lending Act ([16](../specs/regimes/issues/mla.md))
+### Military Lending Act ([10](../specs/regimes/issues/mla.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -288,7 +290,7 @@ Many questions need more than one of these. The column names the one that decide
 | How are penalties and remedies handled? | Counsel |
 | Which Department of Defense interpretive rules apply? | Counsel |
 
-### RESPA at origination ([9](../specs/regimes/issues/respa.md))
+### RESPA at origination ([6](../specs/regimes/issues/respa.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -302,7 +304,7 @@ Many questions need more than one of these. The column names the one that decide
 | How do lenders share one counseling list? | Institution |
 | How does the file show the affiliate relationship and control test? | Institution |
 
-### Loans and chartered territory ([10](../specs/regimes/issues/terr.md))
+### Loans and chartered territory ([13](../specs/regimes/issues/terr.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -317,7 +319,7 @@ Many questions need more than one of these. The column names the one that decide
 | Which regime decides the eligibility of the operations? | Institution |
 | How is the out-of-territory portfolio monitored and reported? | Institution |
 
-### Integrated disclosures, Regulation Z ([7](../specs/regimes/issues/trid.md))
+### Integrated disclosures, Regulation Z ([9](../specs/regimes/issues/trid.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -329,7 +331,7 @@ Many questions need more than one of these. The column names the one that decide
 | Which holiday calendar and APR accuracy rule apply? | Counsel |
 | Which loan origination IDs match these rules? | Institution |
 
-### Voluntary monitoring information ([6](../specs/regimes/issues/vmi.md))
+### Voluntary monitoring information ([5](../specs/regimes/issues/vmi.md))
 
 | Question | Who decides |
 | --- | --- |
@@ -340,7 +342,7 @@ Many questions need more than one of these. The column names the one that decide
 | How is it controlled that the answer stays optional? | Vendor |
 | Which ethnicity and race categories does the form use? | Institution |
 
-### Young, beginning and small farmers ([6](../specs/regimes/issues/ybs.md))
+### Young, beginning and small farmers ([2](../specs/regimes/issues/ybs.md))
 
 | Question | Who decides |
 | --- | --- |
