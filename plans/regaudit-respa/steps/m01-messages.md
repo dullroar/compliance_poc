@@ -55,6 +55,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_wording.py respa --messages && PYTHONPATH=tests python3 scripts/trace_spec.py respa --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_respa_evaluator`
+Result: all three commands pass (68 tests OK). `EVALUATOR_VERSION` is 0.11.0. Date: 2026-12-12.
+`tests.test_code_wording_citations` still fails for `respa` (and other regimes). The failing text is the citation list that the catalog `cite` entries print (for example "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(i)"), not a rule message. Step `c01-catalog` owns it.
+
 ## Resume notes
 
 (none)
