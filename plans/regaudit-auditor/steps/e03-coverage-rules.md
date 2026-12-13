@@ -58,6 +58,12 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator`. Result: pass (30 requirements; 62 tests OK). Date: 2026-12-12.
+
 ## Resume notes
 
 (none)
+
+- The audit of a test reads two more repaired facts of the shared sample loan: the FCRA case lists one consumer and the HMDA test mutation sets no co-applicant, while the ECOA and BRR cases say two borrowers (`AUD-BORROWERS`). The test helpers change the loan that the audit reads only. Plan `regaudit` repairs the sample loan.
+- The new rules use the final rule IDs of the specification (`AUD-DWELLING-SECURED`, `AUD-DWELLING-UNITS`, `AUD-COVERAGE-FLAGS-TRID`, `AUD-COVERAGE-FLAGS-ATR`). Step `e05-rule-ids` renames the older rules.
+- `tests/fixtures/regimes/auditor.json` does not exist and no test needed it.

@@ -40,6 +40,78 @@ rules:
     action: Correct the date that differs between the cases.
     who: loan operations
     refer: A date differs between cases.
+  - match: AUD-HPML-FLAG
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The ATR flag for a higher-priced mortgage loan must agree with the HPML classification when the classification is HPML or Not HPML.
+    action: Confirm the higher-priced mortgage loan status and correct the ATR input or the HPML input that differs.
+    who: loan operations
+    refer: The ATR flag for a higher-priced mortgage loan differs from the HPML classification.
+  - match: AUD-PURPOSE
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The purpose of the credit must be the same in each case that gives it.
+    action: Confirm the purpose of the credit and correct the input that differs.
+    who: loan operations
+    refer: The purpose of the credit differs between cases.
+  - match: AUD-LIEN
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The lien position must be the same in each case that gives it.
+    action: Confirm the lien position and correct the input that differs.
+    who: loan operations
+    refer: The lien position differs between cases.
+  - match: AUD-DWELLING-*
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The fact that the credit is secured by a dwelling, and the number of dwelling units, must be the same in each case that gives them.
+    action: Confirm the security and the number of dwelling units and correct the input that differs.
+    who: loan operations
+    refer: The security by a dwelling or the number of dwelling units differs between cases.
+  - match: AUD-CREDIT-TYPE
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The fact that the credit is closed-end must be the same in each case that gives it.
+    action: Confirm the credit structure and correct the input that differs.
+    who: loan operations
+    refer: The credit structure, closed-end or open-end, differs between cases.
+  - match: AUD-TERM
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The loan term in months must be the same in each case that gives it.
+    action: Confirm the loan term and correct the input that differs.
+    who: loan operations
+    refer: The loan term differs between cases.
+  - match: AUD-BORROWERS
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The number of borrowers, one or two or more, must be the same in each case that gives it.
+    action: Confirm the number of borrowers and correct the input that differs.
+    who: loan operations
+    refer: The number of borrowers differs between cases.
+  - match: AUD-DECISION
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The credit decision must be the same in each case that gives it.
+    action: Confirm the credit decision and correct the input that differs.
+    who: loan operations
+    refer: The credit decision differs between cases.
+  - match: AUD-COVERAGE-FLAGS-*
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The coverage flags of the HMDA case must agree with the TRID result and the ATR result.
+    action: Confirm the coverage of the regime and correct the HMDA flag or the input that differs.
+    who: loan operations
+    refer: A coverage flag of the HMDA case differs from the TRID result or the ATR result.
   - match: AUD-CASE-ID
     kind: V
     basis: institution policy

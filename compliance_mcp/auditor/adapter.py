@@ -14,21 +14,29 @@ EVALUATION_KEYS = ("rate_spread_computed", "spread")
 # The only fields of each case that a rule reads (compliance_mcp/auditor/rules.py, `_cross_checks`), and the date fields that set the
 # evaluation date for every case. The regime plan of the auditor adds fields here when it adds a rule that reads them.
 CASE_FIELDS = {
-    "hmda_case": ("reported_rate_spread", "apr", "apor", "amount", "application_date", "action_taken", "action_taken_date"),
-    "hpml_case": ("apr", "apor", "principal_obligation", "secured_by_principal_dwelling", "application_date"),
-    "fzd_case": ("loan_balance",),
+    "hmda_case": ("reported_rate_spread", "apr", "apor", "amount", "application_date", "action_taken", "action_taken_date",
+                  "business_commercial_purpose", "secured_by_dwelling", "credit_structure"),
+    "hpml_case": ("apr", "apor", "principal_obligation", "secured_by_principal_dwelling", "application_date", "consumer_purpose",
+                  "lien_position", "units", "closed_end"),
+    "fzd_case": ("loan_balance", "credit_purpose", "lien_position", "term_months"),
     "hvcre_case": ("credit_facility_amount",),
-    "vmi_case": ("principal_residence", "hmda_reportable"),
-    "atr_case": ("loan_amount", "apr", "apor"),
-    "brr_case": ("requested_amount", "approved_amount", "decision", "application_date", "closing_date"),
+    "vmi_case": ("principal_residence", "hmda_reportable", "secured_by_dwelling", "dwelling_units"),
+    "atr_case": ("loan_amount", "apr", "apor", "higher_priced_mortgage_loan", "primary_purpose", "lien_position", "secured_by_dwelling",
+                 "loan_term_months"),
+    "brr_case": ("requested_amount", "approved_amount", "decision", "application_date", "closing_date", "borrower_count"),
     "cev_case": ("transaction_value",),
     "llim_case": ("new_amount",),
-    "respa_case": ("application_date", "settlement_date"),
-    "mla_case": ("application_date", "obligation_date"),
+    "respa_case": ("application_date", "settlement_date", "primary_purpose"),
+    "mla_case": ("application_date", "obligation_date", "primary_purpose", "secured_by_dwelling", "credit_type"),
     "elig_case": ("closing_date",),
+    "trid_case": ("consumer_purpose", "closed_end"),
+    "fcra_case": ("primary_purpose", "credit_type", "action"),
+    "esign_case": ("primary_purpose",),
+    "ecoa_case": ("joint_application", "decision_type"),
 }
 _APOR_FIELDS = ("table_date", "product")
-_LAR_FIELDS = ("age", "occupancy_type")
+_LAR_FIELDS = ("age", "occupancy_type", "lien_status", "total_units", "loan_term_months")
+_LAR_CONTEXT_FIELDS = ("co_applicant_present", "subject_to_1026_19f", "subject_to_1026_43c")
 
 
 def _audit_case(name: str, case: dict[str, Any]) -> dict[str, Any]:
@@ -40,6 +48,12 @@ def _audit_case(name: str, case: dict[str, Any]) -> dict[str, Any]:
         lar = case["lar"]
         keep["lar"] = {**{k: lar[k] for k in _LAR_FIELDS if k in lar},
                        **({"applicant": {k: v for k, v in lar["applicant"].items() if k in ("ethnicity", "race", "sex")}} if isinstance(lar.get("applicant"), dict) else {})}
+    if name == "hmda_case" and isinstance(case.get("lar_context"), dict):
+        keep["lar_context"] = {k: v for k, v in case["lar_context"].items() if k in _LAR_CONTEXT_FIELDS}
+    if name == "respa_case" and isinstance((case.get("security") or {}).get("lien_position"), str):
+        keep["security"] = {"lien_position": case["security"]["lien_position"]}
+    if name == "fcra_case" and isinstance(case.get("consumers"), list):
+        keep["consumers"] = [{} for _ in case["consumers"]]       # AUD-BORROWERS reads the count only
     if name == "vmi_case" and isinstance((case.get("monitoring") or {}).get("items"), dict):
         keep["monitoring"] = {"items": {k: {f: v[f] for f in ("provided", "declined") if f in v} if isinstance(v, dict) else v
                                         for k, v in case["monitoring"]["items"].items()}}
