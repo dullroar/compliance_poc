@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator`
+Result: both parts pass (36 tests OK). Date: 2026-12-12.
+Changes: `_purchase_exception` treats other money as no exception; evaluator and pack version 0.1.6; schema and catalog text; test rows. The issue file entry stays as it is.
+
 ## Resume notes
 
 (none)
