@@ -35,6 +35,7 @@
             "undisbursed_commitment": 0,
             "charged_off_uncollected": 0,
             "borrower_liable": true,
+            "liability_kind": "guarantee",
             "liability_amount": 100,
             "abundance_of_caution_claimed": true,
             "guarantee_analysis_in_file": false,

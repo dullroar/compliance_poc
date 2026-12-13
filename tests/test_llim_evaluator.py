@@ -78,7 +78,8 @@ def claim(kind, **changes):
 
 def merger(**changes):
     base = dict(excess_from_merger_or_acquisition=True, merger_or_acquisition_date="2025-06-15",
-                extension_or_renewal=True, advances_in_merger_period=110, advances_prior_year=100,
+                extension_or_renewal=True, extension_or_renewal_end_date="2026-06-15",
+                advances_in_merger_period=110, advances_prior_year=100,
                 advances_second_prior_year=100, advances_third_prior_year=100)
     return change(base, **changes)
 
@@ -272,7 +273,8 @@ class LiabilityTests(RuleTest):
     def test_does_not_apply(self):
         self.check(self.ID, NA, case())
         self.check(self.ID, NA, case(related_borrowers=[related()]))
-        self.check(self.ID, NA, self.liable(abundance_of_caution_claimed=True, guarantee_analysis_in_file=True,
+        self.check(self.ID, NA, self.liable(liability_kind="guarantee", abundance_of_caution_claimed=True,
+                                            guarantee_analysis_in_file=True,
                                             loan_supports_decision_without_guarantee=True))
 
     def test_unable_to_determine(self):
@@ -285,7 +287,8 @@ class AbundanceOfCautionTests(RuleTest):
     ID = "LLIM-ABUNDANCE-OF-CAUTION"
 
     def claimed(self, **facts):
-        entry = related_loan(borrower_liable=True, liability_amount=100, abundance_of_caution_claimed=True, **facts)
+        entry = change(related_loan(borrower_liable=True, liability_kind="guarantee", liability_amount=100,
+                                    abundance_of_caution_claimed=True), **facts)
         return case(related_borrowers=[related(entry)])
 
     def test_satisfied(self):
@@ -306,6 +309,17 @@ class AbundanceOfCautionTests(RuleTest):
     def test_unable_to_determine(self):
         self.check(self.ID, UNKNOWN, self.claimed())
         self.check(self.ID, UNKNOWN, self.claimed(guarantee_analysis_in_file=True))
+
+    def test_a_non_guarantee_or_an_unrecorded_kind_keeps_the_liability(self):
+        for kind, expected in (("other", FAIL), (DROP, UNKNOWN)):
+            with self.subTest(expected=expected):
+                facts = self.claimed(liability_kind=kind, guarantee_analysis_in_file=True,
+                                     loan_supports_decision_without_guarantee=True)
+                record = evaluate_llim(facts)
+                self.assertEqual(outcomes(record)[self.ID], expected)
+                self.assertEqual(outcomes(record)[LiabilityTests.ID], APPLIES)
+                self.assertEqual(record["llim_evaluation"]["recorded_total"], 700)
+                self.assertEqual("liability_kind" in missing(record), kind is DROP)
 
 
 class InterdependenceTests(RuleTest):
@@ -488,7 +502,8 @@ class PermissionResultTests(RuleTest):
                 self.assertEqual(omitted["compliance_result"], "Non-Compliant")
 
     def test_failed_abundance_of_caution_claim_is_a_potential_issue(self):
-        guaranteed = related_loan(borrower_liable=True, liability_amount=300, abundance_of_caution_claimed=True,
+        guaranteed = related_loan(borrower_liable=True, liability_kind="guarantee", liability_amount=300,
+                                  abundance_of_caution_claimed=True,
                                   guarantee_analysis_in_file=False, loan_supports_decision_without_guarantee=True)
         record = evaluate_llim(case(total_in_file=900, related_borrowers=[related(guaranteed)]))
         self.assertEqual(outcomes(record)["LLIM-ABUNDANCE-OF-CAUTION"], FAIL)
@@ -608,11 +623,29 @@ class MergerAdvanceTests(RuleTest):
     def test_not_satisfied(self):
         self.check(self.ID, FAIL, case(new_amount=2000, **merger(advances_in_merger_period=111)))
         self.check(self.ID, FAIL, case(new_amount=2000, **merger(extension_or_renewal=False)))
-        self.check(self.ID, FAIL, case(new_amount=2000, **merger(merger_or_acquisition_date="2025-06-14")))
+        self.check(self.ID, FAIL, case(new_amount=2000, **merger(merger_or_acquisition_date="2025-06-14",
+                                                                extension_or_renewal_end_date=DROP)))
 
         record = evaluate_llim(case(new_amount=2000, total_in_file=2500, **merger(extension_or_renewal=False)))
         self.assertEqual(outcomes(record)["LLIM-LIMIT"], FAIL)
         self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_an_extension_ending_after_the_anniversary_does_not_qualify(self):
+        facts = case(loan_date="2026-05-15", limit_base_as_of_date="2026-04-30", new_amount=2000,
+                     total_in_file=2500, **merger(extension_or_renewal_end_date="2026-06-16"),
+                     **violation(violation_plan_in_loan_file=False))
+        record = evaluate_llim(facts)
+        self.assertEqual(outcomes(record)[self.ID], FAIL)
+        self.assertEqual(outcomes(record)["LLIM-LIMIT"], FAIL)
+        self.assertEqual(outcomes(record)["LLIM-VIOLATION-PLAN"], FAIL)
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_an_unrecorded_end_date_prevents_the_permission(self):
+        facts = case(new_amount=2000, total_in_file=2500, **merger(extension_or_renewal_end_date=DROP))
+        record = evaluate_llim(facts)
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertEqual(outcomes(record)["LLIM-LIMIT"], FAIL)
+        self.assertIn("extension_or_renewal_end_date", missing(record))
 
     def test_does_not_apply(self):
         self.check(self.ID, NA, case())

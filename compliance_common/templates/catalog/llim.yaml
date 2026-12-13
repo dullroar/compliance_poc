@@ -191,6 +191,8 @@ fields:
      why: Record the loans of each related borrower.}
   - {match: borrower_liable, rule: LLIM-ATTRIBUTION-LIABILITY, route: refer, label: the liability on a related loan,
      why: Record whether the borrower has primary or secondary liability on each related loan.}
+  - {match: liability_kind, rule: LLIM-ABUNDANCE-OF-CAUTION, route: refer, source: loan file,
+     label: the kind of liability, why: Only a guarantee can qualify for the exception.}
   - {match: liability_amount, rule: LLIM-*, route: refer, label: the amount of the liability,
      why: Record the amount of the liability of the borrower on the related loan.}
   - {match: guarantee_analysis_in_file, rule: LLIM-ABUNDANCE-OF-CAUTION, route: refer, label: the analysis without the guarantee,
@@ -261,6 +263,8 @@ fields:
      why: Record the date of the merger or acquisition.}
   - {match: extension_or_renewal, rule: LLIM-MERGER-ADVANCE, route: refer, label: the transaction type,
      why: Record whether the transaction is an extension or renewal.}
+  - {match: extension_or_renewal_end_date, rule: LLIM-MERGER-ADVANCE, route: refer, source: loan file,
+     label: the extension or renewal end date, why: The end date determines whether the extension fits within the permitted period.}
   - {match: advances_in_merger_period, rule: LLIM-MERGER-ADVANCE, route: refer, label: the advances in the period,
      why: 'Record all advances and readvances in the period, with this one.'}
   - {match: advances_prior_year, rule: LLIM-MERGER-ADVANCE, route: refer, label: the advances of the prior year,
