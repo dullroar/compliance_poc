@@ -58,6 +58,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py atr` (ok, 31 requirements), `PYTHONPATH=tests python3 scripts/trace_spec.py atr --stage spec` (ok), `python3 plans/regaudit/tools/plan_tool.py check-conventions atr` (ok). Date: 2026-12-12.
+
+Note: the plan file lists `plans/regaudit-atr/steps/...` outside `touches`; this record is the step's own Record section. The manifest needed no change.
+
 ## Resume notes
 
 (none)
