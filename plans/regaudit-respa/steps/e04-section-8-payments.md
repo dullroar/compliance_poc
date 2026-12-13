@@ -1,6 +1,6 @@
 ---
 id: e04-section-8-payments
-status: pending
+status: done
 depends_on: [e03-counseling-list]
 touches:
   - compliance_mcp/respa/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa --current && PYTHONPATH=tests python3 -m unittest tests.test_respa_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:57:57Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A permitted payment passes, and a payment with missing facts is not a pass
@@ -58,6 +58,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py respa --current && PYTHONPATH=tests python3 -m unittest tests.test_respa_evaluator`. Result: both pass (47 tests). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- New schema names (counsel confirms): payment kind `bona_fide_loan_advance_or_contribution`; facts `ordinary_business_purpose`, `adjusted_on_previous_referrals`, `no_business_motive_other_than_referral_counts`.
+- RESPA-UNEARNED-FEE now needs `added_service_by_referral_source` in each charge (the code has no fact for "a person who can refer business", so the more restrictive reading applies to each charge). RESPA-REFERRAL-FEE now needs `repeated_and_connected_to_volume` in each payment and the price fact for the kinds of 1024.14(g)(1)(i) to (iv).
+- For the parent plan: `sample_loan.json` has `settlement_charges` that may lack `added_service_by_referral_source`, and `tests/fixtures/regimes/respa.json` was not changed. A shared test may need those facts.
+- Versions raised to 0.5.0 (evaluator and pack).

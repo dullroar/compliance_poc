@@ -2,6 +2,6 @@ key: respa
 prefix: RESPA
 title: "Real Estate Settlement Procedures Act (Regulation X), origination"
 order: 11
-scope_note: "This review does not decide servicing duties, escrow duties after closing, or the booklet and settlement statement duties."
-examiner_limit: 115
-narrative_contract: 1
+scope_note: "This review does not decide servicing duties, escrow duties after settlement, the good faith estimate, or the booklet and settlement statement duties. It takes the business day, the affiliate relationship and the kind of payment from the file."
+examiner_limit: 60
+narrative_contract: 2

@@ -1,6 +1,6 @@
 ---
 id: a01-prompt
-status: pending
+status: done
 depends_on: [c01-catalog]
 touches:
   - prompts/respa.md
@@ -9,9 +9,9 @@ lane: none
 gate: python3 -m builders.build verify-prompts --domain respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa
 requirements: [R4]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:22:53Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Build the prompt of the agent again from the specification
@@ -50,6 +50,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 -m builders.build verify-prompts --domain respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa`
+Result: `ok respa` and `ok respa: 26 requirements traced (stage code)`. Prompt version 0.1.3. Date: 2026-12-12.
+Note: the build refuses the digit 8, so the body says "the referral and fee prohibition" for section 8.
 
 ## Resume notes
 

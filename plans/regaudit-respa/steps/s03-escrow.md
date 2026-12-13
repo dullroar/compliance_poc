@@ -1,6 +1,6 @@
 ---
 id: s03-escrow
-status: pending
+status: done
 depends_on: [s02-citations]
 touches:
   - specs/regimes/respa.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:44:02Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The escrow rules hold each account at settlement, the separate statement and the voluntary agreement
@@ -57,6 +57,11 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec`
+Result: pass. `ok respa: 26 requirements` and `ok respa: 26 requirements traced (stage spec)`. Date: 2026-12-12.
+
+Changes: the issue file and `specs/regimes/respa.md`. The new requirement is RESPA-ESCROW-DISBURSEMENT-BASIS (the code, the catalog and the schema come in steps e01 and e02). `compliance_mcp/respa/pack/manifest.yaml` needed no change: it already pins 12 U.S.C. 2609. The revision stays at 6, because step s01 or s02 of this plan raised it first. Probes P5, P22 and P23 have stated outcomes in the timing rule, the monthly payment rule and the cushion rule.
 
 ## Resume notes
 

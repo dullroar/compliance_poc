@@ -1,6 +1,6 @@
 ---
 id: s08-exemption-result
-status: pending
+status: done
 depends_on: [s07-coverage-result]
 touches:
   - specs/regimes/respa.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions respa
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:51:52Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A failed condition of the affiliated business exemption is the loss of the exemption, and the result follows 12 CFR 1024.14
@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- Gate: `python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions respa`
+- Result (2026-12-12): each of the three commands passed, run one by one. `scripts/check_context.py` also passed.
+- Also changed: 29 repeated cites now have a point, so that `check-conventions` passes for the whole specification.
 
 ## Resume notes
 

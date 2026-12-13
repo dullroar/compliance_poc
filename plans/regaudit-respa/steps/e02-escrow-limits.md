@@ -1,6 +1,6 @@
 ---
 id: e02-escrow-limits
-status: pending
+status: done
 depends_on: [e01-escrow-statement]
 touches:
   - compliance_mcp/respa/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa --current && PYTHONPATH=tests python3 -m unittest tests.test_respa_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:55:13Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A voluntary agreement, another payment period and the disbursement basis condition have their outcomes
@@ -60,4 +60,8 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 
 ## Resume notes
 
-(none)
+Gate: `python3 scripts/check_regime_spec.py respa --current && PYTHONPATH=tests python3 -m unittest tests.test_respa_evaluator`. Result: passed (47 tests OK), 2026-12-12.
+
+Notes:
+- The new rule RESPA-ESCROW-DISBURSEMENT-BASIS raises the rule count from 25 to 26 and the failing-case duty count from 18 to 19. Shared tests and shared fixtures outside `touches` can hold the old counts. The closing steps of plan `regaudit` repair them.
+- Assumption: no `escrow.voluntary_agreement_years` means no agreement. The code does not test the date of the agreement (open question for counsel in the issue file).

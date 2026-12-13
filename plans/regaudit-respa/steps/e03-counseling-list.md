@@ -1,6 +1,6 @@
 ---
 id: e03-counseling-list
-status: pending
+status: done
 depends_on: [e02-escrow-limits]
 touches:
   - compliance_mcp/respa/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa --current && PYTHONPATH=tests python3 -m unittest tests.test_respa_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:56:21Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A counseling list that is not yet due gives no failure
@@ -56,6 +56,8 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py respa --current` gave `ok respa: 26 requirements`. `python3 -m unittest tests.test_respa_evaluator` ran 47 tests, OK. Date: 2026-12-12.
 
 ## Resume notes
 
