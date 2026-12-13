@@ -3,7 +3,7 @@ rules:
   - match: ESIGN-COVERAGE
     kind: G
     basis: regulation
-    cite: 15 U.S.C. 7001(c)(1); 15 U.S.C. 7001(c)(5); 15 U.S.C. 7001 note (Effective Date)
+    cite: 15 U.S.C. 7001(c)(1); 15 U.S.C. 7001(c)(5); 15 U.S.C. 7001 note (Effective Date); 15 U.S.C. 7006(1)
     requirement: The consent rules apply when a consumer gets a record that law requires in writing as an electronic record.
     action: Record the recipient, the writing requirement, the use of electronic records and any earlier consent.
     who: loan operations

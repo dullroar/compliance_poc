@@ -1,6 +1,6 @@
 ---
 id: s02-consumer-purpose
-status: pending
+status: done
 depends_on: [s01-issues]
 touches:
   - specs/regimes/esign.md
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:15:43Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # ESIGN-COVERAGE takes the consumer from 15 U.S.C. 7006(1), an individual with a personal, family or household purpose
@@ -59,6 +59,17 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- 2026-12-12: gate `python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec`. Result: `ok esign: 20 requirements` and `ok esign: 20 requirements traced (stage spec)`.
+
 ## Resume notes
 
-(none)
+- 2026-12-12, orchestrator: resolved by option (a). The step may now change the catalog cite (see the rule above). The cite of ESIGN-COVERAGE has `; 15 U.S.C. 7006(1)`. Gate passed on 2026-12-12: `python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec` (20 requirements; 53 evaluator tests OK). The notes below are the history of the block.
+
+The specification change is done and saved. The gate fails on a test that this step may not change.
+
+- Failing command: `PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec` (exit 1, `tests.test_esign_evaluator` `test_each_catalog_cite_is_the_citations_of_the_requirement`: the catalog cite of ESIGN-COVERAGE lacks `; 15 U.S.C. 7006(1)`)
+- Working revision: the commit of this note
+- Observed phase: gate
+- Saved work: `specs/regimes/esign.md` (revision 3 to 4; ESIGN-COVERAGE reads `recipient_is_individual` and `primary_purpose`; new authority `usc-15-7006`, cite `15 U.S.C. 7006(1)`; "Out of scope" line for 7001(b)(2)). `python3 scripts/check_regime_spec.py esign` passes. `specs/regimes/issues/esign.md` and `manifest.yaml` need no change: step s01 wrote the issue entry, and the manifest already pins `usc-15-7006`.
+- Missing permission or path: the test compares the cites of each requirement with `compliance_common/templates/catalog/esign.yaml`. That file and the test are outside `touches`, and the step says not to change the catalog or tests.
+- Next verification: decide one of two options, then run the gate again. (a) Add `touches` for `compliance_common/templates/catalog/esign.yaml` (and `compliance_mcp/esign/pack/authorities.yaml` if it holds the cite) so the cite gets `; 15 U.S.C. 7006(1)`. (b) Move the gate of this step to a check that skips the cite test until step `c01-catalog`. Do not weaken the test.
