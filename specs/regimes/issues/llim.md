@@ -230,11 +230,11 @@ Status: applied
 ## Unknown coverage with a recorded failure
 
 Kind: gap
-Status: open
+Status: applied
 
-- Code: when LLIM-COVERAGE is `unable_to_determine`, the evaluator gives Unable To Determine for the classification, status and compliance result, even when a rule is `not_satisfied`.
 - Specification: suite convention S-1 gives Potential Issue for the compliance result when coverage is unknown and a rule is `not_satisfied`. The classification and status are Unable To Determine.
-- Verification: step `e08-boundary-tests` changes the evaluator and tests this case.
+- Code: the evaluator follows S-1 for failed duties and failed permissions.
+- Verification: the evaluator tests cover an amount above the limit and a failed exclusion when the lender kind is not recorded.
 
 ## LLIM-TOTAL-INCLUSIONS
 
