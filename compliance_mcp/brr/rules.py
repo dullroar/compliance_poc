@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.9"
+EVALUATOR_VERSION = "0.1.10"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _THREE_RIGHTS = {"distressed_loan_restructuring", "credit_review", "right_of_first_refusal"}
 _CONTENT = ("states_interest_rate", "states_effective_interest_rate", "states_stock_amount", "states_origination_charges")
@@ -60,6 +60,20 @@ def _not(value: bool | None) -> bool | None:
     return None if value is None else not value
 
 
+def _not_recorded(unknown: "tuple[str, ...] | list[str]") -> str:
+    """The message for a fact that is not recorded. It names the first fields."""
+    names = list(dict.fromkeys(unknown))
+    if not names:
+        return "A fact that the rule needs is not recorded."
+    shown = ", ".join(names[:3])
+    return f"Not recorded: {shown}." if len(names) <= 3 else f"Not recorded: {shown} and {len(names) - 3} more."
+
+
+def _days(later: date, earlier: date) -> str:
+    n = (later - earlier).days
+    return f"{n} day" + ("" if n == 1 else "s")
+
+
 def _d(source: dict[str, Any], key: str) -> date | None:
     value = source.get(key)
     return as_date(value, key) if value else None
@@ -87,16 +101,25 @@ class _Run:
         if outcome == "unable_to_determine":
             for field in unknown:
                 self.missing(field)
+            if message is None or message == "":
+                message = _not_recorded(unknown)
         self.record["rule_results"].append(rule(rule_id, outcome, "regulatory", message))
         return outcome
 
-    def verdict(self, rule_id: str, message: str, failed: bool, unknown: list[str]) -> str:
-        """A recorded failure wins. Else each unrecorded fact is reported and the duty is not shown as met."""
-        outcome = "not_satisfied" if failed else ("unable_to_determine" if unknown else "satisfied")
-        return self.add(rule_id, outcome, message, unknown)
+    def verdict(self, rule_id: str, message: "str | tuple[str, str]", failed: bool, unknown: list[str]) -> str:
+        """A recorded failure wins. Else each unrecorded fact is reported and the duty is not shown as met.
 
-    def items(self, rule_id: str, message: str, source: dict[str, Any], prefix: str, names: tuple[str, ...]) -> str:
-        return self.verdict(rule_id, message, any(source.get(n) is False for n in names),
+        The message is a pair: the fact of a failure and the fact of a pass. Fields not recorded name the unknown outcome.
+        """
+        outcome = "not_satisfied" if failed else ("unable_to_determine" if unknown else "satisfied")
+        fail, ok = message
+        text = {"not_satisfied": fail, "unable_to_determine": _not_recorded(unknown), "satisfied": ok}[outcome]
+        return self.add(rule_id, outcome, text, unknown)
+
+    def items(self, rule_id: str, message: "tuple[str, str]", source: dict[str, Any], prefix: str, names: tuple[str, ...]) -> str:
+        bad = [n for n in names if source.get(n) is False]
+        fail = f"The record shows these items as not met: {', '.join(bad)}." if bad else message[0]
+        return self.verdict(rule_id, (fail, message[1]), bool(bad),
                             [f"{prefix}.{n}" for n in names if source.get(n) is None])
 
     def limit(self, name: str) -> int | None:
@@ -123,19 +146,21 @@ def _coverage(run: _Run) -> str:
     if borrower is None:
         unknown.append("borrower_farmer_rancher_or_aquatic")
     outcome = {True: "applies", False: "does_not_apply", None: "unable_to_determine"}[covered]
-    return run.add("BRR-COVERAGE", outcome, "Borrower rights apply to a loan of a qualified lender (12 CFR 617.7000).", unknown)
+    text = {"applies": f"The lender is recorded as '{kind}' and the borrower is a farmer, rancher or aquatic producer or harvester.",
+            "does_not_apply": f"The lender is recorded as '{kind}' and the borrower is recorded as farmer, rancher or aquatic producer: {borrower}.",
+            "unable_to_determine": ""}[outcome]
+    return run.add("BRR-COVERAGE", outcome, text, unknown)
 
 
 def _eir_timing(run: _Run) -> str:
     case, disclosure = run.case, run.case.get("eir_disclosure") or {}
     existing, events = case.get("existing_borrower"), case.get("transaction") or {}
-    message = "The written effective interest rate disclosure is due no later than closing, or on the date of the 617.7105(b)(1) event."
     names = ("new_note", "new_stock_purchase", "added_origination_charge")
     flags = [events.get(n) for n in names]
     advance = events.get("advance_under_future_advance_contract")
     if existing is True and advance is True and all(f is False for f in flags):
         return run.add("BRR-EIR-TIMING", "does_not_apply",
-                       "An advance under a contract for future advances, with no event of 617.7105(b)(1).")
+                       "The loan is an advance under a contract for future advances, and the record shows no new note, stock or charge.")
     unknown: list[str] = []
     known_dates: list[date] = []  # The recorded dates that can be the last day. The earliest one limits it.
     if existing is None:
@@ -172,19 +197,29 @@ def _eir_timing(run: _Run) -> str:
         unknown.append("eir_disclosure.date")
     if disclosure.get("in_writing") is None:
         unknown.append("eir_disclosure.in_writing")
-    return run.verdict("BRR-EIR-TIMING", message, failed, unknown)
+    last = min(known_dates) if known_dates else None
+    if run.closed and disclosure.get("provided") is False:
+        fail = "The record shows a closed loan and no effective interest rate disclosure."
+    elif disclosure.get("in_writing") is False:
+        fail = "The effective interest rate disclosure is recorded as not in writing."
+    elif sent and last:
+        fail = f"The disclosure is dated {sent}, after the last day {last}."
+    else:
+        fail = "The record shows no timely disclosure."
+    ok = f"The disclosure is dated {sent}, on or before the last day {last}." if sent and last else "The disclosure was given in time."
+    return run.verdict("BRR-EIR-TIMING", (fail, ok), failed, unknown)
 
 
 def _eir_recipient(run: _Run, no_disclosure: bool) -> None:
     case, disclosure = run.case, run.case.get("eir_disclosure") or {}
-    message = "The disclosure goes to the designated person, or to a borrower who is primarily liable (12 CFR 617.7100(b))."
     count = case.get("borrower_count")
     if count == 1:
         run.add("BRR-EIR-RECIPIENT", "does_not_apply", "The loan has one borrower.")
         return
     if no_disclosure:
         # With an unrecorded borrower count, the loan can have one borrower.
-        run.add("BRR-EIR-RECIPIENT", "not_satisfied" if count is not None else "unable_to_determine", message,
+        run.add("BRR-EIR-RECIPIENT", "not_satisfied" if count is not None else "unable_to_determine",
+                f"The loan has {count} borrowers and no disclosure went to any of them." if count is not None else "",
                 ["borrower_count"])
         return
     designation = case.get("recipient_designation") or {}
@@ -209,7 +244,10 @@ def _eir_recipient(run: _Run, no_disclosure: bool) -> None:
         elif got is not None:
             failed = not set(liable) & set(got)
     # With an unrecorded borrower count, a failure is not shown: the loan can have one borrower.
-    run.verdict("BRR-EIR-RECIPIENT", message, failed and count is not None, unknown)
+    fail = (f"The disclosure went to {', '.join(map(str, got))}, not to the designated person or a primarily liable borrower."
+            if got else "The disclosure went to no designated person and no primarily liable borrower.")
+    ok = "The disclosure went to the designated person or to a borrower who is primarily liable."
+    run.verdict("BRR-EIR-RECIPIENT", (fail, ok), failed and count is not None, unknown)
 
 
 def _eir_disclosure_rules(run: _Run) -> None:
@@ -219,17 +257,18 @@ def _eir_disclosure_rules(run: _Run) -> None:
         disclosure = {}  # A disclosure that was not provided has no recorded content.
     _eir_recipient(run, no_disclosure)
 
-    message = "The disclosure is clear, conspicuous, written, easy to read, keepable and not combined with unrelated information."
+    none_given = "The record shows a closed loan and no effective interest rate disclosure."
     if no_disclosure:
-        run.add("BRR-EIR-FORM", "not_satisfied", message)
+        run.add("BRR-EIR-FORM", "not_satisfied", none_given)
     else:
-        run.items("BRR-EIR-FORM", message, disclosure, "eir_disclosure", _FORM)
+        run.items("BRR-EIR-FORM", ("", "The disclosure is recorded as clear, conspicuous, in writing, easy to read and understand, and keepable."),
+                  disclosure, "eir_disclosure", _FORM)
 
     stock = case.get("stock_purchase_required")
     charges = case.get("origination_charges_exist")
-    message = "The disclosure states the interest rate, the effective interest rate, the required stock and the origination charges."
+    message = ("", "The disclosure states the interest rate, the effective interest rate, the stock or participation certificates and the charges.")
     if no_disclosure:
-        run.add("BRR-EIR-CONTENT", "not_satisfied", message)
+        run.add("BRR-EIR-CONTENT", "not_satisfied", none_given)
     else:
         content = dict(disclosure)
         # An amount of stock or a charge that does not exist for the loan counts as stated.
@@ -239,38 +278,39 @@ def _eir_disclosure_rules(run: _Run) -> None:
             content["states_origination_charges"] = True
         run.items("BRR-EIR-CONTENT", message, content, "eir_disclosure", _CONTENT)
 
-    message = "The disclosure says that required stock is at risk and is retired only at the discretion of the board."
     statement = disclosure.get("stock_risk_statement")
     holds = case.get("borrower_holds_stock")
     # The statement is due when the loan requires a purchase or the borrower holds stock (617.7130(a)(5)).
     due = _any(stock, holds)
     if due is False:
         run.add("BRR-EIR-STOCK-RISK", "does_not_apply",
-                "The loan requires no stock and the borrower holds no stock or participation certificates.")
+                "The loan requires no purchase of stock or participation certificates, and the borrower holds none.")
     elif no_disclosure or statement in ("absent", "incomplete"):
         # An absent statement is a failure only when it is recorded that the statement is due.
-        run.add("BRR-EIR-STOCK-RISK", "not_satisfied" if due is True else "unable_to_determine", message,
+        shown = "no disclosure" if no_disclosure else f"a stock risk statement recorded as {statement}"
+        run.add("BRR-EIR-STOCK-RISK", "not_satisfied" if due is True else "unable_to_determine",
+                f"The record shows {shown}, and the loan requires or the borrower holds stock or participation certificates.",
                 [n for n, v in (("stock_purchase_required", stock), ("borrower_holds_stock", holds)) if v is None])
     else:
         unknown = [] if due is True else [n for n, v in (("stock_purchase_required", stock),
                                                          ("borrower_holds_stock", holds)) if v is None]
         if statement is None:
             unknown.append("eir_disclosure.stock_risk_statement")
-        run.verdict("BRR-EIR-STOCK-RISK", message, False, unknown)
+        run.verdict("BRR-EIR-STOCK-RISK", ("", "The disclosure states that stock or participation certificates are at risk."), False, unknown)
 
-    message = "The disclosure gives the types of loans, with the terms and borrower rights of each type."
     if no_disclosure:
-        run.add("BRR-EIR-LOAN-OPTIONS", "not_satisfied", message)
+        run.add("BRR-EIR-LOAN-OPTIONS", "not_satisfied", none_given)
     else:
-        run.items("BRR-EIR-LOAN-OPTIONS", message, disclosure, "eir_disclosure", ("loan_options_explained",))
+        run.items("BRR-EIR-LOAN-OPTIONS", ("The record shows that the disclosure does not explain the loan options.",
+                                           "The disclosure explains the loan types, with their terms and borrower rights."),
+                  disclosure, "eir_disclosure", ("loan_options_explained",))
 
     change, indexed = case.get("rate_can_change"), case.get("tied_to_external_index")
-    message = "An adjustable rate loan disclosure gives the adjustment information of 12 CFR 617.7130(b)."
     if change is False:
         run.add("BRR-EIR-ADJUSTABLE", "does_not_apply", "The interest rate cannot change.")
     elif no_disclosure:
-        run.add("BRR-EIR-ADJUSTABLE", "not_satisfied" if change is True else "unable_to_determine", message,
-                ["rate_can_change"])
+        run.add("BRR-EIR-ADJUSTABLE", "not_satisfied" if change is True else "unable_to_determine",
+                "The rate can change, and the record shows no disclosure." if change is True else "", ["rate_can_change"])
     else:
         required = _ADJUSTMENT + (_INDEX if indexed else ())
         unknown = [f"eir_disclosure.{n}" for n in required if disclosure.get(n) is None]
@@ -280,7 +320,10 @@ def _eir_disclosure_rules(run: _Run) -> None:
             unknown.append("tied_to_external_index")
         # A failure needs the record that the rate can change.
         failed = change is True and any(disclosure.get(n) is False for n in required)
-        run.verdict("BRR-EIR-ADJUSTABLE", message, failed, unknown)
+        missing_items = [n for n in required if disclosure.get(n) is False]
+        run.verdict("BRR-EIR-ADJUSTABLE",
+                    (f"The rate can change, and the disclosure lacks: {', '.join(missing_items)}.",
+                     "The disclosure gives the adjustment information for a rate that can change."), failed, unknown)
 
 
 def _eir_calculation(run: _Run) -> None:
@@ -297,16 +340,19 @@ def _eir_calculation(run: _Run) -> None:
     unknown = [f"eir_calculation.{n}" for n, v in inputs.items() if v is None]
     if method is None:
         unknown.append("eir_calculation.method")
+    left_out = [n.removeprefix("includes_") for n, v in inputs.items() if v is False]
+    fail = (f"The calculation method is recorded as '{method}', not discounted cash flow." if method == "other"
+            else f"The calculation leaves out: {', '.join(left_out)}.")
     run.verdict("BRR-EIR-CALCULATION",
-                "The effective interest rate uses discounted cash flow with principal, interest, stock cost and origination charges.",
-                failed, unknown)
+                (fail, f"The calculation method is recorded as '{method}' and includes each required input."), failed, unknown)
 
 
 def _effective_interest_rate(run: _Run) -> None:
     tila = run.case.get("subject_to_tila")
     outcome = run.add("BRR-EIR-COVERAGE",
                       "unable_to_determine" if tila is None else ("does_not_apply" if tila else "applies"),
-                      "The disclosures apply to loans that are not subject to the Truth in Lending Act (12 CFR 617.7100(a)).",
+                      "" if tila is None else ("The loan is recorded as subject to the Truth in Lending Act." if tila
+                                               else "The loan is recorded as not subject to the Truth in Lending Act."),
                       ["subject_to_tila"])
     if outcome == "does_not_apply" or not (run.case.get("decision") == "approved" or run.closed):
         return
@@ -320,10 +366,9 @@ def _rate_review_notice(run: _Run) -> None:
     case = run.case
     if not (case.get("decision") == "approved" or run.closed):
         return
-    message = "A lender with more than one rate gives notice of the right to a rate review no later than closing (12 CFR 617.7200)."
     if case.get("subject_to_tila") is True:
         run.add("BRR-RATE-REVIEW-NOTICE", "does_not_apply",
-                "The loan is subject to the Truth in Lending Act (12 CFR 617.7100(a)).")
+                "The loan is recorded as subject to the Truth in Lending Act, so no rate review notice is due.")
         return
     several = case.get("more_than_one_rate_offered")
     if several is False:
@@ -346,7 +391,15 @@ def _rate_review_notice(run: _Run) -> None:
         recipient_failed, recipient_unknown = _notice_recipient(run, notice)
         failed = failed or recipient_failed
         unknown += recipient_unknown
-    run.verdict("BRR-RATE-REVIEW-NOTICE", message, failed, unknown)
+    if not provided:
+        fail = "The loan is closed and the record shows no rate review notice."
+    elif sent and run.closing_date and sent > run.closing_date:
+        fail = f"The rate review notice is dated {sent}, after the closing date {run.closing_date}."
+    else:
+        fail = "The rate review notice has a fault in its form or in its recipients."
+    ok = (f"The rate review notice is dated {sent}, on or before the closing date {run.closing_date}."
+          if sent and run.closing_date else "The rate review notice was timely.")
+    run.verdict("BRR-RATE-REVIEW-NOTICE", (fail, ok), failed, unknown)
 
 
 def _notice_recipient(run: _Run, notice: dict[str, Any]) -> tuple[bool, list[str]]:
@@ -384,8 +437,6 @@ def _waiver(run: _Run) -> None:
     case = run.case
     obtained, waiver = case.get("waiver_obtained"), case.get("waiver") or {}
     syndication = case.get("syndication") or {}
-    permitted = "A waiver of borrower rights is permitted only as 12 CFR 617.7010(b) and (c) say."
-    form = "A waiver is voluntary, written and clear; a syndication waiver states that legal counsel represented the borrower."
     if obtained is False:
         for rule_id in ("BRR-WAIVER-PERMITTED", "BRR-WAIVER-FORM"):
             run.add(rule_id, "does_not_apply", "No waiver of borrower rights was obtained.")
@@ -420,7 +471,11 @@ def _waiver(run: _Run) -> None:
         outcome = "not_satisfied"
     else:
         outcome = "unable_to_determine"
-    run.add("BRR-WAIVER-PERMITTED", outcome, permitted, unknown)
+    paths = (f"syndication {syndicated}, SBA guarantee {sba}, loan sale {sale}").replace("None", "not shown")
+    text = {"satisfied": f"The record shows a permitted waiver path: {paths}.",
+            "not_satisfied": f"The record shows no permitted waiver path: {paths}.",
+            "unable_to_determine": ""}[outcome]
+    run.add("BRR-WAIVER-PERMITTED", outcome, text, unknown)
 
     names = ("voluntary", "in_writing", "clearly_explains_rights")
     failed = any(waiver.get(n) is False for n in names)
@@ -445,18 +500,25 @@ def _waiver(run: _Run) -> None:
                         if syndication.get(n) is None]
     if obtained is None:
         failed, unknown = False, ["waiver_obtained"]
-    run.verdict("BRR-WAIVER-FORM", form, failed, unknown)
+    faults = [n for n in names if waiver.get(n) is False]
+    if counsel is False and syndicated is True:
+        faults.append("states_legal_counsel")
+    run.verdict("BRR-WAIVER-FORM",
+                (f"The record shows these waiver items as not met: {', '.join(faults)}.",
+                 "The waiver is recorded as voluntary, in writing and clear."), failed, unknown)
 
 
 def _electronic(run: _Run) -> None:
     used, agreed = run.case.get("electronic_delivery_used"), run.case.get("electronic_delivery_agreed")
-    message = "Electronic delivery of borrower rights disclosures needs the agreement of the parties (12 CFR 617.7005)."
     if used is False:
         run.add("BRR-ELECTRONIC-DELIVERY", "does_not_apply", "Each disclosure and notice was on paper.")
         return
     unknown = [name for name, value in (("electronic_delivery_used", used), ("electronic_delivery_agreed", agreed))
                if value is None]
-    run.verdict("BRR-ELECTRONIC-DELIVERY", message, used is True and agreed is False, unknown)
+    run.verdict("BRR-ELECTRONIC-DELIVERY",
+                ("The lender delivered electronically, and the record shows no agreement of the parties.",
+                 "The lender delivered electronically, and the parties agreed to it."),
+                used is True and agreed is False, unknown)
 
 
 def _adverse_decision(run: _Run) -> str:
@@ -475,14 +537,22 @@ def _adverse_decision(run: _Run) -> str:
         unknown = ["decision"] if decision is None else [
             name for name, value in (("requested_amount", requested), ("approved_amount", approved)) if value is None]
     run.adverse_unknown = unknown
-    return run.add("BRR-ADVERSE-DECISION", outcome,
-                   "A refusal, or an approval of less than the requested amount, is an adverse credit decision.", unknown)
+    if decision == "denied":
+        text = "The application was denied."
+    elif decision == "withdrawn_before_decision":
+        text = "The applicant withdrew before a decision."
+    elif outcome == "unable_to_determine":
+        text = ""
+    elif outcome == "applies":
+        text = f"The approved amount {approved} is less than the requested amount {requested}."
+    else:
+        text = f"The approved amount {approved} is not less than the requested amount {requested}."
+    return run.add("BRR-ADVERSE-DECISION", outcome, text, unknown)
 
 
 def _decision_notice(run: _Run) -> None:
     case, notice = run.case, run.case.get("decision_notice") or {}
     withdrawn = case.get("decision") == "withdrawn_before_decision"
-    message = "The lender gives prompt written notice of its decision (12 CFR 617.7300)."
     if withdrawn:
         for rule_id in ("BRR-DECISION-NOTICE", "BRR-DECISION-RECIPIENT"):
             run.add(rule_id, "does_not_apply", "The applicant withdrew before a decision.")
@@ -504,17 +574,30 @@ def _decision_notice(run: _Run) -> None:
                 outcome, unknown = "unable_to_determine", ["decision_date", "decision_notice.date"]
             else:
                 outcome = "satisfied" if sent == decided else "review_required"
-    run.add("BRR-DECISION-NOTICE", outcome, message, unknown)
+    if outcome == "not_satisfied":
+        text = (f"The decision notice is recorded as not sent or not in writing; the decision is dated {decided}."
+                if decided else "The decision notice is recorded as not sent or not in writing.")
+    elif outcome == "review_required":
+        text = f"The notice is dated {_days(sent, decided)} after the decision; a reviewer judges whether that is prompt."
+    elif outcome == "satisfied":
+        text = f"The written notice is dated {sent}, the same day as the decision."
+    else:
+        text = ""
+    run.add("BRR-DECISION-NOTICE", outcome, text, unknown)
 
     primary = case.get("primary_applicants")
     got = [] if notice.get("sent") is False else notice.get("recipients")
-    message = "Each primary applicant receives the notice or a copy (12 CFR 617.7300)."
     if notice.get("sent") is False:
-        run.add("BRR-DECISION-RECIPIENT", "not_satisfied" if run.decided else "unable_to_determine", message, ["decision"])
+        run.add("BRR-DECISION-RECIPIENT", "not_satisfied" if run.decided else "unable_to_determine",
+                "The decision notice is recorded as not sent, so no primary applicant received it." if run.decided else "",
+                ["decision"])
         return
     unknown = [name for name, value in (("primary_applicants", primary), ("decision_notice.recipients", got)) if value is None]
     failed = primary is not None and got is not None and not set(primary) <= set(got)
-    run.verdict("BRR-DECISION-RECIPIENT", message, failed, unknown)
+    absent = sorted(set(primary or []) - set(got or []))
+    run.verdict("BRR-DECISION-RECIPIENT",
+                (f"The notice did not go to these primary applicants: {', '.join(map(str, absent))}.",
+                 "The notice went to each primary applicant."), failed, unknown)
 
 
 def _adverse_notice_content(run: _Run, adverse: str) -> None:
@@ -525,7 +608,9 @@ def _adverse_notice_content(run: _Run, adverse: str) -> None:
     missing = [] if applies else list(run.adverse_unknown)
 
     reasons = notice.get("reasons")
-    run.verdict("BRR-ADVERSE-REASONS", "The notice of an adverse credit decision gives the specific reasons.",
+    run.verdict("BRR-ADVERSE-REASONS",
+                ("The decision notice is recorded as not sent." if no_notice else f"The reasons in the notice are recorded as '{reasons}'.",
+                 "The notice of the adverse decision gives specific reasons."),
                 applies and (no_notice or reasons in ("none", "not_specific")),
                 missing + ([] if reasons is not None else ["decision_notice.reasons"]))
 
@@ -539,18 +624,27 @@ def _adverse_notice_content(run: _Run, adverse: str) -> None:
         unknown.append("decision_notice.review_request_days")
     if required is None:
         unknown.append("application_date")
-    run.verdict("BRR-ADVERSE-REVIEW-RIGHT", "The notice states the right to a review and the time for a written request.",
-                failed, unknown)
+    if no_notice:
+        fail = "The decision notice is recorded as not sent."
+    elif required is not None and stated is not None and stated != required:
+        fail = f"The notice gives {stated} days for a written request, and the period is {required} days."
+    else:
+        fail = "The notice lacks the review right or the time for a written request."
+    ok = (f"The notice states the review right and {stated} days for a written request." if stated is not None
+          else "The notice states the review right and the time for a written request.")
+    run.verdict("BRR-ADVERSE-REVIEW-RIGHT", (fail, ok), failed, unknown)
 
-    message = "The notice explains the review process, the collateral review, the contact and the right to appear."
     if no_notice and applies:
-        run.add("BRR-ADVERSE-REVIEW-PROCESS", "not_satisfied", message)
+        run.add("BRR-ADVERSE-REVIEW-PROCESS", "not_satisfied", "The decision notice is recorded as not sent.")
     elif no_notice:
-        run.add("BRR-ADVERSE-REVIEW-PROCESS", "unable_to_determine", message, missing)
+        run.add("BRR-ADVERSE-REVIEW-PROCESS", "unable_to_determine", "", missing)
     else:
         failed = applies and any(notice.get(n) is False for n in _PROCESS)
-        run.verdict("BRR-ADVERSE-REVIEW-PROCESS", message, failed,
-                    missing + [f"decision_notice.{n}" for n in _PROCESS if notice.get(n) is None])
+        lacking = [n for n in _PROCESS if notice.get(n) is False]
+        run.verdict("BRR-ADVERSE-REVIEW-PROCESS",
+                    (f"The notice lacks: {', '.join(lacking)}.",
+                     "The notice explains the independent collateral evaluation review process, the contact and the right to appear."),
+                    failed, missing + [f"decision_notice.{n}" for n in _PROCESS if notice.get(n) is None])
 
 
 def _crc_members(run: _Run, requested: bool | None, crc: dict[str, Any]) -> None:
@@ -558,7 +652,9 @@ def _crc_members(run: _Run, requested: bool | None, crc: dict[str, Any]) -> None
     unknown = [] if requested else ["review_requested"]
     unknown += [f"crc.{n}" for n, v in (("farmer_elected_board_member_served", farmer), ("loan_officer_served", officer))
                 if v is None]
-    run.verdict("BRR-CRC-MEMBERS", "The committee includes a farmer-elected board member and not the loan officer of the decision.",
+    fail = ("No farmer-elected board member served on the committee." if farmer is False
+            else "The loan officer of the decision served on the committee.")
+    run.verdict("BRR-CRC-MEMBERS", (fail, "A farmer-elected board member served, and the loan officer of the decision did not."),
                 farmer is False or officer is True, unknown)
 
 
@@ -572,23 +668,30 @@ def _crc_meeting_notice(run: _Run, requested: bool | None, crc: dict[str, Any], 
     unknown += [f"crc.{n}" for n, v in (("meeting_date", meeting), ("applicant_informed_date", informed)) if v is None]
     if required is None:
         unknown.append("application_date")
-    run.verdict("BRR-CRC-MEETING-NOTICE", "The applicant is informed of the committee meeting in advance (12 CFR 617.7310(a)).",
-                failed, unknown)
+    if informed and meeting:
+        gap = f"The applicant was informed {_days(meeting, informed)} before the meeting"
+        fail = f"{gap}; the period is {required} days."
+        ok = f"{gap}, and the period is {required} days."
+    else:
+        fail = "The applicant is recorded as not informed of the committee meeting."
+        ok = "The applicant was informed of the meeting in advance."
+    run.verdict("BRR-CRC-MEETING-NOTICE", (fail, ok), failed, unknown)
 
 
 def _crc_appearance(run: _Run, requested: bool | None, crc: dict[str, Any], meeting_occurred: bool | None) -> None:
-    message = "The applicant may appear in person before the committee with counsel or another representative (12 CFR 617.7310(b))."
     appearance, representative = crc.get("appearance_refused"), crc.get("representative_refused")
     unknown = [] if requested else ["review_requested"]
     unknown += [f"crc.{n}" for n, v in (("appearance_refused", appearance), ("representative_refused", representative))
                 if v is None]
     if meeting_occurred is not True:
         unknown.append("crc.meeting_date")  # The meeting did not occur yet, or its date is not recorded.
-    run.verdict("BRR-CRC-APPEARANCE", message, appearance is True or representative is True, unknown)
+    fail = ("The lender refused the appearance of the applicant." if appearance is True
+            else "The lender refused the representative of the applicant.")
+    run.verdict("BRR-CRC-APPEARANCE", (fail, "The lender refused neither the appearance nor the representative of the applicant."),
+                appearance is True or representative is True, unknown)
 
 
 def _crc_copies(run: _Run, requested: bool | None, crc: dict[str, Any]) -> None:
-    message = "The applicant gets a copy of each collateral evaluation that the lender used (12 CFR 617.7310(c))."
     used, asked = crc.get("evaluation_used_by_lender"), crc.get("evaluation_copy_requested")
     if used is False or asked is False:
         run.add("BRR-CRC-COPIES", "does_not_apply", "No collateral evaluation was used, or no copy was requested.")
@@ -600,11 +703,13 @@ def _crc_copies(run: _Run, requested: bool | None, crc: dict[str, Any]) -> None:
     unknown += [f"crc.{n}" for n, v in (("evaluation_used_by_lender", used), ("evaluation_copy_requested", asked)) if v is None]
     if asked is True and given is not True:
         unknown.append("crc.evaluation_copy_provided" if given is None else "crc.decision_date")
-    run.verdict("BRR-CRC-COPIES", message, failed, unknown)
+    fail = ("The lender refused the requested copy of the collateral evaluation." if refused is True
+            else f"The applicant asked for a copy; the committee decided on {decided} and no copy was provided.")
+    run.verdict("BRR-CRC-COPIES", (fail, "The applicant asked for a copy of the collateral evaluation and received it."),
+                failed, unknown)
 
 
 def _crc_evaluation(run: _Run, requested: bool | None, crc: dict[str, Any]) -> None:
-    message = "The committee gives a list of independent evaluators in time and a copy of part 614, subpart F."
     wanted = crc.get("collateral_evaluation_requested")
     # A recorded refusal shows that there was a request, also when the case says "not requested".
     if wanted is False and crc.get("evaluation_request_refused") is not True:
@@ -626,11 +731,22 @@ def _crc_evaluation(run: _Run, requested: bool | None, crc: dict[str, Any]) -> N
                                         ("part_614_subpart_f_copy_provided", copy)) if v is None]
     if days is None or evaluators is None:
         unknown.append("application_date")
-    run.verdict("BRR-CRC-EVALUATION", message, failed, unknown)
+    if crc.get("evaluation_request_refused") is True:
+        fail = "The lender refused the request for an independent collateral evaluation."
+    elif copy is False:
+        fail = "The lender did not provide the copy of part 614, subpart F."
+    elif count is not None and evaluators is not None and count < evaluators:
+        fail = f"The list names {count} independent evaluators; the pack requires {evaluators}."
+    elif listed and due:
+        fail = f"The list is dated {listed}, after the due date {due}."
+    else:
+        fail = f"The request is dated {asked}, and the list is not recorded by the due date {due}."
+    ok = (f"The list of {count} independent evaluators is dated {listed}, on or before the due date {due}."
+          if count is not None and listed and due else "The lender gave the list of evaluators and the copy of part 614, subpart F.")
+    run.verdict("BRR-CRC-EVALUATION", (fail, ok), failed, unknown)
 
 
 def _crc_consideration(run: _Run, requested: bool | None, crc: dict[str, Any]) -> None:
-    message = "The committee considers the independent collateral evaluation before its decision (12 CFR 617.7310(d)(3))."
     wanted, refused, conforms = crc.get("collateral_evaluation_requested"), crc.get("evaluation_request_refused"), crc.get("evaluation_conforms")
     # A refused request fails BRR-CRC-EVALUATION. An evaluation that does not conform need not be considered.
     if (wanted is False) or refused is True or conforms is False:
@@ -649,14 +765,16 @@ def _crc_consideration(run: _Run, requested: bool | None, crc: dict[str, Any]) -
     # The committee decided before the evaluation came, or with no evaluation delivered. Counsel must review this case.
     early = decided is not None and ((delivered is False) or bool(arrived and decided < arrived))
     if not failed and early and "review_requested" not in unknown and "crc.collateral_evaluation_requested" not in unknown:
-        run.add("BRR-CRC-CONSIDERATION", "review_required",
-                "The committee decided before the applicant delivered the requested evaluation (12 CFR 617.7310(d)(3)).")
+        text = (f"The committee decided on {decided}, before the evaluation arrived on {arrived}; a reviewer judges the effect."
+                if arrived else f"The committee decided on {decided} and no evaluation was delivered; a reviewer judges the effect.")
+        run.add("BRR-CRC-CONSIDERATION", "review_required", text)
         return
-    run.verdict("BRR-CRC-CONSIDERATION", message, failed, unknown)
+    run.verdict("BRR-CRC-CONSIDERATION",
+                ("The delivered evaluation conforms, and the committee did not consider it.",
+                 "The committee considered the conforming independent collateral evaluation."), failed, unknown)
 
 
 def _crc_decision(run: _Run, requested: bool | None, crc: dict[str, Any]) -> None:
-    message = "The committee decides in time and notifies the applicant in writing with the reasons (12 CFR 617.7310(e))."
     days = run.limit("crc_decision_days")
     meeting, decided, sent = _d(crc, "meeting_date"), _d(crc, "decision_date"), _d(crc, "notice_date")
     written, reasons = crc.get("notice_in_writing"), crc.get("notice_has_reasons")
@@ -674,13 +792,20 @@ def _crc_decision(run: _Run, requested: bool | None, crc: dict[str, Any]) -> Non
     if decided and meeting and decided < meeting:
         unknown += ["crc.meeting_date", "crc.decision_date"]  # The two dates are in conflict.
     if not failed and not unknown and sent > decided:
-        run.add("BRR-CRC-DECISION", "review_required", message)
+        run.add("BRR-CRC-DECISION", "review_required",
+                f"The committee decided on {decided} and the notice is dated {sent}; a reviewer judges whether the notice is prompt.")
         return
-    run.verdict("BRR-CRC-DECISION", message, failed, unknown)
+    if decided and due and decided > due:
+        fail = f"The committee decided on {decided}, {_days(decided, due)} after the due date {due}."
+    elif due and decided is None:
+        fail = f"No committee decision is recorded, and the due date {due} is before the review date {run.review_date}."
+    else:
+        fail = "The committee notice is recorded as not sent, not in writing or without reasons."
+    run.verdict("BRR-CRC-DECISION",
+                (fail, f"The committee decided on {decided} and gave a written notice with reasons on {sent}."), failed, unknown)
 
 
 def _crc_record(run: _Run, requested: bool | None, crc: dict[str, Any], meeting_occurred: bool | None) -> None:
-    message = "The lender keeps the request, the meeting minutes and the disposition of each review (12 CFR 617.7315)."
     decided = _d(crc, "decision_date")
     due = ["request_in_file"]
     unknown = [] if requested else ["review_requested"]
@@ -696,7 +821,10 @@ def _crc_record(run: _Run, requested: bool | None, crc: dict[str, Any], meeting_
         if meeting and (days is None or run.review_date > meeting + timedelta(days=days)):
             unknown.append("crc.decision_date")
     unknown += [f"crc.{n}" for n in due if crc.get(n) is None]
-    run.verdict("BRR-CRC-RECORD", message, any(crc.get(n) is False for n in due), unknown)
+    absent = [n for n in due if crc.get(n) is False]
+    run.verdict("BRR-CRC-RECORD",
+                (f"The file lacks: {', '.join(absent)}.", f"The file holds each due item: {', '.join(due)}."),
+                bool(absent), unknown)
 
 
 def _designation(run: _Run) -> tuple[bool | None, list[str]]:
@@ -733,14 +861,16 @@ def _credit_review(run: _Run) -> None:
         return
     removed, missing = _designation(run)
     if removed is True:
+        market = run.case.get("secondary_market") or {}
+        facts = f"designated {market.get('designation_date') or 'on a date not recorded'}"
+        if market.get("sale_date"):
+            facts += f", sold {market['sale_date']}"
         for rule_id in _CRC_IDS:
-            run.add(rule_id, "does_not_apply", "The loan was designated for sale into a secondary market (12 CFR 617.7015(b)).")
+            run.add(rule_id, "does_not_apply", f"The loan was {facts}, and the secondary market designation removes this rule.")
         return
     if removed is None:
         for rule_id in _CRC_IDS:
-            run.add(rule_id, "unable_to_determine",
-                    "It is not recorded whether the secondary market designation removes the CRC rules (12 CFR 617.7015(b)).",
-                    missing)
+            run.add(rule_id, "unable_to_determine", "", missing)
         return
     meeting = _d(crc, "meeting_date")
     if crc.get("decision_date") or (meeting and meeting <= run.review_date):
