@@ -1,6 +1,6 @@
 ---
 id: s03-verification
-status: pending
+status: done
 depends_on: [s02-consideration]
 touches:
   - specs/regimes/atr.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py atr && PYTHONPATH=tests python3 scripts/trace_spec.py atr --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:34:30Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each factor that the determination relies on has a verification requirement
