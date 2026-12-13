@@ -370,6 +370,26 @@ fields:
     route: refer
     label: the kind of each referral payment
     why: A compliance reviewer must record the permitted kind of each payment.
+  - match: referral_payments.repeated_and_connected_to_volume
+    rule: RESPA-REFERRAL-FEE
+    route: refer
+    label: whether each payment is repeated and connected with volume
+    why: A compliance reviewer must record whether each payment is received repeatedly and is connected with the volume or value of referred business.
+  - match: referral_payments.price_reasonably_related_to_market_value
+    rule: RESPA-REFERRAL-FEE
+    route: refer
+    label: the price of each payment against market value
+    why: A compliance reviewer must record whether the price of each payment bears a reasonable relationship to the market value.
+  - match: settlement_charges.added_service_by_referral_source
+    rule: RESPA-UNEARNED-FEE
+    route: refer
+    label: whether a referral source added a service
+    why: Closing staff must record whether a person who can refer business gets a payment for an added service.
+  - match: affiliated_business.payments.ordinary_business_purpose
+    rule: RESPA-AFBA-RETURN
+    route: refer
+    label: the purpose of a loan, advance or contribution
+    why: A compliance reviewer must record whether a loan, advance or contribution has an ordinary business purpose.
   - match: settlement_charges
     rule: RESPA-UNEARNED-FEE
     route: refer

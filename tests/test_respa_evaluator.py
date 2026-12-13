@@ -33,7 +33,8 @@ def good_case():
         "vacant_land": {"property_is_vacant": False},
         "transaction": {"kind": "new_loan"},
         "referral_payments": [],
-        "settlement_charges": [{"id": "a", "service": "performed", "duplicate_of_another_charge": False}],
+        "settlement_charges": [{"id": "a", "service": "performed", "duplicate_of_another_charge": False,
+                                "added_service_by_referral_source": False}],
         "referral_to_affiliated_provider": True,
         "affiliated_business": {
             "disclosure": {"given": True, "written": True, "appendix_d_format": True, "separate_paper": True,
@@ -297,12 +298,24 @@ class ReferralFeeTests(_Base):
 
     def test_outcomes(self):
         self.check("satisfied")
-        self.check("satisfied", referral_payments=[{"permitted_kind": "employer_to_own_employee"}])
+        self.check("satisfied", referral_payments=[
+            {"permitted_kind": "employer_to_own_employee", "repeated_and_connected_to_volume": False}])
+        self.check("satisfied", referral_payments=[
+            {"permitted_kind": "bona_fide_compensation", "repeated_and_connected_to_volume": False,
+             "price_reasonably_related_to_market_value": True}])
         self.check("not_satisfied", referral_payments=[{"permitted_kind": "not_permitted"}])
         self.check("review_required", referral_payments=[
             {"permitted_kind": "bona_fide_compensation", "repeated_and_connected_to_volume": True}])
         self.check("unable_to_determine", referral_payments=DROP)
         self.check("unable_to_determine", referral_payments=[{}])
+        # P8: a payment with only a recorded kind is not a pass
+        self.check("unable_to_determine", referral_payments=[{"permitted_kind": "bona_fide_compensation"}])
+        self.check("unable_to_determine", referral_payments=[{"permitted_kind": "employer_to_own_employee"}])
+        self.check("unable_to_determine", referral_payments=[
+            {"permitted_kind": "attorney_services", "repeated_and_connected_to_volume": False}])
+        self.check("review_required", referral_payments=[
+            {"permitted_kind": "attorney_services", "repeated_and_connected_to_volume": False,
+             "price_reasonably_related_to_market_value": False}])
 
 
 class UnearnedFeeTests(_Base):
@@ -317,6 +330,13 @@ class UnearnedFeeTests(_Base):
             {**charge, "added_service_by_referral_source": True, "actual_necessary_and_distinct": False}])
         self.check("unable_to_determine", settlement_charges=[{"id": "a", "duplicate_of_another_charge": False}])
         self.check("unable_to_determine", settlement_charges=DROP)
+        # F19: the added-service facts are needed
+        self.check("unable_to_determine", settlement_charges=[
+            {"id": "a", "service": "performed", "duplicate_of_another_charge": False}])
+        self.check("unable_to_determine", settlement_charges=[
+            {**charge, "added_service_by_referral_source": True}])
+        self.check("satisfied", settlement_charges=[
+            {**charge, "added_service_by_referral_source": True, "actual_necessary_and_distinct": True}])
 
 
 class DisclosureTests(_Base):
@@ -395,6 +415,23 @@ class ReturnTests(_Base):
             {"kind": "return_on_ownership_or_franchise", "varies_with_referrals": True}])
         self.check("unable_to_determine", affiliated_business__payments=[{"kind": "return_on_ownership_or_franchise"}])
         self.check("unable_to_determine", affiliated_business__payments=DROP)
+        # P3: a payment that 1024.14(g) lists is not tested for variation with referrals
+        self.check("satisfied", affiliated_business__payments=[
+            {"kind": "listed_in_1024_14_g", "varies_with_referrals": True}])
+        # P26: a bona fide loan, advance or contribution is permitted with an ordinary business purpose
+        loan = {"kind": "bona_fide_loan_advance_or_contribution"}
+        self.check("satisfied", affiliated_business__payments=[{**loan, "ordinary_business_purpose": True}])
+        self.check("unable_to_determine", affiliated_business__payments=[loan])
+        self.check("not_satisfied", affiliated_business__payments=[{**loan, "ordinary_business_purpose": False}])
+        self.check("not_satisfied", affiliated_business__payments=[
+            {**loan, "ordinary_business_purpose": True, "varies_with_referrals": True}])
+        self.check("not_satisfied", affiliated_business__payments=[{"kind": "other", "varies_with_referrals": False}])
+        self.check("not_satisfied", affiliated_business__payments=[
+            {"kind": "return_on_ownership_or_franchise", "varies_with_referrals": False,
+             "adjusted_on_previous_referrals": True}])
+        self.check("not_satisfied", affiliated_business__payments=[
+            {"kind": "return_on_ownership_or_franchise", "varies_with_referrals": False,
+             "no_business_motive_other_than_referral_counts": True}])
         self.check("does_not_apply", referral_to_affiliated_provider=False)
 
 
