@@ -176,6 +176,22 @@ rules:
     action: Record the date the applicant was informed and the meeting date.
     who: loan operations
     refer: Advance notice of the committee meeting is not shown.
+  - match: BRR-CRC-APPEARANCE
+    kind: V
+    basis: regulation
+    cite: 12 CFR 617.7310(b), appearance in person; 12 CFR 617.7310(b), counsel or other representative
+    requirement: The applicant may appear in person before the committee with counsel or another representative.
+    action: Record whether the committee refused an appearance or a representative.
+    who: loan operations
+    refer: The right to appear is not shown as met.
+  - match: BRR-CRC-COPIES
+    kind: V
+    basis: regulation
+    cite: 12 CFR 617.7310(c); 12 U.S.C. 2200
+    requirement: On request, the applicant gets a copy of each collateral evaluation that the lender used.
+    action: Record the copy request, any refusal and the copy given.
+    who: loan operations
+    refer: The copy of each evaluation is not shown as given.
   - match: BRR-CRC-EVALUATION
     kind: V
     basis: regulation
@@ -566,6 +582,36 @@ fields:
     route: refer
     label: the meeting information date
     why: Loan operations must record when the applicant was informed.
+  - match: crc.appearance_refused
+    rule: BRR-CRC-APPEARANCE
+    route: refer
+    source: institution records
+    label: a refused personal appearance
+    why: A refused appearance fails the right to appear.
+  - match: crc.representative_refused
+    rule: BRR-CRC-APPEARANCE
+    route: refer
+    source: institution records
+    label: a refused representative
+    why: A refused counsel or representative fails the right to appear.
+  - match: crc.evaluation_used_by_lender
+    rule: BRR-CRC-COPIES
+    route: refer
+    source: loan file
+    label: a collateral evaluation the lender used
+    why: With no evaluation used, no copy is due.
+  - match: crc.evaluation_copy_requested
+    rule: BRR-CRC-COPIES
+    route: refer
+    source: institution records
+    label: the applicant's copy request
+    why: The copy is due on a request.
+  - match: crc.evaluation_copy_provided
+    rule: BRR-CRC-COPIES
+    route: refer
+    source: institution records
+    label: the evaluation copy given
+    why: A copy not given after the decision fails the duty.
   - match: crc.collateral_evaluation_requested
     rule: BRR-CRC-EVALUATION
     route: refer

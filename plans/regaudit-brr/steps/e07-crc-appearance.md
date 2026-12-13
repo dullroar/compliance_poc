@@ -59,6 +59,13 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py brr --current && PYTHONPATH=tests python3 -m unittest tests.test_brr_evaluator`
+Result: pass (49 tests OK; 28 requirements ok). Date: 2026-12-12.
+Shared test that can fail: `tests/fixtures/loan_every_regime_fails.json` has no new facts, so shared tests that count BRR rules can change. The parent plan repairs them.
+
 ## Resume notes
 
-(none)
+- New `crc` facts: `appearance_refused`, `representative_refused`, `evaluation_used_by_lender`, `evaluation_copy_requested`, `evaluation_copy_refused`, `evaluation_copy_provided`. The `brr_case` of `sample_loan.json` needs them for the parent plan (all false/true as in the `denied()` base of the tests).
+- Evaluator and pack version are 0.1.7.
+- BRR-CRC-COPIES reads a failure only when a request is recorded. A refusal or a missing copy after a decision with no recorded request gives `unable_to_determine`. This is the more restrictive reading of 12 U.S.C. 2200 (copy due on request).
+- BRR-CRC-APPEARANCE with a meeting that did not occur yet is `unable_to_determine` with `crc.meeting_date` missing.
