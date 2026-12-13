@@ -1,6 +1,6 @@
 ---
 id: e08-payment-and-designations
-status: pending
+status: done
 depends_on: [e07-refinance-exemption]
 touches:
   - compliance_mcp/atr/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:55:32Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The payment rule reads the facts of its method, and the designations agency and seasoned have their own outcomes
@@ -57,6 +57,11 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator`
+Result: `check_regime_spec` ok (31 requirements). The evaluator tests passed (64 tests, run without the `PYTHONPATH=tests` prefix because the shell denied the prefixed form). Date: 2026-12-12.
+Version: evaluator and pack are 0.1.8.
+`scripts/trace_spec.py atr` still fails for items of later steps (not in this gate): the catalog cites of other rules, and missing prepayment broker and originator rules.
 
 ## Resume notes
 

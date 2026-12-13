@@ -16,7 +16,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.7"
+EVALUATOR_VERSION = "0.1.8"
 _EXCLUSION_REASONS = ("paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation",
                       "credit_report_item_inaccurate_or_disputed")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
@@ -279,9 +279,18 @@ def _higher_priced(c: _Case) -> bool | None:
     if spread < Decimal("1.5"):
         return False
     designation = c.get("qm_designation")
-    if spread >= Decimal("3.5") or designation in ("none", "general", "other"):
+    if spread >= Decimal("3.5") or designation in ("none", "general", "agency", "seasoned"):
         return True
     return False if designation == "small_creditor" else None
+
+
+def _small_creditor_band(c: _Case) -> bool:
+    """A first-lien loan with the designation small_creditor and a spread of 1.5 points or more and less than 3.5 points."""
+    apr_field = "apr_at_maximum_rate" if c.get("rate_can_change_in_first_five_years") else "apr"
+    apr, apor = c.get(apr_field), c.get("apor")
+    if apr is None or apor is None or c.get("lien_position") != "first" or c.get("qm_designation") != "small_creditor":
+        return False
+    return Decimal("1.5") <= _dec(apr) - _dec(apor) < Decimal("3.5")
 
 
 def _payment(c: _Case) -> dict[str, Any]:
@@ -305,13 +314,18 @@ def _payment(c: _Case) -> dict[str, Any]:
         return c.unable(rid, unknown, message)
 
     # A loan with no feature, an interest-only loan and a negative amortization loan use the greater rate.
-    if not features or {"interest_only", "negative_amortization"} & set(features):
+    special = bool({"interest_only", "negative_amortization"} & set(features))
+    if not features or special:
         used = need("payment.rate_used")
         indexed, intro = need("payment.fully_indexed_rate"), need("payment.introductory_rate")
         if used is not None and any(rate is not None and _dec(used) < _dec(rate) for rate in (indexed, intro)):
             failed = True
-        shape_failed, shape_unknown = c.flags({"payment.monthly": True, "payment.fully_amortizing": True,
-                                               "payment.substantially_equal": True})
+        # Paragraph (c)(5)(ii)(B)(2) does not say "fully amortizing": an interest-only or negative amortization loan
+        # reads the facts monthly and substantially equal only. The principal and term tests below hold the rest.
+        expected = {"payment.monthly": True, "payment.substantially_equal": True}
+        if not special:
+            expected["payment.fully_amortizing"] = True
+        shape_failed, shape_unknown = c.flags(expected)
         failed, unknown = failed or shape_failed, unknown + shape_unknown
     for feature, amount_field in (("interest_only", "loan_amount"), ("negative_amortization", "maximum_loan_amount")):
         if feature not in features:
@@ -339,6 +353,12 @@ def _payment(c: _Case) -> dict[str, Any]:
                 unknown += [f for f in ("apr", "apor", "lien_position", "qm_designation") if c.get(f) is None]
             if schedule is None:
                 unknown.append("payment.maximum_payment_in_schedule")
+        result = c.verdict(rid, failed, unknown, message)
+        if result["outcome"] == "satisfied" and not meets_schedule and _small_creditor_band(c):
+            # The higher limit is for a loan that is a qualified mortgage of (e)(5), (e)(6) or (f). The evaluator does not test it.
+            return _result(rid, "review_required",
+                           "A reviewer must confirm the qualified mortgage type of (e)(5), (e)(6) or (f); the evaluator does not.")
+        return result
     return c.verdict(rid, failed, unknown, message)
 
 
@@ -753,7 +773,10 @@ def _qm_pace(c: _Case) -> dict[str, Any]:
         return _result(rid, "does_not_apply", "The loan is not a PACE transaction.")
     designation = c.get("qm_designation")
     unknown = [f for f, v in (("pace_transaction", pace), ("qm_designation", designation)) if v is None]
-    return c.verdict(rid, bool(pace) and designation not in (None, "none"), unknown, message)
+    if pace and designation == "agency" and not unknown:
+        # Paragraph (i)(2) lists (e)(2), (e)(5), (e)(7) and (f), and does not list (e)(4).
+        return _result(rid, "review_required", "A reviewer must decide whether paragraph (i)(2) reaches a qualified mortgage of (e)(4).")
+    return c.verdict(rid, bool(pace) and designation not in (None, "none", "agency"), unknown, message)
 
 
 # Prepayment penalty
@@ -777,10 +800,10 @@ def _prepay_permitted(c: _Case, outcomes: dict[str, str]) -> dict[str, Any]:
     can_increase, designation = c.get("apr_can_increase"), c.get("qm_designation")
     hpml = c.get("higher_priced_mortgage_loan")
     listed = {r: outcomes.get(r) for r in (*_QM_RULES, *_INCOME_DEBT_RULES)}
-    if (can_increase is True or designation == "none" or hpml is True
+    if (can_increase is True or designation in ("none", "seasoned") or hpml is True
             or outcomes.get("ATR-APPLIES-REPAYMENT") == "does_not_apply" or "not_satisfied" in listed.values()):
         return _result(rid, "not_satisfied", message)
-    if designation in ("small_creditor", "other"):
+    if designation in ("small_creditor", "agency"):
         return _result(rid, "review_required", "A reviewer must confirm the qualified mortgage type before a penalty is permitted.")
     unknown = [f for f, v in (("apr_can_increase", can_increase), ("qm_designation", designation),
                               ("higher_priced_mortgage_loan", hpml)) if v is None]

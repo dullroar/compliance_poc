@@ -59,7 +59,7 @@ rules:
   - match: ATR-PAYMENT-CALCULATION
     kind: V
     basis: regulation
-    cite: 12 CFR 1026.43(c)(2)(iii); 12 CFR 1026.43(c)(5)(i)(A); 12 CFR 1026.43(c)(5)(i)(B); 12 CFR 1026.43(c)(5)(ii)(A); 12 CFR 1026.43(c)(5)(ii)(A); 12 CFR 1026.43(c)(5)(ii)(B); 12 CFR 1026.43(c)(5)(ii)(C); 12 CFR 1026.43(b)(4); 12 CFR 1026.43(c)(5)
+    cite: 12 CFR 1026.43(c)(2)(iii); 12 CFR 1026.43(c)(5)(i)(A); 12 CFR 1026.43(c)(5)(i)(B); 12 CFR 1026.43(c)(5)(ii)(A)(1); 12 CFR 1026.43(c)(5)(ii)(A)(2); 12 CFR 1026.43(c)(5)(ii)(B)(2); 12 CFR 1026.43(c)(5)(ii)(C)(2); 12 CFR 1026.43(b)(4); 12 CFR 1026.43(c)(5)
     requirement: The considered monthly payment must follow the method for the loan features.
     action: Record the payment, its rates and basis, or correct the calculation.
     who: underwriting

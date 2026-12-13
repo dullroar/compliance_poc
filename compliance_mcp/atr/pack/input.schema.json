@@ -84,7 +84,7 @@
     "apr_at_maximum_rate": {"type": "number"},
     "rate_can_change_in_first_five_years": {"type": "boolean"},
     "lien_position": {"enum": ["first", "subordinate"]},
-    "qm_designation": {"enum": ["none", "general", "small_creditor", "other"]},
+    "qm_designation": {"enum": ["none", "general", "small_creditor", "agency", "seasoned"]},
     "simultaneous_loan": {
       "type": "object",
       "additionalProperties": false,
