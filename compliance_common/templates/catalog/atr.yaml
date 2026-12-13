@@ -208,6 +208,22 @@ rules:
     action: Record the alternative offer and each of its conditions.
     who: closing staff
     refer: A qualifying offer without a prepayment penalty is not shown.
+  - match: ATR-PREPAY-BROKER
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1026.43(g)(4); 12 CFR 1026.43(g)(4)(i); 12 CFR 1026.43(g)(4)(ii)
+    requirement: A penalty loan that a broker offers needs an alternative for the broker and an agreement.
+    action: Record that the broker has the alternative and the agreement to present one.
+    who: closing staff
+    refer: The alternative for the broker, or the agreement, is not shown.
+  - match: ATR-PREPAY-ORIGINATOR
+    kind: P
+    basis: regulation
+    cite: 12 CFR 1026.43(g)(5)
+    requirement: A table-funded penalty loan needs an alternative that the consumer receives.
+    action: Record that the consumer received an alternative without a prepayment penalty.
+    who: closing staff
+    refer: The alternative for the consumer is not shown.
 fields:
   - match: primary_purpose
     rule: ATR-APPLIES-PURPOSE

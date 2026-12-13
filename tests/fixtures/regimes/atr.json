@@ -102,6 +102,11 @@
       "max_percent_year_1": 5,
       "max_percent_year_2": 4,
       "max_percent_year_3": 3,
+      "offered_through_mortgage_broker": true,
+      "broker_given_alternative": false,
+      "broker_agreement_to_present_alternative": false,
+      "table_funded_for_assignee": true,
+      "assignee_alternative_presented": false,
       "alternative": {"offered": false}
     }
   },

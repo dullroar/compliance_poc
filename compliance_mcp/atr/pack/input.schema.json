@@ -219,6 +219,11 @@
         "max_percent_year_1": {"type": "number", "minimum": 0},
         "max_percent_year_2": {"type": "number", "minimum": 0},
         "max_percent_year_3": {"type": "number", "minimum": 0},
+        "offered_through_mortgage_broker": {"type": "boolean"},
+        "broker_given_alternative": {"type": "boolean"},
+        "broker_agreement_to_present_alternative": {"type": "boolean"},
+        "table_funded_for_assignee": {"type": "boolean"},
+        "assignee_alternative_presented": {"type": "boolean"},
         "alternative": {
           "type": "object",
           "additionalProperties": false,
