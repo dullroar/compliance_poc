@@ -1,6 +1,6 @@
 ---
 id: e03-time-order
-status: pending
+status: done
 depends_on: [e02-consumer-purpose]
 touches:
   - compliance_mcp/esign/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:24:35Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The evaluator gives a pass only for a recorded order of events
