@@ -2,7 +2,8 @@
   "fails": {
     "case_id": "esign-fails-1",
     "review_date": "2026-06-01",
-    "recipient_is_consumer": true,
+    "recipient_is_individual": true,
+    "primary_purpose": "personal_family_household",
     "writing_required": true,
     "electronic_record_used": true,
     "in_interstate_commerce": true,
@@ -52,7 +53,7 @@
   "not_applicable": {
     "case_id": "esign-agricultural-operating-loan-to-a-company",
     "review_date": "2026-06-01",
-    "recipient_is_consumer": false,
+    "recipient_is_individual": false,
     "writing_required": true,
     "electronic_record_used": true
   }

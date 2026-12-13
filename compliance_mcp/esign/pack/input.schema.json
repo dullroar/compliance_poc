@@ -8,7 +8,8 @@
   "properties": {
     "case_id": {"type": "string"},
     "review_date": {"type": "string", "format": "date", "description": "As-of date of the review of the file"},
-    "recipient_is_consumer": {"type": "boolean", "description": "false: no recipient is a consumer"},
+    "recipient_is_individual": {"type": "boolean", "description": "true: the recipient is an individual or the legal representative of an individual (15 U.S.C. 7006(1)). false: no recipient is"},
+    "primary_purpose": {"type": "string", "enum": ["personal_family_household", "agricultural", "business"], "description": "The primary purpose of the products or services that the individual obtains through the transaction. A consumer obtains them primarily for personal, family or household purposes (15 U.S.C. 7006(1))"},
     "writing_required": {"type": "boolean", "description": "A law requires information about the transaction to be given to a consumer in writing"},
     "electronic_record_used": {"type": "boolean", "description": "The lender used an electronic record to give a required record"},
     "in_interstate_commerce": {"type": "boolean", "description": "false: the transaction is not in or affecting interstate or foreign commerce"},

@@ -46,7 +46,8 @@ def item(**changes):
 def case(**changes):
     """A consumer loan with each duty met, no withdrawal and no change of the requirements."""
     base = dict(
-        case_id="esign-1", review_date="2026-06-01", recipient_is_consumer=True, writing_required=True,
+        case_id="esign-1", review_date="2026-06-01", recipient_is_individual=True,
+        primary_purpose="personal_family_household", writing_required=True,
         electronic_record_used=True, in_interstate_commerce=True, electronic_records=[item()],
         consent={"given": True, "affirmative": True, "date": "2026-03-02", "manner": "electronic", "form_used": "pdf"},
         withdrawal={"withdrew": False}, withdrawal_terms=[{"id": "paper-fee", "kind": "fee"}],
@@ -97,7 +98,7 @@ class ResultTests(unittest.TestCase):
         self.assertEqual(evaluate_esign(changed())["compliance_result"], "Compliant")
 
     def test_a_loan_that_is_not_covered_is_not_applicable(self):
-        record = evaluate_esign(case(recipient_is_consumer=False))
+        record = evaluate_esign(case(recipient_is_individual=False))
         self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
         self.assertEqual(list(outcomes(record)), ["ESIGN-COVERAGE"])
 
@@ -105,7 +106,8 @@ class ResultTests(unittest.TestCase):
         record = evaluate_esign({"review_date": "2026-06-01"})
         self.assertEqual(record["compliance_result"], "Unable To Determine")
         self.assertNotIn(SAT, outcomes(record).values())
-        self.assertIn("recipient_is_consumer", [m["field"] for m in record["missing_facts"]])
+        self.assertIn("recipient_is_individual", [m["field"] for m in record["missing_facts"]])
+        self.assertIn("primary_purpose", [m["field"] for m in record["missing_facts"]])
 
     def test_a_failure_and_a_review_give_the_results(self):
         self.assertEqual(evaluate_esign(case(consent={"affirmative": False}))["compliance_result"], "Non-Compliant")
@@ -131,16 +133,33 @@ class CoverageTests(RuleTests):
         self.check(self.ID, APPLIES, prior_consent={"date": "1999-01-04"})
 
     def test_does_not_apply(self):
-        for changes in ({"recipient_is_consumer": False}, {"writing_required": False}, {"electronic_record_used": False},
+        for changes in ({"recipient_is_individual": False}, {"primary_purpose": "agricultural"},
+                        {"primary_purpose": "business"}, {"writing_required": False}, {"electronic_record_used": False},
                         {"in_interstate_commerce": False},
                         {"prior_consent": {"date": "2000-09-30", "permitted_by_law": True}}):
             self.check(self.ID, NA, **changes)
 
     def test_unable(self):
-        for name in ("recipient_is_consumer", "writing_required", "electronic_record_used"):
+        for name in ("recipient_is_individual", "primary_purpose", "writing_required", "electronic_record_used"):
             result = run(**{name: DROP})
             self.assertEqual(result[self.ID], UNABLE)
             self.assertIn("ESIGN-CONSENT-AFFIRMATIVE", result)
+
+    def test_an_agricultural_loan_to_an_individual_is_not_covered(self):
+        record = evaluate_esign(case(primary_purpose="agricultural"))
+        self.assertEqual(outcomes(record), {self.ID: NA})
+        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+
+    def test_a_business_purpose_is_not_covered(self):
+        record = evaluate_esign(case(primary_purpose="business"))
+        self.assertEqual(outcomes(record), {self.ID: NA})
+        self.assertEqual(record["compliance_result"], "Not Applicable")
+
+    def test_no_recorded_purpose_is_unable(self):
+        record = evaluate_esign(case(primary_purpose=DROP))
+        self.assertEqual(outcomes(record)[self.ID], UNABLE)
+        self.assertEqual(record["compliance_result"], "Unable To Determine")
+        self.assertIn("primary_purpose", [m["field"] for m in record["missing_facts"]])
 
 
 class ConsentTests(RuleTests):

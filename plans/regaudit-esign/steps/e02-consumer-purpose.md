@@ -58,6 +58,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator`. Result: passed (57 tests OK). Date: 2026-12-12.
+Shared files `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` still hold `recipient_is_consumer`. Tests that read them can fail until the closing steps of plan `regaudit` repair them.
+
 ## Resume notes
 
 (none)
