@@ -70,6 +70,9 @@ The orchestrator added this step on 2026-12-12, after this plan was done. The la
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Result, 2026-12-12: each part of the gate passed (check-conventions, check_regime_spec, trace_spec, check_wording, test_ybs_evaluator with 53 tests, verify-prompts, check_context). I ran the parts one by one.
+The specification now says that S-1 and S-3 do not apply to YBS. The regime has no coverage rule and no `not_satisfied` outcome, and every rule has the basis `institution_policy`. The code needed no change, so I added no test.
+
 ## Resume notes
 
 (none)
