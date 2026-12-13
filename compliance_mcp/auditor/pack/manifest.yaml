@@ -18,4 +18,4 @@ sources:
   type: institution_policy
   citation: Institution audit policy
   local_path: compliance_mcp/auditor/pack/audit-policy.yaml
-  sha256: eaeff29e16d55ae071a85cb1155433c4682cbd09f4a2f41faefddc81114a27e6
+  sha256: 2a6d77a8828d948baf754f54a67a571c91f49e4fe04c6a07e32d8b9f4331bfb9
