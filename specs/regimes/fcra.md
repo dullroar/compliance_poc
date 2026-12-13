@@ -114,7 +114,28 @@ The rule reads the method that the lender uses and the facts of that method:
 
 - direct comparison: whether the terms are materially less favorable;
 - credit score proxy: the consumer's credit score and the cutoff score. A score lower than the cutoff score makes a notice due. A consumer with no available score is due a notice;
-- tiered pricing: the number of tiers and the tier of the consumer. Tier 1 is the lowest price. With four or fewer tiers, each consumer below tier 1 is due a notice. With five or more tiers, the top group has two tiers or more and 30 to 40 percent of the tiers. The rule uses the smallest such group. When no whole number of tiers is in that range, the top group is the two top tiers.
+- tiered pricing: the number of tiers and the tier of the consumer. Tier 1 is the lowest price. With four or fewer tiers, each consumer below tier 1 is due a notice. With five or more tiers, the top group has two tiers or more and 30 to 40 percent of the tiers, and the number of tiers sets the permitted groups (see below). The lender's top group is a recorded fact (`pricing.top_group_tiers`).
+
+For five or more tiers, the permitted groups are the whole numbers of tiers from 2 up that are 30 to 40 percent of the tiers. When no whole number is in that range, the only permitted group is the two top tiers (decision 4; this holds for seven tiers). The rule decides in this order:
+
+- A consumer in a tier of the smallest permitted group is due no notice.
+- A consumer below the largest permitted group is due a notice.
+- A consumer between them: the recorded top group decides. The consumer is due no notice when the tier is in the recorded top group, and is due a notice when it is not. When the top group is not recorded, the rule is `unable_to_determine` and names the fact.
+- A recorded top group that is larger than the largest permitted group does not remove a notice. A recorded top group that is smaller than the smallest permitted group does not add a tier.
+
+The outcomes for the usual numbers of tiers, where tier 1 is the lowest price:
+
+| Tiers | Permitted groups | No notice | Notice | Decided by the recorded top group |
+| --- | --- | --- | --- | --- |
+| 7 | 2 | tier 1 to 2 | tier 3 and below, also with a recorded top group of 3 or more | none; with no recorded group the outcome is the same |
+| 10 | 3 to 4 | tier 1 to 3 | tier 5 and below | tier 4 |
+| 13 | 4 to 5 | tier 1 to 4 | tier 6 and below | tier 5 |
+| 15 | 5 to 6 | tier 1 to 5 | tier 7 and below | tier 6 |
+| 20 | 6 to 8 | tier 1 to 6 | tier 9 and below | tier 7 to 8 |
+
+Without a recorded top group, a consumer in a tier of the last column gives `unable_to_determine`. With a recorded top group, that consumer gets no notice only when the tier is in the group.
+
+Choice of the product: the text does not name the case of seven tiers. The product reads it as the two top tiers, because that reading gives more notices (issue file, "Tiered pricing with five or more tiers").
 
 It also reads the exceptions: specific terms that the consumer applied for and got, an adverse action notice, and a prescreened firm offer.
 
@@ -200,10 +221,10 @@ When a risk-based pricing notice is due, did the consumer get it in time?
 
 The rule reads whether the credit is closed-end or open-end, the date of the notice, the date on which the lender told the consumer of the approval, and the date of consummation or of the first transaction.
 
-- `does_not_apply`: no notice is due, or the lender relies on a credit score disclosure instead.
+- `does_not_apply`: no notice is due, or the lender relies on a credit score disclosure instead. The lender relies on the disclosure when the case records that the credit score disclosure was provided and no notice was provided.
 - `satisfied`: the notice date is on or after the date of the approval message, and before consummation (closed-end) or before the first transaction (open-end).
-- `not_satisfied`: the notice is early or late, or the case records that the consumer got no notice and no disclosure, and the coverage rule shows that a notice is due. A notice on the day of consummation or of the first transaction is in time only when the case records that it came before it.
-- `unable_to_determine`: whether a notice is due, a date, or the type of credit is not recorded. This also holds when the case records that the consumer got no notice and the coverage rule is `unable_to_determine`. The message names the missing coverage fact, and the result is Potential Issue with the status Unable To Determine (S-1).
+- `not_satisfied`: the notice is early or late, or the case records that the consumer got no notice and also records that no credit score disclosure was provided, and the coverage rule shows that a notice is due. A recorded "no notice" alone does not fail the rule. A notice on the day of consummation or of the first transaction is in time only when the case records that it came before it.
+- `unable_to_determine`: whether a notice is due, a date, or the type of credit is not recorded. This also holds when the case records that the consumer got no notice and the coverage rule is `unable_to_determine`. The message names the missing coverage fact, and the result is Potential Issue with the status Unable To Determine (S-1). It also holds when the case records no notice and does not record whether the credit score disclosure was provided: the message names that fact. It also holds when the recorded notice approach is the risk-based pricing notice, the case records no notice, and the file holds the disclosure: the recorded approach and the document differ, and the message names the difference. The text needs no election of an approach (12 CFR 1022.74(d)(1) and (e)(1)), so the document in the file decides, and the disclosure rules test the disclosure.
 
 Choice of the product: the text sets the earliest time as the moment the lender communicates the approval. The product treats a notice on the day of the approval message as in time, with no fact about the order. It does not treat a notice on the day of consummation or of the first transaction in that way.
 
@@ -277,7 +298,7 @@ The rule reads whether a score was used, the six items of 12 CFR 1022.73(a)(1)(i
 - `does_not_apply`: no notice is due, the lender relies on a credit score disclosure instead, or no score was used.
 - `satisfied`: each item is present, the score is a score that the lender used, and the number of key factors is in the limit.
 - `not_satisfied`: one item is recorded as absent, the score is not one that the lender used, or there are more than four key factors (five when one is the number of enquiries).
-- `unable_to_determine`: no failure is recorded, and one fact or more is not recorded.
+- `unable_to_determine`: no failure is recorded, and one fact or more is not recorded. This also holds when the method is the credit score proxy, the case records a credit score, and the case records that no score was used in the terms. The two facts conflict: the proxy method compares the score of each consumer with the cutoff score. The message names the conflict, and the rule does not choose one of the facts (issue file, "FCRA-RBP-NOTICE-SCORE: the proxy method and no score in the terms").
 
 ```yaml
 basis: regulatory
