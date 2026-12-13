@@ -57,6 +57,8 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate (the three commands of `gate`): all passed on 2026-12-12. Changed `specs/regimes/auditor.md` and `specs/regimes/issues/auditor.md`. The manifest needed no change.
+
 ## Resume notes
 
 (none)
