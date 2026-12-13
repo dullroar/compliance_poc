@@ -184,6 +184,31 @@ class CoverageTests(CaseTest):
             {"query_date": "2026-11-20", "status_as_of_date": "2026-11-10"}]))
         self.assertEqual(record["compliance_result"], "Non-Compliant")
 
+    def test_a_failed_rule_with_an_unknown_coverage_is_a_potential_issue(self):
+        # Probes G1 and G2 (MLA-F03): the coverage is not determined, so the duty is not shown.
+        for number, case in enumerate((make(borrowers=[{"id": "b1"}], mapr=48),
+                                       make(primary_purpose=DROP, mapr=48))):
+            with self.subTest(probe=number):
+                record = self.check(case, "MLA-RATE-CAP", "not_satisfied")
+                self.assertEqual(record["final_classification"], "Unable To Determine")
+                self.assertEqual(record["compliance_result"], "Potential Issue")
+                self.assertEqual(record["determination_status"], "Unable To Determine")
+
+    def test_a_failed_rule_for_a_covered_borrower_is_non_compliant(self):
+        record = self.check(make(mapr=48), "MLA-RATE-CAP", "not_satisfied")
+        self.assertEqual(record["final_classification"], "Covered")
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_an_unknown_lookback_for_a_borrower_who_is_not_covered_is_a_potential_issue(self):
+        # Probes P2 and P2b (MLA-F04).
+        for number, case in enumerate((make(civilian(), database_queries=DROP),
+                                       make(civilian(), database_queries=[{"query_date": "2026-11-20"}]))):
+            with self.subTest(probe=number):
+                record = self.check(case, "MLA-STATUS-NO-LOOKBACK", "unable_to_determine")
+                self.assertEqual(record["final_classification"], "Not Covered")
+                self.assertEqual(record["compliance_result"], "Potential Issue")
+                self.assertEqual(record["determination_status"], "Unable To Determine")
+
     def test_an_unknown_coverage_gives_each_rule(self):
         record = evaluate_mla(make(primary_purpose=DROP))
         self.assertEqual(len(record["rule_results"]), 22)
