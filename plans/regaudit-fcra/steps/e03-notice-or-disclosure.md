@@ -1,6 +1,6 @@
 ---
 id: e03-notice-or-disclosure
-status: pending
+status: done
 depends_on: [e02-open-duty]
 touches:
   - compliance_mcp/fcra/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py fcra --current && PYTHONPATH=tests python3 -m unittest tests.test_fcra_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:13:03Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # No risk-based pricing notice fails only when the file also holds no credit score disclosure
