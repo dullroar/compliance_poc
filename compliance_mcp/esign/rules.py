@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.0"
+EVALUATOR_VERSION = "0.1.1"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ORAL = ("oral_communication", "oral_recording")
 _CHANGE_IDS = ("ESIGN-CHANGE-REQUIREMENTS-STATEMENT", "ESIGN-CHANGE-WITHDRAWAL-TERMS", "ESIGN-CHANGE-NEW-DEMONSTRATION")
@@ -223,7 +223,7 @@ def _hardware_statement(run: _Run) -> None:
     statement = run.case.get("hardware_statement") or {}
     message = "The consumer gets the hardware and software requirements before consent (15 U.S.C. 7001(c)(1)(C)(i))."
     provided = statement.get("provided")
-    if provided is False or run.statement.get("provided") is False:
+    if provided is False:
         run.add("ESIGN-HARDWARE-SOFTWARE-STATEMENT", "not_satisfied", message)
         return
     before, unknown = _order(statement, run.consent, "hardware_statement")

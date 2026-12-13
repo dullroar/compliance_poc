@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator`
+Result: both parts pass (20 requirements; 54 tests OK). Date: 2026-12-12.
+Changes: `_hardware_statement` no longer reads the requirements statement; new test `test_hardware_rule_reads_only_its_own_statement`; `test_no_statement_fails_each_rule` now expects satisfied for the hardware rule; evaluator and pack version 0.1.1; authorities exported. The catalog cites already matched the specification, so `esign.yaml` is unchanged.
+
 ## Resume notes
 
 (none)
