@@ -363,6 +363,15 @@ class DisclosureContentTests(_Base):
         self.check("unable_to_determine", affiliated_business__disclosure__states_estimated_charge=DROP)
         self.check("does_not_apply", referral_to_affiliated_provider=False)
 
+    def test_claimed_bona_fide_error_gives_review(self):
+        """RESPA-F04, probes P2a and P2c: a failure with a claimed bona fide error is `review_required`."""
+        claim = {"affiliated_business__bona_fide_error_claimed": True}
+        self.check("review_required", affiliated_business__disclosure__states_estimated_charge=False, **claim)
+        self.check("review_required", affiliated_business__disclosure__given=False, **claim)
+        self.check("not_satisfied", affiliated_business__disclosure__states_estimated_charge=False,
+                   affiliated_business__bona_fide_error_claimed=False)
+        self.check("satisfied", **claim)
+
 
 class DisclosureTimingTests(_Base):
     rule_id = "RESPA-AFBA-DISCLOSURE-TIMING"
@@ -383,6 +392,15 @@ class DisclosureTimingTests(_Base):
         self.check("unable_to_determine", affiliated_business__referral_date=DROP)
         self.check("does_not_apply", referral_to_affiliated_provider=False)
 
+    def test_claimed_bona_fide_error_gives_review(self):
+        """RESPA-F04, probes P2a and P2b: a failure with a claimed bona fide error is `review_required`."""
+        claim = {"affiliated_business__bona_fide_error_claimed": True}
+        late = make(affiliated_business__disclosure__date="2026-10-20")
+        self.check("review_required", late, **claim)
+        self.check("review_required", affiliated_business__disclosure__given=False, **claim)
+        self.check("not_satisfied", late, affiliated_business__bona_fide_error_claimed=False)
+        self.check("satisfied", **claim)
+
 
 class RequiredUseTests(_Base):
     rule_id = "RESPA-AFBA-REQUIRED-USE"
@@ -402,6 +420,30 @@ class RequiredUseTests(_Base):
         self.check("unable_to_determine", required)
         self.check("unable_to_determine", affiliated_business__use_required=DROP)
         self.check("does_not_apply", referral_to_affiliated_provider=False)
+
+    def test_conflicting_facts_need_review(self):
+        """RESPA-F25, probe P11: the lender requires the provider and the file says that use is not required."""
+        self.check("review_required", affiliated_business__lender_requires_provider=True,
+                   affiliated_business__use_required=False)
+        self.check("satisfied", affiliated_business__lender_requires_provider=False,
+                   affiliated_business__use_required=False)
+
+
+class BonaFideErrorResultTests(unittest.TestCase):
+    """RESPA-F24, probes P2a, P2b and P2c: the result is Potential Issue and the status is Review Required."""
+
+    def test_the_result_of_each_claimed_error(self):
+        claim = {"affiliated_business__bona_fide_error_claimed": True}
+        for changes in (
+            {"affiliated_business__disclosure__given": False},
+            {"affiliated_business__disclosure__date": "2026-10-20"},
+            {"affiliated_business__disclosure__states_estimated_charge": False},
+        ):
+            record = evaluate_respa(make(**changes, **claim))
+            validate_respa_decision_record(record)
+            self.assertEqual(record["compliance_result"], "Potential Issue", changes)
+            self.assertEqual(record["determination_status"], "Review Required", changes)
+            self.assertNotIn("not_satisfied", outcomes(record).values(), changes)
 
 
 class ReturnTests(_Base):

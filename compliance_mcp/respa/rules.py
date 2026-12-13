@@ -17,7 +17,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.5.0"
+EVALUATOR_VERSION = "0.6.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _TIMING = "RESPA-COUNSELING-LIST-TIMING"
@@ -319,6 +319,11 @@ def _disclosure(c: _Case) -> dict[str, Any]:
     if not failed:
         for name in ("written", "appendix_d_format", "separate_paper"):
             failed = c.need(f"affiliated_business.disclosure.{name}", unknown) is False or failed
+    return _disclosure_verdict(c, rid, failed, unknown, message)
+
+
+def _disclosure_verdict(c: _Case, rid: str, failed: bool, unknown: list[str], message: str) -> dict[str, Any]:
+    """A failure with a claimed bona fide error is `review_required` (12 CFR 1024.15(b)(1)(iii))."""
     if failed and c.get("affiliated_business.bona_fide_error_claimed") is True:
         return c.result(rid, "review_required", message)
     return c.verdict(rid, failed, unknown, message)
@@ -335,7 +340,7 @@ def _disclosure_content(c: _Case) -> dict[str, Any]:
     if not failed:
         for name in ("states_relationship_and_interest", "states_estimated_charge"):
             failed = c.need(f"affiliated_business.disclosure.{name}", unknown) is False or failed
-    return c.verdict(rid, failed, unknown, message)
+    return _disclosure_verdict(c, rid, failed, unknown, message)
 
 
 def _disclosure_timing(c: _Case) -> dict[str, Any]:
@@ -345,9 +350,9 @@ def _disclosure_timing(c: _Case) -> dict[str, Any]:
     if gate:
         return gate
     if c.get("affiliated_business.disclosure.given") is False:
-        return c.verdict(rid, True, [], message)
+        return _disclosure_verdict(c, rid, True, [], message)
     unknown: list[str] = []
-    sent = c.need_date("affiliated_business.disclosure.date", unknown)
+    sent =c.need_date("affiliated_business.disclosure.date", unknown)
     referrer = c.need("affiliated_business.referred_by", unknown)
     if referrer == "attorney_or_law_firm" and c.need("affiliated_business.attorney_requires_title_agent", unknown):
         last = c.need_date("affiliated_business.attorney_engagement_date", unknown)
@@ -365,7 +370,7 @@ def _disclosure_timing(c: _Case) -> dict[str, Any]:
             if later and last:
                 last = max(last, later)
     failed = bool(referrer and sent and last and sent > last)
-    return c.verdict(rid, failed, unknown, message)
+    return _disclosure_verdict(c, rid, failed, unknown, message)
 
 
 def _required_use(c: _Case) -> dict[str, Any]:
@@ -377,6 +382,9 @@ def _required_use(c: _Case) -> dict[str, Any]:
     unknown: list[str] = []
     required = c.need("affiliated_business.use_required", unknown)
     failed = False
+    # RESPA-F25: the two facts record one thing. A file that disagrees with itself needs a reviewer.
+    if required is False and c.get("affiliated_business.lender_requires_provider") is True:
+        return c.result(rid, "review_required", message)
     if required is True:
         kind = c.need("affiliated_business.provider_kind", unknown)
         if kind in _REPRESENTATIVES:
