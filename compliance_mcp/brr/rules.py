@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.5"
+EVALUATOR_VERSION = "0.1.6"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _THREE_RIGHTS = {"distressed_loan_restructuring", "credit_review", "right_of_first_refusal"}
 _CONTENT = ("states_interest_rate", "states_effective_interest_rate", "states_stock_amount", "states_origination_charges")
@@ -151,10 +151,13 @@ def _eir_timing(run: _Run) -> str:
         if all(f is False for f in flags):
             if advance is None:
                 unknown.append("transaction.advance_under_future_advance_contract")
-            elif run.closing_date:
-                known_dates.append(run.closing_date)
-            else:
+            elif not run.closing_date:
                 unknown.append("closing_date")
+        # 617.7105(a) also binds a new loan to an existing borrower: the closing date limits the last day.
+        if run.closing_date:
+            known_dates.append(run.closing_date)
+        elif run.closed and "closing_date" not in unknown:
+            unknown.append("closing_date")
     elif run.closing_date:
         known_dates.append(run.closing_date)
     else:
@@ -237,14 +240,19 @@ def _eir_disclosure_rules(run: _Run) -> None:
 
     message = "The disclosure says that required stock is at risk and is retired only at the discretion of the board."
     statement = disclosure.get("stock_risk_statement")
-    if stock is False:
-        run.add("BRR-EIR-STOCK-RISK", "does_not_apply", "The loan requires no stock and no participation certificates.")
+    holds = case.get("borrower_holds_stock")
+    # The statement is due when the loan requires a purchase or the borrower holds stock (617.7130(a)(5)).
+    due = _any(stock, holds)
+    if due is False:
+        run.add("BRR-EIR-STOCK-RISK", "does_not_apply",
+                "The loan requires no stock and the borrower holds no stock or participation certificates.")
     elif no_disclosure or statement in ("absent", "incomplete"):
-        # An absent statement is a failure only when it is recorded that the loan requires stock.
-        run.add("BRR-EIR-STOCK-RISK", "not_satisfied" if stock is True else "unable_to_determine", message,
-                ["stock_purchase_required"])
+        # An absent statement is a failure only when it is recorded that the statement is due.
+        run.add("BRR-EIR-STOCK-RISK", "not_satisfied" if due is True else "unable_to_determine", message,
+                [n for n, v in (("stock_purchase_required", stock), ("borrower_holds_stock", holds)) if v is None])
     else:
-        unknown = [] if stock is True else ["stock_purchase_required"]
+        unknown = [] if due is True else [n for n, v in (("stock_purchase_required", stock),
+                                                         ("borrower_holds_stock", holds)) if v is None]
         if statement is None:
             unknown.append("eir_disclosure.stock_risk_statement")
         run.verdict("BRR-EIR-STOCK-RISK", message, False, unknown)
