@@ -1,6 +1,6 @@
 ---
 id: e09-prepayment
-status: pending
+status: done
 depends_on: [e08-payment-and-designations]
 touches:
   - compliance_mcp/atr/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:56:50Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The prepayment rules read the other-law fact, the seasoned designation and the consummation date
