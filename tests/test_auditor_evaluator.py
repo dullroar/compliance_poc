@@ -11,7 +11,8 @@ from compliance_common.narrative import deterministic_narrative
 from compliance_mcp.auditor import evaluate_auditor, validate_auditor_decision_record, validate_auditor_rule_pack
 from compliance_common.pack import load_yaml
 from compliance_mcp.auditor.adapter import tool_arguments
-from compliance_mcp.auditor.rules import (COVERAGE_FACTS, ELIG_AQUATIC_FIELDS, ELIG_BORROWER_TYPE, ELIG_FARMER_FIELDS, ESIGN_CONSUMER_FIELDS,
+from compliance_mcp.auditor.rules import (ESCROW_OTHER_FIELDS, LENDER_KIND_FIELDS, MARITAL_PAIRS, NATURAL_PERSON_FIELDS, OPEN_DAYS_PAIRS, RESPA_ESCROW_FIELD,
+                                          COVERAGE_FACTS, ELIG_AQUATIC_FIELDS, ELIG_BORROWER_TYPE, ELIG_FARMER_FIELDS, ESIGN_CONSUMER_FIELDS,
                                           ESIGN_USED_FIELD, HMDA_REGZ_FIELD, HVCRE_FARMER_FIELD, MLA_REGZ_FIELD, REGZ_CLASSIFICATION_FIELDS,
                                           RESPA_COUNSELING_CONSENT_FIELD, RESPA_COUNSELING_METHOD_FIELD, RESPA_ELECTRONIC_CONSENT_FIELD,
                                           RESPA_ELECTRONIC_FIELD, SHARED_FACTS, TRID_DISCLOSURE_FIELDS, YBS_OBLIGOR_FIELD)
@@ -963,6 +964,283 @@ class AuditorRegZEsignPolicyTests(unittest.TestCase):
             self.assertIn(path, text)
         for path in (*TRID_DISCLOSURE_FIELDS, *ESIGN_CONSUMER_FIELDS):
             self.assertIn(path, text)
+
+
+RELATED_RULES = ("AUD-FARMER-HVCRE", "AUD-FARMER-YBS", "AUD-REGZ-COVERAGE", "AUD-ESIGN-TRID", "AUD-ESIGN-RESPA",
+                 "AUD-MARITAL", "AUD-ESCROW", "AUD-NATURAL-PERSON", "AUD-OPEN-DAYS", "AUD-LENDER-KIND")
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def ecoa_marital(community=None, credit_type=None):
+    return {"marital_status_inquiry": {k: v for k, v in (("community_property", community), ("credit_type", credit_type)) if v is not None}}
+
+
+class AuditorMaritalTests(unittest.TestCase):
+    RULE = "AUD-MARITAL"
+
+    def run_case(self, ecoa=None, vmi=None):
+        return small_case({"ecoa_case": ecoa or {}, "vmi_case": vmi or {}})
+
+    def test_facts_that_agree_are_satisfied(self):
+        r = self.run_case(ecoa_marital(True, "individual_unsecured"), {"community_property": True, "individual_unsecured": True})
+        self.assertEqual(outcomes(r)[self.RULE], "satisfied")
+        r = self.run_case(ecoa_marital(False, "other"), {"community_property": False, "individual_unsecured": False})
+        self.assertEqual(outcomes(r)[self.RULE], "satisfied")
+
+    def test_a_community_property_fact_that_differs_is_not_satisfied(self):
+        r = self.run_case(ecoa_marital(True, "other"), {"community_property": False, "individual_unsecured": False})
+        self.assertEqual(cross_ids(r), [self.RULE])
+        finding = r["auditor_evaluation"]["cross_regime_findings"][0]
+        self.assertEqual((finding["severity"], finding["affected_agents"]), ("Moderate", ["ecoa", "vmi"]))
+
+    def test_a_credit_type_that_differs_is_not_satisfied(self):
+        for credit_type, flag in (("individual_unsecured", False), ("other", True)):
+            r = self.run_case(ecoa_marital(False, credit_type), {"community_property": False, "individual_unsecured": flag})
+            self.assertEqual(cross_ids(r), [self.RULE])
+
+    def test_a_pair_with_a_value_that_is_not_recorded_is_not_compared(self):
+        r = self.run_case(ecoa_marital(True), {"community_property": True, "individual_unsecured": False})
+        self.assertEqual(outcomes(r)[self.RULE], "satisfied")
+        r = self.run_case(ecoa_marital(True, "other"), {"community_property": False})
+        self.assertEqual(cross_ids(r), [self.RULE])
+
+    def test_no_recorded_pair_gives_no_result_and_one_entry(self):
+        r = self.run_case(ecoa_marital(True), {"individual_unsecured": True})
+        self.assertNotIn(self.RULE, outcomes(r))
+        self.assertEqual(not_run(r)[self.RULE], ["vmi_case.community_property", "ecoa_case.marital_status_inquiry.credit_type"])
+        self.assertEqual(len([c for c in r["auditor_evaluation"]["checks_not_run"] if c["check"] == self.RULE]), 1)
+
+    def test_the_adapter_passes_the_facts(self):
+        loan = {"ecoa_case": {"marital_status_inquiry": {"asked": True, "community_property": True, "credit_type": "other"}},
+                "vmi_case": {"community_property": False, "individual_unsecured": True, "unrelated": 1}}
+        cases = tool_arguments({"loan_data": loan, "agent_results": {}})[0]["case"]["cases"]
+        self.assertEqual(cases["ecoa_case"], {"marital_status_inquiry": {"community_property": True, "credit_type": "other"}})
+        self.assertEqual(cases["vmi_case"], {"community_property": False, "individual_unsecured": True})
+
+
+class AuditorEscrowTests(unittest.TestCase):
+    RULE = "AUD-ESCROW"
+
+    def run_case(self, respa=None, fzd=None, hpml=None):
+        cases = {}
+        if respa is not None:
+            cases["respa_case"] = {"escrow": {"account_established": respa}}
+        if fzd is not None:
+            cases["fzd_case"] = {"escrow": {"escrowed": fzd}}
+        if hpml is not None:
+            cases["hpml_case"] = {"escrow_established_before_consummation": hpml}
+        return small_case(cases)
+
+    def test_no_respa_escrow_and_an_escrow_elsewhere_is_not_satisfied(self):
+        for kwargs, agents in (({"fzd": True}, ["fzd", "respa"]), ({"hpml": True}, ["hpml", "respa"]), ({"fzd": True, "hpml": True}, ["fzd", "hpml", "respa"])):
+            r = self.run_case(False, **kwargs)
+            self.assertEqual(cross_ids(r), [self.RULE])
+            finding = r["auditor_evaluation"]["cross_regime_findings"][0]
+            self.assertEqual((finding["severity"], finding["affected_agents"]), ("Moderate", agents))
+
+    def test_a_respa_escrow_and_an_escrow_elsewhere_is_satisfied(self):
+        self.assertEqual(outcomes(self.run_case(True, fzd=True))[self.RULE], "satisfied")
+        self.assertEqual(outcomes(self.run_case(True, hpml=True))[self.RULE], "satisfied")
+        self.assertEqual(outcomes(self.run_case(True, fzd=False, hpml=True))[self.RULE], "satisfied")
+
+    def test_a_respa_escrow_and_no_escrow_elsewhere_gives_no_result_and_no_entry(self):
+        for r in (self.run_case(True), self.run_case(True, fzd=False), self.run_case(True, fzd=False, hpml=False)):
+            self.assertNotIn(self.RULE, outcomes(r))
+            self.assertNotIn(self.RULE, not_run(r))
+
+    def test_each_other_combination_gives_no_result_and_one_entry(self):
+        r = self.run_case(False, fzd=False)
+        self.assertNotIn(self.RULE, outcomes(r))
+        self.assertEqual(not_run(r)[self.RULE], ["hpml_case.escrow_established_before_consummation"])
+        r = self.run_case(None, fzd=True)
+        self.assertNotIn(self.RULE, outcomes(r))
+        self.assertEqual(not_run(r)[self.RULE], ["respa_case.escrow.account_established", "hpml_case.escrow_established_before_consummation"])
+        self.assertEqual(not_run(self.run_case())[self.RULE], ["respa_case.escrow.account_established", *[
+            "fzd_case.escrow.escrowed", "hpml_case.escrow_established_before_consummation"]])
+
+    def test_the_adapter_passes_the_facts(self):
+        loan = {"respa_case": {"escrow": {"account_established": True, "condition_of_loan": True}}, "fzd_case": {"escrow": {"escrowed": False, "x": 1}},
+                "hpml_case": {"escrow_established_before_consummation": True}}
+        cases = tool_arguments({"loan_data": loan, "agent_results": {}})[0]["case"]["cases"]
+        self.assertEqual(cases["respa_case"]["escrow"], {"account_established": True})
+        self.assertEqual(cases["fzd_case"]["escrow"], {"escrowed": False})
+        self.assertEqual(cases["hpml_case"]["escrow_established_before_consummation"], True)
+
+
+class AuditorNaturalPersonTests(unittest.TestCase):
+    RULE = "AUD-NATURAL-PERSON"
+
+    def run_case(self, atr=None, mla=None, trid=None):
+        cases = {}
+        for name, field, value in (("atr_case", "borrower_is_natural_person", atr), ("mla_case", "borrower_is_natural_person", mla),
+                                   ("trid_case", "consumer_natural_person", trid)):
+            if value is not None:
+                cases[name] = {field: value}
+        return small_case(cases)
+
+    def test_equal_facts_are_satisfied(self):
+        self.assertEqual(outcomes(self.run_case(True, True, True))[self.RULE], "satisfied")
+        self.assertEqual(outcomes(self.run_case(False, None, False))[self.RULE], "satisfied")
+
+    def test_facts_that_are_not_all_equal_are_not_satisfied(self):
+        r = self.run_case(True, True, False)
+        self.assertEqual(cross_ids(r), [self.RULE])
+        finding = r["auditor_evaluation"]["cross_regime_findings"][0]
+        self.assertEqual((finding["severity"], finding["affected_agents"]), ("Moderate", ["atr", "mla", "trid"]))
+        self.assertEqual(cross_ids(self.run_case(True, False)), [self.RULE])
+
+    def test_fewer_than_two_facts_give_no_result_and_one_entry(self):
+        for r in (self.run_case(True), self.run_case()):
+            self.assertNotIn(self.RULE, outcomes(r))
+            self.assertIn(self.RULE, not_run(r))
+        self.assertEqual(not_run(self.run_case(mla=True))[self.RULE], ["atr_case.borrower_is_natural_person", "trid_case.consumer_natural_person"])
+
+    def test_the_adapter_passes_the_facts(self):
+        loan = {"atr_case": {"borrower_is_natural_person": True, "x": 1}, "mla_case": {"borrower_is_natural_person": False},
+                "trid_case": {"consumer_natural_person": True, "y": 2}}
+        cases = tool_arguments({"loan_data": loan, "agent_results": {}})[0]["case"]["cases"]
+        self.assertEqual(cases["atr_case"], {"borrower_is_natural_person": True})
+        self.assertEqual(cases["mla_case"], {"borrower_is_natural_person": False})
+        self.assertEqual(cases["trid_case"], {"consumer_natural_person": True})
+
+
+class AuditorOpenDaysTests(unittest.TestCase):
+    RULE = "AUD-OPEN-DAYS"
+    WEEK = ["monday", "tuesday", "wednesday", "thursday", "friday"]
+
+    def run_case(self, trid=None, hpml=None, trid_closed=None, hpml_closed=None):
+        cases = {"trid_case": {}, "hpml_case": {}}
+        for name, days, closed in (("trid_case", trid, trid_closed), ("hpml_case", hpml, hpml_closed)):
+            if days is not None:
+                cases[name]["creditor_open_days"] = days
+            if closed is not None:
+                cases[name]["creditor_closed_dates"] = closed
+        return small_case(cases)
+
+    def test_equal_sets_of_days_are_satisfied_in_any_order(self):
+        self.assertEqual(outcomes(self.run_case(self.WEEK, list(reversed(self.WEEK))))[self.RULE], "satisfied")
+
+    def test_different_sets_of_days_are_not_satisfied(self):
+        r = self.run_case(self.WEEK, [*self.WEEK, "saturday"])
+        self.assertEqual(cross_ids(r), [self.RULE])
+        finding = r["auditor_evaluation"]["cross_regime_findings"][0]
+        self.assertEqual((finding["severity"], finding["affected_agents"]), ("Low", ["hpml", "trid"]))
+
+    def test_the_closed_dates_are_compared_when_both_cases_record_them(self):
+        r = self.run_case(self.WEEK, self.WEEK, ["2026-12-25"], ["2026-12-25"])
+        self.assertEqual(outcomes(r)[self.RULE], "satisfied")
+        r = self.run_case(self.WEEK, self.WEEK, ["2026-12-25"], ["2026-12-24"])
+        self.assertEqual(cross_ids(r), [self.RULE])
+        r = self.run_case(self.WEEK, self.WEEK, ["2026-12-25"])           # only one case records them: not compared
+        self.assertEqual(outcomes(r)[self.RULE], "satisfied")
+
+    def test_a_pair_that_is_not_recorded_is_not_compared(self):
+        r = self.run_case(self.WEEK, None, ["2026-12-25"], ["2026-12-25"])
+        self.assertEqual(outcomes(r)[self.RULE], "satisfied")
+        r = self.run_case(self.WEEK, None, ["2026-12-25"], ["2026-12-24"])
+        self.assertEqual(cross_ids(r), [self.RULE])
+
+    def test_no_compared_pair_gives_no_result_and_one_entry(self):
+        for r in (self.run_case(self.WEEK), self.run_case(None, self.WEEK), self.run_case()):
+            self.assertNotIn(self.RULE, outcomes(r))
+            self.assertIn(self.RULE, not_run(r))
+        self.assertEqual(not_run(self.run_case(self.WEEK))[self.RULE], ["hpml_case.creditor_open_days"])
+
+    def test_the_hpml_schema_has_no_closed_dates_so_the_pair_waits_for_a_regime_that_records_them(self):
+        schema = json.loads((ROOT / "compliance_mcp" / "hpml" / "pack" / "input.schema.json").read_text(encoding="utf-8"))
+        self.assertNotIn("creditor_closed_dates", schema["properties"])
+
+    def test_the_adapter_passes_the_lists_of_text(self):
+        loan = {"trid_case": {"creditor_open_days": self.WEEK, "creditor_closed_dates": ["2026-12-25"]},
+                "hpml_case": {"creditor_open_days": [1, 2], "creditor_closed_dates": ["2026-12-25"], "x": 1}}
+        cases = tool_arguments({"loan_data": loan, "agent_results": {}})[0]["case"]["cases"]
+        self.assertEqual(cases["trid_case"], {"creditor_open_days": self.WEEK, "creditor_closed_dates": ["2026-12-25"]})
+        self.assertEqual(cases["hpml_case"], {"creditor_closed_dates": ["2026-12-25"]})
+
+
+class AuditorLenderKindTests(unittest.TestCase):
+    RULE = "AUD-LENDER-KIND"
+
+    def run_case(self, **values):
+        cases = {}
+        for name, value in values.items():
+            cases[f"{name}_case"] = {("lender_is_system_institution" if name == "cev" else "lender_kind"): value}
+        return small_case(cases)
+
+    def test_values_with_a_class_in_common_are_satisfied(self):
+        self.assertEqual(outcomes(self.run_case(brr="system_institution", elig="association"))[self.RULE], "satisfied")
+        self.assertEqual(outcomes(self.run_case(llim="other", terr="other", cev=False))[self.RULE], "satisfied")
+        self.assertEqual(outcomes(self.run_case(terr="production_credit_association", llim="direct_lender_association", elig="association",
+                                                brr="system_institution", cev=True))[self.RULE], "satisfied")
+
+    def test_values_with_no_class_in_common_are_not_satisfied(self):
+        r = self.run_case(brr="bank_for_cooperatives", elig="association")
+        self.assertEqual(cross_ids(r), [self.RULE])
+        finding = r["auditor_evaluation"]["cross_regime_findings"][0]
+        self.assertEqual((finding["severity"], finding["affected_agents"]), ("Moderate", ["brr", "elig"]))
+        self.assertEqual(cross_ids(self.run_case(cev=False, elig="association")), [self.RULE])
+        self.assertEqual(cross_ids(self.run_case(cev=True, llim="other", elig="farm_credit_bank")), [self.RULE])
+
+    def test_each_two_values_need_a_class_in_common(self):
+        r = self.run_case(brr="system_institution", elig="association", terr="agricultural_credit_bank")      # brr agrees with both, they do not agree
+        self.assertEqual(cross_ids(r), [self.RULE])
+        self.assertEqual(r["auditor_evaluation"]["cross_regime_findings"][0]["affected_agents"], ["elig", "terr"])
+
+    def test_a_value_in_no_row_gives_no_statement(self):
+        r = self.run_case(brr="made_up_value", elig="association")
+        self.assertNotIn(self.RULE, outcomes(r))
+        self.assertEqual(not_run(r)[self.RULE], ["brr_case.lender_kind", "llim_case.lender_kind", "terr_case.lender_kind", "cev_case.lender_is_system_institution"])
+
+    def test_fewer_than_two_values_give_no_result_and_one_entry(self):
+        for r in (self.run_case(brr="system_institution"), self.run_case()):
+            self.assertNotIn(self.RULE, outcomes(r))
+            self.assertEqual(len([c for c in r["auditor_evaluation"]["checks_not_run"] if c["check"] == self.RULE]), 1)
+
+    def test_the_adapter_passes_the_values(self):
+        loan = {name: {field: value, "x": 1} for name, field, value in (("brr_case", "lender_kind", "system_institution"), ("elig_case", "lender_kind", "association"),
+                                                                        ("llim_case", "lender_kind", "other"), ("terr_case", "lender_kind", "other"),
+                                                                        ("cev_case", "lender_is_system_institution", True))}
+        cases = tool_arguments({"loan_data": loan, "agent_results": {}})[0]["case"]["cases"]
+        for name, case in cases.items():
+            self.assertEqual(len(case), 1, name)
+
+
+class AuditorRelatedFactPathTests(unittest.TestCase):
+    """Each field path of the table of related facts is a field of the schema of its regime (AUD-F05)."""
+
+    def schema_has(self, path):
+        key, _, rest = path.partition("_case.")
+        node = json.loads((ROOT / "compliance_mcp" / key / "pack" / "input.schema.json").read_text(encoding="utf-8"))
+        for part in rest.split("."):
+            node = (node.get("properties") or {}).get(part)
+            if node is None:
+                return False
+        return True
+
+    def test_each_path_of_the_five_rules_is_in_the_schema_of_its_regime(self):
+        paths = [*(p for pair in MARITAL_PAIRS for p in pair), RESPA_ESCROW_FIELD, *ESCROW_OTHER_FIELDS, *NATURAL_PERSON_FIELDS, *LENDER_KIND_FIELDS,
+                 *(p for trid, hpml, required in OPEN_DAYS_PAIRS for p in (trid, hpml) if required)]
+        for path in paths:
+            with self.subTest(path):
+                self.assertTrue(self.schema_has(path))
+        self.assertFalse(self.schema_has("hpml_case.creditor_closed_dates"))      # the open question of the issue file
+
+    def test_each_path_is_in_the_pack_policy(self):
+        facts = load_yaml(ROOT / "compliance_mcp" / "auditor" / "pack" / "audit-policy.yaml")["related_facts"]
+        text = " ".join(str(v) for key in ("community_property_and_credit_type", "escrow_account", "natural_person", "creditor_open_days", "lender_kind")
+                        for v in (facts[key].values() if isinstance(facts[key], dict) else ()))
+        text += " ".join(str(k) for k in facts["lender_kind"])
+        for path in (*(p for pair in MARITAL_PAIRS for p in pair), RESPA_ESCROW_FIELD, *ESCROW_OTHER_FIELDS, *NATURAL_PERSON_FIELDS, *LENDER_KIND_FIELDS,
+                     *(p for pair in OPEN_DAYS_PAIRS for p in pair[:2])):
+            with self.subTest(path):
+                self.assertIn(path, text)
+
+
+class AuditorRelatedRulesOnTheSampleTests(unittest.TestCase):
+    def test_the_ten_rules_on_related_facts_give_no_not_satisfied_on_the_sample(self):
+        r = audit()
+        found = outcomes(r)
+        self.assertEqual([rule_id for rule_id in RELATED_RULES if found.get(rule_id) == "not_satisfied"], [])
 
 
 class AuditorCompletenessTests(unittest.TestCase):

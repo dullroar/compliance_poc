@@ -64,6 +64,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator`
+Result: pass (`ok auditor: 30 requirements`; 144 tests, OK). Date: 2026-12-12.
+Sample loan: the ten rules on related facts give no `not_satisfied` on `sample_loan.json`, so nothing is named for step `z01-join`.
+
 ## Resume notes
 
-(none)
+- Open point: the HPML schema has no `creditor_closed_dates`. `AUD-OPEN-DAYS` compares the closed dates only when both cases record them. Recorded in the issue file.
+- `tests/fixtures/regimes/auditor.json` does not exist and no change needed it.
