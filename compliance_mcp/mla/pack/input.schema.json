@@ -93,6 +93,7 @@
       "properties": {
         "mapr_statement": {"$ref": "#/$defs/disclosure"},
         "payment_obligation": {"$ref": "#/$defs/disclosure"},
+        "regulation_z": {"$ref": "#/$defs/disclosure", "description": "The disclosures that Regulation Z requires (32 CFR 232.6(a)(2)). The case records whether and when the lender gave them. It does not record their content."},
         "regulation_z_permits_later_time": {"type": "boolean", "description": "Regulation Z permits a time after the obligation, for example a request for credit by mail, telephone or fax (12 CFR 1026.17(g))."},
         "oral": {
           "type": "object",
@@ -113,6 +114,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "new_transaction_under_regulation_z": {"type": "boolean", "description": "For a refinance or renewal: the transaction is a new transaction that requires disclosures under Regulation Z (32 CFR 232.6(e)). False means that no new disclosures are due."},
         "refinances_same_lender_credit": {"type": "boolean", "description": "Rolls over, renews, repays, refinances or consolidates it."},
         "borrower_covered_at_original_transaction": {"type": "boolean"},
         "lender_subject_to_payday_law": {"type": "boolean", "description": "Law on deferred presentment or similar payday loans."}

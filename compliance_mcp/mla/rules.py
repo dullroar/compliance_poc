@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.8"
+EVALUATOR_VERSION = "0.1.9"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _PURPOSE = "MLA-COVERAGE-PURPOSE"
@@ -460,7 +460,14 @@ def _charges_agreed(c: _Case) -> dict[str, Any]:
 _ITEMS = ("disclosures.mapr_statement", "disclosures.payment_obligation")
 
 
+def _not_new(c: _Case) -> bool:
+    """True when the case records a refinance or renewal that is not a new transaction under Regulation Z (232.6(e))."""
+    return c.get("refinance.new_transaction_under_regulation_z") is False
+
+
 def _provided(c: _Case, rule_id: str, path: str, message: str) -> dict[str, Any]:
+    if _not_new(c):
+        return c.result(rule_id, "does_not_apply", message)
     value = c.get(f"{path}.provided")
     return c.verdict(rule_id, value is False, [] if value is not None else [f"{path}.provided"], message)
 
@@ -475,13 +482,10 @@ def _payment_obligation(c: _Case) -> dict[str, Any]:
                      "The borrower gets a clear description of the payment obligation (32 CFR 232.6(a)(3)).")
 
 
-def _timing(c: _Case) -> dict[str, Any]:
-    rid = "MLA-DISCLOSURE-TIMING"
-    message = "The statement, the payment description and the oral information come before or at the obligation (32 CFR 232.6(a))."
+def _item_times(c: _Case, paths: list[str]) -> tuple[bool, bool, list[str]]:
+    """Whether an item is missing, whether an item is late, and the facts not recorded."""
     missing = late = False
     unknown: list[str] = []
-    # The oral information has a time only when the creditor gave it in person. A toll-free number is in time with its document.
-    paths = list(_ITEMS) + (["disclosures.oral"] if c.get("disclosures.oral.in_person") is True else [])
     for path in paths:
         if c.get(f"{path}.provided") is False:
             missing = True
@@ -498,15 +502,40 @@ def _timing(c: _Case) -> dict[str, Any]:
             late = late or sent > signed
         elif c.get(f"{path}.given_at_obligation") is not True:
             unknown.append(f"{path}.given_at_obligation")
+    return missing, late, unknown
+
+
+def _timed(c: _Case, rid: str, paths: list[str], message: str) -> dict[str, Any]:
+    missing, late, unknown = _item_times(c, paths)
     # A time after the obligation is a matter for a reviewer only when the case records that Regulation Z permits it.
     permitted = c.get("disclosures.regulation_z_permits_later_time") is True
     failed = missing or (late and not permitted)
     return c.verdict(rid, failed, list(dict.fromkeys(unknown)), message, review=late)
 
 
+def _timing(c: _Case) -> dict[str, Any]:
+    rid = "MLA-DISCLOSURE-TIMING"
+    message = "The statement, the payment description and the oral information come before or at the obligation (32 CFR 232.6(a))."
+    if _not_new(c):
+        return c.result(rid, "does_not_apply", message)
+    # The oral information has a time only when the creditor gave it in person. A toll-free number is in time with its document.
+    paths = list(_ITEMS) + (["disclosures.oral"] if c.get("disclosures.oral.in_person") is True else [])
+    return _timed(c, rid, paths, message)
+
+
+def _regulation_z(c: _Case) -> dict[str, Any]:
+    rid = "MLA-DISCLOSURE-REGULATION-Z"
+    message = "The borrower gets the disclosures of Regulation Z, before or at the obligation (32 CFR 232.6(a)(2))."
+    if _not_new(c):
+        return c.result(rid, "does_not_apply", message)
+    return _timed(c, rid, ["disclosures.regulation_z"], message)
+
+
 def _written(c: _Case) -> dict[str, Any]:
     rid = "MLA-DISCLOSURE-WRITTEN"
     message = "The statement and the payment description are in writing in a form to keep (32 CFR 232.6(d)(1))."
+    if _not_new(c):
+        return c.result(rid, "does_not_apply", message)
     failed = False
     unknown: list[str] = []
     for path in _ITEMS:
@@ -522,6 +551,8 @@ def _written(c: _Case) -> dict[str, Any]:
 def _oral(c: _Case) -> dict[str, Any]:
     rid = "MLA-DISCLOSURE-ORAL"
     message = "The borrower also gets the information orally, in person or by a toll-free number (232.6(d)(2))."
+    if _not_new(c):
+        return c.result(rid, "does_not_apply", message)
     person = c.get("disclosures.oral.in_person")
     number = c.get("disclosures.oral.toll_free_number_provided")
     given = _any(person, number)
@@ -533,8 +564,13 @@ def _oral(c: _Case) -> dict[str, Any]:
 def _toll_free(c: _Case) -> dict[str, Any]:
     rid = "MLA-DISCLOSURE-TOLL-FREE-NUMBER"
     message = "A toll-free number for the oral information is on the application form or a disclosure (232.6(d)(2)(iii))."
+    if _not_new(c):
+        return c.result(rid, "does_not_apply", message)
     person = c.get("disclosures.oral.in_person")
     unknown: list[str] = []
+    # "If applicable" means that the creditor relies on the number. A creditor who gave the information in person does not.
+    if person is True:
+        return c.result(rid, "does_not_apply", message)
     number = c.need("disclosures.oral.toll_free_number_provided", unknown)
     if number is False and person is not None:
         # With no number in use the condition of this rule is not met. MLA-DISCLOSURE-ORAL decides the oral duty.
@@ -549,6 +585,9 @@ def _toll_free(c: _Case) -> dict[str, Any]:
     if shown is None:
         unknown += [f"disclosures.oral.{name}" for name, value in
                     (("number_on_application_form", form), ("number_on_written_disclosure", notice)) if value is None]
+    if shown is False and person is None:
+        # The number is on neither document. Whether the creditor relies on it depends on the in-person fact.
+        return c.unable(rid, unknown + ["disclosures.oral.in_person"], message)
     return c.verdict(rid, shown is False, unknown, message)
 
 
@@ -675,7 +714,7 @@ def _prepayment(c: _Case) -> dict[str, Any]:
 
 
 _COST_AND_TERMS = (
-    _rate_cap, _mapr_charges, _charges_agreed, _mapr_statement, _payment_obligation, _timing, _written, _oral, _toll_free,
+    _rate_cap, _mapr_charges, _charges_agreed, _mapr_statement, _payment_obligation, _timing, _regulation_z, _written, _oral, _toll_free,
     _rollover, _waiver, _arbitration, _notice_provisions, _account_access, _vehicle_title, _allotment, _prepayment)
 
 

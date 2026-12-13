@@ -88,6 +88,14 @@ rules:
     action: Record the date and time of each item and of the obligation, or a delivery at the obligation.
     who: closing staff
     refer: Disclosure to the borrower before or at the obligation is not shown.
+  - match: MLA-DISCLOSURE-REGULATION-Z
+    kind: V
+    basis: regulation
+    cite: 32 CFR 232.6(a)(2); 32 CFR 232.6(a)
+    requirement: The covered borrower gets the disclosures that Regulation Z requires, before or when the borrower becomes obligated.
+    action: Record that the disclosures were given and the date and time, or a delivery at the obligation.
+    who: closing staff
+    refer: Disclosure under Regulation Z to the borrower before or at the obligation is not shown.
   - match: MLA-DISCLOSURE-WRITTEN
     kind: P
     basis: regulation
@@ -432,6 +440,26 @@ fields:
     route: refer
     label: a later time under Regulation Z
     why: Compliance staff must record whether Regulation Z permits a time after the obligation.
+  - match: disclosures.regulation_z.provided
+    rule: MLA-DISCLOSURE-REGULATION-Z
+    route: refer
+    label: delivery of the Regulation Z disclosures
+    why: Closing staff must record whether the Regulation Z disclosures were given.
+  - match: disclosures.regulation_z.date
+    rule: MLA-DISCLOSURE-REGULATION-Z
+    route: refer
+    label: the Regulation Z disclosure date
+    why: Closing staff must record when the Regulation Z disclosures were given.
+  - match: disclosures.regulation_z.given_at_obligation
+    rule: MLA-DISCLOSURE-REGULATION-Z
+    route: refer
+    label: the Regulation Z disclosure order
+    why: Closing staff must record whether the Regulation Z disclosures came at the obligation, or the times.
+  - match: refinance.new_transaction_under_regulation_z
+    rule: MLA-DISCLOSURE-MAPR-STATEMENT
+    route: refer
+    label: a new transaction under Regulation Z
+    why: Compliance staff must record whether a refinance or renewal is a new transaction under Regulation Z.
   - match: disclosures.mapr_statement.in_writing
     rule: MLA-DISCLOSURE-WRITTEN
     route: refer

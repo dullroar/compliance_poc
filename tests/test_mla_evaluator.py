@@ -37,6 +37,7 @@ def good_case():
                      "permitted_by_law": True}],
         "disclosures": {
             "mapr_statement": dict(disclosure), "payment_obligation": dict(disclosure),
+            "regulation_z": {"provided": True, "date": "2026-11-02"},
             "oral": {"in_person": False, "toll_free_number_provided": True, "number_on_application_form": True,
                      "number_on_written_disclosure": False},
         },
@@ -110,7 +111,7 @@ class CoverageTests(CaseTest):
         self.assertEqual(record["final_classification"], "Covered")
         self.assertEqual(record["compliance_result"], "Compliant")
         self.assertEqual(record["determination_status"], "Determined")
-        self.assertEqual(len(record["rule_results"]), 22)
+        self.assertEqual(len(record["rule_results"]), 23)
 
     def test_purpose(self):
         self.table("MLA-COVERAGE-PURPOSE", (
@@ -216,7 +217,7 @@ class CoverageTests(CaseTest):
 
     def test_an_unknown_coverage_gives_each_rule(self):
         record = evaluate_mla(make(primary_purpose=DROP))
-        self.assertEqual(len(record["rule_results"]), 22)
+        self.assertEqual(len(record["rule_results"]), 23)
         self.assertEqual(record["final_classification"], "Unable To Determine")
         self.assertEqual(record["compliance_result"], "Unable To Determine")
         self.assertIn("primary_purpose", {m["field"] for m in record["missing_facts"]})
@@ -425,6 +426,44 @@ class DisclosureTests(CaseTest):
             (make(disclosures__regulation_z_permits_later_time=True), "satisfied"),
         ))
 
+    def test_regulation_z_disclosures(self):
+        given = {"provided": True, "date": "2026-11-10"}
+        self.table("MLA-DISCLOSURE-REGULATION-Z", (
+            (good_case(), "satisfied"),
+            (make(disclosures__regulation_z=dict(given, time="14:00")), "satisfied"),
+            (make(disclosures__regulation_z=dict(given, given_at_obligation=True)), "satisfied"),
+            (make(disclosures__regulation_z=dict(given, time="14:01")), "not_satisfied"),
+            (make(disclosures__regulation_z={"provided": True, "date": "2026-11-11"}), "not_satisfied"),
+            (make(disclosures__regulation_z={"provided": False}), "not_satisfied"),
+            (make(disclosures__regulation_z=given), "unable_to_determine"),
+            (make(disclosures__regulation_z={"provided": True}), "unable_to_determine"),
+            (make(disclosures__regulation_z=DROP), "unable_to_determine"),
+            (make(obligation_date=DROP), "unable_to_determine"),
+            # Regulation Z permits a later time: a reviewer decides.
+            (make(disclosures__regulation_z={"provided": True, "date": "2026-11-11"},
+                  disclosures__regulation_z_permits_later_time=True), "review_required"),
+            (make(disclosures__regulation_z={"provided": True, "date": "2026-11-11"},
+                  disclosures__regulation_z_permits_later_time=False), "not_satisfied"),
+            (make(disclosures__regulation_z={"provided": False}, disclosures__regulation_z_permits_later_time=True),
+             "not_satisfied"),
+        ))
+
+    def test_refinance_that_is_not_a_new_transaction(self):
+        # 232.6(e): with the fact recorded as false, no disclosure rule has a duty. Each one is does_not_apply.
+        rules = ("MLA-DISCLOSURE-MAPR-STATEMENT", "MLA-DISCLOSURE-PAYMENT-OBLIGATION", "MLA-DISCLOSURE-TIMING",
+                 "MLA-DISCLOSURE-REGULATION-Z", "MLA-DISCLOSURE-WRITTEN", "MLA-DISCLOSURE-ORAL",
+                 "MLA-DISCLOSURE-TOLL-FREE-NUMBER")
+        bare = make(disclosures=DROP, refinance__new_transaction_under_regulation_z=False)
+        for rule_id in rules:
+            self.table(rule_id, ((bare, "does_not_apply"),))
+        # With the fact true or not recorded, the rules stay as before.
+        no_disclosures = make(disclosures=DROP)
+        for rule_id in rules:
+            self.table(rule_id, (
+                (make(no_disclosures, refinance__new_transaction_under_regulation_z=True), "unable_to_determine"),
+                (no_disclosures, "unable_to_determine"),
+            ))
+
     def test_written(self):
         self.table("MLA-DISCLOSURE-WRITTEN", (
             (good_case(), "satisfied"),
@@ -452,6 +491,17 @@ class DisclosureTests(CaseTest):
             (make(disclosures__oral__number_on_application_form=DROP), "unable_to_determine"),
             (make(disclosures__oral__toll_free_number_provided=DROP), "unable_to_determine"),
             (make(disclosures__oral={"toll_free_number_provided": False}), "unable_to_determine"),
+            # P6 of MLA-F14: the information in person, and a number that is on neither document.
+            (make(disclosures__oral={"in_person": True, "toll_free_number_provided": True,
+                                     "number_on_application_form": False, "number_on_written_disclosure": False}),
+             "does_not_apply"),
+            (make(disclosures__oral={"in_person": True}), "does_not_apply"),
+            # In-person fact not recorded, and the number is on neither document.
+            (make(disclosures__oral={"toll_free_number_provided": True, "number_on_application_form": False,
+                                     "number_on_written_disclosure": False}), "unable_to_determine"),
+            (make(disclosures__oral={"in_person": False, "toll_free_number_provided": True,
+                                     "number_on_application_form": False, "number_on_written_disclosure": False}),
+             "not_satisfied"),
         ))
 
 
@@ -562,7 +612,7 @@ class SampleCaseTests(unittest.TestCase):
         self.assertEqual([found.pop(rule_id) for rule_id in sorted(COVERAGE)], ["applies"] * 3)
         self.assertEqual(found.pop("MLA-STATUS-SAFE-HARBOR"), "review_required")
         self.assertEqual({r: o for r, o in found.items() if o not in ("not_satisfied", "unable_to_determine")}, {})
-        self.assertEqual(len(record["rule_results"]), 22)
+        self.assertEqual(len(record["rule_results"]), 23)
         self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("mla", m["field"]).generic], [])
         self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
         examiner.render(record, "mla")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
