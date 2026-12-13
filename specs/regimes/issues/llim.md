@@ -34,25 +34,25 @@ Status: applied
 ## Definitions of loan and commitment
 
 Kind: gap
-Status: open
+Status: applied
 
 - Question (LLIM-F10): does the total hold each obligation that 614.4350 calls a loan or a commitment?
 - Text: 614.4350(c): "The term “loan” includes loans and leases outstanding, obligated but undisbursed commitments to lend or lease, contracts of sale, notes receivable, other similar obligations, guarantees, and all types of leases." 614.4350(b) defines a commitment as a legally binding obligation that includes the duty to "purchase or participate in loans or leases, or pay the obligation of another".
 - Code: `borrower_loans` and the undisbursed commitment only. The case has no list for a contract of sale, a note receivable, a guarantee that the institution gives, or a commitment to pay the obligation of another.
-- Specification: LLIM-TOTAL-INCLUSIONS names principal, lease balance, undisbursed commitment and charged-off amounts.
-- Decision: step `s06-authorities-terms` puts both definitions in the terms of the Scope and adds the sentence of 614.4350(c) as a second authority of LLIM-TOTAL-INCLUSIONS. The logic does not change. The case records one list of loans, so the person who records it must hold each obligation of the definition. The evaluator does not test that.
+- Specification: the Scope defines both terms. LLIM-TOTAL-INCLUSIONS cites 614.4350(c) for the obligations that count as loans.
+- Decision: the person who prepares the case records each obligation that the definition covers in the loan list. The evaluator checks each recorded amount.
 - Status of the answer: decided by the plan author for the owner on 2026-12-11; counsel must confirm that one list of loans is enough for the other obligations of the definition.
 
 ## Authority of LLIM-RELATED-DESIGNATION
 
 Kind: unclear
-Status: open
+Status: applied
 
 - Question (LLIM-F11): which text supports the test that an attributed loan is in the total?
 - Text: 614.4358(a)(3): "Loans attributed to a borrower in accordance with § 614.4359." 614.4359(b) requires "provisions for appropriately designating" the loans of a related borrower. The paragraph is a duty of the institution to make provisions. It does not say that a loan file shows the duty.
 - Code: LLIM-RELATED-DESIGNATION is `not_satisfied` when an attributed loan is not in the total.
-- Specification: the only authority is 614.4359(b).
-- Decision: the specification reads 614.4359(b) per loan. Each attributed loan must have its designation, and its amount must be in the total of the file. Step `s06-authorities-terms` adds 614.4358(a)(3) and the lead-in of 614.4359(a) as authorities.
+- Specification: 614.4358(a)(3) and the lead-in of 614.4359(a) support including the attributed amount in the total.
+- Decision: the specification reads the duty in 614.4359(b) to make provisions for designation as a file check for the designation of each attributed loan.
 - Status of the answer: decided by the plan author for the owner on 2026-12-11; counsel must confirm the per-loan reading of 614.4359(b).
 
 ## Grandfathered loans
@@ -77,8 +77,8 @@ Status: applied
 
 - Text: 12 CFR 614.4360(a) and (b) say that a violating loan complies with 615.5090, with exemptions for a decline in permanent capital (b)(1) and for advances on a commitment that was within the limit when it was made (b)(2). 615.5090 is not pinned.
 - Code: no rule for 615.5090.
-- Specification: no requirement. Section 615.5090 is about the treatment of the loan after it is made, as the audit of 2026-12-11 read it. LLIM-LIMIT gives no exemption for (b)(2). Step `s06-authorities-terms` limits the Out of scope line on the treatment of a violating loan to 615.5090.
-- Closed: class 2 answer of the audit report. Counsel confirms.
+- Specification: Out of scope lists treatment under 615.5090 and the exemptions that 614.4360(b) provides for that treatment. LLIM-VIOLATION-PLAN still tests the separate duty in 614.4360(c).
+- Closed: class 2 answer of the audit report. The scope exclusion rests on the cross-reference in pinned 614.4360(a) and (b).
 
 ## Advance on an earlier commitment
 
@@ -202,8 +202,8 @@ Status: applied
 
 - Text: 614.4360(e) keeps the authority of the FCA to take administrative action.
 - Code: no rule.
-- Specification: no requirement. It is not a duty that a loan file can show. Step `s06-authorities-terms` adds it to Out of scope.
-- Closed: class 2 answer of the audit report. Counsel confirms.
+- Specification: Out of scope lists FCA administrative action under 614.4360(e).
+- Closed: class 2 answer of the audit report. The paragraph preserves an authority of the FCA.
 
 ## Institution limits
 
@@ -212,8 +212,7 @@ Status: applied
 
 - Text: the pinned sections of the limit set no internal limit that is lower than 15 percent and no policy for approval near the limit. 12 CFR 614.4362 (pinned: `compliance_mcp/llim/pack/sources/12-cfr-614-4362.xml`) is a duty of the board: it must adopt a written policy to "measure, limit and monitor exposures to concentration risks". The quantitative methods of that policy must cover a single borrower. The pack has no source for the policy of an institution.
 - Code: no institution policy rule. The evaluator does not test a limit of the policy of 614.4362.
-- Specification: no institution policy requirement. Step `s06-authorities-terms` names 614.4362 in the Out of scope line on a stricter limit. Open question: what internal hold limit does the institution use? Counsel confirms that the limit of the policy is out of scope.
-- Specification: no institution policy requirement. Open question: what internal hold limit does the institution use?
+- Specification: Out of scope lists the board policy under 614.4362, including any stricter single-borrower limit. Open question: what internal hold limit does the institution use? Counsel confirms the scope.
 Decision (orchestrator, owner direction 2026-12-10): none below the regulation limit. The demonstration tests the 15 percent limit only.
 
 ## LLIM-COVERAGE
@@ -224,8 +223,18 @@ Status: applied
 - Text: 614.4350(a) excludes some associations and institutions from the definition of borrower.
 - Code: when the case does not record the kind of borrower, the outcome is `unable_to_determine`.
 - Specification: the `unable_to_determine` line of LLIM-COVERAGE now names the kind of borrower ("of lender, of transaction or of borrower"). Step `s03-coverage-and-plan` wrote it.
+- Purchase (LLIM-F12): the definition of a loan in 614.4350(c) includes credit purchased from another lender. LLIM-COVERAGE cites that sentence for the `purchase` transaction kind.
 - Plan dates: in LLIM-VIOLATION-PLAN, a plan date before the identification date is `unable_to_determine` (LLIM-F18). The dates conflict, or the plan is for another violation.
 - Scope: the Out of scope line on a violating loan is limited to 12 CFR 615.5090, so that it agrees with the Scope section (LLIM-F02).
+
+## Unknown coverage with a recorded failure
+
+Kind: gap
+Status: open
+
+- Code: when LLIM-COVERAGE is `unable_to_determine`, the evaluator gives Unable To Determine for the classification, status and compliance result, even when a rule is `not_satisfied`.
+- Specification: suite convention S-1 gives Potential Issue for the compliance result when coverage is unknown and a rule is `not_satisfied`. The classification and status are Unable To Determine.
+- Verification: step `e08-boundary-tests` changes the evaluator and tests this case.
 
 ## LLIM-TOTAL-INCLUSIONS
 

@@ -3,7 +3,7 @@ rules:
   - match: LLIM-COVERAGE
     kind: G
     basis: regulation
-    cite: 12 CFR 614.4353; 12 CFR 614.4350(c); 12 CFR 614.4350(a)
+    cite: 12 CFR 614.4353; 12 CFR 614.4350(c), making a loan or lease; 12 CFR 614.4350(c), purchased credit; 12 CFR 614.4350(a)
     requirement: The limit applies to a loan or lease transaction of a direct lender association, except for an excluded borrower.
     action: Record the kind of lender, of transaction and of borrower, and the compliance of an excluded borrower.
     who: loan officer
@@ -19,7 +19,7 @@ rules:
   - match: LLIM-TOTAL-INCLUSIONS
     kind: V
     basis: regulation
-    cite: 12 CFR 614.4358(a)(1)
+    cite: 12 CFR 614.4358(a)(1); 12 CFR 614.4350(c)
     requirement: The total holds each unpaid principal, lease balance, undisbursed commitment and collectible charged-off amount of the borrower.
     action: Record each loan and lease with its amounts, and correct the total in the file.
     who: credit analyst
@@ -43,7 +43,7 @@ rules:
   - match: LLIM-ABUNDANCE-OF-CAUTION
     kind: P
     basis: regulation
-    cite: 12 CFR 614.4359(a)(1)(ii)
+    cite: 12 CFR 614.4359(a)(1)(ii), guarantee exception; 12 CFR 614.4359(a)(1)(ii), loan file documentation
     requirement: An abundance of caution exception needs documentation that the loan supports the credit decision without the guarantee.
     action: Document the loan evaluation without the guarantee in the loan file, or keep the amount in the total.
     who: credit analyst
@@ -51,7 +51,7 @@ rules:
   - match: LLIM-ATTRIBUTION-INTERDEPENDENCE
     kind: G
     basis: regulation
-    cite: 12 CFR 614.4359(a)(2)(i); 12 CFR 614.4359(a)(2)(ii)
+    cite: 12 CFR 614.4359(a)(2)(i), primary source of repayment; 12 CFR 614.4359(a)(2)(i), gross receipts; 12 CFR 614.4359(a)(2)(ii)
     requirement: Loans of a financially interdependent or commingled operation are attributed to the borrower.
     action: Record the share of gross receipts, the reliance on that income and any commingling.
     who: credit analyst
@@ -67,7 +67,7 @@ rules:
   - match: LLIM-RELATED-DESIGNATION
     kind: P
     basis: regulation
-    cite: 12 CFR 614.4359(b)
+    cite: 12 CFR 614.4359(b); 12 CFR 614.4358(a)(3); 12 CFR 614.4359(a)
     requirement: Each attributed loan is designated as a loan of a related borrower and combined with the loans of the borrower.
     action: Designate each attributed loan and add its attributed amount to the total.
     who: loan operations

@@ -21,13 +21,14 @@ The evaluator reviews one loan file at origination: one loan or lease transactio
 
 The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance. The case gives the lending and leasing limit base and its as-of date as facts.
 
-The pinned sources are 12 CFR 614.4350, 614.4351, 614.4353, 614.4358, 614.4359, 614.4360 and 614.4361, with 77 FR 39387 and 75 FR 50936, in `compliance_mcp/llim/pack/sources/`.
+The pinned sources are 12 CFR 614.4350, 614.4351, 614.4353, 614.4358, 614.4359, 614.4360, 614.4361 and 614.4362, with 77 FR 39387 and 75 FR 50936, in `compliance_mcp/llim/pack/sources/`.
 
 The loan origination specification has this regime under AR-15 and DL-34. It is not a source.
 
 Terms and order of the rules:
 
-- A loan includes a lease and a commitment. The date of the loan is the date on which the institution makes the loan or lease.
+- Under 12 CFR 614.4350(b), a commitment is a legally binding obligation to extend credit, enter into lease financing, purchase or participate in loans or leases, or pay another person's obligation. The obligation takes effect when the institution makes the commitment.
+- Under 12 CFR 614.4350(c), a loan is an extension of credit, or a commitment to extend credit, authorized under the Act. The definition covers credit negotiated directly with a borrower, purchased from another lender or discounted for another lender. It includes participation interests, outstanding loans and leases, obligated but undisbursed commitments to lend or lease, contracts of sale, notes receivable, other similar obligations, guarantees and all types of leases. The date of the loan is the date on which the institution makes the loan or lease.
 - The limit is 15 percent of the lending and leasing limit base. The institution of this demonstration sets no lower internal hold limit.
 - An old loan stays in the total of a new loan. An advance on a commitment that the case records as made before 2012-07-01 can be funded under LLIM-TRANSITION-COMMITMENT. Any other advance that takes the total over the limit is `not_satisfied`.
 - When a portion of a loan is excluded and the loan is also attributed to the borrower, the attributed amount is the smaller of the liability and the loan amount minus the excluded portion.
@@ -43,12 +44,23 @@ Terms and order of the rules:
 - The permission rules are the six exclusion rules, LLIM-ABUNDANCE-OF-CAUTION, LLIM-MERGER-ADVANCE and LLIM-TRANSITION-COMMITMENT. A permission may be used and is not a duty. When a failed permission rule (`not_satisfied`) is the only finding, the compliance result is Potential Issue. LLIM-TOTAL-INCLUSIONS and LLIM-LIMIT carry a violation.
 - Two exclusion claims on one loan count as separate portions only when the case records that they are separate. Otherwise only the larger claim is subtracted, and when the sum of the claims changes the outcome of LLIM-LIMIT, LLIM-LIMIT is `unable_to_determine`.
 
+### Result mapping
+
+- When LLIM-COVERAGE is `applies`, the classification is Covered. The status is Review Required when a rule is `review_required`. Otherwise the status is Determined. The compliance result is Non-Compliant when a regulatory duty is `not_satisfied`. Otherwise it is Potential Issue when a permission is `not_satisfied` or a rule is `unable_to_determine` or `review_required`. In all other cases it is Compliant.
+- When LLIM-COVERAGE is `does_not_apply`, the classification is Not Covered and the status is Determined. The compliance result is Not Applicable unless LLIM-VIOLATION-PLAN tests a recorded violation. If that rule is `not_satisfied`, the result is Non-Compliant. If it is `unable_to_determine`, the result is Potential Issue. If it is `satisfied`, the result is Compliant. If it is `does_not_apply`, the result is Not Applicable.
+- Suite convention S-1 applies when LLIM-COVERAGE is `unable_to_determine`. The classification and status are Unable To Determine. The compliance result is Potential Issue if a rule is `not_satisfied`. Otherwise the compliance result is Unable To Determine. The record shows the failed rule. A recorded failure is a violation only when the record shows that the duty applies.
+- Suite convention S-3 does not apply. Each requirement has the mark V and the basis `regulatory`.
+
 ## Out of scope
 
 - The calculation of the lending and leasing limit base from the general ledger. The case gives the base as a fact.
 - The limits of a bank.
-- Compliance after the date of the loan, and the treatment of a violating loan under 12 CFR 615.5090. Funds pricing, loan servicing and the general ledger are always out of scope.
-- A stricter limit of the institution. The pack has no policy source.
+- Continued compliance with the limit after the date of the loan. The review includes the plan duty for a recorded violation under 12 CFR 614.4360(c).
+- Treatment of a violating loan under 12 CFR 615.5090, including the exemptions in 12 CFR 614.4360(b).
+- FCA administrative action under 12 CFR 614.4360(e).
+- Whether an old loan on its own is a violation under 12 CFR 614.4361(a). The loan stays in the total when the review tests a new loan.
+- The board's concentration risk policy under 12 CFR 614.4362, including a stricter single-borrower limit. The pack has no institution policy source.
+- Funds pricing, loan servicing and the general ledger.
 - The issue file `specs/regimes/issues/llim.md` lists the other duties that this specification leaves out.
 
 ## Requirements
@@ -71,8 +83,11 @@ authority:
     cite: "12 CFR 614.4353"
     quote: "No direct lender association may make a loan to a borrower if the consolidated amount of all loans outstanding and undisbursed commitments to that borrower exceed 15 percent of the association's lending and leasing limit base."
   - source: ecfr-12-cfr-614-4350-2026-12-07
-    cite: "12 CFR 614.4350(c)"
+    cite: "12 CFR 614.4350(c), making a loan or lease"
     quote: "An institution “makes a loan or lease” when it enters into a commitment to lend or lease, advances new funds, substitutes a different borrower or lessee for a borrower or lessee who is released, or where any other person's liability is added to the outstanding loan, lease or commitment."
+  - source: ecfr-12-cfr-614-4350-2026-12-07
+    cite: "12 CFR 614.4350(c), purchased credit"
+    quote: "Loan means any extension of, or commitment to extend, credit authorized under the Act whether it results from direct negotiations between a lender and a borrower or is purchased from or discounted for another lender."
   - source: ecfr-12-cfr-614-4350-2026-12-07
     cite: "12 CFR 614.4350(a)"
     quote: "Excluded are a Farm Credit System association or other financing institution that comply with the criteria in section 1.7(b) of the Act and the regulations in subpart P of this part."
@@ -113,6 +128,9 @@ authority:
   - source: ecfr-12-cfr-614-4358-2026-12-07
     cite: "12 CFR 614.4358(a)(1)"
     quote: "The total unpaid principal of all loans and lease balances outstanding and the total amount of undisbursed commitments except as excluded by paragraph (b) of this section. This amount shall include loans that have been charged off on the books of the institution in whole or in part but have not been collected, except to the extent that such amounts are not legally collectible;"
+  - source: ecfr-12-cfr-614-4350-2026-12-07
+    cite: "12 CFR 614.4350(c)"
+    quote: "The term “loan” includes loans and leases outstanding, obligated but undisbursed commitments to lend or lease, contracts of sale, notes receivable, other similar obligations, guarantees, and all types of leases."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -171,10 +189,10 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-614-4359-2026-12-07
-    cite: "12 CFR 614.4359(a)(1)(ii)"
+    cite: "12 CFR 614.4359(a)(1)(ii), guarantee exception"
     quote: "This section does not require attribution of a guarantee taken out of an abundance of caution."
   - source: ecfr-12-cfr-614-4359-2026-12-07
-    cite: "12 CFR 614.4359(a)(1)(ii)"
+    cite: "12 CFR 614.4359(a)(1)(ii), loan file documentation"
     quote: "To qualify for the abundance of caution exception to the requirements of this subpart, the institution must document in the loan file that the loan, when evaluated under the loan underwriting standards adopted pursuant to § 614.4150 of this part without considering the guarantee, would support the credit decision under the same basic terms and conditions."
 outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
 ```
@@ -192,8 +210,11 @@ basis: regulatory
 mark: V
 authority:
   - source: ecfr-12-cfr-614-4359-2026-12-07
-    cite: "12 CFR 614.4359(a)(2)(i)"
+    cite: "12 CFR 614.4359(a)(2)(i), primary source of repayment"
     quote: "The borrower shall be considered the primary source of repayment on the loan to the related borrower if the borrower is obligated to supply 50 percent or more of the related borrower's annual gross receipts, and reliance on the income from one another is such that, regardless of the solvency and liquidity of the borrower's operations, the debt service obligation of the related borrower could not be met if income flow from the borrower is interrupted or terminated."
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(a)(2)(i), gross receipts"
+    quote: "For the purpose of this paragraph, gross receipts include, but are not limited to, revenues, intercompany loans, dividends and capital contributions."
   - source: ecfr-12-cfr-614-4359-2026-12-07
     cite: "12 CFR 614.4359(a)(2)(ii)"
     quote: "The assets or operations of the borrower and related borrower are considered to be commingled if they cannot be separated without materially impacting the economic survival of the individual operations and their ability to repay their loans."
@@ -246,6 +267,12 @@ authority:
   - source: ecfr-12-cfr-614-4359-2026-12-07
     cite: "12 CFR 614.4359(b)"
     quote: "Each institution shall make provisions for appropriately designating loans to a related borrower that are combined with the borrower's loan and attributed to the borrower to ensure that loans to the borrower are within the lending and leasing limits."
+  - source: ecfr-12-cfr-614-4358-2026-12-07
+    cite: "12 CFR 614.4358(a)(3)"
+    quote: "Loans attributed to a borrower in accordance with § 614.4359."
+  - source: ecfr-12-cfr-614-4359-2026-12-07
+    cite: "12 CFR 614.4359(a)"
+    quote: "For the purpose of applying the lending and leasing limit to the indebtedness of a borrower, loans to a related borrower shall be combined with loans outstanding to the borrower and attributed to the borrower when any one of the following three conditions exist:"
 outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
 ```
 
