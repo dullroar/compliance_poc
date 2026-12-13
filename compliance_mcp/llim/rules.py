@@ -16,7 +16,7 @@ from typing import Any, Iterable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.3"
+EVALUATOR_VERSION = "0.2.4"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -249,11 +249,15 @@ def _excluded(claims: list[Claim], item: str, amount: Decimal) -> Exclusions:
 def _abundance(loan: dict[str, Any]) -> Verdict:
     if loan.get("abundance_of_caution_claimed") is not True:
         return NA, []
-    return _verdict(_all(_is(loan, "guarantee_analysis_in_file"), _is(loan, "loan_supports_decision_without_guarantee")))
+    return _verdict(_all(
+        _is(loan, "liability_kind", "guarantee"),
+        _is(loan, "guarantee_analysis_in_file"),
+        _is(loan, "loan_supports_decision_without_guarantee"),
+    ))
 
 
 def _liability(loan: dict[str, Any]) -> Condition:
-    """The borrower is liable on the loan and no documented exception removes it."""
+    """Keep recorded liability unless the guarantee qualifies for the exception."""
     liable = _is(loan, "borrower_liable")
     if liable[0] is True and _abundance(loan)[0] == PASS:
         return False, []
@@ -481,14 +485,25 @@ def _merger(case: Case, limits: Limits, *, within_limit: bool = False) -> Verdic
     if within_limit:
         return UNKNOWN, []  # The recorded cause says that the total exceeds the limit.
 
-    merged, made = case.get("merger_or_acquisition_date"), case.get("loan_date")
-    gaps = [name for name, value in (("merger_or_acquisition_date", merged), ("loan_date", made)) if value is None]
+    merged = case.get("merger_or_acquisition_date")
+    made = case.get("loan_date")
+    end = case.get("extension_or_renewal_end_date")
+    gaps = [name for name, value in (
+        ("merger_or_acquisition_date", merged), ("loan_date", made), ("extension_or_renewal_end_date", end),
+    ) if value is None]
     in_time: Condition = (None, gaps or ["loan_date"])
-    if not gaps and limits is not None:
-        start, when = as_date(merged, "merger_or_acquisition_date"), as_date(made, "loan_date")
+    if merged is not None and limits is not None:
+        start = as_date(merged, "merger_or_acquisition_date")
+        deadline = _add_years(start, limits["merger_period_years"])
+        when = as_date(made, "loan_date") if made is not None else None
+        end_date = as_date(end, "extension_or_renewal_end_date") if end is not None else None
         # A merger after the date of the loan is in conflict with the recorded cause.
-        in_time = ((None, ["merger_or_acquisition_date"]) if start > when
-                   else (when <= _add_years(start, limits["merger_period_years"]), []))
+        if when is not None and start > when:
+            in_time = None, ["merger_or_acquisition_date", *gaps]
+        elif any(day is not None and day > deadline for day in (when, end_date)):
+            in_time = False, []
+        elif not gaps:
+            in_time = True, []
 
     advances = case.get("advances_in_merger_period")
     years = [case.get(name) for name in

@@ -38,7 +38,7 @@ Status: applied
 
 - Question (LLIM-F10): does the total hold each obligation that 614.4350 calls a loan or a commitment?
 - Text: 614.4350(c): "The term “loan” includes loans and leases outstanding, obligated but undisbursed commitments to lend or lease, contracts of sale, notes receivable, other similar obligations, guarantees, and all types of leases." 614.4350(b) defines a commitment as a legally binding obligation that includes the duty to "purchase or participate in loans or leases, or pay the obligation of another".
-- Code: `borrower_loans` and the undisbursed commitment only. The case has no list for a contract of sale, a note receivable, a guarantee that the institution gives, or a commitment to pay the obligation of another.
+- Code: the schema describes the obligations in `borrower_loans` and the undisbursed commitment. The case uses one loan list for these obligations.
 - Specification: the Scope defines both terms. LLIM-TOTAL-INCLUSIONS cites 614.4350(c) for the obligations that count as loans.
 - Decision: the person who prepares the case records each obligation that the definition covers in the loan list. The evaluator checks each recorded amount.
 - Status of the answer: decided by the plan author for the owner on 2026-12-11; counsel must confirm that one list of loans is enough for the other obligations of the definition.
@@ -96,7 +96,7 @@ Kind: unclear
 Status: open
 
 - Text: 614.4360(b) names an exemption from 615.5090. Paragraph (b)(3) also permits an extension or renewal for 1 year. It does not say that 614.4353 does not apply. It does not say if the cap is for the total of the advances in the period.
-- Code: the case gives all advances of the period, with this one, as one amount.
+- Code: the case gives all advances of the period, with this one, as one amount. The evaluator checks `extension_or_renewal_end_date` against the first anniversary of the merger or acquisition.
 - Specification: LLIM-LIMIT is `review_required`, not `satisfied`. LLIM-MERGER-ADVANCE counts all advances of the period.
 - Question (LLIM-F07): must the period of an extension or renewal end not later than 1 year after the merger or acquisition? 614.4360(b)(3): "Such a loan may be extended or renewed, for a period not to exceed 1 year from the date of such merger or acquisition". The specification tested only the date of the transaction.
 - Decision (plan author for the owner, 2026-12-11): yes, as 614.4360(b)(3) reads. LLIM-MERGER-ADVANCE reads a new fact, the end date of the extension or renewal. `satisfied` needs an end date not later than 1 year after the merger or acquisition. `not_satisfied` when it is later. `unable_to_determine` when it is not recorded. Steps `s04-permission-rules`, `e05-new-facts` and `e04-permission-rules` write it. Step `s04-permission-rules` wrote the specification. LLIM-MERGER-ADVANCE is also `unable_to_determine` when the case records a merger excess and the total without the permission is not over the limit.
@@ -129,8 +129,8 @@ Kind: gap
 Status: applied
 
 - Text: 614.4358(b)(2) refers to the provisions of 614.4345. The pack now pins that section (`compliance_mcp/llim/pack/sources/12-cfr-614-4345.xml`). The section is one sentence on guaranty agreements under which a percentage of the risk of specific loans is assumed. It covers agreements by or among System banks and associations, not each System institution.
-- Code: reads the fact `agreement_under_614_4345`.
-- Specification: LLIM-EXCLUSION-SYSTEM-GUARANTY reads a recorded fact that the agreement is under 614.4345. It does not test the agreement. A later step puts the words of 614.4345 in the description of the fact.
+- Code: the description of `agreement_under_614_4345` gives the words of 614.4345.
+- Specification: LLIM-EXCLUSION-SYSTEM-GUARANTY reads a recorded fact that the agreement is under 614.4345. It does not test the agreement.
 - Closed: class 2 answer of the audit report. Counsel confirms.
 
 ## Excluded borrowers
