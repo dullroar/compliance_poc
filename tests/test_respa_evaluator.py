@@ -4,6 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
+from compliance_common.templates import examiner
 from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.respa import evaluate_respa, validate_respa_decision_record, validate_respa_rule_pack
 from compliance_mcp.respa.server import server
@@ -150,6 +151,16 @@ class CatalogTests(unittest.TestCase):
             rules.update(outcomes(record))
         self.assertEqual(sorted(name for name in fields if resolve_field("respa", name).generic), [])
         self.assertEqual(sorted(rule_id for rule_id in rules if resolve_rule(rule_id).generic), [])
+
+
+class ExaminerRenderTests(unittest.TestCase):
+    def test_the_empty_case_renders_in_strict_mode_within_the_line_limit(self):
+        examiner.render(evaluate_respa({"case_id": "C", "review_date": "2026-11-30"}), "respa", strict=True)
+        lines = examiner.render(evaluate_respa(make(lender=DROP)), "respa", strict=True)
+        by_rule = {line["rule_id"]: line for line in lines}
+        lender = by_rule["RESPA-COVERAGE-LENDER"]            # its six cites made the longest line before RESPA-F21
+        self.assertFalse(lender["over_limit"], lender["text"])
+        self.assertLessEqual(len(lender["text"].split()), examiner.LIMITS["respa"], lender["text"])
 
 
 class ClassificationTests(unittest.TestCase):

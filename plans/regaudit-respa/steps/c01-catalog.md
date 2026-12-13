@@ -56,6 +56,15 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_wording.py respa --marker && PYTHONPATH=tests python3 scripts/trace_spec.py respa && PYTHONPATH=tests python3 -m unittest tests.test_respa_evaluator`
+Result: all three parts pass (2026-12-12).
+
+Notes:
+- `examiner_limit` is 60. The RESPA-COVERAGE-LENDER line fits it, so the limit did not need a raise.
+- The line of RESPA-AFBA-DISCLOSURE-TIMING is over 60 words because of its 12 cites. The cites equal the specification, so this step does not change them. The new test checks the LENDER line only.
+- The scope note changed in `regime.yaml`. Step 18 must rebuild `prompts/respa.md` from it.
+- The five RESPA-AFBA entries now have `who: loan officer`.
+
 ## Resume notes
 
 (none)
