@@ -346,6 +346,7 @@ class BRRTests(unittest.TestCase):
             ({}, SAT),
             ({"decision": "withdrawn_before_decision"}, NA),
             ({"decision_notice": {"date": "2026-02-25"}}, REVIEW),
+            ({"decision_notice": {"date": "2026-02-10"}}, UNABLE),
             ({"decision_notice": {"sent": False}}, NOT),
             ({"decision_notice": {"in_writing": False}}, NOT),
             ({"decision_date": DROP}, UNABLE),
@@ -434,6 +435,7 @@ class BRRTests(unittest.TestCase):
             ({"crc": {"evaluator_list_date": "2026-04-10"}}, NOT),
             ({"crc": {"evaluator_count": 2}}, NOT),
             ({"crc": {"evaluation_request_refused": True}}, NOT),
+            ({"crc": {"collateral_evaluation_requested": False, "evaluation_request_refused": True}}, NOT),
             ({"crc": {"part_614_subpart_f_copy_provided": False}}, NOT),
             ({"crc": open_list}, NOT),
             ({"crc": open_list, "review_date": "2026-04-01"}, UNABLE),
@@ -456,6 +458,7 @@ class BRRTests(unittest.TestCase):
             ({"crc": {"notice_sent": False}}, NOT),
             ({"crc": none_yet, "review_date": "2026-04-15"}, UNABLE),
             ({"crc": {"notice_date": "2026-04-30"}}, UNABLE),
+            ({"crc": {"decision_date": "2026-03-25", "notice_date": "2026-03-25"}}, UNABLE),
             ({"crc": {"meeting_date": DROP}}, UNABLE),
         ], denied)
 
