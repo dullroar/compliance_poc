@@ -214,7 +214,7 @@ fields:
     route: customer
     source: customer
     label: farming, ranching or aquatic production
-    why: Borrower rights cover a farmer, rancher, or producer or harvester of aquatic products.
+    why: The rights cover a farmer, rancher, or producer or harvester of aquatic products.
   - match: subject_to_tila
     rule: BRR-EIR-COVERAGE
     route: refer

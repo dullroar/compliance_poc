@@ -411,7 +411,7 @@ def evaluate_fzd(case: dict[str, Any]) -> dict[str, Any]:
     base["threshold_record"] = threshold_record(pack.files["thresholds"], transaction)
     if base["threshold_record"] is None:
         # The pinned text applies only from the start date of the pack record. An earlier date is not judged.
-        _need(missing, "transaction_date", "the pinned text of 12 CFR 614 subpart S applies from the start date of the pack record")
+        _need(missing, "transaction_date", "the pinned text of the flood insurance rules applies from the start date of the pack record")
         rules.append(rule("FZD-APPLICABILITY", "unable_to_determine", "regulatory",
                           f"The transaction date {transaction} is before {t['records'][0]['effective_start']}, the start date of the pinned text."))
         base["fzd_evaluation"] = ev

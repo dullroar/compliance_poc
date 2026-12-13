@@ -24,7 +24,15 @@ def _domain(decision: dict[str, Any]) -> str:
 
 
 def _findings(decision: dict[str, Any]) -> list[dict[str, Any]]:
-    return [r for r in decision.get("rule_results", []) if r.get("outcome") in FINDING_OUTCOMES and r.get("rule_id") not in ROLLUPS]
+    """The failing rule results of the record. A rule of one subject can be only in `subject_results`; it is listed after the top-level ones."""
+    found = [r for r in decision.get("rule_results", []) if r.get("outcome") in FINDING_OUTCOMES and r.get("rule_id") not in ROLLUPS]
+    listed = {r["rule_id"] for r in found}
+    for subject in decision.get("subject_results") or []:
+        for r in subject.get("rule_results", []):
+            if r.get("outcome") in FINDING_OUTCOMES and r.get("rule_id") not in ROLLUPS and r["rule_id"] not in listed:
+                listed.add(r["rule_id"])
+                found.append({**r, "subject_id": subject.get("subject_id")})
+    return found
 
 
 def _rule_ids_for(entry: FieldEntry, findings: list[dict[str, Any]]) -> list[str]:
@@ -37,14 +45,14 @@ def _route(entry: FieldEntry, rule_ids: list[str]) -> str:
     """Route by the rule and its kind, not by the field name."""
     if entry.route != "customer":
         return "refer"
-    kinds = {resolve_rule(rule_id).kind for rule_id in rule_ids} or {resolve_rule(entry.rule.replace("*", "X")).kind if entry.rule else "R"}
+    kinds = {resolve_rule(rule_id).kind for rule_id in rule_ids} or {resolve_rule(entry.rule.split("|")[0].replace("*", "X")).kind if entry.rule else "R"}
     return "customer" if kinds <= set(CUSTOMER_KINDS) else "refer"
 
 
 def _who(rule_ids: list[str], entry: FieldEntry) -> str:
     if rule_ids:
         return resolve_rule(rule_ids[0]).who
-    return resolve_rule(entry.rule.replace("*", "X")).who if entry.rule else "compliance reviewer"
+    return resolve_rule(entry.rule.split("|")[0].replace("*", "X")).who if entry.rule else "compliance reviewer"
 
 
 def render(decision: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:

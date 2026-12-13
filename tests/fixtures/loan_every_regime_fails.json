@@ -44,8 +44,9 @@
     "appraisal_date": "2024-03-28",
     "flood_determination_completed": true,
     "flood_determination_date": "2024-03-20",
-    "flood_zone": "X",
-    "sfha_indicator": false
+    "flood_zone": "AE",
+    "sfha_indicator": true,
+    "sfha_scope": "Only the dwelling is in the special flood hazard area."
   },
   "timeline_information": {
     "application_received_date": "2024-03-15",
@@ -346,7 +347,7 @@
       "total_borrower_paid_charges": 7000,
       "discount_points": 0,
       "lender_credits": 0,
-      "debt_to_income_ratio": 38.5,
+      "debt_to_income_ratio": 39.33,
       "combined_loan_to_value_ratio": 72.0,
       "credit_scores": [
         {
@@ -465,12 +466,12 @@
     "sfha": {
       "in_sfha": true,
       "flood_insurance_available": true,
-      "zone": "X"
+      "zone": "AE"
     }
   },
   "hvcre_case": {
     "case_id": "TEST-2024-001",
-    "loan_date": "2025-06-01",
+    "loan_date": "2026-01-01",
     "credit_facility_amount": 900000,
     "primarily_finances_adc": true,
     "purpose_income_producing": true,

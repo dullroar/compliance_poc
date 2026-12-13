@@ -174,7 +174,7 @@ fields:
     route: refer
     source: institution records
     label: the kind of lender
-    why: A bank for cooperatives is outside these rules. Other lenders need review.
+    why: A bank for cooperatives is outside these rules, and other lenders need review.
   - match: similar_entity_participation
     rule: ELIG-COVERAGE
     route: refer

@@ -58,6 +58,11 @@ def validate_fcra_decision_record(record: dict[str, Any]) -> None:
 _UNKNOWN = "Not recorded: {missing}."
 
 
+def _plain(name: str) -> str:
+    """A field name as words. The section number of the score notice stays out: the record holds no authority for it."""
+    return name.replace("_", " ").replace("section 609g notice", "credit score notice").replace("section 609g", "credit score notice")
+
+
 def _names(items: list[str], empty: str) -> str:
     """Up to three distinct names or phrases, in order."""
     found = list(dict.fromkeys(items))
@@ -143,7 +148,7 @@ class _Case:
     def result(self, rule_id: str, outcome: str, message: str | dict[str, str], missing: list[str] | None = None) -> dict[str, Any]:
         """The message is a sentence, or one sentence for each outcome. `{missing}` and `{failed}` hold the facts."""
         text = message[outcome] if isinstance(message, dict) else message
-        names = [f.rsplit(".", 1)[-1].replace("_", " ") for f in (missing or []) if not f.startswith("result:")]
+        names = [_plain(f.rsplit(".", 1)[-1]) for f in (missing or []) if not f.startswith("result:")]
         text = text.replace("{missing}", _names(names, "the coverage result of the duty"))
         text = text.replace("{failed}", _names(self.failed_items, "an item of the rule"))
         self.failed_items = []
@@ -189,7 +194,7 @@ class _Case:
             value = self.need(f"{prefix}.{name}", unknown)
             if value is False:
                 failed = True
-                self.failed_items.append(name.replace("_", " "))
+                self.failed_items.append(_plain(name))
         return failed, unknown
 
 
@@ -593,7 +598,7 @@ def _disclosure_timing(c: _Case) -> dict[str, Any]:
         with_609g = c.need_date("credit_score_disclosure.section_609g_date", unknown)
         if sent and with_609g and sent != with_609g:
             failed = True
-            c.failed_items.append(f"the disclosure is dated {sent}, not the date of the section 609(g) notice {with_609g}")
+            c.failed_items.append(f"the disclosure is dated {sent}, not the date of the credit score notice {with_609g}")
     elif kind is not None:
         start_field = "score_obtained_date" if kind == "other" else "score_requested_date"
         start = c.date(f"credit_score_disclosure.{start_field}")

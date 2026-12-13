@@ -73,9 +73,10 @@ def _fill(value: str, captures: tuple[str, ...]) -> str:
 
 
 def _regex(pattern: str) -> re.Pattern[str]:
-    """`*` matches one path segment (or one id segment); `**` matches anything, including dots and spaces."""
+    """`*` matches one path segment (or one id segment); `**` matches anything, including dots and spaces.
+    A pattern may list alternatives with `|` (a field entry that serves two rule families)."""
     segment = "([^.]+?)" if "." in pattern else "([A-Za-z0-9-]+?)"
-    return re.compile("^" + "(.+?)".join(re.escape(part).replace(r"\*", segment) for part in pattern.split("**")) + "$")
+    return re.compile("|".join("^" + "(.+?)".join(re.escape(part).replace(r"\*", segment) for part in alt.split("**")) + "$" for alt in pattern.split("|")))
 
 
 def _specificity(pattern: str) -> tuple[int, int]:

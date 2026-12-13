@@ -62,7 +62,7 @@ class AgentRunnerTests(unittest.TestCase):
         self.assertEqual(set(guard["stripped_fields"]), {"domain_determination", "determination_status", "threshold_evaluation"})
         summary = parsed["compliance_determination_summary"]
         self.assertEqual(summary["examiner_narrative"], GOOD_TEXT)                       # the one text that the model writes
-        self.assertTrue(summary["reasoning"].startswith("The deterministic review (ybs 0.3.0)"))     # code writes the rest
+        self.assertTrue(summary["reasoning"].startswith("The deterministic review (ybs 0.5.1)"))     # code writes the rest
         self.assertEqual(summary["data_gaps_followups"], [])
         self.assertEqual(parsed["narrative_source"], "model")
         self.assertEqual(parsed["agent_metadata"]["agent_version"], AGENTS["ybs"]["version"])
@@ -76,7 +76,7 @@ class AgentRunnerTests(unittest.TestCase):
         self.assertEqual(result["parsed"]["domain_determination"]["classification"], "Young + Beginning + Small")
 
     def test_not_eligible_is_not_reported_as_compliant(self):
-        old = person(date_of_birth="1960-01-01", years_farming=40, annual_gross_ag_sales=9_000_000)
+        old = person(date_of_birth="1960-01-01", years_farming=40, annual_gross_cash_farm_income=9_000_000)
         result = self.run_ybs(loan([old]), FakeBackend(NARRATIVE))
         self.assertEqual(result["parsed"]["domain_determination"]["classification"], "Not Eligible")
         self.assertEqual(result["parsed"]["determination_status"]["result"], "Not Applicable")
@@ -230,7 +230,7 @@ class ContradictionWatchdogTests(unittest.TestCase):
 
     def test_a_narrative_claiming_compliance_on_a_non_compliant_result_is_rejected_then_replaced_by_code(self):
         wrong = {"examiner_narrative": "The loan is fully compliant and meets all criteria. The file has no open item."}
-        VMI = {"vmi_case": {"evaluation_date": "2024-05-01", "primarily_purchase_or_refinance": True, "principal_residence": True, "secured_by_dwelling": True,
+        VMI = {"vmi_case": {"evaluation_date": "2024-05-01", "applicant_natural_person": True, "primarily_purchase_or_refinance": True, "principal_residence": True, "secured_by_dwelling": True,
                             "dwelling_units": 1, "monitoring": {"items": {"marital_status": {"requested": False}}}}}
 
         class Stubborn:
@@ -413,9 +413,9 @@ class AllToolBackedAgentsTests(unittest.TestCase):
             "hmda": ("Potentially Covered", "Potential Issue", "hmda_evaluation"),
             "ecoa": ("No Adverse Action", "Potential Issue", "ecoa_evaluation"),
             "vmi": ("VMI Collection Deficiency", "Non-Compliant", "vmi_evaluation"),
-            "fzd": ("Flood Insurance Not Required", "Not Applicable", "fzd_evaluation"),
-            "hvcre": ("Non-HVCRE", "Compliant", "hvcre_evaluation"),
-            "atr": ("Covered", "Potential Issue", "atr_evaluation"),
+            "fzd": ("Flood Insurance Required", "Compliant", "fzd_evaluation"),
+            "hvcre": ("Non-HVCRE", "Not Applicable", "hvcre_evaluation"),
+            "atr": ("Covered", "Compliant", "atr_evaluation"),
             "respa": ("Covered", "Compliant", "respa_evaluation"),
             "mla": ("Not Covered", "Not Applicable", "mla_evaluation"),
             "fcra": ("Covered", "Compliant", "fcra_evaluation"),

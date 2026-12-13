@@ -17,7 +17,7 @@ import response_fixtures as rf  # noqa: E402
 from compliance_common.templates import catalog  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-SENTENCE = re.compile(r"(?<=[.!?])\s+")
+SENTENCE = re.compile(r"(?<!U\.S\.C\.)(?<=[.!?])\s+")      # "U.S.C. 1602" is one sentence
 
 
 def sentences(text: str) -> list[str]:
@@ -97,7 +97,7 @@ class CatalogIntegrityTests(unittest.TestCase):
                     self.assertTrue(hits, "an entry that no rule id uses")
             for entry in fields:
                 with self.subTest(domain=domain, field=entry["match"]):
-                    if "*" in entry["rule"]:               # a family: every id it covers must have a specific entry
+                    if "*" in entry["rule"] or "|" in entry["rule"]:   # a family or a list of ids: every id it covers must have a specific entry
                         family = [i for i in ids - NEVER_EMITTED if catalog.domain_of(i) == domain and catalog._regex(entry["rule"]).match(i)]
                         self.assertTrue(family)
                         self.assertEqual([i for i in family if catalog.resolve_rule(i).generic], [])
@@ -112,22 +112,40 @@ class CatalogIntegrityTests(unittest.TestCase):
         self.assertIn("614.4940", pinned)
         self.assertIn("232.4", pinned)
         self.assertIn("7001", pinned)
+        # A section that a pinned Federal Register document adopts is pinned through that document, when the cite names the
+        # document and says "as adopted" (HVCRE: 89 FR 25117 adopts 12 CFR 628.32(j); no eCFR snapshot of 628.32 is pinned).
+        pinned_fr = {p.stem.replace("-fr-", " FR ") for p in (ROOT / "compliance_mcp").glob("*/pack/sources/*-fr-*")}
         for domain, rules, _ in self.entries():
             for entry in rules:
                 with self.subTest(domain=domain, rule=entry["match"]):
+                    adopted = {section for document, section in
+                               re.findall(r"(\d+ FR \d+)(?:, \d+)*, \d+ CFR (\d{3,4}\.\d+)(?:\([a-z0-9]+\))* as adopted", entry["cite"])
+                               if document in pinned_fr}
                     sections = set(re.findall(r"\b(\d{3,4}\.\d+)", entry["cite"])) | set(re.findall(r"U\.S\.C\. (?:§ ?)?(\d+[a-z]?)", entry["cite"]))
+                    sections -= adopted
+                    sections |= {f"{part}.supplement.i" for part in re.findall(r"Supplement I to \d+ CFR part (\d+)", entry["cite"])}   # a comment of a supplement
                     if entry["basis"] == "regulation":
                         self.assertTrue(sections, "a regulation entry must cite a section")
                         self.assertLessEqual(sections, pinned, "cites a section that has no pinned snapshot")
 
     def test_one_entry_per_family_does_not_hide_a_kind_mismatch(self):
         # A finding the customer cannot fix must not be routed to the customer. Kind P (institution record) and R (reviewer) never route to a customer.
+        ids = rf.static_rule_ids() - NEVER_EMITTED
         for domain, rules, fields in self.entries():
             kind = {r["match"]: r["kind"] for r in rules}
             for entry in fields:
                 with self.subTest(domain=domain, field=entry["match"]):
                     if entry["route"] == "customer":
-                        self.assertIn(kind[entry["rule"]], ("G", "V"), "a customer request must come from an information gap or a value rule")
+                        if entry["rule"] in kind:
+                            kinds = {kind[entry["rule"]]}
+                        else:        # a glob that is not the match of a rule entry: the kind of each rule id that it covers
+                            regex = catalog._regex(entry["rule"])
+                            kinds = {catalog.resolve_rule(i).kind for i in ids if catalog.domain_of(i) == domain and regex.match(i)}
+                            self.assertTrue(kinds, "the rule of a field entry covers no rule id")
+                            # One field entry serves the whole family, so some rule of the family must be a gap or a value rule.
+                            self.assertTrue(kinds & {"G", "V"}, "a customer request must come from an information gap or a value rule")
+                            continue
+                        self.assertLessEqual(kinds, {"G", "V"}, "a customer request must come from an information gap or a value rule")
                         self.assertNotEqual(domain, "ecoa", "ECOA facts record what the institution did; they are never customer requests")
 
     def test_sheet_text_is_short_and_plain(self):
@@ -140,8 +158,10 @@ class CatalogIntegrityTests(unittest.TestCase):
                         self.assertLessEqual(len(parts), 2 if kind == "why" else 1)
                         for sentence in parts:
                             self.assertLessEqual(len(sentence.split()), 20 if kind == "why" else 8, sentence)
-                        self.assertNotRegex(resolved, r"lar_context\.|\b\w+\.\w+\.\w+")
+                        self.assertNotRegex(resolved, r"lar_context\.|\b(?!U\.S\.C\b)\w+\.\w+\.\w+")      # no internal path; "U.S.C." is a citation
             for entry in rules:
+                if "refer" not in entry:           # the tight form (marker 2) has no `refer`; the examiner line and the sheet use other fields
+                    continue
                 with self.subTest(domain=domain, rule=entry["match"], part="refer"):
                     parts = sentences(entry["refer"])
                     self.assertEqual(len(parts), 1)
@@ -161,8 +181,8 @@ class CatalogIntegrityTests(unittest.TestCase):
             entry = catalog.resolve_field(domain, name)
             with self.subTest(field=name):
                 self.assertTrue(entry.decline)
-                self.assertIn("may decline", entry.why)
-                self.assertIn("record the decline", entry.why)
+                # The tight form is shorter. VMI says "The applicant may decline." HMDA says what happens when an applicant declines.
+                self.assertRegex(entry.why, r"may decline|declines")
 
 
 class TightFormLoaderTests(unittest.TestCase):

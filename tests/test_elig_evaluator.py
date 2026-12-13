@@ -769,7 +769,7 @@ class SampleCaseTests(unittest.TestCase):
         self.assertEqual(meta["narrative_contract"], 2)
         self.assertLessEqual(meta["examiner_limit"], 60)
         self.assertEqual(meta["title"], "Eligibility of the borrower and scope of financing")
-        for limit in ("other financing institution", "similar-entity participation", "613.3010(d)", "meaning of a recorded finding"):
+        for limit in ("other financing institution", "similar-entity participation", "policy and procedures", "meaning of a recorded finding"):
             self.assertIn(limit, meta["scope_note"])
 
     def test_each_fact_of_the_input_has_a_field_entry(self):

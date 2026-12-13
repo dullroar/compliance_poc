@@ -178,7 +178,7 @@ def _sources() -> list[Path]:
 def static_rule_ids() -> set[str]:
     """Literal rule ids in the evaluators plus every member of the run-time families (LAR items, exclusions, VMI items, YBS categories)."""
     found: set[str] = set()
-    suffixes = {"ATTRIBUTION"}
+    suffixes = {"ATTRIBUTION", "CLOSELY-HELD"}          # CLOSELY-HELD: the rule that `closely_held_rule` of the YBS evaluator builds from a template
     for path in _sources():
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Constant) and isinstance(node.value, str) and _ID.match(node.value):
@@ -186,6 +186,11 @@ def static_rule_ids() -> set[str]:
             elif isinstance(node, ast.Call) and getattr(node.func, "id", "") == "attribution_review" and len(node.args) > 1 \
                     and isinstance(node.args[1], ast.Constant):
                 suffixes.add(node.args[1].value)
+            elif isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_statement_content" and len(node.args) > 1 \
+                    and isinstance(node.args[1], ast.Constant):          # ESIGN-STATEMENT-<suffix>, built from the second argument
+                found.add(f"ESIGN-STATEMENT-{node.args[1].value}")
+    from compliance_mcp.auditor.rules import SHARED_FACTS
+    found |= {"AUD-SHARED-GAP-" + fact.upper().replace("_", "-") for fact in SHARED_FACTS}      # one for each fact of the table; the family follows a missing fact
     from compliance_mcp.hmda.rules import _EXCLUSION_CITES
     from compliance_mcp.vmi.rules import ITEMS, OBSERVED
     lar = yaml.safe_load((ROOT / "compliance_mcp/hmda/pack/lar_items.yaml").read_text(encoding="utf-8"))
@@ -196,6 +201,7 @@ def static_rule_ids() -> set[str]:
     for category in ("YOUNG", "BEGINNING", "SMALL"):
         found.add(f"YBS-PERSON-{category}-PRODUCER")
         found |= {f"YBS-ENTITY-{category}-{suffix}" for suffix in suffixes}
+        found.add(f"YBS-CASE-{category}-OBLIGORS")          # the categories of the loan from its primary obligors
     return found
 
 

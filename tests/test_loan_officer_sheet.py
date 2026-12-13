@@ -16,7 +16,7 @@ from compliance_common.decision import unavailable_record  # noqa: E402
 from compliance_common.templates import catalog  # noqa: E402
 from compliance_common.templates.loan_officer import render  # noqa: E402
 
-SENTENCE = re.compile(r"(?<=[.!?])\s+")
+SENTENCE = re.compile(r"(?<!U\.S\.C\.)(?<=[.!?])\s+")      # "U.S.C. 1602" is one sentence
 PATH_TOKEN = re.compile(r"lar_context\.|\blar\.|[a-z_]+\.[a-z_]+\.[a-z_]+|\b[a-z]+_[a-z_]+\b")
 PASSIVE = re.compile(r"\b(?:is|are|was|were|been|being)\s+(?!classified\b)\w+ed\b", re.I)
 
@@ -50,9 +50,12 @@ class LimitTests(unittest.TestCase):
         for domain, label, _, sheet in rendered():
             for item in sheet["refer_to_compliance"]:
                 count += 1
-                parts = sentences(item["text"])
+                text = item["text"]
+                if not text:            # the tight form of a rule entry has no `refer`: the sheet prints the action of the rule, not this text
+                    continue
+                parts = sentences(text)
                 with self.subTest(domain=domain, case=label, field=item["field"], rules=item["rule_ids"]):
-                    self.assertEqual(len(parts), 1, item["text"])
+                    self.assertEqual(len(parts), 1, text)
                     self.assertLessEqual(len(parts[0].split()), 20, parts[0])
         self.assertGreater(count, 300)
 
@@ -135,11 +138,11 @@ class RoutingTests(unittest.TestCase):
         vmi = render(rf.evaluate("vmi", rf.without(rf.base_case("vmi"), "monitoring.items.race")))
         item = next(i for i in vmi["needed_from_customer"] if i["field"] == "monitoring.items.race")
         self.assertTrue(item["decline"])
-        self.assertEqual(item["text"], "We must ask for race. The applicant may decline; record the decline.")
+        self.assertEqual(item["text"], "The request is part of the application. The applicant may decline.")
         hmda = render(rf.evaluate("hmda", rf.without(rf.base_case("hmda"), "lar.applicant")))
         item = next(i for i in hmda["needed_from_customer"] if i["field"] == "lar.applicant")
         self.assertTrue(item["decline"])
-        self.assertIn("may decline; record the decline", item["text"])
+        self.assertIn("declines in person", item["text"])
 
 
 class CompletenessTests(unittest.TestCase):
@@ -175,39 +178,42 @@ class CompletenessTests(unittest.TestCase):
 
     def test_ybs_items_are_grouped_by_subject(self):
         people = [{"id": "p1", "type": "person", "is_agricultural_producer": True, "date_of_birth": "1991-06-02", "years_farming": 10},
-                  {"id": "p2", "type": "person", "is_agricultural_producer": True, "years_farming": 3, "annual_gross_ag_sales": 1000},
+                  {"id": "p2", "type": "person", "is_agricultural_producer": True, "years_farming": 3, "annual_gross_cash_farm_income": 1000},
                   {"id": "p3", "type": "person", "is_agricultural_producer": True, "date_of_birth": "1980-01-01", "years_farming": 3}]
-        case = {"case_id": "YBS-TEST", "evaluation_date": "2026-06-01", "subjects": people, "determination_subject_ids": ["p1", "p2", "p3"],
+        case = {"case_id": "YBS-TEST", "evaluation_date": "2026-06-01", "loan_origination_date": "2026-06-01", "subjects": people, "primary_obligor_ids": ["p1", "p2", "p3"],
                 "evidence": [{"id": "app", "type": "application"}]}
         sheet = render(rf.evaluate("ybs", case))
         subjects = [i["subject_id"] for i in sheet["needed_from_customer"]]
         self.assertEqual(subjects, sorted(subjects, key=lambda s: ["p1", "p2", "p3"].index(s)), "items are grouped by subject, in case order")
         self.assertEqual(sorted(set(subjects)), ["p1", "p2", "p3"])
         self.assertEqual([(i["subject_id"], i["field"]) for i in sheet["needed_from_customer"]],
-                         [("p1", "annual_gross_ag_sales"), ("p2", "date_of_birth"), ("p3", "annual_gross_ag_sales")])
+                         [("p1", "annual_gross_cash_farm_income"), ("p2", "date_of_birth"), ("p3", "annual_gross_cash_farm_income")])
 
 
 class GoldenTests(unittest.TestCase):
     """One golden sheet per regime; the text is what a loan officer reads."""
 
     def sheet(self, domain, dotted, index=0):
-        return render(rf.evaluate(domain, rf.without(rf.base_case(domain, index), dotted)))
+        base = rf.base_case(domain, index)
+        if domain == "hvcre":              # the agricultural exclusion asks for the farmer fact only when the land and the needs are agricultural
+            base["property"].update(agricultural_or_aquatic_land=True, agricultural_or_aquatic_needs=True)
+        return render(rf.evaluate(domain, rf.without(base, dotted)))
 
     def test_ybs_young_date_of_birth_reproduces_the_r3_pattern(self):
         sheet = self.sheet("ybs", "subjects.0.date_of_birth")
         item = next(i for i in sheet["needed_from_customer"] if i["field"] == "date_of_birth")
-        self.assertEqual(item["text"], "To be classified as Young, we need the date of birth. We use it to check the age against the limit that this institution sets.")
+        self.assertEqual(item["text"], "Institution policy tests the Young age limit on the origination date.")
         self.assertEqual(item["label"], "date of birth")
 
     def test_golden_text_for_each_regime(self):
         golden = {
-            ("hpml", "apor"): ("refer", "The institution must look up the average prime offer rate and record its source."),
-            ("trid", "loan_estimate"): ("refer", "Closing staff must record when and how the Loan Estimate was delivered."),
-            ("hmda", "lar.income"): ("customer", "The register needs the income that we used in the credit decision. We need the gross yearly income."),
-            ("ecoa", "marital_status_inquiry"): ("refer", "Compliance must record whether the institution asked about marital status."),
-            ("vmi", "monitoring.items.age"): ("customer", "We must ask for age. The applicant may decline; record the decline."),
-            ("fzd", "collateral.structure"): ("customer", "To check flood rules, we need to know if a building or mobile home is on the property."),
-            ("hvcre", "property.agricultural_land_bona_fide_farmer"): ("customer", "To check an exclusion, we need to know if the land is for the farmer's own farm needs."),
+            ("hpml", "apor"): ("refer", "The APOR decides whether the APR exceeds the higher-priced threshold."),
+            ("trid", "loan_estimate"): ("refer", "The delivery date and method set the timing of both Loan Estimate waits."),
+            ("hmda", "lar.income"): ("refer", "Item 10 reports the income relied on in the credit decision."),
+            ("ecoa", "marital_status_inquiry"): ("refer", "It decides if the marital status rule applies."),
+            ("vmi", "monitoring.items.age"): ("customer", "The request is part of the application. The applicant may decline."),
+            ("fzd", "collateral.structure"): ("customer", "A building or mobile home decides whether the flood rules apply."),
+            ("hvcre", "property.bona_fide_farmer"): ("refer", "The exclusion covers only bona fide farmers, ranchers, producers and harvesters."),
         }
         for (domain, dotted), (route, text) in golden.items():
             with self.subTest(domain=domain, field=dotted):

@@ -44,8 +44,9 @@
     "appraisal_date": "2024-03-28",
     "flood_determination_completed": true,
     "flood_determination_date": "2024-03-20",
-    "flood_zone": "X",
-    "sfha_indicator": false
+    "flood_zone": "AE",
+    "sfha_indicator": true,
+    "sfha_scope": "Only the dwelling is in the special flood hazard area."
   },
   "timeline_information": {
     "application_received_date": "2024-03-15",
@@ -352,7 +353,7 @@
       "total_borrower_paid_charges": 7000,
       "discount_points": 0,
       "lender_credits": 0,
-      "debt_to_income_ratio": 38.5,
+      "debt_to_income_ratio": 39.33,
       "combined_loan_to_value_ratio": 72.0,
       "credit_scores": [
         {
@@ -457,10 +458,12 @@
     "credit_purpose": "consumer",
     "lien_position": "first",
     "loan_balance": 425000,
+    "original_principal_balance": 425000,
     "term_months": 360,
     "collateral": {
       "structure": "building",
-      "residential": true
+      "residential": true,
+      "personal_property": false
     },
     "determination": {
       "completed": true,
@@ -469,9 +472,35 @@
       "date": "2024-03-20"
     },
     "sfha": {
-      "in_sfha": false,
+      "in_sfha": true,
       "flood_insurance_available": true,
-      "zone": "X"
+      "zone": "AE"
+    },
+    "insurance": {
+      "type": "nfip",
+      "in_force": true,
+      "coverage_amount": 250000,
+      "max_available_coverage": 250000,
+      "effective_date": "2024-05-01",
+      "expiration_date": "2025-05-01"
+    },
+    "notice": {
+      "borrower_date": "2024-04-12",
+      "institution_is_servicer": true,
+      "borrower_receipt_retained": true,
+      "servicer_receipt_retained": true,
+      "contents": {
+        "warning": true,
+        "purchase_requirement_description": true,
+        "nfip_private_availability": true,
+        "same_coverage_private_statement": true,
+        "compare_policies_statement": true,
+        "disaster_relief_statement": true
+      }
+    },
+    "escrow": {
+      "escrowed": true,
+      "notice_given_with_flood_notice": true
     }
   },
   "hvcre_case": {
@@ -516,7 +545,7 @@
     "lien_position": "first",
     "qm_designation": "none",
     "simultaneous_loan": {"known": false},
-    "mortgage_related_obligations": [{"kind": "property_tax", "monthly_amount": 450, "included_amount": 450, "record_type": "other_record", "record_prepared_by": "third_party"}],
+    "mortgage_related_obligations": [{"kind": "property_tax", "monthly_amount": 450, "included_amount": 450, "record_type": "other_record", "record_prepared_by": "third_party"}, {"kind": "flood_insurance", "monthly_amount": 100, "included_amount": 100, "record_type": "other_record", "record_prepared_by": "third_party"}],
     "debts_considered": true,
     "relies_on_credit_report": true,
     "debts": [
@@ -531,9 +560,9 @@
         "record_prepared_by": "third_party"
       }
     ],
-    "total_monthly_debt_obligations": 4620,
+    "total_monthly_debt_obligations": 4720,
     "total_monthly_income": 12000,
-    "dti": {"measure": "debt_to_income", "value": 38.5},
+    "dti": {"measure": "debt_to_income", "value": 39.33},
     "credit_history_considered": true,
     "credit_history_record": {"record_type": "other_record", "record_prepared_by": "third_party"},
     "income_items": [{"id": "income-1", "kind": "income", "record_type": "filed_tax_return", "record_prepared_by": "third_party"}],
@@ -592,10 +621,10 @@
       "analysis_date": "2024-04-26",
       "analysis_method": "aggregate",
       "cushion": 900,
-      "annual_disbursements": 5400,
+      "annual_disbursements": 6600,
       "charged_at_settlement": 2250,
       "sufficient_amount_to_initial_payment": 1350,
-      "monthly_payment": 450,
+      "monthly_payment": 550,
       "uses_pre_accrual": false,
       "disbursement_basis_condition": false,
       "payee_with_several_payments": false,
@@ -658,7 +687,7 @@
     "consummation_date": "2024-05-01",
     "secured_by_one_to_four_residential_units": true,
     "notice_approach": "credit_score_disclosure",
-    "pricing": {"method": "credit_score_proxy", "credit_score": 720, "cutoff_score": 720},
+    "pricing": {"method": "credit_score_proxy", "credit_score": 720, "cutoff_score": 740},
     "cutoff": {"source": "own_consumers", "last_calculation_date": "2023-12-01"},
     "credit_score_used_in_terms": true,
     "credit_score_disclosure": {
@@ -692,7 +721,10 @@
         "score_unavailable_statement": true
       }
     },
-    "consumers": [{"id": "c1"}],
+    "consumers": [
+      {"id": "c1", "notice_received": true, "joint_notice": false, "notice_includes_score": true, "includes_score_of_another_consumer": false},
+      {"id": "c2", "notice_received": true, "joint_notice": false, "notice_includes_score": true, "includes_score_of_another_consumer": false}
+    ],
     "third_party": {"information_caused_action": false},
     "affiliate_information": {"basis_for_action": false}
   },
@@ -732,7 +764,7 @@
   },
   "elig_case": {
     "case_id": "TEST-2024-001",
-    "transaction_date": "2024-05-01",
+    "transaction_date": "2024-04-10",
     "act_title": "II",
     "lender_kind": "association",
     "similar_entity_participation": false,
@@ -760,7 +792,7 @@
   },
   "cev_case": {
     "case_id": "TEST-2024-001",
-    "transaction_date": "2024-05-01",
+    "transaction_date": "2024-04-10",
     "lender_is_system_institution": true,
     "property_taken_as_security_or_leased": true,
     "transaction_type": "new_loan",

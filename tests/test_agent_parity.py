@@ -35,6 +35,7 @@ from test_esign_evaluator import case as consent_case
 from test_mla_evaluator import good_case as military_case
 from test_fzd_evaluator import case as flood_case
 from test_hpml_evaluator import case as higher_priced_case
+from test_hvcre_evaluator import case as hvcre_case
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = json.loads((ROOT / "sample_loan.json").read_text(encoding="utf-8"))
@@ -46,6 +47,8 @@ SAMPLE["fzd_case"] = flood_case(case_id=SAMPLE["fzd_case"]["case_id"])
 # The sample loan is outside the military lending and E-SIGN rules too.
 SAMPLE["mla_case"] = {**military_case(), "case_id": SAMPLE["mla_case"]["case_id"]}
 SAMPLE["esign_case"] = consent_case(case_id=SAMPLE["esign_case"]["case_id"])
+# The sample loan closed in 2024, before the effective date of the HVCRE rule, so the regime gives Not Applicable for it too.
+SAMPLE["hvcre_case"] = {**hvcre_case(), "case_id": SAMPLE["hvcre_case"]["case_id"]}
 REGISTRY = load_agents()
 DOMAINS = [k for k in REGISTRY if AGENTS[k].get("tool") and k != "auditor"]
 URL = "http://parity.test/"

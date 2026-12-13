@@ -120,7 +120,7 @@ def _exemption(case: dict[str, Any], lien: str, pack: Pack) -> tuple[str, dict[s
     if documented is False:
         return "not_exempt", {}
     if name == "none":
-        gaps = {"appraisal_exemption": "an exemption of 1026.35(c)(2)(i) to (viii) counts only if the case names it"}
+        gaps = {"appraisal_exemption": "an exemption of 1026.35(c)(2) counts only if the case names it"}
         return ("unknown", gaps) if documented else ("not_exempt", {})
     if name == "new_manufactured_home_and_land":  # Removes only the interior visit (1026.35(c)(2)(viii)(A)).
         return "not_exempt", {}
@@ -132,7 +132,7 @@ def _exemption(case: dict[str, Any], lien: str, pack: Pack) -> tuple[str, dict[s
         return ("exempt" if copied else "not_exempt"), {}
     if name == "small_credit_amount":  # The amount of the year of consummation decides (1026.35(c)(2)(ii), comment 35(c)(2)(ii)-4).
         if not case.get("consummation_date"):
-            return "unknown", {"consummation_date": "the year of consummation decides the threshold amount of 1026.35(c)(2)(ii)"}
+            return "unknown", {"consummation_date": "the year of consummation decides the threshold amount (comment 35(c)(2)(ii)-4)"}
         year = as_date(case["consummation_date"], "consummation_date").year
         amount = next((r["threshold_amount"] for r in pack.files["appraisal_exemption_amounts"]["records"] if r["year"] == year), None)
         if amount is None:

@@ -115,10 +115,12 @@ class AcceptedTests(unittest.TestCase):
         for key in ROLES:
             with self.subTest(role=key):
                 text = "The review is complete. Code wrote the findings."
-                result, model, direct = run(key, lambda m: [lambda: {"narrative": {"examiner_narrative": m.narrative()["examiner_narrative"] + " More text follows here."}}])
+                # The code text can already have the most sentences that the check allows, so the model adds words to its last sentence.
+                longer = lambda text: text[:-1] + ", and more text follows here."
+                result, model, direct = run(key, lambda m: [lambda: {"narrative": {"examiner_narrative": longer(m.narrative()["examiner_narrative"])}}])
                 written = deterministic_narrative(direct, key)
                 summary = summary_of(result)
-                self.assertEqual(summary["examiner_narrative"], written["examiner_narrative"] + " More text follows here.")
+                self.assertEqual(summary["examiner_narrative"], longer(written["examiner_narrative"]))
                 self.assertEqual((summary["reasoning"], summary["data_gaps_followups"]), (written["reasoning"], written["data_gaps_followups"]))
                 self.assertLessEqual(len(written["examiner_narrative"].split()), 80, text)
 

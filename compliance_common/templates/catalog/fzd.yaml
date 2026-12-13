@@ -92,7 +92,7 @@ fields:
     route: customer
     source: customer
     label: flood coverage amount
-    why: Cover is tested against the principal balance and the maximum available.
+    why: The reviewer compares the cover with the principal balance and the maximum available.
   - match: insurance.effective_date
     rule: FZD-INSURANCE
     route: customer
@@ -188,7 +188,7 @@ fields:
     route: customer
     source: customer
     label: flood coverage for personal property
-    why: Cover on personal property is tested against the amount required.
+    why: The reviewer compares the cover on personal property with the amount required.
   - match: insurance.personal_property_max_available_coverage
     rule: FZD-INSURANCE
     route: refer

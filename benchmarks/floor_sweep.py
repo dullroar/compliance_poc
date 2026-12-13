@@ -212,7 +212,9 @@ def _items(sheet: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
     out = []
     for key, kind in (("needed_from_customer", "customer"), ("refer_to_compliance", "refer")):
         for item in sheet.get(key, []):
-            sentences = floor_bar.sentences(item.get("text", ""))
+            if not item.get("text"):            # the tight form of a rule entry has no `refer`: the sheet prints no text for it, so there is nothing to bound
+                continue
+            sentences = floor_bar.sentences(item["text"])
             out.append({"kind": kind, "sentences": len(sentences), "max_sentence_words": max((len(s.split()) for s in sentences), default=0)})
     return out
 
