@@ -29,6 +29,7 @@ touches:
   - compliance_mcp/fcra/rules.py
   - compliance_mcp/fcra/pack/authorities.yaml
   - compliance_mcp/elig/regime.yaml
+  - compliance_mcp/elig/messages.py
   - compliance_mcp/elig/rules.py
   - compliance_mcp/elig/pack/authorities.yaml
   - compliance_mcp/terr/regime.yaml
