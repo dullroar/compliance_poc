@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.4"
+EVALUATOR_VERSION = "0.1.5"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _PURPOSE = "MLA-COVERAGE-PURPOSE"
@@ -221,7 +221,8 @@ def _conclusive_timing(c: _Case, checked: date | None, unknown: list[str]) -> bo
             return None
         if answered - offered <= timedelta(days=limit):
             return True
-    if initiated is None and applied is None and offered is None:
+    if initiated is None and applied is None:
+        # A necessary date is not recorded, also when the case records a firm offer (MLA-F18 item 1).
         unknown.append("application_date")
         return None
     return False
@@ -305,7 +306,9 @@ def _safe_harbor(c: _Case) -> dict[str, Any]:
     states: set[str] = set()
     unknown: list[str] = []
     for item in found:
-        check = item.get("status_check") or {}
+        if not item.get("status_check"):
+            continue  # The case records no check, so the lender relies on none (MLA-F18 item 2).
+        check = item["status_check"]
         result, method = check.get("result"), check.get("method")
         if result in ("covered", "inconclusive") or (result is None and method == "none"):
             continue  # The lender does not rely on a determination that the borrower is not covered.

@@ -231,7 +231,10 @@ class StatusTests(CaseTest):
             (civilian(), "satisfied"),
             (civilian({"method": "consumer_report_indicator", "date": "2026-10-02"}), "satisfied"),
             (make(civilian({"date": "2026-09-01"}), **offer, firm_offer_response_date="2026-10-31"), "satisfied"),
-            (make(civilian({"date": "2026-09-01"}), **offer, firm_offer_response_date="2026-11-01"), "review_required"),
+            (make(civilian({"date": "2026-09-01"}), **offer, firm_offer_response_date="2026-11-01"),
+             "unable_to_determine"),  # MLA-F18 item 1: no application date, so no limit applies
+            (make(civilian({"date": "2026-09-01"}), firm_offer_date="2026-09-01", firm_offer_response_date="2026-11-01",
+                  application_date="2026-11-05"), "review_required"),
             (civilian({"method": "own_method"}), "review_required"),
             (civilian({"date": "2026-10-01"}), "review_required"),
             (civilian({"date": "2026-11-02"}), "satisfied"),
@@ -247,6 +250,23 @@ class StatusTests(CaseTest):
             (make(civilian(), application_date=DROP), "unable_to_determine"),
             (make(civilian({"date": "2026-09-01"}), **offer), "unable_to_determine"),
             (borrower({"result": DROP}), "unable_to_determine"),
+            # MLA-F18 item 1: a firm offer, a check on another date and no application date.
+            (make(civilian({"date": "2026-09-05"}), **offer, firm_offer_response_date="2026-10-31"),
+             "unable_to_determine"),
+            # MLA-F18 item 2: a dependent with no status check object.
+            (make(borrowers=[{"id": "b1", "active_duty": False, "active_guard_reserve": False,
+                              "dependent_of_covered_member": True}]), "does_not_apply"),
+            # MLA-F20 item 4: initiation date, firm offer with a check on another date, order of outcomes.
+            (make(civilian({"date": "2026-10-20"}), application_date=DROP, initiation_date="2026-10-25"), "satisfied"),
+            (make(civilian({"date": "2026-09-01"}), initiation_date="2026-10-25"), "review_required"),
+            (make(civilian({"date": "2026-11-02"}), firm_offer_date="2026-09-01", firm_offer_response_date="2026-10-31"),
+             "satisfied"),
+            (make(borrowers=[civilian()["borrowers"][0], civilian({"date": "2026-11-11"})["borrowers"][0]]),
+             "review_required"),
+            (make(borrowers=[civilian()["borrowers"][0], civilian({"method": DROP})["borrowers"][0]]),
+             "unable_to_determine"),
+            (make(borrowers=[civilian({"method": DROP})["borrowers"][0], civilian({"date": "2026-11-11"})["borrowers"][0]]),
+             "review_required"),
         ))
 
     def test_no_lookback(self):
@@ -259,6 +279,12 @@ class StatusTests(CaseTest):
             (queries(("2026-11-20", "2026-11-20")), "satisfied"),
             (queries(("2026-11-20", "2026-11-10")), "not_satisfied"),
             (make(database_queries=DROP), "unable_to_determine"),
+            # MLA-F16 item 1: a query on the obligation date is never a lookback.
+            (queries(("2026-11-10", "2026-11-10")), "satisfied"),
+            (queries(("2026-11-10", "2026-11-05")), "satisfied"),
+            # MLA-F16 item 2: a query after the obligation that asks a status date before it.
+            (queries(("2026-11-20", "2026-11-05")), "not_satisfied"),
+            (queries(("2026-11-20", "2026-11-10")), "not_satisfied"),
             (queries(("2026-11-20",)), "unable_to_determine"),
             (make(obligation_date=DROP), "unable_to_determine"),
             (make(database_queries=[{"status_as_of_date": "2026-11-01"}]), "unable_to_determine"),
