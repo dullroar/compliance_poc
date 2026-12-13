@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.6"
+EVALUATOR_VERSION = "0.1.7"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ORAL = ("oral_communication", "oral_recording")
 _CONSENT_ID = "ESIGN-CONSENT-AFFIRMATIVE"
