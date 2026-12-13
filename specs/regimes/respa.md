@@ -695,17 +695,24 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 ### RESPA-COUNSELING-LIST-TIMING
 
-Did the applicant get the list of homeownership counseling organizations in time? The rule reads the date of the application, the date of the list, the date of a denial or withdrawal, the review date, whether the loan is a reverse mortgage, a timeshare loan or a home equity line of credit, and who provided the list. A mortgage broker or dealer can provide the list.
+Did the applicant get the list of homeownership counseling organizations in time? The rule reads the date of the application, the date of the list, the date of a denial or withdrawal, the review date, whether the loan is a reverse mortgage transaction subject to 12 CFR 1026.33(a), a timeshare loan or a home equity line of credit, and who provided the list. A mortgage broker or dealer can provide the list.
 
-The last day is the third business day after the lender, broker or dealer received the application or information sufficient to complete it. The business days are those of the business entity. The case records the last day.
+The last day is the third business day after the lender, broker or dealer received the application or information sufficient to complete it. The case records the last day.
+
+Business day. 12 CFR 1024.2 defines a business day as a day on which the offices of the business entity are open to the public for carrying on substantially all of its business functions. For a home equity line, the first sentence of 12 CFR 1026.2(a)(6) defines the business day as a day on which the creditor's offices are open to the public for carrying on substantially all of its business functions. Both definitions use the days on which the offices are open. The list of sections with another definition in 12 CFR 1026.2(a)(6) does not name 12 CFR 1026.40. So one recorded third business day serves both tests. The calendar of the institution is a recorded fact. With no recorded third business day, the outcome is `unable_to_determine`.
+
+Home equity line. For a federally related mortgage loan that is a home equity line of credit subject to 12 CFR 1026.40, 12 CFR 1024.20(b) permits the timing of 12 CFR 1026.40(b). That paragraph requires the disclosures at the time an application is provided. It permits a delay of up to three business days after receipt of the application only in the cases that it names (an application in a magazine or other publication, or an application received by telephone or through an intermediary agent or broker). It gives no later day than the third business day of 12 CFR 1024.20(a)(1). So a late or missing list on a home equity line is `not_satisfied`, as it is for any other loan. This is an institution reading that counsel must confirm (see the issue file).
+
+More than one lender or applicant. Only one list is required (12 CFR 1024.20(a)(6)). It may be provided to any loan applicant with primary liability on the mortgage loan obligation. The lenders agree among themselves which lender provides it. That agreement is not a fact of one loan file: the evaluator tests no such agreement. A list provided to any applicant with primary liability counts as the list.
+
+Reverse mortgage. Two different facts apply. The coverage fact is the one of 12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(F), a home equity conversion mortgage issued by a maker of mortgage loans. It is a coverage test and it does not remove the list duty. The exemption of 12 CFR 1024.20(c)(1) reads a separate fact: the loan is a reverse mortgage transaction subject to 12 CFR 1026.33(a). Only this second fact gives `does_not_apply`. If it is not recorded, the outcome is not `does_not_apply`.
 
 The text names the lender, a mortgage broker and a dealer. A list that another person provided counts as no list. A list with no recorded provider is not a pass. An exemption that is not recorded does not remove a recorded late list.
 
-- `does_not_apply`: the loan is a reverse mortgage or is secured by a timeshare, or the lender denied the application or the applicant withdrew it before the end of the last day.
+- `does_not_apply`: the file records that the loan is a reverse mortgage transaction subject to 12 CFR 1026.33(a) or is secured by a timeshare, or the lender denied the application or the applicant withdrew it before the end of the last day.
 - `satisfied`: the list was provided on or before the last day.
-- `review_required`: the loan is a home equity line of credit and the list was provided after the last day or not at all. Regulation Z gives a second timing that the pinned files do not hold.
-- `not_satisfied`: the list was provided after the last day, or none was provided and the review date is after the last day.
-- `unable_to_determine`: the last day or the list is not recorded, or no list was provided and the last day has not passed.
+- `not_satisfied`: the list was provided after the last day, or none was provided and the review date is after the last day. This holds also for a home equity line of credit.
+- `unable_to_determine`: the last day or the list is not recorded, or no list was provided and the review date is on or before the last day.
 
 ```yaml
 basis: regulatory
@@ -720,6 +727,21 @@ authority:
   - source: ecfr-12-cfr-1024-20-2026-12-07
     cite: "12 CFR 1024.20(b)"
     quote: "may comply with the timing and delivery requirements set out in either paragraph (a) of this section or 12 CFR 1026.40(b)."
+  - source: ecfr-12-cfr-1026-40-2026-12-10
+    cite: "12 CFR 1026.40(b)"
+    quote: "The disclosures and brochure required by paragraphs (d) and (e) of this section shall be provided at the time an application is provided to the consumer."
+  - source: ecfr-12-cfr-1026-40-2026-12-10
+    cite: "12 CFR 1026.40(b)"
+    quote: "The disclosures and the brochure may be delivered or placed in the mail not later than three business days following receipt of a consumer's application in the case of applications contained in magazines or other publications, or when the application is received by telephone or through an intermediary agent or broker."
+  - source: ecfr-12-cfr-1026-2-2026-12-10
+    cite: "12 CFR 1026.2(a)(6)"
+    quote: "Business day means a day on which the creditor's offices are open to the public for carrying on substantially all of its business functions."
+  - source: ecfr-12-cfr-1024-20-2026-12-07
+    cite: "12 CFR 1024.20(a)(6)"
+    quote: "If there is more than one loan applicant, the required list of homeownership counseling organizations may be provided to any loan applicant with primary liability on the mortgage loan obligation."
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(F)"
+    quote: "Is the subject of a home equity conversion mortgage, also frequently called a “reverse mortgage,” issued by any maker of mortgage loans specified in paragraphs (1)(ii)(A) through (D) of this definition."
   - source: ecfr-12-cfr-1024-20-2026-12-07
     cite: "12 CFR 1024.20(c)(1)"
     quote: "A lender is not required to provide an applicant for a reverse mortgage transaction subject to 12 CFR 1026.33(a) the list of homeownership counseling organizations required under this section."
@@ -735,7 +757,7 @@ authority:
   - source: ecfr-12-cfr-1024-2-2026-12-07
     cite: "12 CFR 1024.2(b) (Application)"
     quote: "means the submission of a borrower's financial information in anticipation of a credit decision relating to a federally related mortgage loan"
-outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
 ### RESPA-COUNSELING-LIST-SOURCE
@@ -744,8 +766,8 @@ Did the list come from a permitted source and was it recent? The rule reads the 
 
 - `does_not_apply`: RESPA-COUNSELING-LIST-TIMING is `does_not_apply`.
 - `satisfied`: the source is the Bureau web site, or data of the Bureau or HUD used by its instructions, and the list was obtained 30 days or less before it was provided.
-- `not_satisfied`: the source is another one, the data was not used by its instructions, the list was obtained more than 30 days before, or the file records that no list was provided.
-- `unable_to_determine`: the source or one of the two dates is not recorded.
+- `not_satisfied`: the source is another one, the data was not used by its instructions, the list was obtained more than 30 days before, or the file records that no list was provided and RESPA-COUNSELING-LIST-TIMING is `not_satisfied`.
+- `unable_to_determine`: the source or one of the two dates is not recorded, or the file records that no list was provided and RESPA-COUNSELING-LIST-TIMING is not `not_satisfied`. A list that is not yet due breaks no duty.
 
 ```yaml
 basis: regulatory
@@ -769,8 +791,8 @@ Does the list have the required form and delivery? The rule reads whether the li
 
 - `does_not_apply`: RESPA-COUNSELING-LIST-TIMING is `does_not_apply`.
 - `satisfied`: the list is written, clear and conspicuous, serves the applicant's location, and was given in person, mailed or delivered, with consent when it was electronic.
-- `not_satisfied`: one of these items is recorded as absent, or the file records that no list was provided.
-- `unable_to_determine`: no item is recorded as absent, and one item or more is not recorded.
+- `not_satisfied`: one of these items is recorded as absent, or the file records that no list was provided and RESPA-COUNSELING-LIST-TIMING is `not_satisfied`.
+- `unable_to_determine`: no item is recorded as absent and one item or more is not recorded, or the file records that no list was provided and RESPA-COUNSELING-LIST-TIMING is not `not_satisfied`. A list that is not yet due breaks no duty.
 
 ```yaml
 basis: regulatory
