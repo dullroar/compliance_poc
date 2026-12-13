@@ -17,7 +17,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.7.0"
+EVALUATOR_VERSION = "0.8.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _TIMING = "RESPA-COUNSELING-LIST-TIMING"
@@ -319,6 +319,9 @@ def _disclosure(c: _Case) -> dict[str, Any]:
     if not failed:
         for name in ("written", "appendix_d_format", "separate_paper"):
             failed = c.need(f"affiliated_business.disclosure.{name}", unknown) is False or failed
+        if c.get("affiliated_business.disclosure.electronic") is True:  # 12 CFR 1024.3
+            consent = c.need("affiliated_business.disclosure.electronic_consent_recorded", unknown)
+            failed = consent is False or failed
     return _disclosure_verdict(c, rid, failed, unknown, message)
 
 
@@ -457,6 +460,9 @@ def _retention(c: _Case) -> dict[str, Any]:
     unknown: list[str] = []
     documents = c.need("section_8_documents", unknown)
     if documents == []:
+        # The disclosure of 12 CFR 1024.15(b)(1) is a document provided under 1024.15(d).
+        if c.get("affiliated_business.disclosure.given") is True:
+            return c.unable(rid, ["section_8_documents"], message)
         return c.result(rid, "does_not_apply", message)
     minimum = c.value("record_retention_years", unknown)
     failed = False

@@ -126,7 +126,9 @@
             "given": {"type": "boolean"},
             "written": {"type": "boolean"},
             "appendix_d_format": {"type": "boolean"},
-            "separate_paper": {"type": "boolean"},
+            "separate_paper": {"type": "boolean", "description": "The disclosure is a separate document: a separate paper, or a separate electronic document when electronic is true."},
+            "electronic": {"type": "boolean", "description": "The disclosure was given in electronic form (12 CFR 1024.3)."},
+            "electronic_consent_recorded": {"type": "boolean", "description": "The file records the consumer consent of the E-Sign Act for the electronic disclosure."},
             "date": {"type": "string", "format": "date"},
             "states_relationship_and_interest": {"type": "boolean"},
             "states_estimated_charge": {"type": "boolean"}
