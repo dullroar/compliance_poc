@@ -24,6 +24,8 @@ The pinned sources are 32 CFR 232.1 to 232.8 and 10 U.S.C. 987 in `compliance_mc
 
 Three more pinned sources are official interpretations of the Department of Defense. They are not regulation text: 81 FR 58840, 82 FR 58739 and 85 FR 11842. An authority cites one by its answer, for example "81 FR 58840, answer 19". Answer 2 of 82 FR 58739 is withdrawn, and this specification does not quote it.
 
+The pack values (36 percent, four installments, 30 days and 60 days) start on 2016-10-03. This is the compliance date of 32 CFR 232.13(a), which the pack pins: a creditor must comply "with respect to a consumer credit transaction or account for consumer credit consummated or established on or after October 3, 2016". The obligation date selects the values. The review date does not select them. When the case has no obligation date, the application date selects them, and then the review date. A date before 2016-10-03 has no pack values, and the rules that need them are `unable_to_determine`. 32 CFR 232.13(c)(1) exempts a credit card account until October 3, 2017, and the Secretary can extend the date by order, to October 3, 2018 at most. The evaluator does not test this exemption. The issue file records it.
+
 The loan origination specification reserves AR-21 for this regime. It is not a source.
 
 Terms:
@@ -195,11 +197,11 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 Is the determination that a borrower is not covered conclusive? The lender can use its own method. Only a safe harbor method, made in time and kept as a record, gives a conclusive result. The rule reads the method, the date of the check, the date on which the consumer initiated the transaction or applied, the date of a firm offer and of the response to it, and whether the lender created the record of the information at that time and keeps it.
 
-The time limits are those of the quote: the time of the initiation or application, or 30 days before it, or a firm offer with a response not later than 60 days after the offer. The Department reads the first two limits to include a check during the creditor's processing of the application. A check is in time from 30 days before the initiation or application up to the obligation date, also on the obligation date. A check after the obligation date is late, and the outcome is `review_required`. When the case has no obligation date, a check on or before the application date is in time, and a check after the application date is `unable_to_determine`. For a firm offer, the check is in time only when its date is the date of the offer. The text gives no number of days between them, so this is the more restrictive reading. The institution of this demonstration checks the status on the date of the firm offer.
+The time limits are those of the quote: the time of the initiation or application, or 30 days before it, or a firm offer with a response not later than 60 days after the offer. The Department reads the first two limits to include a check during the creditor's processing of the application. A check is in time from 30 days before the initiation or application up to the obligation date, also on the obligation date. A check after the obligation date is late, and the outcome is `review_required`. When the case has no obligation date, a check on or before the application date is in time, and a check after the application date is `unable_to_determine`. For a firm offer, the check is in time only when its date is the date of the offer. The text gives no number of days between them, so this is the more restrictive reading. The institution of this demonstration checks the status on the date of the firm offer. When the case records a firm offer and a check that is not on the offer date, the check can still be in time under the limits of the application. If the case has no application date, the outcome is `unable_to_determine`, not `review_required`.
 
 Each borrower has a separate determination. With more than one borrower, `review_required` comes before `unable_to_determine`, and `unable_to_determine` comes before `satisfied`.
 
-- `does_not_apply`: the lender does not rely on a determination that a borrower is not covered. The lender does not rely on one when the result of the check is covered or inconclusive, or when the case records no check and no result.
+- `does_not_apply`: the lender does not rely on a determination that a borrower is not covered. The lender does not rely on one when the result of the check is covered or inconclusive, or when the case records no check and no result. A borrower with no `status_check` object has no recorded check, so the rule is `does_not_apply` for that borrower. The case does not need the method `none`.
 - `satisfied`: the lender used a safe harbor method in one of the permitted times and has the record.
 - `review_required`: the lender used another method, a time outside the limits (including a check after the obligation date), or has no record. The determination is not conclusive.
 - `unable_to_determine`: the method, a necessary date or the record is not recorded. This includes a check after the application date when the case has no obligation date.
@@ -295,7 +297,7 @@ Did the MAPR count each charge that it must count? The rule reads each charge of
 Note (not a requirement): 32 CFR 232.3(m) and (o) define a Federal credit union and an insured depository institution by reference to other statutes (12 U.S.C. 1752(1) and 12 U.S.C. 1813(c), not pinned). The institution of this demonstration is a Farm Credit System institution. It is neither of the two, so the application fee exclusion cannot apply to it. The case records the fact `lender_is_federal_credit_union_or_insured_depository`. 32 CFR 232.3(t) defines a short-term, small amount loan by three tests: a Federal rate limit comparable to 36 percent, a maturity of not more than 9 months, and a fixed limit on the application fee. The evaluator does not test these. The case records one fact (`short_term_small_amount_loan`).
 - `not_satisfied`: a charge of a listed type is not in the MAPR and no exclusion applies. An excluded insurance or ancillary product fee is always this case.
 - `review_required`: the lender excludes a fee of a credit card account as a bona fide fee. A reviewer judges whether the fee is reasonable.
-- `unable_to_determine`: the list of charges is not recorded, or the type of a charge or its treatment is not recorded.
+- `unable_to_determine`: the list of charges is not recorded, or the type of a charge or its treatment is not recorded. Also, the case records that the credit has a finance charge and the list has no charge of the type `finance_charge`. The two recorded facts do not agree (conflict), and the rule tests nothing.
 
 ```yaml
 basis: regulatory
@@ -334,7 +336,7 @@ Does the covered borrower pay only a cost that the credit agreement or the promi
 
 - `satisfied`: each charge is in the agreement or note and the case records that law permits it.
 - `not_satisfied`: a charge is not in the agreement or note, or the case records that law does not permit it.
-- `unable_to_determine`: one of these facts is not recorded.
+- `unable_to_determine`: one of these facts is not recorded. Also, the case records that the credit has a finance charge and the list has no charge of the type `finance_charge` (conflict), as in MLA-MAPR-CHARGES.
 
 ```yaml
 basis: regulatory
@@ -348,7 +350,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### MLA-DISCLOSURE-MAPR-STATEMENT
 
-Did the covered borrower get a statement of the MAPR? A description of the charges, as in the model statement, meets the duty. A number is not necessary. The rule reads the recorded content of the statement. When the transaction has more than one lender, a statement from one of them is enough.
+Did the covered borrower get a statement of the MAPR? A description of the charges, as in the model statement, meets the duty. A number is not necessary. The rule reads only the recorded fact that a lender gave the statement. The case does not record the content of the statement, and the rule does not test it. When the transaction has more than one lender, a statement from one of them is enough.
 
 - `does_not_apply`: the case records that the transaction is a refinance or renewal that is not a new transaction under Regulation Z (32 CFR 232.6(e)). With that fact not recorded, the other outcomes stand.
 - `satisfied`: the case records a statement of the MAPR.
@@ -693,8 +695,8 @@ Is the covered borrower free of a required military allotment to repay? The rule
 
 - `does_not_apply`: the case records that the lender is such a society.
 - `satisfied`: the case records that an allotment is not a condition of the credit.
-- `not_satisfied`: an allotment is a condition of the credit.
-- `unable_to_determine`: the condition is not recorded.
+- `not_satisfied`: an allotment is a condition of the credit, and the case records that the lender is not such a society.
+- `unable_to_determine`: the condition is not recorded, or an allotment is a condition and the society fact is not recorded. The society fact is treated as the charter fact of MLA-PROHIBIT-VEHICLE-TITLE is: a fact that is not recorded is never compliance.
 
 ```yaml
 basis: regulatory

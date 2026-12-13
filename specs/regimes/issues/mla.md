@@ -379,4 +379,37 @@ Status: open
 - Code (MLA-F07, MLA-F21 item 5): the case has no date for the oral information given in person, so a statement after the obligation gives `satisfied`. MLA-DISCLOSURE-TIMING has no case for a time that Regulation Z permits.
 - Specification: MLA-DISCLOSURE-TIMING reads also the oral information given in person (date and time, or "given at the obligation"). A toll-free number is in time when the document that shows it was in time. An item given after the obligation is `review_required` when the case records that Regulation Z permits the later time; without that record, `not_satisfied` stays. Steps `e08-disclosure-time` and `e09-disclosures` change the evaluator.
 - Decision: as the specification says. Decided by the plan author for the owner on 2026-12-12; counsel must confirm. Confidence: medium for the toll-free number (answer 13 gives the time of the number, not of a document), high for answer 14.
+
+## Edge cases where the code and the specification differ
+
+Kind: gap
+Status: open
+
+- Text: the regulation gives no rule for a fact that the case does not record. The suite rule is that a fact that is not recorded is never compliance.
+- Code (MLA-F18): (1) a firm offer with no check on the offer date and no application date gives `review_required`. (2) A dependent with no `status_check` object gives `unable_to_determine` for MLA-STATUS-SAFE-HARBOR, and the code needs `method: none`. (3) An allotment condition with the society fact not recorded gives `not_satisfied`, while the charter fact for the vehicle title gives `unable_to_determine`. (6) The text of MLA-DISCLOSURE-MAPR-STATEMENT says that the rule reads the content of the statement, and the input has only the fact `provided`.
+- Specification: revision 5 states each case. (1) A firm offer with a check that is not on the offer date and with no recorded application date is `unable_to_determine`, because the check can still be in time under the limits of the application. The outcome is `review_required` only when each date that the rule needs is recorded. (2) A borrower with no recorded check and no recorded result is `does_not_apply`. (3) A society fact that is not recorded is `unable_to_determine`, as the charter fact is. (6) The rule reads the recorded fact that the lender gave the statement. Items 4 and 5 of MLA-F18 are in the entries "MLA-PROHIBIT-ACCOUNT-ACCESS: exceptions that the statute does not have" and "Interpretations of the Department of Defense". Step `e05-status-cases` and step `e10-term-rules` change the evaluator.
+- Decision: as the specification says. Each case follows the rule "a fact that is not recorded is never compliance". Decided by the plan author for the owner on 2026-12-12; counsel must confirm. Confidence: high.
+- Basis: 32 CFR 232.5(b)(3), 232.8(g) and 232.6(a)(1) (pinned).
+
+## MLA-MAPR-CHARGES and MLA-CHARGES-AGREED: a finance charge with no charge in the list
+
+Kind: error
+Status: open
+
+- Text: 232.4(c)(1)(iii)(A) puts "Finance charges associated with the consumer credit" in the MAPR.
+- Code (MLA-F19): the case can say `has_finance_charge: true` and `charges: []`. Both rules are then `satisfied`, with nothing tested.
+- Specification: a credit with a finance charge and no charge of the type `finance_charge` in the list is `unable_to_determine` (conflict) for both rules. The two recorded facts do not agree. Step `e03-cost-rules` changes the evaluator and the test row.
+- Decision: as the specification says. Decided by the plan author for the owner on 2026-12-12; counsel must confirm. Confidence: high.
+- Basis: 32 CFR 232.4(c)(1)(iii)(A) (pinned).
+
+## MLA pack values: the start date
+
+Kind: error
+Status: open
+
+- Text: 32 CFR 232.13(a) sets the compliance date: a creditor must comply "with respect to a consumer credit transaction or account for consumer credit consummated or established on or after October 3, 2016". 232.13(c)(1) exempts a credit card account until October 3, 2017, and the Secretary can extend the date by order, to October 3, 2018 at most. 232.12 and 232.13 are pinned.
+- Code (MLA-F17): `thresholds.yaml` has the made-up start date 2026-01-01, and the evaluator picks the values by the review date. A review dated before that gives `unable_to_determine` for the purpose rule and for the rate cap, with the missing fact `pack_values_for_review_date`.
+- Specification: the pack values start on 2016-10-03. The obligation date selects the values. The review date does not select them. When the case has no obligation date, the evaluator uses the application date, then the review date. A date before 2016-10-03 gives `unable_to_determine`. The MLA-F17 text on the credit card account exemption is a note, and the evaluator does not test it. Step `e11-missing-facts` changes `thresholds.yaml` and the evaluator.
+- Decision: as the specification says. Decided by the plan author for the owner on 2026-12-12; counsel must confirm. Confidence: high for the date, medium for the fallback to the application date.
+- Basis: 32 CFR 232.13(a) (pinned). The numbers are the same in each version of 232.3, 232.4 and 232.5 that the audit found.
 - Basis: 81 FR 58840, answers 13 and 14, in the pinned file. The words "from the time the creditor provides the toll-free telephone number" support the reading that the number is in time when its document is in time.
