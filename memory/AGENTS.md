@@ -18,7 +18,7 @@ Open only the files whose routing lines match your task.
 * [anthropic-max-tokens-truncation.md](./anthropic-max-tokens-truncation.md)
   Read when: Anthropic domain-agent calls produce JSON parse errors, or an agent's output schema gains fields.
 * [claude-only-testing.md](./claude-only-testing.md)
-  Read me when: you plan or run a live model check, choose a narrator model for a test or a demonstration, or write a plan step that calls a model.
+  Read me when: you plan or run a live model check, choose a narrator model for a test or a demonstration, write a plan step that calls a model, or choose the agent of a plan step.
 * [local-model-sizing-and-selection.md](./local-model-sizing-and-selection.md)
   Read when: local models come back into testing and you choose or compare them, judge pipeline latency, or interpret the results in benchmarks/RESULTS.md.
 * [model-floor.md](./model-floor.md)
