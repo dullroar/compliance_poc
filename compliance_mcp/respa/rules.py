@@ -17,7 +17,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.6.0"
+EVALUATOR_VERSION = "0.7.0"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _TIMING = "RESPA-COUNSELING-LIST-TIMING"
@@ -363,13 +363,35 @@ def _disclosure_timing(c: _Case) -> dict[str, Any]:
             last = c.need_date("application_date", unknown)
         elif required is False:
             last = c.need_date("affiliated_business.referral_date", unknown)
-        if referrer == "lender":
-            later = c.date("affiliated_business.good_faith_estimate_or_statement_date")
-            if later and sent and sent <= later:
-                return c.result(rid, "satisfied", message)
-            if later and last:
-                last = max(last, later)
-    failed = bool(referrer and sent and last and sent > last)
+    late = bool(referrer and sent and last and sent > last)
+    if not late:
+        return _disclosure_verdict(c, rid, False, unknown, message)
+    # The disclosure is after the time of the referral (or of the application or engagement).
+    lender = referrer == "lender"
+    estimates: date | None = None
+    if lender:
+        # RESPA-F06: the estimates are the good faith estimate or the Loan Estimate. The earlier date is the more restrictive reading.
+        dates = [d for d in (c.date("affiliated_business.good_faith_estimate_or_statement_date"),
+                             c.date("affiliated_business.loan_estimate_date")) if d]
+        estimates = min(dates) if dates else None
+        if estimates and sent <= estimates:
+            return c.result(rid, "satisfied", message)
+    # RESPA-F24: a referral by telephone with an abbreviated verbal disclosure gives 3 business days.
+    by_phone = c.get("affiliated_business.referral_by_telephone") is True
+    third: date | None = None
+    verbal: Any = None
+    if by_phone:
+        verbal = c.need("affiliated_business.verbal_disclosure_during_call", unknown)
+        if verbal is not False:
+            third = c.need_date("affiliated_business.third_business_day_after_referral", unknown)
+    if lender and estimates is None:
+        unknown.append("affiliated_business.loan_estimate_date")
+    if verbal is True and third and sent <= third:
+        if lender and estimates and sent > estimates:
+            return c.result(rid, "review_required", message)
+        if not lender:
+            return c.result(rid, "satisfied", message)
+    failed = not unknown
     return _disclosure_verdict(c, rid, failed, unknown, message)
 
 

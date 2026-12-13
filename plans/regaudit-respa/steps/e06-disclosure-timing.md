@@ -61,6 +61,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py respa --current && PYTHONPATH=tests python3 -m unittest tests.test_respa_evaluator`. Result: both pass (53 tests OK). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- Evaluator and pack version are 0.7.0.
+- Reading chosen: when both a good faith estimate date and a Loan Estimate date are recorded, the earlier date is used (the more restrictive reading).
+- An existing test changed: a late lender disclosure with no estimates date is now `unable_to_determine` (the specification says so).
+- Parent plan: `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` were not checked for the new facts.

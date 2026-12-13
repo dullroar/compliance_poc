@@ -480,6 +480,21 @@ fields:
     route: refer
     label: the referral date
     why: Loan operations must record the date of the referral.
+  - match: affiliated_business.loan_estimate_date
+    rule: RESPA-AFBA-DISCLOSURE-TIMING
+    route: refer
+    label: the date of the Loan Estimate
+    why: Loan operations must record the date of the estimates of a lender referral.
+  - match: affiliated_business.verbal_disclosure_during_call
+    rule: RESPA-AFBA-DISCLOSURE-TIMING
+    route: refer
+    label: the verbal disclosure during the call
+    why: Loan operations must record whether an abbreviated verbal disclosure was made during the telephone referral.
+  - match: affiliated_business.third_business_day_after_referral
+    rule: RESPA-AFBA-DISCLOSURE-TIMING
+    route: refer
+    label: the third business day after the referral
+    why: Loan operations must record the third business day after the telephone referral.
   - match: affiliated_business.use_required
     rule: RESPA-AFBA-REQUIRED-USE
     route: refer
