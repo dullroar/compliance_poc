@@ -1,6 +1,6 @@
 ---
 id: s05-scope-and-exemptions
-status: pending
+status: done
 depends_on: [s04-statements-and-facts]
 touches:
   - specs/regimes/esign.md
@@ -11,9 +11,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:19:17Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The specification names exempt records, the texts it does not pin and receipt facts for each record
@@ -56,6 +56,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- Gate: `python3 scripts/check_regime_spec.py esign && PYTHONPATH=tests python3 scripts/trace_spec.py esign --stage spec`
+- Result: `ok esign: 20 requirements`; `ok esign: 20 requirements traced (stage spec)`. The cite test `tests.test_esign_evaluator -k cite` passes.
+- Date: 2026-12-12
 
 ## Resume notes
 
