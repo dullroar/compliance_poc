@@ -19,7 +19,7 @@ Checks (each a rule; a failed check is a cross-regime finding):
   AUD-DEMOGRAPHICS  VMI says monitoring data was provided/declined-and-noted while HMDA's LAR lacks it
   AUD-OCCUPANCY     principal-residence facts agree across VMI, HPML and HMDA
   AUD-SCOPE         VMI's HMDA-reportable flag agrees with HMDA coverage
-  AUD-SHARED-GAP    the same missing fact reported by two or more agents
+  AUD-SHARED-GAP-*  the same fact of the table of shared facts, missing in two or more agent results
   AUD-AUTHORITY     each domain record stays inside its authorities: every regulatory rule has one, each source hash is
                     one that the pack of the record lists, and the narrative cites no other paragraph
 Per-agent problems that no check links across regimes are reported as isolated findings.
@@ -37,7 +37,7 @@ from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.3.3"
+EVALUATOR_VERSION = "0.3.4"
 CLEAN_RESULTS = ("Compliant", "Not Applicable")      # Pass needs each domain result to be one of these
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
@@ -295,6 +295,29 @@ def _authority_check(f: _Findings, results: dict[str, Any]) -> None:
             action="Run the named agent again with the current rule pack and correct its record or narrative.")
 
 
+def _missing_paths(key: str, field: Any) -> list[str]:
+    """The full field paths of one missing fact of an agent result. `apr/apor` gives each field. A field has the prefix of the case of its agent."""
+    prefix = f"{key}_case."
+    paths = []
+    for part in str(field or "").split("/"):
+        part = part.strip()
+        if part:
+            paths.append(part if part.startswith(prefix) else prefix + part)
+    return paths
+
+
+def _shared_gaps(results: dict[str, Any]) -> dict[str, set[str]]:
+    """The shared facts of the table that two or more agent results miss, each with the agents. The last part of a field name does not decide."""
+    fact_of = {path: fact for table in (SHARED_FACTS, COVERAGE_FACTS) for fact, paths in table.items() for path in paths if not path.endswith("_result.classification")}
+    seen: dict[str, set[str]] = {}
+    for key, r in results.items():
+        for m in r.get("missing_facts", []):
+            for path in _missing_paths(key, m.get("field") if isinstance(m, dict) else None):
+                if path in fact_of:
+                    seen.setdefault(fact_of[path], set()).add(key)
+    return {fact: agents for fact, agents in seen.items() if len(agents) >= 2}
+
+
 def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, Any]) -> _Findings:
     f = _Findings()
     hmda_rs = _get(cases, "hmda_case", "reported_rate_spread")
@@ -337,16 +360,9 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
         f.check("AUD-SCOPE", ok, f"VMI treats the loan as {'HMDA-reportable' if vmi_reportable else 'not HMDA-reportable'}; HMDA classified it {hmda_class}.",
                 agents=["vmi", "hmda"], severity="Moderate", root_cause="Regimes disagree on whether the loan is HMDA-reportable", action="Align the VMI hmda_reportable flag with the HMDA coverage determination.")
     # same missing fact reported by two or more agents
-    seen: dict[str, set[str]] = {}
-    for key, r in results.items():
-        for m in r.get("missing_facts", []):
-            name = str(m.get("field", "")).split(".")[-1].strip()
-            if name:
-                seen.setdefault(name, set()).add(key)
-    for name, agents in sorted(seen.items()):
-        if len(agents) >= 2:
-            f.check("AUD-SHARED-GAP", False, f"The fact '{name}' is missing in {', '.join(sorted(agents))}.", agents=sorted(agents), severity="Moderate",
-                    root_cause=f"A single missing fact ('{name}') blocks more than one regime", action=f"Obtain '{name}' once and supply it to every regime.")
+    for fact, agents in sorted(_shared_gaps(results).items()):
+        f.check("AUD-SHARED-GAP-" + fact.upper().replace("_", "-"), False, f"The fact '{fact}' is missing in {', '.join(sorted(agents))}.", agents=sorted(agents),
+                severity="Moderate", root_cause=f"A single missing fact ('{fact}') blocks more than one regime", action=f"Obtain '{fact}' once and supply it to every regime.")
     _authority_check(f, results)
     return f
 

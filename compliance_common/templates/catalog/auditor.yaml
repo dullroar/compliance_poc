@@ -144,7 +144,7 @@ rules:
     action: Correct the reportability flag or the HMDA coverage input.
     who: loan operations
     refer: VMI and HMDA disagree on whether the loan is reportable.
-  - match: AUD-SHARED-GAP
+  - match: AUD-SHARED-GAP-*
     kind: G
     basis: institution policy
     cite: Institution audit policy
