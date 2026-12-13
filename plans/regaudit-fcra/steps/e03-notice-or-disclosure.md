@@ -57,6 +57,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate: `python3 scripts/check_regime_spec.py fcra --current && PYTHONPATH=tests python3 -m unittest tests.test_fcra_evaluator`
+- Result: both parts passed (22 requirements; 53 tests OK). Date: 2026-12-12.
+- `_notice_timing` now fails a recorded "no notice" only when `credit_score_disclosure.provided` is false. A recorded disclosure gives `does_not_apply`, or `unable_to_determine` when the approach is the notice (P7, P7b). No disclosure fact gives `unable_to_determine`. Evaluator and pack version are 0.1.3.
+- The old test line for `provided=False` with no disclosure fact changed from `not_satisfied` to `unable_to_determine`, as the audit finding FCRA-F03 and the issue file say.
+
 ## Resume notes
 
 (none)

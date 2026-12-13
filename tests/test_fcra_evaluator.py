@@ -313,7 +313,15 @@ class NoticeTests(_Base):
         self.check(rid, "satisfied", make(risk_based_pricing_notice__date="2026-11-02"))
         self.check(rid, "not_satisfied", make(risk_based_pricing_notice__date="2026-11-01"))
         self.check(rid, "not_satisfied", make(risk_based_pricing_notice__date="2026-11-17"))
-        self.check(rid, "not_satisfied", make(risk_based_pricing_notice__provided=False))
+        no_notice = make(risk_based_pricing_notice={"provided": False})
+        # A recorded "no notice" alone does not fail the rule (FCRA-F03).
+        self.check(rid, "unable_to_determine", no_notice)
+        self.check(rid, "not_satisfied", make(no_notice, credit_score_disclosure={"provided": False}))
+        # P7b: no approach recorded and a complete disclosure in the file.
+        held = disclosure_case()["credit_score_disclosure"]
+        self.check(rid, "does_not_apply", make(no_notice, notice_approach=DROP, credit_score_disclosure=held))
+        # P7: the recorded approach is the notice and the file holds the disclosure.
+        self.check(rid, "unable_to_determine", make(no_notice, credit_score_disclosure=held))
         same_day = make(risk_based_pricing_notice__date="2026-11-16")
         self.check(rid, "not_satisfied", same_day)
         self.check(rid, "satisfied",
