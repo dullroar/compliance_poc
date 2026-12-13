@@ -208,6 +208,12 @@ class ConsentTests(RuleTests):
         exempt = merge(early, {"consent_exemption_cite": "12 CFR 1002.4(d)(2)"})
         self.check(self.ID, SAT, electronic_records=[exempt, item()])
 
+    def test_consent_uses_the_earliest_required_electronic_only_record(self):
+        records = [item(), item(id="r2", date="2026-03-03"),
+                   item(id="r3", date="2026-02-27", electronic_only=False)]
+        self.check(self.ID, SAT, electronic_records=records)
+        self.check(self.ID, NOT, electronic_records=records, consent={"date": "2026-03-04"})
+
     def test_the_only_record_is_exempt(self):
         exempt = item(id="appraisal-notice", consent_exemption_cite="12 CFR 1002.4(d)(2)")
         self.check(self.ID, NA, electronic_records=[exempt], consent={"given": False})
@@ -340,6 +346,13 @@ class WithdrawalTests(RuleTests):
         self.check(self.ID, NOT, withdrawal={"withdrew": True, "received_date": "2026-03-03",
                                              "effective_date": "2026-03-05"})
 
+    def test_effective_date_without_receipt_date(self):
+        withdrawal = {"withdrew": True, "effective_date": "2026-03-04"}
+        self.check(self.ID, NOT, withdrawal=withdrawal)
+        record = evaluate_esign(case(withdrawal=withdrawal, electronic_records=[item(date="2026-03-03")]))
+        self.assertEqual(outcomes(record)[self.ID], UNABLE)
+        self.assertEqual([fact["field"] for fact in record["missing_facts"]], ["withdrawal.received_date"])
+
     def test_an_exempt_record_after_withdrawal_does_not_fail(self):
         withdrawal = {"withdrew": True, "received_date": "2026-03-06", "effective_date": "2026-03-07"}
         exempt = item(id="appraisal-notice", date="2026-03-08", consent_exemption_cite="12 CFR 1002.4(d)(2)")
@@ -351,6 +364,13 @@ class WithdrawalTests(RuleTests):
                                                 "effective_date": "2026-03-10"})
         self.check(self.ID, REVIEW, withdrawal={"withdrew": False, "elected_after_change_failure": True,
                                                 "received_date": "2026-03-04"})
+
+    def test_election_after_change_failure_with_withdrawal_recorded(self):
+        sample = changed(revised_statement={"states_access_requirements": False})
+        sample["withdrawal"] = {"withdrew": True, "elected_after_change_failure": True, "received_date": "2026-03-04"}
+        result = outcomes(evaluate_esign(sample))
+        self.assertEqual(result["ESIGN-CHANGE-REQUIREMENTS-STATEMENT"], NOT)
+        self.assertEqual(result[self.ID], REVIEW)
 
     def test_unable(self):
         self.check(self.ID, UNABLE, withdrawal=DROP)
@@ -432,6 +452,12 @@ class HardwareStatementTests(RuleTests):
 
     def test_satisfied(self):
         self.check(self.ID, SAT)
+
+    def test_same_day_requirements_statement_uses_the_recorded_times(self):
+        for shown_at, expected in (("09:00", SAT), ("10:00", UNABLE), ("11:00", NOT)):
+            with self.subTest(shown_at=shown_at):
+                self.check(self.ID, expected, hardware_statement={"date": "2026-03-02", "time": shown_at},
+                           consent={"time": "10:00"})
 
     def test_not_satisfied(self):
         for changes in ({"provided": False}, {"date": "2026-03-03"}, {"states_access_requirements": False},
