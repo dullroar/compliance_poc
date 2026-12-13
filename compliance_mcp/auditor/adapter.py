@@ -15,10 +15,17 @@ EVALUATION_KEYS = ("rate_spread_computed", "spread")
 # evaluation date for every case. The regime plan of the auditor adds fields here when it adds a rule that reads them.
 CASE_FIELDS = {
     "hmda_case": ("reported_rate_spread", "apr", "apor", "amount", "application_date", "action_taken", "action_taken_date"),
-    "hpml_case": ("apr", "apor", "principal_obligation", "secured_by_principal_dwelling"),
+    "hpml_case": ("apr", "apor", "principal_obligation", "secured_by_principal_dwelling", "application_date"),
     "fzd_case": ("loan_balance",),
     "hvcre_case": ("credit_facility_amount",),
     "vmi_case": ("principal_residence", "hmda_reportable"),
+    "atr_case": ("loan_amount", "apr", "apor"),
+    "brr_case": ("requested_amount", "approved_amount", "decision", "application_date", "closing_date"),
+    "cev_case": ("transaction_value",),
+    "llim_case": ("new_amount",),
+    "respa_case": ("application_date", "settlement_date"),
+    "mla_case": ("application_date", "obligation_date"),
+    "elig_case": ("closing_date",),
 }
 _APOR_FIELDS = ("table_date", "product")
 _LAR_FIELDS = ("age", "occupancy_type")
