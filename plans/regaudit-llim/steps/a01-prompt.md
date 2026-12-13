@@ -1,6 +1,6 @@
 ---
 id: a01-prompt
-status: pending
+status: done
 depends_on: [c01-catalog]
 touches:
   - prompts/llim.md
@@ -9,9 +9,9 @@ lane: none
 gate: python3 -m builders.build verify-prompts --domain llim && PYTHONPATH=tests python3 scripts/trace_spec.py llim
 requirements: [R4]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T04:43:53Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Build the prompt of the agent again from the specification
