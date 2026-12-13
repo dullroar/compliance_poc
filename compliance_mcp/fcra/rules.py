@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.7"
+EVALUATOR_VERSION = "0.1.8"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _REQUIRED = "FCRA-RBP-REQUIRED"
@@ -27,6 +27,7 @@ _DISCLOSURE = "credit_score_disclosure"
 _NOTICE_ITEMS = (
     "report_includes_credit_history", "terms_set_from_report", "terms_may_be_less_favorable", "verify_and_dispute",
     "agency_identity", "free_report_within_60_days", "how_to_obtain_report", "bureau_website")
+_ADVERSE_SCORE_ITEMS = ("range", "key_factors", "date", "provider_name")
 _SCORE_ITEMS = ("statement", "score", "range", "key_factors", "date", "provider_name")
 _RESIDENTIAL_ITEMS = (
     "credit_report_record_statement", "score_statement", "score_affects_credit_statement", "section_609g_information",
@@ -586,9 +587,23 @@ def _adverse_score(c: _Case) -> dict[str, Any]:
     used = c.need("credit_score_used_in_adverse_action", unknown)
     if used is False:
         return c.result(rid, "does_not_apply", message)
-    failed, absent = c.flags("adverse_action_notice", ("score_disclosed", "score_information_complete"))
+    failed, absent = c.flags("adverse_action_notice", ("score_disclosed",))
+    unknown += absent
+    prefix = "adverse_action_notice.score"
+    failed_items, absent_items = c.flags(prefix, _ADVERSE_SCORE_ITEMS)
+    failed = failed or failed_items
+    unknown += absent_items
+    count = c.need(f"{prefix}.key_factor_count", unknown)
+    maximum = c.value("key_factors_maximum", unknown)
+    with_enquiries = c.value("key_factors_maximum_with_enquiries", unknown)
+    if count is not None and maximum is not None and count > maximum:
+        enquiries = c.get(f"{prefix}.enquiries_is_key_factor")
+        if with_enquiries is not None and (count > with_enquiries or enquiries is False):
+            failed = True
+        elif enquiries is None:
+            unknown.append(f"{prefix}.enquiries_is_key_factor")
     form = c.need("adverse_action_notice.score_disclosure_form", unknown)
-    return c.verdict(rid, failed or form == "oral", unknown + absent, message)
+    return c.verdict(rid, failed or form == "oral", unknown, message)
 
 
 def _adverse_agency(c: _Case) -> dict[str, Any]:

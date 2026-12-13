@@ -179,7 +179,19 @@
         "form": {"enum": ["oral", "written", "electronic"]},
         "only_notice_was_risk_based_pricing": {"type": "boolean"},
         "score_disclosed": {"type": "boolean"},
-        "score_information_complete": {"type": "boolean", "description": "The information of 15 U.S.C. 1681g(f)(1)(B) to (E)."},
+        "score": {
+          "type": "object",
+          "description": "Each item of 15 U.S.C. 1681g(f)(1)(C) to (E) in the notice.",
+          "additionalProperties": false,
+          "properties": {
+            "range": {"type": "boolean"},
+            "key_factors": {"type": "boolean"},
+            "date": {"type": "boolean"},
+            "provider_name": {"type": "boolean"},
+            "key_factor_count": {"type": "integer", "minimum": 0},
+            "enquiries_is_key_factor": {"type": "boolean"}
+          }
+        },
         "score_disclosure_form": {"enum": ["oral", "written", "electronic"]},
         "agencies": {
           "type": "array",
