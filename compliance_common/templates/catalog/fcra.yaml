@@ -332,6 +332,11 @@ fields:
     route: refer
     label: rule values for review date
     why: The rule pack has no values for this review date, so a reviewer must check it.
+  - match: pack_values_for_decision_date
+    rule: FCRA-*
+    route: refer
+    label: rule values for decision date
+    why: The rule pack has no values for this decision date, so a reviewer must check it.
   - match: result:FCRA-COVERAGE-RISK-PRICING
     rule: FCRA-RBP-*
     route: refer

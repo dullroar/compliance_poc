@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.8"
+EVALUATOR_VERSION = "0.1.9"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _REQUIRED = "FCRA-RBP-REQUIRED"
@@ -100,6 +100,11 @@ class _Case:
         """A value of the regulation from the pack, for the review date."""
         if self.values is None:
             unknown.append("pack_values_for_review_date")
+            return None
+        # A decision date before the start of the pack values gives the same outcome as a review date before it.
+        decided = self.get("decision_date")
+        if decided is not None and as_date(decided, "decision_date") < as_date(self.values["effective_start"], "effective_start"):
+            unknown.append("pack_values_for_decision_date")
             return None
         return self.values[name]
 
