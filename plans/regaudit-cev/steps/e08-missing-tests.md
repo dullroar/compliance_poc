@@ -1,6 +1,6 @@
 ---
 id: e08-missing-tests
-status: pending
+status: done
 depends_on: [e07-small-corrections]
 touches:
   - compliance_mcp/cev/*
@@ -14,9 +14,9 @@ requirements: [R2]
 agent: claude
 fallback: claude
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:01:42Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each path and boundary that the audit names has a test
