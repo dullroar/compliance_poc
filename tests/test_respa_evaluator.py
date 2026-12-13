@@ -845,5 +845,72 @@ class ListFormTests(_Base):
         self.check("does_not_apply", timeshare_loan=True)
 
 
+class MessageTests(unittest.TestCase):
+    """RESPA-F13, F14, F18, F25: a message states the fact of the case and differs for each outcome."""
+
+    @staticmethod
+    def messages(**changes):
+        record = evaluate_respa(make(**changes))
+        return {r["rule_id"]: (r["outcome"], r["message"]) for r in record["rule_results"]}
+
+    def test_not_satisfied_differs_from_satisfied(self):
+        good = self.messages()
+        cases = {
+            "RESPA-REFERRAL-FEE": {"referral_payments": [{"permitted_kind": "not_permitted",
+                                                         "repeated_and_connected_to_volume": False}]},
+            "RESPA-UNEARNED-FEE": {"settlement_charges": [{"id": "a", "service": "none",
+                                                          "duplicate_of_another_charge": False,
+                                                          "added_service_by_referral_source": False}]},
+            "RESPA-AFBA-DISCLOSURE": {"affiliated_business__disclosure__written": False},
+            "RESPA-AFBA-DISCLOSURE-CONTENT": {"affiliated_business__disclosure__states_estimated_charge": False},
+            "RESPA-AFBA-DISCLOSURE-TIMING": {"affiliated_business__disclosure__date": "2026-10-06"},
+            "RESPA-AFBA-REQUIRED-USE": {"affiliated_business__use_required": True,
+                                        "affiliated_business__provider_kind": "other"},
+            "RESPA-AFBA-RETURN": {"affiliated_business__payments": [{"kind": "other"}]},
+            "RESPA-RECORD-RETENTION": {"section_8_documents": [{"id": "d1", "kept": False, "retention_years": 5}]},
+            "RESPA-ESCROW-ANALYSIS": {"escrow__analysis_method": "single_item"},
+            "RESPA-ESCROW-CUSHION": {"escrow__cushion": 700},
+            "RESPA-ESCROW-SETTLEMENT-DEPOSIT": {"escrow__charged_at_settlement": 2000},
+            "RESPA-ESCROW-MONTHLY-PAYMENT": {"escrow__monthly_payment": 400},
+            "RESPA-ESCROW-PREACCRUAL": {"escrow__uses_pre_accrual": True},
+            "RESPA-ESCROW-STATEMENT-TIMING": {"escrow__initial_statement_date": "2026-12-30"},
+            "RESPA-ESCROW-STATEMENT-CONTENT": {"escrow__statement_content__cushion": False},
+            "RESPA-ESCROW-DISBURSEMENT-BASIS": {"escrow__disbursement_basis_condition": True},
+            "RESPA-COUNSELING-LIST-TIMING": {"counseling_list__provided_date": "2026-10-07"},
+            "RESPA-COUNSELING-LIST-SOURCE": {"counseling_list__source": "other"},
+            "RESPA-COUNSELING-LIST-FORM": {"counseling_list__written": False},
+        }
+        for rule_id, changes in cases.items():
+            with self.subTest(rule_id):
+                outcome, bad = self.messages(**changes)[rule_id]
+                self.assertEqual(outcome, "not_satisfied")
+                self.assertEqual(good[rule_id][0], "satisfied")
+                self.assertNotEqual(bad, good[rule_id][1])
+
+    def test_messages_have_the_recorded_values(self):
+        self.assertIn("2026-10-07", self.messages(counseling_list__provided_date="2026-10-07")["RESPA-COUNSELING-LIST-TIMING"][1])
+        self.assertIn("700", self.messages(escrow__cushion=700)["RESPA-ESCROW-CUSHION"][1])
+
+    def test_coverage_message_names_the_fact(self):
+        outcome, message = self.messages(primary_purpose="business")["RESPA-EXEMPT-BUSINESS-PURPOSE"]
+        self.assertEqual(outcome, "does_not_apply")
+        self.assertIn("business", message)
+        self.assertNotIn("closing", message.lower())
+        self.assertNotIn("CFR", message)
+
+    def test_afba_failure_does_not_say_a_fee_was_paid(self):
+        for rule_id, changes in (("RESPA-AFBA-DISCLOSURE", {"affiliated_business__disclosure__written": False}),
+                                 ("RESPA-AFBA-REQUIRED-USE", {"affiliated_business__use_required": True,
+                                                              "affiliated_business__provider_kind": "other"})):
+            outcome, message = self.messages(**changes)[rule_id]
+            self.assertEqual(outcome, "not_satisfied")
+            self.assertNotIn("referral fee", message.lower())
+
+    def test_missing_fact_message_names_the_field(self):
+        outcome, message = self.messages(escrow__uses_pre_accrual=DROP)["RESPA-ESCROW-PREACCRUAL"]
+        self.assertEqual(outcome, "unable_to_determine")
+        self.assertIn("escrow.uses_pre_accrual", message)
+
+
 if __name__ == "__main__":
     unittest.main()
