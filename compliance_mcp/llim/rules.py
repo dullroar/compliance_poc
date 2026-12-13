@@ -16,7 +16,7 @@ from typing import Any, Iterable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.0"
+EVALUATOR_VERSION = "0.2.1"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -374,9 +374,8 @@ def _totals(case: Case, claims: list[Claim], related: list[RelatedLoan]) -> tupl
         raising.append("related_borrowers")
     for entry in related:
         if entry.loan is None:
-            if entry.full[0] is not False:
-                attributed.gaps.append("loans")
-                raising.append("loans")
+            attributed.gaps.append("loans")
+            raising.append("loans")
             continue
         loan = entry.loan
         amount, gaps = _loan_amount(loan)
@@ -388,6 +387,7 @@ def _totals(case: Case, claims: list[Claim], related: list[RelatedLoan]) -> tupl
         totals.low += least
         totals.high += possible
         totals.excluded += amount - net
+        attributed.gaps += why
         raising += why
         if entry.full[0] is True or entry.liable[0] is True:
             attributed.gaps += gaps

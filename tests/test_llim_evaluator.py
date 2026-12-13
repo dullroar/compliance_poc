@@ -375,6 +375,13 @@ class DesignationTests(RuleTest):
         self.check(self.ID, UNKNOWN, self.facts(unpaid_balance=DROP))
         self.check(self.ID, UNKNOWN, case(related_borrowers=DROP))
 
+    def test_unrecorded_liability_amount_blocks_the_designation(self):
+        facts = case(related_borrowers=[related(related_loan(borrower_liable=True))])
+        record = evaluate_llim(facts)
+        self.assertEqual(outcomes(record)["LLIM-ATTRIBUTION-LIABILITY"], APPLIES)
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertIn({"field": "liability_amount", "reason": f"needed for {self.ID}"}, record["missing_facts"])
+
     def test_a_shortfall_that_depends_on_an_exclusion_on_an_attributed_loan(self):
         sale = claim("loan_sale", loan_id="R1", sold_without_recourse=DROP)
         facts = change(self.facts(total=700), exclusion_claims=[sale])
@@ -503,6 +510,15 @@ class LimitTests(RuleTest):
         small = related(related_loan(), borrower_stock_percent=DROP)
         self.check(self.ID, UNKNOWN, case(related_borrowers=[small]))
         self.check(self.ID, SAT, case(related_borrowers=[related(related_loan(unpaid_balance=DROP))]))
+
+    def test_unrecorded_related_loans_block_the_limit(self):
+        facts = case(related_borrowers=[related(loans=DROP)])
+        record = evaluate_llim(facts)
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertFalse(record["llim_evaluation"]["all_amounts_recorded"])
+        self.assertIn("loans", missing(record))
+        self.check(self.ID, SAT, case(related_borrowers=[related(loans=[])]))
+        self.check(self.ID, FAIL, change(facts, new_amount=2000))
 
     def test_claims_on_one_loan_do_not_add(self):
         claims = [claim("us_guaranty"), claim("loan_sale")]
