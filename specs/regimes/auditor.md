@@ -34,7 +34,9 @@ the check gives no rule result. No result does not mean that the values agree. A
 cross-regime finding, with a severity of High, Moderate or Low.
 
 An isolated finding is a domain agent that has a rule result with the outcome `not_satisfied`, `unable_to_determine`,
-`review_required` or `not_eligible`. A cross-regime finding of the rate spread explains the HMDA rate spread result, and a
+`review_required` or `not_eligible`. It is also a domain agent whose compliance result is not Compliant and not Not
+Applicable, when no rule result of that agent is a finding. A null or unknown compliance result counts the same. The
+summary of such a finding gives the compliance result and the missing facts of the agent. A cross-regime finding of the rate spread explains the HMDA rate spread result, and a
 cross-regime finding of the demographic data explains the HMDA register fields result. The evaluator does not repeat an
 explained result as an isolated finding.
 
@@ -44,8 +46,18 @@ The conclusion of the audit is not a rule. The evaluator makes it as follows:
 - Two or more cross-regime findings: Multiple Cross-Regime Deficiencies.
 - One cross-regime finding: Cross-Regime Deficiency.
 - No cross-regime finding and one or more isolated findings: Isolated Findings.
-- No finding and all expected agents reported: Pass.
+- No finding and all expected agents reported: Pass. Pass needs each domain result to be Compliant or Not Applicable.
 - No finding and an expected agent is missing: Unable To Determine.
+
+The determination status of each line is as follows. With no agent result, it is Unable To Determine. With a finding, it
+is Determined, also when an expected agent is missing. With no finding and a missing agent, it is Unable To Determine.
+With Pass, it is Determined.
+
+The remediation priorities list the cross-regime findings first, by severity from High to Low, and then the isolated
+findings.
+
+The record lists each check that did not run, with the values that it lacked. The narrative states the count of these
+checks. The specification sets no minimum number of checks that ran for Pass.
 
 The compliance result is Non-Compliant when a domain agent result is Non-Compliant. If not, it is Potential Issue when
 there is a finding or a missing agent. If not, it is Compliant.
@@ -64,7 +76,8 @@ there is a finding or a missing agent. If not, it is Compliant.
 Each expected agent must give a result. The expected agents are the agents that the pack value `expected_agents` lists. A
 case can add agents to that list. A case cannot remove an agent. The outcome is `satisfied` when each expected agent gave a
 result. The outcome is `unable_to_determine` when a result is missing, and each missing agent is a missing fact. A call
-that failed or a result that cannot be read is a missing result.
+that failed or a result that cannot be read is a missing result. A failed agent that the pack does not list is also a
+missing result.
 
 ```yaml
 basis: institution_policy
@@ -72,6 +85,9 @@ mark: S
 authority:
   - source: pack-auditor-thresholds
     cite: "Auditor pack: expected agents"
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "A call that failed or a result that cannot be read is a missing result. A failed agent that the pack does not list is also a missing result."
 outcomes: [satisfied, unable_to_determine]
 ```
 

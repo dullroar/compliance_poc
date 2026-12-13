@@ -1,5 +1,5 @@
 id: auditor-audit-policy
-version: 1
+version: 2
 source_type: institution_policy
 citation: Institution audit policy
 status: made_up_for_the_demonstration
@@ -7,7 +7,7 @@ note: This file is policy that was made up for the demonstration. It is not the 
 rounding:
   rate_spread: The rate spread values are rounded to three decimal places, and a value at x.xxx5 is rounded up, away from zero (round half up on the decimal value as it is given).
 checks:
-  AUD-AGENTS: Each expected agent must give a result. A call that failed or a result that cannot be read is a missing result.
+  AUD-AGENTS: Each expected agent must give a result. A call that failed or a result that cannot be read is a missing result. A failed agent that the pack does not list is also a missing result.
   AUD-RATE-SPREAD: The rate spread that the HMDA case reports must be equal to the HPML spread, after the rounding rule of the rate spread. The severity is High.
   AUD-PRICING: The HPML case and the HMDA case must give the same APR, APOR, APOR table date and APOR product. The severity is High.
   AUD-AMOUNT: The loan amount must be the same in each case that gives it. The severity is Moderate.
@@ -30,3 +30,17 @@ conclusion:
   pass: With no finding and all expected agents reported, the classification is Pass.
   missing_agent: With no finding and an expected agent missing, the classification is Unable To Determine.
   compliance_result: The compliance result is Non-Compliant when a domain agent result is Non-Compliant. If not, it is Potential Issue when there is a finding or a missing agent. If not, it is Compliant.
+isolated_finding:
+  rule_result: A domain agent that has a rule result with the outcome not_satisfied, unable_to_determine, review_required or not_eligible is an isolated finding.
+  domain_result: A domain agent whose compliance result is not Compliant and not Not Applicable is also an isolated finding when no rule result of that agent is a finding. A null or unknown compliance result counts the same.
+  pass_condition: Pass needs each domain result to be Compliant or Not Applicable.
+determination_status:
+  no_agent_result: The determination status is Unable To Determine when there is no agent result.
+  findings: The determination status is Determined when there are findings, also when an expected agent is missing.
+  missing_agent: The determination status is Unable To Determine when there is no finding and an expected agent is missing.
+  pass: The determination status is Determined when the classification is Pass.
+remediation_priorities:
+  order: The remediation priorities list the cross-regime findings first, by severity from High to Low, and then the isolated findings.
+checks_not_run:
+  record: The record lists each check that did not run, with the values that it lacked, and the narrative states the count of these checks.
+  minimum: The policy sets no minimum number of checks that ran. The institution decides if Pass needs one.

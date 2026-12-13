@@ -96,11 +96,35 @@ tests. The difference from the HMDA rule stays: the audit rounds, and the HMDA r
 ## Checks that do not run
 
 Kind: unclear
-Status: deferred
+Status: applied
 
 A consistency check with fewer than two values gives no rule result and no missing fact. The audit can then give Pass
-although some checks did not run. The domain agents report their own missing facts, and these show as isolated findings.
-A record of the checks that did not run would make this clear. The specification keeps the behavior of the code.
+although some checks did not run. The audit report (AUD-F01) shows Pass for a loan file with no case object: only
+AUD-AGENTS and AUD-AUTHORITY ran. The specification now says that the record lists each check that did not run with the
+values that it lacked, and that the narrative states the count. The policy sets no minimum number of checks for Pass
+(decision 6 of plan `regaudit-auditor`). The institution decides if Pass needs a minimum. The code step
+`e06-record-facts` builds the list.
+
+## A domain result that is not clean (AUD-F01)
+
+Kind: error
+Status: applied
+
+A domain agent with no case object gives Unable To Determine and no rule result. The audit read only the rule outcomes
+and the value Non-Compliant, so it gave Pass and Compliant, also for a loan file with no case object. The specification
+now says that a domain result is also an isolated finding when its compliance result is not Compliant and not Not
+Applicable and no rule result of the agent is a finding. A null or unknown compliance result counts the same. Pass needs
+each domain result to be Compliant or Not Applicable. The code step `e01-not-clean-result` changes `rules.py` and the
+input schema.
+
+## A failed agent that the pack does not list (AUD-F21)
+
+Kind: gap
+Status: applied
+
+The code uses `failed_agents` only for the reason text of an expected agent. A failed agent that the pack does not list
+gave no report. The specification now says that such an agent is also a missing result, and the policy file says it. The
+code step `e01-not-clean-result` changes `rules.py`.
 
 ## AUD-SHARED-GAP field names
 
@@ -167,11 +191,14 @@ the application date comparison.
 ## Conclusion of the audit (AUD-F14)
 
 Kind: gap
-Status: open
+Status: applied
 
-The specification gives the determination status only for "No agent result". It does not name the remediation priorities,
+The specification gave the determination status only for "No agent result". It did not name the remediation priorities,
 the root cause, the recommended action or the outcome of each agent. When the audit has findings and an expected agent is
-missing, the code gives the status Determined.
+missing, the code gives the status Determined. The specification now gives the determination status of each line of the
+conclusion and the order of the remediation priorities. It keeps Determined for findings with a missing agent (decision 3
+of plan `regaudit-auditor`). The root cause, the recommended action and the outcome of each agent stay out of the
+specification. The owner of the audit policy confirms the status.
 
 Question: Is the determination status Determined or Review Required in that case? Default of this plan: Determined, as
 the code does today. The specification states it. Who decides: the owner of the audit policy. Alternative: Review
