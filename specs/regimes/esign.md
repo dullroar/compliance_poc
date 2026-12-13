@@ -48,6 +48,16 @@ Order of the rules:
 - When the case records that the consumer gave no consent, ESIGN-CONSENT-AFFIRMATIVE is `not_satisfied`, and the evaluator does not give ESIGN-CONSENT-NOT-WITHDRAWN, ESIGN-ACCESS-DEMONSTRATION or the three rules about a change of the requirements. No rule asks for `consent.date` in this case. ESIGN-STATEMENT-TIMING and ESIGN-HARDWARE-SOFTWARE-STATEMENT stay (see the two rules).
 - An empty `electronic_records` list with `electronic_record_used: true` is not recorded. Each rule that reads the list gives its `unable_to_determine` outcome for it.
 
+## Result
+
+The evaluator maps the outcomes of the rules to the classification, the status and the compliance result.
+
+- When ESIGN-COVERAGE is `does_not_apply`, the classification is Not Covered, the status is Determined and the compliance result is Not Applicable.
+- When ESIGN-COVERAGE is `applies`, the classification is Covered. The compliance result is Non-Compliant when one rule is `not_satisfied`. Else it is Potential Issue when one rule is `review_required` or `unable_to_determine`. Else it is Compliant.
+- A `review_required` rule with no `not_satisfied` rule gives Potential Issue with the status Review Required. A record with a `not_satisfied` rule and a `review_required` rule is Non-Compliant. The `not_satisfied` rule decides. The status of a Covered record with no `review_required` rule is Determined.
+- When ESIGN-COVERAGE is `unable_to_determine` (suite convention S-1), the classification and the status are Unable To Determine. The compliance result is Potential Issue when one rule is `not_satisfied`, and Unable To Determine in all other cases. A recorded failure is a violation only when the record shows that the duty exists. The record still names the failure. It is not Non-Compliant.
+- Suite convention S-3 does not apply. Each requirement has the mark V and the basis `regulatory`. No requirement has the mark P or S.
+
 ## Out of scope
 
 - The validity, legal effect or enforceability of a signature or a contract.
@@ -196,7 +206,7 @@ basis: regulatory
 mark: V
 authority:
   - source: usc-15-7001-2024
-    cite: "15 U.S.C. 7001(c)(1)(B)(i)"
+    cite: "15 U.S.C. 7001(c)(1)(B)(i)(I)"
     quote: "informing the consumer of (I) any right or option of the consumer to have the record provided or made available on paper or in nonelectronic form"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
@@ -214,7 +224,7 @@ basis: regulatory
 mark: V
 authority:
   - source: usc-15-7001-2024
-    cite: "15 U.S.C. 7001(c)(1)(B)(i)"
+    cite: "15 U.S.C. 7001(c)(1)(B)(i)(II)"
     quote: "the right of the consumer to withdraw the consent to have the record provided or made available in an electronic form and of any conditions, consequences (which may include termination of the parties' relationship), or fees in the event of such withdrawal;"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
@@ -286,8 +296,8 @@ basis: regulatory
 mark: V
 authority:
   - source: usc-15-7001-2024
-    cite: "15 U.S.C. 7001(c)(1)(B)(iv)"
-    quote: "informing the consumer (I) how, after the consent, the consumer may, upon request, obtain a paper copy of an electronic record, and (II) whether any fee will be charged for such copy;"
+    cite: "15 U.S.C. 7001(c)(1)(B)(iv)(I)"
+    quote: "informing the consumer (I) how, after the consent, the consumer may, upon request, obtain a paper copy of an electronic record"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -304,8 +314,8 @@ basis: regulatory
 mark: V
 authority:
   - source: usc-15-7001-2024
-    cite: "15 U.S.C. 7001(c)(1)(B)(iv)"
-    quote: "informing the consumer (I) how, after the consent, the consumer may, upon request, obtain a paper copy of an electronic record, and (II) whether any fee will be charged for such copy;"
+    cite: "15 U.S.C. 7001(c)(1)(B)(iv)(II)"
+    quote: "(II) whether any fee will be charged for such copy;"
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
@@ -367,7 +377,7 @@ authority:
     cite: "15 U.S.C. 7001(c)(1)(D)"
     quote: "if a change in the hardware or software requirements needed to access or retain electronic records creates a material risk that the consumer will not be able to access or retain a subsequent electronic record that was the subject of the consent, the person providing the electronic record—"
   - source: usc-15-7001-2024
-    cite: "15 U.S.C. 7001(c)(1)(D)(i)"
+    cite: "15 U.S.C. 7001(c)(1)(D)(i)(I)"
     quote: "provides the consumer with a statement of (I) the revised hardware and software requirements for access to and retention of the electronic records"
 outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 ```
@@ -386,7 +396,7 @@ basis: regulatory
 mark: V
 authority:
   - source: usc-15-7001-2024
-    cite: "15 U.S.C. 7001(c)(1)(D)(i)"
+    cite: "15 U.S.C. 7001(c)(1)(D)(i)(II)"
     quote: "the right to withdraw consent without the imposition of any fees for such withdrawal and without the imposition of any condition or consequence that was not disclosed under subparagraph (B)(i); and"
 outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 ```
@@ -462,8 +472,10 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 
 Was each electronic contract or record that a law requires in writing in a form that all entitled parties can keep and reproduce accurately? The rule reads the recorded result for the form in which the lender delivered each record. It does not decide retention after the loan closes.
 
+15 U.S.C. 7001(e) states a consequence ("may be denied") and no duty. A record that a party cannot keep gives `review_required`, not `not_satisfied`. A reviewer judges if the lender gives the record again in a form that the party can keep. The rule has no outcome `not_satisfied`.
+
 - `satisfied`: the case records that each entitled party could keep and accurately reproduce each record.
-- `not_satisfied`: the case records a record that a party could not keep or reproduce, for example a screen that cannot be saved or printed.
+- `review_required`: the case records a record that a party could not keep or reproduce, for example a screen that cannot be saved or printed.
 - `unable_to_determine`: the result is not recorded.
 
 ```yaml
@@ -473,5 +485,5 @@ authority:
   - source: usc-15-7001-2024
     cite: "15 U.S.C. 7001(e)"
     quote: "the legal effect, validity, or enforceability of an electronic record of such contract or other record may be denied if such electronic record is not in a form that is capable of being retained and accurately reproduced for later reference by all parties or persons who are entitled to retain the contract or other record."
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+outcomes: [satisfied, review_required, unable_to_determine]
 ```

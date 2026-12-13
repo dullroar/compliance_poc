@@ -312,6 +312,7 @@ Status: open
 
 - Question (ESIGN-F10): does a `not_satisfied` ESIGN-RECORD-RETAINABLE give Non-Compliant or Potential Issue?
 - Text: the pinned 15 U.S.C. 7001(e) says: "the legal effect, validity, or enforceability of an electronic record of such contract or other record may be denied if such electronic record is not in a form that is capable of being retained and accurately reproduced". It states a consequence ("may be denied") and no duty. The catalog says "must".
+- Specification: ESIGN-RECORD-RETAINABLE has the outcomes `satisfied`, `review_required` and `unable_to_determine`. It has no outcome `not_satisfied`. A required record that the case records as not retainable gives `review_required`, and a reviewer judges if the lender gives the record again in a form that the party can keep. The old specification gave `not_satisfied` for this record. The section "Result" of the specification maps `review_required` to Potential Issue with the status Review Required. A later step changes the code, the catalog and the tests.
 - Answer: Potential Issue. A required record that the case records as not retainable gives `review_required` in place of `not_satisfied`. The result is Potential Issue with the status Review Required. A result that is not recorded stays `unable_to_determine`. Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 - Basis:
   1. https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap96-subchapI-sec7001.htm: 15 U.S.C. 7001(e), quoted above (pinned).
@@ -346,5 +347,16 @@ Status: open
 - Question (ESIGN-F16, probe P7): what is the result when ESIGN-COVERAGE is `unable_to_determine` and a rule is `not_satisfied`?
 - Text: no regulation text. The specification does not state how the outcomes of the rules give the classification, the status and the compliance result. The code decides it, and it gives Unable To Determine. The FCRA evaluator of this repository gives Non-Compliant in the same position.
 - Answer: Potential Issue with the status Unable To Determine (suite convention S-1 of plan `regaudit`). A recorded failure is a violation only when the record shows that the regime covers the transaction. The owner accepted this default on 2026-12-11.
+- Specification: the section "Result" states the mapping. It replaces the old mapping, which the code held and the specification did not state: "Unable To Determine for the classification, the status and the result when ESIGN-COVERAGE is `unable_to_determine`, also when a rule is `not_satisfied`". The new mapping follows suite convention S-1: a recorded failure with unknown coverage is Potential Issue with the status Unable To Determine. A `review_required` rule with no `not_satisfied` rule gives Potential Issue with the status Review Required. Suite convention S-3 does not apply, because each requirement has the mark V and the basis `regulatory`. A later step changes the code.
 - Evidence: audit report finding ESIGN-F16, probe P7.
-- Open for counsel: none. Step `s07-cites-and-result` writes a section "Result" in the specification.
+- Open for counsel: none.
+
+## Cites that name a parent clause
+
+Kind: gap
+Status: applied
+
+- Question (ESIGN-F13): do six requirements cite the subclause that holds the duty?
+- Text: the pinned 15 U.S.C. 7001(c)(1)(B)(i) has "(I) any right or option ..." and "(II) the right of the consumer to withdraw ...". (B)(iv) has "(I) how, after the consent ..." and "(II) whether any fee will be charged". (D)(i) has "(I) the revised hardware and software requirements ..." and "(II) the right to withdraw consent without the imposition of any fees ...".
+- Specification: ESIGN-STATEMENT-PAPER-OPTION cites (B)(i)(I). ESIGN-STATEMENT-WITHDRAWAL-RIGHT cites (B)(i)(II). ESIGN-STATEMENT-PAPER-COPY cites (B)(iv)(I). ESIGN-STATEMENT-PAPER-COPY-FEE cites (B)(iv)(II). ESIGN-CHANGE-REQUIREMENTS-STATEMENT cites (D)(i)(I). ESIGN-CHANGE-WITHDRAWAL-TERMS cites (D)(i)(II). Each quote is the text of its subclause.
+- Evidence: audit report finding ESIGN-F13.
