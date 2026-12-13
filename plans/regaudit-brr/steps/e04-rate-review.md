@@ -1,6 +1,6 @@
 ---
 id: e04-rate-review
-status: pending
+status: done
 depends_on: [e03-conflicts]
 touches:
   - compliance_mcp/brr/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py brr --current && PYTHONPATH=tests python3 -m unittest tests.test_brr_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:23:21Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The rate review notice reads its written form, its recipients and the Truth in Lending fact
