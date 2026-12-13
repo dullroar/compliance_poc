@@ -87,6 +87,7 @@
     },
     "third_party": {
       "information_caused_action": true,
+      "information_bears_on_consumer": true,
       "right_disclosed": false,
       "written_request_received": true,
       "consumer_learned_date": "2026-11-02",
@@ -98,6 +99,8 @@
       "from_person_under_common_control": true,
       "only_own_transactions": false,
       "in_consumer_report": false,
+      "transaction_initiated_by_consumer": true,
+      "information_bears_on_consumer": true,
       "notice_sent": false,
       "notice_states_right_to_information": false,
       "notice_date": "2026-09-01",

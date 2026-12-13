@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.6"
+EVALUATOR_VERSION = "0.1.7"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _REQUIRED = "FCRA-RBP-REQUIRED"
@@ -635,11 +635,13 @@ def _third_party_notice(c: _Case) -> dict[str, Any]:
     consumer, purpose = c.get("applicant_is_consumer"), c.get("primary_purpose")
     action, higher = c.get("action"), c.get("charge_increased")
     caused = c.get("third_party.information_caused_action")
+    bears = c.get("third_party.information_bears_on_consumer")
     affected = True if action == "denied" or higher is True else (False if higher is False and action is not None else None)
-    if False in (consumer, affected, caused) or purpose not in (None, "consumer"):
+    if False in (consumer, affected, caused, bears) or purpose not in (None, "consumer"):
         return c.result(rid, "does_not_apply", message)
     unknown = [f for f, v in (("applicant_is_consumer", consumer), ("primary_purpose", purpose),
-                              ("third_party.information_caused_action", caused)) if v is None]
+                              ("third_party.information_caused_action", caused),
+                              ("third_party.information_bears_on_consumer", bears)) if v is None]
     if affected is None:
         unknown.append("action" if action is None else "charge_increased")
     disclosed = c.need("third_party.right_disclosed", unknown)
@@ -649,7 +651,8 @@ def _third_party_notice(c: _Case) -> dict[str, Any]:
         stated = c.need_date("third_party.right_disclosure_date", unknown)
         failed = bool(told and stated and stated != told)
     return c.verdict(rid, failed, unknown, message,
-                     ("applicant_is_consumer", "primary_purpose", "third_party.information_caused_action", "action", "charge_increased"))
+                     ("applicant_is_consumer", "primary_purpose", "third_party.information_caused_action",
+                      "third_party.information_bears_on_consumer", "action", "charge_increased"))
 
 
 def _third_party_disclosure(c: _Case) -> dict[str, Any]:
@@ -694,6 +697,8 @@ def _affiliate_notice(c: _Case) -> dict[str, Any]:
         prefix + "from_person_under_common_control": (c.get(prefix + "from_person_under_common_control"), True),
         prefix + "only_own_transactions": (c.get(prefix + "only_own_transactions"), False),
         prefix + "in_consumer_report": (c.get(prefix + "in_consumer_report"), False),
+        prefix + "transaction_initiated_by_consumer": (c.get(prefix + "transaction_initiated_by_consumer"), True),
+        prefix + "information_bears_on_consumer": (c.get(prefix + "information_bears_on_consumer"), True),
     }
     if any(value is not None and value is not wanted for value, wanted in facts.values()):
         return c.result(rid, "does_not_apply", message)

@@ -195,7 +195,7 @@
             }
           }
         },
-        "agency_did_not_decide_statement": {"type": "boolean"},
+        "agency_did_not_decide_statement": {"type": "boolean", "description": "The notice states both halves of 15 U.S.C. 1681m(a)(3)(B): the agency did not make the decision to take the adverse action, and the agency is unable to provide the consumer the specific reasons why the action was taken."},
         "free_report_right_given": {"type": "boolean"},
         "free_report_sixty_day_period_shown": {"type": "boolean"},
         "dispute_right_given": {"type": "boolean"}
@@ -206,6 +206,7 @@
       "additionalProperties": false,
       "properties": {
         "information_caused_action": {"type": "boolean", "description": "Information from a person that is not a consumer reporting agency."},
+        "information_bears_on_consumer": {"type": "boolean", "description": "The information bears upon the credit worthiness, credit standing, credit capacity, character, general reputation, personal characteristics or mode of living of the consumer (15 U.S.C. 1681m(b)(1))."},
         "right_disclosed": {"type": "boolean"},
         "right_disclosure_date": {"type": "string", "format": "date"},
         "written_request_received": {"type": "boolean"},
@@ -225,6 +226,8 @@
         "from_person_under_common_control": {"type": "boolean"},
         "only_own_transactions": {"type": "boolean"},
         "in_consumer_report": {"type": "boolean"},
+        "transaction_initiated_by_consumer": {"type": "boolean", "description": "The action was taken in connection with a transaction initiated by the consumer (15 U.S.C. 1681m(b)(2)(B))."},
+        "information_bears_on_consumer": {"type": "boolean", "description": "The information bears on the credit worthiness, credit standing, credit capacity, character, general reputation, personal characteristics or mode of living of the consumer (15 U.S.C. 1681m(b)(2)(C)(i)(II))."},
         "notice_sent": {"type": "boolean"},
         "notice_states_right_to_information": {"type": "boolean"},
         "notice_date": {"type": "string", "format": "date"},

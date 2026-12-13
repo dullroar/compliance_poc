@@ -232,6 +232,11 @@ fields:
     route: refer
     label: third party basis
     why: Loan operations must record whether third party information caused the action.
+  - match: third_party.information_bears_on_consumer
+    rule: FCRA-THIRD-PARTY-NOTICE
+    route: refer
+    label: third party information relevance
+    why: Loan operations must record whether the information bears upon the credit worthiness, character or mode of living of the consumer.
   - match: third_party.right_disclosed
     rule: FCRA-THIRD-PARTY-NOTICE
     route: refer
@@ -277,6 +282,16 @@ fields:
     route: refer
     label: consumer report status
     why: Loan operations must record whether the information is in a consumer report.
+  - match: affiliate_information.transaction_initiated_by_consumer
+    rule: FCRA-AFFILIATE-NOTICE
+    route: refer
+    label: consumer started the transaction
+    why: Loan operations must record whether the consumer started the transaction in which the action was taken.
+  - match: affiliate_information.information_bears_on_consumer
+    rule: FCRA-AFFILIATE-NOTICE
+    route: refer
+    label: affiliate information relevance
+    why: Loan operations must record whether the information bears on the credit worthiness, character or mode of living of the consumer.
   - match: affiliate_information.*
     rule: FCRA-AFFILIATE-DISCLOSURE
     route: refer
@@ -511,7 +526,7 @@ fields:
     rule: FCRA-ADVERSE-AGENCY
     route: refer
     label: the agency role statement
-    why: Loan operations must record whether the notice states the agency did not decide.
+    why: Loan operations must record whether the notice states that the agency did not make the decision and cannot give the specific reasons.
   - match: adverse_action_notice.agencies
     rule: FCRA-ADVERSE-AGENCY
     route: refer
