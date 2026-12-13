@@ -1,6 +1,6 @@
 ---
 id: x01-conventions
-status: pending
+status: done
 depends_on: [v01-verify]
 touches:
   - specs/regimes/hpml.md
@@ -15,9 +15,9 @@ lane: none
 gate: python3 plans/regaudit/tools/plan_tool.py check-conventions hpml && python3 scripts/check_regime_spec.py hpml --current && PYTHONPATH=tests python3 scripts/trace_spec.py hpml && python3 scripts/check_wording.py hpml --marker && PYTHONPATH=tests python3 -m unittest tests.test_hpml_evaluator && python3 -m builders.build verify-prompts --domain hpml && python3 scripts/check_context.py
 requirements: [R1, R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T03:12:45Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The specification states the suite conventions S-1 and S-3, and the evaluator follows them
