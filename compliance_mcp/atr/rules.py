@@ -16,7 +16,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.4"
+EVALUATOR_VERSION = "0.1.5"
 _EXCLUSION_REASONS = ("paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation",
                       "credit_report_item_inaccurate_or_disputed")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
@@ -573,6 +573,42 @@ def _verify_debts(c: _Case) -> dict[str, Any]:
                        "Each debt, alimony and child support obligation needs a third-party record (1026.43(c)(3)).", test)
 
 
+def _verify_obligations(c: _Case) -> dict[str, Any]:
+    return _items_rule(c, "ATR-VERIFY-OBLIGATIONS", "mortgage_related_obligations",
+                       "Each mortgage-related obligation needs a third-party record (1026.43(c)(3)).",
+                       _third_party, empty_is_unknown=True)
+
+
+def _record_of(c: _Case, prefix: str) -> dict[str, Any]:
+    """The three record facts under `prefix`, read one by one so that each one shows in the facts used."""
+    return {name: c.get(f"{prefix}.{name}") for name in ("record_type", "record_prepared_by", "record_reviewed_by")}
+
+
+def _verify_record(c: _Case, rule_id: str, prefix: str, message: str) -> dict[str, Any]:
+    verdict = _third_party(_record_of(c, prefix))
+    if verdict is True:
+        return c.verdict(rule_id, False, [], message)
+    if verdict is False:
+        return c.verdict(rule_id, True, [], message)
+    return c.unable(rule_id, [f"{prefix}.{verdict}"], message)
+
+
+def _verify_simultaneous(c: _Case) -> dict[str, Any]:
+    rid = "ATR-VERIFY-SIMULTANEOUS-LOAN"
+    message = "A known simultaneous loan needs a third-party record (1026.43(c)(3))."
+    known = c.get("simultaneous_loan.known")
+    if known is False:
+        return _result(rid, "does_not_apply", "The file records that no simultaneous loan is known.")
+    if known is None:
+        return c.unable(rid, ["simultaneous_loan.known"], message)
+    return _verify_record(c, rid, "simultaneous_loan", message)
+
+
+def _verify_credit_history(c: _Case) -> dict[str, Any]:
+    return _verify_record(c, "ATR-VERIFY-CREDIT-HISTORY", "credit_history_record",
+                          "The credit history needs a third-party record (1026.43(c)(3)).")
+
+
 # Qualified mortgage
 
 def _qm_gate(c: _Case, rule_id: str, message: str) -> dict[str, Any] | None:
@@ -793,6 +829,7 @@ def _evaluate_rules(c: _Case, rules: list) -> str:
         rules.extend(step(c) for step in (
             _determination, _income, _employment_considered, _payment, _simultaneous, _obligations, _debts_considered,
             _dti, _dti_agreement, _credit_history, _verify_income, _verify_employment, _verify_debts,
+            _verify_obligations, _verify_simultaneous, _verify_credit_history,
             _qm_payments, _qm_term, _qm_points, _qm_underwriting, _qm_price, _qm_pace))
     outcomes = {r["rule_id"]: r["outcome"] for r in rules}
     rules.extend([_prepay_permitted(c, outcomes), _prepay_limits(c), _prepay_alternative(c)])
