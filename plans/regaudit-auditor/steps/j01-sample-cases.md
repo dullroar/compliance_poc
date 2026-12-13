@@ -1,6 +1,6 @@
 ---
 id: j01-sample-cases
-status: pending
+status: blocked
 depends_on: []
 touches:
   - sample_loan.json
