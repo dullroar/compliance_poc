@@ -143,6 +143,17 @@ It also reads the exceptions: specific terms that the consumer applied for and g
 - `does_not_apply`: the risk-based pricing rules do not apply, the method makes no notice due, or one exception applies. The specific terms exception does not apply when the lender set the terms from a consumer report after the application.
 - `unable_to_determine`: the method or a fact of the method is not recorded, no exception is recorded, and the lender does not use a credit score disclosure.
 
+The prescreened exception has two conditions in the text: the report is a prescreened list, and the person uses it to make a firm offer of credit. The preamble of the final rule adds that the exception covers only the use of the list at the pre-application stage. It does not remove the notice later in connection with the credit extension (decision 2). The exception applies only when the case records both facts:
+
+- the credit is a prescreened firm offer (`prescreened_firm_offer` is true);
+- the lender set no material term from a consumer report after the consumer responded to the offer.
+
+For probe P5 (a score below the cutoff score, terms set from the score, a prescreened firm offer, no notice):
+
+- The fact "no material term set from a consumer report after the response" is true: `does_not_apply`.
+- The fact is false: the exception does not apply, and the method decides. Here the score is below the cutoff score, so the result is `applies`.
+- The fact is not recorded: the exception does not apply, and the notice stays due by the method, so the result is `applies`. When the method itself is not recorded, the result is `unable_to_determine`.
+
 An exception applies only when each of its facts is recorded. In all other cases the notice stays due. The adverse action exception also needs adverse action coverage that is `applies`, and a notice that is not only a risk-based pricing notice.
 
 A lender that gives each consumer a credit score disclosure needs no pricing method. When the method or a fact of it is not recorded, the rule is `applies` for such a lender: the consumer is due the disclosure, and the disclosure rules test it.
@@ -173,8 +184,14 @@ authority:
     cite: "12 CFR 1022.74(b)"
     quote: "A person is not required to provide a risk-based pricing notice to the consumer under § 1022.72(a), (c), or (d) if the person provides an adverse action notice to the consumer under section 615(a) of the FCRA."
   - source: ecfr-12-cfr-1022-74-2026-12-07
+    cite: "12 CFR 1022.74(c)(1)(i)"
+    quote: "Obtains a consumer report that is a prescreened list as described in section 604(c)(2) of the FCRA; and"
+  - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(c)(1)(ii)"
     quote: "Uses the consumer report for the purpose of making a firm offer of credit to the consumer."
+  - source: fr-75-2724-2010-01-15
+    cite: "75 FR 2724, at 2739"
+    quote: "The Agencies noted that this exception applied only when a consumer report is used to set the terms offered in a prescreened solicitation to a consumer at the pre-application stage, and did not eliminate the requirement to provide a risk-based pricing notice later in connection with the credit extension"
   - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(d)(1)(ii)"
     quote: "The person provides to each consumer described in paragraph (d)(1)(i) of this section a notice that contains the following:"
@@ -192,7 +209,10 @@ The rule reads the date of the last calculation, the source of the cutoff score,
 
 For a cutoff score from the lender's own consumers, the calculation must not be more than two years old. For a cutoff score from market research, a third party or an acquired portfolio, the lender must calculate its own score within one year of first use. That period can become two years when the lender did not have sufficient data in the first year. It can be longer only when the lender records that it gave no credit to new consumers.
 
-- `does_not_apply`: the lender does not use the credit score proxy method for this credit.
+- `does_not_apply`: the lender does not use the credit score proxy method for this credit. This also holds in two further cases (decision 3, FCRA-F06):
+  - The lender uses no method to find who is due a notice. This is the fact "the lender uses no method to find who is due a notice". The case records it, and no cutoff score is then in use.
+  - The notice approach of the credit is the credit score disclosure, and the case records that the disclosure was provided. With the disclosure to each consumer, the lender applies no test to find who is due a notice, so the recalculation duty does not reach that credit. Probe P4b (a disclosure approach, the proxy method and an old cutoff score) gives `does_not_apply` when the disclosure is recorded as provided.
+- When the disclosure is not recorded, or was not provided, the present outcomes stay. Probe P4 (a lender with no recorded method) stays `unable_to_determine`, unless the case records the fact that the lender uses no method.
 - `satisfied`: the cutoff score is current.
 - `not_satisfied`: the recalculation is late.
 - `unable_to_determine`: the method, a date or the source is not recorded, or a fact that extends the period is not recorded.
@@ -212,6 +232,9 @@ authority:
   - source: ecfr-12-cfr-1022-72-2026-12-07
     cite: "12 CFR 1022.72(b)(1)(iii)(C)"
     quote: "However, the person must recalculate its cutoff score(s) in the manner described in paragraph (b)(1)(iii)(A) of this section within two years, if it has granted, extended, or provided credit to some new consumers during that two-year period."
+  - source: fr-75-2724-2010-01-15
+    cite: "75 FR 2724, at 2740"
+    quote: "Thus, a creditor would not need to apply a test to determine which consumers likely were offered or received materially less favorable material terms."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 

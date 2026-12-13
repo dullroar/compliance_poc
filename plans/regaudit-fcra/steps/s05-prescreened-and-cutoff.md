@@ -58,6 +58,13 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate parts run on 2026-12-12 (the shell denied the `PYTHONPATH=tests` prefix, so each part ran alone):
+
+- `python3 scripts/check_regime_spec.py fcra`: ok, 22 requirements.
+- `python3 scripts/trace_spec.py fcra --stage spec`: ok, 22 requirements traced (run without `PYTHONPATH`).
+
+The manifest needed no change: the source `fr-75-2724-2010-01-15` is already pinned.
+
 ## Resume notes
 
 (none)
