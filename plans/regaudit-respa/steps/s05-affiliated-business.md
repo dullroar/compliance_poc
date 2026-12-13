@@ -1,6 +1,6 @@
 ---
 id: s05-affiliated-business
-status: pending
+status: done
 depends_on: [s04-counseling-list]
 touches:
   - specs/regimes/respa.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:46:55Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The section 8 and affiliated business rules fail only where the text fails the arrangement
@@ -56,6 +56,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py respa` (ok, 26 requirements) and `PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec` (ok, 26 requirements traced). Also `python3 scripts/check_context.py` (ok). Date: 2026-12-12.
+
 ## Resume notes
 
 (none)
+
+- The pinned text supports each change. The new kind for a bona fide loan, advance or contribution has no name yet: the issue file leaves it to counsel and the schema step.
