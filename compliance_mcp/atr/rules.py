@@ -16,7 +16,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.9"
+EVALUATOR_VERSION = "0.1.10"
 _EXCLUSION_REASONS = ("paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation",
                       "credit_report_item_inaccurate_or_disputed")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
@@ -867,6 +867,33 @@ def _prepay_alternative(c: _Case) -> dict[str, Any]:
     return _before_consummation(c, c.verdict(rid, failed, unknown, message))
 
 
+def _prepay_channel(c: _Case, rid: str, channel: str, flags: tuple[str, ...], message: str) -> dict[str, Any]:
+    """The offer rules of paragraphs (g)(4) and (g)(5): a channel fact and the facts that the channel needs."""
+    gate = _penalty_gate(c, rid, message)
+    if gate:
+        return gate
+    prefix = "prepayment_penalty."
+    through = c.get(prefix + channel)
+    if through is False:
+        return _result(rid, "does_not_apply", "The file records that the loan is not offered through this channel.")
+    if through is None:
+        return c.unable(rid, [prefix + channel], message)
+    failed, unknown = c.flags({prefix + name: True for name in flags})
+    return _before_consummation(c, c.verdict(rid, failed, unknown, message))
+
+
+def _prepay_broker(c: _Case) -> dict[str, Any]:
+    return _prepay_channel(
+        c, "ATR-PREPAY-BROKER", "offered_through_mortgage_broker", ("broker_given_alternative", "broker_agreement_to_present_alternative"),
+        "A loan with a penalty that a mortgage broker offers needs an alternative for the broker and an agreement (1026.43(g)(4)).")
+
+
+def _prepay_originator(c: _Case) -> dict[str, Any]:
+    return _prepay_channel(
+        c, "ATR-PREPAY-ORIGINATOR", "table_funded_for_assignee", ("assignee_alternative_presented",),
+        "A loan with a penalty that is table-funded for an assignee needs an alternative for the consumer (1026.43(g)(5)).")
+
+
 def _evaluate_rules(c: _Case, rules: list) -> str:
     """Add the rule results to `rules` and return the classification."""
     rules.extend([_purpose(c), _scope(c)])
@@ -889,7 +916,8 @@ def _evaluate_rules(c: _Case, rules: list) -> str:
             rules.extend(step(c) for step in (_income, _debts_considered, _dti, _verify_income, _verify_debts))
         rules.extend(step(c) for step in (_qm_payments, _qm_term, _qm_points, _qm_underwriting, _qm_price, _qm_pace))
     outcomes = {r["rule_id"]: r["outcome"] for r in rules}
-    rules.extend([_prepay_permitted(c, outcomes), _prepay_limits(c), _prepay_alternative(c)])
+    rules.extend([_prepay_permitted(c, outcomes), _prepay_limits(c), _prepay_alternative(c),
+                  _prepay_broker(c), _prepay_originator(c)])
     if "unable_to_determine" in coverage:
         return "Unable To Determine"
     return "Exempt From Repayment Ability" if exempt else "Covered"

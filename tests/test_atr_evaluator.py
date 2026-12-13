@@ -115,7 +115,7 @@ class FixtureTests(unittest.TestCase):
         validate_atr_decision_record(record)
         self.assertEqual((record["final_classification"], record["compliance_result"]), ("Covered", "Non-Compliant"))
         duties = {rule_id: outcome for rule_id, outcome in outcomes(record).items() if not rule_id.startswith("ATR-APPLIES-")}
-        self.assertEqual(len(duties), 25)
+        self.assertEqual(len(duties), 27)
         # ATR-DTI-AGREEMENT is a rule of institution policy: it never gives not_satisfied.
         agreement = duties.pop("ATR-DTI-AGREEMENT")
         self.assertIn(agreement, {"satisfied", "review_required"})
@@ -143,7 +143,8 @@ class ClassificationTests(_Base):
         self.assertEqual(record["final_classification"], "Exempt From Repayment Ability")
         self.assertEqual(record["compliance_result"], "Not Applicable")
         self.assertEqual(set(outcomes(record)), {"ATR-APPLIES-PURPOSE", "ATR-APPLIES-SCOPE", "ATR-APPLIES-REPAYMENT",
-                                                 "ATR-PREPAY-PERMITTED", "ATR-PREPAY-LIMITS", "ATR-PREPAY-ALTERNATIVE"})
+                                                 "ATR-PREPAY-PERMITTED", "ATR-PREPAY-LIMITS", "ATR-PREPAY-ALTERNATIVE",
+                                                 "ATR-PREPAY-BROKER", "ATR-PREPAY-ORIGINATOR"})
 
     def test_exempt_loan_does_not_run_the_refinance_rule(self):
         # Probe P4a: the refinance facts are not recorded. Probe P4b: the file does not claim the exemption.
@@ -151,7 +152,8 @@ class ClassificationTests(_Base):
             record = evaluate_atr(case)
             validate_atr_decision_record(record)
             self.assertEqual(set(outcomes(record)), {"ATR-APPLIES-PURPOSE", "ATR-APPLIES-SCOPE", "ATR-APPLIES-REPAYMENT",
-                                                     "ATR-PREPAY-PERMITTED", "ATR-PREPAY-LIMITS", "ATR-PREPAY-ALTERNATIVE"})
+                                                     "ATR-PREPAY-PERMITTED", "ATR-PREPAY-LIMITS", "ATR-PREPAY-ALTERNATIVE",
+                                                     "ATR-PREPAY-BROKER", "ATR-PREPAY-ORIGINATOR"})
             self.assertEqual((record["final_classification"], record["compliance_result"], record["determination_status"]),
                              ("Exempt From Repayment Ability", "Not Applicable", "Determined"))
             self.assertEqual(record["missing_facts"], [])
@@ -781,6 +783,38 @@ class PrepaymentTests(_Base):
         self.check(rid, "not_satisfied", penalty_case(alternative={"offered": False}))
         self.check(rid, "not_satisfied", make(penalty_case(), prepayment_penalty__alternative__loan_term_months=180))
         self.check(rid, "unable_to_determine", penalty_case(alternative={"offered": True}))
+
+    def test_broker(self):
+        rid = "ATR-PREPAY-BROKER"
+        broker = {"offered_through_mortgage_broker": True, "broker_given_alternative": True,
+                  "broker_agreement_to_present_alternative": True}
+        self.check(rid, "does_not_apply", good_case())
+        self.check(rid, "does_not_apply", penalty_case(offered_through_mortgage_broker=False))
+        self.check(rid, "satisfied", penalty_case(**broker))
+        self.check(rid, "not_satisfied", penalty_case(**{**broker, "broker_given_alternative": False}))
+        self.check(rid, "not_satisfied", penalty_case(**{**broker, "broker_agreement_to_present_alternative": False}))
+        self.check(rid, "unable_to_determine", penalty_case())
+        self.check(rid, "unable_to_determine", make(penalty_case(**broker), prepayment_penalty__broker_given_alternative=DROP))
+        self.check(rid, "unable_to_determine",
+                   make(penalty_case(**broker), prepayment_penalty__broker_agreement_to_present_alternative=DROP))
+        self.check(rid, "unable_to_determine", make(penalty_case(**broker), prepayment_penalty__has_penalty=DROP))
+        # A recorded failure wins over a missing fact.
+        self.check(rid, "not_satisfied", make(penalty_case(**{**broker, "broker_given_alternative": False}),
+                                              prepayment_penalty__broker_agreement_to_present_alternative=DROP))
+        self.check(rid, "review_required", make(penalty_case(**{**broker, "broker_given_alternative": False}), consummation_date=DROP))
+
+    def test_originator(self):
+        rid = "ATR-PREPAY-ORIGINATOR"
+        table = {"table_funded_for_assignee": True, "assignee_alternative_presented": True}
+        self.check(rid, "does_not_apply", good_case())
+        self.check(rid, "does_not_apply", penalty_case(table_funded_for_assignee=False))
+        self.check(rid, "satisfied", penalty_case(**table))
+        self.check(rid, "not_satisfied", penalty_case(**{**table, "assignee_alternative_presented": False}))
+        self.check(rid, "unable_to_determine", penalty_case())
+        self.check(rid, "unable_to_determine", make(penalty_case(**table), prepayment_penalty__assignee_alternative_presented=DROP))
+        self.check(rid, "unable_to_determine", make(penalty_case(**table), prepayment_penalty__has_penalty=DROP))
+        self.check(rid, "review_required",
+                   make(penalty_case(**{**table, "assignee_alternative_presented": False}), consummation_date=DROP))
 
 
 if __name__ == "__main__":
