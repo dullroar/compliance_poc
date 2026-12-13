@@ -526,6 +526,12 @@ Nothing for counsel in this plan. The reading of 12 CFR 1002.5(d)(1) is a questi
 
 Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 
+The specification now has `AUD-MARITAL` (mark S, Moderate). It compares `community_property` of
+`ecoa_case.marital_status_inquiry` and of the VMI case. It also compares the ECOA `credit_type` with
+`vmi_case.individual_unsecured`: `individual_unsecured` agrees with true, and `other` agrees with false. One pair that
+differs gives `not_satisfied`. Each recorded pair that is equal gives `satisfied`. A pair with a missing value is not
+compared. The check does not say that a rule of 12 CFR 1002.5 failed. The code step builds the check.
+
 ## Escrow account, natural person, open days and lender kind (question 13)
 
 Kind: gap
@@ -546,6 +552,22 @@ of `brr`, `elig`, `llim` and `terr` (repository files, no URL): each case has a 
 Confidence: medium. The institution confirms the table of lender classes. No regulation gives one table for the five facts.
 
 Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+The specification now has the four requirements, each with the mark S. Each states a difference between cases and does
+not say that a rule of a regime failed.
+
+- `AUD-ESCROW` (Moderate) is `not_satisfied` when `respa_case.escrow.account_established` is false and
+  `fzd_case.escrow.escrowed` or `hpml_case.escrow_established_before_consummation` is true. It is `satisfied` when the
+  RESPA fact is true and one of the two is true. Each other combination gives no result.
+- `AUD-NATURAL-PERSON` (Moderate) compares `atr_case.borrower_is_natural_person`, `mla_case.borrower_is_natural_person`
+  and `trid_case.consumer_natural_person`. `AUD-OPEN-DAYS` (Low) compares `creditor_open_days` of the TRID and HPML cases
+  as sets of days, and `creditor_closed_dates` when both cases record it. At this time the HPML schema has no
+  `creditor_closed_dates`, so the dates are not compared until a regime records them.
+- `AUD-LENDER-KIND` (Moderate) uses a policy table of lender classes. The table is open for the institution to confirm.
+  The value `system_institution` of BRR can mean an association, a Farm Credit Bank or an agricultural credit bank. The
+  value `other` of LLIM and of TERR can mean an other financing institution or a lender that is not in the System. The
+  TERR value `other` can also mean a bank for cooperatives. Two recorded values with no common class give
+  `not_satisfied`.
 
 ## Comparisons that are not built (question 14)
 
@@ -573,3 +595,7 @@ two. Confidence: medium. A later plan adds a check when a regime records the mis
 delivery value in the HPML case.
 
 Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+The specification now has one "Out of scope" line for each of the six comparisons. It has two more lines. First, the
+natural-person facts of VMI, ELIG and E-Sign have other definitions, so `AUD-NATURAL-PERSON` does not read them. Second, an
+ECOA application that is closed as incomplete is not compared with the notice duty of FCRA.

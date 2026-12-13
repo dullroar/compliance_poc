@@ -1,5 +1,5 @@
 id: auditor-audit-policy
-version: 6
+version: 7
 source_type: institution_policy
 citation: Institution audit policy
 status: made_up_for_the_demonstration
@@ -32,6 +32,11 @@ checks:
   AUD-REGZ-COVERAGE: The statements of the cases about Regulation Z must agree, and the table of related facts names each field and each classification. A check on related facts reads recorded facts only. The severity is High.
   AUD-ESIGN-TRID: When the TRID case records a Loan Estimate or a Closing Disclosure with the delivery method electronic, the E-Sign case must record an electronic record and a consent that is dated on or before the first electronic delivery date and was not withdrawn before it, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is High.
   AUD-ESIGN-RESPA: When the RESPA case records a disclosure as electronic, the E-Sign case must record an electronic record, and the consent facts of the RESPA case and of the E-Sign case must agree, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate.
+  AUD-MARITAL: The community property state and the fact of individual unsecured credit must be the same in the ECOA case and in the VMI case, and the table of related facts names each field and each value. A check on related facts reads recorded facts only. The severity is Moderate.
+  AUD-ESCROW: The escrow account of the RESPA case must agree with the escrow facts of the FZD case and of the HPML case, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate.
+  AUD-NATURAL-PERSON: The natural-person facts of the ATR case, the MLA case and the TRID case must be the same, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate.
+  AUD-OPEN-DAYS: The days on which the creditor is open, and the dates on which it was closed, must be the same in the TRID case and in the HPML case, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Low.
+  AUD-LENDER-KIND: The lender values of the BRR, ELIG, LLIM, TERR and CEV cases must have one lender class in common, and the table of lender classes names each value. A check on related facts reads recorded facts only. The severity is Moderate.
 shared_facts:
   note: Each fact lists the full field path of each case that gives it. A check compares the values of these paths and no others. A path that has a condition gives its value only when the condition is true.
   loan_amount:
@@ -224,6 +229,59 @@ related_facts:
     not_satisfied: electronic_record_used is false, or the RESPA consent fact is true and each consumer has consent.given false, or the reverse.
     satisfied: electronic_record_used is true and the consent facts agree.
     not_recorded: When a fact that the outcome needs is not recorded, the check gives no rule result and is listed as a check that did not run, with that fact. The audit states the difference. It does not decide whether the disclosure rule of RESPA failed.
+  community_property_and_credit_type:
+    check: AUD-MARITAL
+    pairs: ecoa_case.marital_status_inquiry.community_property with vmi_case.community_property, and ecoa_case.marital_status_inquiry.credit_type with vmi_case.individual_unsecured.
+    credit_type_values: The ECOA value individual_unsecured agrees with true. The ECOA value other agrees with false. A null value gives no statement.
+    outcome: A pair with a value that is not recorded is not compared. One pair that differs gives not_satisfied. Each recorded pair equal gives satisfied. A check with no recorded pair gives no rule result and is listed as a check that did not run. A difference does not say which value is correct.
+  escrow_account:
+    check: AUD-ESCROW
+    fields: respa_case.escrow.account_established, fzd_case.escrow.escrowed and hpml_case.escrow_established_before_consummation.
+    not_satisfied: The RESPA fact is false and the FZD fact or the HPML fact is true.
+    satisfied: The RESPA fact is true and the FZD fact or the HPML fact is true.
+    no_result: Each other combination, and a null value or a missing field, gives no rule result. The record lists the check as a check that did not run, with the facts that are not recorded.
+  natural_person:
+    check: AUD-NATURAL-PERSON
+    fields: atr_case.borrower_is_natural_person, mla_case.borrower_is_natural_person and trid_case.consumer_natural_person.
+    outcome: A fact that is not recorded is not compared. Recorded facts that are not all equal give not_satisfied. Two or more recorded facts that are equal give satisfied. Fewer than two recorded facts give no rule result, and the record lists the check as a check that did not run. A difference does not say which value is correct.
+  creditor_open_days:
+    check: AUD-OPEN-DAYS
+    fields: trid_case.creditor_open_days with hpml_case.creditor_open_days, as sets of days. trid_case.creditor_closed_dates with hpml_case.creditor_closed_dates, as sets of dates, when both cases record it.
+    outcome: A pair with a value that is not recorded is not compared. Equal sets give satisfied. Different sets give not_satisfied. A check with no compared pair gives no rule result and is listed as a check that did not run. A difference does not say which value is correct.
+  lender_kind:
+    check: AUD-LENDER-KIND
+    note: The table of lender classes was made up for the demonstration, and the institution confirms it. A value that is not recorded, or that is in no row, gives no statement. Two values are compatible when they have one lender class in common.
+    classes: [association, farm_credit_bank, agricultural_credit_bank, bank_for_cooperatives, other_financing_institution, not_a_system_lender]
+    brr_case.lender_kind:
+      system_institution: [association, farm_credit_bank, agricultural_credit_bank]
+      bank_for_cooperatives: [bank_for_cooperatives]
+      other_financing_institution: [other_financing_institution]
+      not_qualified_lender: [not_a_system_lender]
+    elig_case.lender_kind:
+      association: [association]
+      farm_credit_bank: [farm_credit_bank]
+      agricultural_credit_bank: [agricultural_credit_bank]
+      bank_for_cooperatives: [bank_for_cooperatives]
+      other_financing_institution: [other_financing_institution]
+      not_farm_credit: [not_a_system_lender]
+    llim_case.lender_kind:
+      direct_lender_association: [association]
+      farm_credit_bank: [farm_credit_bank]
+      agricultural_credit_bank: [agricultural_credit_bank]
+      bank_for_cooperatives: [bank_for_cooperatives]
+      other: [other_financing_institution, not_a_system_lender]
+    terr_case.lender_kind:
+      farm_credit_bank: [farm_credit_bank]
+      agricultural_credit_bank: [agricultural_credit_bank]
+      federal_land_bank_association: [association]
+      federal_land_credit_association: [association]
+      production_credit_association: [association]
+      agricultural_credit_association: [association]
+      other: [bank_for_cooperatives, other_financing_institution, not_a_system_lender]
+    cev_case.lender_is_system_institution:
+      "true": [association, farm_credit_bank, agricultural_credit_bank, bank_for_cooperatives, other_financing_institution]
+      "false": [not_a_system_lender]
+    outcome: Two recorded values with no common class give not_satisfied. A common class for each two values gives satisfied. Fewer than two statements give no rule result, and the record lists the check as a check that did not run. A difference does not say which value is correct.
 values_that_agree:
   note: Two fields that use different lists of values agree when their values are in the same row of a table. A value that is in no row gives no statement for the check. A null value gives no statement. This table is policy that was made up for the demonstration.
   purpose:
