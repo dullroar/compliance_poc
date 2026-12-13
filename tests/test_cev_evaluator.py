@@ -201,9 +201,36 @@ class AppraisalRequiredTests(CevCase):
         self.check(self.rule, UNKNOWN, one(item={"kind": DROP}))
 
     def test_a_date_with_no_threshold_record(self):
-        record = self.check(self.rule, UNKNOWN, case(transaction_date="2000-01-01", transaction_value=100))
+        """The thresholds start on 1995-01-04 (59 FR 46725, effective by 60 FR 2683)."""
+        record = self.check(self.rule, UNKNOWN, case(transaction_date="1995-01-03", transaction_value=100))
         self.assertIn("transaction_date", self.missing(record))
         self.assertIsNone(record["threshold_record"])
+
+    def test_the_values_are_compared_from_the_start_date(self):
+        for date in ("1995-01-04", "2005-06-01"):
+            with self.subTest(date=date):
+                self.check(self.rule, NA, case(transaction_date=date, transaction_value=250000))
+                record = self.check(self.rule, "applies", case(transaction_date=date, transaction_value=250001))
+                self.assertEqual(record["threshold_record"]["effective_start"], "1995-01-04")
+
+    def test_no_exception_for_a_loan_with_no_real_property(self):
+        """CEV-F14 item 2: the exceptions are for real estate-related transactions."""
+        record = self.check(self.rule, NA, case(transaction_value=90000, collateral=[personal()]))
+        self.assertEqual(record["cev_evaluation"]["exceptions_met"], [])
+
+    def test_the_exception_is_documented_only_when_every_kind_is_known(self):
+        """CEV-F14 item 3: an item with no recorded kind can be real property."""
+        record = self.check("CEV-EXCEPTION-DOCUMENTED", UNKNOWN, case(collateral=[real(), personal(item={"kind": DROP})]))
+        self.assertIn("collateral.kind", self.missing(record))
+
+    def test_the_schema_rejects_a_state_name_and_a_staff_fee_appraiser(self):
+        """CEV-F14 items 4 and 5."""
+        with self.assertRaises(EvaluatorValidationError):
+            evaluate_cev(one(item={"property_state": "Iowa"}))
+        with self.assertRaises(EvaluatorValidationError):
+            evaluate_cev(one(person={"credential_state": "Nebraska"}))
+        with self.assertRaises(EvaluatorValidationError):
+            evaluate_cev(one(person={"fee_appraiser": True, "is_officer_or_employee": True}))
 
 
 class ExemptItemTests(CevCase):
@@ -495,7 +522,7 @@ class IndependenceTests(CevCase):
 
     def test_officer(self):
         rule = "CEV-OFFICER-ROLE"
-        both = {"is_officer_or_employee": True, "part_in_credit_decision": True}
+        both = {"is_officer_or_employee": True, "part_in_credit_decision": True, "fee_appraiser": False}
         self.check(rule, NA, case())
         record = self.check(rule, NA, one(person=both))
         # 614.4255(b) is no exception to 614.4255(c): CEV-APPRAISER-INDEPENDENCE fails for the primary security.
@@ -506,14 +533,14 @@ class IndependenceTests(CevCase):
         self.check(rule, FAIL, case(collateral=[personal(person=both)], **no_review))
         self.check(rule, UNKNOWN, case(collateral=[personal(person=both)],
                                        internal_controls_require_prior_approval_or_post_review=DROP))
-        self.check(rule, UNKNOWN, case(collateral=[personal(person={"is_officer_or_employee": True,
+        self.check(rule, UNKNOWN, case(collateral=[personal(person={"is_officer_or_employee": True, "fee_appraiser": False,
                                                                     "part_in_credit_decision": DROP})]))
         self.check(rule, UNKNOWN, case(collateral=[real(person=both), personal(person={"is_officer_or_employee": DROP,
                                                                                        "part_in_credit_decision": True})]))
 
     def test_officer_by_property_class(self):
         rule = "CEV-OFFICER-ROLE"
-        both = {"is_officer_or_employee": True, "part_in_credit_decision": True}
+        both = {"is_officer_or_employee": True, "part_in_credit_decision": True, "fee_appraiser": False}
         no_review = {"internal_controls_require_prior_approval_or_post_review": False}
         # Class 1: exempt real property.
         self.check(rule, SAT, one(item={"lien_taken_for_other_purpose": True}, person=both))
@@ -576,7 +603,7 @@ class IndependenceTests(CevCase):
     def test_purchase_role(self):
         rule = "CEV-PURCHASE-APPRAISER-ROLE"
         bought = {"transaction_type": "loan_purchase"}
-        employee = {"is_officer_or_employee": True}
+        employee = {"is_officer_or_employee": True, "fee_appraiser": False}
         self.check(rule, NA, case())
         self.check(rule, SAT, one(person={**employee, "participated_in_purchase_decision": False}, **bought))
         self.check(rule, SAT, one(**bought))
