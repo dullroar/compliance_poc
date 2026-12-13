@@ -28,9 +28,13 @@ The loan origination specification reserves AR-21 for this regime. It is not a s
 
 Terms:
 
-- The **obligation date** is the date on which the borrower becomes obligated on the transaction or establishes the account.
+- The **lender** is the creditor of 32 CFR 232.3(i): a person engaged in the business of extending consumer credit, or an assignee of such a person. This specification uses "lender" for it. A reference to "creditor" in a quote has the same meaning, except in 232.8(a), (f) and (g), where the text gives its own meaning.
+- The **obligation date** is the date on which the borrower becomes obligated on the transaction or establishes the account. This specification never uses "closing" for this event.
+- The **database** is the database that the Department of Defense maintains for the status of a consumer (32 CFR 232.5(b)(2)(i)(A)). This specification uses "the database" for it.
+- Each duty of 32 CFR 232.6 and 232.8 runs to the **covered borrower**. This specification uses "covered borrower" in each such duty. It uses "borrower" for the consumer before the coverage is decided.
+- A **payday-type lender** is the person of 32 CFR 232.8(a): a person engaged in the business of extending consumer credit subject to applicable law to engage in deferred presentment transactions or similar payday loan transactions, and not chartered or licensed as a bank, savings association or credit union.
 - **MAPR** is the military annual percentage rate. The case gives its value. The evaluator does not calculate it.
-- A **safe harbor method** is a check of the Department of Defense database or of an indicator in a report of a nationwide consumer reporting agency.
+- A **safe harbor method** is a check of the database or of an indicator in a report of a nationwide consumer reporting agency.
 
 Order of the rules:
 
@@ -60,11 +64,12 @@ The suite owner has not decided the shared convention that gives `Non-Compliant`
 ## Out of scope
 
 - The Servicemembers Civil Relief Act.
-- A real query of the covered-borrower database. The case gives the result.
+- A real query of the database. The case gives the result.
 - The calculation of the MAPR and of the annual percentage rate. The case gives the values.
 - The content of each disclosure under Regulation Z. The regime of that regulation decides it.
 - The billing cycles of open-end credit that the case does not record. MLA-RATE-CAP tests each cycle that the case records.
 - Funds pricing, loan servicing and the general ledger.
+- 32 CFR 232.9 to 232.13: penalties and remedies, administrative enforcement, the Servicemembers Civil Relief Act protections that are unaffected, effective dates and compliance dates. The pack pins only 232.12 and 232.13. These sections give no duty that a loan file shows at origination.
 - The other duties and provisions that the issue file `specs/regimes/issues/mla.md` lists.
 
 ## Requirements
@@ -73,7 +78,17 @@ The suite owner has not decided the shared convention that gives `Non-Compliant`
 
 Is the credit for a personal, family or household purpose, with a finance charge or more than four installments? The rule reads whether the borrower is a natural person, the primary purpose of the credit, whether it has a finance charge and the number of installments of the written agreement.
 
-A loan with a primary purpose that is agricultural or business is not consumer credit. The primary purpose decides when the loan has more than one purpose. The lender finds it from the use of the largest part of the proceeds and records it. A loan to produce agricultural products on a family farm has an agricultural purpose.
+A loan with a primary purpose that is agricultural or business is not consumer credit. The primary purpose decides when the loan has more than one purpose. The case records it. A loan to produce agricultural products on a family farm has an agricultural purpose.
+
+Note (not a requirement, and no quote): Regulation Z decides the primary purpose (32 CFR 232.3(s) and 232.2(b)), in each case. Comment 3(a)-1 of Supplement I to 12 CFR part 1026 is not pinned. Comment 3(a)-3 lists these factors:
+
+- the relation of the primary occupation of the borrower to the acquisition;
+- how far the borrower manages the occupation;
+- the income from the occupation against the total income of the borrower;
+- the size of the transaction;
+- the stated purpose of the credit.
+
+The institution can use the use of the largest part of the proceeds as an aid. The aid is not a test, and it does not override the factors. The issue file records the decision.
 
 - `applies`: the borrower is a natural person, the primary purpose is personal, family or household, and the credit has a finance charge or is payable in more than four installments.
 - `does_not_apply`: the case records that the borrower is not a natural person, that the primary purpose is another purpose, or that the credit has no finance charge and is not payable in more than four installments.
@@ -94,7 +109,7 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 ### MLA-COVERAGE-EXCEPTION
 
-Does an exception remove the credit from consumer credit? The rule reads whether the credit is secured by a dwelling, whether it is expressly intended to finance the purchase of a motor vehicle or of other personal property and is secured by that property, whether it also gives money for another purpose, and whether it is exempt from, or not subject to, the disclosures of Regulation Z. The case records the Regulation Z result, because the pinned files do not list those exemptions. A dwelling is a residential structure with one to four units.
+Does an exception remove the credit from consumer credit? The rule reads whether the credit is secured by a dwelling, whether it is expressly intended to finance the purchase of a motor vehicle or of other personal property and is secured by that property, whether it also gives money for another purpose, and whether it is exempt from, or not subject to, the disclosures of Regulation Z. The case records the Regulation Z result, because the pinned files do not list those exemptions. A dwelling is a residential structure with one to four units. It includes an individual condominium unit, cooperative unit, mobile home and manufactured home.
 
 The determination of the borrower status under 32 CFR 232.5(b) is also an exception. MLA-COVERAGE-BORROWER decides it.
 
@@ -122,7 +137,7 @@ authority:
     quote: "Any credit transaction that is an exempt transaction for the purposes of Regulation Z (other than a transaction exempt under 12 CFR 1026.29) or otherwise is not subject to disclosure requirements under Regulation Z; and"
   - source: ecfr-32-cfr-232-3-2026-12-07
     cite: "32 CFR 232.3(k)"
-    quote: "Dwelling means a residential structure that contains one to four units, whether or not the structure is attached to real property."
+    quote: "Dwelling means a residential structure that contains one to four units, whether or not the structure is attached to real property. The term includes an individual condominium unit, cooperative unit, mobile home, and manufactured home."
   - source: ecfr-32-cfr-232-3-2026-12-07
     cite: "32 CFR 232.3(f)(2)"
     quote: "(2) Exceptions. Notwithstanding paragraph (f)(1) of this section, consumer credit does not mean:"
@@ -222,7 +237,7 @@ outcomes: [does_not_apply, satisfied, review_required, unable_to_determine]
 
 ### MLA-STATUS-NO-LOOKBACK
 
-Did the lender keep away from the Department database for the status on an earlier obligation date? The rule reads the date of each query of the database, the date for which the query asked the status and the obligation date.
+Did the lender keep away from the database for the status on an earlier obligation date? The rule reads the date of each query of the database, the date for which the query asked the status and the obligation date.
 
 - `satisfied`: no query after the obligation date asked the status as of that date or of an earlier account date.
 - `not_satisfied`: a query after the obligation date asked for that status.
@@ -276,6 +291,8 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 Did the MAPR count each charge that it must count? The rule reads each charge of the loan, its type, and whether the MAPR of the case includes it. The types are credit insurance, debt cancellation and debt suspension, credit-related ancillary products, finance charges, application fees and participation fees. A charge counts even when Regulation Z excludes it from the finance charge.
 
 - `satisfied`: each charge of a listed type is in the MAPR, or is an application fee that the text excludes: a fee of a Federal credit union or an insured depository institution for a short-term, small amount loan, charged not more than once in any rolling 12-month period.
+
+Note (not a requirement): 32 CFR 232.3(m) and (o) define a Federal credit union and an insured depository institution by reference to other statutes (12 U.S.C. 1752(1) and 12 U.S.C. 1813(c), not pinned). The institution of this demonstration is a Farm Credit System institution. It is neither of the two, so the application fee exclusion cannot apply to it. The case records the fact `lender_is_federal_credit_union_or_insured_depository`. 32 CFR 232.3(t) defines a short-term, small amount loan by three tests: a Federal rate limit comparable to 36 percent, a maturity of not more than 9 months, and a fixed limit on the application fee. The evaluator does not test these. The case records one fact (`short_term_small_amount_loan`).
 - `not_satisfied`: a charge of a listed type is not in the MAPR and no exclusion applies. An excluded insurance or ancillary product fee is always this case.
 - `review_required`: the lender excludes a fee of a credit card account as a bona fide fee. A reviewer judges whether the fee is reasonable.
 - `unable_to_determine`: the list of charges is not recorded, or the type of a charge or its treatment is not recorded.
@@ -313,7 +330,7 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 
 ### MLA-CHARGES-AGREED
 
-Does the borrower pay only a cost that the credit agreement or the promissory note states and that law permits? The rule reads, for each charge, whether the agreement states it, and the recorded result of the check that law permits it.
+Does the covered borrower pay only a cost that the credit agreement or the promissory note states and that law permits? The rule reads, for each charge, whether the agreement states it, and the recorded result of the check that law permits it.
 
 - `satisfied`: each charge is in the agreement or note and the case records that law permits it.
 - `not_satisfied`: a charge is not in the agreement or note, or the case records that law does not permit it.
@@ -331,10 +348,10 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### MLA-DISCLOSURE-MAPR-STATEMENT
 
-Did the borrower get a statement of the MAPR? A description of the charges, as in the model statement, meets the duty. A number is not necessary. The rule reads the recorded content of the statement. When the transaction has more than one creditor, a statement from one of them is enough.
+Did the covered borrower get a statement of the MAPR? A description of the charges, as in the model statement, meets the duty. A number is not necessary. The rule reads the recorded content of the statement. When the transaction has more than one lender, a statement from one of them is enough.
 
 - `satisfied`: the case records a statement of the MAPR.
-- `not_satisfied`: the case records that no creditor gave one.
+- `not_satisfied`: the case records that no lender gave one.
 - `unable_to_determine`: it is not recorded.
 
 ```yaml
@@ -355,7 +372,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### MLA-DISCLOSURE-PAYMENT-OBLIGATION
 
-Did the borrower get a clear description of the payment obligation? A payment schedule (closed-end) or an account-opening disclosure (open-end) under Regulation Z meets the duty. The rule reads the recorded content.
+Did the covered borrower get a clear description of the payment obligation? A payment schedule (closed-end) or an account-opening disclosure (open-end) under Regulation Z meets the duty. The rule reads the recorded content.
 
 - `satisfied`: the case records such a description, schedule or disclosure.
 - `not_satisfied`: the case records that none was given.
@@ -373,11 +390,11 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### MLA-DISCLOSURE-TIMING
 
-Did the borrower get the statement of the MAPR and the payment description before or when the borrower became obligated? The rule reads the date and time of each and the obligation date and time.
+Did the covered borrower get the statement of the MAPR and the payment description before or when the covered borrower became obligated? The rule reads the date and time of each and the obligation date and time.
 
 - `satisfied`: each was given before or at the obligation.
 - `not_satisfied`: one was given after the obligation, or was not given.
-- `unable_to_determine`: a date is not recorded, or two equal dates have no recorded order and the case does not record that the item was given at the closing.
+- `unable_to_determine`: a date is not recorded, or two equal dates have no recorded order and the case does not record that the item was given at the obligation.
 
 ```yaml
 basis: regulatory
@@ -391,10 +408,10 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### MLA-DISCLOSURE-WRITTEN
 
-Did the borrower get the statement of the MAPR and the payment description in writing, in a form that the borrower can keep? The rule reads the recorded form of each.
+Did the covered borrower get the statement of the MAPR and the payment description in writing, in a form that the covered borrower can keep? The rule reads the recorded form of each.
 
-- `satisfied`: each was in writing in a form that the borrower can keep.
-- `not_satisfied`: one was not in writing, was in a form that the borrower cannot keep, or was not given.
+- `satisfied`: each was in writing in a form that the covered borrower can keep.
+- `not_satisfied`: one was not in writing, was in a form that the covered borrower cannot keep, or was not given.
 - `unable_to_determine`: the form is not recorded.
 
 ```yaml
@@ -409,7 +426,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### MLA-DISCLOSURE-ORAL
 
-Did the borrower also get the statement of the MAPR and the payment description orally? The rule reads whether the lender gave them in person or gave a toll-free telephone number for them.
+Did the covered borrower also get the statement of the MAPR and the payment description orally? The rule reads whether the lender gave them in person or gave a toll-free telephone number for them.
 
 - `satisfied`: the lender gave the information in person, or gave a toll-free number that delivers it.
 - `not_satisfied`: the case records that the lender did neither.
@@ -476,7 +493,7 @@ outcomes: [does_not_apply, not_satisfied, unable_to_determine]
 
 ### MLA-PROHIBIT-WAIVER
 
-Is the borrower free of a required waiver of legal rights? The rule reads the recorded terms of the credit agreement.
+Is the covered borrower free of a required waiver of legal rights? The rule reads the recorded terms of the credit agreement.
 
 - `satisfied`: the case records that the terms require no waiver of a right to legal recourse under State or Federal law, or records a savings clause that limits the waiver to borrowers who are not covered. A savings clause is a term of the credit agreement that limits the prohibited term to borrowers who are not covered (81 FR 58840, answer 15).
 - `not_satisfied`: a term requires such a waiver.
@@ -497,7 +514,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### MLA-PROHIBIT-ARBITRATION
 
-Is the borrower free of required arbitration? The rule reads the recorded terms of the credit agreement.
+Is the covered borrower free of required arbitration? The rule reads the recorded terms of the credit agreement.
 
 - `satisfied`: the case records that no term requires arbitration of a dispute, or records a savings clause that limits the arbitration term to borrowers who are not covered. A savings clause is a term of the credit agreement that limits the prohibited term to borrowers who are not covered (81 FR 58840, answer 15).
 - `not_satisfied`: a term requires the covered borrower to submit to arbitration.
@@ -521,7 +538,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### MLA-PROHIBIT-NOTICE-PROVISIONS
 
-Is the borrower free of an onerous legal notice provision and of a demand for unreasonable notice before legal action? The rule reads the recorded result of the review of the terms. The evaluator does not judge a term.
+Is the covered borrower free of an onerous legal notice provision and of a demand for unreasonable notice before legal action? The rule reads the recorded result of the review of the terms. The evaluator does not judge a term.
 
 - `satisfied`: the case records that the terms have neither, or records a savings clause that limits each such term to borrowers who are not covered. A savings clause is a term of the credit agreement that limits the prohibited term to borrowers who are not covered (81 FR 58840, answer 15).
 - `not_satisfied`: the case records that a term is onerous or demands unreasonable notice.
@@ -546,9 +563,9 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 
 ### MLA-PROHIBIT-ACCOUNT-ACCESS
 
-Does the lender use a check or another method of access to an account of the borrower in a way that the text prohibits? The rule reads each method of access, the record of other law, and the MAPR. It follows the interpretive rules of the Department (81 FR 58840, answer 16; 82 FR 58739, answers 17 and 18). It does not test the time of the deposit or the purpose of the account.
+Does the lender use a check or another method of access to an account of the covered borrower in a way that the text prohibits? The rule reads each method of access, the record of other law, and the MAPR. It follows the interpretive rules of the Department (81 FR 58840, answer 16; 82 FR 58739, answers 17 and 18). It does not test the time of the deposit or the purpose of the account.
 
-The Department reads 232.8(e) as a ban on the creditor's own use of an account. A payment that the covered borrower tenders or authorizes is not prohibited. A security interest or a statutory lien in an account is not prohibited. Each of these uses needs a MAPR of 36 percent or less and a record that other law does not prohibit it.
+The Department reads 232.8(e) as a ban on the lender's own use of an account. A payment that the covered borrower tenders or authorizes is not prohibited. A security interest or a statutory lien in an account is not prohibited. Each of these uses needs a MAPR of 36 percent or less and a record that other law does not prohibit it.
 
 - `not_satisfied`: the case records a remotely created check or payment order, or a post-dated check taken at or near the time of the credit, or a use that other law prohibits, or a required electronic fund transfer, a required direct deposit or a security interest with a MAPR greater than 36 percent.
 - `satisfied`: the case records no method of access, or only these uses: a payment that the covered borrower tenders or authorizes, a required electronic fund transfer, a required direct deposit, a security interest or a statutory lien in an account. Each use has a record that other law does not prohibit it, and the MAPR is 36 percent or less where a limit applies.
@@ -604,7 +621,7 @@ outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 
 ### MLA-PROHIBIT-ALLOTMENT
 
-Is the borrower free of a required military allotment to repay? The rule reads the conditions of the credit and whether the lender is a military welfare society or a service relief society.
+Is the covered borrower free of a required military allotment to repay? The rule reads the conditions of the credit and whether the lender is a military welfare society or a service relief society.
 
 - `does_not_apply`: the case records that the lender is such a society.
 - `satisfied`: the case records that an allotment is not a condition of the credit.
@@ -623,7 +640,7 @@ outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 
 ### MLA-PROHIBIT-PREPAYMENT
 
-Can the borrower prepay all or part of the credit with no penalty fee? The rule reads the recorded prepayment terms.
+Can the covered borrower prepay all or part of the credit with no penalty fee? The rule reads the recorded prepayment terms.
 
 - `satisfied`: the case records that prepayment is permitted and has no penalty fee, or records a savings clause that limits the prohibition or the fee to borrowers who are not covered. A savings clause is a term of the credit agreement that limits the prohibited term to borrowers who are not covered (81 FR 58840, answer 15).
 - `not_satisfied`: a term prohibits prepayment, or charges a fee for prepayment of all or part of the credit.

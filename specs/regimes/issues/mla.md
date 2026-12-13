@@ -333,6 +333,30 @@ Status: open
 - Basis: (1) https://www.govinfo.gov/content/pkg/USCODE-2024-title10/html/USCODE-2024-title10-subtitleA-partII-chap49-sec987.htm - 987(i)(3): interest "includes all cost elements associated with the extension of credit, including fees, service charges, renewal charges". (2) https://www.govinfo.gov/content/pkg/FR-2015-07-22/html/2015-17480.htm - 80 FR 43560, 43580: "the Department adopts Sec. 232.4(a), which tracks the restrictions under 10 U.S.C. 987(a)".
 - Open for the wording: the text says "Authorized", and the specification says "law permits". The step `scope-and-terms` uses one word.
 
+## MLA-PROHIBIT-PREPAYMENT: "penalty or fee" in the statute
+
+Kind: unclear
+Status: open
+
+- Text: 10 U.S.C. 987(e)(7) makes it unlawful when the member or dependent "is charged a penalty or fee for prepaying". 32 CFR 232.8(h) says "is charged a penalty fee for prepaying all or part of the consumer credit".
+- Code: the evaluator follows the specification.
+- Specification: MLA-PROHIBIT-PREPAYMENT follows 232.8(h), which gives the words "penalty fee". The statute can be read wider: a fee that is not a penalty, charged for prepayment, can also be unlawful. The specification does not test the difference. The case records a fee for prepayment of all or part of the credit, and the rule is `not_satisfied` for it.
+- Audit (MLA-F21 item 4, 2026-12-11): the difference between the statute and the regulation is not in the issue file.
+- Question: does a fee for prepayment that is not a penalty fall under 232.8(h)?
+- Decision: not made in this step. The rule stays as it is, and it cannot give a false pass for a fee for prepayment. Counsel must confirm the reading. Confidence: low.
+- Basis: 10 U.S.C. 987(e)(7) and 32 CFR 232.8(h) (both pinned).
+
+## MLA-SOURCES: statute edition
+
+Kind: gap
+Status: deferred
+
+- Text: the pinned file of 10 U.S.C. 987 is the 2024 edition (source `usc-10-987-2024`).
+- Code: the evaluator follows the specification.
+- Specification: the quotes of the statute come from the 2024 edition. No check against a later text was made. A search for a later amendment was not part of this step.
+- Audit (MLA-F21 item 6, 2026-12-11): the edition is not verified against current text.
+- Open for the operator: compare the pinned file with the current statute and pin a new edition if the text differs.
+
 ## MLA-STATUS-NO-LOOKBACK: readings that the specification does not record
 
 Kind: unclear
