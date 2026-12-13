@@ -59,6 +59,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate: `python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator`
+- Result: spec check ok (31 requirements). Evaluator tests: 64 ran, OK (run without the `PYTHONPATH=tests` prefix, which the shell denied).
+- Date: 2026-12-12
+- Evaluator and pack version raised to 0.1.7. The shared claim payment in the test file is now 2100 (a smaller reduction) so the `review_required` tests stay valid.
+
 ## Resume notes
 
 (none)
