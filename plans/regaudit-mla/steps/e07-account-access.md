@@ -1,6 +1,6 @@
 ---
 id: e07-account-access
-status: pending
+status: done
 depends_on: [e06-coverage-exception]
 touches:
   - compliance_mcp/mla/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:42:37Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The account access rule fails only the uses that the Department reads as prohibited
