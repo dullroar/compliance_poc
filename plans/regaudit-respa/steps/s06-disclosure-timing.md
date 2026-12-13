@@ -1,6 +1,6 @@
 ---
 id: s06-disclosure-timing
-status: pending
+status: done
 depends_on: [s05-affiliated-business]
 touches:
   - specs/regimes/respa.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:48:11Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The disclosure timing rule follows 12 U.S.C. 2607(c)(4)(A) for a lender referral and for a telephone referral
@@ -58,6 +58,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec`. Result: `ok respa: 26 requirements`, `ok respa: 26 requirements traced (stage spec)`. Date: 2026-12-12.
+
+Note: the pinned comment 29(a)-4.ii in 78 FR 79730 is quoted from the final-rule text of the file. The manifest needed no change. The revision stays at 6 (raised by an earlier specification step).
 
 ## Resume notes
 
