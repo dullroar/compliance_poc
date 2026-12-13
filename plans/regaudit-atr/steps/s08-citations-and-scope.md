@@ -1,6 +1,6 @@
 ---
 id: s08-citations-and-scope
-status: pending
+status: done
 depends_on: [s07-interpretation-readings]
 touches:
   - specs/regimes/atr.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py atr && PYTHONPATH=tests python3 scripts/trace_spec.py atr --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions atr
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:42:10Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each citation points to the paragraph that holds the quoted words
