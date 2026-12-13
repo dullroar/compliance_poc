@@ -1,6 +1,6 @@
 ---
 id: e05-missing-facts
-status: pending
+status: done
 depends_on: [e04-record-facts]
 touches:
   - compliance_mcp/esign/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py esign --current && PYTHONPATH=tests python3 -m unittest tests.test_esign_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T03:33:17Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each missing fact names the right field, a record that is not retainable needs a review, and the result follows the specification
