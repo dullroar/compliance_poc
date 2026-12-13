@@ -7,7 +7,7 @@ import yaml
 
 from builders.sourcing import normalize
 from compliance_common.pack import EvaluatorValidationError
-from compliance_common.templates import examiner
+from compliance_common.templates import examiner, loan_officer
 from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.esign import evaluate_esign, validate_esign_decision_record, validate_esign_rule_pack
 from compliance_mcp.esign.adapter import TOOL, tool_arguments
@@ -683,11 +683,25 @@ class SampleCaseTests(unittest.TestCase):
         self.assertEqual({rule_id: o for rule_id, o in found.items() if o not in (NOT, UNABLE)}, {})
         self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("esign", m["field"]).generic], [])
         self.assertEqual([r for r in outcomes(record) if resolve_rule(r).generic], [])
-        examiner.render(record, "esign")  # Raises LimitError when a paragraph does not fit the word limit of the regime.
+        lines = examiner.render(record, "esign")
+        self.assertEqual({rule_id for line in lines for rule_id in line["rule_ids"]},
+                         set(found) | {RetainableTests.ID})
+        self.assertTrue(all(line["form"] == "line" and line["words"] <= 60 for line in lines))
+        self.assertFalse(examiner.over_page([line["text"] for line in lines], len(found) + 1))
+        sheet = loan_officer.render(record)
+        self.assertEqual(sheet["needed_from_customer"], [])
+        self.assertEqual({rule_id for item in sheet["refer_to_compliance"] for rule_id in item["rule_ids"]},
+                         set(found) | {RetainableTests.ID})
+        sheet_lines = loan_officer.sheet_lines("E-SIGN", sheet)
+        self.assertIn("With others:", sheet_lines)
+        self.assertTrue(all(len(line.split()) <= 30 for line in sheet_lines))
 
     def test_the_case_that_is_not_covered(self):
-        record = evaluate_esign(self.cases["not_applicable"])
-        self.assertEqual((record["final_classification"], record["compliance_result"]), ("Not Covered", "Not Applicable"))
+        for name in ("not_applicable", "agricultural_individual"):
+            with self.subTest(name=name):
+                record = evaluate_esign(self.cases[name])
+                self.assertEqual((record["final_classification"], record["compliance_result"]),
+                                 ("Not Covered", "Not Applicable"))
 
     def test_each_missing_fact_has_words(self):
         """A case with the parts present and their facts absent reports the facts. Each has a catalog entry."""
@@ -699,22 +713,31 @@ class SampleCaseTests(unittest.TestCase):
             examiner.render(record, "esign")
 
     def test_shared_missing_facts_have_labels_for_each_rule(self):
+        joint = joint_case()
+        joint["consumers"][1]["consent"] = merge(joint["consumers"][1]["consent"], {"date": DROP, "shows_access": DROP})
         samples = (
             (case(consent={"given": DROP}), "consent.given", (ConsentTests.ID, AccessTests.ID)),
             (case(consent={"given": False}), "consent.given", ("ESIGN-STATEMENT-TIMING", HardwareStatementTests.ID)),
             (case(electronic_records=[item(required_record=DROP, retainable=False)]),
              "electronic_records.0.required_record", (RetainableTests.ID,)),
             (merge(changed(), {"electronic_records": []}), "electronic_records", (CHANGE[0], CHANGE[2])),
+            (joint, "consumers.1.consent.date", (ConsentTests.ID, "ESIGN-STATEMENT-TIMING", HardwareStatementTests.ID)),
+            (joint, "consumers.1.consent.shows_access", (AccessTests.ID,)),
+            (case(electronic_records=[item(required_by_prior_law=True)]),
+             "electronic_records.0.method_provided_it", (ReceiptTests.ID,)),
         )
         for sample, field, rule_ids in samples:
             record = evaluate_esign(sample)
-            label = resolve_field("esign", field).label
+            entry = resolve_field("esign", field)
+            self.assertFalse(entry.generic, field)
+            self.assertEqual(entry.route, "refer")
+            self.assertTrue(entry.source, field)
             findings = {finding["rule_id"]: finding for finding in examiner.findings(record)}
             for rule_id in rule_ids:
                 with self.subTest(field=field, rule_id=rule_id):
                     finding = findings[rule_id]
                     self.assertEqual(finding["outcome"], UNABLE)
-                    self.assertIn(label, examiner.not_recorded(finding, record, "esign"))
+                    self.assertIn(entry.label, examiner.not_recorded(finding, record, "esign"))
 
     def test_each_catalog_cite_is_the_citations_of_the_requirement(self):
         spec = (Path(__file__).parents[1] / "specs" / "regimes" / "esign.md").read_text(encoding="utf-8")
