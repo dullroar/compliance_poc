@@ -50,6 +50,12 @@ The compliance result is a mapping from the classification:
 - "Review Required" gives "Potential Issue".
 - Each other determined classification gives "Compliant".
 
+### Compliance result and classification
+
+The suite convention S-1 does not apply to this regime. The regime has no coverage rule, and no rule gives `not_satisfied`. The evaluator classifies subjects. It does not test a duty of one loan file. So a recorded failure never meets a coverage fact that is not determined.
+
+The suite convention S-3 does not apply to this regime. Every rule has the basis `institution_policy` (mark P or S), and no rule gives `not_satisfied`. The compliance result is never "Non-Compliant". The regime has no `regulatory` rule that could make it so.
+
 "Compliant" means that the evaluator determined the classification from recorded facts. It is not a finding that the association met 12 CFR 614.4165. That regulation puts duties on the bank and on the association, and no duty on one loan file.
 
 "Not Eligible" means that the subject is in none of the three categories: Young, Beginning and Small. It is not a decision about the right to borrow. In 12 CFR 613.3000(b), "eligible" means eligible to borrow.
