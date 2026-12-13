@@ -1,6 +1,6 @@
 ---
 id: e08-disclosure-time
-status: pending
+status: done
 depends_on: [e07-account-access]
 touches:
   - compliance_mcp/mla/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:43:56Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The evaluator tests the time of the oral information and reads a later time that Regulation Z permits
