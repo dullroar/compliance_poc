@@ -17,26 +17,29 @@ CASE_FIELDS = {
     "hmda_case": ("reported_rate_spread", "apr", "apor", "amount", "application_date", "action_taken", "action_taken_date",
                   "business_commercial_purpose", "secured_by_dwelling", "credit_structure", "subject_to_reg_z"),
     "hpml_case": ("apr", "apor", "principal_obligation", "secured_by_principal_dwelling", "application_date", "consumer_purpose",
-                  "lien_position", "units", "closed_end"),
+                  "lien_position", "units", "closed_end", "escrow_established_before_consummation"),
     "fzd_case": ("loan_balance", "credit_purpose", "lien_position", "term_months"),
     "hvcre_case": ("credit_facility_amount",),
     "ybs_case": ("primary_obligor_ids",),
-    "vmi_case": ("principal_residence", "hmda_reportable", "secured_by_dwelling", "dwelling_units"),
+    "vmi_case": ("principal_residence", "hmda_reportable", "secured_by_dwelling", "dwelling_units", "community_property", "individual_unsecured"),
     "atr_case": ("loan_amount", "apr", "apor", "higher_priced_mortgage_loan", "primary_purpose", "lien_position", "secured_by_dwelling",
-                 "loan_term_months"),
-    "brr_case": ("requested_amount", "approved_amount", "decision", "application_date", "closing_date", "borrower_count"),
-    "cev_case": ("transaction_value",),
-    "llim_case": ("new_amount",),
+                 "loan_term_months", "borrower_is_natural_person"),
+    "brr_case": ("requested_amount", "approved_amount", "decision", "application_date", "closing_date", "borrower_count", "lender_kind"),
+    "cev_case": ("transaction_value", "lender_is_system_institution"),
+    "llim_case": ("new_amount", "lender_kind"),
+    "terr_case": ("lender_kind",),
     "respa_case": ("application_date", "settlement_date", "primary_purpose"),
     "mla_case": ("application_date", "obligation_date", "primary_purpose", "secured_by_dwelling", "credit_type",
-                 "regulation_z_exempt_or_not_subject"),
-    "elig_case": ("closing_date", "borrower_type", "owns_agricultural_land", "produces_agricultural_products", "produces_or_harvests_aquatic_products",
+                 "regulation_z_exempt_or_not_subject", "borrower_is_natural_person"),
+    "elig_case": ("closing_date", "borrower_type", "lender_kind","owns_agricultural_land", "produces_agricultural_products", "produces_or_harvests_aquatic_products",
                   "aquatic_for_economic_gain", "aquatic_in_open_waters_uncontrolled"),
-    "trid_case": ("consumer_purpose", "closed_end"),
+    "trid_case": ("consumer_purpose", "closed_end", "consumer_natural_person"),
     "fcra_case": ("primary_purpose", "credit_type", "action"),
     "esign_case": ("primary_purpose", "electronic_record_used"),
     "ecoa_case": ("joint_application", "decision_type"),
 }
+# The fields of a case that hold a list of text values (AUD-OPEN-DAYS): a list of text goes on, any other value does not.
+_TEXT_LIST_FIELDS = {"trid_case": ("creditor_open_days", "creditor_closed_dates"), "hpml_case": ("creditor_open_days", "creditor_closed_dates")}
 _APOR_FIELDS = ("table_date", "product")
 _LAR_FIELDS = ("age", "occupancy_type", "lien_status", "total_units", "loan_term_months")
 _LAR_CONTEXT_FIELDS = ("co_applicant_present", "subject_to_1026_19f", "subject_to_1026_43c")
@@ -99,6 +102,14 @@ def _audit_case(name: str, case: dict[str, Any]) -> dict[str, Any]:
         keep["property"] = {"bona_fide_farmer": case["property"]["bona_fide_farmer"]}
     if name == "ybs_case" and isinstance(case.get("subjects"), list):
         keep["subjects"] = [{k: v[k] for k in ("id", "type", "is_agricultural_producer") if k in v} for v in case["subjects"] if isinstance(v, dict)]
+    for field in _TEXT_LIST_FIELDS.get(name, ()):
+        if isinstance(case.get(field), list) and all(isinstance(v, str) for v in case[field]):      # a list with other values is not recorded
+            keep[field] = list(case[field])
+    if name == "ecoa_case" and isinstance(case.get("marital_status_inquiry"), dict):
+        keep["marital_status_inquiry"] = _pick(case["marital_status_inquiry"], ("community_property", "credit_type"))
+    for escrow_name, field in (("respa_case", "account_established"), ("fzd_case", "escrowed")):
+        if name == escrow_name and isinstance((case.get("escrow") or {}).get(field), bool):
+            keep["escrow"] = {field: case["escrow"][field]}
     if name == "trid_case":
         keep.update(_trid_deliveries(case))
     if name == "respa_case":

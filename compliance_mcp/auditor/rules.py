@@ -20,6 +20,8 @@ Checks (each a rule; a failed check is a cross-regime finding):
   AUD-REGZ-COVERAGE the statements of the cases about Regulation Z agree (related facts)
   AUD-ESIGN-TRID, AUD-ESIGN-RESPA
                     an electronic delivery of a TRID or RESPA disclosure has an E-Sign electronic record and a consent (related facts)
+  AUD-MARITAL, AUD-ESCROW, AUD-NATURAL-PERSON, AUD-OPEN-DAYS, AUD-LENDER-KIND
+                    the community property state, the escrow account, the natural person, the open days and the lender kind (related facts)
   AUD-CASE-ID       one loan, one case id
   AUD-DEMOGRAPHICS  VMI says monitoring data was provided/declined-and-noted while HMDA's LAR lacks it
   AUD-OCCUPANCY     principal-residence facts agree across VMI, HPML and HMDA
@@ -43,7 +45,7 @@ from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.3.8"
+EVALUATOR_VERSION = "0.3.9"
 CLEAN_RESULTS = ("Compliant", "Not Applicable")      # Pass needs each domain result to be one of these
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
@@ -137,6 +139,18 @@ RESPA_ELECTRONIC_FIELD = "respa_case.affiliated_business.disclosure.electronic"
 RESPA_ELECTRONIC_CONSENT_FIELD = "respa_case.affiliated_business.disclosure.electronic_consent_recorded"
 RESPA_COUNSELING_METHOD_FIELD = "respa_case.counseling_list.delivery_method"
 RESPA_COUNSELING_CONSENT_FIELD = "respa_case.counseling_list.electronic_consent_recorded"
+# The related facts of AUD-MARITAL, AUD-ESCROW, AUD-NATURAL-PERSON, AUD-OPEN-DAYS and AUD-LENDER-KIND (AUD-F05). The field paths are the ones of
+# `related_facts` in pack/audit-policy.yaml. A test compares both lists, and compares each path with the schema of its regime.
+MARITAL_PAIRS = (("ecoa_case.marital_status_inquiry.community_property", "vmi_case.community_property"),
+                 ("ecoa_case.marital_status_inquiry.credit_type", "vmi_case.individual_unsecured"))
+ECOA_CREDIT_TYPES = {"individual_unsecured": True, "other": False}
+RESPA_ESCROW_FIELD = "respa_case.escrow.account_established"
+ESCROW_OTHER_FIELDS = ("fzd_case.escrow.escrowed", "hpml_case.escrow_established_before_consummation")
+NATURAL_PERSON_FIELDS = ("atr_case.borrower_is_natural_person", "mla_case.borrower_is_natural_person", "trid_case.consumer_natural_person")
+# (TRID field, HPML field, the field is required). The HPML schema has no creditor_closed_dates, so that pair is compared only when both cases record it.
+OPEN_DAYS_PAIRS = (("trid_case.creditor_open_days", "hpml_case.creditor_open_days", True),
+                   ("trid_case.creditor_closed_dates", "hpml_case.creditor_closed_dates", False))
+LENDER_KIND_FIELDS = ("brr_case.lender_kind", "elig_case.lender_kind", "llim_case.lender_kind", "terr_case.lender_kind", "cev_case.lender_is_system_institution")
 
 
 def _evaluation_date(value: Any) -> date | None:
@@ -373,6 +387,104 @@ def _regz_check(f: _Findings, cases: dict[str, Any], results: dict[str, Any]) ->
             action="Confirm the coverage of Regulation Z and correct the inputs that differ.")
 
 
+def _marital_check(f: _Findings, cases: dict[str, Any]) -> None:
+    """AUD-MARITAL. A pair with a value that is not recorded is not compared. With no compared pair the check is listed as not run."""
+    compared, differing, lacked = [], [], []
+    for ecoa_path, vmi_path in MARITAL_PAIRS:
+        ecoa, vmi = _get(cases, *ecoa_path.split(".")), _get(cases, *vmi_path.split("."))
+        if ecoa_path.endswith(".credit_type"):
+            ecoa = ECOA_CREDIT_TYPES.get(ecoa) if isinstance(ecoa, str) else None
+        ecoa, vmi = (ecoa if isinstance(ecoa, bool) else None), (vmi if isinstance(vmi, bool) else None)
+        lacked += [p for p, v in ((ecoa_path, ecoa), (vmi_path, vmi)) if v is None]
+        if ecoa is None or vmi is None:
+            continue
+        compared.append(f"{ecoa_path}={ecoa} and {vmi_path}={vmi}")
+        if ecoa is not vmi:
+            differing.append(compared[-1])
+    if not compared:
+        f.not_run.append({"check": "AUD-MARITAL", "values_lacked": lacked})
+        return
+    ok = not differing
+    f.check("AUD-MARITAL", ok, (f"The ECOA case and the VMI case record the same community property and credit type facts: {'; '.join(compared)}." if ok
+                                else f"The ECOA case and the VMI case record different facts: {'; '.join(differing)}."),
+            agents=["ecoa", "vmi"], severity="Moderate", root_cause="The community property state and the credit type are recorded differently in different regimes' inputs",
+            action="Confirm the community property state and the credit type, and correct the inputs that differ.")
+
+
+def _escrow_check(f: _Findings, cases: dict[str, Any]) -> None:
+    """AUD-ESCROW. Only RESPA false with an escrow elsewhere gives not_satisfied, and RESPA true with an escrow elsewhere gives satisfied."""
+    respa = _flag(cases, RESPA_ESCROW_FIELD)
+    others = {path: _flag(cases, path) for path in ESCROW_OTHER_FIELDS}
+    established = [path for path, v in others.items() if v is True]
+    if respa is True and not established:
+        return                  # no other case records an escrow: no rule result and no entry
+    if respa is None or not established:
+        f.not_run.append({"check": "AUD-ESCROW", "values_lacked": [p for p, v in {RESPA_ESCROW_FIELD: respa, **others}.items() if v is None]})
+        return
+    ok = respa is True
+    f.check("AUD-ESCROW", ok, (f"The RESPA case records an escrow account, and {', '.join(established)} records an escrow too." if ok
+                               else f"The RESPA case records no escrow account, and {', '.join(established)} records an escrow."),
+            agents=["respa", *(_agent_of(p) for p in established)], severity="Moderate",
+            root_cause="The escrow account is recorded differently in different regimes' inputs",
+            action="Confirm the escrow account and correct the inputs that differ.")
+
+
+def _day_set(cases: dict[str, Any], path: str) -> frozenset[str] | None:
+    value = _get(cases, *path.split("."))
+    return frozenset(value) if isinstance(value, list) and all(isinstance(v, str) for v in value) else None
+
+
+def _open_days_check(f: _Findings, cases: dict[str, Any]) -> None:
+    """AUD-OPEN-DAYS. Each pair of sets is compared when both cases record it. With no compared pair the check is listed as not run."""
+    compared, differing, lacked = [], [], []
+    for trid_path, hpml_path, required in OPEN_DAYS_PAIRS:
+        trid, hpml = _day_set(cases, trid_path), _day_set(cases, hpml_path)
+        if trid is None or hpml is None:
+            if required:
+                lacked += [p for p, v in ((trid_path, trid), (hpml_path, hpml)) if v is None]
+            continue
+        compared.append(trid_path.partition(".")[2])
+        if trid != hpml:
+            differing.append(f"{trid_path.partition('.')[2]} ({', '.join(sorted(trid)) or 'none'} against {', '.join(sorted(hpml)) or 'none'})")
+    if not compared:
+        f.not_run.append({"check": "AUD-OPEN-DAYS", "values_lacked": lacked})
+        return
+    ok = not differing
+    f.check("AUD-OPEN-DAYS", ok, (f"The TRID case and the HPML case record the same {' and '.join(compared)}." if ok
+                                  else f"The TRID case and the HPML case record different values: {'; '.join(differing)}."),
+            agents=["trid", "hpml"], severity="Low", root_cause="The days on which the creditor is open are recorded differently in different regimes' inputs",
+            action="Confirm the days on which the creditor is open and the dates on which it was closed, and correct the inputs that differ.")
+
+
+@lru_cache(maxsize=None)
+def _lender_table() -> dict[str, dict[str, frozenset[str]]]:
+    """The table of lender classes of the pack policy file: for each field, the classes that each value can mean."""
+    policy = load_yaml(PACK_DIR / "audit-policy.yaml")["related_facts"]["lender_kind"]
+    return {path: {str(value): frozenset(classes) for value, classes in policy[path].items()} for path in LENDER_KIND_FIELDS}
+
+
+def _lender_check(f: _Findings, cases: dict[str, Any]) -> None:
+    """AUD-LENDER-KIND. A value that is not recorded, or that is in no row of the table, gives no statement."""
+    statements: dict[str, frozenset[str]] = {}
+    shown: dict[str, Any] = {}
+    for path, rows in _lender_table().items():
+        value = _get(cases, *path.split("."))
+        key = str(value).lower() if isinstance(value, bool) else value
+        if isinstance(key, str) and key in rows:
+            statements[path], shown[path] = rows[key], value
+    if len(statements) < 2:
+        f.not_run.append({"check": "AUD-LENDER-KIND", "values_lacked": [p for p in LENDER_KIND_FIELDS if p not in statements]})
+        return
+    items = list(statements.items())
+    apart = [(a, b) for i, (a, x) in enumerate(items) for b, y in items[i + 1:] if not x & y]
+    ok = not apart
+    detail = ", ".join(f"{p}={v}" for p, v in shown.items())
+    f.check("AUD-LENDER-KIND", ok, f"The lender values {'have a lender class in common' if ok else 'have no lender class in common for each pair'}: {detail}.",
+            agents=[_agent_of(p) for p in (statements if ok else {x for pair in apart for x in pair})], severity="Moderate",
+            root_cause="The kind of lender is recorded differently in different regimes' inputs",
+            action="Confirm the kind of lender and correct the inputs that differ.")
+
+
 def _text(value: Any) -> Any:
     return value if isinstance(value, str) else None
 
@@ -601,6 +713,12 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
     _regz_check(f, cases, results)
     _esign_trid_check(f, cases)
     _esign_respa_check(f, cases)
+    _marital_check(f, cases)
+    _escrow_check(f, cases)
+    _compare_fields(f, cases, "AUD-NATURAL-PERSON", "Natural-person status", NATURAL_PERSON_FIELDS, "Moderate",
+                    "Confirm whether the borrower is a natural person and correct the inputs that differ.")
+    _open_days_check(f, cases)
+    _lender_check(f, cases)
     ids = {name: _get(cases, name, "case_id") for name in cases}
     ids["loan_file"] = loan_case_id          # the case ID of the loan file is one of the compared values; it names no agent
     _compare(f, "AUD-CASE-ID", "Case id", ids, {n: n.removesuffix("_case") for n in cases}, "Low", "Confirm all inputs describe the same loan.")

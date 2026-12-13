@@ -152,6 +152,46 @@ rules:
     action: Confirm the electronic delivery and the consent, and correct the inputs that differ.
     who: loan operations
     refer: The consent facts of the RESPA case and of the E-Sign case differ.
+  - match: AUD-MARITAL
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The community property state and the fact of individual unsecured credit must be the same in the ECOA case and in the VMI case.
+    action: Confirm the community property state and the credit type, and correct the inputs that differ.
+    who: loan operations
+    refer: The ECOA case and the VMI case record a different community property state or a different credit type.
+  - match: AUD-ESCROW
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The escrow account of the RESPA case must agree with the escrow facts of the FZD case and of the HPML case.
+    action: Confirm the escrow account and correct the inputs that differ.
+    who: loan operations
+    refer: The RESPA case records no escrow account and the FZD case or the HPML case records an escrow.
+  - match: AUD-NATURAL-PERSON
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The natural-person facts of the ATR case, the MLA case and the TRID case must be the same.
+    action: Confirm whether the borrower is a natural person and correct the inputs that differ.
+    who: loan operations
+    refer: The natural-person facts of the ATR case, the MLA case and the TRID case differ.
+  - match: AUD-OPEN-DAYS
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The days on which the creditor is open, and the dates on which it was closed, must be the same in the TRID case and in the HPML case.
+    action: Confirm the days on which the creditor is open and the dates on which it was closed, and correct the inputs that differ.
+    who: loan operations
+    refer: The TRID case and the HPML case record different open days or different closed dates.
+  - match: AUD-LENDER-KIND
+    kind: V
+    basis: institution policy
+    cite: Institution audit policy
+    requirement: The lender values of the BRR, ELIG, LLIM, TERR and CEV cases must have one lender class in common.
+    action: Confirm the kind of lender and correct the inputs that differ.
+    who: loan operations
+    refer: Two lender values have no lender class in common.
   - match: AUD-CASE-ID
     kind: V
     basis: institution policy

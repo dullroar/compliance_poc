@@ -569,6 +569,11 @@ not say that a rule of a regime failed.
   TERR value `other` can also mean a bank for cooperatives. Two recorded values with no common class give
   `not_satisfied`.
 
+The code step (e09-shared-fact-rules) builds the five rules. Each field path that they read is in the schema of its regime,
+except `hpml_case.creditor_closed_dates`: the HPML schema has no such field. `AUD-OPEN-DAYS` compares the closed dates only
+when both cases record them, so it compares the open days only until the HPML regime records the dates. On
+`sample_loan.json` none of the ten rules on related facts gives `not_satisfied`.
+
 ## Comparisons that are not built (question 14)
 
 Kind: gap
