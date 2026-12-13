@@ -145,8 +145,8 @@ Status: open
 
 - Text: 232.6(a)(2) requires each disclosure of Regulation Z, only in accordance with Regulation Z. 10 U.S.C. 987(c)(2) presents the disclosures under the terms of that regulation.
 - Code: the evaluator follows the specification.
-- Specification: no requirement. The regimes of Regulation Z decide those disclosures. Steps `disclosures` (specification) and `e09-disclosures` (evaluator) change this.
-- Audit (2026-12-11, class 3): the entry and the out-of-scope line of the specification say that the regimes of Regulation Z decide these disclosures. But the `trid` regime reviews only mortgage transactions under 12 CFR 1026.19(e) and (f), and a dwelling-secured loan is never consumer credit here (232.3(f)(2)(i)). So no regime tests the Regulation Z disclosures of a loan that this regime covers. Confidence: likely.
+- Specification: the requirement MLA-DISCLOSURE-REGULATION-Z reads two recorded facts (the Regulation Z disclosures were given; they were given before or at the obligation). The out-of-scope line now says that no other regime tests them for a loan that this regime covers. Step `e09-disclosures` (evaluator) builds the rule.
+- Audit (2026-12-11, class 3): the entry and the old out-of-scope line of the specification said that the regimes of Regulation Z decide these disclosures. But the `trid` regime reviews only mortgage transactions under 12 CFR 1026.19(e) and (f), and a dwelling-secured loan is never consumer credit here (232.3(f)(2)(i)). So no regime tests the Regulation Z disclosures of a loan that this regime covers. Confidence: likely.
 - Question: does this regime add a requirement for the Regulation Z disclosures of 232.6(a)(2)?
 - Decision: yes. A new requirement reads two recorded facts: the Regulation Z disclosures were given, and they were given before or at the obligation. It does not test their content. The owner accepted this default on 2026-12-11. Counsel must confirm.
 
@@ -157,8 +157,11 @@ Status: open
 
 - Text: 232.6(e) requires new disclosures only when the transaction is a new transaction that needs disclosures under Regulation Z. 232.6(b)(1) does not require the statement and the payment description more than once.
 - Code: the evaluator follows the specification.
-- Specification: no requirement. The evaluator reviews one new transaction at origination. A case for a refinance that is not a new transaction can give a result that is too strict. Steps `disclosures` (specification) and `e09-disclosures` (evaluator) change this.
-- Audit (2026-12-11, class 3): the entry itself says that the result can be too strict. 232.6(e) gives the test, so add one recorded fact (the refinance is a new transaction under Regulation Z) and `does_not_apply` for the five disclosure rules when it is false.
+- Specification: the section "Requirements" now gives `does_not_apply` for the disclosure rules when the case records that a refinance or renewal is not a new transaction under Regulation Z. When the fact is not recorded, the rules stay as before. Step `e09-disclosures` (evaluator) builds the fact.
+- Audit (2026-12-11, class 3): the entry itself said that the result can be too strict. 232.6(e) gives the test, so add one recorded fact (the refinance is a new transaction under Regulation Z) and `does_not_apply` for the disclosure rules when it is false.
+- Note: the audit names "the five disclosure rules". The specification applies the fact to all six existing disclosure rules and to MLA-DISCLOSURE-REGULATION-Z, because 232.6(e) speaks of "new disclosures under this section" and a number rule has no duty without the oral duty. Counsel may narrow this.
+- Decision: yes, as the audit says. Decided by the plan author for the owner on 2026-12-12; counsel must confirm. Confidence: high.
+- Basis: 32 CFR 232.6(e): "The refinancing or renewal of consumer credit requires new disclosures under this section only when the transaction for that credit would be considered a new transaction that requires disclosures under Regulation Z."
 
 ## Open-end fee in a billing cycle with no balance
 
@@ -248,7 +251,7 @@ Status: applied
 - Specification: `MLA-DISCLOSURE-TOLL-FREE-NUMBER` now says that the condition is not met when the lender uses no number.
 - Audit (MLA-F14, 2026-12-11): the rule fails when the creditor gave the oral information in person and the number is on neither document. 232.6(d)(2)(ii) gives two means joined by "or".
 - Question: does "if applicable" in 232.6(d)(2)(iii) mean "if the creditor relies on the toll-free number"?
-- Decision: yes. The words mean: if the creditor elects the toll-free number as its means to give the oral information. When the case records that the creditor gave the information in person, the rule is `does_not_apply`. When that fact is not recorded and the number is on neither document, the outcome is `unable_to_determine`. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: medium. Counsel must confirm the case in which the creditor gave the information in person and also gave a number that is on neither document. The step `disclosures` changes the specification.
+- Decision: yes. The words mean: if the creditor elects the toll-free number as its means to give the oral information. When the case records that the creditor gave the information in person, the rule is `does_not_apply`. When that fact is not recorded and the number is on neither document, the outcome is `unable_to_determine`. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: medium. Counsel must confirm the case in which the creditor gave the information in person and also gave a number that is on neither document. The step `disclosures` changed the specification (MLA-DISCLOSURE-TOLL-FREE-NUMBER, with the quote of 81 FR 58840, answer 13). Step `e09-disclosures` changes the evaluator.
 - Basis: (1) https://www.govinfo.gov/content/pkg/FR-2015-07-22/html/2015-17480.htm - 80 FR 43560, 43588: "if a creditor elects to provide the toll-free number, then the creditor must include that number". (2) https://www.govinfo.gov/content/pkg/FR-2016-08-26/html/2016-20486.htm - 81 FR 58840, answer 13: "If the creditor decides to provide the borrower with a toll-free telephone number". (3) https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-32.xml?part=232&section=232.6 - 232.6(d)(2)(ii).
 
 ## MLA-PROHIBIT-ACCOUNT-ACCESS: other law not recorded
@@ -366,3 +369,14 @@ Status: applied
 - Code (MLA-F16): (1) a query on the obligation date is never a lookback (`asked <= obligated`). (2) A query after the obligation that asks the status as of a date before the obligation date is `not_satisfied`. This is a more restrictive reading.
 - Specification: revision 5 records items 1 and 2 as readings in MLA-STATUS-NO-LOOKBACK, and adds the quote of answer 10. Item 3 of MLA-F16 is decided in "MLA-STATUS-NO-LOOKBACK: a failure on a loan that the regime does not cover".
 - Decision: record items 1 and 2 as readings. The case has no time for a query, so item 1 cannot be tested more finely. Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
+
+## MLA-DISCLOSURE-TIMING: the oral information and a later time under Regulation Z
+
+Kind: gap
+Status: open
+
+- Text: 232.6(a) requires the information "before or at the time the borrower becomes obligated". 232.6(d)(2)(i) adds the oral information. 81 FR 58840, answer 13: a toll-free number must be available "from the time the creditor provides the toll-free telephone number". Answer 14: "the disclosures required in Sec. 232.6(a) may be provided at the time prescribed in Regulation Z" (for example 12 CFR 1026.17(g)).
+- Code (MLA-F07, MLA-F21 item 5): the case has no date for the oral information given in person, so a statement after the obligation gives `satisfied`. MLA-DISCLOSURE-TIMING has no case for a time that Regulation Z permits.
+- Specification: MLA-DISCLOSURE-TIMING reads also the oral information given in person (date and time, or "given at the obligation"). A toll-free number is in time when the document that shows it was in time. An item given after the obligation is `review_required` when the case records that Regulation Z permits the later time; without that record, `not_satisfied` stays. Steps `e08-disclosure-time` and `e09-disclosures` change the evaluator.
+- Decision: as the specification says. Decided by the plan author for the owner on 2026-12-12; counsel must confirm. Confidence: medium for the toll-free number (answer 13 gives the time of the number, not of a document), high for answer 14.
+- Basis: 81 FR 58840, answers 13 and 14, in the pinned file. The words "from the time the creditor provides the toll-free telephone number" support the reading that the number is in time when its document is in time.
