@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.4"
+EVALUATOR_VERSION = "0.1.5"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ORAL = ("oral_communication", "oral_recording")
 _CHANGE_IDS = ("ESIGN-CHANGE-REQUIREMENTS-STATEMENT", "ESIGN-CHANGE-WITHDRAWAL-TERMS", "ESIGN-CHANGE-NEW-DEMONSTRATION")
@@ -124,16 +124,20 @@ def _coverage(run: _Run) -> str:
 
 def _consent_affirmative(run: _Run) -> None:
     consent = run.consent
+    rule_id = "ESIGN-CONSENT-AFFIRMATIVE"
     message = "The consumer consents affirmatively before the lender uses the electronic record (15 U.S.C. 7001(c)(1)(A))."
     candidates = run.only_electronic()
-    if not candidates and run.only_electronic(include_exempt=True):
-        run.add("ESIGN-CONSENT-AFFIRMATIVE", "does_not_apply",
-                "The case records a consent exemption for each required record given only electronically.")
+    if not candidates and run.records():
+        run.add(rule_id, "does_not_apply",
+                "Each required record was also given on paper or has a recorded consent exemption.")
+        return
+    if consent.get("given") is False:
+        run.add(rule_id, "not_satisfied", "The case records that the consumer gave no consent.")
         return
     given, affirmative = consent.get("given"), consent.get("affirmative")
     when = _d(consent, "date")
     unknown = [f"consent.{n}" for n, v in (("given", given), ("affirmative", affirmative), ("date", when)) if v is None]
-    failed = given is False or affirmative is False
+    failed = affirmative is False
     if not candidates:
         unknown.append("electronic_records")
     for index, item, sure in candidates:
@@ -149,7 +153,7 @@ def _consent_affirmative(run: _Run) -> None:
             unknown += _unclear_record(index, item, ("required_record", "electronic_only"))
         else:
             unknown += _unclear_record(index, item, ("date", "required_record", "electronic_only"))
-    run.verdict("ESIGN-CONSENT-AFFIRMATIVE", message, failed, unknown)
+    run.verdict(rule_id, message, failed, unknown)
 
 
 def _consent_not_withdrawn(run: _Run) -> None:
@@ -165,7 +169,7 @@ def _consent_not_withdrawn(run: _Run) -> None:
         return
     received, effective = _d(withdrawal, "received_date"), _d(withdrawal, "effective_date")
     unknown = [] if received else ["withdrawal.received_date"]
-    if run.case.get("electronic_records") is None:
+    if not run.case.get("electronic_records"):
         unknown.append("electronic_records")
     failed = review = False
     for index, item, sure in run.only_electronic():
@@ -185,7 +189,7 @@ def _consent_not_withdrawn(run: _Run) -> None:
 def _order(statement: dict[str, Any], consent: dict[str, Any], prefix: str) -> tuple[bool | None, list[str]]:
     """(True when the statement was before the consent, False when after, None when not recorded; the missing facts)."""
     if consent.get("given") is False:
-        return None, ["consent.date"]  # With no consent, there is no order of the two events.
+        return None, ["consent.given"]
     recorded = statement.get("given_before_consent")
     shown, agreed = _d(statement, "date"), _d(consent, "date")
     by_date: bool | None = None
@@ -274,7 +278,8 @@ def _access_demonstration(run: _Run) -> None:
         # Each required record is exempt, so there is no form for which to show access.
         return
     manner, confirmed = consent.get("manner"), consent.get("electronic_confirmation")
-    if consent.get("shows_access") is False or (manner in ("paper", "oral") and confirmed is False):
+    shows = consent.get("shows_access")
+    if shows is False or (manner in ("paper", "oral") and confirmed is False):
         run.add("ESIGN-ACCESS-DEMONSTRATION", "not_satisfied", message)
         return
     unknown = [] if consent.get("given") else ["consent.given"]
@@ -308,13 +313,15 @@ def _access_demonstration(run: _Run) -> None:
             unknown.append(f"electronic_records.{index}.electronic_form")
         elif used is not None and form != used:
             review = True
+    if shows is None and not review:
+        unknown.append("consent.shows_access")
     run.verdict("ESIGN-ACCESS-DEMONSTRATION", message, False, unknown, review)
 
 
 def _next_record(run: _Run, change_date: date | None) -> tuple[date | None, str | None, list[str]]:
     """The date and time of the next electronic record on or after the change, and the facts that can hide an earlier one."""
     unknown = [] if change_date else ["change.date"]
-    if run.case.get("electronic_records") is None:
+    if not run.case.get("electronic_records"):
         unknown.append("electronic_records")
     later = []
     for index, item, _ in run.records():
@@ -469,19 +476,20 @@ def _oral_communication(run: _Run) -> None:
 
 
 def _record_retainable(run: _Run) -> None:
-    message = "Each required electronic record can be kept and accurately reproduced (15 U.S.C. 7001(e))."
+    rule_id = "ESIGN-RECORD-RETAINABLE"
     candidates = run.records()
     unknown = [] if candidates else ["electronic_records"]
-    failed = False
     for index, item, sure in candidates:
         kept = item.get("retainable")
         if kept is True:
             continue
         if kept is False and sure:
-            failed = True
-        else:
-            unknown += _unclear_record(index, item, ("retainable", "required_record"))
-    run.verdict("ESIGN-RECORD-RETAINABLE", message, failed, unknown)
+            run.add(rule_id, "review_required", "The case records a required electronic record that a party could not keep or reproduce.")
+            return
+        unknown += _unclear_record(index, item, ("retainable", "required_record"))
+    message = ("The case lacks facts about whether a party could keep and reproduce each required electronic record."
+               if unknown else "Each required electronic record can be kept and accurately reproduced.")
+    run.verdict(rule_id, message, False, unknown)
 
 
 def _consumer_rules(run: _Run) -> None:
@@ -534,7 +542,8 @@ def evaluate_esign(case: dict[str, Any]) -> dict[str, Any]:
     if coverage == "does_not_apply":
         classification, result = "Not Covered", "Not Applicable"
     elif coverage == "unable_to_determine":
-        classification, status, result = "Unable To Determine", "Unable To Determine", "Unable To Determine"
+        classification = status = "Unable To Determine"
+        result = "Potential Issue" if "not_satisfied" in outcomes else "Unable To Determine"
     else:
         classification = "Covered"
         if "not_satisfied" in outcomes:
