@@ -432,6 +432,11 @@ fields:
     route: refer
     label: the disclosure date
     why: Loan operations must record the date of the credit score disclosure.
+  - match: credit_score_disclosure.provided_before_first_transaction
+    rule: FCRA-CSD-TIMING
+    route: refer
+    label: the order of the disclosure and the first transaction
+    why: Loan operations must record if the credit score disclosure came before the first transaction.
   - match: credit_score_disclosure.section_609g_date
     rule: FCRA-CSD-TIMING
     route: refer

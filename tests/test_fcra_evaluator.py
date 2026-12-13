@@ -411,6 +411,21 @@ class DisclosureTests(_Base):
         self.check(rid, "unable_to_determine", disclosure_case(**{csd + "section_609g_date": DROP}))
         self.check(rid, "unable_to_determine", disclosure_case(consummation_date=DROP))
 
+    def test_timing_open_end(self):
+        rid = "FCRA-CSD-TIMING"
+        csd = "credit_score_disclosure__"
+        before = csd + "provided_before_first_transaction"
+        open_end = {"credit_type": "open_end", "consummation_date": DROP, "first_transaction_date": "2026-11-05"}
+        same_day = {**open_end, csd + "date": "2026-11-05"}
+        for build in (disclosure_case, other_case):
+            case = build(**same_day)
+            self.check(rid, "unable_to_determine", case)
+            self.check(rid, "satisfied", make(case, **{before: True}))
+            self.check(rid, "not_satisfied", make(case, **{before: False}))
+            self.check(rid, "not_satisfied", build(**{**same_day, csd + "date": "2026-11-06", before: True}))
+        self.check(rid, "satisfied", no_score_case(**same_day))
+        self.check(rid, "satisfied", disclosure_case(**{csd + "date": "2026-11-05", "consummation_date": "2026-11-05"}))
+
     def test_form(self):
         rid = "FCRA-CSD-FORM"
         csd = "credit_score_disclosure__"
