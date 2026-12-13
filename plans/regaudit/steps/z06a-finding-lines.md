@@ -71,6 +71,12 @@ record`. The decision record and the catalog keep each authority.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: the command in the front matter. Result on 2026-12-13: all six parts pass (`measure.py check --stage final`: 0 problems; the suite: 2136 tests, none failed).
+
+Decision to confirm: F3 says to cut the paragraphs of the governing section to their first two levels. A cut gives a parent paragraph (for example `(a)(4)` from `(a)(4)(A)`), and `test_code_wording_citations` rejects it (a parent is not an authority of the record). A paragraph has no spaces, so the cut saves no words. `short_citations` keeps each paragraph of the governing section in full. The count rule is as F3 states.
+
+Other changes: the group line (`Unable to determine, <n> rules`) prints the governing section of each rule with no count when its citations are over 15 words together. The ATR debts message no longer repeats "the file records that". The auditor dates message writes the verb once when it is over 30 words.
+
 ## Resume notes
 
 (none)

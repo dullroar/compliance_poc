@@ -481,7 +481,7 @@ def _obligations(c: _Case) -> dict[str, Any]:
 def _debts_considered(c: _Case) -> dict[str, Any]:
     considered, debts = c.get("debts_considered"), c.get("debts")
     total = c.get("total_monthly_debt_obligations")
-    why = ["the file records that debts were not considered"] if considered is False else []
+    why = ["debts were not considered"] if considered is False else []
     unknown = [f for f, v in (("debts_considered", considered), ("debts", debts), ("total_monthly_debt_obligations", total))
                if v is None]
     included, reviewed, left_out = Decimal(0), 0, 0
