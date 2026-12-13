@@ -18,15 +18,15 @@ Open only the files whose routing lines match your task.
 * [anthropic-max-tokens-truncation.md](./anthropic-max-tokens-truncation.md)
   Read when: Anthropic domain-agent calls produce JSON parse errors, or an agent's output schema gains fields.
 * [claude-only-testing.md](./claude-only-testing.md)
-  Read me when: you plan or run a live model check, choose a narrator model for a test or a demonstration, write a plan step that calls a model, or choose the agent of a plan step.
+  Read me when: you plan or run a live model check, choose a narrator model or an API for a test or a demonstration, write a plan step that calls a model, or choose the agent of a plan step.
 * [local-model-sizing-and-selection.md](./local-model-sizing-and-selection.md)
   Read when: local models come back into testing and you choose or compare them, judge pipeline latency, or interpret the results in benchmarks/RESULTS.md.
 * [model-floor.md](./model-floor.md)
-  Read when: deciding which Claude model or setting a role needs, or before changing agents.yaml models or templates, or when the model floor report may be out of date.
+  Read when: deciding which Claude model or setting a role needs, or before changing agents.yaml models or templates. The numbers are of 2026-11-07 and are out of date.
 * [narrate-only-and-grounding-guards.md](./narrate-only-and-grounding-guards.md)
   Read when: a narrative contradicts the decision record, evidence appears fabricated, or the grounding and fact-check guards are changed.
 * [narrative-and-request-size.md](./narrative-and-request-size.md)
-  Read me when: a narrative, a report or a model request is too long, a request guard rejects a request for its size, or you want to raise a byte bound.
+  Read me when: a narrative, a report or a model request is too long, a request guard rejects a request for its size, or you want to raise a byte bound (cause, forms F1 to F7, live sizes).
 * [ollama-service-and-context-limits.md](./ollama-service-and-context-limits.md)
   Read when: local models come back into testing and Ollama output is truncated or plausible-but-wrong, a long run is interrupted, or the Ollama service settings need changing.
 * [owner-standing-decisions.md](./owner-standing-decisions.md)
