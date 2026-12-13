@@ -1,6 +1,6 @@
 ---
 id: z10-close
-status: pending
+status: done
 depends_on: [z09-memory-sweep]
 touches:
   - plans/regaudit/spec.md
@@ -10,9 +10,9 @@ lane: none
 gate: grep -q '^Status: complete' plans/regaudit/spec.md && python3 scripts/check_context.py
 requirements: [R12]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T13:34:44Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Close the plan specification
@@ -43,6 +43,9 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `grep -q '^Status: complete' plans/regaudit/spec.md && python3 scripts/check_context.py`
+Result: exit 0 on 2026-12-13. `spec.md` has the status and the part "Exceptions and retirements". `plan.md` has the table of the two measures and the list for the owner. The list of changed tests comes from the "Record" of the regime step files that name a changed outcome; a regime plan that recorded none has no entry.
 
 ## Resume notes
 
