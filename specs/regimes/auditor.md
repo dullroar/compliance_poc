@@ -81,6 +81,22 @@ there is a finding or a missing agent. If not, it is Compliant.
 - A comparison of `cev_case.business_loan` with the purpose of the credit, and of `mla_case.installments` with the loan
   term. Each names a different fact (see the issue file).
 - Funds pricing, loan servicing and the general ledger.
+- A comparison of the electronic appraisal copy of HPML with the E-Sign consent. The HPML case records no electronic copy
+  (see the issue file, "Comparisons that are not built").
+- A comparison of the electronic notice of BRR with the E-Sign consent. BRR has its own agreement fact for a borrower who
+  can be a business (see the issue file, "Comparisons that are not built").
+- A comparison of the program credit and the territory of YBS. The YBS case records neither fact (see the issue file,
+  "Comparisons that are not built").
+- A comparison of the RESPA business days. The case records a day, not the open days (see the issue file, "Comparisons
+  that are not built").
+- A comparison of the reverse mortgage facts. RESPA splits its fact, and HMDA has its own definition (see the issue file,
+  "Comparisons that are not built").
+- A comparison of `asked`, `requested` and `terms_valid` of ECOA and VMI. The two cases record different events (see the
+  issue file, "Comparisons that are not built").
+- A comparison of the natural-person facts of VMI, ELIG and E-Sign. Each has another definition (see the issue file,
+  "Comparisons that are not built").
+- A comparison of an ECOA application that is closed as incomplete with the notice duty of FCRA (see the issue file,
+  "Comparisons that are not built").
 
 ## Requirements
 
@@ -561,6 +577,100 @@ authority:
   - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
     quote: "When the RESPA case records a disclosure as electronic, the E-Sign case must record an electronic record, and the consent facts of the RESPA case and of the E-Sign case must agree, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-MARITAL
+
+The check compares the community property fact of `ecoa_case.marital_status_inquiry` with `community_property` of the VMI
+case. It also compares the ECOA `credit_type` with `vmi_case.individual_unsecured`: `individual_unsecured` agrees with true
+and `other` agrees with false. A pair that has a value that is not recorded is not compared. The outcome is `not_satisfied`
+when one pair differs. The outcome is `satisfied` when each recorded pair is equal. With no recorded pair, the check gives
+no rule result and the record lists it as a check that did not run, with the facts. The check does not say that a rule of
+12 CFR 1002.5 failed. The domain regimes decide that. The severity is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The community property state and the fact of individual unsecured credit must be the same in the ECOA case and in the VMI case, and the table of related facts names each field and each value. A check on related facts reads recorded facts only. The severity is Moderate."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-ESCROW
+
+The outcome is `not_satisfied` when `respa_case.escrow.account_established` is false and `fzd_case.escrow.escrowed` or
+`hpml_case.escrow_established_before_consummation` is true. The outcome is `satisfied` when the RESPA fact is true and one
+of the other two facts is true. Each other combination, and a fact that is not recorded, gives no rule result. The record
+lists the check as a check that did not run, with the facts that are not recorded. The check does not say that a rule of
+RESPA, of the Flood Disaster Protection Act or of Regulation Z failed. The severity is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The escrow account of the RESPA case must agree with the escrow facts of the FZD case and of the HPML case, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-NATURAL-PERSON
+
+The check compares `atr_case.borrower_is_natural_person`, `mla_case.borrower_is_natural_person` and
+`trid_case.consumer_natural_person`. A fact that is not recorded is not compared. The outcome is `not_satisfied` when the
+recorded facts are not all equal. The outcome is `satisfied` when two or more recorded facts are equal. With fewer than two
+recorded facts, the check gives no rule result and the record lists it as a check that did not run, with the facts. The
+check does not say which value is correct. The severity is Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The natural-person facts of the ATR case, the MLA case and the TRID case must be the same, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Moderate."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-OPEN-DAYS
+
+The check compares `creditor_open_days` of the TRID case with `creditor_open_days` of the HPML case, as sets of days. When
+both cases record `creditor_closed_dates`, it also compares these two sets of dates. A fact that is not recorded in one
+of the cases is not compared. The outcome is `satisfied` when each compared pair is equal. The outcome is `not_satisfied`
+when one compared pair differs. With no compared pair, the check gives no rule result and the record lists it as a check
+that did not run. The check does not say which value is correct. The severity is Low.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The days on which the creditor is open, and the dates on which it was closed, must be the same in the TRID case and in the HPML case, and the table of related facts names each field. A check on related facts reads recorded facts only. The severity is Low."
+outcomes: [satisfied, not_satisfied]
+```
+
+### AUD-LENDER-KIND
+
+A policy table of the pack gives, for each value of `lender_kind` of the BRR, ELIG, LLIM and TERR cases and for
+`cev_case.lender_is_system_institution`, the lender classes that the value can mean. The classes are association, Farm
+Credit Bank, agricultural credit bank, bank for cooperatives, other financing institution and not a System lender. A value
+that is not recorded, or that is in no row of the table, gives no statement. The outcome is `not_satisfied` when two
+recorded values have no common class. The outcome is `satisfied` when each two recorded values have a common class. With
+fewer than two recorded values, the check gives no rule result and the record lists it as a check that did not run. The
+check does not say which value is correct. The institution confirms the table (see the issue file). The severity is
+Moderate.
+
+```yaml
+basis: institution_policy
+mark: S
+authority:
+  - source: pack-auditor-audit-policy
+    cite: "Institution audit policy"
+    quote: "The lender values of the BRR, ELIG, LLIM, TERR and CEV cases must have one lender class in common, and the table of lender classes names each value. A check on related facts reads recorded facts only. The severity is Moderate."
 outcomes: [satisfied, not_satisfied]
 ```
 
