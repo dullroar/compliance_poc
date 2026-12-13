@@ -43,9 +43,11 @@ Rule packs, evaluators, prompts, `agents.yaml` and the builders are under change
 ```bash
 python3 scripts/check_regime_spec.py <key>        # or --all
 python3 scripts/check_regime_spec.py --export <key>
-python3 scripts/trace_spec.py <key>               # or --all
-python3 scripts/trace_spec.py --matrix            # writes docs/traceability.md
+PYTHONPATH=tests python3 scripts/trace_spec.py <key>               # or --all
+PYTHONPATH=tests python3 scripts/trace_spec.py --matrix            # writes docs/traceability.md
 ```
+
+The command `trace_spec.py` runs the tests of the evaluators. It needs `PYTHONPATH=tests`.
 
 | Checker | What it proves | What it does not prove |
 | --- | --- | --- |
@@ -55,6 +57,15 @@ python3 scripts/trace_spec.py --matrix            # writes docs/traceability.md
 The mark V means that a script verified the quote. It does not mean that a person verified the legal reading. Counsel must review each reading before use. Each pack stays at `draft_engineering_review`.
 
 Also run `python3 -m builders.build verify-prompts`. It fails when a prompt has a citation that its specification does not have, a regulatory number or old standard blocks.
+
+## Suite conventions
+
+Four conventions apply to all regimes. The owner decided them on 2026-12-11 (`plans/regaudit/reference/owner-decisions.md`, items 11, 12, 23 and 24). Each regime specification states whether a convention applies. Counsel must confirm each convention, as it must confirm each reading.
+
+- **S-1: a recorded failure with coverage not determined.** A rule can find a failure in the record while the coverage rule of the regime is `unable_to_determine`. The classification is then "Potential Issue" and the status is "Unable To Determine", not "Non-Compliant", because the record does not show that the duty exists. The finding line still shows the failure. S-1 applies to `atr`, `brr`, `cev`, `ecoa`, `elig`, `esign`, `fcra`, `fzd`, `hmda`, `hpml`, `hvcre`, `llim`, `mla`, `respa`, `terr`, `trid` and `vmi`. It does not apply to `auditor` and `ybs`, which have no coverage rule.
+- **S-2: a duty whose time limit has not passed.** When the record lacks the act, and the last day for the act is after the review date, the outcome is `unable_to_determine` and the message gives the last day. The outcome is `not_satisfied` only after the last day. The owner decision names `terr`, `brr`, `ecoa`, `elig`, `respa` and `hpml` as regimes that reported a failure too early. Their plans apply S-2, and the specifications of `brr`, `ecoa`, `elig` and `respa` state it for the rules with a time limit.
+- **S-3: only institution policy rules failed.** When each rule that is `not_satisfied` has the basis `institution_policy` (mark P or S), and no regulatory rule failed, the classification is "Potential Issue", not "Non-Compliant". The finding line names the policy. S-3 applies to `atr`, `auditor`, `trid` and `vmi`. `vmi` keeps its own name "Policy Exception". In the other regimes, S-3 does not apply, because no rule that can fail has the basis `institution_policy`.
+- **S-4: the type of a pack value file.** A pack value file that holds only numbers that a regulation, its official commentary or a final rule prints has the source type `reference_data` in the manifest, and each record names its source. It is not `institution_policy`. A value that the institution chose stays in a policy file with the mark P. The manifests of `atr`, `ecoa`, `hpml`, `hvcre` and `llim` use `reference_data`.
 
 ## Change a regime
 
