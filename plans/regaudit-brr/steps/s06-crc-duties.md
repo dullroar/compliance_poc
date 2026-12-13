@@ -58,6 +58,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate: `python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec`
+- Result: `ok brr: 28 requirements` and `ok brr: 28 requirements traced (stage spec)` (run as two commands).
+- Date: 2026-12-12
+- The manifest needed no change: 12 U.S.C. 2200 and 2202 are already pinned.
+
 ## Resume notes
 
 (none)
