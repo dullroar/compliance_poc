@@ -109,8 +109,8 @@ class RecordTests(RuleTest):
     def test_a_clean_case_is_compliant_with_each_rule_one_time(self):
         record = evaluate_llim(case(total_in_file=600))
         ids = [r["rule_id"] for r in record["rule_results"]]
-        self.assertEqual(len(ids), 18)
-        self.assertEqual(len(set(ids)), 18)
+        self.assertEqual(len(ids), 19)
+        self.assertEqual(len(set(ids)), 19)
         self.assertEqual(record["compliance_result"], "Compliant")
         self.assertEqual(record["final_classification"], "Covered")
         self.assertEqual(record["llim_evaluation"]["recorded_total"], 600)
@@ -127,7 +127,7 @@ class RecordTests(RuleTest):
 
     def test_unknown_coverage_gives_the_other_rules_and_no_result(self):
         record = evaluate_llim(case(lender_kind=DROP))
-        self.assertEqual(len(record["rule_results"]), 18)
+        self.assertEqual(len(record["rule_results"]), 19)
         self.assertEqual(record["compliance_result"], "Unable To Determine")
 
     def test_unknown_coverage_with_a_failed_rule_is_a_potential_issue(self):
@@ -669,6 +669,80 @@ class MergerAdvanceTests(RuleTest):
         self.check(self.ID, UNKNOWN, case(new_amount=2000, **merger(merger_or_acquisition_date="2026-07-01")))
 
 
+class TransitionCommitmentTests(RuleTest):
+    ID = "LLIM-TRANSITION-COMMITMENT"
+
+    def facts(self, **changes):
+        return change(case(transaction_kind="new_advance", new_amount=1100, total_in_file=1600,
+                           commitment_date="2012-06-30", commitment_amount=2000, commitment_funded_amount=2000,
+                           commitment_within_limit_when_made=True, commitment_terms_unchanged=True), **changes)
+
+    def test_an_advance_within_the_legal_commitment_requires_review(self):
+        record = evaluate_llim(self.facts())
+        found = outcomes(record)
+        self.assertEqual(found[self.ID], SAT)
+        self.assertEqual(found["LLIM-LIMIT"], REVIEW)
+        self.assertEqual(found["LLIM-VIOLATION-PLAN"], NA)
+        self.assertEqual(record["llim_evaluation"]["recorded_total"], 1600)
+        self.assertEqual(record["llim_evaluation"]["excluded_amount"], 0)
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.assertEqual(record["determination_status"], "Review Required")
+
+    def test_a_recorded_violation_still_needs_a_plan(self):
+        record = evaluate_llim(self.facts(**violation(violation_plan_in_loan_file=False)))
+        found = outcomes(record)
+        self.assertEqual(found[self.ID], SAT)
+        self.assertEqual(found["LLIM-LIMIT"], REVIEW)
+        self.assertEqual(found["LLIM-VIOLATION-PLAN"], FAIL)
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_the_permission_does_not_apply_without_an_earlier_commitment_for_an_advance(self):
+        for changes in ({"commitment_date": DROP}, {"commitment_date": "2012-07-01"},
+                        {"transaction_kind": "commitment"}):
+            with self.subTest(changes=changes):
+                found = outcomes(evaluate_llim(self.facts(**changes)))
+                self.assertEqual(found[self.ID], NA)
+                self.assertEqual(found["LLIM-LIMIT"], FAIL)
+
+    def test_the_permission_does_not_apply_at_the_limit(self):
+        found = outcomes(evaluate_llim(self.facts(new_amount=1000, total_in_file=1500)))
+        self.assertEqual(found[self.ID], NA)
+        self.assertEqual(found["LLIM-LIMIT"], SAT)
+
+    def test_a_missing_fact_blocks_the_permission_and_the_limit_result(self):
+        for field in ("commitment_amount", "commitment_funded_amount", "commitment_within_limit_when_made",
+                      "commitment_terms_unchanged"):
+            with self.subTest(field=field):
+                record = evaluate_llim(self.facts(**{field: DROP}))
+                found = outcomes(record)
+                self.assertEqual(found[self.ID], UNKNOWN)
+                self.assertEqual(found["LLIM-LIMIT"], UNKNOWN)
+                self.assertIn(field, missing(record))
+
+    def test_a_failed_condition_blocks_the_permission(self):
+        for changes in ({"commitment_funded_amount": 2001, "commitment_terms_unchanged": DROP},
+                        {"commitment_within_limit_when_made": False}, {"commitment_terms_unchanged": False}):
+            with self.subTest(changes=changes):
+                found = outcomes(evaluate_llim(self.facts(**changes)))
+                self.assertEqual(found[self.ID], FAIL)
+                self.assertEqual(found["LLIM-LIMIT"], FAIL)
+
+    def test_a_commitment_after_the_loan_date_conflicts_with_the_claim(self):
+        record = evaluate_llim(self.facts(loan_date="2012-06-29", limit_base_as_of_date="2012-05-31"))
+        found = outcomes(record)
+        self.assertEqual(found[self.ID], UNKNOWN)
+        self.assertEqual(found["LLIM-LIMIT"], UNKNOWN)
+        self.assertNotIn("commitment_date", missing(record))
+
+    def test_a_failed_transition_permission_does_not_override_a_merger_permission(self):
+        record = evaluate_llim(self.facts(commitment_funded_amount=2001, **merger()))
+        found = outcomes(record)
+        self.assertEqual([rule_id for rule_id, outcome in found.items() if outcome == FAIL], [self.ID])
+        self.assertEqual(found["LLIM-MERGER-ADVANCE"], SAT)
+        self.assertEqual(found["LLIM-LIMIT"], REVIEW)
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+
+
 class ViolationPlanTests(RuleTest):
     ID = "LLIM-VIOLATION-PLAN"
 
@@ -771,6 +845,7 @@ class SampleCaseTests(unittest.TestCase):
             self.assertEqual(found.pop(f"LLIM-ATTRIBUTION-{name}"), APPLIES)
         # The limit base has the wrong date, so the limit has no result.
         self.assertEqual(found.pop("LLIM-LIMIT"), UNKNOWN)
+        self.assertEqual(found.pop("LLIM-TRANSITION-COMMITMENT"), NA)
         self.assertEqual(found, {rule_id: FAIL for rule_id in found})
         self.assertEqual(len(found), 13)
         self.assertEqual([m["field"] for m in record["missing_facts"] if resolve_field("llim", m["field"]).generic], [])

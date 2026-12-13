@@ -273,6 +273,16 @@ fields:
      why: Record the advances of the second prior calendar year.}
   - {match: advances_third_prior_year, rule: LLIM-MERGER-ADVANCE, route: refer, label: the advances three years ago,
      why: Record the advances of the third prior calendar year.}
+  - {match: commitment_date, rule: LLIM-TRANSITION-COMMITMENT, route: refer, source: loan file,
+     label: the commitment date, why: The date determines whether the commitment qualifies for transition review.}
+  - {match: commitment_amount, rule: LLIM-TRANSITION-COMMITMENT, route: refer, source: loan file,
+     label: the legal commitment amount, why: The legal commitment sets the maximum amount that may be funded.}
+  - {match: commitment_funded_amount, rule: LLIM-TRANSITION-COMMITMENT, route: refer, source: loan file,
+     label: the total funded amount, why: The total including this advance shows whether funding exceeds the commitment.}
+  - {match: commitment_within_limit_when_made, rule: LLIM-TRANSITION-COMMITMENT, route: refer, source: loan file,
+     label: the original limit check, why: The original limit check shows whether the commitment qualified when made.}
+  - {match: commitment_terms_unchanged, rule: LLIM-TRANSITION-COMMITMENT, route: refer, source: loan file,
+     label: the contract history, why: The contract history shows whether the original terms still apply.}
   - {match: violation_identified, rule: LLIM-VIOLATION-PLAN, route: refer, label: the violation identification,
      why: Record whether a violation of the limit was identified.}
   - {match: violation_identified_date, rule: LLIM-VIOLATION-PLAN, route: refer, label: the date of identification,
