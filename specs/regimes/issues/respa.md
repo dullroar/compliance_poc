@@ -268,11 +268,23 @@ Status: applied
 - Code: the rule fails each payment with `varies_with_referrals` true, of any kind. The schema has no kind for a bona fide loan, advance or contribution.
 - Specification: the variation test applies to a return on ownership or franchise only. A payment that 1024.14(g) lists is not tested for variation. A new kind holds the loans, advances and contributions of (b)(3)(i)(B) and is permitted with a recorded ordinary business purpose. The authorities (b)(3)(i)(B), (ii)(A), (ii)(C) and (iv) need quotes. A later step makes the change. Counsel confirms the new kind.
 
+## RESPA-COVERAGE-LENDER: the creditor condition and the State agency exclusion
+
+Kind: error
+Status: applied
+
+- Applied (step s07-coverage-result, plan regaudit-respa): the quote of paragraph (1)(ii)(D) in `RESPA-COVERAGE-LENDER` is now the whole sentence, with the State agency exclusion. The (D) path is true only when the file records a creditor, as defined in 15 U.S.C. 1602(g), that is not an agency or instrumentality of a State, and that makes or invests in residential real estate loans of more than $1,000,000 per year. The code follows in step `e08-coverage-result`: it adds two schema facts (the creditor, and the State agency or instrumentality) and changes `_lender` and `LenderTests`. The names of the facts are open: counsel confirms them and the schema step chooses them.
+- Finding: RESPA-F11.
+- Text: 12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(D), "Is made in whole or in part by a "creditor," as defined in section 103(g) of the Consumer Credit Protection Act (15 U.S.C. 1602(g)), that makes or invests in residential real estate loans aggregating more than $1,000,000 per year. For purposes of this definition, the term "creditor" does not include any agency or instrumentality of any State". 15 U.S.C. 1602(g) is not pinned.
+- Code: any lender with more than $1,000,000 a year gives `applies`.
+- Specification: with no recorded creditor, or a recorded State agency or instrumentality, the (D) path does not give `applies`. An association that the Farm Credit Administration regulates meets paragraph (1)(ii)(A), so this path does not decide its loans.
+
 ## RESPA-EXEMPT-TRANSACTION: the limits of "Refinancing"
 
 Kind: gap
-Status: open
+Status: applied
 
+- Applied (step s07-coverage-result, plan regaudit-respa): `RESPA-EXEMPT-TRANSACTION` quotes the definition "Refinancing", 12 CFR 1026.20(a) and the preamble of 59 FR 6506, and holds the rule below. It states that the first assignment of a dealer loan is not a secondary market transaction. It says "permission is required" and no longer says "and obtained" (RESPA-F25). The code and the schema follow in step `e08-coverage-result`: a transaction kind for each of the five changes, the same-lender fact and the fact that the conditions of its paragraph are met. The fixed rate to variable rate exception of the 1994 preamble is not held. It stays a question for counsel.
 - Finding: RESPA-F10. Owner question 5.
 - Text: 12 CFR 1024.2(b) (Refinancing), "The following shall not be treated as a refinancing, even when the existing obligation is satisfied and replaced by a new obligation with the same lender", with five transactions: a renewal of a single payment obligation with no change in the original terms, a reduction in the annual percentage rate, an agreement involving a court proceeding, a workout agreement and the renewal of optional insurance. 12 CFR 1024.5(b)(7), "Neither the creation of a dealer loan or dealer consumer credit contract, nor the first assignment of such loan or contract to a lender, is a secondary market transaction". 12 CFR 1026.20(a), "A refinancing is a new transaction requiring new disclosures to the consumer." (now pinned). 59 FR 6506 is now pinned.
 - Code: the schema has only `new_loan` and `refinancing`. The five changes get each duty.
@@ -334,7 +346,9 @@ Status: applied
 ## Classification and result: a failure with coverage not determined
 
 Kind: gap
-Status: open
+Status: applied
+
+- Applied (step s07-coverage-result, plan regaudit-respa): the specification has a section "Classification and result" with the mapping of `rules.py`. A recorded failure with coverage not determined gives Potential Issue. The code follows in step `e08-coverage-result`: it now gives Non-Compliant in this case, and `ClassificationTests` gets the test.
 
 - Finding: RESPA-F22. Owner question 8.
 - Text: 12 CFR 1024.5(a), "RESPA and this part apply to federally related mortgage loans, except as provided in paragraphs (b) and (d) of this section."
@@ -348,7 +362,7 @@ Status: open
 
 - Finding: RESPA-F25.
 - `lender_requires_provider` (timing rule) and `use_required` with `required_by` (required-use rule) record one thing. A file can record `lender_requires_provider` true with `use_required` false. A later step adds a consistency check or uses one fact.
-- The specification says "permission is required and obtained" for RESPA-EXEMPT-TRANSACTION. The schema has no fact for "obtained". The code reads the right to approve only. The outcome agrees with 12 CFR 1024.5(b)(5).
+- Applied (step s07-coverage-result): `RESPA-EXEMPT-TRANSACTION` now says "permission is required" and no longer says "and obtained", because no fact records it. The code reads the right to approve only, which agrees with 12 CFR 1024.5(b)(5).
 - The old cross-reference to 1024.7(d) and the date limit of the disclosure time are in "RESPA-AFBA-DISCLOSURE-TIMING: a loan with no good faith estimate".
 - The specification says "settlement". The scope note and the prompt say "after closing". 12 CFR 1024.2(b) (Settlement) permits "closing". Use one term.
 - The value `other` of `delivery_method` means "not delivered", because 12 CFR 1024.20(a)(4) permits delivery "by other means". The schema needs a description.

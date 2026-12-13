@@ -43,6 +43,20 @@ The loan origination specification has this regime under AR-20 (reserved). It is
 - The escrow rules are `does_not_apply` when the file records that no escrow account is established at or before settlement.
 - When the file does not record whether an arrangement or an account exists, the rules that depend on it are `unable_to_determine`.
 
+## Classification and result
+
+The classification, the status and the compliance result follow from the rule outcomes. This is the mapping of `compliance_mcp/respa/rules.py`, with the decision of RESPA-F22 in the last row.
+
+| Case | Classification | Status | Result |
+| --- | --- | --- | --- |
+| A coverage rule is `does_not_apply` | Not Covered | Determined | Not Applicable |
+| No coverage rule is `does_not_apply`, and each coverage rule is `applies` | Covered | Determined | Non-Compliant if a duty rule is `not_satisfied`; else Potential Issue if a duty rule is `unable_to_determine` or `review_required`; else Compliant |
+| Same, and a duty rule is `review_required` but none is `not_satisfied` | Covered | Review Required | Potential Issue |
+| No coverage rule is `does_not_apply`, and a coverage rule is `unable_to_determine`, and no duty rule is `not_satisfied` | Unable To Determine | Unable To Determine | Unable To Determine |
+| Same, and a duty rule is `not_satisfied` | Unable To Determine | Unable To Determine | Potential Issue |
+
+A duty of Regulation X exists only for a covered loan: 12 CFR 1024.5(a) says that "RESPA and this part apply to federally related mortgage loans". When coverage is not determined, the evaluator cannot state that a recorded failure is a violation. The result is then Potential Issue, not Non-Compliant. This is the owner decision of 2026-12-11 (RESPA-F22). The code gives Non-Compliant in this case until step `e08-coverage-result` changes it.
+
 ## Out of scope
 
 - Mortgage servicing (12 CFR part 1024 subpart C).
@@ -89,6 +103,8 @@ Is the loan made, backed, sold or originated in one of the ways that the definit
 - `does_not_apply`: the file records each of these facts as false.
 - `unable_to_determine`: no fact is recorded as true, and one or more is not recorded.
 
+The (D) path needs two more facts. It is true only when the file records a creditor, as 15 U.S.C. 1602(g) defines it, that is not an agency or instrumentality of a State, and that makes or invests in residential real estate loans of more than $1,000,000 per year. A recorded State agency or instrumentality does not meet (D). If the file does not record the creditor or the State agency fact, (D) is not recorded as true. 15 U.S.C. 1602(g) is not pinned: the case records the result. An association that the Farm Credit Administration regulates meets paragraph (1)(ii)(A), so this path does not decide its loans.
+
 ```yaml
 basis: regulatory
 mark: V
@@ -104,7 +120,7 @@ authority:
     quote: "Is intended to be sold by the originating lender to the Federal National Mortgage Association, the Government National Mortgage Association, the Federal Home Loan Mortgage Corporation"
   - source: ecfr-12-cfr-1024-2-2026-12-07
     cite: "12 CFR 1024.2(b)(1)(ii)(D)"
-    quote: "that makes or invests in residential real estate loans aggregating more than $1,000,000 per year."
+    quote: "Is made in whole or in part by a “creditor,” as defined in section 103(g) of the Consumer Credit Protection Act (15 U.S.C. 1602(g)), that makes or invests in residential real estate loans aggregating more than $1,000,000 per year. For purposes of this definition, the term “creditor” does not include any agency or instrumentality of any State"
   - source: ecfr-12-cfr-1024-2-2026-12-07
     cite: "12 CFR 1024.2(b)(1)(ii)(E)"
     quote: "Is originated either by a dealer or, if the obligation is to be assigned to any maker of mortgage loans specified in paragraphs (1)(ii)(A) through (D) of this definition, by a mortgage broker; or"
@@ -211,11 +227,15 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 ### RESPA-EXEMPT-TRANSACTION
 
-Is the transaction one that does not make a new covered loan? The rule reads the kind of transaction: a new loan, an assumption, a conversion or a secondary market transfer.
+Is the transaction one that does not make a new covered loan? The rule reads the kind of transaction: a new loan, a refinancing, a change of an existing obligation, an assumption, a conversion or a secondary market transfer.
 
-- `applies`: the transaction is a new loan or a refinancing, or an assumption for which the lender's permission is required and obtained, or a table-funded broker transaction.
-- `does_not_apply`: the transaction is an assumption that the lender has no right to approve, a conversion to terms of the original instrument with no new note, or a bona fide secondary market transfer.
-- `unable_to_determine`: the kind of transaction is not recorded.
+- `applies`: the transaction is a new loan or a refinancing, or an assumption for which the lender's permission is required, or a table-funded broker transaction. A change of an existing obligation that is one of the five kinds below is a refinancing, and `applies`, when the lender is a new lender or when the file records the conditions of its paragraph as not met.
+- `does_not_apply`: the transaction is an assumption that the lender has no right to approve, a conversion to terms of the original instrument with no new note, or a bona fide secondary market transfer. A recorded change of one of the five kinds, with the same lender and with the conditions of its paragraph recorded as met, is also `does_not_apply`.
+- `unable_to_determine`: the kind of transaction is not recorded. A change of one of the five kinds with the lender, or the conditions of its paragraph, not recorded is also `unable_to_determine`.
+
+The five kinds are the paragraphs (1) to (5) of the definition "Refinancing": a renewal of a single payment obligation with no change in the original terms, a reduction in the annual percentage rate with a corresponding change in the payment schedule, an agreement involving a court proceeding, a workout agreement, and the renewal of optional insurance. The definition says that none of them is a refinancing "even when the existing obligation is satisfied and replaced by a new obligation with the same lender". The definition is the same as 12 CFR 1026.20(a) for a same lender change. The preamble of 59 FR 6506 says that such a modification with the same borrower is not covered. The preamble also names an exception for a change from a fixed rate to a variable rate. This specification does not hold that exception: counsel decides it (see the issue file).
+
+The first assignment of a dealer loan is not a secondary market transaction. Neither is the creation of a dealer loan. The rule does not give `does_not_apply` for them.
 
 ```yaml
 basis: regulatory
@@ -233,6 +253,18 @@ authority:
   - source: ecfr-12-cfr-1024-5-2026-12-07
     cite: "12 CFR 1024.5(b)(7)"
     quote: "Mortgage broker transactions that are table-funded are not secondary market transactions."
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(b)(7)"
+    quote: "Neither the creation of a dealer loan or dealer consumer credit contract, nor the first assignment of such loan or contract to a lender, is a secondary market transaction"
+  - source: ecfr-12-cfr-1024-2-2026-12-07
+    cite: "12 CFR 1024.2(b) (Refinancing)"
+    quote: "The following shall not be treated as a refinancing, even when the existing obligation is satisfied and replaced by a new obligation with the same lender"
+  - source: ecfr-12-cfr-1026-20-2026-12-10
+    cite: "12 CFR 1026.20(a)"
+    quote: "A refinancing is a new transaction requiring new disclosures to the consumer."
+  - source: fr-59-6506
+    cite: "59 FR 6506 (1994-02-10), final rule, Regulation X, refinancings and subordinate liens, preamble, 2. Refinancing Transactions"
+    quote: "If the transaction only involves a modification of an existing obligation with the same borrower (except for converting a fixed-term obligation to a variable rate obligation, see Sec. 226.19(b), Regulation Z), the transaction is not covered"
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
