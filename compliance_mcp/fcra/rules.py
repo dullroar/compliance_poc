@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.5"
+EVALUATOR_VERSION = "0.1.6"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _REQUIRED = "FCRA-RBP-REQUIRED"
@@ -182,6 +182,11 @@ def _coverage_risk(c: _Case) -> dict[str, Any]:
 def _method_due(c: _Case, unknown: list[str]) -> bool | None:
     """Whether the method of the lender makes a notice due. None when the case cannot show it."""
     method = c.need("pricing.method", unknown)
+    if method == "none":
+        # No method finds who is due. Only the disclosure approach makes each consumer due (1022.74(d), (e)).
+        if c.get("notice_approach") != _DISCLOSURE:
+            unknown.append("notice_approach")
+        return None
     if method == "direct_comparison":
         return c.need("pricing.terms_materially_less_favorable", unknown)
     if method == "credit_score_proxy":
@@ -273,6 +278,9 @@ def _cutoff(c: _Case) -> dict[str, Any]:
     message = "The cutoff score of the credit score proxy method must be current (1022.72(b)(1)(iii)(C))."
     method = c.get("pricing.method")
     if c.outcomes[_RISK] == "does_not_apply" or method not in (None, "credit_score_proxy"):
+        return c.result(rid, "does_not_apply", message)
+    # 1022.74(d)(1) and (e)(1): a lender that gives the disclosure has no cutoff duty for this credit.
+    if c.get("notice_approach") == _DISCLOSURE and c.get(f"{_DISCLOSURE}.provided") is True:
         return c.result(rid, "does_not_apply", message)
     unknown: list[str] = []
     if method is None:
@@ -378,6 +386,9 @@ def _notice_score(c: _Case) -> dict[str, Any]:
         return gate
     used = c.need("credit_score_used_in_terms", unknown)
     if used is False:
+        if c.get("pricing.method") == "credit_score_proxy" and c.get("pricing.credit_score") is not None:
+            # The proxy method and a recorded score conflict with "no score in the terms".
+            return c.unable(rid, [*unknown, "credit_score_used_in_terms"], message)
         return c.result(rid, "does_not_apply", message)
     prefix = "risk_based_pricing_notice.score"
     failed, absent = c.flags(prefix, (*_SCORE_ITEMS, "score_is_one_used"))
