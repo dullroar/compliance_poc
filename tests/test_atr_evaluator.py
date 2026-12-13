@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from compliance_mcp.atr import evaluate_atr, validate_atr_decision_record, validate_atr_rule_pack
+from compliance_common.pack import EvaluatorValidationError
 from compliance_mcp.atr.server import server
 from evaluator_contract import contract_tests, outcomes
 
@@ -31,11 +32,11 @@ def good_case():
         "debts_considered": True, "relies_on_credit_report": True,
         "debts": [{"id": "d1", "kind": "debt", "monthly_amount": 500, "stated_on_application": True,
                    "shown_on_credit_report": True, "included_in_total": True,
-                   "record_type": "credit_report", "record_prepared_by": "third_party"}],
+                   "record_type": "other_record", "record_prepared_by": "third_party"}],
         "total_monthly_debt_obligations": 2800, "total_monthly_income": 8000,
         "dti": {"measure": "debt_to_income", "value": 35},
         "credit_history_considered": True,
-        "income_items": [{"id": "i1", "kind": "income", "record_type": "w2", "record_prepared_by": "third_party"}],
+        "income_items": [{"id": "i1", "kind": "income", "record_type": "other_record", "record_prepared_by": "third_party"}],
         "employment_verification": {"method": "oral", "creditor_prepared_record": True},
         "payments_substantially_equal": True, "principal_can_increase": False,
         "principal_deferral_allowed": False, "balloon_payment": False,
@@ -286,7 +287,7 @@ class AbilityTests(_Base):
         """Probe P2: a debt that only the credit report shows is tested like a debt of the application."""
         report_debt = {"id": "d2", "kind": "debt", "monthly_amount": 900, "stated_on_application": False,
                        "shown_on_credit_report": True, "included_in_total": False,
-                       "record_type": "credit_report", "record_prepared_by": "third_party"}
+                       "record_type": "other_record", "record_prepared_by": "third_party"}
         case = make(debts=[*good_case()["debts"], report_debt])
         self.check("ATR-CONSIDER-DEBTS", "not_satisfied", case)
         record = self.check("ATR-CONSIDER-DTI", "satisfied", case)
@@ -381,13 +382,17 @@ class AbilityTests(_Base):
         self.check(rid, "satisfied", good_case())
         self.check(rid, "not_satisfied", make(income_items=[{"id": "i", "record_type": "stated"}]))
         self.check(rid, "not_satisfied",
-                   make(income_items=[{"id": "i", "record_type": "letter", "record_prepared_by": "consumer"}]))
+                   make(income_items=[{"id": "i", "record_type": "other_record", "record_prepared_by": "consumer",
+                                       "record_reviewed_by": "none"}]))
+        with self.assertRaises(EvaluatorValidationError):  # The schema holds the closed list of record types.
+            evaluate_atr(make(income_items=[{"id": "i", "record_type": "letter", "record_prepared_by": "consumer"}]))
         self.check(rid, "unable_to_determine", make(income_items=[{"id": "i"}]))
         self.check(rid, "unable_to_determine", make(income_items=DROP))
 
     def test_records_that_the_text_counts_as_third_party_records(self):
         def income(kind, preparer, item="income"):
-            return make(income_items=[{"id": "i", "kind": item, "record_type": kind, "record_prepared_by": preparer}])
+            return make(income_items=[{"id": "i", "kind": item, "record_type": kind, "record_prepared_by": preparer,
+                                       "record_reviewed_by": "none"}])
 
         self.check("ATR-VERIFY-INCOME", "satisfied", income("filed_tax_return", "consumer"))
         self.check("ATR-VERIFY-INCOME", "satisfied", income("creditor_account_record", "creditor"))
@@ -398,6 +403,43 @@ class AbilityTests(_Base):
         debt = {"id": "d", "stated_on_application": True, "record_type": "creditor_account_record",
                 "record_prepared_by": "creditor"}
         self.check("ATR-VERIFY-DEBTS", "satisfied", make(debts=[debt], relies_on_credit_report=False))
+
+    def test_reviewed_record_is_a_third_party_record(self):
+        """Probe P6: a record that the consumer prepared and a third-party accountant reviewed (1026.43(b)(13)(i))."""
+        def income(**record):
+            return make(income_items=[{"id": "i", "kind": "income", "record_type": "other_record", **record}])
+
+        self.check("ATR-VERIFY-INCOME", "satisfied", income(record_prepared_by="consumer", record_reviewed_by="third_party"))
+        self.check("ATR-VERIFY-INCOME", "satisfied",
+                   income(record_prepared_by="mortgage_broker_agent", record_reviewed_by="third_party"))
+        self.check("ATR-VERIFY-EMPLOYMENT", "satisfied", make(employment_verification={
+            "method": "third_party_record", "record_type": "other_record", "record_prepared_by": "consumer",
+            "record_reviewed_by": "third_party"}))
+        debt = {"id": "d", "stated_on_application": True, "record_type": "other_record",
+                "record_prepared_by": "consumer", "record_reviewed_by": "third_party"}
+        self.check("ATR-VERIFY-DEBTS", "satisfied", make(debts=[debt], relies_on_credit_report=False))
+
+    def test_record_with_no_third_party_reviewer_is_not_a_third_party_record(self):
+        def income(**record):
+            return make(income_items=[{"id": "i", "kind": "income", "record_type": "other_record", **record}])
+
+        for reviewer in ("none", "consumer", "creditor_agent", "mortgage_broker_agent"):
+            self.check("ATR-VERIFY-INCOME", "not_satisfied",
+                       income(record_prepared_by="consumer", record_reviewed_by=reviewer))
+        self.check("ATR-VERIFY-INCOME", "unable_to_determine", income(record_prepared_by="consumer"))
+        debt = {"id": "d", "stated_on_application": True, "record_type": "other_record",
+                "record_prepared_by": "creditor", "record_reviewed_by": "none"}
+        self.check("ATR-VERIFY-DEBTS", "not_satisfied", make(debts=[debt], relies_on_credit_report=False))
+
+    def test_filed_tax_return_that_the_consumer_prepared_is_a_third_party_record(self):
+        """Probe Q4: (b)(13)(ii) counts a filed tax return. A word outside the closed list is a missing fact."""
+        def income(kind):
+            return make(income_items=[{"id": "i", "kind": "income", "record_type": kind,
+                                       "record_prepared_by": "consumer", "record_reviewed_by": "none"}])
+
+        self.check("ATR-VERIFY-INCOME", "satisfied", income("filed_tax_return"))
+        with self.assertRaises(EvaluatorValidationError):
+            evaluate_atr(income("tax_return"))
 
     def test_verify_employment(self):
         rid = "ATR-VERIFY-EMPLOYMENT"

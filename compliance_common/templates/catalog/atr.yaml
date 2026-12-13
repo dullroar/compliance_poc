@@ -117,7 +117,7 @@ rules:
     basis: regulation
     cite: 12 CFR 1026.43(c)(4); 12 CFR 1026.43(b)(13)(i); 12 CFR 1026.43(b)(13)(ii); 12 CFR 1026.43(b)(13)(iii); 12 CFR 1026.43(b)(13)(iv)
     requirement: Relied-on income or assets need verification with third-party records.
-    action: Get a third-party record for each item and record who prepared it.
+    action: Get a third-party record for each item and record who prepared and who reviewed it.
     who: underwriting
     refer: An income or asset item is not shown as verified with a third-party record.
   - match: ATR-VERIFY-EMPLOYMENT
@@ -369,6 +369,11 @@ fields:
     route: refer
     label: who prepared the debt records
     why: Underwriting must record who prepared each debt record.
+  - match: debts.record_reviewed_by
+    rule: ATR-VERIFY-DEBTS
+    route: refer
+    label: who reviewed the debt records
+    why: Underwriting must record who reviewed each debt record, or none.
   - match: debts.shown_on_credit_report
     rule: ATR-VERIFY-DEBTS
     route: refer

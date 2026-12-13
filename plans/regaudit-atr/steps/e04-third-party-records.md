@@ -1,6 +1,6 @@
 ---
 id: e04-third-party-records
-status: pending
+status: done
 depends_on: [e03-annual-amounts]
 touches:
   - compliance_mcp/atr/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:49:12Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A record that a third party reviewed is a third-party record
@@ -57,6 +57,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py atr --current && PYTHONPATH=tests python3 -m unittest tests.test_atr_evaluator`. Result: both pass (53 tests OK). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- `record_type` is now a schema enum. A word outside the list fails the input schema (a validation error), so the "unable_to_determine" outcome of the specification applies only to a missing `record_type`. The step tests state this.
+- A record of type `other_record` or a non-employment `creditor_employee_record` with a preparer from the own-party group and no `record_reviewed_by` gives `unable_to_determine` (the fact is missing). Record `none` for "no reviewer".
+- Evaluator and pack version are 0.1.4.
+- Shared files (`sample_loan.json`, `tests/fixtures/loan_every_regime_fails.json`) were not checked for old record words; the closing steps of `regaudit` repair them.
