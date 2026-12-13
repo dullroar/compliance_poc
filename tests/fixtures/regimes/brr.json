@@ -50,7 +50,7 @@
       "includes_origination_charges": true
     },
     "more_than_one_rate_offered": true,
-    "rate_review_notice": {"provided": true, "date": "2026-04-24"},
+    "rate_review_notice": {"provided": true, "date": "2026-04-24", "in_writing": true, "clear_and_conspicuous": true, "easy_to_read": true, "keepable": true, "recipients": ["applicant-1"]},
     "waiver_obtained": true,
     "waiver": {
       "rights_waived": ["other"],

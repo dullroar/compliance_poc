@@ -90,7 +90,12 @@
       "additionalProperties": false,
       "properties": {
         "provided": {"type": "boolean"},
-        "date": {"type": "string", "format": "date"}
+        "date": {"type": "string", "format": "date"},
+        "in_writing": {"type": "boolean"},
+        "clear_and_conspicuous": {"type": "boolean"},
+        "easy_to_read": {"type": "boolean"},
+        "keepable": {"type": "boolean"},
+        "recipients": {"type": "array", "items": {"type": "string"}, "description": "Who received the notice"}
       }
     },
     "waiver_obtained": {"type": "boolean"},
