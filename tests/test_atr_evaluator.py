@@ -98,7 +98,7 @@ class _Base(unittest.TestCase):
 ATRContractTests = contract_tests(
     "atr", evaluate_atr, validate_atr_rule_pack, validate_atr_decision_record, server, good_case,
     ["a reasonable and good faith determination at or before consummation", "the loan term does not exceed 30 years",
-     "$110,260", "$66,156", "$100,000", "$12,500"])
+     "$137,958", "$82,775", "$27,592", "$17,245"])
 
 
 class FixtureTests(unittest.TestCase):
@@ -442,13 +442,51 @@ class QualifiedMortgageTests(_Base):
         self.gate(rid)
         self.check(rid, "satisfied", good_case())
         self.check(rid, "not_satisfied", make(total_points_and_fees=8851))
-        for loan, limit in ((100000, 2700), (60000, 3000), (20000, 900), (12500, 1000), (12499, 1440)):
-            total = 90000 if loan == 100000 else 18000
+        tiers = ((140000, 100000, 3000), (137958, 100000, 3000), (137957, 100000, 4139), (100000, 18000, 4139),
+                 (82775, 18000, 4139), (82774, 18000, 900), (30000, 18000, 900), (27592, 18000, 900),
+                 (27591, 18000, 1380), (20000, 18000, 1380), (17245, 18000, 1380), (17244, 18000, 1440))
+        for loan, total, limit in tiers:
             with self.subTest(loan=loan):
                 case = make(loan_amount=loan, total_loan_amount=total, total_points_and_fees=limit)
                 self.check(rid, "satisfied", case)
                 self.check(rid, "not_satisfied", make(case, total_points_and_fees=limit + 1))
-        self.check(rid, "unable_to_determine", make(consummation_date="2027-01-04"))
+
+    def test_points_and_fees_probes(self):
+        rid = "ATR-QM-POINTS-FEES"
+        # R1 and R2: the 5 percent and 8 percent tiers of 2026.
+        self.check(rid, "not_satisfied", make(loan_amount=60000, total_loan_amount=58000, total_points_and_fees=2950))
+        self.check(rid, "not_satisfied", make(loan_amount=12500, total_loan_amount=12000, total_points_and_fees=990))
+        # P5a and P5b: the dollar limit of 2026 is 4139.
+        self.check(rid, "satisfied", make(loan_amount=120000, total_loan_amount=118000, total_points_and_fees=4000))
+        self.check(rid, "satisfied", make(loan_amount=90000, total_loan_amount=88000, total_points_and_fees=3500))
+
+    def test_amounts_for_each_year(self):
+        rid = "ATR-QM-POINTS-FEES"
+        # Each year: a loan in the low dollar tier. The limit is the low dollar limit of the year.
+        for date, loan, limit in (("2024-05-01", 20000, 1305), ("2025-06-15", 20000, 1348),
+                                  ("2026-06-15", 20000, 1380), ("2027-06-15", 20000, 1432)):
+            with self.subTest(date=date):
+                case = make(consummation_date=date, loan_amount=loan, total_loan_amount=18000, total_points_and_fees=limit)
+                self.check(rid, "satisfied", case)
+                self.check(rid, "not_satisfied", make(case, total_points_and_fees=limit + 1))
+        # 2024: loan 100000 is in the dollar tier (78277 to 130460). 2027: 143215 is the 3 percent tier.
+        self.check(rid, "satisfied", make(consummation_date="2024-05-01", loan_amount=100000, total_loan_amount=98000,
+                                          total_points_and_fees=3914))
+        self.check(rid, "not_satisfied", make(consummation_date="2024-05-01", loan_amount=100000, total_loan_amount=98000,
+                                              total_points_and_fees=3915))
+        self.check(rid, "satisfied", make(consummation_date="2027-06-15", loan_amount=143215, total_loan_amount=140000,
+                                          total_points_and_fees=4200))
+        self.check(rid, "not_satisfied", make(consummation_date="2027-06-15", loan_amount=143214, total_loan_amount=140000,
+                                              total_points_and_fees=4297))
+
+    def test_no_amounts_outside_the_years(self):
+        for date in ("2023-12-31", "2028-01-01"):
+            with self.subTest(date=date):
+                for rid in ("ATR-QM-POINTS-FEES", "ATR-QM-PRICE"):
+                    record = self.check(rid, "unable_to_determine", make(consummation_date=date))
+                    fields = [m["field"] for m in record["missing_facts"]]
+                    self.assertIn("pack_amounts_for_consummation_date", fields)
+                    self.assertNotIn("consummation_date", fields)
 
     def test_underwriting(self):
         rid = "ATR-QM-UNDERWRITING"
@@ -464,12 +502,33 @@ class QualifiedMortgageTests(_Base):
         self.check(rid, "not_satisfied", make(apr=8.65))
         self.check(rid, "not_satisfied", make(rate_can_change_in_first_five_years=True, apr_at_maximum_rate=9.0))
         self.check(rid, "unable_to_determine", make(rate_can_change_in_first_five_years=True))
+        # The APOR is 6.4. A loan of 100000 is in the middle tier of 2026 (82775 to 137957): the limit is 3.5.
+        middle = make(loan_amount=100000, total_loan_amount=100000, total_points_and_fees=1000)
+        self.check(rid, "satisfied", make(middle, apr=9.89))
+        self.check(rid, "not_satisfied", make(middle, apr=9.9))
+        self.check(rid, "satisfied", make(middle, apr=12.89, manufactured_home=True))
+        self.check(rid, "unable_to_determine", make(middle, apr=10.4, manufactured_home=DROP))
+        self.check(rid, "not_satisfied", make(middle, apr=9.9, lien_position="subordinate"))
+        # A loan of 80000 is below 82775: the limit is 6.5, so a spread of 3.5 and of 4.0 is satisfied (P5d).
         small = make(loan_amount=80000, total_loan_amount=80000, total_points_and_fees=1000)
-        self.check(rid, "satisfied", make(small, apr=9.89))
-        self.check(rid, "not_satisfied", make(small, apr=9.9))
-        self.check(rid, "satisfied", make(small, apr=12.89, manufactured_home=True))
-        self.check(rid, "unable_to_determine", make(small, apr=10.4, manufactured_home=DROP))
-        self.check(rid, "not_satisfied", make(small, apr=9.9, lien_position="subordinate"))
+        self.check(rid, "satisfied", make(small, apr=9.9))
+        self.check(rid, "satisfied", make(small, apr=10.4))
+        self.check(rid, "satisfied", make(small, apr=12.89))
+        self.check(rid, "not_satisfied", make(small, apr=12.9))
+        self.check(rid, "not_satisfied", make(small, apr=9.9, lien_position="subordinate", loan_amount=82775))
+
+    def test_price_probes_and_years(self):
+        rid = "ATR-QM-PRICE"
+        # P5c: loan 120000, spread 2.5 (APR 8.9), first lien, 2026: the tier limit is 3.5.
+        self.check(rid, "satisfied", make(loan_amount=120000, total_loan_amount=120000, apr=8.9))
+        # The 2.25 tier starts at 137958 in 2026, 130461 in 2024, 134841 in 2025 and 143215 in 2027.
+        for date, loan in (("2024-05-01", 130461), ("2025-06-15", 134841), ("2026-06-15", 137958), ("2027-06-15", 143215)):
+            with self.subTest(date=date):
+                case = make(consummation_date=date, loan_amount=loan, total_loan_amount=loan)
+                self.check(rid, "not_satisfied", make(case, apr=8.65))
+                self.check(rid, "satisfied", make(case, apr=8.64))
+                below = make(case, loan_amount=loan - 1, total_loan_amount=loan - 1, apr=8.65)
+                self.check(rid, "satisfied", below)
 
     def test_pace(self):
         rid = "ATR-QM-PACE"
