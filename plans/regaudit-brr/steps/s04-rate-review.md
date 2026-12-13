@@ -1,6 +1,6 @@
 ---
 id: s04-rate-review
-status: pending
+status: done
 depends_on: [s03-decisions-and-conflicts]
 touches:
   - specs/regimes/brr.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:14:44Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The rate review notice needs the written form and a permitted recipient, and is not due on a Truth in Lending loan
