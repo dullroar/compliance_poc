@@ -16,7 +16,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.10"
+EVALUATOR_VERSION = "0.1.11"
 _EXCLUSION_REASONS = ("paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation",
                       "credit_report_item_inaccurate_or_disputed")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
@@ -89,10 +89,10 @@ class _Case:
             self.lack(field, f"needed to test {rule_id}")
         return rule(rule_id, "unable_to_determine" if unknown else "satisfied", "regulatory", message, **extra)
 
-    def unable(self, rule_id: str, unknown: list[str], message: str) -> dict[str, Any]:
+    def unable(self, rule_id: str, unknown: list[str], message: str, basis: str = "regulatory") -> dict[str, Any]:
         for field in unknown:
             self.lack(field, f"needed to test {rule_id}")
-        return rule(rule_id, "unable_to_determine", "regulatory", message)
+        return rule(rule_id, "unable_to_determine", basis, message)
 
     def flags(self, expected: dict[str, bool]) -> tuple[bool, list[str]]:
         """Test recorded true/false facts against the value that each one must have."""
@@ -507,14 +507,14 @@ def _dti_agreement(c: _Case) -> dict[str, Any]:
     message = "The recorded debt-to-income value agrees with the two totals within the policy tolerance."
     measure = c.get("dti.measure")
     if measure == "none":
-        return c.unable(rid, [], message)
+        return c.unable(rid, [], message, "institution_policy")
     value, debts, income = c.get("dti.value"), c.get("total_monthly_debt_obligations"), c.get("total_monthly_income")
     unknown = [f for f, v in (("dti.measure", measure), ("dti.value", value), ("total_monthly_debt_obligations", debts),
                               ("total_monthly_income", income)) if v is None]
     if not unknown and measure == "debt_to_income" and _dec(income) <= 0:
         unknown.append("total_monthly_income")
     if unknown:
-        return c.unable(rid, unknown, message)
+        return c.unable(rid, unknown, message, "institution_policy")
     if measure == "debt_to_income":
         computed = (_dec(debts) / _dec(income) * 100).quantize(Decimal("0.0001"), ROUND_HALF_UP)
         tolerance = _dec(c.policy["dti_agreement_tolerance_points"])
@@ -947,7 +947,8 @@ def _compliance_result(classification: str, rules: list, relief: bool = False) -
     if relief:
         return "Potential Issue"
     if "not_satisfied" in outcomes:
-        return "Non-Compliant"
+        # Suite convention S-1: the file does not show that the duty exists, so a failure is a question for a reviewer.
+        return "Potential Issue" if classification == "Unable To Determine" else "Non-Compliant"
     if classification == "Unable To Determine":
         return "Unable To Determine"
     if outcomes & {"unable_to_determine", "review_required"}:
