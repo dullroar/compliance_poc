@@ -13,7 +13,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.1"
+EVALUATOR_VERSION = "0.1.2"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ORAL = ("oral_communication", "oral_recording")
 _CHANGE_IDS = ("ESIGN-CHANGE-REQUIREMENTS-STATEMENT", "ESIGN-CHANGE-WITHDRAWAL-TERMS", "ESIGN-CHANGE-NEW-DEMONSTRATION")
@@ -89,8 +89,10 @@ def _unclear_record(index: int, record: dict[str, Any], names: tuple[str, ...]) 
 def _coverage(run: _Run) -> str:
     case = run.case
     message = "The consumer consent rules apply when a required record is given to a consumer as an electronic record."
-    facts = ("recipient_is_consumer", "writing_required", "electronic_record_used")
-    removed = any(case.get(n) is False for n in facts) or case.get("in_interstate_commerce") is False
+    facts = ("recipient_is_individual", "primary_purpose", "writing_required", "electronic_record_used")
+    removed = (any(case.get(n) is False for n in ("recipient_is_individual", "writing_required", "electronic_record_used"))
+               or case.get("primary_purpose") in ("agricultural", "business")
+               or case.get("in_interstate_commerce") is False)
     prior = case.get("prior_consent") or {}
     prior_date = _d(prior, "date")
     if run.limits is not None and prior_date and prior.get("permitted_by_law") is True:

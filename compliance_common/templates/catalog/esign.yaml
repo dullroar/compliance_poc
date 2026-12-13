@@ -161,8 +161,10 @@ rules:
     who: loan operations
     refer: Electronic records that can be kept and reproduced are not shown.
 fields:
-  - {match: recipient_is_consumer, rule: ESIGN-COVERAGE, route: refer, label: the consumer status of the recipient,
-     why: Record whether a recipient is a consumer.}
+  - {match: recipient_is_individual, rule: ESIGN-COVERAGE, route: refer, label: the individual status of the recipient,
+     why: Record whether a recipient is an individual or the legal representative of one.}
+  - {match: primary_purpose, rule: ESIGN-COVERAGE, route: refer, label: the primary purpose of the loan,
+     why: Record whether the primary purpose of the loan is personal, family or household, agricultural or business.}
   - {match: writing_required, rule: ESIGN-COVERAGE, route: refer, label: the writing requirement,
      why: Record whether a law requires the information to be given to a consumer in writing.}
   - {match: electronic_record_used, rule: ESIGN-COVERAGE, route: refer, label: the use of electronic records,
