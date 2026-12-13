@@ -1,6 +1,6 @@
 ---
 id: z06-documents
-status: pending
+status: done
 depends_on: [z05-release-versions]
 touches:
   - README.md
@@ -11,9 +11,9 @@ lane: none
 gate: python3 plans/regaudit/tools/plan_tool.py check-counts && test -s docs/audit-2026-12.md && test -s docs/design/point-to-the-regulation.md && grep -q 'point to the regulation' docs/regimes.md && python3 scripts/build_indexes.py --check && python3 scripts/check_context.py
 requirements: [R11]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T08:40:09Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The documents say what the audit found, what changed and what is open
