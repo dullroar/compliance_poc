@@ -15,6 +15,8 @@ Checks (each a rule; a failed check is a cross-regime finding):
   AUD-COVERAGE-FLAGS-TRID, AUD-COVERAGE-FLAGS-ATR
                     the HMDA coverage flags agree with the TRID and ATR classifications
   AUD-DATES-*       application, consummation and decision dates equal across each case of the table of shared facts
+  AUD-FARMER-HVCRE, AUD-FARMER-YBS
+                    the farmer status of the ELIG case agrees with the HVCRE fact and with the YBS producer fact (related facts)
   AUD-CASE-ID       one loan, one case id
   AUD-DEMOGRAPHICS  VMI says monitoring data was provided/declined-and-noted while HMDA's LAR lacks it
   AUD-OCCUPANCY     principal-residence facts agree across VMI, HPML and HMDA
@@ -38,7 +40,7 @@ from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.3.6"
+EVALUATOR_VERSION = "0.3.7"
 CLEAN_RESULTS = ("Compliant", "Not Applicable")      # Pass needs each domain result to be one of these
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
@@ -108,6 +110,14 @@ COVERAGE_COMPARISONS = (
     ("AUD-BORROWERS", "Number of borrowers", "Moderate", "Confirm the number of borrowers and correct the inputs that differ.", "borrower_count"),
     ("AUD-DECISION", "Credit decision", "High", "Confirm the credit decision and correct the inputs that differ.", "credit_decision"),
 )
+# The farmer status (AUD-F05). The field paths are the ones of `related_facts.farmer_status` in pack/audit-policy.yaml. A test compares both.
+ELIG_FARMER_FIELDS = ("elig_case.owns_agricultural_land", "elig_case.produces_agricultural_products")
+ELIG_AQUATIC_FIELDS = ("elig_case.produces_or_harvests_aquatic_products", "elig_case.aquatic_for_economic_gain", "elig_case.aquatic_in_open_waters_uncontrolled")
+HVCRE_FARMER_FIELD = "hvcre_case.property.bona_fide_farmer"
+YBS_PRODUCER_FIELD = "is_agricultural_producer"           # of each subject of ybs_case.subjects whose id is in ybs_case.primary_obligor_ids
+YBS_OBLIGOR_FIELD = "ybs_case.primary_obligor_ids"
+YBS_SUBJECT_FIELD = "ybs_case.subjects." + YBS_PRODUCER_FIELD
+ELIG_BORROWER_TYPE = "elig_case.borrower_type"
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
@@ -257,6 +267,59 @@ def _compare_coverage(f: _Findings, cases: dict[str, Any], results: dict[str, An
     _compare(f, rule_id, label, values, {p: _agent_of(p) for p in paths}, severity, action)
 
 
+def _flag(cases: dict[str, Any], path: str) -> bool | None:
+    value = _get(cases, *path.split("."))
+    return value if isinstance(value, bool) else None
+
+
+def _elig_farmer(cases: dict[str, Any]) -> tuple[bool | None, list[str]]:
+    """(the ELIG farmer status, the facts that it lacks). The status is None when it is not recorded."""
+    flags = {path: _flag(cases, path) for path in (*ELIG_FARMER_FIELDS, *ELIG_AQUATIC_FIELDS)}
+    if any(flags[p] for p in ELIG_FARMER_FIELDS) or all(flags[p] for p in ELIG_AQUATIC_FIELDS):
+        return True, []
+    if all(flags[p] is False for p in ELIG_FARMER_FIELDS) and any(flags[p] is False for p in ELIG_AQUATIC_FIELDS):
+        return False, []
+    return None, [p for p, v in flags.items() if v is None]
+
+
+def _ybs_farmer(cases: dict[str, Any]) -> tuple[bool | None, list[str]]:
+    """(the YBS producer status of the primary obligors, the facts that it lacks)."""
+    ids, subjects = _get(cases, "ybs_case", "primary_obligor_ids"), _get(cases, "ybs_case", "subjects")
+    if not isinstance(ids, list) or not ids or not isinstance(subjects, list):
+        return None, [YBS_OBLIGOR_FIELD if not isinstance(ids, list) or not ids else YBS_SUBJECT_FIELD]
+    flags = [s.get(YBS_PRODUCER_FIELD) for s in subjects if isinstance(s, dict) and s.get("id") in ids]
+    flags = [v if isinstance(v, bool) else None for v in flags]
+    if any(v is True for v in flags):
+        return True, []
+    if flags and all(v is False for v in flags):
+        return False, []
+    return None, [YBS_SUBJECT_FIELD]
+
+
+def _farmer_check(f: _Findings, rule_id: str, other: str, other_field: str, elig: tuple[bool | None, list[str]], theirs: tuple[bool | None, list[str]]) -> None:
+    """Compare two farmer statuses. A status that is not recorded gives no rule result, and the check is listed as not run."""
+    lacked = [*elig[1], *theirs[1]]
+    if elig[0] is None or theirs[0] is None:
+        f.not_run.append({"check": rule_id, "values_lacked": lacked})
+        return
+    word = {True: "yes", False: "no"}
+    ok = elig[0] is theirs[0]
+    f.check(rule_id, ok, f"Farmer status {'agrees' if ok else 'DIFFERS'}: the ELIG case records {word[elig[0]]} and {other_field} of the {other.upper()} case records {word[theirs[0]]}.",
+            agents=["elig", other], severity="Moderate", root_cause="The farmer status is recorded differently in different regimes' inputs",
+            action="Confirm the farmer status of the borrower and correct the inputs that differ.")
+
+
+def _farmer_checks(f: _Findings, cases: dict[str, Any]) -> None:
+    elig = _elig_farmer(cases)
+    _farmer_check(f, "AUD-FARMER-HVCRE", "hvcre", HVCRE_FARMER_FIELD, elig,
+                  (_flag(cases, HVCRE_FARMER_FIELD), [] if _flag(cases, HVCRE_FARMER_FIELD) is not None else [HVCRE_FARMER_FIELD]))
+    borrower = _get(cases, "elig_case", "borrower_type")
+    if borrower == "individual":
+        _farmer_check(f, "AUD-FARMER-YBS", "ybs", YBS_SUBJECT_FIELD, elig, _ybs_farmer(cases))
+    elif borrower != "legal_entity":                  # a legal entity is out of the scope of the check; a borrower type that is not recorded is a fact that is lacking
+        f.not_run.append({"check": "AUD-FARMER-YBS", "values_lacked": [ELIG_BORROWER_TYPE]})
+
+
 @lru_cache(maxsize=None)
 def _pack_of(key: str) -> tuple[frozenset[str], dict[str, Any]]:
     """(the source hashes that the rule pack of a domain record lists, its authority table). Empty for no regime."""
@@ -354,6 +417,7 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
     for rule_id, label, fact in (("AUD-COVERAGE-FLAGS-TRID", "HMDA flag subject_to_1026_19f and the TRID classification", "coverage_flags_trid"),
                                  ("AUD-COVERAGE-FLAGS-ATR", "HMDA flag subject_to_1026_43c and the ATR classification", "coverage_flags_atr")):
         _compare_coverage(f, cases, results, rule_id, label, fact, "High", "Confirm the coverage of the regime and correct the flag or the input that differs.")
+    _farmer_checks(f, cases)
     ids = {name: _get(cases, name, "case_id") for name in cases}
     ids["loan_file"] = loan_case_id          # the case ID of the loan file is one of the compared values; it names no agent
     _compare(f, "AUD-CASE-ID", "Case id", ids, {n: n.removesuffix("_case") for n in cases}, "Low", "Confirm all inputs describe the same loan.")
