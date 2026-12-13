@@ -56,6 +56,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py mla && PYTHONPATH=tests python3 scripts/trace_spec.py mla --stage spec`. Result: pass (22 requirements; run as two commands). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- The step file is outside `touches`, so the driver may reject this edit. If so, drop it.
+- Not done: the wording "authorized" for MLA-CHARGES-AGREED (named in the issue file for this step). No finding in the Change list asks for it, so the requirement is unchanged.
+- Not done: the manifest `compliance_mcp/mla/pack/manifest.yaml` is unchanged. The pinned text needed no change.
+- `revision` stays at 5. Step s02 already raised it.
