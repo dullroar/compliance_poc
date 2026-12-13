@@ -115,7 +115,7 @@ Kind: unclear
 Status: open
 
 - Text: 12 CFR 1026.43(a)(3)(iii) exempts "A construction phase of 12 months or less of a construction-to-permanent loan;". Comment 43(a)(3)-2 says that the two phases may be treated as separate transactions. Comment 43(a)(3)-1 says that the term of a renewable bridge loan does not include a renewal of one year or less. Audit finding ATR-F08. Both comments are in `12-cfr-1026-supplement-i.xml`.
-- Code: with `repayment_exemption` `construction_phase` and a term of 12 months or less, no repayment ability rule runs (probe P10).
+- Code: with `repayment_exemption` `construction_phase` and a term of 12 months or less, no repayment ability rule runs (probe P10). Since evaluator 0.1.6 the fact `permanent_phase_in_this_case` (true) gives `applies`.
 - Decision (plan author, from the pinned text): the value `construction_phase` is for a case that holds only the construction phase. The permanent phase is a case of its own. A new fact `permanent_phase_in_this_case` (true) gives `applies`. `exemption_term_months` is the initial term, without a renewal of one year or less.
 - Specification (revision 5, step s04-applicability-and-results): `ATR-APPLIES-REPAYMENT` states the three points.
 

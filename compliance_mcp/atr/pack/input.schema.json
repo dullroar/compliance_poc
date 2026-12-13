@@ -16,6 +16,7 @@
     "security_is_timeshare_interest": {"type": "boolean"},
     "repayment_exemption": {"enum": ["none", "reverse_mortgage", "bridge_loan", "construction_phase", "housing_finance_agency", "community_development_financial_institution", "downpayment_assistance_provider", "community_housing_development_organization", "emergency_economic_stabilization_program", "nonprofit_501c3"]},
     "exemption_term_months": {"type": "integer", "minimum": 0},
+    "permanent_phase_in_this_case": {"type": "boolean"},
     "chdo_commitment_and_home_project": {"type": "boolean"},
     "refinance": {
       "type": "object",
