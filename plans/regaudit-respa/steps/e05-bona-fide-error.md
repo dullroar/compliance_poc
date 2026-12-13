@@ -1,6 +1,6 @@
 ---
 id: e05-bona-fide-error
-status: pending
+status: done
 depends_on: [e04-section-8-payments]
 touches:
   - compliance_mcp/respa/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py respa --current && PYTHONPATH=tests python3 -m unittest tests.test_respa_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:59:15Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A claimed bona fide error gives review in each of the three disclosure rules
