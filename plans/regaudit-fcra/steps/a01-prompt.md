@@ -51,6 +51,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 -m builders.build verify-prompts --domain fcra && PYTHONPATH=tests python3 scripts/trace_spec.py fcra`
+Result: `ok fcra` and `ok fcra: 22 requirements traced (stage code)`. Prompt version is now 0.1.3. Date: 2026-12-12.
+
 ## Resume notes
 
 (none)
