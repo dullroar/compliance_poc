@@ -1,6 +1,6 @@
 ---
 id: e03-cost-rules
-status: pending
+status: done
 depends_on: [e02-result-mapping]
 touches:
   - compliance_mcp/mla/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:39:12Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # MLA-RATE-CAP uses the type of credit, and the charge rules find a list with no finance charge
