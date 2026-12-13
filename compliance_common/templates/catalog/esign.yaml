@@ -43,7 +43,7 @@ rules:
   - match: ESIGN-STATEMENT-PAPER-OPTION
     kind: P
     basis: regulation
-    cite: 15 U.S.C. 7001(c)(1)(B)(i)
+    cite: 15 U.S.C. 7001(c)(1)(B)(i)(I)
     requirement: The statement must tell of any right or option to get the record on paper or in nonelectronic form.
     action: Record whether the statement tells of each paper or nonelectronic option.
     who: loan operations
@@ -51,7 +51,7 @@ rules:
   - match: ESIGN-STATEMENT-WITHDRAWAL-RIGHT
     kind: P
     basis: regulation
-    cite: 15 U.S.C. 7001(c)(1)(B)(i)
+    cite: 15 U.S.C. 7001(c)(1)(B)(i)(II)
     requirement: The statement must give the right to withdraw consent, with its conditions, consequences and fees.
     action: Record each withdrawal term of the lender and what the statement gives.
     who: loan operations
@@ -83,7 +83,7 @@ rules:
   - match: ESIGN-STATEMENT-PAPER-COPY
     kind: P
     basis: regulation
-    cite: 15 U.S.C. 7001(c)(1)(B)(iv)
+    cite: 15 U.S.C. 7001(c)(1)(B)(iv)(I)
     requirement: The statement must say how, after consent, the consumer can get a paper copy.
     action: Record whether the statement says how to get a paper copy.
     who: loan operations
@@ -91,7 +91,7 @@ rules:
   - match: ESIGN-STATEMENT-PAPER-COPY-FEE
     kind: P
     basis: regulation
-    cite: 15 U.S.C. 7001(c)(1)(B)(iv)
+    cite: 15 U.S.C. 7001(c)(1)(B)(iv)(II)
     requirement: The statement must say whether a fee applies to a paper copy.
     action: Record whether the statement says if a fee applies.
     who: loan operations
@@ -115,7 +115,7 @@ rules:
   - match: ESIGN-CHANGE-REQUIREMENTS-STATEMENT
     kind: V
     basis: regulation
-    cite: 15 U.S.C. 7001(c)(1)(D); 15 U.S.C. 7001(c)(1)(D)(i)
+    cite: 15 U.S.C. 7001(c)(1)(D); 15 U.S.C. 7001(c)(1)(D)(i)(I)
     requirement: After a change with a material risk, the lender must give the revised hardware and software requirements.
     action: Record whether a change occurred, its date and the revised statement.
     who: loan operations
@@ -123,7 +123,7 @@ rules:
   - match: ESIGN-CHANGE-WITHDRAWAL-TERMS
     kind: V
     basis: regulation
-    cite: 15 U.S.C. 7001(c)(1)(D)(i)
+    cite: 15 U.S.C. 7001(c)(1)(D)(i)(II)
     requirement: After such a change, withdrawal must have no fee and no undisclosed condition or consequence.
     action: Record the right in the revised statement and each withdrawal term that applies.
     who: loan operations

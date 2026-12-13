@@ -61,6 +61,9 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate (run as three simple commands): `check_regime_spec.py esign` ok (20 requirements); `trace_spec.py esign --stage spec` ok; `plan_tool.py check-conventions esign` ok. Also `tests.test_esign_evaluator` `each_catalog_cite` ok. Date: 2026-12-12.
+The code still gives `not_satisfied` for ESIGN-RECORD-RETAINABLE and the old result mapping. Steps `e05-missing-facts` and `c01-catalog` change them.
+
 ## Resume notes
 
 (none)
