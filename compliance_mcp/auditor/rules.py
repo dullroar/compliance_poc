@@ -9,6 +9,11 @@ Checks (each a rule; a failed check is a cross-regime finding):
   AUD-RATE-SPREAD   HMDA's reported rate spread vs the spread HPML computed from APR - APOR
   AUD-PRICING       APR and APOR equal across the HPML, HMDA and ATR cases; APOR table date and product equal across HPML and HMDA
   AUD-AMOUNT        loan amount equal across each case of the table of shared facts
+  AUD-HPML-FLAG     the ATR higher-priced mortgage loan flag agrees with the HPML classification
+  AUD-PURPOSE, AUD-LIEN, AUD-DWELLING-SECURED, AUD-DWELLING-UNITS, AUD-CREDIT-TYPE, AUD-TERM, AUD-BORROWERS, AUD-DECISION
+                    the coverage facts that the regimes share agree (the table of values that agree is in the pack policy file)
+  AUD-COVERAGE-FLAGS-TRID, AUD-COVERAGE-FLAGS-ATR
+                    the HMDA coverage flags agree with the TRID and ATR classifications
   AUD-DATES         application, consummation and decision dates equal across each case of the table of shared facts
   AUD-CASE-ID       one loan, one case id
   AUD-DEMOGRAPHICS  VMI says monitoring data was provided/declined-and-noted while HMDA's LAR lacks it
@@ -32,7 +37,7 @@ from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.3.2"
+EVALUATOR_VERSION = "0.3.3"
 CLEAN_RESULTS = ("Compliant", "Not Applicable")      # Pass needs each domain result to be one of these
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
@@ -64,6 +69,43 @@ SHARED_COMPARISONS = (
     ("application_date", "AUD-DATES", "Application date", "Moderate", "Confirm the application date and correct the inputs that differ."),
     ("consummation_date", "AUD-DATES", "Closing/action date", "Moderate", "Confirm the consummation date and correct the inputs that differ."),
     ("decision_date", "AUD-DATES", "Decision date", "Moderate", "Confirm the decision date and correct the inputs that differ."),
+)
+# The coverage facts that the regimes share (AUD-F04, AUD-F05). Each fact lists its field paths, as in `shared_facts` of the pack
+# policy file. A test compares both lists. A path that ends in `_result.classification` is the classification of an agent result.
+COVERAGE_FACTS: dict[str, tuple[str, ...]] = {
+    "higher_priced_mortgage_loan": ("atr_case.higher_priced_mortgage_loan", "hpml_result.classification"),
+    "purpose": ("hpml_case.consumer_purpose", "trid_case.consumer_purpose", "atr_case.primary_purpose", "respa_case.primary_purpose",
+                "mla_case.primary_purpose", "fcra_case.primary_purpose", "fzd_case.credit_purpose", "hmda_case.business_commercial_purpose",
+                "esign_case.primary_purpose"),
+    "lien_position": ("hpml_case.lien_position", "fzd_case.lien_position", "atr_case.lien_position", "respa_case.security.lien_position",
+                      "hmda_case.lar.lien_status"),
+    "secured_by_dwelling": ("hmda_case.secured_by_dwelling", "vmi_case.secured_by_dwelling", "atr_case.secured_by_dwelling",
+                            "mla_case.secured_by_dwelling", "hpml_case.secured_by_principal_dwelling"),
+    "dwelling_units": ("hpml_case.units", "vmi_case.dwelling_units", "hmda_case.lar.total_units"),
+    "closed_end": ("hpml_case.closed_end", "trid_case.closed_end", "hmda_case.credit_structure", "fcra_case.credit_type", "mla_case.credit_type"),
+    "loan_term_months": ("hmda_case.lar.loan_term_months", "fzd_case.term_months", "atr_case.loan_term_months"),
+    "borrower_count": ("ecoa_case.joint_application", "hmda_case.lar_context.co_applicant_present", "brr_case.borrower_count", "fcra_case.consumers"),
+    "credit_decision": ("ecoa_case.decision_type", "brr_case.decision", "fcra_case.action", "hmda_case.action_taken"),
+    "coverage_flags_trid": ("hmda_case.lar_context.subject_to_1026_19f", "trid_result.classification"),
+    "coverage_flags_atr": ("hmda_case.lar_context.subject_to_1026_43c", "atr_result.classification"),
+}
+_CONSUMER, _NOT_CONSUMER = "consumer purpose", "not a consumer purpose"
+_PURPOSE_WORDS = {"consumer": _CONSUMER, "personal_family_household": _CONSUMER, "not_primarily": _CONSUMER,
+                  "business": _NOT_CONSUMER, "commercial": _NOT_CONSUMER, "agricultural": _NOT_CONSUMER, "primarily": _NOT_CONSUMER}
+_DECISION_GROUPS = {"approved_as_requested": "approved", "approved": "approved", "originated": "approved", "approved_not_accepted": "approved",
+                    "denied": "denied",
+                    "withdrawn_by_applicant": "not decided", "closed_incomplete": "not decided", "withdrawn_before_decision": "not decided", "withdrawn": "not decided"}
+_ONE, _MANY = "one borrower", "two or more borrowers"
+# (rule ID, label, severity, action, the fact) of each comparison of the coverage facts. A check with more than one comparison has one rule ID for each.
+COVERAGE_COMPARISONS = (
+    ("AUD-PURPOSE", "Purpose of the credit", "High", "Confirm the purpose of the credit and correct the inputs that differ.", "purpose"),
+    ("AUD-LIEN", "Lien position", "High", "Confirm the lien position and correct the inputs that differ.", "lien_position"),
+    ("AUD-DWELLING-SECURED", "Secured by a dwelling", "High", "Confirm the security and correct the inputs that differ.", "secured_by_dwelling"),
+    ("AUD-DWELLING-UNITS", "Dwelling units", "High", "Confirm the number of dwelling units and correct the inputs that differ.", "dwelling_units"),
+    ("AUD-CREDIT-TYPE", "Closed-end credit", "High", "Confirm the credit structure and correct the inputs that differ.", "closed_end"),
+    ("AUD-TERM", "Loan term in months", "Moderate", "Confirm the loan term and correct the inputs that differ.", "loan_term_months"),
+    ("AUD-BORROWERS", "Number of borrowers", "Moderate", "Confirm the number of borrowers and correct the inputs that differ.", "borrower_count"),
+    ("AUD-DECISION", "Credit decision", "High", "Confirm the credit decision and correct the inputs that differ.", "credit_decision"),
 )
 DATE_KEYS = ("action_taken_date", "consummation_date", "transaction_date", "loan_date", "evaluation_date", "decision_date", "application_received_date")
 
@@ -145,6 +187,63 @@ def _compare_fields(f: _Findings, cases: dict[str, Any], rule_id: str, label: st
     _compare(f, rule_id, label, values, {path: path.split("_case.")[0] for path in paths}, severity, action)
 
 
+def _number(value: Any) -> Any:
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def _statement(fact: str, path: str, value: Any) -> Any:
+    """What one value says about a coverage fact, by the table of values that agree in the pack policy file. None: it gives no statement."""
+    if fact in ("dwelling_units", "loan_term_months"):
+        return _number(value)
+    if fact == "purpose":
+        if isinstance(value, bool):
+            return (_CONSUMER if value else _NOT_CONSUMER) if path.endswith(".consumer_purpose") else None
+        return _PURPOSE_WORDS.get(value) if isinstance(value, str) and not path.endswith(".consumer_purpose") else None
+    if fact == "lien_position":
+        words = {"first_lien": "first", "subordinate_lien": "subordinate"} if path.startswith("hmda_case.") else {"first": "first", "subordinate": "subordinate"}
+        return words.get(value) if isinstance(value, str) else None
+    if fact == "secured_by_dwelling":
+        if not isinstance(value, bool):
+            return None
+        return "secured by a dwelling" if value else (None if path.startswith("hpml_case.") else "not secured by a dwelling")
+    if fact == "closed_end":
+        if isinstance(value, bool):
+            return "closed-end" if value else "open-end"
+        return {"closed_end": "closed-end", "open_end": "open-end"}.get(value) if isinstance(value, str) else None
+    if fact == "borrower_count":
+        if isinstance(value, list):
+            count: Any = len(value)
+        elif isinstance(value, bool):
+            return _MANY if value else _ONE
+        else:
+            count = _number(value)
+        return None if count is None or count < 1 else (_ONE if count == 1 else _MANY)
+    if fact == "credit_decision":
+        return _DECISION_GROUPS.get(value) if isinstance(value, str) else None
+    if fact.startswith("coverage_flags") or fact == "higher_priced_mortgage_loan":
+        if path.endswith("_result.classification"):
+            yes, no = ("HPML", "Not HPML") if fact == "higher_priced_mortgage_loan" else ("Covered", "Not Covered")
+            return True if value == yes else (False if value == no else None)
+        return value if isinstance(value, bool) else None
+    return None
+
+
+def _coverage_value(cases: dict[str, Any], results: dict[str, Any], path: str) -> Any:
+    if path.endswith("_result.classification"):
+        return (results.get(path.partition("_result.")[0]) or {}).get("classification")
+    return _get(cases, *path.split("."))
+
+
+def _agent_of(path: str) -> str:
+    return path.partition(".")[0].removesuffix("_case").removesuffix("_result")
+
+
+def _compare_coverage(f: _Findings, cases: dict[str, Any], results: dict[str, Any], rule_id: str, label: str, fact: str, severity: str, action: str) -> None:
+    paths = COVERAGE_FACTS[fact]
+    values = {p: _statement(fact, p, _coverage_value(cases, results, p)) for p in paths}
+    _compare(f, rule_id, label, values, {p: _agent_of(p) for p in paths}, severity, action)
+
+
 @lru_cache(maxsize=None)
 def _pack_of(key: str) -> tuple[frozenset[str], dict[str, Any]]:
     """(the source hashes that the rule pack of a domain record lists, its authority table). Empty for no regime."""
@@ -208,6 +307,13 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
                 action="Recompute the HMDA rate spread as APR minus the APOR for the rate-set date and correct the LAR entry.")
     for fact, rule_id, label, severity, action in SHARED_COMPARISONS:
         _compare_fields(f, cases, rule_id, label, SHARED_FACTS[fact], severity, action)
+    _compare_coverage(f, cases, results, "AUD-HPML-FLAG", "ATR flag for a higher-priced mortgage loan and the HPML classification", "higher_priced_mortgage_loan", "High",
+                      "Confirm the higher-priced mortgage loan status and correct the input or the HPML result that differs.")
+    for rule_id, label, severity, action, fact in COVERAGE_COMPARISONS:
+        _compare_coverage(f, cases, results, rule_id, label, fact, severity, action)
+    for rule_id, label, fact in (("AUD-COVERAGE-FLAGS-TRID", "HMDA flag subject_to_1026_19f and the TRID classification", "coverage_flags_trid"),
+                                 ("AUD-COVERAGE-FLAGS-ATR", "HMDA flag subject_to_1026_43c and the ATR classification", "coverage_flags_atr")):
+        _compare_coverage(f, cases, results, rule_id, label, fact, "High", "Confirm the coverage of the regime and correct the flag or the input that differs.")
     ids = {name: _get(cases, name, "case_id") for name in cases}
     _compare(f, "AUD-CASE-ID", "Case id", ids, {n: n.removesuffix("_case") for n in cases}, "Low", "Confirm all inputs describe the same loan.")
     # VMI says it asked / got the monitoring data; HMDA's LAR must then carry it

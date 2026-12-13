@@ -11,7 +11,7 @@ from compliance_common.narrative import deterministic_narrative
 from compliance_mcp.auditor import evaluate_auditor, validate_auditor_decision_record, validate_auditor_rule_pack
 from compliance_common.pack import load_yaml
 from compliance_mcp.auditor.adapter import tool_arguments
-from compliance_mcp.auditor.rules import SHARED_FACTS
+from compliance_mcp.auditor.rules import COVERAGE_FACTS, SHARED_FACTS
 from compliance_mcp.auditor.server import server
 from evaluator_contract import contract_tests, outcomes
 from orchestrator.config import load_agents
@@ -42,6 +42,12 @@ def decision_dates_agree(loan):
         loan[name]["transaction_date"] = loan["ecoa_case"]["decision_date"]
 
 
+def borrower_counts_agree(loan):
+    """The sample loan lists one consumer in the FCRA case, and the ECOA, HMDA and BRR cases say two borrowers. AUD-BORROWERS reads
+    both, so the audit of a test sees two consumers. Plan regaudit repairs the sample loan."""
+    loan["fcra_case"]["consumers"] = [{"id": "c1"}, {"id": "c2"}]
+
+
 def audit(loan=None, drop=(), mutate=None, view=None):
     """`mutate` changes the facts that the domain agents evaluate. `view` changes only the loan that the audit reads."""
     loan = copy.deepcopy(loan or SAMPLE)
@@ -52,6 +58,7 @@ def audit(loan=None, drop=(), mutate=None, view=None):
         results.pop(key)
     loan = copy.deepcopy(loan)
     decision_dates_agree(loan)
+    borrower_counts_agree(loan)
     if view:
         view(loan)
     args, why = tool_arguments({"loan_data": loan, "agent_results": results})
@@ -235,6 +242,173 @@ class AuditorSharedFactTests(unittest.TestCase):
         self.assertEqual(sorted(SHARED_FACTS["apor_table_date"] + SHARED_FACTS["apor_product"]), sorted(facts["apor_reference"]["fields"]))
 
 
+def coverage_case(values):
+    """The cases and the results for a dict of field path -> value. `hpml_result.classification` is a classification of an agent result."""
+    cases, results = {}, {}
+    for field, v in values.items():
+        name, _, rest = field.partition(".")
+        if name.endswith("_result"):
+            results[name.removesuffix("_result")] = {"classification": v, "compliance_result": "Compliant", "rules": []}
+            continue
+        node = cases.setdefault(name, {})
+        *parents, leaf = rest.split(".")
+        for key in parents:
+            node = node.setdefault(key, {})
+        node[leaf] = v
+    return cases, results
+
+
+ONE, TWO = [{}], [{}, {}]
+# (rule ID, the fact, the values that agree, the values that state the opposite). One value for each field path of the fact.
+COVERAGE_RULES = (
+    ("AUD-HPML-FLAG", "higher_priced_mortgage_loan", {"atr_case.higher_priced_mortgage_loan": True, "hpml_result.classification": "HPML"},
+     {"atr_case.higher_priced_mortgage_loan": False, "hpml_result.classification": "Not HPML"}),
+    ("AUD-PURPOSE", "purpose",
+     {"hpml_case.consumer_purpose": True, "trid_case.consumer_purpose": True, "atr_case.primary_purpose": "consumer", "respa_case.primary_purpose": "consumer",
+      "mla_case.primary_purpose": "consumer", "fcra_case.primary_purpose": "consumer", "fzd_case.credit_purpose": "consumer",
+      "hmda_case.business_commercial_purpose": "not_primarily", "esign_case.primary_purpose": "personal_family_household"},
+     {"hpml_case.consumer_purpose": False, "trid_case.consumer_purpose": False, "atr_case.primary_purpose": "business", "respa_case.primary_purpose": "commercial",
+      "mla_case.primary_purpose": "agricultural", "fcra_case.primary_purpose": "business", "fzd_case.credit_purpose": "agricultural",
+      "hmda_case.business_commercial_purpose": "primarily", "esign_case.primary_purpose": "business"}),
+    ("AUD-LIEN", "lien_position",
+     {"hpml_case.lien_position": "first", "fzd_case.lien_position": "first", "atr_case.lien_position": "first", "respa_case.security.lien_position": "first",
+      "hmda_case.lar.lien_status": "first_lien"},
+     {"hpml_case.lien_position": "subordinate", "fzd_case.lien_position": "subordinate", "atr_case.lien_position": "subordinate",
+      "respa_case.security.lien_position": "subordinate", "hmda_case.lar.lien_status": "subordinate_lien"}),
+    ("AUD-DWELLING-SECURED", "secured_by_dwelling",
+     {"hmda_case.secured_by_dwelling": True, "vmi_case.secured_by_dwelling": True, "atr_case.secured_by_dwelling": True, "mla_case.secured_by_dwelling": True,
+      "hpml_case.secured_by_principal_dwelling": True},
+     {"hmda_case.secured_by_dwelling": False, "vmi_case.secured_by_dwelling": False, "atr_case.secured_by_dwelling": False, "mla_case.secured_by_dwelling": False,
+      "hpml_case.secured_by_principal_dwelling": False}),
+    ("AUD-DWELLING-UNITS", "dwelling_units", {"hpml_case.units": 1, "vmi_case.dwelling_units": 1, "hmda_case.lar.total_units": 1},
+     {"hpml_case.units": 3, "vmi_case.dwelling_units": 3, "hmda_case.lar.total_units": 3}),
+    ("AUD-CREDIT-TYPE", "closed_end",
+     {"hpml_case.closed_end": True, "trid_case.closed_end": True, "hmda_case.credit_structure": "closed_end", "fcra_case.credit_type": "closed_end", "mla_case.credit_type": "closed_end"},
+     {"hpml_case.closed_end": False, "trid_case.closed_end": False, "hmda_case.credit_structure": "open_end", "fcra_case.credit_type": "open_end", "mla_case.credit_type": "open_end"}),
+    ("AUD-TERM", "loan_term_months", {"hmda_case.lar.loan_term_months": 360, "fzd_case.term_months": 360, "atr_case.loan_term_months": 360},
+     {"hmda_case.lar.loan_term_months": 120, "fzd_case.term_months": 120, "atr_case.loan_term_months": 120}),
+    ("AUD-BORROWERS", "borrower_count",
+     {"ecoa_case.joint_application": False, "hmda_case.lar_context.co_applicant_present": False, "brr_case.borrower_count": 1, "fcra_case.consumers": ONE},
+     {"ecoa_case.joint_application": True, "hmda_case.lar_context.co_applicant_present": True, "brr_case.borrower_count": 2, "fcra_case.consumers": TWO}),
+    ("AUD-DECISION", "credit_decision",
+     {"ecoa_case.decision_type": "approved_as_requested", "brr_case.decision": "approved", "fcra_case.action": "approved", "hmda_case.action_taken": "originated"},
+     {"ecoa_case.decision_type": "denied", "brr_case.decision": "denied", "fcra_case.action": "denied", "hmda_case.action_taken": "denied"}),
+    ("AUD-COVERAGE-FLAGS-TRID", "coverage_flags_trid", {"hmda_case.lar_context.subject_to_1026_19f": True, "trid_result.classification": "Covered"},
+     {"hmda_case.lar_context.subject_to_1026_19f": False, "trid_result.classification": "Not Covered"}),
+    ("AUD-COVERAGE-FLAGS-ATR", "coverage_flags_atr", {"hmda_case.lar_context.subject_to_1026_43c": True, "atr_result.classification": "Covered"},
+     {"hmda_case.lar_context.subject_to_1026_43c": False, "atr_result.classification": "Not Covered"}),
+)
+# A value of false of the HPML principal dwelling fact gives no statement, and so does a classification that is not Covered or Not Covered.
+NO_STATEMENT = {"hpml_case.secured_by_principal_dwelling"}
+
+
+def audit_values(values):
+    cases, results = coverage_case(values)
+    return small_case(cases, results)
+
+
+class AuditorCoverageFactTests(unittest.TestCase):
+    """AUD-HPML-FLAG and the coverage facts that the regimes share (AUD-F04, AUD-F05): one test for each outcome of each rule and each field."""
+
+    def test_each_field_of_each_coverage_fact_is_compared(self):
+        for rule_id, fact, good, bad in COVERAGE_RULES:
+            for path in COVERAGE_FACTS[fact]:
+                other = next(p for p in COVERAGE_FACTS[fact] if p != path)
+                with self.subTest(rule_id=rule_id, path=path):
+                    self.assertEqual(outcomes(audit_values({path: good[path], other: good[other]}))[rule_id], "satisfied")
+                    if path in NO_STATEMENT:
+                        continue
+                    r = audit_values({path: bad[path], other: good[other]})
+                    self.assertEqual(cross_ids(r), [rule_id])
+                    self.assertEqual(outcomes(r)[rule_id], "not_satisfied")
+                    self.assertIn(path, r["auditor_evaluation"]["cross_regime_findings"][0]["impact_summary"])
+
+    def test_the_findings_have_the_severity_of_the_specification(self):
+        high = {"AUD-HPML-FLAG", "AUD-PURPOSE", "AUD-LIEN", "AUD-DWELLING-SECURED", "AUD-DWELLING-UNITS", "AUD-CREDIT-TYPE", "AUD-DECISION",
+                "AUD-COVERAGE-FLAGS-TRID", "AUD-COVERAGE-FLAGS-ATR"}
+        for rule_id, fact, good, bad in COVERAGE_RULES:
+            path, other = COVERAGE_FACTS[fact][:2]
+            with self.subTest(rule_id=rule_id):
+                finding = audit_values({path: bad[path], other: good[other]})["auditor_evaluation"]["cross_regime_findings"][0]
+                self.assertEqual(finding["severity"], "High" if rule_id in high else "Moderate")
+
+    def test_one_statement_gives_no_rule_result(self):
+        for rule_id, fact, good, bad in COVERAGE_RULES:
+            path = COVERAGE_FACTS[fact][0]
+            # A result path is set to a classification that gives no statement, because a test audit gives each agent the classification Covered.
+            silent = {p: "Unable To Determine" for p in COVERAGE_FACTS[fact] if p.endswith("_result.classification")}
+            with self.subTest(rule_id=rule_id):
+                self.assertNotIn(rule_id, outcomes(audit_values({**silent, path: bad[path]})))
+
+    def test_the_atr_flag_is_compared_with_the_hpml_classification_only_for_hpml_and_not_hpml(self):
+        for classification in ("Potentially HPML", "Unable To Determine", None):
+            with self.subTest(classification=classification):
+                r = audit_values({"atr_case.higher_priced_mortgage_loan": True, "hpml_result.classification": classification})
+                self.assertNotIn("AUD-HPML-FLAG", outcomes(r))
+        r = audit_values({"atr_case.higher_priced_mortgage_loan": True, "hpml_result.classification": "Not HPML"})
+        self.assertEqual(cross_ids(r), ["AUD-HPML-FLAG"])
+        self.assertEqual(r["auditor_evaluation"]["cross_regime_findings"][0]["affected_agents"], ["atr", "hpml"])
+
+    def test_a_value_in_no_row_of_the_table_gives_no_statement(self):
+        for fact_values in ({"hmda_case.business_commercial_purpose": "undetermined", "atr_case.primary_purpose": "consumer"},
+                            {"mla_case.primary_purpose": "other", "atr_case.primary_purpose": "consumer"},
+                            {"respa_case.security.lien_position": "none", "atr_case.lien_position": "first"},
+                            {"hmda_case.lar.lien_status": "other_lien", "atr_case.lien_position": "first"},
+                            {"fcra_case.action": "counteroffer", "hmda_case.action_taken": "denied"},
+                            {"ecoa_case.decision_type": "counteroffer", "hmda_case.action_taken": "denied"},
+                            {"hmda_case.action_taken": "denied", "fcra_case.action": None},
+                            {"hmda_case.lar_context.subject_to_1026_19f": False, "trid_result.classification": "Potentially Covered"},
+                            {"hmda_case.lar_context.subject_to_1026_43c": False, "atr_result.classification": "Unable To Determine"}):
+            with self.subTest(values=fact_values):
+                r = audit_values(fact_values)
+                self.assertEqual(cross_ids(r), [])
+                self.assertFalse({"AUD-PURPOSE", "AUD-LIEN", "AUD-DECISION", "AUD-COVERAGE-FLAGS-TRID", "AUD-COVERAGE-FLAGS-ATR"} & set(outcomes(r)))
+
+    def test_the_purpose_of_the_cev_case_and_the_installments_of_the_mla_case_are_not_compared(self):
+        self.assertNotIn("AUD-PURPOSE", outcomes(audit_values({"cev_case.business_loan": True, "atr_case.primary_purpose": "consumer"})))
+        r = audit_values({"mla_case.installments": 120, "fzd_case.term_months": 360})
+        self.assertNotIn("AUD-TERM", outcomes(r))
+
+    def test_the_dwelling_comparisons_have_their_own_rule_ids(self):
+        r = audit_values({"hmda_case.secured_by_dwelling": True, "atr_case.secured_by_dwelling": False, "hpml_case.units": 1, "vmi_case.dwelling_units": 1})
+        self.assertEqual(cross_ids(r), ["AUD-DWELLING-SECURED"])
+        self.assertEqual(outcomes(r)["AUD-DWELLING-UNITS"], "satisfied")
+
+    def test_the_borrower_count_reads_one_borrower_and_two_or_more(self):
+        r = audit_values({"brr_case.borrower_count": 3, "ecoa_case.joint_application": True, "fcra_case.consumers": TWO})
+        self.assertEqual(outcomes(r)["AUD-BORROWERS"], "satisfied")
+        self.assertEqual(cross_ids(audit_values({"brr_case.borrower_count": 3, "fcra_case.consumers": ONE})), ["AUD-BORROWERS"])
+
+    def test_the_decision_groups_are_approved_denied_and_not_decided(self):
+        r = audit_values({"ecoa_case.decision_type": "withdrawn_by_applicant", "brr_case.decision": "withdrawn_before_decision", "hmda_case.action_taken": "closed_incomplete"})
+        self.assertEqual(outcomes(r)["AUD-DECISION"], "satisfied")
+        self.assertEqual(cross_ids(audit_values({"ecoa_case.decision_type": "approved_as_requested", "hmda_case.action_taken": "withdrawn"})), ["AUD-DECISION"])
+
+    def test_the_adapter_passes_each_field_that_a_coverage_rule_reads(self):
+        loan = copy.deepcopy(SAMPLE)
+        args, _ = tool_arguments({"loan_data": loan, "agent_results": assembled(loan)})
+        for fact, paths in COVERAGE_FACTS.items():
+            for path in paths:
+                name, _, rest = path.partition(".")
+                if name.endswith("_result"):
+                    continue
+                source, kept = loan.get(name, {}), args["case"]["cases"][name]
+                for key in rest.split("."):
+                    source = source.get(key) if isinstance(source, dict) else None
+                    kept = kept.get(key) if isinstance(kept, dict) else None
+                if source is not None:
+                    with self.subTest(path=path):
+                        self.assertEqual(len(kept) if isinstance(source, list) else kept, len(source) if isinstance(source, list) else source)
+
+    def test_the_field_lists_of_the_code_are_the_table_of_the_pack(self):
+        facts = load_yaml(Path(__file__).resolve().parents[1] / "compliance_mcp" / "auditor" / "pack" / "audit-policy.yaml")["shared_facts"]
+        for fact in ("higher_priced_mortgage_loan", "purpose", "lien_position", "secured_by_dwelling", "dwelling_units", "closed_end", "loan_term_months",
+                     "borrower_count", "credit_decision"):
+            with self.subTest(fact=fact):
+                self.assertEqual(sorted(COVERAGE_FACTS[fact]), sorted(facts[fact]["fields"]))
+        self.assertEqual(sorted(COVERAGE_FACTS["coverage_flags_trid"] + COVERAGE_FACTS["coverage_flags_atr"]), sorted(facts["coverage_flags"]["fields"]))
+
+
 class AuditorSpecificationTests(unittest.TestCase):
     def test_a_fact_missing_in_two_agents_is_a_shared_gap(self):
         result = {"classification": "Covered", "compliance_result": "Compliant", "rules": [], "missing_facts": [{"field": "loan.income"}]}
@@ -368,6 +542,8 @@ class AuditorCompletenessTests(unittest.TestCase):
             loan["brr_case"]["decision_notice"]["date"] = "2024-04-10"    # sent on the date of the decision
         def same_date(loan):          # the ATR agent keeps its 2026 date; the audit reads the date that the other cases give
             loan["atr_case"]["consummation_date"] = loan["trid_case"]["consummation_date"]
+            # The HMDA agent needs no co-applicant here, but the ECOA, BRR and FCRA cases say two borrowers (AUD-BORROWERS).
+            loan["hmda_case"]["lar_context"]["co_applicant_present"] = True
         full = audit(mutate=clean, view=same_date)
         self.assertEqual((full["final_classification"], full["compliance_result"]), ("Pass", "Compliant"))
         partial = audit(mutate=clean, view=same_date, drop=("ybs",))
