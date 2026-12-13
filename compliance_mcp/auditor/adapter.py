@@ -15,7 +15,7 @@ EVALUATION_KEYS = ("rate_spread_computed", "spread")
 # shared facts. The regime plan of the auditor adds fields here when it adds a rule that reads them.
 CASE_FIELDS = {
     "hmda_case": ("reported_rate_spread", "apr", "apor", "amount", "application_date", "action_taken", "action_taken_date",
-                  "business_commercial_purpose", "secured_by_dwelling", "credit_structure"),
+                  "business_commercial_purpose", "secured_by_dwelling", "credit_structure", "subject_to_reg_z"),
     "hpml_case": ("apr", "apor", "principal_obligation", "secured_by_principal_dwelling", "application_date", "consumer_purpose",
                   "lien_position", "units", "closed_end"),
     "fzd_case": ("loan_balance", "credit_purpose", "lien_position", "term_months"),
@@ -28,17 +28,57 @@ CASE_FIELDS = {
     "cev_case": ("transaction_value",),
     "llim_case": ("new_amount",),
     "respa_case": ("application_date", "settlement_date", "primary_purpose"),
-    "mla_case": ("application_date", "obligation_date", "primary_purpose", "secured_by_dwelling", "credit_type"),
+    "mla_case": ("application_date", "obligation_date", "primary_purpose", "secured_by_dwelling", "credit_type",
+                 "regulation_z_exempt_or_not_subject"),
     "elig_case": ("closing_date", "borrower_type", "owns_agricultural_land", "produces_agricultural_products", "produces_or_harvests_aquatic_products",
                   "aquatic_for_economic_gain", "aquatic_in_open_waters_uncontrolled"),
     "trid_case": ("consumer_purpose", "closed_end"),
     "fcra_case": ("primary_purpose", "credit_type", "action"),
-    "esign_case": ("primary_purpose",),
+    "esign_case": ("primary_purpose", "electronic_record_used"),
     "ecoa_case": ("joint_application", "decision_type"),
 }
 _APOR_FIELDS = ("table_date", "product")
 _LAR_FIELDS = ("age", "occupancy_type", "lien_status", "total_units", "loan_term_months")
 _LAR_CONTEXT_FIELDS = ("co_applicant_present", "subject_to_1026_19f", "subject_to_1026_43c")
+
+
+def _pick(value: Any, keys: tuple[str, ...]) -> dict[str, Any]:
+    """The listed keys of an object, with a value that is a string, a number or a boolean."""
+    return {k: value[k] for k in keys if isinstance(value, dict) and isinstance(value.get(k), (str, int, float, bool))}
+
+
+def _trid_deliveries(case: dict[str, Any]) -> dict[str, Any]:
+    """The delivery method and date of each disclosure (AUD-ESIGN-TRID)."""
+    keys = ("delivery_date", "delivery_method")
+    out: dict[str, Any] = {k: _pick(case[k], keys) for k in ("loan_estimate", "closing_disclosure", "revised_closing_disclosure") if isinstance(case.get(k), dict)}
+    if isinstance(case.get("corrected_closing_disclosures"), list):
+        out["corrected_closing_disclosures"] = [_pick(d, keys) for d in case["corrected_closing_disclosures"]]
+    return out
+
+
+def _respa_electronic(case: dict[str, Any]) -> dict[str, Any]:
+    """The delivery and consent facts of the RESPA case (AUD-ESIGN-RESPA)."""
+    out: dict[str, Any] = {}
+    disclosure = (case.get("affiliated_business") or {}).get("disclosure") if isinstance(case.get("affiliated_business"), dict) else None
+    if isinstance(disclosure, dict):
+        out["affiliated_business"] = {"disclosure": _pick(disclosure, ("electronic", "electronic_consent_recorded"))}
+    if isinstance(case.get("counseling_list"), dict):
+        out["counseling_list"] = _pick(case["counseling_list"], ("delivery_method", "electronic_consent_recorded"))
+    return out
+
+
+def _consumer(value: dict[str, Any]) -> dict[str, Any]:
+    out = {k: _pick(value[k], keys) for k, keys in (("consent", ("given", "date")), ("withdrawal", ("withdrew", "effective_date", "received_date")))
+           if isinstance(value.get(k), dict)}
+    return out
+
+
+def _esign_consent(case: dict[str, Any]) -> dict[str, Any]:
+    """The consent and the withdrawal of each E-Sign consumer, as the single objects or as the list `consumers`."""
+    out = _consumer(case)
+    if isinstance(case.get("consumers"), list):
+        out["consumers"] = [_consumer(c) for c in case["consumers"] if isinstance(c, dict)]
+    return out
 
 
 def _audit_case(name: str, case: dict[str, Any]) -> dict[str, Any]:
@@ -59,6 +99,12 @@ def _audit_case(name: str, case: dict[str, Any]) -> dict[str, Any]:
         keep["property"] = {"bona_fide_farmer": case["property"]["bona_fide_farmer"]}
     if name == "ybs_case" and isinstance(case.get("subjects"), list):
         keep["subjects"] = [{k: v[k] for k in ("id", "type", "is_agricultural_producer") if k in v} for v in case["subjects"] if isinstance(v, dict)]
+    if name == "trid_case":
+        keep.update(_trid_deliveries(case))
+    if name == "respa_case":
+        keep.update(_respa_electronic(case))
+    if name == "esign_case":
+        keep.update(_esign_consent(case))
     if name == "fcra_case" and isinstance(case.get("consumers"), list):
         keep["consumers"] = [{} for _ in case["consumers"]]       # AUD-BORROWERS reads the count only
     if name == "vmi_case" and isinstance((case.get("monitoring") or {}).get("items"), dict):

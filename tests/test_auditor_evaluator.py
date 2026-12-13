@@ -11,8 +11,10 @@ from compliance_common.narrative import deterministic_narrative
 from compliance_mcp.auditor import evaluate_auditor, validate_auditor_decision_record, validate_auditor_rule_pack
 from compliance_common.pack import load_yaml
 from compliance_mcp.auditor.adapter import tool_arguments
-from compliance_mcp.auditor.rules import (COVERAGE_FACTS, ELIG_AQUATIC_FIELDS, ELIG_BORROWER_TYPE, ELIG_FARMER_FIELDS, HVCRE_FARMER_FIELD,
-                                          SHARED_FACTS, YBS_OBLIGOR_FIELD)
+from compliance_mcp.auditor.rules import (COVERAGE_FACTS, ELIG_AQUATIC_FIELDS, ELIG_BORROWER_TYPE, ELIG_FARMER_FIELDS, ESIGN_CONSUMER_FIELDS,
+                                          ESIGN_USED_FIELD, HMDA_REGZ_FIELD, HVCRE_FARMER_FIELD, MLA_REGZ_FIELD, REGZ_CLASSIFICATION_FIELDS,
+                                          RESPA_COUNSELING_CONSENT_FIELD, RESPA_COUNSELING_METHOD_FIELD, RESPA_ELECTRONIC_CONSENT_FIELD,
+                                          RESPA_ELECTRONIC_FIELD, SHARED_FACTS, TRID_DISCLOSURE_FIELDS, YBS_OBLIGOR_FIELD)
 from compliance_mcp.auditor.server import server
 from evaluator_contract import contract_tests, outcomes
 from orchestrator.config import load_agents
@@ -673,6 +675,293 @@ class AuditorFarmerStatusTests(unittest.TestCase):
         policy = load_yaml(Path(__file__).resolve().parents[1] / "compliance_mcp" / "auditor" / "pack" / "audit-policy.yaml")["related_facts"]["farmer_status"]
         text = " ".join(str(v) for v in policy.values())
         for path in (*ELIG_FARMER_FIELDS, *ELIG_AQUATIC_FIELDS, HVCRE_FARMER_FIELD, ELIG_BORROWER_TYPE, YBS_OBLIGOR_FIELD):
+            self.assertIn(path, text)
+
+
+def classified(**values):
+    """The results of the three agents that AUD-REGZ-COVERAGE reads. A key that is not given keeps a classification that gives no statement."""
+    return {key: {"classification": values.get(key, "Not Covered"), "compliance_result": "Compliant", "rules": []} for key in ("trid", "atr", "hpml")}
+
+
+class AuditorRegZCoverageTests(unittest.TestCase):
+    """AUD-REGZ-COVERAGE compares the statements of the cases about Regulation Z (AUD-F05)."""
+
+    RULE = "AUD-REGZ-COVERAGE"
+
+    def run_case(self, mla=None, hmda=None, **classes):
+        cases = {}
+        if mla is not None:
+            cases["mla_case"] = {"regulation_z_exempt_or_not_subject": mla}
+        if hmda is not None:
+            cases["hmda_case"] = {"subject_to_reg_z": hmda}
+        return small_case(cases, classified(**classes))
+
+    def test_an_exempt_mla_fact_against_a_covered_trid_result_is_not_satisfied(self):
+        r = self.run_case(mla=True, trid="TRID Covered")
+        self.assertEqual(outcomes(r)[self.RULE], "not_satisfied")
+        self.assertEqual(cross_ids(r), [self.RULE])
+        finding = r["auditor_evaluation"]["cross_regime_findings"][0]
+        self.assertEqual((finding["severity"], finding["affected_agents"]), ("High", ["mla", "trid"]))
+
+    def test_each_covered_classification_says_subject(self):
+        for classification in ("TRID Covered", "Covered", "Exempt From Repayment Ability", "HPML", "Not HPML"):
+            with self.subTest(classification):
+                self.assertEqual(outcomes(self.run_case(mla=True, atr=classification))[self.RULE], "not_satisfied")
+                self.assertEqual(outcomes(self.run_case(mla=False, atr=classification))[self.RULE], "satisfied")
+
+    def test_other_classifications_give_no_statement(self):
+        for classification in ("Not Covered", "Potentially Covered", "Unable To Determine", None):
+            with self.subTest(classification):
+                r = self.run_case(mla=True, trid=classification)
+                self.assertNotIn(self.RULE, outcomes(r))
+                self.assertIn("trid_result.classification", not_run(r)[self.RULE])
+
+    def test_a_case_fact_and_a_classification_that_agree_are_satisfied(self):
+        self.assertEqual(outcomes(self.run_case(mla=False, trid="TRID Covered"))[self.RULE], "satisfied")
+        self.assertEqual(outcomes(self.run_case(hmda=True, hpml="HPML"))[self.RULE], "satisfied")
+        self.assertEqual(outcomes(self.run_case(mla=False, hmda=True))[self.RULE], "satisfied")
+        self.assertEqual(outcomes(self.run_case(mla=True, hmda=False))[self.RULE], "satisfied")
+
+    def test_the_hmda_fact_against_a_classification(self):
+        r = self.run_case(hmda=False, hpml="HPML")
+        self.assertEqual(cross_ids(r), [self.RULE])
+        self.assertEqual(r["auditor_evaluation"]["cross_regime_findings"][0]["affected_agents"], ["hmda", "hpml"])
+        self.assertEqual(cross_ids(self.run_case(mla=False, hmda=False)), [self.RULE])
+
+    def test_two_classifications_alone_give_no_result(self):
+        r = self.run_case(trid="TRID Covered", atr="Covered", hpml="HPML")
+        self.assertNotIn(self.RULE, outcomes(r))
+        self.assertEqual(cross_ids(r), [])
+        self.assertEqual(not_run(r)[self.RULE], [MLA_REGZ_FIELD, HMDA_REGZ_FIELD])
+
+    def test_fewer_than_two_statements_give_no_result(self):
+        for r in (self.run_case(mla=True), self.run_case(hmda=False), self.run_case()):
+            self.assertNotIn(self.RULE, outcomes(r))
+            self.assertIn(self.RULE, not_run(r))
+        self.assertEqual(not_run(self.run_case(mla=True))[self.RULE], [HMDA_REGZ_FIELD, *REGZ_CLASSIFICATION_FIELDS])
+
+    def test_the_adapter_passes_the_regulation_z_facts(self):
+        loan = {"mla_case": {"regulation_z_exempt_or_not_subject": True, "unrelated": 1}, "hmda_case": {"subject_to_reg_z": False, "unrelated": 2}}
+        cases = tool_arguments({"loan_data": loan, "agent_results": {}})[0]["case"]["cases"]
+        self.assertEqual(cases["mla_case"], {"regulation_z_exempt_or_not_subject": True})
+        self.assertEqual(cases["hmda_case"], {"subject_to_reg_z": False})
+
+
+FIRST = "2026-03-10"
+CONSENT_OK = {"given": True, "date": "2026-03-01"}
+NO_WITHDRAWAL = {"withdrew": False}
+
+
+def esign(used=True, consent=None, withdrawal=None, consumers=None):
+    case = {}
+    if used is not None:
+        case["electronic_record_used"] = used
+    if consent is not None:
+        case["consent"] = consent
+    if withdrawal is not None:
+        case["withdrawal"] = withdrawal
+    if consumers is not None:
+        case["consumers"] = consumers
+    return {"esign_case": case}
+
+
+def trid_delivery(method="electronic", date=FIRST, key="loan_estimate"):
+    return {"trid_case": {key: {"delivery_method": method, "delivery_date": date}}}
+
+
+class AuditorEsignTridTests(unittest.TestCase):
+    """AUD-ESIGN-TRID compares the first electronic delivery of a TRID disclosure with the E-Sign consent (AUD-F05)."""
+
+    RULE = "AUD-ESIGN-TRID"
+
+    def run_case(self, esign_case=None, trid=None):
+        return small_case({**(trid_delivery() if trid is None else trid), **(esign_case or {})})
+
+    def test_a_consent_on_or_before_the_first_electronic_delivery_is_satisfied(self):
+        for consent in (CONSENT_OK, {"given": True, "date": FIRST}):
+            r = self.run_case(esign(True, consent, NO_WITHDRAWAL))
+            self.assertEqual(outcomes(r)[self.RULE], "satisfied")
+            self.assertEqual(cross_ids(r), [])
+
+    def test_no_electronic_record_is_not_satisfied(self):
+        r = self.run_case(esign(False, CONSENT_OK, NO_WITHDRAWAL))
+        self.assertEqual(cross_ids(r), [self.RULE])
+        finding = r["auditor_evaluation"]["cross_regime_findings"][0]
+        self.assertEqual((finding["severity"], finding["affected_agents"]), ("High", ["esign", "trid"]))
+
+    def test_a_consent_that_was_not_given_is_not_satisfied(self):
+        self.assertEqual(cross_ids(self.run_case(esign(True, {"given": False}, NO_WITHDRAWAL))), [self.RULE])
+        self.assertEqual(cross_ids(self.run_case(esign(None, {"given": False}))), [self.RULE])
+
+    def test_a_consent_dated_after_the_electronic_delivery_is_not_satisfied(self):
+        r = self.run_case(esign(True, {"given": True, "date": "2026-03-11"}, NO_WITHDRAWAL))
+        self.assertEqual(cross_ids(r), [self.RULE])
+        self.assertIn(FIRST, r["auditor_evaluation"]["cross_regime_findings"][0]["impact_summary"])
+
+    def test_a_consent_withdrawn_before_the_electronic_delivery_is_not_satisfied(self):
+        for withdrawal in ({"withdrew": True, "effective_date": "2026-03-05"},
+                           {"withdrew": True, "received_date": "2026-03-05"},
+                           {"withdrew": True, "effective_date": "2026-03-05", "received_date": "2026-03-12"}):
+            with self.subTest(withdrawal):
+                self.assertEqual(cross_ids(self.run_case(esign(True, CONSENT_OK, withdrawal))), [self.RULE])
+
+    def test_a_withdrawal_on_or_after_the_electronic_delivery_does_not_count_against_the_consent(self):
+        for withdrawal in ({"withdrew": True, "effective_date": FIRST}, {"withdrew": True, "received_date": "2026-03-20"},
+                           {"withdrew": True, "effective_date": "2026-03-20", "received_date": "2026-03-05"}):
+            with self.subTest(withdrawal):
+                self.assertEqual(outcomes(self.run_case(esign(True, CONSENT_OK, withdrawal)))[self.RULE], "satisfied")
+
+    def test_one_consumer_with_a_consent_that_counts_is_enough(self):
+        late = {"consent": {"given": True, "date": "2026-04-01"}, "withdrawal": NO_WITHDRAWAL}
+        good = {"consent": CONSENT_OK, "withdrawal": NO_WITHDRAWAL}
+        self.assertEqual(outcomes(self.run_case(esign(True, consumers=[late, good])))[self.RULE], "satisfied")
+        self.assertEqual(cross_ids(self.run_case(esign(True, consumers=[late, {"consent": {"given": False}}]))), [self.RULE])
+
+    def test_the_earliest_electronic_disclosure_decides(self):
+        trid = {"trid_case": {"loan_estimate": {"delivery_method": "mail", "delivery_date": "2026-03-01"},
+                              "closing_disclosure": {"delivery_method": "electronic", "delivery_date": "2026-03-20"},
+                              "corrected_closing_disclosures": [{"delivery_method": "electronic", "delivery_date": "2026-03-10"}]}}
+        self.assertEqual(cross_ids(self.run_case(esign(True, {"given": True, "date": "2026-03-15"}, NO_WITHDRAWAL), trid)), [self.RULE])
+        self.assertEqual(outcomes(self.run_case(esign(True, CONSENT_OK, NO_WITHDRAWAL), trid))[self.RULE], "satisfied")
+        for key in ("closing_disclosure", "revised_closing_disclosure"):
+            r = self.run_case(esign(True, {"given": True, "date": "2026-03-15"}, NO_WITHDRAWAL), trid_delivery(key=key))
+            self.assertEqual(cross_ids(r), [self.RULE])
+
+    def test_no_electronic_delivery_gives_no_result_and_no_entry_of_checks_not_run(self):
+        for trid in (trid_delivery("mail"), trid_delivery("in_person"), {"trid_case": {}}, {}):
+            r = self.run_case(esign(True, CONSENT_OK, NO_WITHDRAWAL), trid)
+            self.assertNotIn(self.RULE, outcomes(r))
+            self.assertNotIn(self.RULE, not_run(r))
+            self.assertEqual(cross_ids(r), [])
+
+    def test_an_absent_esign_case_with_an_electronic_delivery_gives_no_result(self):
+        r = self.run_case({})
+        self.assertNotIn(self.RULE, outcomes(r))
+        self.assertEqual(cross_ids(r), [])
+        self.assertEqual(not_run(r)[self.RULE], [ESIGN_USED_FIELD])
+
+    def test_a_fact_that_is_not_recorded_gives_no_result(self):
+        cases = {"consent without a date": esign(True, {"given": True}, NO_WITHDRAWAL),
+                 "consent without given": esign(True, {"date": "2026-03-01"}, NO_WITHDRAWAL),
+                 "withdrawal not recorded": esign(True, CONSENT_OK),
+                 "withdrawal without a date": esign(True, CONSENT_OK, {"withdrew": True}),
+                 "no consumer": esign(True)}
+        for name, case in cases.items():
+            with self.subTest(name):
+                r = self.run_case(case)
+                self.assertNotIn(self.RULE, outcomes(r))
+                self.assertTrue(not_run(r)[self.RULE])
+        self.assertEqual(not_run(self.run_case(esign(None, CONSENT_OK, NO_WITHDRAWAL)))[self.RULE], [ESIGN_USED_FIELD])
+
+    def test_a_bad_date_counts_as_not_recorded_and_does_not_stop_the_audit(self):
+        for bad in ("10/03/2026", "2026-02-30", 20260310, ""):
+            r = self.run_case(esign(True, {"given": True, "date": bad}, NO_WITHDRAWAL))
+            self.assertNotIn(self.RULE, outcomes(r))
+            self.assertEqual(not_run(r)[self.RULE], ["esign_case.consent.date"])
+            r = self.run_case(esign(True, CONSENT_OK, NO_WITHDRAWAL), trid_delivery(date=bad))
+            self.assertNotIn(self.RULE, outcomes(r))
+            self.assertEqual(not_run(r)[self.RULE], ["trid_case.loan_estimate.delivery_date"])
+
+    def test_the_adapter_passes_the_delivery_and_consent_facts(self):
+        loan = {"trid_case": {"loan_estimate": {"delivery_method": "electronic", "delivery_date": FIRST, "other": 1},
+                              "corrected_closing_disclosures": [{"delivery_method": "mail", "delivery_date": FIRST, "other": 2}], "unrelated": 3},
+                "esign_case": {"electronic_record_used": True, "consent": {"given": True, "date": "2026-03-01", "manner": "paper"},
+                               "withdrawal": {"withdrew": False, "elected_after_change_failure": True}}}
+        cases = tool_arguments({"loan_data": loan, "agent_results": {}})[0]["case"]["cases"]
+        listed = {"esign_case": {"consumers": [{"id": "C1", "consent": {"given": False, "form_used": "x"}, "withdrawal": {"withdrew": True, "other": 1}}]}}
+        self.assertEqual(tool_arguments({"loan_data": listed, "agent_results": {}})[0]["case"]["cases"]["esign_case"],
+                         {"consumers": [{"consent": {"given": False}, "withdrawal": {"withdrew": True}}]})
+        self.assertEqual(cases["trid_case"]["loan_estimate"], {"delivery_method": "electronic", "delivery_date": FIRST})
+        self.assertEqual(cases["trid_case"]["corrected_closing_disclosures"], [{"delivery_method": "mail", "delivery_date": FIRST}])
+        self.assertNotIn("unrelated", cases["trid_case"])
+        self.assertEqual(cases["esign_case"], {"electronic_record_used": True, "consent": CONSENT_OK, "withdrawal": NO_WITHDRAWAL})
+        self.assertEqual(outcomes(small_case(cases))["AUD-ESIGN-TRID"], "satisfied")
+
+
+def respa_case(ab=None, consent=None, method=None, counseling_consent=None):
+    case = {}
+    if ab is not None or consent is not None:
+        case["affiliated_business"] = {"disclosure": {k: v for k, v in (("electronic", ab), ("electronic_consent_recorded", consent)) if v is not None}}
+    if method is not None or counseling_consent is not None:
+        case["counseling_list"] = {k: v for k, v in (("delivery_method", method), ("electronic_consent_recorded", counseling_consent)) if v is not None}
+    return {"respa_case": case}
+
+
+class AuditorEsignRespaTests(unittest.TestCase):
+    """AUD-ESIGN-RESPA compares the consent facts of the RESPA case and of the E-Sign case (AUD-F05)."""
+
+    RULE = "AUD-ESIGN-RESPA"
+    GIVEN = {"given": True}
+    NOT_GIVEN = {"given": False}
+
+    def run_case(self, respa, esign_case=None):
+        return small_case({**respa, **(esign_case or {})})
+
+    def test_consent_facts_that_agree_are_satisfied(self):
+        self.assertEqual(outcomes(self.run_case(respa_case(True, True), esign(True, self.GIVEN)))[self.RULE], "satisfied")
+        self.assertEqual(outcomes(self.run_case(respa_case(method="electronic", counseling_consent=True), esign(True, self.GIVEN)))[self.RULE], "satisfied")
+        r = self.run_case(respa_case(True, False), esign(True, self.NOT_GIVEN))
+        self.assertEqual(outcomes(r)[self.RULE], "satisfied")
+
+    def test_no_electronic_record_is_not_satisfied(self):
+        r = self.run_case(respa_case(True, True), esign(False, self.GIVEN))
+        self.assertEqual(cross_ids(r), [self.RULE])
+        finding = r["auditor_evaluation"]["cross_regime_findings"][0]
+        self.assertEqual((finding["severity"], finding["affected_agents"]), ("Moderate", ["esign", "respa"]))
+
+    def test_consent_facts_that_differ_are_not_satisfied(self):
+        self.assertEqual(cross_ids(self.run_case(respa_case(True, True), esign(True, self.NOT_GIVEN))), [self.RULE])
+        self.assertEqual(cross_ids(self.run_case(respa_case(True, False), esign(True, self.GIVEN))), [self.RULE])
+        self.assertEqual(cross_ids(self.run_case(respa_case(method="electronic", counseling_consent=True), esign(None, self.NOT_GIVEN))), [self.RULE])
+
+    def test_one_consumer_with_a_consent_gives_a_true_esign_fact(self):
+        consumers = [{"consent": self.NOT_GIVEN}, {"consent": self.GIVEN}]
+        self.assertEqual(outcomes(self.run_case(respa_case(True, True), esign(True, consumers=consumers)))[self.RULE], "satisfied")
+        self.assertEqual(cross_ids(self.run_case(respa_case(True, False), esign(True, consumers=consumers))), [self.RULE])
+
+    def test_only_the_consent_of_an_electronic_disclosure_counts(self):
+        r = self.run_case(respa_case(True, True, "mailed", False), esign(True, self.GIVEN))
+        self.assertEqual(outcomes(r)[self.RULE], "satisfied")
+        r = self.run_case(respa_case(True, True, "electronic", False), esign(True, self.GIVEN))
+        self.assertEqual(cross_ids(r), [self.RULE])
+
+    def test_no_electronic_disclosure_gives_no_result_and_no_entry_of_checks_not_run(self):
+        for respa in (respa_case(False, True), respa_case(method="mailed", counseling_consent=True), {"respa_case": {}}, {}):
+            r = self.run_case(respa, esign(False))
+            self.assertNotIn(self.RULE, outcomes(r))
+            self.assertNotIn(self.RULE, not_run(r))
+            self.assertEqual(cross_ids(r), [])
+
+    def test_an_absent_esign_case_with_an_electronic_disclosure_gives_no_result(self):
+        r = self.run_case(respa_case(True, True))
+        self.assertNotIn(self.RULE, outcomes(r))
+        self.assertEqual(not_run(r)[self.RULE], [ESIGN_USED_FIELD, "esign_case.consent.given"])
+
+    def test_a_fact_that_is_not_recorded_gives_no_result(self):
+        r = self.run_case(respa_case(True), esign(True, self.GIVEN))
+        self.assertNotIn(self.RULE, outcomes(r))
+        self.assertEqual(not_run(r)[self.RULE], [RESPA_ELECTRONIC_CONSENT_FIELD])
+        r = self.run_case(respa_case(True, True), esign(True, {}))
+        self.assertEqual(not_run(r)[self.RULE], ["esign_case.consent.given"])
+        r = self.run_case(respa_case(True, True), esign(None, self.GIVEN))
+        self.assertEqual(not_run(r)[self.RULE], [ESIGN_USED_FIELD])
+
+    def test_the_adapter_passes_the_delivery_and_consent_facts(self):
+        loan = {"respa_case": {"affiliated_business": {"disclosure": {"electronic": True, "electronic_consent_recorded": True, "given": True}, "referred_by": "lender"},
+                               "counseling_list": {"delivery_method": "electronic", "electronic_consent_recorded": False, "provided": True}}}
+        cases = tool_arguments({"loan_data": loan, "agent_results": {}})[0]["case"]["cases"]
+        self.assertEqual(cases["respa_case"], {"affiliated_business": {"disclosure": {"electronic": True, "electronic_consent_recorded": True}},
+                                               "counseling_list": {"delivery_method": "electronic", "electronic_consent_recorded": False}})
+
+
+class AuditorRegZEsignPolicyTests(unittest.TestCase):
+    def test_the_field_paths_of_the_code_are_in_the_pack_policy(self):
+        policy = load_yaml(Path(__file__).resolve().parents[1] / "compliance_mcp" / "auditor" / "pack" / "audit-policy.yaml")["related_facts"]
+        text = " ".join(str(v) for key in ("regulation_z_coverage", "electronic_delivery_trid", "electronic_delivery_respa") for v in policy[key].values())
+        for path in (MLA_REGZ_FIELD, HMDA_REGZ_FIELD, RESPA_ELECTRONIC_FIELD, RESPA_ELECTRONIC_CONSENT_FIELD, RESPA_COUNSELING_METHOD_FIELD,
+                     RESPA_COUNSELING_CONSENT_FIELD, ESIGN_USED_FIELD, *(p.partition(".")[0] for p in REGZ_CLASSIFICATION_FIELDS)):
+            self.assertIn(path, text)
+        for path in (*TRID_DISCLOSURE_FIELDS, *ESIGN_CONSUMER_FIELDS):
             self.assertIn(path, text)
 
 

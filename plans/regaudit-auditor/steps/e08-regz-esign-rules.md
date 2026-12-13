@@ -64,6 +64,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator`
+Result: passed (30 requirements; 113 tests OK). Date: 2026-12-12.
+
 ## Resume notes
 
-(none)
+- The evaluator is 0.3.8 and the pack is 0.3.8.
+- The specification is silent on an absent withdrawal fact. The code reads it as not recorded (no result). See the issue "Withdrawal not recorded in AUD-ESIGN-TRID".
+- No schema had a missing fact. `tests/fixtures/regimes/auditor.json` needed no change.

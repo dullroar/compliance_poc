@@ -635,6 +635,20 @@ catalog action for the same rules is neutral, so one finding had two actions. Th
 recommended action of a finding is the catalog `action`, and that the root cause is a neutral sentence that does not say
 which value is correct. The code step uses the catalog wording.
 
+## Withdrawal not recorded in AUD-ESIGN-TRID
+
+Kind: unclear
+Status: open
+
+The specification says that a consent counts when the consumer did not withdraw before the first electronic delivery
+date. It does not say what an absent withdrawal fact means. The evaluator builds the more restrictive reading: a consumer
+whose `withdrawal.withdrew` is not recorded does not count, and a consumer who withdrew with no valid effective date and no
+valid received date does not count. If no other consumer counts, the check gives no rule result and the record lists it as
+a check that did not run, with the fact. Counsel or the owner decides if an absent withdrawal object means no withdrawal.
+The same reading applies to a date that is not a calendar date in the form YYYY-MM-DD: it is not recorded.
+A disclosure with the delivery method `electronic` and no valid delivery date also gives no rule result, because the first
+electronic delivery date is then unknown.
+
 ## Suite conventions S-1 and S-3
 
 Kind: gap
