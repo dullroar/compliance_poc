@@ -11,4 +11,5 @@ records:
   interdependence_receipts_percent: 50
   merger_period_years: 1
   merger_advance_percent: 110
+  transition_effective_date: '2012-07-01'
   violation_plan_days: 90

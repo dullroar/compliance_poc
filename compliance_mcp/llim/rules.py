@@ -16,7 +16,7 @@ from typing import Any, Iterable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.4"
+EVALUATOR_VERSION = "0.2.5"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -44,7 +44,9 @@ _EXCLUSIONS = {
     "lease_sale": "LLIM-EXCLUSION-LEASE-SALE",
     "pooler_sale": "LLIM-EXCLUSION-POOLER-SALE",
 }
-_PERMISSIONS = {*_EXCLUSIONS.values(), "LLIM-ABUNDANCE-OF-CAUTION", "LLIM-MERGER-ADVANCE"}
+_PERMISSIONS = {
+    *_EXCLUSIONS.values(), "LLIM-ABUNDANCE-OF-CAUTION", "LLIM-MERGER-ADVANCE", "LLIM-TRANSITION-COMMITMENT",
+}
 
 
 def _pack() -> Pack:
@@ -523,7 +525,52 @@ def _merger(case: Case, limits: Limits, *, within_limit: bool = False) -> Verdic
     return _verdict(_all(_is(case, "extension_or_renewal"), in_time, within))
 
 
-def _limit(base: str, merger: str, totals: Totals, ceiling: Decimal | None, raising: list[str],
+def _transition(case: Case, limits: Limits, *, within_limit: bool) -> tuple[Verdict, str]:
+    kind = case.get("transaction_kind")
+    committed = case.get("commitment_date")
+    if kind not in (None, "new_advance"):
+        return (NA, []), "The transaction is not an advance of new funds."
+    if committed is None:
+        return (NA, []), "The case gives no commitment date for a transition claim."
+    if within_limit:
+        return (NA, []), "The borrower total is within the lending and leasing limit."
+
+    commitment_date = as_date(committed, "commitment_date")
+    if limits is not None:
+        effective_date = as_date(limits["transition_effective_date"], "transition_effective_date")
+        if commitment_date >= effective_date:
+            return (NA, []), f"The commitment date {commitment_date} is on or after {effective_date}."
+    made = case.get("loan_date")
+    if made is not None and commitment_date > as_date(made, "loan_date"):
+        return (UNKNOWN, []), f"The commitment date {commitment_date} is after the loan date {made}."
+    if kind is None:
+        return (UNKNOWN, ["transaction_kind"]), "The case gives no transaction kind for the transition claim."
+    if limits is None:
+        return (UNKNOWN, []), "The pack gives no threshold record for the transaction date."
+
+    amounts = {name: case.get(name) for name in ("commitment_amount", "commitment_funded_amount")}
+    gaps = [name for name, value in amounts.items() if value is None]
+    if not gaps:
+        funded = _money(amounts["commitment_funded_amount"])
+        amount = _money(amounts["commitment_amount"])
+        if funded > amount:
+            return (FAIL, []), f"The total funded amount of {funded} exceeds the legal commitment of {amount}."
+    for name, failure in (
+        ("commitment_within_limit_when_made", "The commitment exceeded the lending and leasing limit when made."),
+        ("commitment_terms_unchanged", "The record shows a change to the commitment since the transition date."),
+    ):
+        value, missing = _is(case, name)
+        if value is False:
+            return (FAIL, []), failure
+        gaps.extend(missing)
+    if made is None:
+        gaps.append("loan_date")
+    if gaps:
+        return (UNKNOWN, gaps), "The loan file lacks facts needed to verify the transition claim."
+    return (PASS, []), f"The {commitment_date} commitment remains in force with {funded} funded against {amount}."
+
+
+def _limit(base: str, merger: str, transition: str, totals: Totals, ceiling: Decimal | None, raising: list[str],
            file_total_conflict: bool) -> Verdict:
     if base != PASS:
         return UNKNOWN, ["limit_base_as_of_date"] if base == FAIL else []
@@ -531,25 +578,25 @@ def _limit(base: str, merger: str, totals: Totals, ceiling: Decimal | None, rais
         return UNKNOWN, ["loan_date"]
     if file_total_conflict and totals.low <= ceiling:
         return UNKNOWN, ["total_in_file"]
-    if merger == PASS and totals.recorded > ceiling:
+    if PASS in (merger, transition) and totals.recorded > ceiling:
         if totals.if_separate <= ceiling:
             return UNKNOWN, ["exclusion_claims"]
         return REVIEW, []
-    if totals.low > ceiling and merger != PASS:
-        return FAIL, []
+    if totals.low > ceiling:
+        return (UNKNOWN if transition == UNKNOWN else FAIL), []
     if not raising and totals.high <= ceiling:
         return PASS, []
     return UNKNOWN, raising or ["exclusion_claims"]
 
 
-def _violation_plan(case: Case, limit: str, merger: str, limits: Limits) -> Verdict:
+def _violation_plan(case: Case, limit: str, merger: str, limits: Limits, *, transition: str = NA) -> Verdict:
     if merger == PASS:
         return NA, []
     identified, found_on = case.get("violation_identified"), case.get("violation_identified_date")
     if identified is not True:
         if found_on is not None:
             return UNKNOWN, ["violation_identified"]  # The date is in conflict with the missing or negative fact.
-        if limit == PASS:
+        if limit == PASS or transition == PASS:
             return NA, []
         return UNKNOWN, ["violation_identified"]
     if found_on is None:
@@ -629,9 +676,9 @@ def evaluate_llim(case: Case) -> dict[str, Any]:
     missing, rules = base["missing_facts"], base["rule_results"]
     summary: dict[str, Any] = {}
 
-    def add(rule_id: str, verdict: Verdict) -> str:
+    def add(rule_id: str, verdict: Verdict, message: str | None = None) -> str:
         outcome, gaps = verdict
-        rules.append(rule(rule_id, outcome, "regulatory", _MESSAGES[rule_id]))
+        rules.append(rule(rule_id, outcome, "regulatory", _MESSAGES[rule_id] if message is None else message))
         if outcome == UNKNOWN:
             # The first rule that needs a fact names it.
             for name in gaps:
@@ -692,10 +739,13 @@ def evaluate_llim(case: Case) -> dict[str, Any]:
     within_limit = (limit_base == PASS and ceiling is not None and not file_total_conflict
                     and not raising and totals.high <= ceiling)
     merger_verdict = _merger(case, limits, within_limit=within_limit)
-    limit_verdict = _limit(limit_base, merger_verdict[0], totals, ceiling, raising, file_total_conflict)
+    transition_verdict, transition_message = _transition(case, limits, within_limit=within_limit)
+    limit_verdict = _limit(limit_base, merger_verdict[0], transition_verdict[0], totals, ceiling, raising,
+                           file_total_conflict)
     limit = add("LLIM-LIMIT", limit_verdict)
     merger = add("LLIM-MERGER-ADVANCE", merger_verdict)
-    add("LLIM-VIOLATION-PLAN", _violation_plan(case, limit, merger, limits))
+    transition = add("LLIM-TRANSITION-COMMITMENT", transition_verdict, transition_message)
+    add("LLIM-VIOLATION-PLAN", _violation_plan(case, limit, merger, limits, transition=transition))
 
     summary.update(
         limit_amount=None if ceiling is None else float(ceiling),
