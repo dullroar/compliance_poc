@@ -93,7 +93,8 @@ def denial_case(**changes):
 
 def third_party_case(**changes):
     value = denial_case(third_party={
-        "information_caused_action": True, "right_disclosed": True, "right_disclosure_date": "2026-11-02",
+        "information_caused_action": True, "information_bears_on_consumer": True,
+        "right_disclosed": True, "right_disclosure_date": "2026-11-02",
         "written_request_received": True, "consumer_learned_date": "2026-11-02", "request_received_date": "2026-11-10",
         "reasons_disclosed": True, "reasons_disclosure_date": "2026-11-20", "period_was_reasonable": True})
     return make(value, **changes)
@@ -102,7 +103,8 @@ def third_party_case(**changes):
 def affiliate_case(**changes):
     value = denial_case(affiliate_information={
         "basis_for_action": True, "from_person_under_common_control": True, "only_own_transactions": False,
-        "in_consumer_report": False, "notice_sent": True, "notice_states_right_to_information": True,
+        "in_consumer_report": False, "transaction_initiated_by_consumer": True,
+        "information_bears_on_consumer": True, "notice_sent": True, "notice_states_right_to_information": True,
         "notice_date": "2026-09-01", "written_request_received": True, "request_received_date": "2026-09-15",
         "disclosure_date": "2026-10-15"})
     return make(value, **changes)
@@ -576,6 +578,8 @@ class ThirdPartyTests(_Base):
         self.check(rid, "not_satisfied", third_party_case(third_party__right_disclosure_date="2026-11-03"))
         self.check(rid, "unable_to_determine", third_party_case(action_communicated_date=DROP))
         self.check(rid, "unable_to_determine", third_party_case(third_party__information_caused_action=DROP))
+        self.check(rid, "does_not_apply", third_party_case(third_party__information_bears_on_consumer=False))
+        self.check(rid, "unable_to_determine", third_party_case(third_party__information_bears_on_consumer=DROP))
 
     def test_disclosure(self):
         rid = "FCRA-THIRD-PARTY-DISCLOSURE"
@@ -600,6 +604,10 @@ class AffiliateTests(_Base):
         self.check(rid, "does_not_apply", good_case())
         self.check(rid, "does_not_apply", affiliate_case(**{prefix + "only_own_transactions": True}))
         self.check(rid, "does_not_apply", affiliate_case(**{prefix + "in_consumer_report": True}))
+        self.check(rid, "does_not_apply", affiliate_case(**{prefix + "transaction_initiated_by_consumer": False}))
+        self.check(rid, "does_not_apply", affiliate_case(**{prefix + "information_bears_on_consumer": False}))
+        self.check(rid, "unable_to_determine", affiliate_case(**{prefix + "transaction_initiated_by_consumer": DROP}))
+        self.check(rid, "unable_to_determine", affiliate_case(**{prefix + "information_bears_on_consumer": DROP}))
         self.check(rid, "not_satisfied", affiliate_case(**{prefix + "notice_sent": False}))
         self.check(rid, "not_satisfied", affiliate_case(**{prefix + "notice_states_right_to_information": False}))
         self.check(rid, "unable_to_determine", affiliate_case(**{prefix + "from_person_under_common_control": DROP}))
