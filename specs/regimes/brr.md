@@ -32,6 +32,9 @@ Order of the rules:
 - The effective interest rate rules after BRR-EIR-COVERAGE are given only when the loan was approved or closed. They are not given when BRR-EIR-COVERAGE is `does_not_apply`. They are given when it is `unable_to_determine`.
 - When BRR-EIR-TIMING is `does_not_apply`, no new disclosure is due, and the evaluator gives no other effective interest rate rule.
 - When the case records that the loan closed with no disclosure, BRR-EIR-RECIPIENT, BRR-EIR-FORM, BRR-EIR-CONTENT, BRR-EIR-STOCK-RISK, BRR-EIR-LOAN-OPTIONS and BRR-EIR-ADJUSTABLE are `not_satisfied` where the rule applies to the loan.
+- When it is not recorded that a rule applies to the loan (the number of borrowers, the rate type, the stock requirement, or that the decision is adverse), the rule is `unable_to_determine`, also when the case records that the loan closed with no disclosure or that no notice was sent.
+- A duty to give notice of a decision starts with the decision. BRR-DECISION-NOTICE, BRR-DECISION-RECIPIENT, BRR-ADVERSE-REASONS, BRR-ADVERSE-REVIEW-RIGHT, BRR-ADVERSE-REVIEW-PROCESS and BRR-CRC-DECISION give `not_satisfied` for "no notice" only when a decision is recorded (for the CRC, a committee decision date). With no decision recorded, the outcome is `unable_to_determine` and `decision` is the missing fact. A pending application has no failure for a notice.
+- When two recorded facts are in conflict, the rule is `unable_to_determine` and names both facts. The conflicts are: a notice dated before the decision it states (BRR-DECISION-NOTICE, BRR-CRC-DECISION); a committee decision dated before the committee meeting (BRR-CRC-DECISION); and an evaluation recorded as not requested with a refusal of the request (BRR-CRC-EVALUATION: a recorded refusal counts as a request, so the rule is `not_satisfied`).
 - BRR-RATE-REVIEW-NOTICE is given only when the loan was approved or closed.
 - The decision notice rules for an adverse credit decision are given when BRR-ADVERSE-DECISION is `applies` or `unable_to_determine`.
 - The CRC rules are given when BRR-ADVERSE-DECISION is `applies` or `unable_to_determine`.
@@ -229,8 +232,8 @@ The items are: the circumstances of an adjustment; the limit of one adjustment a
 
 - `does_not_apply`: the rate cannot change.
 - `satisfied`: each required item is recorded as present.
-- `not_satisfied`: one or more required item is recorded as absent.
-- `unable_to_determine`: none is recorded as absent, and the rate type, the index fact or a required item is not recorded.
+- `not_satisfied`: the rate is recorded as able to change, and one or more required item is recorded as absent.
+- `unable_to_determine`: the rate type is not recorded, or none is recorded as absent and the index fact or a required item is not recorded.
 
 ```yaml
 basis: regulatory
@@ -425,8 +428,8 @@ Did the lender give prompt written notice of its decision? The rule reads the de
 - `does_not_apply`: the applicant withdrew before a decision.
 - `satisfied`: a written notice is dated on or before the decision date.
 - `review_required`: a written notice is dated after the decision date.
-- `not_satisfied`: the case records that no notice was sent, or that the notice was not in writing.
-- `unable_to_determine`: the decision date, the notice date or the form is not recorded.
+- `not_satisfied`: a decision is recorded, and the case records that no notice was sent, or that the notice was not in writing.
+- `unable_to_determine`: no decision is recorded (the missing fact is `decision`), the decision date, the notice date or the form is not recorded, or the notice is dated before the decision date (the rule names both dates).
 
 ```yaml
 basis: regulatory
@@ -440,12 +443,12 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_
 
 ### BRR-DECISION-RECIPIENT
 
-Did the notice of the decision reach all primary applicants? The rule reads the primary applicants, the designated applicant, and who received the original and the copies.
+Did the notice of the decision reach all primary applicants? The rule reads the primary applicants and who received the notice, the original or a copy. The rule does not tell the original from a copy, and it does not read which applicant the lender designated to receive notices.
 
 - `does_not_apply`: the applicant withdrew before a decision.
 - `satisfied`: each primary applicant received the notice or a copy.
-- `not_satisfied`: one or more primary applicant received no notice and no copy.
-- `unable_to_determine`: the primary applicants or the recipients are not recorded.
+- `not_satisfied`: a decision is recorded, and one or more primary applicant received no notice and no copy.
+- `unable_to_determine`: no decision is recorded (the missing fact is `decision`), or the primary applicants or the recipients are not recorded.
 
 ```yaml
 basis: regulatory
@@ -462,8 +465,8 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 Does the notice of an adverse credit decision give the specific reasons?
 
 - `satisfied`: the reasons are recorded as present and specific.
-- `not_satisfied`: the case records no reasons, reasons that are not specific, or no notice.
-- `unable_to_determine`: it is not recorded.
+- `not_satisfied`: the decision is recorded as adverse, and the case records no reasons, reasons that are not specific, or no notice.
+- `unable_to_determine`: it is not recorded, no decision is recorded (the missing fact is `decision`), or it is not recorded that the decision is adverse.
 
 ```yaml
 basis: regulatory
@@ -480,8 +483,8 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 Does the notice state the right to a review and the time to request it? The rule reads the statement of the right, the statement of the period and the number of days that the notice states.
 
 - `satisfied`: the notice states that the applicant can request a review, and that a written request must be made within 30 days after the applicant receives the notice.
-- `not_satisfied`: one of the two statements is absent, the notice states another number of days, or no notice was sent.
-- `unable_to_determine`: no failure is recorded, and a statement or the number of days is not recorded.
+- `not_satisfied`: the decision is recorded as adverse, and one of the two statements is absent, the notice states another number of days, or no notice was sent.
+- `unable_to_determine`: no decision is recorded (the missing fact is `decision`), it is not recorded that the decision is adverse, or no failure is recorded and a statement or the number of days is not recorded.
 
 ```yaml
 basis: regulatory
@@ -501,8 +504,8 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 Does the notice explain the review process? The rule reads four items: the process, the independent collateral evaluation review, whom to contact for access to information, and the right to appear in person before the CRC.
 
 - `satisfied`: each item is recorded as present.
-- `not_satisfied`: one or more item is recorded as absent, or no notice was sent.
-- `unable_to_determine`: none is recorded as absent, and one or more is not recorded.
+- `not_satisfied`: the decision is recorded as adverse, and one or more item is recorded as absent, or no notice was sent.
+- `unable_to_determine`: no decision is recorded (the missing fact is `decision`), it is not recorded that the decision is adverse, or none is recorded as absent and one or more is not recorded.
 
 ```yaml
 basis: regulatory
@@ -571,7 +574,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 When the applicant requested an independent collateral evaluation in the review, did the committee provide the required list and the copy of part 614, subpart F? The rule reads the request date, the list date, the number of independent evaluators on the list, and the copy.
 
-- `does_not_apply`: the case records that no review, or no independent collateral evaluation, was requested, or the secondary market designation removes the CRC rules (see "Order of the rules").
+- `does_not_apply`: the case records that no review, or no independent collateral evaluation, was requested and records no refusal of a request, or the secondary market designation removes the CRC rules (see "Order of the rules"). A recorded refusal of a request counts as a request.
 - `satisfied`: a list of three or more independent evaluators was provided within 30 days of the request, and the copy was provided.
 - `not_satisfied`: the list was late or had less than three names, the request was refused, the copy was not provided, or the period ended with no list.
 - `unable_to_determine`: no failure is recorded, and a needed fact is not recorded or the period has not ended.
@@ -605,10 +608,10 @@ Did the committee decide in time and notify the applicant in writing with the re
 The text says to notify promptly and gives no number of days for the notice.
 
 - `does_not_apply`: the case records that no review was requested, or the secondary market designation removes the CRC rules (see "Order of the rules").
-- `satisfied`: the decision is 30 days or less after the meeting, and a written notice with the reasons is dated on the decision date.
+- `satisfied`: the decision is on or after the meeting and 30 days or less after it, and a written notice with the reasons is dated on the decision date.
 - `review_required`: the decision is in time, and a written notice with the reasons is dated after the decision date.
-- `not_satisfied`: the decision is more than 30 days after the meeting, no decision exists after that period, the notice was not in writing or has no reasons, or the case records that no notice was sent.
-- `unable_to_determine`: no failure is recorded, and a needed fact is not recorded or the period has not ended.
+- `not_satisfied`: the decision is more than 30 days after the meeting, no decision exists after that period, or a committee decision date is recorded and the notice was not in writing or has no reasons, or the case records that no notice was sent. With no committee decision date, "no notice" is not a failure.
+- `unable_to_determine`: no failure is recorded, and a needed fact is not recorded or the period has not ended. The rule also gives it when the decision is dated before the meeting, or the notice is dated before the decision, and it names both dates.
 
 ```yaml
 basis: regulatory
@@ -636,7 +639,7 @@ Does the lender keep the record of the review? The rule reads whether the file h
 - `does_not_apply`: the case records that no review was requested, or the secondary market designation removes the CRC rules (see "Order of the rules").
 - `satisfied`: each of the records that is due is recorded as present. Minutes are due after a meeting. A disposition is due after a decision.
 - `not_satisfied`: a record that is due is recorded as absent.
-- `unable_to_determine`: the request or a record that is due is not recorded.
+- `unable_to_determine`: the request or a record that is due is not recorded. With no decision date recorded, no disposition is due. With no meeting date and no decision date, or with no decision date after the 30-day decision period, the missing fact is `decision_date`.
 
 ```yaml
 basis: regulatory
