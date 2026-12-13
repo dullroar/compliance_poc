@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.2"
+EVALUATOR_VERSION = "0.1.3"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _REQUIRED = "FCRA-RBP-REQUIRED"
@@ -322,6 +322,16 @@ def _notice_timing(c: _Case) -> dict[str, Any]:
     if gate:
         return gate
     if c.get("risk_based_pricing_notice.provided") is False:
+        # 1022.74(d)(1) and (e)(1): a recorded disclosure replaces the notice. The document in the file decides.
+        disclosed = c.get("credit_score_disclosure.provided")
+        if disclosed is True:
+            if c.get("notice_approach") == _NOTICE:  # the recorded approach and the document differ
+                return c.unable(rid, [*unknown, "notice_approach"], message)
+            return c.result(rid, "does_not_apply", message)
+        if disclosed is None:
+            if any(f.startswith("result:") for f in unknown):  # a recorded "no notice" on an open duty (S-1)
+                c.suppressed.add(rid)
+            return c.unable(rid, [*unknown, "credit_score_disclosure.provided"], message)
         return c.verdict(rid, True, unknown, message)
     sent = c.need_date("risk_based_pricing_notice.date", unknown)
     approved = c.need_date("approval_communicated_date", unknown)
