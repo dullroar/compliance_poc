@@ -33,6 +33,13 @@ A consistency check compares only the values that the case gives. When the case 
 the check gives no rule result. No result does not mean that the values agree. A check that finds a difference is a
 cross-regime finding, with a severity of High, Moderate or Low.
 
+A cross-regime finding is a rule result of this audit with the outcome `not_satisfied`. This includes `AUD-AUTHORITY`,
+which can name one agent, and each `AUD-SHARED-GAP` result, which names a fact that is missing in two or more results.
+Such a finding need not be a difference between two regimes.
+
+The recommended action of a finding is the `action` of its catalog entry. The root cause of a finding is a neutral
+sentence. It does not say which value is correct and it does not name a legal basis.
+
 A check on related facts reads recorded facts only. A related fact is a status that two cases record with different
 fields, and the pack table of related facts holds it apart from the table of shared facts. When a fact that the check needs
 is not recorded, the check gives no rule result, never `satisfied` and never `not_satisfied`. The record lists it as a
@@ -42,9 +49,11 @@ missing farmer fact in two cases is not one shared gap.
 An isolated finding is a domain agent that has a rule result with the outcome `not_satisfied`, `unable_to_determine`,
 `review_required` or `not_eligible`. It is also a domain agent whose compliance result is not Compliant and not Not
 Applicable, when no rule result of that agent is a finding. A null or unknown compliance result counts the same. The
-summary of such a finding gives the compliance result and the missing facts of the agent. A cross-regime finding of the rate spread explains the HMDA rate spread result, and a
-cross-regime finding of the demographic data explains the HMDA register fields result. The evaluator does not repeat an
-explained result as an isolated finding.
+summary of such a finding gives the compliance result and the missing facts of the agent. The finding of `AUD-RATE-SPREAD` explains the HMDA results `HMDA-RATE-SPREAD` and `HMDA-LAR-12`. The finding of
+`AUD-DEMOGRAPHICS` explains the HMDA result `HMDA-LAR-10`. The evaluator drops an explained result from the isolated
+findings only when the explaining rule result is `not_satisfied`. With a `satisfied` result or no result, it drops
+nothing. The roll-up `HMDA-LAR-ITEMS` explains nothing and is explained by nothing: it stays an isolated finding when it
+has a finding outcome, because it covers register items that the two checks do not compare.
 
 The conclusion of the audit is not a rule. The evaluator makes it as follows:
 
@@ -72,6 +81,10 @@ gives 1970-01-01 and never raises an error for it. The pack policy file holds th
 
 The compliance result is Non-Compliant when a domain agent result is Non-Compliant. If not, it is Potential Issue when
 there is a finding or a missing agent. If not, it is Compliant.
+
+Suite convention S-1 does not apply: this regime has no coverage rule. Suite convention S-3 applies as follows. Each
+requirement of this audit has the basis `institution_policy`, so a `not_satisfied` result of this audit never gives
+Non-Compliant. It gives Potential Issue. Non-Compliant comes only from the compliance result of a domain agent.
 
 ## Out of scope
 
@@ -217,10 +230,10 @@ basis: institution_policy
 mark: S
 authority:
   - source: pack-auditor-audit-policy
-    cite: "Institution audit policy"
+    cite: "Institution audit policy, dates of the same event"
     quote: "The application date, the consummation date and the decision date must each be the same in each case that gives them, and the table of shared facts names each field. The severity is Moderate."
   - source: pack-auditor-audit-policy
-    cite: "Institution audit policy"
+    cite: "Institution audit policy, one date for all regimes"
     quote: "The institution uses one application date, one consummation date and one decision date for all regimes. This is a more restrictive reading of the institution than the separate definitions in Regulations B, C and Z."
 outcomes: [satisfied, not_satisfied]
 ```
@@ -707,7 +720,7 @@ result. The outcome is `not_satisfied` when one of these conditions is true for 
   compares the ID and not the cite.
 
 If no condition is true, the outcome is `satisfied`. The message names each agent and each condition that is true. A
-`not_satisfied` outcome is one cross-regime finding. The severity is High.
+`not_satisfied` outcome is one cross-regime finding as the Scope defines the term. The severity is High.
 
 The narrative of an agent is its reasoning, its examiner narrative, its status change narrative and its follow-ups. The
 record lacks a cited paragraph when the `cite` of no authority of that record names it. A shorter form that names the same

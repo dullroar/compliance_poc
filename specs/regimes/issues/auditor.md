@@ -599,3 +599,46 @@ Decided by the plan author for the owner on 2026-12-11; counsel must confirm.
 The specification now has one "Out of scope" line for each of the six comparisons. It has two more lines. First, the
 natural-person facts of VMI, ELIG and E-Sign have other definitions, so `AUD-NATURAL-PERSON` does not read them. Second, an
 ECOA application that is closed as incomplete is not compared with the notice duty of FCRA.
+
+## Explained results of the HMDA case
+
+Kind: gap
+Status: applied
+
+The code names an explained result `HMDA-LAR-FIELDS` that the HMDA regime does not have. The HMDA specification has the
+rules `HMDA-RATE-SPREAD`, `HMDA-LAR-12` (the rate spread item), `HMDA-LAR-10` (the demographic item) and the roll-up
+`HMDA-LAR-ITEMS`. The specification now names the real rule IDs. `AUD-RATE-SPREAD` explains `HMDA-RATE-SPREAD` and
+`HMDA-LAR-12`. `AUD-DEMOGRAPHICS` explains `HMDA-LAR-10`.
+
+Two questions stay open for the institution. First, `HMDA-RATE-SPREAD` can fail because the spread does not apply, and
+`HMDA-LAR-10` can fail for another item such as income. The evaluator cannot read the reason, so it drops an explained
+result whenever the explaining check is `not_satisfied`. Second, `HMDA-LAR-ITEMS` is a roll-up of all register items, so
+the specification keeps it as an isolated finding. The code step makes the evaluator follow this text.
+
+## Cross-regime finding term
+
+Kind: unclear
+Status: applied
+
+The old text said that a cross-regime finding is a difference between regimes. `AUD-AUTHORITY` and `AUD-SHARED-GAP` give a
+finding that does not compare two regimes: `AUD-AUTHORITY` can name one agent, and `AUD-SHARED-GAP` names a fact that is
+missing. The specification now defines a cross-regime finding as a `not_satisfied` result of a rule of this audit. The two
+rules are inside the term. The prompt body changes in a later step.
+
+## Recommended action and root cause wording
+
+Kind: contradiction
+Status: applied
+
+The code of three rules gave an action or a root cause that says which value is correct, or that names a legal basis. The
+catalog action for the same rules is neutral, so one finding had two actions. The specification now says that the
+recommended action of a finding is the catalog `action`, and that the root cause is a neutral sentence that does not say
+which value is correct. The code step uses the catalog wording.
+
+## Suite conventions S-1 and S-3
+
+Kind: gap
+Status: applied
+
+The specification now states that S-1 does not apply (the regime has no coverage rule) and states how S-3 applies. The
+mapping of the compliance result did not change.
