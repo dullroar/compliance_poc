@@ -16,7 +16,7 @@ from typing import Any, Iterable
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.2.5"
+EVALUATOR_VERSION = "0.2.6"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 PASS, FAIL, UNKNOWN, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -26,7 +26,7 @@ ZERO = Decimal(0)
 
 # A condition is (value, names of the unrecorded facts). True is met, False is recorded as not met, None is not known.
 Condition = tuple[bool | None, list[str]]
-# A verdict is (outcome, names of the unrecorded facts).
+# A verdict is (outcome, names of the facts that prevent a determination).
 Verdict = tuple[str, list[str]]
 Case = dict[str, Any]
 Limits = dict[str, Any] | None
@@ -589,6 +589,10 @@ def _limit(base: str, merger: str, transition: str, totals: Totals, ceiling: Dec
     return UNKNOWN, raising or ["exclusion_claims"]
 
 
+def _violation_plan_deadline(identified_date: date, limits: dict[str, Any]) -> date:
+    return identified_date + timedelta(days=limits["violation_plan_days"])
+
+
 def _violation_plan(case: Case, limit: str, merger: str, limits: Limits, *, transition: str = NA) -> Verdict:
     if merger == PASS:
         return NA, []
@@ -608,7 +612,7 @@ def _violation_plan(case: Case, limit: str, merger: str, limits: Limits, *, tran
     written_date = None if written is None else as_date(written, "violation_plan_date")
     if written_date is not None and written_date < identified_date:
         return UNKNOWN, []  # Both dates are recorded, but they conflict.
-    deadline = identified_date + timedelta(days=limits["violation_plan_days"])
+    deadline = _violation_plan_deadline(identified_date, limits)
     ended = as_date(case["review_date"], "review_date") > deadline
     filed = case.get("violation_plan_in_loan_file")
     if filed is None:
@@ -676,19 +680,39 @@ def evaluate_llim(case: Case) -> dict[str, Any]:
     missing, rules = base["missing_facts"], base["rule_results"]
     summary: dict[str, Any] = {}
 
+    def gap_reason(name: str, rule_id: str) -> str:
+        if name == "exclusion_claims":
+            return f"an unresolved exclusion claim can change {rule_id}"
+        value = case.get(name)
+        if value is None:
+            return f"needed for {rule_id}"
+        if name == "loan_date":
+            return f"the pack has no values for the recorded loan date {value}"
+        if name == "limit_base_as_of_date":
+            return f"the recorded base date {value} is not the last day of the month before the loan date"
+        if name == "total_in_file":
+            return f"the file total exceeds the gross recorded total for {rule_id}"
+        if name == "violation_identified":
+            found_on = case.get("violation_identified_date")
+            if found_on is not None:
+                return f"the recorded identification date {found_on} conflicts with the recorded value of false"
+            if any(r["rule_id"] == "LLIM-LIMIT" and r["outcome"] == FAIL for r in rules):
+                return "the recorded absence of an identified violation conflicts with the total over the limit"
+            return "LLIM-LIMIT does not establish that the total is within the limit"
+        if name in ("violation_plan_in_loan_file", "violation_plan_has_specific_actions") and limits is not None:
+            identified_date = as_date(case["violation_identified_date"], "violation_identified_date")
+            deadline = _violation_plan_deadline(identified_date, limits)
+            return f"the time to document a plan with specific actions ends on {deadline}"
+        return f"needed for {rule_id}"
+
     def add(rule_id: str, verdict: Verdict, message: str | None = None) -> str:
         outcome, gaps = verdict
         rules.append(rule(rule_id, outcome, "regulatory", _MESSAGES[rule_id] if message is None else message))
         if outcome == UNKNOWN:
-            # The first rule that needs a fact names it.
+            # The first rule that flags a fact gives its reason.
             for name in gaps:
                 if not any(m["field"] == name for m in missing):
-                    reason = f"needed for {rule_id}"
-                    if name == "total_in_file" and case.get(name) is not None:
-                        reason = f"the file total exceeds the gross recorded total for {rule_id}"
-                    elif name == "exclusion_claims":
-                        reason = f"an unresolved exclusion claim can change {rule_id}"
-                    missing.append({"field": name, "reason": reason})
+                    missing.append({"field": name, "reason": gap_reason(name, rule_id)})
         return outcome
 
     def done(classification: str, compliance: str, status: str) -> dict[str, Any]:

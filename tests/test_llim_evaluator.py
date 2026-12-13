@@ -148,9 +148,20 @@ class RecordTests(RuleTest):
         self.assertEqual(unavailable(reason, {})["compliance_result"], "Unable To Determine")
 
     def test_a_loan_date_before_the_pack_values_gives_no_limit(self):
-        record = evaluate_llim(case(loan_date="2020-06-15", limit_base_as_of_date="2020-05-31"))
+        record = evaluate_llim(case(loan_date="2012-06-30", limit_base_as_of_date="2012-05-31"))
         self.assertEqual(outcomes(record)["LLIM-LIMIT"], UNKNOWN)
         self.assertIsNone(record["threshold_record"])
+        self.assertIn({"field": "loan_date", "reason": "the pack has no values for the recorded loan date 2012-06-30"},
+                      record["missing_facts"])
+
+    def test_the_pack_values_apply_from_the_effective_start(self):
+        for loan_date, base_date in (("2012-07-01", "2012-06-30"), ("2020-06-15", "2020-05-31")):
+            with self.subTest(loan_date=loan_date):
+                record = evaluate_llim(case(loan_date=loan_date, limit_base_as_of_date=base_date))
+                self.assertEqual(outcomes(record)["LLIM-LIMIT"], SAT)
+                self.assertEqual(record["threshold_record"]["effective_start"], "2012-07-01")
+                self.assertEqual(record["llim_evaluation"]["limit_amount"], 1500)
+                self.assertNotIn("loan_date", missing(record))
 
 
 class CoverageTests(RuleTest):
@@ -545,7 +556,6 @@ class LimitTests(RuleTest):
         self.assertEqual(record["determination_status"], "Review Required")
 
     def test_unable_to_determine(self):
-        self.check(self.ID, UNKNOWN, case(limit_base_as_of_date="2026-04-30"))
         self.check(self.ID, UNKNOWN, case(limit_base_amount=DROP))
         for name in ("new_amount", "borrower_loans", "purchased_interests", "related_borrowers"):
             self.check(self.ID, UNKNOWN, case(**{name: DROP}))
@@ -556,6 +566,15 @@ class LimitTests(RuleTest):
         unmeasured = related(related_loan(unpaid_balance=2000, borrower_liable=True))
         self.check(self.ID, UNKNOWN, case(related_borrowers=[unmeasured]))
         self.assertIn("liability_amount", missing(evaluate_llim(case(related_borrowers=[unmeasured]))))
+
+    def test_the_wrong_base_date_has_a_reason(self):
+        record = evaluate_llim(case(limit_base_as_of_date="2026-04-30"))
+        self.assertEqual(outcomes(record)["LLIM-LIMIT-BASE"], FAIL)
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertIn({
+            "field": "limit_base_as_of_date",
+            "reason": "the recorded base date 2026-04-30 is not the last day of the month before the loan date",
+        }, record["missing_facts"])
 
     def test_only_a_fact_that_can_raise_the_total_blocks_satisfied(self):
         small = related(related_loan(), borrower_stock_percent=DROP)
@@ -812,11 +831,49 @@ class ViolationPlanTests(RuleTest):
         for name in ("violation_identified_date", "violation_plan_in_loan_file", "violation_plan_date",
                      "violation_plan_has_specific_actions"):
             with self.subTest(name=name):
-                self.check(self.ID, UNKNOWN, self.facts(**{name: DROP}))
-        self.check(self.ID, UNKNOWN, self.facts(violation_identified_date="2026-06-01",
-                                                violation_plan_in_loan_file=False))
+                record = evaluate_llim(self.facts(**{name: DROP}))
+                self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+                self.assertIn({"field": name, "reason": f"needed for {self.ID}"}, record["missing_facts"])
         self.check(self.ID, UNKNOWN, case(new_amount=2000))
         self.check(self.ID, UNKNOWN, case(violation_identified_date="2026-06-01"))
+
+    def test_the_plan_deadline_has_not_ended(self):
+        for name in ("violation_plan_in_loan_file", "violation_plan_has_specific_actions"):
+            with self.subTest(name=name):
+                record = evaluate_llim(self.facts(violation_identified_date="2026-06-01",
+                                                  violation_plan_date="2026-06-02", **{name: False}))
+                self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+                self.assertIn({
+                    "field": name,
+                    "reason": "the time to document a plan with specific actions ends on 2026-08-30",
+                }, record["missing_facts"])
+
+    def test_no_identified_violation_conflicts_with_a_total_over_the_limit(self):
+        record = evaluate_llim(case(new_amount=2000, total_in_file=2500, violation_identified=False))
+        self.assertEqual(outcomes(record)["LLIM-LIMIT"], FAIL)
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertIn({
+            "field": "violation_identified",
+            "reason": "the recorded absence of an identified violation conflicts with the total over the limit",
+        }, record["missing_facts"])
+
+    def test_no_identified_violation_with_an_undetermined_limit(self):
+        record = evaluate_llim(case(limit_base_amount=DROP, violation_identified=False))
+        self.assertEqual(outcomes(record)["LLIM-LIMIT"], UNKNOWN)
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertIn({
+            "field": "violation_identified",
+            "reason": "LLIM-LIMIT does not establish that the total is within the limit",
+        }, record["missing_facts"])
+
+    def test_no_identified_violation_conflicts_with_an_identification_date(self):
+        record = evaluate_llim(case(transaction_kind="none_of_these", violation_identified=False,
+                                    violation_identified_date="2026-06-01"))
+        self.assertEqual(outcomes(record)[self.ID], UNKNOWN)
+        self.assertIn({
+            "field": "violation_identified",
+            "reason": "the recorded identification date 2026-06-01 conflicts with the recorded value of false",
+        }, record["missing_facts"])
 
     def test_a_plan_dated_before_identification_is_unable_to_determine(self):
         record = evaluate_llim(self.facts(violation_plan_date="2025-01-01"))
