@@ -16,8 +16,6 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --all --current && PYTHONPATH=tests python3 scripts/trace_spec.py --all && python3 scripts/check_wording.py --all --marker && python3 plans/regaudit/tools/plan_tool.py suite
 requirements: [R9]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""

@@ -13,8 +13,6 @@ touches:
 lane: none
 gate: python3 plans/regaudit/tools/plan_tool.py check-versions && python3 -m builders.build verify-prompts && python3 plans/regaudit/tools/plan_tool.py suite
 requirements: [R10]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""

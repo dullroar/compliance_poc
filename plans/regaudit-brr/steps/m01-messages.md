@@ -10,8 +10,6 @@ touches:
 lane: none
 gate: python3 scripts/check_wording.py brr --messages && PYTHONPATH=tests python3 scripts/trace_spec.py brr --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_brr_evaluator
 requirements: [R3]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""

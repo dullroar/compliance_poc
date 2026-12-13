@@ -1,5 +1,5 @@
 # Run settings for plan regaudit-ecoa. The steps make one chain, so one job.
-# Claude only (owner, 2026-12-11): Sonnet at medium effort does each agent step. The cost figures do not limit the run.
+# Model-neutral (owner, 2026-12-12): Claude Sonnet at medium effort starts each agent step; on a usage limit series.py hands the plan to Codex. The cost figures do not limit the run.
 jobs: 1
 max_attempts: 3
 max_step_usd: 40

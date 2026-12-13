@@ -9,8 +9,6 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py fcra && PYTHONPATH=tests python3 scripts/trace_spec.py fcra --stage spec
 requirements: [R1]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""

@@ -8,8 +8,6 @@ touches:
 lane: none
 gate: python3 -m builders.build verify-prompts --domain auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor
 requirements: [R4]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""

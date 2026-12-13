@@ -1,6 +1,6 @@
 # Run settings for plan regaudit. The steps make one chain, so one job. The regime plans of the series have their own settings.
-# Claude only (owner, 2026-12-11): Sonnet at medium effort does each agent step. The cost figures do not limit the run.
-# Many gates run the full offline suite (about 35 minutes). The gate of step z07-verify also builds the Docker test image.
+# Model-neutral (owner, 2026-12-12): Claude Sonnet at medium effort starts each agent step; on a usage limit series.py hands the plan to Codex. The cost figures do not limit the run.
+# Many gates run the full offline suite (about 75 seconds in parallel). The gate of step z07-verify also builds the Docker test image.
 jobs: 1
 max_attempts: 3
 max_step_usd: 40

@@ -21,7 +21,8 @@ merge, start the driver of plan regaudit again: the gate of m01-series passes an
 
 Environment of `run`: RALPH_LOOPER (the folder of the ralph-looper clone; default: a folder `ralph-looper` next to this repository),
 RALPH_WORK (as for ralph-looper), REGAUDIT_VENV_BIN (optional: a folder to put first on PATH, with the python3 of the run environment),
-REGAUDIT_MODEL (default claude-sonnet-5-5), REGAUDIT_EFFORT (default medium). No local model and no other provider is used.
+REGAUDIT_MODEL (default claude-sonnet-5-5), REGAUDIT_EFFORT (default medium), REGAUDIT_AGENT (the first agent, default claude).
+On a usage limit the driver stops (--on-limit handoff) and the other agent (claude or codex) continues (owner, 2026-12-12). No local model.
 """
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
@@ -43,7 +45,7 @@ LAUNCH = r'''
 set -u
 . "$RL/lib/agents.sh"
 export AGENT_CMD_CLAUDE="$(agent_cmd claude) --model $REGAUDIT_MODEL --effort $REGAUDIT_EFFORT"
-exec "$RL/ralph-looper" --repo "$REPO" --plan "$CHILD" --agent claude --on-limit wait
+exec "$RL/ralph-looper" --repo "$REPO" --plan "$CHILD" --agent "$REGAUDIT_AGENT" --on-limit handoff
 '''
 
 
@@ -140,7 +142,7 @@ def merge(plan: str) -> bool:
 
 
 def launch_env(plan: str) -> dict[str, str]:
-    """The environment of one driver: Claude only, no live test, no tracing, and the test helpers on the Python path."""
+    """The environment of one driver: plan agents Claude or Codex, no live test, no tracing, and the test helpers on the Python path."""
     looper = Path(os.environ.get("RALPH_LOOPER") or main_repo().parent / "ralph-looper")
     if not (looper / "ralph-looper").is_file():
         raise RuntimeError("ralph-looper is not found. Set RALPH_LOOPER to the folder of its clone.")
@@ -153,9 +155,33 @@ def launch_env(plan: str) -> dict[str, str]:
     return env
 
 
+AGENTS = ("claude", "codex")      # owner, 2026-12-12: the plan is model-neutral; on a usage limit the other agent continues
+LIMIT = 75                         # ralph-looper exit code: usage limit, with --on-limit handoff
+
+
+def drive(plan: str, out=None) -> int:
+    """Run the driver of one plan. On a usage limit, start it again with the other agent. When both agents are limited one after
+    the other, wait (LIMIT_WAIT_SECS, default 900) and try again."""
+    agent, limited = os.environ.get("REGAUDIT_AGENT", "claude"), 0
+    while True:
+        env = launch_env(plan)
+        env["REGAUDIT_AGENT"] = agent
+        code = subprocess.run(["bash", "-c", LAUNCH], env=env, stdout=out, stderr=subprocess.STDOUT if out else None, stdin=subprocess.DEVNULL).returncode
+        if code != LIMIT:
+            return code
+        limited += 1
+        other = AGENTS[(AGENTS.index(agent) + 1) % len(AGENTS)] if agent in AGENTS else "claude"
+        print(f"series: {plan}: {agent} hit a usage limit; {other} continues", flush=True)
+        if limited % 2 == 0:
+            wait = int(os.environ.get("LIMIT_WAIT_SECS", "900"))
+            print(f"series: {plan}: each agent hit a usage limit; waiting {wait} s", flush=True)
+            time.sleep(wait)
+        agent = other
+
+
 def cmd_parent() -> int:
     """Run the driver of plan regaudit in this terminal, with the same environment as the regime plans."""
-    return subprocess.run(["bash", "-c", LAUNCH], env=launch_env(PARENT), stdin=subprocess.DEVNULL).returncode
+    return drive(PARENT)
 
 
 def run_one(plan: str) -> tuple[str, int]:
@@ -167,12 +193,11 @@ def run_one(plan: str) -> tuple[str, int]:
     steps = steps_on(child, plan)
     code = 0
     if any(s != "done" for s in steps.values()):
-        env = launch_env(plan)
         log = work_dir(plan)
         log.mkdir(parents=True, exist_ok=True)
         print(f"series: {plan}: driver starts (log: the work folder of the plan, file series.out)", flush=True)
         with (log / "series.out").open("a") as out:
-            code = subprocess.run(["bash", "-c", LAUNCH], env=env, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
+            code = drive(plan, out)
         print(f"series: {plan}: driver ended with exit code {code}", flush=True)
     if code == 0 and not merge(plan):
         code = 11

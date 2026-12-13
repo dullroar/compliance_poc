@@ -11,8 +11,6 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --all --current && python3 scripts/check_context.py
 requirements: [R9]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""

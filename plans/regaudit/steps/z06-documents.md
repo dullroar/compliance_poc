@@ -10,8 +10,6 @@ touches:
 lane: none
 gate: test -s docs/audit-2026-12.md && test -s docs/design/point-to-the-regulation.md && grep -q 'point to the regulation' docs/regimes.md && python3 scripts/build_indexes.py --check && python3 scripts/check_context.py
 requirements: [R11]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""

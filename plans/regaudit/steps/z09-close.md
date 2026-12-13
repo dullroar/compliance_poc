@@ -9,8 +9,6 @@ touches:
 lane: none
 gate: grep -q '^Status: complete' plans/regaudit/spec.md && python3 scripts/check_context.py
 requirements: [R12]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""

@@ -10,8 +10,6 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor --stage spec
 requirements: [R1]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""

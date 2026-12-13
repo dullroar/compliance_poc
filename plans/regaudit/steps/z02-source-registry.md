@@ -10,8 +10,6 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest tests.test_builder_contract tests.test_builders && python3 scripts/check_regime_spec.py --all --current
 requirements: [R7]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""

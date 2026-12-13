@@ -158,12 +158,12 @@ def step_file(data: dict, step: dict, step_id: str, previous: str | None, last_o
         standard = standard + COUPLED + EARLY_EVALUATOR
         merged_change = ["Evaluator work of this step (it cannot wait for a later step: see the rules of this step): " + str(c) for c in merged.get("change") or []]
         merged_keep = merged.get("keep") or []
-    agent = "script" if kind == "verify" else "claude"
+    # An agent step names no agent: the driver's --agent runs it, so series.py can hand the plan to Codex on a usage limit
+    # (owner, 2026-12-12: the plan is model-neutral). A verify step is a script step.
     front = ["---", f"id: {step_id}", "status: pending", f"depends_on: [{previous or ''}]", "touches:"]
     front += [f"  - {fill(t, key, plan)}" for t in touches + (step.get("touches") or []) + extra_touches]
-    front += ["lane: none", f"gate: {fill(gate, key, plan)}", f"requirements: [{requirement}]", f"agent: {agent}"]
-    if agent == "claude":
-        front += ["fallback: claude", f"tier: {step.get('tier', 'standard')}"]
+    front += ["lane: none", f"gate: {fill(gate, key, plan)}", f"requirements: [{requirement}]"]
+    front += ["agent: script"] if kind == "verify" else [f"tier: {step.get('tier', 'standard')}"]
     if kind == "verify":
         front += [f"run: python3 plans/regaudit/tools/series.py stamp {plan}"]
     front += ['claimed_by: ""', 'claimed_at: ""', 'evidence: ""', "---", ""]
