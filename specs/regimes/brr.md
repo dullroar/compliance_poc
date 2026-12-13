@@ -38,7 +38,7 @@ Order of the rules:
 - BRR-RATE-REVIEW-NOTICE is given only when the loan was approved or closed.
 - The decision notice rules for an adverse credit decision are given when BRR-ADVERSE-DECISION is `applies` or `unable_to_determine`.
 - The CRC rules are given when BRR-ADVERSE-DECISION is `applies` or `unable_to_determine`.
-- The secondary market designation removes the CRC rules only. The CRC rules are BRR-CRC-MEMBERS, BRR-CRC-MEETING-NOTICE, BRR-CRC-EVALUATION, BRR-CRC-DECISION and BRR-CRC-RECORD, and each later BRR-CRC rule. The designation facts are: the loan was made (the case records that it closed), it was designated for sale into a secondary market when it was made, the date of the designation, whether the loan was sold into a secondary market, and the date of the sale. Each BRR-CRC rule is `does_not_apply` when the loan was made on or after February 10, 1996, was designated when it was made, and either the loan was sold on or before the review date, or the review date is 180 days or less after the designation date and the loan is not sold. A designation that is not recorded removes no rule. A loan that is designated and not sold, with a review date more than 180 days after the designation date, keeps the CRC rules. If it is sold later, the CRC rules do not apply from the date of sale. A denied application has no loan made, so it keeps the CRC rules. When the case records the designation and no sale, and the designation date or the review date is not recorded, each BRR-CRC rule is `unable_to_determine`. The designation removes no other rule. Sections 4.13 and 4.13B of the Act (12 U.S.C. 2199 and 2201: the disclosures and the notice of the decision) are not in the list of 12 CFR 617.7015(b)(1). Section 4.14 of the Act is 12 U.S.C. 2202, the CRC.
+- The secondary market designation removes the CRC rules only. The CRC rules are BRR-CRC-MEMBERS, BRR-CRC-MEETING-NOTICE, BRR-CRC-APPEARANCE, BRR-CRC-COPIES, BRR-CRC-EVALUATION, BRR-CRC-CONSIDERATION, BRR-CRC-DECISION and BRR-CRC-RECORD, and each later BRR-CRC rule. The designation facts are: the loan was made (the case records that it closed), it was designated for sale into a secondary market when it was made, the date of the designation, whether the loan was sold into a secondary market, and the date of the sale. Each BRR-CRC rule is `does_not_apply` when the loan was made on or after February 10, 1996, was designated when it was made, and either the loan was sold on or before the review date, or the review date is 180 days or less after the designation date and the loan is not sold. A designation that is not recorded removes no rule. A loan that is designated and not sold, with a review date more than 180 days after the designation date, keeps the CRC rules. If it is sold later, the CRC rules do not apply from the date of sale. A denied application has no loan made, so it keeps the CRC rules. When the case records the designation and no sale, and the designation date or the review date is not recorded, each BRR-CRC rule is `unable_to_determine`. The designation removes no other rule. Sections 4.13 and 4.13B of the Act (12 U.S.C. 2199 and 2201: the disclosures and the notice of the decision) are not in the list of 12 CFR 617.7015(b)(1). Section 4.14 of the Act is 12 U.S.C. 2202, the CRC.
 - A rule that has two paths that can permit the same thing gives `satisfied` when one path is met, else `not_satisfied` when each path is closed, else `unable_to_determine`. A path is closed only by a recorded fact.
 
 All periods are in calendar days.
@@ -599,6 +599,64 @@ authority:
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
+### BRR-CRC-APPEARANCE
+
+Could the applicant appear before the committee with counsel? The rule reads whether the applicant requested a review, whether the committee refused a personal appearance, whether it refused counsel or another representative, and whether the meeting occurred.
+
+- `does_not_apply`: the case records that no review was requested, or the secondary market designation removes the CRC rules (see "Order of the rules").
+- `satisfied`: the meeting occurred, and the case records that the committee refused neither a personal appearance nor counsel or another representative.
+- `not_satisfied`: the case records that the committee refused a personal appearance, or refused counsel or another representative.
+- `unable_to_determine`: no refusal is recorded, and the request, the meeting or a refusal fact is not recorded.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(b)"
+    quote: "Each applicant or borrower who has requested a review may appear in person before the CRC."
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(b)"
+    quote: "The applicant or borrower may be accompanied by counsel or other representative when seeking a reversal of a decision on a loan or an application for restructuring."
+  - source: ecfr-12-cfr-617-7015-2026-12-10
+    cite: "12 CFR 617.7015(b)(1)"
+    quote: "the borrower rights provisions of sections 4.14, 4.14A, 4.14B, 4.14C, 4.14D, and 4.36 of the Act do not apply to a loan made on or after February 10, 1996, and designated for sale into a secondary market at the time the loan was made."
+  - source: ecfr-12-cfr-617-7015-2026-12-10
+    cite: "12 CFR 617.7015(b)(2)"
+    quote: "Borrower rights apply to a loan designated for sale under paragraph (b)(1) of this section but not sold into a secondary market during the 180-day period that begins on the date of designation."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-CRC-COPIES
+
+Did the applicant get a copy of each collateral evaluation that the lender used? The rule reads whether the applicant requested a review, whether the lender used a collateral evaluation, whether the applicant asked for a copy, whether the lender refused, whether the copy was given, and whether a committee decision exists.
+
+The text of 12 CFR 617.7310(c) gives the entitlement. Section 4.13A of the Act (12 U.S.C. 2200) makes the copy due on a request. The rule reads the request, so a copy that nobody asked for is not a failure.
+
+- `does_not_apply`: the case records that no review was requested, or that the lender used no collateral evaluation, or that the applicant asked for no copy, or the secondary market designation removes the CRC rules (see "Order of the rules").
+- `satisfied`: the applicant got a copy of each collateral evaluation that the lender used.
+- `not_satisfied`: the applicant asked and the lender refused, or a committee decision exists and a copy was not given.
+- `unable_to_determine`: no failure is recorded, and a needed fact is not recorded, or the applicant asked and there is no decision yet.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(c)"
+    quote: "Additionally, the applicant or borrower is entitled to a copy of each independent collateral evaluation used by the qualified lender."
+  - source: usc-12-2200
+    cite: "12 U.S.C. 2200"
+    quote: "copies of each appraisal of the borrower's assets made or used by the qualified lender"
+  - source: ecfr-12-cfr-617-7015-2026-12-10
+    cite: "12 CFR 617.7015(b)(1)"
+    quote: "the borrower rights provisions of sections 4.14, 4.14A, 4.14B, 4.14C, 4.14D, and 4.36 of the Act do not apply to a loan made on or after February 10, 1996, and designated for sale into a secondary market at the time the loan was made."
+  - source: ecfr-12-cfr-617-7015-2026-12-10
+    cite: "12 CFR 617.7015(b)(2)"
+    quote: "Borrower rights apply to a loan designated for sale under paragraph (b)(1) of this section but not sold into a secondary market during the 180-day period that begins on the date of designation."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
 ### BRR-CRC-EVALUATION
 
 When the applicant requested an independent collateral evaluation in the review, did the committee provide the required list and the copy of part 614, subpart F? The rule reads the request date, the list date, the number of independent evaluators on the list, and the copy.
@@ -636,6 +694,40 @@ authority:
     cite: "12 CFR 617.7015(b)(2)"
     quote: "Borrower rights apply to a loan designated for sale under paragraph (b)(1) of this section but not sold into a secondary market during the 180-day period that begins on the date of designation."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### BRR-CRC-CONSIDERATION
+
+Did the committee consider the independent collateral evaluation before its decision? The rule reads whether the applicant requested a review and an evaluation, whether the request was refused, the date the applicant delivered the evaluation, whether the evaluation conforms to part 614, subpart F, whether the committee considered it, and the decision date.
+
+The text says that the applicant must complete the evaluation "within a reasonable period of time" (12 CFR 617.7310(d)(2)). It gives no number of days, so the rule does not decide that period. The duties of the applicant in 617.7310(d)(2) get no rule.
+
+- `does_not_apply`: the case records that no review was requested, or that no evaluation was requested, or that the lender refused the request, or that the evaluation does not conform to part 614, subpart F, or the secondary market designation removes the CRC rules (see "Order of the rules"). A refused request is a failure of BRR-CRC-EVALUATION.
+- `satisfied`: the committee considered the delivered evaluation before its decision.
+- `not_satisfied`: the committee did not consider the delivered evaluation, and the evaluation conforms to part 614, subpart F.
+- `review_required`: the committee decided before the applicant delivered a requested evaluation.
+- `unable_to_determine`: no failure is recorded, and a needed fact is not recorded. This includes the conformance of the evaluation, and a case with no decision yet.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(d)(3)"
+    quote: "The CRC will consider the results of any independent collateral evaluation before making a final determination with respect to the loan or restructuring"
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(d)(3)"
+    quote: "except the CRC is not required to consider a collateral evaluation that does not conform to the collateral evaluation standards described in part 614, subpart F, of this chapter."
+  - source: ecfr-12-cfr-617-7310-2026-12-07
+    cite: "12 CFR 617.7310(d)(2)"
+    quote: "The evaluation must be completed within a reasonable period of time, taking into consideration any extenuating circumstance."
+  - source: ecfr-12-cfr-617-7015-2026-12-10
+    cite: "12 CFR 617.7015(b)(1)"
+    quote: "the borrower rights provisions of sections 4.14, 4.14A, 4.14B, 4.14C, 4.14D, and 4.36 of the Act do not apply to a loan made on or after February 10, 1996, and designated for sale into a secondary market at the time the loan was made."
+  - source: ecfr-12-cfr-617-7015-2026-12-10
+    cite: "12 CFR 617.7015(b)(2)"
+    quote: "Borrower rights apply to a loan designated for sale under paragraph (b)(1) of this section but not sold into a secondary market during the 180-day period that begins on the date of designation."
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
 
 ### BRR-CRC-DECISION

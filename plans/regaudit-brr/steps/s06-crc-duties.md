@@ -1,6 +1,6 @@
 ---
 id: s06-crc-duties
-status: pending
+status: done
 depends_on: [s05-readings]
 touches:
   - specs/regimes/brr.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:16:41Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The right to appear, the copies of evaluations and the use of the independent evaluation are rules
@@ -57,6 +57,11 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+- Gate: `python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec`
+- Result: `ok brr: 28 requirements` and `ok brr: 28 requirements traced (stage spec)` (run as two commands).
+- Date: 2026-12-12
+- The manifest needed no change: 12 U.S.C. 2200 and 2202 are already pinned.
 
 ## Resume notes
 
