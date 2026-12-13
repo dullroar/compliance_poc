@@ -43,11 +43,26 @@ The loan origination specification has this regime under 038, AR-22 (reserved). 
 
 ### Pack values
 
-The regulation adjusts the dollar amounts of the qualified mortgage limits each year. The rules read these amounts from the pack values, with an effective date: the loan amount tiers and the dollar limits of points and fees, and the loan amount tiers of the rate spread. When the pack has no amount for the consummation date, the rule gives `unable_to_determine`. The percentages and the percentage points are in the quoted text.
+The regulation adjusts the dollar amounts of the qualified mortgage limits each year. The rules read these amounts from the pack values, with an effective date: the loan amount tiers and the dollar limits of points and fees, and the loan amount tiers of the rate spread. The percentages and the percentage points are in the quoted text.
 
-The amounts in `pack/thresholds.yaml` are demonstration values for consummation dates in 2026. They are the amounts that the pinned text prints. They are not shown to be the current amounts, because the official commentary that gives them is not pinned. The pack lists the file as an institution policy source. An institution replaces the values with the current amounts for each year.
+The pack holds one dated record for each year from 2024 to 2027. The year of the consummation date selects the record. Each record holds the points and fees tiers and dollar limits, in this order: the 3 percent tier, the dollar tier, its limit, the 5 percent tier, the low tier and its limit. The two price tiers of a record equal its first two amounts. The amounts come from the official interpretation, as the final rule 91 FR 80837 (source `fr-91-80837`) prints them:
 
-The pack also holds two agreement tolerances for `ATR-DTI-AGREEMENT`. They are values of institution policy and do not depend on the year of the consummation date:
+| Year | 3 percent tier | Dollar tier | Dollar limit | 5 percent tier | Low tier | Low limit |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2024 | 130461 | 78277 | 3914 | 26092 | 16308 | 1305 |
+| 2025 | 134841 | 80905 | 4045 | 26968 | 16855 | 1348 |
+| 2026 | 137958 | 82775 | 4139 | 27592 | 17245 | 1380 |
+| 2027 | 143215 | 85929 | 4296 | 28643 | 17902 | 1432 |
+
+- The price tiers of a year are its first two amounts: 130461 and 78277 (2024), 134841 and 80905 (2025), 137958 and 82775 (2026), 143215 and 85929 (2027).
+- Each amount is in a quote of the source `fr-91-80837` that an authority of `ATR-QM-POINTS-FEES` or `ATR-QM-PRICE` holds.
+- Do not quote an amount from Supplement I. Its comment 43(e)(3)(ii)-1.xi.D for 2025 prints $1,305. The final rule 91 FR 80837 corrects it to $1,348 and the pack holds $1,348.
+- A consummation date before 2024 or after 2027 has no record. A rule that needs a dated amount gives `unable_to_determine` and reports the missing fact `pack_amounts_for_consummation_date`. It never reports `consummation_date` for this reason.
+- The probe cases give these outcomes. R1: loan 60000, total loan amount 58000, points and fees 2950, consummation in 2026: the 2026 limit is 5 percent of 58000, which is $2,900, so `ATR-QM-POINTS-FEES` is `not_satisfied`. R2: loan 12500, total loan amount 12000, points and fees 990, consummation in 2026: the limit is 8 percent of 12000, which is $960, so `not_satisfied`. P5a: loan 120000, total loan amount 118000, points and fees 4000, consummation in 2026: the limit is $4,139, so `satisfied`. P5b: loan 90000, points and fees 3500, consummation in 2026: the limit is $4,139, so `satisfied`. P5c: first lien, loan 120000, spread 2.5, consummation in 2026: the tier limit is 3.5, so `ATR-QM-PRICE` is `satisfied`. P5d: first lien, loan 80000, spread 4.0, consummation in 2026: the loan is below $82,775 and the limit is 6.5, so `satisfied`. A spread of 3.5 for a loan of 80000 in 2026 is also `satisfied`.
+
+`pack/annual_amounts.yaml` holds only these amounts. Its source type is `reference_data`. It holds no tolerance.
+
+The pack file `pack/thresholds.yaml` holds two agreement tolerances for `ATR-DTI-AGREEMENT`. They are values of institution policy. They do not depend on the year of the consummation date, and no rule reads them from a dated record. `ATR-CONSIDER-DTI` and `ATR-DTI-AGREEMENT` give the same result for a consummation date in any year, including a date before 2024 or after 2027 (probe cases P1 and P14: the sample loan of 2024-05-01, and dates of 2025-12-31 and 2027-01-04, do not give `unable_to_determine` for these two rules).
 
 - `dti_agreement_tolerance_points`: 0.05 percentage points for a debt-to-income ratio.
 - `residual_agreement_tolerance_dollars`: 0.50 dollars for a residual income.
@@ -760,6 +775,21 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(e)(3)(ii)"
     quote: "The dollar amounts, including the loan amounts, in paragraph (e)(3)(i) of this section shall be adjusted annually on January 1"
+  - source: fr-91-80837
+    cite: "91 FR 80837, comment 43(e)(3)(ii)-1.x (2024)"
+    quote: "A. For a loan amount greater than or equal to $130,461: 3 percent of the total loan amount; B. For a loan amount greater than or equal to $78,277 but less than $130,461: $3,914; C. For a loan amount greater than or equal to $26,092 but less than $78,277: 5 percent of the total loan amount; D. For a loan amount greater than or equal to $16,308 but less than $26,092: $1,305; E. For a loan amount less than $16,308: 8 percent of the total loan amount."
+  - source: fr-91-80837
+    cite: "91 FR 80837, comment 43(e)(3)(ii)-1.xi.A and B (2025)"
+    quote: "A. For a loan amount greater than or equal to $134,841: 3 percent of the total loan amount; B. For a loan amount greater than or equal to $80,905 but less than $134,841: $4,045;"
+  - source: fr-91-80837
+    cite: "91 FR 80837, comment 43(e)(3)(ii)-1.xi.C to E (2025)"
+    quote: "C. For a loan amount greater than or equal to $26,968 but less than $80,905: 5 percent of the total loan amount; D. For a loan amount greater than or equal to $16,855 but less than $26,968: $1,348; E. For a loan amount less than $16,855: 8 percent of the total loan amount."
+  - source: fr-91-80837
+    cite: "91 FR 80837, comment 43(e)(3)(ii)-1.xii (2026)"
+    quote: "A. For a loan amount greater than or equal to $137,958: 3 percent of the total loan amount; B. For a loan amount greater than or equal to $82,775 but less than $137,958: $4,139; C. For a loan amount greater than or equal to $27,592 but less than $82,775: 5 percent of the total loan amount; D. For a loan amount greater than or equal to $17,245 but less than $27,592: $1,380; E. For a loan amount less than $17,245: 8 percent of the total loan amount."
+  - source: fr-91-80837
+    cite: "91 FR 80837, comment 43(e)(3)(ii)-1.xiii (2027)"
+    quote: "A. For a loan amount greater than or equal to $143,215: 3 percent of the total loan amount; B. For a loan amount greater than or equal to $85,929 but less than $143,215: $4,296; C. For a loan amount greater than or equal to $28,643 but less than $85,929: 5 percent of the total loan amount; D. For a loan amount greater than or equal to $17,902 but less than $28,643: $1,432; E. For a loan amount less than $17,902: 8 percent of the total loan amount."
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(e)(3)"
     quote: "(3) Limits on points and fees for qualified mortgages. (i) Except as provided in paragraph (e)(3)(iii) of this section, a covered transaction is not a qualified mortgage unless the transaction's total points and fees, as defined in § 1026.32(b)(1), do not exceed:"
@@ -830,6 +860,18 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(e)(2)(vi)(F)"
     quote: "For a subordinate-lien covered transaction with a loan amount less than $66,156 (indexed for inflation), 6.5 or more percentage points."
+  - source: fr-91-80837
+    cite: "91 FR 80837, comment 43(e)(2)(vi)-3.iii (2024)"
+    quote: "A. For a first-lien covered transaction with a loan amount greater than or equal to $130,461, 2.25 or more percentage points; B. For a first-lien covered transaction with a loan amount greater than or equal to $78,277 but less than $130,461, 3.5 or more percentage points; C. For a first-lien covered transaction with a loan amount less than $78,277, 6.5 or more percentage points;"
+  - source: fr-91-80837
+    cite: "91 FR 80837, comment 43(e)(2)(vi)-3.iv.A and B (2025)"
+    quote: "A. For a first-lien covered transaction with a loan amount greater than or equal to $134,841, 2.25 or more percentage points; B. For a first-lien covered transaction with a loan amount greater than or equal to $80,905 but less than $134,841, 3.5 or more percentage points;"
+  - source: fr-91-80837
+    cite: "91 FR 80837, comment 43(e)(2)(vi)-3.v (2026)"
+    quote: "A. For a first-lien covered transaction with a loan amount greater than or equal to $137,958, 2.25 or more percentage points; B. For a first-lien covered transaction with a loan amount greater than or equal to $82,775 but less than $137,958, 3.5 or more percentage points; C. For a first-lien covered transaction with a loan amount less than $82,775, 6.5 or more percentage points;"
+  - source: fr-91-80837
+    cite: "91 FR 80837, comment 43(e)(2)(vi)-3.vi (2027)"
+    quote: "A. For a first-lien covered transaction with a loan amount greater than or equal to $143,215, 2.25 or more percentage points; B. For a first-lien covered transaction with a loan amount greater than or equal to $85,929 but less than $143,215, 3.5 or more percentage points; C. For a first-lien covered transaction with a loan amount less than $85,929, 6.5 or more percentage points;"
 outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
 ```
 
