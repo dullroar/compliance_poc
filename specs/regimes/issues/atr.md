@@ -41,7 +41,8 @@ Status: open
 - Decision (plan author for the owner, 2026-12-11; counsel must confirm): when the file calls the loan a general qualified mortgage, each `ATR-QM-*` result and each of the five income and debt results is `satisfied`, and the loan is not a higher-priced covered transaction, a failed rule that only paragraph (c) requires gives `Potential Issue` and `Review Required`, not `Non-Compliant`. The evaluator still does not give the safe harbor or the presumption. Basis: the words of (c)(2) above. Confidence: medium.
 - Question for counsel: may the evaluator give this result without the safe harbor?
 - Note: the (b)(4) second sentence (the maximum rate in the first five years for the higher-priced test) becomes a defect if a safe harbor is added later.
-- Specification: the evaluator checks paragraph (c) for each covered loan. It does not give the safe harbor, because it cannot decide each condition of a qualified mortgage from the pinned text. This is the more restrictive reading. A reviewer can find that a loan with a finding under paragraph (c) complies.
+- Specification (before this plan): the evaluator checks paragraph (c) for each covered loan. It does not give the safe harbor, because it cannot decide each condition of a qualified mortgage from the pinned text. This is the more restrictive reading. A reviewer can find that a loan with a finding under paragraph (c) complies.
+- Specification (revision 5, step s04-applicability-and-results): "How the requirements work together" states the result mapping. The rules that only paragraph (c) requires are `ATR-DETERMINATION`, `ATR-CONSIDER-EMPLOYMENT`, `ATR-PAYMENT-CALCULATION`, `ATR-SIMULTANEOUS-LOAN`, `ATR-MORTGAGE-OBLIGATIONS`, `ATR-CONSIDER-CREDIT-HISTORY` and `ATR-VERIFY-EMPLOYMENT`. Probe cases Q2 (credit history not considered) and Q3 (simultaneous loan payment not considered) give `Potential Issue` and `Review Required`. The test "not a higher-priced covered transaction" uses the maximum rate of the first five years for a rate that can change (1026.43(b)(4), second sentence; audit finding ATR-F19). The five income and debt results that must be `satisfied` are `ATR-CONSIDER-INCOME`, `ATR-CONSIDER-DEBTS`, `ATR-CONSIDER-DTI`, `ATR-VERIFY-INCOME` and `ATR-VERIFY-DEBTS`.
 
 ## General qualified mortgage conditions that no requirement tests separately
 
@@ -102,6 +103,27 @@ Status: open
 - Decision (plan author for the owner, 2026-12-11; counsel must confirm): while `ATR-APPLIES-REFINANCE` gives `review_required`, a failed paragraph (c) rule gives `Potential Issue` and `Review Required`. Reading of "materially lower": comment 43(d)(2)(ii)-1 says that a payment reduction of 10 percent or more meets the standard in all cases, and that the payments are calculated under paragraph (d)(5). With each other condition met and a new payment that is at least 10 percent lower, `ATR-APPLIES-REFINANCE` gives `does_not_apply`, and the requirements that only paragraph (c) requires do not run. A smaller reduction keeps `review_required`.
 - Basis: https://www.ecfr.gov/api/versioner/v1/full/2026-12-08/title-12.xml?part=1026&appendix=Supplement%20I%20to%20Part%201026 (comment 43(d)(2)(ii)-1). Pinned in `12-cfr-1026-supplement-i.xml`. Confidence: medium.
 - Question for counsel: may the evaluator take the two payments as facts of paragraph (d)(5) and stop the paragraph (c) requirements on a reduction of 10 percent or more?
+- Specification (revision 5, step s04-applicability-and-results): `ATR-APPLIES-REFINANCE` adds the outcome `does_not_apply` for a new payment that is at least 10 percent lower with each other condition met. "How the requirements work together" states that the requirements that only paragraph (c) requires then do not run. While the outcome is `review_required`, a `not_satisfied` result of such a requirement gives `Potential Issue` and `Review Required` (probe case P22c). `ATR-APPLIES-REFINANCE` does not run when `ATR-APPLIES-REPAYMENT` gives `does_not_apply` (audit finding ATR-F10, probe cases P4a and P4b).
+
+## Construction phase and permanent phase
+
+Kind: unclear
+Status: open
+
+- Text: 12 CFR 1026.43(a)(3)(iii) exempts "A construction phase of 12 months or less of a construction-to-permanent loan;". Comment 43(a)(3)-2 says that the two phases may be treated as separate transactions. Comment 43(a)(3)-1 says that the term of a renewable bridge loan does not include a renewal of one year or less. Audit finding ATR-F08. Both comments are in `12-cfr-1026-supplement-i.xml`.
+- Code: with `repayment_exemption` `construction_phase` and a term of 12 months or less, no repayment ability rule runs (probe P10).
+- Decision (plan author, from the pinned text): the value `construction_phase` is for a case that holds only the construction phase. The permanent phase is a case of its own. A new fact `permanent_phase_in_this_case` (true) gives `applies`. `exemption_term_months` is the initial term, without a renewal of one year or less.
+- Specification (revision 5, step s04-applicability-and-results): `ATR-APPLIES-REPAYMENT` states the three points.
+
+## Downpayment assistance provider designation
+
+Kind: unclear
+Status: open
+
+- Text: 12 CFR 1026.43(a)(3)(v)(B) has two conditions: the designation under 24 CFR 200.194(a), and operation "in accordance with regulations prescribed by the U.S. Department of Housing and Urban Development applicable to such persons". Audit finding ATR-F12.
+- Code: the designation alone gives `does_not_apply` (probe P18).
+- Decision (plan author, from the pinned text): the value `downpayment_assistance_provider` means that the file records both the designation and the operation under the HUD regulations. The case adds no second fact, because this institution is unlikely to use the exemption.
+- Specification (revision 5, step s04-applicability-and-results): `ATR-APPLIES-REPAYMENT` quotes the whole paragraph and states the meaning of the value.
 
 ## ATR-CONSIDER-DTI limits
 

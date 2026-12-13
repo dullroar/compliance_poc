@@ -58,6 +58,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py atr && PYTHONPATH=tests python3 scripts/trace_spec.py atr --stage spec`
+Result: `ok atr: 29 requirements`, then `ok atr: 29 requirements traced (stage spec)` (2026-12-12). I ran the two commands one by one.
+Not changed: `compliance_mcp/atr/pack/manifest.yaml` (no source or hash changed) and `pack/authorities.yaml` (outside `touches`; a later step exports it, because `ATR-APPLIES-REPAYMENT` and `ATR-APPLIES-REFINANCE` have new authorities).
+
 ## Resume notes
 
 (none)

@@ -29,9 +29,13 @@ The loan origination specification has this regime under 038, AR-22 (reserved). 
 - The four `ATR-APPLIES-*` requirements run first. `applies` means that the duties apply. `does_not_apply` means that they do not apply.
 - When `ATR-APPLIES-PURPOSE` or `ATR-APPLIES-SCOPE` gives `does_not_apply`, the regime does not apply. No other requirement runs.
 - When `ATR-APPLIES-REPAYMENT` gives `does_not_apply`, the repayment ability and qualified mortgage requirements do not run. The prepayment penalty requirements still run.
+- When `ATR-APPLIES-REPAYMENT` gives `does_not_apply`, `ATR-APPLIES-REFINANCE` does not run, because paragraph (d) is one of the paragraphs (c) through (f) that the exemption removes.
 - When an `ATR-APPLIES-*` requirement gives `unable_to_determine` or `review_required`, the other requirements still run.
 - The `ATR-QM-*` requirements, except `ATR-QM-PACE`, read the fact "qualified mortgage designation". The values are `none`, `general` (paragraph (e)(2)), `small_creditor` (paragraph (e)(5), (e)(6) or (f)) and `other` (paragraph (e)(4) or (e)(7)). `none` gives `does_not_apply`. `small_creditor` and `other` give `review_required`. A designation that is not recorded gives `unable_to_determine`. Only `general` gives a test.
-- The evaluator checks the repayment ability requirements also for a loan that is a qualified mortgage. It does not give the safe harbor or the presumption of compliance.
+- The evaluator checks the repayment ability requirements also for a loan that is a qualified mortgage. It does not give the safe harbor or the presumption of compliance. The next two points change only the compliance result of a failed requirement.
+- Paragraph (c)(2) begins "Except as provided otherwise in paragraphs (d), (e), and (f)", so a creditor of a qualified mortgage need not meet each factor of paragraph (c). The requirements that only paragraph (c) requires are `ATR-DETERMINATION`, `ATR-CONSIDER-EMPLOYMENT`, `ATR-PAYMENT-CALCULATION`, `ATR-SIMULTANEOUS-LOAN`, `ATR-MORTGAGE-OBLIGATIONS`, `ATR-CONSIDER-CREDIT-HISTORY` and `ATR-VERIFY-EMPLOYMENT`. When the designation is `general`, each `ATR-QM-*` result is `satisfied`, `ATR-CONSIDER-INCOME`, `ATR-CONSIDER-DEBTS`, `ATR-CONSIDER-DTI`, `ATR-VERIFY-INCOME` and `ATR-VERIFY-DEBTS` are `satisfied`, and the loan is not a higher-priced covered transaction, a `not_satisfied` result of one of these seven requirements gives the classification `Potential Issue` and the compliance result `Review Required`, not `Non-Compliant`. The result stays `Non-Compliant` when any other requirement is `not_satisfied`. `ATR-QM-PACE` is an `ATR-QM-*` result of this test. (Probe cases Q2 and Q3.)
+- The test "not a higher-priced covered transaction" of that mapping uses the rate spread of 1026.43(b)(4). For a loan whose interest rate may or will change within the first five years after the first regular periodic payment is due, the annual percentage rate of the test treats the maximum interest rate that may apply in that period as the rate for the full term, as the second sentence of (b)(4) says. When the file does not record that annual percentage rate, the test is not met.
+- While `ATR-APPLIES-REFINANCE` gives `review_required`, a `not_satisfied` result of a requirement that only paragraph (c) requires gives the same mapping: `Potential Issue` and `Review Required`, not `Non-Compliant`. The exemption of paragraph (d)(3) waits for a reviewer. (Probe case P22c.) When `ATR-APPLIES-REFINANCE` gives `does_not_apply`, the requirements that only paragraph (c) requires do not run.
 - When `ATR-APPLIES-PURPOSE` or `ATR-APPLIES-SCOPE` gives `unable_to_determine`, the classification is `Unable To Determine`. The compliance result is then `Non-Compliant` when a rule is `not_satisfied`, and `Unable To Determine` in all other cases.
 - A covered loan that is exempt from repayment ability and has no prepayment penalty has the compliance result `Not Applicable`.
 - The `ATR-VERIFY-*` requirements read three facts of each record: `record_type`, `record_prepared_by` and `record_reviewed_by`. The values of the two party facts are `consumer`, `creditor`, `creditor_agent`, `mortgage_broker`, `mortgage_broker_agent` and `third_party`. `record_reviewed_by` also has the value `none`. A record that a person other than the consumer, the creditor, the mortgage broker or their agents prepared or reviewed is a third-party record (1026.43(b)(13)(i)). The evaluator reads the party that the file records. It does not decide whether a reviewer is an appropriate person.
@@ -116,10 +120,13 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 Is the loan exempt from the repayment ability and qualified mortgage paragraphs (c) through (f)?
 
-The rule reads the exemption type of the file and, for a temporary loan or a construction phase, the term in months.
+The rule reads the exemption type of the file and, for a temporary loan or a construction phase, the term in months. For the exemption type `construction_phase` it also reads the fact `permanent_phase_in_this_case`.
 
 - `does_not_apply`: the loan is a reverse mortgage, a bridge loan with a term of 12 months or less, a construction phase of 12 months or less of a construction-to-permanent loan, a Housing Finance Agency program loan, a loan of a creditor of paragraph (a)(3)(v)(A), (B) or (C), or a loan of the Emergency Economic Stabilization Act program. The exemption of (C) applies only when the file records that the creditor has the commitment with a participating jurisdiction and does a HOME project. A recorded "no" gives `applies`, and a fact that is not recorded gives `unable_to_determine`.
-- `applies`: the file records no exemption, or the term is more than 12 months for a bridge loan or a construction phase, or the file claims the exemption of paragraph (a)(3)(v)(D) (the evaluator does not decide it).
+- The exemption type `construction_phase` is for a case that holds only the construction phase. The permanent phase of the loan is a case of its own, with the exemption type `none` (comment 43(a)(3)-2: the two phases may be treated as separate transactions). When the file records the fact `permanent_phase_in_this_case` as true, the outcome is `applies` and the duties run. A construction phase case with that fact not recorded is treated as a case with the construction phase only.
+- `exemption_term_months` is the initial term of the bridge loan or of the construction phase. It does not include a renewal of one year or less (comment 43(a)(3)-1).
+- The exemption type `downpayment_assistance_provider` means that the file records both the designation under 24 CFR 200.194(a) and the operation under the regulations of the U.S. Department of Housing and Urban Development that apply to such persons. Paragraph (a)(3)(v)(B) states both conditions. The evaluator reads the exemption type and does not test either condition.
+- `applies`: the file records no exemption, or the term is more than 12 months for a bridge loan or a construction phase, or the file records that the case holds the permanent phase, or the file claims the exemption of paragraph (a)(3)(v)(D) (the evaluator does not decide it).
 - `unable_to_determine`: the exemption type is not recorded, or the term of a bridge loan or a construction phase is not recorded.
 
 ```yaml
@@ -143,7 +150,7 @@ authority:
     quote: "A creditor designated as a Community Development Financial Institution, as defined under 12 CFR 1805.104(h);"
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(a)(3)(v)(B)"
-    quote: "A creditor designated as a Downpayment Assistance through Secondary Financing Provider, pursuant to 24 CFR 200.194(a)"
+    quote: "A creditor designated as a Downpayment Assistance through Secondary Financing Provider, pursuant to 24 CFR 200.194(a), operating in accordance with regulations prescribed by the U.S. Department of Housing and Urban Development applicable to such persons;"
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(a)(3)(v)(C)"
     quote: "A creditor designated as a Community Housing Development Organization provided that the creditor has entered into a commitment with a participating jurisdiction and is undertaking a project under the HOME program"
@@ -160,7 +167,7 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 When the file claims the exemption for the refinancing of a non-standard mortgage, are its conditions met?
 
-The rule reads the claim; the creditor relation to the current loan; the type of each of the two mortgages; the term, rate fixed period, points and fees result and use of proceeds of the new loan; the two monthly payments; the application date, the recast date and the late payments of the old loan; the consummation date of the old loan and whether it was made under paragraph (c) or (e); and whether the creditor considered that the new loan likely prevents a default. The regulation does not give a number for "materially lower", so a reviewer judges it.
+The rule reads the claim; the creditor relation to the current loan; the type of each of the two mortgages; the term, rate fixed period, points and fees result and use of proceeds of the new loan; the two monthly payments; the application date, the recast date and the late payments of the old loan; the consummation date of the old loan and whether it was made under paragraph (c) or (e); and whether the creditor considered that the new loan likely prevents a default. The regulation does not give a number for "materially lower". Comment 43(d)(2)(ii)-1 says that a payment reduction of 10 percent or more meets the standard in all cases. The case gives the two payments as facts, calculated under paragraph (d)(5); the evaluator does not check that calculation. A smaller reduction is for a reviewer.
 
 The conditions are:
 
@@ -175,7 +182,8 @@ The conditions are:
 The outcomes are:
 
 - `applies`: the file does not claim the exemption, or a recorded fact fails a condition. A new payment that is not lower than the old payment fails.
-- `review_required`: all other conditions are met and the new payment is lower. A reviewer judges whether it is materially lower.
+- `does_not_apply`: all other conditions are met and the new payment is at least 10 percent lower than the old payment. The creditor "is not required to comply with the requirements of paragraph (c)", so the requirements that only paragraph (c) requires do not run.
+- `review_required`: all other conditions are met and the new payment is lower, but less than 10 percent lower. A reviewer judges whether it is materially lower. The result mapping of "How the requirements work together" applies to a failed paragraph (c) requirement.
 - `unable_to_determine`: the claim is not recorded, or a fact that a claimed exemption needs is not recorded and no recorded fact fails a condition.
 
 ```yaml
@@ -224,7 +232,13 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(d)"
     quote: "(d) Refinancing of non-standard mortgages —(1) Definitions. For purposes of this paragraph (d), the following definitions apply:"
-outcomes: [applies, review_required, unable_to_determine]
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(d)(3)"
+    quote: "A creditor is not required to comply with the requirements of paragraph (c) of this section if:"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 43(d)(2)(ii)-1"
+    quote: "In all cases, a payment reduction of 10 percent or more meets the “materially lower” standard."
+outcomes: [applies, does_not_apply, review_required, unable_to_determine]
 ```
 
 ### ATR-DETERMINATION
