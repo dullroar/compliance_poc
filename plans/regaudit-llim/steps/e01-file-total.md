@@ -1,6 +1,6 @@
 ---
 id: e01-file-total
-status: pending
+status: done
 depends_on: [s06-authorities-terms]
 touches:
   - compliance_mcp/llim/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py llim --current && PYTHONPATH=tests python3 -m unittest tests.test_llim_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-13T04:06:46Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The evaluator uses the file total and gives no shortfall against an unknown exclusion
