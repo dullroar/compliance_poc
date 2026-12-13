@@ -34,6 +34,14 @@ The amount of $500, the counts of 25 and 200 originations and the partial exempt
 - Funds pricing, loan servicing and the general ledger.
 - Duties of the pinned sections that the evaluator does not decide today. The issue file `specs/regimes/issues/hmda.md` lists them.
 
+## Compliance result and classification
+
+The classification follows HMDA-COVERAGE: Covered, Not Covered, Potentially Covered or Unable To Determine. The compliance result follows the rule outcomes of the reporting checks.
+
+- **S-1:** HMDA-COVERAGE is the coverage rule of this regime. When a rule is `not_satisfied` and HMDA-COVERAGE or a fact that it needs is `unable_to_determine`, the compliance result is "Potential Issue" and the status is "Unable To Determine". It is not "Non-Compliant". A recorded failure is a violation only when the record shows that the duty exists. The failure stays in the rule results.
+- **S-3:** This regime has no requirement with the mark P or S. Each requirement has the basis `regulatory`. S-3 does not apply.
+- When coverage is confirmed (Covered) and a rule is `not_satisfied`, the result is "Non-Compliant". When no rule is `not_satisfied` and a rule is `unable_to_determine`, the result is "Potential Issue". Otherwise the result is "Compliant".
+
 ## Requirements
 
 ### HMDA-INSTITUTION

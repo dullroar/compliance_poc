@@ -70,6 +70,9 @@ The orchestrator added this step on 2026-12-12, after this plan was done. The la
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: each command of the gate ran alone and passed, and the evaluator tests passed (86 tests). Date: 2026-12-12.
+The specification now has the part "Compliance result and classification". S-1 applies and the code already followed it, so the step added one test and no code change. S-3 does not apply: the regime has no requirement with the mark P or S.
+
 ## Resume notes
 
 (none)
