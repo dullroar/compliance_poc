@@ -732,11 +732,13 @@ class SampleCaseTests(unittest.TestCase):
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
         rules = {entry["match"] for entry in data["rules"]}
         for entry in data["rules"]:
-            self.assertLessEqual(len(entry["refer"].split()), 20, entry["match"])
+            self.assertNotIn("refer", entry, entry["match"])
+            self.assertLessEqual(len(entry["requirement"].split()), 25, entry["match"])
+            self.assertLessEqual(len(entry["action"].split()), 14, entry["match"])
         for entry in data["fields"]:
             self.assertIn(entry["rule"], rules, entry["match"])
-            self.assertLessEqual(len(entry["label"].split()), 8, entry["match"])
-            self.assertLessEqual(len(entry["why"].split()), 20, entry["match"])
+            self.assertLessEqual(len(entry["label"].split()), 6, entry["match"])
+            self.assertLessEqual(len(entry["why"].split()), 14, entry["match"])
 
     def test_the_case_that_is_not_covered(self):
         record = evaluate_cev(self.cases["not_applicable"])

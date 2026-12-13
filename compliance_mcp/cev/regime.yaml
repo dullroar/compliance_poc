@@ -2,6 +2,6 @@ key: cev
 prefix: CEV
 title: "Collateral evaluation"
 order: 18
-scope_note: "This review does not decide whether a collateral value is correct, evaluation after the loan closes, or the content of the institution's evaluation policies."
-examiner_limit: 130
-narrative_contract: 1
+scope_note: "This review checks the recorded facts of each evaluation, not the report itself, and it does not check an FCA-required appraisal, a credential or USPAP compliance, or the loan-to-value limit."
+examiner_limit: 60
+narrative_contract: 2
