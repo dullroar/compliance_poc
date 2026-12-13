@@ -44,7 +44,7 @@ Status: open
 
 - Text: 232.3(f)(2)(ii) and (iii) remove a transaction "expressly intended to finance the purchase" when the purchased property secures it. The text does not say what applies when the credit also gives money for another purpose.
 - Code: the evaluator follows the specification.
-- Specification: the more restrictive reading. The outcome is `unable_to_determine`, so the duties are evaluated. Steps `interpretations` (specification) and `e06-coverage-exception` (evaluator) change this.
+- Specification: MLA-COVERAGE-EXCEPTION now states the Department answer (85 FR 11842, answer 2): purchase credit that also finances an amount that is not the acquisition of the property is `applies`. For a motor vehicle, the specification states the same outcome as the more restrictive reading. A fact that is not recorded stays `unable_to_determine`. Step `e06-coverage-exception` (evaluator) follows it.
 - Audit (2026-12-11, class 3): The Department answered it. 81 FR 58840, answer 2, put back by 85 FR 11842 ("Any credit transaction that provides purchase money secured financing of personal property along with additional "cash-out" financing is not eligible for the exception"), so the outcome should be `applies` after the pin. See also MLA-F10 for the wrong missing fact.
 - Question: does purchase credit that also finances another amount stay consumer credit?
 - Decision: yes. Purchase credit that finances another amount is consumer credit, and the exception does not apply. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: high.
@@ -262,7 +262,7 @@ Status: open
 
 - Text: the pinned files held the regulation and the statute only. They held no interpretive rule of the Department. The operator has now pinned 81 FR 58840, 82 FR 58739 and 85 FR 11842 (plan `regaudit`, step `a11-pin-sources`).
 - Code: the evaluator follows the specification.
-- Specification: no requirement from an interpretation yet. Steps `interpretations` and `access-and-terms` (specification) and the evaluator steps that follow them apply the rules.
+- Specification: the Scope names the three rules as pinned sources. MLA-COVERAGE-EXCEPTION, MLA-STATUS-SAFE-HARBOR and MLA-PROHIBIT-VEHICLE-TITLE apply answers 2, 20 and 19. Step `access-and-terms` (specification) applies the answers about account access, and the evaluator steps follow.
 - Audit (2026-12-11, class 3): pin 81 FR 58840 (FR Doc. 2016-20486), 82 FR 58739 (FR Doc. 2017-26974) and 85 FR 11842 (FR Doc. 2020-04041). They are official interpretations, and they decide MLA-F02, MLA-F06, the purchase credit entry, and parts of MLA-F16, MLA-F18 and MLA-F21.
 - Question: does the regime apply the interpretive rules of the Department?
 - Decision: yes. The regime applies answers 2 (as 85 FR 11842 restores it), 10, 13, 14, 15, 16, 19 and 20, and answers 17 and 18 as 82 FR 58739 amends them. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: high.
@@ -300,7 +300,7 @@ Status: open
 
 - Text: 232.5(b)(3)(i) and (ii) permit the determination "solely at the time" a consumer initiates the transaction or applies, or 30 days before. 82 FR 58739, answer 20, reads this to include a check "during the course of the creditor's processing of that application".
 - Code: the check is in time only from 30 days before the application date to the application date (MLA-F06). A check after the application and before the obligation is late.
-- Specification: the step `interpretations` changes it. The check is in time from 30 days before the initiation or application up to the obligation date.
+- Specification: MLA-STATUS-SAFE-HARBOR now states it. The check is in time from 30 days before the initiation or application up to the obligation date. A later check is `review_required`. With no obligation date, a check after the application is `unable_to_determine`. Step `e04-safe-harbor-time` (evaluator) follows it.
 - Question: is a status check up to the obligation date in time?
 - Decision: yes. Answer 20 of 82 FR 58739 applies. Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Confidence: high. The firm offer case (see "date of the check for a firm offer") does not change.
 - Basis: https://www.govinfo.gov/content/pkg/FR-2017-12-14/html/2017-26974.htm - 82 FR 58739, answer 20: a check is in time "during the course of the creditor's processing of that application".

@@ -22,6 +22,8 @@ The facts come from the case. The evaluator does not read documents and does not
 
 The pinned sources are 32 CFR 232.1 to 232.8 and 10 U.S.C. 987 in `compliance_mcp/mla/pack/sources/`. The pack has no institution policy file, so this specification has no institution policy requirement.
 
+Three more pinned sources are official interpretations of the Department of Defense. They are not regulation text: 81 FR 58840, 82 FR 58739 and 85 FR 11842. An authority cites one by its answer, for example "81 FR 58840, answer 19". Answer 2 of 82 FR 58739 is withdrawn, and this specification does not quote it.
+
 The loan origination specification reserves AR-21 for this regime. It is not a source.
 
 Terms:
@@ -96,9 +98,11 @@ Does an exception remove the credit from consumer credit? The rule reads whether
 
 The determination of the borrower status under 32 CFR 232.5(b) is also an exception. MLA-COVERAGE-BORROWER decides it.
 
-- `applies`: the case records that no exception is true.
-- `does_not_apply`: the case records one exception that is true. For a purchase exception, the case records both the express purpose and the security, and no money for another purpose.
-- `unable_to_determine`: one of these facts is not recorded and no recorded exception is true, or a purchase credit also gives money for another purpose.
+A purchase credit that also finances an amount that is not the acquisition of the property is not expressly intended to finance the purchase. The exception does not apply to it, and it stays consumer credit. The Department gives this answer for personal property. For a motor vehicle, the Department takes no position after it withdrew the 2017 answer. This specification states the same outcome for a motor vehicle, as the more restrictive reading. Counsel must confirm it.
+
+- `applies`: the case records that no exception is true. It is also `applies` when the case records that a purchase credit, secured by the property purchased, also finances an amount that is not the acquisition of the property, and no other exception is true.
+- `does_not_apply`: the case records one exception that is true. For a purchase exception, the case records both the express purpose and the security, and that the credit finances no amount other than the acquisition of the property.
+- `unable_to_determine`: one of these facts is not recorded and no recorded exception is true. A fact that is not recorded stays `unable_to_determine`, also for a purchase credit when the case does not record whether it finances another amount.
 
 ```yaml
 basis: regulatory
@@ -122,6 +126,15 @@ authority:
   - source: ecfr-32-cfr-232-3-2026-12-07
     cite: "32 CFR 232.3(f)(2)"
     quote: "(2) Exceptions. Notwithstanding paragraph (f)(1) of this section, consumer credit does not mean:"
+  - source: fr-85-11842
+    cite: "85 FR 11842, answer 2"
+    quote: "To qualify for the purchase money exception from the definition of consumer credit, a loan must finance only the acquisition of personal property."
+  - source: fr-85-11842
+    cite: "85 FR 11842, answer 2"
+    quote: "Any credit transaction that provides purchase money secured financing of personal property along with additional ``cash-out'' financing is not eligible for the exception under Sec.  232.3(f)(2)(iii) and must comply with the provisions set forth in the MLA regulation."
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 19"
+    quote: "For purposes of the MLA, the term ``vehicle'' means any self-propelled vehicle primarily used for personal, family, or household purposes for on-road transportation. The term does not include motor homes, recreational vehicles (RVs), golf carts, or motor scooters."
 outcomes: [applies, does_not_apply, unable_to_determine]
 ```
 
@@ -167,14 +180,14 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 Is the determination that a borrower is not covered conclusive? The lender can use its own method. Only a safe harbor method, made in time and kept as a record, gives a conclusive result. The rule reads the method, the date of the check, the date on which the consumer initiated the transaction or applied, the date of a firm offer and of the response to it, and whether the lender created the record of the information at that time and keeps it.
 
-The time limits are those of the quote: the time of the initiation or application, or 30 days before it, or a firm offer with a response not later than 60 days after the offer. For a firm offer, the check is in time only when its date is the date of the offer. The text gives no number of days between them, so this is the more restrictive reading. The institution of this demonstration checks the status on the date of the firm offer.
+The time limits are those of the quote: the time of the initiation or application, or 30 days before it, or a firm offer with a response not later than 60 days after the offer. The Department reads the first two limits to include a check during the creditor's processing of the application. A check is in time from 30 days before the initiation or application up to the obligation date, also on the obligation date. A check after the obligation date is late, and the outcome is `review_required`. When the case has no obligation date, a check on or before the application date is in time, and a check after the application date is `unable_to_determine`. For a firm offer, the check is in time only when its date is the date of the offer. The text gives no number of days between them, so this is the more restrictive reading. The institution of this demonstration checks the status on the date of the firm offer.
 
 Each borrower has a separate determination. With more than one borrower, `review_required` comes before `unable_to_determine`, and `unable_to_determine` comes before `satisfied`.
 
 - `does_not_apply`: the lender does not rely on a determination that a borrower is not covered. The lender does not rely on one when the result of the check is covered or inconclusive, or when the case records no check and no result.
 - `satisfied`: the lender used a safe harbor method in one of the permitted times and has the record.
-- `review_required`: the lender used another method, a time outside the limits, or has no record. The determination is not conclusive.
-- `unable_to_determine`: the method, a necessary date or the record is not recorded.
+- `review_required`: the lender used another method, a time outside the limits (including a check after the obligation date), or has no record. The determination is not conclusive.
+- `unable_to_determine`: the method, a necessary date or the record is not recorded. This includes a check after the application date when the case has no obligation date.
 
 ```yaml
 basis: regulatory
@@ -195,6 +208,12 @@ authority:
   - source: ecfr-32-cfr-232-5-2026-12-07
     cite: "32 CFR 232.5(b)(3)(iii)"
     quote: "so long as the consumer responds to that offer not later than 60 days after the time that the creditor had provided that offer to the consumer."
+  - source: fr-82-58739
+    cite: "82 FR 58739, answer 20"
+    quote: "the timing provisions in Sec.  232.5(b)(3)(i) and (ii) permit a creditor to qualify for the safe harbor when it conducts a qualified covered borrower check simultaneously with the initiation of the transaction or submission of an application by the consumer or during the course of the creditor's processing of that application for consumer credit."
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 10"
+    quote: "To benefit from the safe harbor provision, a creditor must determine a consumer's covered borrower status at or before the time of the transaction or the time an account is established and make a record of the determination."
   - source: ecfr-32-cfr-232-5-2026-12-07
     cite: "32 CFR 232.5(b)"
     quote: "(b) Safe harbor —(1) In general. A creditor may conclusively determine whether credit is offered or extended to a covered borrower, and thus may be subject to 10 U.S.C. 987 and the requirements of this part, by assessing the status of a consumer in accordance with this paragraph (b)."
@@ -542,7 +561,7 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 
 ### MLA-PROHIBIT-VEHICLE-TITLE
 
-Does the lender use the title of a vehicle as security? The rule reads the security of the credit and whether the lender is chartered or licensed as a bank, savings association or credit union. A purchase credit that the vehicle secures is an exception under MLA-COVERAGE-EXCEPTION. The quoted text names a bank, savings association or credit union. A charter as a Farm Credit System institution is none of these three, so it is not recorded as one.
+Does the lender use the title of a vehicle as security? The rule reads the security of the credit and whether the lender is chartered or licensed as a bank, savings association or credit union. A purchase credit that the vehicle secures is an exception under MLA-COVERAGE-EXCEPTION. The quoted text names a bank, savings association or credit union. A charter as a Farm Credit System institution is none of these three, so it is not recorded as one. The case records a vehicle with the meaning of the Department: a self-propelled vehicle for on-road personal use. A motor home, recreational vehicle, golf cart or motor scooter is not a vehicle.
 
 - `does_not_apply`: the case records that the lender is chartered or licensed as a bank, savings association or credit union.
 - `satisfied`: the case records that no title of a vehicle secures the credit.
@@ -556,6 +575,9 @@ authority:
   - source: ecfr-32-cfr-232-8-2026-12-07
     cite: "32 CFR 232.8(f)"
     quote: "The creditor uses the title of a vehicle as security for the obligation involving the consumer credit, provided however, that for the purposes of this paragraph, the term “creditor” does not include a person that is chartered or licensed under Federal or State law as a bank, savings association, or credit union."
+  - source: fr-81-58840
+    cite: "81 FR 58840, answer 19"
+    quote: "For purposes of the MLA, the term ``vehicle'' means any self-propelled vehicle primarily used for personal, family, or household purposes for on-road transportation. The term does not include motor homes, recreational vehicles (RVs), golf carts, or motor scooters."
 outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 ```
 
