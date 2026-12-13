@@ -108,6 +108,17 @@ those changes, as wording only, and does not weaken a test:
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+## Resume notes (third attempt, 2026-12-13)
+
+State: blocked. The one remaining fix is in `compliance_mcp/elig/messages.py` line 309, which is outside `touches`. No other file holds the string. The orchestrator must add `compliance_mcp/elig/messages.py` to `touches`. Then a worker changes the line to "The lender relies on the criteria of the Act for rural home loans; a reviewer judges whether the home meets them." and runs the suite and `trace_spec`.
+
+- Failing command: `python3 plans/regaudit/tools/plan_tool.py suite` (exit 1, `test_code_wording_citations`, `ELIG-RURAL-PRICE`)
+- Working revision: the commit of this step file
+- Observed phase: scope
+- Saved work: earlier commits on this branch
+- Missing permission or path: `compliance_mcp/elig/messages.py` in `touches`
+- Next verification: `python3 plans/regaudit/tools/plan_tool.py suite`
+
 ## Resume notes (second attempt, 2026-12-13)
 
 State: partial. One suite failure remains: `test_code_wording_citations` for `elig`. All other parts of the gate pass (`check_regime_spec --all --current`, `check_wording --all --marker`, and 67 of 68 suite modules). `trace_spec` was not run in this attempt (the shell denied it once); run it again.
