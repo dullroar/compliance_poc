@@ -97,6 +97,7 @@ class AuditorChecksTests(unittest.TestCase):
     def test_scope_disagreement_between_vmi_and_hmda(self):
         def covered(loan):
             loan["hmda_case"]["agricultural_purpose"] = "not_primarily"
+            loan["hmda_case"]["dwelling_on_agricultural_property"] = "no"      # HMDA: the exclusion tests the use prong and the property prong
             loan["vmi_case"]["hmda_reportable"] = False
         self.assertIn("AUD-SCOPE", cross_ids(audit(mutate=covered)))
 
@@ -236,6 +237,7 @@ class AuditorCompletenessTests(unittest.TestCase):
         def clean(loan):
             loan["hmda_case"]["reported_rate_spread"] = 1.26
             loan["hmda_case"]["agricultural_purpose"] = "not_primarily"
+            loan["hmda_case"]["dwelling_on_agricultural_property"] = "no"      # HMDA: the exclusion tests the use prong and the property prong
             loan["hmda_case"]["lar"].update(applicant={"ethnicity": ["Not Hispanic or Latino"], "race": ["White"], "sex": ["male"], "collected_by_visual_observation_or_surname": False}, age=34, income=120,
                                            uli="10Bx939c5543TqA1144M999143X38", preapproval="not_requested", co_applicant="none")
             loan["hmda_case"]["lar_context"]["co_applicant_present"] = False
