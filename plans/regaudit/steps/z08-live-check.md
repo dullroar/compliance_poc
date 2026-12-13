@@ -1,6 +1,6 @@
 ---
 id: z08-live-check
-status: pending
+status: done
 depends_on: [z07-verify]
 touches:
   - plans/regaudit/results.md
@@ -12,9 +12,9 @@ lane: none
 gate: test -s plans/regaudit/results.md && grep -q 'gpt-6-luna' plans/regaudit/results.md && python3 scripts/check_context.py
 requirements: [R13]
 agent: operator
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: operator
+claimed_at: "2026-12-13T13:31:57Z"
+evidence: gate passed 2026-12-13 (operator step, driver-verified)
 ---
 
 # OPERATOR: check the tight forms with a real model narrator
