@@ -104,6 +104,7 @@
           "type": {"enum": ["us_guaranty", "system_guaranty", "us_obligations", "loan_sale", "lease_sale", "pooler_sale"]},
           "loan_id": {"$ref": "#/$defs/id", "description": "ID of the loan or interest; new for the new amount"},
           "amount": {"type": "number", "exclusiveMinimum": 0, "description": "Guaranteed, secured or sold portion"},
+          "separate_portion": {"type": "boolean", "description": "The claimed portion is separate from every other claimed portion of this loan or interest"},
           "documented_in_loan_file": {"type": "boolean"},
           "full_faith_and_credit_us_agency_guaranty": {"type": "boolean"},
           "evidence_guaranty_unenforceable": {"type": "boolean"},
