@@ -11,8 +11,6 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py llim --current && PYTHONPATH=tests python3 -m unittest tests.test_llim_evaluator
 requirements: [R2]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""
