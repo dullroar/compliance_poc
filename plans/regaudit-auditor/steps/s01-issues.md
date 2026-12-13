@@ -1,7 +1,7 @@
 ---
 id: s01-issues
-status: blocked
-depends_on: []
+status: pending
+depends_on: [j01-sample-cases]
 touches:
   - specs/regimes/auditor.md
   - specs/regimes/issues/auditor.md
