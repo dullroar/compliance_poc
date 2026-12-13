@@ -1,6 +1,6 @@
 ---
 id: e04-shared-gap
-status: pending
+status: done
 depends_on: [e03-coverage-rules]
 touches:
   - compliance_mcp/auditor/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T06:19:50Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # AUD-SHARED-GAP matches missing facts by the table of shared facts
