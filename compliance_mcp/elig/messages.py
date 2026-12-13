@@ -1,7 +1,7 @@
 """The rule messages of the eligibility evaluator.
 
 A message says what the record shows: the value, the party, the fact that is not recorded, or what a reviewer judges.
-It is one sentence of at most 25 words. It has no requirement sentence and no citation (`plans/regaudit/reference/formats.md`, part F1).
+It is one sentence of at most 25 words. It has no requirement sentence and no citation (`plans/archive/regaudit/reference/formats.md`, part F1).
 """
 from __future__ import annotations
 

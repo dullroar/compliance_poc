@@ -289,7 +289,7 @@ Kind: gap
 Status: open
 
 - Question: how do the rule outcomes map to the classification, the status and the compliance result when the coverage or a deciding fact is not known?
-- Text: no regulation text. This is suite convention S-1 (`plans/regaudit/reference/owner-decisions.md`).
+- Text: no regulation text. This is suite convention S-1 (`plans/archive/regaudit/reference/owner-decisions.md`).
 - Code: not checked in this step. A later step must make the evaluator follow the mapping.
 - Specification: revision 4 adds the section "Result mapping". It states S-1, and it states that S-3 does not apply, because no requirement has the mark P or S. The specification had no mapping before, so no old mapping changes.
 

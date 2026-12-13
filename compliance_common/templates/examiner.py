@@ -1,4 +1,4 @@
-"""The examiner findings: one line for each finding, written by code from the record (plans/regaudit/reference/formats.md, part F3).
+"""The examiner findings: one line for each finding, written by code from the record (plans/archive/regaudit/reference/formats.md, part F3).
 
 A line is: `- **<RULE-ID>** (subject <id>) (<citations>) <outcome words>: <message> Action: <action>`.
 The line points to the regulation and does not explain it. It has no requirement sentence and no sentence that says what an

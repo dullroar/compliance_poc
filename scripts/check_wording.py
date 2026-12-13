@@ -3,7 +3,7 @@
 
 Run me when: you changed a rule message of an evaluator or an entry of a template catalog file.
 
-The contract is in plans/regaudit/reference/formats.md, parts F1 and F2 (after the plan is archived: plans/archive/regaudit/).
+The contract is in plans/archive/regaudit/reference/formats.md, parts F1 and F2 (after the plan is archived: plans/archive/regaudit/).
 The rule is: point to the regulation, do not explain it. A message says what the record shows. The catalog says what to get and why.
 
 Messages (F1). The script runs the evaluator tests of the regime and reads the message of each rule result that they make:

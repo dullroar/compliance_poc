@@ -381,7 +381,7 @@ which left the two dates out because the sample loan held the closing date there
 decision dates of ECOA, FCRA and BRR.
 
 Basis: (1) `compliance_mcp/cev/pack/input.schema.json` and `compliance_mcp/elig/pack/input.schema.json` (repository files,
-no URL): each describes `transaction_date` as the "Date of the credit decision". (2) `plans/regaudit/reference/shared-work.md`
+no URL): each describes `transaction_date` as the "Date of the credit decision". (2) `plans/archive/regaudit/reference/shared-work.md`
 (repository file, no URL): step `z01-join` sets `cev_case.transaction_date` of the shared loans to the date of the credit
 decision. Confidence: medium. The institution confirms that one decision date serves the five regimes. No regulation text
 was read for this answer.
@@ -520,7 +520,7 @@ one reading of 12 CFR 1002.5(d)(1), so the audit does not compare their outcomes
 
 Basis: (1) https://www.consumerfinance.gov/rules-policy/regulations/1002/5/ - 12 CFR 1002.5(d)(1): "unless the applicant
 resides in a community property state or is relying on property located in such a state". (2)
-`plans/regaudit/reference/audits/ecoa.md`, finding ECOA-F18 (repository file, no URL): the code and the catalog limit
+`plans/archive/regaudit/reference/audits/ecoa.md`, finding ECOA-F18 (repository file, no URL): the code and the catalog limit
 `asked` to the credit decision process, and 12 CFR 1002.5(a)(2) keeps the request for monitoring apart. Confidence: high.
 Nothing for counsel in this plan. The reading of 12 CFR 1002.5(d)(1) is a question of the plans of `ecoa` and `vmi`.
 
@@ -594,7 +594,7 @@ Basis: (1) https://www.consumerfinance.gov/rules-policy/regulations/1026/35/ - 1
 applicant in electronic form, subject to compliance with the consumer consent and other applicable provisions" of the
 E-Sign Act. The HPML case has no fact for it. (2) https://www.law.cornell.edu/cfr/text/12/614.4165 - (a)(1)(i) limits
 program credit to loans "under title I or II of the Act". The YBS case has no fact for the title or the territory. (3)
-`plans/regaudit/reference/shared-work.md`, part "For the auditor and for the documents" (repository file, no URL): an ECOA
+`plans/archive/regaudit/reference/shared-work.md`, part "For the auditor and for the documents" (repository file, no URL): an ECOA
 application that is closed as incomplete does not alone make a notice duty of `fcra`, so the audit does not compare the
 two. Confidence: medium. A later plan adds a check when a regime records the missing fact, for example an electronic
 delivery value in the HPML case.

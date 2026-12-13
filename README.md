@@ -11,7 +11,7 @@ rules of `AGENTS.md`. The local Ollama code stays, and so do its offline tests. 
 when its `RUN_LIVE_*` variable is set. To put local models back, set `LOCAL_MODELS_IN_TESTING = True` in
 `tests/live_parity_common.py`, when the owner says so. See `memory/claude-only-testing.md`.
 The plans are model-neutral (owner decision of 2026-12-12): a plan agent step names no agent. Claude starts it, and
-`plans/regaudit/tools/series.py` hands the plan to Codex when Claude reaches a usage limit. Live checks still use Claude only.
+`plans/archive/regaudit/tools/series.py` hands the plan to Codex when Claude reaches a usage limit. Live checks still use Claude only.
 
 **What is proven and what is not:** a script proved that each quote is in the pinned regulation text. Nothing proves that a
 rule reads the regulation correctly. No lawyer reviewed the specifications.

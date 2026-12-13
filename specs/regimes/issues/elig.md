@@ -324,7 +324,7 @@ Later steps: s04-financed-purpose builds this decision.
 Kind: gap
 Status: applied
 
-- Text: none. This is suite convention S-1 (`plans/regaudit/reference/owner-decisions.md`, item 11): a recorded failure is a violation only when the record shows that the duty exists.
+- Text: none. This is suite convention S-1 (`plans/archive/regaudit/reference/owner-decisions.md`, item 11): a recorded failure is a violation only when the record shows that the duty exists.
 - Code: gives the result Unable To Determine when ELIG-COVERAGE is `unable_to_determine`, also when a rule is `not_satisfied`.
 - Specification: the old mapping gave the result Unable To Determine in that case. Step s05-rural-home changed it: the result is Potential Issue and the status is Unable To Determine. Without a failure, the result stays Unable To Determine.
 Later steps: e06-rural-home and the other evaluator steps of this plan build the code change.

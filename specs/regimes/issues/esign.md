@@ -6,7 +6,7 @@ gist: "Read me when: you review the gaps and open questions of the E-SIGN consum
 
 An entry with the status `open` is a change that a later step must make. An entry with the status `deferred` is a duty or a question that this plan does not add to the evaluator. An entry with the status `applied` records a reading that the code follows. An entry with the status `closed` records a provision that gives no duty to this regime, or an entry that another entry replaces.
 
-Each decision that the plan author made for the owner on 2026-12-11 is not legal advice. Counsel must confirm it. The audit report is `plans/regaudit/reference/audits/esign.md`. The plan is `plans/regaudit-esign/plan.md`.
+Each decision that the plan author made for the owner on 2026-12-11 is not legal advice. Counsel must confirm it. The audit report is `plans/archive/regaudit/reference/audits/esign.md`. The plan is `plans/archive/regaudit-esign/plan.md`.
 
 ## ESIGN-COVERAGE: no exemption for an agricultural or business purpose
 
