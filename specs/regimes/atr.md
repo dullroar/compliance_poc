@@ -34,6 +34,8 @@ The loan origination specification has this regime under 038, AR-22 (reserved). 
 - The evaluator checks the repayment ability requirements also for a loan that is a qualified mortgage. It does not give the safe harbor or the presumption of compliance.
 - When `ATR-APPLIES-PURPOSE` or `ATR-APPLIES-SCOPE` gives `unable_to_determine`, the classification is `Unable To Determine`. The compliance result is then `Non-Compliant` when a rule is `not_satisfied`, and `Unable To Determine` in all other cases.
 - A covered loan that is exempt from repayment ability and has no prepayment penalty has the compliance result `Not Applicable`.
+- The `ATR-VERIFY-*` requirements read three facts of each record: `record_type`, `record_prepared_by` and `record_reviewed_by`. The values of the two party facts are `consumer`, `creditor`, `creditor_agent`, `mortgage_broker`, `mortgage_broker_agent` and `third_party`. `record_reviewed_by` also has the value `none`. A record that a person other than the consumer, the creditor, the mortgage broker or their agents prepared or reviewed is a third-party record (1026.43(b)(13)(i)). The evaluator reads the party that the file records. It does not decide whether a reviewer is an appropriate person.
+- The rules read these words of `record_type`, as a closed list: `none` (no record), `stated` (a statement of the consumer), `filed_tax_return` ((b)(13)(ii)), `creditor_account_record` ((b)(13)(iii)), `creditor_employee_record` ((b)(13)(iv), for a consumer who is an employee of the creditor or the broker) and `other_record` (a record that (b)(13)(i) decides by its preparer and reviewer). A word outside the list gives `unable_to_determine`, never `not_satisfied`.
 
 ### Pack values
 
@@ -493,11 +495,11 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 Did the creditor verify the income or assets that it relied on with third-party records?
 
-The rule reads each income or asset item that the creditor relied on and its record: the record type and who prepared it.
+The rule reads each income or asset item that the creditor relied on and its record: the record type, who prepared it and who reviewed it.
 
-- `satisfied`: each item has a third-party record. A statement of the consumer, such as a stated income, is not a third-party record. A copy of a filed tax return is one, and so is a record that the creditor keeps for an account of the consumer that the creditor holds. For income of a consumer who is an employee of the creditor or the broker, an employee record of that employer is one.
-- `not_satisfied`: an item has no third-party record.
-- `unable_to_determine`: the items or their records are not recorded. An empty list of items is not a record of a verification.
+- `satisfied`: each item has a third-party record. A record that the consumer, the creditor, the broker or their agents prepared is a third-party record when a person other than those parties reviewed it. For example, a profit-and-loss statement that a self-employed consumer prepared and a third-party accountant reviewed is one. A statement of the consumer, such as a stated income, is not a third-party record. A copy of a filed tax return is one, and so is a record that the creditor keeps for an account of the consumer that the creditor holds. For income of a consumer who is an employee of the creditor or the broker, an employee record of that employer is one.
+- `not_satisfied`: an item has no third-party record. A record that only the consumer, the creditor, the broker or their agents prepared, with no reviewer or a reviewer from that group, is not a third-party record.
+- `unable_to_determine`: the items or their records are not recorded, or a `record_type` is not in the closed list. An empty list of items is not a record of a verification.
 
 ```yaml
 basis: regulatory
@@ -526,7 +528,7 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 When the creditor relies on employment income, did it verify the employment status?
 
 - `does_not_apply`: the creditor does not rely on employment income.
-- `satisfied`: the file has a third-party record of the status, or an oral verification with a record that the creditor prepared. For a consumer who is an employee of the creditor or the broker, an employee record of that employer is a third-party record.
+- `satisfied`: the file has a third-party record of the status (a record that a third party prepared, or that a third party reviewed after the consumer, the creditor, the broker or their agents prepared it), or an oral verification with a record that the creditor prepared. For a consumer who is an employee of the creditor or the broker, an employee record of that employer is a third-party record.
 - `not_satisfied`: the status was not verified, or an oral verification has no prepared record.
 - `unable_to_determine`: the reliance or the verification is not recorded.
 
@@ -543,6 +545,9 @@ authority:
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(b)(13)(iv)"
     quote: "If the consumer is an employee of the creditor or the mortgage broker, a document or other record maintained by the creditor or mortgage broker regarding the consumer's employment status or employment income."
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(b)(13)(i)"
+    quote: "A document or other record prepared or reviewed by an appropriate person other than the consumer, the creditor, or the mortgage broker, as defined in § 1026.36(a)(2), or an agent of the creditor or mortgage broker;"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -550,11 +555,11 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Did the creditor verify the debt obligations, alimony and child support with reasonably reliable third-party records?
 
-The rule reads each obligation, its record, whether a credit report shows it and whether the application states it.
+The rule reads each obligation, its record (the record type, who prepared it and who reviewed it), whether a credit report shows it and whether the application states it.
 
-- `satisfied`: each obligation has a third-party record, or the creditor relies on a credit report and the application states an obligation that the report does not show. The creditor need not verify that obligation again. A filed tax return and a record that the creditor keeps for an account of the consumer are third-party records.
+- `satisfied`: each obligation has a third-party record, or the creditor relies on a credit report and the application states an obligation that the report does not show. The creditor need not verify that obligation again. A filed tax return and a record that the creditor keeps for an account of the consumer are third-party records. A record that the consumer, the creditor, the broker or their agents prepared is a third-party record when a third party reviewed it.
 - `not_satisfied`: another obligation has no third-party record.
-- `unable_to_determine`: the obligations or their records are not recorded.
+- `unable_to_determine`: the obligations or their records are not recorded, or a `record_type` is not in the closed list.
 
 ```yaml
 basis: regulatory
@@ -567,11 +572,93 @@ authority:
     cite: "12 CFR 1026.43(c)(3)(iii)"
     quote: "if a creditor relies on a consumer's credit report to verify a consumer's current debt obligations and a consumer's application states a current debt obligation not shown in the consumer's credit report, the creditor need not independently verify such an obligation."
   - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(b)(13)(i)"
+    quote: "A document or other record prepared or reviewed by an appropriate person other than the consumer, the creditor, or the mortgage broker, as defined in § 1026.36(a)(2), or an agent of the creditor or mortgage broker;"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(b)(13)(ii)"
     quote: "A copy of a tax return filed with the Internal Revenue Service or a State taxing authority;"
   - source: ecfr-12-cfr-1026-43-2026-12-07
     cite: "12 CFR 1026.43(b)(13)(iii)"
     quote: "A record the creditor maintains for an account of the consumer held by the creditor; or"
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ATR-VERIFY-OBLIGATIONS
+
+Did the creditor verify the mortgage-related obligations with reasonably reliable third-party records?
+
+The rule reads each mortgage-related obligation of the file and its record: the record type, who prepared it and who reviewed it. A record of a governmental organization, such as a taxing authority, is a third-party record of a property tax.
+
+- `satisfied`: each recorded obligation has a third-party record.
+- `not_satisfied`: a recorded obligation has no third-party record. A statement of the consumer is not one. A record that only the consumer, the creditor, the broker or their agents prepared, with no reviewer or a reviewer from that group, is not one.
+- `unable_to_determine`: the obligations or their records are not recorded, or a `record_type` is not in the closed list. An empty list is not a record of a verification.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(c)(3)"
+    quote: "A creditor must verify the information that the creditor relies on in determining a consumer's repayment ability under § 1026.43(c)(2) using reasonably reliable third-party records, except that:"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(b)(13)(i)"
+    quote: "A document or other record prepared or reviewed by an appropriate person other than the consumer, the creditor, or the mortgage broker, as defined in § 1026.36(a)(2), or an agent of the creditor or mortgage broker;"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 43(c)(3)-5"
+    quote: "With respect to the verification of mortgage-related obligations that are property taxes required to be considered under § 1026.43(c)(2)(v), a record is reasonably reliable if the information in the record was provided by a governmental organization, such as a taxing authority or local government."
+outcomes: [satisfied, not_satisfied, unable_to_determine]
+```
+
+### ATR-VERIFY-SIMULTANEOUS-LOAN
+
+When the creditor knows or has reason to know of a simultaneous loan, did it verify the loan with a third-party record?
+
+The rule reads whether a simultaneous loan is known and its record: the record type, who prepared it and who reviewed it. A credit report does not show a simultaneous loan that is not yet consummated. A copy of the promissory note or a written verification from the third-party creditor is a third-party record.
+
+- `does_not_apply`: the file records that no simultaneous loan is known.
+- `satisfied`: the simultaneous loan has a third-party record.
+- `not_satisfied`: the simultaneous loan has no third-party record. A statement of the consumer is not one.
+- `unable_to_determine`: the knowledge of a simultaneous loan or its record is not recorded, or a `record_type` is not in the closed list.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(c)(3)"
+    quote: "A creditor must verify the information that the creditor relies on in determining a consumer's repayment ability under § 1026.43(c)(2) using reasonably reliable third-party records, except that:"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(b)(13)(i)"
+    quote: "A document or other record prepared or reviewed by an appropriate person other than the consumer, the creditor, or the mortgage broker, as defined in § 1026.36(a)(2), or an agent of the creditor or mortgage broker;"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 43(c)(3)-4"
+    quote: "If the creditor knows or has reason to know that there will be a simultaneous loan extended at or before consummation, the creditor may verify the simultaneous loan by obtaining third-party verification from the third-party creditor of the simultaneous loan."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### ATR-VERIFY-CREDIT-HISTORY
+
+Did the creditor verify the credit history with a third-party record?
+
+The rule reads the record of the credit history: the record type, who prepared it and who reviewed it. A credit report of a consumer reporting agency is a third-party record. A record of a nontraditional credit reference, such as rental payment history or public utility payments, is one when a third party prepared or reviewed it.
+
+- `satisfied`: the credit history has a third-party record.
+- `not_satisfied`: the credit history has no third-party record. A statement of the consumer is not one.
+- `unable_to_determine`: the record is not recorded, or a `record_type` is not in the closed list.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(c)(3)"
+    quote: "A creditor must verify the information that the creditor relies on in determining a consumer's repayment ability under § 1026.43(c)(2) using reasonably reliable third-party records, except that:"
+  - source: ecfr-12-cfr-1026-43-2026-12-07
+    cite: "12 CFR 1026.43(b)(13)(i)"
+    quote: "A document or other record prepared or reviewed by an appropriate person other than the consumer, the creditor, or the mortgage broker, as defined in § 1026.36(a)(2), or an agent of the creditor or mortgage broker;"
+  - source: ecfr-12-cfr-1026-supplement-i-2026-12-10
+    cite: "Supplement I to 12 CFR part 1026, comment 43(c)(3)-7"
+    quote: "To verify credit history, a creditor may, for example, look to credit reports from credit bureaus or to reasonably reliable third-party records that evidence nontraditional credit references, such as evidence of rental payment history or public utility payments."
 outcomes: [satisfied, not_satisfied, unable_to_determine]
 ```
 
