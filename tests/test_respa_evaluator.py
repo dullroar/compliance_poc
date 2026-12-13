@@ -48,10 +48,11 @@ def good_case():
             "cushion": 600, "annual_disbursements": 3600, "charged_at_settlement": 1500,
             "sufficient_amount_to_initial_payment": 900, "monthly_payment": 300, "uses_pre_accrual": False,
             "initial_statement_delivered": True, "initial_statement_date": "2026-11-02", "statement_prepared": True,
-            "discretionary_payment_in_monthly_payment": False,
+            "discretionary_payment_in_monthly_payment": False, "payee_with_several_payments": False,
             "statement_content": {name: True for name in (
                 "monthly_mortgage_payment", "escrow_portion", "itemized_estimated_charges",
-                "anticipated_disbursement_dates", "cushion", "trial_running_balance")}},
+                "anticipated_disbursement_dates", "cushion", "trial_running_balance", "identifies_each_payee",
+                "separate_document")}},
         "counseling_list": {
             "third_business_day": "2026-10-06", "provided": True, "provided_date": "2026-10-05", "provided_by": "lender",
             "source": "bureau_website", "obtained_date": "2026-09-20", "written": True, "clear_and_conspicuous": True,
@@ -115,7 +116,7 @@ class FixtureTests(unittest.TestCase):
 class CatalogTests(unittest.TestCase):
     def test_each_rule_and_each_missing_fact_has_its_words(self):
         content = {"account_established": True, "condition_of_loan": True, "statement_prepared": True,
-                   "discretionary_payment_in_monthly_payment": True}
+                   "discretionary_payment_in_monthly_payment": True, "payee_with_several_payments": True}
         cases = [
             {}, {"escrow": content}, {"escrow": {**content, "initial_statement_delivered": True}},
             {"temporary": {"temporary_financing": True}, "vacant_land": {"property_is_vacant": True}},
@@ -420,6 +421,7 @@ class AnalysisTests(_EscrowBase):
         self.check("satisfied")
         self.check("not_satisfied", escrow__analysis_made=False)
         self.check("not_satisfied", escrow__analysis_date="2026-11-03")
+        self.check("satisfied", escrow__analysis_date="2026-11-02")  # RESPA-F24, probe P21: on the date of the account
         self.check("not_satisfied", escrow__analysis_method="single_item")
         self.check("unable_to_determine", escrow__analysis_method=DROP)
         self.check_gate()
@@ -483,8 +485,36 @@ class StatementTimingTests(_EscrowBase):
         self.check("unable_to_determine", escrow__initial_statement_delivered=False, review_date="2026-12-17")
         self.check("unable_to_determine", settlement_date=DROP)
         self.check("unable_to_determine", escrow__condition_of_loan=DROP)
-        self.check("does_not_apply", escrow__condition_of_loan=False)
         self.check_gate()
+
+    def test_account_that_is_not_a_loan_condition_has_a_statement_test(self):
+        """RESPA-F01, probe P5: the account is established at settlement and is not a loan condition."""
+        not_condition = {"escrow__condition_of_loan": False}
+        self.check("satisfied", **not_condition)
+        self.check("not_satisfied", escrow__initial_statement_delivered=False, escrow__initial_statement_date=DROP,
+                   review_date="2027-06-01", **not_condition)
+        # The last day is 45 calendar days after `escrow.established_date`, not after settlement.
+        self.check("satisfied", escrow__established_date="2026-11-10", escrow__initial_statement_date="2026-12-25",
+                   review_date="2026-12-30", **not_condition)
+        self.check("not_satisfied", escrow__established_date="2026-11-10", escrow__initial_statement_date="2026-12-26",
+                   review_date="2026-12-30", **not_condition)
+        self.check("unable_to_determine", escrow__initial_statement_delivered=False, escrow__initial_statement_date=DROP,
+                   escrow__established_date="2026-11-10", review_date="2026-12-25", **not_condition)
+        self.check("not_satisfied", escrow__initial_statement_delivered=False, escrow__initial_statement_date=DROP,
+                   escrow__established_date="2026-11-10", review_date="2026-12-26", **not_condition)
+
+    def test_missing_date_of_the_account_is_not_compliance(self):
+        record = self.check("unable_to_determine", escrow__condition_of_loan=False, escrow__established_date=DROP,
+                            escrow__initial_statement_delivered=False, escrow__initial_statement_date=DROP,
+                            review_date="2027-06-01")
+        self.assertIn("escrow.established_date", [item["field"] for item in record["missing_facts"]])
+
+    def test_condition_account_last_day_is_not_moved_by_the_date_of_the_account(self):
+        self.check("not_satisfied", escrow__established_date="2026-12-01", escrow__initial_statement_date="2026-12-18",
+                   review_date="2026-12-30")
+
+    def test_no_account_is_does_not_apply(self):
+        self.check("does_not_apply", escrow__account_established=False, escrow__condition_of_loan=False)
 
 
 class StatementContentTests(_EscrowBase):
@@ -500,6 +530,27 @@ class StatementContentTests(_EscrowBase):
                    escrow__statement_content__discretionary_payments_noted=False)
         self.check("unable_to_determine", escrow__statement_content__cushion=DROP)
         self.check_gate()
+
+    def test_form_of_the_statement(self):
+        """RESPA-F09: a separate document, or a statement that is part of the HUD-1 or HUD-1A."""
+        self.check("satisfied", escrow__statement_content__separate_document=False,
+                   escrow__statement_content__part_of_hud_1=True)
+        self.check("not_satisfied", escrow__statement_content__separate_document=False,
+                   escrow__statement_content__part_of_hud_1=False)
+        self.check("unable_to_determine", escrow__statement_content__separate_document=False)
+        self.check("unable_to_determine", escrow__statement_content__separate_document=DROP)
+        self.check("unable_to_determine", escrow__statement_content__separate_document=DROP,
+                   escrow__statement_content__part_of_hud_1=False)
+
+    def test_payees_of_the_statement(self):
+        """12 CFR 1024.17(h)(3): each payee, and each payment date of a payee with several payments."""
+        self.check("not_satisfied", escrow__statement_content__identifies_each_payee=False)
+        self.check("unable_to_determine", escrow__statement_content__identifies_each_payee=DROP)
+        several = {"escrow__payee_with_several_payments": True}
+        self.check("unable_to_determine", **several)
+        self.check("satisfied", escrow__statement_content__shows_each_payment_and_disbursement_date=True, **several)
+        self.check("not_satisfied", escrow__statement_content__shows_each_payment_and_disbursement_date=False, **several)
+        self.check("unable_to_determine", escrow__payee_with_several_payments=DROP)
 
 
 class ListTimingTests(_Base):

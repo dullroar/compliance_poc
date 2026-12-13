@@ -58,6 +58,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+- Gate: `python3 scripts/check_regime_spec.py respa --current && PYTHONPATH=tests python3 -m unittest tests.test_respa_evaluator`
+- Result: passed (spec check ok, 46 tests OK), run as two separate commands. Date: 2026-12-12.
+- `EVALUATOR_VERSION` and the pack version are 0.2.0. New facts: `escrow.payee_with_several_payments` and `escrow.statement_content.{separate_document, part_of_hud_1, identifies_each_payee, shows_each_payment_and_disbursement_date}`.
+- Shared tests that may now fail (not run): tests that use `sample_loan.json` or `tests/fixtures/loan_every_regime_fails.json` for respa, because their escrow statement lacks the new facts.
+
 ## Resume notes
 
 (none)

@@ -59,6 +59,7 @@
       "initial_statement_date": "2026-11-20",
       "statement_prepared": true,
       "discretionary_payment_in_monthly_payment": true,
+      "payee_with_several_payments": true,
       "statement_content": {
         "monthly_mortgage_payment": false,
         "escrow_portion": false,
@@ -66,7 +67,11 @@
         "anticipated_disbursement_dates": false,
         "cushion": false,
         "trial_running_balance": false,
-        "discretionary_payments_noted": false
+        "discretionary_payments_noted": false,
+        "separate_document": false,
+        "part_of_hud_1": false,
+        "identifies_each_payee": false,
+        "shows_each_payment_and_disbursement_date": false
       }
     },
     "counseling_list": {
