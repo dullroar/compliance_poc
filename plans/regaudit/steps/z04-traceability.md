@@ -1,6 +1,6 @@
 ---
 id: z04-traceability
-status: pending
+status: done
 depends_on: [z03-spec-revision]
 touches:
   - docs/traceability.md
@@ -9,9 +9,9 @@ gate: PYTHONPATH=tests python3 scripts/trace_spec.py --matrix --check && python3
 requirements: [R9]
 agent: script
 run: env PYTHONPATH=tests python3 scripts/trace_spec.py --matrix
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: script cli-default
+claimed_at: "2026-12-13T08:30:18Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Write the traceability file again
