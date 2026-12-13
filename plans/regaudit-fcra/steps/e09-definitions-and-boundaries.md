@@ -1,6 +1,6 @@
 ---
 id: e09-definitions-and-boundaries
-status: pending
+status: done
 depends_on: [e08-adverse-score-items]
 touches:
   - compliance_mcp/fcra/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py fcra --current && PYTHONPATH=tests python3 scripts/trace_spec.py fcra --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_fcra_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:20:54Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The schema names the definitions, the pack values start on 2011-12-30, and the tests hold the boundary days
