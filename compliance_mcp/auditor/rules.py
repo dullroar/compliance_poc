@@ -7,14 +7,14 @@ regime: it looks for places where regimes disagree about the same fact, share a 
 Checks (each a rule; a failed check is a cross-regime finding):
   AUD-AGENTS        expected agents present (a missing agent is never assumed to pass; a case can only add agents)
   AUD-RATE-SPREAD   HMDA's reported rate spread vs the spread HPML computed from APR - APOR
-  AUD-PRICING       APR and APOR equal across the HPML, HMDA and ATR cases; APOR table date and product equal across HPML and HMDA
+  AUD-PRICING-*     APR and APOR equal across the HPML, HMDA and ATR cases; APOR table date and product equal across HPML and HMDA
   AUD-AMOUNT        loan amount equal across each case of the table of shared facts
   AUD-HPML-FLAG     the ATR higher-priced mortgage loan flag agrees with the HPML classification
   AUD-PURPOSE, AUD-LIEN, AUD-DWELLING-SECURED, AUD-DWELLING-UNITS, AUD-CREDIT-TYPE, AUD-TERM, AUD-BORROWERS, AUD-DECISION
                     the coverage facts that the regimes share agree (the table of values that agree is in the pack policy file)
   AUD-COVERAGE-FLAGS-TRID, AUD-COVERAGE-FLAGS-ATR
                     the HMDA coverage flags agree with the TRID and ATR classifications
-  AUD-DATES         application, consummation and decision dates equal across each case of the table of shared facts
+  AUD-DATES-*       application, consummation and decision dates equal across each case of the table of shared facts
   AUD-CASE-ID       one loan, one case id
   AUD-DEMOGRAPHICS  VMI says monitoring data was provided/declined-and-noted while HMDA's LAR lacks it
   AUD-OCCUPANCY     principal-residence facts agree across VMI, HPML and HMDA
@@ -37,13 +37,13 @@ from compliance_common import authority, narrative, regimes
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, Pack, load_pack, load_yaml, validate_instance
 
-EVALUATOR_VERSION = "0.3.4"
+EVALUATOR_VERSION = "0.3.5"
 CLEAN_RESULTS = ("Compliant", "Not Applicable")      # Pass needs each domain result to be one of these
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 BAD = {"not_satisfied", "unable_to_determine", "review_required", "not_eligible"}
 DEMOGRAPHIC_ITEMS = ("ethnicity", "race", "sex", "age")
 # A cross-regime finding already explains these per-agent rule outcomes, so they are not repeated as isolated findings.
-EXPLAINS = {"AUD-RATE-SPREAD": {"HMDA-RATE-SPREAD"}, "AUD-DEMOGRAPHICS": {"HMDA-LAR-FIELDS"}}
+EXPLAINS = {"AUD-RATE-SPREAD": {"HMDA-RATE-SPREAD", "HMDA-LAR-12"}, "AUD-DEMOGRAPHICS": {"HMDA-LAR-10"}}
 # The field paths of the table of shared facts in pack/audit-policy.yaml (`shared_facts`). A test compares both lists.
 SHARED_FACTS: dict[str, tuple[str, ...]] = {
     "loan_amount": ("hpml_case.principal_obligation", "hmda_case.amount", "fzd_case.loan_balance", "hvcre_case.credit_facility_amount",
@@ -61,14 +61,14 @@ SHARED_FACTS: dict[str, tuple[str, ...]] = {
 }
 # (fact, rule ID, label, severity, action) of each comparison that reads the table of shared facts.
 SHARED_COMPARISONS = (
-    ("apr", "AUD-PRICING", "APR", "High", "Reconcile the APR between the cases that give it."),
-    ("apor", "AUD-PRICING", "APOR", "High", "Use one APOR lookup (apor_reference) for the regimes."),
-    ("apor_table_date", "AUD-PRICING", "APOR table date", "High", "Use one APOR lookup (apor_reference) for both regimes."),
-    ("apor_product", "AUD-PRICING", "APOR product", "High", "Use one APOR lookup (apor_reference) for both regimes."),
+    ("apr", "AUD-PRICING-APR", "APR", "High", "Reconcile the APR between the cases that give it."),
+    ("apor", "AUD-PRICING-APOR", "APOR", "High", "Use one APOR lookup (apor_reference) for the regimes."),
+    ("apor_table_date", "AUD-PRICING-TABLE-DATE", "APOR table date", "High", "Use one APOR lookup (apor_reference) for both regimes."),
+    ("apor_product", "AUD-PRICING-PRODUCT", "APOR product", "High", "Use one APOR lookup (apor_reference) for both regimes."),
     ("loan_amount", "AUD-AMOUNT", "Loan amount", "Moderate", "Confirm the loan amount at closing and correct the inputs that differ."),
-    ("application_date", "AUD-DATES", "Application date", "Moderate", "Confirm the application date and correct the inputs that differ."),
-    ("consummation_date", "AUD-DATES", "Closing/action date", "Moderate", "Confirm the consummation date and correct the inputs that differ."),
-    ("decision_date", "AUD-DATES", "Decision date", "Moderate", "Confirm the decision date and correct the inputs that differ."),
+    ("application_date", "AUD-DATES-APPLICATION", "Application date", "Moderate", "Confirm the application date and correct the inputs that differ."),
+    ("consummation_date", "AUD-DATES-CONSUMMATION", "Closing/action date", "Moderate", "Confirm the consummation date and correct the inputs that differ."),
+    ("decision_date", "AUD-DATES-DECISION", "Decision date", "Moderate", "Confirm the decision date and correct the inputs that differ."),
 )
 # The coverage facts that the regimes share (AUD-F04, AUD-F05). Each fact lists its field paths, as in `shared_facts` of the pack
 # policy file. A test compares both lists. A path that ends in `_result.classification` is the classification of an agent result.

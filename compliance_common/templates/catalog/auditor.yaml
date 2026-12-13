@@ -16,7 +16,7 @@ rules:
     action: Correct the reported rate spread or the APR or APOR input that differs.
     who: loan operations
     refer: The HMDA rate spread differs from the spread computed from APR minus APOR.
-  - match: AUD-PRICING
+  - match: AUD-PRICING-*
     kind: V
     basis: institution policy
     cite: Institution audit policy
@@ -32,7 +32,7 @@ rules:
     action: Correct the loan amount that differs between the cases.
     who: loan operations
     refer: The loan amount differs between cases.
-  - match: AUD-DATES
+  - match: AUD-DATES-*
     kind: V
     basis: institution policy
     cite: Institution audit policy

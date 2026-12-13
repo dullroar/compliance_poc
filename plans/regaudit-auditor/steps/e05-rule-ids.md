@@ -58,6 +58,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator`
+Result: spec check ok (30 requirements); 65 tests OK (run as `python3 -m unittest tests.test_auditor_evaluator`). Date: 2026-12-12.
+Changes: seven rule IDs in `rules.py` and the catalog (`AUD-PRICING-*`, `AUD-DATES-*`); `EXPLAINS` names `HMDA-LAR-12` and `HMDA-LAR-10`; `EVALUATOR_VERSION` and pack version 0.3.5.
+Shared test `tests/test_response_catalog.py:26-27` (`HMDA-LAR-FIELDS` in `NEVER_EMITTED`): not changed. Plan `regaudit` must remove it.
+
 ## Resume notes
 
 (none)
