@@ -234,6 +234,18 @@ class ClassificationTests(_Base):
         self.check("ATR-APPLIES-REFINANCE", "unable_to_determine", make(claim, refinance__new_monthly_payment=DROP))
         self.check("ATR-APPLIES-REFINANCE", "unable_to_determine", make(claim, refinance__old_monthly_payment=DROP))
 
+    def test_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        # Suite convention S-1 and P19: the file does not show that the duty exists.
+        for case in (make(primary_purpose=DROP, credit_history_considered=False),
+                     make(secured_by_dwelling=DROP, credit_history_considered=False)):
+            record = evaluate_atr(case)
+            validate_atr_decision_record(record)
+            self.assertEqual(record["final_classification"], "Unable To Determine")
+            self.assertEqual((record["compliance_result"], record["determination_status"]),
+                             ("Potential Issue", "Unable To Determine"))
+        record = evaluate_atr(make(primary_purpose=DROP))
+        self.assertEqual((record["compliance_result"], record["determination_status"]), ("Unable To Determine", "Unable To Determine"))
+
     def test_empty_case_is_never_compliance(self):
         record = evaluate_atr({"case_id": "E", "review_date": "2026-11-30"})
         self.assertEqual(record["compliance_result"], "Unable To Determine")
@@ -289,6 +301,29 @@ class ApplicabilityTests(_Base):
         self.check(rid, "unable_to_determine", make(claim, refinance__recast_date=DROP))
         self.check(rid, "unable_to_determine", make(refinance={}))
 
+    def test_refinance_boundaries(self):
+        rid = "ATR-APPLIES-REFINANCE"
+        claim = make(refinance=refinance_claim())
+        # P22a: the application exactly two months after the recast.
+        self.check(rid, "review_required", make(claim, refinance__application_date="2026-10-01"))
+        # P22b: one late payment in 12 months is within the limit; two are not.
+        self.check(rid, "review_required", make(claim, refinance__late_payments_30_days_last_12_months=1))
+        self.check(rid, "applies", make(claim, refinance__late_payments_30_days_last_12_months=2))
+        # The introductory fixed period of the old loan: 12 months is enough, 11 is not.
+        self.check(rid, "review_required", make(claim, refinance__old_introductory_fixed_months=12))
+        self.check(rid, "applies", make(claim, refinance__old_introductory_fixed_months=11))
+        # The new term: 480 months is the limit.
+        self.check(rid, "review_required", make(claim, refinance__new_term_months=480))
+        self.check(rid, "applies", make(claim, refinance__new_term_months=481))
+        # The fixed period of the new rate: 60 months is the minimum.
+        self.check(rid, "review_required", make(claim, refinance__new_rate_fixed_months=60))
+        self.check(rid, "applies", make(claim, refinance__new_rate_fixed_months=59))
+        # An old loan consummated on 2014-01-10.
+        self.check(rid, "review_required", make(claim, refinance__old_consummation_date="2014-01-09",
+                                                refinance__old_made_under_paragraph_c_or_e=DROP))
+        self.check(rid, "unable_to_determine", make(claim, refinance__old_consummation_date="2014-01-10",
+                                                    refinance__old_made_under_paragraph_c_or_e=DROP))
+
 
 class AbilityTests(_Base):
     def test_determination(self):
@@ -298,6 +333,8 @@ class AbilityTests(_Base):
         self.check(rid, "not_satisfied", make(determination__date="2026-11-17"))
         self.check(rid, "not_satisfied", make(determination__conclusion="cannot_repay"))
         self.check(rid, "unable_to_determine", make(determination__date=DROP))
+        # P13: a determination on the consummation date is at or before consummation.
+        self.check(rid, "satisfied", make(determination__date="2026-11-16"))
 
     def test_income(self):
         rid = "ATR-CONSIDER-INCOME"
@@ -439,6 +476,9 @@ class AbilityTests(_Base):
         self.check(rid, "not_satisfied", make(dti={"measure": "none"}))
         self.check(rid, "unable_to_determine", make(total_monthly_income=DROP))
         self.check(rid, "unable_to_determine", make(total_monthly_income=0))
+        # P20: both sides of the tolerance are the business of ATR-DTI-AGREEMENT; this rule passes on both.
+        self.check(rid, "satisfied", make(dti__value=35.05))
+        self.check(rid, "satisfied", make(dti__value=35.06))
 
     def test_dti_agreement_is_a_question_for_a_reviewer(self):
         """Probes Q1 and P20: a rounding difference is not a failure of the regulation."""
@@ -609,6 +649,14 @@ class AbilityTests(_Base):
         self.check(rid, "unable_to_determine", make(debts=DROP))
         self.check(rid, "unable_to_determine", make(debts=[{"id": "d3"}]))
 
+    def test_verify_debts_alimony_and_child_support(self):
+        rid = "ATR-VERIFY-DEBTS"
+        for kind in ("alimony", "child_support"):
+            item = {"id": "d4", "kind": kind, "stated_on_application": True, "shown_on_credit_report": False}
+            self.check(rid, "satisfied", make(debts=[{**item, "record_type": "other_record", "record_prepared_by": "third_party"}]))
+            self.check(rid, "not_satisfied", make(debts=[{**item, "record_type": "stated"}], relies_on_credit_report=False))
+            self.check(rid, "unable_to_determine", make(debts=[item], relies_on_credit_report=False))
+
 
 class QualifiedMortgageTests(_Base):
     def gate(self, rid):
@@ -706,6 +754,18 @@ class QualifiedMortgageTests(_Base):
         self.check(rid, "satisfied", make(small, apr=10.4))
         self.check(rid, "satisfied", make(small, apr=12.89))
         self.check(rid, "not_satisfied", make(small, apr=12.9))
+        # A subordinate lien below the lower tier: the limit is 6.5.
+        self.check(rid, "satisfied", make(small, apr=12.89, lien_position="subordinate"))
+        self.check(rid, "not_satisfied", make(small, apr=12.9, lien_position="subordinate"))
+        # The loan equal to a tier amount (2026) takes the tier above it.
+        self.check(rid, "not_satisfied", make(loan_amount=137958, total_loan_amount=137958, apr=8.65))
+        self.check(rid, "satisfied", make(loan_amount=137957, total_loan_amount=137957, apr=8.65))
+        self.check(rid, "not_satisfied", make(loan_amount=82775, total_loan_amount=82775, apr=9.9))
+        self.check(rid, "satisfied", make(loan_amount=82774, total_loan_amount=82774, apr=9.9))
+        # A manufactured home at the high tier amount.
+        high = make(loan_amount=137958, total_loan_amount=137958, manufactured_home=True)
+        self.check(rid, "satisfied", make(high, apr=8.64))
+        self.check(rid, "not_satisfied", make(high, apr=8.65))
         self.check(rid, "not_satisfied", make(small, apr=9.9, lien_position="subordinate", loan_amount=82775))
 
     def test_price_probes_and_years(self):
@@ -745,6 +805,16 @@ class PrepaymentTests(_Base):
         self.check(rid, "review_required", make(penalty_case(), qm_designation="small_creditor"))
         self.check(rid, "not_satisfied", make(penalty_case(), qm_designation="seasoned"))
         self.check(rid, "unable_to_determine", make(penalty_case(), higher_priced_mortgage_loan=DROP))
+        self.check(rid, "not_satisfied", make(penalty_case(), higher_priced_mortgage_loan=True))
+        self.check(rid, "not_satisfied", make(penalty_case(), qm_designation="none"))
+        # Each of the five income and debt results must be satisfied.
+        for name, change in (("income", {"income_or_assets_considered": False}), ("debts", {"debts_considered": False}),
+                             ("dti", {"dti": {"measure": "none"}}),
+                             ("verify income", {"income_items": [{"id": "i", "record_type": "stated"}]}),
+                             ("verify debts", {"debts": [{"id": "d2", "stated_on_application": True, "shown_on_credit_report": False,
+                                                          "record_type": "none"}], "relies_on_credit_report": False})):
+            with self.subTest(name):
+                self.check(rid, "not_satisfied", make(penalty_case(), **change))
 
     def test_penalty_needs_the_other_law_fact(self):
         # P16: the evaluator reads the fact and does not decide the other law.
@@ -775,6 +845,13 @@ class PrepaymentTests(_Base):
         self.check(rid, "not_satisfied", penalty_case(max_percent_year_3=1.5))
         self.check(rid, "unable_to_determine", make(penalty_case(), prepayment_penalty__max_percent_year_2=DROP))
         self.check(rid, "unable_to_determine", make(prepayment_penalty={}))
+        # Year 2: 2 percent is the limit, 2.01 is over it.
+        self.check(rid, "satisfied", penalty_case(max_percent_year_2=2))
+        self.check(rid, "not_satisfied", penalty_case(max_percent_year_2=2.01))
+        # A period of 12 months needs no value for the years 2 and 3.
+        short = make(penalty_case(period_months=12), prepayment_penalty__max_percent_year_2=DROP,
+                     prepayment_penalty__max_percent_year_3=DROP)
+        self.check(rid, "satisfied", short)
 
     def test_alternative(self):
         rid = "ATR-PREPAY-ALTERNATIVE"
