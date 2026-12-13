@@ -73,3 +73,9 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 ## Resume notes
 
 (none)
+
+## Result
+
+Gate (each part run alone) passed on 2026-12-12: check-conventions, check_regime_spec, trace_spec, check_wording, tests.test_trid_evaluator (73 tests), verify-prompts, check_context.
+The specification now states S-1 and S-3. The code gives "Potential Issue" with "Unable To Determine" for S-1. S-3 changes no result; a test shows it.
+Shared files: `sample_loan.json` and `tests/fixtures/loan_every_regime_fails.json` need no change from this step.
