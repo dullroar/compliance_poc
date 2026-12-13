@@ -1,6 +1,6 @@
 ---
 id: j01-sample-cases
-status: pending
+status: done
 depends_on: []
 touches:
   - sample_loan.json
@@ -11,9 +11,9 @@ lane: none
 gate: python3 plans/regaudit/tools/plan_tool.py check-sample-cases && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T05:56:35Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The shared regime cases follow the input schemas that the regime plans changed
