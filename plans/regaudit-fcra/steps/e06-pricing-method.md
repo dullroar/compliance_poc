@@ -1,6 +1,6 @@
 ---
 id: e06-pricing-method
-status: pending
+status: done
 depends_on: [e05-prescreened-exception]
 touches:
   - compliance_mcp/fcra/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py fcra --current && PYTHONPATH=tests python3 -m unittest tests.test_fcra_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:16:29Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # A lender that gives the disclosure has no cutoff duty for that credit, and the proxy method conflicts with no score in the terms
@@ -58,6 +58,11 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py fcra --current && PYTHONPATH=tests python3 -m unittest tests.test_fcra_evaluator`.
+Result: both parts passed (55 tests OK). Date: 2026-12-12.
+Changes: `pricing.method` value `none`; `_cutoff` gives `does_not_apply` when the disclosure approach has `credit_score_disclosure.provided` true; `FCRA-RBP-NOTICE-SCORE` gives `unable_to_determine` for the proxy method, a recorded score and `credit_score_used_in_terms` false (probe P14). `EVALUATOR_VERSION` and the pack version are 0.1.6.
+The old test that expected `does_not_apply` for probe P14 now expects `unable_to_determine`: the audit finding FCRA-F16 says the old outcome was wrong.
 
 ## Resume notes
 

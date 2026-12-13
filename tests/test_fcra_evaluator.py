@@ -83,7 +83,9 @@ def denial_case(**changes):
         action="denied", action_is_adverse=DROP, action_based_on_consumer_report=True, credit_granted=False,
         action_communicated_date="2026-11-02", credit_score_used_in_adverse_action=True,
         adverse_action_notice={
-            "sent": True, "form": "written", "score_disclosed": True, "score_information_complete": True,
+            "sent": True, "form": "written", "score_disclosed": True,
+            "score": {"range": True, "key_factors": True, "date": True, "provider_name": True,
+                      "key_factor_count": 4, "enquiries_is_key_factor": False},
             "score_disclosure_form": "written", "agency_did_not_decide_statement": True,
             "free_report_right_given": True, "free_report_sixty_day_period_shown": True, "dispute_right_given": True,
             "agencies": [{"name_given": True, "address_given": True, "telephone_given": True, "nationwide": True,
@@ -93,7 +95,8 @@ def denial_case(**changes):
 
 def third_party_case(**changes):
     value = denial_case(third_party={
-        "information_caused_action": True, "right_disclosed": True, "right_disclosure_date": "2026-11-02",
+        "information_caused_action": True, "information_bears_on_consumer": True,
+        "right_disclosed": True, "right_disclosure_date": "2026-11-02",
         "written_request_received": True, "consumer_learned_date": "2026-11-02", "request_received_date": "2026-11-10",
         "reasons_disclosed": True, "reasons_disclosure_date": "2026-11-20", "period_was_reasonable": True})
     return make(value, **changes)
@@ -102,7 +105,8 @@ def third_party_case(**changes):
 def affiliate_case(**changes):
     value = denial_case(affiliate_information={
         "basis_for_action": True, "from_person_under_common_control": True, "only_own_transactions": False,
-        "in_consumer_report": False, "notice_sent": True, "notice_states_right_to_information": True,
+        "in_consumer_report": False, "transaction_initiated_by_consumer": True,
+        "information_bears_on_consumer": True, "notice_sent": True, "notice_states_right_to_information": True,
         "notice_date": "2026-09-01", "written_request_received": True, "request_received_date": "2026-09-15",
         "disclosure_date": "2026-10-15"})
     return make(value, **changes)
@@ -180,9 +184,31 @@ class ClassificationTests(_Base):
         self.assertTrue(record["missing_facts"])
 
     def test_a_review_date_outside_the_pack_values_is_not_a_pass(self):
-        record = evaluate_fcra(make(review_date="2025-12-31"))
+        record = evaluate_fcra(make(review_date="2011-12-29", decision_date="2011-12-29"))
         self.assertEqual(outcomes(record)["FCRA-RBP-CUTOFF-RECALCULATION"], "unable_to_determine")
         self.assertEqual(record["compliance_result"], "Potential Issue")
+
+    def test_a_review_date_in_2025_has_pack_values(self):
+        # Probe P13: the pack values start on 2011-12-30, so this review date has values.
+        record = evaluate_fcra(make(review_date="2025-12-31"))
+        self.assertNotIn("pack_values_for_review_date", [m["field"] for m in record["missing_facts"]])
+        self.assertEqual(outcomes(record)["FCRA-RBP-CUTOFF-RECALCULATION"], "satisfied")
+
+    def test_the_pack_values_start_on_2011_12_30(self):
+        on_start = evaluate_fcra(make(review_date="2011-12-30", decision_date="2011-12-30",
+                                      cutoff__last_calculation_date="2011-12-30"))
+        self.assertEqual(outcomes(on_start)["FCRA-RBP-CUTOFF-RECALCULATION"], "satisfied")
+        before = evaluate_fcra(make(review_date="2011-12-29", decision_date="2011-12-29"))
+        self.assertIn("pack_values_for_review_date", [m["field"] for m in before["missing_facts"]])
+
+    def test_a_decision_date_before_the_pack_values_is_not_a_pass(self):
+        # The review date has values. The decision date of 2011-12-29 has none.
+        record = evaluate_fcra(make(decision_date="2011-12-29", cutoff__last_calculation_date="2011-12-01"))
+        self.assertEqual(outcomes(record)["FCRA-RBP-CUTOFF-RECALCULATION"], "unable_to_determine")
+        self.assertIn("pack_values_for_decision_date", [m["field"] for m in record["missing_facts"]])
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        on_start = evaluate_fcra(make(decision_date="2011-12-30", cutoff__last_calculation_date="2011-12-30"))
+        self.assertEqual(outcomes(on_start)["FCRA-RBP-CUTOFF-RECALCULATION"], "satisfied")
 
     def test_record_carries_the_authorities(self):
         record = evaluate_fcra(good_case())
@@ -230,13 +256,47 @@ class RequiredTests(_Base):
         self.pricing("unable_to_determine", method="credit_score_proxy", credit_score=700)
         self.pricing("unable_to_determine", method="credit_score_proxy", cutoff_score=720)
 
+    def test_no_method(self):
+        # Probe P4: a lender with no pricing method that gives the disclosure.
+        record = evaluate_fcra(disclosure_case(pricing={"method": "none"}, cutoff=DROP))
+        self.assertEqual("applies", outcomes(record)[self.rid])
+        self.assertEqual("does_not_apply", outcomes(record)["FCRA-RBP-CUTOFF-RECALCULATION"])
+        self.assertEqual("Compliant", record["compliance_result"])
+        # The value none with the notice approach does not show who is due.
+        self.check(self.rid, "unable_to_determine", make(pricing={"method": "none"}))
+
     def test_tiered_pricing(self):
-        # (number of tiers, last tier of the top group)
-        for tiers, top in ((1, 1), (2, 1), (4, 1), (5, 2), (6, 2), (7, 2), (9, 3), (10, 3), (20, 6)):
+        def tiered(expected, tiers, tier, group=None):
+            facts = {"method": "tiered_pricing", "number_of_tiers": tiers, "consumer_tier": tier}
+            if group is not None:
+                facts["top_group_tiers"] = group
+            self.pricing(expected, **facts)
+
+        # (number of tiers, last tier that is always in the top group, first tier that always gets a notice)
+        for tiers, none_to, notice_from in ((1, 1, 2), (2, 1, 2), (4, 1, 2), (5, 2, 3), (6, 2, 3), (7, 2, 3),
+                                            (9, 3, 4), (10, 3, 5), (13, 4, 6), (15, 5, 7), (20, 6, 9)):
             with self.subTest(tiers=tiers):
-                self.pricing("does_not_apply", method="tiered_pricing", number_of_tiers=tiers, consumer_tier=top)
-                if tiers > top:
-                    self.pricing("applies", method="tiered_pricing", number_of_tiers=tiers, consumer_tier=top + 1)
+                tiered("does_not_apply", tiers, none_to)
+                if notice_from <= tiers:
+                    tiered("applies", tiers, notice_from)
+                    tiered("applies", tiers, tiers)
+        # Seven tiers: only the two top tiers are permitted, so tier 3 is due a notice with any recorded group.
+        tiered("applies", 7, 3)
+        tiered("applies", 7, 3, group=3)
+        tiered("does_not_apply", 7, 2, group=1)
+        # A tier between the smallest and the largest permitted group: the recorded top group decides.
+        for tiers, tier, group in ((10, 4, 4), (13, 5, 5), (15, 6, 6), (20, 7, 7), (20, 8, 8)):
+            with self.subTest(tiers=tiers, tier=tier):
+                tiered("unable_to_determine", tiers, tier)
+                tiered("does_not_apply", tiers, tier, group=group)
+                tiered("applies", tiers, tier, group=tier - 1)
+        tiered("applies", 20, 8, group=7)
+        tiered("does_not_apply", 20, 7, group=8)
+        # A recorded group above the largest permitted group does not remove a notice.
+        tiered("applies", 10, 5, group=9)
+        tiered("applies", 20, 9, group=12)
+        # A recorded group below the smallest permitted group does not add a tier.
+        tiered("does_not_apply", 10, 3, group=1)
         self.pricing("unable_to_determine", method="tiered_pricing", number_of_tiers=4)
         self.pricing("unable_to_determine", method="tiered_pricing", number_of_tiers=4, consumer_tier=5)
 
@@ -246,7 +306,12 @@ class RequiredTests(_Base):
         self.check(self.rid, "applies",
                    make(specific_terms={"applied_for_and_granted": True, "set_from_report_after_application": True}))
         self.check(self.rid, "applies", make(specific_terms={"applied_for_and_granted": True}))
-        self.check(self.rid, "does_not_apply", make(prescreened_firm_offer=True))
+        # Probe P5: the exception needs the fact that no consumer report set the terms after the response.
+        prescreened = make(prescreened_firm_offer=True)
+        self.check(self.rid, "does_not_apply",
+                   make(prescreened, prescreened_terms_set_from_report_after_response=False))
+        self.check(self.rid, "applies", make(prescreened, prescreened_terms_set_from_report_after_response=True))
+        self.check(self.rid, "applies", prescreened)
         counter = make(action="counteroffer", action_is_adverse=True, action_based_on_consumer_report=True,
                        adverse_action_notice={"sent": True})
         self.check(self.rid, "does_not_apply", counter)
@@ -265,7 +330,9 @@ class RequiredTests(_Base):
         self.check(self.rid, "does_not_apply", denial_case())
         self.check(self.rid, "unable_to_determine", make(pricing=DROP))
         self.check(self.rid, "unable_to_determine", make(credit_granted=DROP))
-        self.check(self.rid, "does_not_apply", make(pricing=DROP, prescreened_firm_offer=True))
+        self.check(self.rid, "does_not_apply", make(
+            pricing=DROP, prescreened_firm_offer=True, prescreened_terms_set_from_report_after_response=False))
+        self.check(self.rid, "unable_to_determine", make(pricing=DROP, prescreened_firm_offer=True))
 
 
 class CutoffTests(_Base):
@@ -293,8 +360,39 @@ class CutoffTests(_Base):
         self.cutoff("satisfied", **older, credit_to_new_consumers_since_first_use=False)
         self.cutoff("unable_to_determine", **older)
 
+    def test_the_two_year_limit_of_an_external_cutoff_score(self):
+        # Decision on 2026-11-02: a first use on 2024-11-02 is two years old, and 2024-11-01 is older.
+        external = {"source": "third_party", "sufficient_data_in_first_year": False,
+                    "credit_to_new_consumers_since_first_use": True}
+        self.cutoff("satisfied", first_use_date="2024-11-02", **external)
+        self.cutoff("not_satisfied", first_use_date="2024-11-01", **external)
+
+    def test_a_covered_loan_with_no_notice_due_and_a_current_cutoff_score(self):
+        # Probe P6: no notice is due, and the cutoff score is current. The specification gives Compliant.
+        record = evaluate_fcra(make(pricing={"method": "credit_score_proxy", "credit_score": 720, "cutoff_score": 720},
+                                    risk_based_pricing_notice=DROP))
+        found = outcomes(record)
+        self.assertEqual(found["FCRA-RBP-REQUIRED"], "does_not_apply")
+        self.assertEqual(found["FCRA-RBP-CUTOFF-RECALCULATION"], "satisfied")
+        self.assertEqual(record["final_classification"], "Covered")
+        self.assertEqual(record["compliance_result"], "Compliant")
+        # With no rule that is satisfied, the result is Not Applicable.
+        record = evaluate_fcra(make(pricing={"method": "direct_comparison", "terms_materially_less_favorable": False},
+                                    risk_based_pricing_notice=DROP))
+        self.assertEqual(record["compliance_result"], "Not Applicable")
+
+    def test_disclosure_has_no_cutoff_duty(self):
+        # Probe P4b: a lender that gives the disclosure has no cutoff duty for this credit.
+        old = {"source": "own_consumers", "last_calculation_date": "2020-01-01"}
+        self.check(self.rid, "does_not_apply", disclosure_case(cutoff=old))
+        self.check(self.rid, "does_not_apply", disclosure_case(cutoff=old, pricing={"method": "credit_score_proxy"}))
+        # A disclosure that is not recorded as provided leaves the present outcome.
+        self.check(self.rid, "not_satisfied", disclosure_case(cutoff=old, credit_score_disclosure__provided=DROP))
+        self.check(self.rid, "not_satisfied", disclosure_case(cutoff=old, credit_score_disclosure__provided=False))
+
     def test_other_method(self):
         self.check(self.rid, "does_not_apply", make(pricing={"method": "tiered_pricing"}))
+        self.check(self.rid, "does_not_apply", make(pricing={"method": "none"}))
         self.check(self.rid, "does_not_apply", denial_case(primary_purpose="business"))
         self.check(self.rid, "unable_to_determine", make(decision_date=DROP))
 
@@ -313,7 +411,15 @@ class NoticeTests(_Base):
         self.check(rid, "satisfied", make(risk_based_pricing_notice__date="2026-11-02"))
         self.check(rid, "not_satisfied", make(risk_based_pricing_notice__date="2026-11-01"))
         self.check(rid, "not_satisfied", make(risk_based_pricing_notice__date="2026-11-17"))
-        self.check(rid, "not_satisfied", make(risk_based_pricing_notice__provided=False))
+        no_notice = make(risk_based_pricing_notice={"provided": False})
+        # A recorded "no notice" alone does not fail the rule (FCRA-F03).
+        self.check(rid, "unable_to_determine", no_notice)
+        self.check(rid, "not_satisfied", make(no_notice, credit_score_disclosure={"provided": False}))
+        # P7b: no approach recorded and a complete disclosure in the file.
+        held = disclosure_case()["credit_score_disclosure"]
+        self.check(rid, "does_not_apply", make(no_notice, notice_approach=DROP, credit_score_disclosure=held))
+        # P7: the recorded approach is the notice and the file holds the disclosure.
+        self.check(rid, "unable_to_determine", make(no_notice, credit_score_disclosure=held))
         same_day = make(risk_based_pricing_notice__date="2026-11-16")
         self.check(rid, "not_satisfied", same_day)
         self.check(rid, "satisfied",
@@ -336,7 +442,12 @@ class NoticeTests(_Base):
         score = "risk_based_pricing_notice__score__"
         self.gate(rid)
         self.check(rid, "satisfied", good_case())
-        self.check(rid, "does_not_apply", make(credit_score_used_in_terms=False))
+        # Probe P14: the proxy method and a recorded score conflict with "no score in the terms".
+        record = self.check(rid, "unable_to_determine", make(credit_score_used_in_terms=False))
+        self.assertIn("credit_score_used_in_terms", {m["field"] for m in record["missing_facts"]})
+        self.check(rid, "does_not_apply",
+                   make(credit_score_used_in_terms=False, pricing={"method": "direct_comparison",
+                                                                     "terms_materially_less_favorable": True}))
         five = make(**{score + "key_factor_count": 5})
         self.check(rid, "satisfied", make(five, **{score + "enquiries_is_key_factor": True}))
         self.check(rid, "not_satisfied", make(five, **{score + "enquiries_is_key_factor": False}))
@@ -411,6 +522,21 @@ class DisclosureTests(_Base):
         self.check(rid, "unable_to_determine", disclosure_case(**{csd + "section_609g_date": DROP}))
         self.check(rid, "unable_to_determine", disclosure_case(consummation_date=DROP))
 
+    def test_timing_open_end(self):
+        rid = "FCRA-CSD-TIMING"
+        csd = "credit_score_disclosure__"
+        before = csd + "provided_before_first_transaction"
+        open_end = {"credit_type": "open_end", "consummation_date": DROP, "first_transaction_date": "2026-11-05"}
+        same_day = {**open_end, csd + "date": "2026-11-05"}
+        for build in (disclosure_case, other_case):
+            case = build(**same_day)
+            self.check(rid, "unable_to_determine", case)
+            self.check(rid, "satisfied", make(case, **{before: True}))
+            self.check(rid, "not_satisfied", make(case, **{before: False}))
+            self.check(rid, "not_satisfied", build(**{**same_day, csd + "date": "2026-11-06", before: True}))
+        self.check(rid, "satisfied", no_score_case(**same_day))
+        self.check(rid, "satisfied", disclosure_case(**{csd + "date": "2026-11-05", "consummation_date": "2026-11-05"}))
+
     def test_form(self):
         rid = "FCRA-CSD-FORM"
         csd = "credit_score_disclosure__"
@@ -464,7 +590,16 @@ class AdverseTests(_Base):
         self.check(rid, "does_not_apply", denial_case(credit_score_used_in_adverse_action=False))
         self.check(rid, "not_satisfied", denial_case(adverse_action_notice__score_disclosed=False))
         self.check(rid, "not_satisfied", denial_case(adverse_action_notice__score_disclosure_form="oral"))
-        self.check(rid, "unable_to_determine", denial_case(adverse_action_notice__score_information_complete=DROP))
+        item = "adverse_action_notice__score__"
+        for name in ("range", "key_factors", "date", "provider_name"):
+            self.check(rid, "not_satisfied", denial_case(**{item + name: False}))
+            record = self.check(rid, "unable_to_determine", denial_case(**{item + name: DROP}))
+            self.assertIn(f"adverse_action_notice.score.{name}", {m["field"] for m in record["missing_facts"]})
+        five = {item + "key_factor_count": 5}
+        self.check(rid, "satisfied", denial_case(**five, **{item + "enquiries_is_key_factor": True}))
+        self.check(rid, "not_satisfied", denial_case(**five, **{item + "enquiries_is_key_factor": False}))
+        self.check(rid, "not_satisfied", denial_case(**{item + "key_factor_count": 6}))
+        self.check(rid, "unable_to_determine", denial_case(adverse_action_notice__score=DROP))
 
     def test_agency(self):
         rid = "FCRA-ADVERSE-AGENCY"
@@ -497,12 +632,17 @@ class ThirdPartyTests(_Base):
         self.check(rid, "not_satisfied", third_party_case(third_party__right_disclosure_date="2026-11-03"))
         self.check(rid, "unable_to_determine", third_party_case(action_communicated_date=DROP))
         self.check(rid, "unable_to_determine", third_party_case(third_party__information_caused_action=DROP))
+        self.check(rid, "does_not_apply", third_party_case(third_party__information_bears_on_consumer=False))
+        self.check(rid, "unable_to_determine", third_party_case(third_party__information_bears_on_consumer=DROP))
 
     def test_disclosure(self):
         rid = "FCRA-THIRD-PARTY-DISCLOSURE"
         self.check(rid, "satisfied", third_party_case())
         self.check(rid, "does_not_apply", denial_case())
         self.check(rid, "does_not_apply", third_party_case(third_party__written_request_received=False))
+        # The consumer learned of the action on 2026-11-02: day 60 is 2027-01-01 and day 61 is 2027-01-02.
+        self.check(rid, "satisfied", third_party_case(third_party__request_received_date="2027-01-01",
+                                                      third_party__reasons_disclosure_date="2027-01-15"))
         self.check(rid, "does_not_apply", third_party_case(third_party__request_received_date="2027-01-02"))
         self.check(rid, "not_satisfied", third_party_case(third_party__lender_will_not_disclose=True))
         self.check(rid, "not_satisfied", third_party_case(third_party__period_was_reasonable=False))
@@ -521,6 +661,10 @@ class AffiliateTests(_Base):
         self.check(rid, "does_not_apply", good_case())
         self.check(rid, "does_not_apply", affiliate_case(**{prefix + "only_own_transactions": True}))
         self.check(rid, "does_not_apply", affiliate_case(**{prefix + "in_consumer_report": True}))
+        self.check(rid, "does_not_apply", affiliate_case(**{prefix + "transaction_initiated_by_consumer": False}))
+        self.check(rid, "does_not_apply", affiliate_case(**{prefix + "information_bears_on_consumer": False}))
+        self.check(rid, "unable_to_determine", affiliate_case(**{prefix + "transaction_initiated_by_consumer": DROP}))
+        self.check(rid, "unable_to_determine", affiliate_case(**{prefix + "information_bears_on_consumer": DROP}))
         self.check(rid, "not_satisfied", affiliate_case(**{prefix + "notice_sent": False}))
         self.check(rid, "not_satisfied", affiliate_case(**{prefix + "notice_states_right_to_information": False}))
         self.check(rid, "unable_to_determine", affiliate_case(**{prefix + "from_person_under_common_control": DROP}))
@@ -531,6 +675,9 @@ class AffiliateTests(_Base):
         self.check(rid, "satisfied", affiliate_case())
         self.check(rid, "does_not_apply", denial_case())
         self.check(rid, "does_not_apply", affiliate_case(**{prefix + "written_request_received": False}))
+        # The notice is dated 2026-09-01: day 60 is 2026-10-31 and day 61 is 2026-11-01.
+        self.check(rid, "satisfied", affiliate_case(**{prefix + "request_received_date": "2026-10-31",
+                                                       prefix + "disclosure_date": "2026-11-30"}))
         self.check(rid, "does_not_apply", affiliate_case(**{prefix + "request_received_date": "2026-11-01"}))
         self.check(rid, "not_satisfied", affiliate_case(**{prefix + "disclosure_date": "2026-10-16"}))
         self.check(rid, "not_satisfied", affiliate_case(**{prefix + "disclosure_date": DROP}))
@@ -538,6 +685,50 @@ class AffiliateTests(_Base):
                    affiliate_case(**{prefix + "disclosure_date": DROP}, review_date="2026-10-15"))
         self.check(rid, "unable_to_determine", affiliate_case(**{prefix + "notice_date": DROP}))
         self.check(rid, "unable_to_determine", affiliate_case(**{prefix + "request_received_date": DROP}))
+
+
+class OpenDutyTests(_Base):
+    """A recorded failure gives `not_satisfied` only when the coverage rule of the duty is `applies` (S-1)."""
+
+    def open_adverse(self, **changes):
+        case = make(action_is_adverse=DROP, action_based_on_consumer_report=DROP,
+                    adverse_action_notice={"sent": False}, **changes)
+        return case
+
+    def test_q1_no_notice_with_open_adverse_coverage(self):
+        record = self.check("FCRA-ADVERSE-NOTICE", "unable_to_determine", self.open_adverse())
+        self.assertEqual(outcomes(record)["FCRA-COVERAGE-ADVERSE-ACTION"], "unable_to_determine")
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.assertEqual(record["determination_status"], "Unable To Determine")
+        self.assertIn("result:FCRA-COVERAGE-ADVERSE-ACTION", [m["field"] for m in record["missing_facts"]])
+
+    def test_q2_agricultural_purpose(self):
+        record = self.check("FCRA-ADVERSE-NOTICE", "unable_to_determine", self.open_adverse(primary_purpose="agricultural"))
+        self.assertNotEqual(record["compliance_result"], "Non-Compliant")
+        self.assertEqual(record["determination_status"], "Unable To Determine")
+
+    def test_p3_direct_comparison_without_the_comparison_fact(self):
+        case = make(pricing={"method": "direct_comparison"}, risk_based_pricing_notice={"provided": False})
+        record = self.check("FCRA-RBP-NOTICE-TIMING", "unable_to_determine", case)
+        self.assertEqual(outcomes(record)["FCRA-RBP-REQUIRED"], "unable_to_determine")
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        self.assertEqual(record["determination_status"], "Unable To Determine")
+
+    def test_failure_with_a_shown_duty_stays_not_satisfied(self):
+        record = self.check("FCRA-ADVERSE-NOTICE", "not_satisfied", denial_case(adverse_action_notice__sent=False))
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_disclosure_timing_with_open_duty(self):
+        # A sent adverse action notice may remove the duty, and the adverse action coverage is open.
+        case = make(notice_approach="credit_score_disclosure", credit_score_disclosure={"provided": False},
+                    action_is_adverse=DROP, action_based_on_consumer_report=DROP,
+                    adverse_action_notice={"sent": True, "only_notice_was_risk_based_pricing": False})
+        self.check("FCRA-CSD-TIMING", "unable_to_determine", case)
+
+    def test_no_unable_status_with_non_compliant_result(self):
+        for case in (self.open_adverse(), self.open_adverse(primary_purpose="agricultural"), good_case()):
+            record = evaluate_fcra(case)
+            self.assertFalse(record["determination_status"] == "Unable To Determine" and record["compliance_result"] == "Non-Compliant")
 
 
 class SampleCaseTests(unittest.TestCase):

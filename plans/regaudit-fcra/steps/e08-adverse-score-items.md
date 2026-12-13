@@ -1,6 +1,6 @@
 ---
 id: e08-adverse-score-items
-status: pending
+status: done
 depends_on: [e07-affiliate-conditions]
 touches:
   - compliance_mcp/fcra/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py fcra --current && PYTHONPATH=tests python3 -m unittest tests.test_fcra_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:19:00Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # FCRA-ADVERSE-SCORE tests each item of 15 U.S.C. 1681g(f)(1)(B) to (E)
@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py fcra --current && PYTHONPATH=tests python3 -m unittest tests.test_fcra_evaluator`
+Result: spec check ok (22 requirements); 55 tests OK. Date: 2026-12-12.
+Version: evaluator and pack 0.1.8. `loan_every_regime_fails.json` still holds the old field (shared file, out of scope).
 
 ## Resume notes
 

@@ -1,6 +1,6 @@
 # Generated from specs/regimes/fcra.md by scripts/check_regime_spec.py --export fcra. Do not edit.
 regime: fcra
-spec_revision: 4
+spec_revision: 5
 rules:
   FCRA-COVERAGE-ADVERSE-ACTION:
     basis: regulatory
@@ -13,6 +13,34 @@ rules:
       issue_date: 2024 edition of the United States Code
       quote: If any person takes any adverse action with respect to any consumer that is based in whole
         or in part on any information contained in a consumer report, the person shall—
+    - id: usc-15-1681a-2024:7c1524e2
+      source: usc-15-1681a-2024
+      cite: 15 U.S.C. 1681a(c)
+      source_sha256: ea1d9a442a90b736184540cab3aa2e5a637e4767d7a3163f3366eb30ff589ade
+      issue_date: 2024 edition of the United States Code
+      quote: The term "consumer" means an individual.
+    - id: usc-15-1681a-2024:7bc5b74c
+      source: usc-15-1681a-2024
+      cite: 15 U.S.C. 1681a(k)(1)(A)
+      source_sha256: ea1d9a442a90b736184540cab3aa2e5a637e4767d7a3163f3366eb30ff589ade
+      issue_date: 2024 edition of the United States Code
+      quote: has the same meaning as in section 1691(d)(6) of this title; and
+    - id: usc-15-1691-2024:2cc00305
+      source: usc-15-1691-2024
+      cite: 15 U.S.C. 1691(d)(6)
+      source_sha256: 2e29648cc33586a8ee7c84196f8e20772bc5a9f09e3422d3c42fab5342c13784
+      issue_date: 2024 edition of the United States Code
+      quote: the term "adverse action" means a denial or revocation of credit, a change in the terms of
+        an existing credit arrangement, or a refusal to grant credit in substantially the amount or on
+        substantially the terms requested.
+    - id: ecfr-12-cfr-1002-2-2026-12-10:2991e6c8
+      source: ecfr-12-cfr-1002-2-2026-12-10
+      cite: 12 CFR 1002.2(c)(1)(i)
+      source_sha256: 199ede030254d4e57aadd78d83bad96c93eb5a6cf93025efd7a2806d3165fbbe
+      issue_date: '2026-12-10'
+      quote: A refusal to grant credit in substantially the amount or on substantially the terms requested
+        in an application unless the creditor makes a counteroffer (to grant credit in a different amount
+        or on other terms) and the applicant uses or expressly accepts the credit offered;
   FCRA-COVERAGE-RISK-PRICING:
     basis: regulatory
     mark: V
@@ -108,12 +136,28 @@ rules:
       quote: A person is not required to provide a risk-based pricing notice to the consumer under § 1022.72(a),
         (c), or (d) if the person provides an adverse action notice to the consumer under section 615(a)
         of the FCRA.
+    - id: ecfr-12-cfr-1022-74-2026-12-07:bbebf915
+      source: ecfr-12-cfr-1022-74-2026-12-07
+      cite: 12 CFR 1022.74(c)(1)(i)
+      source_sha256: 61560bcd0bb5535728372638d269212409f74509164979e4bd4b56e761d5ef1f
+      issue_date: '2026-12-07'
+      quote: Obtains a consumer report that is a prescreened list as described in section 604(c)(2) of
+        the FCRA; and
     - id: ecfr-12-cfr-1022-74-2026-12-07:0ee97eeb
       source: ecfr-12-cfr-1022-74-2026-12-07
       cite: 12 CFR 1022.74(c)(1)(ii)
       source_sha256: 61560bcd0bb5535728372638d269212409f74509164979e4bd4b56e761d5ef1f
       issue_date: '2026-12-07'
       quote: Uses the consumer report for the purpose of making a firm offer of credit to the consumer.
+    - id: fr-75-2724-2010-01-15:d008f942
+      source: fr-75-2724-2010-01-15
+      cite: 75 FR 2724, at 2739
+      source_sha256: d99d8ac9439606eaa2a4bfd3e3068550e66f996662f11097734d8f6c033c50ad
+      issue_date: '2010-01-15'
+      quote: The Agencies noted that this exception applied only when a consumer report is used to set
+        the terms offered in a prescreened solicitation to a consumer at the pre-application stage, and
+        did not eliminate the requirement to provide a risk-based pricing notice later in connection with
+        the credit extension
     - id: ecfr-12-cfr-1022-74-2026-12-07:c93f41ea
       source: ecfr-12-cfr-1022-74-2026-12-07
       cite: 12 CFR 1022.74(d)(1)(ii)
@@ -132,29 +176,36 @@ rules:
     basis: regulatory
     mark: V
     authority:
-    - id: ecfr-12-cfr-1022-72-2026-12-07:dbaf401b
+    - id: ecfr-12-cfr-1022-72-2026-12-07:c25910c4
       source: ecfr-12-cfr-1022-72-2026-12-07
-      cite: 12 CFR 1022.72(b)(1)(iii)(C)
+      cite: 12 CFR 1022.72(b)(1)(iii)(C), two years
       source_sha256: 0efb35258611d5d1d5976c29eaa0bac3bea40dad535f074752cc490a139f3231
       issue_date: '2026-12-07'
       quote: A person using the credit score proxy method must recalculate its cutoff score(s) no less
         than every two years in the manner described in paragraph (b)(1)(iii)(A) of this section.
-    - id: ecfr-12-cfr-1022-72-2026-12-07:2be178aa
+    - id: ecfr-12-cfr-1022-72-2026-12-07:9ebebf29
       source: ecfr-12-cfr-1022-72-2026-12-07
-      cite: 12 CFR 1022.72(b)(1)(iii)(C)
+      cite: 12 CFR 1022.72(b)(1)(iii)(C), one year
       source_sha256: 0efb35258611d5d1d5976c29eaa0bac3bea40dad535f074752cc490a139f3231
       issue_date: '2026-12-07'
       quote: within one year after it begins using a cutoff score derived from market research, third-party
         data, or information from a party which it acquired, with which it merged, or from which it acquired
         the portfolio.
-    - id: ecfr-12-cfr-1022-72-2026-12-07:e887243f
+    - id: ecfr-12-cfr-1022-72-2026-12-07:96142d03
       source: ecfr-12-cfr-1022-72-2026-12-07
-      cite: 12 CFR 1022.72(b)(1)(iii)(C)
+      cite: 12 CFR 1022.72(b)(1)(iii)(C), new consumers
       source_sha256: 0efb35258611d5d1d5976c29eaa0bac3bea40dad535f074752cc490a139f3231
       issue_date: '2026-12-07'
       quote: However, the person must recalculate its cutoff score(s) in the manner described in paragraph
         (b)(1)(iii)(A) of this section within two years, if it has granted, extended, or provided credit
         to some new consumers during that two-year period.
+    - id: fr-75-2724-2010-01-15:68b2bd79
+      source: fr-75-2724-2010-01-15
+      cite: 75 FR 2724, at 2740
+      source_sha256: d99d8ac9439606eaa2a4bfd3e3068550e66f996662f11097734d8f6c033c50ad
+      issue_date: '2010-01-15'
+      quote: Thus, a creditor would not need to apply a test to determine which consumers likely were
+        offered or received materially less favorable material terms.
   FCRA-RBP-NOTICE-TIMING:
     basis: regulatory
     mark: V
@@ -184,9 +235,9 @@ rules:
         the first transaction is made under the plan, but not earlier than the time the decision to approve
         an application for, or a grant, extension, or other provision of, credit is communicated to the
         consumer by the person required to provide the notice; or
-    - id: ecfr-12-cfr-1022-73-2026-12-07:a307b5cf
+    - id: ecfr-12-cfr-1022-73-2026-12-07:ef3c0366
       source: ecfr-12-cfr-1022-73-2026-12-07
-      cite: 12 CFR 1022.73(c)
+      cite: 12 CFR 1022.73(c)(1)
       source_sha256: 2fcc99bc3a3f5fdb66b452f6b27b7a9e93463fb521007342b7ad898fdd0233bd
       issue_date: '2026-12-07'
       quote: '(c) Timing —(1) General. Except as provided in paragraph (c)(3) of this section, a risk-based
@@ -313,36 +364,19 @@ rules:
         in setting the material terms of credit, for example, by using the low, middle, high, or most
         recent score, the notices described in paragraphs (a)(1) and (2) of this section must include
         that credit score
-    - id: ecfr-12-cfr-1022-73-2026-12-07:d1594483
-      source: ecfr-12-cfr-1022-73-2026-12-07
-      cite: 12 CFR 1022.73(d)
-      source_sha256: 2fcc99bc3a3f5fdb66b452f6b27b7a9e93463fb521007342b7ad898fdd0233bd
-      issue_date: '2026-12-07'
-      quote: (d) Multiple credit scores —(1) In general. When a person obtains or creates two or more
-        credit scores and uses one of those credit scores in setting the material terms of credit, for
-        example, by using the low, middle, high, or most recent score, the notices described in paragraphs
-        (a)(1) and (2) of this section must include that credit score and information relating to that
-        credit score required by paragraphs (a)(1)(ix) and (a)(2)(ix). When a person obtains or creates
-        two or more credit scores and uses multiple credit scores in setting the material terms of credit
-        by, for example, computing the average of all the credit scores obtained or created, the notices
-        described in paragraphs (a)(1) and (2) of this section must include one of those credit scores
-        and information relating to credit scores required by paragraphs (a)(1)(ix) and (a)(2)(ix). The
-        notice may, at the person's option, include more than one credit score, along with the additional
-        information specified in paragraphs (a)(1)(ix) and (a)(2)(ix) of this section for each credit
-        score disclosed.
   FCRA-RBP-NOTICE-FORM:
     basis: regulatory
     mark: V
     authority:
-    - id: ecfr-12-cfr-1022-73-2026-12-07:b0d7ad96
+    - id: ecfr-12-cfr-1022-73-2026-12-07:8c036aa8
       source: ecfr-12-cfr-1022-73-2026-12-07
-      cite: 12 CFR 1022.73(b)(1)
+      cite: 12 CFR 1022.73(b)(1), notice form
       source_sha256: 2fcc99bc3a3f5fdb66b452f6b27b7a9e93463fb521007342b7ad898fdd0233bd
       issue_date: '2026-12-07'
       quote: 'The risk-based pricing notice required by § 1022.72(a), (c), or (d) must be:'
-    - id: ecfr-12-cfr-1022-73-2026-12-07:72405876
+    - id: ecfr-12-cfr-1022-73-2026-12-07:00ccaf1c
       source: ecfr-12-cfr-1022-73-2026-12-07
-      cite: 12 CFR 1022.73(b)(1)
+      cite: 12 CFR 1022.73(b)(1), clear and conspicuous
       source_sha256: 2fcc99bc3a3f5fdb66b452f6b27b7a9e93463fb521007342b7ad898fdd0233bd
       issue_date: '2026-12-07'
       quote: Clear and conspicuous; and (ii) Provided to the consumer in oral, written, or electronic
@@ -388,7 +422,7 @@ rules:
       issue_date: '2026-12-07'
       quote: The information required to be disclosed to the consumer pursuant to section 609(g) of the
         FCRA;
-    - id: ecfr-12-cfr-1022-74-2026-12-07:dcba93a4
+    - id: ecfr-12-cfr-1022-74-2026-12-07:5ecadfd5
       source: ecfr-12-cfr-1022-74-2026-12-07
       cite: 12 CFR 1022.74(d)(1)(ii)(E)
       source_sha256: 61560bcd0bb5535728372638d269212409f74509164979e4bd4b56e761d5ef1f
@@ -396,7 +430,10 @@ rules:
       quote: The distribution of credit scores among consumers who are scored under the same scoring model
         that is used to generate the consumer's credit score using the same scale as that of the credit
         score that is provided to the consumer, presented in the form of a bar graph containing a minimum
-        of six bars
+        of six bars that illustrates the percentage of consumers with credit scores within the range of
+        scores reflected in each bar or by other clear and readily understandable graphical means, or
+        a clear and readily understandable statement informing the consumer how his or her credit score
+        compares to the scores of other consumers.
     - id: ecfr-12-cfr-1022-74-2026-12-07:0a46598a
       source: ecfr-12-cfr-1022-74-2026-12-07
       cite: 12 CFR 1022.74(d)(1)(ii)(F)
@@ -482,7 +519,7 @@ rules:
       source_sha256: 61560bcd0bb5535728372638d269212409f74509164979e4bd4b56e761d5ef1f
       issue_date: '2026-12-07'
       quote: The range of possible credit scores under the model used to generate the credit score;
-    - id: ecfr-12-cfr-1022-74-2026-12-07:096624b3
+    - id: ecfr-12-cfr-1022-74-2026-12-07:59f1861a
       source: ecfr-12-cfr-1022-74-2026-12-07
       cite: 12 CFR 1022.74(e)(1)(ii)(F)
       source_sha256: 61560bcd0bb5535728372638d269212409f74509164979e4bd4b56e761d5ef1f
@@ -490,7 +527,10 @@ rules:
       quote: The distribution of credit scores among consumers who are scored under the same scoring model
         that is used to generate the consumer's credit score using the same scale as that of the credit
         score that is provided to the consumer, presented in the form of a bar graph containing a minimum
-        of six bars
+        of six bars that illustrates the percentage of consumers with credit scores within the range of
+        scores reflected in each bar, or by other clear and readily understandable graphical means, or
+        a clear and readily understandable statement informing the consumer how his or her credit score
+        compares to the scores of other consumers.
     - id: ecfr-12-cfr-1022-74-2026-12-07:7fa94fac
       source: ecfr-12-cfr-1022-74-2026-12-07
       cite: 12 CFR 1022.74(e)(1)(ii)(G)
@@ -697,18 +737,18 @@ rules:
     basis: regulatory
     mark: V
     authority:
-    - id: ecfr-12-cfr-1022-75-2026-12-07:3b009dcb
+    - id: ecfr-12-cfr-1022-75-2026-12-07:f8336382
       source: ecfr-12-cfr-1022-75-2026-12-07
-      cite: 12 CFR 1022.75(c)(1)
+      cite: 12 CFR 1022.75(c)(1), notice with a score
       source_sha256: d66930813af47e38a1edae49bbf3d658a998c8e14601543f40fd17022709b2e3
       issue_date: '2026-12-07'
       quote: Whether the consumers have the same address or not, the person must provide a separate notice
         to each consumer if a notice includes a credit score(s). Each separate notice that includes a
         credit score(s) must contain only the credit score(s) of the consumer to whom the notice is provided,
         and not the credit score(s) of the other consumer.
-    - id: ecfr-12-cfr-1022-75-2026-12-07:1275936a
+    - id: ecfr-12-cfr-1022-75-2026-12-07:f4dd4252
       source: ecfr-12-cfr-1022-75-2026-12-07
-      cite: 12 CFR 1022.75(c)(1)
+      cite: 12 CFR 1022.75(c)(1), notice with no score
       source_sha256: d66930813af47e38a1edae49bbf3d658a998c8e14601543f40fd17022709b2e3
       issue_date: '2026-12-07'
       quote: If the consumers have the same address, and the notice does not include a credit score(s),
@@ -721,20 +761,6 @@ rules:
       quote: a person must provide a separate notice to each consumer to satisfy the exceptions in § 1022.74(d),
         (e), or (f). Whether the consumers have the same address or not, the person must provide a separate
         notice to each consumer.
-    - id: ecfr-12-cfr-1022-75-2026-12-07:0b606548
-      source: ecfr-12-cfr-1022-75-2026-12-07
-      cite: 12 CFR 1022.75(c)
-      source_sha256: d66930813af47e38a1edae49bbf3d658a998c8e14601543f40fd17022709b2e3
-      issue_date: '2026-12-07'
-      quote: (c) Multiple consumers —(1) Risk-based pricing notices. In a transaction involving two or
-        more consumers who are granted, extended, or otherwise provided credit, a person must provide
-        a notice to each consumer to satisfy the requirements of § 1022.72(a) or (c). Whether the consumers
-        have the same address or not, the person must provide a separate notice to each consumer if a
-        notice includes a credit score(s). Each separate notice that includes a credit score(s) must contain
-        only the credit score(s) of the consumer to whom the notice is provided, and not the credit score(s)
-        of the other consumer. If the consumers have the same address, and the notice does not include
-        a credit score(s), a person may satisfy the requirements by providing a single notice addressed
-        to both consumers.
   FCRA-ADVERSE-NOTICE:
     basis: regulatory
     mark: V
@@ -777,6 +803,40 @@ rules:
       issue_date: 2024 edition of the United States Code
       quote: of the information set forth in subparagraphs (B) through (E) of section 1681g(f)(1) of this
         title;
+    - id: usc-15-1681g-2024:47917c38
+      source: usc-15-1681g-2024
+      cite: 15 U.S.C. 1681g(f)(1)(B)
+      source_sha256: 2b3326632d11aea904abb31c16ddb03b8f99066a5250660dcf0ee149b4504be4
+      issue_date: 2024 edition of the United States Code
+      quote: (B) the range of possible credit scores under the model used;
+    - id: usc-15-1681g-2024:1e0ecccf
+      source: usc-15-1681g-2024
+      cite: 15 U.S.C. 1681g(f)(1)(C)
+      source_sha256: 2b3326632d11aea904abb31c16ddb03b8f99066a5250660dcf0ee149b4504be4
+      issue_date: 2024 edition of the United States Code
+      quote: (C) all of the key factors that adversely affected the credit score of the consumer in the
+        model used, the total number of which shall not exceed 4, subject to paragraph (9);
+    - id: usc-15-1681g-2024:6fd7fa02
+      source: usc-15-1681g-2024
+      cite: 15 U.S.C. 1681g(f)(1)(D)
+      source_sha256: 2b3326632d11aea904abb31c16ddb03b8f99066a5250660dcf0ee149b4504be4
+      issue_date: 2024 edition of the United States Code
+      quote: (D) the date on which the credit score was created; and
+    - id: usc-15-1681g-2024:a5202d13
+      source: usc-15-1681g-2024
+      cite: 15 U.S.C. 1681g(f)(1)(E)
+      source_sha256: 2b3326632d11aea904abb31c16ddb03b8f99066a5250660dcf0ee149b4504be4
+      issue_date: 2024 edition of the United States Code
+      quote: (E) the name of the person or entity that provided the credit score or credit file upon which
+        the credit score was created.
+    - id: usc-15-1681g-2024:8a34cb0c
+      source: usc-15-1681g-2024
+      cite: 15 U.S.C. 1681g(f)(9)
+      source_sha256: 2b3326632d11aea904abb31c16ddb03b8f99066a5250660dcf0ee149b4504be4
+      issue_date: 2024 edition of the United States Code
+      quote: If a key factor that adversely affects the credit score of a consumer consists of the number
+        of enquiries made with respect to a consumer report, that factor shall be included in the disclosure
+        pursuant to paragraph (1)(C) without regard to the numerical limitation in such paragraph.
   FCRA-ADVERSE-AGENCY:
     basis: regulatory
     mark: V
@@ -820,17 +880,17 @@ rules:
     basis: regulatory
     mark: V
     authority:
-    - id: usc-15-1681m-2024:bf67284f
+    - id: usc-15-1681m-2024:fd74e39a
       source: usc-15-1681m-2024
-      cite: 15 U.S.C. 1681m(b)(1)
+      cite: 15 U.S.C. 1681m(b)(1), condition
       source_sha256: b487fb94e56d7fd7fa7b8d59f456db913d58273cfb831fffe5f7c22d2c372acd
       issue_date: 2024 edition of the United States Code
       quote: Whenever credit for personal, family, or household purposes involving a consumer is denied
         or the charge for such credit is increased either wholly or partly because of information obtained
         from a person other than a consumer reporting agency
-    - id: usc-15-1681m-2024:ac209bea
+    - id: usc-15-1681m-2024:49b6797a
       source: usc-15-1681m-2024
-      cite: 15 U.S.C. 1681m(b)(1)
+      cite: 15 U.S.C. 1681m(b)(1), right to request
       source_sha256: b487fb94e56d7fd7fa7b8d59f456db913d58273cfb831fffe5f7c22d2c372acd
       issue_date: 2024 edition of the United States Code
       quote: The user of such information shall clearly and accurately disclose to the consumer his right
@@ -839,9 +899,9 @@ rules:
     basis: regulatory
     mark: V
     authority:
-    - id: usc-15-1681m-2024:1d1f682f
+    - id: usc-15-1681m-2024:e8869f4c
       source: usc-15-1681m-2024
-      cite: 15 U.S.C. 1681m(b)(1)
+      cite: 15 U.S.C. 1681m(b)(1), disclosure on request
       source_sha256: b487fb94e56d7fd7fa7b8d59f456db913d58273cfb831fffe5f7c22d2c372acd
       issue_date: 2024 edition of the United States Code
       quote: the user of such information shall, within a reasonable period of time, upon the consumer's
@@ -858,6 +918,14 @@ rules:
       issue_date: 2024 edition of the United States Code
       quote: notify the consumer of the action, including a statement that the consumer may obtain the
         information in accordance with clause (ii); and
+    - id: usc-15-1681m-2024:5789c4b9
+      source: usc-15-1681m-2024
+      cite: 15 U.S.C. 1681m(b)(2)(B)
+      source_sha256: b487fb94e56d7fd7fa7b8d59f456db913d58273cfb831fffe5f7c22d2c372acd
+      issue_date: 2024 edition of the United States Code
+      quote: An action referred to in subparagraph (A) is an adverse action described in section 1681a(k)(1)(A)
+        of this title, taken in connection with a transaction initiated by the consumer, or any adverse
+        action described in clause (i) or (ii) of section 1681a(k)(1)(B) of this title.
     - id: usc-15-1681m-2024:86a5cfdb
       source: usc-15-1681m-2024
       cite: 15 U.S.C. 1681m(b)(2)(C)(i)(I)
@@ -865,13 +933,26 @@ rules:
       issue_date: 2024 edition of the United States Code
       quote: is furnished to the person taking the action by a person related by common ownership or affiliated
         by common corporate control to the person taking the action; and
-    - id: usc-15-1681m-2024:3486565c
+    - id: usc-15-1681m-2024:74f57f42
       source: usc-15-1681m-2024
-      cite: 15 U.S.C. 1681m(b)(2)(C)(ii)
+      cite: 15 U.S.C. 1681m(b)(2)(C)(i)(II)
+      source_sha256: b487fb94e56d7fd7fa7b8d59f456db913d58273cfb831fffe5f7c22d2c372acd
+      issue_date: 2024 edition of the United States Code
+      quote: bears on the credit worthiness, credit standing, credit capacity, character, general reputation,
+        personal characteristics, or mode of living of the consumer; and
+    - id: usc-15-1681m-2024:66a8c353
+      source: usc-15-1681m-2024
+      cite: 15 U.S.C. 1681m(b)(2)(C)(ii)(I)
       source_sha256: b487fb94e56d7fd7fa7b8d59f456db913d58273cfb831fffe5f7c22d2c372acd
       issue_date: 2024 edition of the United States Code
       quote: information solely as to transactions or experiences between the consumer and the person
         furnishing the information; or
+    - id: usc-15-1681m-2024:7e5fe38c
+      source: usc-15-1681m-2024
+      cite: 15 U.S.C. 1681m(b)(2)(C)(ii)(II)
+      source_sha256: b487fb94e56d7fd7fa7b8d59f456db913d58273cfb831fffe5f7c22d2c372acd
+      issue_date: 2024 edition of the United States Code
+      quote: information in a consumer report.
   FCRA-AFFILIATE-DISCLOSURE:
     basis: regulatory
     mark: V

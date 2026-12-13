@@ -1,6 +1,6 @@
 ---
 id: s09-consumer-and-start-date
-status: pending
+status: done
 depends_on: [s08-scope-and-cites]
 touches:
   - specs/regimes/fcra.md
@@ -10,9 +10,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py fcra && PYTHONPATH=tests python3 scripts/trace_spec.py fcra --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions fcra
 requirements: [R1]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T02:08:37Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The Scope quotes the definitions of consumer and adverse action and gives the date from which the pinned text is in force
@@ -60,6 +60,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py fcra && PYTHONPATH=tests python3 scripts/trace_spec.py fcra --stage spec && python3 plans/regaudit/tools/plan_tool.py check-conventions fcra`
+Result: each of the three commands exits 0 (run as separate commands). Date: 2026-12-12.
+Also done: the cites that repeated in one requirement now have a point each, and "Scope" states that S-3 does not apply (no requirement has the mark P or S). `revision` is not raised: this is not the first specification step.
 
 ## Resume notes
 
