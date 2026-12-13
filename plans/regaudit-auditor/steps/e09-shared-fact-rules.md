@@ -1,6 +1,6 @@
 ---
 id: e09-shared-fact-rules
-status: pending
+status: done
 depends_on: [e08-regz-esign-rules]
 touches:
   - compliance_mcp/auditor/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T06:32:20Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The community property state, the escrow account, the natural person, the open days and the lender kind are compared
