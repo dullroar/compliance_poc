@@ -55,6 +55,7 @@ This file is the high-level plan. See [spec.md](./spec.md) for requirements and 
 | `z04-traceability` | Write the traceability file again | R9 | script |
 | `z05-release-versions` | Each built agent and each builder has the agent version 1.0.0 | R10 | Sonnet |
 | `z06-documents` | The documents say what the audit found, what changed and what is open | R11 | Sonnet |
+| `z06a-finding-lines` | Each finding line and each page of the two loans is inside its limit | R1 | Sonnet |
 | `z07-verify` | Run the combined validation | R12 | script |
 | `z08-live-check` | OPERATOR: check the tight forms with a real Claude narrator | R13 | operator |
 | `z09-memory-sweep` | Each memory file is true after the run | R11 | Sonnet |

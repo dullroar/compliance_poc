@@ -1,7 +1,7 @@
 ---
 id: z07-verify
-status: blocked
-depends_on: [z06-documents]
+status: pending
+depends_on: [z06a-finding-lines]
 touches:
   - plans/regaudit/records/measure-final.json
 lane: none

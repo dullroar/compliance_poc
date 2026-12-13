@@ -27,7 +27,7 @@ This work does NOT:
 ### R1. The examiner text and the loan-officer text of a regime have the tight forms, and both fit on a printed page
 
 - Basis: documented (owner, 2026-12-11: the loan-officer text is "instructions of what to get and why"; the examiner text points to the regulation and does not explain it; "can we aim to get both on a printed page?"). The limits in numbers are inferred (author): see [reference/formats.md](./reference/formats.md), parts F3, F4 and "Both on one page".
-- Rule: an examiner finding is one line of at most 60 words: the rule ID, what the record shows, the result and the citation. The findings of a regime have at most 420 words when the regime has 12 findings or fewer, and at most 900 words in each case. A regime over the limit prints the line that F3 gives and keeps the full list in the record.
+- Rule: an examiner finding is one line of at most 60 words: the rule ID, what the record shows, the result and the citation. The citation of the line is the governing section when the full citation would be longer than 15 words (F3, 2026-12-13); the decision record keeps each authority. The findings of a regime have at most 420 words when the regime has 12 findings or fewer, and at most 900 words in each case. A regime over the limit prints the line that F3 gives and keeps the full list in the record.
 - Rule: the loan-officer sheet of a regime has the lists Get, Do and With others. A line has at most 30 words. The sheet has at most 250 words.
 - Rule: for the sample loan, the examiner text and the sheet of each regime have at most 500 words together.
 - Rule: the report reads both texts from one view, `report.regime_view(key, result)` (F7).
