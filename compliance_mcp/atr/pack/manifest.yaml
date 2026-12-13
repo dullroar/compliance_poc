@@ -1,19 +1,25 @@
 id: atr
-version: 0.1.2
+version: 0.1.3
 status: draft_engineering_review
 git_revision: uncommitted
 effective_date: '2026-12-09'
 files:
   authorities: authorities.yaml
   thresholds: thresholds.yaml
+  annual_amounts: annual_amounts.yaml
   input_schema: input.schema.json
   decision_record_schema: decision-record.schema.json
 sources:
 - id: pack-atr-thresholds
   type: institution_policy
-  citation: ATR pack demonstration amounts and agreement tolerances
+  citation: ATR pack agreement tolerances
   local_path: compliance_mcp/atr/pack/thresholds.yaml
-  sha256: e600e36d1f3d94b95894dc2006dfa43a15a5bfbc75e7ecddfa2f18cde685a630
+  sha256: 78dd8aa61990d2ce7eb3ca345c4f5890d722c079e643ec3f239246b17a1c1094
+- id: pack-atr-annual-amounts
+  type: reference_data
+  citation: ATR annual dollar amounts of the qualified mortgage limits, 2024 to 2027 (91 FR 80837)
+  local_path: compliance_mcp/atr/pack/annual_amounts.yaml
+  sha256: 8262bfc7046abb4cf4ef843d3d49a6d24c6cc8a8830aea2b836cc2925a636a84
 - id: ecfr-12-cfr-1026-3-2026-12-07
   type: regulatory
   citation: 12 CFR 1026.3

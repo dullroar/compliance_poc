@@ -16,7 +16,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.2"
+EVALUATOR_VERSION = "0.1.3"
 _EXCLUSION_REASONS = ("paid_off_at_or_before_consummation", "likely_paid_off_soon_after_consummation",
                       "credit_report_item_inaccurate_or_disputed")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
@@ -32,7 +32,7 @@ _NEW_FIXED_MONTHS = 60
 
 
 def _pack() -> Pack:
-    return load_pack("atr", PACK_DIR, ("thresholds", "authorities"))
+    return load_pack("atr", PACK_DIR, ("thresholds", "annual_amounts", "authorities"))
 
 
 def validate_atr_rule_pack() -> None:
@@ -815,7 +815,7 @@ def evaluate_atr(case: dict[str, Any]) -> dict[str, Any]:
     review = as_date(case["review_date"], "review_date")
     base = base_record("atr", EVALUATOR_VERSION, pack, case, review)
     consummated = case.get("consummation_date")
-    threshold = threshold_record(pack.files["thresholds"], as_date(consummated, "consummation_date")) if consummated else None
+    threshold = threshold_record(pack.files["annual_amounts"], as_date(consummated, "consummation_date")) if consummated else None
     base["threshold_record"] = threshold
     rules = base["rule_results"]
     c = _Case(case, base["facts_used"], base["missing_facts"], threshold, pack.files["thresholds"])
