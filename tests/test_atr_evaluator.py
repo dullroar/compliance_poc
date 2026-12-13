@@ -329,7 +329,13 @@ class AbilityTests(_Base):
         self.check(rid, "satisfied", make(balloon, apr=7.9, payment__monthly_payment=90000))
         self.check(rid, "unable_to_determine", make(balloon, apor=DROP))
         self.check(rid, "unable_to_determine", make(balloon, apr=8.0, qm_designation=DROP))
-        self.check(rid, "satisfied", make(balloon, apr=8.0, qm_designation="small_creditor"))
+        # P21: the designation small_creditor is not tested, so the band of 1.5 to less than 3.5 points needs a reviewer.
+        self.check(rid, "review_required", make(balloon, apr=8.0, qm_designation="small_creditor"))
+        self.check(rid, "satisfied", make(balloon, apr=8.0, qm_designation="small_creditor", payment__monthly_payment=90000))
+        self.check(rid, "not_satisfied", make(balloon, apr=8.0, qm_designation="small_creditor", payment__monthly_payment=1999))
+        self.check(rid, "not_satisfied", make(balloon, apr=8.0, qm_designation="agency"))
+        self.check(rid, "not_satisfied", make(balloon, apr=8.0, qm_designation="seasoned"))
+        self.check(rid, "satisfied", make(balloon, apr=7.0, qm_designation="small_creditor"))
         self.check(rid, "satisfied", make(balloon, apr=9.0, lien_position="subordinate"))
 
     def test_payment_interest_only_and_negative_amortization(self):
@@ -337,6 +343,10 @@ class AbilityTests(_Base):
         payment = {**good_case()["payment"], "features": ["interest_only"], "principal_repaid": 300000,
                    "term_repaid_months": 240, "term_remaining_at_recast_months": 240}
         self.check(rid, "satisfied", make(payment=payment))
+        # P7b: paragraph (c)(5)(ii)(B)(2) does not name "fully amortizing", so the fact is not read.
+        self.check(rid, "satisfied", make(payment={**payment, "fully_amortizing": False}))
+        self.check(rid, "satisfied", make(payment={k: v for k, v in payment.items() if k != "fully_amortizing"}))
+        self.check(rid, "not_satisfied", make(payment={**payment, "substantially_equal": False}))
         self.check(rid, "not_satisfied", make(payment={**payment, "term_repaid_months": 360}))
         negative = {**payment, "features": ["negative_amortization"]}
         self.check(rid, "not_satisfied", make(payment=negative, maximum_loan_amount=330000))
@@ -715,6 +725,10 @@ class QualifiedMortgageTests(_Base):
         self.check(rid, "satisfied", make(pace_transaction=True, qm_designation="none"))
         self.check(rid, "not_satisfied", make(pace_transaction=True))
         self.check(rid, "unable_to_determine", make(pace_transaction=DROP))
+        # P8: (i)(2) does not list (e)(4); it lists (e)(7).
+        self.check(rid, "review_required", make(pace_transaction=True, qm_designation="agency"))
+        self.check(rid, "not_satisfied", make(pace_transaction=True, qm_designation="seasoned"))
+        self.check(rid, "not_satisfied", make(pace_transaction=True, qm_designation="small_creditor"))
 
 
 class PrepaymentTests(_Base):
@@ -725,7 +739,9 @@ class PrepaymentTests(_Base):
         self.check(rid, "not_satisfied", make(penalty_case(), apr_can_increase=True))
         self.check(rid, "not_satisfied", make(penalty_case(), repayment_exemption="reverse_mortgage"))
         self.check(rid, "not_satisfied", make(penalty_case(), credit_history_considered=True, loan_term_months=480))
-        self.check(rid, "review_required", make(penalty_case(), qm_designation="other"))
+        self.check(rid, "review_required", make(penalty_case(), qm_designation="agency"))
+        self.check(rid, "review_required", make(penalty_case(), qm_designation="small_creditor"))
+        self.check(rid, "not_satisfied", make(penalty_case(), qm_designation="seasoned"))
         self.check(rid, "unable_to_determine", make(penalty_case(), higher_priced_mortgage_loan=DROP))
 
     def test_limits(self):
