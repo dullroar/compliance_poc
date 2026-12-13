@@ -259,8 +259,9 @@ Status: open
 ## RESPA-AFBA-RETURN: a payment that 1024.14(g) lists and bona fide loans
 
 Kind: error
-Status: open
+Status: applied
 
+- Applied (step s05-affiliated-business): `RESPA-AFBA-RETURN` now tests variation with referrals only for a return on ownership or franchise. A payment that 1024.14(g) lists is not tested for variation. The requirement quotes (b)(3)(i)(B), (ii)(A), (ii)(C) and (iv) and names a kind for a bona fide business loan, advance or capital or equity contribution between affiliates. That kind is `satisfied` with a recorded ordinary business purpose and no referral fee. With no recorded purpose it is `unable_to_determine`. The name of the kind is open: counsel confirms it and the schema step chooses it. The code does not follow this yet: a later step changes it.
 - Finding: RESPA-F03.
 - Text: 12 CFR 1024.15(b)(3), "The only thing of value that is received from the arrangement other than payments listed in § 1024.14(g) is a return on an ownership interest or franchise relationship." 12 CFR 1024.15(b)(3)(ii)(B), a return on an ownership interest does not include "Any payment which varies according to the relative amount of referrals". 12 CFR 1024.15(b)(3)(i)(B), "Bona fide business loans, advances, and capital or equity contributions between entities in an affiliate relationship (in any direction), are not prohibited". 12 CFR 1024.14(g)(1)(vii), "An employer's payment to its own employees for any referral activities."
 - Code: the rule fails each payment with `varies_with_referrals` true, of any kind. The schema has no kind for a bona fide loan, advance or contribution.
@@ -279,8 +280,9 @@ Status: open
 ## RESPA-AFBA-DISCLOSURE: a separate electronic document
 
 Kind: gap
-Status: open
+Status: applied
 
+- Applied (step s05-affiliated-business): `RESPA-AFBA-DISCLOSURE` now reads "separate" as a separate paper, or a separate electronic document with recorded E-Sign consent, and quotes the pinned 12 CFR 1024.3. An electronic document with no recorded consent fact is `unable_to_determine`. With consent recorded as not given it is `not_satisfied`. The code does not follow this yet: a later step (e07-disclosure-record) adds the facts.
 - Finding: RESPA-F12. Owner question 4.
 - Text: 12 CFR 1024.3, "The disclosures required by this part may be provided in electronic form, subject to compliance with the consumer consent and other applicable provisions" of the E-Sign Act (now pinned). 12 CFR 1024.15(b)(1), "The disclosures must be provided on a separate piece of paper". 12 U.S.C. 2607(c)(4)(A)(i) names "a referral made in writing or by electronic media" and "a notation in a written, electronic, or similar system of records".
 - Code: `separate_paper` cannot record an electronic disclosure. The file must record false (a failure) or true (not exact).
@@ -297,6 +299,36 @@ Status: open
 - Decision (decided by the plan author for the owner on 2026-12-11; counsel must confirm): a failed condition is the loss of the exemption. The result is Non-Compliant only when the file also records a thing of value from the arrangement that 12 CFR 1024.14(g) does not list, or another failed rule. With a recorded list that has no such thing of value, the result is Potential Issue with the status Review Required. Basis: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1024&section=1024.15; https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap27-sec2607.htm; https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1024&section=1024.14. Confidence: medium.
 - Point against the decision: the consent order 2014-CFPB-0005 of 2014-05-28 (https://files.consumerfinance.gov/f/201405_cfpb_consent-order_realty-south-and-title-south.pdf, a PDF read as text) says that the respondents "violated Section 8(a) of RESPA by giving and receiving a thing of value" and that the disclosure did not meet the safe harbor of 12 U.S.C. 2607(c)(4). Also 12 U.S.C. 2607(d)(3) uses the words "a violation of the provisions of subsection (c)(4)(A)" for a person that does not give the disclosure. Counsel confirms the reading against these words, and that a return on ownership with no exemption counts as a thing of value for a referral.
 - Other points of RESPA-F18 for the catalog step: the catalog says "needs" and "must not" for a condition of an exemption; the requirement of RESPA-EXEMPT-VACANT-LAND leaves out "within two years of settlement"; "this federal home loan law" is not a name of RESPA.
+
+## RESPA-AFBA-DISCLOSURE-CONTENT and RESPA-AFBA-DISCLOSURE-TIMING: a claimed bona fide error
+
+Kind: error
+Status: applied
+
+- Finding: RESPA-F04.
+- Text: 12 CFR 1024.15(b)(1)(iii), "Failure to comply with the disclosure requirements of this section may be overcome if the person making a referral can prove by a preponderance of the evidence that procedures reasonably adopted to result in compliance with these conditions have been maintained". Content and time are disclosure requirements of that section.
+- Code: only `RESPA-AFBA-DISCLOSURE` gives `review_required` for a claimed bona fide error. The content rule and the timing rule give `not_satisfied`, so the result stays Non-Compliant.
+- Specification: step s05-affiliated-business adds `review_required` and the (b)(1)(iii) authority to both rules. A failure with a claimed bona fide error is `review_required`. The result is then Potential Issue with the status Review Required, unless another rule fails. The times of the timing rule do not change. The code changes in step `e05-bona-fide-error`.
+
+## RESPA-RECORD-RETENTION: a disclosure that was given
+
+Kind: error
+Status: applied
+
+- Finding: RESPA-F05.
+- Text: 12 CFR 1024.15(d), "Any documents provided pursuant to this section shall be retained for 5 years after the date of execution." The disclosure of 12 CFR 1024.15(b)(1) is a document provided under that section.
+- Code: with a given disclosure and an empty list `section_8_documents`, the rule gives `does_not_apply`, so the result can be Compliant with no record of retention.
+- Specification: step s05-affiliated-business changes the `does_not_apply` line. The rule is `does_not_apply` only when the file records that no document was provided and records no disclosure that was given. With a recorded given disclosure and an empty list, the rule is `unable_to_determine` with `section_8_documents` as the missing fact. The code changes in step `e07-disclosure-record`.
+
+## RESPA-REFERRAL-FEE and RESPA-UNEARNED-FEE: facts that the file must record
+
+Kind: error
+Status: applied
+
+- Finding: RESPA-F19.
+- Text: 12 CFR 1024.14(e), "When a thing of value is received repeatedly and is connected in any way with the volume or value of the business referred, the receipt of the thing of value is evidence". 12 CFR 1024.14(g)(2), "If the payment of a thing of value bears no reasonable relationship to the market value of the goods or services provided, then the excess is not for services or goods actually performed or provided." 12 CFR 1024.14(g)(3), the payment "must be for services that are actual, necessary and distinct from the primary services provided by such person."
+- Code: a payment with a recorded kind and no other fact gives `satisfied` in `RESPA-REFERRAL-FEE`. `RESPA-UNEARNED-FEE` reads a missing added-service fact the same way.
+- Specification: step s05-affiliated-business makes a recorded payment with no repeated-receipt fact or no market-value fact `unable_to_determine` in `RESPA-REFERRAL-FEE`. `RESPA-UNEARNED-FEE` names the added-service facts in `unable_to_determine`. The code changes in step `e04-section-8-payments`.
 
 ## Classification and result: a failure with coverage not determined
 

@@ -243,7 +243,7 @@ Did a person give or accept a thing of value for a referral of settlement servic
 - `satisfied`: the file records that no thing of value was given or accepted for a referral, or each recorded payment is of a permitted kind.
 - `not_satisfied`: the file records a thing of value for a referral that is not of a permitted kind.
 - `review_required`: the file records repeated receipt of a thing of value that is connected with the volume or value of referred business, or a payment of a permitted kind with a price that the file records as not reasonably related to the market value.
-- `unable_to_determine`: the referral payments are not recorded.
+- `unable_to_determine`: the referral payments are not recorded, or a recorded payment has no fact for repeated receipt or no fact for the relation of its price to the market value (the price fact for the kinds of 1024.14(g)(1)(i) to (iv)). A payment with only a recorded kind is not `satisfied`.
 
 ```yaml
 basis: regulatory
@@ -291,7 +291,7 @@ Is each settlement charge, and each split of a charge, for a service that was pe
 
 - `satisfied`: each recorded charge and split has a performed service and no charge is a duplicate.
 - `not_satisfied`: a charge or split has no or nominal service, is a duplicate, or pays for an added service that is not actual, necessary and distinct.
-- `unable_to_determine`: the charges are not recorded, or the service of one charge or split, or whether it is a duplicate, is not recorded. An empty list of charges records that there is no charge.
+- `unable_to_determine`: the charges are not recorded, or the service of one charge or split, or whether it is a duplicate, is not recorded. For a payment to a person who can refer business, the added-service facts are also needed: `added_service_by_referral_source` and, when it is true, `actual_necessary_and_distinct`. If one of them is not recorded, the outcome is `unable_to_determine`. An empty list of charges records that there is no charge.
 
 ```yaml
 basis: regulatory
@@ -311,13 +311,13 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### RESPA-AFBA-DISCLOSURE
 
-Did the person who referred business to an affiliated provider give a written disclosure on a separate paper? The rule reads the referral, the disclosure, its format and whether it was a separate paper. A claim of a bona fide error is a matter for a reviewer.
+Did the person who referred business to an affiliated provider give a written disclosure on a separate paper? The rule reads the referral, the disclosure, its format and whether it was separate. "Separate" is a separate paper, or a separate electronic document with the consumer consent of the E-Sign Act that the file records (12 CFR 1024.3). The E-Sign Act is not pinned: the file records the consent. A claim of a bona fide error is a matter for a reviewer.
 
 - `does_not_apply`: there is no referral to an affiliated provider.
-- `satisfied`: a written disclosure in the format of the Affiliated Business Arrangement Disclosure Statement was given on a separate paper.
-- `not_satisfied`: no disclosure was given, or it was not written, not in the format or not separate, and the file claims no bona fide error.
+- `satisfied`: a written disclosure in the format of the Affiliated Business Arrangement Disclosure Statement was given on a separate paper, or as a separate electronic document with recorded consent.
+- `not_satisfied`: no disclosure was given, or it was not written, not in the format or not separate, or it was an electronic document with the consent recorded as not given, and the file claims no bona fide error.
 - `review_required`: one of these failures exists and the file claims an unintentional bona fide error with procedures to comply.
-- `unable_to_determine`: the facts of the disclosure are not recorded.
+- `unable_to_determine`: the facts of the disclosure are not recorded. An electronic document with no recorded consent fact is `unable_to_determine`.
 
 ```yaml
 basis: regulatory
@@ -329,6 +329,9 @@ authority:
   - source: ecfr-12-cfr-1024-15-2026-12-07
     cite: "12 CFR 1024.15(b)(1)"
     quote: "The disclosures must be provided on a separate piece of paper no later than the time of each referral"
+  - source: ecfr-12-cfr-1024-3-2026-12-10
+    cite: "12 CFR 1024.3"
+    quote: "The disclosures required by this part may be provided in electronic form, subject to compliance with the consumer consent and other applicable provisions of the Electronic Signatures in Global and National Commerce Act (E-Sign Act)"
   - source: ecfr-12-cfr-1024-15-2026-12-07
     cite: "12 CFR 1024.15(b)(1)(iii)"
     quote: "Failure to comply with the disclosure requirements of this section may be overcome if the person making a referral can prove by a preponderance of the evidence that procedures reasonably adopted to result in compliance with these conditions have been maintained"
@@ -341,7 +344,8 @@ Does the disclosure state the relationship and the charge? The rule reads whethe
 
 - `does_not_apply`: there is no referral to an affiliated provider.
 - `satisfied`: both items are recorded as present.
-- `not_satisfied`: one item is recorded as absent, or no disclosure was given.
+- `not_satisfied`: one item is recorded as absent, or no disclosure was given, and the file claims no bona fide error.
+- `review_required`: one of these failures exists and the file claims an unintentional bona fide error with procedures to comply (12 CFR 1024.15(b)(1)(iii)).
 - `unable_to_determine`: no item is recorded as absent, and one item or more is not recorded.
 
 ```yaml
@@ -351,7 +355,10 @@ authority:
   - source: ecfr-12-cfr-1024-15-2026-12-07
     cite: "12 CFR 1024.15(b)(1)"
     quote: "of the nature of the relationship (explaining the ownership and financial interest) between the provider of settlement services (or business incident thereto) and the person making the referral and of an estimated charge or range of charges generally made by such provider"
-outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(1)(iii)"
+    quote: "Failure to comply with the disclosure requirements of this section may be overcome if the person making a referral can prove by a preponderance of the evidence that procedures reasonably adopted to result in compliance with these conditions have been maintained"
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
 ```
 
 ### RESPA-AFBA-DISCLOSURE-TIMING
@@ -362,7 +369,8 @@ The last time is the time of the referral. When the lender requires the provider
 
 - `does_not_apply`: there is no referral to an affiliated provider.
 - `satisfied`: the disclosure date is on or before the last time.
-- `not_satisfied`: the disclosure date is after the last time, or no disclosure was given.
+- `not_satisfied`: the disclosure date is after the last time, or no disclosure was given, and the file claims no bona fide error.
+- `review_required`: one of these failures exists and the file claims an unintentional bona fide error with procedures to comply (12 CFR 1024.15(b)(1)(iii)).
 - `unable_to_determine`: the disclosure date or the date that sets the last time is not recorded.
 
 ```yaml
@@ -378,7 +386,10 @@ authority:
   - source: ecfr-12-cfr-1024-15-2026-12-07
     cite: "12 CFR 1024.15(b)(1)(ii)"
     quote: "the attorney or law firm shall provide the disclosures no later than the time the attorney or law firm is engaged by the client."
-outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(1)(iii)"
+    quote: "Failure to comply with the disclosure requirements of this section may be overcome if the person making a referral can prove by a preponderance of the evidence that procedures reasonably adopted to result in compliance with these conditions have been maintained"
+outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
 ```
 
 ### RESPA-AFBA-REQUIRED-USE
@@ -407,12 +418,12 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 ### RESPA-AFBA-RETURN
 
-Is the return on ownership or franchise the only thing of value from the arrangement, other than the permitted payments? The rule reads the payments of the arrangement and the basis of each payment.
+Is the return on ownership or franchise the only thing of value from the arrangement, other than the permitted payments? The rule reads the payments of the arrangement and the basis of each payment. A payment that section 1024.14(g) lists is not tested for variation with referrals. An employer's payment to its own employees is one of them. A bona fide business loan, advance or capital or equity contribution between affiliates is not prohibited, with an ordinary business purpose and no referral fee.
 
 - `does_not_apply`: there is no referral to an affiliated provider.
-- `satisfied`: each recorded thing of value is a permitted payment or a bona fide return on an ownership interest or franchise relationship.
-- `not_satisfied`: a recorded payment is of another kind, or it varies with the number or amount of referrals.
-- `unable_to_determine`: the payments of the arrangement or the basis of one payment are not recorded.
+- `satisfied`: each recorded thing of value is a payment that 1024.14(g) lists, a bona fide loan, advance or contribution between affiliates with a recorded ordinary business purpose, or a bona fide return on an ownership interest or franchise relationship that is none of the payments of (b)(3)(ii) and (iv).
+- `not_satisfied`: a recorded payment is of another kind, or a return on ownership or franchise is recorded as a payment of (b)(3)(ii)(A), (B) or (C) or of (b)(3)(iv), such as a payment that varies with the number or amount of referrals.
+- `unable_to_determine`: the payments of the arrangement are not recorded, or the basis of a return, or the purpose of a loan, advance or contribution, is not recorded.
 
 ```yaml
 basis: regulatory
@@ -424,6 +435,18 @@ authority:
   - source: ecfr-12-cfr-1024-15-2026-12-07
     cite: "12 CFR 1024.15(b)(3)(ii)(B)"
     quote: "Any payment which varies according to the relative amount of referrals by the different recipients of similar payments; or"
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(3)(i)(B)"
+    quote: "Bona fide business loans, advances, and capital or equity contributions between entities in an affiliate relationship (in any direction), are not prohibited"
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(3)(ii)(A)"
+    quote: "Any payment which has as a basis of calculation no apparent business motive other than distinguishing among recipients of payments on the basis of the amount of their actual, estimated or anticipated referrals;"
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(3)(ii)(C)"
+    quote: "A payment based on an ownership, partnership or joint venture share which has been adjusted on the basis of previous relative referrals by recipients of similar payments."
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)(3)(iv)"
+    quote: "A return on franchise relationship may be a payment to or from a franchisee but it does not include any payment which is not based on the franchise agreement, nor any payment which varies according to the number or amount of referrals by the franchisor or franchisee"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -431,7 +454,8 @@ outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 
 Are the documents of section 8 and of the affiliated business arrangement kept for 5 years? The rule reads whether the file holds the documents that were provided under sections 1024.14 and 1024.15 and the retention period that the file records, counted from the date of execution.
 
-- `does_not_apply`: the file records that no document was provided under either section.
+- `does_not_apply`: the file records that no document was provided under either section, and records no disclosure of 12 CFR 1024.15(b)(1) that was given.
+- A file that records a given disclosure and an empty list of documents is `unable_to_determine`, with `section_8_documents` as the missing fact. The disclosure is a document provided under section 1024.15.
 - `satisfied`: each document is kept, with a retention period of 5 years or more.
 - `not_satisfied`: a document is not kept, or its retention period is less than 5 years.
 - `unable_to_determine`: the documents or the retention period are not recorded.
