@@ -204,6 +204,7 @@ Status: open
 - Text: suite convention S-1 expects "Potential Issue" with the status "Unable To Determine" for a recorded failure when coverage is not determined.
 - Code: a timing failure with an unrecorded scope fact gives the classification "Review Required", the status "Review Required" and the result "Non-Compliant". The specification (section "Compliance result and classification") states this mapping, so the code follows it.
 - Question for counsel and the owner: is a timing failure on a file whose coverage is not determined "Non-Compliant", or "Potential Issue"? Until the answer, the specification decides.
+- Update (step `x01-conventions`, owner decision 11, suite convention S-1): the owner decided the question. Old mapping: classification "Review Required", status "Review Required", result "Non-Compliant". New mapping: classification "Unable To Determine", status "Unable To Determine", result "Potential Issue". The specification and the code now state the new mapping. Suite convention S-3 changes nothing here: the two rules with the basis `institution_policy` never give `not_satisfied`.
 
 ## TRID authority lists
 
