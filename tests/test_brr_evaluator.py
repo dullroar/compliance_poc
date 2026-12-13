@@ -679,6 +679,74 @@ class BRRTests(unittest.TestCase):
             self.assertEqual(outcomes(record)[rule_id], UNABLE, rule_id)
         self.assertIn("application_date", {m["field"] for m in record["missing_facts"]})
 
+    def test_the_edge_of_the_pack_window(self):
+        # Probes P12 and P12b. The window starts on 2009-12-22.
+        day_counts = ("BRR-ADVERSE-REVIEW-RIGHT", "BRR-CRC-MEETING-NOTICE", "BRR-CRC-EVALUATION", "BRR-CRC-DECISION")
+        before = evaluate_brr(denied(application_date="2009-12-21"))
+        for rule_id in day_counts:
+            self.assertEqual(outcomes(before)[rule_id], UNABLE, rule_id)
+        # The date is recorded. It is reported once, with the reason that no threshold record covers it.
+        entries = [m for m in before["missing_facts"] if m["field"] == "application_date"]
+        self.assertEqual(entries, [{"field": "application_date", "reason": "no threshold record of the pack covers this date"}])
+        on = evaluate_brr(denied(application_date="2009-12-22"))
+        for rule_id in day_counts:
+            self.assertEqual(outcomes(on)[rule_id], SAT, rule_id)
+        self.assertNotIn("application_date", {m["field"] for m in on["missing_facts"]})
+
+    def test_an_approved_amount_above_the_requested_amount(self):
+        # Probe P24: no adverse credit decision, so the rules of an adverse decision do not apply.
+        found = outcomes(evaluate_brr(case(approved_amount=150000)))
+        self.assertEqual(found["BRR-ADVERSE-DECISION"], NA)
+        self.assertNotIn("BRR-ADVERSE-REASONS", found)
+
+    def test_a_list_of_more_than_three_evaluators(self):
+        # Probe P23: the list holds at least three independent evaluators.
+        self.check("BRR-CRC-EVALUATION", [({"crc": {"evaluator_count": 4}}, SAT), ({"crc": {"evaluator_count": 3}}, SAT)], denied)
+
+    def test_a_notice_that_states_more_than_30_days(self):
+        # Probe P17: the applicant has 30 days. A longer period is a different statement.
+        self.check("BRR-ADVERSE-REVIEW-RIGHT", [
+            ({"decision_notice": {"review_request_days": 31}}, NOT),
+            ({"decision_notice": {"review_request_days": 30}}, SAT),
+        ], denied)
+
+    def test_a_failure_with_coverage_not_determined_is_a_potential_issue(self):
+        # Suite convention S-1 and probe P15: the failure stays on the record. It is not Non-Compliant.
+        record = evaluate_brr(case(lender_kind=DROP, eir_disclosure={"provided": False}))
+        self.assertEqual(outcomes(record)["BRR-COVERAGE"], UNABLE)
+        self.assertEqual(outcomes(record)["BRR-EIR-TIMING"], NOT)
+        self.assertEqual((record["final_classification"], record["determination_status"], record["compliance_result"]),
+                         ("Unable To Determine", "Unable To Determine", "Potential Issue"))
+        record = evaluate_brr(case(lender_kind=DROP))
+        self.assertEqual((record["determination_status"], record["compliance_result"]),
+                         ("Unable To Determine", "Unable To Determine"))
+
+    def test_a_failure_with_the_deciding_fact_not_determined_is_a_potential_issue(self):
+        # Suite convention S-1: the result of BRR-EIR-COVERAGE or BRR-ADVERSE-DECISION is not determined.
+        record = evaluate_brr(case(subject_to_tila=DROP, eir_disclosure={"provided": False}))
+        self.assertEqual(outcomes(record)["BRR-EIR-COVERAGE"], UNABLE)
+        self.assertEqual(outcomes(record)["BRR-EIR-TIMING"], NOT)
+        self.assertEqual((record["final_classification"], record["determination_status"], record["compliance_result"]),
+                         ("Covered", "Unable To Determine", "Potential Issue"))
+        # A failure of a rule that does not depend on the deciding fact is still Non-Compliant.
+        record = evaluate_brr(case(subject_to_tila=DROP, eir_disclosure={"provided": False}, electronic_delivery_agreed=False))
+        self.assertEqual(outcomes(record)["BRR-ELECTRONIC-DELIVERY"], NOT)
+        self.assertEqual(record["compliance_result"], "Non-Compliant")
+
+    def test_two_event_dates_with_one_flag_not_recorded(self):
+        old = {"existing_borrower": True}
+        events = existing(new_note_date="2026-03-10", new_stock_purchase=True, new_stock_purchase_date="2026-03-12")
+        del events["added_origination_charge"]
+        later = {"closing_date": "2026-03-20"}
+        self.check("BRR-EIR-TIMING", [
+            # The disclosure is before each known date, and the third event is not recorded: the duty is not shown as met.
+            ({**old, "transaction": events, **later}, UNABLE),
+            # A disclosure after the earliest known date fails, also when a flag is not recorded.
+            ({**old, "transaction": events, **later, "eir_disclosure": {"date": "2026-03-11"}}, NOT),
+        ])
+        record = evaluate_brr(case(**old, transaction=events, **later))
+        self.assertIn("transaction.added_origination_charge", {m["field"] for m in record["missing_facts"]})
+
     def test_adapter_reads_brr_case(self):
         self.assertEqual(TOOL, "brr_evaluate")
         self.assertEqual(tool_arguments({"brr_case": case()})[0], {"case": case()})

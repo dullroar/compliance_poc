@@ -1,6 +1,6 @@
 ---
 id: e09-boundary-tests
-status: pending
+status: done
 depends_on: [e08-crc-consideration]
 touches:
   - compliance_mcp/brr/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py brr --current && PYTHONPATH=tests python3 scripts/trace_spec.py brr --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_brr_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T00:30:53Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The boundary cases of the audit have tests
@@ -59,6 +59,10 @@ Write for an agent with no chat history.
 
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
+
+Gate: `python3 scripts/check_regime_spec.py brr --current && PYTHONPATH=tests python3 scripts/trace_spec.py brr --no-catalog && PYTHONPATH=tests python3 -m unittest tests.test_brr_evaluator`
+Result: pass (58 tests, 28 requirements traced). Date: 2026-12-12.
+Changes: `EVALUATOR_VERSION` and pack version 0.1.9. The evaluator follows the S-1 result mapping of the specification. `application_date` is reported once in `missing_facts`. New tests for BRR-F14 items 4 to 8. S-3 does not apply (the specification says so). S-4: the pack has no `reference_data` value file to change.
 
 ## Resume notes
 
