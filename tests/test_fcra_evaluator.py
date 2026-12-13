@@ -184,9 +184,31 @@ class ClassificationTests(_Base):
         self.assertTrue(record["missing_facts"])
 
     def test_a_review_date_outside_the_pack_values_is_not_a_pass(self):
-        record = evaluate_fcra(make(review_date="2025-12-31"))
+        record = evaluate_fcra(make(review_date="2011-12-29", decision_date="2011-12-29"))
         self.assertEqual(outcomes(record)["FCRA-RBP-CUTOFF-RECALCULATION"], "unable_to_determine")
         self.assertEqual(record["compliance_result"], "Potential Issue")
+
+    def test_a_review_date_in_2025_has_pack_values(self):
+        # Probe P13: the pack values start on 2011-12-30, so this review date has values.
+        record = evaluate_fcra(make(review_date="2025-12-31"))
+        self.assertNotIn("pack_values_for_review_date", [m["field"] for m in record["missing_facts"]])
+        self.assertEqual(outcomes(record)["FCRA-RBP-CUTOFF-RECALCULATION"], "satisfied")
+
+    def test_the_pack_values_start_on_2011_12_30(self):
+        on_start = evaluate_fcra(make(review_date="2011-12-30", decision_date="2011-12-30",
+                                      cutoff__last_calculation_date="2011-12-30"))
+        self.assertEqual(outcomes(on_start)["FCRA-RBP-CUTOFF-RECALCULATION"], "satisfied")
+        before = evaluate_fcra(make(review_date="2011-12-29", decision_date="2011-12-29"))
+        self.assertIn("pack_values_for_review_date", [m["field"] for m in before["missing_facts"]])
+
+    def test_a_decision_date_before_the_pack_values_is_not_a_pass(self):
+        # The review date has values. The decision date of 2011-12-29 has none.
+        record = evaluate_fcra(make(decision_date="2011-12-29", cutoff__last_calculation_date="2011-12-01"))
+        self.assertEqual(outcomes(record)["FCRA-RBP-CUTOFF-RECALCULATION"], "unable_to_determine")
+        self.assertIn("pack_values_for_decision_date", [m["field"] for m in record["missing_facts"]])
+        self.assertEqual(record["compliance_result"], "Potential Issue")
+        on_start = evaluate_fcra(make(decision_date="2011-12-30", cutoff__last_calculation_date="2011-12-30"))
+        self.assertEqual(outcomes(on_start)["FCRA-RBP-CUTOFF-RECALCULATION"], "satisfied")
 
     def test_record_carries_the_authorities(self):
         record = evaluate_fcra(good_case())
@@ -337,6 +359,27 @@ class CutoffTests(_Base):
         self.cutoff("not_satisfied", **older, credit_to_new_consumers_since_first_use=True)
         self.cutoff("satisfied", **older, credit_to_new_consumers_since_first_use=False)
         self.cutoff("unable_to_determine", **older)
+
+    def test_the_two_year_limit_of_an_external_cutoff_score(self):
+        # Decision on 2026-11-02: a first use on 2024-11-02 is two years old, and 2024-11-01 is older.
+        external = {"source": "third_party", "sufficient_data_in_first_year": False,
+                    "credit_to_new_consumers_since_first_use": True}
+        self.cutoff("satisfied", first_use_date="2024-11-02", **external)
+        self.cutoff("not_satisfied", first_use_date="2024-11-01", **external)
+
+    def test_a_covered_loan_with_no_notice_due_and_a_current_cutoff_score(self):
+        # Probe P6: no notice is due, and the cutoff score is current. The specification gives Compliant.
+        record = evaluate_fcra(make(pricing={"method": "credit_score_proxy", "credit_score": 720, "cutoff_score": 720},
+                                    risk_based_pricing_notice=DROP))
+        found = outcomes(record)
+        self.assertEqual(found["FCRA-RBP-REQUIRED"], "does_not_apply")
+        self.assertEqual(found["FCRA-RBP-CUTOFF-RECALCULATION"], "satisfied")
+        self.assertEqual(record["final_classification"], "Covered")
+        self.assertEqual(record["compliance_result"], "Compliant")
+        # With no rule that is satisfied, the result is Not Applicable.
+        record = evaluate_fcra(make(pricing={"method": "direct_comparison", "terms_materially_less_favorable": False},
+                                    risk_based_pricing_notice=DROP))
+        self.assertEqual(record["compliance_result"], "Not Applicable")
 
     def test_disclosure_has_no_cutoff_duty(self):
         # Probe P4b: a lender that gives the disclosure has no cutoff duty for this credit.
@@ -597,6 +640,9 @@ class ThirdPartyTests(_Base):
         self.check(rid, "satisfied", third_party_case())
         self.check(rid, "does_not_apply", denial_case())
         self.check(rid, "does_not_apply", third_party_case(third_party__written_request_received=False))
+        # The consumer learned of the action on 2026-11-02: day 60 is 2027-01-01 and day 61 is 2027-01-02.
+        self.check(rid, "satisfied", third_party_case(third_party__request_received_date="2027-01-01",
+                                                      third_party__reasons_disclosure_date="2027-01-15"))
         self.check(rid, "does_not_apply", third_party_case(third_party__request_received_date="2027-01-02"))
         self.check(rid, "not_satisfied", third_party_case(third_party__lender_will_not_disclose=True))
         self.check(rid, "not_satisfied", third_party_case(third_party__period_was_reasonable=False))
@@ -629,6 +675,9 @@ class AffiliateTests(_Base):
         self.check(rid, "satisfied", affiliate_case())
         self.check(rid, "does_not_apply", denial_case())
         self.check(rid, "does_not_apply", affiliate_case(**{prefix + "written_request_received": False}))
+        # The notice is dated 2026-09-01: day 60 is 2026-10-31 and day 61 is 2026-11-01.
+        self.check(rid, "satisfied", affiliate_case(**{prefix + "request_received_date": "2026-10-31",
+                                                       prefix + "disclosure_date": "2026-11-30"}))
         self.check(rid, "does_not_apply", affiliate_case(**{prefix + "request_received_date": "2026-11-01"}))
         self.check(rid, "not_satisfied", affiliate_case(**{prefix + "disclosure_date": "2026-10-16"}))
         self.check(rid, "not_satisfied", affiliate_case(**{prefix + "disclosure_date": DROP}))

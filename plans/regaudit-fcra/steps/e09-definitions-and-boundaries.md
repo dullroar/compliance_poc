@@ -63,6 +63,14 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate (run as three separate commands; the `PYTHONPATH=tests` prefix was refused by the shell, and the checks passed without it), 2026-12-12:
+
+- `python3 scripts/check_regime_spec.py fcra --current`: ok, 22 requirements.
+- `python3 scripts/trace_spec.py fcra --no-catalog`: ok, 22 requirements traced.
+- `python3 -m unittest tests.test_fcra_evaluator`: 60 tests, OK.
+
+Changes: schema descriptions of the definitions; `effective_start` 2011-12-30; a decision date before it gives `unable_to_determine` (new missing fact `pack_values_for_decision_date`, with a catalog entry); evaluator and pack version 0.1.9; new boundary tests. Suite conventions S-1 (tests exist), S-3 (not applicable: no `institution_policy` rule) and S-4 (no change: the values file is already `regulatory_values`).
+
 ## Resume notes
 
 (none)
