@@ -214,6 +214,14 @@ class ConsentTests(RuleTests):
         self.check(self.ID, SAT, electronic_records=records)
         self.check(self.ID, NOT, electronic_records=records, consent={"date": "2026-03-04"})
 
+    def test_late_consent_message_names_both_dates_and_the_first_record(self):
+        records = [item(), item(id="disclosure", date="2026-03-03")]
+        record = evaluate_esign(case(electronic_records=records, consent={"date": "2026-03-06"}))
+        result = next(rule for rule in record["rule_results"] if rule["rule_id"] == self.ID)
+        self.assertEqual(result["outcome"], NOT)
+        for fact in ("2026-03-06", "2026-03-03", "disclosure"):
+            self.assertIn(fact, result["message"])
+
     def test_the_only_record_is_exempt(self):
         exempt = item(id="appraisal-notice", consent_exemption_cite="12 CFR 1002.4(d)(2)")
         self.check(self.ID, NA, electronic_records=[exempt], consent={"given": False})
@@ -263,6 +271,7 @@ class ConsumerTests(unittest.TestCase):
                 record = evaluate_esign(merge(sample, {"electronic_recipient_count": count}))
                 result = self.consent_result(record)
                 self.assertEqual((result["outcome"], result["consumer_ids"]), (NOT, ["c2"]))
+                self.assertIn("consumer c2", result["message"])
                 self.assertEqual(record["compliance_result"], "Non-Compliant")
                 withdrawal = next(rule for rule in record["rule_results"] if rule["rule_id"] == WithdrawalTests.ID)
                 self.assertEqual(withdrawal["consumer_ids"], ["c1"])
@@ -650,8 +659,10 @@ class RetainableTests(RuleTests):
         self.check(self.ID, UNABLE, electronic_records=DROP)
 
     def test_a_record_that_is_not_retainable_needs_review(self):
-        record = evaluate_esign(case(electronic_records=[item(retainable=False)]))
-        self.assertEqual(outcomes(record)[self.ID], REVIEW)
+        record = evaluate_esign(case(electronic_records=[item(), item(id="portal-disclosure", retainable=False)]))
+        result = next(rule for rule in record["rule_results"] if rule["rule_id"] == self.ID)
+        self.assertEqual(result["outcome"], REVIEW)
+        self.assertIn("portal-disclosure", result["message"])
         self.assertEqual((record["compliance_result"], record["determination_status"]), ("Potential Issue", "Review Required"))
 
 
