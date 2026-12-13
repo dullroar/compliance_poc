@@ -48,7 +48,8 @@
         "set_from_report_after_application": {"type": "boolean"}
       }
     },
-    "prescreened_firm_offer": {"type": "boolean"},
+    "prescreened_firm_offer": {"type": "boolean", "description": "True when both conditions of 12 CFR 1022.74(c)(1) hold: the lender obtained a consumer report that is a prescreened list, and it used the report to make a firm offer of credit to the consumer."},
+    "prescreened_terms_set_from_report_after_response": {"type": "boolean", "description": "True when the lender set a material term of the credit from a consumer report after the consumer responded to the prescreened offer. False when no consumer report set the terms after the response."},
     "cutoff": {
       "type": "object",
       "additionalProperties": false,

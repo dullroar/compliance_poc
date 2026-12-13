@@ -302,6 +302,11 @@ fields:
     route: refer
     label: the top group of the tiered method
     why: Loan operations must record how many top tiers the lender treats as the top group.
+  - match: prescreened_terms_set_from_report_after_response
+    rule: FCRA-RBP-REQUIRED
+    route: refer
+    label: the use of a consumer report after the prescreened response
+    why: Loan operations must record whether a consumer report set the terms after the consumer responded.
   - match: pricing.*
     rule: FCRA-RBP-REQUIRED
     route: refer

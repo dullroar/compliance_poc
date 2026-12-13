@@ -271,7 +271,12 @@ class RequiredTests(_Base):
         self.check(self.rid, "applies",
                    make(specific_terms={"applied_for_and_granted": True, "set_from_report_after_application": True}))
         self.check(self.rid, "applies", make(specific_terms={"applied_for_and_granted": True}))
-        self.check(self.rid, "does_not_apply", make(prescreened_firm_offer=True))
+        # Probe P5: the exception needs the fact that no consumer report set the terms after the response.
+        prescreened = make(prescreened_firm_offer=True)
+        self.check(self.rid, "does_not_apply",
+                   make(prescreened, prescreened_terms_set_from_report_after_response=False))
+        self.check(self.rid, "applies", make(prescreened, prescreened_terms_set_from_report_after_response=True))
+        self.check(self.rid, "applies", prescreened)
         counter = make(action="counteroffer", action_is_adverse=True, action_based_on_consumer_report=True,
                        adverse_action_notice={"sent": True})
         self.check(self.rid, "does_not_apply", counter)
@@ -290,7 +295,9 @@ class RequiredTests(_Base):
         self.check(self.rid, "does_not_apply", denial_case())
         self.check(self.rid, "unable_to_determine", make(pricing=DROP))
         self.check(self.rid, "unable_to_determine", make(credit_granted=DROP))
-        self.check(self.rid, "does_not_apply", make(pricing=DROP, prescreened_firm_offer=True))
+        self.check(self.rid, "does_not_apply", make(
+            pricing=DROP, prescreened_firm_offer=True, prescreened_terms_set_from_report_after_response=False))
+        self.check(self.rid, "unable_to_determine", make(pricing=DROP, prescreened_firm_offer=True))
 
 
 class CutoffTests(_Base):

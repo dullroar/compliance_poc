@@ -15,7 +15,7 @@ from typing import Any
 from compliance_common.decision import base_record, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.1.4"
+EVALUATOR_VERSION = "0.1.5"
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 
 _REQUIRED = "FCRA-RBP-REQUIRED"
@@ -232,7 +232,10 @@ def _exception_applies(c: _Case) -> bool | None:
     set_after = c.get("specific_terms.set_from_report_after_application")
     if granted is True and set_after is False:
         return True
-    if c.get("prescreened_firm_offer") is True:
+    # 1022.74(c)(1): the exception covers only the firm offer. A later consumer report that sets the terms
+    # keeps the notice due, and so does a case that does not record the fact.
+    if (c.get("prescreened_firm_offer") is True
+            and c.get("prescreened_terms_set_from_report_after_response") is False):
         return True
     only_pricing = c.get("adverse_action_notice.only_notice_was_risk_based_pricing")
     if c.get("adverse_action_notice.sent") is True and only_pricing is not True:
