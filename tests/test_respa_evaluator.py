@@ -135,6 +135,9 @@ class CatalogTests(unittest.TestCase):
             {"referral_to_affiliated_provider": True, "affiliated_business": {
                 "referred_by": "attorney_or_law_firm", "attorney_requires_title_agent": True, "use_required": True,
                 "provider_kind": "title_insurance"}},
+            {"referral_to_affiliated_provider": True, "affiliated_business": {
+                "disclosure": {"given": True, "electronic": True}}},
+            {"affiliated_business": {"disclosure": {"given": True}}, "section_8_documents": []},
             {"referral_to_affiliated_provider": True, "affiliated_business": {"lender_requires_provider": True}},
             {"referral_to_affiliated_provider": True, "affiliated_business": {"lender_requires_provider": False}},
         ]
@@ -352,6 +355,16 @@ class DisclosureTests(_Base):
         self.check("unable_to_determine", referral_to_affiliated_provider=DROP)
         self.check("does_not_apply", referral_to_affiliated_provider=False)
 
+    def test_electronic_disclosure(self):
+        """RESPA-F12: a separate electronic document needs the recorded consent (12 CFR 1024.3)."""
+        electronic = {"affiliated_business__disclosure__electronic": True}
+        self.check("satisfied", affiliated_business__disclosure__electronic_consent_recorded=True, **electronic)
+        self.check("not_satisfied", affiliated_business__disclosure__electronic_consent_recorded=False, **electronic)
+        self.check("unable_to_determine", **electronic)
+        self.check("satisfied", affiliated_business__disclosure__electronic=False)
+        self.check("review_required", affiliated_business__disclosure__electronic_consent_recorded=False,
+                   affiliated_business__bona_fide_error_claimed=True, **electronic)
+
 
 class DisclosureContentTests(_Base):
     rule_id = "RESPA-AFBA-DISCLOSURE-CONTENT"
@@ -509,7 +522,15 @@ class RetentionTests(_Base):
         self.check("not_satisfied", section_8_documents=[{"id": "d", "kept": False}])
         self.check("unable_to_determine", section_8_documents=[{"id": "d", "kept": True}])
         self.check("unable_to_determine", section_8_documents=DROP)
-        self.check("does_not_apply", section_8_documents=[])
+        self.check("does_not_apply", section_8_documents=[], affiliated_business__disclosure__given=False)
+
+    def test_given_disclosure_needs_a_retained_document(self):
+        """RESPA-F05, probe P4: a given disclosure is a document of 12 CFR 1024.15(d)."""
+        self.check("unable_to_determine", section_8_documents=[])
+        self.check("does_not_apply", section_8_documents=[], referral_to_affiliated_provider=False,
+                   affiliated_business__disclosure__given=False)
+        record = self.check("unable_to_determine", section_8_documents=[])
+        self.assertIn("section_8_documents", [item["field"] for item in record["missing_facts"]])
 
 
 class _EscrowBase(_Base):

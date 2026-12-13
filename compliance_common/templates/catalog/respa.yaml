@@ -435,6 +435,11 @@ fields:
     route: refer
     label: the separate paper of the disclosure
     why: Closing staff must record whether the disclosure is on a separate paper.
+  - match: affiliated_business.disclosure.electronic_consent_recorded
+    rule: RESPA-AFBA-DISCLOSURE
+    route: refer
+    label: the consent for the electronic disclosure
+    why: Closing staff must record whether the file holds the E-Sign Act consent for the electronic disclosure.
   - match: affiliated_business.disclosure.states_relationship_and_interest
     rule: RESPA-AFBA-DISCLOSURE-CONTENT
     route: refer
