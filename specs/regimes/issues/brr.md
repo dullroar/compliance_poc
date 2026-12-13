@@ -32,6 +32,8 @@ Status: open
 - Decision (plan `regaudit-brr`, decision 3): the regime takes on all three items. BRR-WAIVER-PERMITTED decides the loan sale path from the conditions of item 1, and a loan that depends on the consent is `not_satisfied` (item 2). The designation removes the BRR-CRC rules only (section 4.14 of the Act, 12 U.S.C. 2202), for a loan that was made, while it is sold or the 180 days have not ended. It removes no disclosure rule and no decision notice rule, because the notice of the decision is section 4.13B (12 U.S.C. 2201), which paragraph (b)(1) does not name.
 - Basis: 12 CFR 617.7015(b)(1) and (c)(4); https://www.govinfo.gov/content/pkg/USCODE-2023-title12/html/USCODE-2023-title12-chap23-subchapIV-partC-sec2202.htm; https://www.govinfo.gov/content/pkg/USCODE-2023-title12/html/USCODE-2023-title12-chap23-subchapIV-partC-sec2201.htm ("prompt written notice of ... the action on the application"); https://www.govinfo.gov/content/pkg/USCODE-2023-title12/html/USCODE-2023-title12-chap23-subchapIV-partC-sec2202a.htm (12 U.S.C. 2202a(a)(5)(B): the rights return when the loan "is not sold into a secondary market during the 180-day period that begins on the date of the designation"). Confidence: medium.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Counsel confirms that a denied application keeps the review right (no loan was made), and that the decision notice of a designated loan still states the review right.
+- Specification (revision 4): BRR-WAIVER-PERMITTED decides the loan sale path from four facts: the written disclosure of the four items of 617.7015(c)(2) before the consent, the signed written consent that states the waiver of rights (617.7015(c)(1)(ii)), that the waiver covers only the three rights of 617.7010(b), and that the loan was not made conditioned on the consent (617.7015(c)(4)). The outcome `review_required` is no longer given by this rule. The facts of 617.7015(b) are: the loan was made (it closed), it was designated for secondary market sale when it was made, the designation date, and the sale and its date. While the loan is sold, or while the 180 days of 617.7015(b)(2) have not ended, each BRR-CRC rule is `does_not_apply`. A denied application has no loan made, so it keeps the CRC rules. A designation that is not recorded, or one with no recorded sale after the 180 days, removes no rule. The designation removes no other rule: sections 4.13 and 4.13B of the Act (12 U.S.C. 2199 and 2201) are not in the list of 617.7015(b)(1), and section 4.14 is 12 U.S.C. 2202, the CRC. When the loan is recorded as designated and the designation date or the review date is not recorded, each CRC rule gives `unable_to_determine`.
+- Open for counsel: whether the 180 days end on the 180th day after the designation date (the specification reads it so), and whether a sale of part of a loan counts as a sale.
 
 ## Section 4.14A(a)(6) of the Act is not pinned
 
@@ -77,6 +79,17 @@ Status: open
 - Answer (plan `regaudit-brr`, decision 7): "only one set of disclosures" governs. For one loan with more than one borrower, one notice is enough when the person that all borrowers designated in writing received it. With no designation, a notice to a borrower who is primarily liable is enough. BRR-RATE-REVIEW-NOTICE reads the recipients of the notice.
 - Basis: (1) https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=617 - 617.7100(b): "For a single loan involving more than one borrower, a qualified lender is required to provide only one set of disclosures to borrowers". (2) https://www.govinfo.gov/content/pkg/FR-2004-03-30/html/04-6968.htm - preamble, on 617.7100(b): "we believe that where there is one loan, allowing disclosure to one borrower complies with the Act and is less burdensome to lenders". Confidence: medium.
 - Decided by the plan author for the owner on 2026-12-11; counsel must confirm. Counsel confirms that the written designation of 617.7100(b), which names the effective interest rate disclosure, also covers the rate review notice.
+
+## BRR-WAIVER-FORM and the legal counsel statement
+
+Kind: unclear
+Status: open
+
+- Text: 12 CFR 617.7010(b) requires a waiver to be "voluntary and in writing" and clear about the rights. 12 CFR 617.7010(c) repeats these two sentences for a syndication waiver, and adds the statement that the borrower had legal counsel. Audit finding BRR-F01, probes P2 and P2b: the code asked for the counsel statement on each waiver of a loan that is a syndication with non-System lenders.
+- Code: no code yet.
+- Specification (revision 3): the counsel statement is read for a syndication.
+- Answer (plan `regaudit-brr`, step s02-waiver): the counsel statement is required only when the waiver rests on paragraph (c). Paragraph (c) is the only open path when the waiver covers rights beyond the three rights of paragraph (b), or when no paragraph (b) path (SBA guarantee, loan sale) is recorded, and the syndication is recorded as qualifying. When the waiver rests on paragraph (b) (paragraph (c) is closed), no counsel statement is required. When both paragraphs are open, or the record does not show which path applies, the outcome for the counsel statement is `unable_to_determine`. Probe P2b (SBA guarantee, syndication created to avoid borrower rights, no counsel statement): `satisfied`. Probe P2 (SBA guarantee, qualifying syndication, no counsel statement): `unable_to_determine`, because both paths are open and the case does not record which one the waiver rests on. A counsel statement that is recorded as present is `satisfied` in each case. The two paragraph (c) sentences on form are authorities of BRR-WAIVER-FORM.
+- Basis: 12 CFR 617.7010(b) and (c), pinned. Confidence: medium. Counsel confirms the outcome of probe P2. A later step can add a fact that records the paragraph of the waiver. That fact would turn `unable_to_determine` into a decided outcome.
 
 ## BRR-COVERAGE for a borrower that is not a farmer or rancher
 
@@ -222,7 +235,10 @@ Status: deferred
 
 - Text: 12 CFR 617.7010(b)-(c).
 - Code: when the loan sale path is recorded and the other paths are not shown to apply, the outcome is `review_required`, also when a syndication fact is not recorded.
-- Specification: `review_required` for a waiver that relies on a loan sale. It does not say which outcome wins over `unable_to_determine`.
+- Specification (revision 3): `review_required` for a waiver that relies on a loan sale. It does not say which outcome wins over `unable_to_determine`.
+- Answer (plan `regaudit-brr`, step s02-waiver): three paths can permit a waiver: the SBA guarantee, the loan sale and the loan syndication. A path is closed when a recorded fact shows that it does not apply. It is met when each of its conditions is recorded as met. Else it is unknown. The outcome is: `satisfied` when one path is met; else `not_satisfied` when each path is closed; else `unable_to_determine`. A loan made conditioned on the consent (617.7015(c)(4)) closes the loan sale path. With no other open path, the outcome is `not_satisfied`. `satisfied` wins over `not_satisfied`, and `not_satisfied` wins over `unable_to_determine` only when no path is unknown. The outcome `review_required` is retired for this rule.
+- Basis: 12 CFR 617.7010(b)-(c) and 617.7015(c)(1)(ii), (c)(2), (c)(4), all pinned. Confidence: medium. Counsel confirms that a met path permits the waiver when a conditioned loan sale path is also recorded.
+- Status stays `deferred` until the evaluator step applies it.
 
 ## BRR-CRC-DECISION with a notice dated before the decision
 

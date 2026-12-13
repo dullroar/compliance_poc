@@ -58,6 +58,11 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr --stage spec`
+Result: both commands exit 0 ("ok brr: 25 requirements", "25 requirements traced (stage spec)"). Date: 2026-12-12.
+Changed: `specs/regimes/brr.md` (revision 4) and `specs/regimes/issues/brr.md`. The manifest already pins 617.7015, so it has no change.
+Not done here (outside `touches`): `compliance_mcp/brr/pack/authorities.yaml` export (`check_regime_spec.py --export brr`). A later step runs it. The evaluator still gives `review_required`, so tests of it can fail until the evaluator step.
+
 ## Resume notes
 
 (none)
