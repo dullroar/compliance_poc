@@ -156,17 +156,56 @@ Kind: unclear
 Status: applied
 
 - Text: 15 U.S.C. 7001(c)(1)(B) says that the statement comes "prior to consenting". With no consent there is no order of the two events.
-- Code: when the case records no consent and a statement, ESIGN-STATEMENT-TIMING and ESIGN-HARDWARE-SOFTWARE-STATEMENT give `unable_to_determine`, unless a recorded failure applies.
-- Specification: it does not say.
+- Code: when the case records no consent and a consent statement, ESIGN-STATEMENT-TIMING and ESIGN-HARDWARE-SOFTWARE-STATEMENT give `unable_to_determine`, unless a recorded failure applies.
+- Specification: the rules read this way (audit finding ESIGN-F12). With no consent and a consent statement that was given, ESIGN-STATEMENT-TIMING gives `unable_to_determine`: no consent gives no order of the two events. With no consent and no consent statement, it gives `not_satisfied`. With no consent, ESIGN-HARDWARE-SOFTWARE-STATEMENT gives `not_satisfied` when the requirements statement was not given or lacks the requirements for access or for retention, and `unable_to_determine` in other cases. With no consent, no rule asks for `consent.date`: the missing fact is the consent itself.
+- Decision: the more restrictive reading. A statement with no consent after it is not a pass, and a failure that does not depend on the order stays a failure. Decided by the plan author for the owner on 2026-12-12; counsel must confirm.
 
 ## ESIGN-HARDWARE-SOFTWARE-STATEMENT: no statement
 
 Kind: unclear
-Status: applied
+Status: open
 
-- Text: 15 U.S.C. 7001(c)(1)(C)(i) names a statement of the hardware and software requirements.
-- Code: the rule has its own facts (`hardware_statement`). It also fails when the case records that the lender gave no statement before consent.
-- Specification: "When the case records that the lender gave no statement, each rule about the content, the time and the form of the statement is `not_satisfied`." It does not say whether the hardware statement is part of that statement.
+- Question (ESIGN-F04): is the requirements statement part of the consent statement?
+- Text: the pinned 15 U.S.C. 7001(c)(1)(B) puts "a clear and conspicuous statement" before consent, with the clauses (i) to (iv). The pinned (c)(1)(C)(i) is a separate condition: the consumer "is provided with a statement of the hardware and software requirements for access to and retention of the electronic records". The two statements are two duties.
+- Code: the rule has its own facts (`hardware_statement`). It also fails when the case records that the lender gave no consent statement. A later step removes that second condition.
+- Specification: the requirements statement is a statement of its own. The line of "Order of the rules" about no consent statement does not reach ESIGN-HARDWARE-SOFTWARE-STATEMENT. When the case records no consent statement and a requirements statement with full content before consent, the rule gives `satisfied` (audit probe P2).
+- Answer: the requirements statement is not part of the consent statement. The text has two conditions with two statements. Decided by the plan author for the owner on 2026-12-12; counsel must confirm.
+- Evidence: audit report finding ESIGN-F04, probe P2.
+
+## ESIGN-ACCESS-DEMONSTRATION: equal form names
+
+Kind: unclear
+Status: open
+
+- Question (ESIGN-F11): do two equal form names show that the consumer can access the electronic form?
+- Text: the pinned 15 U.S.C. 7001(c)(1)(C)(ii) says "in a manner that reasonably demonstrates that the consumer can access information in the electronic form that will be used". "Reasonably demonstrates" is a judgment.
+- Code: the rule gives `satisfied` when the form that the consumer used equals the form of the records, and reads `shows_access` only when it is false (audit probe P9).
+- Specification: the rule gives `satisfied` only with the recorded result `shows_access: true`. Equal forms without that result give `unable_to_determine`. Different forms give `review_required`. A later step changes the code, the schema description and the tests.
+- Answer: a person records the judgment. A comparison of two free-text names is not a demonstration. Decided by the plan author for the owner on 2026-12-12; counsel must confirm.
+- Evidence: audit report finding ESIGN-F11, probe P9.
+
+## ESIGN-CONSENT-AFFIRMATIVE: each required record also on paper
+
+Kind: gap
+Status: open
+
+- Question (ESIGN-F12): what does ESIGN-CONSENT-AFFIRMATIVE give when no required record was given only electronically?
+- Text: the pinned 15 U.S.C. 7001(c)(1) says that the electronic record satisfies the writing requirement "if" the conditions are met. A record that was also given on paper meets the writing requirement by the paper copy, so no record depends on the consent.
+- Code: the rule gives `unable_to_determine` with the missing fact `electronic_records`. No fact can close the finding (audit probe P5). An empty `electronic_records` list is "not recorded" for three rules and "no record" for the others (probes P4 and P4b). With no consent, the missing fact is `consent.date` (probe P6).
+- Specification: when each required record was also given on paper, ESIGN-CONSENT-AFFIRMATIVE gives `does_not_apply`. An empty `electronic_records` list with `electronic_record_used: true` is not recorded, for each rule. With no consent, no rule asks for `consent.date`.
+- Answer: `does_not_apply`. The owner accepted this default on 2026-12-11 (plan decision 7).
+- Evidence: audit report finding ESIGN-F12, probes P4, P4b, P5 and P6.
+
+## ESIGN-CONSENT-NOT-WITHDRAWN and others: loose terms
+
+Kind: unclear
+Status: open
+
+- Question (ESIGN-F14): do the words "manner" and "stops electronic delivery" follow the text?
+- Text: the pinned 15 U.S.C. 7001(c)(1)(A) says that the electronic record meets the writing requirement when the consumer "has affirmatively consented to such use and has not withdrawn such consent". It gives the lender no duty to stop. The text of (c)(1)(C)(ii) uses "manner" for how the consumer consents or confirms.
+- Code: the messages and the prompt say "The lender stops electronic delivery after a withdrawal". The code tests the records that were given only electronically, so it is right. The schema has one field `consent.manner` for electronic, paper or oral, and the consent rule does not read it.
+- Specification: "manner" means one thing: the form of the consent or the confirmation (electronic, paper or oral). Whether a consent is affirmative is a separate fact. The condition of ESIGN-CONSENT-NOT-WITHDRAWN is "the consumer has not withdrawn such consent". A later step changes the messages, the catalog, the schema descriptions and the prompt.
+- Evidence: audit report finding ESIGN-F14.
 
 ## ESIGN-CONSENT-NOT-WITHDRAWN: a record on the day of receipt or effect
 

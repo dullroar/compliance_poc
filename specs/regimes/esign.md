@@ -28,13 +28,17 @@ The loan origination specification has this regime under N-R3. It is not a sourc
 Terms:
 
 - A **required record** is information that a statute, regulation or other rule of law requires the lender to provide or make available to a consumer in writing.
-- The **statement** is the statement that the consumer gets before consent.
+- The **consent statement** is the clear and conspicuous statement that the consumer gets before consent (15 U.S.C. 7001(c)(1)(B)).
+- The **requirements statement** is the statement of the hardware and software requirements for access to and retention of the electronic records that the consumer gets before consent (15 U.S.C. 7001(c)(1)(C)(i)). It is not part of the consent statement.
+- The **revised statement** is the statement that the lender gives after a change of the hardware or software requirements with a material risk. It holds the revised requirements and the right to withdraw consent (15 U.S.C. 7001(c)(1)(D)(i)).
+- The **manner** of a consent or of a confirmation is its form: electronic, paper or oral. Whether a consent is affirmative is a separate fact.
 
 Order of the rules:
 
 - When ESIGN-COVERAGE is `does_not_apply`, the evaluator gives no other rule. When it is `applies` or `unable_to_determine`, the evaluator gives all other rules that the facts reach.
-- When the case records that the lender gave no statement, each rule about the content, the time and the form of the statement is `not_satisfied`.
-- When the case records that the consumer gave no consent, ESIGN-CONSENT-AFFIRMATIVE is `not_satisfied`, and the evaluator does not give ESIGN-CONSENT-NOT-WITHDRAWN, ESIGN-ACCESS-DEMONSTRATION or the three rules about a change of the requirements.
+- When the case records that the lender gave no consent statement, each rule about the content, the time and the form of the consent statement is `not_satisfied`. This line does not reach ESIGN-HARDWARE-SOFTWARE-STATEMENT. That rule reads the requirements statement only.
+- When the case records that the consumer gave no consent, ESIGN-CONSENT-AFFIRMATIVE is `not_satisfied`, and the evaluator does not give ESIGN-CONSENT-NOT-WITHDRAWN, ESIGN-ACCESS-DEMONSTRATION or the three rules about a change of the requirements. No rule asks for `consent.date` in this case. ESIGN-STATEMENT-TIMING and ESIGN-HARDWARE-SOFTWARE-STATEMENT stay (see the two rules).
+- An empty `electronic_records` list with `electronic_record_used: true` is not recorded. Each rule that reads the list gives its `unable_to_determine` outcome for it.
 
 ## Out of scope
 
@@ -78,13 +82,14 @@ outcomes: [applies, does_not_apply, unable_to_determine]
 
 ### ESIGN-CONSENT-AFFIRMATIVE
 
-Did the consumer consent affirmatively before the lender used the electronic record? The rule reads the consent, the manner of the consent, the consent date and time, and the date and time of the first required record that the lender gave only electronically.
+Did the consumer consent affirmatively before the lender used the electronic record? The rule reads the consent, whether the consent is affirmative, the consent date and time, and the date and time of the first required record that the lender gave only electronically.
 
 A date gives no order within one day. The case records the order with a `time` on each item of `electronic_records` and on the consent, or with an order flag. The same date with no recorded order is not compliance.
 
+- `does_not_apply`: the case records that the lender gave each required record also on paper. The paper copy meets the writing requirement, so no record depends on the consent.
 - `satisfied`: the consumer gave an affirmative consent before the date of that record, or on that date when the case records that the consent came first.
 - `not_satisfied`: the case records no consent, a consent that is not affirmative (for example, a consent from silence or from a preset choice), or a consent after that record (a later date, or the same date with a recorded order that puts the consent last).
-- `unable_to_determine`: the consent, its manner or one of the dates is not recorded, or the consent and that record have the same date with no recorded order. A consent time with no time on the record does not record the order (probes P1 and P1b).
+- `unable_to_determine`: the consent, whether it is affirmative, or one of the dates is not recorded, or the list `electronic_records` is empty or not recorded, or the consent and that record have the same date with no recorded order. A consent time with no time on the record does not record the order (probes P1 and P1b). When the case records no consent, the missing fact is the consent, not `consent.date`.
 
 ```yaml
 basis: regulatory
@@ -93,12 +98,12 @@ authority:
   - source: usc-15-7001-2024
     cite: "15 U.S.C. 7001(c)(1)(A)"
     quote: "the consumer has affirmatively consented to such use and has not withdrawn such consent;"
-outcomes: [satisfied, not_satisfied, unable_to_determine]
+outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 ```
 
 ### ESIGN-CONSENT-NOT-WITHDRAWN
 
-Did the lender stop electronic delivery after the consumer withdrew consent? The rule reads whether the consumer withdrew, the date that the lender received the withdrawal, the date that the lender put it into effect, the election of the consumer after a failure under the change rules, and the dates of the electronic records.
+Was each required record that the lender gave only electronically given while the consumer had not withdrawn consent? The rule reads whether the consumer withdrew, the date that the lender received the withdrawal, the date that the lender put it into effect, the election of the consumer after a failure under the change rules, and the dates of the electronic records.
 
 The text gives the lender a reasonable period of time and states no number of days. The pack has no institution value for it. A reviewer judges that period.
 
@@ -122,11 +127,11 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 
 ### ESIGN-STATEMENT-TIMING
 
-Did the consumer get the statement before consent? The rule reads the date and time of the statement and of the consent.
+Did the consumer get the consent statement before consent? The rule reads the date and time of the consent statement and of the consent.
 
-- `satisfied`: the statement was given before the consent.
-- `not_satisfied`: the statement was given after the consent, or was not given.
-- `unable_to_determine`: the order of the two events is not recorded. Two equal dates with no recorded order are this case.
+- `satisfied`: the consent statement was given before the consent.
+- `not_satisfied`: the consent statement was given after the consent, or was not given.
+- `unable_to_determine`: the order of the two events is not recorded. Two equal dates with no recorded order are this case. The case that records a consent statement and no consent is this case too, because no consent gives no order. The case that records no consent statement is `not_satisfied`, with or without a consent.
 
 ```yaml
 basis: regulatory
@@ -140,9 +145,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-STATEMENT-CONSPICUOUS
 
-Was the statement clear and conspicuous? The rule reads the recorded result of that check. The evaluator does not judge a document.
+Was the consent statement clear and conspicuous? The rule reads the recorded result of that check. The evaluator does not judge a document.
 
-- `satisfied`: the case records that the statement was clear and conspicuous.
+- `satisfied`: the case records that the consent statement was clear and conspicuous.
 - `not_satisfied`: the case records that it was not, or that no statement was given.
 - `unable_to_determine`: the result is not recorded.
 
@@ -158,10 +163,10 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-STATEMENT-PAPER-OPTION
 
-Did the statement tell the consumer of each right or option to get the record on paper or in nonelectronic form? The rule reads the recorded content of the statement.
+Did the consent statement tell the consumer of each right or option to get the record on paper or in nonelectronic form? The rule reads the recorded content of the consent statement.
 
-- `satisfied`: the statement has the content.
-- `not_satisfied`: the statement does not have it, or was not given.
+- `satisfied`: the consent statement has the content.
+- `not_satisfied`: the consent statement does not have it, or was not given.
 - `unable_to_determine`: the content is not recorded.
 
 ```yaml
@@ -176,10 +181,10 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-STATEMENT-WITHDRAWAL-RIGHT
 
-Did the statement tell the consumer of the right to withdraw consent, and of the conditions, consequences or fees of a withdrawal? The rule reads the recorded content of the statement. When the case records that a withdrawal has no condition, consequence or fee, the right alone is enough.
+Did the consent statement tell the consumer of the right to withdraw consent, and of the conditions, consequences or fees of a withdrawal? The rule reads the recorded content of the consent statement. When the case records that a withdrawal has no condition, consequence or fee, the right alone is enough.
 
-- `satisfied`: the statement has the right and each condition, consequence and fee that the case records.
-- `not_satisfied`: the statement does not have one of them, or was not given.
+- `satisfied`: the consent statement has the right and each condition, consequence and fee that the case records.
+- `not_satisfied`: the consent statement does not have one of them, or was not given.
 - `unable_to_determine`: the content, or whether a withdrawal has a condition, consequence or fee, is not recorded.
 
 ```yaml
@@ -194,9 +199,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-STATEMENT-CONSENT-SCOPE
 
-Did the statement say whether the consent is for one transaction only or for identified categories of records? The rule reads the recorded content of the statement.
+Did the consent statement say whether the consent is for one transaction only or for identified categories of records? The rule reads the recorded content of the consent statement.
 
-- `satisfied`: the statement says which of the two applies, and for categories it identifies them.
+- `satisfied`: the consent statement says which of the two applies, and for categories it identifies them.
 - `not_satisfied`: it does not, or the categories are not identified, or no statement was given.
 - `unable_to_determine`: the content is not recorded.
 
@@ -212,9 +217,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-STATEMENT-WITHDRAWAL-PROCEDURE
 
-Did the statement describe the procedure to withdraw consent? The rule reads the recorded content of the statement.
+Did the consent statement describe the procedure to withdraw consent? The rule reads the recorded content of the consent statement.
 
-- `satisfied`: the statement describes the procedure.
+- `satisfied`: the consent statement describes the procedure.
 - `not_satisfied`: it does not, or no statement was given.
 - `unable_to_determine`: the content is not recorded.
 
@@ -230,9 +235,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-STATEMENT-CONTACT-UPDATE
 
-Did the statement describe the procedure to update the electronic contact information? The rule reads the recorded content of the statement.
+Did the consent statement describe the procedure to update the electronic contact information? The rule reads the recorded content of the consent statement.
 
-- `satisfied`: the statement describes the procedure.
+- `satisfied`: the consent statement describes the procedure.
 - `not_satisfied`: it does not, or no statement was given.
 - `unable_to_determine`: the content is not recorded.
 
@@ -248,9 +253,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-STATEMENT-PAPER-COPY
 
-Did the statement say how the consumer can get a paper copy of an electronic record after consent? The rule reads the recorded content of the statement.
+Did the consent statement say how the consumer can get a paper copy of an electronic record after consent? The rule reads the recorded content of the consent statement.
 
-- `satisfied`: the statement says how to get a paper copy.
+- `satisfied`: the consent statement says how to get a paper copy.
 - `not_satisfied`: it does not, or no statement was given.
 - `unable_to_determine`: the content is not recorded.
 
@@ -266,9 +271,9 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-STATEMENT-PAPER-COPY-FEE
 
-Did the statement say whether the lender charges a fee for a paper copy? A statement that no fee applies meets the rule. The rule reads the recorded content of the statement.
+Did the consent statement say whether the lender charges a fee for a paper copy? A consent statement that says that no fee applies meets the rule. The rule reads the recorded content of the consent statement.
 
-- `satisfied`: the statement says whether a fee applies.
+- `satisfied`: the consent statement says whether a fee applies.
 - `not_satisfied`: it does not, or no statement was given.
 - `unable_to_determine`: the content is not recorded.
 
@@ -284,11 +289,11 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-HARDWARE-SOFTWARE-STATEMENT
 
-Did the consumer get, before consent, a statement of the hardware and software requirements to access and keep the electronic records? The rule reads the date of that statement, the consent date and the recorded content.
+Did the consumer get the requirements statement before consent? The rule reads the date of the requirements statement, the consent date and the recorded content. It does not read the consent statement. A case that records no consent statement and a requirements statement with full content before consent gives `satisfied` (probe P2).
 
-- `satisfied`: the statement was given before the consent and has the requirements for access and for retention.
-- `not_satisfied`: it was not given, was given after the consent, or lacks the requirements for access or for retention.
-- `unable_to_determine`: the order of the events or the content is not recorded.
+- `satisfied`: the requirements statement was given before the consent and has the requirements for access and for retention.
+- `not_satisfied`: it was not given, was given after the consent, or lacks the requirements for access or for retention. A lack of content or a missing statement is `not_satisfied` also when the case records no consent.
+- `unable_to_determine`: the order of the events or the content is not recorded. The case that records a requirements statement with full content and no consent is this case, because no consent gives no order.
 
 ```yaml
 basis: regulatory
@@ -302,14 +307,14 @@ outcomes: [satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-ACCESS-DEMONSTRATION
 
-Did the consumer consent, or confirm the consent, electronically in a manner that reasonably shows access to the information in the electronic form that the lender uses? The rule reads the manner of the consent or the confirmation, the electronic form that the consumer used, and the electronic form of the records.
+Did the consumer consent, or confirm the consent, electronically in a manner that reasonably shows access to the information in the electronic form that the lender uses? The rule reads the manner of the consent or the confirmation, the electronic form that the consumer used, the electronic form of the records, and the recorded result `shows_access`. A person records that result. The evaluator does not decide it from two names of forms.
 
 The date of an electronic confirmation of a paper or oral consent follows the same order rule as the consent date in ESIGN-CONSENT-AFFIRMATIVE: a date before the first electronic-only required record, or the same date with a recorded order that puts the confirmation first, is in time. A confirmation that is after that record is late.
 
-- `satisfied`: the consumer consented or confirmed electronically, in time, and the form that the consumer used is the form of the records.
-- `not_satisfied`: the consent is only on paper or only oral with no electronic confirmation, or the case records that the manner did not show access.
+- `satisfied`: the consumer consented or confirmed electronically, in time, the form that the consumer used is the form of the records, and the case records `shows_access: true`.
+- `not_satisfied`: the consent is only on paper or only oral with no electronic confirmation, or the case records that the manner did not show access (`shows_access: false`).
 - `review_required`: the consumer consented electronically, but in a form that differs from the form of the records, or the confirmation is late. A reviewer judges whether it reasonably shows access.
-- `unable_to_determine`: the manner or one of the forms is not recorded, or the confirmation has the same date as that record with no recorded order (probe P12).
+- `unable_to_determine`: the manner or one of the forms is not recorded, or the form that the consumer used equals the form of the records and `shows_access` is not recorded (probe P9), or the confirmation has the same date as that record with no recorded order (probe P12).
 
 ```yaml
 basis: regulatory
@@ -323,7 +328,7 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine]
 
 ### ESIGN-CHANGE-REQUIREMENTS-STATEMENT
 
-After a change of the hardware or software requirements that creates a material risk, did the lender give a statement of the revised requirements? The rule reads whether such a change occurred after the consent and before the loan closed, and the content and date of the statement.
+After a change of the hardware or software requirements that creates a material risk, did the lender give the revised statement with the revised requirements? The rule reads whether such a change occurred after the consent and before the loan closed, and the content and date of the revised statement.
 
 - `does_not_apply`: the case records that no such change occurred.
 The text states no time for the revised statement. The rule reads "before the next electronic record" as the reading of the institution. The issue file records it for counsel.
@@ -347,11 +352,11 @@ outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-CHANGE-WITHDRAWAL-TERMS
 
-After such a change, did the statement give the right to withdraw consent with no fee and with no condition or consequence that was not disclosed before? The rule reads the content of the statement and the fees, conditions and consequences that the lender applies to a withdrawal.
+After a change of the hardware or software requirements with a material risk, did the revised statement give the right to withdraw consent with no fee and with no condition or consequence that the consent statement did not disclose? The rule reads the content of the revised statement and the fees, conditions and consequences that the lender applies to a withdrawal.
 
 - `does_not_apply`: the case records that no such change occurred.
-- `satisfied`: the statement gives the right, and the lender applies no withdrawal fee and no condition or consequence that was not in the first statement.
-- `not_satisfied`: the statement does not give the right, or the lender applies a withdrawal fee, or applies a condition or consequence that was not disclosed before.
+- `satisfied`: the revised statement gives the right, and the lender applies no withdrawal fee and no condition or consequence that was not in the consent statement.
+- `not_satisfied`: the revised statement does not give the right, or the lender applies a withdrawal fee, or applies a condition or consequence that the consent statement did not disclose.
 - `unable_to_determine`: it is not recorded whether such a change occurred, or one of these facts is not recorded.
 
 ```yaml
@@ -366,7 +371,7 @@ outcomes: [does_not_apply, satisfied, not_satisfied, unable_to_determine]
 
 ### ESIGN-CHANGE-NEW-DEMONSTRATION
 
-After such a change, did the lender again meet the consent conditions about hardware and software: the statement of requirements before the consent and an electronic consent or confirmation that shows access? The rule reads whether the change occurred, the date of the change, the date of the revised statement and the new confirmation of the consumer.
+After such a change, did the lender again meet the consent conditions about hardware and software: the requirements statement before the consent and an electronic consent or confirmation that shows access? The rule reads whether the change occurred, the date of the change, the date of the revised statement and the new confirmation of the consumer.
 
 The text states no time for the new confirmation in relation to the next electronic record. The rule reads "before the next electronic record" as the reading of the institution. The issue file records it for counsel.
 
