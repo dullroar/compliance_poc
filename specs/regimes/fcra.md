@@ -21,14 +21,14 @@ The facts come from the case. The evaluator does not read documents. A fact that
 
 For each rule, a recorded failure gives `not_satisfied` only when the coverage rule of the duty is `applies`. When the coverage rule, or a fact that it needs, is `unable_to_determine`, the rule gives `unable_to_determine`, also when a failure is recorded. The message names the missing coverage fact. The result is then Potential Issue with the status Unable To Determine (suite convention S-1), not Non-Compliant. With no recorded failure, a duty that is not decided gives `unable_to_determine`, also when each item is present.
 
-When the two coverage rules, FCRA-THIRD-PARTY-NOTICE and FCRA-AFFILIATE-NOTICE are all `does_not_apply`, the record holds only those four rules, the classification is "Not Covered" and the compliance result is `Not Applicable`. A covered loan on which no notice is due also has the result `Not Applicable`.
+When the two coverage rules, FCRA-THIRD-PARTY-NOTICE and FCRA-AFFILIATE-NOTICE are all `does_not_apply`, the record holds only those four rules, the classification is "Not Covered" and the compliance result is `Not Applicable`. For a covered loan, the result is `Not Applicable` only when no rule is `satisfied`, `not_satisfied` or open. A covered loan on which no notice is due can have a rule that is `satisfied`, for example FCRA-RBP-CUTOFF-RECALCULATION. The result is then `Compliant`.
 
 Two groups of duties have different limits:
 
 - The risk-based pricing rules apply only to credit that is primarily for personal, family or household purposes. Credit for a business or agricultural purpose is outside them.
 - The adverse action duties of 15 U.S.C. 1681m(a) and (b)(2) have no purpose limit in the pinned text. The evaluator applies them to a consumer applicant for each loan purpose, also a loan to a natural person for a business or agricultural purpose.
 
-The case records these classifications. The institution of this demonstration makes them in this way:
+The case records the classifications of 12 CFR 1022.71: annual percentage rate, closed-end credit, consummation, firm offer of credit, material terms and open-end credit plan (paragraphs (b), (c), (e), (m), (n) and (p)). Paragraphs (n) and (o) give the meaning of the direct comparison fact, `pricing.terms_materially_less_favorable`: the material terms are compared, and a term is materially less favorable when the cost of credit to the first consumer is significantly greater than the cost to the other consumer. The pack does not pin the terms of Regulation Z (12 CFR part 1026). The institution of this demonstration makes the classifications of consumer and adverse action in this way:
 
 - A natural person is a consumer, also a sole proprietor. A partnership, a corporation and another entity are not.
 - A denial is adverse action. A counteroffer that the applicant does not accept is adverse action, and so is the denial of an incomplete application.
@@ -265,7 +265,7 @@ authority:
     cite: "12 CFR 1022.73(c)(1)(ii)"
     quote: "In the case of credit granted, extended, or provided under an open-end credit plan, before the first transaction is made under the plan, but not earlier than the time the decision to approve an application for, or a grant, extension, or other provision of, credit is communicated to the consumer by the person required to provide the notice; or"
   - source: ecfr-12-cfr-1022-73-2026-12-07
-    cite: "12 CFR 1022.73(c)"
+    cite: "12 CFR 1022.73(c)(1)"
     quote: "(c) Timing —(1) General. Except as provided in paragraph (c)(3) of this section, a risk-based pricing notice must be provided to the consumer:"
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
@@ -351,9 +351,6 @@ authority:
   - source: ecfr-12-cfr-1022-73-2026-12-07
     cite: "12 CFR 1022.73(d)(1)"
     quote: "When a person obtains or creates two or more credit scores and uses one of those credit scores in setting the material terms of credit, for example, by using the low, middle, high, or most recent score, the notices described in paragraphs (a)(1) and (2) of this section must include that credit score"
-  - source: ecfr-12-cfr-1022-73-2026-12-07
-    cite: "12 CFR 1022.73(d)"
-    quote: "(d) Multiple credit scores —(1) In general. When a person obtains or creates two or more credit scores and uses one of those credit scores in setting the material terms of credit, for example, by using the low, middle, high, or most recent score, the notices described in paragraphs (a)(1) and (2) of this section must include that credit score and information relating to that credit score required by paragraphs (a)(1)(ix) and (a)(2)(ix). When a person obtains or creates two or more credit scores and uses multiple credit scores in setting the material terms of credit by, for example, computing the average of all the credit scores obtained or created, the notices described in paragraphs (a)(1) and (2) of this section must include one of those credit scores and information relating to credit scores required by paragraphs (a)(1)(ix) and (a)(2)(ix). The notice may, at the person's option, include more than one credit score, along with the additional information specified in paragraphs (a)(1)(ix) and (a)(2)(ix) of this section for each credit score disclosed."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -413,7 +410,7 @@ authority:
     quote: "The information required to be disclosed to the consumer pursuant to section 609(g) of the FCRA;"
   - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(d)(1)(ii)(E)"
-    quote: "The distribution of credit scores among consumers who are scored under the same scoring model that is used to generate the consumer's credit score using the same scale as that of the credit score that is provided to the consumer, presented in the form of a bar graph containing a minimum of six bars"
+    quote: "The distribution of credit scores among consumers who are scored under the same scoring model that is used to generate the consumer's credit score using the same scale as that of the credit score that is provided to the consumer, presented in the form of a bar graph containing a minimum of six bars that illustrates the percentage of consumers with credit scores within the range of scores reflected in each bar or by other clear and readily understandable graphical means, or a clear and readily understandable statement informing the consumer how his or her credit score compares to the scores of other consumers."
   - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(d)(1)(ii)(F)"
     quote: "A statement that the consumer is encouraged to verify the accuracy of the information contained in the consumer report and has the right to dispute any inaccurate information in the report;"
@@ -467,7 +464,7 @@ authority:
     quote: "The range of possible credit scores under the model used to generate the credit score;"
   - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(e)(1)(ii)(F)"
-    quote: "The distribution of credit scores among consumers who are scored under the same scoring model that is used to generate the consumer's credit score using the same scale as that of the credit score that is provided to the consumer, presented in the form of a bar graph containing a minimum of six bars"
+    quote: "The distribution of credit scores among consumers who are scored under the same scoring model that is used to generate the consumer's credit score using the same scale as that of the credit score that is provided to the consumer, presented in the form of a bar graph containing a minimum of six bars that illustrates the percentage of consumers with credit scores within the range of scores reflected in each bar, or by other clear and readily understandable graphical means, or a clear and readily understandable statement informing the consumer how his or her credit score compares to the scores of other consumers."
   - source: ecfr-12-cfr-1022-74-2026-12-07
     cite: "12 CFR 1022.74(e)(1)(ii)(G)"
     quote: "The date on which the credit score was created;"
@@ -632,9 +629,6 @@ authority:
   - source: ecfr-12-cfr-1022-75-2026-12-07
     cite: "12 CFR 1022.75(c)(2)"
     quote: "a person must provide a separate notice to each consumer to satisfy the exceptions in § 1022.74(d), (e), or (f). Whether the consumers have the same address or not, the person must provide a separate notice to each consumer."
-  - source: ecfr-12-cfr-1022-75-2026-12-07
-    cite: "12 CFR 1022.75(c)"
-    quote: "(c) Multiple consumers —(1) Risk-based pricing notices. In a transaction involving two or more consumers who are granted, extended, or otherwise provided credit, a person must provide a notice to each consumer to satisfy the requirements of § 1022.72(a) or (c). Whether the consumers have the same address or not, the person must provide a separate notice to each consumer if a notice includes a credit score(s). Each separate notice that includes a credit score(s) must contain only the credit score(s) of the consumer to whom the notice is provided, and not the credit score(s) of the other consumer. If the consumers have the same address, and the notice does not include a credit score(s), a person may satisfy the requirements by providing a single notice addressed to both consumers."
 outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
 ```
 
@@ -828,7 +822,7 @@ authority:
     cite: "15 U.S.C. 1681m(b)(2)(C)(i)(II)"
     quote: "bears on the credit worthiness, credit standing, credit capacity, character, general reputation, personal characteristics, or mode of living of the consumer; and"
   - source: usc-15-1681m-2024
-    cite: "15 U.S.C. 1681m(b)(2)(C)(ii)"
+    cite: "15 U.S.C. 1681m(b)(2)(C)(ii)(I)"
     quote: "information solely as to transactions or experiences between the consumer and the person furnishing the information; or"
   - source: usc-15-1681m-2024
     cite: "15 U.S.C. 1681m(b)(2)(C)(ii)(II)"
