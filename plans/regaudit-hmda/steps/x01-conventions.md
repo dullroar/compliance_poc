@@ -14,8 +14,6 @@ touches:
 lane: none
 gate: python3 plans/regaudit/tools/plan_tool.py check-conventions hmda && python3 scripts/check_regime_spec.py hmda --current && PYTHONPATH=tests python3 scripts/trace_spec.py hmda && python3 scripts/check_wording.py hmda --marker && PYTHONPATH=tests python3 -m unittest tests.test_hmda_evaluator && python3 -m builders.build verify-prompts --domain hmda && python3 scripts/check_context.py
 requirements: [R1, R2]
-agent: claude
-fallback: claude
 tier: standard
 claimed_by: ""
 claimed_at: ""
