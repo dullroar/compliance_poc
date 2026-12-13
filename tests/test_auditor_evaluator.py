@@ -507,6 +507,12 @@ class AuditorAuthorityTests(unittest.TestCase):
         self.results["trid"]["authorities"][0]["source_sha256"] = "0" * 64
         self.assert_not_satisfied("trid", "source hash")
 
+    def test_an_authority_id_that_the_pack_table_does_not_have(self):          # probe A1 of AUD-F19
+        self.results["ecoa"]["authorities"].append({"id": "invented:00000000", "cite": "12 CFR 1002.999(z)",
+                                                    "source_sha256": self.results["ecoa"]["authorities"][0]["source_sha256"]})
+        self.results["ecoa"]["compliance_determination_summary"] = {"reasoning": "See 12 CFR 1002.999(z)."}
+        self.assert_not_satisfied("ecoa", "authority table of the pack")
+
     def test_a_narrative_that_cites_a_paragraph_the_record_lacks(self):
         for field, value in (("reasoning", "See 12 CFR 1002.999(z)."), ("examiner_narrative", "See § 1002.999."),
                              ("status_change_narrative", "See section 1002.999."), ("data_gaps_followups", ["Read 12 CFR 1002.999."])):
@@ -523,6 +529,50 @@ class AuditorAuthorityTests(unittest.TestCase):
 
     def test_no_domain_result_gives_no_authority_result(self):
         self.assertNotIn("AUD-AUTHORITY", outcomes(evaluate_auditor({"results": {}})))
+
+
+class AuditorRecordFactTests(unittest.TestCase):
+    """The evaluation date, the case ID of the loan file and the checks that did not run (AUD-F07, AUD-F08)."""
+
+    def test_the_review_date_of_the_loan_file_is_the_evaluation_date(self):
+        loan = copy.deepcopy(SAMPLE)
+        args, _ = tool_arguments({"loan_data": loan, "agent_results": assembled(loan)})
+        self.assertEqual(args["case"]["review_date"], loan["case_information"]["review_date"])
+        self.assertEqual(evaluate_auditor(args["case"])["evaluation_date"], loan["case_information"]["review_date"])
+
+    def test_a_bad_date_in_a_case_does_not_stop_the_audit(self):
+        def bad(loan):
+            loan["hvcre_case"]["loan_date"] = "TBD"
+        r = audit(view=bad)                                       # the HVCRE agent ran on the good loan; only the audit input has the bad date
+        self.assertEqual(r["evaluation_date"], SAMPLE["case_information"]["review_date"])
+
+    def test_a_bad_or_absent_review_date_gives_no_evaluation_date(self):
+        for value in ("TBD", "2024-13-40", "20240601", 5):
+            with self.subTest(value=value):
+                r = small_case(review_date=value)
+                self.assertIsNone(r["evaluation_date"])
+                entry = [c for c in r["auditor_evaluation"]["checks_not_run"] if c["check"] == "evaluation date"]
+                self.assertEqual(entry[0]["value"], str(value))
+        r = small_case(cases={"hvcre_case": {"loan_date": "2024-06-01"}})
+        self.assertIsNone(r["evaluation_date"])
+        self.assertEqual([c["value"] for c in r["auditor_evaluation"]["checks_not_run"] if c["check"] == "evaluation date"], [None])
+
+    def test_the_loan_file_case_id_is_compared(self):
+        r = small_case({"hmda_case": {"case_id": "L-1"}, "hpml_case": {"case_id": "L-1"}}, case_id="OTHER-LOAN-9")
+        self.assertEqual(cross_ids(r), ["AUD-CASE-ID"])
+        self.assertIn("loan_file=OTHER-LOAN-9", r["auditor_evaluation"]["cross_regime_findings"][0]["impact_summary"])
+        self.assertEqual(r["auditor_evaluation"]["cross_regime_findings"][0]["affected_agents"], ["hmda", "hpml"])
+        self.assertEqual(outcomes(small_case({"hmda_case": {"case_id": "L-1"}}, case_id="L-1"))["AUD-CASE-ID"], "satisfied")
+        self.assertEqual(cross_ids(small_case({"hmda_case": {"case_id": "L-1"}}, case_id="L-2")), ["AUD-CASE-ID"])
+
+    def test_a_check_with_one_value_is_recorded_as_not_run(self):
+        r = small_case({"hmda_case": {"amount": 425000}})
+        self.assertNotIn("AUD-AMOUNT", outcomes(r))
+        entry = {c["check"]: c for c in r["auditor_evaluation"]["checks_not_run"]}["AUD-AMOUNT"]
+        self.assertIn("hpml_case.principal_obligation", entry["values_lacked"])
+        self.assertNotIn("hmda_case.amount", entry["values_lacked"])
+        r = small_case({"hmda_case": {"amount": 425000}, "hpml_case": {"principal_obligation": 425000}})
+        self.assertNotIn("AUD-AMOUNT", [c["check"] for c in r["auditor_evaluation"]["checks_not_run"]])
 
 
 class AuditorCompletenessTests(unittest.TestCase):

@@ -5,14 +5,14 @@ from typing import Any
 
 from compliance_common.decision import unavailable_record
 
-from .rules import DATE_KEYS, EVALUATOR_VERSION
+from .rules import EVALUATOR_VERSION, SHARED_FACTS
 
 TOOL = "auditor_evaluate"
 # The only values of a domain evaluation that a check reads (AUD-RATE-SPREAD). The full evaluations would make the audit request much larger.
 EVALUATION_KEYS = ("rate_spread_computed", "spread")
 
-# The only fields of each case that a rule reads (compliance_mcp/auditor/rules.py, `_cross_checks`), and the date fields that set the
-# evaluation date for every case. The regime plan of the auditor adds fields here when it adds a rule that reads them.
+# The only fields of each case that a rule reads (compliance_mcp/auditor/rules.py, `_cross_checks`), and each field of the table of
+# shared facts. The regime plan of the auditor adds fields here when it adds a rule that reads them.
 CASE_FIELDS = {
     "hmda_case": ("reported_rate_spread", "apr", "apor", "amount", "application_date", "action_taken", "action_taken_date",
                   "business_commercial_purpose", "secured_by_dwelling", "credit_structure"),
@@ -41,7 +41,8 @@ _LAR_CONTEXT_FIELDS = ("co_applicant_present", "subject_to_1026_19f", "subject_t
 
 def _audit_case(name: str, case: dict[str, Any]) -> dict[str, Any]:
     """The part of one case that a rule of the auditor reads."""
-    keep = {k: case[k] for k in ("case_id", *CASE_FIELDS.get(name, ()), *DATE_KEYS) if k in case}
+    shared = [path.partition(".")[2] for paths in SHARED_FACTS.values() for path in paths if path.startswith(f"{name}.") and "." not in path.partition(".")[2]]
+    keep = {k: case[k] for k in ("case_id", *CASE_FIELDS.get(name, ()), *shared) if k in case}
     if name in ("hmda_case", "hpml_case") and isinstance(case.get("apor_reference"), dict):
         keep["apor_reference"] = {k: v for k, v in case["apor_reference"].items() if k in _APOR_FIELDS}
     if name == "hmda_case" and isinstance(case.get("lar"), dict):
@@ -95,9 +96,11 @@ def tool_arguments(payload: Any) -> tuple[dict[str, Any] | None, str]:
         }
     cases = {k: _audit_case(k, v) for k, v in loan.items() if k.endswith("_case") and isinstance(v, dict)}
     case: dict[str, Any] = {"results": results, "cases": cases, "failed_agents": failed}
-    case_id = (loan.get("case_information") or {}).get("case_id")
-    if case_id:
-        case["case_id"] = case_id
+    information = loan.get("case_information") if isinstance(loan.get("case_information"), dict) else {}
+    if information.get("case_id"):
+        case["case_id"] = information["case_id"]
+    if information.get("review_date") is not None:           # the evaluator checks the value; a bad value never stops the audit
+        case["review_date"] = information["review_date"]
     return {"case": case}, ""
 
 

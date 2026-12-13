@@ -10,6 +10,7 @@
     "case_id": {
       "type": "string"
     },
+    "review_date": {},
     "expected_agents": {
       "type": "array",
       "items": {
