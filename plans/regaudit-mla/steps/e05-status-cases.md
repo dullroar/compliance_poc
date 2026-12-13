@@ -1,6 +1,6 @@
 ---
 id: e05-status-cases
-status: pending
+status: done
 depends_on: [e04-safe-harbor-time]
 touches:
   - compliance_mcp/mla/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py mla --current && PYTHONPATH=tests python3 -m unittest tests.test_mla_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T01:40:47Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # The status rules follow the specification for a firm offer, a dependent and the lookback readings
