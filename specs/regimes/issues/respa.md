@@ -91,12 +91,31 @@ Status: deferred
 ## RESPA-COUNSELING-LIST-TIMING: home equity lines and business days
 
 Kind: gap
-Status: deferred
+Status: applied
 
 - Text: 1024.20(b) permits the timing of 12 CFR 1026.40(b) for a home equity line. 12 CFR 1026.40 and 1026.2 are now pinned. 12 CFR 1026.40(b) gives the disclosures "not later than three business days following receipt of a consumer's application" in three named cases, else "at the time an application is provided". 12 CFR 1026.2(a)(6) defines the business day as "a day on which the creditor's offices are open to the public for carrying on substantially all of its business functions". 1024.2 defines a business day as a day on which the offices of the business entity are open to the public.
 - Code: the evaluator follows the specification.
 - Specification: a late or missing list on a home equity line is `review_required`. The case records the third business day, because the calendar of the institution is not in the pinned text.
 - Decision (owner question 9, decided by the plan author for the owner on 2026-12-11; counsel must confirm): a late or missing counseling list on a home equity line is `not_satisfied`, because 12 CFR 1026.40(b) gives no later day than 12 CFR 1024.20(a)(1). The business day of 12 CFR 1026.40(b) is the general business day of 12 CFR 1026.2(a)(6), the same test as 12 CFR 1024.2, so the recorded third business day serves both. The calendar of the institution stays a recorded fact. Basis: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1026&section=1026.40; https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1026&section=1026.2 (the list of sections with the other definition does not name 1026.40); https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-12.xml?part=1024&section=1024.2. Confidence: high. Counsel confirms that the list can be late under 12 CFR 1024.20(b) only by the day count, and that the institution calendar is the same for both regulations. This replaces the `review_required` line above. A later step changes the specification and the evaluator.
+- Applied (step s04-counseling-list): `RESPA-COUNSELING-LIST-TIMING` now gives `not_satisfied` for a late or missing list on a home equity line. It quotes 12 CFR 1026.40(b) and 12 CFR 1026.2(a)(6), and states that one recorded third business day serves both tests. With no recorded day the outcome is `unable_to_determine`. The code does not follow this yet: a later step (e03-counseling-list) changes it.
+
+## RESPA-COUNSELING-LIST-SOURCE and RESPA-COUNSELING-LIST-FORM: a list that is not yet due
+
+Kind: error
+Status: applied
+
+- Text: 12 CFR 1024.20(a)(1) gives the lender until the third business day. Before the end of that day the lender has broken no duty.
+- Code: before, a recorded "no list provided" gave `not_satisfied` in the source rule and the form rule at any date, so the result was Non-Compliant before the last day (RESPA-F02, probes P6 and P7).
+- Specification: a recorded "no list provided" is `not_satisfied` only when `RESPA-COUNSELING-LIST-TIMING` is `not_satisfied`. In each other case it is `unable_to_determine`. For probe P6 (no list, review date on the last day) the timing, source and form rules are `unable_to_determine`. For probe P7 (home equity line, no list, review date after the last day) the three rules are `not_satisfied`. A later step (e03-counseling-list) changes `_list_source` and `_list_form`.
+
+## RESPA-COUNSELING-LIST-TIMING: two facts for "reverse mortgage"
+
+Kind: error
+Status: applied
+
+- Text: 12 CFR 1024.2(b) (Federally related mortgage loan)(1)(ii)(F) covers "a home equity conversion mortgage, also frequently called a 'reverse mortgage,' issued by any maker of mortgage loans" named in (1)(ii)(A) to (D). 12 CFR 1024.20(c)(1) exempts "a reverse mortgage transaction subject to 12 CFR 1026.33(a)". The two tests are different (RESPA-F23).
+- Code: one fact `reverse_mortgage` serves both tests. The pinned files do not hold 12 CFR 1026.33, so the evaluator cannot test its scope.
+- Specification: `RESPA-COUNSELING-LIST-TIMING` names two facts: the coverage fact of paragraph (1)(ii)(F), and a fact "reverse mortgage transaction subject to 12 CFR 1026.33(a)" for the exemption. Only the second fact gives `does_not_apply`. If it is not recorded, the outcome is not `does_not_apply`. A later step (e03-counseling-list) changes the schema, `_list_timing` and the catalog field. The new fact name is open: counsel confirms it, and the schema step chooses it.
 
 ## Counseling list: more than one lender or applicant
 

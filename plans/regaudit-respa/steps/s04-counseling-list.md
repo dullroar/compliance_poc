@@ -56,6 +56,10 @@ Write for an agent with no chat history.
 When the gate passes, write the gate command, the result and the date below this line, and commit. The driver runs the gate again and records the status and the evidence.
 If work remains, or a blocker prevents progress, write it under "Resume notes" and commit.
 
+Gate: `python3 scripts/check_regime_spec.py respa && PYTHONPATH=tests python3 scripts/trace_spec.py respa --stage spec`. Result: both ok (26 requirements). Date: 2026-12-12.
+Probes: P6 (no list, review date on the last day) gives `unable_to_determine` in the timing, source and form rules. P7 (home equity line, no list, review date after the last day) gives `not_satisfied` in the three rules.
+This step changed `specs/regimes/respa.md` and `specs/regimes/issues/respa.md` only. It did not change `revision`. The manifest already pins 12 CFR 1026.40 and 1026.2, so it needed no change.
+
 ## Resume notes
 
 (none)
