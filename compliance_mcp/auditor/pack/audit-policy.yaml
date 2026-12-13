@@ -1,0 +1,32 @@
+id: auditor-audit-policy
+version: 1
+source_type: institution_policy
+citation: Institution audit policy
+status: made_up_for_the_demonstration
+note: This file is policy that was made up for the demonstration. It is not the policy of a real institution. It cites no regulation. The question what the real policy of the institution is stays open in specs/regimes/issues/auditor.md.
+rounding:
+  rate_spread: The rate spread values are rounded to three decimal places, and a value at x.xxx5 is rounded up, away from zero (round half up on the decimal value as it is given).
+checks:
+  AUD-AGENTS: Each expected agent must give a result. A call that failed or a result that cannot be read is a missing result.
+  AUD-RATE-SPREAD: The rate spread that the HMDA case reports must be equal to the HPML spread, after the rounding rule of the rate spread. The severity is High.
+  AUD-PRICING: The HPML case and the HMDA case must give the same APR, APOR, APOR table date and APOR product. The severity is High.
+  AUD-AMOUNT: The loan amount must be the same in each case that gives it. The severity is Moderate.
+  AUD-DATES: The application date and the closing date must be the same in each case that gives them. The severity is Moderate.
+  AUD-CASE-ID: One loan must have one case ID in each case that gives it. The severity is Low.
+  AUD-DEMOGRAPHICS: Monitoring data that the VMI case records as provided or declined must also be in the HMDA register. The severity is High.
+  AUD-OCCUPANCY: The principal residence fact must be the same in the VMI, HPML and HMDA cases. The severity is Moderate.
+  AUD-SCOPE: The VMI flag for a loan that HMDA reports must agree with the HMDA coverage result. The severity is Moderate.
+  AUD-SHARED-GAP: A fact that is missing in two or more agent results is one shared gap. The severity is Moderate.
+  AUD-AUTHORITY: Each domain record must stay inside its authorities. The severity is High.
+severities:
+  High: A difference that changes a regulatory result or a regulatory report.
+  Moderate: A difference in a fact that the regimes share.
+  Low: A difference in an identifier.
+conclusion:
+  no_agent_result: With no agent result, the classification, the determination status and the compliance result are Unable To Determine.
+  multiple: With two or more cross-regime findings, the classification is Multiple Cross-Regime Deficiencies.
+  single: With one cross-regime finding, the classification is Cross-Regime Deficiency.
+  isolated: With no cross-regime finding and one or more isolated findings, the classification is Isolated Findings.
+  pass: With no finding and all expected agents reported, the classification is Pass.
+  missing_agent: With no finding and an expected agent missing, the classification is Unable To Determine.
+  compliance_result: The compliance result is Non-Compliant when a domain agent result is Non-Compliant. If not, it is Potential Issue when there is a finding or a missing agent. If not, it is Compliant.

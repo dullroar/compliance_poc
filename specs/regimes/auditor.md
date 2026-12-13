@@ -3,7 +3,7 @@ gist: "Read me when: you change the cross-regime auditor evaluator, its tests, i
 regime: auditor
 prefix: AUD
 title: Cross-regime audit
-revision: 2
+revision: 3
 ---
 
 # Cross-regime audit - regime specification
@@ -22,9 +22,12 @@ The facts of the case are:
 - `failed_agents`: the agents whose call failed.
 - `expected_agents`: optional. Agents that this case expects in addition to the pack list.
 
-The only pinned source is `pack-auditor-thresholds`, an institution policy file of the pack. This regime has no regulatory
-source and cites no regulation. All requirements are institution policy. The requirements with the mark S were made up for
-the demonstration. `AUD-AUTHORITY` has the mark P: it is a method that the institution sets for its own records.
+The pinned sources are two institution policy files of the pack. `pack-auditor-thresholds` holds the list of expected
+agents. `pack-auditor-audit-policy` (`audit-policy.yaml`) holds the checks, the severities, the conclusion and the rounding
+rule of the rate spread. The policy file was made up for the demonstration. The question "what is the real policy of the
+institution" stays open (see the issue file). This regime has no regulatory source and cites no regulation. All
+requirements are institution policy. The requirements with the mark S were made up for the demonstration. `AUD-AUTHORITY`
+has the mark P: it is a method that the institution sets for its own records.
 
 A consistency check compares only the values that the case gives. When the case gives fewer than two values to compare,
 the check gives no rule result. No result does not mean that the values agree. A check that finds a difference is a
@@ -75,15 +78,18 @@ outcomes: [satisfied, unable_to_determine]
 ### AUD-RATE-SPREAD
 
 The rate spread that the HMDA case reports must be equal to the spread that the HPML evaluation computed from the APR
-minus the APOR. Both values are rounded to three decimal places. The check runs when both values are present. The outcome
-is `satisfied` when they are equal and `not_satisfied` when they differ. The severity is High.
+minus the APOR. Both values are rounded to three decimal places. The rounding rule is round half up on the decimal value
+as the case gives it: a value at x.xxx5 is rounded up, away from zero, so that it has one outcome. The check runs when
+both values are present. The outcome is `satisfied` when they are equal and `not_satisfied` when they differ. The severity
+is High.
 
 ```yaml
 basis: institution_policy
 mark: S
 authority:
-  - source: pack-auditor-thresholds
+  - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
+    quote: "The rate spread values are rounded to three decimal places, and a value at x.xxx5 is rounded up, away from zero (round half up on the decimal value as it is given)."
 outcomes: [satisfied, not_satisfied]
 ```
 
@@ -97,8 +103,9 @@ The outcome is `satisfied` when the two values are equal and `not_satisfied` whe
 basis: institution_policy
 mark: S
 authority:
-  - source: pack-auditor-thresholds
+  - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
+    quote: "The HPML case and the HMDA case must give the same APR, APOR, APOR table date and APOR product. The severity is High."
 outcomes: [satisfied, not_satisfied]
 ```
 
@@ -112,8 +119,9 @@ outcome is `satisfied` when they are equal and `not_satisfied` when one differs.
 basis: institution_policy
 mark: S
 authority:
-  - source: pack-auditor-thresholds
+  - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
+    quote: "The loan amount must be the same in each case that gives it. The severity is Moderate."
 outcomes: [satisfied, not_satisfied]
 ```
 
@@ -129,8 +137,9 @@ equal and `not_satisfied` when one differs. The severity is Moderate.
 basis: institution_policy
 mark: S
 authority:
-  - source: pack-auditor-thresholds
+  - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
+    quote: "The application date and the closing date must be the same in each case that gives them. The severity is Moderate."
 outcomes: [satisfied, not_satisfied]
 ```
 
@@ -143,8 +152,9 @@ the case IDs are equal and `not_satisfied` when one differs. The severity is Low
 basis: institution_policy
 mark: S
 authority:
-  - source: pack-auditor-thresholds
+  - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
+    quote: "One loan must have one case ID in each case that gives it. The severity is Low."
 outcomes: [satisfied, not_satisfied]
 ```
 
@@ -159,8 +169,9 @@ register has each of these items and `not_satisfied` when one is absent. The sev
 basis: institution_policy
 mark: S
 authority:
-  - source: pack-auditor-thresholds
+  - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
+    quote: "Monitoring data that the VMI case records as provided or declined must also be in the HMDA register. The severity is High."
 outcomes: [satisfied, not_satisfied]
 ```
 
@@ -175,8 +186,9 @@ severity is Moderate.
 basis: institution_policy
 mark: S
 authority:
-  - source: pack-auditor-thresholds
+  - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
+    quote: "The principal residence fact must be the same in the VMI, HPML and HMDA cases. The severity is Moderate."
 outcomes: [satisfied, not_satisfied]
 ```
 
@@ -190,8 +202,9 @@ the flag and the HMDA classification is Covered or Not Covered. The outcome is `
 basis: institution_policy
 mark: S
 authority:
-  - source: pack-auditor-thresholds
+  - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
+    quote: "The VMI flag for a loan that HMDA reports must agree with the HMDA coverage result. The severity is Moderate."
 outcomes: [satisfied, not_satisfied]
 ```
 
@@ -205,8 +218,9 @@ gives no result when no fact is shared. The severity is Moderate.
 basis: institution_policy
 mark: S
 authority:
-  - source: pack-auditor-thresholds
+  - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
+    quote: "A fact that is missing in two or more agent results is one shared gap. The severity is Moderate."
 outcomes: [not_satisfied]
 ```
 
@@ -234,7 +248,8 @@ authority of the record has. A citation outside such a copy follows the strict r
 basis: institution_policy
 mark: P
 authority:
-  - source: pack-auditor-thresholds
+  - source: pack-auditor-audit-policy
     cite: "Institution audit policy"
+    quote: "Each domain record must stay inside its authorities. The severity is High."
 outcomes: [satisfied, not_satisfied]
 ```
