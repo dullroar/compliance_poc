@@ -161,6 +161,14 @@ rules:
     action: Record whether the analysis uses pre-accrual, and remove it.
     who: closing staff
     refer: The escrow account is not shown to be free of pre-accrual.
+  - match: RESPA-ESCROW-DISBURSEMENT-BASIS
+    kind: V
+    basis: regulation
+    cite: 12 CFR 1024.17(k)(4)
+    requirement: Loan approval and the loan terms do not depend on the borrower's agreement to a different disbursement basis or date.
+    action: Record whether loan approval or a loan term depends on such an agreement, and remove the condition.
+    who: closing staff
+    refer: The escrow account is not shown to be free of a condition on the disbursement basis.
   - match: RESPA-ESCROW-STATEMENT-TIMING
     kind: V
     basis: regulation
@@ -557,6 +565,16 @@ fields:
     route: refer
     label: the monthly escrow payment
     why: Closing staff must record the monthly escrow payment.
+  - match: escrow.payments_per_year
+    rule: RESPA-ESCROW-MONTHLY-PAYMENT
+    route: refer
+    label: the number of escrow payments in a year
+    why: Closing staff must record the number of escrow payments in a year.
+  - match: escrow.disbursement_basis_condition
+    rule: RESPA-ESCROW-DISBURSEMENT-BASIS
+    route: refer
+    label: a condition on the disbursement basis
+    why: Closing staff must record whether loan approval or a loan term depends on an agreement about the disbursement basis.
   - match: escrow.uses_pre_accrual
     rule: RESPA-ESCROW-PREACCRUAL
     route: refer

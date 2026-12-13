@@ -54,6 +54,8 @@
       "charged_at_settlement": 2400,
       "sufficient_amount_to_initial_payment": 900,
       "monthly_payment": 400,
+      "payments_per_year": 12,
+      "disbursement_basis_condition": true,
       "uses_pre_accrual": true,
       "initial_statement_delivered": true,
       "initial_statement_date": "2026-11-20",

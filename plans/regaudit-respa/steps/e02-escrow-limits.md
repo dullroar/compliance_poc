@@ -60,4 +60,8 @@ If work remains, or a blocker prevents progress, write it under "Resume notes" a
 
 ## Resume notes
 
-(none)
+Gate: `python3 scripts/check_regime_spec.py respa --current && PYTHONPATH=tests python3 -m unittest tests.test_respa_evaluator`. Result: passed (47 tests OK), 2026-12-12.
+
+Notes:
+- The new rule RESPA-ESCROW-DISBURSEMENT-BASIS raises the rule count from 25 to 26 and the failing-case duty count from 18 to 19. Shared tests and shared fixtures outside `touches` can hold the old counts. The closing steps of plan `regaudit` repair them.
+- Assumption: no `escrow.voluntary_agreement_years` means no agreement. The code does not test the date of the agreement (open question for counsel in the issue file).
