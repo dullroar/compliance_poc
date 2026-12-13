@@ -126,15 +126,9 @@ class AuditorChecksTests(unittest.TestCase):
             loan["vmi_case"]["hmda_reportable"] = False
         self.assertIn("AUD-SCOPE", cross_ids(audit(mutate=covered)))
 
-    def test_a_missing_fact_reported_by_two_agents_is_a_shared_root_cause(self):
-        def gap(loan):
-            del loan["ecoa_case"]["application_complete_date"]
-            del loan["trid_case"]["application_received_date"]
-            loan["trid_case"]["application_received_date"] = "2024-03-15"
-        r = audit(mutate=gap)
-        shared = [c for c in r["auditor_evaluation"]["cross_regime_findings"] if c["id"] == "AUD-SHARED-GAP"]
-        # both the ECOA case and the HMDA LAR lack data; assert the mechanism works on whatever is genuinely shared
-        self.assertTrue(all(len(c["affected_agents"]) >= 2 for c in shared))
+    def test_a_fact_missing_in_the_sample_loan_gives_no_shared_gap_without_a_shared_fact(self):
+        r = audit()
+        self.assertEqual([i for i in cross_ids(r) if i.startswith("AUD-SHARED-GAP")], [])
 
     def test_booleans_are_never_compared_as_numbers(self):
         """Regression: bool is an int subclass; comparing True to a number crashed Decimal()."""
@@ -410,11 +404,28 @@ class AuditorCoverageFactTests(unittest.TestCase):
 
 
 class AuditorSpecificationTests(unittest.TestCase):
-    def test_a_fact_missing_in_two_agents_is_a_shared_gap(self):
-        result = {"classification": "Covered", "compliance_result": "Compliant", "rules": [], "missing_facts": [{"field": "loan.income"}]}
-        r = small_case(results={"hmda": result, "ecoa": dict(result)})
-        self.assertEqual(outcomes(r)["AUD-SHARED-GAP"], "not_satisfied")
-        self.assertEqual(cross_ids(r), ["AUD-SHARED-GAP"])
+    def test_the_apor_gap_of_hpml_and_hmda_is_one_shared_gap(self):
+        base = {"classification": "Covered", "compliance_result": "Compliant", "rules": []}
+        r = small_case(results={"hpml": {**base, "missing_facts": [{"field": "apor"}]}, "hmda": {**base, "missing_facts": [{"field": "apr/apor"}]}})
+        self.assertEqual(outcomes(r)["AUD-SHARED-GAP-APOR"], "not_satisfied")
+        self.assertEqual(cross_ids(r), ["AUD-SHARED-GAP-APOR"])
+        self.assertEqual(r["auditor_evaluation"]["cross_regime_findings"][0]["affected_agents"], ["hmda", "hpml"])
+
+    def test_two_different_dates_are_not_a_shared_gap(self):
+        base = {"classification": "Covered", "compliance_result": "Compliant", "rules": []}
+        r = small_case(results={"brr": {**base, "missing_facts": [{"field": "date"}]}, "fzd": {**base, "missing_facts": [{"field": "date"}]}})
+        self.assertEqual(cross_ids(r), [])
+        self.assertFalse([k for k in outcomes(r) if k.startswith("AUD-SHARED-GAP")])
+
+    def test_a_missing_fact_with_no_row_in_the_table_is_not_shared(self):
+        base = {"classification": "Covered", "compliance_result": "Compliant", "rules": []}
+        r = small_case(results={"hmda": {**base, "missing_facts": [{"field": "loan.income"}]}, "ecoa": {**base, "missing_facts": [{"field": "loan.income"}]}})
+        self.assertEqual(cross_ids(r), [])
+
+    def test_a_fact_missing_in_one_agent_is_not_a_shared_gap(self):
+        base = {"classification": "Covered", "compliance_result": "Compliant", "rules": []}
+        r = small_case(results={"hpml": {**base, "missing_facts": [{"field": "apor"}]}})
+        self.assertEqual(cross_ids(r), [])
 
     def test_pricing_compares_the_apor_table_date_and_product(self):
         for item, other in (("table_date", "2024-04-01"), ("product", "adjustable 5-year")):
