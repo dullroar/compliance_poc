@@ -363,15 +363,23 @@ outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_
 
 ### RESPA-AFBA-DISCLOSURE-TIMING
 
-Was the disclosure given in time? The rule reads the disclosure date, the referral date, who made the referral, whether the lender requires the provider, the application date, and the date of a good faith estimate or of a statement under section 1024.7(d).
+Was the disclosure given in time? The rule reads the disclosure date, the referral date, who made the referral, whether the lender requires the provider, the application date, the date of the estimates (`affiliated_business.loan_estimate_date`, and the date of a good faith estimate or of a statement under section 1024.7(d)), and for a referral by telephone the facts `referral_by_telephone`, `verbal_disclosure_during_call` and `third_business_day_after_referral`.
 
-The last time is the time of the referral. When the lender requires the provider, it is the time of the loan application. When a lender refers the borrower, the date of the good faith estimate or of the statement can also meet the rule. When an attorney requires the client to use a title insurance agent, it is the time of the engagement. A loan with no good faith estimate and no such statement gets no later date. The date of a loan estimate gives no later date, because the quoted text does not name the loan estimate.
+Section 1024.15(b) says that paragraph (b)(1) does not apply to the extent that it is inconsistent with 12 U.S.C. 2607(c)(4)(A). The rule reads both texts. The test of the time is by date. A disclosure on the day of the referral, after the referral, is in time.
+
+The last time is the time of the referral. When the lender requires the provider, it is the time of the loan application. When an attorney requires the client to use a title insurance agent, it is the time of the engagement.
+
+Referral by a lender (12 U.S.C. 2607(c)(4)(A)(iii)): the time is also the time at which "the estimates required under section 2604(c)" are provided. The estimates are the good faith estimate or, for a loan that 12 CFR 1024.5(d)(1) names (a loan that is subject to 12 CFR 1026.19(e), (f) and (g)), the first Loan Estimate. A disclosure on or before the recorded date of the estimates is in time. This reading reverses the decision of 2026-12-10 that a loan estimate gives no later date. Counsel must confirm that the Loan Estimate is "the estimates required under section 2604(c)" and say whether a Loan Estimate that was late gives the later time (see the issue file).
+
+Referral by telephone (12 U.S.C. 2607(c)(4)(A)(ii)): the time is the third business day after the referral, when an abbreviated verbal disclosure was made during the call. The file records the verbal disclosure and the third business day. The rule does not count business days.
+
+A lender that refers by telephone and discloses after the referral and after the estimates, but on or before the recorded third business day, is `review_required`. Clause (iii) says "notwithstanding clause (i) or (ii)", and the text does not say which clause governs this case.
 
 - `does_not_apply`: there is no referral to an affiliated provider.
-- `satisfied`: the disclosure date is on or before the last time.
-- `not_satisfied`: the disclosure date is after the last time, or no disclosure was given, and the file claims no bona fide error.
-- `review_required`: one of these failures exists and the file claims an unintentional bona fide error with procedures to comply (12 CFR 1024.15(b)(1)(iii)).
-- `unable_to_determine`: the disclosure date or the date that sets the last time is not recorded.
+- `satisfied`: the disclosure date is on or before the last time. Or: a lender referral with a disclosure on or before the recorded date of the estimates. Or: a referral by telephone with a recorded verbal disclosure during the call and a written disclosure on or before the recorded third business day.
+- `not_satisfied`: the disclosure date is after each recorded time that applies, or no disclosure was given, and the file claims no bona fide error. A verbal disclosure recorded as not made gives no later time than the time of the referral.
+- `review_required`: one of these failures exists and the file claims an unintentional bona fide error with procedures to comply (12 CFR 1024.15(b)(1)(iii)). Or: a lender that refers by telephone discloses after the referral and after the estimates, within the 3 business days.
+- `unable_to_determine`: the disclosure date or the date that sets the last time is not recorded. A lender disclosure after the time of the referral (or of the application, when the lender requires the provider) with no recorded date of the estimates: the date of the estimates is the missing fact. A telephone fact that is not recorded.
 
 ```yaml
 basis: regulatory
@@ -389,6 +397,27 @@ authority:
   - source: ecfr-12-cfr-1024-15-2026-12-07
     cite: "12 CFR 1024.15(b)(1)(iii)"
     quote: "Failure to comply with the disclosure requirements of this section may be overcome if the person making a referral can prove by a preponderance of the evidence that procedures reasonably adopted to result in compliance with these conditions have been maintained"
+  - source: ecfr-12-cfr-1024-15-2026-12-07
+    cite: "12 CFR 1024.15(b)"
+    quote: "Paragraph (b)(1) of this section shall not apply to the extent it is inconsistent with section 8(c)(4)(A) of RESPA (12 U.S.C. 2607(c)(4)(A))."
+  - source: usc-12-2607
+    cite: "12 U.S.C. 2607(c)(4)(A)(ii)"
+    quote: "in the case of a referral made by telephone, within 3 business days after the referral by telephone"
+  - source: usc-12-2607
+    cite: "12 U.S.C. 2607(c)(4)(A)(ii)"
+    quote: "an abbreviated verbal disclosure of the existence of the arrangement and the fact that a written disclosure will be provided within 3 business days shall be made to the person being referred during the telephone referral"
+  - source: usc-12-2607
+    cite: "12 U.S.C. 2607(c)(4)(A)(iii)"
+    quote: "in the case of a referral by a lender (including a referral by a lender to an affiliated lender), at the time the estimates required under section 2604(c) of this title are provided (notwithstanding clause (i) or (ii))"
+  - source: usc-12-2604
+    cite: "12 U.S.C. 2604(c)"
+    quote: "Each lender shall include with the booklet a good faith estimate of the amount or range of charges for specific settlement services the borrower is likely to incur in connection with the settlement as prescribed by the Bureau."
+  - source: ecfr-12-cfr-1024-5-2026-12-07
+    cite: "12 CFR 1024.5(d)"
+    quote: "Sections 1024.6, 1024.7, 1024.8, 1024.10, and 1024.33(a) do not apply to a federally related mortgage loan: (1) That is subject to the special disclosure requirements for certain consumer credit transactions secured by real property set forth in Regulation Z, 12 CFR 1026.19(e), (f), and (g)"
+  - source: fr-78-79730
+    cite: "78 FR 79730 (2013-12-31), final rule, integrated mortgage disclosures, comment 29(a)-4.ii of Regulation Z"
+    quote: "compliance with the requirements of Sec. Sec. 1026.19(e) and (f), 1026.37, and 1026.38 satisfies the requirements of sections 4 and 5 of RESPA"
 outcomes: [satisfied, not_satisfied, review_required, unable_to_determine, does_not_apply]
 ```
 
