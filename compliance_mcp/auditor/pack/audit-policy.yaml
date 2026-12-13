@@ -1,5 +1,5 @@
 id: auditor-audit-policy
-version: 2
+version: 3
 source_type: institution_policy
 citation: Institution audit policy
 status: made_up_for_the_demonstration
@@ -9,15 +9,91 @@ rounding:
 checks:
   AUD-AGENTS: Each expected agent must give a result. A call that failed or a result that cannot be read is a missing result. A failed agent that the pack does not list is also a missing result.
   AUD-RATE-SPREAD: The rate spread that the HMDA case reports must be equal to the HPML spread, after the rounding rule of the rate spread. The severity is High.
-  AUD-PRICING: The HPML case and the HMDA case must give the same APR, APOR, APOR table date and APOR product. The severity is High.
-  AUD-AMOUNT: The loan amount must be the same in each case that gives it. The severity is Moderate.
-  AUD-DATES: The application date and the closing date must be the same in each case that gives them. The severity is Moderate.
+  AUD-PRICING: The HPML case, the HMDA case and the ATR case must give the same APR and APOR. The HPML case and the HMDA case must give the same APOR table date and APOR product. The table of shared facts names each field. The severity is High.
+  AUD-AMOUNT: The loan amount must be the same in each case that gives it, and the table of shared facts names each field. The severity is Moderate.
+  AUD-DATES: The application date, the consummation date and the decision date must each be the same in each case that gives them, and the table of shared facts names each field. The severity is Moderate.
   AUD-CASE-ID: One loan must have one case ID in each case that gives it. The severity is Low.
   AUD-DEMOGRAPHICS: Monitoring data that the VMI case records as provided or declined must also be in the HMDA register. The severity is High.
   AUD-OCCUPANCY: The principal residence fact must be the same in the VMI, HPML and HMDA cases. The severity is Moderate.
   AUD-SCOPE: The VMI flag for a loan that HMDA reports must agree with the HMDA coverage result. The severity is Moderate.
   AUD-SHARED-GAP: A fact that is missing in two or more agent results is one shared gap. The severity is Moderate.
   AUD-AUTHORITY: Each domain record must stay inside its authorities. The severity is High.
+shared_facts:
+  note: Each fact lists the full field path of each case that gives it. A check compares the values of these paths and no others. A path that has a condition gives its value only when the condition is true.
+  loan_amount:
+    check: AUD-AMOUNT
+    fields:
+      - hpml_case.principal_obligation
+      - hmda_case.amount
+      - fzd_case.loan_balance
+      - hvcre_case.credit_facility_amount
+      - atr_case.loan_amount
+      - brr_case.requested_amount
+      - brr_case.approved_amount
+      - cev_case.transaction_value
+      - llim_case.new_amount
+    conditions:
+      brr_case.approved_amount: The value counts only when brr_case.decision is approved.
+      llim_case.new_amount: The value counts only when it is more than zero, because it is zero when the transaction adds no amount.
+    excluded: The field atr_case.total_loan_amount is a different amount and is not compared.
+  apr:
+    check: AUD-PRICING
+    fields:
+      - hpml_case.apr
+      - hmda_case.apr
+      - atr_case.apr
+  apor:
+    check: AUD-PRICING
+    fields:
+      - hpml_case.apor
+      - hmda_case.apor
+      - atr_case.apor
+  apor_reference:
+    check: AUD-PRICING
+    fields:
+      - hpml_case.apor_reference.table_date
+      - hmda_case.apor_reference.table_date
+      - hpml_case.apor_reference.product
+      - hmda_case.apor_reference.product
+  application_date:
+    check: AUD-DATES
+    fields:
+      - hmda_case.application_date
+      - trid_case.application_received_date
+      - ecoa_case.application_received_date
+      - respa_case.application_date
+      - brr_case.application_date
+      - hpml_case.application_date
+      - mla_case.application_date
+  consummation_date:
+    check: AUD-DATES
+    fields:
+      - trid_case.consummation_date
+      - fzd_case.transaction_date
+      - hvcre_case.loan_date
+      - hmda_case.action_taken_date
+      - atr_case.consummation_date
+      - fcra_case.consummation_date
+      - respa_case.settlement_date
+      - mla_case.obligation_date
+      - brr_case.closing_date
+      - terr_case.loan_date
+      - llim_case.loan_date
+      - hpml_case.consummation_date
+      - elig_case.closing_date
+    conditions:
+      hmda_case.action_taken_date: The value counts only when hmda_case.action_taken is originated.
+  decision_date:
+    check: AUD-DATES
+    fields:
+      - ecoa_case.decision_date
+      - fcra_case.decision_date
+      - brr_case.decision_date
+      - cev_case.transaction_date
+      - elig_case.transaction_date
+event_dates:
+  terms: The application date is the date that a case gives for the application. The consummation date is the date that a case gives for the time that the borrower became obligated on the loan. The decision date is the date that a case gives for the credit decision.
+  reading: The institution uses one application date, one consummation date and one decision date for all regimes. This is a more restrictive reading of the institution than the separate definitions in Regulations B, C and Z. A difference is a finding that names the dates and does not say which date is correct.
 severities:
   High: A difference that changes a regulatory result or a regulatory report.
   Moderate: A difference in a fact that the regimes share.
