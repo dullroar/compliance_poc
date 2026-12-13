@@ -21,7 +21,7 @@ The evaluator reviews one loan file at origination: one loan or lease transactio
 
 The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance. The case gives the lending and leasing limit base and its as-of date as facts.
 
-The pinned sources are 12 CFR 614.4350, 614.4351, 614.4353, 614.4358, 614.4359 and 614.4360 in `compliance_mcp/llim/pack/sources/`.
+The pinned sources are 12 CFR 614.4350, 614.4351, 614.4353, 614.4358, 614.4359, 614.4360 and 614.4361, with 77 FR 39387 and 75 FR 50936, in `compliance_mcp/llim/pack/sources/`.
 
 The loan origination specification has this regime under AR-15 and DL-34. It is not a source.
 
@@ -29,7 +29,7 @@ Terms and order of the rules:
 
 - A loan includes a lease and a commitment. The date of the loan is the date on which the institution makes the loan or lease.
 - The limit is 15 percent of the lending and leasing limit base. The institution of this demonstration sets no lower internal hold limit.
-- No loan is excepted as grandfathered, because 12 CFR 614.4361 is not pinned. An advance on an earlier commitment that takes the total over the limit is `not_satisfied`.
+- An old loan stays in the total of a new loan. An advance on a commitment that the case records as made before 2012-07-01 can be funded under LLIM-TRANSITION-COMMITMENT. Any other advance that takes the total over the limit is `not_satisfied`.
 - When a portion of a loan is excluded and the loan is also attributed to the borrower, the attributed amount is the smaller of the liability and the loan amount minus the excluded portion.
 - The total is the sum of the new amount and each other amount of LLIM-TOTAL-INCLUSIONS, LLIM-PURCHASED-INTERESTS and the attribution rules, minus each amount that an exclusion rule permits. One amount is counted one time.
 - Method of the total. Each recorded amount has the fact `in_total`: whether the total in the file holds it. The gross recorded total is the sum of the recorded amounts before exclusions. The lower recorded total subtracts each exclusion that is `satisfied`. The upper recorded total subtracts each exclusion that is `satisfied` or `unable_to_determine`. A rule of inclusion compares the total in the file with the sum of the amounts up to that rule: own loans and the new amount, then purchased interests, then attributed loans.
@@ -40,7 +40,7 @@ Terms and order of the rules:
 - The evaluator gives each rule one time for a case. With more than one related borrower, loan or claimed amount, an attribution rule is `applies` when one applies. If none applies, it is `unable_to_determine` when one is not known. A duty rule or an exclusion rule is `not_satisfied` when one fails. If none fails, it is `unable_to_determine` when one is not known.
 - The three attribution rules are `does_not_apply` when the case records that there is no related borrower. They are `unable_to_determine` when the case does not record if there is one.
 - An exclusion rule is `does_not_apply` when the case does not record a claim of that exclusion. Then nothing is subtracted.
-- The permission rules are the six exclusion rules, LLIM-ABUNDANCE-OF-CAUTION and LLIM-MERGER-ADVANCE. A permission may be used and is not a duty. When a failed permission rule (`not_satisfied`) is the only finding, the compliance result is Potential Issue. LLIM-TOTAL-INCLUSIONS and LLIM-LIMIT carry a violation.
+- The permission rules are the six exclusion rules, LLIM-ABUNDANCE-OF-CAUTION, LLIM-MERGER-ADVANCE and LLIM-TRANSITION-COMMITMENT. A permission may be used and is not a duty. When a failed permission rule (`not_satisfied`) is the only finding, the compliance result is Potential Issue. LLIM-TOTAL-INCLUSIONS and LLIM-LIMIT carry a violation.
 - Two exclusion claims on one loan count as separate portions only when the case records that they are separate. Otherwise only the larger claim is subtracted, and when the sum of the claims changes the outcome of LLIM-LIMIT, LLIM-LIMIT is `unable_to_determine`.
 
 ## Out of scope
@@ -396,9 +396,9 @@ Is the total of the borrower within the limit on the date of the loan? The rule 
 The evaluator computes the total from the recorded amounts. It compares the total in the file with the gross recorded total only to find a conflict: a total in the file that is more than the gross recorded total gives `unable_to_determine` that names `total_in_file`, unless the recorded amounts alone are over the limit.
 
 - `satisfied`: LLIM-LIMIT-BASE is `satisfied`, all facts that can raise the total are recorded, the total in the file is not more than the gross recorded total, and the total is not more than 15 percent of the base.
-- `not_satisfied`: LLIM-LIMIT-BASE is `satisfied`, and the recorded amounts alone, minus each exclusion that is `satisfied` or `unable_to_determine`, are more than 15 percent of the base. LLIM-MERGER-ADVANCE is not `satisfied`. Two exclusion claims on one loan are subtracted as separate portions only when the case records that they are separate.
-- `review_required`: the total is more than the limit, and LLIM-MERGER-ADVANCE is `satisfied`.
-- `unable_to_determine`: LLIM-LIMIT-BASE is not `satisfied`, or a fact that is not recorded can change the result. Also when the case records two exclusion claims on one loan, does not record that they are separate portions, and the sum of the claims changes the outcome (the larger claim alone gives one outcome, the sum gives another). Also when the total in the file is more than the gross recorded total and the recorded amounts alone are not over the limit. The record names `total_in_file`.
+- `not_satisfied`: LLIM-LIMIT-BASE is `satisfied`, and the recorded amounts alone, minus each exclusion that is `satisfied` or `unable_to_determine`, are more than 15 percent of the base. LLIM-MERGER-ADVANCE is not `satisfied`, and LLIM-TRANSITION-COMMITMENT is `not_satisfied` or `does_not_apply`. With no recorded commitment date, a total over the limit stays `not_satisfied`. Two exclusion claims on one loan are subtracted as separate portions only when the case records that they are separate.
+- `review_required`: the total is more than the limit, and LLIM-MERGER-ADVANCE is `satisfied` or LLIM-TRANSITION-COMMITMENT is `satisfied`.
+- `unable_to_determine`: LLIM-LIMIT-BASE is not `satisfied`, or a fact that is not recorded can change the result. Also when the total is over the limit and LLIM-TRANSITION-COMMITMENT is `unable_to_determine`. Also when the case records two exclusion claims on one loan, does not record that they are separate portions, and the sum of the claims changes the outcome (the larger claim alone gives one outcome, the sum gives another). Also when the total in the file is more than the gross recorded total and the recorded amounts alone are not over the limit. The record names `total_in_file`.
 
 ```yaml
 basis: regulatory
@@ -407,6 +407,9 @@ authority:
   - source: ecfr-12-cfr-614-4353-2026-12-07
     cite: "12 CFR 614.4353"
     quote: "No direct lender association may make a loan to a borrower if the consolidated amount of all loans outstanding and undisbursed commitments to that borrower exceed 15 percent of the association's lending and leasing limit base."
+  - source: ecfr-12-cfr-614-4361-2026-12-10
+    cite: "12 CFR 614.4361(a)"
+    quote: "A new loan must conform with the rules set forth in this subpart."
   - source: ecfr-12-cfr-614-4360-2026-12-07
     cite: "12 CFR 614.4360(a)"
     quote: "Each loan, except loans that are grandfathered under the provisions of § 614.4361, shall be in compliance with the lending and leasing limit on the date the loan is made, and at all times thereafter."
@@ -446,11 +449,38 @@ authority:
 outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
 ```
 
+### LLIM-TRANSITION-COMMITMENT
+
+Is an advance on a commitment that was made before 2012-07-01 within the transition rule? The rule reads the advance of new funds, the date of the commitment, the funded amount, the legal commitment amount, whether the commitment was within the limit when made, and the contract terms since 2012-07-01. The date is a pack value. It also serves a lease, because the lease date of 12 CFR 614.4360(d) is earlier.
+
+- `does_not_apply`: the transaction is not an advance of new funds, or the case records no commitment date (no claim), or the commitment date is 2012-07-01 or later, or the total is within the limit.
+- `satisfied`: each of these facts is recorded and true: the commitment date is before 2012-07-01; the funded amount, with this advance, is not more than the legal commitment amount; the commitment was within the limit when made; the contract terms have no change, renewal, expiry or new obligor since 2012-07-01.
+- `not_satisfied`: one of these facts is recorded as false.
+- `unable_to_determine`: one of these facts is not recorded, and none is recorded as false. Also when the commitment date is after the date of the loan.
+
+When this rule is `satisfied`, LLIM-LIMIT is `review_required`. When it is `unable_to_determine`, LLIM-LIMIT is `unable_to_determine`. An old loan stays in the total of a new loan. This rule does not remove an amount from the total. A failed permission (see the terms) does not give a violation when the total is within the limit.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: ecfr-12-cfr-614-4361-2026-12-10
+    cite: "12 CFR 614.4361(b)"
+    quote: "A commitment made prior to the effective date of these regulations which exceeds the lending and leasing limit may be funded to the full extent of the legal commitment. Any advances that exceed the lending and leasing limit are subject to the provisions prescribed in § 614.4360."
+  - source: fr-77-39387
+    cite: "77 FR 39387 (2012-07-03), notice of the effective date of the final rule 76 FR 29992, DATES"
+    quote: "Under the authority of 12 U.S.C. 2252, the regulation amending 12 CFR part 614 published on May 24, 2011 (76 FR 29992) is effective July 1, 2012."
+  - source: fr-75-50936
+    cite: "75 FR 50936 (2010-08-18), proposed rule, lending and leasing limits and risk management, part III.H"
+    quote: "However, we want to make clear that this section should be read as providing that certain nonconforming loans (including commitments) made or attributed to a borrower prior to the effective date of existing subpart J, or the amendments proposed herein, will not be considered a violation of the lending and leasing limits during the existing contract terms of such loans, provided such loans complied with the regulatory lending limit when made."
+outcomes: [satisfied, not_satisfied, does_not_apply, unable_to_determine]
+```
+
 ### LLIM-VIOLATION-PLAN
 
 Is the written plan for an identified violation in the loan file in time? The rule reads the date on which the violation was identified, the date and content of the plan, its place in the loan file, the review date and the result of LLIM-LIMIT.
 
-- `does_not_apply`: no violation is recorded and LLIM-LIMIT is `satisfied`, or LLIM-MERGER-ADVANCE is `satisfied`.
+- `does_not_apply`: no violation is recorded and LLIM-LIMIT is `satisfied`, or LLIM-MERGER-ADVANCE is `satisfied`, or LLIM-TRANSITION-COMMITMENT is `satisfied` and the case records no violation.
 - `satisfied`: the loan file holds a written plan with specific actions to bring the total within the limit, dated not more than 90 days after the identification.
 - The rule is given for a transaction that makes no loan when the case records `violation_identified` or `violation_identified_date`. The duty of 12 CFR 614.4360(c) does not depend on the kind of the present transaction.
 - `not_satisfied`: the 90 days ended before the review date with no such plan in the file, or the plan is dated after the 90 days.
