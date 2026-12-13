@@ -1,6 +1,6 @@
 ---
 id: e05-rule-ids
-status: pending
+status: done
 depends_on: [e04-shared-gap]
 touches:
   - compliance_mcp/auditor/*
@@ -12,9 +12,9 @@ lane: none
 gate: python3 scripts/check_regime_spec.py auditor --current && PYTHONPATH=tests python3 -m unittest tests.test_auditor_evaluator
 requirements: [R2]
 tier: standard
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-13T06:21:48Z"
+evidence: gate passed 2026-12-13 (driver-verified)
 ---
 
 # Each comparison has its own rule ID, and the explained results name real HMDA rules
