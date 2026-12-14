@@ -1,0 +1,10 @@
+{
+  "basis": "The March decimal exception applies only to HMDA; each supported field is tested in HMDA and held in BRR, with nested and missing cases.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "4dfc7c3fc4a65441086ee0b7cbff1064740a7f171760bbd2501e3184b9d7ae3b",
+  "count": 1,
+  "source": "compliance_common/review.py:_has_decimal",
+  "source_revision": "3b5a680ed0c0e7c59b10160b6488fb60323815ac",
+  "role": "The March decimal exception applies only to HMDA; each supported field is tested in HMDA and held in BRR, with nested and missing cases."
+}
