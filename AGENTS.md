@@ -43,6 +43,14 @@ Do not duplicate a fact across layers. Correct its canonical source.
 - A step is done only with recorded evidence. Report unavailable verification honestly.
 - Retiring a rule, correcting documentation, and tolerating a known violation are different outcomes. Record which one in the [plan spec](./plans/for-each-plan/spec.md#exceptions-and-retirements).
 
+## Shared review boundary
+
+The sealed `suite_data/contracts/directory.json` has 18 domains and a separate
+policy auditor. A missing or held input is not a pass. Read
+[GETTING_STARTED.md](./GETTING_STARTED.md) for offline setup and
+[the assumptions](./docs/rdd-demo-assumptions.md) for the scope of synthetic
+witnesses. The March projection is not a published future source.
+
 ## Domain content
 
 Regulation rules live in `specs/regimes/<key>.md`. Each specification leads its evaluator. Runtime prompts are in `prompts/` (version in the header line). The long-form files `specs/<key>.md` do not hold regulation content. Open only the files for the regime you are changing; deterministic evaluators are in `compliance_mcp/<key>/`. See [docs/regimes.md](./docs/regimes.md).

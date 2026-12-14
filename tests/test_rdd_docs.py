@@ -42,3 +42,38 @@ class DirectoryCheck(unittest.TestCase):
         self.write('GETTING_STARTED.md', '[missing](missing.md)')
         with self.assertRaisesRegex(ValueError, 'missing local target'):
             check(self.root)
+
+
+class ReleasedReaderCheck(unittest.TestCase):
+    def setUp(self):
+        import shutil
+        from scripts.check_rdd_docs import ROOT
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        for name in ('README.md', 'suite.lock.json', 'suite_data/manifest.json', 'suite_data/contracts/directory.json'):
+            target = self.root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, target)
+
+    def test_sealed_directory_and_executive_links(self):
+        from scripts.check_rdd_docs import check_release_artifacts
+        check_release_artifacts(self.root)
+
+    def test_wrong_authority_and_missing_deck_fail(self):
+        from scripts.check_rdd_docs import check_release_artifacts
+        path = self.root / 'README.md'
+        original = path.read_text()
+        path.write_text(original.replace('https://www.ecfr.gov/current/title-12/part-613', 'https://example.test/bad'))
+        with self.assertRaisesRegex(ValueError, 'ELIG'):
+            check_release_artifacts(self.root)
+        path.write_text(original.replace('executive-briefing.pptx)', 'missing.pptx)'))
+        with self.assertRaisesRegex(ValueError, 'executive artifact'):
+            check_release_artifacts(self.root)
+
+    def test_changed_directory_rejected(self):
+        from scripts.check_rdd_docs import check_release_artifacts
+        path = self.root / 'suite_data/contracts/directory.json'
+        path.write_bytes(path.read_bytes() + b' ')
+        with self.assertRaisesRegex(ValueError, 'directory digest'):
+            check_release_artifacts(self.root)

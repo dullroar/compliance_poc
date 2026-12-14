@@ -4,7 +4,9 @@ gist: "Read me when: you want to know how this repository and the loan originati
 
 # The pair of repositories
 
-Two demonstrations show how far regulation-driven development can go for a Farm Credit lender.
+Two demonstrations show how far regulation-driven development can go for a Farm Credit lender. The [Foundation](https://github.com/dullroar/rdd-foundation) release supplies a common directory, source records and dated settings. A matching bundle does not make each native reader complete. The 18-domain [business directory](rdd-directory.md) and the separate auditor are not the LOS legacy dashboard count.
+
+The booked March witness uses a fictional loan and an explicitly projected APOR. It proves a scoped comparison, not the full suite. The separate HPML/YBS witness uses a different synthetic loan. See [assumptions](rdd-demo-assumptions.md) and the [issue inventory](rdd-issues.md) before using either result. The table below is a dated audit of IDs recorded in older specifications; it is not a current completeness claim.
 
 - [reg-driven-los-poc](https://github.com/dullroar/reg-driven-los-poc) is a loan origination system. It decides at origination from a regulation-driven specification.
 - This repository reviews a loan file. Deterministic evaluators decide each regime, agents explain the results, and each finding names its regulation text.

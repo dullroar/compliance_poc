@@ -2,6 +2,8 @@
 # Run me when: checking the release's business directory and setup links.
 """Validate the local release directory against its pinned editorial source."""
 import re
+import json
+from hashlib import sha256
 import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -48,10 +50,47 @@ def check(root):
             raise ValueError(f'README.md: missing link to {target}')
 
 
+def check_release_artifacts(root):
+    """Check the sealed directory, README headings and executive targets."""
+    lock = json.loads((root / 'suite.lock.json').read_bytes())
+    manifest_raw = (root / 'suite_data/manifest.json').read_bytes()
+    if sha256(manifest_raw).hexdigest() != lock['manifest_sha256']:
+        raise ValueError('release manifest digest mismatch')
+    manifest = json.loads(manifest_raw)
+    entries = [item for item in manifest['core']['files'] if item['path'] == 'contracts/directory.json']
+    raw = (root / 'suite_data/contracts/directory.json').read_bytes()
+    if len(entries) != 1 or len(raw) != entries[0]['bytes'] or sha256(raw).hexdigest() != entries[0]['sha256']:
+        raise ValueError('release directory digest mismatch')
+    directory = json.loads(raw)
+    rows = directory['domains']
+    if len(rows) != 18 or len({row['key'] for row in rows}) != 18:
+        raise ValueError('release directory must have 18 unique domains')
+    readme = (root / 'README.md').read_text(encoding='utf-8')
+    for row in rows:
+        heading = f"### {row['heading']}\n"
+        if readme.count(heading) != 1:
+            raise ValueError(f"README.md: missing or duplicate {row['heading']} heading")
+        section = readme.split(heading, 1)[1].split('\n### ', 1)[0]
+        if row['name'] not in section or row['authority_url'] not in [url for _, url in LINK.findall(section)]:
+            raise ValueError(f"README.md: expansion or link mismatch for {row['heading']}")
+    if '### TILA / Reg Z\n' not in readme or '### AUD\n' not in readme:
+        raise ValueError('README.md: missing umbrella or auditor')
+    aud = readme.split('### AUD\n', 1)[1].split('\n### ', 1)[0]
+    if directory['auditor']['policy_url'] not in [url for _, url in LINK.findall(aud)]:
+        raise ValueError('README.md: missing auditor policy link')
+    for target in ('https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-overview.md',
+                   'https://github.com/dullroar/reg-driven-los-poc/blob/main/docs/executive-briefing.pptx'):
+        if target not in [url for _, url in LINK.findall(readme)]:
+            raise ValueError('README.md: missing direct executive artifact link')
+    if 'publication links are pending' not in readme:
+        raise ValueError('README.md: executive links must disclose pending publication')
+
+
 def main():
     try:
         check(ROOT)
-    except (OSError, ValueError) as error:
+        check_release_artifacts(ROOT)
+    except (OSError, ValueError, KeyError, TypeError) as error:
         print(error, file=sys.stderr)
         return 1
     print('Release directory and local guide links verified')
