@@ -1,10 +1,10 @@
 {
-  "basis": "The identical diagnostic occurs in exact VMI and YBS catalog-family rejection branches; both are explicit ContractError raises.",
+  "basis": "This diagnostic occurs in explicit ContractError raises for unmatched or ambiguous auditor, VMI and YBS catalog-family resolution; each family is exercised separately.",
   "path": "compliance_common/review_wire.py",
   "kind": "python_literal",
   "candidate_digest": "808594a966352edec44fda2e573dee7275c77faec831465a68ee713a13a45dd8",
-  "count": 2,
+  "count": 3,
   "source": "compliance_common/review_wire.py:explicit-error-raise",
-  "role": "The identical diagnostic occurs in exact VMI and YBS catalog-family rejection branches; both are explicit ContractError raises.",
-  "source_revision": "10bb5e922e9071bd09c8bb9e1b340347b2457340"
+  "role": "This diagnostic occurs in explicit ContractError raises for unmatched or ambiguous auditor, VMI and YBS catalog-family resolution; each family is exercised separately.",
+  "source_revision": "7ffe3106a3cfdadc7a00e38ae0d1b98743d14c1d"
 }

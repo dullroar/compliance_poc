@@ -62,7 +62,7 @@ EXPECTED = {
     ('compliance_common/review_wire.py', '7e8dca84338e1a34de33f44b99201c8af35899d40502fb89d63a03ade33d4625'): 1,
     ('compliance_common/review_wire.py', '7f96b2b68dac5b469dc3243fcef6df62d98e636b553ee534f19e258686ab5d72'): 1,
     ('compliance_common/review_wire.py', '801b2fbefb8585ca1651f042da28c36499d5acc9452ec3503ed2bcbb1e76001d'): 1,
-    ('compliance_common/review_wire.py', '808594a966352edec44fda2e573dee7275c77faec831465a68ee713a13a45dd8'): 2,
+    ('compliance_common/review_wire.py', '808594a966352edec44fda2e573dee7275c77faec831465a68ee713a13a45dd8'): 3,
     ('compliance_common/review_wire.py', '832bad931bb797dde6d11f3c589854e9b00b662a7b49381237ba33b552e06630'): 1,
     ('compliance_common/review_wire.py', '83365196398a576371b5e8a44f35361aec190304a24544146626dae7d8814523'): 1,
     ('compliance_common/review_wire.py', '83bba26dad04cd6e72177da57bb14d00f38615b3cc5033dadf15b87f82cb22ca'): 1,
@@ -152,3 +152,11 @@ class ErrorMessageCandidates(unittest.TestCase):
             catalog_rule(vmi, "vmi", "VMI-REQUEST-UNKNOWN")
         with self.assertRaisesRegex(ContractError, "unknown or ambiguous"):
             catalog_rule({}, "ybs", "YBS-PERSON-YOUNG-PRODUCER")
+
+    def test_auditor_family_known_changed_and_missing(self):
+        from compliance_common.review_wire import catalog_rule, ContractError
+        catalog = {("auditor", "AUD-PRICING-*"): {"domain": "auditor"}}
+        self.assertEqual(catalog_rule(catalog, "auditor", "AUD-PRICING-APR"), {"domain": "auditor"})
+        for source, identity in ((catalog, "AUD-PRICING-UNKNOWN"), ({}, "AUD-PRICING-APR")):
+            with self.subTest(identity=identity, source=source), self.assertRaisesRegex(ContractError, "unknown or ambiguous"):
+                catalog_rule(source, "auditor", identity)
