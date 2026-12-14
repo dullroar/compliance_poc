@@ -215,6 +215,10 @@ def _policy_rules(case: dict[str, Any], rules: list, missing: list) -> None:
 
 def evaluate_vmi(case: dict[str, Any]) -> dict[str, Any]:
     """Evaluate a canonical VMI case without network or model calls."""
+    return _evaluate_vmi(case)
+
+
+def _evaluate_vmi(case, *, application_day=None, release=None):
     if not isinstance(case, dict):
         raise EvaluatorValidationError("VMI input must be an object")
     pack = _pack()
@@ -222,6 +226,14 @@ def evaluate_vmi(case: dict[str, Any]) -> dict[str, Any]:
     t = pack.files["thresholds"]
     base = base_record("vmi", EVALUATOR_VERSION, pack, case, as_date(case["evaluation_date"], "evaluation_date"))
     facts, missing, rules = base["facts_used"], base["missing_facts"], base["rule_results"]
+    if release is not None:
+        bundle, row, maximum, synthetic = release
+        t = {**t, "max_dwelling_units": maximum}
+        facts.extend((
+            {"field": "foundation_bundle_id", "value": bundle},
+            {"field": "application_date", "value": application_day.isoformat()},
+            {"field": "vmi.dwelling.maximum_units", "value": {"row": row, "value": maximum, "synthetic": synthetic}},
+        ))
     ev: dict[str, Any] = {"application_channel": case.get("application_channel")}
     required = _required(case, t, missing)
     ev["collection_required"] = required
@@ -237,15 +249,21 @@ def evaluate_vmi(case: dict[str, Any]) -> dict[str, Any]:
     if required is None:
         rules.append(rule("VMI-COVERAGE", "unable_to_determine", "regulatory", "Whether collection is required cannot be decided from the facts supplied."))
     elif required:
-        rules.append(rule("VMI-COVERAGE", "applies", "regulatory", "The case records a natural person and a purchase or refinancing of a 1-4 unit principal-residence dwelling that secures the credit."))
+        maximum = t["max_dwelling_units"]
+        rules.append(rule("VMI-COVERAGE", "applies", "regulatory", f"The case records a natural person and a purchase or refinancing of a 1-{maximum} unit principal-residence dwelling that secures the credit."))
         _application_duty_rules(case, rules, missing)
         if substitute:
             rules.append(rule("VMI-SUBSTITUTE", "review_required", "regulatory", "The case claims a substitute monitoring program; a reviewer judges whether an agency required it."))
         elif exception:
             rules.append(rule("VMI-REQUEST-EXCEPTION", "review_required", "regulatory", "The case claims same-creditor refinancing or a loan-shopping service; a reviewer judges whether the exception applies."))
         elif no_record:
-            missing.append({"field": "monitoring", "reason": "no record of the monitoring-information request"})
-            rules.append(rule("VMI-REQUEST", "unable_to_determine", "regulatory", "Collection is required but no record of the request was supplied."))
+            if release is None:
+                missing.append({"field": "monitoring", "reason": "no record of the monitoring-information request"})
+                message = "Collection is required but no record of the request was supplied."
+            else:
+                missing.append({"field": "monitoring", "reason": "joined review excludes monitoring records"})
+                message = "Collection applies. The joined review excludes monitoring records."
+            rules.append(rule("VMI-REQUEST", "unable_to_determine", "regulatory", message))
         else:
             _item_rules(case, rules, missing)
             _disclosure_rule(case, rules, missing)

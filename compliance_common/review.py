@@ -12,6 +12,7 @@ import os
 import re
 
 from . import regimes, review_wire
+from .vmi_receipt import VMI_DOMAIN
 
 
 class DispatchError(ValueError):
@@ -153,7 +154,7 @@ def dispatch(data, *, march_fixture=False):
         if entry["state"] != "ready":
             results.append({"domain": domain, "state": entry["state"], "reason": entry["reason"]})
         elif domain == "ybs":
-            if request["version"] != "1.1" or "supplement" not in entry:
+            if (request["version"] != "1.1" and request["version"] != "1.2") or "supplement" not in entry:
                 results.append({"domain": domain, "state": "missing_proof", "reason": "typed_ybs_evidence_unavailable"})
             elif _unproved_decimal(entry["case"]):
                 results.append({"domain": domain, "state": "unavailable", "reason": "fractional_path_unproved"})
@@ -173,6 +174,10 @@ def dispatch(data, *, march_fixture=False):
                                         "limitations": result["limitations"]})
                 except Exception:
                     results.append({"domain": domain, "state": "unavailable", "reason": "native_evaluation_failed"})
+        elif domain == VMI_DOMAIN and request["version"] == "1.2":
+            from compliance_mcp.vmi.wire import dispatch_wire
+
+            results.append(dispatch_wire(entry, request, march_fixture))
         elif domain in _MARCH_DIAGNOSTIC_ROUTES and march_fixture:
             if os.environ.get("COMPLIANCE_RULE_TRACE"):
                 results.append({"domain": domain, "state": "unavailable", "reason": "native_trace_active"})

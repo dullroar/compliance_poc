@@ -13,6 +13,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry
 
 from compliance_common.suite_data import verify_release
+from compliance_common.vmi_receipt import VMI_DOMAIN, VMI_APPLICATION_DATE, matches_receipt
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "suite_data"
@@ -46,6 +47,12 @@ WIRE_11_HASHES = {
     'contracts/response-1.1.schema.json': 'adbb8119f3af81373b2df3bfb3cd2bd5ca42f2ded4b536e9a482bd60f16f275a',
     'contracts/ybs-evidence-1.1.schema.json': '98d35949663bb7f2c8711f44e7bd956ba5824beb016eca5e197084df539b395c',
 }
+WIRE_12_HASHES = {
+    "contracts/request-1.2.schema.json": "9c6661930b67e5bd15811de2f026a44ca6d72ee982716e79cf972a341fb55f5b",
+    "contracts/response-1.2.schema.json": "913591081ae1e5c7fd18026c80dd7afe5aeb50023c829e4b36b8c39c67f2491c",
+    "contracts/vmi-evidence-1.2.schema.json": "9213a1b95a6866436b96bba6eb033db1a7b0b69b2af2fe861378aa84934b6c55",
+}
+VERSIONS = ("1.0", "1.1", "1.2")
 MAX_BYTES = 262144
 MAX_DEPTH = 24
 MAX_NODES = 20000
@@ -168,12 +175,17 @@ def _schema_safe(node, native=False):
 
 def _wire_contract(contract_version="1.0"):
     """Read and verify the exact wire bytes used for this validation."""
-    documents = {}
-    if contract_version not in ("1.0", "1.1"):
+    if contract_version not in VERSIONS:
         raise ContractError("unsupported contract version")
     hashes = dict(WIRE_HASHES)
-    if contract_version == "1.1":
+    extensions = []
+    if contract_version in ("1.1", "1.2"):
         hashes.update(WIRE_11_HASHES)
+        extensions.extend(("request-1.1", "response-1.1", "ybs-evidence-1.1"))
+    if contract_version == "1.2":
+        hashes.update(WIRE_12_HASHES)
+        extensions.extend(("request-1.2", "response-1.2", "vmi-evidence-1.2"))
+    documents = {}
     for path, expected in hashes.items():
         data = (DATA / path).read_bytes()
         if sha256(data).hexdigest() != expected:
@@ -183,18 +195,13 @@ def _wire_contract(contract_version="1.0"):
     if tuple(item["key"] for item in directory["domains"]) != DOMAIN_KEYS:
         raise ContractError("wire directory mismatch")
     validators = {}
-    for name in ("request", "response", *DOMAIN_KEYS):
-        path = f"contracts/{name}.schema.json" if name in ("request", "response") else f"contracts/native/{name}.json"
+    for name in ("request", "response", *extensions, *DOMAIN_KEYS):
+        native = name in DOMAIN_KEYS
+        path = f"contracts/native/{name}.json" if native else f"contracts/{name}.schema.json"
         schema = documents[path]
-        _schema_safe(schema, name in DOMAIN_KEYS)
+        _schema_safe(schema, native or "-evidence-" in name)
         Draft202012Validator.check_schema(schema)
         validators[name] = Draft202012Validator(schema, registry=Registry(), format_checker=FormatChecker())
-    if contract_version == "1.1":
-        for name in ("request-1.1", "response-1.1", "ybs-evidence-1.1"):
-            schema = documents[f"contracts/{name}.schema.json"]
-            _schema_safe(schema, name == "ybs-evidence-1.1")
-            Draft202012Validator.check_schema(schema)
-            validators[name] = Draft202012Validator(schema, registry=Registry(), format_checker=FormatChecker())
     return validators
 
 
@@ -380,36 +387,49 @@ def _validate_request(request, expected_bundle, expected_config, validators, exp
     """Validate one request against trusted selected release digests."""
     canonical(request)
     version = request.get("version") if isinstance(request, dict) else None
-    if version not in ("1.0", "1.1") or expected_contract_version not in ("1.0", "1.1") or (version == "1.1" and expected_contract_version != "1.1"):
+    if version not in VERSIONS or expected_contract_version not in VERSIONS or (
+        VERSIONS.index(version) > VERSIONS.index(expected_contract_version)
+    ):
         raise ContractError("unsupported request version")
-    _validate("request" if version == "1.0" else "request-1.1", request, validators)
+    _validate("request" if version == "1.0" else f"request-{version}", request, validators)
     if request["bundle_digest"] != expected_bundle or request["config_digest"] != expected_config:
         raise ContractError("stale bundle or configuration")
     try:
-        ZoneInfo(request["time_zone"])
+        zone = ZoneInfo(request["time_zone"])
     except (ZoneInfoNotFoundError, ValueError):
         raise ContractError("invalid time zone") from None
-    _instant(request["as_of"])
+    as_of = _instant(request["as_of"])
     cases = request["cases"]
     if [c["domain"] for c in cases] != list(DOMAIN_KEYS):
         raise ContractError("domains must appear exactly once in directory order")
     required = set()
     case_by_key = {}
     supplement_scope = {}
+    vmi_supplement = None
     for entry in cases:
         if entry["state"] == "ready":
             key = entry["domain"]
             case = entry["case"]
+            if version == "1.2" and key == VMI_DOMAIN and "monitoring" in case:
+                raise ContractError("VMI monitoring evidence is not transferable")
             schema = validators[key].schema
             _case_privacy(case, schema)
             _validate(key, case, validators)
             case_by_key[key] = case
             required.update((key, path) for path in _leaves(case))
             if "supplement" in entry:
-                if version != "1.1" or key != "ybs":
+                supplement = entry["supplement"]
+                if key == "ybs" and version in ("1.1", "1.2"):
+                    supplement_scope = _ybs_evidence(case, supplement, as_of, zone, validators)
+                    required.update((key, path) for path in supplement_scope)
+                elif key == VMI_DOMAIN and version == "1.2":
+                    _validate("vmi-evidence-1.2", supplement, validators)
+                    vmi_supplement = supplement
+                    required.add((key, VMI_APPLICATION_DATE))
+                elif version != "1.2":
                     raise ContractError("supplement outside YBS")
-                supplement_scope = _ybs_evidence(case, entry["supplement"], _instant(request["as_of"]), ZoneInfo(request["time_zone"]), validators)
-                required.update((key, path) for path in supplement_scope)
+                else:
+                    raise ContractError("supplement outside supported domain")
         elif "supplement" in entry:
             raise ContractError("supplement requires a ready case")
     found = set()
@@ -417,10 +437,16 @@ def _validate_request(request, expected_bundle, expected_config, validators, exp
         key = (ev["domain"], ev["field"])
         if key in found or key not in required or ev["request_ref"] != request["request_ref"]:
             raise ContractError("evidence does not identify a unique case field")
-        if _instant(ev["recorded_at"]) > _instant(request["as_of"]):
+        if _instant(ev["recorded_at"]) > as_of:
             raise ContractError("evidence recorded after review")
         _instant(ev["effective_at"])
-        if key[1].startswith("/supplement/"):
+        if key == (VMI_DOMAIN, VMI_APPLICATION_DATE):
+            if not matches_receipt(
+                ev, vmi_supplement["application_date"], request["request_ref"], as_of, zone,
+                _instant(ev["effective_at"]), _instant(ev["recorded_at"]),
+            ):
+                raise ContractError("VMI supplement receipt evidence mismatch")
+        elif key[1].startswith("/supplement/"):
             subject, unit, source = supplement_scope[key[1]]
             if (ev["subject_ref"] != subject or ev["unit"] != unit or ev["event"] != "other" or ev["meaning"] != "other"
                     or (source is not None and ev["source_ref"] != source) or _instant(ev["effective_at"]) > _instant(request["as_of"])
@@ -432,7 +458,7 @@ def _validate_request(request, expected_bundle, expected_config, validators, exp
                 if _instant(ev["effective_at"]).astimezone(ZoneInfo(request["time_zone"])).date().isoformat() != value:
                     raise ContractError("YBS date evidence mismatch")
         field = ev["field"].rsplit("/", 1)[-1]
-        if field in EVENT_FIELDS:
+        if not key[1].startswith("/supplement/") and field in EVENT_FIELDS:
             value = _pointer(case_by_key[ev["domain"]], ev["field"])
             if value is not None:
                 zone = ZoneInfo(request["time_zone"])
@@ -619,7 +645,8 @@ def _validate_proofs(proofs, domains, request, validators):
 def _validate_response(response, request, validators, lock, comparison_proofs=None):
     """Validate transport. FSO hidden comparisons need assembly verification."""
     canonical(response)
-    _validate("response" if request["version"] == "1.0" else "response-1.1", response, validators)
+    version = request["version"]
+    _validate("response" if version == "1.0" else f"response-{version}", response, validators)
     for field in ("version", "role", "application_ref", "request_ref", "as_of", "bundle_digest", "config_digest", "input_digest"):
         if response[field] != request[field]:
             raise ContractError("response identity or release mismatch")
