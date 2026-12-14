@@ -47,6 +47,7 @@ class EscrowSnapshotTests(unittest.TestCase):
         e=evidence();e['exception_claimed']=True;variants.append((case(),e))
         e=evidence();e['exception_record_ref']='';variants.append((case(),e))
         e=evidence();e['account']['request_version']='ref-v2';variants.append((case(),e))
+        e=evidence();e['account'].update(status='not_established',recorded_at='2026-10-07T15:00:01Z',established_at=None,as_of_at='2026-10-07T14:00:00Z');variants.append((case(),e))
         e=evidence();e['account']['established_at']='2026-10-07T15:00:00Z';variants.append((case(),e))
         e=evidence();e['account']['recorded_at']='2026-10-07T16:00:00Z';variants.append((case(),e))
         e=evidence();e['pricing_reviewed_at']='2026-10-07T16:00:00Z';variants.append((case(),e))
