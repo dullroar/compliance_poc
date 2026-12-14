@@ -171,10 +171,7 @@ def project(request, dispatched, *, march_fixture=False):
             row = {"domain": key, "coverage": "unknown", "state": state, "comparison": "not_run", "reason": reason if reason in _REASONS else "unsupported"}
         domains.append(row)
     auditor = {"state": "not_run"}
-    if march_fixture and "hpml" in decisions and any(
-        item["domain"] == "hpml" and item["field"] == "/apor" and item["source_type"] == "derived"
-        for item in request["evidence"]
-    ):
+    if march_fixture and request["stage"] == "booked":
         from compliance_mcp.auditor.march_wire import audit_booked_march
 
         try:

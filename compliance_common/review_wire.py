@@ -507,11 +507,28 @@ def _catalog(lock):
 
 def catalog_rule(catalog, domain, rule_id):
     """Resolve a native ID only through an exact ID or a declared YBS category family."""
-    if not isinstance(rule_id, str) or (domain == "vmi" and "*" in rule_id):
+    if not isinstance(rule_id, str) or (domain in ("vmi", "auditor") and "*" in rule_id):
         raise ContractError("invalid concrete native rule")
     exact = catalog.get((domain, rule_id))
     if exact is not None:
         return exact
+    if domain == "auditor":
+        # Only finite IDs produced by the checked native auditor may resolve
+        # through the five released wildcard rows.
+        families = {
+            "AUD-PRICING-*": {"APR", "APOR", "TABLE-DATE", "PRODUCT"},
+            "AUD-DATES-*": {"APPLICATION", "CONSUMMATION", "DECISION"},
+            "AUD-DWELLING-*": {"SECURED", "UNITS"},
+            "AUD-COVERAGE-FLAGS-*": {"TRID", "ATR"},
+            "AUD-SHARED-GAP-*": {"LOAN-AMOUNT", "APR", "APOR", "APOR-TABLE-DATE", "APOR-PRODUCT",
+                                  "APPLICATION-DATE", "CONSUMMATION-DATE", "DECISION-DATE"},
+        }
+        matches = [row for pattern, suffixes in families.items()
+                   if (row := catalog.get((domain, pattern))) is not None
+                   and rule_id in {pattern[:-1] + suffix for suffix in suffixes}]
+        if len(matches) != 1:
+            raise ContractError("unknown or ambiguous native rule")
+        return matches[0]
     if domain == "vmi":
         allowed = {
             "VMI-REQUEST-*": {"ETHNICITY", "RACE", "SEX", "MARITAL-STATUS", "AGE"},

@@ -1,8 +1,13 @@
 """Run a scoped booked-March audit without exposing case facts or messages."""
 from datetime import date
+from importlib import import_module
+
+from agent_prompts import AGENTS
+from compliance_common.assemble import assemble
+from compliance_common.narrative import deterministic_narrative
 
 from compliance_common import review_wire
-from .adapter import _audit_case
+from .adapter import tool_arguments
 from .rules import evaluate_auditor
 
 
@@ -28,37 +33,34 @@ def audit_booked_march(request, dispatched):
     if ([e['domain'] for e in entries] != list(review_wire.DOMAIN_KEYS)
             or [e['domain'] for e in items] != list(review_wire.DOMAIN_KEYS)):
         raise ValueError('dispatch directory mismatch')
-    results, cases = {}, {}
+    results = {}
+    loan = {'case_information': {'review_date': day.isoformat()}}
     for entry, item in zip(entries, items):
-        if entry['state'] != 'ready' or item['state'] != 'evaluated':
-            continue
         domain = entry['domain']
+        if entry['state'] != 'ready' or item['state'] != 'evaluated':
+            # The adapter identifies each held/failed sibling as missing. Do not
+            # let a withheld case participate in a comparison.
+            results[domain] = None
+            continue
         decision = item['decision']
         if decision.get('evaluator', {}).get('name') != domain:
             raise ValueError('native decision domain mismatch')
-        authorities = decision.get('authorities') or []
-        results[domain] = {
-            'classification': decision.get('final_classification'),
-            'compliance_result': decision.get('compliance_result'),
-            'decision_id': decision.get('decision_id'),
-            'agent_version': decision.get('evaluator', {}).get('version'),
-            'rules': [{k: row[k] for k in ('rule_id', 'outcome', 'basis') if k in row}
-                      for row in decision.get('rule_results', [])],
-            'missing_facts': decision.get('missing_facts', []),
-            'evaluation': {k: decision.get('evaluation', {}).get(k) for k in ('rate_spread_computed', 'spread')
-                           if k in decision.get('evaluation', {})},
-            'authorities': [{k: a[k] for k in ('id', 'cite') if k in a} for a in authorities],
-            'source_hashes': list(dict.fromkeys(a.get('source_sha256') for a in authorities)),
-            'narrative': {}, 'validation_reasons': [],
-        }
-        cases[domain + '_case'] = _audit_case(domain + '_case', entry['case'])
-    if not results:
+        adapter = import_module('compliance_mcp.' + domain + '.adapter')
+        narrative = deterministic_narrative(decision, domain)
+        results[domain] = assemble(AGENTS[domain], decision, {'narrative': narrative},
+                                   adapter.extras(decision), case=entry['case'],
+                                   narrative_source='deterministic')
+        loan[domain + '_case'] = entry['case']
+    successful = {domain for domain, result in results.items() if result is not None}
+    if not successful:
         return {'state': 'not_run', 'agents_reviewed': [], 'agents_missing': [], 'checks_not_run': [], 'rules': []}
-    # Scope evidence to the actual evaluated cases. Passing [] is deliberate: it
-    # selects the scoped path even when no comparable evidence was supplied.
-    evidence = [e for e in request['evidence'] if e['domain'] in results]
-    record = evaluate_auditor({'review_date': day.isoformat(), 'results': results, 'cases': cases,
-                               'comparison_evidence': evidence})
+    # Presence of this list opts into the auditor's evidence-bound comparison
+    # rules. Only evidence from evaluated siblings may participate.
+    loan['evidence'] = [e for e in request['evidence'] if e['domain'] in successful]
+    arguments, _ = tool_arguments({'loan_data': loan, 'agent_results': results})
+    if not arguments:
+        raise ValueError('auditor inputs unavailable')
+    record = evaluate_auditor(arguments['case'])
     audit = record['auditor_evaluation']
     # Only code-owned IDs and outcomes leave this function. Comparison messages
     # can contain loan facts and are deliberately not returned.
@@ -68,11 +70,13 @@ def audit_booked_march(request, dispatched):
     agents_rule = [r for r in record['rule_results'] if r['rule_id'] == 'AUD-AGENTS']
     if len(agents_rule) != 1:
         raise ValueError('missing auditor agents rule')
-    # Minimal native envelope for the caller's catalog projection and digest.
+    # Preserve the established single-sibling envelope. With multiple real
+    # siblings, expose the actual safe native IDs through catalog validation.
+    emitted = [r for r in record['rule_results'] if r['rule_id'] != 'AUD-AUTHORITY']
     decision = {'decision_id': record['decision_id'], 'evaluator': {k: record['evaluator'][k] for k in ('name', 'version')},
                 'rule_pack': {k: record['rule_pack'][k] for k in ('id', 'version')},
                 'compliance_result': record['compliance_result'],
-                'rule_results': [{k: agents_rule[0][k] for k in ('rule_id', 'outcome', 'basis')}]}
+                'rule_results': [{k: r[k] for k in ('rule_id', 'outcome', 'basis')} for r in emitted]}
     return {'state': state, 'agents_reviewed': audit['agents_reviewed'], 'agents_missing': audit['agents_missing'],
             'checks_not_run': sorted({c['check'] for c in audit['checks_not_run']}), 'rules': rules,
             'decision': decision}
