@@ -7,10 +7,10 @@ from scripts.check_rdd_coverage import digest
 from tests import test_review_dispatch, test_ybs_wire
 
 LITERALS = {
-    '0807ce842aee519403b764131eee1dc3a4848c949a635ffabbf343abab61198e': 4,
+    '0807ce842aee519403b764131eee1dc3a4848c949a635ffabbf343abab61198e': 6,
     '38508384ee7bbedd728878a13e82cb3dae92c21fff5f063c6f783a09e8bdbcd3': 2,
     '5861e9ffd686a765d3859531d734add7ab7424d0a99d737229f298f9dea5e192': 1,
-    '7fc0b2bc72787c7e6facc50fbb84002b7cd4ba5ddb86b7feb8653e0015c6eb2f': 2,
+    '7fc0b2bc72787c7e6facc50fbb84002b7cd4ba5ddb86b7feb8653e0015c6eb2f': 3,
     '90ffd6fdc1a0214911d01b3410fba7980fa773eb1c7072fdec4704d57cfab21a': 5,
     'e53c1a0275c669eacbdbc127a92853aece4ccf8d4d374a5b973b99ba2b1afd6e': 2,
 }
@@ -58,3 +58,10 @@ class DispatchRouteCandidates(unittest.TestCase):
         fixture.setUpClass()
         fixture.test_current_hpml_scoped_and_missing_proof()
         fixture.test_native_release_marker_must_match_exactly_once()
+
+    def test_march_diagnostic_dispatch_and_stage(self):
+        import test_review_engine
+        fixture = test_review_engine.EngineTests()
+        fixture.setUpClass()
+        fixture.test_diagnostics_are_opt_in_and_keep_native_identities()
+        fixture.test_decision_stage_allows_brr_and_ecoa_only()

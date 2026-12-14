@@ -1,10 +1,10 @@
 {
-  "basis": "\"decision\" is a dispatch result or release-identity field; focused tests exercise native success and missing, changed or duplicate release markers.",
+  "basis": "The decision literal names native result fields and the March decision stage; YBS and HPML release checks and the opt-in March and stage paths are separately exercised.",
   "path": "compliance_common/review.py",
   "kind": "python_literal",
   "candidate_digest": "0807ce842aee519403b764131eee1dc3a4848c949a635ffabbf343abab61198e",
-  "count": 4,
+  "count": 6,
   "source": "compliance_common/review.py:dispatch",
-  "source_revision": "702d9fd58f277a12cdd6f7c35f8dd9e4ab82860a",
-  "role": "\"decision\" is a dispatch result or release-identity field; focused tests exercise native success and missing, changed or duplicate release markers."
+  "source_revision": "10bb5e922e9071bd09c8bb9e1b340347b2457340",
+  "role": "The decision literal names native result fields and the March decision stage; YBS and HPML release checks and the opt-in March and stage paths are separately exercised."
 }
