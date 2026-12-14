@@ -797,3 +797,12 @@ not authority to delete records or a legal sufficiency determination. Missing
 triggers, incomplete floor inventories, unsupported record classes and leap-day
 anniversaries without a defined convention are held. Loan-life triggers require
 separate evidence and are not calculated by this reader.
+
+### D19 creditor-open day
+
+`compliance_mcp.timing.current.evaluate_creditor_day` classifies one recorded
+`event_date` using the active D19 policy and a caller-attested complete list of
+observed-holiday and dated-closure dates, identified by opaque `calendar_ref`
+and `calendar_version` values. It does not independently verify the calendar,
+calculate a precise legal business day, or determine whether a clock may reset.
+Missing, duplicate or unsupported calendar evidence returns `None`.
