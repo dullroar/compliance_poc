@@ -70,6 +70,12 @@ rules:
       source_sha256: 7114490b083c3f9609f24b37081bc55f8a1398c8dfb623fb8879f00c8a16af7f
       issue_date: '2025-11-25'
       quote: the applicable loan limit will be higher than the baseline loan limit
+    - id: fhfa-national-2027:17820a23
+      source: fhfa-national-2027
+      cite: FHFA 2027 national limit release
+      source_sha256: b1ed18db9f307419cb168ab48a14dced9d07a1d001ad131e922396c5c75ba05e
+      issue_date: '2026-11-24'
+      quote: the 2027 CLL for one-unit properties will be $855,400, an increase of $22,650 from 2026
   HPML-ESCROW:
     basis: regulatory
     mark: V
@@ -158,6 +164,12 @@ rules:
       source_sha256: 1cb0c0e53e1d2d5b3a77f9b4f9c06e6a864ffbf1829b050e88f612148fa8d748
       issue_date: '2026-12-10'
       quote: From January 1, 2026, through December 31, 2026, the threshold amount is $34,200.
+    - id: hpml-2027:1f3fc7ca
+      source: hpml-2027
+      cite: 2027 HPML appraisal exemption annual rule
+      source_sha256: 073bbe0fdc1e305252910ed16eb1c23d1ec514dc62071f524e00883254272c93
+      issue_date: '2026-11-30'
+      quote: $34,200 to $35,500, effective January 1, 2027.
     - id: ecfr-12-cfr-1026-supplement-i-2026-12-10:d41f0a13
       source: ecfr-12-cfr-1026-supplement-i-2026-12-10
       cite: Supplement I to 12 CFR part 1026, comment 35(c)(2)(ii)-4

@@ -540,6 +540,144 @@ class HPMLBoundaryTests(unittest.TestCase):
     def classify(self, **changes):
         return evaluate_hpml(case(**changes))["final_classification"]
 
+    def test_rdd_pricing_probe_with_synthetic_area_limit(self):
+        # The $1m source and APOR here are synthetic test evidence, not a county lookup.
+        changes = dict(principal_obligation=900000, apr=7.75)
+        missing = evaluate_hpml(case(**changes))
+        self.assertEqual(missing["final_classification"], "Unable To Determine")
+        self.assertIn("applicable_conforming_limit", missing_fields(missing))
+        high = evaluate_hpml(case(**changes, applicable_conforming_limit=1000000,
+                                  conforming_limit_source="synthetic area limit"))
+        self.assertEqual(high["final_classification"], "HPML")
+        self.assertEqual(high["hpml_evaluation"]["threshold"], "1.5")
+        baseline = evaluate_hpml(case(**changes, applicable_conforming_limit=832750,
+                                      conforming_limit_source="synthetic baseline area"))
+        self.assertEqual(baseline["final_classification"], "Not HPML")
+        self.assertEqual(baseline["hpml_evaluation"]["threshold"], "2.5")
+
+    def test_rdd_future_apor_is_synthetic_and_does_not_supply_limit(self):
+        result = evaluate_hpml(case(rate_set_date="2027-03-01", principal_obligation=400000,
+                                    apr=7.75, apor_reference={**REF, "table_date": "2027-02-26",
+                                                              "source": "synthetic observation"}))
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        self.assertIn("applicable_conforming_limit", missing_fields(result))
+
+    def test_rdd_verified_county_workbooks(self):
+        from datetime import date
+        from compliance_mcp.hpml.current import county_limit, release_settings
+        _, settings = release_settings()
+        for year, state, county, units, expected in (
+            (2026, "01", "001", 1, 832750), (2027, "01", "001", 1, 855400),
+            (2026, "15", "003", 1, 1249125), (2027, "15", "003", 1, 1283100),
+            (2026, "15", "003", 2, 1599375), (2027, "15", "003", 2, 1642875),
+        ):
+            with self.subTest(year=year, state=state, county=county, units=units):
+                self.assertEqual(county_limit(settings, date(year, 6, 1), state, county, units)["value"], expected)
+        self.assertIsNone(county_limit(settings, date(2027, 6, 1), "99", "999", 1))
+        self.assertIsNone(county_limit(settings, date(2027, 6, 1), "1", "001", 1))
+        self.assertIsNone(county_limit(settings, date(2028, 6, 1), "01", "001", 1))
+
+    def test_rdd_current_release_uses_separate_annual_clocks_and_holds_future_apor(self):
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        value = case(rate_set_date="2027-03-01", principal_obligation=400000, units=1,
+                     consummation_date="2027-03-05", apr=7.75,
+                     apor_reference={**REF, "table_date": "2027-02-26", "source": "synthetic"})
+        result = evaluate_hpml_current(value)
+        self.assertEqual(result["final_classification"], "Unable To Determine")
+        facts = {item["field"]: item["value"] for item in result["facts_used"]}
+        self.assertEqual(facts["hpml.fhfa.national_one_unit"]["value"], "855400")
+        self.assertEqual(facts["hpml.appraisal.small_loan_exemption"]["value"], "35500")
+        self.assertIn("apor", missing_fields(result))
+        self.assertIn("rate_set_date", missing_fields(result))
+        value["rate_set_date"] = "2026-12-30"
+        value["apor_reference"]["table_date"] = "2026-12-25"
+        result = evaluate_hpml_current(value)
+        facts = {item["field"]: item["value"] for item in result["facts_used"]}
+        self.assertEqual(facts["hpml.fhfa.national_one_unit"]["value"], "832750")
+        self.assertEqual(facts["hpml.appraisal.small_loan_exemption"]["value"], "35500")
+
+    def test_rdd_current_county_limit_and_conflict(self):
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        changes = dict(rate_set_date="2026-10-07", principal_obligation=900000, apr=7.75,
+                       apor_reference={**REF, "table_date": "2026-10-01", "source": "synthetic"},
+                       property_state_fips="15", property_county_fips="003", units=1)
+        high = evaluate_hpml_current(case(**changes))
+        self.assertEqual(high["final_classification"], "HPML")
+        self.assertEqual(high["hpml_evaluation"]["conforming_limit"], "1249125")
+        low = evaluate_hpml_current(case(**{**changes, "property_state_fips": "01", "property_county_fips": "001"}))
+        self.assertEqual(low["final_classification"], "Not HPML")
+        conflict = evaluate_hpml_current(case(**changes, applicable_conforming_limit=1000000,
+                                               conforming_limit_source="synthetic"))
+        self.assertEqual(conflict["final_classification"], "Unable To Determine")
+        self.assertIn("applicable_conforming_limit", missing_fields(conflict))
+        missing = evaluate_hpml_current(case(**{**changes, "property_state_fips": "99", "property_county_fips": "999"}))
+        self.assertEqual(missing["final_classification"], "Unable To Determine")
+        for identity in ({"property_state_fips": "99", "property_county_fips": "999"},
+                         {"property_state_fips": "01", "property_county_fips": None},
+                         {"property_state_fips": "1", "property_county_fips": "001"}):
+            value = {**changes, **identity, "principal_obligation": 400000}
+            if value["property_county_fips"] is None:
+                del value["property_county_fips"]
+            self.assertEqual(evaluate_hpml_current(case(**value))["final_classification"], "Unable To Determine")
+
+    def test_rdd_current_appraisal_and_escrow_use_separate_evidence(self):
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        base = dict(rate_set_date="2026-10-07", consummation_date="2027-01-04", principal_obligation=35000, units=1,
+                    apor_reference={**REF, "table_date": "2026-10-01", "source": "synthetic"},
+                    appraisal_exemption="small_credit_amount", appraisal_exemption_documented=True,
+                    escrow_exemption_documented=True, escrow_commitment_to_nonexempt_acquirer=False,
+                    escrow_established_before_consummation=False)
+        unresolved = evaluate_hpml_current(case(**base))
+        self.assertEqual(outcomes(unresolved)["HPML-APPRAISAL"], "does_not_apply")
+        self.assertEqual(outcomes(unresolved)["HPML-ESCROW"], "unable_to_determine")
+        approved = evaluate_hpml_current(case(**base, escrow_exemption_review_date="2026-12-01",
+                                              escrow_exemption_review_independent=True))
+        self.assertEqual(outcomes(approved)["HPML-ESCROW"], "does_not_apply")
+        later = evaluate_hpml_current(case(**base, escrow_exemption_review_date="2027-01-05",
+                                           escrow_exemption_review_independent=True))
+        self.assertEqual(outcomes(later)["HPML-ESCROW"], "unable_to_determine")
+
+    def test_rdd_current_projection_mutation_changes_spread_and_appraisal(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.hpml.current import release_settings
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        lock, settings = release_settings()
+        changed = copy.deepcopy(settings)
+        changed["hpml.rate_spread_thresholds"]["rows"][0]["value"]["first_lien_at_or_below_limit"] = "2.5"
+        changed["hpml.appraisal.small_loan_exemption"]["rows"][-1]["value"] = "34000"
+        value = case(rate_set_date="2026-10-07", consummation_date="2027-01-04", principal_obligation=35000, units=1,
+                     apr=7.75, apor_reference={**REF, "table_date": "2026-10-01", "source": "synthetic"},
+                     appraisal_exemption="small_credit_amount", appraisal_exemption_documented=True)
+        original = evaluate_hpml_current(value)
+        self.assertEqual(original["final_classification"], "HPML")
+        self.assertEqual(outcomes(original)["HPML-APPRAISAL"], "does_not_apply")
+        with patch("compliance_mcp.hpml.current.release_settings", return_value=(lock, changed)):
+            self.assertEqual(evaluate_hpml_current(value)["final_classification"], "Not HPML")
+            changed["hpml.rate_spread_thresholds"]["rows"][0]["value"]["first_lien_at_or_below_limit"] = "1.5"
+            self.assertEqual(outcomes(evaluate_hpml_current(value))["HPML-APPRAISAL"], "satisfied")
+
+    def test_rdd_current_office_closure_changes_disclosure_clock(self):
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        changes = dict(rate_set_date="2026-10-07", units=1, application_date="2026-10-05",
+                       apor_reference={**REF, "table_date": "2026-10-01", "source": "synthetic"},
+                       appraisal_disclosure={"provided": True, "in_writing": True, "date": "2026-10-09"})
+        no_calendar = evaluate_hpml_current(case(**changes))
+        self.assertEqual(outcomes(no_calendar)["HPML-APPRAISAL-DISCLOSURE"], "unable_to_determine")
+        closed = evaluate_hpml_current(case(**changes, creditor_closed_dates=["2026-10-08"]))
+        self.assertEqual(outcomes(closed)["HPML-APPRAISAL-DISCLOSURE"], "satisfied")
+        open_all = evaluate_hpml_current(case(**changes, creditor_closed_dates=[]))
+        self.assertEqual(outcomes(open_all)["HPML-APPRAISAL-DISCLOSURE"], "not_satisfied")
+
+    def test_rdd_apor_hold_tracks_release_acquisition_status(self):
+        from unittest.mock import patch
+        from compliance_mcp.hpml.current import apor_observation_unavailable
+        self.assertTrue(apor_observation_unavailable("2027-02-26"))
+        self.assertFalse(apor_observation_unavailable("2026-10-01"))
+        with patch("compliance_mcp.hpml.current.json.loads", return_value={"requests": [
+            {"request_id": "apor-2027-02", "status": "acquired"}]}):
+            self.assertFalse(apor_observation_unavailable("2027-02-26"))
+
     def test_principal_equal_to_a_supplied_limit_above_the_baseline_is_within_the_limit(self):
         limit = dict(applicable_conforming_limit=900000, conforming_limit_source="FHFA 2026", apr=7.25)
         result = evaluate_hpml(case(principal_obligation=900000, **limit))
