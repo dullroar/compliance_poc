@@ -108,3 +108,10 @@ fixture that omitted the proofs for two newly classified duties.
 The fixture copies those proofs at `2fc9b18`; its original assertions
 and the production gate are preserved. The full offline gate still
 requires strict reconciliation at the revision offered to LOS.
+
+The next clean primary checkout
+`d3dd764e7d50d773224deb1e59c8584f44c9b8c3` discovered 2,542 test IDs.
+Four disjoint shards matched those IDs and ran 2,534 tests with zero
+failures and zero errors. They reported 74 skips, including setup
+skips for the eight optional-release tests. This run retained the
+nonlocal-egress guard and omitted the external traceback timer.

@@ -135,3 +135,14 @@ candidate `0cdc3e487cefdb7855fe14400f239a0e7a7bc6107597d311808de9b423990e27`
 in `compliance_common/hpml_limit_receipt.py`. The scoped receipt
 documents the remaining identities. The existing strict gate remains
 the operator handoff requirement.
+
+At `04264e5ca18b30bc47001510b68633350d859bb0`, the primary 1.1
+inventory reports 180 Compliance setting holds, 749 duty holds across
+both products, and 5,254 unreviewed current candidate identities. The
+source-dated and separately installed witnesses now support the scoped
+HPML receipt and diagnostic guards. The current ledger includes narrower
+proof for precise disclosure holidays, ordinary creditor-open days,
+flood notice evidence, appraisal successor provenance, the two ATR
+reconciliation tolerances and distinct HMDA draft job evidence.
+Claims about missing native facts, legal sufficiency and comparable
+obligations remain held. The original strict handoff is still open.
