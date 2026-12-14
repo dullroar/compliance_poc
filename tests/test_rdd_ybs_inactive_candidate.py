@@ -7,6 +7,7 @@ from compliance_common import review_wire as wire
 from scripts.check_rdd_coverage import digest
 import test_ybs_wire
 
+DOMAIN = '1e675a9b956227e7390dc017200ffbca27b7caaab6a86e8368a3f1fe4d425ee0'
 SUPPLEMENT = '047817f9220ce52cebd8094f14e4603d20129c6f371695d14c9f0af7443c3736'
 GUARD = '84748384959d26810e1fc129a674d46843b80e527c496708af02642abc804cc4'
 
@@ -19,6 +20,7 @@ class InactiveYbsCandidateTests(unittest.TestCase):
         self.assertEqual(found.count(GUARD), 1)
         literals = [digest(node.value) for node in ast.walk(tree) if isinstance(node, ast.Constant)]
         self.assertEqual(literals.count(SUPPLEMENT), 2)
+        self.assertEqual(literals.count(DOMAIN), 1)
 
     def test_active_and_pre_adoption_route(self):
         test_ybs_wire.YbsWireTests.setUpClass()
@@ -42,3 +44,11 @@ class InactiveYbsCandidateTests(unittest.TestCase):
         request["input_digest"] = wire.input_digest(request)
         held = fixture.evaluate(request)
         self.assertEqual((held["state"], held["reason"]), ("missing_proof", "typed_ybs_evidence_unavailable"))
+
+    def test_other_ready_domain_keeps_its_own_route(self):
+        import test_review_dispatch
+        fixture = test_review_dispatch.DispatchTests()
+        fixture.setUpClass()
+        result = fixture.run_request(fixture.request())
+        self.assertEqual(fixture.domain(result, "hpml")["state"], "evaluated")
+        self.assertEqual(fixture.domain(result, "elig")["reason"], "current_route_unproved")
