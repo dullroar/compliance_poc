@@ -1,0 +1,9 @@
+{
+  "basis": "Only the VMI domain may enter the typed VMI reader. The installed 1.2 replay verifies that YBS uses its own native route.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "27a82ad3e5934823d5acb0717420f89f6c82a89d755440e99c2fb456a9021df0",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "Typed wire routing scope"
+}

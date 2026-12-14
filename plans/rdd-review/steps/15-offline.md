@@ -83,3 +83,12 @@ March bundle and its exact pins were supplied. Six disjoint module shards
 reported zero failures, zero errors and 69 skips. The application provider
 flags and credentials were absent. The full acceptance gate still stops
 at strict reconciliation.
+
+The frozen primary Foundation 1.1 reviewer
+`3748bd0e41805a9000fcef83d12f451d3855e751` discovered 2,422 test IDs.
+Four offline module shards selected the same IDs with exact duplicate
+counts. They ran 2,419 tests with zero failures and zero errors and
+reported 70 skips. The class skip covers the three independently
+installed Foundation 1.2 exchange tests. The seven focused D17 tests
+passed after this checkpoint. The unscoped joined replay with that D17
+revision stopped at the strict gate. The primary release remains 1.1.

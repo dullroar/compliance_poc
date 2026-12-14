@@ -5,8 +5,6 @@
     {
       "kind": "python_comparison",
       "members": {
-        "27a82ad3e5934823d5acb0717420f89f6c82a89d755440e99c2fb456a9021df0": 1,
-        "723b48fe529cec3f90592ba8bc8253771336e1bfba82648301579ab102ceb209": 1,
         "c734dfdb5ba6e0ee55173d2e1fc076583065f5a6a1f84f4d1a0117f62ec0b8e1": 1
       },
       "owner": "Compliance reconciliation",
