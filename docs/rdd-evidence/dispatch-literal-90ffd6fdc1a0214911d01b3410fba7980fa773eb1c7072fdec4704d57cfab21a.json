@@ -3,8 +3,9 @@
   "path": "compliance_common/review.py",
   "kind": "python_literal",
   "candidate_digest": "90ffd6fdc1a0214911d01b3410fba7980fa773eb1c7072fdec4704d57cfab21a",
-  "count": 5,
+  "count": 7,
   "source": "compliance_common/review.py:dispatch",
   "source_revision": "702d9fd58f277a12cdd6f7c35f8dd9e4ab82860a",
-  "role": "\"bundle_digest\" is a dispatch result or release-identity field; focused tests exercise native success and missing, changed or duplicate release markers."
+  "role": "\"bundle_digest\" is a dispatch result or release-identity field; focused tests exercise native success and missing, changed or duplicate release markers.",
+  "bookend_test": "tests/test_rdd_request_catalog.py"
 }

@@ -106,7 +106,7 @@ def _has_decimal(value, *, domain="", path=""):
     return False
 
 
-def _march_diagnostic(domain, case, request):
+def _march_diagnostic(domain, case, request, *, catalog=None):
     stages = ("decision", "booked") if domain in ("brr", "ecoa") else ("booked",)
     if request["stage"] not in stages or not "2027-03-01" <= request["as_of"][:10] < "2027-04-01":
         raise DispatchError("diagnostic outside booked March fixture")
@@ -122,7 +122,8 @@ def _march_diagnostic(domain, case, request):
     rules = decision.get("rule_results")
     if not isinstance(rules, list) or not rules:
         raise DispatchError("native rules unavailable")
-    catalog = review_wire._catalog(review_wire.verify_release(review_wire.ROOT))
+    if catalog is None:
+        catalog = review_wire._catalog(review_wire.verify_release(review_wire.ROOT))
     outcomes = {"eligible", "not_eligible", "unable_to_determine", "review_required",
                 "applies", "does_not_apply", "satisfied", "not_satisfied"}
     seen = set()
@@ -155,6 +156,24 @@ def dispatch(data, *, march_fixture=False):
         raise
     except Exception:
         raise DispatchError("native registry unavailable") from None
+
+    # These are per-call values, never shared between requests or threads.
+    diagnostic_lock = None
+    diagnostic_catalog = None
+    diagnostic_attempted = False
+
+    def catalog_for_request():
+        nonlocal diagnostic_lock, diagnostic_catalog, diagnostic_attempted
+        if diagnostic_catalog is None:
+            if diagnostic_attempted:
+                raise DispatchError("diagnostic catalog unavailable")
+            diagnostic_attempted = True
+            lock = review_wire.verify_release(review_wire.ROOT)
+            if lock["bundle_id"] != request["bundle_digest"] or lock["config_sha256"] != request["config_digest"]:
+                raise DispatchError("release changed during dispatch")
+            catalog = review_wire._catalog(lock)
+            diagnostic_lock, diagnostic_catalog = lock, catalog
+        return diagnostic_catalog
 
     results = []
     for entry in request["cases"]:
@@ -194,7 +213,7 @@ def dispatch(data, *, march_fixture=False):
                 results.append({"domain": domain, "state": "unavailable", "reason": "fractional_path_unproved"})
             else:
                 try:
-                    decision = _march_diagnostic(domain, entry["case"], request)
+                    decision = _march_diagnostic(domain, entry["case"], request, catalog=catalog_for_request())
                     results.append({"domain": domain, "state": "evaluated", "decision": decision,
                                     "limitations": ["synthetic_march_legacy_pack_diagnostic"]})
                 except Exception:
@@ -221,5 +240,15 @@ def dispatch(data, *, march_fixture=False):
                     results.append({"domain": domain, "state": "evaluated", "decision": decision})
             except Exception:
                 results.append({"domain": domain, "state": "unavailable", "reason": "native_evaluation_failed"})
+    try:
+        final_lock = review_wire.verify_release(review_wire.ROOT)
+        if (final_lock["bundle_id"] != request["bundle_digest"]
+                or final_lock["config_sha256"] != request["config_digest"]
+                or (diagnostic_lock is not None and final_lock != diagnostic_lock)):
+            raise DispatchError("release changed during dispatch")
+    except DispatchError:
+        raise
+    except Exception:
+        raise DispatchError("release changed during dispatch") from None
     return {"bundle_digest": request["bundle_digest"], "config_digest": request["config_digest"],
             "input_digest": request["input_digest"], "domains": results}
