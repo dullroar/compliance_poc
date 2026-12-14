@@ -1,6 +1,6 @@
 ---
 id: 06a-valuation-flood
-status: pending
+status: blocked
 depends_on: [04a-authorities]
 touches:
   - compliance_mcp/cev/**
@@ -57,4 +57,20 @@ material discrepancy with its source and remaining decision.
 
 ## Resume notes
 
-None yet.
+The worker checkpoint is `9a05cbe` on `step/rdd-review/06a-valuation-flood`.
+It includes the 49-seed evidence ledger, bounded valuation and flood
+checks, revision receipt checks and explicit sale or lease assurance
+proof. Historical native findings stay separate from current holds.
+
+The sealed CEV appraisal and income-capacity thresholds, HVCRE LTV
+limits and FCA guidance, and FZD small-loan principal and original-term
+rows do not supply the corresponding values on the 2027 demonstration
+date. The frozen native case shapes also omit separate revision and
+property evidence. The current bounded paths preserve both limitations.
+LOS owns authoring the revision and its immutable act evidence. Actual
+allocation and coverage rules for individual cross-collateral
+properties still need verified authority and dated case evidence.
+
+Preserve the checkpoint and original acceptance. Reconcile after the
+Foundation owner decision and the missing authority or case evidence,
+then run the exact gate against the complete native path.
