@@ -1,7 +1,7 @@
 ---
 id: 11-reconcile
 status: pending
-depends_on: [05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
+depends_on: [04i-repin-regression, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
 touches:
   - docs/rdd-mapping.csv
   - docs/rdd-*.csv
