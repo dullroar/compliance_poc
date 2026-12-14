@@ -1,0 +1,132 @@
+"""Dated, bounded LLIM calculation using a released legal percentage.
+
+This is not a portfolio completeness verification or a D16 policy warning.
+Only a simple documented-obligation screen is supported by this entry point.
+"""
+from datetime import date, timedelta
+from decimal import Decimal, InvalidOperation
+import json
+import re
+from pathlib import Path
+from compliance_common.suite_data import verify_release
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def release_limit_settings():
+    """Verify the release and compare the projection with its source."""
+    lock = verify_release(ROOT)
+    projected = json.loads((ROOT / 'suite_data/projections/compliance.json').read_bytes())['settings']
+    registry = json.loads((ROOT / 'suite_data/config/lending.json').read_bytes())['settings']
+    result = {}
+    for item in projected:
+        if item.get('key') != 'llim.borrower.maximum_fraction':
+            continue
+        key = item['key']
+        sources = [source for source in registry if source.get('key') == key]
+        if key in result or len(sources) != 1:
+            raise ValueError('LLIM setting source unavailable')
+        source = sources[0]
+        if (any(source.get(field) != item.get(field) for field in
+                ('key', 'kind', 'scope', 'selector', 'type', 'unit', 'rows'))
+                or source.get('operator') != 'le'
+                or source.get('reference') != 'ecfr-12-cfr-614-4353-2026-12-07'
+                or 'compliance' not in source.get('consumers', [])):
+            raise ValueError('LLIM projection differs from source')
+        result[key] = dict(item, reference=source['reference'], operator=source['operator'])
+    return lock, result
+
+
+def _amount(value):
+    if isinstance(value, bool) or not isinstance(value, (str, int, float, Decimal)):
+        return None
+    try:
+        number = Decimal(str(value))
+        if not number.is_finite() or number < 0 or number != number.quantize(Decimal('0.01')):
+            return None
+    except InvalidOperation:
+        return None
+    return number
+
+
+def evaluate_llim_current(case, evidence):
+    """Return a narrow native limit calculation, or None when unsupported.
+
+    The evidence is a caller attestation, not independent verification. Related
+    borrowers, purchased interests, exclusions, transition and merger cases stay
+    outside this simple reader. Empty loan lists do not prove capacity.
+    """
+    if not isinstance(case, dict) or not isinstance(evidence, dict) or set(evidence) != {
+            'portfolio_as_of', 'portfolio_complete_attested', 'reported_existing_total',
+            'portfolio_ref', 'portfolio_version', 'base_ref', 'base_version'}:
+        return None
+    if evidence['portfolio_complete_attested'] is not True:
+        return None
+    for field in ('portfolio_ref', 'portfolio_version', 'base_ref', 'base_version'):
+        if not isinstance(evidence[field], str) or not re.fullmatch(r'ref-[a-z0-9][a-z0-9-]{0,59}', evidence[field]):
+            return None
+    try:
+        event_text, review_text = case['loan_date'], case['review_date']
+        event, review = date.fromisoformat(event_text), date.fromisoformat(review_text)
+        if event.isoformat() != event_text or review.isoformat() != review_text or review < event:
+            return None
+        if evidence['portfolio_as_of'] != event_text:
+            return None
+        prior_month_end = date(event.year, event.month, 1) - timedelta(days=1)
+        if case.get('limit_base_as_of_date') != prior_month_end.isoformat():
+            return None
+    except (ValueError, TypeError, KeyError):
+        return None
+    loans = case.get('borrower_loans')
+    if (not isinstance(loans, list) or not loans or case.get('related_borrowers') != []
+            or case.get('purchased_interests') != [] or case.get('exclusion_claims') not in (None, [])
+            or case.get('commitment_date') is not None or case.get('excess_from_merger_or_acquisition') is not False):
+        return None
+    total = Decimal(0)
+    ids = set()
+    for loan in loans:
+        if not isinstance(loan, dict) or not isinstance(loan.get('id'), str) or not loan['id'] \
+                or loan['id'] in ids or loan.get('in_total') is not True:
+            return None
+        ids.add(loan['id'])
+        amounts = [_amount(loan.get(field)) for field in
+                   ('unpaid_balance', 'undisbursed_commitment', 'charged_off_uncollected')]
+        if any(value is None for value in amounts) or _amount(loan.get('charged_off_not_legally_collectible', 0)) != 0:
+            return None
+        total += sum(amounts, Decimal(0))
+    if (_amount(case.get('new_amount')) is None or _amount(case.get('limit_base_amount')) is None
+            or _amount(case.get('limit_base_amount')) == 0 or _amount(case.get('total_in_file')) != total
+            or _amount(evidence['reported_existing_total']) != total):
+        return None
+    lock, settings = release_limit_settings()
+    setting = settings.get('llim.borrower.maximum_fraction')
+    if (not isinstance(setting, dict) or setting.get('kind') != 'law' or setting.get('scope') != 'fca_lending_limit'
+            or setting.get('selector') != 'event_date' or setting.get('type') != 'decimal'
+            or setting.get('unit') != 'percent' or setting.get('operator') != 'le'
+            or setting.get('reference') != 'ecfr-12-cfr-614-4353-2026-12-07'):
+        return None
+    rows = [row for row in setting.get('rows', []) if row.get('status') == 'known'
+            and isinstance(row.get('start'), str) and isinstance(row.get('end'), str)
+            and row['start'] <= event_text < row['end']]
+    if len(rows) != 1 or not rows[0].get('id'):
+        return None
+    try:
+        limit = Decimal(rows[0]['value'])
+        if not limit.is_finite() or limit <= 0 or limit > 100:
+            return None
+        native_limit = int(limit) if limit == limit.to_integral_value() else float(limit)
+        if Decimal(str(native_limit)) != limit:
+            return None
+    except (InvalidOperation, TypeError, ValueError):
+        return None
+    from .rules import _evaluate_llim
+    decision = _evaluate_llim(case, released_limit=native_limit)
+    rules = [rule for rule in decision['rule_results'] if rule['rule_id'] == 'LLIM-LIMIT']
+    if len(rules) != 1:
+        return None
+    return {
+        'basis': 'bounded_legal_limit_calculation', 'bundle_id': lock['bundle_id'],
+        'legal_row': rows[0]['id'], 'source_reference': rows[0].get('reference', setting['reference']),
+        'rule': rules[0], 'portfolio_completeness': 'attested_not_independently_verified',
+        'policy_warning': 'not_evaluated', 'scope': 'simple_recorded_obligations_only',
+    }
