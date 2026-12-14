@@ -35,3 +35,11 @@ views. Independent Foundation assembly reproduced both commitments.
 The tests covered bad schema, unavailable evidence, mismatched
 product provenance and fixed-rate-only adaptation. Other current
 native slots and paired auditor comparisons remain limited.
+
+The complete offline discovery diagnostic also ran all 2,249 tests
+in six module shards on reviewer revision
+`83bb3b7cc4dee735931a4845aa985db19380018f`, with zero failures
+and zero errors. Unittest reported 69 skips, including the optional
+LangGraph path and opt-in live cases. The prior auditor schema
+assertions now verify the optional typed closed-date field and keep
+the existing test that one-sided observations remain uncompared.
