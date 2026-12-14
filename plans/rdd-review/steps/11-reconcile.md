@@ -48,12 +48,15 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-The Foundation 1.1 release import and projection checks pass.
-`check_rdd_coverage.py --strict` stops at the unclassified comparison
-`1e0329270786f7a3b79ef9532307067b170a2aafe86ae795eddd8c3ceecc7713`
-in `compliance_common/review.py`. The checked
+The Foundation 1.1 March release import and projection checks pass.
+`check_rdd_coverage.py --strict` stops at the unclassified YBS
+inactive-policy comparison
+`84748384959d26810e1fc129a674d46843b80e527c496708af02642abc804cc4`
+in `compliance_common/review.py`. The inventory has behavioral
+evidence for 25 current candidate dispositions and two more YBS
+setting bindings. The checked
 [PoC receipt](../../../docs/rdd-candidate-deltas.json) accounts for
-1,803 unreviewed candidate identities and 2,898 occurrences.
-It retains 235 Compliance settings and 845 suite duties on hold.
-Reconcile the candidate changes alongside the family branches.
-Keep the original candidate, setting and duty gates active.
+2,094 unreviewed identities and 3,394 occurrences, including
+comparisons from the newly added scenario code. It retains 233
+Compliance setting holds and 845 suite duty holds. Reconcile
+the remaining candidate changes alongside the family branches.
