@@ -1,0 +1,10 @@
+{
+  "basis": "The March diagnostic limits stages by domain: BRR and ECOA admit decision or booked; TRID decision and application stage are held.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "327ed969193e9390151b4413e0ef1f75408c5ad6b5935941eaffefa374bf4e7e",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "source_revision": "3b5a680ed0c0e7c59b10160b6488fb60323815ac",
+  "role": "The March diagnostic limits stages by domain: BRR and ECOA admit decision or booked; TRID decision and application stage are held."
+}
