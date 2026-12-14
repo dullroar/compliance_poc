@@ -1,6 +1,6 @@
 ---
 id: 08a-regulation-b
-status: pending
+status: blocked
 depends_on: [04a-authorities]
 touches:
   - compliance_mcp/ecoa/**
@@ -50,4 +50,19 @@ material discrepancy with its source and remaining decision.
 
 ## Resume notes
 
-None yet.
+The worker checkpoint is `e847bb4` on `step/rdd-review/08a-regulation-b`.
+It pins the acquired section 1002.14 and interpretation objects using
+the verified release, keeps 40 original issue entries, and implements
+bounded copy, action policy and privacy-limited inquiry evidence.
+
+The valuation-copy requirements row covers only 2026-12-10. The
+action-notice timing row covers only 2026-10-07. Neither source window
+covers the 2027 legal examples. The copy row gives a day count but
+does not establish a legal business-day calendar for these events.
+The checkpoint proves mechanics with explicit synthetic calendar and
+wider-window test evidence. It preserves the actual source hold,
+separates institutional policy and omits protected answers.
+
+The original acceptance remains open. Keep the saved checkpoint and
+the exact gate. Resume the legal clock, D01 integration and current
+mapping after applicable source, calendar and transport evidence.
