@@ -1,6 +1,6 @@
 ---
 id: 05a-borrower-rights
-status: pending
+status: blocked
 depends_on: [04a-authorities]
 touches:
   - compliance_mcp/brr/**
@@ -43,4 +43,15 @@ material discrepancy with its source and remaining decision.
 
 ## Resume notes
 
-None yet.
+The worker checkpoint is `41fccb9` on `step/rdd-review/05a-borrower-rights`.
+Its exact BRR gate traced 28 requirements and ran 63 tests.
+The family acceptance requires a shared dated designation duration.
+The locked registry and both projections have no such setting, and the
+historical native evaluator still contains its protected literal.
+The current evidence adapter also needs an admitted evidence path, and
+the D02 changed-policy proof is open.
+
+Keep the existing gate and acceptance. The owner decision on a new local
+Foundation release is pending. Preserve the isolated checkpoint and
+continue independent evaluator work. Reconcile after the shared setting
+and transport decision, and rerun the exact gate before promotion.
