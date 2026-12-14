@@ -120,3 +120,18 @@ Use the isolated interpreter from the repository root to reproduce it.
 ```sh
 python -m unittest discover -s tests -p test_auditor_native_reference.py
 ```
+
+### Current scoped reconciliation checkpoint
+
+The primary 1.1 inventory at `b2c378c5eb871d044c231050de9ccf97c3ec9f60`
+retains 196 held Compliance settings, 749 held duties across both
+consumers, and 3,635 unreviewed current candidate identities. The
+expected-agent and authority-source duties have one-sided auditor
+evidence. The two narrow HPML pricing probes do not establish the
+broader LOS AR-05 duty pairing. See the [pairing review](../../../docs/rdd-hpml-pairing-review.md).
+
+Strict mode reaches the current county receipt source and stops at
+candidate `0cdc3e487cefdb7855fe14400f239a0e7a7bc6107597d311808de9b423990e27`
+in `compliance_common/hpml_limit_receipt.py`. The scoped receipt
+documents the remaining identities. The existing strict gate remains
+the operator handoff requirement.
