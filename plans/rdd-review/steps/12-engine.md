@@ -36,4 +36,9 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+The synthetic March route calls the native evaluators for the cases it can
+authenticate. It includes a separate auditor, explicit hold states, and
+rejects incomplete, duplicate or unregistered rule results before dispatch
+can claim evaluation. The [standalone vector replay](../../../docs/rdd-native-replay.md)
+records 36 matching results and 18 withheld inputs. Both evidence paths
+leave the release-wide current-reader and strict requirements open.

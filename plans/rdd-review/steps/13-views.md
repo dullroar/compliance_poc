@@ -36,4 +36,9 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+The accepted counteroffer example exposes distinct TRID and ECOA receipt
+observations in the examiner view. It sends their common commitment to the
+loan officer. The synthetic booked auditor receives all evaluated siblings
+and accounts for held inputs. Active evaluator failures and held inputs
+retain separate native dispositions. The original gate still owns the
+full role and domain matrix.
