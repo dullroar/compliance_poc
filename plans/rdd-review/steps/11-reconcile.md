@@ -168,3 +168,23 @@ The other 73 lack an active known row at that date. All 62 held law
 settings in this scan have that date-coverage gap. This is a source
 inventory at one date. Each reader still needs its own event date,
 applicability evidence and proof that the setting drives its outcome.
+
+### Pause checkpoint · 2026-12-14
+
+The scoped inventory at `e224be3aec4f07991a9f085cefa26f94a2baeaa5`
+reports 160 held Compliance settings and 749 held duties across the
+two products. The candidate receipt accounts for 5,482 unreviewed
+identities and 9,334 occurrences. The 12-test integrated FIG, HVCRE,
+and dispatch slice passed. The source-date boundaries and the exact
+dispatch data path are recorded in the setting and current-candidate
+evidence. Strict coverage still stops at the integer `1` identity
+`6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b`
+in `compliance_common/review.py`. Its separate cardinality, indexing,
+and term uses require distinct proof.
+
+The two predecessor provenance holds identify the same FCA YBS FAQ
+citation string in the builder and the YBS pack manifest. The exact
+source ID in both files is `fca-ybs-faq`. A resume check should verify
+the two roles against the pinned source bytes and the builder contract
+before changing either disposition. The original strict and offline
+acceptance gates remain pending.
