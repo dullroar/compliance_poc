@@ -1,0 +1,10 @@
+{
+  "basis": "This exact literal occurs exclusively in the ordered native domain directory; the contract reader compares the complete tuple to locked directory bytes and rejects changed or missing entries.",
+  "path": "compliance_common/review_wire.py",
+  "kind": "python_literal",
+  "candidate_digest": "3f6f801f077608fa33f2a97669b3aae36c220efd1450553bd59a1e2becaf230b",
+  "count": 1,
+  "source": "compliance_common/review_wire.py:DOMAIN_KEYS/_wire_contract",
+  "source_revision": "6aba2e88a8cb91751944173ea2f0e587800ab9c6",
+  "role": "This exact literal occurs exclusively in the ordered native domain directory; the contract reader compares the complete tuple to locked directory bytes and rejects changed or missing entries."
+}
