@@ -1,0 +1,9 @@
+{
+  "basis": "The county-FIPS supplement pointer identifies one of the four required receipts.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_literal",
+  "candidate_digest": "340ef71506d76dfa1f6302a72ca124701a4d6d9970dd87664d844ed436b1afe9",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:COUNTY_FIELDS",
+  "role": "Optional HPML receipt literal; classification is code behavior or metadata, not release-wide legal coverage."
+}

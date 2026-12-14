@@ -93,3 +93,11 @@ class HPMLCountyCandidates(unittest.TestCase):
         self.assertEqual(hpml_limit_receipt.extend_native_case(self.case, {"supplement": location}),
                          {**self.case, **location})
         self.assertTrue(location.keys().isdisjoint(self.case))
+
+    def test_all_supported_units_and_outside_values(self):
+        for units in (1, 2, 3, 4):
+            with self.subTest(units=units):
+                self.assertTrue(self._matches(dict(self.case, units=units), self.receipts))
+        for units in (0, 5, None):
+            with self.subTest(units=units):
+                self.assertFalse(self._matches(dict(self.case, units=units), self.receipts))
