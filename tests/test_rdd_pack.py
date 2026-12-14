@@ -90,6 +90,18 @@ class SourceIntegrityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
             fetcher.fetch(source)
         fetcher.entries[source["id"]] = original
+        with self.assertRaisesRegex(ValueError, "provenance mismatch"):
+            fetcher.fetch({**source, "kind": "url", "url": result.url})
+        with self.assertRaisesRegex(ValueError, "provenance mismatch"):
+            fetcher.fetch({**source, "kind": "manual"})
+        locked = fetcher.lock[source["id"]]
+        fetcher.lock[source["id"]] = {**locked, "url": "https://invalid.example/"}
+        with self.assertRaisesRegex(ValueError, "provenance mismatch"):
+            fetcher.fetch(source)
+        fetcher.lock[source["id"]] = locked
+        faq = next(s for s in load_registry()["domains"]["ybs"]["sources"] if s["id"] == "fca-ybs-faq")
+        with self.assertRaisesRegex(ValueError, "provenance mismatch"):
+            fetcher.fetch({**faq, "url": "https://invalid.example/"})
         with mock.patch.object(build, "LiveFetcher", side_effect=AssertionError("network attempted")):
             self.assertEqual(build.main(["check", "--domain", "ybs"]), 0)
             with mock.patch.object(build, "run_backend", return_value=object()), \
