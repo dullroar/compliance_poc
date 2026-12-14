@@ -1,6 +1,7 @@
 """Offline synthetic routes and their isolation from ordinary reviews."""
 import copy
 import unittest
+from unittest.mock import patch
 
 from compliance_common import review, review_views, review_wire as wire
 import test_review_dispatch
@@ -65,6 +66,20 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(next(r for r in rows if r["domain"] == "brr")["state"], "evaluated")
         self.assertEqual(next(r for r in rows if r["domain"] == "ecoa")["state"], "evaluated")
         self.assertEqual(next(r for r in rows if r["domain"] == "trid")["state"], "unavailable")
+
+    def test_auditor_receives_actual_siblings_and_failure(self):
+        request = self.request()
+        request["stage"] = "decision"
+        request["input_digest"] = wire.input_digest(request)
+        with patch("compliance_mcp.ecoa.evaluate_ecoa", side_effect=ValueError("private case")):
+            dispatched = review.dispatch(wire.canonical(request), march_fixture=True)
+        audit = review_views._decision_audit(request, dispatched)
+        self.assertIn("brr", audit["auditor_evaluation"]["agents_reviewed"])
+        self.assertIn("ecoa", audit["auditor_evaluation"]["agents_missing"])
+        self.assertNotIn("private case", repr(audit))
+        response, decisions, _ = review_views.project(request, dispatched, march_fixture=True)
+        self.assertIn("auditor", decisions)
+        self.assertNotEqual(response["auditor"]["state"], "not_run")
 
     def test_other_dates_do_not_enable_diagnostic_routes(self):
         request = self.request()
