@@ -52,7 +52,12 @@ WIRE_12_HASHES = {
     "contracts/response-1.2.schema.json": "913591081ae1e5c7fd18026c80dd7afe5aeb50023c829e4b36b8c39c67f2491c",
     "contracts/vmi-evidence-1.2.schema.json": "9213a1b95a6866436b96bba6eb033db1a7b0b69b2af2fe861378aa84934b6c55",
 }
-VERSIONS = ("1.0", "1.1", "1.2")
+WIRE_13_HASHES = {
+    "contracts/request-1.3.schema.json": "a5999040fbbd392273a6995798d2a42527ee4b2af3188c860ca4dc42a5e815f2",
+    "contracts/response-1.3.schema.json": "e86532bf5696055d8ab8574b6282303460f773c567334ea4eba04770dc2d34a7",
+    "contracts/hpml-limit-evidence-1.3.schema.json": "031810adbbce45af3ff84acda24f2ac048bc10d81c6a34bd8310b6ebcd7adfd8",
+}
+VERSIONS = ("1.0", "1.1", "1.2", "1.3")
 MAX_BYTES = 262144
 MAX_DEPTH = 24
 MAX_NODES = 20000
@@ -70,6 +75,7 @@ COMPARABLE_FIELDS = {
     ("hmda", "/reported_rate_spread"): ("rate_spread", "percentage_points"),
 }
 EVENT_FIELDS = {"application_received_date": "receipt", "decision_date": "decision", "rate_set_date": "rate_set", "consummation_date": "consummation", "settlement_date": "settlement", "booking_date": "booking"}
+HPML_COUNTY_FIELDS = ("/supplement/property_state_fips", "/supplement/property_county_fips")
 
 
 class ContractError(ValueError):
@@ -179,12 +185,15 @@ def _wire_contract(contract_version="1.0"):
         raise ContractError("unsupported contract version")
     hashes = dict(WIRE_HASHES)
     extensions = []
-    if contract_version in ("1.1", "1.2"):
+    if contract_version in ("1.1", "1.2", "1.3"):
         hashes.update(WIRE_11_HASHES)
         extensions.extend(("request-1.1", "response-1.1", "ybs-evidence-1.1"))
-    if contract_version == "1.2":
+    if contract_version in ("1.2", "1.3"):
         hashes.update(WIRE_12_HASHES)
         extensions.extend(("request-1.2", "response-1.2", "vmi-evidence-1.2"))
+    if contract_version == "1.3":
+        hashes.update(WIRE_13_HASHES)
+        extensions.extend(("request-1.3", "response-1.3", "hpml-limit-evidence-1.3"))
     documents = {}
     for path, expected in hashes.items():
         data = (DATA / path).read_bytes()
@@ -383,6 +392,29 @@ def _ybs_evidence(case, supplement, as_of, zone, validators):
     return scope
 
 
+def _validate_hpml_limit_receipts(case, evidence, zone, as_of):
+    """Bind one recorded locality/limit observation to the dated HPML case."""
+    fields = dict.fromkeys(HPML_COUNTY_FIELDS, "none")
+    fields.update({"/units": "count", "/applicable_conforming_limit": "USD"})
+    rows = {item["field"]: item for item in evidence if item["domain"] == "hpml" and item["field"] in fields}
+    if set(rows) != set(fields) or case["lien_position"] != "first":
+        raise ContractError("incomplete HPML county limit basis")
+    amount = case.get("applicable_conforming_limit")
+    if case.get("units") not in (1, 2, 3, 4) or amount is None or amount != int(amount):
+        raise ContractError("invalid HPML county limit measure")
+    versions = set()
+    for path, item in rows.items():
+        effective = _instant(item["effective_at"])
+        recorded = _instant(item["recorded_at"])
+        if (item["source_type"], item["event"], item["meaning"], item["unit"], item["purpose"]) != (
+            "record", "rate_set", "other", fields[path], "consumer"
+        ) or not effective <= recorded <= as_of or effective.astimezone(zone).date().isoformat() != case["rate_set_date"]:
+            raise ContractError("HPML county limit receipt scope mismatch")
+        versions.add((item["subject_ref"], item["source_ref"], item["source_version"], effective, recorded))
+    if len(versions) != 1:
+        raise ContractError("HPML county limit receipt version mismatch")
+
+
 def _validate_request(request, expected_bundle, expected_config, validators, expected_contract_version="1.0"):
     """Validate one request against trusted selected release digests."""
     canonical(request)
@@ -406,11 +438,12 @@ def _validate_request(request, expected_bundle, expected_config, validators, exp
     case_by_key = {}
     supplement_scope = {}
     vmi_supplement = None
+    hpml_limit_case = None
     for entry in cases:
         if entry["state"] == "ready":
             key = entry["domain"]
             case = entry["case"]
-            if version == "1.2" and key == VMI_DOMAIN and "monitoring" in case:
+            if version in ("1.2", "1.3") and key == VMI_DOMAIN and "monitoring" in case:
                 raise ContractError("VMI monitoring evidence is not transferable")
             schema = validators[key].schema
             _case_privacy(case, schema)
@@ -419,14 +452,18 @@ def _validate_request(request, expected_bundle, expected_config, validators, exp
             required.update((key, path) for path in _leaves(case))
             if "supplement" in entry:
                 supplement = entry["supplement"]
-                if key == "ybs" and version in ("1.1", "1.2"):
+                if key == "ybs" and version in ("1.1", "1.2", "1.3"):
                     supplement_scope = _ybs_evidence(case, supplement, as_of, zone, validators)
                     required.update((key, path) for path in supplement_scope)
-                elif key == VMI_DOMAIN and version == "1.2":
+                elif key == VMI_DOMAIN and version in ("1.2", "1.3"):
                     _validate("vmi-evidence-1.2", supplement, validators)
                     vmi_supplement = supplement
                     required.add((key, VMI_APPLICATION_DATE))
-                elif version != "1.2":
+                elif key == "hpml" and version == "1.3":
+                    _validate("hpml-limit-evidence-1.3", supplement, validators)
+                    hpml_limit_case = case
+                    required.update((key, path) for path in HPML_COUNTY_FIELDS)
+                elif version in ("1.0", "1.1"):
                     raise ContractError("supplement outside YBS")
                 else:
                     raise ContractError("supplement outside supported domain")
@@ -446,7 +483,7 @@ def _validate_request(request, expected_bundle, expected_config, validators, exp
                 _instant(ev["effective_at"]), _instant(ev["recorded_at"]),
             ):
                 raise ContractError("VMI supplement receipt evidence mismatch")
-        elif key[1].startswith("/supplement/"):
+        elif key[1].startswith("/supplement/") and key[0] != "hpml":
             subject, unit, source = supplement_scope[key[1]]
             if (ev["subject_ref"] != subject or ev["unit"] != unit or ev["event"] != "other" or ev["meaning"] != "other"
                     or (source is not None and ev["source_ref"] != source) or _instant(ev["effective_at"]) > _instant(request["as_of"])
@@ -475,6 +512,8 @@ def _validate_request(request, expected_bundle, expected_config, validators, exp
         found.add(key)
     if found != required:
         raise ContractError("missing field-level evidence")
+    if hpml_limit_case is not None:
+        _validate_hpml_limit_receipts(hpml_limit_case, request["evidence"], zone, as_of)
     if input_digest(request) != request["input_digest"]:
         raise ContractError("input digest mismatch")
     return request

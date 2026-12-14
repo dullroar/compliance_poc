@@ -58,3 +58,27 @@ no-additional-appraisal result. The increase is strict under
 ```sh
 python -m unittest discover -s tests -p test_rdd_hpml_resale_cents.py
 ```
+
+## Optional county limit evidence
+
+The optional Foundation 1.3 exchange carries the two FIPS components
+without a property address. The four receipts for FIPS, dwelling-unit
+count, and amount must agree on the recorded source, version, subject,
+rate-set date and timestamps. The native evaluator independently looks
+up the unique row in the authenticated FHFA workbook. The case remains
+held when the location has no released match or the recorded limit
+disagrees with that row.
+
+The replay compares the same fictional $875,000 first-lien loan in
+Colorado counties 08013 and 08031. Their actual 2027 one-unit limits
+in the workbook are $885,500 and $862,500. The scenario uses a
+fictional 9.280 percent APR and the explicitly projected 7.280 percent
+APOR for March. The first location uses the 1.5 percentage-point
+threshold and the second uses 2.5 percentage points. The default release
+remains 1.1. The independent 1.3 replay uses a staged, unpublished bundle.
+[FHFA conforming limits](https://www.fhfa.gov/data/conforming-loan-limit) ·
+[CFPB Regulation Z § 1026.35(a)](https://www.consumerfinance.gov/rules-policy/regulations/1026/35/#35-a).
+
+```sh
+python -m unittest discover -s tests -p test_rdd_hpml_county_wire.py
+```

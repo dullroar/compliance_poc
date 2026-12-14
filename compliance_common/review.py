@@ -159,7 +159,8 @@ def dispatch(data, *, march_fixture=False):
         if entry["state"] != "ready":
             results.append({"domain": domain, "state": entry["state"], "reason": entry["reason"]})
         elif domain == "ybs":
-            if (request["version"] != "1.1" and request["version"] != "1.2") or "supplement" not in entry:
+            if (request["version"] != "1.1" and request["version"] != "1.2"
+                    and request["version"] != "1.3") or "supplement" not in entry:
                 results.append({"domain": domain, "state": "missing_proof", "reason": "typed_ybs_evidence_unavailable"})
             elif _unproved_decimal(entry["case"]):
                 results.append({"domain": domain, "state": "unavailable", "reason": "fractional_path_unproved"})
@@ -179,7 +180,7 @@ def dispatch(data, *, march_fixture=False):
                                         "limitations": result["limitations"]})
                 except Exception:
                     results.append({"domain": domain, "state": "unavailable", "reason": "native_evaluation_failed"})
-        elif domain == VMI_DOMAIN and request["version"] == "1.2":
+        elif domain == VMI_DOMAIN and (request["version"] == "1.2" or request["version"] == "1.3"):
             from compliance_mcp.vmi.wire import dispatch_wire
 
             results.append(dispatch_wire(entry, request, march_fixture))
@@ -205,6 +206,8 @@ def dispatch(data, *, march_fixture=False):
             try:
                 from compliance_mcp.hpml.rules import evaluate_hpml_current, evaluate_hpml_march_fixture
                 case = _hpml_wire_case(entry["case"], request["evidence"])
+                if "supplement" in entry:
+                    case = {**case, **entry["supplement"]}
                 synthetic = _uses_projected_apor(case, request["evidence"])
                 if synthetic and (not march_fixture or request["stage"] != "booked"):
                     raise DispatchError("synthetic APOR requires the booked March fixture")
