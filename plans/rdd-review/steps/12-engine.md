@@ -1,7 +1,7 @@
 ---
 id: 12-engine
 status: pending
-depends_on: [11a-issues, 04e-wire-response]
+depends_on: [11a-issues, 04e-wire-response, 04f-native-dispatch]
 touches:
   - orchestrator/los_review.py
   - compliance_common/review.py
@@ -23,6 +23,10 @@ Read the root agent contract, this plan's goal, spec and [shared decisions](../r
 ## Work
 
 Accept a bounded JSON document via stdin using the release schema. Call the checked request reader from 04d before evaluation. Reject wrong digests or unsupported types before evaluation. Follow tests/test_auditor_evaluator.py assembled, the registry, existing adapters and evaluate functions. Resolve exact decimals at schema boundaries. Preserve decision IDs and use deterministic_narrative and assemble. Reuse auditor input semantics. Do not call the A2A launcher, any model or the CLI default backend. Pass actual successful siblings and explicit failure records to the auditor. Preserve per-check error reasons without traceback or case leakage. Compare output keys with the frozen directory. Reject duplicate or unexpected domains. A missing input or failed evaluator gets a scoped reason. Do not infer a result from an umbrella or auditor finding.
+
+Extend the verified routes and ordered internal results from
+[04f-native-dispatch](04f-native-dispatch.md) when the reconciled native
+readers and wire evidence support them. Keep the full engine acceptance.
 
 ## Acceptance
 
