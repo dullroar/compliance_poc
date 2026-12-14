@@ -31,6 +31,15 @@ class CurrentLimitReader(unittest.TestCase):
         over = evaluate_llim_current(self.case(new_amount=1.01), self.evidence())
         self.assertEqual(over['rule']['outcome'], 'not_satisfied')
 
+    def test_ambient_decimal_precision_does_not_change_cent_boundary(self):
+        from decimal import localcontext
+        with localcontext() as context:
+            context.prec = 6
+            equal = evaluate_llim_current(self.case(), self.evidence())
+            over = evaluate_llim_current(self.case(new_amount=1.01), self.evidence())
+        self.assertEqual(equal['rule']['outcome'], 'satisfied')
+        self.assertEqual(over['rule']['outcome'], 'not_satisfied')
+
     def test_internal_warning_is_not_inferred_from_legal_screen(self):
         existing = fixture.loan(unpaid_balance=19999999, undisbursed_commitment=0, charged_off_uncollected=0)
         evidence = self.evidence(reported_existing_total='19999999.00')

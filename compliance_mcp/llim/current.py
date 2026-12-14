@@ -4,7 +4,7 @@ This is not a portfolio completeness verification or a D16 policy warning.
 Only a simple documented-obligation screen is supported by this entry point.
 """
 from datetime import date, timedelta
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, localcontext
 import json
 import re
 from pathlib import Path
@@ -42,8 +42,10 @@ def _amount(value):
         return None
     try:
         number = Decimal(str(value))
-        if not number.is_finite() or number < 0 or number != number.quantize(Decimal('0.01')):
-            return None
+        with localcontext() as context:
+            context.prec = 80
+            if not number.is_finite() or number < 0 or number != number.quantize(Decimal('0.01')):
+                return None
     except InvalidOperation:
         return None
     return number
@@ -93,7 +95,9 @@ def evaluate_llim_current(case, evidence):
                    ('unpaid_balance', 'undisbursed_commitment', 'charged_off_uncollected')]
         if any(value is None for value in amounts) or _amount(loan.get('charged_off_not_legally_collectible', 0)) != 0:
             return None
-        total += sum(amounts, Decimal(0))
+        with localcontext() as context:
+            context.prec = 80
+            total += sum(amounts, Decimal(0))
     if (_amount(case.get('new_amount')) is None or _amount(case.get('limit_base_amount')) is None
             or _amount(case.get('limit_base_amount')) == 0 or _amount(case.get('total_in_file')) != total
             or _amount(evidence['reported_existing_total']) != total):
@@ -120,7 +124,9 @@ def evaluate_llim_current(case, evidence):
     except (InvalidOperation, TypeError, ValueError):
         return None
     from .rules import _evaluate_llim
-    decision = _evaluate_llim(case, released_limit=native_limit)
+    with localcontext() as context:
+        context.prec = 80
+        decision = _evaluate_llim(case, released_limit=native_limit)
     rules = [rule for rule in decision['rule_results'] if rule['rule_id'] == 'LLIM-LIMIT']
     if len(rules) != 1:
         return None
