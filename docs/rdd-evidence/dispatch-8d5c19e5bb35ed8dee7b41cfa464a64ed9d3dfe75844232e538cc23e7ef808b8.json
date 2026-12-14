@@ -1,0 +1,9 @@
+{
+  "basis": "Only the HPML route is eligible for the HPML dispatch after YBS handling; other ready domains remain unavailable.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "8d5c19e5bb35ed8dee7b41cfa464a64ed9d3dfe75844232e538cc23e7ef808b8",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "Only the HPML route is eligible for the HPML dispatch after YBS handling; other ready domains remain unavailable."
+}
