@@ -1,5 +1,6 @@
 """Real local process and role projection against the installed release."""
 import copy
+from decimal import Decimal
 import os
 from pathlib import Path
 import subprocess
@@ -65,6 +66,64 @@ class ReviewProcessTests(unittest.TestCase):
         self.assertEqual(hpml["state"], "not_applicable")
         self.assertEqual(decisions["hpml"]["rules"], [{"rule_id": "HPML-SCOPE", "outcome": "does_not_apply"}])
         wire.validate_response(response, request, proofs)
+
+    def hpml_request(self):
+        from test_review_dispatch import DispatchTests
+        DispatchTests.setUpClass()
+        request = DispatchTests().request(
+            rate_set_date="2026-10-07", principal_obligation=35000, units=1,
+            amortization_type="fixed", apor_term_years=30,
+            apor_reference={"table_date": "2026-10-01", "product": "ref-apor-fixed-30-year", "source": "ref-apor"},
+            escrow_established_before_consummation=False, apr=Decimal("7.75"))
+        request["as_of"] = "2027-03-03T18:00:00Z"
+        next(e for e in request["evidence"] if e["domain"] == "hpml" and e["field"] == "/apor_reference/product")["source_ref"] = "ref-apor"
+        request["input_digest"] = wire.input_digest(request)
+        return request
+
+    def test_hpml_finding_uses_actual_decision_and_scoped_evidence(self):
+        request = self.hpml_request()
+        response, decisions, proofs = review_views.assemble(wire.canonical(request))
+        hpml = next(row for row in response["domains"] if row["domain"] == "hpml")
+        self.assertEqual(hpml["state"], "not_satisfied")
+        finding = response["view"]["findings"][0]
+        self.assertEqual(finding["rule_id"], "HPML-ESCROW")
+        self.assertEqual(finding["fact"], {"field": "/escrow_established_before_consummation", "value": False})
+        self.assertIn({"rule_id": "HPML-ESCROW", "outcome": "not_satisfied"}, decisions["hpml"]["rules"])
+        wire.validate_response(response, request, proofs)
+        officer = copy.deepcopy(request)
+        officer["role"] = "loan_officer"
+        other, _, _ = review_views.assemble(wire.canonical(officer))
+        self.assertEqual(other["decision_digest"], response["decision_digest"])
+        self.assertEqual(other["view"]["actions"][0]["actor"], "specialist")
+        self.assertNotIn("findings", other["view"])
+
+    def test_hpml_bridge_rejects_shared_or_conflicting_product(self):
+        for mode in ("shared", "conflict", "adjustable", "unmatched_source"):
+            request = self.hpml_request()
+            case = next(c["case"] for c in request["cases"] if c["domain"] == "hpml")
+            if mode == "shared":
+                product = next(e for e in request["evidence"] if e["domain"] == "hpml" and e["field"] == "/apor_reference/product")
+                product["source_ref"] = next(e["source_ref"] for e in request["evidence"] if e["domain"] == "hpml" and e["field"] == "/apor_term_years")
+            elif mode == "conflict":
+                case["apor_reference"]["product"] = "ref-apor-fixed-15-year"
+            elif mode == "adjustable":
+                case["amortization_type"] = "adjustable"
+            else:
+                case["apor_reference"]["source"] = "ref-other"
+            request["input_digest"] = wire.input_digest(request)
+            result = review.dispatch(wire.canonical(request))
+            item = next(r for r in result["domains"] if r["domain"] == "hpml")
+            self.assertEqual(item["decision"]["final_classification"], "Unable To Determine", mode)
+            response, _, _ = review_views.project(request, result)
+            self.assertEqual(response["view"]["findings"], [], mode)
+
+    def test_fractional_loan_years_are_not_rounded(self):
+        request = self.hpml_request()
+        case = next(c["case"] for c in request["cases"] if c["domain"] == "hpml")
+        case["apor_term_years"] = Decimal("30.5")
+        request["input_digest"] = wire.input_digest(request)
+        with self.assertRaises(wire.ContractError):
+            review_views.assemble(wire.canonical(request))
 
     def test_unproved_route_and_native_error_are_not_passes(self):
         request = self.request("examiner")

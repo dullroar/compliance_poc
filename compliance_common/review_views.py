@@ -53,6 +53,33 @@ def _native_projection(domain, decision, catalog):
             "rules": rows}
 
 
+def _hpml_escrow_finding(request, item, catalog):
+    """Bind the native recorded escrow failure to its exact scoped input evidence."""
+    decision = item["decision"]
+    if decision.get("final_classification") != "HPML":
+        return None
+    rules = [r for r in decision.get("rule_results", [])
+             if r.get("rule_id") == "HPML-ESCROW" and r.get("outcome") == "not_satisfied"
+             and r.get("basis") == "regulatory"]
+    if len(rules) != 1 or not any(f.get("field") == "escrow_established_before_consummation" and f.get("value") is False
+                                  for f in decision.get("facts_used", [])):
+        return None
+    entry = next(c for c in request["cases"] if c["domain"] == "hpml")
+    path = "/escrow_established_before_consummation"
+    if entry["case"].get("escrow_established_before_consummation") is not False:
+        return None
+    evidence = [e for e in request["evidence"] if e["domain"] == "hpml" and e["field"] == path]
+    if len(evidence) != 1:
+        return None
+    row = wire.catalog_rule(catalog, "hpml", "HPML-ESCROW")
+    citations = row.get("citations", "").split("; ")
+    if row.get("basis") != "regulatory" or not citations[0]:
+        return None
+    return {"domain": "hpml", "rule_id": "HPML-ESCROW", "outcome": "not_satisfied",
+            "fact": {"field": path, "value": False}, "citation": citations[0], "basis": "regulatory",
+            "source_version": evidence[0]["source_version"], "evidence_ref": evidence[0]["source_ref"]}
+
+
 def project(request, dispatched):
     """Return a role-only response and internal decisions for assembly verification."""
     lock = wire.verify_release(wire.ROOT)
@@ -63,7 +90,7 @@ def project(request, dispatched):
     items = dispatched["domains"]
     if [r["domain"] for r in items] != list(wire.DOMAIN_KEYS):
         raise wire.ContractError("native directory mismatch")
-    decisions, domains = {}, []
+    decisions, domains, findings = {}, [], []
     for item in items:
         key = item["domain"]
         if item["state"] == "evaluated":
@@ -74,6 +101,10 @@ def project(request, dispatched):
             else:
                 decisions[key] = decision
                 row = {"domain": key, "coverage": decision["coverage"], "state": decision["state"], "comparison": "not_run", "reason": "not_built"}
+                if key == "hpml":
+                    finding = _hpml_escrow_finding(request, item, catalog)
+                    if finding:
+                        findings.append(finding)
         else:
             state = "not_run" if item["state"] == "not_run" else "unavailable"
             reason = item.get("reason")
@@ -99,9 +130,11 @@ def project(request, dispatched):
                     comparison_digest=wire.comparison_digest(proofs), domains=domains,
                     auditor={"state": "not_run"}, operational_state="unknown", overflow=False)
     if request["role"] == "examiner":
-        response["view"] = {"kind": "examiner", "summary": "Review is limited.", "findings": [], "comparisons": proofs}
+        response["view"] = {"kind": "examiner", "summary": "Review is limited.", "findings": findings, "comparisons": proofs}
     else:
-        response["view"] = {"kind": "loan_officer", "summary": "Review is limited.", "actions": []}
+        actions = ([{"category": "with_others", "actor": "specialist", "text": "Ask a specialist to review.", "link_id": "hpml"}]
+                   if findings else [])
+        response["view"] = {"kind": "loan_officer", "summary": "Review is limited.", "actions": actions}
     response["decision_digest"] = wire.decision_digest(response)
     wire.validate_response(response, request, proofs)
     return response, decisions, proofs
