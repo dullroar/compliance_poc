@@ -175,7 +175,14 @@ def project(request, dispatched, *, march_fixture=False):
         from compliance_mcp.auditor.march_wire import audit_booked_march
 
         try:
-            audit = audit_booked_march(request, dispatched)
+            # A native record that failed release/catalog projection is held;
+            # it must not become an auditor success or a comparison input.
+            vetted = dict(dispatched, domains=[
+                (dict(domain=item["domain"], state="unavailable", reason="unsupported")
+                 if item["state"] == "evaluated" and item["domain"] not in decisions else item)
+                for item in items
+            ])
+            audit = audit_booked_march(request, vetted)
             if audit["state"] != "not_run":
                 decision = _native_projection("auditor", audit["decision"], catalog)
                 decisions["auditor"] = decision

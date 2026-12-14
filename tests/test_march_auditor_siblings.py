@@ -59,6 +59,19 @@ class BookedSiblingsTests(unittest.TestCase):
         self.assertFalse(any(r['rule_id'] == 'AUD-DATES-APPLICATION' for r in audit['rules']))
         self.assertNotIn('private case', repr((audit, response)))
 
+    def test_unprojectable_native_record_is_held_before_audit(self):
+        request = self.request()
+        dispatched = review.dispatch(wire.canonical(request), march_fixture=True)
+        entry = next(row for row in dispatched['domains'] if row['domain'] == 'ecoa')
+        entry['decision']['rule_results'][0]['rule_id'] = 'ECOA-UNKNOWN'
+        with patch('compliance_mcp.auditor.march_wire.evaluate_auditor', wraps=evaluate_auditor) as evaluate:
+            response, decisions, _ = review_views.project(request, dispatched, march_fixture=True)
+        self.assertNotIn('ecoa', evaluate.call_args.args[0]['results'])
+        self.assertIn('ecoa', evaluate.call_args.args[0]['expected_agents'])
+        self.assertNotIn('ecoa', decisions)
+        self.assertEqual(next(row for row in response['domains'] if row['domain'] == 'ecoa')['state'], 'unavailable')
+        self.assertFalse(any(r['rule_id'] == 'AUD-DATES-APPLICATION' for r in decisions['auditor']['rules']))
+
     def test_default_stays_off_and_family_is_finite(self):
         request = self.request()
         response, decisions, _ = review_views.assemble(wire.canonical(request))
