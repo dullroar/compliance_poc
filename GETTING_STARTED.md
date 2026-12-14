@@ -17,6 +17,39 @@ PYTHONPATH=tests python -m unittest -v test_review_dispatch.DispatchTests.test_c
 
 For a prepared wheelhouse, replace the install command with `python -m pip install --no-index --find-links "$WHEELHOUSE" -r requirements.txt`. Populate and review the wheelhouse separately; this command makes no package network request. The smoke test evaluates a synthetic case and checks the current installed release. It does not launch the A2A fan-out or a provider. The wider offline suite is `python -m unittest discover -s tests -v` with no `RUN_LIVE_*` flags.
 
+## Bounded ECOA notice clock
+
+For an offline, explicitly selected completed-approval timing check, pass a
+synthetic canonical ECOA case on standard input:
+
+```bash
+python -m compliance_mcp.ecoa.current_cli --current-clock < synthetic-ecoa-case.json
+```
+
+For example, the input file can hold this synthetic case:
+
+```json
+{
+  "application_received_date": "2026-10-07",
+  "application_complete_date": "2026-10-07",
+  "decision_date": "2026-10-08",
+  "decision_type": "approved_as_requested",
+  "business_credit": false,
+  "status_inquiry": {"contemplated": false},
+  "notice": {"sent": true, "date": "2026-11-06"}
+}
+```
+
+The command requires `--current-clock`, reads at most the review wire limit,
+and makes no model or network call. It selects the recorded completed
+application date, not the review date. The installed source row covers only
+2026-10-07. It currently supports a sent approval notice for non-business
+credit with recorded chronological events and no status-inquiry exception.
+Other cases and dates return `unavailable`; malformed input or an active trace
+exits nonzero with a sanitized error. The response contains the selected native
+rule and its message, source row, release identity and decision ID. It is not
+an evaluation of the other ECOA duties. Keep the case and output private.
+
 ## Paired review and limits
 
 LOS starts a bounded local reviewer only when a permitted user requests a review. Configure the absolute Compliance checkout and Python paths in the LOS process as `RDD_REVIEW_ROOT` and `RDD_REVIEW_PYTHON`. The installed Foundation bundle and configuration must match in both checkouts. The request selects the actual case and contains scoped evidence; the command does not accept caller-supplied paths or a role override. See the [suite guide](docs/suite.md) and [synthetic assumptions](docs/rdd-demo-assumptions.md). Missing, unavailable or differently scoped inputs stay visible and are not passes. The synthetic March mode uses named assumptions; it is not a claim about a published future observation.

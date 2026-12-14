@@ -25,6 +25,8 @@ class CurrentECOAClockTests(unittest.TestCase):
         late = evaluate_ecoa_current(self.case(notice={'sent': True, 'date': '2026-11-07', 'written': True}))
         self.assertEqual(late['rule']['outcome'], 'not_satisfied')
         self.assertEqual(current['scope'], 'completed_approval_notice_timing_only')
+        self.assertEqual(current['source_reference'], 'ecfr-12-cfr-1002-9-2026-10-07')
+        self.assertNotIn('authority', current['rule'])
         self.assertEqual(len(current['native_decision_id']), 64)
         lock, _ = release_settings()
         self.assertEqual(current['bundle_id'], lock['bundle_id'])
@@ -50,13 +52,53 @@ class CurrentECOAClockTests(unittest.TestCase):
 
     def test_wrong_source_semantics_and_ambiguous_rows_hold(self):
         lock, settings = release_settings()
-        for mutation in ('trigger', 'overlap'):
+        for mutation in ('trigger', 'overlap', 'source'):
             with self.subTest(mutation=mutation):
                 changed = copy.deepcopy(settings)
                 row = changed['ecoa.action_notice_timing']['rows'][0]
                 if mutation == 'trigger':
                     row['value']['completed_application_trigger'] = 'different_event'
+                elif mutation == 'source':
+                    changed['ecoa.action_notice_timing']['reference'] = 'different-source'
                 else:
                     changed['ecoa.action_notice_timing']['rows'].append(copy.deepcopy(row))
                 with patch('compliance_mcp.ecoa.current.release_settings', return_value=(lock, changed)):
                     self.assertIsNone(evaluate_ecoa_current(self.case()))
+
+
+class CurrentECOAProcessTests(unittest.TestCase):
+    def run_cli(self, value, *args, trace=None):
+        import json
+        import os
+        import subprocess
+        import sys
+        from pathlib import Path
+        env = dict(os.environ)
+        env.pop('COMPLIANCE_RULE_TRACE', None)
+        if trace:
+            env['COMPLIANCE_RULE_TRACE'] = trace
+        return subprocess.run([sys.executable, '-m', 'compliance_mcp.ecoa.current_cli', *args],
+                              input=json.dumps(value).encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              cwd=Path(__file__).resolve().parents[1], env=env, timeout=20)
+
+    def test_opt_in_released_result_and_scope_hold(self):
+        import json
+        case = CurrentECOAClockTests().case()
+        result = self.run_cli(case, '--current-clock')
+        self.assertEqual((result.returncode, result.stderr), (0, b''))
+        output = json.loads(result.stdout)
+        self.assertEqual((output['state'], output['rule']['outcome'], output['row_id']),
+                         ('evaluated', 'satisfied', 'ecoa-action-notice-snapshot'))
+        case['application_complete_date'] = '2026-10-08'
+        result = self.run_cli(case, '--current-clock')
+        self.assertEqual(json.loads(result.stdout), {'state': 'unavailable', 'reason': 'unsupported_scope_or_date'})
+
+    def test_no_opt_in_and_trace_are_sanitized(self):
+        case = CurrentECOAClockTests().case(case_id='private-case-id')
+        for args, trace in (((), None), (('--current-clock',), '/tmp/trace-not-written')):
+            with self.subTest(args=args, trace=trace):
+                result = self.run_cli(case, *args, trace=trace)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b'')
+                self.assertEqual(result.stderr, b'ECOA clock unavailable.\n')
+                self.assertNotIn(b'private-case-id', result.stderr)

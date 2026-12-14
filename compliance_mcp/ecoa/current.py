@@ -12,7 +12,16 @@ KEY = "ecoa.action_notice_timing"
 def release_settings():
     lock = verify_release(ROOT)
     projection = json.loads((ROOT / "suite_data/projections/compliance.json").read_bytes())
-    return lock, {setting["key"]: setting for setting in projection["settings"]}
+    settings = {setting["key"]: setting for setting in projection["settings"]}
+    registry = json.loads((ROOT / "suite_data/config/lending.json").read_bytes())
+    sources = [setting for setting in registry["settings"] if setting["key"] == KEY]
+    if len(sources) != 1 or KEY not in settings:
+        raise ValueError("setting source unavailable")
+    source, projected = sources[0], settings[KEY]
+    if any(source.get(key) != projected.get(key) for key in ("key", "kind", "scope", "selector", "type", "unit", "rows")):
+        raise ValueError("setting projection differs from source")
+    settings[KEY] = dict(projected, reference=source.get("reference"))
+    return lock, settings
 
 
 def evaluate_ecoa_current(case):
@@ -41,7 +50,9 @@ def evaluate_ecoa_current(case):
         return None
     lock, settings = release_settings()
     setting = settings.get(KEY)
-    if not isinstance(setting, dict) or setting.get("selector") != "event_date" or setting.get("scope") != "ecoa_action_notice":
+    if (not isinstance(setting, dict) or setting.get("selector") != "event_date"
+            or setting.get("scope") != "ecoa_action_notice" or setting.get("type") != "object"
+            or setting.get("reference") != "ecfr-12-cfr-1002-9-2026-10-07"):
         return None
     selected = [row for row in setting.get("rows", [])
                 if row.get("status") == "known" and row.get("start", "") <= event.isoformat() < row.get("end", "")]
@@ -60,7 +71,11 @@ def evaluate_ecoa_current(case):
     rules = [rule for rule in record["rule_results"] if rule["rule_id"] == "ECOA-NOTICE-TIMING"]
     if len(rules) != 1:
         return None
+    # The general rule pack can attach authorities for other branches and
+    # dates. The selected setting's reference is the scoped source here.
+    scoped_rule = {key: value for key, value in rules[0].items() if key != "authority"}
     return {"bundle_id": lock["bundle_id"], "setting": KEY, "row_id": row["id"],
-            "event_date": event.isoformat(), "days": int(days), "rule": rules[0],
+            "source_reference": setting["reference"],
+            "event_date": event.isoformat(), "days": int(days), "rule": scoped_rule,
             "native_decision_id": record["decision_id"],
             "scope": "completed_approval_notice_timing_only"}
