@@ -92,3 +92,19 @@ reported 70 skips. The class skip covers the three independently
 installed Foundation 1.2 exchange tests. The seven focused D17 tests
 passed after this checkpoint. The unscoped joined replay with that D17
 revision stopped at the strict gate. The primary release remains 1.1.
+
+The frozen primary reviewer
+`2ef4e9fb141e3de42e675bd0561fcc7d4e85adb1` discovered 2,518 test IDs.
+The four isolated module shards matched all IDs and their multiplicities.
+They ran 2,510 tests with zero failures and zero errors and reported 72
+skips. Class skips covered the eight tests that need separate Foundation
+1.2 or 1.3 installations. Provider flags and credentials were removed,
+and the test harness blocked nonlocal DNS and sockets. The external
+traceback timer coincided with an interpreter crash in one shard. That
+shard passed on the same inputs after the timer was removed.
+
+The preceding reconciliation regression traced to a scratch test
+fixture that omitted the proofs for two newly classified duties.
+The fixture copies those proofs at `2fc9b18`; its original assertions
+and the production gate are preserved. The full offline gate still
+requires strict reconciliation at the revision offered to LOS.
