@@ -1060,7 +1060,7 @@ def _compliance_result(classification: str, rules: list, relief: bool = False) -
     return "Compliant" if "satisfied" in outcomes else "Not Applicable"
 
 
-def evaluate_atr(case: dict[str, Any]) -> dict[str, Any]:
+def evaluate_atr(case: dict[str, Any], *, released_qm=False) -> dict[str, Any]:
     """Evaluate a canonical ATR case without network or model calls."""
     if not isinstance(case, dict):
         raise EvaluatorValidationError("ATR input must be an object")
@@ -1069,7 +1069,13 @@ def evaluate_atr(case: dict[str, Any]) -> dict[str, Any]:
     review = as_date(case["review_date"], "review_date")
     base = base_record("atr", EVALUATOR_VERSION, pack, case, review)
     consummated = case.get("consummation_date")
-    threshold = threshold_record(pack.files["annual_amounts"], as_date(consummated, "consummation_date")) if consummated else None
+    consummation = as_date(consummated, "consummation_date") if consummated else None
+    if released_qm and case.get("qm_designation") == "general":
+        from .qm_pricing import released_thresholds
+
+        threshold = released_thresholds(consummation) if consummation is not None and consummation <= review else None
+    else:
+        threshold = threshold_record(pack.files["annual_amounts"], consummation) if consummation is not None else None
     base["threshold_record"] = threshold
     rules = base["rule_results"]
     c = _Case(case, base["facts_used"], base["missing_facts"], threshold, pack.files["thresholds"])
@@ -1087,3 +1093,13 @@ def evaluate_atr(case: dict[str, Any]) -> dict[str, Any]:
     finalize(base, classification, status, result)
     validate_instance(base, pack.decision_schema, "ATR decision record")
     return base
+
+
+def evaluate_atr_march_fixture(case, request):
+    """Run the opted-in diagnostic with General QM amounts from that release."""
+    decision = evaluate_atr(case, released_qm=True)
+    threshold = decision.get("threshold_record")
+    if (case.get("qm_designation") == "general" and threshold is not None
+            and threshold.get("bundle_id") != request["bundle_digest"]):
+        raise EvaluatorValidationError("native QM release mismatch")
+    return decision

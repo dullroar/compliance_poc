@@ -1,0 +1,9 @@
+{
+  "basis": "The booked General QM diagnostic checks that the released fee tier and operator table matches the existing native algorithm. The native comparison is exercised at equality and one cent over. An unsupported tier change holds.",
+  "setting": "atr.qm.points_fees_tiers",
+  "reader": "compliance_mcp/atr/qm_pricing.py:released_thresholds",
+  "readers": [
+    "compliance_mcp/atr/qm_pricing.py:released_thresholds"
+  ],
+  "authority": "91 FR 80837, Regulation Z annual adjustments"
+}

@@ -113,7 +113,9 @@ def _march_diagnostic(domain, case, request):
     if _has_decimal(case, domain=domain):
         raise DispatchError("fractional path unproved")
     module = importlib.import_module("compliance_mcp." + domain)
-    decision = getattr(module, "evaluate_" + domain)(case)
+    name = "evaluate_" + domain
+    fixture_reader = getattr(module, name + "_march_fixture", None)
+    decision = fixture_reader(case, request) if fixture_reader else getattr(module, name)(case)
     if (decision.get("evaluator", {}).get("name") != domain
             or decision.get("rule_pack", {}).get("id") != domain):
         raise DispatchError("native identity mismatch")

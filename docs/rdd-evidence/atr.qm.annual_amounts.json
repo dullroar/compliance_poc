@@ -1,0 +1,9 @@
+{
+  "basis": "The booked General QM diagnostic selects the released consummation-date amounts for native points-and-fees and APR/APOR calculations. A changed annual amount reaches the calculation and absent or inapplicable dates hold.",
+  "setting": "atr.qm.annual_amounts",
+  "reader": "compliance_mcp/atr/qm_pricing.py:released_thresholds",
+  "readers": [
+    "compliance_mcp/atr/qm_pricing.py:released_thresholds"
+  ],
+  "authority": "91 FR 80837, Regulation Z annual adjustments"
+}

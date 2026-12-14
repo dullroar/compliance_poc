@@ -66,6 +66,16 @@ It does not establish release provenance for a missing observation.
 The native shapes lack the separate current evidence. Full revised
 disclosure, cure and joined paths still need review.
 
+The booked synthetic diagnostic reads the General QM annual amounts,
+fee tiers, and spread tiers from the authenticated release at actual
+consummation. It reuses the existing points-and-fees and pricing rules
+when the released tier semantics match. An unsupported tier change or
+missing annual record leaves those rules unable to determine. The case
+still supplies the recorded pricing inputs, including APOR. The proof
+leaves final General QM and ability-to-repay findings open. The 2027
+dollar values are published adjustments, and the demonstration inputs
+are fictional. [2027 annual rule, 91 FR 80837](https://www.govinfo.gov/content/pkg/FR-2026-12-10/html/2026-25165.htm).
+
 Preserve the clean checkpoint and exact gate. Reconcile after the
 Foundation owner decision and supply the missing applicable evidence
 before claiming the original mortgage acceptance.
