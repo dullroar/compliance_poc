@@ -1029,3 +1029,20 @@ FAQ](https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-
 and [revised Bookletter 040](https://ww3.fca.gov/readingrm/Handbook/FCA%20Bookletters/BL-040%20REVISED.pdf)
 explain the program measures; the release's separately dated 2024 guidance row
 is not extended to the 2027 demonstration.
+
+### D01 recorded prompt-notice acts
+
+`compliance_mcp.ecoa.prompt_evidence.evaluate_recorded_prompt_acts` binds an
+attested completion, credit decision and written dispatch to the same request,
+version and applicant before invoking the released D01 operating targets. A
+matched actual receipt, a separately based presumed receipt, and no recorded
+receipt are distinct. Escalation evidence is also separate from the policy's
+escalation signal. Events use explicit UTC instants; ambiguous or inconsistent
+ordering returns `None`.
+
+The screen does not verify the underlying source, decide notice content or
+recipient eligibility, apply a legal clock, or send a communication. The [CFPB
+Regulation B notification rule](https://www.consumerfinance.gov/rules-policy/regulations/1002/9/)
+and [FCA borrower-rights guidance](https://www.fca.gov/bank-oversight/borrower-rights)
+address applicable duties separately from the fictional lender's 15-day,
+30-day and same-day operating controls.
