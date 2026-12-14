@@ -1,7 +1,7 @@
 ---
 id: 12-engine
 status: pending
-depends_on: [11a-issues, 04e-wire-response, 04f-native-dispatch]
+depends_on: [11a-issues, 04g-wire-v11]
 touches:
   - orchestrator/los_review.py
   - compliance_common/review.py

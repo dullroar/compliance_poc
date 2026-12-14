@@ -19,6 +19,7 @@ Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decis
 | [01-import](steps/01-import.md) | Build an offline importer against the released contract | start | worker |
 | [02-pin](steps/02-pin.md) | Install the operator-verified foundation export | 01-import | operator |
 | [03-projections](steps/03-projections.md) | Generate native pack inputs and verify provenance | 02-pin | worker |
+| [03a-repin-foundation](steps/03a-repin-foundation.md) | Bind the plan to the verified settings and source release | 03-projections | operator |
 | [04-inventory](steps/04-inventory.md) | Add a check for omitted settings and one-sided duties | 03-projections | worker |
 | [04a-authorities](steps/04a-authorities.md) | Resolve acquired authority from the verified offline release | 04-inventory | worker |
 | [04b-hpml](steps/04b-hpml.md) | Prove HPML limits and appraisal timing | 04a-authorities | worker |
@@ -26,6 +27,7 @@ Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decis
 | [04d-wire-request](steps/04d-wire-request.md) | Validate the bounded request against the installed release | 04a-authorities | worker |
 | [04e-wire-response](steps/04e-wire-response.md) | Check the bounded response and request bindings | 04d-wire-request | worker |
 | [04f-native-dispatch](steps/04f-native-dispatch.md) | Run supported native evaluators on verified requests | 04b-hpml, 04c-ybs, 04e-wire-response | worker |
+| [04g-wire-v11](steps/04g-wire-v11.md) | Verify both review contract versions against the installed release | 03a-repin-foundation, 04f-native-dispatch | worker |
 | [05a-borrower-rights](steps/05a-borrower-rights.md) | Align borrower rights and notice timing | 04a-authorities | worker |
 | [05b-farm-eligibility](steps/05b-farm-eligibility.md) | Align eligibility, territory and lending limits | 04a-authorities | worker |
 | [06a-valuation-flood](steps/06a-valuation-flood.md) | Align valuation, capital and flood evidence | 04a-authorities | worker |
@@ -42,7 +44,7 @@ Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decis
 | [10-auditor](steps/10-auditor.md) | Stop false comparisons without masking real errors | 04-inventory | worker |
 | [11-reconcile](steps/11-reconcile.md) | Join the packs, update trace and validate shared samples | 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor | worker |
 | [11a-issues](steps/11a-issues.md) | Reconcile all 323 Compliance issues against actual behavior | 11-reconcile | worker |
-| [12-engine](steps/12-engine.md) | Evaluate only the selected loan without external calls | 11a-issues, 04e-wire-response, 04f-native-dispatch | worker |
+| [12-engine](steps/12-engine.md) | Evaluate only the selected loan without external calls | 11a-issues, 04g-wire-v11 | worker |
 | [13-views](steps/13-views.md) | Return only the requested narrative | 12-engine | worker |
 | [14-guides](steps/14-guides.md) | Give business readers the full directory and a path to the executive story | 13-views | worker |
 | [15-offline](steps/15-offline.md) | Run the complete offline review gate | 14-guides | script |
