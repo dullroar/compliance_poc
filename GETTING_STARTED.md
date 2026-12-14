@@ -89,6 +89,25 @@ The released 15% source row is applicable only on its selected source date;
 in particular, the 2026-12-07 row does not establish a March 2027 legal limit.
 The internal 10% warning is not evaluated by this screen. No provider is called.
 
+## Conditional MLA MAPR comparison
+
+The offline MLA screen compares a separately documented, precomputed closed-end
+MAPR with the selected source-date ceiling. It does not decide whether the
+credit or borrower is covered, establish a safe harbor, calculate charges, or
+verify the submitted MAPR. The comparison accepts an exact decimal string with
+at most six integer and nine fractional digits and requires opaque evidence references:
+
+```bash
+python -m compliance_mcp.mla.current_cli --current-mapr <<'JSON'
+{"obligation_date":"2026-12-07","review_date":"2026-12-07","credit_type":"closed_end","mapr":"36","mapr_basis":"documented_computed_mapr","mapr_ref":"ref-mapr","mapr_version":"ref-v1"}
+JSON
+```
+
+The installed 36% source snapshot covers 2026-12-07 only. A March 2027
+obligation remains unavailable; the fictional-lender D24 policy and legal
+covered-person evidence require their own dates and proofs. This command does
+not call a provider.
+
 ## Paired review and limits
 
 LOS starts a bounded local reviewer only when a permitted user requests a review. Configure the absolute Compliance checkout and Python paths in the LOS process as `RDD_REVIEW_ROOT` and `RDD_REVIEW_PYTHON`. The installed Foundation bundle and configuration must match in both checkouts. The request selects the actual case and contains scoped evidence; the command does not accept caller-supplied paths or a role override. See the [suite guide](docs/suite.md) and [synthetic assumptions](docs/rdd-demo-assumptions.md). Missing, unavailable or differently scoped inputs stay visible and are not passes. The synthetic March mode uses named assumptions; it is not a claim about a published future observation.
