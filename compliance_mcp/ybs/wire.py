@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from compliance_common.decision import seal
+from compliance_common import review_wire
 from compliance_common.review_wire import canonical
 from .current import evaluate_ybs_current
 from .rules import validate_ybs_decision_record
@@ -28,7 +29,7 @@ def evaluate_wire(case, supplement):
                                    "active_producer": owner["active_producer"]} for owner in item["owners"]]
             records[subject] = item
         evidence[group] = records
-    result = evaluate_ybs_current(case, evidence)
+    result = evaluate_ybs_current(case, evidence, release_root=review_wire.ROOT)
     if "lender.d06.unique_normal_income" not in result.get("policy_rows", {}):
         return None
     decision = result["decision"]

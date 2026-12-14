@@ -74,9 +74,10 @@ def _selected(settings: dict, key: str, day: date) -> tuple[dict, dict] | None:
     return setting, rows[0]
 
 
-def _release(day: date) -> tuple[dict, dict, dict | None]:
-    lock = verify_release(REPO_ROOT)
-    payload = REPO_ROOT / "suite_data"
+def _release(day: date, *, root=None) -> tuple[dict, dict, dict | None]:
+    root = REPO_ROOT if root is None else root
+    lock = verify_release(root)
+    payload = root / "suite_data"
     manifest_raw = (payload / "manifest.json").read_bytes()
     if hashlib.sha256(manifest_raw).hexdigest() != lock["manifest_sha256"]:
         raise EvaluatorValidationError("release manifest changed")
@@ -127,7 +128,7 @@ def _anniversary(start: date, years: int) -> date:
         return date(start.year + years, 3, 1)
 
 
-def evaluate_ybs_current(case: dict, evidence: dict) -> dict:
+def evaluate_ybs_current(case: dict, evidence: dict, *, release_root=None) -> dict:
     """Return a legacy-shaped decision and the verified release identity.
 
     Evidence is a local object with ``income``, ``experience`` and ``entities``
@@ -139,7 +140,7 @@ def evaluate_ybs_current(case: dict, evidence: dict) -> dict:
         raise EvaluatorValidationError("case must be an object")
     validate_instance(case, _pack().input_schema, "canonical YBS input")
     day = as_date(case.get("loan_origination_date") or case.get("evaluation_date"), "origination date")
-    lock, settings, threshold = _release(day)
+    lock, settings, threshold = _release(day) if release_root is None else _release(day, root=release_root)
     if threshold is None:
         if day >= date(2024, 1, 1):
             raise EvaluatorValidationError("no effective P-5 adoption")
