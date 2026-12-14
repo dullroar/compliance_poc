@@ -1,6 +1,6 @@
 ---
 id: 09a-hmda
-status: pending
+status: blocked
 depends_on: [04a-authorities]
 touches:
   - compliance_mcp/hmda/**
@@ -43,4 +43,19 @@ material discrepancy with its source and remaining decision.
 
 ## Resume notes
 
-None yet.
+The worker checkpoint is `73cedde` on `step/rdd-review/09a-hmda`.
+It preserves 16 original entries, verifies year-specific FIG overview
+digests and checks supported institution-year, lock, amendment and
+scope evidence separately from a filing decision.
+
+The sealed legal reporter and transaction thresholds, and annual
+filing timing, cover specific 2026 snapshots. They do not prove the
+2027 reporter and filing outcomes. The FIG overviews do not prove
+field and code parity. The frozen case contract also lacks the
+current typed register, event and amendment evidence. The LOS branch
+owns the actual year-end and originator acts and their provenance.
+
+Preserve the checkpoint and exact gate. Resume after the source and
+contract decision, then verify the applicable filing scenario and
+real source-act evidence. Keep filing readiness unresolved until
+the original acceptance is proved.
