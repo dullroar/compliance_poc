@@ -1,0 +1,9 @@
+{
+  "basis": "Exact Python literal occurs only as a module, class or function docstring; it is descriptive text, not a policy value or executable comparison.",
+  "path": "compliance_common/review_wire.py",
+  "kind": "python_literal",
+  "candidate_digest": "aef34fa5c5c900b6b469b91f9e7a811784ff868e24c3dd3a59a322e248162c68",
+  "count": 1,
+  "source": "compliance_common/review_wire.py:docstring",
+  "role": "Exact Python literal occurs only as a module, class or function docstring; it is descriptive text, not a policy value or executable comparison."
+}
