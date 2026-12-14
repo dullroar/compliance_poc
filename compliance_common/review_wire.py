@@ -507,7 +507,7 @@ def _catalog(lock):
 
 def catalog_rule(catalog, domain, rule_id):
     """Resolve a native ID only through an exact ID or a declared YBS category family."""
-    if not isinstance(rule_id, str) or "*" in rule_id:
+    if not isinstance(rule_id, str) or (domain == "vmi" and "*" in rule_id):
         raise ContractError("invalid concrete native rule")
     exact = catalog.get((domain, rule_id))
     if exact is not None:
