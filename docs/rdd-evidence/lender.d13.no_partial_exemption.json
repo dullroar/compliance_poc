@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone synthetic institution-year reader selects the dated policy and requires an explicit attestation that no partial exemption is claimed. It does not determine exemption entitlement or real reporter eligibility.",
+  "setting": "lender.d13.no_partial_exemption",
+  "reader": "compliance_mcp/hmda/current_evidence.py:module",
+  "readers": [
+    "compliance_mcp/hmda/current_evidence.py:module"
+  ],
+  "source_revision": "8a0ba5a4a3adb5eeac759bdd6004761ee6c0b3fe"
+}

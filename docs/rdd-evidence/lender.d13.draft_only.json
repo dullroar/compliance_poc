@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone synthetic institution-year reader selects the dated policy and distinguishes an attested draft with synthetic identifier from a locked register requiring review. A missing submission record is not proof of no filing; filing and acceptance are not evaluated.",
+  "setting": "lender.d13.draft_only",
+  "reader": "compliance_mcp/hmda/current_evidence.py:module",
+  "readers": [
+    "compliance_mcp/hmda/current_evidence.py:module"
+  ],
+  "source_revision": "8a0ba5a4a3adb5eeac759bdd6004761ee6c0b3fe"
+}
