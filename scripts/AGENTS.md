@@ -35,6 +35,8 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: I install or upgrade the pinned deterministic-controls library (the check_context.py shim reads this pin).
 * [ctx_common.py](./ctx_common.py)
   Run me when: you edit a context script that uses file discovery or front matter.
+* [import_rdd.py](./import_rdd.py)
+  Run me when: installing or checking a trusted offline RDD Foundation release.
 * [install_hooks.sh](./install_hooks.sh)
   Run me when: I cloned a repository, or the hooks are missing (check with --check).
 * [openai_cost_estimator.py](./openai_cost_estimator.py)
