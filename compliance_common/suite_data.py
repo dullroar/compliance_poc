@@ -73,6 +73,8 @@ def historical_source(root: Path, manifest_path: str, source: dict) -> Path:
     root = Path(root)
     manifest_path = _path(manifest_path)
     source_path = _path(source.get("local_path"))
+    if source_path.startswith("suite_data/authorities/objects/"):
+        return _acquired_source(root, manifest_path, source, source_path)
     digest = source.get("sha256")
     if not isinstance(digest, str) or not HASH.fullmatch(digest):
         raise ValueError("invalid source digest")
@@ -94,6 +96,51 @@ def historical_source(root: Path, manifest_path: str, source: dict) -> Path:
     obj = root / "suite_data/authorities/objects" / digest
     if _sha(_file(obj)) != digest:
         raise ValueError("historical source object digest mismatch")
+    return obj
+
+
+def _acquired_source(root: Path, manifest_path: str, source: dict, source_path: str) -> Path:
+    """Resolve a text request only from the authenticated acquisition index."""
+    if not re.fullmatch(r"compliance_mcp/[a-z][a-z0-9_]*/pack/manifest\.yaml", manifest_path):
+        raise ValueError("invalid pack scope")
+    digest = source.get("sha256")
+    if not isinstance(digest, str) or not HASH.fullmatch(digest):
+        raise ValueError("invalid source digest")
+    if source_path != f"suite_data/authorities/objects/{digest}":
+        raise ValueError("acquired source object mismatch")
+    lock = _json(_file(root / "suite.lock.json"))
+    raw = _file(root / "suite_data/authorities/index.json")
+    if _sha(raw) != lock.get("authority_sha256"):
+        raise ValueError("authority index digest mismatch")
+    index = json.loads(raw)
+    requests = index.get("requests")
+    if not isinstance(requests, list) or not isinstance(source.get("id"), str) or not source["id"]:
+        raise ValueError("invalid acquisition index or source ID")
+    matches = []
+    for record in requests:
+        if not isinstance(record, dict) or not isinstance(record.get("request_id"), str):
+            raise ValueError("invalid acquisition record")
+        aliases = record.get("aliases", [])
+        if not isinstance(aliases, list) or any(not isinstance(a, str) or not a for a in aliases):
+            raise ValueError("invalid acquisition aliases")
+        if source["id"] == record["request_id"] or source["id"] in aliases:
+            matches.append(record)
+    if len(matches) != 1:
+        raise ValueError("acquired source alias mismatch or ambiguity")
+    record = matches[0]
+    if record.get("status") != "acquired" or record.get("format") not in ("xml", "html"):
+        raise ValueError("unsupported acquired source")
+    for field in ("sha256", "url", "citation", "issue_date", "retrieval_date", "format"):
+        expected = record.get(field)
+        actual = source.get(field)
+        if not isinstance(expected, str) or not expected or actual is None or str(actual) != expected:
+            raise ValueError(f"acquired source {field} mismatch")
+    for field in ("issuer", "legal_effective_date"):
+        if field in source and str(source[field]) != record.get(field):
+            raise ValueError(f"acquired source {field} mismatch")
+    obj = root / source_path
+    if _sha(_file(obj)) != digest:
+        raise ValueError("acquired source object digest mismatch")
     return obj
 
 
