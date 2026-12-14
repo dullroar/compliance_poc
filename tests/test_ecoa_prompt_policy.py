@@ -83,6 +83,22 @@ class PromptPolicyTests(unittest.TestCase):
         with patch('compliance_mcp.ecoa.prompt_policy.release_prompt_settings', return_value=(lock, changed)):
             self.assertIsNone(evaluate_prompt_policy(self.case()))
 
+    def test_missing_source_setting_is_rejected(self):
+        from pathlib import Path
+        import json
+        original = Path.read_bytes
+        def changed(path):
+            raw = original(path)
+            if path.as_posix().endswith('/suite_data/config/lending.json'):
+                registry = json.loads(raw)
+                registry['settings'] = [x for x in registry['settings'] if x['key'] != KEYS[0]]
+                return json.dumps(registry).encode()
+            return raw
+        with patch('compliance_mcp.ecoa.prompt_policy.verify_release', return_value={'bundle_id': 'test'}), \
+                patch.object(Path, 'read_bytes', changed):
+            with self.assertRaisesRegex(ValueError, 'source unavailable'):
+                release_prompt_settings()
+
     def test_each_changed_policy_and_missing_or_ambiguous_rows(self):
         lock, settings = release_prompt_settings()
         for key in KEYS:
