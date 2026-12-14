@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.check_rdd_coverage import ROOT, inventory
+from scripts.check_rdd_coverage import ROOT, inventory, draft_poc_receipt, check_poc_receipt
 
 
 class CoverageTest(unittest.TestCase):
@@ -139,6 +139,49 @@ class CoverageTest(unittest.TestCase):
     def test_strict_rejects_unresolved_real_inventory(self):
         with self.assertRaisesRegex(ValueError, "strict coverage has unresolved"):
             inventory(self.root, strict=True)
+
+    def test_poc_candidate_holds_are_exact_and_do_not_relax_strict(self):
+        additions = Counter({("compliance_mcp/fzd/rules.py", "python_literal", "a" * 64): 2})
+        lock = {"bundle_id": "b" * 64}
+        receipt = draft_poc_receipt(self.root, lock, additions)
+        path = self.root / "docs/rdd-candidate-deltas.json"
+        path.write_text(json.dumps(receipt))
+        check_poc_receipt(self.root, lock, additions)
+        with patch("scripts.check_rdd_coverage.scan", return_value=additions), \
+             patch("compliance_common.suite_data.verify_release", return_value=lock):
+            report = inventory(self.root, poc=True, quiet=True)
+            self.assertEqual(report["strict_status"], "blocked")
+            self.assertEqual(report["candidate_additions"], {"identities": 1, "occurrences": 2, "status": "unreviewed"})
+            self.assertTrue(report["setting_holds"])
+            self.assertTrue(report["duty_holds"])
+            with self.assertRaisesRegex(ValueError, "unclassified candidate"):
+                inventory(self.root, strict=True)
+
+        for mutate in (
+                lambda x: x["groups"][0]["members"].update({"a" * 64: 3}),
+                lambda x: x["groups"][0]["members"].update({"c" * 64: 2}),
+                lambda x: x["groups"][0].update(path="compliance_mcp/other.py"),
+                lambda x: x["groups"][0].update(source="other"),
+                lambda x: x["groups"][0].update(role="reviewed"),
+                lambda x: x["groups"][0].update(owner=""),
+                lambda x: x["witness"].update(semantic_review="complete"),
+                lambda x: x["groups"].append(x["groups"][0]),
+                lambda x: x["groups"].clear(),
+                lambda x: x.update(bundle_id="c" * 64),
+        ):
+            changed = json.loads(json.dumps(receipt))
+            mutate(changed)
+            path.write_text(json.dumps(changed))
+            with self.subTest(mutation=mutate), self.assertRaisesRegex(ValueError, "PoC candidate receipt differs"):
+                check_poc_receipt(self.root, lock, additions)
+        path.write_text('{"version":1,"version":1}')
+        with self.assertRaisesRegex(ValueError, "duplicate PoC candidate receipt key"):
+            check_poc_receipt(self.root, lock, additions)
+        changed = draft_poc_receipt(self.root, lock, Counter({("p", "python_literal", "a" * 64): 1}))
+        changed["groups"][0]["members"]["a" * 64] = True
+        path.write_text(json.dumps(changed))
+        with self.assertRaisesRegex(ValueError, "PoC candidate receipt differs"):
+            check_poc_receipt(self.root, lock, Counter({("p", "python_literal", "a" * 64): 1}))
 
 
 if __name__ == "__main__":
