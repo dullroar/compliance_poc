@@ -38,7 +38,7 @@ Read the root agent contract, this plan's goal, spec and [shared decisions](../r
 
 ## Work
 
-Merge mapping fragments, confirm los metadata only where supported and regenerate authorities, source index, prompts through existing builders and matrix via PYTHONPATH=tests python3 scripts/trace_spec.py --matrix. Resolve common reader changes. Preserve genuine sample conflicts, incomplete and every-regime failure examples. Update incidental fixture hashes only with a before/after explanation. Keep old output artifacts explicitly historical until the docs step.
+Merge the five family mapping fragments and the auditor fragment. The domain fragments are their inputs. Count each seed and reader once. Confirm LOS metadata only where supported and regenerate authorities, source index, prompts through existing builders and matrix via PYTHONPATH=tests python3 scripts/trace_spec.py --matrix. Resolve common reader changes. Preserve genuine sample conflicts, incomplete and every-regime failure examples. Update incidental fixture hashes only with a before/after explanation. Keep old output artifacts explicitly historical until the docs step.
 
 ## Acceptance
 

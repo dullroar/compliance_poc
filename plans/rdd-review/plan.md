@@ -21,11 +21,21 @@ Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decis
 | [03-projections](steps/03-projections.md) | Generate native pack inputs and verify provenance | 02-pin | worker |
 | [04-inventory](steps/04-inventory.md) | Add a check for omitted settings and one-sided duties | 03-projections | worker |
 | [04a-authorities](steps/04a-authorities.md) | Resolve acquired authority from the verified offline release | 04-inventory | worker |
-| [05-farm](steps/05-farm.md) | Align the Farm Credit borrower tests | 04a-authorities | worker |
-| [06-collateral](steps/06-collateral.md) | Make collateral, flood and YBS decisions reproducible | 04a-authorities | worker |
-| [07-mortgage](steps/07-mortgage.md) | Use effective mortgage limits and real evidence dates | 04a-authorities | worker |
-| [08-notices](steps/08-notices.md) | Close the Regulation B copy gap and align recipients | 04a-authorities | worker |
-| [09-other](steps/09-other.md) | Align report, referral and military credit facts | 04a-authorities | worker |
+| [04b-hpml](steps/04b-hpml.md) | Prove HPML limits and appraisal timing | 04a-authorities | worker |
+| [04c-ybs](steps/04c-ybs.md) | Preserve exact YBS amounts and classification evidence | 04a-authorities | worker |
+| [05a-borrower-rights](steps/05a-borrower-rights.md) | Align borrower rights and notice timing | 04a-authorities | worker |
+| [05b-farm-eligibility](steps/05b-farm-eligibility.md) | Align eligibility, territory and lending limits | 04a-authorities | worker |
+| [06a-valuation-flood](steps/06a-valuation-flood.md) | Align valuation, capital and flood evidence | 04a-authorities | worker |
+| [07a-atr-trid](steps/07a-atr-trid.md) | Align repayment and disclosure evidence | 04a-authorities | worker |
+| [08a-regulation-b](steps/08a-regulation-b.md) | Align Regulation B notices and monitoring evidence | 04a-authorities | worker |
+| [08b-report-consent](steps/08b-report-consent.md) | Align credit-report notices and electronic consent | 04a-authorities | worker |
+| [09a-hmda](steps/09a-hmda.md) | Separate locked HMDA evidence and editable records | 04a-authorities | worker |
+| [09b-respa-mla](steps/09b-respa-mla.md) | Align referral and military credit evidence | 04a-authorities | worker |
+| [05-farm](steps/05-farm.md) | Align the Farm Credit borrower tests | 05a-borrower-rights, 05b-farm-eligibility | worker |
+| [06-collateral](steps/06-collateral.md) | Make collateral, flood and YBS decisions reproducible | 04c-ybs, 06a-valuation-flood | worker |
+| [07-mortgage](steps/07-mortgage.md) | Use effective mortgage limits and real evidence dates | 04b-hpml, 07a-atr-trid | worker |
+| [08-notices](steps/08-notices.md) | Close the Regulation B copy gap and align recipients | 08a-regulation-b, 08b-report-consent | worker |
+| [09-other](steps/09-other.md) | Align report, referral and military credit facts | 09a-hmda, 09b-respa-mla | worker |
 | [10-auditor](steps/10-auditor.md) | Stop false comparisons without masking real errors | 04-inventory | worker |
 | [11-reconcile](steps/11-reconcile.md) | Join the packs, update trace and validate shared samples | 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor | worker |
 | [11a-issues](steps/11a-issues.md) | Reconcile all 323 Compliance issues against actual behavior | 11-reconcile | worker |

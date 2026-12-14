@@ -1,36 +1,8 @@
 ---
 id: 05-farm
 status: pending
-depends_on: [04a-authorities]
+depends_on: [05a-borrower-rights, 05b-farm-eligibility]
 touches:
-  - compliance_mcp/elig/**
-  - specs/regimes/elig.md
-  - specs/regimes/issues/elig.md
-  - compliance_common/templates/catalog/elig.yaml
-  - prompts/elig.md
-  - tests/test_elig_evaluator.py
-  - tests/fixtures/regimes/elig/**
-  - compliance_mcp/terr/**
-  - specs/regimes/terr.md
-  - specs/regimes/issues/terr.md
-  - compliance_common/templates/catalog/terr.yaml
-  - prompts/terr.md
-  - tests/test_terr_evaluator.py
-  - tests/fixtures/regimes/terr/**
-  - compliance_mcp/llim/**
-  - specs/regimes/llim.md
-  - specs/regimes/issues/llim.md
-  - compliance_common/templates/catalog/llim.yaml
-  - prompts/llim.md
-  - tests/test_llim_evaluator.py
-  - tests/fixtures/regimes/llim/**
-  - compliance_mcp/brr/**
-  - specs/regimes/brr.md
-  - specs/regimes/issues/brr.md
-  - compliance_common/templates/catalog/brr.yaml
-  - prompts/brr.md
-  - tests/test_brr_evaluator.py
-  - tests/fixtures/regimes/brr/**
   - tests/test_rdd_farm.py
   - docs/rdd-farm.csv
 lane: none
@@ -48,6 +20,11 @@ evidence: ""
 Read the root agent contract, this plan's goal, spec and [shared decisions](../reference/contract.md). Use [the review](../reference/assessment.md) and [edge cases](../reference/regimes.md) for this scope. Apply [the issue rules](../reference/alignment.md) and [lender decisions](../reference/lender-decisions.md) to the assigned [seed rows](../reference/issues.csv). The predecessors in the header supply the working files. Confirm their revisions. Trace the listed paths to the reader, generated copies and failure path before editing. If a path or expectation is missing, record the exact amendment needed. Preserve protected tests and all files outside scope.
 
 ## Work
+
+Join the domain-step results into the family mapping fragment. Check
+that each seed appears once. Put shared and cross-domain cases in the
+named family test. The domain steps own the native changes described
+below. Preserve the original combined gate.
 
 Own only elig terr llim brr. Read their baseline issues and transfer records. Resolve §617.7100 and §617.7200 against actual pins. Preserve the TILA exclusion and unknown applicability for rate review, recipient, written evidence and future meeting cases. Externalize the 180-day designation value. Check processing paths, per-institution planned vs actual notice and complete attribution totals. Keep notice timing policy distinct. Use the shared projection and dated keys for every configurable branch and policy. Never edit a generated value. Update specification before evaluator, then schema, catalog, test and prompt where necessary. Run python3 scripts/check_regime_spec.py --export for the affected keys and follow the prompt builder contract. Keep pack hashes and versions current. Write mapping changes and shared fixture needs to the named CSV fragment. Leave combined files to integration. For each assigned issue seed follow alignment.md. Reproduce Proof rows first, use the dated D decisions and implement the policy portion of Decision rows. Record the evidence, relevant subparts and residuals in your fragment. Run changed-value tests for each applicable decision. Apply only proved native changes. Preserve original reasons, counsel flags and a linked unresolved remainder for mixed entries.
 

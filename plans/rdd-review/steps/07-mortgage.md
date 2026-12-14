@@ -1,32 +1,10 @@
 ---
 id: 07-mortgage
 status: pending
-depends_on: [04a-authorities]
+depends_on: [04b-hpml, 07a-atr-trid]
 touches:
-  - compliance_mcp/hpml/**
-  - specs/regimes/hpml.md
-  - specs/regimes/issues/hpml.md
-  - compliance_common/templates/catalog/hpml.yaml
-  - prompts/hpml.md
-  - tests/test_hpml_evaluator.py
-  - tests/fixtures/regimes/hpml/**
-  - compliance_mcp/atr/**
-  - specs/regimes/atr.md
-  - specs/regimes/issues/atr.md
-  - compliance_common/templates/catalog/atr.yaml
-  - prompts/atr.md
-  - tests/test_atr_evaluator.py
-  - tests/fixtures/regimes/atr/**
-  - compliance_mcp/trid/**
-  - specs/regimes/trid.md
-  - specs/regimes/issues/trid.md
-  - compliance_common/templates/catalog/trid.yaml
-  - prompts/trid.md
-  - tests/test_trid_evaluator.py
-  - tests/fixtures/regimes/trid/**
   - tests/test_rdd_mortgage.py
   - docs/rdd-mortgage.csv
-  - compliance_common/calendar.py
 lane: none
 gate: python3 scripts/check_regime_spec.py --current hpml atr trid && PYTHONPATH=tests python3 scripts/trace_spec.py hpml atr trid && PYTHONPATH=tests python3 -m unittest -v test_rdd_mortgage
 requirements: [R2]
@@ -42,6 +20,11 @@ evidence: ""
 Read the root agent contract, this plan's goal, spec and [shared decisions](../reference/contract.md). Use [the review](../reference/assessment.md) and [edge cases](../reference/regimes.md) for this scope. Apply [the issue rules](../reference/alignment.md) and [lender decisions](../reference/lender-decisions.md) to the assigned [seed rows](../reference/issues.csv). The predecessors in the header supply the working files. Confirm their revisions. Trace the listed paths to the reader, generated copies and failure path before editing. If a path or expectation is missing, record the exact amendment needed. Preserve protected tests and all files outside scope.
 
 ## Work
+
+Join the domain-step results into the family mapping fragment. Check
+that each seed appears once. Put shared and cross-domain cases in the
+named family test. The domain steps own the native changes described
+below. Preserve the original combined gate.
 
 Own only hpml atr trid. Read their baseline issues and transfer records. Run the two HPML probes. Use applicable limit evidence above the baseline and require a source. Apply each dated adjustment separately. Keep a missing year unresolved. Check later appraisal trigger, delivery vs receipt, abandoned loan, statutory/public and office calendars. Remove hardcoded ATR month and spread defaults. Keep small-creditor portfolio scope distinct from general QM. Use the shared projection and dated keys for every configurable branch and policy. Never edit a generated value. Update specification before evaluator, then schema, catalog, test and prompt where necessary. Run python3 scripts/check_regime_spec.py --export for the affected keys and follow the prompt builder contract. Keep pack hashes and versions current. Write mapping changes and shared fixture needs to the named CSV fragment. Leave combined files to integration. For each assigned issue seed follow alignment.md. Reproduce Proof rows first, use the dated D decisions and implement the policy portion of Decision rows. Record the evidence, relevant subparts and residuals in your fragment. Run changed-value tests for each applicable decision. Apply only proved native changes. Preserve original reasons, counsel flags and a linked unresolved remainder for mixed entries.
 

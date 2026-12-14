@@ -1,29 +1,8 @@
 ---
 id: 09-other
 status: pending
-depends_on: [04a-authorities]
+depends_on: [09a-hmda, 09b-respa-mla]
 touches:
-  - compliance_mcp/hmda/**
-  - specs/regimes/hmda.md
-  - specs/regimes/issues/hmda.md
-  - compliance_common/templates/catalog/hmda.yaml
-  - prompts/hmda.md
-  - tests/test_hmda_evaluator.py
-  - tests/fixtures/regimes/hmda/**
-  - compliance_mcp/respa/**
-  - specs/regimes/respa.md
-  - specs/regimes/issues/respa.md
-  - compliance_common/templates/catalog/respa.yaml
-  - prompts/respa.md
-  - tests/test_respa_evaluator.py
-  - tests/fixtures/regimes/respa/**
-  - compliance_mcp/mla/**
-  - specs/regimes/mla.md
-  - specs/regimes/issues/mla.md
-  - compliance_common/templates/catalog/mla.yaml
-  - prompts/mla.md
-  - tests/test_mla_evaluator.py
-  - tests/fixtures/regimes/mla/**
   - tests/test_rdd_other.py
   - docs/rdd-other.csv
 lane: none
@@ -41,6 +20,11 @@ evidence: ""
 Read the root agent contract, this plan's goal, spec and [shared decisions](../reference/contract.md). Use [the review](../reference/assessment.md) and [edge cases](../reference/regimes.md) for this scope. Apply [the issue rules](../reference/alignment.md) and [lender decisions](../reference/lender-decisions.md) to the assigned [seed rows](../reference/issues.csv). The predecessors in the header supply the working files. Confirm their revisions. Trace the listed paths to the reader, generated copies and failure path before editing. If a path or expectation is missing, record the exact amendment needed. Preserve protected tests and all files outside scope.
 
 ## Work
+
+Join the domain-step results into the family mapping fragment. Check
+that each seed appears once. Put shared and cross-domain cases in the
+named family test. The domain steps own the native changes described
+below. Preserve the original combined gate.
 
 Own only hmda respa mla. Read their baseline issues and transfer records. Distinguish a locked LAR from an editable record. Retain unsupported FIG fields. Verify RESPA independent counseling, referral and exemption facts, MLA covered status, add-ons, dated exemption and 36% boundary. Keep safe harbor separate from operational review. Distinguish incomplete evidence from a recorded breach. Use the shared projection and dated keys for every configurable branch and policy. Never edit a generated value. Update specification before evaluator, then schema, catalog, test and prompt where necessary. Run python3 scripts/check_regime_spec.py --export for the affected keys and follow the prompt builder contract. Keep pack hashes and versions current. Write mapping changes and shared fixture needs to the named CSV fragment. Leave combined files to integration. For each assigned issue seed follow alignment.md. Reproduce Proof rows first, use the dated D decisions and implement the policy portion of Decision rows. Record the evidence, relevant subparts and residuals in your fragment. Run changed-value tests for each applicable decision. Apply only proved native changes. Preserve original reasons, counsel flags and a linked unresolved remainder for mixed entries.
 
