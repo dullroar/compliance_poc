@@ -849,3 +849,25 @@ calculate an effective interest rate or legal APR, or decide disclosure
 compliance. The [Farm Credit Administration's borrower-rights page](https://www.fca.gov/bank-oversight/borrower-rights)
 describes effective-rate and at-risk-stock disclosure rights and their scope;
 it does not approve this allocation convention.
+
+### D11 recorded flood notice timing
+
+`compliance_mcp.fzd.current_notice.evaluate_notice_policy` screens one borrower
+and one servicer using explicit UTC instants and attested source/version
+references. It requires the borrower receipt to match the borrower and notice,
+and to be retained; the policy lead time is counted from receipt through the
+completion date. Shorter periods remain in review even if a review is recorded.
+Outside-servicer evidence includes its own matched retained receipt and a
+separate comparison with documented similar notices. Self-servicing records the
+file copy and does not invent a second transmission. UTC calendar days are an
+explicit screen assumption; a different local calendar needs separate review.
+
+The released OI-03b ten-day target is an institution target. The [FCA
+interagency flood Q&A, Notice 2](https://www.fca.gov/bank-oversight/guidance-faqs/flood-insurance)
+says ten calendar days is generally reasonable while circumstances vary;
+[12 CFR 614.4955](https://www.ecfr.gov/current/title-12/chapter-VI/part-614/subpart-S/section-614.4955)
+requires reasonable borrower timing and separately addresses servicer timing and
+receipt retention. Neither the target nor this screen establishes legal
+reasonableness. The screen does not verify recipient evidence, decide whether
+the notice is required, review model content, or determine overall notice
+compliance. Missing or inconsistent evidence returns `None`.
