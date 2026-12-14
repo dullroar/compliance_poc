@@ -72,6 +72,19 @@ def review_withdrawal_transition(evidence):
                     or fresh['id']==consent['id'] or fresh['affirmative'] is not True):return None
             fresh_at=_time(fresh['at'])
             if not effective<fresh_at<=reviewed:return None
+        paper=evidence['paper_delivery']
+        paper_sent_at=None
+        if paper is None:paper_status='not_recorded'
+        else:
+            pfields={*scope,'document_ref','document_version','source_ref','source_version','sent_at','receipt_at','receipt_ref',
+                     'receipt_person_ref','receipt_document_ref','receipt_document_version'}
+            if (not isinstance(paper,dict) or set(paper)!=pfields or not scoped(paper)
+                    or not all(_ref(paper[k]) for k in ('document_ref','document_version','source_ref','source_version','receipt_ref'))
+                    or paper['receipt_person_ref']!=evidence['person_ref'] or paper['receipt_document_ref']!=paper['document_ref']
+                    or paper['receipt_document_version']!=paper['document_version']
+                    or not received<=_time(paper['sent_at'])<=_time(paper['receipt_at'])<=reviewed):return None
+            paper_sent_at=_time(paper['sent_at'])
+            paper_status='attested_received'
         lock,settings=release_transition_settings();rows={}
         for key,(selector,expected) in POLICY.items():
             setting=settings.get(key,{})
@@ -82,6 +95,7 @@ def review_withdrawal_transition(evidence):
             # In its absence retain the receipt-date fallback for compatibility;
             # the result continues to say consent is not recorded.
             event_at=fresh_at if key=='lender.d04.fresh_person_class_consent' and fresh_at is not None else received
+            if key=='lender.d04.paper_route' and paper_sent_at is not None:event_at=paper_sent_at
             day=event_at.date().isoformat()
             active=[r for r in setting.get('rows',[]) if r.get('status')=='known' and isinstance(r.get('start'),str)
                     and r['start']<=day and (r.get('end')=='ongoing' or isinstance(r.get('end'),str) and day<r['end'])]
@@ -131,17 +145,6 @@ def review_withdrawal_transition(evidence):
                     or item['id'] in attempt_ids or item['id'] in send_ids
                     or not received<=_time(item['at'])<=reviewed):return None
             attempt_ids.add(item['id'])
-        paper=evidence['paper_delivery']
-        if paper is None:paper_status='not_recorded'
-        else:
-            pfields={*scope,'document_ref','document_version','source_ref','source_version','sent_at','receipt_at','receipt_ref',
-                     'receipt_person_ref','receipt_document_ref','receipt_document_version'}
-            if (not isinstance(paper,dict) or set(paper)!=pfields or not scoped(paper)
-                    or not all(_ref(paper[k]) for k in ('document_ref','document_version','source_ref','source_version','receipt_ref'))
-                    or paper['receipt_person_ref']!=evidence['person_ref'] or paper['receipt_document_ref']!=paper['document_ref']
-                    or paper['receipt_document_version']!=paper['document_version']
-                    or not received<=_time(paper['sent_at'])<=_time(paper['receipt_at'])<=reviewed):return None
-            paper_status='attested_received'
         return {'basis':'institution_policy_withdrawal_transition','bundle_id':lock['bundle_id'],'policy_rows':rows,
                 'prior_electronic_sends':prior_sends,'suppression_period_sends':suppressed_sends,'fresh_period_sends':fresh_sends,
                 'blocked_attempts':len(attempt_ids),

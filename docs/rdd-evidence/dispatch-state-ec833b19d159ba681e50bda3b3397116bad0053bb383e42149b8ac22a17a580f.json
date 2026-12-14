@@ -1,0 +1,15 @@
+{
+  "basis": "The unavailable state marks held dispatch paths including unproved routes or fractions, active tracing, native release mismatches and sanitized native failures; focused tests exercise these holds.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "ec833b19d159ba681e50bda3b3397116bad0053bb383e42149b8ac22a17a580f",
+  "count": 12,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "The unavailable state marks held dispatch paths including unproved routes or fractions, active tracing, native release mismatches and sanitized native failures; focused tests exercise these holds.",
+  "supplementary_tests": [
+    "tests/test_review_dispatch.py",
+    "tests/test_ybs_wire.py",
+    "tests/test_review_engine.py"
+  ]
+}

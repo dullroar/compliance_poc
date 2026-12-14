@@ -153,3 +153,10 @@ per-key scans took 13.987 seconds and the indexed scan took 0.219 seconds.
 The reader sets matched for every key. A focused test verifies that a
 same-length source rewrite with preserved modification time is visible on
 the next check. This timing measures the reader scan within the inventory.
+
+The next combined batch at `67f9445379e149df482c535f30322a984f100695`
+reports 165 held Compliance settings and 749 held duties. The reported
+5,318 candidate identities remain unreviewed. The unchanged strict
+command stops at candidate
+`55af5b1d18b0d9ddda33273d987fd0579ef9b07af3a077c79d0accb6c8f17127`
+in `compliance_common/review.py` on that revision.

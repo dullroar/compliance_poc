@@ -26,6 +26,9 @@ class DispatchStates(unittest.TestCase):
             '40ec7f71ea684c8b976e79e8e425f87779e6de57f4821dcfc8066dbcad2defe0': 1,
             '7d56264199ecb99c8bf92e8774ed71913048cec963618be3447badc0ba1f8fba': 3,
             '92b2ee3327905577ce624a25b66b0e721bbcc7f80180bd4118243d75f813f356': 1,
+            '55af5b1d18b0d9ddda33273d987fd0579ef9b07af3a077c79d0accb6c8f17127': 20,  # state
+            '5c92521b872208bbfee04e419a20347171b84e9d78f0023eff09cb5ae8507a8a': 16,  # reason
+            'ec833b19d159ba681e50bda3b3397116bad0053bb383e42149b8ac22a17a580f': 12,  # unavailable
         }.items():
             with self.subTest(identity=identity):
                 self.assertEqual(counts[identity], count)

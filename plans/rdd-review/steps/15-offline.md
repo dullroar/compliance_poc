@@ -115,3 +115,9 @@ Four disjoint shards matched those IDs and ran 2,534 tests with zero
 failures and zero errors. They reported 74 skips, including setup
 skips for the eight optional-release tests. This run retained the
 nonlocal-egress guard and omitted the external traceback timer.
+
+The following evidence batches used the focused reader and adversarial
+cases for each changed path, with one reconciliation inventory for each
+coherent batch. Shared reviewer changes also reproduced the matched
+LOS proof. The canonical full suite and the exact strict command
+remain required for the operator handoff.
