@@ -47,6 +47,13 @@ class CoverageTest(unittest.TestCase):
                 if row["type"] == "duty" and row["status"] == "acceptance_reference":
                     row.update(status="hold", reference="", evidence="", test="",
                                owner="synthetic fixture", reason="Acceptance evidence omitted from synthetic tree.")
+                if row["type"] == "duty" and row["status"] in {"resolved", "one_sided"}:
+                    # Keep the existing dispositions verifiable while these tests
+                    # mutate unrelated candidates in the synthetic source tree.
+                    for path in (row["evidence"], row["test"]):
+                        target = self.root / path
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(ROOT / path, target)
             writer.writerows(row for row in rows if row["type"] != "current_delta")
         # The mutations invalidate the seal; the release verifier has its own tests.
         verifier = patch("compliance_common.suite_data.verify_release")
