@@ -14,12 +14,16 @@ REVISION = re.compile(r"[0-9a-f]{40}\Z")
 SCHEMA_SHA256 = "0c5342e328c2a158204009d4195f5e8f40523dd28e68f02e90e0b619b068e9a8"
 
 
+class RollbackError(OSError):
+    """The saved release needs operator recovery."""
+
+
 def _sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
 def _canonical(value):
-    return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
+    return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n").encode()
 
 
 def _json(raw):
@@ -30,8 +34,11 @@ def _json(raw):
                 raise ValueError("duplicate JSON key")
             result[key] = value
         return result
+    def invalid_constant(_value):
+        raise ValueError("invalid JSON number")
+
     try:
-        value = json.loads(raw, object_pairs_hook=pairs, parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid JSON number")))
+        value = json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid_constant)
         if _canonical(value) != raw:
             raise ValueError("noncanonical JSON")
         return value
@@ -83,14 +90,26 @@ def verify_release(root: Path, *, expected_revision: str | None = None, expected
     if not isinstance(manifest, dict) or set(manifest) != {"core", "bundle_id"} or not isinstance(manifest["core"], dict):
         raise ValueError("invalid manifest")
     core = manifest["core"]
-    if set(core) != {"format_version", "foundation_revision", "contract_version", "native_pins", "files"} or core["format_version"] != "1" or core["contract_version"] != "1.0" or core["foundation_revision"] != lock["foundation_revision"] or manifest["bundle_id"] != lock["bundle_id"] or _sha(raw) != lock["manifest_sha256"] or _sha(_canonical(core)) != lock["bundle_id"]:
+    core_keys = {"format_version", "foundation_revision", "contract_version", "native_pins", "files"}
+    if set(core) != core_keys:
+        raise ValueError("invalid manifest core")
+    if (core["format_version"] != "1"
+            or core["contract_version"] != "1.0"
+            or core["foundation_revision"] != lock["foundation_revision"]
+            or manifest["bundle_id"] != lock["bundle_id"]
+            or _sha(raw) != lock["manifest_sha256"]
+            or _sha(_canonical(core)) != lock["bundle_id"]):
         raise ValueError("manifest identity mismatch")
     entries = core["files"]
     if not isinstance(entries, list):
         raise ValueError("invalid manifest entries")
     names = []
     for entry in entries:
-        if not isinstance(entry, dict) or set(entry) != {"path", "bytes", "sha256"} or type(entry["bytes"]) is not int or entry["bytes"] < 0 or not isinstance(entry["sha256"], str) or not HASH.fullmatch(entry["sha256"]):
+        if not isinstance(entry, dict) or set(entry) != {"path", "bytes", "sha256"}:
+            raise ValueError("invalid manifest entry")
+        if (type(entry["bytes"]) is not int or entry["bytes"] < 0
+                or not isinstance(entry["sha256"], str)
+                or not HASH.fullmatch(entry["sha256"])):
             raise ValueError("invalid manifest entry")
         names.append(_path(entry["path"]))
     if names != sorted(set(names)) or "manifest.json" in names:
@@ -122,23 +141,47 @@ def verify_release(root: Path, *, expected_revision: str | None = None, expected
 def install_release(root: Path, bundle: Path, expected_revision: str, expected_lock_sha256: str) -> None:
     """Stage and verify before publishing; restore the old pair on publication error."""
     root, bundle = Path(root), Path(bundle)
-    if not bundle.is_absolute() or bundle.is_symlink() or {p.name for p in bundle.iterdir()} != {"suite.lock.json", "suite_data"}:
+    if (not bundle.is_absolute() or bundle.is_symlink()
+            or {p.name for p in bundle.iterdir()} != {"suite.lock.json", "suite_data"}):
         raise ValueError("bundle must be an absolute release directory")
-    if not isinstance(expected_revision, str) or not REVISION.fullmatch(expected_revision) or not isinstance(expected_lock_sha256, str) or not HASH.fullmatch(expected_lock_sha256):
+    if (not isinstance(expected_revision, str) or not REVISION.fullmatch(expected_revision)
+            or not isinstance(expected_lock_sha256, str) or not HASH.fullmatch(expected_lock_sha256)):
         raise ValueError("independent revision and lock digest required")
-    verify_release(bundle, expected_revision=expected_revision, expected_lock_sha256=expected_lock_sha256)
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("unsafe install root")
+    # A leftover directory after a killed installer requires operator inspection.
+    # Never break another installer's lock based on an assumed stale PID.
+    mutex = root / ".rdd-install.lock"
+    try:
+        mutex.mkdir()
+    except FileExistsError as exc:
+        raise ValueError("another install is active or needs recovery") from exc
+    keep_mutex = False
+    try:
+        _install_locked(root, bundle, expected_revision, expected_lock_sha256)
+    except RollbackError:
+        keep_mutex = True
+        raise
+    finally:
+        if not keep_mutex:
+            mutex.rmdir()
+
+
+def _install_locked(root, bundle, expected_revision, expected_lock_sha256):
+    selected = verify_release(bundle, expected_revision=expected_revision, expected_lock_sha256=expected_lock_sha256)
     lock, payload = root / "suite.lock.json", root / "suite_data"
     exists = (lock.exists() or lock.is_symlink(), payload.exists() or payload.is_symlink())
     if any(exists):
         if not all(exists):
             raise ValueError("incomplete installed release")
         current = verify_release(root)
-        if current["bundle_id"] == verify_release(bundle, expected_revision=expected_revision, expected_lock_sha256=expected_lock_sha256)["bundle_id"]:
+        if current["bundle_id"] == selected["bundle_id"]:
             if _sha(_file(lock)) != expected_lock_sha256:
                 raise ValueError("installed lock differs")
             return
-    with tempfile.TemporaryDirectory(prefix=".rdd-stage-", dir=root) as tmp:
-        stage = Path(tmp)
+    stage = Path(tempfile.mkdtemp(prefix=".rdd-stage-", dir=root))
+    keep_stage = False
+    try:
         shutil.copyfile(bundle / "suite.lock.json", stage / "suite.lock.json")
         shutil.copytree(bundle / "suite_data", stage / "suite_data", symlinks=True)
         verify_release(stage, expected_revision=expected_revision, expected_lock_sha256=expected_lock_sha256)
@@ -154,8 +197,15 @@ def install_release(root: Path, bundle: Path, expected_revision: str, expected_l
                 moved_new.append(name)
             verify_release(root, expected_revision=expected_revision, expected_lock_sha256=expected_lock_sha256)
         except BaseException:
-            for name in reversed(moved_new):
-                os.replace(root / name, stage / name)
-            for name in reversed(moved_old):
-                os.replace(stage / ("old-" + name), root / name)
+            try:
+                for name in reversed(moved_new):
+                    os.replace(root / name, stage / name)
+                for name in reversed(moved_old):
+                    os.replace(stage / ("old-" + name), root / name)
+            except BaseException as rollback_error:
+                keep_stage = True
+                raise RollbackError(f"rollback failed; preserve and inspect {stage}") from rollback_error
             raise
+    finally:
+        if not keep_stage:
+            shutil.rmtree(stage)

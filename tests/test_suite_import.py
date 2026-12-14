@@ -109,6 +109,43 @@ class ImportTests(unittest.TestCase):
                 suite.install_release(self.dest, self.second, self.b, self.hash_b)
         self.assertEqual(suite.verify_release(self.dest)["foundation_revision"], self.a)
 
+    def test_concurrent_install_is_excluded_during_staging(self):
+        self.install_a()
+        copytree = suite.shutil.copytree
+
+        def compete(*args, **kwargs):
+            with self.assertRaisesRegex(ValueError, "active or needs recovery"):
+                self.install_a()
+            self.assertEqual(suite.verify_release(self.dest)["foundation_revision"], self.a)
+            return copytree(*args, **kwargs)
+
+        with patch.object(suite.shutil, "copytree", side_effect=compete):
+            suite.install_release(self.dest, self.second, self.b, self.hash_b)
+        self.assertEqual(suite.verify_release(self.dest)["foundation_revision"], self.b)
+        self.assertFalse((self.dest / ".rdd-install.lock").exists())
+
+    def test_failed_rollback_preserves_backup_and_blocks_install(self):
+        self.install_a()
+        replace = os.replace
+
+        def fail_publication_and_restore(src, dst):
+            if Path(dst) == self.dest / "suite.lock.json":
+                raise OSError("injected failure")
+            return replace(src, dst)
+
+        with patch.object(suite.os, "replace", side_effect=fail_publication_and_restore):
+            with self.assertRaises(suite.RollbackError):
+                suite.install_release(self.dest, self.second, self.b, self.hash_b)
+        stages = list(self.dest.glob(".rdd-stage-*"))
+        self.assertEqual(len(stages), 1)
+        self.assertEqual((stages[0] / "old-suite.lock.json").read_bytes(),
+                         (self.first / "suite.lock.json").read_bytes())
+        self.assertTrue((self.dest / ".rdd-install.lock").is_dir())
+        with self.assertRaises(ValueError):
+            suite.verify_release(self.dest)
+        with self.assertRaisesRegex(ValueError, "active or needs recovery"):
+            self.install_a()
+
     def test_unsupported_version_and_unsafe_manifest_path(self):
         lock_path = self.first / "suite.lock.json"
         lock = json.loads(lock_path.read_bytes())
