@@ -4,8 +4,10 @@
   "reader": "compliance_mcp/ybs/current.py:_release",
   "readers": [
     "compliance_mcp/ybs/current.py:_release",
-    "compliance_mcp/ybs/current.py:evaluate_ybs_current"
+    "compliance_mcp/ybs/current.py:evaluate_ybs_current",
+    "compliance_mcp/ybs/current_attestation.py:module"
   ],
-  "duplicate_reader_reason": "_release selects and converts the P-5 value; evaluate_ybs_current references the key to record the selected policy row identifier.",
-  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f"
+  "duplicate_reader_reason": "The existing native evaluator and any wire adapter retain their prior roles. The standalone single-person screen also names and selects this row for its narrower attested-evidence scope.",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "additional_source_revision": "8f31c394bf2aebaab63edb540925698a37f3ffe2"
 }

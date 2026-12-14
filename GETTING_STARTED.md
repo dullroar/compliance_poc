@@ -998,3 +998,23 @@ distinguishes report-based adverse action from score use, while [CFPB Regulation
 V section 1022.74](https://www.consumerfinance.gov/rules-policy/regulations/1022/74/)
 addresses separate risk-pricing exceptions. This screen makes no determination
 under either source.
+
+### D06 age and normal-year income attestations
+
+`compliance_mcp.ybs.current_attestation` provides two separate standalone
+institution-policy screens for one attested active producer who is the sole
+primary obligor. `review_age_attestation` accepts an age in whole years attested
+as of the actual origination date; it does not accept a birth date.
+`review_normal_income_attestation` accepts a signed normal-year annual gross
+cash farm income assessment with a versioned source and completed-year records
+available by origination. A tax-receipt proxy, abnormal or new operation,
+missing source or after-origination evidence is held.
+
+Both screens select the dated P-5 adoption and D06 policy rows. They do not
+independently verify the attestations, change a booked classification, determine
+credit eligibility, or establish the complete multi-obligor/entity method. The
+native joined wire still lacks these separate evidence fields. The [FCA YBS
+FAQ](https://www.fca.gov/bank-oversight/guidance-faqs/young-beginning-and-small-farmers-and-ranchers)
+and [revised Bookletter 040](https://ww3.fca.gov/readingrm/Handbook/FCA%20Bookletters/BL-040%20REVISED.pdf)
+explain the program measures; the release's separately dated 2024 guidance row
+is not extended to the 2027 demonstration.

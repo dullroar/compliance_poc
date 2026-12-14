@@ -3,8 +3,10 @@
   "reader": "compliance_mcp/ybs/current.py:_release",
   "readers": [
     "compliance_mcp/ybs/current.py:_release",
-    "compliance_mcp/ybs/current.py:evaluate_ybs_current"
+    "compliance_mcp/ybs/current.py:evaluate_ybs_current",
+    "compliance_mcp/ybs/current_attestation.py:module"
   ],
-  "duplicate_reader_reason": "_release selects and converts the P-5 value; evaluate_ybs_current references the key to record the selected policy row identifier.",
-  "basis": "P-5 selected at origination in _release; independent selected-value mutation changes the corresponding YBS outcome. The mutation test patches only the selected row after release verification and is not a test of resealing a changed Foundation release."
+  "duplicate_reader_reason": "The existing native evaluator and any wire adapter retain their prior roles. The standalone single-person screen also names and selects this row for its narrower attested-evidence scope.",
+  "basis": "P-5 selected at origination in _release; independent selected-value mutation changes the corresponding YBS outcome. The mutation test patches only the selected row after release verification and is not a test of resealing a changed Foundation release.",
+  "additional_source_revision": "8f31c394bf2aebaab63edb540925698a37f3ffe2"
 }

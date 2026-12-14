@@ -4,8 +4,10 @@
   "reader": "compliance_mcp/ybs/current.py:evaluate_ybs_current",
   "readers": [
     "compliance_mcp/ybs/current.py:evaluate_ybs_current",
+    "compliance_mcp/ybs/current_attestation.py:module",
     "compliance_mcp/ybs/wire.py:evaluate_wire"
   ],
   "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
-  "duplicate_reader_reason": "The current evaluator selects the policy; the wire adapter separately requires its selected row before exposing the current-policy result."
+  "duplicate_reader_reason": "The existing native evaluator and any wire adapter retain their prior roles. The standalone single-person screen also names and selects this row for its narrower attested-evidence scope.",
+  "additional_source_revision": "8f31c394bf2aebaab63edb540925698a37f3ffe2"
 }
