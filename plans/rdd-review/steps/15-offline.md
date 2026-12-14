@@ -32,4 +32,20 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+Preflight regression on `ac8dd5fc83363a37d968d438881514a7adf83caf`
+covered all 2,233 discovered tests in six module shards. The results
+were three failures and zero errors. The 69 reported skips comprise
+61 optional LangGraph cases or subtests, seven live-flag cases and one
+disabled local-model case. The interpreter used the pinned MCP 2.2.0
+and AnyIO 4.14.2 with the project environment's Anthropic 0.109.1,
+OpenAI 3.46.0, A2A SDK 1.2.2 and HTTPX 0.28.1 versions. Provider flags
+and credentials were disabled during the run.
+
+The pre-repin `ed22dd85a9dc2636ab21932ea20a9dde08e6991b` fails the same
+two auditor assertions about HPML `creditor_closed_dates` and the
+citation test that reruns them. The exact 04i gate verifies the two new
+held settings and the installed and explicitly supplied 1.1 wire paths.
+
+Strict coverage still stops on the unreconciled candidate described in
+11-reconcile. Run the original integrated serial gate when its
+predecessors and these baseline failures are resolved.
