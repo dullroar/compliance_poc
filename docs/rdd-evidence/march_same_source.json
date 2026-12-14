@@ -1,0 +1,9 @@
+{
+  "basis": "Each scoped APOR row must name the source in the case APOR reference.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "5c767da98fe50d053ccc42eb14d83068f4fe0f32e6a07b522076bd8440f8912c",
+  "count": 1,
+  "source": "compliance_common/review.py:_uses_projected_apor",
+  "role": "Each scoped APOR row must name the source in the case APOR reference."
+}

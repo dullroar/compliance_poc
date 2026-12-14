@@ -1,0 +1,9 @@
+{
+  "basis": "The scoped projected APOR evidence must cover the APOR value and the three reference fields.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "6e0ed98f4ec267070471c4fe4004c8e1ea81895eada2815ab9ddcfacf059bd9d",
+  "count": 1,
+  "source": "compliance_common/review.py:_uses_projected_apor",
+  "role": "The scoped projected APOR evidence must cover the APOR value and the three reference fields."
+}

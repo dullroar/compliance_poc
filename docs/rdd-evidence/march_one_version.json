@@ -1,0 +1,9 @@
+{
+  "basis": "All scoped projected APOR evidence must have a single source version.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "4071e7c91a9e240f0a18ae2d8431b3c6eef3de47c14c7e72e83efbc014c48ec7",
+  "count": 1,
+  "source": "compliance_common/review.py:_uses_projected_apor",
+  "role": "All scoped projected APOR evidence must have a single source version."
+}

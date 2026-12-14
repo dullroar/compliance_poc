@@ -1,0 +1,9 @@
+{
+  "basis": "When any APOR input is derived, all scoped APOR rows must be derived; mixing authority and derived provenance is rejected.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "0c849319cf1db86959e6e2cd14cba0f3d2282d96e15d3a99188e26b9a37babba",
+  "count": 1,
+  "source": "compliance_common/review.py:_uses_projected_apor",
+  "role": "When any APOR input is derived, all scoped APOR rows must be derived; mixing authority and derived provenance is rejected."
+}

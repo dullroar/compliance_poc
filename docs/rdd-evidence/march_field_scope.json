@@ -1,0 +1,9 @@
+{
+  "basis": "Only the APOR value and three reference fields contribute to the projected APOR provenance check.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "5895ede3827fa2b64434c136b3d4c9622ae1fd8d78bf3ddefb4a792780e43827",
+  "count": 1,
+  "source": "compliance_common/review.py:_uses_projected_apor",
+  "role": "Only the APOR value and three reference fields contribute to the projected APOR provenance check."
+}
