@@ -1,0 +1,41 @@
+"""Exact and behavioral proof for the inactive YBS dispatch branch."""
+import ast
+from pathlib import Path
+import unittest
+
+from compliance_common import review_wire as wire
+from scripts.check_rdd_coverage import digest
+import test_ybs_wire
+
+GUARD = '84748384959d26810e1fc129a674d46843b80e527c496708af02642abc804cc4'
+
+
+class InactiveYbsCandidateTests(unittest.TestCase):
+    def test_exact_guard(self):
+        tree = ast.parse((Path(__file__).resolve().parents[1] / 'compliance_common/review.py').read_text())
+        found = [digest(ast.dump(node, include_attributes=False)) for node in ast.walk(tree)
+                 if isinstance(node, ast.Compare)]
+        self.assertEqual(found.count(GUARD), 1)
+
+    def test_active_and_pre_adoption_route(self):
+        test_ybs_wire.YbsWireTests.setUpClass()
+        fixture = test_ybs_wire.YbsWireTests()
+        request = fixture.request()
+        self.assertEqual(fixture.evaluate(request)['state'], 'evaluated')
+        request['cases'][5]['case']['loan_origination_date'] = '2027-03-01'
+        request['input_digest'] = wire.input_digest(request)
+        held = fixture.evaluate(request)
+        self.assertEqual((held['state'], held['reason']), ('missing_proof', 'typed_ybs_policy_not_active'))
+        request['cases'][5]['case']['loan_origination_date'] = '2027-03-03'
+        request['input_digest'] = wire.input_digest(request)
+        self.assertEqual(fixture.evaluate(request)['state'], 'evaluated')
+
+    def test_absent_supplement_is_held(self):
+        test_ybs_wire.YbsWireTests.setUpClass()
+        fixture = test_ybs_wire.YbsWireTests()
+        request = fixture.request()
+        del request["cases"][5]["supplement"]
+        request["evidence"] = [row for row in request["evidence"] if not (row["domain"] == "ybs" and row["field"].startswith("/supplement/"))]
+        request["input_digest"] = wire.input_digest(request)
+        held = fixture.evaluate(request)
+        self.assertEqual((held["state"], held["reason"]), ("missing_proof", "typed_ybs_evidence_unavailable"))
