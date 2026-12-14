@@ -88,13 +88,14 @@ _MARCH_DIAGNOSTIC_ROUTES = frozenset({
 })
 
 
-def _has_decimal(value):
+def _has_decimal(value, *, domain="", path=""):
     if isinstance(value, Decimal):
-        return True
+        return not (domain == "hmda" and path in {"/apr", "/apor", "/reported_rate_spread"})
     if isinstance(value, dict):
-        return any(_has_decimal(item) for item in value.values())
+        return any(_has_decimal(item, domain=domain, path=path + "/" + key.replace("~", "~0").replace("/", "~1"))
+                   for key, item in value.items())
     if isinstance(value, list):
-        return any(_has_decimal(item) for item in value)
+        return any(_has_decimal(item, domain=domain, path=path + "/" + str(index)) for index, item in enumerate(value))
     return False
 
 
@@ -102,7 +103,7 @@ def _march_diagnostic(domain, case, request):
     stages = ("decision", "booked") if domain in ("brr", "ecoa") else ("booked",)
     if request["stage"] not in stages or not "2027-03-01" <= request["as_of"][:10] < "2027-04-01":
         raise DispatchError("diagnostic outside booked March fixture")
-    if _has_decimal(case):
+    if _has_decimal(case, domain=domain):
         raise DispatchError("fractional path unproved")
     module = importlib.import_module("compliance_mcp." + domain)
     decision = getattr(module, "evaluate_" + domain)(case)
@@ -164,7 +165,7 @@ def dispatch(data, *, march_fixture=False):
         elif domain in _MARCH_DIAGNOSTIC_ROUTES and march_fixture:
             if os.environ.get("COMPLIANCE_RULE_TRACE"):
                 results.append({"domain": domain, "state": "unavailable", "reason": "native_trace_active"})
-            elif _has_decimal(entry["case"]):
+            elif _has_decimal(entry["case"], domain=domain):
                 results.append({"domain": domain, "state": "unavailable", "reason": "fractional_path_unproved"})
             else:
                 try:

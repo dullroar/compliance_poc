@@ -80,7 +80,7 @@ class EngineTests(unittest.TestCase):
         for domain in sorted(review._MARCH_DIAGNOSTIC_ROUTES):
             with self.subTest(domain=domain):
                 case = copy.deepcopy(next(v["complete"]["case"] for v in self.fixture.cases if v["domain"] == domain))
-                if review._has_decimal(case):
+                if review._has_decimal(case, domain=domain):
                     with self.assertRaisesRegex(review.DispatchError, "fractional path unproved"):
                         review._march_diagnostic(domain, case, request)
                     continue
@@ -88,6 +88,16 @@ class EngineTests(unittest.TestCase):
                 self.assertEqual(decision["evaluator"]["name"], domain)
                 self.assertEqual(decision["rule_pack"]["id"], domain)
                 self.assertTrue(decision["rule_results"])
+
+    def test_hmda_spread_retains_exact_fractional_values(self):
+        from decimal import Decimal
+        request = self.request()
+        case = copy.deepcopy(next(v["complete"]["case"] for v in self.fixture.cases if v["domain"] == "hmda"))
+        case.update(apr=Decimal("8.12"), apor=Decimal("6.86"), reported_rate_spread=Decimal("1.26000001"))
+        decision = review._march_diagnostic("hmda", case, request)
+        rule = next(r for r in decision["rule_results"] if r["rule_id"] == "HMDA-RATE-SPREAD")
+        self.assertEqual(rule["outcome"], "not_satisfied")
+        self.assertEqual(rule["value"], "1.26000001")
 
     def test_auditor_receives_actual_siblings_and_failure(self):
         request = self.request()
