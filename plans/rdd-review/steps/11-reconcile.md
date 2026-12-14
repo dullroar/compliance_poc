@@ -103,3 +103,20 @@ holds 2,048 identities across 3,484 occurrences, 233 Compliance settings
 and 751 duties across both consumers. All 94 acceptance references have
 evidence from the normal pinned collection. The separately recorded
 AT-35 and AT-36 failures came from isolated file invocations.
+
+### D20 auditor reference snapshot
+
+The [native reference check](../../../compliance_mcp/auditor/native_reference.py)
+compares the frozen auditor's expected-agent order, five lender-kind
+field mappings, and Regulation Z categories with the current local native
+pack and the archived source bytes. The Foundation reference rows apply
+to the recording date of December 13, 2026. The check holds on an unknown
+recording date, a changed or ambiguous row, or source drift. These are
+engineering reference data. The running March audit continues to use its
+separately authenticated decision and domain directory.
+
+Use the isolated interpreter from the repository root to reproduce it.
+
+```sh
+python -m unittest discover -s tests -p test_auditor_native_reference.py
+```
