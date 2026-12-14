@@ -1,6 +1,6 @@
 ---
 id: 10-auditor
-status: pending
+status: done
 depends_on: [04-inventory]
 touches:
   - compliance_mcp/auditor/**
@@ -14,9 +14,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor && PYTHONPATH=tests python3 -m unittest -v test_rdd_auditor
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-14T00:56:02Z"
+evidence: gate passed 2026-12-14 (driver-verified)
 ---
 
 # Stop false comparisons without masking real errors
@@ -37,4 +37,15 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+The standalone auditor retains the two original sample findings. The
+joined path confirms the same-price conflict from matching evidence and
+retains missing agents and independent domain findings. It marks a
+comparison unavailable when the request lacks a safe shared measure.
+This applies to the original demographic example because the pinned
+contract lacks an authorized shared measure for that comparison.
+
+The dated D20 rows select the current comparison policy. The historic
+pack retains its original sources and severity labels. The joined path
+reports current severity and ranking as unassessed where the dated
+release lacks those choices. The domain and integration steps own the
+additional evidence and the merged HPML and YBS proof cases.
