@@ -806,3 +806,20 @@ observed-holiday and dated-closure dates, identified by opaque `calendar_ref`
 and `calendar_version` values. It does not independently verify the calendar,
 calculate a precise legal business day, or determine whether a clock may reset.
 Missing, duplicate or unsupported calendar evidence returns `None`.
+
+### D05 territory evidence screen
+
+`compliance_mcp.terr.current.evaluate_d05_policy` is a standalone institution
+policy screen for a completed loan with operations partly or wholly outside the
+stated territory. It selects the D05 rows at the recorded loan event and requires
+explicitly dated charter and lender/peer policy references; an attested complete
+peer search for the same borrower class and credit purpose, including different
+terms and collateral; and a compliance review of the recorded responses before
+the loan. Notice and affirmative concurrence are distinct. A no-peer search
+requires an independently signed, dated record. Times are explicit UTC instants;
+same-time loan and notice do not establish order.
+
+The reader checks the records supplied by the caller. It does not authenticate
+the charter, discover peers, verify policies or signatures, or decide legal
+territory coverage. A synthetic charter remains synthetic. Missing, conflicting,
+unsupported or out-of-window evidence returns `None`.
