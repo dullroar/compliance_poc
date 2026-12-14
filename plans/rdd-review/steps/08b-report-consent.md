@@ -1,6 +1,6 @@
 ---
 id: 08b-report-consent
-status: pending
+status: blocked
 depends_on: [04a-authorities]
 touches:
   - compliance_mcp/fcra/**
@@ -50,4 +50,18 @@ material discrepancy with its source and remaining decision.
 
 ## Resume notes
 
-None yet.
+The worker checkpoint is `aebf8e5` on `step/rdd-review/08b-report-consent`.
+It records the 29 original entries and bounded D18 report-purpose and
+D04 consent, withdrawal, cancellation and paper-path evidence.
+
+The Foundation authority index and archived FCRA pack lack a pinned
+permissible-purpose source for section 1681b. The dated recipient and
+risk-pricing rows cover the 2026 snapshot. The E-SIGN prior-consent
+exception has a separate 2025 snapshot. These sources do not prove the
+requested 2027 legal branches. The approved later lender choices and
+their local tests remain separate. The joined case contract also lacks
+the current typed event evidence.
+
+Preserve the checkpoint and exact gate. Resume the required legal
+branches and mapping after the Foundation scope decision and verified
+applicable sources.
