@@ -202,7 +202,21 @@ outcomes: [satisfied, not_satisfied]
 
 The dates of the same event must be the same in each case. The institution uses one application date, one consummation
 date and one decision date for all regimes. This is a more restrictive reading of the institution than the separate
-definitions of Regulations B, C and Z. Each event has one term:
+definitions of Regulations B, C and Z.
+
+The preceding historical policy describes the standalone audit. For a review with `comparison_evidence`, the dated
+D20 decision applies only when the verified release establishes it on the review date. Amount, date, and rate-spread
+comparisons require matching request, subject, source, version, times, event, purpose, meaning, and unit. Missing or
+different scope is listed as not run. Other joined comparisons are not yet implemented with identity and are listed as
+not run. The release does not establish current severity, rounding, or exclusions. The historical source and its
+authorities remain unchanged. A joined review with incomplete comparisons cannot pass.
+Joined findings have unassessed severity and are ordered by rule ID. No remediation priority is assigned without a
+current priority policy.
+In particular, the release request evidence `meaning` enum has no monitoring-item presence or decline measure.
+The review cannot establish that the VMI item and HMDA register item describe the same subject and measure without
+an authorized derived fact. The joined audit lists `AUD-DEMOGRAPHICS` as not run. It does not transfer monitoring answers.
+
+Each historical event has one term:
 
 - The application date is the date that a case gives for the application.
 - The consummation date is the date that a case gives for the time that the borrower became obligated on the loan.

@@ -271,6 +271,32 @@ def _compare_fields(f: _Findings, cases: dict[str, Any], rule_id: str, label: st
     _compare(f, rule_id, label, values, {path: path.split("_case.")[0] for path in paths}, severity, action)
 
 
+def _compare_scoped(f: _Findings, cases: dict[str, Any], evidence: list[dict[str, Any]], active: bool,
+                    rule_id: str, label: str, paths: tuple[str, ...], severity: str, action: str) -> None:
+    """Compare only explicit, unambiguous identity matches in the dated review policy."""
+    values = {p: _fact_value(cases, p) for p in paths}
+    present = {p: v for p, v in values.items() if v is not None}
+    keys = ("subject_ref", "request_ref", "source_type", "source_ref", "source_version", "effective_at", "recorded_at", "event", "purpose", "meaning", "unit")
+    groups: dict[tuple[str, ...], dict[str, Any]] = {}
+    skipped = []
+    for path, value in present.items():
+        domain, field = path.split("_case.", 1)
+        matches = [e for e in evidence if e["domain"] == domain and e["field"] == "/" + field.replace(".", "/")]
+        if not active or len(matches) != 1 or matches[0]["meaning"] == "other" or matches[0]["event"] == "other":
+            skipped.append(path)
+            continue
+        identity = tuple(matches[0][k] for k in keys)
+        groups.setdefault(identity, {})[path] = value
+    comparable = [g for g in groups.values() if len(g) >= 2]
+    if skipped or len(groups) > 1 or not comparable:
+        reason = "comparison policy unavailable" if not active else "missing, ambiguous, or different scoped evidence"
+        f.not_run.append({"check": rule_id, "values_lacked": [reason, *skipped]})
+    if comparable:
+        # A conflict in any identity group takes precedence over a matching group.
+        selected = next((g for g in comparable if any(not _equal(next(iter(g.values())), v) for v in g.values())), comparable[0])
+        _compare(f, rule_id, label, selected, {p: p.split("_case.")[0] for p in selected}, severity, action)
+
+
 def _number(value: Any) -> Any:
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
@@ -793,6 +819,34 @@ def _cross_checks(results: dict[str, Any], cases: dict[str, Any], t: dict[str, A
     return f
 
 
+def _scoped_cross_checks(results: dict[str, Any], cases: dict[str, Any], evidence: list[dict[str, Any]], active: bool) -> _Findings:
+    """Run only review checks whose identity requirements can be established."""
+    f = _Findings()
+    reported = _get(cases, "hmda_case", "reported_rate_spread")
+    spread = (results.get("hpml", {}).get("evaluation") or {}).get("spread")
+    # The three-place rounding rule is a historical snapshot. Close unequal
+    # values need an adopted rounding policy before the check can run.
+    if (isinstance(reported, (int, float)) and not isinstance(reported, bool)
+            and isinstance(spread, (int, float)) and not isinstance(spread, bool)
+            and Decimal("0") < abs(Decimal(str(reported)) - Decimal(str(spread))) < Decimal("0.001")):
+        spread = None
+    rate_cases = {"hmda_case": {"reported_rate_spread": reported}, "hpml_case": {"spread": spread}}
+    _compare_scoped(f, rate_cases, evidence, active, "AUD-RATE-SPREAD", "Rate spread",
+                    ("hmda_case.reported_rate_spread", "hpml_case.spread"), "High", "Reconcile the rate spread evidence.")
+    for fact, rule_id, label, severity, _action in SHARED_COMPARISONS:
+        if fact in ("loan_amount", "application_date", "consummation_date", "decision_date"):
+            _compare_scoped(f, cases, evidence, active, rule_id, label, SHARED_FACTS[fact], severity, "Reconcile the scoped evidence.")
+    _authority_check(f, results)
+    historical_checks = load_yaml(PACK_DIR / "audit-policy.yaml")["checks"]
+    unavailable = set(historical_checks) - {"AUD-AGENTS", "AUD-AMOUNT", "AUD-" + "DATES", "AUD-RATE-SPREAD", "AUD-AUTHORITY"}
+    f.not_run.extend({"check": rid, "values_lacked": ["scoped comparison is not implemented"]} for rid in sorted(unavailable))
+    f.not_run.append({"check": "current auditor policy", "values_lacked": [
+        "current severity, rounding and exclusion policy is not established by the historical snapshot"]})
+    for finding in f.cross:
+        finding["severity"] = "Unassessed"
+    return f
+
+
 def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
     """Evaluate a canonical audit case without network or model calls."""
     if not isinstance(case, dict):
@@ -806,7 +860,17 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
     base = base_record("auditor", EVALUATOR_VERSION, pack, case, evaluation_date or date.min)
     base["evaluation_date"] = evaluation_date.isoformat() if evaluation_date else None      # a bad or absent review date gives no date
     rules, missing = base["rule_results"], base["missing_facts"]
-    expected = list(dict.fromkeys([*t["expected_agents"], *case.get("expected_agents", [])]))      # a case can add, never remove
+    evidence = case.get("comparison_evidence")
+    directory_unavailable = False
+    expected_base = t["expected_agents"]
+    if evidence is not None:
+        from .review_policy import directory_agents
+        directory = directory_agents()
+        if directory is None:
+            directory_unavailable = True
+        else:
+            expected_base = directory
+    expected = list(dict.fromkeys([*expected_base, *case.get("expected_agents", [])]))      # a case can add, never remove
     failed = case.get("failed_agents") or []
     # A failed agent that the pack does not list is also a missing result (AUD-AGENTS).
     absent = [k for k in dict.fromkeys([*expected, *failed]) if k not in results]
@@ -815,6 +879,8 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
     rules.append(rule("AUD-AGENTS", "unable_to_determine" if absent else "satisfied", "institution_policy",
                       f"Missing agent result(s): {', '.join(absent)}." if absent else f"All {len(expected)} expected agents reported."))
     ev: dict[str, Any] = {"agents_reviewed": sorted(results), "agents_missing": absent, "checks_not_run": []}
+    if directory_unavailable:
+        ev["checks_not_run"].append({"check": "domain directory", "values_lacked": ["verified current directory"]})
     if evaluation_date is None:         # the record names the value and gives no evaluation date
         ev["checks_not_run"].append({"check": "evaluation date", "values_lacked": ["case_information.review_date"],
                                      "value": None if review_date is None else str(review_date)[:40]})
@@ -828,7 +894,15 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
     if not results:
         ev.update(cross_regime_findings=[], isolated_findings=[], remediation_priorities=[])
         return done("Unable To Determine", "Unable To Determine", "Unable To Determine")
-    checks = _cross_checks(results, cases, t, case.get("case_id"))
+    if evidence is not None:
+        from .review_policy import comparison_policy_active
+        policy_active = comparison_policy_active(review_date)
+    else:
+        policy_active = False
+    if evidence is not None:
+        checks = _scoped_cross_checks(results, cases, evidence, policy_active)
+    else:
+        checks = _cross_checks(results, cases, t, case.get("case_id"))
     rules.extend(checks.rules)
     ev["checks_not_run"].extend(checks.not_run)
     explained = {rid for c in checks.cross for rid in EXPLAINS.get(c["id"], set())}
@@ -845,12 +919,14 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
             facts = ", ".join(str(m.get("field", "")) for m in r.get("missing_facts", []) if isinstance(m, dict) and m.get("field"))
             isolated.append({"agent": key, "compliance_result": r.get("compliance_result"), "classification": r.get("classification"),
                              "summary": f"compliance result {r.get('compliance_result')} with no rule result that is a finding; missing facts: {facts or 'none'}"})
-    cross = checks.cross
+    cross = sorted(checks.cross, key=lambda c: c["id"]) if evidence is not None else checks.cross
     priorities = []
-    for rank, c in enumerate(sorted(cross, key=lambda c: {"High": 0, "Moderate": 1, "Low": 2}[c["severity"]]), 1):
-        priorities.append({"priority": rank, "issue": c["impact_summary"], "recommended_action": c["recommended_action"]})
-    for item in isolated:
-        priorities.append({"priority": len(priorities) + 1, "issue": f"{item['agent']}: {item['summary']}", "recommended_action": f"Resolve the {item['agent']} findings listed in its decision record."})
+    if evidence is None:
+        ordered = sorted(cross, key=lambda c: {"High": 0, "Moderate": 1, "Low": 2}[c["severity"]])
+        for rank, c in enumerate(ordered, 1):
+            priorities.append({"priority": rank, "issue": c["impact_summary"], "recommended_action": c["recommended_action"]})
+        for item in isolated:
+            priorities.append({"priority": len(priorities) + 1, "issue": f"{item['agent']}: {item['summary']}", "recommended_action": f"Resolve the {item['agent']} findings listed in its decision record."})
     ev.update(cross_regime_findings=cross, isolated_findings=isolated, remediation_priorities=priorities,
               agent_outcomes={k: {"classification": r.get("classification"), "compliance_result": r.get("compliance_result")} for k, r in sorted(results.items())})
     problems = bool(cross or isolated)
@@ -863,7 +939,8 @@ def evaluate_auditor(case: dict[str, Any]) -> dict[str, Any]:
         classification = "Isolated Findings"
     else:
         classification = "Pass"
-    result = "Non-Compliant" if worst else ("Potential Issue" if problems or absent else "Compliant")
-    if absent and classification == "Pass":
+    incomplete = evidence is not None and bool(ev["checks_not_run"])
+    result = "Non-Compliant" if worst else ("Potential Issue" if problems or absent or incomplete else "Compliant")
+    if (absent or incomplete) and classification == "Pass":
         return done("Unable To Determine", "Unable To Determine", result)
     return done(classification, "Determined", result)

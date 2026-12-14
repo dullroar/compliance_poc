@@ -159,6 +159,15 @@ def tool_arguments(payload: Any) -> tuple[dict[str, Any] | None, str]:
         }
     cases = {k: _audit_case(k, v) for k, v in loan.items() if k.endswith("_case") and isinstance(v, dict)}
     case: dict[str, Any] = {"results": results, "cases": cases, "failed_agents": failed}
+    if isinstance(loan.get("evidence"), list):
+        keys = ("domain", "field", "subject_ref", "request_ref", "source_type", "source_ref", "source_version", "effective_at", "recorded_at", "event", "purpose", "meaning", "unit")
+        case["comparison_evidence"] = [{k: e[k] for k in keys if k in e} for e in loan["evidence"] if isinstance(e, dict)]
+        # The joined audit cannot compare protected monitoring answers.
+        cases.get("vmi_case", {}).pop("monitoring", None)
+        lar = cases.get("hmda_case", {}).get("lar")
+        if isinstance(lar, dict):
+            lar.pop("applicant", None)
+            lar.pop("age", None)
     information = loan.get("case_information") if isinstance(loan.get("case_information"), dict) else {}
     if information.get("case_id"):
         case["case_id"] = information["case_id"]
