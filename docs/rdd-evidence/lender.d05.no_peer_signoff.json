@@ -1,0 +1,9 @@
+{
+  "basis": "For an attested empty peer list, the standalone screen requires a separately identified signer and a versioned signed record after search and no later than compliance review. It does not independently verify that no peers exist.",
+  "setting": "lender.d05.no_peer_signoff",
+  "reader": "compliance_mcp/terr/current.py:module",
+  "readers": [
+    "compliance_mcp/terr/current.py:module"
+  ],
+  "source_revision": "4965a329432ba39bda43fc63ffd482a63223d979"
+}

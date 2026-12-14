@@ -26,6 +26,26 @@ class DispatchVersionGuards(unittest.TestCase):
             with self.subTest(identity=identity):
                 self.assertEqual(identities.count(identity), 1)
 
+    def test_exact_version_selector_literal(self):
+        tree = ast.parse(Path(review.__file__).read_text())
+        identities = [digest(n.value) for n in ast.walk(tree) if isinstance(n, ast.Constant)]
+        self.assertEqual(identities.count('43ccc4d00da648961a13d8f529f828b1b97e9ce5508188741a25fbc40b461404'), 5)
+
+    def test_10_vmi_and_untyped_ybs_are_held(self):
+        fixture = test_review_dispatch.DispatchTests()
+        fixture.setUpClass()
+        request = fixture.request()
+        vmi = next(e for e in request['cases'] if e['domain'] == 'vmi')
+        vmi.clear()
+        vmi.update(domain='vmi', state='ready', case={'evaluation_date': '2026-06-01'})
+        request['evidence'].append(dict(request['evidence'][0], domain='vmi', field='/evaluation_date'))
+        request['input_digest'] = wire.input_digest(request)
+        with patch.object(vmi_wire, 'dispatch_wire') as typed:
+            result = review.dispatch(wire.canonical(request))
+        typed.assert_not_called()
+        self.assertEqual(next(r for r in result['domains'] if r['domain'] == 'vmi')['reason'], 'current_route_unproved')
+        fixture.test_missing_typed_ybs_and_other_input_states()
+
     def test_default_11_keeps_vmi_hold_and_existing_ybs(self):
         test_rdd_vmi_dispatch_candidates.VMIDispatchCandidates().test_v11_vmi_does_not_enter_typed_reader()
         fixture = test_review_dispatch.DispatchTests()

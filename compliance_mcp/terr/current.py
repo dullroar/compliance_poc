@@ -16,6 +16,15 @@ POLICY = {
     'policy_authorization': 'Require applicable board policy and each legally required authorization.',
     'compliance_search_review': 'Compliance verifies the list search basis institution identity and event order; uncertain scope is reviewed.',
 }
+POLICY_KEYS = {
+    'dated_charter': 'lender.d05.dated_charter',
+    'peer_search_scope': 'lender.d05.peer_search_scope',
+    'each_peer_notice_concurrence': 'lender.d05.each_peer_notice_concurrence',
+    'no_peer_signoff': 'lender.d05.no_peer_signoff',
+    'silence_is_not_concurrence': 'lender.d05.silence_is_not_concurrence',
+    'policy_authorization': 'lender.d05.policy_authorization',
+    'compliance_search_review': 'lender.d05.compliance_search_review',
+}
 REF = re.compile(r'ref-[a-z0-9][a-z0-9-]{0,59}\Z')
 
 
@@ -25,7 +34,7 @@ def release_d05_settings():
     registry = json.loads((ROOT / 'suite_data/config/lending.json').read_bytes())['settings']
     found = {}
     for name in POLICY:
-        key = 'lender.d05.' + name
+        key = POLICY_KEYS[name]
         items = [item for item in projection if item.get('key') == key]
         sources = [item for item in registry if item.get('key') == key]
         if len(items) != 1 or len(sources) != 1:
@@ -114,7 +123,7 @@ def evaluate_d05_policy(evidence):
         rows = {}
         event_date = loan.date().isoformat()
         for name, expected in POLICY.items():
-            key = 'lender.d05.' + name
+            key = POLICY_KEYS[name]
             setting = settings.get(key, {})
             if (setting.get('key') != key or setting.get('kind') != 'policy'
                     or setting.get('scope') != 'lender_decision.d05.' + name or setting.get('selector') != 'event_date'

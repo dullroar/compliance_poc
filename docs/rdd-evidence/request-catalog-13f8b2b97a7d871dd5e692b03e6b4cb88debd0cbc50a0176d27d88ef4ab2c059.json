@@ -1,0 +1,10 @@
+{
+  "basis": "The fixed release-change error covers both the catalog identity check and the final release verification; changed releases are rejected or diagnostics withheld.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "13f8b2b97a7d871dd5e692b03e6b4cb88debd0cbc50a0176d27d88ef4ab2c059",
+  "count": 3,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "The fixed release-change error covers both the catalog identity check and the final release verification; changed releases are rejected or diagnostics withheld."
+}

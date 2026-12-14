@@ -1,0 +1,10 @@
+{
+  "basis": "The internal catalog-unavailable error stops repeat catalog loads after a failed attempt; native diagnostic results are withheld without exposing the cause.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "60c68e00ddd44a81a67db5a7ae5492034909788543a9befffe2fc99cabc1ff1e",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "The internal catalog-unavailable error stops repeat catalog loads after a failed attempt; native diagnostic results are withheld without exposing the cause."
+}

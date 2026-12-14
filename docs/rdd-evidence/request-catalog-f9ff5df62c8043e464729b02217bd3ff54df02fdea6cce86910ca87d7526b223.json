@@ -1,0 +1,10 @@
+{
+  "basis": "The final verified release must match the requested configuration; mismatch rejects the dispatch.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "f9ff5df62c8043e464729b02217bd3ff54df02fdea6cce86910ca87d7526b223",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch and _march_diagnostic",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "The final verified release must match the requested configuration; mismatch rejects the dispatch."
+}

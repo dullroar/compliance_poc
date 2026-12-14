@@ -1,9 +1,11 @@
 """Exercise the inventory against isolated synthetic mutations."""
 
+import ast
 import csv
 from collections import Counter
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,7 +13,36 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.check_rdd_coverage import ROOT, inventory, draft_poc_receipt, check_poc_receipt
+from scripts.check_rdd_coverage import ROOT, inventory, draft_poc_receipt, check_poc_receipt, readers_for_settings
+
+
+class SettingReaderIndexTest(unittest.TestCase):
+    def test_scopes_are_indexed_together_from_current_source_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "compliance_common/policy.py"
+            source.parent.mkdir()
+            source.write_text(
+                'KEY = "alpha"\n'
+                'def outer():\n'
+                '    async def nested():\n'
+                '        return "alpha", "beta"\n'
+                '    return "beta"\n',
+                encoding="utf-8",
+            )
+            with patch("scripts.check_rdd_coverage.ast.parse", wraps=ast.parse) as parse:
+                index = readers_for_settings(root, ("alpha", "beta", "missing"))
+            self.assertEqual(parse.call_count, 1)
+            self.assertEqual(index, {
+                "alpha": {"compliance_common/policy.py:module", "compliance_common/policy.py:nested"},
+                "beta": {"compliance_common/policy.py:outer", "compliance_common/policy.py:nested"},
+                "missing": set(),
+            })
+            stat = source.stat()
+            source.write_text(source.read_text(encoding="utf-8").replace('"alpha"', '"omega"'), encoding="utf-8")
+            os.utime(source, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+            self.assertEqual(source.stat().st_size, stat.st_size)
+            self.assertEqual(readers_for_settings(root, ("alpha",)), {"alpha": set()})
 
 
 class CoverageTest(unittest.TestCase):

@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone per-consumer screen records report-only and score use separately and requires matching person, report and version references for an attested used score. Underlying report and score use are not independently verified.",
+  "setting": "lender.d18.report_score_use_separate",
+  "reader": "compliance_mcp/fcra/current_person_notice.py:module",
+  "readers": [
+    "compliance_mcp/fcra/current_person_notice.py:module"
+  ],
+  "source_revision": "16fdbfede869aac1e1a725a0725a4fc92b325b2d"
+}

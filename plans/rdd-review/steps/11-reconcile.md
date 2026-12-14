@@ -146,3 +146,10 @@ flood notice evidence, appraisal successor provenance, the two ATR
 reconciliation tolerances and distinct HMDA draft job evidence.
 Claims about missing native facts, legal sufficiency and comparable
 obligations remain held. The original strict handoff is still open.
+
+The setting-reader check now indexes the requested keys in one scan of
+current source bytes. On the same checkout and 59 bound settings, the old
+per-key scans took 13.987 seconds and the indexed scan took 0.219 seconds.
+The reader sets matched for every key. A focused test verifies that a
+same-length source rewrite with preserved modification time is visible on
+the next check. This timing measures the reader scan within the inventory.

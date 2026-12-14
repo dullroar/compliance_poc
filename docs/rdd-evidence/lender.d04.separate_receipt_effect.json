@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone screen requires separate ordered receipt and effect timestamps on a versioned withdrawal for the same recorded person and document class. It does not determine legal reasonableness or independently verify the events.",
+  "setting": "lender.d04.separate_receipt_effect",
+  "reader": "compliance_mcp/esign/current_transition.py:module",
+  "readers": [
+    "compliance_mcp/esign/current_transition.py:module"
+  ],
+  "source_revision": "a8215d0f420e8ef30edc5364ff5ebf889224118c"
+}

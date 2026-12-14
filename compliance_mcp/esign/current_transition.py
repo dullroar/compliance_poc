@@ -78,7 +78,11 @@ def review_withdrawal_transition(evidence):
             if (setting.get('key')!=key or setting.get('kind')!='policy' or setting.get('selector')!=selector
                     or setting.get('scope')!='lender_decision.d04.'+key.rsplit('.',1)[1]
                     or setting.get('type')!='text' or setting.get('unit')!='none'):return None
-            day=received.date().isoformat()
+            # The fresh-consent control applies at the recorded consent event.
+            # In its absence retain the receipt-date fallback for compatibility;
+            # the result continues to say consent is not recorded.
+            event_at=fresh_at if key=='lender.d04.fresh_person_class_consent' and fresh_at is not None else received
+            day=event_at.date().isoformat()
             active=[r for r in setting.get('rows',[]) if r.get('status')=='known' and isinstance(r.get('start'),str)
                     and r['start']<=day and (r.get('end')=='ongoing' or isinstance(r.get('end'),str) and day<r['end'])]
             if len(active)!=1 or not active[0].get('id') or active[0].get('value')!=expected:return None

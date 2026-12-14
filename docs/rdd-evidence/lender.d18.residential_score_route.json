@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone per-consumer screen requires a versioned, confirmed qualification record dated no later than decision for each person recorded on the residential-score route. It does not establish eligibility or independently verify the qualification.",
+  "setting": "lender.d18.residential_score_route",
+  "reader": "compliance_mcp/fcra/current_person_notice.py:module",
+  "readers": [
+    "compliance_mcp/fcra/current_person_notice.py:module"
+  ],
+  "source_revision": "16fdbfede869aac1e1a725a0725a4fc92b325b2d"
+}

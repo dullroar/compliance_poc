@@ -228,30 +228,33 @@ def reader_uses_key(source, symbol, key):
                                     for node in ast.walk(scopes[0]))
 
 
-def reader_occurrences(root, key):
-    """Find direct key references in supported Python readers."""
-    found = set()
+def readers_for_settings(root, keys):
+    """Index each requested setting's direct references in a single source scan."""
+    found = {key: set() for key in keys}
+    if not found:
+        return found
+
+    class Visitor(ast.NodeVisitor):
+        def __init__(self, relative):
+            self.relative = relative
+            self.scope = []
+
+        def visit_FunctionDef(self, node):
+            self.scope.append(node.name)
+            self.generic_visit(node)
+            self.scope.pop()
+
+        visit_AsyncFunctionDef = visit_FunctionDef
+
+        def visit_Constant(self, node):
+            if isinstance(node.value, str) and node.value in found:
+                scope = self.scope[-1] if self.scope else "module"
+                found[node.value].add(self.relative + ":" + scope)
+
     for prefix in ("compliance_mcp", "compliance_common", "orchestrator", "intake"):
         for path in (root / prefix).rglob("*.py"):
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-            relative = path.relative_to(root).as_posix()
-
-            class Visitor(ast.NodeVisitor):
-                def __init__(self):
-                    self.scope = []
-
-                def visit_FunctionDef(self, node):
-                    self.scope.append(node.name)
-                    self.generic_visit(node)
-                    self.scope.pop()
-
-                visit_AsyncFunctionDef = visit_FunctionDef
-
-                def visit_Constant(self, node):
-                    if node.value == key:
-                        found.add(relative + ":" + (self.scope[-1] if self.scope else "module"))
-
-            Visitor().visit(tree)
+            Visitor(path.relative_to(root).as_posix()).visit(tree)
     return found
 
 
@@ -405,6 +408,7 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
     setting_catalog = {r["key"]: r for r in settings}
     if any(r["key"] and r["key"] not in setting_keys for r in list(regulatory.values()) + list(policy.values())):
         raise ValueError("candidate names an unknown setting")
+    reader_index = readers_for_settings(root, (key for key, row in by_setting.items() if row["status"] == "bound"))
     setting_holds = 0
     for key, row in by_setting.items():
         setting = setting_catalog[key]
@@ -423,7 +427,7 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
             if (not sep or not symbol or not reader_uses_key(source, symbol, key) or key not in proof
                     or basis.get("setting") != key or basis.get("reader") != row["reference"]):
                 raise ValueError(f"setting reader is not evidenced: {key}")
-            readers = reader_occurrences(root, key)
+            readers = reader_index[key]
             declared = basis.get("readers")
             if not isinstance(declared, list) or len(declared) != len(set(declared)) or set(declared) != readers:
                 raise ValueError(f"setting reader inventory differs: {key}")

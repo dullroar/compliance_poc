@@ -1,0 +1,10 @@
+{
+  "basis": "The validated request version selects YBS typed-supplement support for 1.1 through 1.3 and VMI typed dispatch for 1.2 and 1.3; 1.0 and missing YBS evidence hold.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "43ccc4d00da648961a13d8f529f828b1b97e9ce5508188741a25fbc40b461404",
+  "count": 5,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "The validated request version selects YBS typed-supplement support for 1.1 through 1.3 and VMI typed dispatch for 1.2 and 1.3; 1.0 and missing YBS evidence hold."
+}

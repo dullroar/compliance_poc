@@ -1,0 +1,10 @@
+{
+  "basis": "The lock equality bookend is applied when a diagnostic catalog was authenticated; ordinary and failed catalog paths retain their separate checks.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "a78d080fbe15118c76a7ea14f6e8a688e4e37581faccd529a6eb5e1318920f6e",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch and _march_diagnostic",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "The lock equality bookend is applied when a diagnostic catalog was authenticated; ordinary and failed catalog paths retain their separate checks."
+}

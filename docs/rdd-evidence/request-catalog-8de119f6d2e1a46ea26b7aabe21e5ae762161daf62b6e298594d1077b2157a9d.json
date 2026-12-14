@@ -1,0 +1,10 @@
+{
+  "basis": "A loaded diagnostic catalog requires the final verified lock to equal its initial lock; changed release metadata rejects dispatch.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "8de119f6d2e1a46ea26b7aabe21e5ae762161daf62b6e298594d1077b2157a9d",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch and _march_diagnostic",
+  "source_revision": "8e5137c72c50f4656c5d4425a0790d084d40987a",
+  "role": "A loaded diagnostic catalog requires the final verified lock to equal its initial lock; changed release metadata rejects dispatch."
+}

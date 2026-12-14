@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone completed-loan screen requires a versioned attested charter whose recorded effective interval covers the loan. It does not independently verify the charter or establish legal territory.",
+  "setting": "lender.d05.dated_charter",
+  "reader": "compliance_mcp/terr/current.py:module",
+  "readers": [
+    "compliance_mcp/terr/current.py:module"
+  ],
+  "source_revision": "4965a329432ba39bda43fc63ffd482a63223d979"
+}

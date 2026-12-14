@@ -1,0 +1,9 @@
+{
+  "basis": "For the recorded concurrence branch, the standalone screen requires an affirmative attested response from each listed peer and rejects silence. The underlying responses and legal authority are not independently verified.",
+  "setting": "lender.d05.silence_is_not_concurrence",
+  "reader": "compliance_mcp/terr/current.py:module",
+  "readers": [
+    "compliance_mcp/terr/current.py:module"
+  ],
+  "source_revision": "4965a329432ba39bda43fc63ffd482a63223d979"
+}
