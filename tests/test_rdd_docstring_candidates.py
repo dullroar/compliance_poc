@@ -7,6 +7,13 @@ from scripts.check_rdd_coverage import digest
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
+    ('compliance_common/review_views.py', '454bfadaeb84fb36f2ab6e6fb9836ab4d0c7c45b89644edad67edfc38df3ce2e'): 1,
+    ('compliance_common/review_views.py', '909729fc236e28c1c47247733f190426b1c993d4ed3f19066eaaabbd4045de35'): 1,
+    ('compliance_mcp/ecoa/current.py', '971d6f5e9ebe8e50fc9651f7c1e0b3a7134bae1650779e8bd56995c69a0940c0'): 1,
+    ('compliance_mcp/ecoa/current.py', 'f7a17ca47a385dc1aad3cd536352bdb11bea110ec243f509b98d86b3e5bf1ba7'): 1,
+    ('compliance_mcp/ecoa/current_cli.py', 'c061707906f8dab47f82f628a0be1dc3444cab94e299760ebdf288418e0bddfe'): 1,
+    ('compliance_mcp/ecoa/rules.py', '4ea863ef190d7454ed324e4d62b57a9605157425ba956b7fb9350317f7f2a860'): 1,
+
     ('compliance_common/review.py', '11991f84af9f8ae7520551a81ce9f3b6c3d303da54c73b314f233851b0cfcf7e'): 1,
     ('compliance_common/review.py', '36672ce7b207e69e42f3f228e930427966a22df7e33008b7748996ab1a9536c8'): 1,
     ('compliance_common/review.py', '49ccd4cdb896686eacd829b47fe3b6487cee97283587fe3bcb365776310c800a'): 1,

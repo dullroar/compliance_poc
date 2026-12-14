@@ -1,0 +1,10 @@
+{
+  "basis": "The exact literal occurs exclusively as the sole message argument to an explicit ValueError raise in this source. It is diagnostic text; the individual guard, legal interpretation and source applicability remain separate.",
+  "path": "compliance_mcp/march_diagnostic.py",
+  "kind": "python_literal",
+  "candidate_digest": "a7fa4827d1925719341778689aec7afbd3a6e1e0ad1e5e8dff4e14e408e682ef",
+  "count": 1,
+  "source": "compliance_mcp/march_diagnostic.py:explicit-ValueError-raise",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The exact literal occurs exclusively as the sole message argument to an explicit ValueError raise in this source. It is diagnostic text; the individual guard, legal interpretation and source applicability remain separate."
+}
