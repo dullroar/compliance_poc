@@ -7,7 +7,6 @@ import re
 from compliance_common.suite_data import verify_release
 
 ROOT = Path(__file__).resolve().parents[2]
-KEY = 'lender.d21.committee_disposition_years'
 REF = re.compile(r'ref-[a-z0-9][a-z0-9-]{0,59}\Z')
 
 
@@ -15,8 +14,8 @@ def release_committee_settings():
     lock = verify_release(ROOT)
     projection = json.loads((ROOT / 'suite_data/projections/compliance.json').read_bytes())['settings']
     registry = json.loads((ROOT / 'suite_data/config/lending.json').read_bytes())['settings']
-    selected = [s for s in projection if s.get('key') == KEY]
-    sources = [s for s in registry if s.get('key') == KEY]
+    selected = [s for s in projection if s.get('key') == 'lender.d21.committee_disposition_years']
+    sources = [s for s in registry if s.get('key') == 'lender.d21.committee_disposition_years']
     if len(selected) != 1 or len(sources) != 1:
         raise ValueError('committee retention source unavailable')
     item, source = selected[0], sources[0]
@@ -73,7 +72,8 @@ def evaluate_committee_record(evidence):
             floor_refs.add(floor['source_ref'])
             floor_dates.append(_date(floor['date']))
         lock, setting = release_committee_settings()
-        if (setting.get('kind') != 'policy' or setting.get('scope') != 'lender_decision.d21.committee_disposition_years'
+        if (setting.get('key') != 'lender.d21.committee_disposition_years'
+                or setting.get('kind') != 'policy' or setting.get('scope') != 'lender_decision.d21.committee_disposition_years'
                 or setting.get('selector') != 'event_date' or setting.get('type') != 'integer'
                 or setting.get('unit') != 'year'):
             return None
