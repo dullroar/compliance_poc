@@ -57,7 +57,26 @@ def dispatch(data):
         if entry["state"] != "ready":
             results.append({"domain": domain, "state": entry["state"], "reason": entry["reason"]})
         elif domain == "ybs":
-            results.append({"domain": domain, "state": "missing_proof", "reason": "typed_ybs_evidence_unavailable"})
+            if request["version"] != "1.1" or "supplement" not in entry:
+                results.append({"domain": domain, "state": "missing_proof", "reason": "typed_ybs_evidence_unavailable"})
+            elif _unproved_decimal(entry["case"]):
+                results.append({"domain": domain, "state": "unavailable", "reason": "fractional_path_unproved"})
+            elif os.environ.get("COMPLIANCE_RULE_TRACE"):
+                results.append({"domain": domain, "state": "unavailable", "reason": "native_trace_active"})
+            else:
+                try:
+                    from compliance_mcp.ybs.wire import evaluate_wire
+                    result = evaluate_wire(entry["case"], entry["supplement"])
+                    if result is None:
+                        results.append({"domain": domain, "state": "missing_proof", "reason": "typed_ybs_policy_not_active"})
+                    elif (result["bundle_id"] != request["bundle_digest"]
+                          or result["decision"].get("current_policy", {}).get("bundle_id") != request["bundle_digest"]):
+                        results.append({"domain": domain, "state": "unavailable", "reason": "native_release_mismatch"})
+                    else:
+                        results.append({"domain": domain, "state": "evaluated", "decision": result["decision"],
+                                        "limitations": result["limitations"]})
+                except Exception:
+                    results.append({"domain": domain, "state": "unavailable", "reason": "native_evaluation_failed"})
         elif domain != "hpml":
             results.append({"domain": domain, "state": "unavailable", "reason": "current_route_unproved"})
         elif _unproved_decimal(entry["case"]):

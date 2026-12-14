@@ -10,7 +10,7 @@ import copy
 import hashlib
 import json
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, localcontext
 from typing import Any
 
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, as_date, validate_instance
@@ -51,6 +51,14 @@ def _json_compatible(value: Any) -> Any:
     return value
 
 
+def _exact_sum(values) -> Decimal:
+    values = list(values)
+    precision = sum(len(value.as_tuple().digits) + abs(value.as_tuple().exponent) for value in values) + 10
+    with localcontext() as context:
+        context.prec = max(precision, 28)
+        return sum(values, Decimal(0))
+
+
 def _selected(settings: dict, key: str, day: date) -> tuple[dict, dict] | None:
     setting = settings[key]
     if setting.get("selector") != "origination_date":
@@ -68,7 +76,16 @@ def _selected(settings: dict, key: str, day: date) -> tuple[dict, dict] | None:
 
 def _release(day: date) -> tuple[dict, dict, dict | None]:
     lock = verify_release(REPO_ROOT)
-    data = json.loads((REPO_ROOT / "suite_data/config/lending.json").read_bytes())
+    payload = REPO_ROOT / "suite_data"
+    manifest_raw = (payload / "manifest.json").read_bytes()
+    if hashlib.sha256(manifest_raw).hexdigest() != lock["manifest_sha256"]:
+        raise EvaluatorValidationError("release manifest changed")
+    manifest = json.loads(manifest_raw)
+    entries = [entry for entry in manifest["core"]["files"] if entry["path"] == "config/lending.json"]
+    raw = (payload / "config/lending.json").read_bytes()
+    if len(entries) != 1 or len(raw) != entries[0]["bytes"] or hashlib.sha256(raw).hexdigest() != entries[0]["sha256"]:
+        raise EvaluatorValidationError("release registry changed")
+    data = json.loads(raw)
     settings = {s["key"]: s for s in data["settings"]}
     if len(settings) != len(data["settings"]):
         raise EvaluatorValidationError("duplicate registry setting")
@@ -198,7 +215,7 @@ def evaluate_ybs_current(case: dict, evidence: dict) -> dict:
                 and records_through <= date(day.year - 1, 12, 31) and records_through <= assessment)
         if item["operation"] != "normal":
             good = good and item["projection_documented"] and item["independent_approval"]
-        total = Decimal(0)
+        amounts = []
         subject_sources = set()
         for source in item["sources"]:
             _required_keys(source, {"id", "amount"}, set(), "income source")
@@ -212,10 +229,10 @@ def evaluate_ybs_current(case: dict, evidence: dict) -> dict:
             elif source["id"] not in seen:
                 seen[source["id"]] = amount
             if source["id"] not in subject_sources:
-                total += amount
+                amounts.append(amount)
                 subject_sources.add(source["id"])
         if good:
-            subject["annual_gross_cash_farm_income"] = total
+            subject["annual_gross_cash_farm_income"] = _exact_sum(amounts)
         else:
             income_hold = True
             limitations.append(f"{sid}: normal-year evidence needs review")
@@ -276,10 +293,10 @@ def evaluate_ybs_current(case: dict, evidence: dict) -> dict:
             active_producer = _flag(owner["active_producer"], "active producer")
             material = _number(selected["lender.d07.material_owner"][1]["value"], "material owner", Decimal(100))
             relationships.append({"subject_id": oid, "role": "owner", "material_ownership_interest": active_producer and ownership >= material})
-        ownership_total = sum(_number(o["beneficial_ownership"], "beneficial ownership", Decimal(100)) for o in owners)
-        if sum(votes) > 100 or ownership_total > 100:
+        ownership_total = _exact_sum(_number(o["beneficial_ownership"], "beneficial ownership", Decimal(100)) for o in owners)
+        if _exact_sum(votes) > 100 or ownership_total > 100:
             raise EvaluatorValidationError("owner percentages exceed 100")
-        if (not item["complete"] or not owners or sum(votes) != 100 or ownership_total != 100
+        if (not item["complete"] or not owners or _exact_sum(votes) != 100 or ownership_total != 100
                 or any(item[k] for k in ("ambiguous_control", "overlap", "mixed_structure"))
                 or subject.get("entity_kind") != "organization"
                 or (sid in projected.get("primary_obligor_ids", []) and len(projected["primary_obligor_ids"]) > 1)):
@@ -292,7 +309,7 @@ def evaluate_ybs_current(case: dict, evidence: dict) -> dict:
             raise EvaluatorValidationError("invalid person limit")
         limit = int(raw_limit)
         vote_limit = _number(selected["lender.d07.control_votes"][1]["value"], "vote limit", Decimal(100))
-        subject["closely_held"] = sum(sorted(votes, reverse=True)[:limit]) > vote_limit
+        subject["closely_held"] = _exact_sum(sorted(votes, reverse=True)[:limit]) > vote_limit
         subject["attribution_documented"] = True
         subject["attribution"] = relationships
     decision = _evaluate_ybs(projected, threshold)
@@ -340,7 +357,7 @@ def evaluate_ybs_current(case: dict, evidence: dict) -> dict:
     no_farmer = bool(obligor_ids) and all(subjects[sid]["type"] == "person" and subjects[sid].get("is_agricultural_producer") is False for sid in obligor_ids)
     nonclosely_held = any(subjects[sid]["type"] == "entity" and subjects[sid].get("closely_held") is False for sid in obligor_ids)
     if not income_hold and not entity_hold:
-        total = sum(seen.values(), Decimal(0))
+        total = _exact_sum(seen.values())
         case_small["recorded_income_sum"] = _json_number(total)
         if case_small["outcome"] in {"eligible", "not_eligible"}:
             limit = Decimal(str(threshold["small_farmer_income_limit"]))
