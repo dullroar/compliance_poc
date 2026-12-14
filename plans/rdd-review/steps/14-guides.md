@@ -46,4 +46,10 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+The [business README](../../../README.md) and [offline guide](../../../GETTING_STARTED.md)
+now expose the sealed 18-domain directory, the separate audit policy, and the
+direct LOS overview and deck targets. Those two publication links remain pending.
+A fresh archive and isolated Python environment installed from the offline
+cache, authenticated the release and ran the worked HPML check. The named docs
+gate passed seven tests. The original protected directory check still reads the
+active plan path, so archiving still needs compatible path handling.
