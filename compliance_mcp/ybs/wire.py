@@ -46,3 +46,66 @@ def evaluate_wire(case, supplement):
     validate_ybs_decision_record(decision)
     result["limitations"].append("Young evidence is not transferred in this review.")
     return result
+
+
+def project_person_rules(decision):
+    """Represent repeated per-person rules without exposing subject identifiers.
+
+    The native record retains every outcome and its original decision seal.
+    Only reviewed person rule IDs may be repeated across distinct people.
+    """
+    from collections import defaultdict
+
+    from compliance_common.review_wire import ContractError
+
+    rules = decision.get("rule_results", [])
+    observed = defaultdict(list)
+    for rule in rules:
+        observed[rule["rule_id"]].append(rule)
+    duplicate_ids = {identity for identity, rows in observed.items() if len(rows) > 1}
+    if not duplicate_ids:
+        return rules, False
+    permitted = {
+        "YBS-PERSON-YOUNG-PRODUCER",
+        "YBS-PERSON-BEGINNING-PRODUCER",
+        "YBS-PERSON-SMALL-PRODUCER",
+        "YBS-PERSON-YOUNG-DOB",
+        "YBS-PERSON-YOUNG-AGE",
+        "YBS-PERSON-BEGINNING-EXPERIENCE",
+        "YBS-PERSON-SMALL-INCOME",
+    }
+    if duplicate_ids - permitted:
+        raise ContractError("duplicate YBS rule outside person scope")
+    evidence = defaultdict(list)
+    subjects = set()
+    for subject in decision["subject_results"]:
+        identity = subject["subject_id"]
+        if identity in subjects:
+            raise ContractError("duplicate YBS subject in native decision")
+        subjects.add(identity)
+        matching = [row for row in subject["rule_results"] if row["rule_id"] in duplicate_ids]
+        if matching and (subject["subject_type"] != "person" or len({row["rule_id"] for row in matching}) != len(matching)):
+            raise ContractError("duplicate YBS rule within one subject")
+        for row in matching:
+            evidence[row["rule_id"]].append(row)
+    merged = {}
+    disagreement = False
+    for identity in duplicate_ids:
+        items = observed[identity]
+        if evidence[identity] != items or len({item["basis"] for item in items}) != 1:
+            raise ContractError("duplicate YBS rule lacks matching per-person evidence")
+        outcomes = {item["outcome"] for item in items}
+        same = len(outcomes) == 1
+        disagreement |= not same
+        merged[identity] = {
+            "rule_id": identity,
+            "outcome": items[0]["outcome"] if same else "review_required",
+        }
+    output = []
+    for rule in rules:
+        identity = rule["rule_id"]
+        if identity not in duplicate_ids:
+            output.append(rule)
+        elif identity in merged:
+            output.append(merged.pop(identity))
+    return output, disagreement

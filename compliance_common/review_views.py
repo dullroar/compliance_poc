@@ -38,8 +38,15 @@ def _native_projection(domain, decision, catalog):
     pack = decision.get("rule_pack", {})
     if not all(isinstance(x, str) and x for x in (evaluator.get("version"), pack.get("id"), pack.get("version"))):
         raise wire.ContractError("missing native version")
+    native_rules = decision.get("rule_results", [])
+    if domain == "ybs":
+        from compliance_mcp.ybs.wire import project_person_rules
+
+        native_rules, different_outcomes = project_person_rules(decision)
+        if different_outcomes and state in {"satisfied", "not_applicable"}:
+            state = "review_required"
     rows, seen = [], set()
-    for rule in decision.get("rule_results", []):
+    for rule in native_rules:
         name, outcome = rule.get("rule_id"), rule.get("outcome")
         if not isinstance(name, str) or name in seen or outcome not in _OUTCOMES:
             raise wire.ContractError("invalid native rule outcome")
