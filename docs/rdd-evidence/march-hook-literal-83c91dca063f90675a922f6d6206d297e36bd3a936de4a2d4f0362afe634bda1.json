@@ -1,0 +1,10 @@
+{
+  "basis": "A nonempty list of native rule results is required before the diagnostic is labeled evaluated.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "83c91dca063f90675a922f6d6206d297e36bd3a936de4a2d4f0362afe634bda1",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "role": "Synthetic March dispatch control or bounded diagnostic text; not a current-law assertion.",
+  "test_scope": "Opt-in versus ordinary dispatch; half-open dates, supported stages, hook/fallback, native identity, and missing/invalid/unknown rule result guards."
+}

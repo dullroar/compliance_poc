@@ -1,0 +1,10 @@
+{
+  "basis": "An unsupported stage or out-of-window review date raises a bounded diagnostic error.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "6b1dada8e7136a66f1212986e223ef716b09d5b95161cb19561127a5aab123e0",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "role": "Synthetic March dispatch control or bounded diagnostic text; not a current-law assertion.",
+  "test_scope": "Opt-in versus ordinary dispatch; half-open dates, supported stages, hook/fallback, native identity, and missing/invalid/unknown rule result guards."
+}
