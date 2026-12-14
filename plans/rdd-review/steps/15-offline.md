@@ -58,3 +58,12 @@ regime, prompt, issue and context checks passed. The traceability
 matrix was regenerated from the native evaluator tests and the
 exact matrix check passed. The suite documentation checker remains
 a deliverable of [14-guides](14-guides.md).
+
+The March plan revision `7670b0e40f6585684f81ceaf55b65bcbcc75847a`
+ran all 2,266 discovered offline tests in six module shards.
+They reported zero failures, zero errors and 69 skips. The
+subsequent reconciliation checkpoint added four focused March
+candidate tests. Its 13-test coverage and setting rerun passed.
+The [March gate](15b-march-assumptions.md) passed 24 tests with
+the separately pinned scenario, and the exact trace matrix
+check also passed. Release-wide strict reconciliation remains open.
