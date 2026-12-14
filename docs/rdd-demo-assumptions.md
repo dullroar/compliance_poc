@@ -99,3 +99,26 @@ The paired demonstration calls the native D20 auditor on its
 available result. The auditor reports additional agents and
 comparisons still needed. Its presence in the response does not
 imply that a same-fact comparison ran.
+
+
+### Monitoring-information coverage
+
+The optional Foundation 1.2 exchange adds a separate VMI application
+receipt date with one request-scoped field record. Its effective date,
+recording time and local calendar must agree. The native coverage reader
+uses the actual receipt date. The previous exchange versions retain their
+original schemas. Joined 1.2 requests exclude monitoring records. When
+collection applies, the reviewer keeps the result of collection and its
+handling open because the exchange does not carry those records.
+
+The checked dwelling definition is in 12 CFR § 1002.13(a)(2). The frozen
+registry rationale names a different paragraph. The dated source and
+native requirement cite the checked paragraph. The ordinary reader uses
+the October 7, 2026 snapshot window. The explicitly marked booked March
+diagnostic carries forward the matching four-unit threshold using the
+existing sealed synthetic projection. It has the same underlying dated
+source and an explicit synthetic marker in the native result. Presence
+of a principal-residence dwelling alone leaves purchase or refinance
+purpose and applicant structure unproved. The application-specific
+coverage result supplies no evidence of collection, non-use or firewall
+controls. [CFPB Regulation B monitoring](https://www.consumerfinance.gov/rules-policy/regulations/1002/13/).

@@ -127,6 +127,30 @@ def _march_diagnostic(domain, case, request):
     return decision
 
 
+def _vmi_dispatch(entry, request, march_fixture):
+    """Run the application-date route only with its typed receipt."""
+    if "supplement" not in entry:
+        return {"domain": "vmi", "state": "missing_proof", "reason": "not_recorded"}
+    if os.environ.get("COMPLIANCE_RULE_TRACE"):
+        return {"domain": "vmi", "state": "unavailable", "reason": "native_trace_active"}
+    try:
+        from compliance_mcp.vmi.wire import evaluate_wire
+
+        synthetic = march_fixture and request["stage"] == "booked" and (
+            "2027-03-01" <= request["as_of"][:10] < "2027-04-01"
+        )
+        decision = evaluate_wire(entry["case"], entry["supplement"], march_fixture=synthetic)
+        if decision is None:
+            return {"domain": "vmi", "state": "missing_proof", "reason": "stale"}
+        selected = [fact["value"] for fact in decision["facts_used"] if fact["field"] == "foundation_bundle_id"]
+        if selected != [request["bundle_digest"]]:
+            return {"domain": "vmi", "state": "unavailable", "reason": "native_release_mismatch"}
+        return {"domain": "vmi", "state": "evaluated", "decision": decision,
+                "limitations": ["monitoring_records_restricted"]}
+    except Exception:
+        return {"domain": "vmi", "state": "unavailable", "reason": "native_evaluation_failed"}
+
+
 def dispatch(data, *, march_fixture=False):
     """Validate bounded wire bytes, then return ordered native results and holds.
 
@@ -153,7 +177,7 @@ def dispatch(data, *, march_fixture=False):
         if entry["state"] != "ready":
             results.append({"domain": domain, "state": entry["state"], "reason": entry["reason"]})
         elif domain == "ybs":
-            if request["version"] != "1.1" or "supplement" not in entry:
+            if request["version"] == "1.0" or "supplement" not in entry:
                 results.append({"domain": domain, "state": "missing_proof", "reason": "typed_ybs_evidence_unavailable"})
             elif _unproved_decimal(entry["case"]):
                 results.append({"domain": domain, "state": "unavailable", "reason": "fractional_path_unproved"})
@@ -173,6 +197,8 @@ def dispatch(data, *, march_fixture=False):
                                         "limitations": result["limitations"]})
                 except Exception:
                     results.append({"domain": domain, "state": "unavailable", "reason": "native_evaluation_failed"})
+        elif domain == "vmi" and request["version"] == "1.2":
+            results.append(_vmi_dispatch(entry, request, march_fixture))
         elif domain in _MARCH_DIAGNOSTIC_ROUTES and march_fixture:
             if os.environ.get("COMPLIANCE_RULE_TRACE"):
                 results.append({"domain": domain, "state": "unavailable", "reason": "native_trace_active"})

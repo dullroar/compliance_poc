@@ -161,6 +161,8 @@ def project(request, dispatched, *, march_fixture=False):
             else:
                 decisions[key] = decision
                 row = {"domain": key, "coverage": decision["coverage"], "state": decision["state"], "comparison": "not_run", "reason": "not_built"}
+                if key == "vmi" and "monitoring_records_restricted" in item.get("limitations", []):
+                    row["reason"] = "restricted"
                 if key == "hpml":
                     finding = _hpml_escrow_finding(request, item, catalog)
                     if finding:
