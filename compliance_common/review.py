@@ -110,9 +110,20 @@ def _march_diagnostic(domain, case, request):
     if (decision.get("evaluator", {}).get("name") != domain
             or decision.get("rule_pack", {}).get("id") != domain):
         raise DispatchError("native identity mismatch")
+    rules = decision.get("rule_results")
+    if not isinstance(rules, list) or not rules:
+        raise DispatchError("native rules unavailable")
     catalog = review_wire._catalog(review_wire.verify_release(review_wire.ROOT))
-    for rule in decision.get("rule_results", []):
+    outcomes = {"eligible", "not_eligible", "unable_to_determine", "review_required",
+                "applies", "does_not_apply", "satisfied", "not_satisfied"}
+    seen = set()
+    for rule in rules:
+        if (not isinstance(rule, dict) or not isinstance(rule.get("rule_id"), str)
+                or rule["rule_id"] in seen or rule.get("outcome") not in outcomes
+                or not isinstance(rule.get("basis"), str) or not rule["basis"]):
+            raise DispatchError("malformed native rule")
         review_wire.catalog_rule(catalog, domain, rule["rule_id"])
+        seen.add(rule["rule_id"])
     return decision
 
 
