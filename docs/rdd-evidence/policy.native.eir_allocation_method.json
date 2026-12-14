@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone reader selects the LOS-projected policy and applies principal-proportional largest-remainder allocation to one attested shared cost. EIR, paid or settled costs and legal APR are not calculated.",
+  "setting": "policy.native.eir_allocation_method",
+  "reader": "compliance_mcp/stock/current.py:module",
+  "readers": [
+    "compliance_mcp/stock/current.py:module"
+  ],
+  "source_revision": "31d60826eee930d25d2018ddd50c6c225f25428f"
+}

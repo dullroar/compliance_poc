@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone reader requires separately recorded prior holdings even when new purchase units and cost are zero. A zero purchase is not treated as no holdings or as evidence of risk disclosure; holdings remain attested.",
+  "setting": "lender.d22.zero_purchase_not_no_holdings",
+  "reader": "compliance_mcp/stock/current.py:module",
+  "readers": [
+    "compliance_mcp/stock/current.py:module"
+  ],
+  "source_revision": "31d60826eee930d25d2018ddd50c6c225f25428f"
+}
