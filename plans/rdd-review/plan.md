@@ -53,6 +53,7 @@ Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decis
 | [14-guides](steps/14-guides.md) | Give business readers the full directory and a path to the executive story | 13-views | worker |
 | [15-offline](steps/15-offline.md) | Run the complete offline review gate | 14-guides | script |
 | [15a-poc-offline](steps/15a-poc-offline.md) | Verify the bounded offline reviewer for the joined demonstration | 11b-poc-reconcile, 04h-ybs-dispatch | worker |
+| [15b-march-assumptions](steps/15b-march-assumptions.md) | Verify the synthetic March source assumptions and booked auditor | 15a-poc-offline | operator |
 
 ## Scheduling and checks
 

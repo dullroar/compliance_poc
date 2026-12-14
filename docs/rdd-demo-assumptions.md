@@ -50,3 +50,52 @@ before its deadline. HPML-015 held a supplied limit below the dated
 baseline for principal above that baseline. These scoped proofs
 support the retained readings in the ledger and leave separate
 classification, geography and source questions open.
+
+## March 2027 carry-forward
+
+For the synthetic March scenario, assume current source-checked numeric
+values continue through March 31 where the verified release has no
+applicable row. Foundation releases a separate scenario projection.
+It preserves each copied value's verified source, original dates,
+unit and conditions. An amendment, new effective date or different
+case fact can change the result. Ordinary reviews use ordinary
+dated selections.
+
+The booked scenario opts in to the sealed HPML spread thresholds
+and the December 10, 2026 published 30-year fixed APOR of 7.280
+percent as a projected March observation. The input uses derived
+evidence with a distinct identity, and the companion LOS fixture
+labels it on screen. The selected approved terms, notices and
+consummation come from the existing fictional loan workflow.
+[FFIEC APOR requirements](https://ffiec.cfpb.gov/tools/rate-spread/requirements)
+· [CFPB Regulation Z HPML classification](https://www.consumerfinance.gov/rules-policy/regulations/1026/35/).
+
+The separate diagnostic exercises the 180-day BRR designation
+period, 30-day Regulation B completed application interval and
+15 percent FCA direct-lender borrower limit under disclosed
+synthetic timing and exposure assumptions. Count the designation date
+as day 1 in the March fixture. For an unsold loan, elapsed day 179
+is in the period and elapsed day 180 is outside it. A recorded later
+sale applies from the recorded sale date. An unknown sale date or
+missing evidence leaves the result open. Ordinary review keeps its
+existing 179-day and 180-day holds.
+The diagnostic does not establish coverage, notice content, the
+composition of an institution's lending limit base or the full
+joined policy result.
+[Borrower rights, 12 CFR § 617.7015](https://www.law.cornell.edu/cfr/text/12/617.7015)
+· [CFPB Regulation B notifications](https://www.consumerfinance.gov/rules-policy/regulations/1002/9/)
+· [FCA direct lender limits, 12 CFR § 614.4353](https://www.law.cornell.edu/cfr/text/12/614.4353).
+
+The notice fixture assumes a completed application on February
+28 and a notice on March 30. The next-day variant misses the
+projected interval. The lending-limit fixture uses a fictional
+$1 million base with $150,000 in exposure, then adds one dollar.
+The original case meets the assumed ceiling and the changed case
+exceeds it. The BRR fixture supplies designation, closing,
+coverage and sale facts explicitly. The tests also omit them
+to verify that unknown facts stay unknown.
+
+The paired demonstration calls the native D20 auditor on its
+available result. The auditor reports additional agents and
+comparisons still needed. Its presence in the response does not
+imply that a same-fact comparison ran.
