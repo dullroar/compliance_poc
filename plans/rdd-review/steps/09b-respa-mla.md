@@ -1,6 +1,6 @@
 ---
 id: 09b-respa-mla
-status: pending
+status: blocked
 depends_on: [04a-authorities]
 touches:
   - compliance_mcp/respa/**
@@ -50,4 +50,19 @@ material discrepancy with its source and remaining decision.
 
 ## Resume notes
 
-None yet.
+The worker checkpoint is `5c716bb` on `step/rdd-review/09b-respa-mla`.
+It preserves all 36 original entries and bounded local referral,
+counseling, MAPR comparison and covered-person evidence.
+
+The verified MLA MAPR and safe-harbor rows are dated 2026-12-07.
+The compliance-date row is dated 2026-12-10. No event can select
+both under the current lock. The released RESPA controls also do
+not supply the corresponding 2027 legal windows. The current
+review keeps these limits separate from the synthetic policy.
+The source and native case gaps prevent a full decision.
+Complete MAPR calculations, confirmed fee exemptions, firm offer
+and broader off-file and referral cases still need evidence or tests.
+
+Preserve the checkpoint and exact gate. Reconcile after the
+Foundation scope decision and complete the original proofs before
+promoting the native result.
