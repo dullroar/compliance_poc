@@ -55,23 +55,23 @@ def evaluate_recorded_escrow_snapshot(case,evidence):
                 or not rate<=_time(evidence['pricing_reviewed_at'])<=closing<=reviewed
                 or _time(evidence['exception_recorded_at'])>closing):return None
         account=evidence['account']
-        if not isinstance(account,dict) or set(account)!={'request_ref','request_version','status','source_ref','source_version','recorded_at','established_at'}:
+        if not isinstance(account,dict) or set(account)!={'request_ref','request_version','status','source_ref','source_version','recorded_at','established_at','as_of_at'}:
             return None
         if account['request_ref']!=evidence['request_ref'] or account['request_version']!=evidence['request_version'] or account['status'] not in ('established','not_established','unknown'):
             return None
         native_case=dict(case)
         if account['status']=='unknown':
-            if any(account[k] is not None for k in ('source_ref','source_version','recorded_at','established_at')):return None
+            if any(account[k] is not None for k in ('source_ref','source_version','recorded_at','established_at','as_of_at')):return None
         else:
             if not all(_ref(account[k]) for k in ('source_ref','source_version')):return None
             recorded=_time(account['recorded_at'])
             if recorded>reviewed:return None
             if account['status']=='established':
                 established=_time(account['established_at'])
-                if not established<closing or not established<=recorded<=closing:return None
+                if not established<closing or not established<=_time(account['as_of_at'])<=recorded<closing:return None
                 native_case['escrow_established_before_consummation']=True
             else:
-                if account['established_at'] is not None or recorded<=closing:return None
+                if account['established_at'] is not None or _time(account['as_of_at'])!=closing or recorded<=closing:return None
                 native_case['escrow_established_before_consummation']=False
         lock=_source()
         from .rules import evaluate_hpml_current

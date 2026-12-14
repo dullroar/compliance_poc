@@ -21,7 +21,8 @@ def evidence():
             'pricing_review_version':'ref-v1','pricing_reviewed_at':'2026-10-07T09:00:00Z','exception_claimed':False,
             'exception_record_ref':'ref-exception-record','exception_record_version':'ref-v1','exception_recorded_at':'2026-10-07T10:00:00Z',
             'account':{'request_ref':'ref-request','request_version':'ref-v1','status':'established','source_ref':'ref-account',
-                       'source_version':'ref-v1','recorded_at':'2026-10-07T11:00:00Z','established_at':'2026-10-07T10:00:00Z'}}
+                       'source_version':'ref-v1','recorded_at':'2026-10-07T11:00:00Z','established_at':'2026-10-07T10:00:00Z',
+                       'as_of_at':'2026-10-07T10:30:00Z'}}
 
 
 class EscrowSnapshotTests(unittest.TestCase):
@@ -30,9 +31,9 @@ class EscrowSnapshotTests(unittest.TestCase):
         self.assertEqual((result['rule_id'],result['outcome']),('HPML-ESCROW','satisfied'))
         self.assertEqual(result['exception_availability'],'not_evaluated')
         self.assertEqual(result['legal_compliance'],'not_evaluated')
-        data=evidence();data['account'].update(status='unknown',source_ref=None,source_version=None,recorded_at=None,established_at=None)
+        data=evidence();data['account'].update(status='unknown',source_ref=None,source_version=None,recorded_at=None,established_at=None,as_of_at=None)
         self.assertEqual(evaluate_recorded_escrow_snapshot(case(),data)['outcome'],'unable_to_determine')
-        data=evidence();data['account'].update(status='not_established',recorded_at='2026-10-07T15:00:01Z',established_at=None)
+        data=evidence();data['account'].update(status='not_established',recorded_at='2026-10-07T15:00:01Z',established_at=None,as_of_at='2026-10-07T15:00:00Z')
         self.assertEqual(evaluate_recorded_escrow_snapshot(case(),data)['outcome'],'not_satisfied')
         self.assertEqual(evaluate_recorded_escrow_snapshot(case(),data)['exception_availability'],'not_evaluated')
 
