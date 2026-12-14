@@ -51,7 +51,8 @@ Reviewed semantic delta for step 11: historical pack paths still use the
 existing pack, path, ID and hash binding. An object path selects the new
 request branch. That branch requires one request ID or alias, acquired
 status, an XML or HTML format, the exact object digest and path, URL,
-citation, issue date, retrieval date and format. It rejects ambiguous IDs,
+citation, issue date, `retrieved_date` and format. The manifest's
+`retrieved_date` must equal the request's `retrieval_date`. It rejects ambiguous IDs,
 unsupported requests, changed bytes and malformed pack scopes. Unknown
 issue dates stay `unknown`. The pack, quote and narrative readers use the
 same resolver and normalized bytes. PDF and spreadsheet requests remain

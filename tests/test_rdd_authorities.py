@@ -35,8 +35,8 @@ class AcquiredAuthorityTests(unittest.TestCase):
         r = self.records[request_id]
         return {"id": r["aliases"][0] if alias else request_id,
                 "local_path": "suite_data/authorities/objects/" + r["sha256"],
-                "type": "regulatory", **{k: r[k] for k in
-                    ("sha256", "url", "citation", "issue_date", "retrieval_date", "format")}}
+                "type": "regulatory", "retrieved_date": r["retrieval_date"], **{k: r[k] for k in
+                    ("sha256", "url", "citation", "issue_date", "format")}}
 
     def rewrite_index(self):
         raw = _canonical(self.index)
@@ -76,12 +76,14 @@ class AcquiredAuthorityTests(unittest.TestCase):
         source = self.source("reg-b-1002-14")
         self.assertEqual(historical_source(self.root, MANIFEST, source).name, source["sha256"])
         for field, value in (("id", "changed"), ("url", "https://invalid.example/"),
-                             ("issue_date", "2026-12-10"), ("retrieval_date", "2026-12-12"),
+                             ("issue_date", "2026-12-10"), ("retrieved_date", "2026-12-12"),
                              ("format", "html"), ("local_path", "suite_data/authorities/objects/" + "0" * 64)):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 historical_source(self.root, MANIFEST, {**source, field: value})
         with self.assertRaises(ValueError):
             historical_source(self.root, "other/manifest.yaml", source)
+        with self.assertRaisesRegex(ValueError, "use retrieved_date"):
+            historical_source(self.root, MANIFEST, {**source, "retrieval_date": "2026-12-13"})
         (self.root / source["local_path"]).write_bytes(b"changed")
         with self.assertRaisesRegex(ValueError, "object digest mismatch"):
             historical_source(self.root, MANIFEST, source)

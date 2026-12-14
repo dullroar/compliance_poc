@@ -130,9 +130,11 @@ def _acquired_source(root: Path, manifest_path: str, source: dict, source_path: 
     record = matches[0]
     if record.get("status") != "acquired" or record.get("format") not in ("xml", "html"):
         raise ValueError("unsupported acquired source")
+    if "retrieval_date" in source:
+        raise ValueError("use retrieved_date in a pack source")
     for field in ("sha256", "url", "citation", "issue_date", "retrieval_date", "format"):
         expected = record.get(field)
-        actual = source.get(field)
+        actual = source.get("retrieved_date" if field == "retrieval_date" else field)
         if not isinstance(expected, str) or not expected or actual is None or str(actual) != expected:
             raise ValueError(f"acquired source {field} mismatch")
     for field in ("issuer", "legal_effective_date"):
