@@ -1046,3 +1046,20 @@ Regulation B notification rule](https://www.consumerfinance.gov/rules-policy/reg
 and [FCA borrower-rights guidance](https://www.fca.gov/bank-oversight/borrower-rights)
 address applicable duties separately from the fictional lender's 15-day,
 30-day and same-day operating controls.
+
+### Source-date first-lien HPML escrow record
+
+`compliance_mcp.hpml.escrow_snapshot.evaluate_recorded_escrow_snapshot` is a
+conditional native HPML escrow screen limited to the exact 2026-10-07 release
+source date. It requires an explicitly recorded first-lien scope, pricing and
+review evidence, no exemption claim, and a request-matched account record.
+Establishment must be recorded before consummation; an attested absence must be
+as of consummation and recorded afterward. Unknown account evidence stays
+`unable_to_determine`. A changed or missing source or unsupported date is held.
+
+The pricing, account and no-claim evidence is not independently verified. A
+recorded no-claim does not prove that an exemption is legally unavailable. The
+screen does not decide legal compliance or small-creditor QM status and does
+not extend the source to the 2027 scenario. The [CFPB's Regulation Z section
+1026.35](https://www.consumerfinance.gov/rules-policy/regulations/1026/2026-04-08/35/)
+sets out the escrow requirement and its separate exceptions.
