@@ -19,6 +19,9 @@ validate the recorded relationship, not legal interpretation or test outcome.
 Inventory keeps LOS holds visible. Strict gates Compliance supported readers,
 its consumed settings and unexplained duties on both sides. Candidate matching uses a multiset of
 path, kind and semantic digest; it does not prove runtime reachability.
+
+The PoC report accounts for exact additions as unreviewed holds. It does not
+resolve any strict gate. A draft receipt is an observation, not an approval.
 """
 
 import ast
@@ -35,6 +38,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
+POC_RECEIPT = "docs/rdd-candidate-deltas.json"
 
 
 def digest(value):
@@ -146,6 +150,38 @@ def check_candidates(actual, frozen, predecessor):
     if unexpected:
         path, kind, value_hash = next(iter(sorted(unexpected)))
         raise ValueError(f"unclassified candidate: {path}: {kind}: {value_hash}")
+
+
+def draft_poc_receipt(root, lock, additions):
+    """Capture exact observed identities without claiming semantic review."""
+    groups = defaultdict(dict)
+    for (path, kind, value_hash), count in sorted(additions.items()):
+        groups[(path, kind)][value_hash] = count
+    return {"version": 1, "bundle_id": lock["bundle_id"],
+            "status": "unreviewed", "basis": "Observed local candidates; no legal or reader conclusion.",
+            "witness": {"kind": "automated observation", "source": "scripts/check_rdd_coverage.py:scan",
+                        "semantic_review": "pending"},
+            "groups": [{"path": path, "kind": kind, "source": path,
+                        "owner": "Compliance reconciliation", "role": "unreviewed candidate",
+                        "members": members} for (path, kind), members in sorted(groups.items())]}
+
+
+def check_poc_receipt(root, lock, additions):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate PoC candidate receipt key")
+            result[key] = value
+        return result
+    try:
+        receipt = json.loads(evidence_file(root, POC_RECEIPT), object_pairs_hook=unique)
+    except json.JSONDecodeError as exc:
+        raise ValueError("invalid PoC candidate receipt") from exc
+    expected = draft_poc_receipt(root, lock, additions)
+    if json.dumps(receipt, sort_keys=True, separators=(",", ":")) != json.dumps(expected, sort_keys=True, separators=(",", ":")):
+        raise ValueError("PoC candidate receipt differs from observed additions or release")
+    return receipt
 
 
 def check_binding(setting, binding):
@@ -263,11 +299,13 @@ def verify_cohorts(sites, ledger, policy_rows):
     return groups, indexed
 
 
-def inventory(root, strict=False):
+def inventory(root, strict=False, *, poc=False, quiet=False):
     """Reconcile the checked release, native candidates, and explicit holds."""
     from compliance_common.suite_data import verify_release
 
-    verify_release(root)
+    if strict and poc:
+        raise ValueError("PoC accounting cannot be used for strict coverage")
+    lock = verify_release(root)
     data = root / "suite_data"
     candidates = read_rows(data / "inventory/candidates.csv")
     dispositions = read_rows(data / "inventory/dispositions.csv")
@@ -350,7 +388,11 @@ def inventory(root, strict=False):
                 or not basis.get("source") or not basis.get("role") or row["digest"] not in proof):
             raise ValueError("current candidate evidence differs from receipt")
         current[key] = count
-    check_candidates(actual, frozen, previous + current)
+    additions = actual - frozen - previous - current
+    if poc:
+        check_poc_receipt(root, lock, additions)
+    else:
+        check_candidates(actual, frozen, previous + current)
 
     settings = json.loads((data / "config/lending.json").read_text())["settings"]
     setting_rows = [r for r in mapping if r["type"] == "setting"]
@@ -481,21 +523,45 @@ def inventory(root, strict=False):
     remaining_candidates = len(set(candidate_holds) - set(candidate_by_id))
     if any(r["type"] not in {"candidate", "current_delta", "setting", "duty", "cohort", "regulatory_cohort", "policy_cohort", "candidate_resolution"} for r in mapping):
         raise ValueError("unknown crosswalk row")
-    print(f"Inventory: {len(sites)} frozen candidates, {len(receipt)} predecessor records, "
+    if not quiet:
+        print(f"Inventory: {len(sites)} frozen candidates, {len(receipt)} predecessor records, "
           f"{len(settings)} settings, {len(duties)} duties, {len(groups)} review cohorts")
-    print(f"Open cohorts: Compliance {reader_holds['compliance']} (supported-reader scope {relevant}), LOS {reader_holds['los']}; "
+        print(f"Open cohorts: Compliance {reader_holds['compliance']} (supported-reader scope {relevant}), LOS {reader_holds['los']}; "
           f"unbound Compliance settings {setting_holds}; duty holds: Compliance {duty_holds['compliance']}, LOS {duty_holds['los']}")
-    print(f"Open supported-reader regulatory cohorts {regulatory_relevant}, policy cohorts {policy_relevant}, predecessor metadata holds {remaining_candidates}")
+        print(f"Open supported-reader regulatory cohorts {regulatory_relevant}, policy cohorts {policy_relevant}, predecessor metadata holds {remaining_candidates}")
     if strict and (relevant or regulatory_relevant or policy_relevant or remaining_candidates or setting_holds or duty_holds["compliance"] or duty_holds["los"]):
         raise ValueError("strict coverage has unresolved supported-reader, setting or duty holds")
+    return {"mode": "poc_inventory" if poc else "strict" if strict else "inventory",
+            "bundle_id": lock["bundle_id"], "strict_status": "blocked" if (additions or relevant or regulatory_relevant or policy_relevant or remaining_candidates or setting_holds or duty_holds["compliance"] or duty_holds["los"]) else "no_recorded_holds",
+            "candidate_additions": {"identities": len(additions), "occurrences": sum(additions.values()), "status": "unreviewed"},
+            "setting_holds": [{"key": key, "owner": row["owner"], "reason": row["reason"],
+                               "scope": setting_catalog[key]["scope"], "selector": setting_catalog[key]["selector"],
+                               "source": setting_catalog[key]["reference"]}
+                              for key, row in sorted(by_setting.items()) if row["status"] == "hold" and key in compliance_settings],
+            "duty_holds": [{"repository": row["repository"], "domain": expected[(row["repository"], row["id"])].get("domain"),
+                            "id": row["id"], "owner": row["owner"], "reason": row["reason"]} for row in duty_rows if row["status"] == "hold"],
+            "cohorts": {"compliance": reader_holds["compliance"], "los": reader_holds["los"], "supported_readers": relevant,
+                        "regulatory": regulatory_relevant, "policy": policy_relevant, "predecessor": remaining_candidates}}
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in {"--inventory", "--strict"}:
-        print("usage: check_rdd_coverage.py --inventory|--strict", file=sys.stderr)
+    if len(sys.argv) != 2 or sys.argv[1] not in {"--inventory", "--strict", "--poc-report", "--draft-poc-receipt"}:
+        print("usage: check_rdd_coverage.py --inventory|--strict|--poc-report|--draft-poc-receipt", file=sys.stderr)
         return 2
     try:
-        inventory(ROOT, strict=sys.argv[1] == "--strict")
+        if sys.argv[1] == "--draft-poc-receipt":
+            from compliance_common.suite_data import verify_release
+            lock = verify_release(ROOT)
+            frozen = Counter((r["path"], r["kind"], r["value_sha256"]) for r in read_rows(ROOT / "suite_data/inventory/candidates.csv") if r["repository"] == "compliance")
+            previous = Counter()
+            for row in read_rows(ROOT / "docs/rdd-mapping.csv"):
+                if row["type"] in ("candidate", "current_delta"):
+                    previous[(row["path"], row["kind"], row["digest"])] += int(row["count"])
+            print(json.dumps(draft_poc_receipt(ROOT, lock, scan(ROOT) - frozen - previous), indent=2, sort_keys=True))
+        elif sys.argv[1] == "--poc-report":
+            print(json.dumps(inventory(ROOT, poc=True, quiet=True), indent=2, sort_keys=True))
+        else:
+            inventory(ROOT, strict=sys.argv[1] == "--strict")
     except (ValueError, OSError, KeyError) as exc:
         print(f"coverage error: {exc}", file=sys.stderr)
         return 1
