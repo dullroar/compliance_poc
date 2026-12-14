@@ -37,4 +37,15 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+The standalone auditor retains the two original sample findings. The
+joined path confirms the same-price conflict from matching evidence and
+retains missing agents and independent domain findings. It marks a
+comparison unavailable when the request lacks a safe shared measure.
+This applies to the original demographic example because the pinned
+contract lacks an authorized shared measure for that comparison.
+
+The dated D20 rows select the current comparison policy. The historic
+pack retains its original sources and severity labels. The joined path
+reports current severity and ranking as unassessed where the dated
+release lacks those choices. The domain and integration steps own the
+additional evidence and the merged HPML and YBS proof cases.
