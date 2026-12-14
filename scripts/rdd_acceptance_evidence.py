@@ -60,6 +60,8 @@ def verify_receipt(root, catalog, selected, los_root):
             raise ValueError(f"{identity}: marker absent from pinned test sources")
         if any(path not in by_path or by_path[path]['process_status'] != 0 for path in paths):
             raise ValueError(f'{identity}: failed or missing test file')
+        if any(not any(identity in item['markers'] for item in by_path[path]['items']) for path in paths):
+            raise ValueError(f'{identity}: a catalog path has no matching execution')
         executions = record['executions']
         expected = [item for path in paths for item in by_path[path]['items'] if identity in item['markers']]
         if executions != expected:

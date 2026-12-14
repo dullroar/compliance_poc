@@ -75,8 +75,12 @@ failed, changed or ambiguous evidence remains held. The Compliance coverage
 check requires `RDD_LOS_REPO` to point to that pinned clean LOS checkout when
 any such disposition is present. To reproduce the receipt, set
 `RDD_LOS_REPO` and `RDD_LOS_PYTHON`, then run
-`python3 scripts/collect_rdd_acceptance.py` to a temporary file and compare it
-before replacing the checked receipt. API tests can stall in the sandbox;
+`python3 scripts/collect_rdd_acceptance.py --project-collection` to a temporary
+file and compare it before replacing the checked receipt. Two independent
+project-collection runs produced the same receipt, with all 247 selected nodes
+passing. The pinned AT-35 and AT-36 files still fail when run individually;
+[the separate diagnostics](../../../docs/rdd-acceptance-isolated-diagnostics.json)
+record both outcomes and the initialization risk. API tests can stall in the sandbox;
 run the pinned offline collection on the host when required, with providers
 disabled. This accounting does not establish legal completeness or a match
 between LOS and Compliance duties.

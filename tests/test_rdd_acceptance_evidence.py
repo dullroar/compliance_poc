@@ -51,3 +51,17 @@ class AcceptanceEvidenceTests(unittest.TestCase):
             with self.subTest(outputs=outputs), patch('scripts.rdd_acceptance_evidence.subprocess.check_output', side_effect=outputs):
                 with self.assertRaises(ValueError):
                     verify_receipt(self.root, self.catalog, {'AT-01'}, self.root / 'los')
+
+    def test_each_catalog_path_requires_its_own_marked_execution(self):
+        (self.root / 'los/tests/b.py').write_text('# AT-01 test')
+        paths = ['tests/a.py', 'tests/b.py']
+        self.catalog[0]['test_paths'] = paths
+        self.receipt['records'][0]['test_paths'] = paths
+        self.receipt['files'] = [
+            {'path': 'tests/a.py', 'process_status': 0, 'items': self.receipt['records'][0]['executions']},
+            {'path': 'tests/b.py', 'process_status': 0, 'items': []},
+        ]
+        (self.root / 'docs/rdd-acceptance-results.json').write_text(json.dumps(self.receipt))
+        with patch('scripts.rdd_acceptance_evidence.subprocess.check_output', side_effect=['pin\n', '']):
+            with self.assertRaisesRegex(ValueError, 'no matching execution'):
+                verify_receipt(self.root, self.catalog, {'AT-01'}, self.root / 'los')

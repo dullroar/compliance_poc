@@ -1,10 +1,11 @@
 {
   "bundle_id": "656d8deccb9890f80864420ed8385ad3e949b64575066018edac330c0fe849c5",
   "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
-  "basis": "Isolated clean Foundation-pinned LOS checkout; each catalog test file executed independently with pytest, synthetic data and live provider flags removed. File outcomes and marked test outcomes are retained. Failed or missing tests remain held.",
+  "basis": "Clean Foundation-pinned LOS checkout; normal whole-project pytest collection, then exact catalog marker and path selection. File and marked-test outcomes retained; failed or missing tests remain held.",
   "files": [
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_a16_focused_evidence.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_a16_focused_evidence.py::test_at24_hpml_exemption_and_reg_b_are_independent_on_same_request",
@@ -61,12 +62,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_a16_focused_evidence.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_01.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_01.py::test_five_elements_start_no_clock",
@@ -90,12 +90,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_01.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_02.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_02.py::test_earliest_consummation_under_dl02_is_friday_2027_03_12",
@@ -119,12 +118,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_02.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_03.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_03.py::test_hand_delivered_closing_disclosure_gives_friday",
@@ -148,12 +146,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_03.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_04.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_04.py::test_corrected_disclosure_row_counts_friday_saturday_monday",
@@ -177,12 +174,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_04.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_05.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_05.py::test_dl08_is_due_2027_03_31_when_no_decision_is_recorded",
@@ -206,12 +202,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_05.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_06.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_06.py::test_eir_disclosure_is_required",
@@ -268,12 +263,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_06.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_07.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_07.py::test_appraisal_copy_rule_applies",
@@ -330,12 +324,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_07.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_08.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_08.py::test_apr_8_049_gives_not_hpml",
@@ -359,12 +352,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_08.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_09.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_09.py::test_contract_price_220000_does_not_require_second_appraisal",
@@ -388,12 +380,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_09.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_10.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_10.py::test_not_young_on_2027_06_15",
@@ -417,12 +408,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_10.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_11.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_11.py::test_guarantor_is_ignored",
@@ -446,12 +436,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_11.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_12.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_12.py::test_commitment_of_2500000_passes_the_limit",
@@ -475,12 +464,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_12.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_13.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_13.py::test_b_loans_are_attributed_to_a",
@@ -493,12 +481,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_13.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_14.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_14.py::test_appraisal_above_the_thresholds[1000000.01-certified]",
@@ -555,12 +542,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_14.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_15.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_15.py::test_an_escrow_exception_records_false",
@@ -716,12 +702,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_15.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_16.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_16.py::test_request_on_2027_05_05_is_timely",
@@ -745,12 +730,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_16.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_17.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_17.py::test_committee_decision_due_by_2027_07_01",
@@ -774,12 +758,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_17.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_18.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_18.py::test_600000_contributed_before_first_advance_is_excluded",
@@ -814,12 +797,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_18.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_19.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_19.py::test_register_row_due_30_days_after_quarter_end",
@@ -843,12 +825,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_19.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_20.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_20.py::test_a_stale_purpose_analysis_requires_review_even_for_a_single_consumer_purpose",
@@ -906,12 +887,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_20.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_21.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_21.py::test_appraisal_fee_is_blocked_by_g01[intent-to-proceed-on-file]",
@@ -946,12 +926,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_21.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_22.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_22.py::test_access_attempt_by_underwriter_is_refused_and_logged",
@@ -986,12 +965,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_22.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/acceptance/test_at_37.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/acceptance/test_at_37.py::test_at37_real_locked_row_preserves_all_three_source_version_types",
@@ -1004,12 +982,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/acceptance/test_at_37.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_a12_hmda_completion.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_a12_hmda_completion.py::test_hmda_completion_external_submission_is_year_scoped[2027-02-26T09:00:00-06:00-met]",
@@ -1055,12 +1032,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_a12_hmda_completion.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_a12_review_completion.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_a12_review_completion.py::test_evaluation_completion_matches_received_list_and_preserves_due_date[2027-05-22-met]",
@@ -1106,12 +1082,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_a12_review_completion.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_a12_trid_completion.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_a12_trid_completion.py::test_completion_dl07a_uses_later_actual_refund_and_corrected_cd[2027-05-18T10:00:00-05:00-CD-ON-met]",
@@ -1170,12 +1145,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_a12_trid_completion.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_a12_valuation_completion.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_a12_valuation_completion.py::test_valuation_completion_duty_is_scoped_and_retains_lateness[4-2-met-DL-14b]",
@@ -1221,12 +1195,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_a12_valuation_completion.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_a14_flood_completion.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_completion_refuses_other_application_and_non_form_document",
@@ -1272,12 +1245,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_a14_flood_completion.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_a14_flood_duty_recurrence.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_after_another_structure_keeps_met_row_and_opens_a_new_duty",
@@ -1356,12 +1328,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_a14_flood_duty_recurrence.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_a16_at38.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_a16_at38.py::test_at38_corrected_disclosure_before_later_refund_stays_missed",
@@ -1374,12 +1345,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_a16_at38.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_a16_flood_structure_creation.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_a16_flood_structure_creation.py::test_initial_structure_facts_emit_only_the_final_building_scope[values0-keys0]",
@@ -1414,12 +1384,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_a16_flood_structure_creation.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_at_26.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_at_26.py::test_at26_combined_denial_conflict_and_distinct_missing_ar08",
@@ -1432,12 +1401,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_at_26.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_at_39.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_at_39.py::test_at39_one_decision_report_reason_narrative_and_fig",
@@ -1450,12 +1418,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_at_39.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_b02_guarantee_lineage.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_b02_guarantee_lineage.py::test_guarantee_changed_and_ended_in_one_application_refreshes_the_providers_other_application",
@@ -1468,12 +1435,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_b02_guarantee_lineage.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_b02_guarantee_signatures.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_b02_guarantee_signatures.py::test_guarantee_applicant_can_volunteer_spouse_when_additional_liability_needed",
@@ -1541,12 +1507,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_b02_guarantee_signatures.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_b03_organization.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_b03_organization.py::test_organization_assignment_is_explicit_and_has_history",
@@ -1559,12 +1524,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_b03_organization.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_b03_originator_recording.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_b03_originator_recording.py::test_originator_profile_and_involvement_are_distinct_authorized_acts[u-comp]",
@@ -1588,12 +1552,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_b03_originator_recording.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_b06_rating_assessment.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_b06_rating_assessment.py::test_rating_assessment_separate_actual_class_and_unknown_lgd",
@@ -1606,12 +1569,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_b06_rating_assessment.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_c05_mla_spouse_private.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_c05_mla_spouse_private.py::test_mla_spouse_personal_loan_uses_distinct_source_evidence",
@@ -1624,12 +1586,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_c05_mla_spouse_private.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_c07_at47_purpose_private.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_c07_at47_purpose_private.py::test_respa_mixed_entity_consumer_then_stale_purpose_is_indeterminate",
@@ -1642,12 +1603,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_c07_at47_purpose_private.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_c07_at49_routes_private.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_c07_at49_routes_private.py::test_respa_partial_routes_preserve_counseling_and_limit_x_exceptions[assistance]",
@@ -1682,12 +1642,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_c07_at49_routes_private.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_c07_at56_cooperative_private.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_c07_at56_cooperative_private.py::test_mla_cooperative_exact_documented_lien_does_not_depend_on_real_property_attachment[N]",
@@ -1711,12 +1670,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_c07_at56_cooperative_private.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_joint_intent_offer.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_joint_intent_offer.py::test_joint_late_exception_is_demo_only_and_reviewer_approved",
@@ -1729,12 +1687,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_joint_intent_offer.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_mla_cashout_scope.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_mla_cashout_scope.py::test_mla_cashout_tractor_allocation_and_lien_match",
@@ -1747,12 +1704,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_mla_cashout_scope.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_mla_vehicle_draft.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_mla_vehicle_draft.py::test_mla_vehicle_purchase_same_car_and_changed_allocation",
@@ -1765,12 +1721,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_mla_vehicle_draft.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_notices_fees.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_notices_fees.py::test_fca_disclosure_is_refused_when_ar09_is_not_required",
@@ -1805,12 +1760,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_notices_fees.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_relationships.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_relationships.py::test_a_recorded_relationship_attributes_loans_to_the_borrower",
@@ -1823,12 +1777,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_relationships.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_respa_counseling.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_respa_counseling.py::test_respa_counseling_friday_calendar_early_late_denial_at50[2027-03-01T11:00:00-06:00-not_applicable]",
@@ -1852,12 +1805,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_respa_counseling.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_respa_referral_projection_draft.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_respa_referral_projection_draft.py::test_respa_referral_distinguishes_referred_people_and_required_lender_route",
@@ -1870,12 +1822,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_respa_referral_projection_draft.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_t03_provider_list.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_t03_provider_list.py::test_provider_list_delivery_before_receipt_and_short_closing_interval[8-missed]",
@@ -1899,12 +1850,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_t03_provider_list.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_t07_escrow.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_t07_escrow.py::test_escrow_api_requires_scoped_account_and_delivery_evidence",
@@ -1917,12 +1867,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_t07_escrow.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_t11_dti_reliance.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_t11_dti_reliance.py::test_dti_is_not_reported_when_an_application_is_withdrawn_before_decision",
@@ -1935,12 +1884,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_t11_dti_reliance.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/api/test_t12_atr.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/api/test_t12_atr.py::test_atr_cannot_rely_on_securing_dwelling_value",
@@ -2030,12 +1978,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/api/test_t12_atr.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/calc/test_c06_mapr_draft.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/calc/test_c06_mapr_draft.py::test_mla_mapr_official_bound_is_compared_before_display[120000.00-123600.00-36.000-at_limit]",
@@ -2070,12 +2017,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/calc/test_c06_mapr_draft.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/calc/test_t04_tolerance.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/calc/test_t04_tolerance.py::test_tolerance_credits_and_prior_refund",
@@ -2144,12 +2090,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/calc/test_t04_tolerance.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/calc/test_t05_appendix_j.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/calc/test_t05_appendix_j.py::test_odd_final_payment_alone_uses_regular_accuracy_limit",
@@ -2239,12 +2184,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/calc/test_t05_appendix_j.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/calc/test_t06_loan_calculations.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/calc/test_t06_loan_calculations.py::test_amount_financed_deducts_prepaid_charge_for_cash_and_financed_fees[2500-2460]",
@@ -2301,12 +2245,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/calc/test_t06_loan_calculations.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/calc/test_t07_escrow.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/calc/test_t07_escrow.py::test_escrow_annual_charges_and_cushion",
@@ -2330,12 +2273,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/calc/test_t07_escrow.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/controls/test_a16_at33.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/controls/test_a16_at33.py::test_at33_seeded_decision_without_decider_fails_and_valid_seed_passes",
@@ -2348,12 +2290,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/controls/test_a16_at33.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/deadlines/test_a16_at29.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/deadlines/test_a16_at29.py::test_at29_dl28_missed_before_denial_is_preserved_and_reversal_gets_new_occurrence",
@@ -2366,12 +2307,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/deadlines/test_a16_at29.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/deadlines/test_t07_escrow_statement.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/deadlines/test_t07_escrow_statement.py::test_escrow_statement_deadline_uses_actual_settlement",
@@ -2417,12 +2357,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/deadlines/test_t07_escrow_statement.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/deadlines/test_t07_escrow_timing.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/deadlines/test_t07_escrow_timing.py::test_escrow_conditional_statement_uses_actual_settlement",
@@ -2435,12 +2374,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/deadlines/test_t07_escrow_timing.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/notices/test_send.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/notices/test_send.py::test_a_notice_that_does_not_apply_is_refused[N-04-AR-09-not_required]",
@@ -2475,12 +2413,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/notices/test_send.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/reports/test_b04_classification_report.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/reports/test_b04_classification_report.py::test_classification_reconciles_immutable_booked_principal",
@@ -2493,12 +2430,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/reports/test_b04_classification_report.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/rules/test_ar01.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/rules/test_ar01.py::test_an_analysis_older_than_an_allocation_change_does_not_decide[amount]",
@@ -2533,12 +2469,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/rules/test_ar01.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/rules/test_ar05.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/rules/test_ar05.py::test_atr_exclusion_and_legacy_qm_flag_do_not_supply_qm_appraisal_exemption",
@@ -2562,12 +2497,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/rules/test_ar05.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/rules/test_ar14.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/rules/test_ar14.py::test_ybs_consumer_farmer_missing_or_unverified_filing_scope_is_indeterminate[None]",
@@ -2657,12 +2591,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/rules/test_ar14.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/rules/test_ar20.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/rules/test_ar20.py::test_respa_assumption_conversion_and_secondary_market_are_distinct",
@@ -2741,12 +2674,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/rules/test_ar20.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/rules/test_ar22.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/rules/test_ar22.py::test_atr_asset_lookback",
@@ -2868,12 +2800,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/rules/test_ar22.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/rules/test_mla_check_timing_draft.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/rules/test_mla_check_timing_draft.py::test_mla_at55_scoped_retained_sources_and_each_timing_route",
@@ -2886,12 +2817,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/rules/test_mla_check_timing_draft.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/services/test_b05_hvcre_reclassification.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/services/test_b05_hvcre_reclassification.py::test_reclass_records_supported_weight_with_original_intact",
@@ -2904,12 +2834,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/services/test_b05_hvcre_reclassification.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/services/test_b06_rating.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/services/test_b06_rating.py::test_rating_grade_11_persisted_with_same_delegation_12_refused",
@@ -2922,12 +2851,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/services/test_b06_rating.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/services/test_decision.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/services/test_decision.py::test_the_receipt_of_n01_starts_the_review_window",
@@ -2940,12 +2868,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/services/test_decision.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/services/test_review.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/services/test_review.py::test_a_request_on_the_last_day_is_timely_and_moves_the_state",
@@ -2980,12 +2907,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/services/test_review.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/services/test_t09_closing_cash_comparison.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/services/test_t09_closing_cash_comparison.py::test_closing_disclosure_alternative_cash_to_close_for_refinance_paid_to_borrower",
@@ -3053,12 +2979,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/services/test_t09_closing_cash_comparison.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/services/test_t09_corrected_closing_disclosure_end_to_end.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/services/test_t09_corrected_closing_disclosure_end_to_end.py::test_corrected_closing_disclosure_fee_only_end_to_end[100.00-False-True]",
@@ -3082,12 +3007,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/services/test_t09_corrected_closing_disclosure_end_to_end.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/services/test_t09_corrected_wait.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/services/test_t09_corrected_wait.py::test_corrected_fee_change_can_require_wait_but_mortgage_tolerance_can_preserve_accuracy",
@@ -3100,12 +3024,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/services/test_t09_corrected_wait.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/test_c06_acceptance_trace_draft.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/test_c06_acceptance_trace_draft.py::test_mla_at58_pure_separate_term_restrictions_and_exceptions",
@@ -3140,12 +3063,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/test_c06_acceptance_trace_draft.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 1,
+      "path": "tests/web/test_a13_shared_pricing.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/web/test_a13_shared_pricing.py::test_shared_rate_on_screen_requires_a_current_group",
@@ -3154,16 +3076,15 @@
           ],
           "outcomes": {
             "setup": "passed",
-            "call": "failed",
+            "call": "passed",
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/web/test_a13_shared_pricing.py",
-      "process_status": 1
+      ]
     },
     {
-      "exitstatus": 1,
+      "path": "tests/web/test_a14_flood_duty.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/web/test_a14_flood_duty.py::test_recur_screen_offers_an_act_only_for_the_linked_current_form",
@@ -3172,16 +3093,15 @@
           ],
           "outcomes": {
             "setup": "passed",
-            "call": "failed",
+            "call": "passed",
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/web/test_a14_flood_duty.py",
-      "process_status": 1
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/workflow/test_b04_classification_offer.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/workflow/test_b04_classification_offer.py::test_classification_business_offer_requires_supported_activity",
@@ -3194,12 +3114,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/workflow/test_b04_classification_offer.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/workflow/test_hpml_closing_evidence.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/workflow/test_hpml_closing_evidence.py::test_hpml_pending_blocks_closing_even_after_non_hpml_override",
@@ -3212,12 +3131,11 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/workflow/test_hpml_closing_evidence.py",
-      "process_status": 0
+      ]
     },
     {
-      "exitstatus": 0,
+      "path": "tests/workflow/test_t03_fee_model.py",
+      "process_status": 0,
       "items": [
         {
           "nodeid": "tests/workflow/test_t03_fee_model.py::test_fee_section_and_tolerance_class[facts0-f1-zero]",
@@ -3318,9 +3236,7 @@
             "teardown": "passed"
           }
         }
-      ],
-      "path": "tests/workflow/test_t03_fee_model.py",
-      "process_status": 0
+      ]
     }
   ],
   "records": [
@@ -4752,6 +4668,201 @@
           "nodeid": "tests/api/test_a12_review_completion.py::test_evaluation_completion_matches_received_list_and_preserves_due_date[2027-05-23-missed]",
           "markers": [
             "AT-34"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-35",
+      "test_paths": [
+        "tests/web/test_a13_shared_pricing.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/web/test_a13_shared_pricing.py::test_shared_rate_on_screen_requires_a_current_group",
+          "markers": [
+            "AT-35"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AT-36",
+      "test_paths": [
+        "tests/api/test_a14_flood_completion.py",
+        "tests/api/test_a14_flood_duty_recurrence.py",
+        "tests/api/test_a16_flood_structure_creation.py",
+        "tests/web/test_a14_flood_duty.py"
+      ],
+      "executions": [
+        {
+          "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_completion_refuses_other_application_and_non_form_document",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_completion_rejects_sibling_and_old_unscoped_event",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_completion_uses_exact_duty_form_and_document",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_completion.py::test_recur_flood_options_require_matching_sfhdf_before_action",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_after_another_structure_keeps_met_row_and_opens_a_new_duty",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_after_reversal_keeps_prior_building_evidence_and_new_epoch",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_alias_and_equivalent_evaluations_do_not_open_another_duty",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_legacy_unscoped_completion_stays_historical_without_satisfying_new_building",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_new_building_even_when_ar16_result_stays_unchanged",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_same_building_on_separate_credit_requests_has_distinct_duties",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a14_flood_duty_recurrence.py::test_recur_unknown_new_building_never_clears_sibling_conditions",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a16_flood_structure_creation.py::test_initial_structure_facts_emit_only_the_final_building_scope[values0-keys0]",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a16_flood_structure_creation.py::test_initial_structure_facts_emit_only_the_final_building_scope[values1-keys1]",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/api/test_a16_flood_structure_creation.py::test_initial_structure_facts_emit_only_the_final_building_scope[values2-keys2]",
+          "markers": [
+            "AT-36"
+          ],
+          "outcomes": {
+            "setup": "passed",
+            "call": "passed",
+            "teardown": "passed"
+          }
+        },
+        {
+          "nodeid": "tests/web/test_a14_flood_duty.py::test_recur_screen_offers_an_act_only_for_the_linked_current_form",
+          "markers": [
+            "AT-36"
           ],
           "outcomes": {
             "setup": "passed",
