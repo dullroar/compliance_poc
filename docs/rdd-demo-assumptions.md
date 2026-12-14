@@ -28,6 +28,20 @@ consistent with its existing optional comparison semantics. The
 schema reconciliation tests check the type and that missing dates
 still leave the optional comparison without evidence.
 
+Normal-year income requires the producer's reconciled cash receipts
+before expenses. The accountant must be able to trace cash amounts
+and identify overlaps. An accrual return, net income and an incomplete
+worksheet stay review evidence. USDA and IRS materials give accounting
+context. FCA guidance supplies the YBS classification.
+[USDA farm income and finances](https://www.ers.usda.gov/topics/farm-economy/farm-sector-income-finances/farm-business-income)
+· [IRS Schedule F instructions](https://www.irs.gov/instructions/i1040sf).
+
+Keep consumer consent, the disclosed version, access and any
+withdrawal or paper path as separate evidence for required written
+disclosures served electronically. An email address or generic
+consent flag alone leaves the duty open.
+[15 U.S.C. § 7001, Cornell Legal Information Institute](https://www.law.cornell.edu/uscode/text/15/7001).
+
 Five offline regression methods exercised the four original issue
 probes. YBS-007 checked the last day at age 35 and the 36th birthday.
 YBS-008 checked $349,999.99 and the $350,000 boundary, including the

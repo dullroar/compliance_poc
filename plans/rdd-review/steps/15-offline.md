@@ -46,6 +46,9 @@ two auditor assertions about HPML `creditor_closed_dates` and the
 citation test that reruns them. The exact 04i gate verifies the two new
 held settings and the installed and explicitly supplied 1.1 wire paths.
 
-Strict coverage still stops on the unreconciled candidate described in
-11-reconcile. Run the original integrated serial gate when its
-predecessors and these baseline failures are resolved.
+The [scoped offline reviewer](15a-poc-offline.md) exercised both views
+at `83bb3b7cc4dee735931a4845aa985db19380018f`. Complete offline
+discovery on that revision ran 2,249 tests with zero failures, zero
+errors and 69 reported skips. Strict coverage stops on the
+unreconciled candidate described in [11-reconcile](11-reconcile.md).
+Run the original integrated serial gate when its predecessors pass.
