@@ -1,6 +1,6 @@
 ---
 id: 01-import
-status: pending
+status: done
 depends_on: []
 touches:
   - scripts/import_rdd.py
@@ -10,9 +10,9 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_suite_import
 requirements: [R1]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-14T00:10:01Z"
+evidence: gate passed 2026-12-14 (driver-verified)
 ---
 
 # Build an offline importer against the released contract
