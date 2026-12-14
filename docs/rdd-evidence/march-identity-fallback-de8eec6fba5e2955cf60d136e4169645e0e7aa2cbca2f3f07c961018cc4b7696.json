@@ -1,0 +1,10 @@
+{
+  "basis": "Missing native rule-pack object defaults to an empty object and fails the pack-ID check.",
+  "path": "compliance_common/review.py",
+  "kind": "python_fallback",
+  "candidate_digest": "de8eec6fba5e2955cf60d136e4169645e0e7aa2cbca2f3f07c961018cc4b7696",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "source_revision": "1b474901d24e2b1161f1d1dba1698836ed188916",
+  "role": "Missing native rule-pack object defaults to an empty object and fails the pack-ID check."
+}

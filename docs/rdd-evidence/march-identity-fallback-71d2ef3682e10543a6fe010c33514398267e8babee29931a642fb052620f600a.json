@@ -1,0 +1,10 @@
+{
+  "basis": "Missing native evaluator object defaults to an empty object and fails the evaluator-name check.",
+  "path": "compliance_common/review.py",
+  "kind": "python_fallback",
+  "candidate_digest": "71d2ef3682e10543a6fe010c33514398267e8babee29931a642fb052620f600a",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "source_revision": "1b474901d24e2b1161f1d1dba1698836ed188916",
+  "role": "Missing native evaluator object defaults to an empty object and fails the evaluator-name check."
+}

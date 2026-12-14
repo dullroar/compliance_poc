@@ -3,17 +3,6 @@
   "bundle_id": "656d8deccb9890f80864420ed8385ad3e949b64575066018edac330c0fe849c5",
   "groups": [
     {
-      "kind": "python_fallback",
-      "members": {
-        "71d2ef3682e10543a6fe010c33514398267e8babee29931a642fb052620f600a": 1,
-        "de8eec6fba5e2955cf60d136e4169645e0e7aa2cbca2f3f07c961018cc4b7696": 1
-      },
-      "owner": "Compliance reconciliation",
-      "path": "compliance_common/review.py",
-      "role": "unreviewed candidate",
-      "source": "compliance_common/review.py"
-    },
-    {
       "kind": "python_literal",
       "members": {
         "093f97d967c86f9d30c7b61566f67e5a0a5d1bc9ca2768d5944e8f156e5c22c7": 2,
