@@ -31,6 +31,8 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: checking the Foundation candidate and duty inventories.
 * [check_rdd_demo_domains.py](./check_rdd_demo_domains.py)
   Run me when: replaying released synthetic domain cases and scoped auditor probes offline.
+* [check_rdd_docs.py](./check_rdd_docs.py)
+  Run me when: checking the release's business directory and setup links.
 * [check_rdd_issues.py](./check_rdd_issues.py)
   Run me when: checking the frozen issue accounting for the joined proof.
 * [check_regime_spec.py](./check_regime_spec.py)
