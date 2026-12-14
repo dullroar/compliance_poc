@@ -28,7 +28,7 @@ class VMIWireEvaluatorTests(unittest.TestCase):
         self.assertIn("excludes monitoring records", rules["VMI-REQUEST"]["message"])
         facts = {fact["field"]: fact["value"] for fact in decision["facts_used"]}
         self.assertEqual(facts["application_date"], "2026-10-07")
-        self.assertEqual(facts[vmi.KEY], {"row": "vmi-dwelling-snapshot", "value": 4, "synthetic": False})
+        self.assertEqual(facts["vmi.dwelling.maximum_units"], {"row": "vmi-dwelling-snapshot", "value": 4, "synthetic": False})
         self.assertIsNone(vmi.evaluate_wire(self.case, {"application_date": "2026-10-08"}))
 
         larger = dict(self.case, dwelling_units=5)
