@@ -40,3 +40,15 @@ leakage. Confirm unchanged wire, registry and HPML behavior. Run without
 provider, external network or launcher services. Avoid coercion that loses
 numeric precision. Where a native route cannot preserve a field, keep a
 scoped hold and record its follow-up in the step notes.
+
+## Resume notes
+
+- The current route is HPML. YBS needs separate typed current evidence that
+  the released request does not carry. Other routes need a verified current
+  release path before dispatch. The 12-engine step owns those follow-ups.
+- HPML fractional APR, APOR and principal pass as canonical Decimal values.
+  Other fractional HPML paths remain held until their native paths are proved.
+  The current HPML source and pricing-product holds remain in its decision.
+- An active native trace hook prevents evaluation. The one-shot command must
+  use a minimal inherited environment. This internal guard does not isolate an
+  unrelated concurrent caller changing process globals.
