@@ -38,6 +38,12 @@ class CoverageTest(unittest.TestCase):
         with mapping.open("w", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=fields)
             writer.writeheader()
+            # The synthetic tree omits actual reader sources and their proofs.
+            # Tests below create their own claimed binding where needed.
+            for row in rows:
+                if row["type"] == "setting" and row["status"] == "bound":
+                    row.update(status="hold", reference="", evidence="", test="",
+                               owner="synthetic fixture", reason="Reader omitted from synthetic tree.")
             writer.writerows(row for row in rows if row["type"] != "current_delta")
         # The mutations invalidate the seal; the release verifier has its own tests.
         verifier = patch("compliance_common.suite_data.verify_release")
