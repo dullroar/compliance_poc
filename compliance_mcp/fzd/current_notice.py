@@ -120,8 +120,9 @@ def evaluate_notice_policy(evidence):
             if not isinstance(other, list) or len(other) > 100: return None
             other_dates, source_ids = [], set()
             for item in other:
-                if (not isinstance(item, dict) or set(item) != {'servicer_id', 'source_ref', 'source_version', 'sent_at'}
-                        or item['servicer_id'] != servicer['id'] or not _ref(item['source_ref'])
+                if (not isinstance(item, dict) or set(item) != {'servicer_id', 'source_ref', 'source_version', 'sent_at', 'kind'}
+                        or item['servicer_id'] != servicer['id'] or item['kind'] not in ('hazard_insurance', 'property_tax')
+                        or not _ref(item['source_ref'])
                         or not _ref(item['source_version']) or item['source_ref'] in source_ids): return None
                 source_ids.add(item['source_ref'])
                 other_dates.append(_time(item['sent_at']))
