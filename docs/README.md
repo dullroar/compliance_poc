@@ -9,6 +9,7 @@ Edit this index by hand. Add one line each time you add a file.
 | [Compliance review directory](./rdd-directory.md) | The 18 domain reviews and a separate policy audit. |
 | [Regimes](./regimes.md) | What a regime is, how to add one, what the two checkers prove, and the forms of a result. |
 | [The pair of repositories](./suite.md) | This repository and the loan origination proof of concept, with the regime keys and their IDs. |
+| [Standalone native vector replay](./rdd-native-replay.md) | Dated per-case released expectations, observations and standalone limits. |
 | [Joined demonstration assumptions](./rdd-demo-assumptions.md) | Source citations, decisions and evidence limits for the local joined review. |
 | [Compliance issue inventory](./rdd-issues.md) | Source revision, disposition and remaining work for each frozen Compliance issue. |
 | [Audit of December 2026](./audit-2026-12.md) | For an examiner: what the regulation audit found for each regime, what changed, and which answers counsel must confirm. |
