@@ -1,6 +1,6 @@
 ---
 id: 04g-wire-v11
-status: pending
+status: done
 depends_on: [03a-repin-foundation, 04f-native-dispatch]
 touches:
   - compliance_common/suite_data.py
@@ -11,9 +11,9 @@ touches:
 lane: none
 gate: test -n "$RDD_REVIEW_V11_BUNDLE" && PYTHONPATH=tests python3 -m unittest -v test_suite_import test_review_wire test_review_dispatch test_hpml_evaluator
 requirements: [R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-14T13:20:52Z"
+evidence: gate passed 2026-12-14 (driver-verified)
 ---
 
 # Verify both review contract versions against the installed release

@@ -3,6 +3,7 @@ import copy
 from decimal import Decimal
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -11,6 +12,7 @@ from unittest.mock import patch
 
 from compliance_common import review_wire as wire
 from compliance_common import suite_data as suite
+from compliance_common import review
 
 
 class RequestWireTests(unittest.TestCase):
@@ -214,6 +216,168 @@ class RequestWireTests(unittest.TestCase):
                     with self.assertRaises(wire.ContractError):
                         wire.validate_request(self.request())
                 path.write_bytes(original)
+
+
+class Version11WireTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        bundle = Path(os.environ.get("RDD_REVIEW_V11_BUNDLE", str(wire.ROOT)))
+        revision = os.environ.get("RDD_REVIEW_V11_REVISION")
+        lock_sha = os.environ.get("RDD_REVIEW_V11_LOCK_SHA256")
+        if revision is None or lock_sha is None:
+            if os.environ.get("RDD_REVIEW_V11_BUNDLE"):
+                raise ValueError("the supplied 1.1 bundle needs its independent revision and lock digest")
+            if suite.verify_release(bundle)["contract_version"] != "1.1":
+                raise unittest.SkipTest("a trusted 1.1 release is required")
+            revision = suite.verify_release(bundle)["foundation_revision"]
+            lock_sha = sha256((bundle / "suite.lock.json").read_bytes()).hexdigest()
+        cls.temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.temp.cleanup)
+        cls.root = Path(cls.temp.name) / "installed"
+        cls.root.mkdir()
+        suite.install_release(cls.root, bundle, revision, lock_sha)
+        cls.lock = suite.verify_release(cls.root, expected_revision=revision, expected_lock_sha256=lock_sha)
+        cls.data = cls.root / "suite_data"
+        cls.vectors = wire.loads((cls.data / "vectors/exchange-1.1.json").read_bytes())
+
+    def scoped(self):
+        return patch.multiple(wire, ROOT=self.root, DATA=self.data)
+
+    def request(self, role="examiner"):
+        result = copy.deepcopy(self.vectors[role]["request"])
+        result.update(bundle_digest=self.lock["bundle_id"], config_digest=self.lock["config_sha256"])
+        result["input_digest"] = wire.input_digest(result)
+        return result
+
+    def response(self, request):
+        result = copy.deepcopy(self.vectors[request["role"]]["response"])
+        for field in ("bundle_digest", "config_digest", "input_digest"):
+            result[field] = request[field]
+        result["decision_digest"] = wire.decision_digest(result)
+        return result
+
+    def test_verified_bundle_golden_roles_and_legacy_replay(self):
+        with self.scoped():
+            for role in ("examiner", "loan_officer"):
+                request = self.request(role)
+                wire.validate_request(request)
+                wire.validate_response(self.response(request), request)
+            old = wire.loads((self.data / "vectors/exchange.json").read_bytes())["examiner"]["request"]
+            old.update(bundle_digest=self.lock["bundle_id"], config_digest=self.lock["config_sha256"])
+            old["input_digest"] = wire.input_digest(old)
+            wire.validate_request(old)
+            old_response = wire.loads((self.data / "vectors/exchange.json").read_bytes())["examiner"]["response"]
+            for field in ("bundle_digest", "config_digest", "input_digest"):
+                old_response[field] = old[field]
+            old_response["decision_digest"] = wire.decision_digest(old_response)
+            wire.validate_response(old_response, old)
+            self.assertEqual(wire.validate_request(self.request())["cases"][5]["supplement"]["income"][0]["sources"][0]["amount"], Decimal("349999.99"))
+            domain = next(d for d in review.dispatch(wire.canonical(self.request()))["domains"] if d["domain"] == "ybs")
+            self.assertEqual(domain["reason"], "typed_ybs_evidence_unavailable")
+
+    def test_ybs_provenance_and_chronology_mutations(self):
+        mutations = [
+            lambda r: r["cases"][5]["supplement"]["income"][0].update(date_of_birth="2000-01-01"),
+            lambda r: r["cases"][5]["supplement"]["entities"][0]["owners"][0].update(subject_ref="ref-unknown"),
+            lambda r: r["cases"][5]["supplement"]["entities"][0]["owners"][0].update(votes=101),
+            lambda r: r["cases"][5]["supplement"]["income"][0].update(records_through="2027-12-31"),
+            lambda r: next(e for e in r["evidence"] if e["field"].startswith("/supplement/")).update(subject_ref="ref-other"),
+            lambda r: next(e for e in r["evidence"] if e["field"].endswith("/amount")).update(unit="none"),
+            lambda r: next(e for e in r["evidence"] if e["field"].endswith("/amount")).update(source_ref="ref-other"),
+            lambda r: next(e for e in r["evidence"] if e["field"].endswith("/amount")).update(recorded_at="2027-03-01T12:00:00Z"),
+            lambda r: next(e for e in r["evidence"] if e["field"].endswith("/records_through")).update(effective_at="2026-01-01T12:00:00Z"),
+            lambda r: r["evidence"].append(copy.deepcopy(r["evidence"][-1])),
+            lambda r: r["evidence"].pop(),
+        ]
+        with self.scoped():
+            for mutate in mutations:
+                request = self.request()
+                mutate(request)
+                request["input_digest"] = wire.input_digest(request)
+                with self.subTest(mutation=mutate), self.assertRaises(wire.ContractError):
+                    wire.validate_request(request)
+            old = self.request()
+            old["version"] = "1.0"
+            old["input_digest"] = wire.input_digest(old)
+            with self.assertRaises(wire.ContractError):
+                wire.validate_request(old)
+            request = self.request()
+            request["cases"][5]["supplement"]["income"][0]["sources"][0]["amount"] = Decimal("350000.00")
+            self.assertNotEqual(wire.input_digest(request), request["input_digest"])
+            with self.assertRaises(wire.ContractError):
+                wire.validate_request(request)
+
+    def test_lock_version_and_schema_bytes_are_required(self):
+        request = self.request()
+        with self.scoped():
+            validators = wire._wire_contract("1.1")
+            with self.assertRaises(wire.ContractError):
+                wire._validate_request(request, self.lock["bundle_id"], self.lock["config_sha256"], validators, "1.0")
+            for path in wire.WIRE_11_HASHES:
+                original = (self.data / path).read_bytes()
+                try:
+                    (self.data / path).write_bytes(original + b" ")
+                    with self.assertRaises(wire.ContractError):
+                        wire._wire_contract("1.1")
+                finally:
+                    (self.data / path).write_bytes(original)
+
+    def test_examiner_finding_binds_supplement_evidence(self):
+        request = self.request()
+        result = self.response(request)
+        field = "/supplement/entities/0/owners/0/active_producer"
+        evidence = next(e for e in request["evidence"] if e["field"] == field)
+        result["domains"][5].update(state="unable_to_determine", reason="not_built")
+        result["view"]["findings"] = [{"domain": "ybs", "rule_id": "YBS-PERSON-*-PRODUCER",
+            "outcome": "unable_to_determine", "fact": {"field": field, "value": True},
+            "citation": "12 CFR 614.4165(b)(1)(i)", "basis": "regulatory",
+            "source_version": evidence["source_version"], "evidence_ref": evidence["source_ref"]}]
+        result["decision_digest"] = wire.decision_digest(result)
+        with self.scoped():
+            wire.validate_response(result, request)
+            result["view"]["findings"][0]["fact"]["value"] = False
+            with self.assertRaises(wire.ContractError):
+                wire.validate_response(result, request)
+
+    def test_real_hpml_dispatch_uses_installed_11_release(self):
+        from compliance_mcp.hpml import current
+        request = self.request()
+        cases = wire.loads((self.data / "vectors/domain-cases.json").read_bytes())["domains"]
+        case = copy.deepcopy(next(v["complete"]["case"] for v in cases if v["domain"] == "hpml"))
+        case["consumer_purpose"] = False
+        slot = next(e for e in request["cases"] if e["domain"] == "hpml")
+        slot.clear()
+        slot.update(domain="hpml", state="ready", case=case)
+        prototype = request["evidence"][0]
+        for field in wire._leaves(case):
+            meaning, unit = wire.COMPARABLE_FIELDS.get(("hpml", field), ("other", "none"))
+            event = wire.EVENT_FIELDS.get(field.rsplit("/", 1)[-1], prototype["event"])
+            request["evidence"].append(dict(prototype, domain="hpml", field=field, meaning=meaning, unit=unit, event=event))
+        request["input_digest"] = wire.input_digest(request)
+        with self.scoped(), patch.object(current, "ROOT", self.root):
+            result = review.dispatch(wire.canonical(request))
+        hpml = next(d for d in result["domains"] if d["domain"] == "hpml")
+        self.assertEqual(hpml["state"], "evaluated")
+        self.assertEqual(hpml["decision"]["final_classification"], "Not Covered")
+        self.assertIn({"field": "foundation_bundle_id", "value": self.lock["bundle_id"]}, hpml["decision"]["facts_used"])
+
+    def test_ybs_owner_totals_use_exact_arithmetic(self):
+        request = self.request()
+        slot = request["cases"][5]
+        case, supplement = slot["case"], slot["supplement"]
+        case["subjects"].append({"id": "ref-other-person", "type": "person"})
+        owners = supplement["entities"][0]["owners"]
+        owners[0].update(votes=99, beneficial_ownership=99)
+        owners.append({"subject_ref": "ref-other-person", "votes": 1, "beneficial_ownership": 1, "active_producer": True})
+        with self.scoped():
+            validators = wire._wire_contract("1.1")
+            args = (case, supplement, wire._instant(request["as_of"]), wire.ZoneInfo(request["time_zone"]), validators)
+            wire._ybs_evidence(*args)
+            for field in ("votes", "beneficial_ownership"):
+                owners[1][field] = Decimal("1.00000000000000000000000000001")
+                with self.subTest(field=field), self.assertRaises(wire.ContractError):
+                    wire._ybs_evidence(*args)
+                owners[1][field] = 1
 
 
 class ResponseWireTests(unittest.TestCase):
