@@ -43,4 +43,15 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+The historical source verifier binds the native pack, source ID, path
+and original hash. This also applies to native policy files listed as
+pack sources. Keep these references available for replay. Later domain
+steps must read current settings from the checked registry and record
+their current policy provenance. If a new generated pack source is
+needed, verify its exact projected bytes before using its hash.
+
+The first projection preserves the sealed native value files. It
+checks the three dated YBS threshold values against the ongoing
+institution adoption. It does not extend the dated FCA guidance or
+prove that the other mapped registry values change native behavior.
+The inventory and domain steps own that reader proof.
