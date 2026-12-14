@@ -50,18 +50,18 @@ material discrepancy with its source and remaining decision.
 
 ## Resume notes
 
-The worker checkpoint is `aebf8e5` on `step/rdd-review/08b-report-consent`.
-It records the 29 original entries and bounded D18 report-purpose and
-D04 consent, withdrawal, cancellation and paper-path evidence.
+The clean worker checkpoint is `404d73577e38d756a8913b5bacee0c398e874641`
+on `step/rdd-review/08b-report-consent`. It retains the 29 original entries,
+bounded D18 report-purpose evidence and D04 consent, withdrawal,
+cancellation and paper-path evidence. The exact gate checked and traced
+42 requirements across FCRA and E-SIGN and passed 157 tests.
 
-The Foundation authority index and archived FCRA pack lack a pinned
-permissible-purpose source for section 1681b. The dated recipient and
-risk-pricing rows cover the 2026 snapshot. The E-SIGN prior-consent
-exception has a separate 2025 snapshot. These sources do not prove the
-requested 2027 legal branches. The approved later lender choices and
-their local tests remain separate. The joined case contract also lacks
-the current typed event evidence.
+Foundation 1.1 archives and authenticates `fcra-15-1681b-2024`. The source
+is the 2024 U.S. Code edition with unknown legal effective date. The
+checkpoint verifies its bytes and preserves the existing FCRA pack.
+The recipient and risk-pricing rows cover the 2026 snapshot. The E-SIGN
+prior-consent exception has a separate 2025 snapshot. The requested 2027
+legal branches and typed joined-case event evidence remain open.
 
-Preserve the checkpoint and exact gate. Resume the required legal
-branches and mapping after the Foundation scope decision and verified
-applicable sources.
+Preserve the checkpoint and exact gate. Resume the legal branches and
+mapping when the applicable dated sources and typed evidence are available.

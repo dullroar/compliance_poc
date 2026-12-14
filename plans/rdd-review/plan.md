@@ -30,7 +30,7 @@ Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decis
 | [04f-native-dispatch](steps/04f-native-dispatch.md) | Run supported native evaluators on verified requests | 04b-hpml, 04c-ybs, 04e-wire-response | worker |
 | [04g-wire-v11](steps/04g-wire-v11.md) | Verify both review contract versions against the installed release | 03a-repin-foundation, 04f-native-dispatch | worker |
 | [04h-ybs-dispatch](steps/04h-ybs-dispatch.md) | Evaluate verified typed YBS evidence with the native policy | 03b-repin-review-wire | worker |
-| [05a-borrower-rights](steps/05a-borrower-rights.md) | Align borrower rights and notice timing | 04a-authorities, 03a-repin-foundation | worker |
+| [05a-borrower-rights](steps/05a-borrower-rights.md) | Align borrower rights and notice timing | 04a-authorities, 03b-repin-review-wire | worker |
 | [05b-farm-eligibility](steps/05b-farm-eligibility.md) | Align eligibility, territory and lending limits | 04a-authorities | worker |
 | [06a-valuation-flood](steps/06a-valuation-flood.md) | Align valuation, capital and flood evidence | 04a-authorities | worker |
 | [07a-atr-trid](steps/07a-atr-trid.md) | Align repayment and disclosure evidence | 04a-authorities | worker |

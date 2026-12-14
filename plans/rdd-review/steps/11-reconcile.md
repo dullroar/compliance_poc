@@ -48,4 +48,11 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+On the Foundation 1.1 plan branch after 04h, the release import and
+projection checks pass. `check_rdd_coverage.py --strict` stops at the
+unclassified comparison `2c49df19f3645e3275c0d5694573c539d881e2aa2774bba867fa26766c41c052`
+in `compliance_common/review.py`. The same census scan counted 1,580
+unmatched candidate identities and 2,556 occurrences across 19 paths
+against the frozen inventory and predecessor receipt. Reconcile those
+candidate changes alongside the accepted family branches. Keep the
+original candidate, setting and duty gates active.
