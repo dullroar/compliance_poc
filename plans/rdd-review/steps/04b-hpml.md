@@ -1,6 +1,6 @@
 ---
 id: 04b-hpml
-status: pending
+status: done
 depends_on: [04a-authorities]
 touches:
   - compliance_mcp/hpml/**
@@ -14,9 +14,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current hpml && PYTHONPATH=tests python3 scripts/trace_spec.py hpml && PYTHONPATH=tests python3 -m unittest -v test_hpml_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-14T01:05:20Z"
+evidence: gate passed 2026-12-14 (driver-verified)
 ---
 
 # Prove HPML limits and appraisal timing
