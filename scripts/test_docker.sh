@@ -34,5 +34,16 @@ docker run --rm --name "$container" --network none --read-only \
         export RUN_LIVE_OPENAI_TESTS=0 RUN_LIVE_OPENAI_PARALLEL=0 RUN_LIVE_OPENAI_PARITY=0
         export RUN_LIVE_APOR_TESTS=0 RUN_LIVE_EVERY_REGIME=0 RUN_LIVE_OLLAMA_TESTS=0
         python3 scripts/check_context.py
-        python3 -m unittest discover -s tests -v
+        # Keep unittest result lines apart from application logs for test-ID collection.
+        result=0
+        python3 - "$output/unittest.log" <<"PY" || result=$?
+import sys
+import unittest
+
+with open(sys.argv[1], "w", encoding="utf-8") as report:
+    runner = unittest.TextTestRunner(stream=report, verbosity=2)
+    unittest.main(module=None, argv=["unittest", "discover", "-s", "tests", "-v"], testRunner=runner)
+PY
+        cat "$output/unittest.log"
+        exit "$result"
     '

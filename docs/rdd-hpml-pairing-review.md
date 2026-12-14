@@ -24,7 +24,7 @@ The following existing tests were executed as a bounded intersection check:
 
 ```sh
 # LOS: clean checkout at the Foundation native pin
-/home/lehmer/repos/reg-driven-los-poc/.venv/bin/python -m pytest -q \
+python3 scripts/dev.py test -q \
   tests/rules/test_ar05.py -k 'spread_at_the_conforming_threshold or spread_below_the_conforming_threshold or open_end_credit_is_not_applicable or no_principal_dwelling_collateral_is_not_applicable or missing_rate_spread'
 # 5 passed
 
