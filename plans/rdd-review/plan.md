@@ -47,10 +47,12 @@ Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decis
 | [10-auditor](steps/10-auditor.md) | Stop false comparisons without masking real errors | 04-inventory | worker |
 | [11-reconcile](steps/11-reconcile.md) | Join the packs, update trace and validate shared samples | 04i-repin-regression, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor | worker |
 | [11a-issues](steps/11a-issues.md) | Reconcile all 323 Compliance issues against actual behavior | 11-reconcile | worker |
+| [11b-poc-reconcile](steps/11b-poc-reconcile.md) | Reconcile the evidence-backed demonstration inventory | 04i-repin-regression | worker |
 | [12-engine](steps/12-engine.md) | Evaluate only the selected loan without external calls | 11a-issues, 04h-ybs-dispatch | worker |
 | [13-views](steps/13-views.md) | Return only the requested narrative | 12-engine | worker |
 | [14-guides](steps/14-guides.md) | Give business readers the full directory and a path to the executive story | 13-views | worker |
 | [15-offline](steps/15-offline.md) | Run the complete offline review gate | 14-guides | script |
+| [15a-poc-offline](steps/15a-poc-offline.md) | Verify the bounded offline reviewer for the joined demonstration | 11b-poc-reconcile, 04h-ybs-dispatch | worker |
 
 ## Scheduling and checks
 

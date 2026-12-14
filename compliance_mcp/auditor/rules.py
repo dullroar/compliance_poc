@@ -147,7 +147,7 @@ ECOA_CREDIT_TYPES = {"individual_unsecured": True, "other": False}
 RESPA_ESCROW_FIELD = "respa_case.escrow.account_established"
 ESCROW_OTHER_FIELDS = ("fzd_case.escrow.escrowed", "hpml_case.escrow_established_before_consummation")
 NATURAL_PERSON_FIELDS = ("atr_case.borrower_is_natural_person", "mla_case.borrower_is_natural_person", "trid_case.consumer_natural_person")
-# (TRID field, HPML field, the field is required). The HPML schema has no creditor_closed_dates, so that pair is compared only when both cases record it.
+# (TRID field, HPML field, evidence is required). Closed dates remain optional in both schemas and are compared when both cases record them.
 OPEN_DAYS_PAIRS = (("trid_case.creditor_open_days", "hpml_case.creditor_open_days", True),
                    ("trid_case.creditor_closed_dates", "hpml_case.creditor_closed_dates", False))
 LENDER_KIND_FIELDS = ("brr_case.lender_kind", "elig_case.lender_kind", "llim_case.lender_kind", "terr_case.lender_kind", "cev_case.lender_is_system_institution")

@@ -29,6 +29,8 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: you create or change a plan or step, and before a plan loop starts.
 * [check_rdd_coverage.py](./check_rdd_coverage.py)
   Run me when: checking the Foundation candidate and duty inventories.
+* [check_rdd_issues.py](./check_rdd_issues.py)
+  Run me when: checking the frozen issue accounting for the joined proof.
 * [check_regime_spec.py](./check_regime_spec.py)
   Run me when: you wrote or changed a file in specs/regimes/, a pinned source of a rule pack, or a pack file `authorities.yaml`.
 * [check_wording.py](./check_wording.py)
