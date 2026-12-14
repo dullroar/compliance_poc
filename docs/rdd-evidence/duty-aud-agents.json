@@ -1,0 +1,11 @@
+{
+  "id": "AUD-AGENTS",
+  "repository": "compliance",
+  "status": "one_sided",
+  "basis": "Compliance applies its institution-policy roster to independent domain-agent results: present, missing and additionally requested agents are exercised in the native evaluator. The Foundation-pinned LOS audit-cross-regime-evidence issue states that its model is not the sibling's independent agent records, that missing determinations do not establish failed execution, and that no count establishes completeness. Thus its missing-determination visibility is not the same duty. This disposition is limited to the pinned architecture and does not claim that LOS lacks related visibility or that any legal obligation is satisfied.",
+  "compliance_proof": "tests/test_rdd_duty_aud_agents.py:ExpectedAgentDutyTests.test_complete_missing_and_added_agent",
+  "los_proof": "tests/test_rdd_duty_aud_agents.py:ExpectedAgentDutyTests.test_pinned_los_architecture_distinguishes_determinations_from_agent_execution",
+  "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+  "los_source": "docs/spec/issues/audit-cross-regime-evidence.md",
+  "source_revision": "9c11b8f9578dea96c88067be08bb6c1d3de8f7aa"
+}
