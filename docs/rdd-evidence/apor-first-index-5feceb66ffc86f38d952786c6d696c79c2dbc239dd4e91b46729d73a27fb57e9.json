@@ -1,0 +1,10 @@
+{
+  "basis": "Both zero literals index the first evidence item in the fixed APOR bridge: the unique match for each field and the amortization-type evidence used in the distinct-source guard. Focused tests cover missing, duplicate, wrong-domain and shared sources and all evidence orderings.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+  "count": 2,
+  "source": "compliance_common/review.py:_hpml_wire_case",
+  "source_revision": "12952609bc3a103dfc00344fc1b8b90499add7db",
+  "role": "Both zero literals index the first evidence item in the fixed APOR bridge: the unique match for each field and the amortization-type evidence used in the distinct-source guard. Focused tests cover missing, duplicate, wrong-domain and shared sources and all evidence orderings."
+}

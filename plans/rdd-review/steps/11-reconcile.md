@@ -160,3 +160,11 @@ reports 165 held Compliance settings and 749 held duties. The reported
 command stops at candidate
 `55af5b1d18b0d9ddda33273d987fd0579ef9b07af3a077c79d0accb6c8f17127`
 in `compliance_common/review.py` on that revision.
+
+The following scoped checkpoint, `1295260`, reports 164 Compliance
+setting holds and 749 duty holds. A planning scan at the synthetic
+March 3 date finds an active known row for 91 of the held settings.
+The other 73 lack an active known row at that date. All 62 held law
+settings in this scan have that date-coverage gap. This is a source
+inventory at one date. Each reader still needs its own event date,
+applicability evidence and proof that the setting drives its outcome.

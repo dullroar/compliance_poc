@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone source-verified reader compares an input whole-month term with the selected 2026-12-07 portfolio term snapshot only. The e(5) cross-reference incorporates the e(2) term condition; portfolio-QM status, creditor eligibility and all other conditions are not evaluated. No later continuity is inferred.",
+  "setting": "atr.qm.portfolio.maximum_term_months",
+  "reader": "compliance_mcp/atr/portfolio_term_snapshot.py:module",
+  "readers": [
+    "compliance_mcp/atr/portfolio_term_snapshot.py:module"
+  ],
+  "source_revision": "ae81e52efc1e3a799fba96e6860788d5a60aacef"
+}
