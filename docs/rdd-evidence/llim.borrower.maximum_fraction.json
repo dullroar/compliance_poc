@@ -1,0 +1,12 @@
+{
+  "basis": "The bounded LLIM reader selects the authenticated legal fraction at the actual loan date, feeds it to the native rule, and rejects missing or ambiguous rows. Tests prove equality, one cent over, synthetic changed value and missing evidence. Portfolio completeness is only attested, the 10 percent warning is not evaluated, and no 2027 legal window is inferred.",
+  "setting": "llim.borrower.maximum_fraction",
+  "reader": "compliance_mcp/llim/current.py:evaluate_llim_current",
+  "readers": [
+    "compliance_mcp/llim/current.py:evaluate_llim_current",
+    "compliance_mcp/llim/current.py:release_limit_settings",
+    "compliance_mcp/march_diagnostic.py:module"
+  ],
+  "duplicate_reader_reason": "The current release reader authenticates the source; the evaluator selects and applies the dated value; the separate March diagnostic uses an explicitly synthetic scenario and does not establish real 2027 legal applicability.",
+  "source_revision": "1b4ea511a0c701cdac871f4e41f43ba8f1dd29d6"
+}
