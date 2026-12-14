@@ -11,6 +11,9 @@ import test_march_auditor_wire
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
+    ('compliance_mcp/ecoa/prompt_policy.py', '097f6dfef7795962d804084947cd550525eb03a261c2152bff30e31c690dd904'): 1,
+    ('compliance_mcp/ecoa/prompt_policy.py', '0d1855c47834aeff8caa9eaa58bf76b3c0de1f377d0a9295979206fc176a2af7'): 1,
+
     ('compliance_common/suite_data.py', '106045d6870fbe7afad67c6d0fd88261de56d094b79a1496d6459dbc3005cc3a'): 1,
     ('compliance_common/suite_data.py', '2c682683279ec1acd3cbf9271b8aa9b781d64469754cc6dc068ee44db0a7f00d'): 1,
     ('compliance_common/suite_data.py', '5f13de0a75f6d36d8fb643049595bc9c4b537334bf695db6b274b325de2c1b52'): 1,
@@ -96,3 +99,10 @@ class ValueErrorMessageSites(unittest.TestCase):
         auditor.setUpClass()
         auditor.test_native_auditor_reports_missing_without_exposing_cases()
         auditor.test_stage_date_and_dispatch_binding()
+
+    def test_d01_source_positive_changed_and_missing(self):
+        import test_ecoa_prompt_policy
+        fixture = test_ecoa_prompt_policy.PromptPolicyTests()
+        fixture.test_released_15_30_and_same_day_boundaries()
+        fixture.test_source_projection_mismatch_is_rejected()
+        fixture.test_missing_source_setting_is_rejected()

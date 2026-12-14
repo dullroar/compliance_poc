@@ -7,11 +7,12 @@ import sys
 
 from compliance_common import review_wire
 from .current import evaluate_ecoa_current
+from .prompt_policy import evaluate_prompt_policy
 
 
 def main():
     try:
-        if sys.argv[1:] != ["--current-clock"]:
+        if sys.argv[1:] not in (["--current-clock"], ["--prompt-policy"]):
             raise ValueError("explicit opt-in required")
         if os.environ.get("COMPLIANCE_RULE_TRACE"):
             raise ValueError("trace active")
@@ -25,7 +26,8 @@ def main():
         logging.disable(logging.CRITICAL)
         try:
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                result = evaluate_ecoa_current(case)
+                result = (evaluate_ecoa_current(case) if sys.argv[1:] == ["--current-clock"]
+                          else evaluate_prompt_policy(case))
         finally:
             logging.disable(previous)
         if result is None:

@@ -7,6 +7,10 @@ from scripts.check_rdd_coverage import digest
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
+    ('compliance_mcp/ecoa/prompt_policy.py', '54e15aab1521189f5b05ca4b1537386db8487b2127075dd44766ad061fd381b7'): 1,
+    ('compliance_mcp/ecoa/prompt_policy.py', 'e7769417a7226ae218fb38a3f6871e3012f5c6e26ab739d09d2dff5ef5948c17'): 1,
+    ('compliance_mcp/ecoa/prompt_policy.py', 'e7d1e624207fad5826d9c0a40ab912c3674bef80298c2913e498796d38730552'): 1,
+
     ('compliance_common/review_views.py', '454bfadaeb84fb36f2ab6e6fb9836ab4d0c7c45b89644edad67edfc38df3ce2e'): 1,
     ('compliance_common/review_views.py', '909729fc236e28c1c47247733f190426b1c993d4ed3f19066eaaabbd4045de35'): 1,
     ('compliance_mcp/ecoa/current.py', '971d6f5e9ebe8e50fc9651f7c1e0b3a7134bae1650779e8bd56995c69a0940c0'): 1,

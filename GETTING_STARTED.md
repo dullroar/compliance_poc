@@ -50,6 +50,45 @@ exits nonzero with a sanitized error. The response contains the selected native
 rule and its message, source row, release identity and decision ID. It is not
 an evaluation of the other ECOA duties. Keep the case and output private.
 
+## Bounded D01 prompt-notice policy
+
+The separate D01 screen compares recorded completion, decision and written
+dispatch acts with the fictional lender’s dated operating targets. It does not
+evaluate Regulation B or Part 617 legal notice timing. It requires explicit
+opt-in and does not call a provider:
+
+```bash
+python -m compliance_mcp.ecoa.current_cli --prompt-policy <<'JSON'
+{"application_complete_date":"2027-03-03","decision_date":"2027-03-18","dispatch_date":"2027-03-18","review_date":"2027-03-18","notice_sent":true,"notice_written":true}
+JSON
+```
+
+The reader selects the released rows at the relevant event dates. Missing,
+conflicting or pre-adoption acts and unsupported policy values return
+`unavailable`. Next-day dispatch requires escalation; later dispatch is routed
+for review. The separate legal clock and actual notice delivery remain separate.
+
+## Bounded LLIM source-date screen
+
+The offline LLIM screen reads a canonical native LLIM case and a separate
+recorded-evidence object. Invoke it explicitly:
+
+```bash
+python -m compliance_mcp.llim.current_cli --current-limit < synthetic-llim-request.json
+```
+
+The request has `case` and `evidence` objects. Evidence supplies the portfolio
+as-of date, an explicit completeness attestation, the reported existing total,
+and opaque `ref-...` portfolio/base references and versions. The reader
+checks those values against nonempty recorded obligations, the prior month-end
+base date and the authenticated source row. It returns the native limit rule
+with `portfolio_completeness: attested_not_independently_verified`. Related
+borrowers, exclusions, mergers and other complex cases remain unavailable.
+
+The released 15% source row is applicable only on its selected source date;
+in particular, the 2026-12-07 row does not establish a March 2027 legal limit.
+The internal 10% warning is not evaluated by this screen. No provider is called.
+
 ## Paired review and limits
 
 LOS starts a bounded local reviewer only when a permitted user requests a review. Configure the absolute Compliance checkout and Python paths in the LOS process as `RDD_REVIEW_ROOT` and `RDD_REVIEW_PYTHON`. The installed Foundation bundle and configuration must match in both checkouts. The request selects the actual case and contains scoped evidence; the command does not accept caller-supplied paths or a role override. See the [suite guide](docs/suite.md) and [synthetic assumptions](docs/rdd-demo-assumptions.md). Missing, unavailable or differently scoped inputs stay visible and are not passes. The synthetic March mode uses named assumptions; it is not a claim about a published future observation.
