@@ -52,3 +52,9 @@ discovery on that revision ran 2,249 tests with zero failures, zero
 errors and 69 reported skips. Strict coverage stops on the
 unreconciled candidate described in [11-reconcile](11-reconcile.md).
 Run the original integrated serial gate when its predecessors pass.
+
+On the current plan branch, the independent import, projection,
+regime, prompt, issue and context checks passed. The traceability
+matrix was regenerated from the native evaluator tests and the
+exact matrix check passed. The suite documentation checker remains
+a deliverable of [14-guides](14-guides.md).
