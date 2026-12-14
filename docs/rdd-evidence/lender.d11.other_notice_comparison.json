@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone D11 reader selects the completion-dated policy and compares an attested complete, dated inventory of the same servicer\u2019s hazard-insurance and property-tax notices. Earlier, no-earlier-recorded and unknown states remain distinct; it does not determine legal compliance.",
+  "setting": "lender.d11.other_notice_comparison",
+  "reader": "compliance_mcp/fzd/current_notice.py:module",
+  "readers": [
+    "compliance_mcp/fzd/current_notice.py:module"
+  ],
+  "source_revision": "7e91994cc24ac6f66a191a999c21449e968201b6"
+}

@@ -869,8 +869,9 @@ references. It requires the borrower receipt to match the borrower and notice,
 and to be retained; the policy lead time is counted from receipt through the
 completion date. Shorter periods remain in review even if a review is recorded.
 Outside-servicer evidence includes its own matched retained receipt and a
-separate comparison with documented similar notices. Self-servicing records the
-file copy and does not invent a second transmission. UTC calendar days are an
+separate comparison with documented same-servicer hazard-insurance and property-tax
+notices. Late servicer identification remains in review; the screen does not
+prove immediate notice on identification. Self-servicing records the file copy and does not invent a second transmission. UTC calendar days are an
 explicit screen assumption; a different local calendar needs separate review.
 
 The released OI-03b ten-day target is an institution target. The [FCA
@@ -1063,3 +1064,14 @@ screen does not decide legal compliance or small-creditor QM status and does
 not extend the source to the 2027 scenario. The [CFPB's Regulation Z section
 1026.35](https://www.consumerfinance.gov/rules-policy/regulations/1026/2026-04-08/35/)
 sets out the escrow requirement and its separate exceptions.
+
+For later identification of an outside servicer, the D11 screen optionally
+accepts a versioned journal attestation linking the identification and send in
+adjacent sequence, in the same recorded UTC second, to the exact servicer,
+notice version and actual receipt. The result names that observation
+`same_recorded_second_order_attested`; missing, later and disputed evidence have
+separate labels. The source and receipt are not independently verified, and the
+servicer policy remains in review. The release does not define an elapsed-minute
+rule for “immediate.” The [FCA interagency flood Q&A](https://www.fca.gov/bank-oversight/guidance-faqs/flood-insurance)
+discusses the separate regulatory servicer-notice timing; this evidence screen
+does not determine whether that timing or the notice content is legally adequate.

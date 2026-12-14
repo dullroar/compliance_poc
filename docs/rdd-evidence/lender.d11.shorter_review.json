@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone D11 reader selects the completion-dated policy and distinguishes a shorter borrower-receipt interval with no review record from a notice-version-matched attested review. It does not decide legal reasonableness or content.",
+  "setting": "lender.d11.shorter_review",
+  "reader": "compliance_mcp/fzd/current_notice.py:module",
+  "readers": [
+    "compliance_mcp/fzd/current_notice.py:module"
+  ],
+  "source_revision": "7e91994cc24ac6f66a191a999c21449e968201b6"
+}

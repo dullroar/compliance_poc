@@ -102,12 +102,13 @@ def evaluate_notice_policy(evidence):
                     or not all(_ref(servicer[k]) for k in ('id', 'file_ref', 'file_version'))
                     or servicer['notice_ref'] != borrower['notice_ref'] or servicer['notice_version'] != borrower['notice_version']): return None
             recipient_status, comparison = 'self_servicing_recorded', 'not_applicable_to_outside_servicer'
+            later_identification = 'not_applicable'
         else:
             fields = {'kind', 'id', 'identified_at', 'notice_ref', 'notice_version', 'sent_at',
                       'receipt_ref', 'receipt_version', 'receipt_at', 'receipt_retained', 'receipt_recipient_id',
                       'receipt_notice_ref', 'receipt_notice_version', 'other_notices_complete', 'other_notices',
                       'other_inventory_ref', 'other_inventory_version', 'other_inventory_at'}
-            if (set(servicer) != fields or not all(_ref(servicer[k]) for k in ('id', 'notice_ref', 'notice_version', 'receipt_ref', 'receipt_version'))
+            if (set(servicer) not in (fields, fields | {'later_identification_evidence'}) or not all(_ref(servicer[k]) for k in ('id', 'notice_ref', 'notice_version', 'receipt_ref', 'receipt_version'))
                     or servicer['notice_ref'] != borrower['notice_ref'] or servicer['notice_version'] != borrower['notice_version']
                     or servicer['receipt_retained'] is not True or servicer['receipt_recipient_id'] != servicer['id']
                     or servicer['receipt_notice_ref'] != servicer['notice_ref'] or servicer['receipt_notice_version'] != servicer['notice_version']
@@ -130,9 +131,37 @@ def evaluate_notice_policy(evidence):
                           'earlier_other_notice' if any(value < outgoing for value in other_dates) else 'no_earlier_recorded_notice')
             recipient_status = ('same_utc_day_as_borrower' if identified <= sent and outgoing.date() == sent.date()
                                 else 'review_required')
+            proof = servicer.get('later_identification_evidence')
+            later_identification = 'not_applicable' if identified <= sent else 'not_recorded'
+            if proof is not None:
+                proof_fields = {'journal_ref', 'journal_version', 'servicer_id', 'notice_ref', 'notice_version',
+                                'identification_source_ref', 'identification_source_version', 'send_source_ref',
+                                'send_source_version', 'identified_at', 'sent_at', 'identification_sequence', 'send_sequence',
+                                'receipt_kind', 'receipt_ref', 'receipt_version', 'receipt_at'}
+                if (not isinstance(proof, dict) or set(proof) != proof_fields
+                        or not all(_ref(proof[k]) for k in ('journal_ref', 'journal_version', 'identification_source_ref',
+                                                           'identification_source_version', 'send_source_ref', 'send_source_version'))
+                        or type(proof['identification_sequence']) is not int or type(proof['send_sequence']) is not int
+                        or not 0 <= proof['identification_sequence'] < 1000000000
+                        or not 0 <= proof['send_sequence'] < 1000000000): return None
+                matched = (proof['servicer_id'] == servicer['id'] and proof['notice_ref'] == servicer['notice_ref']
+                           and proof['notice_version'] == servicer['notice_version']
+                           and proof['receipt_kind'] == 'actual' and proof['receipt_ref'] == servicer['receipt_ref']
+                           and proof['receipt_version'] == servicer['receipt_version'] and _time(proof['receipt_at']) == received
+                           and _time(proof['identified_at']) == identified and _time(proof['sent_at']) == outgoing
+                           and proof['send_sequence'] == proof['identification_sequence'] + 1)
+                if not matched or identified <= sent:
+                    later_identification = 'disputed'
+                elif outgoing == identified:
+                    later_identification = 'same_recorded_second_order_attested'
+                else:
+                    later_identification = 'later_timestamp_recorded'
+            elif identified > sent and outgoing > identified:
+                later_identification = 'later_timestamp_recorded'
         return {'basis': 'institution_policy_notice_timing', 'bundle_id': lock['bundle_id'], 'policy_rows': rows,
                 'borrower_lead_calendar_days': days, 'borrower_policy': 'target_met' if days >= target_days else 'shorter_period_review',
                 'shorter_review': short_status, 'servicer_policy': recipient_status, 'other_servicer_notices': comparison,
+                'later_identification_evidence': later_identification,
                 'legal_reasonableness': 'not_evaluated', 'notice_content': 'not_evaluated', 'overall_notice_compliance': 'not_evaluated',
                 'recipient_and_receipt': 'attested_not_independently_verified', 'calendar_basis': 'UTC',
                 'scope': 'one_borrower_one_servicer_timing_only'}
