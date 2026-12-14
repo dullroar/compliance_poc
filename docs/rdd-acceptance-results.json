@@ -1,5 +1,5 @@
 {
-  "bundle_id": "27d5e8a3246dbc0eedb671a495a2730cca5f5728153d159e04e40dfa75cfe55e",
+  "bundle_id": "656d8deccb9890f80864420ed8385ad3e949b64575066018edac330c0fe849c5",
   "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
   "basis": "Clean Foundation-pinned LOS checkout; normal whole-project pytest collection, then exact catalog marker and path selection. File and marked-test outcomes retained; failed or missing tests remain held.",
   "files": [

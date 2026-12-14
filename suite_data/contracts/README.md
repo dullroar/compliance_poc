@@ -1,29 +1,5 @@
 # Local review contract, version 1.0
 
-## Version 1.2 VMI receipt supplement (local draft)
-
-An optional VMI supplement contains only the actual recorded application
-receipt date. It is a selector for the VMI source window, not a substitute
-for the evaluation date or evidence of monitoring responses. Its single
-`/supplement/application_date` evidence item must name the same request and
-subject, use an opaque record source and version, `receipt` event, `date` unit,
-and `other` purpose and meaning. Its local effective date must equal the
-application date; effective, recorded and review instants remain ordered.
-Native VMI monitoring records are not accepted by version 1.2. YBS's typed
-supplement can coexist. Versions 1.0 and 1.1 remain unchanged.
-
-The retained `vmi.dwelling.maximum_units` row's rationale cites
-1002.13(b)(2). The one-to-four-unit dwelling definition is at [12 CFR
-1002.13(a)(2)](https://www.ecfr.gov/current/title-12/section-1002.13).
-The correction is explicit in the 1.2 supplement schema; the retained
-source row is not rewritten. Source-window and other applicability
-questions remain separate. No current VMI result follows from the supplement
-alone.
-
-A 1.2 export is opt-in. Both consumers must verify and support the new
-contract and matching release before either installs it. See the release
-guide. No bundle is published by creating these files.
-
 ## Version 1.1 YBS supplement
 
 Version 1.1 adds an optional `supplement` to a ready YBS case slot. The
