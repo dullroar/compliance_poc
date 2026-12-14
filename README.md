@@ -18,6 +18,9 @@ rule reads the regulation correctly. No lawyer reviewed the specifications.
 
 Read next:
 
+- [Compliance review directory](docs/rdd-directory.md): all 18 domain reviews and their authority links.
+- [Getting started](GETTING_STARTED.md): setup, offline checks and usage.
+
 - [docs/regimes.md](docs/regimes.md): what a regime is and how to add one.
 - [docs/traceability.md](docs/traceability.md): each requirement with its citations and tested outcomes (generated).
 - [docs/kickoff.md](docs/kickoff.md): the material and the open questions for a project team and a vendor.
