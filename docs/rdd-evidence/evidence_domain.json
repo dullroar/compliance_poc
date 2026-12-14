@@ -1,0 +1,9 @@
+{
+  "basis": "Only HPML-domain evidence may establish HPML bridge inputs; evidence from another domain leaves the case unbridged.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "e48f09088e973ee61c2c544de50a2b068510a449be89fdf4e0ee4c72af17dd68",
+  "count": 1,
+  "source": "compliance_common/review.py:_hpml_wire_case",
+  "role": "Only HPML-domain evidence may establish HPML bridge inputs; evidence from another domain leaves the case unbridged."
+}
