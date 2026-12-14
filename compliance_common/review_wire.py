@@ -503,6 +503,30 @@ def _catalog(lock):
     return catalog
 
 
+def catalog_rule(catalog, domain, rule_id):
+    """Resolve a native ID only through an exact ID or a declared YBS category family."""
+    exact = catalog.get((domain, rule_id))
+    if exact is not None:
+        return exact
+    if domain != "ybs":
+        raise ContractError("unknown native rule")
+    families = {
+        "YBS-PERSON-*-PRODUCER", "YBS-ENTITY-*-CLOSELY-HELD",
+        "YBS-ENTITY-*-CONFLICT", "YBS-ENTITY-*-TRUST", "YBS-ENTITY-*-SUCCESSION",
+        "YBS-ENTITY-*-ATTRIBUTION", "YBS-CASE-*-OBLIGORS",
+    }
+    matches = []
+    for (entry_domain, pattern), row in catalog.items():
+        if entry_domain != domain or pattern not in families:
+            continue
+        before, after = pattern.split("*")
+        if any(rule_id == before + category + after for category in ("YOUNG", "BEGINNING", "SMALL")):
+            matches.append(row)
+    if len(matches) != 1:
+        raise ContractError("unknown or ambiguous native rule")
+    return matches[0]
+
+
 def _case_value(entry, field):
     if field.startswith("/supplement/") and entry["domain"] == "ybs" and "supplement" in entry:
         return _pointer(entry["supplement"], field[len("/supplement"):])
@@ -611,7 +635,7 @@ def _validate_response(response, request, validators, lock, comparison_proofs=No
         for finding in view["findings"]:
             if not any(d["domain"] == finding["domain"] and d["state"] not in ("not_run", "unavailable") for d in response["domains"]):
                 raise ContractError("finding lacks a domain result")
-            row = catalog.get((finding["domain"], finding["rule_id"]))
+            row = catalog_rule(catalog, finding["domain"], finding["rule_id"])
             if not row or finding["citation"] not in row.get("citations", "").split("; ") or finding["basis"] != row.get("basis"):
                 raise ContractError("finding is not a catalog duty")
             if finding["evidence_ref"] not in {e["source_ref"] for e in request["evidence"]}:
