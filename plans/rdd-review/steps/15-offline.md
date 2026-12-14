@@ -67,3 +67,12 @@ candidate tests. Its 13-test coverage and setting rerun passed.
 The [March gate](15b-march-assumptions.md) passed 24 tests with
 the separately pinned scenario, and the exact trace matrix
 check also passed. Release-wide strict reconciliation remains open.
+
+The later frozen integrated reviewer at
+`66ac517ce2004cf64311ab4c32c8107ad8d284cf`
+discovered 2,315 tests. Six disjoint module shards ran 2,311 tests
+with zero failures, zero errors and 70 reported skips. The March
+diagnostic's four tests were skipped as a class in this pass because
+it requires separately supplied independent bundle pins. The
+explicit March gate checks that scenario. Strict coverage still
+holds source candidates, settings, cohorts and duty evidence.
