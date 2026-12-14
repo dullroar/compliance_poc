@@ -1,0 +1,9 @@
+{
+  "basis": "YBS native dispatch requires the version 1.1 wire contract; a ready version 1.0 case is held as missing typed evidence.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "759ad446b5d18dd6583008a5dd6423dd361a532f31d37115515491dedbf5b6ed",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "role": "YBS native dispatch requires the version 1.1 wire contract; a ready version 1.0 case is held as missing typed evidence."
+}
