@@ -1,0 +1,12 @@
+{
+  "basis": "The standalone year-specific FIG screen selects the 2026 or 2027 guide and checks its captured authority object against the release digest before use. Other HMDA screens share this guide verifier; detailed code parity, reportability, filing and acceptance remain unevaluated.",
+  "setting": "hmda.fig.overview_by_reporting_year",
+  "reader": "compliance_mcp/hmda/fig_denial_count.py:module",
+  "readers": [
+    "compliance_mcp/hmda/current_evidence.py:module",
+    "compliance_mcp/hmda/current_originator.py:module",
+    "compliance_mcp/hmda/fig_denial_count.py:module"
+  ],
+  "source_revision": "f81479670d76115453ba3a776f3b2e645271637f",
+  "duplicate_reader_reason": "Institution-year, originator and count screens all share the same captured-guide verifier."
+}
