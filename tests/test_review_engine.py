@@ -67,6 +67,14 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(next(r for r in rows if r["domain"] == "ecoa")["state"], "evaluated")
         self.assertEqual(next(r for r in rows if r["domain"] == "trid")["state"], "unavailable")
 
+    def test_vmi_catalog_families_accept_only_concrete_native_suffixes(self):
+        catalog = wire._catalog(wire.verify_release(wire.ROOT))
+        for rule in ("VMI-REQUEST-AGE", "VMI-REQUEST-MARITAL-STATUS", "VMI-OBSERVATION-RACE"):
+            self.assertEqual(wire.catalog_rule(catalog, "vmi", rule)["domain"], "vmi")
+        for rule in ("VMI-REQUEST-*", "VMI-OBSERVATION-AGE", "VMI-REQUEST-UNKNOWN"):
+            with self.subTest(rule=rule), self.assertRaises(wire.ContractError):
+                wire.catalog_rule(catalog, "vmi", rule)
+
     def test_all_diagnostic_native_routes_against_released_cases(self):
         request = self.request()
         for domain in sorted(review._MARCH_DIAGNOSTIC_ROUTES):

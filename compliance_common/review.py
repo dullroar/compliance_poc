@@ -84,7 +84,7 @@ def _uses_projected_apor(case, evidence):
 # representation that the law or lender settings are current in March 2027.
 _MARCH_DIAGNOSTIC_ROUTES = frozenset({
     "elig", "terr", "llim", "brr", "cev", "hvcre", "trid", "atr", "ecoa",
-    "hmda", "fcra", "esign", "respa", "fzd", "mla",
+    "hmda", "fcra", "esign", "respa", "fzd", "mla", "vmi",
 })
 
 

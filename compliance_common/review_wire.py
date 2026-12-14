@@ -507,9 +507,22 @@ def _catalog(lock):
 
 def catalog_rule(catalog, domain, rule_id):
     """Resolve a native ID only through an exact ID or a declared YBS category family."""
+    if not isinstance(rule_id, str) or "*" in rule_id:
+        raise ContractError("invalid concrete native rule")
     exact = catalog.get((domain, rule_id))
     if exact is not None:
         return exact
+    if domain == "vmi":
+        allowed = {
+            "VMI-REQUEST-*": {"ETHNICITY", "RACE", "SEX", "MARITAL-STATUS", "AGE"},
+            "VMI-OBSERVATION-*": {"ETHNICITY", "RACE", "SEX"},
+        }
+        matches = [row for pattern, suffixes in allowed.items()
+                   if (row := catalog.get((domain, pattern))) is not None
+                   and rule_id in {pattern[:-1] + suffix for suffix in suffixes}]
+        if len(matches) != 1:
+            raise ContractError("unknown or ambiguous native rule")
+        return matches[0]
     if domain != "ybs":
         raise ContractError("unknown native rule")
     families = {
