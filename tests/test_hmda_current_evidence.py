@@ -83,11 +83,12 @@ class CurrentHmdaEvidenceTests(unittest.TestCase):
 
     def test_changed_missing_and_mismatched_fig_holds(self):
         lock,settings=release_hmda_settings()
-        for action in ('changed','missing','duplicate'):
+        for action in ('changed','missing','duplicate','unit'):
             changed=deepcopy(settings);rows=changed['hmda.fig.overview_by_reporting_year']['rows']
             if action=='changed':rows[1]['value']['sha256']='0'*64
             elif action=='missing':rows.clear()
-            else:rows.append(deepcopy(rows[1]))
+            elif action=='duplicate':rows.append(deepcopy(rows[1]))
+            else:changed['hmda.fig.overview_by_reporting_year']['unit']='year'
             with patch('compliance_mcp.hmda.current_evidence.release_hmda_settings',return_value=(lock,changed)):
                 self.assertIsNone(review_institution_year(case()))
         original=Path.read_bytes

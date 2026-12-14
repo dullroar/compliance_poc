@@ -62,9 +62,11 @@ def _row(setting, day):
 def _guide(settings, year):
     setting = settings.get(FIG,{})
     if (setting.get('key') != FIG or setting.get('kind') != 'reference_data' or setting.get('selector') != 'event_date'
-            or setting.get('scope') != 'hmda_reporting_year' or setting.get('type') != 'object'): return None
+            or setting.get('scope') != 'hmda_reporting_year' or setting.get('type') != 'object'
+            or setting.get('unit') != 'none'): return None
     row = _row(setting, f'{year:04d}-01-01')
     value = row.get('value',{}) if row else {}
+    if not isinstance(value,dict): return None
     if (value.get('reporting_year') != str(year) or value.get('content') != 'captured_guide'
             or value.get('format') != 'html' or not isinstance(value.get('sha256'),str)
             or not HASH.fullmatch(value['sha256'])): return None
