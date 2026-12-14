@@ -1,6 +1,6 @@
 ---
 id: 07a-atr-trid
-status: pending
+status: blocked
 depends_on: [04a-authorities]
 touches:
   - compliance_mcp/atr/**
@@ -53,4 +53,19 @@ material discrepancy with its source and remaining decision.
 
 ## Resume notes
 
-None yet.
+The worker checkpoint is `5d69ce3` on `step/rdd-review/07a-atr-trid`.
+The exact host gate traced 31 ATR and 10 TRID requirements and ran
+154 tests. The limited legal snapshot checks, calendar evidence and
+separate D17 and D19 policy evidence remain available for review.
+
+The selected release has no applicable 2027 legal rows for the
+requested portfolio term, spread and several TRID timing rules.
+It includes the APOR methodology but no acquired observation.
+An independently attested comparable observation is case evidence.
+It does not establish release provenance for a missing observation.
+The native shapes lack the separate current evidence. Full revised
+disclosure, cure and joined paths still need review.
+
+Preserve the clean checkpoint and exact gate. Reconcile after the
+Foundation owner decision and supply the missing applicable evidence
+before claiming the original mortgage acceptance.
