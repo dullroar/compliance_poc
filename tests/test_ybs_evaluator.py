@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import json
 import unittest
+from decimal import Decimal
 from pathlib import Path
 
 import yaml
@@ -461,6 +462,20 @@ class YBSSpecificationTests(unittest.TestCase):
         result = evaluate_ybs(case(pair))
         self.assertEqual(self.obligor_outcomes(result)["YBS-CASE-SMALL-OBLIGORS"], "unable_to_determine")
 
+    def test_combined_small_income_cent_boundaries_and_order(self):
+        for second, expected, phrase in ((174999.99, "eligible", "$349,999.99 is below $350,000.00"),
+                                         (175000, "not_eligible", "$350,000.00 is equal to $350,000.00"),
+                                         (175000.01, "not_eligible", "$350,000.01 is above $350,000.00")):
+            for reverse in (False, True):
+                with self.subTest(second=second, reverse=reverse):
+                    subjects = [person(annual_gross_cash_farm_income=175000),
+                                person("p2", annual_gross_cash_farm_income=second)]
+                    result = evaluate_ybs(case(list(reversed(subjects)) if reverse else subjects))
+                    entry = next(r for r in result["rule_results"] if r["rule_id"] == "YBS-CASE-SMALL-OBLIGORS")
+                    self.assertEqual(entry["outcome"], expected)
+                    self.assertIn(phrase, entry["message"])
+                    self.assertEqual(entry["recorded_income_sum"], float(Decimal("175000") + Decimal(str(second))))
+
     def test_small_is_not_eligible_when_no_primary_obligor_is_a_farmer(self):
         result = evaluate_ybs(case([person(is_agricultural_producer=False)]))
         self.assertEqual(self.obligor_outcomes(result)["YBS-CASE-SMALL-OBLIGORS"], "not_eligible")
@@ -609,6 +624,186 @@ class YBSSpecificationTests(unittest.TestCase):
         full = evaluate_ybs(case([person()]))
         self.assertEqual({r["rule_id"] for r in full["rule_results"]},
                          {"YBS-PERSON-YOUNG-AGE", "YBS-PERSON-BEGINNING-EXPERIENCE", "YBS-PERSON-SMALL-INCOME"} | family("CASE", "OBLIGORS"))
+
+
+class YBSCurrentEvidenceTests(unittest.TestCase):
+    def current_case(self, subjects=None, targets=None, day="2027-03-03"):
+        return case(subjects or [person()], evaluation_date=day, target_ids=targets)
+
+    def income(self, *sources):
+        return {"signed": True, "records_available": True, "operation": "normal",
+                "assessment_date": "2027-03-01", "records_through": "2026-12-31",
+                "projection_documented": False, "independent_approval": False,
+                "sources": [{"id": key, "amount": amount} for key, amount in sources]}
+
+    def evidence(self):
+        return {"income": {"p1": self.income(("farm", "100000"))},
+                "experience": {"p1": {"earliest_start": "2020-01-01", "latest_start": "2020-01-01"}}}
+
+    def entity_case(self):
+        return self.current_case([person(), person("p2", is_agricultural_producer=False),
+                                  {"id": "e1", "type": "entity", "entity_kind": "organization"}], ["e1"])
+
+    def entity_evidence(self, ownership="10", votes="51"):
+        data = self.evidence()
+        data["income"] = {"e1": self.income(("entity", "100000"))}
+        data["entities"] = {"e1": {"complete": True, "ambiguous_control": False, "overlap": False,
+                                   "mixed_structure": False, "owners": [{"subject_id": "p1", "votes": votes,
+                                   "beneficial_ownership": ownership, "active_producer": True},
+                                   {"subject_id": "p2", "votes": str(Decimal(100) - Decimal(votes)),
+                                    "beneficial_ownership": str(Decimal(100) - Decimal(ownership)), "active_producer": False}]}}
+        return data
+
+    def evaluate(self, value, evidence):
+        from compliance_mcp.ybs.current import evaluate_ybs_current
+        return evaluate_ybs_current(value, evidence)
+
+    def test_dated_legacy_and_current_evidence(self):
+        old = self.current_case(day="2027-03-02")
+        self.assertEqual(self.evaluate(old, {})["decision"]["decision_id"], evaluate_ybs(old)["decision_id"])
+        current = self.evaluate(self.current_case(), {})
+        self.assertEqual(current["decision"]["final_classification"], "Unable To Determine")
+        self.assertTrue(current["limitations"])
+        current = self.evaluate(self.current_case(), self.evidence())
+        self.assertEqual(current["decision"]["final_classification"], "Young + Beginning + Small")
+        self.assertEqual(current["decision"]["threshold_record"]["id"], "ybs-fca-2024")
+        self.assertEqual(current["policy_rows"]["policy.native.ybs_small_max_income"], "native-ybs-small-max-income")
+        self.assertEqual(current["evidence"]["income"]["p1"]["sources"][0]["id"], "farm")
+        changed = self.evidence()
+        changed["income"]["p1"]["sources"][0]["id"] = "other-farm"
+        other = self.evaluate(self.current_case(), changed)
+        self.assertNotEqual(current["decision"]["decision_id"], other["decision"]["decision_id"])
+
+    def test_deduplicates_and_holds_conflicting_source_and_missing_approval(self):
+        value = self.current_case([person(), person("p2")])
+        data = self.evidence()
+        data["income"]["p2"] = self.income(("farm", "100000"))
+        data["experience"]["p2"] = dict(data["experience"]["p1"])
+        result = self.evaluate(value, data)["decision"]
+        small = next(r for r in result["rule_results"] if r["rule_id"] == "YBS-CASE-SMALL-OBLIGORS")
+        self.assertEqual(small["recorded_income_sum"], 100000)
+        data["income"]["p2"]["sources"][0]["amount"] = "100001"
+        self.assertEqual(self.evaluate(value, data)["decision"]["final_classification"], "Unable To Determine")
+        data = self.evidence()
+        data["income"]["p1"]["operation"] = "new"
+        self.assertEqual(self.evaluate(self.current_case(), data)["decision"]["final_classification"], "Unable To Determine")
+        data["income"]["p1"].update(projection_documented=True, independent_approval=True)
+        self.assertEqual(self.evaluate(self.current_case(), data)["decision"]["final_classification"], "Young + Beginning + Small")
+        data["income"]["p1"]["assessment_date"] = "2027-03-04"
+        self.assertEqual(self.evaluate(self.current_case(), data)["decision"]["final_classification"], "Unable To Determine")
+
+    def test_experience_anniversary_and_crossing(self):
+        data = self.evidence()
+        for earliest, latest, outcome in (("2017-03-03", "2017-03-03", "eligible"),
+                                          ("2017-03-02", "2017-03-02", "not_eligible"),
+                                          ("2017-03-02", "2017-03-03", "review_required")):
+            data["experience"]["p1"] = {"earliest_start": earliest, "latest_start": latest}
+            result = self.evaluate(self.current_case(), data)["decision"]
+            entry = next(r for r in result["rule_results"] if r["rule_id"] == "YBS-CASE-BEGINNING-OBLIGORS")
+            self.assertEqual(entry["outcome"], outcome)
+
+    def test_owner_boundaries_inventory_and_specialist_review(self):
+        for ownership, outcome in (("9.99", "not_eligible"), ("10", "eligible")):
+            result = self.evaluate(self.entity_case(), self.entity_evidence(ownership))["decision"]
+            entry = next(r for r in result["rule_results"] if r["rule_id"] == "YBS-ENTITY-YOUNG-ATTRIBUTION")
+            self.assertEqual(entry["outcome"], outcome)
+        people = [person(f"p{i}") for i in range(10)]
+        value = self.current_case(people + [{"id": "e1", "type": "entity", "entity_kind": "organization"}], ["e1"])
+        data = self.entity_evidence()
+        data["experience"] = {f"p{i}": {"earliest_start": "2020-01-01", "latest_start": "2020-01-01"} for i in range(10)}
+        data["entities"]["e1"]["owners"] = [{"subject_id": f"p{i}", "votes": "10", "beneficial_ownership": "10", "active_producer": True} for i in range(10)]
+        result = self.evaluate(value, data)["decision"]
+        self.assertEqual(result["final_classification"], "Not Eligible")
+        data = self.entity_evidence()
+        data["entities"]["e1"]["complete"] = False
+        self.assertEqual(self.evaluate(self.entity_case(), data)["decision"]["final_classification"], "Review Required")
+        data["entities"]["e1"].update(complete=True, overlap=True)
+        self.assertEqual(self.evaluate(self.entity_case(), data)["decision"]["final_classification"], "Review Required")
+
+    def test_material_policy_mutation_changes_result(self):
+        from unittest.mock import patch
+        from compliance_mcp.ybs import current
+        original = current._release
+        def changed(day):
+            lock, settings, threshold = original(day)
+            settings["lender.d07.material_owner"]["rows"][0]["value"] = "11"
+            return lock, settings, threshold
+        with patch.object(current, "_release", side_effect=changed):
+            result = self.evaluate(self.entity_case(), self.entity_evidence("10"))["decision"]
+        entry = next(r for r in result["rule_results"] if r["rule_id"] == "YBS-ENTITY-YOUNG-ATTRIBUTION")
+        self.assertEqual(entry["outcome"], "not_eligible")
+
+    def test_income_policy_mutation_and_missing_proof(self):
+        from unittest.mock import patch
+        from compliance_mcp.ybs import current
+        value = self.current_case()
+        data = self.evidence()
+        self.assertEqual(self.evaluate(value, data)["decision"]["final_classification"], "Young + Beginning + Small")
+        original = current._release
+        def changed(day):
+            lock, settings, threshold = original(day)
+            threshold["small_farmer_income_limit"] = 100000
+            return lock, settings, threshold
+        with patch.object(current, "_release", side_effect=changed):
+            result = self.evaluate(value, data)["decision"]
+        self.assertEqual(result["final_classification"], "Young + Beginning")
+        data["income"]["p1"]["sources"][0]["amount"] = "400000"
+        data["income"]["p1"]["signed"] = False
+        result = self.evaluate(value, data)["decision"]
+        entry = next(r for r in result["rule_results"] if r["rule_id"] == "YBS-CASE-SMALL-OBLIGORS")
+        self.assertEqual(entry["outcome"], "unable_to_determine")
+
+    def test_source_overlap_affects_case_not_person_facts(self):
+        value = self.current_case([person(), person("p2")])
+        data = self.evidence()
+        data["income"]["p1"] = self.income(("farm", "200000"))
+        data["income"]["p2"] = self.income(("farm", "200000"))
+        data["experience"]["p2"] = dict(data["experience"]["p1"])
+        result = self.evaluate(value, data)["decision"]
+        self.assertEqual(result["final_classification"], "Young + Beginning + Small")
+        people = [s for s in result["subject_results"] if s["subject_type"] == "person"]
+        self.assertTrue(all(s["categories"]["small"] == "eligible" for s in people))
+        self.assertNotIn("years_farming", {f["field"] for f in result["facts_used"]})
+
+    def test_current_aggregate_cent_boundaries(self):
+        value = self.current_case([person(), person("p2")])
+        data = self.evidence()
+        data["income"]["p1"] = self.income(("one", "175000"))
+        data["experience"]["p2"] = dict(data["experience"]["p1"])
+        for amount, outcome, display in (("174999.99", "eligible", "$349,999.99 is below $350,000.00"),
+                                         ("175000.00", "not_eligible", "$350,000.00 is equal to $350,000.00"),
+                                         ("175000.01", "not_eligible", "$350,000.01 is above $350,000.00")):
+            data["income"]["p2"] = self.income(("two", amount))
+            result = self.evaluate(value, data)["decision"]
+            entry = next(r for r in result["rule_results"] if r["rule_id"] == "YBS-CASE-SMALL-OBLIGORS")
+            self.assertEqual(entry["outcome"], outcome)
+            self.assertIn(display, entry["message"])
+
+    def test_missing_owner_and_trust_require_review(self):
+        data = self.entity_evidence()
+        del data["entities"]
+        self.assertEqual(self.evaluate(self.entity_case(), data)["decision"]["final_classification"], "Review Required")
+        data = self.entity_evidence()
+        value = self.entity_case()
+        value["subjects"][-1]["entity_kind"] = "trust"
+        self.assertEqual(self.evaluate(value, data)["decision"]["final_classification"], "Review Required")
+        data["entities"]["e1"]["owners"][0]["votes"] = "101"
+        with self.assertRaises(YBSValidationError):
+            self.evaluate(self.entity_case(), data)
+
+    def test_source_drift_fails_closed(self):
+        import shutil
+        import tempfile
+        from unittest.mock import patch
+        from compliance_mcp.ybs import current
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copytree(current.REPO_ROOT / "suite_data", root / "suite_data")
+            shutil.copy2(current.REPO_ROOT / "suite.lock.json", root / "suite.lock.json")
+            target = root / "suite_data/config/lending.json"
+            target.write_bytes(target.read_bytes() + b" ")
+            with patch.object(current, "REPO_ROOT", root), self.assertRaisesRegex(ValueError, "payload mismatch"):
+                self.evaluate(self.current_case(), self.evidence())
 
 
 class YBSCatalogTests(unittest.TestCase):

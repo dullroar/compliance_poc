@@ -1,6 +1,6 @@
 ---
 id: 04c-ybs
-status: pending
+status: done
 depends_on: [04a-authorities]
 touches:
   - compliance_mcp/ybs/**
@@ -15,9 +15,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current ybs && PYTHONPATH=tests python3 scripts/trace_spec.py ybs && PYTHONPATH=tests python3 -m unittest -v test_ybs_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-14T01:16:14Z"
+evidence: gate passed 2026-12-14 (driver-verified)
 ---
 
 # Preserve exact YBS amounts and classification evidence
