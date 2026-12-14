@@ -186,9 +186,6 @@ def project(request, dispatched, *, march_fixture=False):
         try:
             record = _decision_audit(request, dispatched)
             if record is not None:
-                # The bounded wire currently exposes the directory rule; other
-                # auditor details remain in the native record, never raw output.
-                record = dict(record, rule_results=[r for r in record["rule_results"] if r["rule_id"] == "AUD-AGENTS"])
                 decision = _native_projection("auditor", record, catalog)
                 decisions["auditor"] = decision
                 auditor = {"state": decision["state"]}

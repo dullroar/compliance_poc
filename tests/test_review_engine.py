@@ -111,6 +111,8 @@ class EngineTests(unittest.TestCase):
         self.assertNotIn("private case", repr(audit))
         response, decisions, _ = review_views.project(request, dispatched, march_fixture=True)
         self.assertIn("auditor", decisions)
+        self.assertEqual({r["rule_id"] for r in decisions["auditor"]["rules"]},
+                         {r["rule_id"] for r in audit["rule_results"]})
         self.assertNotEqual(response["auditor"]["state"], "not_run")
 
     def test_other_dates_do_not_enable_diagnostic_routes(self):
