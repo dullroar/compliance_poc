@@ -18,6 +18,7 @@ DATA = ROOT / "suite_data"
 DOMAIN_KEYS = ("elig", "terr", "llim", "brr", "cev", "ybs", "hvcre", "trid", "atr", "hpml", "ecoa", "vmi", "hmda", "fcra", "esign", "respa", "fzd", "mla")
 # Wire compatibility is bound to reviewed bytes, not the lender bundle ID.
 WIRE_HASHES = {
+    'contracts/response.schema.json': '70a08c64b7dd3c8d7b486fff90b4e75de18963b0ce22f728c31e7304ec3ca69c',
     'contracts/request.schema.json': 'c933a154de9b507a5433c1d86ffeb1a75bb152e80287453c4f1f5d878924e874',
     'contracts/directory.json': '0071d5ce48ce01e1c60ecb146aae98923507605dcc9bd3f9e7d3721bf1b0ed3f',
     'contracts/native/elig.json': 'ee08732d616c896191c2d72497c8844705530fd699a118b3978aa17017b185c5',
@@ -171,10 +172,10 @@ def _wire_contract():
     if tuple(item["key"] for item in directory["domains"]) != DOMAIN_KEYS:
         raise ContractError("wire directory mismatch")
     validators = {}
-    for name in ("request", *DOMAIN_KEYS):
-        path = "contracts/request.schema.json" if name == "request" else f"contracts/native/{name}.json"
+    for name in ("request", "response", *DOMAIN_KEYS):
+        path = f"contracts/{name}.schema.json" if name in ("request", "response") else f"contracts/native/{name}.json"
         schema = documents[path]
-        _schema_safe(schema, name != "request")
+        _schema_safe(schema, name in DOMAIN_KEYS)
         Draft202012Validator.check_schema(schema)
         validators[name] = Draft202012Validator(schema, registry=Registry(), format_checker=FormatChecker())
     return validators
@@ -371,3 +372,171 @@ def validate_request(request):
         raise
     except Exception:
         raise ContractError("release or request validation failed") from None
+
+
+def decision_digest(response):
+    """Role-neutral digest using the released Foundation field selection."""
+    return sha256(canonical({key: response[key] for key in ("input_digest", "decisions_digest", "comparison_digest", "domains", "auditor", "operational_state", "overflow")})).hexdigest()
+
+
+def comparison_digest(proofs):
+    return sha256(canonical(proofs)).hexdigest()
+
+def _plain(value):
+    if re.search(r"[<>]|https?://|www\.|@|\b(?:ssn|date of birth|street address)\b", value, re.I):
+        raise ContractError("unsafe response text")
+
+
+def _catalog(lock):
+    """Read the catalog authenticated by the same verified manifest."""
+    manifest_bytes = (DATA / "manifest.json").read_bytes()
+    if sha256(manifest_bytes).hexdigest() != lock["manifest_sha256"]:
+        raise ContractError("release manifest changed")
+    manifest = json.loads(manifest_bytes, object_pairs_hook=_pairs)
+    entries = [item for item in manifest["core"]["files"] if item["path"] == "catalog/mapping.json"]
+    if len(entries) != 1:
+        raise ContractError("catalog manifest mismatch")
+    raw = (DATA / "catalog/mapping.json").read_bytes()
+    if len(raw) != entries[0]["bytes"] or sha256(raw).hexdigest() != entries[0]["sha256"]:
+        raise ContractError("catalog changed")
+    data = json.loads(raw, object_pairs_hook=_pairs, parse_float=Decimal)
+    catalog = {}
+    for row in data["rows"]:
+        if row.get("repository") == "compliance" and row.get("kind") == "requirement":
+            key = (row["domain"], row["id"])
+            if key in catalog:
+                raise ContractError("duplicate catalog duty")
+            catalog[key] = row
+    return catalog
+
+
+def _check_observation(observation, request):
+    domain, field = observation["domain"], observation["field"]
+    if COMPARABLE_FIELDS.get((domain, field)) != (observation["meaning"], observation["unit"]):
+        raise ContractError("unregistered comparison meaning")
+    records = [e for e in request["evidence"] if e["domain"] == domain and e["field"] == field]
+    if len(records) != 1:
+        raise ContractError("comparison lacks field evidence")
+    evidence = records[0]
+    pairs = {"request_ref": "request_ref", "subject_ref": "subject_ref", "document_ref": "source_ref", "source_version": "source_version", "purpose": "purpose", "event": "event", "at": "effective_at", "meaning": "meaning", "unit": "unit"}
+    if any(observation[left] != evidence[right] for left, right in pairs.items()):
+        raise ContractError("comparison scope differs from evidence")
+    case = next(c for c in request["cases"] if c["domain"] == domain)
+    if case["state"] != "ready":
+        raise ContractError("comparison case did not run")
+    value = _pointer(case["case"], field)
+    if value is None or isinstance(value, (bool, list, dict)) or str(value) != observation["value"]:
+        raise ContractError("comparison value differs from evidence")
+
+
+def _validate_proofs(proofs, domains, request, validators):
+    canonical(proofs)
+    if not isinstance(proofs, list) or len(proofs) > 18:
+        raise ContractError("invalid comparison proofs")
+    schema = validators["response"].schema
+    validator = Draft202012Validator({"$ref": "#/$defs/comparison", "$defs": schema["$defs"]}, registry=Registry(), format_checker=FormatChecker())
+    states = {d["domain"]: d["comparison"] for d in domains}
+    expected = {key for key, status in states.items() if status in ("match", "conflict", "different_scope")}
+    seen = set()
+    for item in proofs:
+        if not isinstance(item, dict) or set(item) != {"domain", "proof"} or item["domain"] in seen or item["domain"] not in expected:
+            raise ContractError("invalid comparison proof identity")
+        seen.add(item["domain"])
+        comp = item["proof"]
+        if list(validator.iter_errors(comp)) or comp["status"] != states[item["domain"]]:
+            raise ContractError("comparison proof does not match response")
+        _formats(comp, schema["$defs"]["comparison"], schema)
+        left, right = comp["left"], comp["right"]
+        if item["domain"] not in (left["domain"], right["domain"]):
+            raise ContractError("comparison is outside its domain")
+        _check_observation(left, request)
+        _check_observation(right, request)
+        same = all(left[k] == right[k] for k in left if k not in ("domain", "field", "value"))
+        if comp["status"] == "different_scope":
+            if same or comp.get("reason") != "different_scope":
+                raise ContractError("different scope requires different evidence and reason")
+        elif not same or (left["value"] == right["value"]) != (comp["status"] == "match"):
+            raise ContractError("comparison meaning or value mismatch")
+    if seen != expected:
+        raise ContractError("comparison proof missing")
+
+
+def _validate_response(response, request, validators, lock, comparison_proofs=None):
+    """Validate transport. FSO hidden comparisons need assembly verification."""
+    canonical(response)
+    _validate("response", response, validators)
+    for field in ("version", "role", "application_ref", "request_ref", "as_of", "bundle_digest", "config_digest", "input_digest"):
+        if response[field] != request[field]:
+            raise ContractError("response identity or release mismatch")
+    if response["view"]["kind"] != request["role"]:
+        raise ContractError("cross-role response")
+    if [d["domain"] for d in response["domains"]] != list(DOMAIN_KEYS):
+        raise ContractError("response domain directory mismatch")
+    for domain, case in zip(response["domains"], request["cases"]):
+        if case["state"] != "ready" and domain["state"] not in ("unavailable", "not_run", "unable_to_determine", "missing_proof"):
+            raise ContractError("a limited case cannot become a pass")
+        if case["state"] != "ready" and domain["coverage"] != "unknown":
+            raise ContractError("limited case cannot establish coverage")
+        if domain["coverage"] == "outside_scope" and domain["state"] != "not_applicable":
+            raise ContractError("outside scope has inconsistent outcome")
+        if domain["state"] in ("not_run", "unavailable") and domain["comparison"] in ("match", "conflict", "different_scope"):
+            raise ContractError("a comparison requires a domain result")
+        if (domain["state"] in ("not_run", "unavailable", "unable_to_determine", "missing_proof", "not_yet_due") or domain["comparison"] in ("missing", "not_run", "different_scope")) and "reason" not in domain:
+            raise ContractError("limited result or skipped comparison requires a reason")
+        if domain["comparison"] == "different_scope" and domain.get("reason") != "different_scope":
+            raise ContractError("different scope requires a reason")
+    if response["auditor"]["state"] not in ("not_run", "unavailable", "unable_to_determine", "missing_proof") and not any(d["state"] not in ("not_run", "unavailable") for d in response["domains"]):
+        raise ContractError("auditor lacks a domain result")
+    view = response["view"]
+    _plain(view["summary"])
+    if view["kind"] == "loan_officer":
+        if comparison_proofs is not None:
+            _validate_proofs(comparison_proofs, response["domains"], request, validators)
+            if comparison_digest(comparison_proofs) != response["comparison_digest"]:
+                raise ContractError("comparison digest mismatch")
+        elif any(d["comparison"] in ("match", "conflict", "different_scope") for d in response["domains"]):
+            raise ContractError("hidden comparison proof is required")
+        elif response["comparison_digest"] != comparison_digest([]):
+            raise ContractError("unexpected comparison digest")
+        for action in view["actions"]:
+            _plain(action["text"])
+            if action["link_id"] not in set(DOMAIN_KEYS) | {"rerun"}:
+                raise ContractError("unknown action link")
+    else:
+        if comparison_proofs is not None and comparison_proofs != view["comparisons"]:
+            raise ContractError("comparison proof differs from examiner view")
+        _validate_proofs(view["comparisons"], response["domains"], request, validators)
+        if comparison_digest(view["comparisons"]) != response["comparison_digest"]:
+            raise ContractError("comparison digest mismatch")
+        catalog = _catalog(lock) if view["findings"] else {}
+        for finding in view["findings"]:
+            if not any(d["domain"] == finding["domain"] and d["state"] not in ("not_run", "unavailable") for d in response["domains"]):
+                raise ContractError("finding lacks a domain result")
+            row = catalog.get((finding["domain"], finding["rule_id"]))
+            if not row or finding["citation"] not in row.get("citations", "").split("; ") or finding["basis"] != row.get("basis"):
+                raise ContractError("finding is not a catalog duty")
+            if finding["evidence_ref"] not in {e["source_ref"] for e in request["evidence"]}:
+                raise ContractError("finding evidence is not in request")
+            if not any(e["source_ref"] == finding["evidence_ref"] and e["source_version"] == finding["source_version"] and e["domain"] == finding["domain"] for e in request["evidence"]):
+                raise ContractError("finding source version or scope mismatch")
+            matching = [e for e in request["evidence"] if e["source_ref"] == finding["evidence_ref"] and e["source_version"] == finding["source_version"] and e["domain"] == finding["domain"] and e["field"] == finding["fact"]["field"]]
+            selected = next(c for c in request["cases"] if c["domain"] == finding["domain"])
+            if not matching or selected["state"] != "ready" or canonical(_pointer(selected["case"], finding["fact"]["field"])) != canonical(finding["fact"]["value"]):
+                raise ContractError("finding fact is not supported by scoped evidence")
+    if decision_digest(response) != response["decision_digest"]:
+        raise ContractError("decision digest mismatch")
+    return response
+
+
+
+def validate_response(response, request, comparison_proofs=None):
+    """Verify the installed release, request and supplied role-specific response."""
+    try:
+        lock = verify_release(ROOT)
+        validators = _wire_contract()
+        _validate_request(request, lock["bundle_id"], lock["config_sha256"], validators)
+        return _validate_response(response, request, validators, lock, comparison_proofs)
+    except ContractError:
+        raise
+    except Exception:
+        raise ContractError("release or response validation failed") from None

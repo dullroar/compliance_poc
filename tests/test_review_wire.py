@@ -200,7 +200,7 @@ class RequestWireTests(unittest.TestCase):
             shutil.copyfile(wire.ROOT / "suite.lock.json", root / "suite.lock.json")
             payload = root / "suite_data"
             verify = wire.verify_release
-            for name in ("contracts/request.schema.json", "contracts/directory.json", "contracts/native/elig.json"):
+            for name in ("contracts/request.schema.json", "contracts/response.schema.json", "contracts/directory.json", "contracts/native/elig.json"):
                 path = payload / name
                 original = path.read_bytes()
 
@@ -214,6 +214,154 @@ class RequestWireTests(unittest.TestCase):
                     with self.assertRaises(wire.ContractError):
                         wire.validate_request(self.request())
                 path.write_bytes(original)
+
+
+class ResponseWireTests(unittest.TestCase):
+    setUpClass = RequestWireTests.__dict__["setUpClass"]
+    request = RequestWireTests.request
+    sign = staticmethod(RequestWireTests.sign)
+
+    def response(self, request, role="examiner"):
+        result = copy.deepcopy(self.vectors[role]["response"])
+        for key in ("bundle_digest", "config_digest", "input_digest"):
+            result[key] = request[key]
+        return self.sign_response(result)
+
+    @staticmethod
+    def sign_response(response):
+        response["decision_digest"] = wire.decision_digest(response)
+        return response
+
+    def test_golden_responses_both_roles_and_invalid_vectors(self):
+        validators = wire._wire_contract()
+        for role in ("loan_officer", "examiner"):
+            original = self.vectors[role]
+            self.assertEqual(wire.decision_digest(original["response"]), self.digests["decision_digest"])
+            wire._validate_response(original["response"], original["request"], validators, self.lock)
+            request = self.request(role)
+            wire.validate_response(self.response(request, role), request)
+        for item in self.vectors["invalid"]:
+            if item["kind"] == "response":
+                request = self.vectors["loan_officer"]["request"]
+                with self.assertRaises(wire.ContractError):
+                    wire._validate_response(item["value"], request, validators, self.lock)
+        officer = self.response(self.request("loan_officer"), "loan_officer")
+        examiner = self.response(self.request("examiner"), "examiner")
+        self.assertEqual(officer["decision_digest"], examiner["decision_digest"])
+
+    def test_identity_role_order_digest_and_limited_states(self):
+        request = self.request()
+        for field, value in (("role", "loan_officer"), ("request_ref", "ref-other"),
+                             ("bundle_digest", "0" * 64), ("input_digest", "0" * 64)):
+            response = self.response(request)
+            response[field] = value
+            with self.assertRaises(wire.ContractError):
+                wire.validate_response(self.sign_response(response), request)
+        response = self.response(request)
+        response["decision_digest"] = "0" * 64
+        with self.assertRaises(wire.ContractError):
+            wire.validate_response(response, request)
+        response = self.response(request)
+        response["domains"][0], response["domains"][1] = response["domains"][1], response["domains"][0]
+        with self.assertRaises(wire.ContractError):
+            wire.validate_response(self.sign_response(response), request)
+        response = self.response(request)
+        response["domains"][1].update(state="satisfied", coverage="triggered")
+        with self.assertRaises(wire.ContractError):
+            wire.validate_response(self.sign_response(response), request)
+        response = self.response(request)
+        response.update(overflow=True, operational_state="hold")
+        response["domains"][0].update(state="unavailable", reason="not_built")
+        wire.validate_response(self.sign_response(response), request)
+        response["auditor"]["state"] = "satisfied"
+        with self.assertRaises(wire.ContractError):
+            wire.validate_response(self.sign_response(response), request)
+
+    def test_examiner_finding_must_match_catalog_and_case_evidence(self):
+        request = self.request()
+        response = self.response(request)
+        response["domains"][0].update(state="review_required", coverage="triggered")
+        finding = {"domain": "elig", "rule_id": "ELIG-COVERAGE", "outcome": "review_required",
+                   "fact": {"field": "/transaction_date", "value": "2026-06-01"}, "citation": "12 CFR 613.3000(b)",
+                   "basis": "regulatory", "source_version": "ref-v1", "evidence_ref": "ref-evidence"}
+        response["view"]["findings"] = [finding]
+        wire.validate_response(self.sign_response(response), request)
+        no_result = copy.deepcopy(response)
+        no_result["domains"][0]["state"] = "not_run"
+        with self.assertRaises(wire.ContractError):
+            wire.validate_response(self.sign_response(no_result), request)
+        for update in ({"evidence_ref": "ref-other"}, {"source_version": "ref-other"},
+                       {"citation": "12 CFR 999.1"}, {"domain": "terr"},
+                       {"fact": {"field": "/transaction_date", "value": "2026-06-02"}},
+                       {"fact": {"field": "/other", "value": "2026-06-01"}}):
+            bad = copy.deepcopy(response)
+            bad["view"]["findings"][0].update(update)
+            with self.assertRaises(wire.ContractError):
+                wire.validate_response(self.sign_response(bad), request)
+
+    def test_comparison_proof_scope_and_officer_hidden_digest(self):
+        request = self.request()
+        entry = next(e for e in request["cases"] if e["domain"] == "brr")
+        entry.clear()
+        entry.update(domain="brr", state="ready", case={"application_date": "2026-06-01", "review_date": "2026-06-02",
+                                                       "requested_amount": Decimal("100.00")})
+        template = request["evidence"][0]
+        for field in entry["case"]:
+            ev = dict(template, domain="brr", field="/" + field, meaning="other", unit="none")
+            if field == "requested_amount":
+                ev.update(meaning="requested_amount", unit="USD")
+            request["evidence"].append(ev)
+        self.sign(request)
+        obs = {"domain": "brr", "field": "/requested_amount", "request_ref": "ref-request", "subject_ref": "ref-subject",
+               "document_ref": "ref-evidence", "source_version": "ref-v1", "purpose": "business", "event": "decision",
+               "at": "2026-06-01T00:00:00Z", "meaning": "requested_amount", "unit": "USD", "value": "100.00"}
+        proofs = [{"domain": "brr", "proof": {"status": "match", "left": obs, "right": copy.deepcopy(obs)}}]
+        response = self.response(request)
+        next(d for d in response["domains"] if d["domain"] == "brr").update(state="review_required", coverage="triggered", comparison="match")
+        response["view"]["comparisons"] = proofs
+        response["comparison_digest"] = wire.comparison_digest(proofs)
+        wire.validate_response(self.sign_response(response), request)
+        for update in ({"subject_ref": "ref-other"}, {"field": "/approved_amount"}, {"value": "100.01"},
+                       {"source_version": "ref-other"}, {"unit": "date"}):
+            bad = copy.deepcopy(response)
+            bad["view"]["comparisons"][0]["proof"]["left"].update(update)
+            bad["comparison_digest"] = wire.comparison_digest(bad["view"]["comparisons"])
+            with self.assertRaises(wire.ContractError):
+                wire.validate_response(self.sign_response(bad), request)
+        bad = copy.deepcopy(response)
+        bad["comparison_digest"] = "0" * 64
+        with self.assertRaises(wire.ContractError):
+            wire.validate_response(self.sign_response(bad), request)
+        request["role"] = "loan_officer"
+        officer = self.response(request, "loan_officer")
+        officer["domains"] = copy.deepcopy(response["domains"])
+        officer["comparison_digest"] = wire.comparison_digest(proofs)
+        self.sign_response(officer)
+        with self.assertRaises(wire.ContractError):
+            wire.validate_response(officer, request)
+        wire.validate_response(officer, request, comparison_proofs=proofs)
+
+    def test_authenticated_catalog_is_checked_when_read(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "catalog").mkdir()
+            shutil.copyfile(wire.DATA / "manifest.json", root / "manifest.json")
+            catalog = root / "catalog/mapping.json"
+            shutil.copyfile(wire.DATA / "catalog/mapping.json", catalog)
+            with patch.object(wire, "DATA", root):
+                self.assertIn(("elig", "ELIG-COVERAGE"), wire._catalog(self.lock))
+                catalog.write_bytes(catalog.read_bytes() + b" ")
+                with self.assertRaises(wire.ContractError):
+                    wire._catalog(self.lock)
+
+    def test_extra_output_and_unsafe_action_are_rejected(self):
+        request = self.request("loan_officer")
+        for mutation in (lambda r: r["view"].update(findings=[]), lambda r: r.update(unexpected="private"),
+                         lambda r: r["view"]["actions"][0].update(link_id="https://example.invalid")):
+            response = self.response(request, "loan_officer")
+            mutation(response)
+            with self.assertRaises(wire.ContractError):
+                wire.validate_response(self.sign_response(response), request)
 
 
 if __name__ == "__main__":
