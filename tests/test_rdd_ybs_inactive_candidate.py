@@ -7,6 +7,7 @@ from compliance_common import review_wire as wire
 from scripts.check_rdd_coverage import digest
 import test_ybs_wire
 
+SUPPLEMENT = '047817f9220ce52cebd8094f14e4603d20129c6f371695d14c9f0af7443c3736'
 GUARD = '84748384959d26810e1fc129a674d46843b80e527c496708af02642abc804cc4'
 
 
@@ -16,6 +17,8 @@ class InactiveYbsCandidateTests(unittest.TestCase):
         found = [digest(ast.dump(node, include_attributes=False)) for node in ast.walk(tree)
                  if isinstance(node, ast.Compare)]
         self.assertEqual(found.count(GUARD), 1)
+        literals = [digest(node.value) for node in ast.walk(tree) if isinstance(node, ast.Constant)]
+        self.assertEqual(literals.count(SUPPLEMENT), 2)
 
     def test_active_and_pre_adoption_route(self):
         test_ybs_wire.YbsWireTests.setUpClass()
