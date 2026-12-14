@@ -80,7 +80,7 @@ def _hpml_escrow_finding(request, item, catalog):
             "source_version": evidence[0]["source_version"], "evidence_ref": evidence[0]["source_ref"]}
 
 
-def project(request, dispatched):
+def project(request, dispatched, *, march_fixture=False):
     """Return a role-only response and internal decisions for assembly verification."""
     lock = wire.verify_release(wire.ROOT)
     for field in ("bundle_digest", "config_digest", "input_digest"):
@@ -110,6 +110,21 @@ def project(request, dispatched):
             reason = item.get("reason")
             row = {"domain": key, "coverage": "unknown", "state": state, "comparison": "not_run", "reason": reason if reason in _REASONS else "unsupported"}
         domains.append(row)
+    auditor = {"state": "not_run"}
+    if march_fixture and "hpml" in decisions and any(
+        item["domain"] == "hpml" and item["field"] == "/apor" and item["source_type"] == "derived"
+        for item in request["evidence"]
+    ):
+        from compliance_mcp.auditor.march_wire import audit_booked_march
+
+        try:
+            audit = audit_booked_march(request, dispatched)
+            if audit["state"] != "not_run":
+                decision = _native_projection("auditor", audit["decision"], catalog)
+                decisions["auditor"] = decision
+                auditor = {"state": decision["state"]}
+        except (KeyError, TypeError, ValueError):
+            auditor = {"state": "unavailable"}
     proofs = []
     manifest_raw = (wire.DATA / "manifest.json").read_bytes()
     if sha256(manifest_raw).hexdigest() != lock["manifest_sha256"]:
@@ -128,7 +143,7 @@ def project(request, dispatched):
     response = {key: request[key] for key in ("version", "role", "application_ref", "request_ref", "as_of", "bundle_digest", "config_digest", "input_digest")}
     response.update(decisions_digest=sha256(wire.canonical(decisions)).hexdigest(),
                     comparison_digest=wire.comparison_digest(proofs), domains=domains,
-                    auditor={"state": "not_run"}, operational_state="unknown", overflow=False)
+                    auditor=auditor, operational_state="unknown", overflow=False)
     if request["role"] == "examiner":
         response["view"] = {"kind": "examiner", "summary": "Review is limited.", "findings": findings, "comparisons": proofs}
     else:
@@ -144,4 +159,4 @@ def assemble(data, *, march_fixture=False):
     """Produce the response and internal commitments without exposing native records."""
     from . import review
     request = wire.validate_request(wire.loads(data))
-    return project(request, review.dispatch(wire.canonical(request), march_fixture=march_fixture))
+    return project(request, review.dispatch(wire.canonical(request), march_fixture=march_fixture), march_fixture=march_fixture)
