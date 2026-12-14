@@ -80,3 +80,20 @@ before replacing the checked receipt. API tests can stall in the sandbox;
 run the pinned offline collection on the host when required, with providers
 disabled. This accounting does not establish legal completeness or a match
 between LOS and Compliance duties.
+
+### Integrated offline checkpoint · 2026-12-14
+
+The scoped coverage report passed at
+`c0bf577919831179f46bb9df7efb929e44d7d2c8`. It retained 2,061
+unreviewed source identities across 3,497 occurrences, 233 held
+Compliance settings, and 753 held duty records across the two consumers.
+There are 723 supported Compliance reader cohorts still held and 24
+policy cohorts across the two consumers. These counts describe different
+parts of the inventory and cannot be added into a total requirements count.
+
+Strict mode first stopped at candidate
+`12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126`.
+The exact gate output and the current receipt identify the remaining source
+matches. The frozen Foundation LOS checkout also still fails AT-35 and
+AT-36. The working LOS branch passed both tests, while the receipt
+continues to represent the pinned input.
