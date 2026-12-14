@@ -895,3 +895,22 @@ The [FCA borrower-rights guidance](https://www.fca.gov/bank-oversight/borrower-r
 and the official [12 CFR part 617 text](https://www.govinfo.gov/content/pkg/CFR-2025-title12-vol7/xhtml/CFR-2025-title12-vol7-part617.html)
 provide context. The result uses the release's dated native sources and does not
 extend them beyond the supported snapshot.
+
+### D13 synthetic HMDA institution-year evidence
+
+`compliance_mcp.hmda.current_evidence.review_institution_year` reads scoped,
+attested synthetic institution-year metadata and authenticates the selected
+2026 or 2027 FIG overview object against the release and acquisition index. It
+checks recorded first post-year-end run and job evidence only when the D13 job
+policy was active at that run. A draft, matching attested locked digests and
+an externally attested submission are distinct states; a locked register needs
+review against the fictional lender's draft-only policy. Missing submission
+evidence is `not_recorded`, not evidence that nothing was filed.
+
+The input contains opaque references and digest strings, not raw LAR values.
+The function does not independently verify those attestations, determine a real
+institution's reportability, check FIG field or code parity, determine filing
+readiness, or file anything. Quarterly and annual specialist reviews remain
+unevaluated. The [official 2026 FIG overview](https://ffiec.cfpb.gov/documentation/fig/2026/overview)
+describes the reporting format; the [FFIEC filing platform](https://ffiec.cfpb.gov/filing/)
+describes upload, review, certification and submission as separate activities.
