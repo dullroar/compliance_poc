@@ -2,10 +2,15 @@
 import copy
 from decimal import Decimal
 from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+import tempfile
 import unittest
 from unittest.mock import patch
 
 from compliance_common import review_wire as wire
+from compliance_common import suite_data as suite
 
 
 class RequestWireTests(unittest.TestCase):
@@ -40,12 +45,12 @@ class RequestWireTests(unittest.TestCase):
         for role in ("examiner", "loan_officer"):
             original = self.vectors[role]["request"]
             self.assertEqual(wire.input_digest(original), data["input_digest"])
-            wire._validate_request(original, "a" * 64, "b" * 64)
+            wire._validate_request(original, "a" * 64, "b" * 64, wire._wire_contract())
             wire.validate_request(self.request(role))
         for invalid in self.vectors["invalid"]:
             if invalid["kind"] == "request":
                 with self.assertRaises(wire.ContractError):
-                    wire._validate_request(invalid["value"], "a" * 64, "b" * 64)
+                    wire._validate_request(invalid["value"], "a" * 64, "b" * 64, wire._wire_contract())
         request = self.request()
         digest = wire.input_digest(request)
         request.update(role="loan_officer", correlation="ref-other")
@@ -66,9 +71,6 @@ class RequestWireTests(unittest.TestCase):
         request = self.request()
         request["cases"][1]["domain"] = "elig"
         self.reject(request)
-        fake = dict(self.lock, bundle_id="0" * 64)
-        with patch.object(wire, "verify_release", return_value=fake), self.assertRaises(wire.ContractError):
-            wire.validate_request(self.request())
 
     def test_evidence_scope_dates_and_completeness(self):
         for change in ({"request_ref": "ref-other"}, {"field": "/absent"}, {"recorded_at": "2026-06-04T00:00:00Z"},
@@ -141,6 +143,77 @@ class RequestWireTests(unittest.TestCase):
         for schema in ({"$ref": "https://example.invalid/schema"}, {"$dynamicRef": "#/$defs/x"}, {"$id": "urn:other"}):
             with self.assertRaises(wire.ContractError):
                 wire._schema_safe(schema, native=True)
+
+    def test_policy_repin_and_wire_drift(self):
+        # This is a synthetic, lock-compatible repin, not a Foundation approval.
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copytree(wire.DATA, root / "suite_data")
+            shutil.copyfile(wire.ROOT / "suite.lock.json", root / "suite.lock.json")
+            payload = root / "suite_data"
+            yaml = payload / "config/lending.yaml"
+            original = yaml.read_text()
+            old = "value: '350000.00'"
+            self.assertEqual(original.count(old), 1)
+            yaml.write_text(original.replace(old, "value: '350001.00'"))
+            projection = payload / "config/lending.json"
+            data = json.loads(projection.read_bytes())
+            setting = next(item for item in data["settings"] if item["key"] == "policy.native.ybs_small_max_income")
+            setting["rows"][0]["value"] = "350001.00"
+            projection.write_bytes(suite._canonical(data))
+
+            def repin(paths):
+                manifest = json.loads((payload / "manifest.json").read_bytes())
+                for entry in manifest["core"]["files"]:
+                    if entry["path"] in paths:
+                        raw = (payload / entry["path"]).read_bytes()
+                        entry.update(bytes=len(raw), sha256=sha256(raw).hexdigest())
+                manifest["bundle_id"] = sha256(suite._canonical(manifest["core"])).hexdigest()
+                raw = suite._canonical(manifest)
+                (payload / "manifest.json").write_bytes(raw)
+                lock = json.loads((root / "suite.lock.json").read_bytes())
+                lock.update(bundle_id=manifest["bundle_id"], manifest_sha256=sha256(raw).hexdigest(),
+                            config_sha256=sha256(yaml.read_bytes()).hexdigest())
+                (root / "suite.lock.json").write_bytes(suite._canonical(lock))
+                return suite.verify_release(root)
+
+            lock = repin({"config/lending.yaml", "config/lending.json"})
+            self.assertNotEqual(lock["bundle_id"], self.lock["bundle_id"])
+            request = self.request()
+            with patch.object(wire, "ROOT", root), patch.object(wire, "DATA", payload):
+                with self.assertRaises(wire.ContractError):
+                    wire.validate_request(request)
+                request.update(bundle_digest=lock["bundle_id"], config_digest=lock["config_sha256"])
+                wire.validate_request(self.sign(request))
+                # A repinned same-version schema must still fail compatibility.
+                schema = payload / "contracts/native/elig.json"
+                schema.write_bytes(schema.read_bytes() + b" ")
+                lock = repin({"contracts/native/elig.json"})
+                request.update(bundle_digest=lock["bundle_id"], config_digest=lock["config_sha256"])
+                with self.assertRaises(wire.ContractError):
+                    wire.validate_request(self.sign(request))
+
+    def test_post_verify_schema_and_directory_tamper(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copytree(wire.DATA, root / "suite_data")
+            shutil.copyfile(wire.ROOT / "suite.lock.json", root / "suite.lock.json")
+            payload = root / "suite_data"
+            verify = wire.verify_release
+            for name in ("contracts/request.schema.json", "contracts/directory.json", "contracts/native/elig.json"):
+                path = payload / name
+                original = path.read_bytes()
+
+                def mutate_after_verification(root_arg):
+                    lock = verify(root_arg)
+                    path.write_bytes(original + b" ")
+                    return lock
+
+                with patch.object(wire, "ROOT", root), patch.object(wire, "DATA", payload), \
+                     patch.object(wire, "verify_release", side_effect=mutate_after_verification):
+                    with self.assertRaises(wire.ContractError):
+                        wire.validate_request(self.request())
+                path.write_bytes(original)
 
 
 if __name__ == "__main__":

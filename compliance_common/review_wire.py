@@ -2,7 +2,6 @@
 
 from datetime import date, datetime
 from decimal import Decimal
-from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -17,9 +16,29 @@ from compliance_common.suite_data import verify_release
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "suite_data"
 DOMAIN_KEYS = ("elig", "terr", "llim", "brr", "cev", "ybs", "hvcre", "trid", "atr", "hpml", "ecoa", "vmi", "hmda", "fcra", "esign", "respa", "fzd", "mla")
-# A new release requires review of its schemas, directory and vectors before use.
-SUPPORTED_REVISION = "63897715b1d2864ea30fb3202e0ec5133555334a"
-SUPPORTED_BUNDLE = "ae80489c7799497cd51feaa92fce9dd5df9f4da5ecd9042abcd47774c64c34bb"
+# Wire compatibility is bound to reviewed bytes, not the lender bundle ID.
+WIRE_HASHES = {
+    'contracts/request.schema.json': 'c933a154de9b507a5433c1d86ffeb1a75bb152e80287453c4f1f5d878924e874',
+    'contracts/directory.json': '0071d5ce48ce01e1c60ecb146aae98923507605dcc9bd3f9e7d3721bf1b0ed3f',
+    'contracts/native/elig.json': 'ee08732d616c896191c2d72497c8844705530fd699a118b3978aa17017b185c5',
+    'contracts/native/terr.json': 'e2af4500998b3d884e4154ca0da95716e6585d930601a60cda76dd32307453eb',
+    'contracts/native/llim.json': '80065e8184067f5187944c7af4580e216abdacfed343138910c7f71f18eb12e0',
+    'contracts/native/brr.json': '864d1e0e7891ecf5f0e8ac1fad9fe20bee9be914d6017b8d247710d0e815dcb6',
+    'contracts/native/cev.json': '57b6c1882115e94659787820b74d9fe849e6783135dda9f86749a67415323b60',
+    'contracts/native/ybs.json': '9389d2f876eba376164f6cfcbbfa7763160da683a7a98a33eba3070f486abc5e',
+    'contracts/native/hvcre.json': '01a29cb0484d4141a7a7be2e63f248e596c7ee260de0c4acd7bdba5aacf620bd',
+    'contracts/native/trid.json': '7908a1d4bd6105e69507e3e8c434ba99a3cb9957ffdf34f895be041d728aeaef',
+    'contracts/native/atr.json': 'bf22880ea1ea006c796085a11a753e7a0358f8efe5269dc7fa228fc1d23dae75',
+    'contracts/native/hpml.json': '06a05bc041ca334e42f6bd56610faf4be888cf8a1197362f03eb55023a323419',
+    'contracts/native/ecoa.json': '179d736dae5e2e47a8ed7bedf2e198f7c360f19e28d780823ddf85f11dce5c8e',
+    'contracts/native/vmi.json': '175e575b135099176f0c24862e900cad712b1bb678f1c66da9dd73d35db0593b',
+    'contracts/native/hmda.json': 'ac67db830a75ece1d1e23fc4bcd2b2d6298f3676be0c253cc07c5824c2499556',
+    'contracts/native/fcra.json': 'ea0f46baa06de28671dffa754bb54c1c89c9d4bdfa98f697a88af7ae75b25bd7',
+    'contracts/native/esign.json': '0197312e9d5856ca9f3f5d738dbf64910a399e806d0144e1578e3e9b7b0e712e',
+    'contracts/native/respa.json': '8e6c4072b71bffdeea5f10a3325a093eb4700fdaf1db54fa4683348035f7c1b2',
+    'contracts/native/fzd.json': 'e54c637fc41c418ee6e3f56dab4437b9dec05efa7db71351f6dfc5434302c7da',
+    'contracts/native/mla.json': '131111779559cfd66fcc52beb8916ef8e7dfb0c021993e6fdc5edc20d608f502',
+}
 MAX_BYTES = 262144
 MAX_DEPTH = 24
 MAX_NODES = 20000
@@ -125,10 +144,6 @@ def input_digest(request):
     return sha256(canonical(content)).hexdigest()
 
 
-def _load(path):
-    return json.loads(path.read_bytes(), object_pairs_hook=_pairs, parse_float=Decimal)
-
-
 def _schema_safe(node, native=False):
     if isinstance(node, dict):
         for key, value in node.items():
@@ -144,30 +159,36 @@ def _schema_safe(node, native=False):
             _schema_safe(value, native)
 
 
-@lru_cache(maxsize=None)
-def _validator(name):
-    path = DATA / "contracts" / ("native/" + name + ".json" if name in (*DOMAIN_KEYS, "auditor") else name + ".schema.json")
-    data = path.read_bytes()
-    native = name in (*DOMAIN_KEYS, "auditor")
-    if native:
-        census = _load(DATA / "inventory/baseline.json")
-        matches = [r for r in census["files"] if r["repository"] == "compliance" and r["path"] == f"compliance_mcp/{name}/pack/input.schema.json"]
-        if len(matches) != 1 or sha256(data).hexdigest() != matches[0]["sha256"]:
-            raise ContractError("native schema does not match pinned census")
-    schema = loads(data)
-    _schema_safe(schema, native)
-    Draft202012Validator.check_schema(schema)
-    return Draft202012Validator(schema, registry=Registry(), format_checker=FormatChecker())
+def _wire_contract():
+    """Read and verify the exact wire bytes used for this validation."""
+    documents = {}
+    for path, expected in WIRE_HASHES.items():
+        data = (DATA / path).read_bytes()
+        if sha256(data).hexdigest() != expected:
+            raise ContractError("wire compatibility has not been reviewed")
+        documents[path] = loads(data)
+    directory = documents["contracts/directory.json"]
+    if tuple(item["key"] for item in directory["domains"]) != DOMAIN_KEYS:
+        raise ContractError("wire directory mismatch")
+    validators = {}
+    for name in ("request", *DOMAIN_KEYS):
+        path = "contracts/request.schema.json" if name == "request" else f"contracts/native/{name}.json"
+        schema = documents[path]
+        _schema_safe(schema, name != "request")
+        Draft202012Validator.check_schema(schema)
+        validators[name] = Draft202012Validator(schema, registry=Registry(), format_checker=FormatChecker())
+    return validators
 
 
-def _validate(name, value):
+def _validate(name, value, validators):
+    validator = validators[name]
     try:
-        errors = list(_validator(name).iter_errors(value))
+        errors = list(validator.iter_errors(value))
     except Exception:
         raise ContractError("schema resolution failed offline") from None
     if errors:
         raise ContractError("invalid request or native schema")
-    _formats(value, _validator(name).schema, _validator(name).schema)
+    _formats(value, validator.schema, validator.schema)
 
 
 def _formats(value, node, root):
@@ -283,10 +304,10 @@ def _pointer(value, path):
     return value
 
 
-def _validate_request(request, expected_bundle, expected_config):
+def _validate_request(request, expected_bundle, expected_config, validators):
     """Validate one request against trusted selected release digests."""
     canonical(request)
-    _validate("request", request)
+    _validate("request", request, validators)
     if request["bundle_digest"] != expected_bundle or request["config_digest"] != expected_config:
         raise ContractError("stale bundle or configuration")
     try:
@@ -303,9 +324,9 @@ def _validate_request(request, expected_bundle, expected_config):
         if entry["state"] == "ready":
             key = entry["domain"]
             case = entry["case"]
-            schema = _load(DATA / "contracts/native" / (key + ".json"))
+            schema = validators[key].schema
             _case_privacy(case, schema)
-            _validate(key, case)
+            _validate(key, case, validators)
             case_by_key[key] = case
             required.update((key, path) for path in _leaves(case))
     found = set()
@@ -343,10 +364,9 @@ def _validate_request(request, expected_bundle, expected_config):
 def validate_request(request):
     """Verify the installed release and validate a request before any evaluator runs."""
     try:
-        lock = verify_release(ROOT, expected_revision=SUPPORTED_REVISION)
-        if lock["bundle_id"] != SUPPORTED_BUNDLE:
-            raise ContractError("release compatibility has not been reviewed")
-        return _validate_request(request, lock["bundle_id"], lock["config_sha256"])
+        lock = verify_release(ROOT)
+        validators = _wire_contract()
+        return _validate_request(request, lock["bundle_id"], lock["config_sha256"], validators)
     except ContractError:
         raise
     except Exception:
