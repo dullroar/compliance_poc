@@ -61,6 +61,42 @@ def _file(path):
     return path.read_bytes()
 
 
+_AUTHORITY_INDEXES = {}
+
+
+def historical_source(root: Path, manifest_path: str, source: dict) -> Path:
+    """Resolve a historical pack source only in the pack and at the pinned digest.
+
+    The index is pinned by the installed lock. This function verifies the object
+    bytes on every call. It does not claim that different snapshots are equivalent.
+    """
+    root = Path(root)
+    manifest_path = _path(manifest_path)
+    source_path = _path(source.get("local_path"))
+    digest = source.get("sha256")
+    if not isinstance(digest, str) or not HASH.fullmatch(digest):
+        raise ValueError("invalid source digest")
+    lock = _json(_file(root / "suite.lock.json"))
+    index_raw = _file(root / "suite_data/authorities/index.json")
+    if _sha(index_raw) != lock.get("authority_sha256"):
+        raise ValueError("authority index digest mismatch")
+    index_digest = _sha(index_raw)
+    if index_digest not in _AUTHORITY_INDEXES:
+        _AUTHORITY_INDEXES[index_digest] = json.loads(index_raw)
+    index = _AUTHORITY_INDEXES[index_digest]
+    matches = [record for record in index["records"]
+               if record.get("manifest") == manifest_path
+               and record.get("path") == source_path
+               and record.get("sha256") == digest
+               and record.get("source", {}).get("id") == source.get("id")]
+    if len(matches) != 1:
+        raise ValueError("historical source alias mismatch")
+    obj = root / "suite_data/authorities/objects" / digest
+    if _sha(_file(obj)) != digest:
+        raise ValueError("historical source object digest mismatch")
+    return obj
+
+
 def verify_release(root: Path, *, expected_revision: str | None = None, expected_lock_sha256: str | None = None) -> dict:
     """Check the complete local pair. Optional expectations are independent trust pins."""
     root = Path(root)

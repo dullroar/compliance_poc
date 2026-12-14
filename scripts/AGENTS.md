@@ -55,6 +55,8 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: step 4 of /prit merged the PR, or the user asks to remove obsolete branches.
 * [prit-lib.sh](./prit-lib.sh)
   Run me when: never directly. The prit-*.sh scripts source it.
+* [project_rdd.py](./project_rdd.py)
+  Run me when: you install or check the Foundation release's native pack values.
 * [scan_context_secrets.py](./scan_context_secrets.py)
   Run me when: you run the context secret scan with the old command name.
 * [scan_secrets.py](./scan_secrets.py)

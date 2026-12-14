@@ -88,6 +88,44 @@ class LiveFetcher:
         raise ValueError(f"unknown source kind {kind!r}")
 
 
+class FrozenFetcher:
+    """Read the selected source normalizations from the verified local release."""
+
+    def __init__(self, root: Path) -> None:
+        from compliance_common.suite_data import verify_release
+        self.root = Path(root)
+        verify_release(self.root)
+        entries = json.loads((self.root / "suite_data/projections/source-normalization.json").read_bytes())
+        self.entries = {entry["id"]: entry for entry in entries}
+        if len(self.entries) != len(entries):
+            raise ValueError("duplicate frozen builder source")
+        self.lock = load_lock(self.root / "builders/sources.lock.yaml")["sources"]
+
+    def fetch(self, source: dict[str, Any]) -> Fetched:
+        if source["kind"] == "manual":
+            raise ManualSource(source.get("note", "refresh manually"))
+        entry = self.entries.get(source["id"])
+        locked = self.lock.get(source["id"])
+        if entry is None or locked is None:
+            raise ValueError("source is not in the frozen release")
+        if (entry["normalization"] != "compliance-text-v1"
+                or (source.get("select_regex") or "") != entry["selection_regex"]):
+            raise ValueError("source normalization differs from the frozen release")
+        digest = entry["raw_sha256"]
+        if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError("invalid frozen source digest")
+        path = self.root / "suite_data/authorities/objects" / digest
+        if path.is_symlink():
+            raise ValueError("unsafe frozen source")
+        raw = path.read_bytes()
+        fetched = Fetched(raw, normalize(raw, entry["selection_regex"] or None), entry["as_of"], locked["url"])
+        if (hashlib.sha256(raw).hexdigest() != digest
+                or fetched.sha256 != entry["normalized_sha256"]
+                or fetched.sha256 != locked["normalized_sha256"]):
+            raise ValueError("frozen builder source digest mismatch")
+        return fetched
+
+
 def load_registry(path: Path = REGISTRY_PATH) -> dict[str, Any]:
     registry = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(registry.get("domains"), dict):
