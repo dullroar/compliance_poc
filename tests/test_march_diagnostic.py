@@ -44,10 +44,23 @@ class MarchDiagnosticTests(unittest.TestCase):
             prior = (review - timedelta(days=elapsed)).isoformat()
             return evaluate(self.scenario, review_date=review.isoformat(), coverage=True, loan_closed=True, designated_when_made=True,
                             designation_date=prior, closing_date=prior, sold=False)['brr_designation_effect']
-        self.assertEqual([result(n) for n in (178, 179, 180, 181)],
-                         ['excluded', 'unable_to_determine', 'unable_to_determine', 'not_excluded'])
+        self.assertEqual([result(n) for n in (0, 178, 179, 180, 181)],
+                         ['excluded', 'excluded', 'excluded', 'not_excluded', 'not_excluded'])
         with self.assertRaises(ValueError):
             evaluate(self.scenario, review_date='2027-04-01')
+
+    def test_sale_evidence_and_coverage_are_required(self):
+        case = dict(review_date='2027-03-31', coverage=True, loan_closed=True, designated_when_made=True,
+                    designation_date='2026-09-01', closing_date='2026-09-01')
+        def effect(**facts):
+            return evaluate(self.scenario, **{**case, **facts})['brr_designation_effect']
+        self.assertEqual(effect(sold=False), 'not_excluded')
+        self.assertEqual(effect(sold=True, sale_date='2027-03-30'), 'excluded')
+        for facts in ({'sold': True}, {'sold': False, 'sale_date': '2027-03-30'},
+                      {'sold': True, 'sale_date': '2027-04-01'},
+                      {'sold': True, 'sale_date': '2026-08-31'},
+                      {'sold': False, 'coverage': None}, {'sold': False, 'designated_when_made': None}):
+            self.assertEqual(effect(**facts), 'unable_to_determine')
 
 
 if __name__ == '__main__':

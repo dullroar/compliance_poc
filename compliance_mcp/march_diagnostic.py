@@ -57,7 +57,7 @@ def load_scenario(bundle, *, expected_revision, expected_lock_sha256):
     return {'status': 'synthetic_assumption', 'foundation_revision': lock['foundation_revision'], 'values': result}
 
 
-def evaluate(scenario, *, review_date, designation_date=None, closing_date=None, sold=None,
+def evaluate(scenario, *, review_date, designation_date=None, closing_date=None, sold=None, sale_date=None,
              coverage=None, loan_closed=None, designated_when_made=None,
              application_date=None, notice_date=None, base=None, exposure=None):
     """Evaluate only three synthetic facts. Inputs are not real loan records."""
@@ -66,19 +66,19 @@ def evaluate(scenario, *, review_date, designation_date=None, closing_date=None,
         raise ValueError('review date outside synthetic scenario')
     values = scenario['values']
     duration = int(values[_KEYS[0][0]]['value'])
-    # Same conservative date boundary as the 05a current BRR designation review.
+    # Synthetic day-one convention: 12 CFR 617.7015(b)(2) says the period
+    # begins on the designation date. This does not settle real applicability.
+    # https://www.law.cornell.edu/cfr/text/12/617.7015
     designation = date.fromisoformat(designation_date) if designation_date else None
     closing = date.fromisoformat(closing_date) if closing_date else None
+    sale = date.fromisoformat(sale_date) if sale_date else None
     effect = 'unable_to_determine'
-    if coverage is True and loan_closed is True and designated_when_made is True and designation and closing and designation == closing and closing <= review and sold is False:
-        elapsed = (review - designation).days
-        if elapsed < duration - 1:
+    if (coverage is True and loan_closed is True and designated_when_made is True and designation and closing
+            and designation == closing and date(1996, 2, 10) <= closing <= review):
+        if sold is True and sale is not None and designation <= sale <= review:
             effect = 'excluded'
-        elif elapsed > duration:
-            effect = 'not_excluded'
-    elif coverage is True and loan_closed is True and designated_when_made is True and designation and closing and designation == closing and closing <= review and sold is True:
-        # A bare sale flag does not establish a sale date.
-        effect = 'unable_to_determine'
+        elif sold is False and sale is None:
+            effect = 'excluded' if (review - designation).days < duration else 'not_excluded'
     start = date.fromisoformat(application_date) if application_date else None
     notice = date.fromisoformat(notice_date) if notice_date else None
     if (start and start > review) or (notice and (notice > review or (start and notice < start))):
@@ -97,6 +97,7 @@ def evaluate(scenario, *, review_date, designation_date=None, closing_date=None,
         limit = _limit(PASS, NA, NA, totals, ceiling, [], False)[0]
     return {'status': 'synthetic_assumption', 'review_date': review_date,
             'scope': 'Conditional numeric demonstration; coverage, base and exposure are synthetic inputs, not verified legal or case facts.',
+            'brr_day_count': 'Synthetic assumption: designation date is day 1.',
             'brr_designation_effect': effect, 'ecoa_timing': timing['outcome'],
             'ecoa_missing': missing, 'llim_limit': limit,
             'llim_ceiling': str(ceiling) if ceiling is not None else None,
