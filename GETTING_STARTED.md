@@ -871,3 +871,27 @@ receipt retention. Neither the target nor this screen establishes legal
 reasonableness. The screen does not verify recipient evidence, decide whether
 the notice is required, review model content, or determine overall notice
 compliance. Missing or inconsistent evidence returns `None`.
+
+### D02 borrower rate-review notices
+
+`compliance_mcp.brr.current_notice` exposes two independent screens. The
+`evaluate_formal_snapshot` entry point verifies the BRR source digests against
+the release and invokes the native evaluator only for a completed approved loan
+whose closing and review fall on the exact 2026-12-07 source snapshot. It
+requires actual application, decision and scope facts and returns only the
+native coverage and rate-review notice outcomes. It does not decide a request
+for rate review or establish a later legal window.
+
+`evaluate_courtesy_policy` selects the released D02 policy at the closing date.
+It requires known TILA scope, a complete attested borrower list, and a separate
+matched written notice and receipt for each borrower by closing. Application,
+send, receipt and closing use explicit UTC instants. The borrower identities,
+principal-liability facts and notice content are caller attestations. This is a
+courtesy evidence screen; it does not evaluate formal legal recipient, legal
+coverage, or any rate-review request. Missing or inconsistent evidence returns
+`None`.
+
+The [FCA borrower-rights guidance](https://www.fca.gov/bank-oversight/borrower-rights)
+and the official [12 CFR part 617 text](https://www.govinfo.gov/content/pkg/CFR-2025-title12-vol7/xhtml/CFR-2025-title12-vol7-part617.html)
+provide context. The result uses the release's dated native sources and does not
+extend them beyond the supported snapshot.
