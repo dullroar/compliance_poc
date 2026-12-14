@@ -1,0 +1,10 @@
+{
+  "basis": "The reported rate spread path is one of the three exact HMDA fractional exceptions; other domains, nested paths and missing values are tested.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "1b63b80f75871e6242bf15e98b6ba376ed3c544e821bd010e3c988c5c2cc67be",
+  "count": 1,
+  "source": "compliance_common/review.py:decimal-path-and-APOR-scope",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The reported rate spread path is one of the three exact HMDA fractional exceptions; other domains, nested paths and missing values are tested."
+}
