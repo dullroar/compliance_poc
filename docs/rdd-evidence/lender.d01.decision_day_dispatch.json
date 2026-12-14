@@ -1,0 +1,9 @@
+{
+  "basis": "The bounded D01 reader selects this event-dated fictional-lender policy against explicit recorded acts. Numeric mutations change the result; unsupported text, missing, ambiguous, pre-adoption or conflicting evidence is held. It does not establish legal notice compliance.",
+  "setting": "lender.d01.decision_day_dispatch",
+  "reader": "compliance_mcp/ecoa/prompt_policy.py:evaluate_prompt_policy",
+  "readers": [
+    "compliance_mcp/ecoa/prompt_policy.py:evaluate_prompt_policy"
+  ],
+  "source_revision": "4f2f35dd04f64dfe092ca4fd4bbae049bbb684b1"
+}
