@@ -55,6 +55,23 @@ class ImportTests(unittest.TestCase):
     def install_a(self):
         suite.install_release(self.dest, self.first, self.a, self.hash_a)
 
+    def test_manifest_and_lock_contract_versions_must_match(self):
+        manifest_path = self.first / "suite_data/manifest.json"
+        lock_path = self.first / "suite.lock.json"
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest["core"]["contract_version"] = "1.1"
+        manifest["bundle_id"] = digest(suite._canonical(manifest["core"]))
+        raw_manifest = suite._canonical(manifest)
+        manifest_path.write_bytes(raw_manifest)
+        lock = json.loads(lock_path.read_bytes())
+        lock.update(bundle_id=manifest["bundle_id"], manifest_sha256=digest(raw_manifest))
+        lock_path.write_bytes(suite._canonical(lock))
+        with self.assertRaisesRegex(ValueError, "manifest identity mismatch"):
+            suite.verify_release(self.first)
+        lock["contract_version"] = "1.1"
+        lock_path.write_bytes(suite._canonical(lock))
+        self.assertEqual(suite.verify_release(self.first)["contract_version"], "1.1")
+
     def test_install_idempotence_and_historical_selection(self):
         self.install_a()
         self.install_a()

@@ -156,7 +156,7 @@ def verify_release(root: Path, *, expected_revision: str | None = None, expected
         raise ValueError("trusted lock digest mismatch")
     lock = _json(raw)
     keys = {"format_version", "foundation_revision", "bundle_id", "manifest_sha256", "config_sha256", "authority_sha256", "contract_version", "schema_sha256"}
-    if not isinstance(lock, dict) or set(lock) != keys or lock["format_version"] != "1" or lock["contract_version"] != "1.0":
+    if not isinstance(lock, dict) or set(lock) != keys or lock["format_version"] != "1" or lock["contract_version"] not in ("1.0", "1.1"):
         raise ValueError("unsupported lock")
     if not isinstance(lock["foundation_revision"], str) or not REVISION.fullmatch(lock["foundation_revision"]):
         raise ValueError("invalid revision")
@@ -179,7 +179,7 @@ def verify_release(root: Path, *, expected_revision: str | None = None, expected
     if set(core) != core_keys:
         raise ValueError("invalid manifest core")
     if (core["format_version"] != "1"
-            or core["contract_version"] != "1.0"
+            or core["contract_version"] != lock["contract_version"]
             or core["foundation_revision"] != lock["foundation_revision"]
             or manifest["bundle_id"] != lock["bundle_id"]
             or _sha(raw) != lock["manifest_sha256"]

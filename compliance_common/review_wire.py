@@ -2,6 +2,7 @@
 
 from datetime import date, datetime
 from decimal import Decimal
+from fractions import Fraction
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -39,6 +40,11 @@ WIRE_HASHES = {
     'contracts/native/respa.json': '8e6c4072b71bffdeea5f10a3325a093eb4700fdaf1db54fa4683348035f7c1b2',
     'contracts/native/fzd.json': 'e54c637fc41c418ee6e3f56dab4437b9dec05efa7db71351f6dfc5434302c7da',
     'contracts/native/mla.json': '131111779559cfd66fcc52beb8916ef8e7dfb0c021993e6fdc5edc20d608f502',
+}
+WIRE_11_HASHES = {
+    'contracts/request-1.1.schema.json': '61ebd3aceb7a5f0843876f48bce10bb6c1326ebeb3c355c4239964d5270cfbe6',
+    'contracts/response-1.1.schema.json': 'adbb8119f3af81373b2df3bfb3cd2bd5ca42f2ded4b536e9a482bd60f16f275a',
+    'contracts/ybs-evidence-1.1.schema.json': '98d35949663bb7f2c8711f44e7bd956ba5824beb016eca5e197084df539b395c',
 }
 MAX_BYTES = 262144
 MAX_DEPTH = 24
@@ -160,10 +166,15 @@ def _schema_safe(node, native=False):
             _schema_safe(value, native)
 
 
-def _wire_contract():
+def _wire_contract(contract_version="1.0"):
     """Read and verify the exact wire bytes used for this validation."""
     documents = {}
-    for path, expected in WIRE_HASHES.items():
+    if contract_version not in ("1.0", "1.1"):
+        raise ContractError("unsupported contract version")
+    hashes = dict(WIRE_HASHES)
+    if contract_version == "1.1":
+        hashes.update(WIRE_11_HASHES)
+    for path, expected in hashes.items():
         data = (DATA / path).read_bytes()
         if sha256(data).hexdigest() != expected:
             raise ContractError("wire compatibility has not been reviewed")
@@ -178,6 +189,12 @@ def _wire_contract():
         _schema_safe(schema, name in DOMAIN_KEYS)
         Draft202012Validator.check_schema(schema)
         validators[name] = Draft202012Validator(schema, registry=Registry(), format_checker=FormatChecker())
+    if contract_version == "1.1":
+        for name in ("request-1.1", "response-1.1", "ybs-evidence-1.1"):
+            schema = documents[f"contracts/{name}.schema.json"]
+            _schema_safe(schema, name == "ybs-evidence-1.1")
+            Draft202012Validator.check_schema(schema)
+            validators[name] = Draft202012Validator(schema, registry=Registry(), format_checker=FormatChecker())
     return validators
 
 
@@ -305,10 +322,67 @@ def _pointer(value, path):
     return value
 
 
-def _validate_request(request, expected_bundle, expected_config, validators):
+def _ybs_evidence(case, supplement, as_of, zone, validators):
+    _validate("ybs-evidence-1.1", supplement, validators)
+    _case_privacy(supplement, validators["ybs-evidence-1.1"].schema)
+    subjects = case.get("subjects", [])
+    types = {item["id"]: item["type"] for item in subjects}
+    if len(types) != len(subjects):
+        raise ContractError("duplicate YBS subject")
+    origin = case.get("loan_origination_date")
+    if not origin:
+        raise ContractError("YBS supplement needs origination date")
+    day = date.fromisoformat(origin)
+    if day > as_of.astimezone(zone).date():
+        raise ContractError("YBS origination is after review")
+    scope = {}
+    units = {"assessment_date": "date", "records_through": "date", "earliest_start": "date",
+             "latest_start": "date", "amount": "USD", "votes": "percent", "beneficial_ownership": "percent"}
+    for group in ("income", "experience", "entities"):
+        seen = set()
+        for i, item in enumerate(supplement.get(group, [])):
+            sid = item["subject_ref"]
+            if sid in seen or sid not in types or (group == "entities" and types[sid] != "entity") or (group == "experience" and types[sid] != "person"):
+                raise ContractError("invalid YBS subject scope")
+            seen.add(sid)
+            if group == "income":
+                assessment = date.fromisoformat(item["assessment_date"])
+                through = date.fromisoformat(item["records_through"])
+                if assessment > day or through > assessment or through.year >= day.year:
+                    raise ContractError("invalid YBS income chronology")
+                sources = [s["source_ref"] for s in item["sources"]]
+                if len(sources) != len(set(sources)):
+                    raise ContractError("duplicate YBS income source")
+            if group == "experience":
+                early = date.fromisoformat(item["earliest_start"])
+                late = date.fromisoformat(item["latest_start"])
+                if early > late or late > day:
+                    raise ContractError("invalid YBS experience chronology")
+            if group == "entities":
+                owners = [o["subject_ref"] for o in item["owners"]]
+                if len(owners) != len(set(owners)) or any(types.get(owner) != "person" for owner in owners):
+                    raise ContractError("invalid YBS owner scope")
+                if (sum((Fraction(o["votes"]) for o in item["owners"]), Fraction()) > 100
+                        or sum((Fraction(o["beneficial_ownership"]) for o in item["owners"]), Fraction()) > 100):
+                    raise ContractError("invalid YBS ownership total")
+            for path in _leaves(item):
+                parts = path.split("/")
+                subject, source = sid, None
+                if group == "entities" and parts[1] == "owners":
+                    subject = item["owners"][int(parts[2])]["subject_ref"]
+                if group == "income" and parts[1] == "sources":
+                    source = item["sources"][int(parts[2])]["source_ref"]
+                scope[f"/supplement/{group}/{i}{path}"] = (subject, units.get(parts[-1], "none"), source)
+    return scope
+
+
+def _validate_request(request, expected_bundle, expected_config, validators, expected_contract_version="1.0"):
     """Validate one request against trusted selected release digests."""
     canonical(request)
-    _validate("request", request, validators)
+    version = request.get("version") if isinstance(request, dict) else None
+    if version not in ("1.0", "1.1") or expected_contract_version not in ("1.0", "1.1") or (version == "1.1" and expected_contract_version != "1.1"):
+        raise ContractError("unsupported request version")
+    _validate("request" if version == "1.0" else "request-1.1", request, validators)
     if request["bundle_digest"] != expected_bundle or request["config_digest"] != expected_config:
         raise ContractError("stale bundle or configuration")
     try:
@@ -321,6 +395,7 @@ def _validate_request(request, expected_bundle, expected_config, validators):
         raise ContractError("domains must appear exactly once in directory order")
     required = set()
     case_by_key = {}
+    supplement_scope = {}
     for entry in cases:
         if entry["state"] == "ready":
             key = entry["domain"]
@@ -330,6 +405,13 @@ def _validate_request(request, expected_bundle, expected_config, validators):
             _validate(key, case, validators)
             case_by_key[key] = case
             required.update((key, path) for path in _leaves(case))
+            if "supplement" in entry:
+                if version != "1.1" or key != "ybs":
+                    raise ContractError("supplement outside YBS")
+                supplement_scope = _ybs_evidence(case, entry["supplement"], _instant(request["as_of"]), ZoneInfo(request["time_zone"]), validators)
+                required.update((key, path) for path in supplement_scope)
+        elif "supplement" in entry:
+            raise ContractError("supplement requires a ready case")
     found = set()
     for ev in request["evidence"]:
         key = (ev["domain"], ev["field"])
@@ -338,6 +420,17 @@ def _validate_request(request, expected_bundle, expected_config, validators):
         if _instant(ev["recorded_at"]) > _instant(request["as_of"]):
             raise ContractError("evidence recorded after review")
         _instant(ev["effective_at"])
+        if key[1].startswith("/supplement/"):
+            subject, unit, source = supplement_scope[key[1]]
+            if (ev["subject_ref"] != subject or ev["unit"] != unit or ev["event"] != "other" or ev["meaning"] != "other"
+                    or (source is not None and ev["source_ref"] != source) or _instant(ev["effective_at"]) > _instant(request["as_of"])
+                    or _instant(ev["recorded_at"]) < _instant(ev["effective_at"])):
+                raise ContractError("YBS supplement evidence scope mismatch")
+            if unit == "date":
+                supplement = next(c["supplement"] for c in cases if c["domain"] == "ybs")
+                value = _pointer(supplement, key[1][len("/supplement"):])
+                if _instant(ev["effective_at"]).astimezone(ZoneInfo(request["time_zone"])).date().isoformat() != value:
+                    raise ContractError("YBS date evidence mismatch")
         field = ev["field"].rsplit("/", 1)[-1]
         if field in EVENT_FIELDS:
             value = _pointer(case_by_key[ev["domain"]], ev["field"])
@@ -366,8 +459,8 @@ def validate_request(request):
     """Verify the installed release and validate a request before any evaluator runs."""
     try:
         lock = verify_release(ROOT)
-        validators = _wire_contract()
-        return _validate_request(request, lock["bundle_id"], lock["config_sha256"], validators)
+        validators = _wire_contract(lock["contract_version"])
+        return _validate_request(request, lock["bundle_id"], lock["config_sha256"], validators, lock["contract_version"])
     except ContractError:
         raise
     except Exception:
@@ -410,6 +503,12 @@ def _catalog(lock):
     return catalog
 
 
+def _case_value(entry, field):
+    if field.startswith("/supplement/") and entry["domain"] == "ybs" and "supplement" in entry:
+        return _pointer(entry["supplement"], field[len("/supplement"):])
+    return _pointer(entry["case"], field)
+
+
 def _check_observation(observation, request):
     domain, field = observation["domain"], observation["field"]
     if COMPARABLE_FIELDS.get((domain, field)) != (observation["meaning"], observation["unit"]):
@@ -424,7 +523,7 @@ def _check_observation(observation, request):
     case = next(c for c in request["cases"] if c["domain"] == domain)
     if case["state"] != "ready":
         raise ContractError("comparison case did not run")
-    value = _pointer(case["case"], field)
+    value = _case_value(case, field)
     if value is None or isinstance(value, (bool, list, dict)) or str(value) != observation["value"]:
         raise ContractError("comparison value differs from evidence")
 
@@ -464,7 +563,7 @@ def _validate_proofs(proofs, domains, request, validators):
 def _validate_response(response, request, validators, lock, comparison_proofs=None):
     """Validate transport. FSO hidden comparisons need assembly verification."""
     canonical(response)
-    _validate("response", response, validators)
+    _validate("response" if request["version"] == "1.0" else "response-1.1", response, validators)
     for field in ("version", "role", "application_ref", "request_ref", "as_of", "bundle_digest", "config_digest", "input_digest"):
         if response[field] != request[field]:
             raise ContractError("response identity or release mismatch")
@@ -521,7 +620,7 @@ def _validate_response(response, request, validators, lock, comparison_proofs=No
                 raise ContractError("finding source version or scope mismatch")
             matching = [e for e in request["evidence"] if e["source_ref"] == finding["evidence_ref"] and e["source_version"] == finding["source_version"] and e["domain"] == finding["domain"] and e["field"] == finding["fact"]["field"]]
             selected = next(c for c in request["cases"] if c["domain"] == finding["domain"])
-            if not matching or selected["state"] != "ready" or canonical(_pointer(selected["case"], finding["fact"]["field"])) != canonical(finding["fact"]["value"]):
+            if not matching or selected["state"] != "ready" or canonical(_case_value(selected, finding["fact"]["field"])) != canonical(finding["fact"]["value"]):
                 raise ContractError("finding fact is not supported by scoped evidence")
     if decision_digest(response) != response["decision_digest"]:
         raise ContractError("decision digest mismatch")
@@ -533,8 +632,8 @@ def validate_response(response, request, comparison_proofs=None):
     """Verify the installed release, request and supplied role-specific response."""
     try:
         lock = verify_release(ROOT)
-        validators = _wire_contract()
-        _validate_request(request, lock["bundle_id"], lock["config_sha256"], validators)
+        validators = _wire_contract(lock["contract_version"])
+        _validate_request(request, lock["bundle_id"], lock["config_sha256"], validators, lock["contract_version"])
         return _validate_response(response, request, validators, lock, comparison_proofs)
     except ContractError:
         raise
