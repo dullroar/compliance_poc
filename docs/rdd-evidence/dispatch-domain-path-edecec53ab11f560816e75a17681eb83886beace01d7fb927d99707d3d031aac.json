@@ -1,0 +1,10 @@
+{
+  "basis": "The evidence key supplies request evidence to the HPML fixed-product bridge and synthetic APOR selector; source, field and domain mutations are independently held in focused tests.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "edecec53ab11f560816e75a17681eb83886beace01d7fb927d99707d3d031aac",
+  "count": 2,
+  "source": "compliance_common/review.py:dispatch and APOR selectors",
+  "source_revision": "5167d1b66f7605d3bc46d0120bd96f3ef56fc36e",
+  "role": "The evidence key supplies request evidence to the HPML fixed-product bridge and synthetic APOR selector; source, field and domain mutations are independently held in focused tests."
+}
