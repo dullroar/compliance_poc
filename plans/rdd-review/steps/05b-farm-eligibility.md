@@ -1,6 +1,6 @@
 ---
 id: 05b-farm-eligibility
-status: pending
+status: blocked
 depends_on: [04a-authorities]
 touches:
   - compliance_mcp/elig/**
@@ -57,4 +57,17 @@ material discrepancy with its source and remaining decision.
 
 ## Resume notes
 
-None yet.
+The worker checkpoint is `a5bc6aa` on `step/rdd-review/05b-farm-eligibility`.
+It preserves the 38 original issue IDs and covered local D05 and D15
+policy evidence, dated legal snapshot checks and D16 reconciliation.
+The verified Compliance projection lacks P-3 and P-9, which are LOS
+only in this release. It also has no applicable legal 15 percent row
+on the 2027 demonstration date. This blocks D16's separate 20 and
+30 million dollar boundary checks on that date. The Compliance legal
+check proves the 15 percent boundary at the verified 2026 snapshot
+with separately supplied synthetic case evidence.
+
+The owner decision on a Foundation change is pending. Preserve the
+worker checkpoint. Reconcile and run the current and legal variants
+after verified applicable source and consumer coverage are supplied.
+Keep the exact gate and the original acceptance.
