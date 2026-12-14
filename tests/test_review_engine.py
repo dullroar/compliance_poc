@@ -3,14 +3,14 @@ import copy
 import unittest
 
 from compliance_common import review, review_views, review_wire as wire
-from test_review_dispatch import DispatchTests
+import test_review_dispatch
 
 
 class EngineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        DispatchTests.setUpClass()
-        cls.fixture = DispatchTests()
+        test_review_dispatch.DispatchTests.setUpClass()
+        cls.fixture = test_review_dispatch.DispatchTests()
 
     def request(self):
         request = self.fixture.request()
@@ -44,6 +44,27 @@ class EngineTests(unittest.TestCase):
         response, decisions, _ = review_views.project(request, diagnostic, march_fixture=True)
         self.assertTrue({"brr", "trid", "ecoa"}.issubset(decisions))
         self.assertEqual(len(response["domains"]), 18)
+
+    def test_receipt_proof_requires_matching_evidence_scope(self):
+        request = self.request()
+        response, _, proofs = review_views.assemble(wire.canonical(request), march_fixture=True)
+        self.assertEqual({p["domain"] for p in proofs}, {"trid", "ecoa"})
+        self.assertTrue(all(p["proof"]["status"] == "conflict" for p in proofs))
+        self.assertEqual(response["view"]["comparisons"], proofs)
+        ecoa = next(e for e in request["evidence"] if e["domain"] == "ecoa" and e["field"] == "/application_received_date")
+        ecoa["source_ref"] = "ref-other-document"
+        request["input_digest"] = wire.input_digest(request)
+        _, _, proofs = review_views.assemble(wire.canonical(request), march_fixture=True)
+        self.assertEqual(proofs, [])
+
+    def test_decision_stage_allows_brr_and_ecoa_only(self):
+        request = self.request()
+        request["stage"] = "decision"
+        request["input_digest"] = wire.input_digest(request)
+        rows = review.dispatch(wire.canonical(request), march_fixture=True)["domains"]
+        self.assertEqual(next(r for r in rows if r["domain"] == "brr")["state"], "evaluated")
+        self.assertEqual(next(r for r in rows if r["domain"] == "ecoa")["state"], "evaluated")
+        self.assertEqual(next(r for r in rows if r["domain"] == "trid")["state"], "unavailable")
 
     def test_other_dates_do_not_enable_diagnostic_routes(self):
         request = self.request()

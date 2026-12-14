@@ -86,7 +86,8 @@ _MARCH_DIAGNOSTIC_ROUTES = frozenset({"brr", "ecoa", "trid"})
 
 
 def _march_diagnostic(domain, case, request):
-    if request["stage"] != "booked" or not "2027-03-01" <= request["as_of"][:10] < "2027-04-01":
+    stages = ("decision", "booked") if domain in ("brr", "ecoa") else ("booked",)
+    if request["stage"] not in stages or not "2027-03-01" <= request["as_of"][:10] < "2027-04-01":
         raise DispatchError("diagnostic outside booked March fixture")
     if _unproved_decimal(case):
         raise DispatchError("fractional path unproved")

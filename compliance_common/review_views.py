@@ -80,6 +80,33 @@ def _hpml_escrow_finding(request, item, catalog):
             "source_version": evidence[0]["source_version"], "evidence_ref": evidence[0]["source_ref"]}
 
 
+def _receipt_comparisons(request, decisions):
+    """Compare the same receipt observation only when both domains ran."""
+    domains = ("trid", "ecoa")
+    if any(domain not in decisions for domain in domains):
+        return []
+    observations = []
+    for domain in domains:
+        field = "/application_received_date"
+        records = [e for e in request["evidence"] if e["domain"] == domain and e["field"] == field]
+        case = next(e["case"] for e in request["cases"] if e["domain"] == domain)
+        value = case.get("application_received_date")
+        if len(records) != 1 or not isinstance(value, str):
+            return []
+        evidence = records[0]
+        pairs = {"request_ref": "request_ref", "subject_ref": "subject_ref", "document_ref": "source_ref",
+                 "source_version": "source_version", "purpose": "purpose", "event": "event",
+                 "at": "effective_at", "meaning": "meaning", "unit": "unit"}
+        observation = {key: evidence[source] for key, source in pairs.items()}
+        observation.update(domain=domain, field=field, value=value)
+        observations.append(observation)
+    left, right = observations
+    if any(left[key] != right[key] for key in left if key not in ("domain", "field", "value")):
+        return []
+    status = "match" if left["value"] == right["value"] else "conflict"
+    return [{"domain": domain, "proof": {"status": status, "left": left, "right": right}} for domain in domains]
+
+
 def project(request, dispatched, *, march_fixture=False):
     """Return a role-only response and internal decisions for assembly verification."""
     lock = wire.verify_release(wire.ROOT)
@@ -125,7 +152,10 @@ def project(request, dispatched, *, march_fixture=False):
                 auditor = {"state": decision["state"]}
         except (KeyError, TypeError, ValueError):
             auditor = {"state": "unavailable"}
-    proofs = []
+    proofs = _receipt_comparisons(request, decisions)
+    for proof in proofs:
+        row = next(row for row in domains if row["domain"] == proof["domain"])
+        row["comparison"] = proof["proof"]["status"]
     manifest_raw = (wire.DATA / "manifest.json").read_bytes()
     if sha256(manifest_raw).hexdigest() != lock["manifest_sha256"]:
         raise wire.ContractError("release manifest changed")
