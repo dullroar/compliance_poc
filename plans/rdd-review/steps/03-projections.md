@@ -1,6 +1,6 @@
 ---
 id: 03-projections
-status: pending
+status: done
 depends_on: [02-pin]
 touches:
   - compliance_common/pack.py
@@ -20,9 +20,9 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_rdd_pack && PYTHONPATH=tests python3 -m unittest test_pack_load_speed && python3 scripts/project_rdd.py --check && python3 scripts/check_regime_spec.py --all --current
 requirements: [R1]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-14T00:27:00Z"
+evidence: gate passed 2026-12-14 (driver-verified)
 ---
 
 # Generate native pack inputs and verify provenance
@@ -43,4 +43,15 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+The historical source verifier binds the native pack, source ID, path
+and original hash. This also applies to native policy files listed as
+pack sources. Keep these references available for replay. Later domain
+steps must read current settings from the checked registry and record
+their current policy provenance. If a new generated pack source is
+needed, verify its exact projected bytes before using its hash.
+
+The first projection preserves the sealed native value files. It
+checks the three dated YBS threshold values against the ongoing
+institution adoption. It does not extend the dated FCA guidance or
+prove that the other mapped registry values change native behavior.
+The inventory and domain steps own that reader proof.

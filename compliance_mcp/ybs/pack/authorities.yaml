@@ -66,7 +66,6 @@ rules:
       source: fca-ybs-faq
       cite: FCA YBS FAQ, question 6
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
-      issue_date: '2026-03-22'
       quote: By definition, a beginning farmer has 10 years of farming experience or less.
   YBS-PERSON-SMALL-INCOME:
     basis: institution_policy
@@ -81,7 +80,6 @@ rules:
       source: fca-ybs-faq
       cite: FCA YBS FAQ, question 8
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
-      issue_date: '2026-03-22'
       quote: A small farmer is defined as normally generating less than $350,000 in annual gross cash
         farm income (GCFI) from agricultural or aquatic products.
   YBS-ENTITY-*-CLOSELY-HELD:
@@ -92,14 +90,12 @@ rules:
       source: fca-ybs-faq
       cite: FCA YBS FAQ, question 4, entity not closely held
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
-      issue_date: '2026-03-22'
       quote: A loan to a publicly held entity or other entity that is not closely held will not qualify
         for YBS coding.
     - id: fca-ybs-faq:c040865d
       source: fca-ybs-faq
       cite: FCA YBS FAQ, question 4, criteria in policies and procedures
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
-      issue_date: '2026-03-22'
       quote: You should define and adequately support your criteria for closely held entities and material
         ownership in your policies and procedures.
     - id: institution-ybs-pilot-policy:2968a09b
@@ -142,14 +138,12 @@ rules:
       source: fca-ybs-faq
       cite: FCA YBS FAQ, question 4, owner with a material ownership interest
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
-      issue_date: '2026-03-22'
       quote: If at least one of the entity owners has a material ownership interest and meets the definition
         for young or beginning, you should code the loan as such.
     - id: fca-ybs-faq:6f700904
       source: fca-ybs-faq
       cite: FCA YBS FAQ, question 4, entity alone on the note
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
-      issue_date: '2026-03-22'
       quote: If only the entity is signed on the note, use only the entity's GCFI.
     - id: institution-ybs-pilot-policy:aa6c5fb6
       source: institution-ybs-pilot-policy
@@ -175,21 +169,18 @@ rules:
       source: fca-ybs-faq
       cite: FCA YBS FAQ, question 1
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
-      issue_date: '2026-03-22'
       quote: Only the person(s) or entity(s) primarily obligated by signature on the promissory note should
         be considered for YBS coding.
     - id: fca-ybs-faq:ff4a17dd
       source: fca-ybs-faq
       cite: FCA YBS FAQ, question 3
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
-      issue_date: '2026-03-22'
       quote: Gross cash farm income (GCFI) should be aggregated for all borrowers who are primarily obligated
         (i.e., signed) on the note.
     - id: fca-ybs-faq:7b27fb13
       source: fca-ybs-faq
       cite: FCA YBS FAQ, question 7
       source_sha256: 1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87
-      issue_date: '2026-03-22'
       quote: A loan in which any of the primary obligors are bona fide farmers who meet the definition
         of young or beginning should be coded as such.
     - id: institution-ybs-pilot-policy:f66df1fb

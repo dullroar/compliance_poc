@@ -43,7 +43,7 @@ from compliance_common.versioning import (
 from .contract import body_violations, extras_keys, regime_spec, rule_ids, spec_text, verify_prompts
 from .prompts import inject_tool_blocks
 from .sourcing import (
-    BUILDERS_DIR, DomainStatus, Fetcher, LiveFetcher, ManualSource, check, load_lock, load_registry, lock_entry, normalize, save_lock,
+    BUILDERS_DIR, DomainStatus, Fetcher, FrozenFetcher, LiveFetcher, ManualSource, check, load_lock, load_registry, lock_entry, normalize, save_lock,
 )
 from .spending import ReservedAnthropicBackend, SpendingRefused
 
@@ -229,6 +229,9 @@ def build_domain(domain: str, status: DomainStatus, registry: dict, lock: dict, 
     today = today or date.today().isoformat()
     report = DomainReport(domain, changed_sources=[s.source_id for s in status.changed],
                           manual_sources=[s.source_id for s in status.sources if s.state == "manual"])
+    if apply and ((repo / "suite.lock.json").exists() or (repo / "suite_data").exists()):
+        report.state, report.notes = "failed", ["source changes must be released through Foundation"]
+        return report
     errors = [s for s in status.sources if s.state == "error"]
     if errors:
         report.state, report.notes = "failed", [f"source fetch failed, domain not built: {s.source_id}: {s.detail}" for s in errors]
@@ -419,6 +422,10 @@ def main(argv: list[str] | None = None) -> int:
     body_p.add_argument("--file", required=True, type=Path)
     args = parser.parse_args(argv)
 
+    if (args.mode == "lock" or (args.mode == "run" and args.apply)) and ((REPO / "suite.lock.json").exists() or (REPO / "suite_data").exists()):
+        print("REFUSED: source changes must be released through Foundation", file=sys.stderr)
+        return 1
+
     if args.mode == "body":
         try:
             path = build_body(args.domain, args.file, REPO)
@@ -446,11 +453,18 @@ def main(argv: list[str] | None = None) -> int:
         except (SpendingRefused, ValueError) as exc:
             print(f"REFUSED: {exc}", file=sys.stderr)
             return 1
-    registry, lock, fetcher = load_registry(), load_lock(), LiveFetcher()
+    registry, lock = load_registry(), load_lock()
+    try:
+        fetcher = FrozenFetcher(REPO) if ((REPO / "suite.lock.json").exists() or (REPO / "suite_data").exists()) else LiveFetcher()
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"REFUSED: invalid frozen source release: {exc}", file=sys.stderr)
+        return 1
     if args.mode == "check":
+        if isinstance(fetcher, FrozenFetcher):
+            print("Checking the installed release offline; upstream drift is not checked.")
         statuses = check(registry, lock, fetcher, args.domain)
         _print_status(statuses)
-        return 1 if any(s.needs_build for s in statuses) else 0
+        return 1 if any(s.needs_build or any(item.state == "error" for item in s.sources) for s in statuses) else 0
     if args.mode == "lock":
         for status in check(registry, lock, fetcher, args.domain):
             if not (REPO / "compliance_mcp" / status.domain / "pack" / "manifest.yaml").exists():

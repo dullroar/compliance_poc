@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -86,6 +87,73 @@ class LiveFetcher:
             raw = self._get(source["url"])
             return Fetched(raw, normalize(raw, source.get("select_regex")), "", source["url"])
         raise ValueError(f"unknown source kind {kind!r}")
+
+
+class FrozenFetcher:
+    """Read the selected source normalizations from the verified local release."""
+
+    def __init__(self, root: Path) -> None:
+        from compliance_common.suite_data import verify_release
+        self.root = Path(root)
+        verify_release(self.root)
+        entries = json.loads((self.root / "suite_data/projections/source-normalization.json").read_bytes())
+        self.entries = {entry["id"]: entry for entry in entries}
+        if len(self.entries) != len(entries):
+            raise ValueError("duplicate frozen builder source")
+        self.lock = load_lock(self.root / "builders/sources.lock.yaml")["sources"]
+        self.records = json.loads((self.root / "suite_data/authorities/index.json").read_bytes())["records"]
+
+    def fetch(self, source: dict[str, Any]) -> Fetched:
+        if source["kind"] == "manual":
+            if source["id"] not in {"ffiec-apor-legacy-csv", "cfpb-ffiec-rate-spread-api",
+                                    "ffiec-hmda-filing-instructions-guide"}:
+                raise ValueError("frozen builder provenance mismatch")
+            raise ManualSource(source.get("note", "refresh manually"))
+        entry = self.entries.get(source["id"])
+        locked = self.lock.get(source["id"])
+        if entry is None or locked is None:
+            raise ValueError("source is not in the frozen release")
+        if (entry["normalization"] != "compliance-text-v1"
+                or (source.get("select_regex") or "") != entry["selection_regex"]):
+            raise ValueError("source normalization differs from the frozen release")
+        records = [r for r in self.records if r.get("path") == entry["path"]
+                   and r.get("sha256") == entry["raw_sha256"]]
+        snapshots = [r for r in self.records if r.get("path") == source.get("snapshot")]
+        if len(records) != 1 or len(snapshots) != 1:
+            raise ValueError("frozen builder source identity mismatch")
+        url = records[0]["source"].get("url")
+        snapshot_url = snapshots[0]["source"].get("url")
+        def identity(value):
+            return re.sub(r"(?<=/full/)\d{4}-\d{2}-\d{2}(?=/)", "DATE", value or "")
+        expected_kind = ("ecfr_appendix" if url and url.startswith(ECFR) and "&appendix=" in url
+                         else "ecfr_section" if url and url.startswith(ECFR) and "&section=" in url
+                         else "url")
+        if (source["kind"] != expected_kind or identity(url) != identity(snapshot_url)
+                or locked.get("url") != url or locked.get("as_of") != entry["as_of"]
+                or locked.get("domain_snapshot") != entry["path"]):
+            raise ValueError("frozen builder provenance mismatch")
+        if expected_kind == "url":
+            requested_url = source.get("url")
+        else:
+            from urllib.parse import quote
+            requested_url = f"{ECFR}/full/{entry['as_of']}/title-{source['title']}.xml?part={source['part']}"
+            requested_url += ("&section=" + str(source["section"]) if expected_kind == "ecfr_section"
+                              else "&appendix=" + quote(source["appendix"]))
+        if requested_url != url:
+            raise ValueError("frozen builder provenance mismatch")
+        digest = entry["raw_sha256"]
+        if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError("invalid frozen source digest")
+        path = self.root / "suite_data/authorities/objects" / digest
+        if path.is_symlink():
+            raise ValueError("unsafe frozen source")
+        raw = path.read_bytes()
+        fetched = Fetched(raw, normalize(raw, entry["selection_regex"] or None), entry["as_of"], url)
+        if (hashlib.sha256(raw).hexdigest() != digest
+                or fetched.sha256 != entry["normalized_sha256"]
+                or fetched.sha256 != locked["normalized_sha256"]):
+            raise ValueError("frozen builder source digest mismatch")
+        return fetched
 
 
 def load_registry(path: Path = REGISTRY_PATH) -> dict[str, Any]:
