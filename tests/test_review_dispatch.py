@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from compliance_common import review, review_wire as wire
+from compliance_common import review, review_views, review_wire as wire
 from compliance_mcp.hpml.rules import evaluate_hpml_current
 
 
@@ -115,6 +115,10 @@ class DispatchTests(unittest.TestCase):
                       [(r["rule_id"], r["outcome"]) for r in assumed["rule_results"]])
         margin = next(f["value"] for f in assumed["facts_used"] if f["field"] == "hpml.rate_spread_thresholds")
         self.assertEqual(margin["row"], "march-synthetic-hpml-spreads-snapshot")
+        response, decisions, proofs = review_views.assemble(wire.canonical(request), march_fixture=True)
+        self.assertEqual(decisions["auditor"]["rules"], [{"rule_id": "AUD-AGENTS", "outcome": "unable_to_determine"}])
+        self.assertEqual(response["auditor"]["state"], decisions["auditor"]["state"])
+        self.assertEqual(proofs, [])
 
         request["stage"] = "application"
         self.assertEqual(evaluate_fixture(request, True)["state"], "unavailable")

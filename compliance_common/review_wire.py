@@ -495,7 +495,9 @@ def _catalog(lock):
     data = json.loads(raw, object_pairs_hook=_pairs, parse_float=Decimal)
     catalog = {}
     for row in data["rows"]:
-        if row.get("repository") == "compliance" and row.get("kind") == "requirement":
+        domain, kind = row.get("domain"), row.get("kind")
+        is_native_rule = kind == "requirement" or (domain == "auditor" and kind == "policy_auditor")
+        if row.get("repository") == "compliance" and is_native_rule:
             key = (row["domain"], row["id"])
             if key in catalog:
                 raise ContractError("duplicate catalog duty")
