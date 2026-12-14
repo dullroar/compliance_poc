@@ -97,7 +97,9 @@ parts of the inventory and cannot be added into a total requirements count.
 
 Strict mode first stopped at candidate
 `12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126`.
-The exact gate output and the current receipt identify the remaining source
-matches. The frozen Foundation LOS checkout also still fails AT-35 and
-AT-36. The working LOS branch passed both tests, while the receipt
-continues to represent the pinned input.
+The exact gate output and receipt identify the remaining source matches.
+The later checkpoint at `6a8f1ea57129cf72e10735dce1058d731a518583`
+holds 2,048 identities across 3,484 occurrences, 233 Compliance settings
+and 751 duties across both consumers. All 94 acceptance references have
+evidence from the normal pinned collection. The separately recorded
+AT-35 and AT-36 failures came from isolated file invocations.
