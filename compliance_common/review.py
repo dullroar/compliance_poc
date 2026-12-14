@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 import copy
+import importlib
 import os
 import re
 
@@ -79,6 +80,24 @@ def _uses_projected_apor(case, evidence):
     return True
 
 
+# These routes are synthetic diagnostics only. Their legacy packs are not a
+# representation that the law or lender settings are current in March 2027.
+_MARCH_DIAGNOSTIC_ROUTES = frozenset({"brr", "ecoa", "trid"})
+
+
+def _march_diagnostic(domain, case, request):
+    if request["stage"] != "booked" or not "2027-03-01" <= request["as_of"][:10] < "2027-04-01":
+        raise DispatchError("diagnostic outside booked March fixture")
+    if _unproved_decimal(case):
+        raise DispatchError("fractional path unproved")
+    module = importlib.import_module("compliance_mcp." + domain)
+    decision = getattr(module, "evaluate_" + domain)(case)
+    if (decision.get("evaluator", {}).get("name") != domain
+            or decision.get("rule_pack", {}).get("id") != domain):
+        raise DispatchError("native identity mismatch")
+    return decision
+
+
 def dispatch(data, *, march_fixture=False):
     """Validate bounded wire bytes, then return ordered native results and holds.
 
@@ -123,6 +142,18 @@ def dispatch(data, *, march_fixture=False):
                     else:
                         results.append({"domain": domain, "state": "evaluated", "decision": result["decision"],
                                         "limitations": result["limitations"]})
+                except Exception:
+                    results.append({"domain": domain, "state": "unavailable", "reason": "native_evaluation_failed"})
+        elif domain in _MARCH_DIAGNOSTIC_ROUTES and march_fixture:
+            if os.environ.get("COMPLIANCE_RULE_TRACE"):
+                results.append({"domain": domain, "state": "unavailable", "reason": "native_trace_active"})
+            elif _unproved_decimal(entry["case"]):
+                results.append({"domain": domain, "state": "unavailable", "reason": "fractional_path_unproved"})
+            else:
+                try:
+                    decision = _march_diagnostic(domain, entry["case"], request)
+                    results.append({"domain": domain, "state": "evaluated", "decision": decision,
+                                    "limitations": ["synthetic_march_legacy_pack_diagnostic"]})
                 except Exception:
                     results.append({"domain": domain, "state": "unavailable", "reason": "native_evaluation_failed"})
         elif domain != "hpml":
