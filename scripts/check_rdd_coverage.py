@@ -1,0 +1,507 @@
+#!/usr/bin/env python3
+# Run me when: checking the Foundation candidate and duty inventories.
+"""Check local regulatory coverage evidence against the installed release.
+
+The mapping CSV is a review ledger. Its facts, citations and native_tests
+columns copy the frozen catalog; they do not prove a current reader. A hold
+names an owner and reason. The 03 candidate receipt covers reviewed semantic
+additions to the frozen census. It is not a replacement source baseline. A
+current_delta row admits only its exact path, kind, digest and occurrence count,
+with a separate evidence record, owner, reason and test. Its evidence record
+names path, kind, candidate_digest, count, source and role as well as a basis.
+
+For closure, record a JSON evidence file with a basis and the identity being
+resolved. Setting records name setting, reader, readers, and, for multiple
+readers, duplicate_reader_reason. Duty records name repository, id, status,
+and los_id for a paired duty. Cohort records name cohort, candidate_digest and
+role. Each resolution also names an existing regression test. These checks
+validate the recorded relationship, not legal interpretation or test outcome.
+Inventory keeps LOS holds visible. Strict gates Compliance supported readers,
+its consumed settings and unexplained duties on both sides. Candidate matching uses a multiset of
+path, kind and semantic digest; it does not prove runtime reachability.
+"""
+
+import ast
+from collections import Counter, defaultdict
+import csv
+import hashlib
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def digest(value):
+    data = json.dumps(value, ensure_ascii=False, sort_keys=True,
+                      default=str, separators=(",", ":")).encode()
+    return hashlib.sha256(data).hexdigest()
+
+
+def python_candidates(path, text):
+    """Enumerate the semantic Python candidates in the Foundation census.
+
+    Line numbers do not form part of the comparison. The multiset retains
+    duplicates and distinguishes paths, kinds and literal or expression values.
+    """
+    tree = ast.parse(text, filename=path)
+    rows = []
+
+    class Visitor(ast.NodeVisitor):
+        def visit_Call(self, node):
+            if (isinstance(node.func, ast.Attribute)
+                    and node.func.attr in {"get", "setdefault"}
+                    and len(node.args) >= 2):
+                rows.append((path, "python_fallback", digest(ast.dump(node, include_attributes=False))))
+            self.generic_visit(node)
+
+        def visit_Constant(self, node):
+            rows.append((path, "python_literal", digest(node.value)))
+
+        def visit_Compare(self, node):
+            rows.append((path, "python_comparison", digest(ast.dump(node, include_attributes=False))))
+            self.generic_visit(node)
+
+    Visitor().visit(tree)
+    return Counter(rows)
+
+
+def structured_candidates(path, value):
+    rows = Counter()
+
+    def walk(node):
+        if isinstance(node, dict):
+            if not node:
+                rows[(path, "empty_mapping", digest({}))] += 1
+            for key in sorted(node, key=lambda item: str(item)):
+                walk(node[key])
+        elif isinstance(node, list):
+            if not node:
+                rows[(path, "empty_sequence", digest([]))] += 1
+            for child in node:
+                walk(child)
+        else:
+            rows[(path, "structured_leaf", digest(node))] += 1
+    walk(value)
+    return rows
+
+
+PREFIXES = ("compliance_mcp/", "compliance_common/", "builders/", "orchestrator/",
+            "intake/", "prompts/", "agents/", "tests/", "agent_prompts.py",
+            "agents.yaml", "specs/regimes/")
+
+
+def scan(root):
+    """Scan the same candidate kinds and scope as the frozen builder."""
+    result = subprocess.run(["git", "-C", str(root), "ls-files", "-co", "--exclude-standard", "-z"],
+                            check=True, stdout=subprocess.PIPE)
+    paths = result.stdout.decode().split("\0")
+    rows = Counter()
+    for path in paths:
+        if not path or not path.startswith(PREFIXES) or path.startswith("tests/"):
+            continue
+        source = root / path
+        if source.is_symlink() or not source.is_file():
+            raise ValueError(f"missing or unsafe candidate source: {path}")
+        suffix = source.suffix.lower()
+        if "/sources/" in path:
+            if suffix == ".csv":
+                with source.open(encoding="utf-8-sig", newline="") as stream:
+                    for value in next(csv.reader(stream), []):
+                        rows[(path, "source_table_column", digest(value))] += 1
+            continue
+        if suffix not in {".py", ".csv", ".yaml", ".yml", ".json", ".sql", ".html",
+                          ".jinja", ".jinja2", ".j2", ".js", ".ts", ".tsx", ".jsx", ".md", ".txt"}:
+            continue
+        text = source.read_text(encoding="utf-8")
+        if suffix == ".py":
+            rows.update(python_candidates(path, text))
+        elif suffix == ".csv":
+            for record in csv.reader(io.StringIO(text, newline="")):
+                for value in record:
+                    rows[(path, "csv_cell", digest(value))] += 1
+        elif suffix in {".yaml", ".yml", ".json"}:
+            value = json.loads(text) if suffix == ".json" else yaml.safe_load(text)
+            rows.update(structured_candidates(path, value))
+        else:
+            for line in text.splitlines():
+                if line.strip():
+                    rows[(path, "text_line", digest(line))] += 1
+    return rows
+
+
+def read_rows(path):
+    with path.open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def check_candidates(actual, frozen, predecessor):
+    """Reject candidates absent from the frozen census and accounted deltas."""
+    unexpected = actual - frozen - predecessor
+    if unexpected:
+        path, kind, value_hash = next(iter(sorted(unexpected)))
+        raise ValueError(f"unclassified candidate: {path}: {kind}: {value_hash}")
+
+
+def check_binding(setting, binding):
+    """Require a reader or an explicit hold for each setting."""
+    if not binding or binding.get("key") != setting:
+        raise ValueError(f"unbound setting: {setting}")
+    if binding.get("status") == "hold":
+        if not binding.get("owner") or not binding.get("reason"):
+            raise ValueError(f"unowned setting hold: {setting}")
+    elif binding.get("status") == "bound":
+        if not all(binding.get(field) for field in ("reader", "test", "evidence")):
+            raise ValueError(f"unsupported setting binding: {setting}")
+    else:
+        raise ValueError(f"invalid setting disposition: {setting}")
+
+
+def evidence_file(root, name):
+    path = Path(name)
+    if not name or path.is_absolute() or ".." in path.parts:
+        raise ValueError("invalid evidence path")
+    target = root / path
+    if target.is_symlink() or not target.is_file():
+        raise ValueError(f"missing evidence file: {name}")
+    return target.read_text(encoding="utf-8")
+
+
+def evidence_record(root, name):
+    try:
+        value = json.loads(evidence_file(root, name))
+    except json.JSONDecodeError as exc:
+        raise ValueError("invalid evidence record") from exc
+    if not isinstance(value, dict) or not value.get("basis"):
+        raise ValueError("evidence record lacks basis")
+    return value
+
+
+def reader_uses_key(source, symbol, key):
+    tree = ast.parse(source)
+    scopes = [tree] if symbol == "module" else [node for node in ast.walk(tree)
+              if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+              and node.name == symbol]
+    return len(scopes) == 1 and any(isinstance(node, ast.Constant) and node.value == key
+                                    for node in ast.walk(scopes[0]))
+
+
+def reader_occurrences(root, key):
+    """Find direct key references in supported Python readers."""
+    found = set()
+    for prefix in ("compliance_mcp", "compliance_common", "orchestrator", "intake"):
+        for path in (root / prefix).rglob("*.py"):
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            relative = path.relative_to(root).as_posix()
+
+            class Visitor(ast.NodeVisitor):
+                def __init__(self):
+                    self.scope = []
+
+                def visit_FunctionDef(self, node):
+                    self.scope.append(node.name)
+                    self.generic_visit(node)
+                    self.scope.pop()
+
+                visit_AsyncFunctionDef = visit_FunctionDef
+
+                def visit_Constant(self, node):
+                    if node.value == key:
+                        found.add(relative + ":" + (self.scope[-1] if self.scope else "module"))
+
+            Visitor().visit(tree)
+    return found
+
+
+def verify_cohorts(sites, ledger, policy_rows):
+    """Verify the frozen builder's per-site review and reader cohorts."""
+    groups = defaultdict(list)
+    for site, item in ledger.items():
+        if item["disposition"] == "review_required":
+            row = sites[site]
+            groups[(row["repository"], row["path"], row["kind"], row["owner"])].append((site, row["value_sha256"]))
+    cohorts = [r for r in policy_rows if r["kind"] == "reader_review_cohort"]
+    indexed = {r["id"]: r for r in cohorts}
+    if len(indexed) != len(cohorts) or len(indexed) != len(groups):
+        raise ValueError("missing or duplicate reader review cohort")
+    for group, members in groups.items():
+        repo, path, kind, owner = group
+        row = indexed.get(digest(group))
+        reason = (f"{len(members)} {kind} sites owned by {owner}. Per-site setting role, consumer, source "
+                  "and event evidence remain unverified; hold for review.")
+        if (not row or row["value_sha256"] != digest(sorted(members))
+                or row["native_path"] != repo + "/" + path
+                or row["reader"] != owner + "; exact reader remains unverified"
+                or row["disposition"] != "review_required" or row["reason"] != reason
+                or row["test"] != "reader-review-cohort-integrity"):
+            raise ValueError("invalid reader review cohort")
+    boundaries = [r for r in policy_rows if r["kind"] == "reader_boundary"]
+    boundary_fields = ("id", "value_sha256", "native_path", "reader", "disposition", "reason", "test", "key")
+    if len(boundaries) != 205 or digest(sorted(tuple(r[k] for k in boundary_fields) for r in boundaries)) != "57822ff7b53c6dd83b5bd6bef10ca11242857da6b6e1e5110859a5e975f99dbd":
+        raise ValueError("reader boundary evidence changed")
+    for row in boundaries:
+        _, site = row["id"].split(":", 1)
+        if site not in sites or row["value_sha256"] != sites[site]["value_sha256"] or site not in ledger:
+            raise ValueError("reader boundary candidate differs")
+    packs = [r for r in policy_rows if r["kind"] == "reader_pack_file"]
+    pack_fields = ("id", "value_sha256", "native_path", "reader", "disposition", "reason", "test")
+    if len(packs) != 45 or digest(sorted(tuple(r[k] for k in pack_fields) for r in packs)) != "8487328aa4a6b38e395725b7cfb4907e8ac55474e274cb7fef097466d0925930":
+        raise ValueError("pack cohort evidence changed")
+    files = defaultdict(list)
+    for site, row in sites.items():
+        if row["repository"] == "compliance":
+            files[row["path"]].append((site, row["value_sha256"]))
+    for row in packs:
+        members = files[row["native_path"]]
+        if not members or digest(sorted(members)) != row["value_sha256"]:
+            raise ValueError("pack cohort candidates differ")
+    return groups, indexed
+
+
+def inventory(root, strict=False):
+    """Reconcile the checked release, native candidates, and explicit holds."""
+    from compliance_common.suite_data import verify_release
+
+    verify_release(root)
+    data = root / "suite_data"
+    candidates = read_rows(data / "inventory/candidates.csv")
+    dispositions = read_rows(data / "inventory/dispositions.csv")
+    sites = {row["site_id"]: row for row in candidates}
+    if len(sites) != len(candidates):
+        raise ValueError("duplicate frozen candidate")
+    ledger = {row["site_id"]: row for row in dispositions}
+    if len(ledger) != len(dispositions) or set(ledger) != set(sites):
+        raise ValueError("missing or duplicate candidate disposition")
+    regulatory = {r["site_id"]: r for r in read_rows(data / "inventory/regulatory.csv")}
+    policy_rows = read_rows(data / "inventory/policy.csv")
+    policy = {r["site_id"]: r for r in policy_rows if r["site_id"]}
+    for site, row in sites.items():
+        item = ledger[site]
+        if not all(row.get(k) for k in ("classification", "owner", "repository", "path", "locator", "kind")):
+            raise ValueError("unclassified or unowned candidate")
+        if row["value_sha256"] != item["value_sha256"]:
+            raise ValueError("candidate digest differs from disposition")
+        state = item["disposition"]
+        if state == "review_required":
+            if item["reference"]:
+                raise ValueError("unexpected pending candidate reference")
+        elif state == "policy_record":
+            record = policy.get(site)
+            if not record or record["key"] != item["reference"] or record["value_sha256"] != row["value_sha256"]:
+                raise ValueError("invalid policy candidate binding")
+        elif state == "regulatory_record":
+            record = regulatory.get(site)
+            if not record or item["reference"] != site or record["value_sha256"] != row["value_sha256"]:
+                raise ValueError("invalid regulatory candidate binding")
+        else:
+            raise ValueError("unknown candidate disposition")
+
+    groups, cohort_rows = verify_cohorts(sites, ledger, policy_rows)
+    regulatory_groups = defaultdict(list)
+    for site, row in regulatory.items():
+        if row["disposition"] in {"unresolved", "policy_review"}:
+            candidate = sites[site]
+            group = (candidate["repository"], candidate["path"], candidate["kind"], candidate["owner"])
+            regulatory_groups[group].append((site, candidate["value_sha256"]))
+    policy_groups = defaultdict(list)
+    for site, row in policy.items():
+        if row["disposition"] in {"native_binding_review", "loader_declared_only", "direct_file_access", "unknown"}:
+            candidate = sites[site]
+            group = (candidate["repository"], candidate["path"], candidate["kind"], candidate["owner"])
+            policy_groups[group].append((site, candidate["value_sha256"]))
+    mapping = read_rows(root / "docs/rdd-mapping.csv")
+    receipt = [r for r in mapping if r["type"] == "candidate"]
+    signature = sorted((r["path"], r["kind"], r["digest"], r["count"], r["status"]) for r in receipt)
+    if digest(signature) != "8851f417c7992df8c7f98758966bcd7096851dbee58c65eb68f84673d3155fd3":
+        raise ValueError("predecessor semantic receipt changed")
+    previous = Counter()
+    for row in receipt:
+        if not row["owner"] or not row["reason"]:
+            raise ValueError("unowned predecessor candidate")
+        previous[(row["path"], row["kind"], row["digest"])] += int(row["count"])
+    candidate_holds = {digest((r["path"], r["kind"], r["digest"], r["count"])): r
+                       for r in receipt if r["status"] == "hold"}
+    frozen = Counter((r["path"], r["kind"], r["value_sha256"])
+                     for r in candidates if r["repository"] == "compliance")
+    actual = scan(root)
+    current_rows = [r for r in mapping if r["type"] == "current_delta"]
+    current = Counter()
+    for row in current_rows:
+        key = (row["path"], row["kind"], row["digest"])
+        if key in current or row["repository"] != "compliance" or row["status"] != "reviewed":
+            raise ValueError("duplicate or invalid current candidate receipt")
+        if not row["owner"] or not row["reason"]:
+            raise ValueError("unowned current candidate receipt")
+        try:
+            count = int(row["count"])
+        except ValueError as exc:
+            raise ValueError("invalid current candidate count") from exc
+        if count <= 0 or count != (actual - frozen - previous)[key]:
+            raise ValueError("current candidate receipt does not match actual additions")
+        basis = evidence_record(root, row["evidence"])
+        proof = evidence_file(root, row["test"])
+        if (basis.get("path") != row["path"] or basis.get("kind") != row["kind"]
+                or basis.get("candidate_digest") != row["digest"] or basis.get("count") != count
+                or not basis.get("source") or not basis.get("role") or row["digest"] not in proof):
+            raise ValueError("current candidate evidence differs from receipt")
+        current[key] = count
+    check_candidates(actual, frozen, previous + current)
+
+    settings = json.loads((data / "config/lending.json").read_text())["settings"]
+    setting_rows = [r for r in mapping if r["type"] == "setting"]
+    by_setting = {r["id"]: r for r in setting_rows}
+    if len(by_setting) != len(setting_rows) or set(by_setting) != {r["key"] for r in settings}:
+        raise ValueError("missing or duplicate setting disposition")
+    compliance_settings = {r["key"] for r in settings if "compliance" in r["consumers"]}
+    setting_keys = {r["key"] for r in settings}
+    setting_catalog = {r["key"]: r for r in settings}
+    if any(r["key"] and r["key"] not in setting_keys for r in list(regulatory.values()) + list(policy.values())):
+        raise ValueError("candidate names an unknown setting")
+    setting_holds = 0
+    for key, row in by_setting.items():
+        setting = setting_catalog[key]
+        if (row["facts"] != "scope: " + setting["scope"] + "; selector: " + setting["selector"]
+                or row["citations"] != setting["reference"]
+                or row["native_tests"] != "; ".join(setting["tests"])):
+            raise ValueError(f"setting metadata differs from release: {key}")
+        check_binding(key, dict(row, key=row["id"], reader=row["reference"]))
+        if row["status"] == "hold":
+            setting_holds += key in compliance_settings
+        else:
+            reader_path, sep, symbol = row["reference"].partition(":")
+            source = evidence_file(root, reader_path)
+            proof = evidence_file(root, row["test"])
+            basis = evidence_record(root, row["evidence"])
+            if (not sep or not symbol or not reader_uses_key(source, symbol, key) or key not in proof
+                    or basis.get("setting") != key or basis.get("reader") != row["reference"]):
+                raise ValueError(f"setting reader is not evidenced: {key}")
+            readers = reader_occurrences(root, key)
+            declared = basis.get("readers")
+            if not isinstance(declared, list) or len(declared) != len(set(declared)) or set(declared) != readers:
+                raise ValueError(f"setting reader inventory differs: {key}")
+            if len(readers) > 1 and not basis.get("duplicate_reader_reason"):
+                raise ValueError(f"duplicate setting readers lack evidence: {key}")
+
+    catalog = json.loads((data / "catalog/mapping.json").read_text())["rows"]
+    expected = {(r["repository"], r["id"]): r for r in catalog}
+    duty_rows = [r for r in mapping if r["type"] == "duty"]
+    duties = {(r["repository"], r["id"]): r for r in duty_rows}
+    if len(expected) != len(catalog) or len(duties) != len(duty_rows) or set(duties) != set(expected):
+        raise ValueError("missing or duplicate duty")
+    duty_holds = Counter()
+    los_ids = {r["id"] for r in catalog if r["repository"] == "los"}
+    for key, row in duties.items():
+        original = expected[key]
+        if (row["facts"] != " | ".join(original.get("fact_and_timing_text", [])).replace("\n", " ")
+                or row["citations"] != original.get("citations", "")
+                or row["native_tests"] != "; ".join(original.get("test_paths", []))
+                or row["path"] != original.get("spec", {}).get("path", "")):
+            raise ValueError("duty source metadata differs from release")
+        if not row["owner"] or not row["reason"]:
+            raise ValueError("unowned or unexplained duty")
+        if row["status"] == "hold":
+            if row["reference"]:
+                raise ValueError("LOS reference has no independent binding evidence")
+            duty_holds[row["repository"]] += 1
+        elif row["status"] in {"resolved", "one_sided"}:
+            proof = evidence_file(root, row["test"])
+            basis = evidence_record(root, row["evidence"])
+            if (row["id"] not in proof or basis.get("id") != row["id"]
+                    or basis.get("repository") != row["repository"] or basis.get("status") != row["status"]):
+                raise ValueError("duty evidence does not identify the duty")
+            if row["status"] == "resolved" and (row["reference"] not in los_ids or row["reference"] not in proof or basis.get("los_id") != row["reference"]):
+                raise ValueError("LOS reference does not match recorded evidence")
+            if row["status"] == "one_sided" and row["reference"]:
+                raise ValueError("one-sided duty cannot have a paired LOS reference")
+        else:
+            raise ValueError("unknown duty disposition")
+    resolutions = [r for r in mapping if r["type"] == "cohort"]
+    resolved = {r["id"]: r for r in resolutions}
+    if len(resolved) != len(resolutions) or not set(resolved) <= set(cohort_rows):
+        raise ValueError("unknown or duplicate cohort resolution")
+    for identity, row in resolved.items():
+        if row["status"] != "resolved" or not row["owner"] or not row["reason"]:
+            raise ValueError("unexplained cohort resolution")
+        basis = evidence_record(root, row["evidence"])
+        proof = evidence_file(root, row["test"])
+        if (basis.get("cohort") != identity or identity not in proof
+                or basis.get("candidate_digest") != cohort_rows[identity]["value_sha256"] or not basis.get("role")):
+            raise ValueError("cohort role evidence is missing")
+    regulatory_resolutions = [r for r in mapping if r["type"] == "regulatory_cohort"]
+    regulatory_by_id = {r["id"]: r for r in regulatory_resolutions}
+    regulatory_ids = {digest(group): group for group in regulatory_groups}
+    if len(regulatory_by_id) != len(regulatory_resolutions) or not set(regulatory_by_id) <= set(regulatory_ids):
+        raise ValueError("unknown or duplicate regulatory cohort resolution")
+    for identity, row in regulatory_by_id.items():
+        if row["status"] != "resolved" or not row["owner"] or not row["reason"]:
+            raise ValueError("unexplained regulatory cohort resolution")
+        basis = evidence_record(root, row["evidence"])
+        proof = evidence_file(root, row["test"])
+        if (basis.get("cohort") != identity or identity not in proof or not basis.get("role")
+                or basis.get("candidate_digest") != digest(sorted(regulatory_groups[regulatory_ids[identity]]))):
+            raise ValueError("regulatory cohort role evidence is missing")
+    policy_resolutions = [r for r in mapping if r["type"] == "policy_cohort"]
+    policy_by_id = {r["id"]: r for r in policy_resolutions}
+    policy_ids = {digest(group): group for group in policy_groups}
+    if len(policy_by_id) != len(policy_resolutions) or not set(policy_by_id) <= set(policy_ids):
+        raise ValueError("unknown or duplicate policy cohort resolution")
+    for identity, row in policy_by_id.items():
+        if row["status"] != "resolved" or not row["owner"] or not row["reason"]:
+            raise ValueError("unexplained policy cohort resolution")
+        basis = evidence_record(root, row["evidence"])
+        proof = evidence_file(root, row["test"])
+        if (basis.get("cohort") != identity or identity not in proof or not basis.get("role")
+                or basis.get("candidate_digest") != digest(sorted(policy_groups[policy_ids[identity]]))):
+            raise ValueError("policy cohort role evidence is missing")
+    candidate_resolutions = [r for r in mapping if r["type"] == "candidate_resolution"]
+    candidate_by_id = {r["id"]: r for r in candidate_resolutions}
+    if len(candidate_by_id) != len(candidate_resolutions) or not set(candidate_by_id) <= set(candidate_holds):
+        raise ValueError("unknown or duplicate predecessor resolution")
+    for identity, row in candidate_by_id.items():
+        if row["status"] != "resolved" or not row["owner"] or not row["reason"]:
+            raise ValueError("unexplained predecessor resolution")
+        basis = evidence_record(root, row["evidence"])
+        proof = evidence_file(root, row["test"])
+        if (basis.get("candidate") != identity or identity not in proof
+                or basis.get("candidate_digest") != candidate_holds[identity]["digest"] or not basis.get("role")):
+            raise ValueError("predecessor role evidence is missing")
+    reader_holds = Counter()
+    for group in groups:
+        repo, path, _, _ = group
+        if digest(group) not in resolved:
+            reader_holds[repo] += 1
+    relevant = sum(1 for group in groups if group[0] == "compliance" and group[1].startswith(("compliance_mcp/", "compliance_common/", "orchestrator/", "intake/")) and digest(group) not in resolved)
+    regulatory_relevant = sum(1 for group in regulatory_groups if group[0] == "compliance" and group[1].startswith(("compliance_mcp/", "compliance_common/", "orchestrator/", "intake/")) and digest(group) not in regulatory_by_id)
+    policy_relevant = sum(1 for group in policy_groups if group[0] == "compliance" and group[1].startswith(("compliance_mcp/", "compliance_common/", "orchestrator/", "intake/")) and digest(group) not in policy_by_id)
+    remaining_candidates = len(set(candidate_holds) - set(candidate_by_id))
+    if any(r["type"] not in {"candidate", "current_delta", "setting", "duty", "cohort", "regulatory_cohort", "policy_cohort", "candidate_resolution"} for r in mapping):
+        raise ValueError("unknown crosswalk row")
+    print(f"Inventory: {len(sites)} frozen candidates, {len(receipt)} predecessor records, "
+          f"{len(settings)} settings, {len(duties)} duties, {len(groups)} review cohorts")
+    print(f"Open cohorts: Compliance {reader_holds['compliance']} (supported-reader scope {relevant}), LOS {reader_holds['los']}; "
+          f"unbound Compliance settings {setting_holds}; duty holds: Compliance {duty_holds['compliance']}, LOS {duty_holds['los']}")
+    print(f"Open supported-reader regulatory cohorts {regulatory_relevant}, policy cohorts {policy_relevant}, predecessor metadata holds {remaining_candidates}")
+    if strict and (relevant or regulatory_relevant or policy_relevant or remaining_candidates or setting_holds or duty_holds["compliance"] or duty_holds["los"]):
+        raise ValueError("strict coverage has unresolved supported-reader, setting or duty holds")
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in {"--inventory", "--strict"}:
+        print("usage: check_rdd_coverage.py --inventory|--strict", file=sys.stderr)
+        return 2
+    try:
+        inventory(ROOT, strict=sys.argv[1] == "--strict")
+    except (ValueError, OSError, KeyError) as exc:
+        print(f"coverage error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
+    sys.exit(main())
