@@ -7,6 +7,7 @@ from compliance_common import review
 from scripts.check_rdd_coverage import digest
 import test_review_engine
 
+DOMAIN_GUARD = '43ce43b844a5d70b7b409764ecf48ede185b11757fb89dc1153dfca1bb83bceb'
 STAGE_GUARD = '327ed969193e9390151b4413e0ef1f75408c5ad6b5935941eaffefa374bf4e7e'
 GUARD = '0ee5a2e6ae29048f37c9547727596fd44b2ce53509b7aa970400b016738d2eda'
 
@@ -17,6 +18,7 @@ class MarchDateCandidate(unittest.TestCase):
         found = [digest(ast.dump(n, include_attributes=False)) for n in ast.walk(tree) if isinstance(n, ast.Compare)]
         self.assertEqual(found.count(GUARD), 1)
         self.assertEqual(found.count(STAGE_GUARD), 1)
+        self.assertEqual(found.count(DOMAIN_GUARD), 1)
 
     def test_half_open_dates_and_stage(self):
         fixture = test_review_engine.EngineTests()
