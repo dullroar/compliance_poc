@@ -140,8 +140,8 @@ def project(request, dispatched):
     return response, decisions, proofs
 
 
-def assemble(data):
+def assemble(data, *, march_fixture=False):
     """Produce the response and internal commitments without exposing native records."""
     from . import review
     request = wire.validate_request(wire.loads(data))
-    return project(request, review.dispatch(wire.canonical(request)))
+    return project(request, review.dispatch(wire.canonical(request), march_fixture=march_fixture))

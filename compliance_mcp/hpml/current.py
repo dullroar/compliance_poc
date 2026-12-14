@@ -9,10 +9,12 @@ import re
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
-from compliance_common.suite_data import verify_release
+from compliance_common.suite_data import _file, verify_release
 
 ROOT = Path(__file__).resolve().parents[2]
 NS = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+SPREAD_KEY = "hpml.rate_spread_thresholds"
+SPREAD_THRESHOLDS = ("first_lien_at_or_below_limit", "first_lien_above_limit", "subordinate_lien")
 
 
 def release_settings():
@@ -26,6 +28,56 @@ def select(settings, key, when):
     matches = [row for row in settings[key]["rows"]
                if row["status"] == "known" and row["start"] <= when.isoformat() < row["end"]]
     return matches[0] if len(matches) == 1 else None
+
+
+def march_spread_assumption(lock, settings, when):
+    """Admit the three matched numeric assumptions for the named fixture."""
+    manifest_raw = _file(ROOT / "suite_data/manifest.json")
+    if hashlib.sha256(manifest_raw).hexdigest() != lock["manifest_sha256"]:
+        raise ValueError("scenario manifest changed")
+    relative = "projections/march-2027-synthetic.json"
+    entries = [entry for entry in json.loads(manifest_raw)["core"]["files"] if entry["path"] == relative]
+    raw = _file(ROOT / "suite_data" / relative)
+    if len(entries) != 1 or entries[0]["bytes"] != len(raw) or entries[0]["sha256"] != hashlib.sha256(raw).hexdigest():
+        raise ValueError("scenario projection changed")
+    scenario = json.loads(raw)
+    if (
+        scenario["scenario_id"] != "march-2027-synthetic"
+        or scenario["status"] != "synthetic_assumption"
+        or (scenario["start"], scenario["end"]) != ("2027-03-01", "2027-04-01")
+        or not scenario["start"] <= when.isoformat() < scenario["end"]
+    ):
+        raise ValueError("scenario date or identity mismatch")
+    if select(settings, SPREAD_KEY, when) is not None:
+        return settings
+    rows = [row for row in scenario["rows"] if row["key"] == SPREAD_KEY]
+    if len(rows) != len(SPREAD_THRESHOLDS):
+        raise ValueError("incomplete synthetic spread thresholds")
+    projected = {row["value_pointer"]: row for row in rows}
+    setting = settings[SPREAD_KEY]
+    original = next(row for row in setting["rows"] if row["id"] == rows[0]["source_row_id"])
+    registry_raw = _file(ROOT / "suite_data/config/lending.json")
+    registry_entries = [entry for entry in json.loads(manifest_raw)["core"]["files"] if entry["path"] == "config/lending.json"]
+    if len(registry_entries) != 1 or registry_entries[0]["sha256"] != hashlib.sha256(registry_raw).hexdigest():
+        raise ValueError("scenario source registry changed")
+    registry = next(item for item in json.loads(registry_raw)["settings"] if item["key"] == SPREAD_KEY)
+    source = next(row for row in registry["rows"] if row["id"] == original["id"])
+    if original != source:
+        raise ValueError("consumer spread differs from the source registry")
+    for key in SPREAD_THRESHOLDS:
+        row = projected["/" + key]
+        if (
+            row["value"] != original["value"][key]
+            or row["source_row_id"] != original["id"]
+            or row["source_reference"] != source.get("reference", registry["reference"])
+            or (row["source_start"], row["source_end"]) != (original["start"], original["end"])
+            or row["selector"] != "rate_set_date"
+            or row["scope"] != "hpml"
+            or "compliance" not in row["consumers"]
+        ):
+            raise ValueError("synthetic spread differs from its verified source row")
+    assumed = dict(original, id="march-synthetic-" + original["id"], start=scenario["start"], end=scenario["end"])
+    return {**settings, SPREAD_KEY: {**setting, "rows": [*setting["rows"], assumed]}}
 
 
 def apor_observation_unavailable(table_date):

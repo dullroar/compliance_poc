@@ -87,6 +87,41 @@ class DispatchTests(unittest.TestCase):
         result = self.run_request(request)
         self.assertEqual(self.domain(result, "hpml")["reason"], "fractional_path_unproved")
 
+    def test_march_forecast_requires_opt_in_booked_stage_and_matching_provenance(self):
+        day = "2027-03-01"
+        instant = day + "T12:00:00Z"
+        anchor = "ref-fixture-apor"
+        request = self.request(
+            rate_set_date=day, consumer_purpose=True, closed_end=True, secured_by_principal_dwelling=True,
+            lien_position="first", units=1, principal_obligation=250000,
+            apr=Decimal("6.375"), apor=Decimal("7.280"), amortization_type="fixed", apor_term_years=30,
+            apor_reference={"table_date": day, "product": "ref-apor-fixed-30-year", "source": anchor},
+        )
+        request.update(stage="booked", as_of="2027-03-08T12:00:00Z")
+        for item in request["evidence"]:
+            if item["domain"] == "hpml" and item["field"] == "/rate_set_date":
+                item["recorded_at"] = item["effective_at"] = instant
+            if item["domain"] == "hpml" and (item["field"] == "/apor" or item["field"].startswith("/apor_reference/")):
+                item.update(source_type="derived", source_ref=anchor, source_version="ref-assumption",
+                            effective_at=instant, recorded_at=instant)
+
+        def evaluate_fixture(data, enabled):
+            data["input_digest"] = wire.input_digest(data)
+            return self.domain(review.dispatch(wire.canonical(data), march_fixture=enabled), "hpml")
+
+        self.assertEqual(evaluate_fixture(request, False)["state"], "unavailable")
+        assumed = evaluate_fixture(request, True)["decision"]
+        self.assertIn(("HPML-SPREAD", "does_not_apply"),
+                      [(r["rule_id"], r["outcome"]) for r in assumed["rule_results"]])
+        margin = next(f["value"] for f in assumed["facts_used"] if f["field"] == "hpml.rate_spread_thresholds")
+        self.assertEqual(margin["row"], "march-synthetic-hpml-spreads-snapshot")
+
+        request["stage"] = "application"
+        self.assertEqual(evaluate_fixture(request, True)["state"], "unavailable")
+        request["stage"] = "booked"
+        next(e for e in request["evidence"] if e["domain"] == "hpml" and e["field"] == "/apor")["source_type"] = "authority"
+        self.assertEqual(evaluate_fixture(request, True)["state"], "unavailable")
+
     def test_equivalent_fractional_spelling_keeps_native_decision_id(self):
         encoded = wire.canonical(self.request())
         self.assertIn(b'"apr":7.24', encoded)

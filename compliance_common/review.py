@@ -63,7 +63,23 @@ def _hpml_wire_case(case, evidence):
     return native
 
 
-def dispatch(data):
+def _uses_projected_apor(case, evidence):
+    fields = {"/apor", "/apor_reference/table_date", "/apor_reference/product", "/apor_reference/source"}
+    rows = [item for item in evidence if item["domain"] == "hpml" and item["field"] in fields]
+    if not any(item["source_type"] == "derived" for item in rows):
+        return False
+    table = case["apor_reference"]
+    if (
+        {item["field"] for item in rows} != fields
+        or any(item["source_type"] != "derived" or item["source_ref"] != table["source"] for item in rows)
+        or len({item["source_version"] for item in rows}) != 1
+        or not "2027-03-01" <= case["rate_set_date"] < "2027-04-01"
+    ):
+        raise DispatchError("synthetic APOR evidence does not match the March fixture")
+    return True
+
+
+def dispatch(data, *, march_fixture=False):
     """Validate bounded wire bytes, then return ordered native results and holds.
 
     The one-shot caller must control the process environment. An active native
@@ -117,9 +133,12 @@ def dispatch(data):
             results.append({"domain": domain, "state": "unavailable", "reason": "native_trace_active"})
         else:
             try:
-                from compliance_mcp.hpml.rules import evaluate_hpml_current
+                from compliance_mcp.hpml.rules import evaluate_hpml_current, evaluate_hpml_march_fixture
                 case = _hpml_wire_case(entry["case"], request["evidence"])
-                decision = evaluate_hpml_current(case)
+                synthetic = _uses_projected_apor(case, request["evidence"])
+                if synthetic and (not march_fixture or request["stage"] != "booked"):
+                    raise DispatchError("synthetic APOR requires the booked March fixture")
+                decision = evaluate_hpml_march_fixture(case) if synthetic else evaluate_hpml_current(case)
                 markers = [fact.get("value") for fact in decision["facts_used"]
                            if fact.get("field") == "foundation_bundle_id"]
                 if markers != [request["bundle_digest"]]:

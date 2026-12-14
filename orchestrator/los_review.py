@@ -9,6 +9,9 @@ from compliance_common import review_views, review_wire
 
 def main():
     try:
+        arguments = sys.argv[1:]
+        if arguments not in ([], ["--march-fixture"]):
+            raise ValueError("unrecognized review argument")
         data = sys.stdin.buffer.read(review_wire.MAX_BYTES + 1)
         if len(data) > review_wire.MAX_BYTES:
             raise ValueError("input too large")
@@ -17,7 +20,7 @@ def main():
         logging.disable(logging.CRITICAL)
         try:
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                response, _, _ = review_views.assemble(data)
+                response, _, _ = review_views.assemble(data, march_fixture=bool(arguments))
         finally:
             logging.disable(previous)
         encoded = review_wire.canonical(response)

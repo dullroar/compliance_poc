@@ -609,6 +609,14 @@ def evaluate_hpml_current(case: dict[str, Any]) -> dict[str, Any]:
     return _evaluate_hpml(case, (lock, settings))
 
 
+def evaluate_hpml_march_fixture(case: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate only the booked synthetic fixture with its sealed spread assumption."""
+    from .current import march_spread_assumption, release_settings
+    lock, settings = release_settings()
+    rate_set = as_date(case["rate_set_date"], "rate_set_date")
+    return _evaluate_hpml(case, (lock, march_spread_assumption(lock, settings, rate_set)))
+
+
 def _evaluate_hpml(case: dict[str, Any], release=None) -> dict[str, Any]:
     if not isinstance(case, dict):
         raise EvaluatorValidationError("HPML input must be an object")
