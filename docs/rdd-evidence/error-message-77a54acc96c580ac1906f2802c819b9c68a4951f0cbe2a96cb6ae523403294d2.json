@@ -5,5 +5,6 @@
   "candidate_digest": "77a54acc96c580ac1906f2802c819b9c68a4951f0cbe2a96cb6ae523403294d2",
   "count": 1,
   "source": "compliance_common/review_wire.py:explicit-error-raise",
-  "role": "This exact literal occurs only as the sole argument to an explicit ContractError or DispatchError raise in this source; it is diagnostic text for a rejection, while the guard and exception behavior require their own review."
+  "role": "This exact literal occurs only as the sole argument to an explicit ContractError or DispatchError raise in this source; it is diagnostic text for a rejection, while the guard and exception behavior require their own review.",
+  "source_revision": "702d9fd58f277a12cdd6f7c35f8dd9e4ab82860a"
 }

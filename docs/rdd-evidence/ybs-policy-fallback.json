@@ -1,0 +1,10 @@
+{
+  "basis": "The default empty current-policy object makes missing policy evidence fail the YBS release match rather than pass evaluation.",
+  "path": "compliance_common/review.py",
+  "kind": "python_fallback",
+  "candidate_digest": "cbffa7858fe34142d5434407450aabe6f824c69341e8151b18e7ad7bdbb04800",
+  "count": 1,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "702d9fd58f277a12cdd6f7c35f8dd9e4ab82860a",
+  "role": "The default empty current-policy object makes missing policy evidence fail the YBS release match rather than pass evaluation."
+}
