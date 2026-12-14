@@ -1,6 +1,6 @@
 ---
 id: 10-auditor
-status: pending
+status: done
 depends_on: [04-inventory]
 touches:
   - compliance_mcp/auditor/**
@@ -14,9 +14,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current auditor && PYTHONPATH=tests python3 scripts/trace_spec.py auditor && PYTHONPATH=tests python3 -m unittest -v test_rdd_auditor
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-14T00:56:02Z"
+evidence: gate passed 2026-12-14 (driver-verified)
 ---
 
 # Stop false comparisons without masking real errors
