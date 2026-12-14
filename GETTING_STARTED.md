@@ -823,3 +823,29 @@ The reader checks the records supplied by the caller. It does not authenticate
 the charter, discover peers, verify policies or signatures, or decide legal
 territory coverage. A synthetic charter remains synthetic. Missing, conflicting,
 unsupported or out-of-window evidence returns `None`.
+
+### D22 stock and shared-cost reconciliation
+
+`compliance_mcp.stock.current.reconcile_recorded_costs` is a standalone
+institution-policy screen for one recorded shared cost across two or more loans
+of one holder. It verifies the D22 policy rows and the separately released
+LOS OI-06 allocation-method row, then checks the supplied shares against
+principal-weighted allocation. Exact cents use largest fractional remainder;
+equal remainders go to the ascending opaque loan reference. That tie-break is
+the screen's explicit convention, consistent with the LOS's sorted request
+order; the release does not independently specify it.
+
+The supported holdings model is one identified stock class with whole units and
+one stated per-unit price, with prior par value and new purchase recorded
+separately. Holdings, loan principals, cost evidence and source versions must be
+attested current on the event date. Stock is allocated only among loans recorded
+as requiring it. A shared origination charge needs explicit holder-to-lender,
+one-time loan-charge evidence. Missing holdings, mismatched holder, units,
+amounts, requirement or cents return `None`. A zero purchase does not establish
+zero existing holdings or a stock-risk disclosure.
+
+This screen does not authenticate the evidence, assess a direct per-loan charge,
+calculate an effective interest rate or legal APR, or decide disclosure
+compliance. The [Farm Credit Administration's borrower-rights page](https://www.fca.gov/bank-oversight/borrower-rights)
+describes effective-rate and at-risk-stock disclosure rights and their scope;
+it does not approve this allocation convention.
