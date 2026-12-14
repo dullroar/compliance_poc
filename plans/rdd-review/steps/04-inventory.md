@@ -1,6 +1,6 @@
 ---
 id: 04-inventory
-status: pending
+status: done
 depends_on: [03-projections]
 touches:
   - scripts/check_rdd_coverage.py
@@ -11,9 +11,9 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_rdd_coverage && python3 scripts/check_rdd_coverage.py --inventory
 requirements: [R1]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-14T00:43:15Z"
+evidence: gate passed 2026-12-14 (driver-verified)
 ---
 
 # Add a check for omitted settings and one-sided duties
