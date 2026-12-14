@@ -1,6 +1,6 @@
 ---
 id: 04f-native-dispatch
-status: pending
+status: done
 depends_on: [04b-hpml, 04c-ybs, 04e-wire-response]
 touches:
   - compliance_common/review.py
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_review_dispatch test_review_wire test_regime_registry test_hpml_evaluator
 requirements: [R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-14T03:35:34Z"
+evidence: gate passed 2026-12-14 (driver-verified)
 ---
 
 # Run supported native evaluators on verified requests
@@ -40,3 +40,15 @@ leakage. Confirm unchanged wire, registry and HPML behavior. Run without
 provider, external network or launcher services. Avoid coercion that loses
 numeric precision. Where a native route cannot preserve a field, keep a
 scoped hold and record its follow-up in the step notes.
+
+## Resume notes
+
+- The current route is HPML. YBS needs separate typed current evidence that
+  the released request does not carry. Other routes need a verified current
+  release path before dispatch. The 12-engine step owns those follow-ups.
+- HPML fractional APR, APOR and principal pass as canonical Decimal values.
+  Other fractional HPML paths remain held until their native paths are proved.
+  The current HPML source and pricing-product holds remain in its decision.
+- An active native trace hook prevents evaluation. The one-shot command must
+  use a minimal inherited environment. This internal guard does not isolate an
+  unrelated concurrent caller changing process globals.
