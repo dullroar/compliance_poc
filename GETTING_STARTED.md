@@ -914,3 +914,24 @@ readiness, or file anything. Quarterly and annual specialist reviews remain
 unevaluated. The [official 2026 FIG overview](https://ffiec.cfpb.gov/documentation/fig/2026/overview)
 describes the reporting format; the [FFIEC filing platform](https://ffiec.cfpb.gov/filing/)
 describes upload, review, certification and submission as separate activities.
+
+### D14 originator assignment evidence
+
+`compliance_mcp.hmda.current_originator.review_originator_evidence` selects the
+released FIG overview for the reporting year and the D14 policy at the actual
+action and correction approval dates. It checks an attested complete set of
+assignment intervals for one primary originator at the action; a current-only
+assignment or competing claims do not establish that history. Correction
+proposals require source, reason, superseded assignment, event order and an
+independent compliance specialist. Draft and locked registers stay distinct; a
+locked proposal must refer to matching attested original and retained digests.
+The screen never writes a register.
+
+Inputs use opaque references only. No raw NMLSR identifier or LAR is read or
+returned; the identifier evidence reference is an attestation, not verification
+of registration status. The screen does not determine HMDA reportability,
+submission, FIG field/code parity or legal compliance. It supports only the
+released 2026/2027 overview rows and does not backdate the D14 policy before
+its 2027-03-03 adoption. The official [2027 FIG overview](https://ffiec.cfpb.gov/documentation/fig/2027/overview)
+identifies field 95 and its format; it does not establish that the supplied
+assignment or identifier evidence is valid.
