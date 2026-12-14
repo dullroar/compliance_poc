@@ -1,0 +1,10 @@
+{
+  "basis": "The opt-in March diagnostic is bounded to the half-open March 2027 interval; both boundary dates and adjacent dates are tested.",
+  "path": "compliance_common/review.py",
+  "kind": "python_comparison",
+  "candidate_digest": "0ee5a2e6ae29048f37c9547727596fd44b2ce53509b7aa970400b016738d2eda",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic",
+  "source_revision": "3b5a680ed0c0e7c59b10160b6488fb60323815ac",
+  "role": "The opt-in March diagnostic is bounded to the half-open March 2027 interval; both boundary dates and adjacent dates are tested."
+}
