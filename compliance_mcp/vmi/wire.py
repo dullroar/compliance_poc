@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import date
+import os
 from pathlib import Path
 
 from compliance_common.pack import as_date
@@ -103,3 +104,25 @@ def evaluate_wire(case, supplement, *, march_fixture=False):
     fields = {"case_id", "evaluation_date", *COVERAGE_FACTS}
     minimized = {field: value for field, value in case.items() if field in fields}
     return _evaluate_vmi(minimized, application_day=day, release=release)
+
+
+def dispatch_wire(entry, request, march_fixture):
+    """Run the application-date route only with its typed receipt."""
+    if "supplement" not in entry:
+        return {"domain": "vmi", "state": "missing_proof", "reason": "not_recorded"}
+    if os.environ.get("COMPLIANCE_RULE_TRACE"):
+        return {"domain": "vmi", "state": "unavailable", "reason": "native_trace_active"}
+    try:
+        synthetic = march_fixture and request["stage"] == "booked" and (
+            "2027-03-01" <= request["as_of"][:10] < "2027-04-01"
+        )
+        decision = evaluate_wire(entry["case"], entry["supplement"], march_fixture=synthetic)
+        if decision is None:
+            return {"domain": "vmi", "state": "missing_proof", "reason": "stale"}
+        selected = [fact["value"] for fact in decision["facts_used"] if fact["field"] == "foundation_bundle_id"]
+        if selected != [request["bundle_digest"]]:
+            return {"domain": "vmi", "state": "unavailable", "reason": "native_release_mismatch"}
+        return {"domain": "vmi", "state": "evaluated", "decision": decision,
+                "limitations": ["monitoring_records_restricted"]}
+    except Exception:
+        return {"domain": "vmi", "state": "unavailable", "reason": "native_evaluation_failed"}

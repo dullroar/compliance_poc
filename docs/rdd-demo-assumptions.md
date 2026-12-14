@@ -2,7 +2,7 @@
 
 This is an offline proof of concept using synthetic loan records. A recorded
 native outcome covers its evaluated inputs and rule version. Reviewers can
-correct the interpretations below before production use. Foundation 1.1 and
+correct the interpretations below before production use. The Foundation release and
 the consumer lockfiles remain the source of tested settings and dates.
 
 | Area | Evidence and interpretation | Demonstration treatment and review needed |

@@ -13,6 +13,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry
 
 from compliance_common.suite_data import verify_release
+from compliance_common.vmi_receipt import VMI_DOMAIN, VMI_APPLICATION_DATE, matches_receipt
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "suite_data"
@@ -52,7 +53,6 @@ WIRE_12_HASHES = {
     "contracts/vmi-evidence-1.2.schema.json": "9213a1b95a6866436b96bba6eb033db1a7b0b69b2af2fe861378aa84934b6c55",
 }
 VERSIONS = ("1.0", "1.1", "1.2")
-_VMI_APPLICATION_DATE = "/supplement/application_date"
 MAX_BYTES = 262144
 MAX_DEPTH = 24
 MAX_NODES = 20000
@@ -383,22 +383,6 @@ def _ybs_evidence(case, supplement, as_of, zone, validators):
     return scope
 
 
-def _validate_vmi_receipt(evidence, supplement, request_ref, as_of, zone):
-    effective = _instant(evidence["effective_at"])
-    recorded = _instant(evidence["recorded_at"])
-    if (
-        evidence["subject_ref"] != request_ref
-        or evidence["source_type"] != "record"
-        or evidence["event"] != "receipt"
-        or evidence["purpose"] != "other"
-        or evidence["meaning"] != "other"
-        or evidence["unit"] != "date"
-        or not effective <= recorded <= as_of
-        or effective.astimezone(zone).date().isoformat() != supplement["application_date"]
-    ):
-        raise ContractError("VMI supplement receipt evidence mismatch")
-
-
 def _validate_request(request, expected_bundle, expected_config, validators, expected_contract_version="1.0"):
     """Validate one request against trusted selected release digests."""
     canonical(request)
@@ -426,7 +410,7 @@ def _validate_request(request, expected_bundle, expected_config, validators, exp
         if entry["state"] == "ready":
             key = entry["domain"]
             case = entry["case"]
-            if version == "1.2" and key == "vmi" and "monitoring" in case:
+            if version == "1.2" and key == VMI_DOMAIN and "monitoring" in case:
                 raise ContractError("VMI monitoring evidence is not transferable")
             schema = validators[key].schema
             _case_privacy(case, schema)
@@ -438,10 +422,12 @@ def _validate_request(request, expected_bundle, expected_config, validators, exp
                 if key == "ybs" and version in ("1.1", "1.2"):
                     supplement_scope = _ybs_evidence(case, supplement, as_of, zone, validators)
                     required.update((key, path) for path in supplement_scope)
-                elif key == "vmi" and version == "1.2":
+                elif key == VMI_DOMAIN and version == "1.2":
                     _validate("vmi-evidence-1.2", supplement, validators)
                     vmi_supplement = supplement
-                    required.add((key, _VMI_APPLICATION_DATE))
+                    required.add((key, VMI_APPLICATION_DATE))
+                elif version != "1.2":
+                    raise ContractError("supplement outside YBS")
                 else:
                     raise ContractError("supplement outside supported domain")
         elif "supplement" in entry:
@@ -454,8 +440,12 @@ def _validate_request(request, expected_bundle, expected_config, validators, exp
         if _instant(ev["recorded_at"]) > as_of:
             raise ContractError("evidence recorded after review")
         _instant(ev["effective_at"])
-        if key == ("vmi", _VMI_APPLICATION_DATE):
-            _validate_vmi_receipt(ev, vmi_supplement, request["request_ref"], as_of, zone)
+        if key == (VMI_DOMAIN, VMI_APPLICATION_DATE):
+            if not matches_receipt(
+                ev, vmi_supplement["application_date"], request["request_ref"], as_of, zone,
+                _instant(ev["effective_at"]), _instant(ev["recorded_at"]),
+            ):
+                raise ContractError("VMI supplement receipt evidence mismatch")
         elif key[1].startswith("/supplement/"):
             subject, unit, source = supplement_scope[key[1]]
             if (ev["subject_ref"] != subject or ev["unit"] != unit or ev["event"] != "other" or ev["meaning"] != "other"
