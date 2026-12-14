@@ -55,8 +55,15 @@ class EngineTests(unittest.TestCase):
         ecoa = next(e for e in request["evidence"] if e["domain"] == "ecoa" and e["field"] == "/application_received_date")
         ecoa["source_ref"] = "ref-other-document"
         request["input_digest"] = wire.input_digest(request)
-        _, _, proofs = review_views.assemble(wire.canonical(request), march_fixture=True)
-        self.assertEqual(proofs, [])
+        examiner, _, proofs = review_views.assemble(wire.canonical(request), march_fixture=True)
+        self.assertEqual({p["domain"] for p in proofs}, {"trid", "ecoa"})
+        self.assertTrue(all(p["proof"]["status"] == p["proof"]["reason"] == "different_scope" for p in proofs))
+        request["role"] = "loan_officer"
+        officer, _, hidden = review_views.assemble(wire.canonical(request), march_fixture=True)
+        self.assertEqual(proofs, hidden)
+        self.assertEqual(examiner["comparison_digest"], officer["comparison_digest"])
+        self.assertNotIn("comparisons", officer["view"])
+        self.assertNotIn("ref-other-document", repr(officer))
 
     def test_decision_stage_allows_brr_and_ecoa_only(self):
         request = self.request()

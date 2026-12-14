@@ -111,7 +111,7 @@ def _decision_audit(request, dispatched):
 
 
 def _receipt_comparisons(request, decisions):
-    """Compare the same receipt observation only when both domains ran."""
+    """Describe the source relationship between two evaluated receipt observations."""
     domains = ("trid", "ecoa")
     if any(domain not in decisions for domain in domains):
         return []
@@ -131,10 +131,13 @@ def _receipt_comparisons(request, decisions):
         observation.update(domain=domain, field=field, value=value)
         observations.append(observation)
     left, right = observations
-    if any(left[key] != right[key] for key in left if key not in ("domain", "field", "value")):
-        return []
-    status = "match" if left["value"] == right["value"] else "conflict"
-    return [{"domain": domain, "proof": {"status": status, "left": left, "right": right}} for domain in domains]
+    same = all(left[key] == right[key] for key in left if key not in ("domain", "field", "value"))
+    proof = {"left": left, "right": right}
+    if same:
+        proof["status"] = "match" if left["value"] == right["value"] else "conflict"
+    else:
+        proof.update(status="different_scope", reason="different_scope")
+    return [{"domain": domain, "proof": proof} for domain in domains]
 
 
 def project(request, dispatched, *, march_fixture=False):
@@ -195,6 +198,8 @@ def project(request, dispatched, *, march_fixture=False):
     for proof in proofs:
         row = next(row for row in domains if row["domain"] == proof["domain"])
         row["comparison"] = proof["proof"]["status"]
+        if row["comparison"] == "different_scope":
+            row["reason"] = "different_scope"
     manifest_raw = (wire.DATA / "manifest.json").read_bytes()
     if sha256(manifest_raw).hexdigest() != lock["manifest_sha256"]:
         raise wire.ContractError("release manifest changed")
