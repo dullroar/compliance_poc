@@ -762,3 +762,27 @@ For an agent with no tool (as `narrative`):
   version for reproducibility, or pass `model=` / `--model` for a single run.
 - **Token budget**: `MAX_TOKENS=8192` covers full structured output. Increase if
   a specific agent consistently truncates.
+
+### D17 recorded cash-flow reconciliation
+
+`compliance_mcp.atr.current.evaluate_d17_evidence` is a standalone offline
+institution-policy screen, active only when the D17 release has a unique active
+row for each required setting. Supply `event_date` and `subject_ref`; complete
+`income_items`, `obligations`, and `tradelines` lists with their corresponding
+`incomes_complete`, `obligations_complete`, and `tradelines_complete` attestations;
+and decimal strings `reported_debt`, `reported_dti` (percentage points), and
+`reported_residual`. All amounts are monthly. Every item identifies its subject,
+`as_of`, `source_ref`, `source_version`, and attested `verified` status. Income
+items also declare `subject_dwelling: false`; obligation kinds are `mortgage`,
+`tradeline`, or `other`. Each included tradeline names exactly one tradeline
+obligation; paid-off and excluded lines need documented dispositions. Identifiers
+and source references use opaque `ref-...` values. Optional `signed_ability` and
+`second_review` records use the same subject, date, source and verification fields
+and respectively assert `signed` or `performed`.
+
+The result compares the recorded figures using the released 0.05 percentage-point
+and $0.50 reconciliation tolerances. A discrepancy or nonpositive residual signals
+second review; a recorded review and signed finding are separate attestations.
+Neither positive residual nor a matching calculation determines ability, ATR, or
+QM eligibility, and the reader does not independently verify the evidence. Missing,
+ambiguous, unsupported or unmatched evidence returns `None`.
