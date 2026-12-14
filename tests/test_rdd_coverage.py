@@ -28,6 +28,17 @@ class CoverageTest(unittest.TestCase):
             shutil.copyfile(ROOT / "suite_data" / name, target)
         (self.root / "docs").mkdir()
         shutil.copyfile(ROOT / "docs/rdd-mapping.csv", self.root / "docs/rdd-mapping.csv")
+        # This isolated tree omits real source files and their evidence. Keep
+        # the immutable predecessor ledger, but construct current deltas within
+        # individual tests so they match the synthetic scan.
+        mapping = self.root / "docs/rdd-mapping.csv"
+        with mapping.open(newline="") as stream:
+            reader = csv.DictReader(stream)
+            rows, fields = list(reader), reader.fieldnames
+        with mapping.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(row for row in rows if row["type"] != "current_delta")
         # The mutations invalidate the seal; the release verifier has its own tests.
         verifier = patch("compliance_common.suite_data.verify_release")
         verifier.start()
