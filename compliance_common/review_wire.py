@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry
 
+from compliance_common.hpml_limit_receipt import COUNTY_FIELDS as HPML_COUNTY_FIELDS, matches_limit_receipts
 from compliance_common.suite_data import verify_release
 from compliance_common.vmi_receipt import VMI_DOMAIN, VMI_APPLICATION_DATE, matches_receipt
 
@@ -75,7 +76,6 @@ COMPARABLE_FIELDS = {
     ("hmda", "/reported_rate_spread"): ("rate_spread", "percentage_points"),
 }
 EVENT_FIELDS = {"application_received_date": "receipt", "decision_date": "decision", "rate_set_date": "rate_set", "consummation_date": "consummation", "settlement_date": "settlement", "booking_date": "booking"}
-HPML_COUNTY_FIELDS = ("/supplement/property_state_fips", "/supplement/property_county_fips")
 
 
 class ContractError(ValueError):
@@ -392,29 +392,6 @@ def _ybs_evidence(case, supplement, as_of, zone, validators):
     return scope
 
 
-def _validate_hpml_limit_receipts(case, evidence, zone, as_of):
-    """Bind one recorded locality/limit observation to the dated HPML case."""
-    fields = dict.fromkeys(HPML_COUNTY_FIELDS, "none")
-    fields.update({"/units": "count", "/applicable_conforming_limit": "USD"})
-    rows = {item["field"]: item for item in evidence if item["domain"] == "hpml" and item["field"] in fields}
-    if set(rows) != set(fields) or case["lien_position"] != "first":
-        raise ContractError("incomplete HPML county limit basis")
-    amount = case.get("applicable_conforming_limit")
-    if case.get("units") not in (1, 2, 3, 4) or amount is None or amount != int(amount):
-        raise ContractError("invalid HPML county limit measure")
-    versions = set()
-    for path, item in rows.items():
-        effective = _instant(item["effective_at"])
-        recorded = _instant(item["recorded_at"])
-        if (item["source_type"], item["event"], item["meaning"], item["unit"], item["purpose"]) != (
-            "record", "rate_set", "other", fields[path], "consumer"
-        ) or not effective <= recorded <= as_of or effective.astimezone(zone).date().isoformat() != case["rate_set_date"]:
-            raise ContractError("HPML county limit receipt scope mismatch")
-        versions.add((item["subject_ref"], item["source_ref"], item["source_version"], effective, recorded))
-    if len(versions) != 1:
-        raise ContractError("HPML county limit receipt version mismatch")
-
-
 def _validate_request(request, expected_bundle, expected_config, validators, expected_contract_version="1.0"):
     """Validate one request against trusted selected release digests."""
     canonical(request)
@@ -512,8 +489,8 @@ def _validate_request(request, expected_bundle, expected_config, validators, exp
         found.add(key)
     if found != required:
         raise ContractError("missing field-level evidence")
-    if hpml_limit_case is not None:
-        _validate_hpml_limit_receipts(hpml_limit_case, request["evidence"], zone, as_of)
+    if hpml_limit_case is not None and not matches_limit_receipts(hpml_limit_case, request["evidence"], zone, as_of, _instant):
+        raise ContractError("HPML county limit receipt mismatch")
     if input_digest(request) != request["input_digest"]:
         raise ContractError("input digest mismatch")
     return request

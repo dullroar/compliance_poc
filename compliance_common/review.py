@@ -12,6 +12,7 @@ import os
 import re
 
 from . import regimes, review_wire
+from .hpml_limit_receipt import extend_native_case
 from .vmi_receipt import VMI_DOMAIN
 
 
@@ -205,9 +206,7 @@ def dispatch(data, *, march_fixture=False):
         else:
             try:
                 from compliance_mcp.hpml.rules import evaluate_hpml_current, evaluate_hpml_march_fixture
-                case = _hpml_wire_case(entry["case"], request["evidence"])
-                if "supplement" in entry:
-                    case = {**case, **entry["supplement"]}
+                case = extend_native_case(_hpml_wire_case(entry["case"], request["evidence"]), entry)
                 synthetic = _uses_projected_apor(case, request["evidence"])
                 if synthetic and (not march_fixture or request["stage"] != "booked"):
                     raise DispatchError("synthetic APOR requires the booked March fixture")
