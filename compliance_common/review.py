@@ -6,7 +6,9 @@ call retains the native decision, including its own missing facts and pack IDs.
 from __future__ import annotations
 
 from decimal import Decimal
+import copy
 import os
+import re
 
 from . import regimes, review_wire
 
@@ -29,6 +31,36 @@ def _unproved_decimal(value, path=""):
     if isinstance(value, list):
         return any(_unproved_decimal(item, path + "/" + str(index)) for index, item in enumerate(value))
     return False
+
+
+def _hpml_wire_case(case, evidence):
+    """Bridge separately evidenced fixed loan terms and table selector.
+
+    The v1.1 wire uses the closed opaque table code ref-apor-fixed-N-year.
+    It is read from APOR evidence, never inferred from the loan term.
+    Adjustable products and incomplete or shared provenance stay unbridged.
+    """
+    paths = ("/amortization_type", "/apor_term_years", "/apor_reference/product")
+    scoped = []
+    for path in paths:
+        found = [e for e in evidence if e.get("domain") == "hpml" and e.get("field") == path]
+        if len(found) != 1:
+            return case
+        scoped.append(found[0])
+    if scoped[2]["source_ref"] in {scoped[0]["source_ref"], scoped[1]["source_ref"]}:
+        return case
+    kind, years = case.get("amortization_type"), case.get("apor_term_years")
+    reference = case.get("apor_reference") or {}
+    if reference.get("source") != scoped[2]["source_ref"]:
+        return case
+    table_product = reference.get("product")
+    match = re.fullmatch(r"ref-apor-fixed-([1-9]|[1-4][0-9]|50)-year", table_product or "")
+    if kind != "fixed" or type(years) is not int or not 1 <= years <= 50 or not match:
+        return case
+    native = copy.deepcopy(case)
+    native["pricing_product"] = {"amortization_type": kind, "term_years": years}
+    native["apor_reference"]["product"] = "fixed " + match.group(1) + "-year"
+    return native
 
 
 def dispatch(data):
@@ -86,7 +118,8 @@ def dispatch(data):
         else:
             try:
                 from compliance_mcp.hpml.rules import evaluate_hpml_current
-                decision = evaluate_hpml_current(entry["case"])
+                case = _hpml_wire_case(entry["case"], request["evidence"])
+                decision = evaluate_hpml_current(case)
                 markers = [fact.get("value") for fact in decision["facts_used"]
                            if fact.get("field") == "foundation_bundle_id"]
                 if markers != [request["bundle_digest"]]:
