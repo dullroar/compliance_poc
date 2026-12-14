@@ -1,0 +1,11 @@
+{
+  "basis": "The standalone committee-record reader selects the released policy at the actual final-disposition event date and schedules review after the selected years. Changed, missing and ambiguous rows, source mismatch, later attested floors, holds and unsupported triggers are tested. The result never authorizes destruction or establishes legal sufficiency.",
+  "setting": "lender.d21.committee_disposition_years",
+  "reader": "compliance_mcp/records/current.py:evaluate_committee_record",
+  "readers": [
+    "compliance_mcp/records/current.py:evaluate_committee_record",
+    "compliance_mcp/records/current.py:release_committee_settings"
+  ],
+  "duplicate_reader_reason": "The release reader authenticates source and projection; the evaluator selects and applies the dated policy.",
+  "source_revision": "7f984fad58af25ca42f6bed3641219cf310ead0f"
+}

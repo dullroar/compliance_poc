@@ -786,3 +786,14 @@ second review; a recorded review and signed finding are separate attestations.
 Neither positive residual nor a matching calculation determines ability, ATR, or
 QM eligibility, and the reader does not independently verify the evidence. Missing,
 ambiguous, unsupported or unmatched evidence returns `None`.
+
+### D21 committee-record review schedule
+
+`compliance_mcp.records.current.evaluate_committee_record` selects the released
+committee-record period at the actual final disposition (`event_date` must equal
+`disposition_date`). It accepts explicit final-disposition evidence, attested
+later retention-floor dates and legal-hold status. The result is a review date,
+not authority to delete records or a legal sufficiency determination. Missing
+triggers, incomplete floor inventories, unsupported record classes and leap-day
+anniversaries without a defined convention are held. Loan-life triggers require
+separate evidence and are not calculated by this reader.
