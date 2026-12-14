@@ -1,0 +1,9 @@
+{
+  "basis": "The county/unit reader selects a dated source row and verifies exact FHFA workbook bytes. Synthetic source-pointer mutation changes the returned value, while absent, duplicate, inactive, invalid and tampered inputs are rejected or held; no other year is inferred.",
+  "setting": "hpml.fhfa.county_limits",
+  "reader": "compliance_mcp/hpml/current.py:county_limit",
+  "readers": [
+    "compliance_mcp/hpml/current.py:county_limit"
+  ],
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f"
+}

@@ -1,0 +1,10 @@
+{
+  "basis": "The exact literal occurs exclusively as the sole message argument to an explicit ValueError raise in this source. It is diagnostic text; the individual guard, legal interpretation and source applicability remain separate.",
+  "path": "compliance_common/suite_data.py",
+  "kind": "python_literal",
+  "candidate_digest": "e95e3b2332a96b333d52429c02ee30d2457e44b2b9c0615343467b907e9af347",
+  "count": 1,
+  "source": "compliance_common/suite_data.py:explicit-ValueError-raise",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The exact literal occurs exclusively as the sole message argument to an explicit ValueError raise in this source. It is diagnostic text; the individual guard, legal interpretation and source applicability remain separate."
+}

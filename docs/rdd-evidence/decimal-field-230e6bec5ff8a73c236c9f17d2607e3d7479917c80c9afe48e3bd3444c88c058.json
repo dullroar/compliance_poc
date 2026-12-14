@@ -1,0 +1,10 @@
+{
+  "basis": "The APR pointer is shared by the HPML exact-decimal allowlist and HMDA fractional guard; both valid and altered paths are tested.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "230e6bec5ff8a73c236c9f17d2607e3d7479917c80c9afe48e3bd3444c88c058",
+  "count": 2,
+  "source": "compliance_common/review.py:decimal-path-and-APOR-scope",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The APR pointer is shared by the HPML exact-decimal allowlist and HMDA fractional guard; both valid and altered paths are tested."
+}

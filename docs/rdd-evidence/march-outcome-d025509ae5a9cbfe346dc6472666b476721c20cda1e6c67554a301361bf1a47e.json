@@ -1,0 +1,10 @@
+{
+  "basis": "The unable_to_determine literal is one of eight structurally accepted native rule outcomes; each value is exercised against a real BRR diagnostic, with invalid and missing outcomes held. This does not attest any substantive rule outcome.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "d025509ae5a9cbfe346dc6472666b476721c20cda1e6c67554a301361bf1a47e",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic/outcomes",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The unable_to_determine literal is one of eight structurally accepted native rule outcomes; each value is exercised against a real BRR diagnostic, with invalid and missing outcomes held. This does not attest any substantive rule outcome."
+}

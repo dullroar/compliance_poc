@@ -1,0 +1,10 @@
+{
+  "basis": "The exact literal occurs exclusively as a Python module, class or function docstring in this source; changed, missing and executable reuse fail the exact-site test.",
+  "path": "compliance_mcp/ecoa/rules.py",
+  "kind": "python_literal",
+  "candidate_digest": "4ea863ef190d7454ed324e4d62b57a9605157425ba956b7fb9350317f7f2a860",
+  "count": 1,
+  "source": "compliance_mcp/ecoa/rules.py:docstring",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The exact literal occurs exclusively as a Python module, class or function docstring in this source; changed, missing and executable reuse fail the exact-site test."
+}

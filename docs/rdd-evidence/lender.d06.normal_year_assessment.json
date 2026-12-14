@@ -1,0 +1,9 @@
+{
+  "basis": "The YBS current evaluator selects this origination-dated policy and rejects changed, missing, ambiguous or inactive text. Tests use the released active policy through the native wire adapter; alternate policy semantics are not implemented.",
+  "setting": "lender.d06.normal_year_assessment",
+  "reader": "compliance_mcp/ybs/current.py:evaluate_ybs_current",
+  "readers": [
+    "compliance_mcp/ybs/current.py:evaluate_ybs_current"
+  ],
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f"
+}
