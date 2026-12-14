@@ -26,6 +26,7 @@ class CurrentNoticeTests(unittest.TestCase):
         self.assertEqual((result['borrower_lead_calendar_days'],result['borrower_policy']), (10,'target_met'))
         self.assertEqual(result['legal_reasonableness'], 'not_evaluated')
         self.assertEqual(result['notice_content'], 'not_evaluated')
+        self.assertEqual(result['overall_notice_compliance'], 'not_evaluated')
         data['completion_at']='2027-03-19T15:00:00Z'
         result=evaluate_notice_policy(data)
         self.assertEqual((result['borrower_lead_calendar_days'],result['borrower_policy'],result['shorter_review']), (9,'shorter_period_review','not_recorded'))

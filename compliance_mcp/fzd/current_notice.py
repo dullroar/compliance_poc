@@ -130,7 +130,7 @@ def evaluate_notice_policy(evidence):
         return {'basis': 'institution_policy_notice_timing', 'bundle_id': lock['bundle_id'], 'policy_rows': rows,
                 'borrower_lead_calendar_days': days, 'borrower_policy': 'target_met' if days >= target_days else 'shorter_period_review',
                 'shorter_review': short_status, 'servicer_policy': recipient_status, 'other_servicer_notices': comparison,
-                'legal_reasonableness': 'not_evaluated', 'notice_content': 'not_evaluated',
+                'legal_reasonableness': 'not_evaluated', 'notice_content': 'not_evaluated', 'overall_notice_compliance': 'not_evaluated',
                 'recipient_and_receipt': 'attested_not_independently_verified', 'calendar_basis': 'UTC',
                 'scope': 'one_borrower_one_servicer_timing_only'}
     except (ValueError, TypeError, KeyError):
