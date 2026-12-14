@@ -76,3 +76,10 @@ diagnostic's four tests were skipped as a class in this pass because
 it requires separately supplied independent bundle pins. The
 explicit March gate checks that scenario. Strict coverage still
 holds source candidates, settings, cohorts and duty evidence.
+
+The newer frozen revision `376609772cd22f8a32839021b47863774aa480c5`
+ran all 2,352 discovered offline tests when the independently verified
+March bundle and its exact pins were supplied. Six disjoint module shards
+reported zero failures, zero errors and 69 skips. The application provider
+flags and credentials were absent. The full acceptance gate still stops
+at strict reconciliation.
