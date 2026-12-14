@@ -1,0 +1,10 @@
+{
+  "basis": "The native trace environment key gates YBS, HPML and March routes; tests cover active, empty and absent values.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "2ae49f36a4b0af09e8d2c3f6b584429b166d897a9dcf2f1d12cf08ad6dbae78d",
+  "count": 3,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "1b474901d24e2b1161f1d1dba1698836ed188916",
+  "role": "The native trace environment key gates YBS, HPML and March routes; tests cover active, empty and absent values."
+}
