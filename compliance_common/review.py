@@ -19,13 +19,18 @@ class DispatchError(ValueError):
     """The internal dispatch cannot safely start."""
 
 
-# These top-level HPML numeric inputs are consumed through Decimal(str(value)).
-# Other fractional paths remain held until their whole native path is proved.
+# These HPML numeric inputs are consumed without binary floating point.
 _HPML_EXACT_FIELDS = frozenset({"/apr", "/apor", "/principal_obligation"})
+_HPML_RESALE_PRICES = frozenset({
+    "/second_appraisal/seller_acquisition_price",
+    "/second_appraisal/consumer_agreement_price",
+})
 
 
 def _unproved_decimal(value, path=""):
     if isinstance(value, Decimal):
+        if path in _HPML_RESALE_PRICES:
+            return value.as_tuple().exponent < -2
         return path not in _HPML_EXACT_FIELDS
     if isinstance(value, dict):
         return any(_unproved_decimal(item, path + "/" + key.replace("~", "~0").replace("/", "~1"))

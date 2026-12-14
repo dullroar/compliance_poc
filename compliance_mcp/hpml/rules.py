@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, Callable
 
@@ -247,7 +248,10 @@ def _two_needed(second: dict[str, Any], missing: dict[str, str], conditions=_FLI
         bought, agreed = _d(second, "seller_acquisition_date"), _d(second, "consumer_agreement_date")
         paid, price = second.get("seller_acquisition_price"), second.get("consumer_agreement_price")
         days = (agreed - bought).days if bought and agreed else None
-        rise = (_dec(price) - _dec(paid)) / _dec(paid) if paid is not None and price is not None else None
+        if days is not None and days < 0:
+            missing["second_appraisal.seller_acquisition_date"] = "the seller acquisition date is after the agreement"
+            return None
+        rise = Fraction(_dec(price)) / Fraction(_dec(paid)) - 1 if paid is not None and price is not None else None
         if (days is not None and days > conditions[-1][0]) or (rise is not None and rise <= conditions[0][1]):
             needed = False
         elif days is not None and rise is not None:

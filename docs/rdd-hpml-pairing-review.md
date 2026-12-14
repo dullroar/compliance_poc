@@ -40,3 +40,21 @@ end-to-end witness. A defensible future pair needs a catalog facet with a
 matching complete scope, independently sourced facts and authority, a common
 rate-set event and product, and changed/missing inputs tested on both sides;
 a partial witness must remain explicitly partial.
+
+## Exact cent precision
+
+The verified wire now accepts amounts to the cent on the two named
+resale price fields. Sub-cent prices remain held. The native reader
+compares the exact rise from the seller's acquisition price against the
+selected threshold. The October 7, 2026 source row remains the only
+released agreement date for this strict resale check.
+
+The replay uses a fictional loan at the ten and twenty percent
+boundaries and one cent above each. It checks that the dates have the
+recorded order and that an absent written source document holds the
+no-additional-appraisal result. The increase is strict under
+[12 CFR 1026.35(c)(4)(i)](https://www.consumerfinance.gov/rules-policy/regulations/1026/35/#35-c-4-i).
+
+```sh
+python -m unittest discover -s tests -p test_rdd_hpml_resale_cents.py
+```
