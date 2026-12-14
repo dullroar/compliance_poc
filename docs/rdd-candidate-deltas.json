@@ -3,27 +3,6 @@
   "bundle_id": "656d8deccb9890f80864420ed8385ad3e949b64575066018edac330c0fe849c5",
   "groups": [
     {
-      "kind": "python_comparison",
-      "members": {
-        "0cdc3e487cefdb7855fe14400f239a0e7a7bc6107597d311808de9b423990e27": 1,
-        "0fc4aaddee274ab6f9b7a22da9516f24284f6c3e77c347d0e5528068670b3a3c": 1,
-        "4748b2b4c6c891c15ece5675cd06015f6b1ea2097d049e1be62eb5187b6219e4": 1,
-        "564250001dc81d543e50f6b4cde4e5bfac8c273d515ba1ffc6a510f42574e479": 1,
-        "579bae7cdf01477c9ea4a978937770b4ac4d22fef590882d64f45795d2cf5439": 1,
-        "5895ede3827fa2b64434c136b3d4c9622ae1fd8d78bf3ddefb4a792780e43827": 1,
-        "6cbefc11df5eb5aee3c8622b2a2905d54b61f922fdb4d33f92ebadbd1fac63a9": 1,
-        "78fd77b90c76764e8879adba01ea269f07ce33917eb73ee48d66e0cfd52567f3": 1,
-        "a3b3f9efebfa9e519154ca5aba3397a92ec621723ddefb7961da99a532c2d373": 1,
-        "a57c895598b784f4a8b7b5efc5b9c57cf39e88f428b36d3dfbe8efbf006e2c06": 1,
-        "be3d457d1da6aff401ad6a33825221061fe85d1e741c51c0a57aa4edc4ce213b": 1,
-        "d0f44cd3758bf3945940c00a3150159babf928a3a206f9a9c842fc7dabc648dd": 1
-      },
-      "owner": "Compliance reconciliation",
-      "path": "compliance_common/hpml_limit_receipt.py",
-      "role": "unreviewed candidate",
-      "source": "compliance_common/hpml_limit_receipt.py"
-    },
-    {
       "kind": "python_literal",
       "members": {
         "047817f9220ce52cebd8094f14e4603d20129c6f371695d14c9f0af7443c3736": 1,

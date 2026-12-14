@@ -1,0 +1,9 @@
+{
+  "basis": "The workbook lookup is limited to one through four units.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_comparison",
+  "candidate_digest": "a57c895598b784f4a8b7b5efc5b9c57cf39e88f428b36d3dfbe8efbf006e2c06",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Verified HPML county receipt"
+}

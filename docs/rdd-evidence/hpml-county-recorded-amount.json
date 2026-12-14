@@ -1,0 +1,9 @@
+{
+  "basis": "Receipt evidence cannot replace the recorded conforming-limit amount.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_comparison",
+  "candidate_digest": "d0f44cd3758bf3945940c00a3150159babf928a3a206f9a9c842fc7dabc648dd",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Verified HPML county receipt"
+}

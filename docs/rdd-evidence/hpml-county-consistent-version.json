@@ -1,0 +1,9 @@
+{
+  "basis": "All four receipts must share one source, version, subject and chronology.",
+  "path": "compliance_common/hpml_limit_receipt.py",
+  "kind": "python_comparison",
+  "candidate_digest": "564250001dc81d543e50f6b4cde4e5bfac8c273d515ba1ffc6a510f42574e479",
+  "count": 1,
+  "source": "compliance_common/hpml_limit_receipt.py:matches_limit_receipts",
+  "role": "Verified HPML county receipt"
+}
