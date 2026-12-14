@@ -17,7 +17,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from itertools import product
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from compliance_common.calendar import add_business_days, creditor_business_day, holidays, specific_business_day, subtract_business_days
 from compliance_common.decision import base_record, finalize, rule
@@ -60,11 +60,12 @@ def _dec(value: Any) -> Decimal:
 
 
 class _Ctx:
-    def __init__(self, case: dict[str, Any], pack: Pack, threshold: dict[str, Any]) -> None:
+    def __init__(self, case: dict[str, Any], pack: Pack, threshold: dict[str, Any],
+                 precise_calendar: Callable[[date], bool] | None = None) -> None:
         self.case, self.t = case, threshold
         self.consummation = as_date(case["consummation_date"], "consummation_date")
         self.timeshare = bool(case.get("timeshare"))
-        self.specific = specific_business_day(pack.files["calendar"]["holidays"])
+        self.specific = precise_calendar or specific_business_day(pack.files["calendar"]["holidays"])
         self.open_days_supplied = bool(case.get("creditor_open_days"))
         self.open_days = case.get("creditor_open_days") or threshold["default_creditor_open_days"]
         closed = [as_date(d, "creditor_closed_dates") for d in case.get("creditor_closed_dates", [])]
@@ -551,6 +552,10 @@ def _tolerance(ctx: _Ctx, rules: list, facts: list, missing: list, ev: dict) -> 
 
 def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
     """Evaluate a canonical TRID case without network or model calls."""
+    return _evaluate_trid(case)
+
+
+def _evaluate_trid(case, precise_calendar=None, calendar_record=None):
     if not isinstance(case, dict):
         raise EvaluatorValidationError("TRID input must be an object")
     pack = _pack()
@@ -605,7 +610,7 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
         rules.append(rule("TRID-SCOPE", "applies", "regulatory",
                           "The record shows closed-end credit to a natural person for a consumer purpose, secured by real property or a cooperative unit."))
 
-    ctx = _Ctx(case, pack, threshold)
+    ctx = _Ctx(case, pack, threshold, precise_calendar)
     if ctx.timeshare:
         facts.append({"field": "timeshare", "value": True})
     holiday_note = ("the recorded closed dates are not open days" if ctx.closed_recorded else
@@ -618,13 +623,18 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
         rules.append(rule("TRID-CREDITOR-OPEN-DAYS", "applies", "institution_policy",
                           f"The pack default open days are {', '.join(ctx.open_days)}; {holiday_note}."))
     if any(case.get(k) is not None for k in ("loan_estimate", "closing_disclosure", "revised_closing_disclosure", "corrected_closing_disclosures")):
+        holiday_source = "pack" if precise_calendar is None else "verified release"
         rules.append(rule("TRID-HOLIDAY-CALENDAR", "applies", "institution_policy",
-                          "Legal public holidays come from the pack calendar, each on its calendar date."))
+                          f"Legal public holidays come from the {holiday_source} calendar, each on its calendar date."))
 
     _loan_estimate(ctx, application, rules, facts, missing, ev)
     _closing_disclosure(ctx, rules, facts, missing, ev)
     _corrected_disclosure(ctx, rules, facts, missing, ev)
     uncured = _tolerance(ctx, rules, facts, missing, ev)
+    if calendar_record is not None:
+        bundle, source, used_rows = calendar_record
+        if used_rows:
+            facts.append({"field": source, "value": sorted(set(used_rows.values())), "source": bundle})
 
     outcomes = {r["rule_id"]: r["outcome"] for r in rules}
     timing_failed = any(v == "not_satisfied" for k, v in outcomes.items() if k != "TRID-TOLERANCE")
@@ -649,3 +659,12 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
             return done("Unable To Determine", "Unable To Determine", "Potential Issue")
         return done("Review Required", "Review Required", result)
     return done("TRID Covered", "Determined", result)
+
+
+def evaluate_trid_march_fixture(case, request):
+    """Opt the bounded paired diagnostic into the release's legal-holiday rows."""
+    from .precise_calendar import SETTING, released_calendar
+
+    bundle = request["bundle_digest"]
+    predicate, used_rows = released_calendar(bundle)
+    return _evaluate_trid(case, predicate, (bundle, SETTING, used_rows))

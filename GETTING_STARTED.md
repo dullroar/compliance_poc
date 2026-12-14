@@ -807,6 +807,17 @@ and `calendar_version` values. It does not independently verify the calendar,
 calculate a precise legal business day, or determine whether a clock may reset.
 Missing, duplicate or unsupported calendar evidence returns `None`.
 
+The opted-in booked TRID diagnostic uses the independently matched release's
+`trid.precise.legal_holidays` for the legal-day calculations. The recorded
+annual rows cover 2026 through 2028. The calculation excludes Sundays and
+the dates in 5 U.S.C. § 6103(a). Under
+[CFPB comment 2(a)(6)-2](https://www.consumerfinance.gov/rules-policy/regulations/1026/interp-2/),
+the Friday before a fixed Saturday holiday still counts. The diagnostic
+records each consulted annual row and holds if the release or a required
+year is unavailable. The ordinary creditor-open count still uses its
+separately recorded schedule and closure dates. The March assumption is
+continuity of the published legal holiday dates through the modeled booking.
+
 ### D05 territory evidence screen
 
 `compliance_mcp.terr.current.evaluate_d05_policy` is a standalone institution

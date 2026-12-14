@@ -1,0 +1,9 @@
+{
+  "authority": "12 CFR 1026.2(a)(6), comment 2(a)(6)-2 and 5 U.S.C. 6103(a)",
+  "basis": "The opted-in booked TRID diagnostic applies the verified annual dates to each precise business-day calculation and records the consulted rows. The test reproduces a cross-year closing deadline, mutates the annual date in a synthetic release, and checks the unavailable-year failure.",
+  "reader": "compliance_mcp/trid/precise_calendar.py:module",
+  "readers": [
+    "compliance_mcp/trid/precise_calendar.py:module"
+  ],
+  "setting": "trid.precise.legal_holidays"
+}
