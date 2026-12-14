@@ -44,6 +44,9 @@ class CoverageTest(unittest.TestCase):
                 if row["type"] == "setting" and row["status"] == "bound":
                     row.update(status="hold", reference="", evidence="", test="",
                                owner="synthetic fixture", reason="Reader omitted from synthetic tree.")
+                if row["type"] == "duty" and row["status"] == "acceptance_reference":
+                    row.update(status="hold", reference="", evidence="", test="",
+                               owner="synthetic fixture", reason="Acceptance evidence omitted from synthetic tree.")
             writer.writerows(row for row in rows if row["type"] != "current_delta")
         # The mutations invalidate the seal; the release verifier has its own tests.
         verifier = patch("compliance_common.suite_data.verify_release")

@@ -60,3 +60,23 @@ setting bindings. The checked
 comparisons from the newly added scenario code. It retains 233
 Compliance setting holds and 845 suite duty holds. Reconcile
 the remaining candidate changes alongside the family branches.
+
+### Acceptance-reference accounting
+
+The root operator approved a separate `acceptance_reference` disposition for
+LOS catalog rows typed `acceptance_test`. An acceptance case specifies a test
+scenario; it is not an independent legal duty and must not be paired or called
+one-sided solely to clear a hold. The disposition requires the exact locked
+catalog kind, no duty facets, a unique native specification row, unchanged
+catalog test paths, and passing case-marked tests in a clean LOS checkout at
+the native revision named by the Foundation manifest. The checked receipt
+retains file outcomes and individual pytest marker outcomes. Missing, skipped,
+failed, changed or ambiguous evidence remains held. The Compliance coverage
+check requires `RDD_LOS_REPO` to point to that pinned clean LOS checkout when
+any such disposition is present. To reproduce the receipt, set
+`RDD_LOS_REPO` and `RDD_LOS_PYTHON`, then run
+`python3 scripts/collect_rdd_acceptance.py` to a temporary file and compare it
+before replacing the checked receipt. API tests can stall in the sandbox;
+run the pinned offline collection on the host when required, with providers
+disabled. This accounting does not establish legal completeness or a match
+between LOS and Compliance duties.

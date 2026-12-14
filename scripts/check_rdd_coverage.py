@@ -30,6 +30,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -436,6 +437,7 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
     if len(expected) != len(catalog) or len(duties) != len(duty_rows) or set(duties) != set(expected):
         raise ValueError("missing or duplicate duty")
     duty_holds = Counter()
+    acceptance_references = set()
     los_ids = {r["id"] for r in catalog if r["repository"] == "los"}
     for key, row in duties.items():
         original = expected[key]
@@ -450,6 +452,13 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
             if row["reference"]:
                 raise ValueError("LOS reference has no independent binding evidence")
             duty_holds[row["repository"]] += 1
+        elif row["status"] == "acceptance_reference":
+            if (row["repository"] != "los" or original["kind"] != "acceptance_test"
+                    or original["duty_facets"] or row["reference"]
+                    or row["evidence"] != "docs/rdd-acceptance-results.json"
+                    or row["test"] != "tests/test_rdd_acceptance_evidence.py"):
+                raise ValueError("invalid acceptance-reference disposition")
+            acceptance_references.add(row["id"])
         elif row["status"] in {"resolved", "one_sided"}:
             proof = evidence_file(root, row["test"])
             basis = evidence_record(root, row["evidence"])
@@ -462,6 +471,12 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
                 raise ValueError("one-sided duty cannot have a paired LOS reference")
         else:
             raise ValueError("unknown duty disposition")
+    if acceptance_references:
+        if __package__:
+            from scripts.rdd_acceptance_evidence import verify_receipt
+        else:
+            from rdd_acceptance_evidence import verify_receipt
+        verify_receipt(root, catalog, acceptance_references, os.environ.get("RDD_LOS_REPO"))
     resolutions = [r for r in mapping if r["type"] == "cohort"]
     resolved = {r["id"]: r for r in resolutions}
     if len(resolved) != len(resolutions) or not set(resolved) <= set(cohort_rows):

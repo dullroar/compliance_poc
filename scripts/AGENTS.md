@@ -39,6 +39,8 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: you wrote or changed a file in specs/regimes/, a pinned source of a rule pack, or a pack file `authorities.yaml`.
 * [check_wording.py](./check_wording.py)
   Run me when: you changed a rule message of an evaluator or an entry of a template catalog file.
+* [collect_rdd_acceptance.py](./collect_rdd_acceptance.py)
+  Run me when: collecting pinned LOS acceptance-reference evidence offline.
 * [controls-requirements.txt](./controls-requirements.txt)
   Run me when: I install or upgrade the pinned deterministic-controls library (the check_context.py shim reads this pin).
 * [ctx_common.py](./ctx_common.py)
@@ -65,6 +67,10 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: never directly. The prit-*.sh scripts source it.
 * [project_rdd.py](./project_rdd.py)
   Run me when: you install or check the Foundation release's native pack values.
+* [rdd_acceptance_evidence.py](./rdd_acceptance_evidence.py)
+  Run me when: validating pinned LOS acceptance-reference execution evidence.
+* [rdd_acceptance_pytest_plugin.py](./rdd_acceptance_pytest_plugin.py)
+  Run me when: collecting exact LOS acceptance markers during a pinned pytest run.
 * [rdd_candidate_context.py](./rdd_candidate_context.py)
   Run me when: reviewing exact Python candidate identities and their source contexts.
 * [scan_context_secrets.py](./scan_context_secrets.py)
