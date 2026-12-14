@@ -9,6 +9,7 @@ from scripts.check_rdd_coverage import digest
 from tests import test_review_dispatch as fixtures
 
 GUARDS = {
+    "ybs_domain": "7aa21f6623098bcc7a926ef24653b5f52da06045cbbfde45866d83116564d2b1",
     "wire_version": "759ad446b5d18dd6583008a5dd6423dd361a532f31d37115515491dedbf5b6ed",
     "typed_supplement": "ffea2bfd537afcf5f5b90410135964bdccd06783051248006db05fdebe3a7fcf",
 }
