@@ -935,3 +935,66 @@ released 2026/2027 overview rows and does not backdate the D14 policy before
 its 2027-03-03 adoption. The official [2027 FIG overview](https://ffiec.cfpb.gov/documentation/fig/2027/overview)
 identifies field 95 and its format; it does not establish that the supplied
 assignment or identifier evidence is valid.
+
+### D08 material valuation successor evidence
+
+`compliance_mcp.cev.current_successor.review_material_successor` is a standalone
+D08 institution-policy screen. It requires a distinct post-decision successor
+linked to the valuation version used in the earlier decision, explicit value and
+source-document dates, versioned source references and hashes, the assigned
+independent evaluator, and a different independent reviewer. A value change of
+one cent, a calculation change or a method change signals that underwriting and
+delivery reviews must reopen. The function does not perform those actions.
+
+The source hashes, reviewer independence and preserved original-decision digest
+are caller attestations; the function does not read or authenticate the source
+documents. It does not determine appraisal type, legal sufficiency, board
+adoption, required bank approvals or whether a stricter legal trigger applies.
+The local LOS D08 witness retains an important limitation: its original
+completion does not link the report document, so that witness alone does not
+satisfy this screen. The [FCA collateral-evaluation guidance](https://www.fca.gov/bank-oversight/guidance-faqs/collateral-evaluations)
+discusses evaluation and independence requirements; it does not verify these
+particular attestations. The released CEV legal threshold snapshots do not cover
+the 2027 policy date.
+
+### D04 withdrawal transition evidence
+
+`compliance_mcp.esign.current_transition.review_withdrawal_transition` is a
+standalone policy-evidence screen scoped to one request, person and document
+class. It records withdrawal receipt and effect separately, and distinguishes
+prior electronic sends, queued items, blocked attempts, actual sends, fresh
+consent and a matched paper receipt. Events use explicit UTC instants. A blocked
+attempt does not establish a send. An actual send during the suppression period
+is recorded as a policy exception; a send after attested fresh consent remains in
+review because this screen does not establish consent validity. Missing,
+ambiguous or mismatched scope and event order return `None`.
+
+The released D04 policy calls for suppression upon receipt. The [E-SIGN Act,
+15 USC 7001(c)(4)](https://uscode.house.gov/us/usc/119-124/t15/s7001/)
+separately addresses the effect of withdrawal and the treatment of qualifying
+prior records. This screen does not determine statutory reasonableness, the
+validity of prior records or consent, or whether the underlying delivery was
+legally required. All source evidence is attested; no transmission is performed.
+The native 1.1 case does not carry these queue and timestamp details, so this
+screen does not close the full joined duty.
+
+### D18 per-consumer credit notice evidence
+
+`compliance_mcp.fcra.current_person_notice.review_person_notice_evidence`
+checks attested records for each consumer in a complete scoped list. Report use
+and score use are separate facts, with owner and source-version links. An
+explicitly selected adverse-action, ordinary risk-pricing or residential score
+route has its own notice version and matched recipient evidence; residential
+score qualification needs separate dated evidence. Actual and presumed receipts
+are counted separately, and a missing sibling notice is `not_recorded`.
+
+Inputs use opaque references and do not include scores, names, addresses or
+notice content. The screen does not establish applicability, legal timing,
+content, presumption sufficiency or reportability, and performs no transmission.
+It does not infer a cutoff proxy or prescreen exception. The released legal
+recipient and timing snapshots are dated 2026-12-07; the 2027 D18 rows are
+institution policy. For context, the [FTC's FCRA adverse-action guidance](https://www.ftc.gov/business-guidance/resources/using-consumer-reports-credit-decisions-what-know-about-adverse-action-risk-based-pricing-notices)
+distinguishes report-based adverse action from score use, while [CFPB Regulation
+V section 1022.74](https://www.consumerfinance.gov/rules-policy/regulations/1022/74/)
+addresses separate risk-pricing exceptions. This screen makes no determination
+under either source.
