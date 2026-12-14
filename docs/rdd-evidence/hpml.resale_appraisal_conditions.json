@@ -1,0 +1,9 @@
+{
+  "basis": "The native second-appraisal reader selects the agreement-dated resale conditions. A changed price threshold changes the result; missing, ambiguous, out-of-window or undated evidence is held. The proof remains within the released 2026-10-07 window.",
+  "setting": "hpml.resale_appraisal_conditions",
+  "reader": "compliance_mcp/hpml/rules.py:_second_appraisal",
+  "readers": [
+    "compliance_mcp/hpml/rules.py:_second_appraisal"
+  ],
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f"
+}
