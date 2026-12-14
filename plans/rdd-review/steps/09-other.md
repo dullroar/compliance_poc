@@ -1,7 +1,7 @@
 ---
 id: 09-other
 status: pending
-depends_on: [04-inventory]
+depends_on: [04a-authorities]
 touches:
   - compliance_mcp/hmda/**
   - specs/regimes/hmda.md

@@ -1,7 +1,7 @@
 ---
 id: 07-mortgage
 status: pending
-depends_on: [04-inventory]
+depends_on: [04a-authorities]
 touches:
   - compliance_mcp/hpml/**
   - specs/regimes/hpml.md

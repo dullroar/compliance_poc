@@ -1,7 +1,7 @@
 ---
 id: 06-collateral
 status: pending
-depends_on: [04-inventory]
+depends_on: [04a-authorities]
 touches:
   - compliance_mcp/cev/**
   - specs/regimes/cev.md

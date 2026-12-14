@@ -1,7 +1,7 @@
 ---
 id: 05-farm
 status: pending
-depends_on: [04-inventory]
+depends_on: [04a-authorities]
 touches:
   - compliance_mcp/elig/**
   - specs/regimes/elig.md

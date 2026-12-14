@@ -20,11 +20,12 @@ Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decis
 | [02-pin](steps/02-pin.md) | Install the operator-verified foundation export | 01-import | operator |
 | [03-projections](steps/03-projections.md) | Generate native pack inputs and verify provenance | 02-pin | worker |
 | [04-inventory](steps/04-inventory.md) | Add a check for omitted settings and one-sided duties | 03-projections | worker |
-| [05-farm](steps/05-farm.md) | Align the Farm Credit borrower tests | 04-inventory | worker |
-| [06-collateral](steps/06-collateral.md) | Make collateral, flood and YBS decisions reproducible | 04-inventory | worker |
-| [07-mortgage](steps/07-mortgage.md) | Use effective mortgage limits and real evidence dates | 04-inventory | worker |
-| [08-notices](steps/08-notices.md) | Close the Regulation B copy gap and align recipients | 04-inventory | worker |
-| [09-other](steps/09-other.md) | Align report, referral and military credit facts | 04-inventory | worker |
+| [04a-authorities](steps/04a-authorities.md) | Resolve acquired authority from the verified offline release | 04-inventory | worker |
+| [05-farm](steps/05-farm.md) | Align the Farm Credit borrower tests | 04a-authorities | worker |
+| [06-collateral](steps/06-collateral.md) | Make collateral, flood and YBS decisions reproducible | 04a-authorities | worker |
+| [07-mortgage](steps/07-mortgage.md) | Use effective mortgage limits and real evidence dates | 04a-authorities | worker |
+| [08-notices](steps/08-notices.md) | Close the Regulation B copy gap and align recipients | 04a-authorities | worker |
+| [09-other](steps/09-other.md) | Align report, referral and military credit facts | 04a-authorities | worker |
 | [10-auditor](steps/10-auditor.md) | Stop false comparisons without masking real errors | 04-inventory | worker |
 | [11-reconcile](steps/11-reconcile.md) | Join the packs, update trace and validate shared samples | 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor | worker |
 | [11a-issues](steps/11a-issues.md) | Reconcile all 323 Compliance issues against actual behavior | 11-reconcile | worker |

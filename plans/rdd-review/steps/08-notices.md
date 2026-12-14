@@ -1,7 +1,7 @@
 ---
 id: 08-notices
 status: pending
-depends_on: [04-inventory]
+depends_on: [04a-authorities]
 touches:
   - compliance_mcp/ecoa/**
   - specs/regimes/ecoa.md
