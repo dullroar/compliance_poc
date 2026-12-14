@@ -33,14 +33,16 @@ def audit_booked_march(request, dispatched):
     if ([e['domain'] for e in entries] != list(review_wire.DOMAIN_KEYS)
             or [e['domain'] for e in items] != list(review_wire.DOMAIN_KEYS)):
         raise ValueError('dispatch directory mismatch')
-    results = {}
+    results, held = {}, []
     loan = {'case_information': {'review_date': day.isoformat()}}
     for entry, item in zip(entries, items):
         domain = entry['domain']
         if entry['state'] != 'ready' or item['state'] != 'evaluated':
-            # The adapter identifies each held/failed sibling as missing. Do not
-            # let a withheld case participate in a comparison.
-            results[domain] = None
+            # Every hold is expected by the auditor, but an unrun or missing
+            # input is not an evaluator failure. Never compare a held case.
+            held.append(domain)
+            if item.get('reason') == 'native_evaluation_failed':
+                results[domain] = None
             continue
         decision = item['decision']
         if decision.get('evaluator', {}).get('name') != domain:
@@ -60,6 +62,7 @@ def audit_booked_march(request, dispatched):
     arguments, _ = tool_arguments({'loan_data': loan, 'agent_results': results})
     if not arguments:
         raise ValueError('auditor inputs unavailable')
+    arguments['case']['expected_agents'] = held
     record = evaluate_auditor(arguments['case'])
     audit = record['auditor_evaluation']
     # Only code-owned IDs and outcomes leave this function. Comparison messages

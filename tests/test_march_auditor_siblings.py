@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from compliance_common import review, review_views, review_wire as wire
 from compliance_mcp.auditor.march_wire import audit_booked_march
+from compliance_mcp.auditor.rules import evaluate_auditor
 import test_review_engine
 
 
@@ -45,8 +46,13 @@ class BookedSiblingsTests(unittest.TestCase):
 
     def test_failed_sibling_is_missing_and_does_not_compare(self):
         request = self.request()
-        with patch('compliance_mcp.ecoa.evaluate_ecoa', side_effect=ValueError('private case')):
+        with (patch('compliance_mcp.ecoa.evaluate_ecoa', side_effect=ValueError('private case')),
+                patch('compliance_mcp.auditor.march_wire.evaluate_auditor', wraps=evaluate_auditor) as evaluate):
             dispatched, audit, response, _, _ = self.check(request)
+        arguments = evaluate.call_args.args[0]
+        self.assertIn('ecoa', arguments['failed_agents'])
+        self.assertIn('ybs', arguments['expected_agents'])
+        self.assertNotIn('ybs', arguments['failed_agents'])
         self.assertEqual(next(r for r in dispatched['domains'] if r['domain'] == 'ecoa')['state'], 'unavailable')
         self.assertIn('ecoa', audit['agents_missing'])
         self.assertNotIn('ecoa', audit['agents_reviewed'])
