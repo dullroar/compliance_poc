@@ -1,6 +1,6 @@
 ---
 id: 04a-authorities
-status: pending
+status: done
 depends_on: [04-inventory]
 touches:
   - compliance_common/suite_data.py
@@ -11,9 +11,9 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_rdd_authorities test_rdd_pack && python3 scripts/check_regime_spec.py --all --current
 requirements: [R1, R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-14T00:47:44Z"
+evidence: gate passed 2026-12-14 (driver-verified)
 ---
 
 # Resolve newly acquired authority from the verified release
