@@ -45,6 +45,8 @@ See [the scripts guide](./README.md) for the project spending tools and their us
   Run me when: I install or upgrade the pinned deterministic-controls library (the check_context.py shim reads this pin).
 * [ctx_common.py](./ctx_common.py)
   Run me when: you edit a context script that uses file discovery or front matter.
+* [fzd_amount_reconstruction.py](./fzd_amount_reconstruction.py)
+  Run me when: you need to reproduce the separate building and contents amount check.
 * [import_rdd.py](./import_rdd.py)
   Run me when: installing or checking a trusted offline RDD Foundation release.
 * [install_hooks.sh](./install_hooks.sh)

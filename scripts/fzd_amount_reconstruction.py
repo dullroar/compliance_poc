@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Run me when: you need to reproduce the separate building and contents amount check.
 """Read one canonical FZD case on stdin and reconstruct its bounded amount comparison."""
 import json
 import sys
