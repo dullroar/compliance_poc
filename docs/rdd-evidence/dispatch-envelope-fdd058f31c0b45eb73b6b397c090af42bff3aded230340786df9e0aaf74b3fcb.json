@@ -1,0 +1,10 @@
+{
+  "basis": "The input_digest key copies the validated input identity into the result; changed input identity is rejected before dispatch.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "fdd058f31c0b45eb73b6b397c090af42bff3aded230340786df9e0aaf74b3fcb",
+  "count": 2,
+  "source": "compliance_common/review.py:dispatch",
+  "source_revision": "5167d1b66f7605d3bc46d0120bd96f3ef56fc36e",
+  "role": "The input_digest key copies the validated input identity into the result; changed input identity is rejected before dispatch."
+}
