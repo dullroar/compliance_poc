@@ -21,7 +21,7 @@ def main():
         finally:
             logging.disable(previous)
         encoded = review_wire.canonical(response)
-        if len(encoded) > review_wire.MAX_BYTES:
+        if len(encoded) + 1 > review_wire.MAX_BYTES:
             raise ValueError("output too large")
         sys.stdout.buffer.write(encoded + b"\n")
         return 0
