@@ -1,0 +1,9 @@
+{
+  "basis": "The standalone D17 evidence reader selects the event-dated dollar tolerance and compares the recorded residual with monthly income less debt. Equality, fractional excess, changed, missing, ambiguous and wrong-operator cases are tested. This is reconciliation only, not a residual minimum or signed ability finding.",
+  "setting": "lender.d17.residual_tolerance",
+  "reader": "compliance_mcp/atr/current.py:module",
+  "readers": [
+    "compliance_mcp/atr/current.py:module"
+  ],
+  "source_revision": "3dc3d025f04ea512f33da61bb57aaa857cb1f54a"
+}

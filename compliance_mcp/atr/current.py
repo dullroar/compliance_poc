@@ -18,6 +18,9 @@ TEXT = {
     'positive_residual_insufficient': 'A positive residual alone is insufficient.',
 }
 KEYS = set(TEXT) | {'dti_tolerance', 'residual_tolerance'}
+SETTING_KEYS = {name: 'lender.d17.' + name for name in KEYS}
+SETTING_KEYS.update({'dti_tolerance': 'lender.d17.dti_tolerance',
+                     'residual_tolerance': 'lender.d17.residual_tolerance'})
 REF = re.compile(r'ref-[a-z0-9][a-z0-9-]{0,59}\Z')
 NUMBER = re.compile(r'-?(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,4})?\Z')
 
@@ -87,7 +90,7 @@ def evaluate_d17_evidence(evidence):
         rows = {}
         values = {}
         for name in KEYS:
-            s = settings.get('lender.d17.' + name, {})
+            s = settings.get(SETTING_KEYS[name], {})
             numeric = name in ('dti_tolerance', 'residual_tolerance')
             if (s.get('kind') != 'policy' or s.get('scope') != 'lender_decision.d17.' + name
                     or s.get('selector') != 'event_date' or s.get('type') != ('decimal' if numeric else 'text')
