@@ -313,6 +313,10 @@ def _compliance_result(classification: str) -> str:
 
 
 def evaluate_ybs(case: dict[str, Any]) -> dict[str, Any]:
+    return _evaluate_ybs(case)
+
+
+def _evaluate_ybs(case: dict[str, Any], threshold_override: dict[str, Any] | None = None) -> dict[str, Any]:
     """Evaluate a canonical YBS case without making network or model calls.
 
     Required canonical fields are ``evaluation_date`` and ``subjects``. A subject
@@ -337,6 +341,8 @@ def evaluate_ybs(case: dict[str, Any]) -> dict[str, Any]:
     # and the record of the evaluation date only fills the report.
     measurement_date = origination_date or evaluation_date
     threshold = threshold_record(pack.files["thresholds"], measurement_date)
+    if threshold is not None and threshold_override is not None:
+        threshold = threshold_override
     policy = pack.files["entity_policy"]
     base = base_record("ybs", EVALUATOR_VERSION, pack, case, evaluation_date)
     if threshold is None:

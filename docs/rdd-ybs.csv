@@ -1,14 +1,14 @@
 seed,evidence,residual
-YBS-001,Pending current-path producer proof,Producer meaning and counsel review remain open
-YBS-002,Pending current-path entity producer proof,Entity producer evidence and counsel review remain open
-YBS-003,Pending D07 dated attribution proof,Owner inventory and material ownership evidence remain open
-YBS-004,Pending D07 missing entity kind proof,Entity kind and specialist review remain open
-YBS-005,Pending D07 mixed outcome proof,Mixed structures and owner evidence remain open
-YBS-006,YBSSpecificationTests.test_the_combined_income_of_the_primary_obligors_decides_small,Unique income source evidence and normal-year proof remain open
+YBS-001,YBSSpecificationTests.test_a_person_who_is_not_a_producer_is_not_eligible,Producer meaning and counsel review remain open
+YBS-002,YBSCurrentEvidenceTests.test_owner_boundaries_inventory_and_specialist_review,Entity producer evidence and counsel review remain open
+YBS-003,D07; YBSCurrentEvidenceTests.test_material_policy_mutation_changes_result,Institution definitions and counsel review remain open
+YBS-004,D07; YBSCurrentEvidenceTests.test_missing_owner_and_trust_require_review; YBSSpecificationTests.test_entity_kind_not_recorded_is_never_compliance,Specialist review and missing entity kind remain open
+YBS-005,D07; YBSCurrentEvidenceTests.test_owner_boundaries_inventory_and_specialist_review,Mixed structures and conflicting owner evidence require specialist review
+YBS-006,D06; YBSCurrentEvidenceTests.test_deduplicates_and_holds_conflicting_source_and_missing_approval,Source identity and actual normal-year evidence require independent verification
 YBS-007,YBSSpecificationTests.test_age_35_and_364_days_is_young_and_the_36th_birthday_is_not,Bookletter and counsel review remain open
-YBS-008,YBSSpecificationTests.test_the_income_limit_is_below_350000; test_combined_small_income_cent_boundaries_and_order,Normal-income evidence and counsel review remain open
-YBS-009,YBSSpecificationTests.test_age_is_measured_at_the_date_the_loan_is_made,Booked evidence and historical scope remain open
-YBS-010,Pending current registry-backed D06 proof,Guidance scope and counsel review remain open
+YBS-008,YBSSpecificationTests.test_the_income_limit_is_below_350000; test_combined_small_income_cent_boundaries_and_order; YBSCurrentEvidenceTests.test_current_aggregate_cent_boundaries; baseline sum 349999.99 displayed 350000 and now displays 349999.99,Normal-income evidence and counsel review remain open
+YBS-009,YBSSpecificationTests.test_age_is_measured_at_the_date_the_loan_is_made; YBSCurrentEvidenceTests.test_experience_anniversary_and_crossing,Booked evidence and historical scope remain open
+YBS-010,P-5 and D06; YBSCurrentEvidenceTests.test_dated_legacy_and_current_evidence; test_income_policy_mutation_and_missing_proof,Guidance scope and counsel review remain open
 YBS-011,YBSSpecificationTests.test_the_compliance_result_follows_the_classification,D20 joined view remains open; native machine code preserved
 YBS-012,YBSSpecificationTests.test_the_compliance_result_follows_the_classification,D20 joined view remains open; native machine code preserved
 YBS-013,Program duties excluded from per-loan evaluator,Institutional program duties remain deferred

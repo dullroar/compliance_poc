@@ -152,6 +152,7 @@ Is the producer a beginning farmer? The evaluator compares the years of farming 
 - `eligible`: the comparison is true.
 - `not_eligible`: the comparison is false.
 - `unable_to_determine`: the years of farming are not recorded, the evidence for them conflicts, or the loan origination date is not recorded.
+- `review_required`: under the current D06 path, a supported experience date range crosses the anniversary boundary.
 
 ```yaml
 basis: institution_policy
@@ -163,7 +164,7 @@ authority:
   - source: fca-ybs-faq
     cite: "FCA YBS FAQ, question 6"
     quote: "By definition, a beginning farmer has 10 years of farming experience or less."
-outcomes: [eligible, not_eligible, unable_to_determine]
+outcomes: [eligible, not_eligible, unable_to_determine, review_required]
 los: [AR-14]
 ```
 
@@ -314,6 +315,10 @@ Young and Beginning, then:
 
 Small: the evaluator adds the `annual_gross_cash_farm_income` of all primary obligors and compares the sum with the income limit of the threshold record that is effective on the loan origination date.
 The sum and comparison use decimal arithmetic. The message shows cents and the actual relation to the limit. The numeric decision fields retain their existing types.
+
+The internal `compliance_mcp.ybs.current.evaluate_ybs_current` entry point verifies the installed offline release before it selects P-5 and the D06 and D07 rows by origination date. It preserves the legacy entry point and record ID `ybs-fca-2024`. The 2024 guidance row has its own bounded scope; the P-5 lender adoption continues from 2024. D06 and D07 apply from 2027-03-03. Their local evidence is separate from the legacy case. Income source IDs prevent duplicate counting. Missing normal-year evidence holds Small. A date range crossing the experience boundary requires review. A complete owner inventory supplies documented beneficial ownership, active producer status and votes. At most the configured number of natural persons must control strictly more than the configured vote threshold. A qualifying owner must meet the configured material percentage. Trusts, successors, mixed structures, overlap and ambiguous control require specialist review. This is a synthetic classification screen, not a Part 613 credit eligibility decision. Contract 1.0 cannot carry the required age, income and ownership evidence; the future joined adapter must return an explicit limited result rather than infer those facts.
+
+The entry point takes the native case and an evidence object. Its optional `income`, `experience` and `entities` maps use subject IDs. Each income record supplies `signed`, `records_available`, `assessment_date`, `records_through`, `operation`, `projection_documented`, `independent_approval` and a nonempty `sources` list of `{id, amount}`. Amounts are decimal strings. Assessment and completed-year records must be available by origination. Each experience record supplies `earliest_start` and `latest_start` dates. Each entity record supplies `complete`, `ambiguous_control`, `overlap`, `mixed_structure` and an `owners` list. Each owner supplies a known person `subject_id`, decimal-string `votes` and `beneficial_ownership` percentages, and boolean `active_producer`. Complete voting and beneficial ownership totals must each equal 100 percent. The returned envelope holds the decision, verified bundle ID and limitations; for current cases it also holds selected policy row IDs and supplied local evidence. The current decision ID binds the bundle, row IDs and evidence digest. A policy text that the evaluator does not implement fails closed. Historical originations use the native path.
 
 - `not_eligible`: the recorded sum is at or above the limit, or no primary obligor is a farmer. A sum at the limit is not Small.
 - `review_required`: else, an entity primary obligor needs review for Small.
