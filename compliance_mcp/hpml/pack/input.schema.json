@@ -50,6 +50,15 @@
     "property_state_fips": {"type": "string"},
     "property_county_fips": {"type": "string"},
     "creditor_closed_dates": {"type": "array", "items": {"type": "string", "format": "date"}, "uniqueItems": true},
+    "pricing_product": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Independent evidence of the loan pricing product for the current review path. For adjustable loans term_years is years to first adjustment.",
+      "properties": {
+        "amortization_type": {"type": "string"},
+        "term_years": {"type": "integer", "minimum": 1, "maximum": 50}
+      }
+    },
     "apr": {
       "type": "number",
       "description": "Annual percentage rate, in percent (e.g. 7.25)"

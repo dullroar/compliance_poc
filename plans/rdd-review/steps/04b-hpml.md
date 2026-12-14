@@ -59,6 +59,13 @@ workbook tests verify 2026 and 2027 one- and two-unit values for the
 selected ordinary and high-cost county examples. They do not prove a
 wire transfer or a borrower property location.
 
+The current path also requires independent `pricing_product` evidence
+and compares it with the recorded APOR product and table date. The
+local object is not admitted by the Foundation 1.0 wire contract.
+Step 12 must establish it from verified admitted fields or hold. It
+must not derive the loan product from the APOR product itself. The
+standalone path does not require the new field.
+
 The shared calendar needs dated exceptional office openings. HPML now
 accepts recorded closures in its local current path. Step 07a owns shared
 calendar work. Review the retained timing and electronic-copy issues.
@@ -74,8 +81,9 @@ The HPML candidate changes include the current reader, evaluator,
 schema, authority export, manifest, specification and catalog. Their
 individual delta receipts are not yet reconciled.
 
-The exact step gate ran 85 tests successfully, including the synthetic
+The exact step gate ran 86 tests successfully, including the synthetic
 baseline probes, workbook lookup, current-source conflict, annual
-clocks, escrow review, calendar closure and projection mutation cases.
+clocks, escrow review, calendar closure, APOR product comparison and
+projection mutation cases.
 `python3 scripts/check_context.py` also passed. The independent host
 gate still must check the committed revision.

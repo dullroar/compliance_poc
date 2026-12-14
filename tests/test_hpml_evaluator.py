@@ -580,6 +580,7 @@ class HPMLBoundaryTests(unittest.TestCase):
     def test_rdd_current_release_uses_separate_annual_clocks_and_holds_future_apor(self):
         from compliance_mcp.hpml.rules import evaluate_hpml_current
         value = case(rate_set_date="2027-03-01", principal_obligation=400000, units=1,
+                     pricing_product={"amortization_type": "fixed", "term_years": 30},
                      consummation_date="2027-03-05", apr=7.75,
                      apor_reference={**REF, "table_date": "2027-02-26", "source": "synthetic"})
         result = evaluate_hpml_current(value)
@@ -599,6 +600,7 @@ class HPMLBoundaryTests(unittest.TestCase):
     def test_rdd_current_county_limit_and_conflict(self):
         from compliance_mcp.hpml.rules import evaluate_hpml_current
         changes = dict(rate_set_date="2026-10-07", principal_obligation=900000, apr=7.75,
+                       pricing_product={"amortization_type": "fixed", "term_years": 30},
                        apor_reference={**REF, "table_date": "2026-10-01", "source": "synthetic"},
                        property_state_fips="15", property_county_fips="003", units=1)
         high = evaluate_hpml_current(case(**changes))
@@ -623,6 +625,7 @@ class HPMLBoundaryTests(unittest.TestCase):
     def test_rdd_current_appraisal_and_escrow_use_separate_evidence(self):
         from compliance_mcp.hpml.rules import evaluate_hpml_current
         base = dict(rate_set_date="2026-10-07", consummation_date="2027-01-04", principal_obligation=35000, units=1,
+                    pricing_product={"amortization_type": "fixed", "term_years": 30},
                     apor_reference={**REF, "table_date": "2026-10-01", "source": "synthetic"},
                     appraisal_exemption="small_credit_amount", appraisal_exemption_documented=True,
                     escrow_exemption_documented=True, escrow_commitment_to_nonexempt_acquirer=False,
@@ -647,6 +650,7 @@ class HPMLBoundaryTests(unittest.TestCase):
         changed["hpml.rate_spread_thresholds"]["rows"][0]["value"]["first_lien_at_or_below_limit"] = "2.5"
         changed["hpml.appraisal.small_loan_exemption"]["rows"][-1]["value"] = "34000"
         value = case(rate_set_date="2026-10-07", consummation_date="2027-01-04", principal_obligation=35000, units=1,
+                     pricing_product={"amortization_type": "fixed", "term_years": 30},
                      apr=7.75, apor_reference={**REF, "table_date": "2026-10-01", "source": "synthetic"},
                      appraisal_exemption="small_credit_amount", appraisal_exemption_documented=True)
         original = evaluate_hpml_current(value)
@@ -660,6 +664,7 @@ class HPMLBoundaryTests(unittest.TestCase):
     def test_rdd_current_office_closure_changes_disclosure_clock(self):
         from compliance_mcp.hpml.rules import evaluate_hpml_current
         changes = dict(rate_set_date="2026-10-07", units=1, application_date="2026-10-05",
+                       pricing_product={"amortization_type": "fixed", "term_years": 30},
                        apor_reference={**REF, "table_date": "2026-10-01", "source": "synthetic"},
                        appraisal_disclosure={"provided": True, "in_writing": True, "date": "2026-10-09"})
         no_calendar = evaluate_hpml_current(case(**changes))
@@ -677,6 +682,35 @@ class HPMLBoundaryTests(unittest.TestCase):
         with patch("compliance_mcp.hpml.current.json.loads", return_value={"requests": [
             {"request_id": "apor-2027-02", "status": "acquired"}]}):
             self.assertFalse(apor_observation_unavailable("2027-02-26"))
+
+    def test_rdd_current_apor_requires_matching_independent_product(self):
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        value = case(rate_set_date="2026-10-07", units=1,
+                     apor_reference={**REF, "table_date": "2026-10-01", "source": "synthetic"},
+                     pricing_product={"amortization_type": "fixed", "term_years": 30})
+        matched = evaluate_hpml_current(value)
+        self.assertEqual(matched["final_classification"], "HPML")
+        self.assertIn("pricing_product", {fact["field"] for fact in matched["facts_used"]})
+        for changed in ({"pricing_product": {"amortization_type": "fixed", "term_years": 15}},
+                        {"pricing_product": {"amortization_type": "adjustable", "term_years": 30}},
+                        {"pricing_product": {"amortization_type": "other", "term_years": 30}},
+                        {"pricing_product": {}}, {"apor_term_years": 15}):
+            with self.subTest(changed=changed):
+                result = evaluate_hpml_current({**value, **changed})
+                self.assertEqual(result["final_classification"], "Unable To Determine")
+                self.assertTrue({"pricing_product", "apor_reference.product"} & missing_fields(result))
+        absent = {key: item for key, item in value.items() if key != "pricing_product"}
+        self.assertIn("pricing_product", missing_fields(evaluate_hpml_current(absent)))
+        for product in ("15-year fixed", "unrecognized product"):
+            conflict = {**value, "apor_reference": {**value["apor_reference"], "product": product}}
+            result = evaluate_hpml_current(conflict)
+            self.assertEqual(result["final_classification"], "Unable To Determine")
+            self.assertIn("apor_reference.product", missing_fields(result))
+        stale = {**value, "apor_reference": {**value["apor_reference"], "table_date": "2026-09-30"}}
+        self.assertIn("apor_reference.table_date", missing_fields(evaluate_hpml_current(stale)))
+        adjustable = {**value, "pricing_product": {"amortization_type": "adjustable", "term_years": 5},
+                      "apor_reference": {**value["apor_reference"], "product": "adjustable 5-year (years to first adjustment)"}}
+        self.assertEqual(evaluate_hpml_current(adjustable)["final_classification"], "HPML")
 
     def test_principal_equal_to_a_supplied_limit_above_the_baseline_is_within_the_limit(self):
         limit = dict(applicable_conforming_limit=900000, conforming_limit_source="FHFA 2026", apr=7.25)

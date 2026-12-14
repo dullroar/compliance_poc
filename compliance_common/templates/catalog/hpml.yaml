@@ -69,6 +69,18 @@ fields:
     source: institution records
     label: the APOR table date
     why: The APOR table must be the one in effect on the rate-set date.
+  - match: pricing_product
+    rule: HPML-SPREAD
+    route: refer
+    source: loan file
+    label: loan pricing product
+    why: Independent amortization and term evidence must match the APOR product.
+  - match: apor_reference.product
+    rule: HPML-SPREAD
+    route: refer
+    source: institution records
+    label: APOR product
+    why: The documented APOR product must match the loan pricing product.
   - match: applicable_conforming_limit
     rule: HPML-SPREAD
     route: refer

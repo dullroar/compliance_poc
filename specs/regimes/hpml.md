@@ -28,6 +28,8 @@ The standalone `evaluate_hpml` keeps the historical pack behavior. A joined revi
 
 The Foundation 1.0 wire contract does not admit the two local FIPS fields. The joined adapter must use admitted evidence or hold geography-limited cases until the shared contract is amended and repinned. The local lookup tests do not prove that the fields can cross that boundary.
 
+The current path also requires independent `pricing_product` evidence. It compares fixed or adjustable amortization and term with the recorded APOR product and its dated table. For an adjustable loan the term is years to first adjustment. Unsupported, missing or conflicting product evidence holds the spread. The Foundation 1.0 wire contract does not admit this local object. Step 12 must establish it from verified admitted fields or hold the comparison; it must not infer the loan product from the APOR record itself.
+
 The release bounds its spread and resale settings to their source dates. A date outside those windows remains undetermined. The release does not contain the future February 2027 APOR observation. A synthetic observation does not close that gap. The current path requires a dated independent review before accepting a selected small-creditor escrow exemption. Other recorded exceptions remain separate.
 
 For step 07a, the shared creditor calendar needs actual dated office closures and exceptional open dates. A weekday pattern alone cannot establish a holiday or an exceptional office closure. HPML uses the general creditor-business-day definition; the TRID precise calendar is a separate clock. Until dated office evidence is supported, a case crossing such a date requires review.

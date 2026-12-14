@@ -21,7 +21,7 @@ from compliance_common.calendar import creditor_business_day
 from compliance_common.decision import base_record, fact, finalize, rule
 from compliance_common.pack import EvaluatorValidationError, Pack, as_date, load_pack, threshold_record, validate_instance
 
-EVALUATOR_VERSION = "0.3.8"
+EVALUATOR_VERSION = "0.3.9"
 _REFINANCE_CRITERIA = ("refinance_credit_risk_criterion_met", "refinance_payment_criterion_met", "refinance_proceeds_criterion_met")
 PACK_DIR = Path(__file__).resolve().parent / "pack"
 _ESCROW_EXEMPT_KINDS = {"cooperative", "initial_construction", "bridge_loan_12_months_or_less", "reverse_mortgage", "pace"}
@@ -108,6 +108,28 @@ def _apor(case: dict[str, Any], rate_set: date, missing: list) -> bool:
         missing.append({"field": "apor_reference.table_date",
                         "reason": "the APOR table date must be on or before the rate-set date and less than 7 days before it"})
         return False
+    return True
+
+
+def _current_apor_product(case: dict[str, Any], facts: list, missing: list) -> bool:
+    """Compare independent loan product evidence with the APOR table product."""
+    product = case.get("pricing_product") or {}
+    kind, term = product.get("amortization_type"), product.get("term_years")
+    if kind not in ("fixed", "adjustable") or term is None:
+        missing.append({"field": "pricing_product", "reason": "supported loan amortization and term evidence are required"})
+        return False
+    expected = {f"{kind} {term}-year" + (" (years to first adjustment)" if kind == "adjustable" else "")}
+    if kind == "fixed":
+        expected.add(f"{term}-year fixed")
+    actual = (case.get("apor_reference") or {}).get("product")
+    if actual not in expected:
+        missing.append({"field": "apor_reference.product", "reason": "APOR product does not match the independently recorded loan pricing product"})
+        return False
+    if (case.get("amortization_type") not in (None, kind) or
+            case.get("apor_term_years") not in (None, term)):
+        missing.append({"field": "pricing_product", "reason": "loan pricing product conflicts with the recorded APOR lookup selector"})
+        return False
+    facts.append({"field": "pricing_product", "value": product})
     return True
 
 
@@ -636,6 +658,8 @@ def _evaluate_hpml(case: dict[str, Any], release=None) -> dict[str, Any]:
     usable = _apor(case, rate_set, missing)
     if current is not None:
         from .current import apor_observation_unavailable, county_limit, select
+        if not _current_apor_product(case, facts, missing):
+            usable = False
         spread_row = select(current, "hpml.rate_spread_thresholds", rate_set)
         if not spread_row:
             missing.append({"field": "rate_set_date", "reason": "no current release spread authority for the rate-set date"})
