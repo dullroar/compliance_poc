@@ -1,0 +1,6 @@
+{
+  "basis": "The D19 reader excludes explicit dated closures from the caller-attested calendar. A changed policy or incomplete closure list holds. This result does not authenticate the creditor's actual office schedule.",
+  "reader": "compliance_mcp/timing/current.py:module",
+  "readers": ["compliance_mcp/timing/current.py:module"],
+  "setting": "lender.d19.holidays_closures"
+}

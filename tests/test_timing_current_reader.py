@@ -29,14 +29,24 @@ class CreditorDayTests(unittest.TestCase):
 
     def test_changed_missing_and_ambiguous_setting_holds(self):
         lock, settings = release_calendar_settings()
-        for mutation in ('changed', 'missing', 'duplicate'):
-            changed = deepcopy(settings)
-            rows = changed['lender.d19.creditor_open_days']['rows']
-            if mutation == 'changed': rows[0]['value'] = 'Monday through Saturday'
-            elif mutation == 'missing': rows.clear()
-            else: rows.append(deepcopy(rows[0]))
-            with patch('compliance_mcp.timing.current.release_calendar_settings', return_value=(lock, changed)):
-                self.assertIsNone(evaluate_creditor_day(case()))
+        for key, alternate in (
+            ('lender.d19.creditor_open_days', 'Monday through Saturday'),
+            ('lender.d19.holidays_closures', 'count observed holidays as open'),
+            ('lender.d19.precise_calendar_separate', 'use the creditor calendar for precise days'),
+        ):
+            self.assertEqual(evaluate_creditor_day(case())['policy_rows'][key], settings[key]['rows'][0]['id'])
+            for mutation in ('changed', 'missing', 'duplicate'):
+                with self.subTest(key=key, mutation=mutation):
+                    changed = deepcopy(settings)
+                    rows = changed[key]['rows']
+                    if mutation == 'changed':
+                        rows[0]['value'] = alternate
+                    elif mutation == 'missing':
+                        rows.clear()
+                    else:
+                        rows.append(deepcopy(rows[0]))
+                    with patch('compliance_mcp.timing.current.release_calendar_settings', return_value=(lock, changed)):
+                        self.assertIsNone(evaluate_creditor_day(case()))
 
     def test_source_mismatch_holds(self):
         import json
