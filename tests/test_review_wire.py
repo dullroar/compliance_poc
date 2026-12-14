@@ -221,18 +221,30 @@ class RequestWireTests(unittest.TestCase):
 class Version11WireTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        bundle = Path(os.environ.get("RDD_REVIEW_V11_BUNDLE", str(wire.ROOT)))
+        bundle_path = os.environ.get("RDD_REVIEW_V11_BUNDLE")
         revision = os.environ.get("RDD_REVIEW_V11_REVISION")
         lock_sha = os.environ.get("RDD_REVIEW_V11_LOCK_SHA256")
-        if revision is None or lock_sha is None:
-            if os.environ.get("RDD_REVIEW_V11_BUNDLE"):
-                raise ValueError("the supplied 1.1 bundle needs its independent revision and lock digest")
-            if suite.verify_release(bundle)["contract_version"] != "1.1":
-                raise unittest.SkipTest("a trusted 1.1 release is required")
-            revision = suite.verify_release(bundle)["foundation_revision"]
-            lock_sha = sha256((bundle / "suite.lock.json").read_bytes()).hexdigest()
+        if bundle_path and (revision is None or lock_sha is None):
+            raise ValueError("the supplied 1.1 bundle needs its independent revision and lock digest")
+        if (revision is None) != (lock_sha is None):
+            raise ValueError("revision and lock digest must be supplied together")
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
+        if bundle_path:
+            bundle = Path(bundle_path)
+        else:
+            installed = wire.ROOT
+            if lock_sha is None:
+                lock_sha = sha256((installed / "suite.lock.json").read_bytes()).hexdigest()
+            checked = suite.verify_release(installed, expected_revision=revision, expected_lock_sha256=lock_sha)
+            if checked["contract_version"] != "1.1":
+                raise unittest.SkipTest("a trusted 1.1 release is required")
+            revision = checked["foundation_revision"]
+            bundle = Path(cls.temp.name) / "export"
+            bundle.mkdir()
+            shutil.copyfile(installed / "suite.lock.json", bundle / "suite.lock.json")
+            shutil.copytree(installed / "suite_data", bundle / "suite_data", symlinks=True)
+            suite.verify_release(bundle, expected_revision=revision, expected_lock_sha256=lock_sha)
         cls.root = Path(cls.temp.name) / "installed"
         cls.root.mkdir()
         suite.install_release(cls.root, bundle, revision, lock_sha)
@@ -272,8 +284,23 @@ class Version11WireTests(unittest.TestCase):
             old_response["decision_digest"] = wire.decision_digest(old_response)
             wire.validate_response(old_response, old)
             self.assertEqual(wire.validate_request(self.request())["cases"][5]["supplement"]["income"][0]["sources"][0]["amount"], Decimal("349999.99"))
+            legacy = next(d for d in review.dispatch(wire.canonical(old))["domains"] if d["domain"] == "ybs")
+            self.assertEqual(legacy, {"domain": "ybs", "state": "not_run", "reason": "not_built"})
+            ready = copy.deepcopy(old)
+            entry = next(e for e in ready["cases"] if e["domain"] == "ybs")
+            entry.clear()
+            entry.update(domain="ybs", state="ready", case={"evaluation_date": "2026-06-01", "subjects": [
+                {"id": "ref-person", "type": "person"}]})
+            for field in wire._leaves(entry["case"]):
+                ready["evidence"].append(dict(ready["evidence"][0], domain="ybs", field=field))
+            ready["input_digest"] = wire.input_digest(ready)
+            held = next(d for d in review.dispatch(wire.canonical(ready))["domains"] if d["domain"] == "ybs")
+            self.assertEqual(held["reason"], "typed_ybs_evidence_unavailable")
             domain = next(d for d in review.dispatch(wire.canonical(self.request()))["domains"] if d["domain"] == "ybs")
-            self.assertEqual(domain["reason"], "typed_ybs_evidence_unavailable")
+            self.assertEqual(domain["state"], "evaluated")
+            self.assertEqual(domain["decision"]["current_policy"]["bundle_id"], self.lock["bundle_id"])
+            self.assertEqual(domain["decision"]["evaluator"]["name"], "ybs")
+            self.assertIn("Young evidence is not transferred in this review.", domain["limitations"])
 
     def test_ybs_provenance_and_chronology_mutations(self):
         mutations = [
