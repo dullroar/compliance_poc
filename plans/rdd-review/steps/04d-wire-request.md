@@ -1,6 +1,6 @@
 ---
 id: 04d-wire-request
-status: pending
+status: done
 depends_on: [04a-authorities]
 touches:
   - compliance_common/review_wire.py
@@ -8,9 +8,9 @@ touches:
 gate: PYTHONPATH=tests python3 -m unittest -v test_review_wire test_suite_import
 lane: none
 requirements: [R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-14T02:31:51Z"
+evidence: gate passed 2026-12-14 (driver-verified)
 ---
 
 # Validate the bounded request against the installed release
