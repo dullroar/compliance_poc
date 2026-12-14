@@ -1,11 +1,17 @@
 """Pin exact cent boundaries through verified HPML dispatch and native results."""
 
+import ast
 from decimal import Decimal, localcontext
+from pathlib import Path
 import unittest
 
 from compliance_common import review, review_wire as wire
 from compliance_mcp.hpml.rules import _two_needed
+from scripts.check_rdd_coverage import digest
 from tests import test_review_dispatch as fixture
+
+
+CENT_PRECISION_GUARD = "332393d2c93ef50f277f374e115758512d6716fa8f6f393ae2f0e95f3c761dc9"
 
 
 class HPMLResaleCents(unittest.TestCase):
@@ -53,6 +59,10 @@ class HPMLResaleCents(unittest.TestCase):
                     self.assertEqual(facts["second_appraisal"]["consumer_agreement_price"], Decimal(price))
 
     def test_no_subcent_prices_or_unproved_document_and_chronology(self):
+        tree = ast.parse(Path(review.__file__).read_text())
+        guards = [digest(ast.dump(node, include_attributes=False)) for node in ast.walk(tree)
+                  if isinstance(node, ast.Compare)]
+        self.assertEqual(guards.count(CENT_PRECISION_GUARD), 1)
         fractional = self._dispatch("2026-09-01", Decimal("200000.10"), Decimal("220000.111"))
         self.assertEqual(fractional["reason"], "fractional_path_unproved")
         for day, documents in (("2026-09-01", False), ("2026-10-08", True)):

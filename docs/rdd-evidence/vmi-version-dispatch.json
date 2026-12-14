@@ -1,5 +1,5 @@
 {
-  "basis": "Only a verified 1.2 request may enter the typed VMI reader. A ready VMI case on 1.1 holds under the default route.",
+  "basis": "The verified 1.2 route enters the typed VMI reader. A ready VMI case on 1.1 holds under the default route.",
   "path": "compliance_common/review.py",
   "kind": "python_comparison",
   "candidate_digest": "723b48fe529cec3f90592ba8bc8253771336e1bfba82648301579ab102ceb209",
