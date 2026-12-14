@@ -67,6 +67,20 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(next(r for r in rows if r["domain"] == "ecoa")["state"], "evaluated")
         self.assertEqual(next(r for r in rows if r["domain"] == "trid")["state"], "unavailable")
 
+    def test_all_diagnostic_native_routes_against_released_cases(self):
+        request = self.request()
+        for domain in sorted(review._MARCH_DIAGNOSTIC_ROUTES):
+            with self.subTest(domain=domain):
+                case = copy.deepcopy(next(v["complete"]["case"] for v in self.fixture.cases if v["domain"] == domain))
+                if review._has_decimal(case):
+                    with self.assertRaisesRegex(review.DispatchError, "fractional path unproved"):
+                        review._march_diagnostic(domain, case, request)
+                    continue
+                decision = review._march_diagnostic(domain, case, request)
+                self.assertEqual(decision["evaluator"]["name"], domain)
+                self.assertEqual(decision["rule_pack"]["id"], domain)
+                self.assertTrue(decision["rule_results"])
+
     def test_auditor_receives_actual_siblings_and_failure(self):
         request = self.request()
         request["stage"] = "decision"

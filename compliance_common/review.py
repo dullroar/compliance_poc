@@ -82,20 +82,36 @@ def _uses_projected_apor(case, evidence):
 
 # These routes are synthetic diagnostics only. Their legacy packs are not a
 # representation that the law or lender settings are current in March 2027.
-_MARCH_DIAGNOSTIC_ROUTES = frozenset({"brr", "ecoa", "trid"})
+_MARCH_DIAGNOSTIC_ROUTES = frozenset({
+    "elig", "terr", "llim", "brr", "cev", "hvcre", "trid", "atr", "ecoa",
+    "hmda", "fcra", "esign", "respa", "fzd", "mla",
+})
+
+
+def _has_decimal(value):
+    if isinstance(value, Decimal):
+        return True
+    if isinstance(value, dict):
+        return any(_has_decimal(item) for item in value.values())
+    if isinstance(value, list):
+        return any(_has_decimal(item) for item in value)
+    return False
 
 
 def _march_diagnostic(domain, case, request):
     stages = ("decision", "booked") if domain in ("brr", "ecoa") else ("booked",)
     if request["stage"] not in stages or not "2027-03-01" <= request["as_of"][:10] < "2027-04-01":
         raise DispatchError("diagnostic outside booked March fixture")
-    if _unproved_decimal(case):
+    if _has_decimal(case):
         raise DispatchError("fractional path unproved")
     module = importlib.import_module("compliance_mcp." + domain)
     decision = getattr(module, "evaluate_" + domain)(case)
     if (decision.get("evaluator", {}).get("name") != domain
             or decision.get("rule_pack", {}).get("id") != domain):
         raise DispatchError("native identity mismatch")
+    catalog = review_wire._catalog(review_wire.verify_release(review_wire.ROOT))
+    for rule in decision.get("rule_results", []):
+        review_wire.catalog_rule(catalog, domain, rule["rule_id"])
     return decision
 
 
@@ -148,7 +164,7 @@ def dispatch(data, *, march_fixture=False):
         elif domain in _MARCH_DIAGNOSTIC_ROUTES and march_fixture:
             if os.environ.get("COMPLIANCE_RULE_TRACE"):
                 results.append({"domain": domain, "state": "unavailable", "reason": "native_trace_active"})
-            elif _unproved_decimal(entry["case"]):
+            elif _has_decimal(entry["case"]):
                 results.append({"domain": domain, "state": "unavailable", "reason": "fractional_path_unproved"})
             else:
                 try:
