@@ -744,15 +744,26 @@ def _status_and_result(rules: list[dict[str, Any]]) -> tuple[str, str]:
 
 def evaluate_ecoa(case: dict[str, Any]) -> dict[str, Any]:
     """Evaluate a canonical ECOA case without network or model calls."""
+    return _evaluate_ecoa(case)
+
+
+def _evaluate_ecoa(case: dict[str, Any], *, release=None) -> dict[str, Any]:
+    """Evaluate a case with an explicitly selected bounded release value."""
     if not isinstance(case, dict):
         raise EvaluatorValidationError("ECOA input must be an object")
     pack = _pack()
     validate_instance(case, pack.input_schema, "canonical ECOA input")
-    t = pack.files["thresholds"]
+    t = dict(pack.files["thresholds"])
+    if release is not None:
+        t["notification_days"] = release["days"]
     received = as_date(case["application_received_date"], "application_received_date")
     # The evaluation date is the review date when the case records it (ECOA-F18).
     base = base_record("ecoa", EVALUATOR_VERSION, pack, case, _d(case, "review_date") or received)
     facts, missing, rules = base["facts_used"], base["missing_facts"], base["rule_results"]
+    if release is not None:
+        facts.extend(({"field": "foundation_bundle_id", "value": release["bundle_id"]},
+                      {"field": "ecoa.action_notice_timing.row", "value": release["row_id"]},
+                      {"field": "ecoa.action_notice_timing.completed_application_days", "value": release["days"]}))
     decision = case["decision_type"]
     counter = case.get("counteroffer") or {}
     ev: dict[str, Any] = {"decision_type": decision}

@@ -72,6 +72,24 @@ rules:
     action: Record whether a prohibited basis was considered and which law permits it.
     who: compliance reviewer
 fields:
+  - match: foundation_bundle_id
+    rule: ECOA-NOTICE-TIMING
+    route: refer
+    source: institution records
+    label: verified Foundation release
+    why: It identifies the selected shared source release.
+  - match: ecoa.action_notice_timing.row
+    rule: ECOA-NOTICE-TIMING
+    route: refer
+    source: institution records
+    label: action notice timing source row
+    why: It identifies the row selected by the completed application date.
+  - match: ecoa.action_notice_timing.completed_application_days
+    rule: ECOA-NOTICE-TIMING
+    route: refer
+    source: institution records
+    label: completed application notice interval
+    why: It records the selected notice interval.
   - match: marital_status_inquiry
     rule: ECOA-MARITAL-INQUIRY
     route: refer
