@@ -1,0 +1,10 @@
+{
+  "basis": "\"/apor_reference/table_date\" identifies HPML provenance input used in _uses_projected_apor; focused tests exercise matching, changed, missing and mismatched source evidence.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "1dd3f39d441f69f1779486ab6c1f4391e84f7d74aa558d289691e7feae5b9eba",
+  "count": 1,
+  "source": "compliance_common/review.py:_uses_projected_apor",
+  "source_revision": "702d9fd58f277a12cdd6f7c35f8dd9e4ab82860a",
+  "role": "\"/apor_reference/table_date\" identifies HPML provenance input used in _uses_projected_apor; focused tests exercise matching, changed, missing and mismatched source evidence."
+}
