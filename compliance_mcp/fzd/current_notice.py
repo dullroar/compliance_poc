@@ -105,15 +105,17 @@ def evaluate_notice_policy(evidence):
         else:
             fields = {'kind', 'id', 'identified_at', 'notice_ref', 'notice_version', 'sent_at',
                       'receipt_ref', 'receipt_version', 'receipt_at', 'receipt_retained', 'receipt_recipient_id',
-                      'receipt_notice_ref', 'receipt_notice_version', 'other_notices_complete', 'other_notices'}
+                      'receipt_notice_ref', 'receipt_notice_version', 'other_notices_complete', 'other_notices',
+                      'other_inventory_ref', 'other_inventory_version', 'other_inventory_at'}
             if (set(servicer) != fields or not all(_ref(servicer[k]) for k in ('id', 'notice_ref', 'notice_version', 'receipt_ref', 'receipt_version'))
                     or servicer['notice_ref'] != borrower['notice_ref'] or servicer['notice_version'] != borrower['notice_version']
                     or servicer['receipt_retained'] is not True or servicer['receipt_recipient_id'] != servicer['id']
                     or servicer['receipt_notice_ref'] != servicer['notice_ref'] or servicer['receipt_notice_version'] != servicer['notice_version']
-                    or not isinstance(servicer['other_notices_complete'], bool)):
+                    or not isinstance(servicer['other_notices_complete'], bool)
+                    or not _ref(servicer['other_inventory_ref']) or not _ref(servicer['other_inventory_version'])):
                 return None
             identified, outgoing, received = (_time(servicer[k]) for k in ('identified_at', 'sent_at', 'receipt_at'))
-            if not identified <= outgoing <= received or outgoing < sent: return None
+            if not identified <= outgoing <= received or outgoing < sent or _time(servicer['other_inventory_at']) < outgoing: return None
             other = servicer['other_notices']
             if not isinstance(other, list) or len(other) > 100: return None
             other_dates, source_ids = [], set()

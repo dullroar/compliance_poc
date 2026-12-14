@@ -16,7 +16,9 @@ def case():
                          'notice_ref':'ref-notice', 'notice_version':'ref-v1', 'sent_at':'2027-03-10T12:00:00Z',
                          'receipt_ref':'ref-servicer-receipt', 'receipt_version':'ref-v1', 'receipt_at':'2027-03-10T13:00:00Z',
                          'receipt_retained':True, 'receipt_recipient_id':'ref-servicer', 'receipt_notice_ref':'ref-notice',
-                         'receipt_notice_version':'ref-v1', 'other_notices_complete':True, 'other_notices':[]},
+                         'receipt_notice_version':'ref-v1', 'other_notices_complete':True, 'other_notices':[],
+                         'other_inventory_ref':'ref-inventory', 'other_inventory_version':'ref-v1',
+                         'other_inventory_at':'2027-03-10T13:30:00Z'},
             'shorter_review':None}
 
 
@@ -41,6 +43,8 @@ class CurrentNoticeTests(unittest.TestCase):
             data=case(); data['borrower'][key]=value
             self.assertIsNone(evaluate_notice_policy(data),key)
         data=case(); data['servicer']['receipt_recipient_id']='ref-other'
+        self.assertIsNone(evaluate_notice_policy(data))
+        data=case(); data['servicer']['other_inventory_at']='2027-03-10T11:00:00Z'
         self.assertIsNone(evaluate_notice_policy(data))
 
     def test_other_notice_and_delayed_identification_review(self):
