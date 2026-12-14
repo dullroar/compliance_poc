@@ -1,0 +1,10 @@
+{
+  "basis": "The not_eligible literal is one of eight structurally accepted native rule outcomes; each value is exercised against a real BRR diagnostic, with invalid and missing outcomes held. This does not attest any substantive rule outcome.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "408b8f6c6997e23deb632546ea38994a09c5b7866714f019ccd9c77230447c02",
+  "count": 1,
+  "source": "compliance_common/review.py:_march_diagnostic/outcomes",
+  "source_revision": "547639f8b337853fc11e054d5aaa8e2d186c396f",
+  "role": "The not_eligible literal is one of eight structurally accepted native rule outcomes; each value is exercised against a real BRR diagnostic, with invalid and missing outcomes held. This does not attest any substantive rule outcome."
+}
