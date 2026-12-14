@@ -1,7 +1,7 @@
 ---
 id: 05a-borrower-rights
-status: pending
-depends_on: [04a-authorities, 03a-repin-foundation]
+status: blocked
+depends_on: [04a-authorities, 03b-repin-review-wire]
 touches:
   - compliance_mcp/brr/**
   - specs/regimes/brr.md
@@ -43,22 +43,15 @@ material discrepancy with its source and remaining decision.
 
 ## Resume notes
 
-The worker checkpoint is `41fccb9` on `step/rdd-review/05a-borrower-rights`.
-Its exact BRR gate traced 28 requirements and ran 63 tests.
-The family acceptance requires a shared dated designation duration.
-The locked registry and both projections have no such setting, and the
-historical native evaluator still contains its protected literal.
-The current evidence adapter also needs an admitted evidence path, and
-the D02 changed-policy proof is open.
+The clean worker checkpoint is `1dd03564233852273d27b6e1018f0c3f14720dbe`
+on `step/rdd-review/05a-borrower-rights`, reconciled against the shared
+Foundation 1.1 pin. The exact gate checked and traced 28 requirements and
+passed 66 tests. The current reader verifies the registry and projection
+bytes and uses `brr.secondary_market.designation_period` for the December
+10, 2026 review-date snapshot. It distinguishes designation and actual sale,
+holds the 179- and 180-day counting cases, and preserves historical replay.
 
-Keep the existing gate and acceptance. The owner decision on a new local
-Foundation release is pending. Preserve the isolated checkpoint and
-continue independent evaluator work. Reconcile after the shared setting
-and transport decision, and rerun the exact gate before promotion.
-
-The new shared pin includes `brr.secondary_market.designation_period`
-for the verified December 10, 2026 review date. Resume the current
-reader using that row. Retain the historical replay and keep the
-counting boundary, conflicting facts, unavailable dates and D02 under
-explicit review where required. The current reader can prove bounded
-behavior while other family acceptance remains open.
+Full acceptance still requires a typed D02 alternate and separate verified
+per-borrower formal notice, courtesy notice and completeness evidence on
+the review wire. Reconcile the checkpoint with those inputs and rerun the
+exact gate before promotion.
