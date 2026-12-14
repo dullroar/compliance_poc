@@ -97,6 +97,29 @@ class ReviewProcessTests(unittest.TestCase):
         self.assertEqual(other["view"]["actions"][0]["actor"], "specialist")
         self.assertNotIn("findings", other["view"])
 
+    def test_version11_process_combines_proved_hpml_and_ybs(self):
+        request = self.request("examiner")
+        hpml_request = self.hpml_request()
+        hpml = next(c for c in hpml_request["cases"] if c["domain"] == "hpml")
+        slot = next(c for c in request["cases"] if c["domain"] == "hpml")
+        slot.clear()
+        slot.update(copy.deepcopy(hpml))
+        request["evidence"].extend(copy.deepcopy([e for e in hpml_request["evidence"] if e["domain"] == "hpml"]))
+        request["input_digest"] = wire.input_digest(request)
+        replies = []
+        for role in ("examiner", "loan_officer"):
+            request["role"] = role
+            result = self.run_process(wire.canonical(request))
+            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            response = wire.loads(result.stdout)
+            wire.validate_response(response, request, [])
+            self.assertEqual(next(d for d in response["domains"] if d["domain"] == "hpml")["state"], "not_satisfied")
+            self.assertEqual(next(d for d in response["domains"] if d["domain"] == "ybs")["state"], "unable_to_determine")
+            replies.append(response)
+        self.assertEqual(replies[0]["decision_digest"], replies[1]["decision_digest"])
+        self.assertEqual(replies[0]["view"]["findings"][0]["rule_id"], "HPML-ESCROW")
+        self.assertEqual(replies[1]["view"]["actions"][0]["link_id"], "hpml")
+
     def test_hpml_bridge_rejects_shared_or_conflicting_product(self):
         for mode in ("shared", "conflict", "adjustable", "unmatched_source"):
             request = self.hpml_request()
