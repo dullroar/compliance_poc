@@ -8,6 +8,7 @@ policy is universally required by FCA regulation.
 from __future__ import annotations
 
 from pathlib import Path
+from decimal import Decimal
 from typing import Any
 
 from compliance_common.decision import base_record, comparison, fact, finalize, rule
@@ -99,7 +100,7 @@ def _person_categories(
         categories["small"] = "unable_to_determine"
         rules.append(rule("YBS-PERSON-SMALL-INCOME", "unable_to_determine", "institution_policy", "The annual gross cash farm income is not recorded."))
     else:
-        passes = comparison(float(income), float(threshold["small_farmer_income_limit"]), threshold["small_operator"])
+        passes = comparison(Decimal(str(income)), Decimal(str(threshold["small_farmer_income_limit"])), threshold["small_operator"])
         categories["small"] = "eligible" if passes else "not_eligible"
         verdict = "meets" if passes else "does not meet"
         rules.append(rule("YBS-PERSON-SMALL-INCOME", categories["small"], "institution_policy",
@@ -196,7 +197,7 @@ def _entity_categories(
                 categories[category] = "unable_to_determine"
                 rules.append(rule("YBS-ENTITY-SMALL-ATTRIBUTION", "unable_to_determine", "institution_policy", "The annual gross cash farm income of the entity is not recorded."))
             else:
-                passes = comparison(float(income), float(threshold["small_farmer_income_limit"]), threshold["small_operator"])
+                passes = comparison(Decimal(str(income)), Decimal(str(threshold["small_farmer_income_limit"])), threshold["small_operator"])
                 categories[category] = "eligible" if passes else "not_eligible"
                 verdict = "meets" if passes else "does not meet"
                 rules.append(rule("YBS-ENTITY-SMALL-ATTRIBUTION", categories[category], "institution_policy",
@@ -261,28 +262,33 @@ def _obligor_categories(
                           message,
                           primary_obligor_ids=obligor_ids, obligor_outcomes=outcomes))
 
-    limit = float(threshold["small_farmer_income_limit"])
-    incomes: list[float | None] = []
+    limit = Decimal(str(threshold["small_farmer_income_limit"]))
+    incomes: list[Decimal | None] = []
     for subject, _ in obligors:
         value = None if "annual_gross_cash_farm_income" in set(subject.get("conflicting_fields", [])) \
             else subject.get("annual_gross_cash_farm_income")
-        incomes.append(None if value in (None, "") else float(value))
-    total = sum(value for value in incomes if value is not None)
+        incomes.append(None if value in (None, "") else Decimal(str(value)))
+    total = sum((value for value in incomes if value is not None), Decimal(0))
     no_farmer = all(subject["type"] == "person" and subject.get("is_agricultural_producer") is False
                     for subject, _ in obligors)
     outcomes = [result["categories"]["small"] for _, result in obligors]
-    extra = {"primary_obligor_ids": obligor_ids, "recorded_income_sum": total, "threshold": threshold["small_farmer_income_limit"],
+    extra = {"primary_obligor_ids": obligor_ids, "recorded_income_sum": float(total), "threshold": threshold["small_farmer_income_limit"],
              "operator": threshold["small_operator"]}
+    relation = "below" if total < limit else "equal to" if total == limit else "above"
+    def money(value: Decimal) -> str:
+        places = max(2, -value.as_tuple().exponent)
+        return f"${value:,.{places}f}"
+    amounts = f"{money(total)} is {relation} {money(limit)}"
     if no_farmer:
         outcome, message = "not_eligible", "Each primary obligor is recorded as not a farmer."
     elif origination_date is not None and not comparison(total, limit, threshold["small_operator"]):
-        outcome, message = "not_eligible", f"The recorded combined income of the primary obligors is {total:g}, which does not meet the limit {limit:g} of record {threshold['id']}."
+        outcome, message = "not_eligible", f"The recorded combined income of the primary obligors, {amounts}, does not meet the limit of record {threshold['id']}."
     elif "review_required" in outcomes:
         outcome, message = "review_required", "The small result of a primary obligor needs review."
     elif origination_date is None or any(value is None for value in incomes) or "unable_to_determine" in outcomes:
         outcome, message = "unable_to_determine", "The income of a primary obligor is not recorded, or its small result is not determined."
     else:
-        outcome, message = "eligible", f"The combined income of the primary obligors is {total:g}, which meets the limit {limit:g} of record {threshold['id']}."
+        outcome, message = "eligible", f"The combined income of the primary obligors, {amounts}, meets the limit of record {threshold['id']}."
     categories["small"] = outcome
     rules.append(rule("YBS-CASE-SMALL-OBLIGORS", outcome, "institution_policy", message, **extra))
     return categories, rules

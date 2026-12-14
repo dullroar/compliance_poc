@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import json
 import unittest
+from decimal import Decimal
 from pathlib import Path
 
 import yaml
@@ -460,6 +461,20 @@ class YBSSpecificationTests(unittest.TestCase):
         pair = [person(annual_gross_cash_farm_income=100000), person("p2", annual_gross_cash_farm_income=None)]
         result = evaluate_ybs(case(pair))
         self.assertEqual(self.obligor_outcomes(result)["YBS-CASE-SMALL-OBLIGORS"], "unable_to_determine")
+
+    def test_combined_small_income_cent_boundaries_and_order(self):
+        for second, expected, phrase in ((174999.99, "eligible", "$349,999.99 is below $350,000.00"),
+                                         (175000, "not_eligible", "$350,000.00 is equal to $350,000.00"),
+                                         (175000.01, "not_eligible", "$350,000.01 is above $350,000.00")):
+            for reverse in (False, True):
+                with self.subTest(second=second, reverse=reverse):
+                    subjects = [person(annual_gross_cash_farm_income=175000),
+                                person("p2", annual_gross_cash_farm_income=second)]
+                    result = evaluate_ybs(case(list(reversed(subjects)) if reverse else subjects))
+                    entry = next(r for r in result["rule_results"] if r["rule_id"] == "YBS-CASE-SMALL-OBLIGORS")
+                    self.assertEqual(entry["outcome"], expected)
+                    self.assertIn(phrase, entry["message"])
+                    self.assertEqual(entry["recorded_income_sum"], float(Decimal("175000") + Decimal(str(second))))
 
     def test_small_is_not_eligible_when_no_primary_obligor_is_a_farmer(self):
         result = evaluate_ybs(case([person(is_agricultural_producer=False)]))

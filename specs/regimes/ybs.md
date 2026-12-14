@@ -313,6 +313,7 @@ Young and Beginning, then:
 - `not_eligible`: each primary obligor is not eligible for the category.
 
 Small: the evaluator adds the `annual_gross_cash_farm_income` of all primary obligors and compares the sum with the income limit of the threshold record that is effective on the loan origination date.
+The sum and comparison use decimal arithmetic. The message shows cents and the actual relation to the limit. The numeric decision fields retain their existing types.
 
 - `not_eligible`: the recorded sum is at or above the limit, or no primary obligor is a farmer. A sum at the limit is not Small.
 - `review_required`: else, an entity primary obligor needs review for Small.
