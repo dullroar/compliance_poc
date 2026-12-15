@@ -42,3 +42,20 @@ class EligDatedPolicyTests(unittest.TestCase):
                 self.assertEqual(current.evaluate_d15_screen(evidence)["overall_policy"], "review")
         evidence["event_date"] = "1900-01-01"
         self.assertEqual(current.evaluate_d15_screen(evidence)["overall_policy"], "review")
+
+class LlimDatedPolicyTests(unittest.TestCase):
+    def test_d16_policy_mutation_holds_warning_preserving_legal_result(self):
+        from compliance_mcp.llim import d16
+        from test_llim_evaluator import D16ContinuityEvidenceTest
+        evidence = D16ContinuityEvidenceTest().evidence()
+        self.assertEqual(d16.evaluate_d16_evidence(evidence)["policy_warning"], "within")
+        original = d16.select_setting_with_continuity
+        for target in ("lender.d16.separate_legal_limit", "lender.d16.exclusion_review"):
+            def changed(root, key, day):
+                selected = original(root, key, day)
+                return {**selected, "value": "unsupported"} if selected and key == target else selected
+            with self.subTest(key=target), patch.object(d16, "select_setting_with_continuity", side_effect=changed):
+                result = d16.evaluate_d16_evidence(evidence)
+                self.assertEqual((result["policy_warning"], result["legal_result"]), ("review", "within"))
+        evidence["event_date"] = "1900-01-01"
+        self.assertEqual(d16.evaluate_d16_evidence(evidence)["policy_warning"], "review")

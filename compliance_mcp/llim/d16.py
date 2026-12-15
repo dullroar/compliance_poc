@@ -49,6 +49,11 @@ def evaluate_d16_evidence(evidence):
     lock, settings = release_settings()
     policy = _row(settings, "lender.d16.unique_portfolio", event.isoformat())
     finance_policy = _row(settings, "lender.d16.signed_finance_reconciliation", event.isoformat())
+    policies = {"lender.d16.separate_legal_limit": "15 percent legal limit separate",
+                "lender.d16.exclusion_review": "documented separately approved abundance-of-caution analysis and standards"}
+    selected_policies = {key: select_setting_with_continuity(ROOT, key, event.isoformat()) for key in policies}
+    policies_supported = all(selected_policies[key] and selected_policies[key]["value"] == value
+                             for key, value in policies.items())
     legal = select_setting_with_continuity(ROOT, "llim.borrower.maximum_fraction", event.isoformat())
     base_setting = select_setting_with_continuity(ROOT, "policy.native.lending_limit_base", event.isoformat())
     warning = select_setting_with_continuity(ROOT, "policy.native.internal_hold_limit_pct", event.isoformat())
@@ -82,6 +87,6 @@ def evaluate_d16_evidence(evidence):
     finance = finance and base_setting is not None and Decimal(str(base_setting["value"])) == Decimal(evidence["base"])
     ready = reconciled and finance
     return {"bundle_id": lock["bundle_id"], "recorded_portfolio_arithmetic": "met" if reconciled else "review",
-            "finance_reconciliation": "met" if finance else "review", "policy_warning": ("exceeded" if total * 100 > Decimal(evidence["base"]) * Decimal(str(warning["value"])) else "within") if ready and warning is not None else "review",
+            "finance_reconciliation": "met" if finance else "review", "policy_warning": ("exceeded" if total * 100 > Decimal(evidence["base"]) * Decimal(str(warning["value"])) else "within") if ready and policies_supported and warning is not None else "review",
             "legal_result": ("exceeded" if total * 100 > Decimal(evidence["base"]) * Decimal(str(legal["value"])) else "within") if ready and legal is not None else "review",
             "legal_setting_row": legal["row"].get("row_id", legal["row"].get("id")) if legal else None}
