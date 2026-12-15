@@ -608,9 +608,11 @@ def evaluate_hpml(case: dict[str, Any]) -> dict[str, Any]:
 
 def evaluate_hpml_current(case: dict[str, Any]) -> dict[str, Any]:
     """Evaluate for the joined review using the verified installed release."""
-    from .current import release_settings
+    from .current import release_settings, review_lender_policies
     lock, settings = release_settings()
-    return _evaluate_hpml(case, (lock, settings))
+    result = _evaluate_hpml(case, (lock, settings))
+    result["lender_policy_checks"] = review_lender_policies(case)
+    return result
 
 
 def evaluate_hpml_march_fixture(case: dict[str, Any]) -> dict[str, Any]:

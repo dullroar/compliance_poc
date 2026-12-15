@@ -131,3 +131,34 @@ def county_limit(settings, when: date, state: str, county: str, units: int):
     if not value.isdigit() or int(value) <= 0:
         raise ValueError("invalid FHFA county limit")
     return {"value": int(value), "row": row["id"], "sha256": digest}
+
+
+def review_lender_policies(case):
+    """Select each lender policy at its own recorded event; retain sibling holds."""
+    from compliance_common.rdd_continuity import select_setting_with_continuity
+
+    policies = (
+        ('lender.d09.default_exemption', 'review_date', 'no default claim'),
+        ('lender.d09.independent_exception_support', 'review_date', 'dated independently reviewed evidence for selected exception'),
+        ('lender.d09.qm_separate', 'review_date', 'separate QM determination'),
+        ('lender.d09.historic_replay', 'review_date', 'retain valid dated historical scenarios'),
+        ('lender.d10.apor_product_date', 'review_date', 'document comparable product and table date'),
+        ('lender.d10.property_area_units', 'review_date', 'verified applicable area and unit count'),
+        ('lender.d10.rate_set_limit', 'rate_set_date', 'limit at rate set'),
+        ('lender.d10.consummation_principal', 'consummation_date', 'principal at consummation'),
+        ('lender.d10.verified_sources', 'review_date', 'verified annual source and no arbitrary override'),
+    )
+    results = {}
+    for key, clock, expected in policies:
+        result = {'status': 'review', 'reason': 'evidence_gap', 'event_field': clock}
+        try:
+            selected = select_setting_with_continuity(ROOT, key, case[clock])
+            if selected and selected['value'] == expected:
+                result = {'status': 'available', 'event_field': clock, 'row': selected['row'],
+                          'policy_application': 'not_evaluated'}
+            elif selected:
+                result['reason'] = 'unsupported_policy'
+        except (KeyError, TypeError, ValueError):
+            pass
+        results[key] = result
+    return results

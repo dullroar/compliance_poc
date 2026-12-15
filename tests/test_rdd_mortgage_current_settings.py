@@ -105,3 +105,36 @@ class DeadlineTests(unittest.TestCase):
             self.assertEqual(evaluate_not_closed_deadline(evidence)['status'], 'not_satisfied')
         evidence['determination_date'] = '2020-01-01'
         self.assertEqual(evaluate_not_closed_deadline(evidence)['status'], 'review')
+
+class HPMLPolicyTests(unittest.TestCase):
+    def test_current_per_key_mutation_and_window_hold(self):
+        from compliance_common.rdd_continuity import select_setting_with_continuity
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        from test_hpml_evaluator import case
+        data = case(rate_set_date='2027-03-03', consummation_date='2027-03-04', review_date='2027-03-05')
+        baseline = evaluate_hpml_current(data)
+        checks = baseline['lender_policy_checks']
+        self.assertEqual(len(checks), 9)
+        self.assertTrue(all(item['status'] == 'available' for item in checks.values()))
+        for key in checks:
+            for missing in (False, True):
+                with self.subTest(key=key, missing=missing):
+                    def select(root, setting, day):
+                        row = select_setting_with_continuity(root, setting, day)
+                        return (None if missing else dict(row, value='unsupported')) if setting == key else row
+                    with patch('compliance_common.rdd_continuity.select_setting_with_continuity', side_effect=select):
+                        result = evaluate_hpml_current(data)
+                    actual = result['lender_policy_checks']
+                    self.assertEqual(actual[key]['status'], 'review')
+                    self.assertTrue(all(actual[k]['status'] == 'available' for k in checks if k != key))
+                    self.assertEqual(result['final_classification'], baseline['final_classification'])
+
+    def test_clocks_are_independent(self):
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        from test_hpml_evaluator import case
+        data = case(rate_set_date='2027-03-03', consummation_date='2027-03-04', review_date='2027-03-05')
+        data['review_date'] = '2020-01-01'
+        checks = evaluate_hpml_current(data)['lender_policy_checks']
+        self.assertEqual(checks['lender.d10.rate_set_limit']['status'], 'available')
+        self.assertEqual(checks['lender.d10.consummation_principal']['status'], 'available')
+        self.assertEqual(checks['lender.d10.verified_sources']['status'], 'review')
