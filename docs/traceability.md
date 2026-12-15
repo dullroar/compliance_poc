@@ -146,10 +146,13 @@ institution. The mark S is a value that was made up for the demonstration.
 | `CEV-FEE-APPRAISER-ENGAGEMENT` | regulatory | V | 12 CFR 614.4255(d) | does_not_apply, not_satisfied, satisfied, unable_to_determine |  |
 | `CEV-PURCHASE-APPRAISER-ROLE` | regulatory | V | 12 CFR 614.4255(e) | does_not_apply, not_satisfied, satisfied, unable_to_determine |  |
 
-## Equal Credit Opportunity Act (Regulation B) (`ecoa`, revision 4)
+## Equal Credit Opportunity Act (Regulation B) (`ecoa`, revision 5)
 
 | Requirement | Basis | Mark | Citations | Tested outcomes | Loan origination IDs |
 | --- | --- | --- | --- | --- | --- |
+| `ECOA-VALUATION-SCOPE` | regulatory | V | 12 CFR 1002.14(a)(1) | applies, does_not_apply, unable_to_determine |  |
+| `ECOA-VALUATION-NOTICE` | regulatory | V | 12 CFR 1002.14(a)(2) | does_not_apply, not_satisfied, satisfied, unable_to_determine |  |
+| `ECOA-VALUATION-COPY` | regulatory | V | 12 CFR 1002.14(a)(1); Official interpretations of 12 CFR 1002.14, comment 14(a)(1)-4.i | does_not_apply, not_satisfied, review_required, satisfied, unable_to_determine |  |
 | `ECOA-ADVERSE-ACTION` | regulatory | V | 12 CFR 1002.9(a)(1)(ii); Supplement I to 12 CFR part 1002, comment 9(a)(1)-3; 12 CFR 1002.2(c)(1)(i); 12 CFR 1002.2(c)(1)(ii); 12 CFR 1002.2(c)(2)(iv); 12 CFR 1002.2(c)(2)(v); 12 CFR 1002.9(a)(1)(iv) | applies, does_not_apply, unable_to_determine |  |
 | `ECOA-NOTICE-TIMING` | regulatory | V | 12 CFR 1002.9(a)(1)(i); 12 CFR 1002.9(a)(1)(ii); 12 CFR 1002.9(a)(1)(iii); 12 CFR 1002.9(c)(1); 12 CFR 1002.9(a)(3)(ii); 12 CFR 1002.9(a)(3)(ii)(A); 12 CFR 1002.9(e); 12 CFR 1002.2(f); Supplement I to 12 CFR part 1002, comment 9(c)(3)-1; Supplement I to 12 CFR part 1002, comment 9-2; 12 CFR 1002.2(c)(2)(iv); 12 CFR 1002.2(c)(2)(v) | does_not_apply, not_satisfied, review_required, satisfied, unable_to_determine |  |
 | `ECOA-NOTICE-TIMING-COUNTEROFFER` | regulatory | V | 12 CFR 1002.9(a)(1)(iv) | not_satisfied, satisfied, unable_to_determine |  |
