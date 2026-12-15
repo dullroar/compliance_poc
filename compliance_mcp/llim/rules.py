@@ -851,7 +851,7 @@ def _item_ids(case: Case) -> set[str]:
     return {NEW, *ids}
 
 
-def _evaluate_llim(case: Case, *, released_limit=None) -> dict[str, Any]:
+def _evaluate_llim(case: Case, *, released_limit=None, current_overrides=None) -> dict[str, Any]:
     """Evaluate the native case, optionally using an independently selected limit."""
     if not isinstance(case, dict):
         raise EvaluatorValidationError("LLIM input must be an object")
@@ -863,6 +863,8 @@ def _evaluate_llim(case: Case, *, released_limit=None) -> dict[str, Any]:
     when = as_date(case["loan_date"], "loan_date") if case.get("loan_date") else review_date
     base = base_record("llim", EVALUATOR_VERSION, pack, case, review_date)
     limits = threshold_record(pack.files["thresholds"], when)
+    if current_overrides is not None and limits is not None:
+        limits = {**limits, **current_overrides}
     if released_limit is not None and limits is not None:
         limits = {**limits, "limit_percent": released_limit}
     base["threshold_record"] = limits

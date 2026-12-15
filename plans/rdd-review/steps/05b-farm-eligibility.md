@@ -1,6 +1,6 @@
 ---
 id: 05b-farm-eligibility
-status: pending
+status: done
 depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/elig/**
@@ -28,9 +28,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current elig terr llim && PYTHONPATH=tests python3 scripts/trace_spec.py elig terr llim && PYTHONPATH=tests python3 -m unittest -v test_elig_evaluator test_terr_evaluator test_llim_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:10:51Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align eligibility, territory and lending limits
@@ -76,3 +76,19 @@ Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory
 - Apply `12 CFR § 614.4150` as standing FCA underwriting authority (`ongoing`, abundance-of-caution denied unless documented and independently approved per D16), D05 no-peer search sign-off (`no_peer_search_signed_by`), and D15 dual-metric (`>50%` request AND `>50%` aggregate + second approval for part-time operations) with structured holds for missing case facts.
 - Verify the acquired `llim-614-4150` authority through the pinned Foundation authority index and content digest. Use it to check the scope of underwriting evidence. Keep an evidence gap when the loan lacks documented analysis or independent approval.
 - Do NOT wait for a new Foundation release. Reconcile from checkpoint `a5bc6aa` or current branch, run the exact gate, and mark this step done when green.
+
+### Worker verification (2026-12-15)
+
+The baseline gate traced 23 ELIG, 9 TERR and 19 LLIM requirements and ran
+299 tests. The final gate traced the same requirements and passed 310 tests.
+The D16 cases test the March warning and legal cent boundaries, independent
+source availability, dated finance and analysis evidence, and the July 1 hold.
+The ELIG current reader tests a changed population threshold against the native
+rule. The D05 screen preserves independent signoff evidence.
+
+The rural-home portfolio cap is not applied by the current case reader because
+its case does not supply a verified portfolio numerator and denominator. It
+remains a review item. The LLIM current reader remains limited to its documented
+simple portfolio; complex attribution, merger and transition evidence is not
+inferred. D16 portfolio completeness and finance signatures are attestations,
+not independent verification. The family step owns combined trace and mapping.

@@ -9,6 +9,7 @@ import json
 import re
 from pathlib import Path
 from compliance_common.suite_data import verify_release
+from compliance_common.rdd_continuity import select_setting_with_continuity
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -112,7 +113,11 @@ def evaluate_llim_current(case, evidence):
     rows = [row for row in setting.get('rows', []) if row.get('status') == 'known'
             and isinstance(row.get('start'), str) and isinstance(row.get('end'), str)
             and row['start'] <= event_text < row['end']]
-    if len(rows) != 1 or not rows[0].get('id'):
+    selected = select_setting_with_continuity(ROOT, 'llim.borrower.maximum_fraction', event_text)
+    if not rows and selected and selected['source'] == 'continuity':
+        row = selected['row']
+        rows = [{'id': row['row_id'], 'value': selected['value'], 'reference': row['citation']}]
+    if len(rows) != 1 or not rows[0].get('id') or selected is None:
         return None
     try:
         limit = Decimal(rows[0]['value'])
@@ -123,10 +128,28 @@ def evaluate_llim_current(case, evidence):
             return None
     except (InvalidOperation, TypeError, ValueError):
         return None
+    keys = ('llim.exposure_and_base', 'llim.related_borrower.attribution',
+            'llim.merger_and_violation.conditions', 'llim.transition.pre_effective_commitment')
+    selected_law = {key: select_setting_with_continuity(ROOT, key, event_text) for key in keys}
+    if any(value is None for value in selected_law.values()):
+        return None
+    try:
+        exposure, attribution, merger, transition = (selected_law[key]['value'] for key in keys)
+        if exposure['operator'] != 'gt' or attribution['operator'] != 'ge':
+            return None
+        overrides = {'control_stock_percent': int(attribution['stock_percent']),
+                     'control_voting_percent': int(attribution['voting_percent']),
+                     'interdependence_receipts_percent': int(attribution['receipts_percent']),
+                     'merger_period_years': int(merger['merger_extension_max_years']),
+                     'merger_advance_percent': int(merger['merger_advance_percent']),
+                     'transition_effective_date': transition,
+                     'violation_plan_days': int(merger['violation_plan_days'])}
+    except (KeyError, TypeError, ValueError, InvalidOperation):
+        return None
     from .rules import _evaluate_llim
     with localcontext() as context:
         context.prec = 80
-        decision = _evaluate_llim(case, released_limit=native_limit)
+        decision = _evaluate_llim(case, released_limit=native_limit, current_overrides=overrides)
     rules = [rule for rule in decision['rule_results'] if rule['rule_id'] == 'LLIM-LIMIT']
     if len(rules) != 1:
         return None
