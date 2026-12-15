@@ -3,6 +3,8 @@
 Coverage is proven, not read: ids come from the evaluator source (literals plus the run-time families built from the packs) and
 from the records the real evaluators produce on the fixtures (response_fixtures.py), and every one must resolve to a specific entry.
 """
+import hashlib
+import json
 import re
 import sys
 import tempfile
@@ -15,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import response_fixtures as rf  # noqa: E402
 from compliance_common.templates import catalog  # noqa: E402
+from compliance_common.suite_data import verify_release  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SENTENCE = re.compile(r"(?<!U\.S\.C\.)(?<=[.!?])\s+")      # "U.S.C. 1602" is one sentence
@@ -108,6 +111,19 @@ class CatalogIntegrityTests(unittest.TestCase):
         pinned = {re.sub(r"^\d+-cfr-|-extract$", "", p.stem).replace("-", ".") for p in
                   (ROOT / "compliance_mcp").glob("*/pack/sources/*-cfr-*")}
         pinned |= {p.stem.partition("-usc-")[2] for p in (ROOT / "compliance_mcp").glob("*/pack/sources/*-usc-*")}   # statutes
+        # Current ECOA valuation rules use the acquired Foundation source.
+        verify_release(ROOT)
+        index = json.loads((ROOT / "suite_data/authorities/index.json").read_bytes())
+        alias = "ecfr-12-cfr-1002-14-2026-12-10"
+        source_hash = index["aliases"][alias]
+        matches = [item for item in index["requests"] if alias in item.get("aliases", [])]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual((matches[0]["citation"], matches[0]["status"], matches[0]["sha256"]),
+                         ("12 CFR 1002.14", "acquired", source_hash))
+        source = (ROOT / "suite_data/authorities/objects" / source_hash).read_bytes()
+        self.assertEqual(hashlib.sha256(source).hexdigest(), source_hash)
+        self.assertIn(b"1002.14", source)
+        pinned.add("1002.14")
         self.assertIn("1026.19", pinned)
         self.assertIn("614.4940", pinned)
         self.assertIn("232.4", pinned)
