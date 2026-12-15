@@ -1,6 +1,6 @@
 ---
 id: 10d-farm-readers
-status: pending
+status: done
 depends_on: [05-farm, 06-collateral, 10-auditor]
 touches:
   - compliance_mcp/auditor/native_reference.py
@@ -21,9 +21,9 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_rdd_farm_current_settings test_auditor_native_reference test_brr_evaluator test_cev_evaluator test_elig_evaluator test_hvcre_evaluator test_llim_evaluator test_ybs_evaluator
 requirements: [R1, R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: reconcile no-worker
+claimed_at: "2026-12-15T19:24:42Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Apply dated farm, valuation and auditor settings
