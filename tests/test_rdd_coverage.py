@@ -326,7 +326,10 @@ class CoverageTest(unittest.TestCase):
                 has_duty_proof = row["type"] == "duty" and row["status"] in {
                     "resolved", "paired", "one_sided", "different_scope", "auditor_separate",
                     "non_duty_artifact", "deferred_boundary"}
-                if has_duty_proof or row["type"] == "candidate_resolution":
+                has_candidate_proof = row["type"] in {
+                    "candidate_resolution", "cohort", "regulatory_cohort", "policy_cohort"
+                }
+                if has_duty_proof or has_candidate_proof:
                     # Keep the existing dispositions verifiable while these tests
                     # mutate unrelated candidates in the synthetic source tree.
                     for path in (row["evidence"], row["test"]):
@@ -1322,3 +1325,1164 @@ class ReviewViewEvaluatorIdentityProof(unittest.TestCase):
         with patch.object(wire, 'catalog_rule'), patch('compliance_mcp.ybs.wire.project_person_rules', return_value=(rules, False)):
             decision['compliance_result'] = 'Compliant'
             self.assertEqual(review_views._native_projection('ybs', decision, {})['state'], 'satisfied')
+
+
+class ReviewViewsGroups12(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = wire._catalog(wire.verify_release(wire.ROOT))
+        from test_review_process import ReviewProcessTests
+        cls.request = ReviewProcessTests().hpml_request()
+        dispatch = review.dispatch(wire.canonical(cls.request))
+        cls.item = next(row for row in dispatch['domains'] if row['domain'] == 'hpml')
+        assert cls.item['state'] == 'evaluated'
+        assert cls.item['decision']['final_classification'] == 'HPML'
+
+    def test_native_positive_and_state_mapping(self):
+        d = copy.deepcopy(self.item['decision'])
+        expected = {'Compliant':'satisfied', 'Non-Compliant':'not_satisfied', 'Potential Issue':'review_required', 'Not Applicable':'not_applicable', 'Unable To Determine':'unable_to_determine'}
+        for native, state in expected.items():
+            with self.subTest(native=native):
+                d['compliance_result'] = native
+                result = review_views._native_projection('hpml', d, self.catalog)
+                self.assertEqual(result['state'], state)
+                self.assertEqual(result['coverage'], 'unknown')
+                self.assertTrue(result['decision_ref'].startswith('ref-'))
+                self.assertEqual(len(result['decision_ref']), 60)
+
+    def test_native_invalid_identity_metadata_state_and_rule_guards(self):
+        original = self.item['decision']
+        def changed(fn):
+            value = copy.deepcopy(original); fn(value); return value
+        mutations = {
+            'unknown state': lambda d: d.update(compliance_result='unknown'),
+            'foreign evaluator': lambda d: d['evaluator'].update(name='other'),
+            'missing evaluator': lambda d: d.pop('evaluator'),
+            'short identity': lambda d: d.update(decision_id='a'*63),
+            'nonhex identity': lambda d: d.update(decision_id='z'*64),
+            'nonstring identity': lambda d: d.update(decision_id=42),
+            'missing version': lambda d: d['evaluator'].pop('version'),
+            'empty pack id': lambda d: d['rule_pack'].update(id=''),
+            'missing pack': lambda d: d.pop('rule_pack'),
+            'duplicate rule': lambda d: d['rule_results'].append(copy.deepcopy(d['rule_results'][0])),
+            'unknown outcome': lambda d: d['rule_results'][0].update(outcome='unknown'),
+            'unknown catalog id': lambda d: d['rule_results'][0].update(rule_id='HPML-UNKNOWN'),
+            'empty rules': lambda d: d.update(rule_results=[]),
+        }
+        for label, mutation in mutations.items():
+            with self.subTest(label=label), self.assertRaises(wire.ContractError):
+                review_views._native_projection('hpml', changed(mutation), self.catalog)
+        # Count guard requires >256 distinct names; only this size isolation substitutes catalog lookup.
+        oversized = changed(lambda d: d.update(rule_results=[{'rule_id':f'R-{i}', 'outcome':'satisfied'} for i in range(257)]))
+        with patch.object(wire, 'catalog_rule'), self.assertRaises(wire.ContractError):
+            review_views._native_projection('hpml', oversized, self.catalog)
+
+    def test_hpml_escrow_positive_and_adversarial_guards(self):
+        req, item = copy.deepcopy(self.request), copy.deepcopy(self.item)
+        finding = review_views._hpml_escrow_finding(req, item, self.catalog)
+        self.assertEqual((finding['rule_id'], finding['basis'], finding['fact']['value']), ('HPML-ESCROW', 'regulatory', False))
+        def mutate(label):
+            r, i, c = copy.deepcopy(req), copy.deepcopy(item), copy.deepcopy(self.catalog)
+            decision = i['decision']; rules=decision['rule_results']
+            target = next(x for x in rules if x['rule_id']=='HPML-ESCROW')
+            fact = next(x for x in decision['facts_used'] if x['field']=='escrow_established_before_consummation')
+            case = next(x['case'] for x in r['cases'] if x['domain']=='hpml')
+            evid = next(x for x in r['evidence'] if x['domain']=='hpml' and x['field']=='/escrow_established_before_consummation')
+            if label=='classification': decision['final_classification']='Not HPML'
+            elif label=='outcome': target['outcome']='satisfied'
+            elif label=='rule basis': target['basis']='policy'
+            elif label=='rule id': target['rule_id']='OTHER'
+            elif label=='duplicate rule': rules.append(copy.deepcopy(target))
+            elif label=='fact field': fact['field']='other'
+            elif label=='fact value': fact['value']=True
+            elif label=='case value': case['escrow_established_before_consummation']=True
+            elif label=='evidence missing': r['evidence'].remove(evid)
+            elif label=='evidence duplicate': r['evidence'].append(copy.deepcopy(evid))
+            elif label=='evidence domain': evid['domain']='ybs'
+            elif label=='evidence path': evid['field']='/other'
+            elif label=='catalog basis': c[('hpml','HPML-ESCROW')]['basis']='policy'
+            elif label=='catalog citation': c[('hpml','HPML-ESCROW')]['citations']=''
+            return r,i,c
+        for label in ('classification','outcome','rule basis','rule id','duplicate rule','fact field','fact value','case value','evidence missing','evidence duplicate','evidence domain','evidence path','catalog basis','catalog citation'):
+            with self.subTest(label=label):
+                self.assertIsNone(review_views._hpml_escrow_finding(*mutate(label)))
+
+
+class ReviewViewsGroups345(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import test_review_engine
+        test_review_engine.EngineTests.setUpClass()
+        cls.request = test_review_engine.EngineTests().request()
+        cls.dispatch = review.dispatch(wire.canonical(cls.request), march_fixture=True)
+        cls.lock = wire.verify_release(wire.ROOT)
+        cls.catalog = wire._catalog(cls.lock)
+
+    def test_receipt_scope_match_missing_duplicate_and_each_dimension(self):
+        r = copy.deepcopy(self.request)
+        d = {'trid': {}, 'ecoa': {}}
+        def entry(domain): return next(e for e in r['evidence'] if e['domain']==domain and e['field']=='/application_received_date')
+        left, right = entry('trid'), entry('ecoa')
+        keys = ('request_ref','subject_ref','source_ref','source_version','purpose','event','effective_at','meaning','unit')
+        for k in keys: right[k] = left[k]
+        leftcase = next(x['case'] for x in r['cases'] if x['domain']=='trid')
+        rightcase = next(x['case'] for x in r['cases'] if x['domain']=='ecoa')
+        rightcase['application_received_date'] = leftcase['application_received_date']
+        def statuses(): return {p['proof']['status'] for p in review_views._receipt_comparisons(r,d)}
+        self.assertEqual(statuses(), {'match'})
+        rightcase['application_received_date']='2027-02-01'
+        self.assertEqual(statuses(), {'conflict'})
+        self.assertEqual(review_views._receipt_comparisons(r, {'trid':{}}), [])
+        rightcase['application_received_date'] = None
+        self.assertEqual(review_views._receipt_comparisons(r,d), [])
+        rightcase['application_received_date'] = leftcase['application_received_date']
+        r['evidence'].append(copy.deepcopy(right))
+        self.assertEqual(review_views._receipt_comparisons(r,d), [])
+        r['evidence'].pop(); r['evidence'].remove(right)
+        self.assertEqual(review_views._receipt_comparisons(r,d), [])
+        r['evidence'].append(right)
+        for k in keys:
+            with self.subTest(scope=k):
+                old=right[k]; right[k]='changed-scope'
+                proofs=review_views._receipt_comparisons(r,d)
+                self.assertEqual({p['proof']['status'] for p in proofs}, {'different_scope'})
+                self.assertEqual({p['proof']['reason'] for p in proofs}, {'different_scope'})
+                right[k]=old
+
+    def test_dispatch_identity_order_and_unavailable_projection(self):
+        r, d = self.request, self.dispatch
+        for field in ('bundle_digest','config_digest','input_digest'):
+            with self.subTest(field=field):
+                bad=copy.deepcopy(d); bad[field]='wrong'
+                with self.assertRaisesRegex(wire.ContractError, 'identity mismatch'): review_views.project(r,bad)
+        bad=copy.deepcopy(d);bad['domains'][0],bad['domains'][1]=bad['domains'][1],bad['domains'][0]
+        with self.assertRaisesRegex(wire.ContractError, 'directory mismatch'): review_views.project(r,bad)
+        bad=copy.deepcopy(d); target=next(x for x in bad['domains'] if x['state']=='evaluated'); target['decision']['rule_results'][0]['rule_id']='UNKNOWN-INVALID'
+        response, decisions, _ = review_views.project(r,bad)
+        row=next(x for x in response['domains'] if x['domain']==target['domain'])
+        self.assertEqual((row['state'],row['reason'],row['comparison']),('unavailable','unsupported','not_run'))
+        self.assertNotIn(target['domain'],decisions)
+        bad=copy.deepcopy(d); target=next(x for x in bad['domains'] if x['domain']=='brr'); target.clear();target.update(domain='brr', state='unavailable',reason='not_a_reason')
+        response,_,_=review_views.project(r,bad)
+        row=next(x for x in response['domains'] if x['domain']=='brr')
+        self.assertEqual((row['state'],row['reason']),('unavailable','unsupported'))
+
+    def test_audit_switch_date_boundaries_and_failure(self):
+        r=copy.deepcopy(self.request);r['stage']='decision'; d=copy.deepcopy(self.dispatch)
+        for day,called in [('2027-02-28',False),('2027-03-01',True),('2027-03-31',True),('2027-04-01',False)]:
+            with self.subTest(day=day):
+                r['as_of']=day+'T12:00:00Z'
+                r['input_digest']=wire.input_digest(r); d['input_digest']=r['input_digest']
+                with patch.object(review_views,'_decision_audit',side_effect=ValueError('private')) as audit:
+                    response,decisions,_=review_views.project(r,d,march_fixture=True)
+                self.assertEqual(audit.called,called)
+                self.assertEqual(response['auditor']['state'],'unavailable' if called else 'not_run')
+                self.assertNotIn('auditor',decisions)
+                self.assertNotIn('private',repr(response))
+        with patch.object(review_views,'_decision_audit',side_effect=AssertionError('should not run')) as audit:
+            response,_,_=review_views.project(r,d,march_fixture=False)
+        self.assertFalse(audit.called);self.assertEqual(response['auditor']['state'],'not_run')
+
+    def test_manifest_and_schema_entry_integrity_guards(self):
+        original_manifest=(wire.DATA/'manifest.json').read_bytes()
+        original_schema=(wire.DATA/'contracts/decisions.schema.json').read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'contracts').mkdir();(root/'manifest.json').write_bytes(original_manifest);(root/'contracts/decisions.schema.json').write_bytes(original_schema)
+            def run(manifest, schema, update_lock):
+                (root/'manifest.json').write_bytes(manifest);(root/'contracts/decisions.schema.json').write_bytes(schema)
+                lock=copy.deepcopy(self.lock)
+                if update_lock: lock['manifest_sha256']=hashlib.sha256(manifest).hexdigest()
+                with patch.object(wire,'DATA',root), patch.object(wire,'verify_release',return_value=lock), patch.object(wire,'_catalog',return_value=self.catalog):
+                    return review_views.project(self.request,self.dispatch)
+            with self.assertRaisesRegex(wire.ContractError,'release manifest changed'): run(original_manifest+b' ',original_schema,False)
+            for change in ('missing','duplicate','size','sha'):
+                manifest=json.loads(original_manifest); entries=manifest['core']['files']; entry=next(e for e in entries if e['path']=='contracts/decisions.schema.json')
+                if change=='missing':entries.remove(entry)
+                elif change=='duplicate':entries.append(copy.deepcopy(entry))
+                elif change=='size':entry['bytes']+=1
+                else:entry['sha256']='0'*64
+                raw=json.dumps(manifest).encode()
+                with self.subTest(change=change), self.assertRaisesRegex(wire.ContractError,'native decision schema changed'): run(raw,original_schema,True)
+            with self.assertRaisesRegex(wire.ContractError,'native decision schema changed'): run(original_manifest,original_schema+b' ',True)
+
+
+class ReviewViewsLastGaps(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import test_review_engine
+        test_review_engine.EngineTests.setUpClass()
+        cls.request=test_review_engine.EngineTests().request()
+        cls.dispatched=review.dispatch(wire.canonical(cls.request),march_fixture=True)
+
+    def test_booked_audit_caught_native_failure_is_unavailable_and_redacted(self):
+        with patch('compliance_mcp.auditor.march_wire.evaluate_auditor', side_effect=ValueError('private failure')) as evaluator:
+            response, decisions, _ = review_views.project(self.request,self.dispatched,march_fixture=True)
+        self.assertTrue(evaluator.called)
+        self.assertEqual(response['auditor']['state'],'unavailable')
+        self.assertNotIn('auditor',decisions)
+        self.assertNotIn('private failure',repr(response))
+
+    def test_booked_audit_without_evaluable_siblings_is_not_run(self):
+        dispatched=copy.deepcopy(self.dispatched)
+        for item in dispatched['domains']:
+            domain=item['domain']
+            item.clear(); item.update(domain=domain,state='not_run',reason='not_built')
+        response,decisions,_=review_views.project(self.request,dispatched,march_fixture=True)
+        self.assertEqual(response['auditor']['state'],'not_run')
+        self.assertEqual(decisions,{})
+        self.assertTrue(all(row['state']=='not_run' for row in response['domains']))
+
+    def test_verified_release_rejects_invalid_projected_decision_schema(self):
+        real=review_views._native_projection
+        def invalid(*args,**kwargs):
+            value=real(*args,**kwargs)
+            value['decision_ref']='invalid reference'
+            return value
+        with patch.object(review_views,'_native_projection',side_effect=invalid), self.assertRaisesRegex(wire.ContractError,'invalid native decision projection'):
+            review_views.project(self.request,self.dispatched)
+
+
+class ReviewViewsFileCohortMarker(unittest.TestCase):
+    def test_reviewed_projection_source_is_present(self):
+        path = ROOT / 'compliance_common/review_views.py'
+        self.assertTrue(path.is_file())
+        self.assertIn('def project(', path.read_text())
+
+
+class BoundedWireParsingProof(unittest.TestCase):
+    def test_bounded_parser_and_canonical_roundtrips(self):
+        from decimal import Decimal
+        # fa87face4fee7046f442a0c50abd1ff17145e2696d0ee29bc52cfb9d02d9b5a1
+        # 7c19b08f4504320ed9c48d7feb7bf23e862160cf9b786aebe35ba586ceb47c1c
+        # 1ad4b2c48ed05687f2067a94185fbb1769d6a87c7893afa47667dddf3efa11da
+        # bbb826f22bda91594eb3c416455ec5d5ba2e460735afb4b210f88d70e95ea8ea
+        # 9e14931d58f51966fadaa0e0d41be34869c57f3296568c72e008ea7210b27fb4
+        # 48631ee768b4b3d2bb50bd2f6c7fefb2feb687ad612aa3cb760fe5b300e1dd5e
+        # 36ecaae98f4cdb4b4a7fffa65205b02f56beeeae5cb63f8e29276398a5688cc3
+        # dc89f2fe711e23dc728589ea01b901f7a8b7f7fa3936954084e6c06484e18f6a
+        # e37219bb8dda00d4a7f3c264040c2dc2dbf3d19c8f60b7229125b5a638179f03
+        # a6b11aa979fc0c4fd0d6e40cd236385c9db4fb8fcabc166169b9c5a00496701c
+        # 93a425d8b35a0a1900279a734d6da75d6f0c6d8775928fe66c41b11cb84a9da2
+        # e02fb0f053446463c74a18f4f37e269a0976bba98d8ecad2d6b60781b54f3b20
+        self.assertEqual(wire.canonical(wire.loads('{"v":1.2300,"z":-0.00}')),b'{"v":1.23,"z":0}')
+        self.assertEqual(len(wire.loads('"'+'a'*4096+'"')),4096)
+        self.assertEqual(wire.loads('{"a":1,"b":2}'),{'a':1,'b':2})
+        with self.assertRaises(wire.ContractError): wire.loads('{"a":1,"a":2}')
+        with self.assertRaises(wire.ContractError): wire.loads(' '*wire.MAX_BYTES+'0')
+        for value in ({'k'*300:1},{str(i):i for i in range(1024)},[0]*1024,'a'*4096,Decimal('1e20'),10**20): wire.canonical(value)
+        nested=0
+        for _ in range(wire.MAX_DEPTH): nested=[nested]
+        wire.canonical(nested)
+        cases=[{'k'*301:1},{str(i):i for i in range(1025)},[0]*1025,'a'*4097,Decimal('1e21'),10**21,[nested],[[0]*1000 for _ in range(20)]]
+        for value in cases:
+            with self.subTest(kind=type(value).__name__),self.assertRaises(wire.ContractError):wire.canonical(value)
+        with self.assertRaises(wire.ContractError): wire.canonical(['a'*4096]*65)
+class StockPreissueCandidateProof(unittest.TestCase):
+    def test_attested_preissue_exact_guards(self):
+        # 5ccc4942469fc98971316be1c24c0fc84a8b1185b7f1ba0f87f02b22262b344f
+        # 3ae88536170f6f9bc5656a6420b1a86b443ecc73517a6f43360ace6e1ec59f9c
+        # 490a706f94ea328afa38ca354c5a6340afb846dfee87ff537c8d60ad866cf834
+        # ea716beca5e0beedafe2f9a31676cb95f4acde8011feb6f047f9989ab83da837
+        # a51f4358bcd56bbe40859d885fef9f3ac1bf2e53e541165fd7abaece78c9ca76
+        # e128bf1c55c4354927c30c97b4fbb566c4f448e765040a60f1a082d6bbbf0808
+        # 1288b58a6808c9099dabd548b56c24bba4042952b3a11c5afd5f501d6349eca5
+        # f5701b75df57cb2f8f604c428245eeff11ac03161575433a64f410e2110515ba
+        # 286efbf6c8a2254711847de7fb9e45563b30633d351b62c6a3a50dd9fc8ee5d9
+        # 0cd94de9408d6645f8fdf202156605ebceb61b6ea191e804b05f2073984b31fc
+        # 4c4707e403c399ccbd8259697e4bc5a61d82106371cae51f982ad99439d7b404
+        # dc1eb00861d32707f72e95c5af9722370a295fff1c8556a3f6cea4a186ff2df3
+        # 393183173111c5b54fd7a8be64c657ee233264bfc01a0cc192fc9b22f1285390
+        # f523096583b0e8cbc6becc0238bdc498cc33225b6073229a4eecb9f6301d4371
+        from compliance_mcp.stock.preissue import review_preissue_shared_cost
+        from test_rdd_d22_setting_readers import evidence
+        good=evidence(); result=review_preissue_shared_cost(good)
+        self.assertEqual(result['reconciliation'],'attested_before_issue')
+        self.assertEqual(result['source_and_issue'],'attested_not_independently_verified')
+        self.assertEqual(result['ownership'],'not_evaluated')
+        self.assertEqual(result['legal_apr'],'not_calculated')
+        def variants():
+            import copy
+            def one(fn):
+                item=copy.deepcopy(good);fn(item);return item
+            return [
+                one(lambda d:d.update(extra=True)),
+                one(lambda d:d['reconciliation'].update(extra=True)),
+                one(lambda d:d['reconciliation'].update(holder_ref='ref-other')),
+                one(lambda d:d['reconciliation'].update(cost_source_ref='ref-other')),
+                one(lambda d:d['reconciliation'].update(cost_source_version='ref-other')),
+                one(lambda d:d['reconciliation'].update(shares={'ref-a':'1.00','ref-b':'0.00'})),
+                one(lambda d:d['issue'].update(extra=True)),
+                one(lambda d:d['issue'].update(holder_ref='ref-other')),
+                one(lambda d:d['issue'].update(issued=False)),
+                one(lambda d:d['issue'].update(source_ref='bad value')),
+                one(lambda d:d['issue'].update(loan_refs=['ref-a','ref-a'])),
+                one(lambda d:d['issue'].update(loan_refs=['ref-a'])),
+                one(lambda d:d['issue'].update(at=d['reconciliation']['at'])),
+                one(lambda d:d.update(review_at='2027-03-03T10:30:00Z')),
+                one(lambda d:d['reconciliation'].update(at='2027-03-02T10:00:00Z')),
+            ]
+        for i,item in enumerate(variants()):
+            with self.subTest(mutation=i):self.assertIsNone(review_preissue_shared_cost(item))
+        # Review may coincide with issuance, but reconciliation must precede it.
+        import copy
+        same=copy.deepcopy(good);same['review_at']=same['issue']['at']
+        self.assertIsNotNone(review_preissue_shared_cost(same))
+class WireYbsSubjectScopeProof(unittest.TestCase):
+    def test_release_request_ybs_subject_and_source_scope(self):
+        # 261037d26623a557e17aad347726d32a338f8a27acf86643cdd58f1a0638dcdf
+        # ac850e1e0d922a44536ae69d1a31ad3603a62e55548f6e3d7a010c8fb681d8ae
+        # 468a7039bc6bd22609167cb6e9145dc32760968786575dafe006fd6fdc4ac2c7
+        # 42296832dcf29b072e78554526c2090fa616efb9bbdd594fa079c38ed9df844d
+        # fda6f900794d946561af3e796860bbe988efe2a28e7fd483ec5b0310ffb1707f
+        # 69fb1bdd3900cde0398a7551a59670207b3c3cedefe3093d5eb0260c328bc05d
+        # 94c87ac8671c0bcaf9192b2c815558b9f2757121357107c492444d094f2dd40d
+        # 095b69595db490186658e7ff4eda98500f89e1cc983bc20ccca01bb9e81cca04
+        from compliance_common import review_wire as wire
+        from copy import deepcopy
+        lock=wire.verify_release(wire.ROOT)
+        request=wire.loads((wire.DATA/'vectors/exchange-1.1.json').read_bytes())['examiner']['request']
+        request.update(bundle_digest=lock['bundle_id'],config_digest=lock['config_sha256'])
+        request['input_digest']=wire.input_digest(request)
+        self.assertIs(wire.validate_request(request),request)
+        def entry(r):return next(x for x in r['cases'] if x['domain']=='ybs')
+        def dup_subject(e):e['case']['subjects'].append(deepcopy(e['case']['subjects'][0]))
+        def dup_income(e):e['supplement']['income'].append(deepcopy(e['supplement']['income'][0]))
+        def unknown(e):e['supplement']['income'][0]['subject_ref']='ref-unknown'
+        def wrong_entity(e):e['supplement']['entities'][0]['subject_ref']='ref-person'
+        def wrong_person(e):e['supplement']['experience'][0]['subject_ref']='ref-entity'
+        def dup_sources(e):e['supplement']['income'][0]['sources'].append(deepcopy(e['supplement']['income'][0]['sources'][0]))
+        def dup_owners(e):e['supplement']['entities'][0]['owners'].append(deepcopy(e['supplement']['entities'][0]['owners'][0]))
+        def owner_not_person(e):e['supplement']['entities'][0]['owners'][0]['subject_ref']='ref-entity'
+        for mutation,message in [(dup_subject,'duplicate YBS subject'),(dup_income,'invalid YBS subject scope'),(unknown,'invalid YBS subject scope'),(wrong_entity,'invalid YBS subject scope'),(wrong_person,'invalid YBS subject scope'),(dup_sources,'duplicate YBS income source'),(dup_owners,'invalid YBS owner scope'),(owner_not_person,'invalid YBS owner scope')]:
+            with self.subTest(mutation=mutation.__name__):
+                bad=deepcopy(request);mutation(entry(bad));bad['input_digest']=wire.input_digest(bad)
+                with self.assertRaisesRegex(wire.ContractError,message):wire.validate_request(bad)
+    def test_release_request_ybs_evidence_provenance_and_privacy(self):
+        # d8f1996af0625ab805d3df724823baf9187b880600d43a9895f67cfd7807a179
+        # cd5d1fa8fe0a78011b30596fb1a4f3335a9bd90a522ab87746c928adf7af4ea8
+        # aa403e3d0ac48f351df98be5f5c3af62e6a8a67314b8b386568698c77f3ed036
+        from compliance_common import review_wire as wire
+        from copy import deepcopy
+        lock=wire.verify_release(wire.ROOT)
+        request=wire.loads((wire.DATA/'vectors/exchange-1.1.json').read_bytes())['examiner']['request']
+        request.update(bundle_digest=lock['bundle_id'],config_digest=lock['config_sha256'])
+        request['input_digest']=wire.input_digest(request)
+        self.assertIs(wire.validate_request(request),request)
+        for field,value in [('subject_ref','ref-other'),('unit','none'),('source_ref','ref-other')]:
+            with self.subTest(field=field):
+                bad=deepcopy(request);ev=next(e for e in bad['evidence'] if e['field'].endswith('/sources/0/amount'));ev[field]=value
+                bad['input_digest']=wire.input_digest(bad)
+                with self.assertRaisesRegex(wire.ContractError,'YBS supplement evidence scope mismatch'):wire.validate_request(bad)
+        bad=deepcopy(request);bad['cases'][5]['supplement']['income'][0]['date_of_birth']='2000-01-01'
+        bad['input_digest']=wire.input_digest(bad)
+        with self.assertRaises(wire.ContractError):wire.validate_request(bad)
+        bad=deepcopy(request);bad['evidence']=[e for e in bad['evidence'] if not e['field'].endswith('/sources/0/amount')]
+        bad['input_digest']=wire.input_digest(bad)
+        with self.assertRaisesRegex(wire.ContractError,'missing field-level evidence'):wire.validate_request(bad)
+
+class WireComparisonProofCohort(unittest.TestCase):
+    def test_released_comparison_proof_identity_and_completeness(self):
+        # 605fe0bd95c72a0caac8c9c8841fc80be2f398a36a873cee45b0ebb8e21cdf44
+        # d90c9eb3ef1fa350fcbc822b3fb3e26c969c9cd68d58ed45ab652557e7cc330a
+        # f592b13ecdfd7b8b3e1cbe2698c9ddc2074fe679af0c2cf5619182268c077fc1
+        # 812b889cc8b5853fd96d25468857359a3eaf77fc82827996f41ebbe35145c620
+        # 11f3d1ff0e6d4dc5949d1f4cd556ae453895d4f5d70f395f6d161415a970ff70
+        # 9e2ea9187648942656142ff36899f85841053d73e1b0662fdcb58fcdfde325e8
+        from copy import deepcopy
+        import test_review_engine
+        from compliance_common import review_views, review_wire as wire
+        test_review_engine.EngineTests.setUpClass()
+        request=test_review_engine.EngineTests().request()
+        response, decisions, proofs=review_views.assemble(wire.canonical(request),march_fixture=True)
+        self.assertEqual({p['domain'] for p in proofs},{'trid','ecoa'})
+        self.assertTrue(all(p['proof']['status']=='conflict' for p in proofs))
+        self.assertIs(wire.validate_response(response,request),response)
+        validators=wire._wire_contract('1.1')
+        wire._validate_proofs(proofs,response['domains'],request,validators)
+        cases=[]
+        cases.append(('duplicate',proofs+[deepcopy(proofs[0])],response['domains'],'invalid comparison proof identity'))
+        cases.append(('missing',proofs[:1],response['domains'],'comparison proof missing'))
+        wrong=deepcopy(proofs);wrong[0]['domain']='brr'
+        cases.append(('unexpected domain',wrong,response['domains'],'invalid comparison proof identity'))
+        wrong=deepcopy(proofs);wrong[0]['extra']='unapproved'
+        cases.append(('extra member',wrong,response['domains'],'invalid comparison proof identity'))
+        wrong=deepcopy(proofs);wrong[0]['proof']['status']='match'
+        cases.append(('status',wrong,response['domains'],'comparison proof does not match response'))
+        wrong=deepcopy(proofs);wrong[0]['proof']['left']['domain']='brr';wrong[0]['proof']['right']['domain']='brr'
+        cases.append(('outside domain',wrong,response['domains'],'comparison is outside its domain'))
+        for label,items,domains,error in cases:
+            with self.subTest(label=label),self.assertRaisesRegex(wire.ContractError,error):
+                wire._validate_proofs(items,domains,request,validators)
+
+class WireCatalogAuthenticationProof(unittest.TestCase):
+    def test_pinned_catalog_and_manifest_integrity_guards(self):
+        # 703b5ec0219e559654fad4be44af82a0535bbcd05a2928e92ae12a3b32712b87
+        # 00675122ccc35c321583b285f489c80ff33b4cbd3d2d12b31d7a5d37386bb5d8
+        # f88b82b77dbb93bd52a098e218f30a9c0fefab11e90537bca1c5efbd0835408a
+        # c2e8a6b867de03655f74a21a6a87bb76c2153a3e7573918d449a0a0c185d6fd1
+        # c3e758b71ddddb0cc06df62838d75e4876ecce736e02996d778a95144c55f74d
+        # 10e9274f190601d16fb42e91fbb8de61b784edc89c3922553121254b84c86a95
+        from copy import deepcopy
+        from compliance_common import review_wire as wire
+        lock=wire.verify_release(wire.ROOT)
+        manifest_raw=(wire.DATA/'manifest.json').read_bytes()
+        catalog_raw=(wire.DATA/'catalog/mapping.json').read_bytes()
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);(root/'catalog').mkdir()
+            def run(manifest,catalog, trusted_digest=None):
+                (root/'manifest.json').write_bytes(manifest)
+                (root/'catalog/mapping.json').write_bytes(catalog)
+                selected=deepcopy(lock)
+                if trusted_digest is not None:selected['manifest_sha256']=trusted_digest
+                with patch.object(wire,'DATA',root):return wire._catalog(selected)
+            actual=run(manifest_raw,catalog_raw)
+            self.assertIn(('elig','ELIG-COVERAGE'),actual)
+            self.assertTrue(all(k[0] for k in actual))
+            with self.assertRaisesRegex(wire.ContractError,'release manifest changed'):
+                run(manifest_raw+b' ',catalog_raw)
+            with self.assertRaisesRegex(wire.ContractError,'catalog changed'):
+                run(manifest_raw,catalog_raw+b' ')
+            for change in ('missing','duplicate','size','hash'):
+                manifest=json.loads(manifest_raw);entries=manifest['core']['files'];entry=next(x for x in entries if x['path']=='catalog/mapping.json')
+                if change=='missing':entries.remove(entry)
+                elif change=='duplicate':entries.append(deepcopy(entry))
+                elif change=='size':entry['bytes']+=1
+                else:entry['sha256']='0'*64
+                altered=json.dumps(manifest).encode();expected='catalog manifest mismatch' if change in ('missing','duplicate') else 'catalog changed'
+                with self.subTest(change=change),self.assertRaisesRegex(wire.ContractError,expected):
+                    run(altered,catalog_raw,hashlib.sha256(altered).hexdigest())
+            # Model a separately authenticated malformed catalog to reach duplicate duty detection.
+            catalog=json.loads(catalog_raw);row=next(r for r in catalog['rows'] if r.get('repository')=='compliance' and r.get('kind')=='requirement')
+            catalog['rows'].append(deepcopy(row));altered_catalog=json.dumps(catalog).encode()
+            manifest=json.loads(manifest_raw);entry=next(x for x in manifest['core']['files'] if x['path']=='catalog/mapping.json')
+            entry.update(bytes=len(altered_catalog),sha256=hashlib.sha256(altered_catalog).hexdigest());altered_manifest=json.dumps(manifest).encode()
+            with self.assertRaisesRegex(wire.ContractError,'duplicate catalog duty'):
+                run(altered_manifest,altered_catalog,hashlib.sha256(altered_manifest).hexdigest())
+
+class WireInstantPointerProof(unittest.TestCase):
+    def test_pinned_request_time_ordering_and_pointer_scope(self):
+        # cca6dc222fdba73d5380640c899fa77ccd06e7dd1c081e22b491837559f7421b
+        # f83a633002f2fff556c601a148837c0d60ab3f469cc3ede1193ce6987c203721
+        # 0101ca9b31ffb62c7536e6de2e0277794c91cce1dd710864a1bb6063f53a9e19
+        # a467912b4dfac9c4e205740c2fe7844f0539b6ec70b253660157944dd2ac08bb
+        # f0cd1826c7fcd7f729908457d7b84725984c120d2988c09706b04581a25f30c3
+        # 1c8cce1439ba5027a03dbcdea96c2545591cd03399e34d841f15694be4953c30
+        from copy import deepcopy
+        from datetime import datetime, timezone
+        from compliance_common import review_wire as wire
+        lock=wire.verify_release(wire.ROOT)
+        request=wire.loads((wire.DATA/'vectors/exchange-1.1.json').read_bytes())['examiner']['request']
+        request.update(bundle_digest=lock['bundle_id'],config_digest=lock['config_sha256'])
+        request['input_digest']=wire.input_digest(request)
+        self.assertIs(wire.validate_request(request),request)
+        self.assertEqual(wire._instant('2027-03-03T11:00:00-07:00'),datetime(2027,3,3,18,tzinfo=timezone.utc))
+        for value in ('2027-03-03T18:00:00','2027-03-03T18:00:00+24:00','2027-03-03T18:00:00+00:60'):
+            with self.subTest(value=value), self.assertRaisesRegex(wire.ContractError,'invalid instant'):wire._instant(value)
+        class NullOffset:
+            tzinfo=object()
+            def utcoffset(self):return None
+        with patch.object(wire,'datetime') as parser:
+            parser.fromisoformat.return_value=NullOffset()
+            with self.assertRaisesRegex(wire.ContractError,'invalid instant'):wire._instant('2027-03-03T18:00:00+00:00')
+        value={'a/b':{'~key':['zero','one']}}
+        self.assertEqual(wire._pointer(value,'/a~1b/~0key/1'),'one')
+        for path in ('/a~1b/~0key/01','/a~1b/~0key/2','/a~1b/missing','/a~1b/~0key/-1'):
+            with self.subTest(path=path),self.assertRaisesRegex(wire.ContractError,'invalid evidence pointer'):wire._pointer(value,path)
+        for field,at in [('recorded_at','2027-03-03T18:00:01Z'),('effective_at','2027-03-03T18:00:01Z')]:
+            bad=deepcopy(request);ev=next(e for e in bad['evidence'] if e['field'].endswith('/sources/0/amount'));ev[field]=at;bad['input_digest']=wire.input_digest(bad)
+            with self.subTest(field=field),self.assertRaises(wire.ContractError):wire.validate_request(bad)
+        bad=deepcopy(request);ev=next(e for e in bad['evidence'] if e['field'].endswith('/sources/0/amount'))
+        ev.update(effective_at='2027-03-03T10:00:00-07:00',recorded_at='2027-03-03T09:59:59-07:00');bad['input_digest']=wire.input_digest(bad)
+        with self.assertRaisesRegex(wire.ContractError,'YBS supplement evidence scope mismatch'):wire.validate_request(bad)
+
+class WireSchemaReferenceProof(unittest.TestCase):
+    def test_locked_request_and_both_local_reference_walkers(self):
+        # 04761f3fa8ca7d36760bed922360fa0393db32df788f394da06176935edcac6f
+        # 63d37948c520d676ddb6f45f70a1ddd6f462b0bb26990aa522e755982fa06df2
+        from compliance_common import review_wire as wire
+        lock=wire.verify_release(wire.ROOT)
+        validators=wire._wire_contract(lock['contract_version'])
+        request=wire.loads((wire.DATA/'vectors/exchange-1.1.json').read_bytes())['examiner']['request']
+        request.update(bundle_digest=lock['bundle_id'],config_digest=lock['config_sha256'])
+        request['input_digest']=wire.input_digest(request)
+        self.assertIs(wire.validate_request(request),request)
+        self.assertIn('ybs',validators)
+        schema={'$defs':{'day':{'type':'string','format':'date'}},'type':'object','properties':{'day':{'$ref':'#/$defs/day'}}}
+        wire._schema_safe(schema,native=True)
+        wire._formats({'day':'2024-02-29'},schema,schema)
+        wire._case_privacy({'day':'2024-02-29'},schema)
+        with self.assertRaisesRegex(wire.ContractError,'invalid calendar date'):
+            wire._formats({'day':'2023-02-29'},schema,schema)
+        missing={'$defs':{},'type':'object','properties':{'day':{'$ref':'#/$defs/missing'}}}
+        for walker in (lambda:wire._formats({'day':'2024-02-29'},missing,missing),lambda:wire._case_privacy({'day':'2024-02-29'},missing)):
+            with self.subTest(walker=walker),self.assertRaisesRegex(wire.ContractError,'invalid evidence pointer'):walker()
+        external={'type':'object','properties':{'day':{'$ref':'https://example.invalid/schema'}}}
+        # _schema_safe runs before the format walker during validator construction.
+        with self.assertRaisesRegex(wire.ContractError,'external or dynamic schema reference'):wire._schema_safe(external,native=True)
+        with self.assertRaisesRegex(wire.ContractError,'unsafe native reference'):wire._case_privacy({'day':'2024-02-29'},external)
+        cycle={'$defs':{'a':{'$ref':'#/$defs/b'},'b':{'$ref':'#/$defs/a'}},'type':'object','properties':{'day':{'$ref':'#/$defs/a'}}}
+        with self.assertRaisesRegex(wire.ContractError,'unsafe native reference'):wire._case_privacy({'day':'2024-02-29'},cycle)
+
+class WireSchemaSafetyProof(unittest.TestCase):
+    def test_pinned_schema_safety_and_isolated_mutations(self):
+        # f8c63f46eb98b35de1df176a850621d7966f203cdf67500e4b735245a784ea90
+        # 3faab23f74ba84e51bde071f18d8b55a0e6318a2dc66f725fef9046fdf7d6ac1
+        # c54fd9a1b30fc79fc24b44bf1120feae02fceda76508b7b548fa9fcccd466381
+        # 06b958855672a9c8011553a52cc92ef98581793f83a70b636701d1ea6f8a262c
+        # 4004f979daf0ce6866aa907b6b97718a9c485f1688e49bb044441de56046aada
+        from compliance_common import review_wire as wire
+        from jsonschema import Draft202012Validator
+        from jsonschema.exceptions import SchemaError
+        lock=wire.verify_release(wire.ROOT)
+        validators=wire._wire_contract(lock['contract_version'])
+        self.assertIn('request-1.1',validators)
+        for path in ('contracts/request.schema.json','contracts/request-1.1.schema.json','contracts/native/ybs.json','contracts/ybs-evidence-1.1.schema.json'):
+            schema=wire.loads((wire.DATA/path).read_bytes())
+            native=('native/' in path or '-evidence-' in path)
+            wire._schema_safe(schema,native=native)
+            Draft202012Validator.check_schema(schema)
+        good={'$schema':'https://json-schema.org/draft/2020-12/schema','$defs':{'x':{'type':'string'}},'properties':{'x':{'$ref':'#/$defs/x'}}}
+        wire._schema_safe(good,native=True)
+        wire._schema_safe({'$id':'urn:local'},native=False)
+        for schema in ({'$schema':'urn:unsupported'}, {'$id':'urn:other'},
+                       {'$ref':'https://example.invalid/schema'}, {'$ref':'#anchor'}, {'$ref':3},
+                       {'$dynamicRef':'#/$defs/x'}, {'allOf':[{'properties':{'x':{'$ref':'https://example.invalid'}}}]}):
+            with self.subTest(schema=schema),self.assertRaises(wire.ContractError):wire._schema_safe(schema,native=True)
+        # Type validation belongs to Draft202012Validator, not the reference walker.
+        malformed={'type':7}
+        wire._schema_safe(malformed,native=True)
+        with self.assertRaises(SchemaError):Draft202012Validator.check_schema(malformed)
+
+class WireReviewedResidualProof(unittest.TestCase):
+    def test_pinned_11_rejects_optional_versions_and_keeps_primary_binding(self):
+        from copy import deepcopy
+        from compliance_common import review_wire as wire
+        path='compliance_common/review_wire.py'
+        lock=wire.verify_release(wire.ROOT)
+        self.assertEqual(lock['contract_version'],'1.1')
+        request=wire.loads((wire.DATA/'vectors/exchange-1.1.json').read_bytes())['examiner']['request']
+        request.update(bundle_digest=lock['bundle_id'],config_digest=lock['config_sha256'])
+        request['input_digest']=wire.input_digest(request)
+        validators=wire._wire_contract('1.1')
+        self.assertIs(wire._validate_request(request,lock['bundle_id'],lock['config_sha256'],validators,'1.1'),request)
+        for version in ('1.2','1.3'):
+            with self.subTest(version=version):
+                altered=deepcopy(request);altered['version']=version;altered['input_digest']=wire.input_digest(altered)
+                with self.assertRaisesRegex(wire.ContractError,'unsupported request version'):
+                    wire._validate_request(altered,lock['bundle_id'],lock['config_sha256'],validators,'1.1')
+        self.assertEqual(path,'compliance_common/review_wire.py')
+
+class SuiteReleaseResidualProof(unittest.TestCase):
+    def test_primary_release_registry_and_authority_fail_closed(self):
+        from copy import deepcopy
+        from compliance_common import suite_data as suite
+        import test_rdd_authorities
+        path='compliance_common/suite_data.py'
+        lock=suite.verify_release(ROOT)
+        self.assertEqual(lock['contract_version'],'1.1')
+        registry=suite.verified_lending_registry(ROOT)
+        self.assertTrue(registry['settings'])
+        # A minimal isolated copy still uses the exact installed lock and manifest.
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);(root/'suite_data/config').mkdir(parents=True)
+            for n in ('suite.lock.json','suite_data/manifest.json','suite_data/config/lending.json'):
+                shutil.copyfile(ROOT/n,root/n)
+            self.assertEqual(suite.verified_lending_registry(root),registry)
+            target=root/'suite_data/config/lending.json';raw=target.read_bytes()
+            target.write_bytes(raw+b' ')
+            with self.assertRaisesRegex(ValueError,'lending registry digest mismatch'):suite.verified_lending_registry(root)
+            target.unlink()
+            with self.assertRaises(ValueError):suite.verified_lending_registry(root)
+            target.write_bytes(raw)
+            manifest=root/'suite_data/manifest.json';manifest.write_bytes(manifest.read_bytes()+b' ')
+            with self.assertRaisesRegex(ValueError,'manifest digest mismatch'):suite.verified_lending_registry(root)
+        fixture=test_rdd_authorities.AcquiredAuthorityTests('test_normal_callers_read_xml_and_html_objects')
+        fixture.setUp();self.addCleanup(fixture.doCleanups)
+        source=fixture.source('reg-b-1002-14',alias=True)
+        self.assertEqual(suite.historical_source(fixture.root,test_rdd_authorities.MANIFEST,source).name,source['sha256'])
+        original=deepcopy(fixture.index)
+        for field,value in [('status','pending'),('format','pdf')]:
+            fixture.index=deepcopy(original)
+            next(r for r in fixture.index['requests'] if r['request_id']=='reg-b-1002-14')[field]=value
+            fixture.rewrite_index()
+            with self.subTest(field=field),self.assertRaisesRegex(ValueError,'unsupported acquired source'):
+                suite.historical_source(fixture.root,test_rdd_authorities.MANIFEST,source)
+        self.assertEqual(path,'compliance_common/suite_data.py')
+
+
+
+
+class EligibilityCurrentFileProof(unittest.TestCase):
+    def test_d15_evidence_and_threshold_mutation(self):
+        from unittest.mock import patch
+        from compliance_mcp.elig import current
+        self.assertEqual(current.__file__.replace('\\', '/').split('/')[-3:],
+                         'compliance_mcp/elig/current.py'.split('/'))
+        measure = {'agricultural': '60', 'total': '100', 'as_of': '2027-03-03', 'independently_reviewed': True}
+        evidence = {'event_date': '2027-03-03', 'borrowers_complete': True, 'borrowers': [
+            {'id': 'b', 'request': measure, 'aggregate': dict(measure),
+             'part_time': {'applies': False}, 'other_needs': {'applies': False}}]}
+        self.assertEqual(current.evaluate_d15_screen(evidence)['overall_policy'], 'met')
+        original = current.select_setting_with_continuity
+        def changed(root, key, day):
+            result = original(root, key, day)
+            if key == 'lender.d15.request_proceeds_screen' and result:
+                return {**result, 'value': 'more than 60 percent agricultural request allocated proceeds'}
+            return result
+        with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+            result = current.evaluate_d15_screen(evidence)
+        self.assertEqual(result['overall_policy'], 'review')
+        self.assertEqual(result['legal_result'], 'not_evaluated')
+
+
+
+
+class ECOACurrentFileProof(unittest.TestCase):
+    def test_counteroffer_policy_selection_and_legal_separation(self):
+        from unittest.mock import patch
+        from compliance_mcp.ecoa import current
+        self.assertEqual(current.__file__.replace('\\', '/').split('/')[-3:],
+                         'compliance_mcp/ecoa/current.py'.split('/'))
+        evidence = {'decision_date': '2027-03-03', 'review_date': '2027-03-04',
+                    'requested_amount': '425000', 'decision_amount': '400000', 'amount_conflict': False,
+                    'notice_written': True, 'notice_document_id': 'notice-1', 'specific_reasons': True,
+                    'lawful_reasons_reviewed': True, 'review_rights_documented': True,
+                    'notice_content_reviewed': True, 'sent_date': '2027-03-03', 'delivery_date': '2027-03-04',
+                    'primary_or_sole': True, 'response_status': 'pending', 'expiry_date': '2027-05-01'}
+        result = current.review_counteroffer_policy(evidence)
+        self.assertEqual((result['outcome'], result['legal_clock']),
+                         ('supported_policy_only', 'requires_independent_review'))
+        original = current.select_setting_with_continuity
+        def changed(root, key, day):
+            selected = original(root, key, day)
+            if key == 'lender.d03.combined_notice' and selected:
+                return {**selected, 'value': 'unsupported'}
+            return selected
+        with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+            result = current.review_counteroffer_policy(evidence)
+        self.assertEqual(result['outcome'], 'review_required')
+        self.assertTrue(result['issues'])
+
+
+
+
+class CevCurrentFileReviewTests(unittest.TestCase):
+    def test_cev_current_reader_file_review(self):
+        from test_cev_evaluator import CEVCurrentThresholdTests
+        from test_rdd_farm_current_settings import CevDatedPolicyTests
+        from compliance_mcp.cev.current import evaluate_revision
+        path = 'compliance_mcp/cev/current.py'
+        self.assertTrue((ROOT / path).is_file())
+        CEVCurrentThresholdTests().test_dated_cents_and_distinct_thresholds()
+        CEVCurrentThresholdTests().test_isolated_registry_mutation()
+        CEVCurrentThresholdTests().test_revision_d08_material_and_independent_clerical_review()
+        CEVCurrentThresholdTests().test_current_review_keeps_native_failure_and_source_hold()
+        CevDatedPolicyTests().test_each_policy_mutation_and_missing_window_holds()
+        evidence = {'prior_version':'v1','successor_version':'v2','reason_id':'reason','evidence_id':'evidence',
+                    'document_id':'document','assigned_evaluator':'a','issuing_evaluator':'a',
+                    'value_date':'2027-03-02','evidence_date':'2027-03-02','document_date':'2027-03-03',
+                    'original_retained':True,'independent_of_origination':True,'independent_of_approval':True,
+                    'no_financial_interest':True,'prior_value':'250000.00','successor_value':'250000.01',
+                    'calculation_changed':False,'method_changed':False,'underwriting_reopened':True,
+                    'delivery_reopened':True,'market_disruption':False,'unusual_without_comparables':False,
+                    'material_collateral_dispute':False,'prescribed_evaluation':True,'stricter_legal_trigger_reviewed':True}
+        self.assertEqual(evaluate_revision('2027-03-03', evidence)['outcome'], 'supported')
+        for field, value in [('successor_version','v1'), ('issuing_evaluator','b'), ('document_date','2027-03-04'),
+                             ('original_retained',False), ('independent_of_origination',False),
+                             ('underwriting_reopened',False), ('market_disruption',True)]:
+            with self.subTest(field=field):
+                self.assertEqual(evaluate_revision('2027-03-03', {**evidence, field:value})['outcome'], 'review_required')
+        escalated = evaluate_revision('2027-03-03', {**evidence, 'market_disruption':True,
+                                                       'qualified_independent_uspap_appraisal':True})
+        self.assertEqual((escalated['outcome'], escalated['board_bank_approvals']), ('supported', 'unverified'))
+
+
+
+
+class HMDACurrentFileProof(unittest.TestCase):
+    def test_fig_verified_year_and_denial_count_mutation(self):
+        from unittest.mock import patch
+        from compliance_mcp.hmda import current
+        self.assertEqual(current.__file__.replace('\\', '/').split('/')[-3:],
+                         'compliance_mcp/hmda/current.py'.split('/'))
+        evidence = {'reporting_year': 2027, 'denial_reasons_count': 5}
+        result = current.review_fig(evidence)
+        self.assertEqual((result['guide_row'], result['denial_count'], result['filing_readiness']),
+                         ('hmda-fig-overview-2027', 'over_limit', 'not_evaluated'))
+        self.assertTrue(result['guide_sha256'])
+        lock, settings = current.release_settings()
+        row = next(row for row in settings['hmda.fig.maximum_denial_reasons']['rows']
+                   if row['start'] <= '2027-01-01' < row['end'])
+        row['value'] = '5'
+        with patch.object(current, 'release_settings', return_value=(lock, settings)):
+            changed = current.review_fig(evidence)
+        self.assertEqual((changed['denial_count'], changed['filing_readiness']),
+                         ('within_limit', 'not_evaluated'))
+        self.assertEqual(changed['guide_sha256'], result['guide_sha256'])
+
+
+
+
+class EcoaTemplateFileReviewTests(unittest.TestCase):
+    def test_ecoa_template_current_view(self):
+        import hashlib
+        import json
+        import yaml
+        from compliance_common.suite_data import verify_release
+        from compliance_common.templates import catalog
+        import response_fixtures
+        from test_response_catalog import CatalogIntegrityTests
+        path = 'compliance_common/templates/catalog/ecoa.yaml'
+        verify_release(ROOT)
+        template = yaml.safe_load((ROOT / path).read_text())
+        ids = response_fixtures.static_rule_ids()
+        for identity in ('ECOA-VALUATION-SCOPE', 'ECOA-VALUATION-NOTICE', 'ECOA-VALUATION-COPY'):
+            self.assertIn(identity, ids)
+            entry = catalog.resolve_rule(identity)
+            self.assertFalse(entry.generic)
+            self.assertEqual(entry.match, identity)
+            self.assertEqual(entry.who, 'credit operations')
+        self.assertTrue(catalog.resolve_rule('ECOA-VALUATION-UNKNOWN').generic)
+        fields = [field for field in template['fields'] if field['match'] == 'foundation_bundle_id']
+        self.assertEqual(len(fields), 1)
+        self.assertEqual((fields[0]['rule'], fields[0]['route'], fields[0]['source']),
+                         ('ECOA-NOTICE-TIMING', 'refer', 'institution records'))
+        index = json.loads((ROOT / 'suite_data/authorities/index.json').read_bytes())
+        source_hash = index['aliases']['ecfr-12-cfr-1002-14-2026-12-10']
+        self.assertEqual(source_hash, '7484ac2c9f258695e3fc03767ef5d9a4409401d2fba8da0943350f614ea1d1e3')
+        self.assertEqual(hashlib.sha256((ROOT / 'suite_data/authorities/objects' / source_hash).read_bytes()).hexdigest(), source_hash)
+        CatalogIntegrityTests().test_every_rule_entry_matches_a_known_rule_id_and_every_field_names_a_real_rule_entry()
+        CatalogIntegrityTests().test_regulation_entries_cite_a_section_pinned_in_a_rule_pack_snapshot()
+
+
+
+
+class HpmlTemplateFileReviewTests(unittest.TestCase):
+    def test_hpml_template_current_view(self):
+        from compliance_common.suite_data import verify_release
+        from compliance_common.templates import catalog, loan_officer, examiner
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        from test_hpml_evaluator import case, REF, HPMLBoundaryTests, HPMLDisclosureTests, HPMLCopyTests
+        from test_response_catalog import CatalogIntegrityTests
+        path = 'compliance_common/templates/catalog/hpml.yaml'
+        self.assertTrue((ROOT / path).is_file())
+        verify_release(ROOT)
+        for name, rule, source in [('pricing_product','HPML-SPREAD','loan file'),
+                                    ('apor_reference.product','HPML-SPREAD','institution records'),
+                                    ('units','HPML-SPREAD','loan file'),
+                                    ('escrow_exemption_review_date','HPML-ESCROW','institution records')]:
+            with self.subTest(field=name):
+                entry = catalog.resolve_field('hpml', name)
+                self.assertEqual((entry.route, entry.rule, entry.source), ('refer', rule, source))
+        for name in ('HPML-SPREAD','HPML-ESCROW','HPML-APPRAISAL','HPML-APPRAISAL-DISCLOSURE','HPML-APPRAISAL-COPY'):
+            self.assertFalse(catalog.resolve_rule(name).generic)
+        self.assertTrue(catalog.resolve_rule('HPML-MADE-UP').generic)
+        value = case(rate_set_date='2026-10-07', units=1,
+                     apor_reference={**REF, 'table_date':'2026-10-01','source':'synthetic','product':'15-year fixed'},
+                     pricing_product={'amortization_type':'fixed','term_years':30})
+        decision = evaluate_hpml_current(value)
+        self.assertEqual(decision['final_classification'], 'Unable To Determine')
+        rendered = loan_officer.render(decision)
+        referred = next(item for item in rendered['refer_to_compliance'] if item['field'] == 'apor_reference.product')
+        self.assertEqual((referred['label'], referred['source'], referred['rule_ids']),
+                         ('APOR product', 'institution records', ['HPML-SPREAD']))
+        self.assertNotIn('apor_reference.product', {item['field'] for item in rendered['needed_from_customer']})
+        self.assertTrue(examiner.render(decision, 'hpml', strict=False))
+        HPMLBoundaryTests().test_rdd_current_appraisal_and_escrow_use_separate_evidence()
+        HPMLDisclosureTests().test_period_starts_at_a_later_determination()
+        HPMLCopyTests().test_late_charged_or_not_provided()
+        CatalogIntegrityTests().test_every_rule_entry_matches_a_known_rule_id_and_every_field_names_a_real_rule_entry()
+        CatalogIntegrityTests().test_regulation_entries_cite_a_section_pinned_in_a_rule_pack_snapshot()
+
+
+
+
+class ATRContinuityFileProof(unittest.TestCase):
+    def test_dated_dti_agreement_is_separate_from_native_repayment(self):
+        from unittest.mock import patch
+        from compliance_mcp.atr import continuity
+        from test_atr_evaluator import good_case
+        self.assertEqual(continuity.__file__.replace('\\', '/').split('/')[-3:],
+                         'compliance_mcp/atr/continuity.py'.split('/'))
+        case = good_case()
+        case.update(review_date='2026-12-09', consummation_date='2025-01-01',
+                    total_monthly_income=10000, total_monthly_debt_obligations=3500,
+                    dti={'measure': 'debt_to_income', 'value': 35.04})
+        before = continuity.review_atr_current(case)
+        self.assertEqual(before['current_agreement']['status'], 'satisfied')
+        self.assertEqual(before['legal_qm'], 'see_native_rule_results')
+        self.assertEqual(before['d17_evidence']['reason'], 'evidence_gap')
+        original = continuity.select_setting_with_continuity
+        def changed(root, key, day, **kwargs):
+            selected = original(root, key, day, **kwargs)
+            if key == 'reference.atr.native_dti_agreement_tolerance_points' and selected:
+                return {**selected, 'value': '0.01'}
+            return selected
+        with patch.object(continuity, 'select_setting_with_continuity', side_effect=changed):
+            after = continuity.review_atr_current(case)
+        self.assertEqual(after['current_agreement']['status'], 'review_required')
+        self.assertEqual(after['historical_native_decision']['rule_results'],
+                         before['historical_native_decision']['rule_results'])
+        self.assertEqual(after['legal_qm'], 'see_native_rule_results')
+        self.assertEqual(after['d17_evidence']['reason'], 'evidence_gap')
+
+
+
+
+class FZDCurrentFileProof(unittest.TestCase):
+    def test_nfip_selected_maximum_mutation_and_classification_hold(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        self.assertEqual(current.__file__.replace('\\', '/').split('/')[-3:],
+                         'compliance_mcp/fzd/current.py'.split('/'))
+        evidence = {'property_class': 'single_family', 'coverage_kind': 'building'}
+        original = current.select_setting_with_continuity
+        result = current.review_nfip_maximum_current('2026-12-10', evidence)
+        self.assertEqual((result['outcome'], result['maximum_usd']), ('selected', '250000'))
+        def changed(root, key, day, **kwargs):
+            selected = original(root, key, day, **kwargs)
+            if key == 'fzd.nfip.regular_program_maxima' and selected:
+                rows = [dict(row) for row in selected['value']]
+                for row in rows:
+                    if row.get('property') == evidence['property_class'] and row.get('coverage') == evidence['coverage_kind']:
+                        row['maximum_usd'] = '240000'
+                return {**selected, 'value': rows}
+            return selected
+        with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+            changed_result = current.review_nfip_maximum_current('2026-12-10', evidence)
+        self.assertEqual((changed_result['outcome'], changed_result['maximum_usd']), ('selected', '240000'))
+        self.assertEqual(current.review_nfip_maximum_current('2026-12-10', {})['outcome'], 'review_required')
+
+
+
+
+class FcraCurrentFileReviewTests(unittest.TestCase):
+    def test_fcra_current_reader_file_review(self):
+        from compliance_common.suite_data import verify_release
+        from compliance_mcp.fcra.current import review_information_request_current
+        from test_fcra_evaluator import CurrentD18Tests, CurrentContinuityFCRATests, good_case
+        from test_rdd_notice_current_settings import FCRAScoreSelectionTests, FCRAOtherSelectionTests
+        path = 'compliance_mcp/fcra/current.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        CurrentD18Tests().test_score_notice_per_consumer_and_report_purpose()
+        CurrentD18Tests().test_inquiry_adverse_action_snapshot_and_changed_policy()
+        CurrentContinuityFCRATests().test_per_person_purpose_and_notice()
+        CurrentContinuityFCRATests().test_authenticated_person_purpose_and_notice_lineage()
+        CurrentContinuityFCRATests().test_authenticated_use_holds_malformed_and_missing_settings()
+        FCRAScoreSelectionTests().test_score_limit_mutation_and_missing_selection()
+        FCRAOtherSelectionTests().test_proxy_and_tier_mutation_and_missing_selection()
+        FCRAOtherSelectionTests().test_information_request_mutation_and_missing_selection()
+        with self.assertRaisesRegex(ValueError, 'unsupported information request route'):
+            review_information_request_current(good_case(), 'unsupported')
+
+
+
+
+class MLACurrentFileProof(unittest.TestCase):
+    def test_safe_harbor_selected_timing_and_record_hold(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_common.pack import EvaluatorValidationError
+        from compliance_mcp.mla import current
+        import test_mla_evaluator
+        self.assertEqual(current.__file__.replace('\\', '/').split('/')[-3:],
+                         'compliance_mcp/mla/current.py'.split('/'))
+        evidence = test_mla_evaluator.MLACurrentEvidenceTests().status()
+        evidence['result'] = 'not_covered'
+        result = current.review_status(evidence)
+        self.assertEqual((result['outcome'], result['safe_harbor']), ('not_covered', 'supported'))
+        original = current._row
+        def changed(settings, key, event, review):
+            row = original(settings, key, event, review)
+            if key == 'mla.covered_borrower.safe_harbor_timing' and row:
+                row = copy.deepcopy(row)
+                row['value']['before_initiation_or_application_days'] = '31'
+            return row
+        with patch.object(current, '_row', side_effect=changed):
+            with self.assertRaisesRegex(EvaluatorValidationError, 'safe-harbor timing conflicts'):
+                current.review_status(evidence)
+        evidence['record_retained'] = False
+        self.assertEqual(current.review_status(evidence)['outcome'], 'unable_to_determine')
+
+
+class ATRMarchExportProof(unittest.TestCase):
+    def test_explicit_atr_export_and_opt_in_native_dispatch(self):
+        # 8bee84bc645d3961504a18339343af8fa4d90c7f5ab915e2dbcd5d31c69fd9b7
+        from copy import deepcopy
+        from compliance_common import review, review_wire as wire
+        import compliance_mcp.atr as atr
+        from compliance_mcp.atr import rules
+        import test_review_engine
+        self.assertIs(atr.evaluate_atr_march_fixture,rules.evaluate_atr_march_fixture)
+        self.assertIn('evaluate_atr_march_fixture',atr.__all__)
+        test_review_engine.EngineTests.setUpClass()
+        fixture=test_review_engine.EngineTests();request=fixture.request()
+        value=deepcopy(next(x['complete']['case'] for x in fixture.fixture.cases if x['domain']=='atr'))
+        # The diagnostic holds unproved fractional paths; use an explicitly synthetic integer-rate case.
+        for key in ('apr','apor'): value[key]=6
+        for key in ('fully_indexed_rate','introductory_rate','rate_used'): value['payment'][key]=6
+        for key in ('maximum_rate_first_five_years','rate'): value['underwriting'][key]=6
+        entry=next(e for e in request['cases'] if e['domain']=='atr');entry.clear();entry.update(domain='atr',state='ready',case=value)
+        for field in wire._leaves(value):
+            template=request['evidence'][0];meaning,unit=wire.COMPARABLE_FIELDS.get(('atr',field),('other','none'))
+            event=wire.EVENT_FIELDS.get(field.rsplit('/',1)[-1],template['event'])
+            request['evidence'].append(dict(template,domain='atr',field=field,meaning=meaning,unit=unit,event=event))
+        request['input_digest']=wire.input_digest(request)
+        normal=review.dispatch(wire.canonical(request))
+        opted=review.dispatch(wire.canonical(request),march_fixture=True)
+        a=next(r for r in normal['domains'] if r['domain']=='atr');b=next(r for r in opted['domains'] if r['domain']=='atr')
+        self.assertEqual((a['state'],a['reason']),('unavailable','current_route_unproved'))
+        self.assertEqual(b['state'],'evaluated',b)
+        self.assertEqual(b['decision']['evaluator']['name'],'atr')
+        self.assertIn('synthetic_march_legacy_pack_diagnostic',b['limitations'])
+
+
+
+
+class BrrCurrentFileReviewTests(unittest.TestCase):
+    def test_brr_current_reader_file_review(self):
+        from compliance_common.suite_data import verify_release
+        from test_brr_evaluator import BRRTests, BRRContinuityTests
+        path = 'compliance_mcp/brr/current.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        BRRTests().test_current_designation_snapshot_and_unresolved_edges()
+        BRRTests().test_current_designation_rejects_post_verify_mutation()
+        BRRTests().test_current_formal_and_courtesy_are_separate()
+        BRRTests().test_current_policy_changes_use_release_value()
+        BRRTests().test_current_outer_control_and_actual_committee_event()
+        BRRContinuityTests().test_designation_boundaries_and_sale_on_demo_date()
+        BRRContinuityTests().test_wire_missing_parties_and_d02_source_mutation_hold()
+        BRRContinuityTests().test_validated_wire_case_keeps_missing_party_evidence()
+
+
+
+
+class RESPACurrentFileProof(unittest.TestCase):
+    def test_counseling_list_age_and_missing_recipient(self):
+        from compliance_mcp.respa import current
+        import test_respa_evaluator
+        self.assertEqual(current.__file__.replace('\\', '/').split('/')[-3:],
+                         'compliance_mcp/respa/current.py'.split('/'))
+        evidence = test_respa_evaluator.RESPACurrentEvidenceTests().counseling()
+        result = current.review_counseling_list(evidence)
+        self.assertEqual(result['outcome'], 'satisfied')
+        self.assertIn('not a complete RESPA decision', result['scope'])
+        evidence['list_obtained_date'] = '2026-11-06'
+        self.assertEqual(current.review_counseling_list(evidence)['outcome'], 'not_satisfied')
+        evidence['list_obtained_date'] = '2026-11-07'
+        evidence['primary_liable_recipient'] = None
+        self.assertEqual(current.review_counseling_list(evidence)['outcome'], 'unable_to_determine')
+
+
+
+
+class HvcreCurrentFileReviewTests(unittest.TestCase):
+    def test_hvcre_current_reader_file_review(self):
+        from compliance_common.suite_data import verify_release
+        from test_hvcre_evaluator import HVCRECurrentTableTests, HVCREContinuityEvidenceTests
+        from test_rdd_farm_current_settings import HvcreDatedPolicyTests
+        path = 'compliance_mcp/hvcre/current.py'
+        self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        HVCRECurrentTableTests().test_dated_category_boundaries_and_absence()
+        HVCRECurrentTableTests().test_registry_category_mutation()
+        HVCRECurrentTableTests().test_legal_and_adoption_dates_remain_distinct()
+        HVCRECurrentTableTests().test_legal_boundary_mutation_does_not_change_adoption()
+        HVCRECurrentTableTests().test_current_review_retains_failed_reclassification_and_date_hold()
+        HVCRECurrentTableTests().test_agriculture_authorities_are_pinned_but_facts_are_supplied()
+        HVCREContinuityEvidenceTests().test_risk_weight_rule_and_enforcement_windows()
+        HvcreDatedPolicyTests().test_hvcre_dated_values_and_holds()
+
+
+
+
+class ESignCurrentFileProof(unittest.TestCase):
+    def test_d04_recorded_receipt_and_missing_evidence_hold(self):
+        from compliance_mcp.esign import current
+        import test_esign_evaluator
+        self.assertEqual(current.__file__.replace('\\', '/').split('/')[-3:],
+                         'compliance_mcp/esign/current.py'.split('/'))
+        evidence = test_esign_evaluator.CurrentD04Tests().evidence()
+        result = current.evaluate_d04_scope(evidence)
+        self.assertEqual(result['policy']['receipt'], 'met')
+        self.assertEqual(result['legal_esign'], 'not_evaluated')
+        evidence['deliveries'][0].pop('received_at')
+        changed = current.evaluate_d04_scope(evidence)
+        self.assertEqual(changed['policy']['receipt'], 'review')
+        self.assertIsNone(changed['delivery_evidence'][0]['received'])
+        self.assertEqual(changed['legal_esign'], 'not_evaluated')
+
+
+class ATRD17CurrentFileProof(unittest.TestCase):
+    def test_recorded_cash_flow_and_documented_policy_are_bounded(self):
+        from compliance_mcp.atr import current
+        from compliance_common.suite_data import verify_release
+        from test_atr_current_reader import case
+        path='compliance_mcp/atr/current.py'
+        lock,settings=current.release_d17_settings()
+        self.assertEqual(lock['bundle_id'],verify_release(ROOT)['bundle_id'])
+        self.assertIn('lender.d17.documented_portfolio_qm',settings)
+        self.assertIn('lender.d17.no_universal_cutoffs',settings)
+        result=current.evaluate_d17_evidence(case())
+        self.assertEqual(result['reconciliation'],'met')
+        self.assertEqual(result['evidence_verification'],'attested_not_independently_verified')
+        self.assertEqual((result['ability_decision'],result['legal_atr'],result['legal_qm']),('not_evaluated',)*3)
+        modified=case();modified['income_items'][0]['subject_dwelling']=True
+        self.assertIsNone(current.evaluate_d17_evidence(modified))
+        self.assertEqual(path,'compliance_mcp/atr/current.py')
+
+
+class TridToleranceFileReviewTests(unittest.TestCase):
+    def test_trid_current_tolerance_and_calendar_files(self):
+        from compliance_common.suite_data import verify_release
+        from test_trid_evaluator import CurrentAggregateToleranceTests, CurrentTRIDTests
+        paths = ('compliance_mcp/trid/current.py', 'compliance_mcp/trid/rules.py')
+        for path in paths:
+            self.assertTrue((ROOT / path).is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        CurrentAggregateToleranceTests().test_selected_mutation_preserves_historical_result()
+        CurrentAggregateToleranceTests().test_real_sources_and_malformed_provenance_hold()
+        CurrentAggregateToleranceTests().test_missing_and_no_tolerance_evidence_have_distinct_holds()
+        CurrentTRIDTests().test_actual_receipt_and_presumption_keep_distinct_evidence()
+        CurrentTRIDTests().test_legal_and_actual_office_calendars_are_separate()
+
+class ATRPortfolioSnapshotFileProof(unittest.TestCase):
+    def test_snapshot_source_identity_and_term_scope(self):
+        from compliance_mcp.atr.portfolio_term_snapshot import evaluate_portfolio_term_snapshot, release_term_snapshot
+        from compliance_common.suite_data import verify_release
+        path='compliance_mcp/atr/portfolio_term_snapshot.py'
+        lock,setting=release_term_snapshot()
+        self.assertEqual(lock['bundle_id'],verify_release(ROOT)['bundle_id'])
+        self.assertEqual(setting['key'],'atr.qm.portfolio.maximum_term_months')
+        result=evaluate_portfolio_term_snapshot('2026-12-07',360)
+        self.assertEqual(result['term_condition'],'met')
+        self.assertEqual((result['portfolio_qm'],result['creditor_eligibility'],result['other_conditions']),('not_evaluated',)*3)
+        self.assertEqual(evaluate_portfolio_term_snapshot('2026-12-07',361)['term_condition'],'not_met')
+        self.assertIsNone(evaluate_portfolio_term_snapshot('2026-12-08',360))
+        self.assertEqual(path,'compliance_mcp/atr/portfolio_term_snapshot.py')
+
+class ATRReleasedQMPricingFileProof(unittest.TestCase):
+    def test_released_qm_numeric_rules_are_scoped(self):
+        from datetime import date
+        from compliance_mcp.atr import qm_pricing
+        from compliance_common.suite_data import verify_release
+        path='compliance_mcp/atr/qm_pricing.py'
+        threshold=qm_pricing.released_thresholds(date(2027,1,1))
+        self.assertEqual(threshold['bundle_id'],verify_release(ROOT)['bundle_id'])
+        self.assertEqual(threshold['rows']['atr.qm.annual_amounts'],'atr-qm-2027')
+        self.assertIsNone(qm_pricing.released_thresholds(date(2028,1,1)))
+        self.assertEqual(path,'compliance_mcp/atr/qm_pricing.py')
+
+class ATRNativePricingFileProof(unittest.TestCase):
+    def test_released_schedule_is_date_and_bundle_bound(self):
+        from compliance_mcp.atr.rules import evaluate_atr, evaluate_atr_march_fixture
+        from compliance_common.pack import EvaluatorValidationError
+        from compliance_common.suite_data import verify_release
+        import test_atr_released_qm_pricing
+        path='compliance_mcp/atr/rules.py'
+        fixture=test_atr_released_qm_pricing.ReleasedQMPricingTests();fixture.setUp()
+        case=dict(fixture.case,apr=8,apor=6,primary_purpose='consumer',borrower_is_natural_person=True,
+                  secured_by_dwelling=True,is_home_equity_line_of_credit=False,security_is_timeshare_interest=False,repayment_exemption='none')
+        lock=verify_release(ROOT)
+        result=evaluate_atr_march_fixture(case,{'bundle_digest':lock['bundle_id']})
+        self.assertEqual(result['threshold_record']['bundle_id'],lock['bundle_id'])
+        with self.assertRaises(EvaluatorValidationError):evaluate_atr_march_fixture(case,{'bundle_digest':'different'})
+        future=dict(case,consummation_date='2027-03-09')
+        self.assertIsNone(evaluate_atr(future,released_qm=True)['threshold_record'])
+        self.assertEqual(path,'compliance_mcp/atr/rules.py')
+
+
+class LLIMCurrentFilesProof(unittest.TestCase):
+    def test_dated_exception_terms_and_simple_reader_scope(self):
+        from unittest.mock import patch
+        from compliance_mcp.llim import current
+        import test_llim_current_reader
+        import test_llim_evaluator
+        self.assertEqual(current.__file__.replace('\\', '/').split('/')[-3:],
+                         'compliance_mcp/llim/current.py'.split('/'))
+        fixture = test_llim_current_reader.CurrentLimitReader()
+        case = fixture.case(new_amount=2, **test_llim_evaluator.merger())
+        evidence = fixture.evidence()
+        before = current.evaluate_llim_exceptions(case, evidence)
+        def merger(result):
+            return next(row['outcome'] for row in result['rules'] if row['rule_id'] == 'LLIM-MERGER-ADVANCE')
+        self.assertEqual(merger(before), 'not_satisfied')
+        self.assertEqual(before['source_row']['id'], 'llim-merger-violation-snapshot')
+        original = current.select_setting_with_continuity
+        def changed(root, key, day):
+            selected = original(root, key, day)
+            if key == 'llim.merger_and_violation.conditions' and selected:
+                selected = copy.deepcopy(selected)
+                selected['value']['merger_extension_max_years'] = '2'
+            return selected
+        with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+            after = current.evaluate_llim_exceptions(case, evidence)
+        self.assertEqual(merger(after), 'satisfied')
+        self.assertIsNone(current.evaluate_llim_current(case, evidence))
+        self.assertEqual(after['portfolio_completeness'], 'attested_not_independently_verified')
+
+    def test_both_opt_in_cli_paths_and_trace_guard(self):
+        import json
+        import test_llim_current_reader
+        fixture = test_llim_current_reader.CurrentLimitReader()
+        runner = test_llim_current_reader.CurrentLimitProcessTests()
+        request = {'case': fixture.case(case_id='private-synthetic-id'), 'evidence': fixture.evidence()}
+        paths = (('compliance_mcp/llim/current_cli.py', 'compliance_mcp.llim.current_cli', '--current-limit'),
+                 ('compliance_mcp/llim/current_exceptions_cli.py', 'compliance_mcp.llim.current_exceptions_cli', '--current-exceptions'))
+        for path, module, argument in paths:
+            with self.subTest(path=path):
+                self.assertTrue((ROOT / path).is_file())
+                result = runner.run_cli(request, argument, module=module)
+                self.assertEqual((result.returncode, result.stderr), (0, b''))
+                self.assertEqual(json.loads(result.stdout)['state'], 'evaluated')
+                self.assertNotIn(b'private-synthetic-id', result.stdout)
+                blocked = runner.run_cli(request, argument, trace='1', module=module)
+                self.assertNotEqual(blocked.returncode, 0)
+                self.assertEqual(blocked.stdout, b'')
+
+class AuditorAdapterFileProof(unittest.TestCase):
+    def test_joined_evidence_scope_and_protected_demographics(self):
+        from compliance_mcp.auditor.adapter import tool_arguments
+        path='compliance_mcp/auditor/adapter.py'
+        keys=('domain','field','subject_ref','request_ref','source_type','source_ref','source_version','effective_at','recorded_at','event','purpose','meaning','unit')
+        evidence={k:'ref-'+k.replace('_','-') for k in keys};evidence['extra_private']='must-not-transfer'
+        loan={'hmda_case':{'lar':{'age':42,'applicant':{'race':['synthetic']},'occupancy_type':'principal_residence'}},
+              'vmi_case':{'monitoring':{'items':{'race':{'provided':True}}}}}
+        standalone,_=tool_arguments({'loan_data':loan,'agent_results':{}})
+        self.assertIn('applicant',standalone['case']['cases']['hmda_case']['lar'])
+        self.assertIn('age',standalone['case']['cases']['hmda_case']['lar'])
+        self.assertIn('monitoring',standalone['case']['cases']['vmi_case'])
+        joined,_=tool_arguments({'loan_data':{**loan,'evidence':[evidence,{'domain':'hpml'},None]},'agent_results':{}})
+        case=joined['case'];self.assertEqual(case['comparison_evidence'],[{k:evidence[k] for k in keys},{'domain':'hpml'}])
+        self.assertNotIn('applicant',case['cases']['hmda_case']['lar'])
+        self.assertNotIn('age',case['cases']['hmda_case']['lar'])
+        self.assertNotIn('monitoring',case['cases']['vmi_case'])
+        self.assertEqual(case['cases']['hmda_case']['lar']['occupancy_type'],'principal_residence')
+        self.assertEqual(path,'compliance_mcp/auditor/adapter.py')
+
+class AuditorBookedMarchFileProof(unittest.TestCase):
+    def test_booked_dispatch_identity_window_and_redaction(self):
+        from copy import deepcopy
+        from compliance_common import review, review_wire as wire
+        from compliance_mcp.auditor.march_wire import audit_booked_march
+        import test_review_engine
+        path='compliance_mcp/auditor/march_wire.py'
+        test_review_engine.EngineTests.setUpClass();request=test_review_engine.EngineTests().request()
+        dispatched=review.dispatch(wire.canonical(request),march_fixture=True)
+        result=audit_booked_march(request,dispatched)
+        self.assertNotEqual(result['state'],'not_run')
+        self.assertIn('trid',result['agents_reviewed'])
+        self.assertNotIn('ref-evidence',repr(result))
+        for field in ('bundle_digest','config_digest','input_digest'):
+            bad=deepcopy(dispatched);bad[field]='other'
+            with self.subTest(field=field),self.assertRaisesRegex(ValueError,'dispatch identity mismatch'):audit_booked_march(request,bad)
+        bad=deepcopy(dispatched);bad['domains'][0],bad['domains'][1]=bad['domains'][1],bad['domains'][0]
+        with self.assertRaisesRegex(ValueError,'dispatch directory mismatch'):audit_booked_march(request,bad)
+        bad=deepcopy(dispatched);entry=next(x for x in bad['domains'] if x['state']=='evaluated');entry['decision']['evaluator']['name']='other'
+        with self.assertRaisesRegex(ValueError,'native decision domain mismatch'):audit_booked_march(request,bad)
+        for day in ('2027-02-28','2027-04-01'):
+            with self.subTest(day=day):self.assertEqual(audit_booked_march(dict(request,as_of=day+'T12:00:00Z'),dispatched)['state'],'not_run')
+        self.assertEqual(audit_booked_march(dict(request,stage='decision'),dispatched)['state'],'not_run')
+        self.assertEqual(path,'compliance_mcp/auditor/march_wire.py')

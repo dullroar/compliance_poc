@@ -1,0 +1,646 @@
+{
+  "kind": "grouped_evidence",
+  "category": "cohort",
+  "entries": {
+    "0f340f5c79ff0c1905bcc171299307b253992a3ea37279013feb84daefaa59d9": {
+      "cohort": "0f340f5c79ff0c1905bcc171299307b253992a3ea37279013feb84daefaa59d9",
+      "candidate_digest": "5fded47bc02afbc65fc8aaeb1b1901188dc90cb41f814a98c6b09e83963656cb",
+      "role": "ELIG native decision record schema output vocabulary and identity format.",
+      "basis": "Pinned frozen schema leaves are title, enumerated record states and outcomes, and decision digest pattern; representative actual native record and invalid value tests exercise schema, without legal completeness claim.",
+      "proof_test": "test_frozen_native_decision_schema_roles",
+      "path": "compliance_mcp/elig/pack/decision-record.schema.json",
+      "domain": "elig",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "9ce304e648cfac4bc08e22d0d39ca3e42d8709e18ef5911ad601029c3e087c19",
+      "members": [
+        {
+          "site_id": "007eaed4c2670bd5dba1d4f027ac3a45dc5426d9743fcf8bedeec03d740891db",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "04058257c00dff1e1f960ffd52d44d3128f818a56d77363891886ebacf00fc99",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92e590c9eefab28e/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "06bbc620dceaf011eb274b35ff6797f8e24b8ee6104e72124b3b4bdae1858583"
+        },
+        {
+          "site_id": "05e2b61a265d57be94f55c2716ae8305370596639a64125cc87f98105ccf6635",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "089febb83f3cf056033e24c4376e36ab60e7cc1f1ad6eed136bc1b17f44bf5d3"
+        },
+        {
+          "site_id": "1dd9fef013432bbaa715fac9e449a865cf5f8bfa99b68f654857ea49bceee047",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "2d3c093fac02fbbc5253d482fe1b9ce06896687e7270dfc59678668b40080821"
+        },
+        {
+          "site_id": "214c17dd64a2e89232a46664a1bf3eb1fb62da2ed23649467a18514de15f46b0",
+          "locator": "$/ke4b90d9db6f8b342/k8d53081fcff7b33c/k432ced8bd4f7363e",
+          "value_sha256": "0525caa5bfb90c3a84e84b1f2124fc5779dc28afd764fc2f305283c20a219ddd"
+        },
+        {
+          "site_id": "271af7db96f20f754bc6d361868dc8ede9474e94607d904f9164efd7281f1421",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "f04fba74c9ac7f0ac2aa5f8afc57815fb83dee1c1baf3b67e7832584fd50a33d"
+        },
+        {
+          "site_id": "3a6c138faa9bdfc5d048c666088f632b0d2be14da4b05efc3c5039e5d35bb1f9",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i4",
+          "value_sha256": "bf075af72ab2a5a265808e6e54ce288a65a743077cb8c75a55ffa0821916b165"
+        },
+        {
+          "site_id": "3e2670954a36f56e61ba87a0b8c7c1360c4a5371d126870f5b2cb30dac17bb55",
+          "locator": "$/k87dfbbd263f11813",
+          "value_sha256": "393fc5596e9187ebbc2d02e018f518b156cdd7b0e458e97f7d0d40eab44a5103"
+        },
+        {
+          "site_id": "5a3ba50c323eb1b54c98d8909f08cf51394004b17426c684f88b55ad18e0b14b",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i6",
+          "value_sha256": "12c8d9a626a464ee8d333b31f272981b31acfc3d10f62a13c2c0e3a0f9454bcf"
+        },
+        {
+          "site_id": "5d368a4167e17d9f7c6b03c75b13b87a07f5fc924b2bfabc7178e31f26cbc9d4",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i5",
+          "value_sha256": "3645bfd4f4cd7e2d4785cb97d897ed012cc4a50e14064bc72b8f51ecd9384086"
+        },
+        {
+          "site_id": "60803fcb28bc3147810901c87090ce3238fc19524aa72b8667670119637ad397",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "77fa90fd070b13a0ccf02a0089899b2ea07d803c2fba4beb2113c3045cec8c35",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "02cc5a119957eba2b9c4fa17fabe78c06b5abe3a99cad6b4c83b6779f34b7b72"
+        },
+        {
+          "site_id": "843dbf7405b9be21547b0945878a2142b890716ea7487e468569d1a7d955e65c",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i3",
+          "value_sha256": "408b8f6c6997e23deb632546ea38994a09c5b7866714f019ccd9c77230447c02"
+        },
+        {
+          "site_id": "85f1939edc346bcfe16e6bde5c6e01f5c59faa2cc77a0dd3aff945860e84b435",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "d7b174bbe1c0b4b56f9cc51c07bd83ddf2bd856430e7c0a43a23088869628bd3"
+        },
+        {
+          "site_id": "8913968b27eae165828effa727b24e07ccea18d57af61f188d27cafdc103453e",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i7",
+          "value_sha256": "d025509ae5a9cbfe346dc6472666b476721c20cda1e6c67554a301361bf1a47e"
+        },
+        {
+          "site_id": "931e08d0a0349153c2cb31268ad443945995b82463ac5326ab33442d80ff8e05",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "8c8ff5b0ccfff4e4eaa344e7f3bd9110310c64c2adb723c16f416afe8d3d1857"
+        },
+        {
+          "site_id": "a67d3d3cc3aa91188ea30d30898d83e0391a42adeca06418a65c96adb7fee854",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "b2a1316d52df6c7b80ff8e174c7308e2c9d46136795297701ea3e148a11936a8"
+        },
+        {
+          "site_id": "cee42c0397a80aa65b4eee1b16baab74a7f1bb7e24e62383a57aaf94026fec45",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "7d4389aebc73d3a1ca35d5949c3b11d5d4cbdc25c53efc3d4ec9986c96d05413"
+        },
+        {
+          "site_id": "d54e11649986e82f20fc27b29675d8f9353be0db2b0ccd45da895d81a5272182",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "8f79d6b6f30dac42630a8f0c4a466142d3f252e381b87a9567baeccee331abd0"
+        },
+        {
+          "site_id": "d690ef2138d631c9858fa0dd70cb1eba5e6f4dafe359003a31e2c27fbb3a7000",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i3",
+          "value_sha256": "3a20b9857ef3ab72831fe4192eb32d9526598fba565597aced11edb91892fb54"
+        },
+        {
+          "site_id": "de0d43092a123f7f8971a10e260b1f46f19b0e47aaee7b6005f110a4a915ed2b",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "7191d5ceea98edd46b9a45bb4602923643e800725b497b84072c0a652e69ba72"
+        },
+        {
+          "site_id": "f8dfa8abaeeeff72d70c117dd78bb088ead373612bdac1299844719f3f91f104",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i4",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "f9981488f2804beb360793f3b5a956f37567203e9b8d82af2de60676415c7eea",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92e590c9eefab28e/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "1c104dc13110f1bd6ab0e4f207316d2551d479e9f71319479dbf4a45730ebe75"
+        }
+      ]
+    },
+    "1cd15c3143d954640f822e357f0a4a5229041b97928b582ecbd74900a6a4f72c": {
+      "cohort": "1cd15c3143d954640f822e357f0a4a5229041b97928b582ecbd74900a6a4f72c",
+      "candidate_digest": "6a0022b9965302722b8be294a70abae6ed8de6305feab1ce631e88fbdd0ef627",
+      "role": "BRR native decision record schema output vocabulary and identity format.",
+      "basis": "Pinned frozen schema leaves are title, enumerated record states and outcomes, and decision digest pattern; representative actual native record and invalid value tests exercise schema, without legal completeness claim.",
+      "proof_test": "test_frozen_native_decision_schema_roles",
+      "path": "compliance_mcp/brr/pack/decision-record.schema.json",
+      "domain": "brr",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "fcf9368f84889b1356f54257d17d1c8f9090c9b70c01673994415be596fb5947",
+      "members": [
+        {
+          "site_id": "0daf965891bde131100142f91234e1920b565c20c4cadf8cf6d5f236df3f85ce",
+          "locator": "$/ke4b90d9db6f8b342/k8d53081fcff7b33c/k432ced8bd4f7363e",
+          "value_sha256": "0525caa5bfb90c3a84e84b1f2124fc5779dc28afd764fc2f305283c20a219ddd"
+        },
+        {
+          "site_id": "178e70c72c68df556a9d21d8cba90811b41f9adb48950e7038ceef6068301386",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "02cc5a119957eba2b9c4fa17fabe78c06b5abe3a99cad6b4c83b6779f34b7b72"
+        },
+        {
+          "site_id": "1d4a2b330dd5d7ca10cffaa865c48cea43ba568c20c4aab67aa534afe02de159",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "b2a1316d52df6c7b80ff8e174c7308e2c9d46136795297701ea3e148a11936a8"
+        },
+        {
+          "site_id": "3a5c9e1c986d6bf0485afe0d7fb9606738267258f7907d006f9347116e2ee0ef",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i6",
+          "value_sha256": "12c8d9a626a464ee8d333b31f272981b31acfc3d10f62a13c2c0e3a0f9454bcf"
+        },
+        {
+          "site_id": "4073fa8679217c2cfa375492ead43f5fd7ce8298771bc96dfb396b00f02e868f",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "8c8ff5b0ccfff4e4eaa344e7f3bd9110310c64c2adb723c16f416afe8d3d1857"
+        },
+        {
+          "site_id": "4dde4be7fd14b65c5eebc085a6416b58c838b61147f6cd794f5d20511c01eeb0",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "089febb83f3cf056033e24c4376e36ab60e7cc1f1ad6eed136bc1b17f44bf5d3"
+        },
+        {
+          "site_id": "57f7e624f59d4543322ac15421bec1537a8cf664e6c222f2ae58ea0e2ce65709",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "8f79d6b6f30dac42630a8f0c4a466142d3f252e381b87a9567baeccee331abd0"
+        },
+        {
+          "site_id": "7161d0efaa56f9d4cf145b12bdfd33c2bdd825910a2e94fd7415dd1e087532b1",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "d7b174bbe1c0b4b56f9cc51c07bd83ddf2bd856430e7c0a43a23088869628bd3"
+        },
+        {
+          "site_id": "72d158d1f40ac41ce19698c4a9c1b7fed48387dd6a10254d424d77c040231b2e",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "88a7520257e4138bf9db54848b8466b0f837c241127a1ec3f7b106913317ddb3",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i3",
+          "value_sha256": "3a20b9857ef3ab72831fe4192eb32d9526598fba565597aced11edb91892fb54"
+        },
+        {
+          "site_id": "a4ad155a8c2f4a36233fe7379e757952ff63e824a4a7ab318b15473bef058491",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "bbc6d971389283cb1252b36151b7618d8786c92ad2542d32e2168f25e99ce58a",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i4",
+          "value_sha256": "bf075af72ab2a5a265808e6e54ce288a65a743077cb8c75a55ffa0821916b165"
+        },
+        {
+          "site_id": "c50a65e84133fb81409d61288d99503e959c63e5a0b2f2835f656292f7e22f12",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i4",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "cba714fa020bbcf7254184a5681078b263dfcc3e02724603a8b0dedc784bc630",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i5",
+          "value_sha256": "3645bfd4f4cd7e2d4785cb97d897ed012cc4a50e14064bc72b8f51ecd9384086"
+        },
+        {
+          "site_id": "cfdcecd1f0a8e71dda16e92294d171827482be01b0324bcc60d93b510ffc1f4f",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i3",
+          "value_sha256": "408b8f6c6997e23deb632546ea38994a09c5b7866714f019ccd9c77230447c02"
+        },
+        {
+          "site_id": "d0c554c7547f9673b0f0fb40a1e56a371a865efe1e1c0f03888d4c084594772d",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92e590c9eefab28e/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "06bbc620dceaf011eb274b35ff6797f8e24b8ee6104e72124b3b4bdae1858583"
+        },
+        {
+          "site_id": "dfba1e3203aa52a9f206789c041bf83f5854b27f85b38b6bf113d15a1ca56104",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "7191d5ceea98edd46b9a45bb4602923643e800725b497b84072c0a652e69ba72"
+        },
+        {
+          "site_id": "e1d0a396347160bf5378e50aca9030ae279d3de788745ebb4f0ce12511cfcd4b",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "2d3c093fac02fbbc5253d482fe1b9ce06896687e7270dfc59678668b40080821"
+        },
+        {
+          "site_id": "e9d6bc7c4db23d746bbf2bbc46e6638c89ab10fd737b347e10044df9eb24131a",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "7d4389aebc73d3a1ca35d5949c3b11d5d4cbdc25c53efc3d4ec9986c96d05413"
+        },
+        {
+          "site_id": "f0690c81f3f32a85980def68296e86250cb659af08fed672cd508213d810296a",
+          "locator": "$/k87dfbbd263f11813",
+          "value_sha256": "21b96ae1c8d0eeb21a5ec3e3fa9de8832ceff12c455213ddf5687fb8d76d002d"
+        },
+        {
+          "site_id": "f44286de28d46f480ebde50f8b74e8eb2e677e63ac09a510f7e06449ef135008",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i7",
+          "value_sha256": "d025509ae5a9cbfe346dc6472666b476721c20cda1e6c67554a301361bf1a47e"
+        },
+        {
+          "site_id": "f517d317c3a216daa2d92ba6d0c7f3091dc3ff59bff97babf73399c7f5d894e1",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "f04fba74c9ac7f0ac2aa5f8afc57815fb83dee1c1baf3b67e7832584fd50a33d"
+        },
+        {
+          "site_id": "f5d8170cc29e337465a6d504c81d899dac8d3e9dd4401bdb8b80b8d57e24d881",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92e590c9eefab28e/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "1c104dc13110f1bd6ab0e4f207316d2551d479e9f71319479dbf4a45730ebe75"
+        }
+      ]
+    },
+    "a137398b409b590af9ca4975c7e41685a2d981fc3a1259cc03bc275b74122461": {
+      "cohort": "a137398b409b590af9ca4975c7e41685a2d981fc3a1259cc03bc275b74122461",
+      "candidate_digest": "143541b211180040c8f6df8057db16e985b3df81ac99359c41f0dc5f13f18a92",
+      "role": "CEV native decision record schema output vocabulary and identity format.",
+      "basis": "Pinned frozen schema leaves are title, enumerated record states and outcomes, and decision digest pattern; representative actual native record and invalid value tests exercise schema, without legal completeness claim.",
+      "proof_test": "test_frozen_native_decision_schema_roles",
+      "path": "compliance_mcp/cev/pack/decision-record.schema.json",
+      "domain": "cev",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "05db88fb4fb1e8be2001541cb0057596f16e4974b38063c429ed0f8cf9c0322b",
+      "members": [
+        {
+          "site_id": "008e8752b6abfbffdf784e414faec43d4b77651c91d4020818b6d1a65642a154",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "089febb83f3cf056033e24c4376e36ab60e7cc1f1ad6eed136bc1b17f44bf5d3"
+        },
+        {
+          "site_id": "090598209ed12e731d9133070a72d63d67d377eb8f9319ae92dd657fac3f83e1",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "8c8ff5b0ccfff4e4eaa344e7f3bd9110310c64c2adb723c16f416afe8d3d1857"
+        },
+        {
+          "site_id": "1241f1973472c38e9950e234b1d0534e5bd16036be5b7b488c0f76da6c74cfe1",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "7191d5ceea98edd46b9a45bb4602923643e800725b497b84072c0a652e69ba72"
+        },
+        {
+          "site_id": "1248b02a4dc3b74fd078c304a84ec4065a8433570633814276ced8eff88798d0",
+          "locator": "$/ke4b90d9db6f8b342/k8d53081fcff7b33c/k432ced8bd4f7363e",
+          "value_sha256": "0525caa5bfb90c3a84e84b1f2124fc5779dc28afd764fc2f305283c20a219ddd"
+        },
+        {
+          "site_id": "321e3be46e037786d0f27c75b29c20dae028b948039c74b98b89e839ccb4fa0d",
+          "locator": "$/k87dfbbd263f11813",
+          "value_sha256": "4d36f29f68eee813d24e251691480bbd84a4d2a81c4480d48ca5483156ea8594"
+        },
+        {
+          "site_id": "4154eee1328057c479177bd16ceb740eb3dd454cb6ad787144ef860fa928d821",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i4",
+          "value_sha256": "bf075af72ab2a5a265808e6e54ce288a65a743077cb8c75a55ffa0821916b165"
+        },
+        {
+          "site_id": "479a0cea13f268d3a0c6e9bbfb72a8a3d64bc90eb6c2acc494975a6df3bf25d1",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i4",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "558bf831bda9ae59d588088a55e208661781583d1513372ff26b374b1d7c58ff",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "7d4389aebc73d3a1ca35d5949c3b11d5d4cbdc25c53efc3d4ec9986c96d05413"
+        },
+        {
+          "site_id": "665f202208355ef39c6d2d085c3ced4072aa8b98476b5f921c98b6af837aa0cd",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "f04fba74c9ac7f0ac2aa5f8afc57815fb83dee1c1baf3b67e7832584fd50a33d"
+        },
+        {
+          "site_id": "713254b0b29b38b9c18c48b1fac2a4d786f8d9c64d4b08e0540e9b6be32c75eb",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "7c973b36df1994de1e73bdb389a1a22823bab64a9195aeac59ec5385343de1a7",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92e590c9eefab28e/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "06bbc620dceaf011eb274b35ff6797f8e24b8ee6104e72124b3b4bdae1858583"
+        },
+        {
+          "site_id": "8f6a434cd643bcff5dd1004ad18fe638a6359d5af2e5fee936d487557ea92a7b",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "d7b174bbe1c0b4b56f9cc51c07bd83ddf2bd856430e7c0a43a23088869628bd3"
+        },
+        {
+          "site_id": "9a81df44cd31996f1896e9c0e4208dbf093a98a7a1e760d3203ea48a8f6fbcc9",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i3",
+          "value_sha256": "408b8f6c6997e23deb632546ea38994a09c5b7866714f019ccd9c77230447c02"
+        },
+        {
+          "site_id": "9d908c68fe69182c3387372a1b5ad1af85e2c598c720ccefd4f94e28f9e1cd82",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "b2a1316d52df6c7b80ff8e174c7308e2c9d46136795297701ea3e148a11936a8"
+        },
+        {
+          "site_id": "9e8064759134911a429accb70d6996e840767831c313948cb177a4f0846a67d1",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "8f79d6b6f30dac42630a8f0c4a466142d3f252e381b87a9567baeccee331abd0"
+        },
+        {
+          "site_id": "af0ceb68d07907ed6934c52433143067312e959f855186255975b258887a937b",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "02cc5a119957eba2b9c4fa17fabe78c06b5abe3a99cad6b4c83b6779f34b7b72"
+        },
+        {
+          "site_id": "b1d25df1a5bec91ca6f93ffd0545b8feba14eda7258b19a633b85040c53212ff",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i7",
+          "value_sha256": "d025509ae5a9cbfe346dc6472666b476721c20cda1e6c67554a301361bf1a47e"
+        },
+        {
+          "site_id": "bd656381893bbd1099193beab2445474b200ecda408cc08934cf3ea670c92333",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i3",
+          "value_sha256": "3a20b9857ef3ab72831fe4192eb32d9526598fba565597aced11edb91892fb54"
+        },
+        {
+          "site_id": "c2cf297ed2e37fa50228a9a7fd38f37d2e875fd705e3261c842275d5c295e73b",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "cb0219452bab6880282bdf746970bfe6d17ebd6f0e7f482440660e07515a675d",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92e590c9eefab28e/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "1c104dc13110f1bd6ab0e4f207316d2551d479e9f71319479dbf4a45730ebe75"
+        },
+        {
+          "site_id": "cd08b075275b838449dcc7977042271741870e7847831772b6a8f933529913db",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i6",
+          "value_sha256": "12c8d9a626a464ee8d333b31f272981b31acfc3d10f62a13c2c0e3a0f9454bcf"
+        },
+        {
+          "site_id": "ddd7fdd2e2c772b72b79ead117b500733832bb6ee457d52610fe8c8b560de1c9",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "2d3c093fac02fbbc5253d482fe1b9ce06896687e7270dfc59678668b40080821"
+        },
+        {
+          "site_id": "e6006f3f7b33e2581f355d6ce077a0d14e3559da8774ed008a91b2f9f46021f0",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i5",
+          "value_sha256": "3645bfd4f4cd7e2d4785cb97d897ed012cc4a50e14064bc72b8f51ecd9384086"
+        }
+      ]
+    },
+    "4073c693ce5afed90e27d3488b1fc89466ec8927e6a362a854ac60286f4dfa2e": {
+      "cohort": "4073c693ce5afed90e27d3488b1fc89466ec8927e6a362a854ac60286f4dfa2e",
+      "candidate_digest": "deb1989610e3679df5852b3d2fdd8f7b53f7f7c016f22b66c66f66431ef21aa1",
+      "role": "MLA native decision record schema output vocabulary and identity format.",
+      "basis": "Pinned frozen schema leaves are title, enumerated record states and outcomes, and decision digest pattern; representative actual native record and invalid value tests exercise schema, without legal completeness claim.",
+      "proof_test": "test_frozen_native_decision_schema_roles",
+      "path": "compliance_mcp/mla/pack/decision-record.schema.json",
+      "domain": "mla",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "04d826569285186cd19b4e93499afbae23a8497ac049abb7251410836777aff5",
+      "members": [
+        {
+          "site_id": "1b8ebc4aa7de3f9c16f105af0581544bc3d1378b8a7bb1672fef79a6e4d82570",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92e590c9eefab28e/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "06bbc620dceaf011eb274b35ff6797f8e24b8ee6104e72124b3b4bdae1858583"
+        },
+        {
+          "site_id": "2a04375653c885f45eacf68b4854ad3f36920e4d1ec68ef99fcc320dd31b911f",
+          "locator": "$/ke4b90d9db6f8b342/k8d53081fcff7b33c/k432ced8bd4f7363e",
+          "value_sha256": "0525caa5bfb90c3a84e84b1f2124fc5779dc28afd764fc2f305283c20a219ddd"
+        },
+        {
+          "site_id": "2b05ac64bd1f988b0a3ff54d5c8720b2377a6c0fcd399b2bf9fcd703f2e2c69a",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "2f99e2c7afdfd6f14e200e788f0a77bfb28feb9b444fc0bdbcd8e7a641b53af7",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "8f79d6b6f30dac42630a8f0c4a466142d3f252e381b87a9567baeccee331abd0"
+        },
+        {
+          "site_id": "3c4a05d7a744317191e87ad9879989907185dd7ac0185f9171ae1ebbf96cd0bb",
+          "locator": "$/k87dfbbd263f11813",
+          "value_sha256": "e9578bd52e4b28c7b5f0d9c8b1ec4ae950bdb8aff3aceeaf4c2d3db881470282"
+        },
+        {
+          "site_id": "40052fd482e960d2311700e6ebff52dd852f9567be633516f76709596dcb295b",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "b2a1316d52df6c7b80ff8e174c7308e2c9d46136795297701ea3e148a11936a8"
+        },
+        {
+          "site_id": "48302cabdea3f1c9b4bb56f866ca4ad1db4cb198b5e8d4a0099b238eea29e1bb",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92e590c9eefab28e/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "1c104dc13110f1bd6ab0e4f207316d2551d479e9f71319479dbf4a45730ebe75"
+        },
+        {
+          "site_id": "492cea91b4c1c93767e265a8485f035f75bfcb858f9e2f9befce6987eddcfc75",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "d7b174bbe1c0b4b56f9cc51c07bd83ddf2bd856430e7c0a43a23088869628bd3"
+        },
+        {
+          "site_id": "4dfb34c0c9ee708e44f5f62e9a29eac1a4fdf90daa5869c7582e78e752b30aec",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i5",
+          "value_sha256": "3645bfd4f4cd7e2d4785cb97d897ed012cc4a50e14064bc72b8f51ecd9384086"
+        },
+        {
+          "site_id": "5469d7916c86b9082870f72ba7c703d1d18dd01c4c4f2d22d3f9e9c1c3e4b4db",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "f04fba74c9ac7f0ac2aa5f8afc57815fb83dee1c1baf3b67e7832584fd50a33d"
+        },
+        {
+          "site_id": "587ee23354f370c9226ecbbd7b965f91653ccf9e2a6e167d50f2090598946286",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "8c8ff5b0ccfff4e4eaa344e7f3bd9110310c64c2adb723c16f416afe8d3d1857"
+        },
+        {
+          "site_id": "64dc6d169634b79df5e3bd4ba04a3f21f9c79743002af313970f0ce434b26597",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "2d3c093fac02fbbc5253d482fe1b9ce06896687e7270dfc59678668b40080821"
+        },
+        {
+          "site_id": "7ac399a1aec095dfdec49e8a13b01691697625725826b167d561b89d17a154e1",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i7",
+          "value_sha256": "d025509ae5a9cbfe346dc6472666b476721c20cda1e6c67554a301361bf1a47e"
+        },
+        {
+          "site_id": "8b4713b79660fe3a4b2f0790b5f450b5d5279dfbc3d5a1bdc0b46542725055ef",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i4",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "a2fd13ac0849c312465bbc6bbe727c0f70d8ad62318ff25a0bcf37bfb5415e91",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i4",
+          "value_sha256": "bf075af72ab2a5a265808e6e54ce288a65a743077cb8c75a55ffa0821916b165"
+        },
+        {
+          "site_id": "a877c5d8067dfbc190082edb79dff37f4e742cda9010c14835ef3ec33b5d56bd",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "02cc5a119957eba2b9c4fa17fabe78c06b5abe3a99cad6b4c83b6779f34b7b72"
+        },
+        {
+          "site_id": "b250d67a381da2dd1e8b8928a4b4cd7abe786a5ca3728ab2e5fc1345d8e771b6",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "c5b650e752ae05d91c0664b98a3ac066ed112d39992b6888bc3bd5d0dc36e179",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i3",
+          "value_sha256": "3a20b9857ef3ab72831fe4192eb32d9526598fba565597aced11edb91892fb54"
+        },
+        {
+          "site_id": "c7cb4ed664cf74ab5e6b1ecc931ad2783cbc2161746c66a828d749dc6f681bf6",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i3",
+          "value_sha256": "408b8f6c6997e23deb632546ea38994a09c5b7866714f019ccd9c77230447c02"
+        },
+        {
+          "site_id": "dfa0b91b3c02d5962e94b6300eeae85f3c2b7f29873d5042dffb785a1352b201",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i6",
+          "value_sha256": "12c8d9a626a464ee8d333b31f272981b31acfc3d10f62a13c2c0e3a0f9454bcf"
+        },
+        {
+          "site_id": "e1b3b2ae08f50fd07dd95637dfa2277ef977c4e285c7212c8c9b91b3eaa0e1e5",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "7191d5ceea98edd46b9a45bb4602923643e800725b497b84072c0a652e69ba72"
+        },
+        {
+          "site_id": "e9e43b85f4e64864429651d11971a537b3ce4c3afc7a4a30e6c8026f2f56efae",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "089febb83f3cf056033e24c4376e36ab60e7cc1f1ad6eed136bc1b17f44bf5d3"
+        },
+        {
+          "site_id": "ef914057a97f6bb45fbeed52f14875c91fab63efe77c865d135b8bd984a33129",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "7d4389aebc73d3a1ca35d5949c3b11d5d4cbdc25c53efc3d4ec9986c96d05413"
+        }
+      ]
+    },
+    "92ee95b0bfb257547493b3ab9f3066095f02b27afd400dfbdba59ab1bb453da8": {
+      "cohort": "92ee95b0bfb257547493b3ab9f3066095f02b27afd400dfbdba59ab1bb453da8",
+      "candidate_digest": "ad1836483ae332a3f368eb2ccf19081f9438b3edf6f70ccacf720cfb8a3d7d6b",
+      "role": "TERR native decision record schema output vocabulary and identity format.",
+      "basis": "Pinned frozen schema leaves are title, enumerated record states and outcomes, and decision digest pattern; representative actual native record and invalid value tests exercise schema, without legal completeness claim.",
+      "proof_test": "test_frozen_native_decision_schema_roles",
+      "path": "compliance_mcp/terr/pack/decision-record.schema.json",
+      "domain": "terr",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "5583a7387bd0fa43913386fee4d8dd2498a8326468ae0a5bacbe983d06d953c7",
+      "members": [
+        {
+          "site_id": "094c3243bfcbdf70e568492f4368aff4c2feb8e7cb95b79442dc11b9267d3408",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i6",
+          "value_sha256": "12c8d9a626a464ee8d333b31f272981b31acfc3d10f62a13c2c0e3a0f9454bcf"
+        },
+        {
+          "site_id": "10d5d2287763b922eac60e2dc4450074f53d2ae64d5003fb6b46203105a69476",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i7",
+          "value_sha256": "d025509ae5a9cbfe346dc6472666b476721c20cda1e6c67554a301361bf1a47e"
+        },
+        {
+          "site_id": "12f49650d4dad13bfbd731c3cb7b8f746ce04fafa9ecf960c62120e1dd27743f",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "02cc5a119957eba2b9c4fa17fabe78c06b5abe3a99cad6b4c83b6779f34b7b72"
+        },
+        {
+          "site_id": "174e17cf4b5ab4f553f998d688f035e0c2b05c7ea7cd2506712e518f0c71b095",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92e590c9eefab28e/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "06bbc620dceaf011eb274b35ff6797f8e24b8ee6104e72124b3b4bdae1858583"
+        },
+        {
+          "site_id": "27cba048561a5a1638aae93c3f9831761de6ed77b361115e79a0d8b470ccc0fb",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i4",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "294bbe353c664acc609e96e8f3d4b9a35b12ddd659bb756946c53ab850849c27",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "b2a1316d52df6c7b80ff8e174c7308e2c9d46136795297701ea3e148a11936a8"
+        },
+        {
+          "site_id": "5243081722b054e273b42cea5a69c8d71e939608336c74e393228a8321a8440d",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i4",
+          "value_sha256": "bf075af72ab2a5a265808e6e54ce288a65a743077cb8c75a55ffa0821916b165"
+        },
+        {
+          "site_id": "5a0dc3dc4a43f2412bad281d673bd6e6218d486c65128b7a530040b0dc5e75e5",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i3",
+          "value_sha256": "3a20b9857ef3ab72831fe4192eb32d9526598fba565597aced11edb91892fb54"
+        },
+        {
+          "site_id": "5a88e3ec9641a0c49270f16d393e4519654579163753801ba4655bf3ec6341bd",
+          "locator": "$/k87dfbbd263f11813",
+          "value_sha256": "4197ceac20ac3515da28caa3f6ea804d91247fdf014ccb1a9d4da613f847ea32"
+        },
+        {
+          "site_id": "63b5e3b354820a097885566a5a012e45c73bb1130c801e1991674ff9efdac16f",
+          "locator": "$/ke4b90d9db6f8b342/k6bb870a871d41e0a/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "089febb83f3cf056033e24c4376e36ab60e7cc1f1ad6eed136bc1b17f44bf5d3"
+        },
+        {
+          "site_id": "672417694df2acdf8b1ac2511e4df8111057e5fac9de9bb3a3a185b0a195fb75",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i5",
+          "value_sha256": "3645bfd4f4cd7e2d4785cb97d897ed012cc4a50e14064bc72b8f51ecd9384086"
+        },
+        {
+          "site_id": "7cf5fe7970933f478bf1aa6369bda9620aa509d306eb849a0826f986de365670",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92e590c9eefab28e/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "1c104dc13110f1bd6ab0e4f207316d2551d479e9f71319479dbf4a45730ebe75"
+        },
+        {
+          "site_id": "8b1288f6c4bb774bf9bc6cef9a2c108098f7eaa7c95ba4c1d6bf6be2a0fcc710",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "99ce04b23f1cfa7c356889bb5c8b49a8f36669c594a2ae1947b08fa1d6cd22a1",
+          "locator": "$/ke4b90d9db6f8b342/k8d53081fcff7b33c/k432ced8bd4f7363e",
+          "value_sha256": "0525caa5bfb90c3a84e84b1f2124fc5779dc28afd764fc2f305283c20a219ddd"
+        },
+        {
+          "site_id": "a644227e0bacedbb85041cbeaa17c7f2cb5b8d98ff5609afd5a3522bd637c857",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i3",
+          "value_sha256": "408b8f6c6997e23deb632546ea38994a09c5b7866714f019ccd9c77230447c02"
+        },
+        {
+          "site_id": "b6f4e841744b5b4d88e6a6043a3a765bda4aa30adfb2e933f9ddd001436a4961",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "2d3c093fac02fbbc5253d482fe1b9ce06896687e7270dfc59678668b40080821"
+        },
+        {
+          "site_id": "b90aff3badbd278830fb593cccadabdfb39a062e4092870ec9060e6832e094b1",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "f04fba74c9ac7f0ac2aa5f8afc57815fb83dee1c1baf3b67e7832584fd50a33d"
+        },
+        {
+          "site_id": "c4eac902e97f7deb3b66b7dba12fc053eff125130d0b1a310b8cedb41e31d764",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i1",
+          "value_sha256": "8f79d6b6f30dac42630a8f0c4a466142d3f252e381b87a9567baeccee331abd0"
+        },
+        {
+          "site_id": "dc28d96703d30b0ac3d8eba0508f01ea82c5f127def5defb117e41a936e8e971",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "8c8ff5b0ccfff4e4eaa344e7f3bd9110310c64c2adb723c16f416afe8d3d1857"
+        },
+        {
+          "site_id": "f19fd0e362442542c3ee82079dda7533405bdb078c39722d8ec8315132dd5cfd",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i0",
+          "value_sha256": "7d4389aebc73d3a1ca35d5949c3b11d5d4cbdc25c53efc3d4ec9986c96d05413"
+        },
+        {
+          "site_id": "f1ea30aa1e3d398a6bf6ea0707451e67b6ad29f2152f41167c685757fb730746",
+          "locator": "$/ke4b90d9db6f8b342/kaa8280c239d332a2/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "0622681f8246ecca1b839a0f9a4d06422c7ddf5a4c1cda0b5a90e7eaeb8f7702"
+        },
+        {
+          "site_id": "f27bf2f80d18a8865df3cd67876e86014d312c455da0465186ed62ec293533cd",
+          "locator": "$/ke4b90d9db6f8b342/k5b43d20edc66276a/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "7191d5ceea98edd46b9a45bb4602923643e800725b497b84072c0a652e69ba72"
+        },
+        {
+          "site_id": "f3e007af1508665580c02391f7d14f3fed07373eb4d962925079dc81109e1b0a",
+          "locator": "$/ke4b90d9db6f8b342/k83c91dca063f9067/k3c22349f8d0b6077/ke4b90d9db6f8b342/k92a3f522c89ee24b/ke49fb5f753e8aa4d/i2",
+          "value_sha256": "d7b174bbe1c0b4b56f9cc51c07bd83ddf2bd856430e7c0a43a23088869628bd3"
+        }
+      ]
+    }
+  }
+}

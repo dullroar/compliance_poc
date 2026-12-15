@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/fzd/current.py",
+  "multiset_sha256": "071a978fb0fbdc7d725042d96d37d9a610443d7b3954ec245e73965ce7761647",
+  "source_step": "10b-flood-readers",
+  "identities": 359,
+  "occurrences": 612,
+  "role": "Dated flood evidence, small-loan, NFIP, notice and escrow reviews with native replay separated",
+  "basis": "Reviewed source-window guards, small-loan principal and term conjunction, NFIP table classification and amount checks, recorded notice and force-placement clocks, seller assurance and inventory evidence, escrow and allocation guards, and D11/D12 policy separation. Representative tests cover changed selected values and missing evidence. The selected fzd.coverage_minimum in review_fzd_current gates and labels the native applicability result with provenance; it is not applied as a current coverage-amount calculation. Complete legal coverage, independent property evidence and production determinations are not established."
+}

@@ -1,0 +1,58 @@
+{
+  "kind": "grouped_evidence",
+  "category": "cohort",
+  "entries": {
+    "3527d0080c248a73c5c8b33f6de94485012fca144698e39091cfecc39ef05754": {
+      "cohort": "3527d0080c248a73c5c8b33f6de94485012fca144698e39091cfecc39ef05754",
+      "candidate_digest": "e183df64f1d9edf605bdf55d169aba4839c10f2c8e4104a8452db2edbe646fb5",
+      "role": "creditor_business_day calendar arithmetic",
+      "basis": "Frozen source comparisons control creditor open-day selection or bounded day traversal; synthetic behavior checks establish the implementation role, not legal calendar completeness.",
+      "proof_test": "test_calendar_reader_cohorts",
+      "owner": "creditor_business_day",
+      "members": [
+        {
+          "locator": "L57:C23",
+          "digest": "64cbd39b93f768907abd7e6ee0a45ebbe516690b85eb2b40e555da0d8e710c88"
+        },
+        {
+          "locator": "L57:C53",
+          "digest": "7becc91cade86d610e86c20ee2b669efa648f8911242e9be8ea3522d87a66d09"
+        }
+      ],
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "0ffa37dcf0e9e9baf292e971bc67f5bb872b43df148bbcc0f71e6834e84e40a5"
+    },
+    "54fddd748d4d4c0d5e9273c94a1784a5b2587ec8f3bc5fe9e7be6f78c09db40f": {
+      "cohort": "54fddd748d4d4c0d5e9273c94a1784a5b2587ec8f3bc5fe9e7be6f78c09db40f",
+      "candidate_digest": "692d9a75b7f100018f9f277f42c1a253763c9c17e8b1961944cef4f1390e5e3e",
+      "role": "add_business_days calendar arithmetic",
+      "basis": "Frozen source comparisons control creditor open-day selection or bounded day traversal; synthetic behavior checks establish the implementation role, not legal calendar completeness.",
+      "proof_test": "test_calendar_reader_cohorts",
+      "owner": "add_business_days",
+      "members": [
+        {
+          "locator": "L63:C10",
+          "digest": "dacdafeeee0c736a4ab060ce9375f35723b1f71f307d789fe32f903262c754d5"
+        }
+      ],
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "0ffa37dcf0e9e9baf292e971bc67f5bb872b43df148bbcc0f71e6834e84e40a5"
+    },
+    "a7903b14c11be2e37bc08feb2dad245adae65d5ab4f90f956b411f2fe371caa8": {
+      "cohort": "a7903b14c11be2e37bc08feb2dad245adae65d5ab4f90f956b411f2fe371caa8",
+      "candidate_digest": "be768bc506e100af7689da58d2c0959408fef60afb19f0b9300907f909e28e97",
+      "role": "subtract_business_days calendar arithmetic",
+      "basis": "Frozen source comparisons control creditor open-day selection or bounded day traversal; synthetic behavior checks establish the implementation role, not legal calendar completeness.",
+      "proof_test": "test_calendar_reader_cohorts",
+      "owner": "subtract_business_days",
+      "members": [
+        {
+          "locator": "L73:C10",
+          "digest": "dacdafeeee0c736a4ab060ce9375f35723b1f71f307d789fe32f903262c754d5"
+        }
+      ],
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "source_sha256": "0ffa37dcf0e9e9baf292e971bc67f5bb872b43df148bbcc0f71e6834e84e40a5"
+    }
+  }
+}

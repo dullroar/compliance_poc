@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/trid/rules.py",
+  "multiset_sha256": "3047937c6399ecd2b9a1e4fe8f97a1cd11414f2f61952a2346260f9496324fea",
+  "source_step": "07a-atr-trid",
+  "identities": 6,
+  "occurrences": 6,
+  "role": "Native calendar provenance and the parameter used by the scoped current tolerance review.",
+  "basis": "The calendar reader originates in 07a-atr-trid. This review also covers the 11-reconcile optional percentage parameter and the test that historical native evaluation retains the frozen threshold."
+}

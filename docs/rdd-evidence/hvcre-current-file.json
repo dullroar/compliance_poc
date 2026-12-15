@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/hvcre/current.py",
+  "multiset_sha256": "69bf6e687434675b9c3e56bff23a6ce9fce4a426ee5b00691dfcb803b822dcce",
+  "source_step": "10d-farm-readers",
+  "identities": 168,
+  "occurrences": 311,
+  "role": "HVCRE dated LTV, transition, policy and risk-weight evidence review",
+  "basis": "Reviewed verified release, category and LTV validation, origination and event date selectors, rule and adoption boundaries, material-change and D25 evidence, credit-enhancement and recorded-source holds, native outcome preservation, and separate risk-weight and enforcement windows. This review is not a complete HVCRE classification or source-scope determination."
+}

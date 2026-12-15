@@ -1,0 +1,113 @@
+{
+  "basis": "Bounded JSON parsing and canonical serialization guards, with exact positive and adversarial boundary assertions.",
+  "members": [
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "1ad4b2c48ed05687f2067a94185fbb1769d6a87c7893afa47667dddf3efa11da",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Bound total parsed or serialized nodes.",
+      "basis": "Focused offline boundary test exercises valid and invalid values for each matching occurrence."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "36ecaae98f4cdb4b4a7fffa65205b02f56beeeae5cb63f8e29276398a5688cc3",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Bound string length.",
+      "basis": "Focused offline boundary test exercises valid and invalid values for each matching occurrence."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "48631ee768b4b3d2bb50bd2f6c7fefb2feb687ad612aa3cb760fe5b300e1dd5e",
+      "count": 2,
+      "source": "compliance_common/review_wire.py",
+      "role": "Bound object and array cardinality.",
+      "basis": "Focused offline boundary test exercises valid and invalid values for each matching occurrence."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "7c19b08f4504320ed9c48d7feb7bf23e862160cf9b786aebe35ba586ceb47c1c",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Reject oversized parsed document bytes.",
+      "basis": "Focused offline boundary test exercises valid and invalid values for each matching occurrence."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "93a425d8b35a0a1900279a734d6da75d6f0c6d8775928fe66c41b11cb84a9da2",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Canonicalize signed decimal zero.",
+      "basis": "Focused offline boundary test exercises valid and invalid values for each matching occurrence."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "9e14931d58f51966fadaa0e0d41be34869c57f3296568c72e008ea7210b27fb4",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Bound object key length.",
+      "basis": "Focused offline boundary test exercises valid and invalid values for each matching occurrence."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "a6b11aa979fc0c4fd0d6e40cd236385c9db4fb8fcabc166169b9c5a00496701c",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Canonicalize fractional decimals.",
+      "basis": "Focused offline boundary test exercises valid and invalid values for each matching occurrence."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "bbb826f22bda91594eb3c416455ec5d5ba2e460735afb4b210f88d70e95ea8ea",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Bound nesting depth.",
+      "basis": "Focused offline boundary test exercises valid and invalid values for each matching occurrence."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "dc89f2fe711e23dc728589ea01b901f7a8b7f7fa3936954084e6c06484e18f6a",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Bound decimal exponent.",
+      "basis": "Focused offline boundary test exercises valid and invalid values for each matching occurrence."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "e02fb0f053446463c74a18f4f37e269a0976bba98d8ecad2d6b60781b54f3b20",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Reject oversized canonical output bytes.",
+      "basis": "Focused offline boundary test exercises valid and invalid values for each matching occurrence."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "e37219bb8dda00d4a7f3c264040c2dc2dbf3d19c8f60b7229125b5a638179f03",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Bound integer magnitude.",
+      "basis": "Focused offline boundary test exercises valid and invalid values for each matching occurrence."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "fa87face4fee7046f442a0c50abd1ff17145e2696d0ee29bc52cfb9d02d9b5a1",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Reject duplicate JSON object keys.",
+      "basis": "Focused offline boundary test exercises valid and invalid values for each matching occurrence."
+    }
+  ]
+}

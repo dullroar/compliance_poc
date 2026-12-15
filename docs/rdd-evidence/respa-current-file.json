@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/respa/current.py",
+  "multiset_sha256": "64a955e0a3f1ac7e4da142b22a6fce6d55993035eb24c789a58a04e858cc14dc",
+  "source_step": "09b-respa-mla",
+  "identities": 228,
+  "occurrences": 399,
+  "role": "Dated RESPA counseling and referral evidence with scoped native continuity and historical replay",
+  "basis": "Reviewed release and event/review source-window guards; counseling coverage, recipient, list-age, business-day calendar and delivery evidence; referral inventory, recorded agreement, service and fair-value evidence; dated volume, temporary-property, escrow and counseling native thresholds; and separate historical and current results. Representative tests exercise age boundaries, missing evidence, referral qualifications and changed selected thresholds. This receipt does not establish complete RESPA coverage, servicing, filing, actual delivery or production facts."
+}

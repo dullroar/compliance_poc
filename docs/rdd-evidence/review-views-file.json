@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/review_views.py",
+  "multiset_sha256": "c6437ec9ee247e0d1cdbfe27a55d764b421cfe29c8be329fc9745e4a6f507516",
+  "source_step": "15a-poc-offline",
+  "identities": 185,
+  "occurrences": 310,
+  "role": "Bounded native decision and role-view projection, scoped escrow findings, opt-in auditor and receipt comparisons, and release integrity guards.",
+  "basis": "Reviewed remaining source occurrence roles after explicit and structural reservations. Pinned 1.1 native HPML and YBS, receipt, booked and decision audit, projection and integrity guard tests exercise scoped behavior. A separately measured local optional 1.2 export exercises native VMI restricted and injected-failure paths; it is not an independent trust channel. These tests do not prove global bundle corruption, module import failures, all domain routes, legal coverage or cross-system completeness."
+}

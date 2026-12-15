@@ -3,6 +3,7 @@ import hashlib
 import unittest
 from unittest.mock import patch
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 import yaml
@@ -819,3 +820,75 @@ class TRIDContinuityTests(unittest.TestCase):
         self.assertEqual(current.evaluate_loan_estimate_timing(evidence)['three_day_timing'], 'satisfied')
         evidence['office_days'][0]['verified'] = False
         self.assertEqual(current.evaluate_loan_estimate_timing(evidence)['three_day_timing'], 'unable_to_determine')
+
+
+class CurrentAggregateToleranceTests(unittest.TestCase):
+    def fixture(self, day='2026-10-07', closing='2026-11-13', **changes):
+        return case(application_received_date=day, consummation_date=closing,
+                    loan_estimate={'delivery_date': day, 'delivery_method': 'in_person'},
+                    closing_disclosure={'delivery_date': closing, 'delivery_method': 'in_person'}, **changes)
+
+    def test_selected_mutation_preserves_historical_result(self):
+        import copy
+        from compliance_mcp.trid import current
+        key = 'trid.estimated_charges.aggregate_tolerance'
+        data = self.fixture(charges=[dict(id='title', category='ten_percent_tolerance',
+                                          disclosed_amount=1000, actual_amount=1105, **SHOPPABLE)])
+        original = current.select_setting_with_continuity
+        def changed(root, setting, day):
+            result = original(root, setting, day)
+            if setting == key and result:
+                result = copy.deepcopy(result)
+                result['value'] = result['row']['value'] = '10.5'
+            return result
+        before = current.review_trid_current(data)
+        with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+            after = current.review_trid_current(data)
+        left, right = before['current_aggregate_tolerance'], after['current_aggregate_tolerance']
+        self.assertEqual((left['state'], right['state']), ('evaluated', 'evaluated'))
+        left_limits = tuple(Decimal(left['calculation'][name]) for name in ('ten_percent_allowed', 'ten_percent_excess'))
+        right_limits = tuple(Decimal(right['calculation'][name]) for name in ('ten_percent_allowed', 'ten_percent_excess'))
+        self.assertEqual(left_limits, (Decimal(1100), Decimal(5)))
+        self.assertEqual(right_limits, (Decimal(1105), Decimal(0)))
+        self.assertEqual((left['finding']['rule_id'], right['finding']['rule_id']), ('TRID-TOLERANCE', 'TRID-TOLERANCE'))
+        for field in ('trid_evaluation', 'threshold_record', 'rule_results'):
+            self.assertEqual(before['historical_native_decision'][field], after['historical_native_decision'][field])
+        self.assertEqual(before['legal_result'], after['legal_result'])
+        self.assertEqual(before['revision_and_cure_evidence'], after['revision_and_cure_evidence'])
+
+    def test_real_sources_and_malformed_provenance_hold(self):
+        import copy
+        from compliance_mcp.trid import current
+        key = 'trid.estimated_charges.aggregate_tolerance'
+        original = current.select_setting_with_continuity
+        for day, closing, source in [('2026-10-07', '2026-11-13', 'foundation'),
+                                     ('2027-03-03', '2027-04-09', 'continuity')]:
+            data = self.fixture(day, closing)
+            result = current.review_trid_current(data)
+            self.assertEqual((result['current_aggregate_tolerance']['state'],
+                              result['current_aggregate_tolerance']['source']['source']), ('evaluated', source))
+            def malformed(root, setting, event):
+                selected = original(root, setting, event)
+                if setting == key:
+                    selected = copy.deepcopy(selected)
+                    target = selected['setting'] if source == 'foundation' else selected['row']
+                    target['scope' if source == 'foundation' else 'citation'] = 'wrong'
+                return selected
+            with self.subTest(source=source), patch.object(current, 'select_setting_with_continuity', side_effect=malformed):
+                held = current.review_trid_current(data)
+            self.assertEqual(held['current_aggregate_tolerance']['reason'], 'unsupported_or_missing_source')
+            self.assertEqual(result['historical_native_decision']['rule_results'], held['historical_native_decision']['rule_results'])
+            self.assertEqual(result['legal_result'], held['legal_result'])
+            self.assertEqual(result['revision_and_cure_evidence'], held['revision_and_cure_evidence'])
+
+    def test_missing_and_no_tolerance_evidence_have_distinct_holds(self):
+        from compliance_mcp.trid import current
+        key = 'trid.estimated_charges.aggregate_tolerance'
+        original = current.select_setting_with_continuity
+        def missing(root, setting, day):
+            return None if setting == key else original(root, setting, day)
+        with patch.object(current, 'select_setting_with_continuity', side_effect=missing):
+            held = current.review_trid_current(self.fixture())
+        self.assertEqual(held['current_aggregate_tolerance']['reason'], 'unsupported_or_missing_source')
+        empty = current.review_trid_current(self.fixture(charges=[]))
+        self.assertEqual(empty['current_aggregate_tolerance']['reason'], 'no_applicable_tolerance_evidence')

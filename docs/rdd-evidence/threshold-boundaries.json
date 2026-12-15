@@ -1,0 +1,116 @@
+{
+  "kind": "grouped_evidence",
+  "category": "regulatory_cohort",
+  "entries": {
+    "0fc8e04aeaf6de475c68bb37ce02316ee0c166efec555d3d2890d68d9ad7f8f9": {
+      "cohort": "0fc8e04aeaf6de475c68bb37ce02316ee0c166efec555d3d2890d68d9ad7f8f9",
+      "candidate_digest": "3e800e7ced9974f6f4d12b4f27379e606dd68dde225655b47d642637cac5ee7b",
+      "role": "BRR native threshold record selection",
+      "basis": "Frozen effective bounds govern native record selection; they do not establish legal applicability or continuity.",
+      "proof_test": "test_threshold_boundaries",
+      "path": "compliance_mcp/brr/pack/thresholds.yaml",
+      "domain": "brr",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "native_source_sha256": "6f06c48a5fac84aab6d930ac52a892abac32fe013afa519f7a81c4e02dfa1d9e",
+      "members": [
+        {
+          "locator": "$/ke220d4d06cb9cefa/i0/kcc7aeeaef3db7c2f",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "locator": "$/ke220d4d06cb9cefa/i0/k90796cc0265766bc",
+          "value_sha256": "7c33598a83c4b373502010f0cac9608df51e7725d0992f18ef717c4b04814b62"
+        }
+      ]
+    },
+    "b9952c2e60b7b6c3236b4a490229cb83cc0c63505d960b15fb18f20458e6bdce": {
+      "cohort": "b9952c2e60b7b6c3236b4a490229cb83cc0c63505d960b15fb18f20458e6bdce",
+      "candidate_digest": "acb3355db93e0e245cbc363151b7e8e56a6a4b220faacbf2b7c23924c606010a",
+      "role": "CEV native threshold record selection",
+      "basis": "Frozen effective bounds govern native record selection; they do not establish legal applicability or continuity.",
+      "proof_test": "test_threshold_boundaries",
+      "path": "compliance_mcp/cev/pack/thresholds.yaml",
+      "domain": "cev",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "native_source_sha256": "6bf79abafb2c78bcb833c03bb51730ae493c1b9cb4431aa516f52c49228d7ec0",
+      "members": [
+        {
+          "locator": "$/ke220d4d06cb9cefa/i0/k90796cc0265766bc",
+          "value_sha256": "f8df5a10f1117727c55d6858d0e3496324a09de34d56258ab436e56b145f9824"
+        }
+      ]
+    },
+    "50df5846a7bbcdd33dc9c5ded15e956d2327e107970d582d8b7b6764d768ddb4": {
+      "cohort": "50df5846a7bbcdd33dc9c5ded15e956d2327e107970d582d8b7b6764d768ddb4",
+      "candidate_digest": "bafca0749541cf652d6f5fb7305db29045473f26aba626ae8ccc25b6ee87297d",
+      "role": "ELIG native threshold record selection",
+      "basis": "Frozen effective bounds govern native record selection; they do not establish legal applicability or continuity.",
+      "proof_test": "test_threshold_boundaries",
+      "path": "compliance_mcp/elig/pack/thresholds.yaml",
+      "domain": "elig",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "native_source_sha256": "61b3bdbb90332bc17cebeef129c5ca399ec0249ad7c18f1866136a03aac0b813",
+      "members": [
+        {
+          "locator": "$/ke220d4d06cb9cefa/i0/k90796cc0265766bc",
+          "value_sha256": "635b626d9c9ec51e1b00d0b31f7e4f6f1aa0c69d1b445e671d71aebfd6bb61bb"
+        }
+      ]
+    },
+    "f62f7266d4f3e7ae20bbd9bbb1e921d919b553cfe6db2a9ed1784907d52b5cf4": {
+      "cohort": "f62f7266d4f3e7ae20bbd9bbb1e921d919b553cfe6db2a9ed1784907d52b5cf4",
+      "candidate_digest": "ea5473993838cfa9ac4dd44c37a8f0b0fa8baaf0033322a0c34745538ee5de97",
+      "role": "ESIGN native threshold record selection",
+      "basis": "Frozen effective bounds govern native record selection; they do not establish legal applicability or continuity.",
+      "proof_test": "test_threshold_boundaries",
+      "path": "compliance_mcp/esign/pack/thresholds.yaml",
+      "domain": "esign",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "native_source_sha256": "5dab9881924b8fcd1fec71bffc8b655bff5836118454ba5824490f8c8a1eb86e",
+      "members": [
+        {
+          "locator": "$/ke220d4d06cb9cefa/i0/kcc7aeeaef3db7c2f",
+          "value_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "locator": "$/ke220d4d06cb9cefa/i0/k90796cc0265766bc",
+          "value_sha256": "5f271acf5c6a402a6520e3b53b16638b7b13b756fd281813ca489fd308232887"
+        }
+      ]
+    },
+    "f79f6187484e11680ae1cc2f9df60f547d9deff4900cfcefc8e79440cff189f8": {
+      "cohort": "f79f6187484e11680ae1cc2f9df60f547d9deff4900cfcefc8e79440cff189f8",
+      "candidate_digest": "9bc315d0274a538dff27fca91030107b0feca69470f3a7e25396f580c7543d5c",
+      "role": "FCRA native threshold record selection",
+      "basis": "Frozen effective bounds govern native record selection; they do not establish legal applicability or continuity.",
+      "proof_test": "test_threshold_boundaries",
+      "path": "compliance_mcp/fcra/pack/thresholds.yaml",
+      "domain": "fcra",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "native_source_sha256": "01b2a9ab0d4c510aeb9a246bb79846d8d49a985468f7903392339e5197c8a0f4",
+      "members": [
+        {
+          "locator": "$/ke220d4d06cb9cefa/i0/k90796cc0265766bc",
+          "value_sha256": "7cfd0d589b485bc8ad5fbe8d23698accf499a7fdd27bccf6d3fc4e548f4c550d"
+        }
+      ]
+    },
+    "8124ba08130c72319fa8c77ee9a7755656337b06b8432d8c73636fa627645e95": {
+      "cohort": "8124ba08130c72319fa8c77ee9a7755656337b06b8432d8c73636fa627645e95",
+      "candidate_digest": "2c2d31b2b363ad4ee6eadde2a244350986d179a63c054055d62ad4b4961e34d7",
+      "role": "RESPA native threshold record selection",
+      "basis": "Frozen effective bounds govern native record selection; they do not establish legal applicability or continuity.",
+      "proof_test": "test_threshold_boundaries",
+      "path": "compliance_mcp/respa/pack/thresholds.yaml",
+      "domain": "respa",
+      "native_revision": "2878a0cb6e3abfe352712c4ed22a962b335e15ef",
+      "native_source_sha256": "064fc904a0c1d0911040297f13beb7ff1756b90f53b7b9086258a788d137642f",
+      "members": [
+        {
+          "locator": "$/ke220d4d06cb9cefa/i0/k90796cc0265766bc",
+          "value_sha256": "1c3409bffafb43e9e7176902b1e53dc4fb7264918709a0fd1b900372a20e2e28"
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 from compliance_common.calendar import released_specific_business_day
@@ -234,6 +236,29 @@ def evaluate_native_weekday(evidence):
         return hold
 
 
+def _trusted_aggregate_selection(selected):
+    """Bind a trusted selector result to the aggregate-tolerance authority."""
+    key = 'trid.estimated_charges.aggregate_tolerance'
+    if not isinstance(selected, dict):
+        return False
+    row, value = selected.get('row'), selected.get('value')
+    if (not isinstance(row, dict) or not isinstance(value, str)
+            or not re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', value) or not 0 <= Decimal(value) <= 100
+            or row.get('value') != value):
+        return False
+    if selected.get('source') == 'foundation':
+        setting = selected.get('setting')
+        return (isinstance(setting, dict) and setting.get('key') == key
+                and setting.get('kind') == 'law' and setting.get('scope') == 'trid_aggregate_charges'
+                and setting.get('selector') == 'event_date' and setting.get('type') == 'decimal'
+                and setting.get('unit') == 'percent' and setting.get('operator') == 'le'
+                and setting.get('reference') == 'ecfr-12-cfr-1026-19-2026-10-07')
+    if selected.get('source') == 'continuity':
+        return (row.get('key') == key and row.get('authority_class') == 'regulatory_continuity'
+                and row.get('citation') == '12 CFR 1026.19')
+    return False
+
+
 def review_trid_current(case, *, revision_evidence=None, weekday_evidence=None):
     """Keep current source windows, native findings and evidence gaps separate."""
     from .rules import evaluate_trid
@@ -242,7 +267,14 @@ def review_trid_current(case, *, revision_evidence=None, weekday_evidence=None):
     keys = ('trid.loan_estimate_timing', 'trid.presumed_receipt.after_mailing',
             'trid.estimated_charges.aggregate_tolerance', 'trid.revision.aggregate_changed_circumstance',
             'trid.revision.construction_delay')
-    selections = {key: select_setting_with_continuity(ROOT, key, day) if day else None for key in keys}
+    selections = {}
+    for key in keys:
+        try:
+            selections[key] = select_setting_with_continuity(ROOT, key, day) if day else None
+        except (ValueError, TypeError, KeyError):
+            if key != 'trid.estimated_charges.aggregate_tolerance':
+                raise
+            selections[key] = None
     missing = [field for field in ('application_received_date', 'charges', 'tolerance_refund') if field not in case]
     charges = case.get('charges')
     if isinstance(charges, list):
@@ -250,7 +282,19 @@ def review_trid_current(case, *, revision_evidence=None, weekday_evidence=None):
             if isinstance(item, dict) and item.get('revised_amount') is not None and (
                     item.get('revision_documented') is None or item.get('revision_reason') is None):
                 missing.append('revision_documentation')
+    selected = selections['trid.estimated_charges.aggregate_tolerance']
+    current_tolerance = {'state': 'hold', 'reason': 'unsupported_or_missing_source'}
+    if _trusted_aggregate_selection(selected):
+        from .rules import _evaluate_trid
+        scoped = _evaluate_trid(case, current_tolerance=Decimal(selected['value']) / Decimal(100))
+        findings = [rule for rule in scoped['rule_results'] if rule['rule_id'] == 'TRID-TOLERANCE']
+        if len(findings) == 1 and 'tolerance' in scoped['trid_evaluation']:
+            current_tolerance = {'state': 'evaluated', 'source': selected,
+                                 'calculation': scoped['trid_evaluation']['tolerance'], 'finding': findings[0]}
+        else:
+            current_tolerance = {'state': 'hold', 'reason': 'no_applicable_tolerance_evidence', 'source': selected}
     return {'historical_native_decision': native, 'settings': selections,
+            'current_aggregate_tolerance': current_tolerance,
             'revision_policy': evaluate_revision_policy(revision_evidence),
             'native_weekday': evaluate_native_weekday(weekday_evidence),
             'revision_and_cure_evidence': {'status': 'review', 'reason': 'evidence_gap', 'missing': missing} if missing else {'status': 'recorded_not_independently_verified'},

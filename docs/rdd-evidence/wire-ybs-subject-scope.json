@@ -1,0 +1,104 @@
+{
+  "basis": "Pinned 1.1 YBS subject identity and income source evidence scope in released request; optional domain supplements remain outside this proof.",
+  "members": [
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "095b69595db490186658e7ff4eda98500f89e1cc983bc20ccca01bb9e81cca04",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "YBS subject or supplement evidence scope: types.get(owner) != \"person\"",
+      "basis": "Pinned 1.1 released request and named targeted single-field mutations exercise this exact guard; no separate VMI or HPML supplement claim."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "261037d26623a557e17aad347726d32a338f8a27acf86643cdd58f1a0638dcdf",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "YBS subject or supplement evidence scope: len(types) != len(subjects)",
+      "basis": "Pinned 1.1 released request and named targeted single-field mutations exercise this exact guard; no separate VMI or HPML supplement claim."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "42296832dcf29b072e78554526c2090fa616efb9bbdd594fa079c38ed9df844d",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "YBS subject or supplement evidence scope: types[sid] != \"entity\"",
+      "basis": "Pinned 1.1 released request and named targeted single-field mutations exercise this exact guard; no separate VMI or HPML supplement claim."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "468a7039bc6bd22609167cb6e9145dc32760968786575dafe006fd6fdc4ac2c7",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "YBS subject or supplement evidence scope: sid not in types",
+      "basis": "Pinned 1.1 released request and named targeted single-field mutations exercise this exact guard; no separate VMI or HPML supplement claim."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "69fb1bdd3900cde0398a7551a59670207b3c3cedefe3093d5eb0260c328bc05d",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "YBS subject or supplement evidence scope: len(sources) != len(set(sources))",
+      "basis": "Pinned 1.1 released request and named targeted single-field mutations exercise this exact guard; no separate VMI or HPML supplement claim."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "94c87ac8671c0bcaf9192b2c815558b9f2757121357107c492444d094f2dd40d",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "YBS subject or supplement evidence scope: len(owners) != len(set(owners))",
+      "basis": "Pinned 1.1 released request and named targeted single-field mutations exercise this exact guard; no separate VMI or HPML supplement claim."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "aa403e3d0ac48f351df98be5f5c3af62e6a8a67314b8b386568698c77f3ed036",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "YBS subject or supplement evidence scope: ev[\"source_ref\"] != source",
+      "basis": "Pinned 1.1 released request and named targeted single-field mutations exercise this exact guard; no separate VMI or HPML supplement claim."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "ac850e1e0d922a44536ae69d1a31ad3603a62e55548f6e3d7a010c8fb681d8ae",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "YBS subject or supplement evidence scope: sid in seen",
+      "basis": "Pinned 1.1 released request and named targeted single-field mutations exercise this exact guard; no separate VMI or HPML supplement claim."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "cd5d1fa8fe0a78011b30596fb1a4f3335a9bd90a522ab87746c928adf7af4ea8",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "YBS subject or supplement evidence scope: ev[\"unit\"] != unit",
+      "basis": "Pinned 1.1 released request and named targeted single-field mutations exercise this exact guard; no separate VMI or HPML supplement claim."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "d8f1996af0625ab805d3df724823baf9187b880600d43a9895f67cfd7807a179",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "YBS subject or supplement evidence scope: ev[\"subject_ref\"] != subject",
+      "basis": "Pinned 1.1 released request and named targeted single-field mutations exercise this exact guard; no separate VMI or HPML supplement claim."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "fda6f900794d946561af3e796860bbe988efe2a28e7fd483ec5b0310ffb1707f",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "YBS subject or supplement evidence scope: types[sid] != \"person\"",
+      "basis": "Pinned 1.1 released request and named targeted single-field mutations exercise this exact guard; no separate VMI or HPML supplement claim."
+    }
+  ]
+}

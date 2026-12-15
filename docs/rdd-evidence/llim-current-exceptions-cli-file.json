@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/llim/current_exceptions_cli.py",
+  "multiset_sha256": "af39c8c39a404379e182c1a4dd1d0019fd55ebbc5485e1fff681f442823ac371",
+  "source_step": "10g-llim-exceptions",
+  "identities": 7,
+  "occurrences": 8,
+  "role": "Opt-in LLIM exception transport",
+  "basis": "Reviewed distinct exception opt-in and trace guard, shared bounded request handling and generic errors. This command exposes only the separately scoped merger and violation review, with no finding of complete lending-limit compliance."
+}

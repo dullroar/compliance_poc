@@ -1,0 +1,185 @@
+{
+  "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made.",
+  "members": [
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_comparison",
+      "candidate_digest": "63c2909e7a37583069263fbcea27facc5ae2323708d9683df474afccc48c5bd7",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_comparison",
+      "candidate_digest": "888cec8ac1d08bc80cc08653f8d52093b5e2a5fff65cdb9d7af1dcd42a44426b",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_comparison",
+      "candidate_digest": "a7c2ef0915ff7df00b031bff5a8071546004b53ca453fca8d7cea7cd533a4edc",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_comparison",
+      "candidate_digest": "be3d457d1da6aff401ad6a33825221061fe85d1e741c51c0a57aa4edc4ce213b",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_comparison",
+      "candidate_digest": "bfbd2295bd1a6fc15b2c94cca641bb34a1ae91ef903268a87b4b65bd3058a0a1",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_comparison",
+      "candidate_digest": "cab263bcf33454089cb97d5175fcc980505d19a580f3fef308a6451df5dbe986",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_comparison",
+      "candidate_digest": "cf7aea86bf8085aaeaa7f8b3f5e446aa10b131f4413c3ba3b4142aa6e83c8559",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_comparison",
+      "candidate_digest": "e823127bf859d5ed8230ec999e2fc8207f045dbda9d702f3a22e2a8f383ce44d",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_literal",
+      "candidate_digest": "3890afb4fa16ab1642941d869f9b5184b30b27ec20992b984bb06f4e44080f14",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_literal",
+      "candidate_digest": "8d64c3b6aa8ded3b2d2a53fd4c9ab8e2d1c15defa41dd57edadb8d93caba0c9a",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_literal",
+      "candidate_digest": "8f6e29cfb2f0df76f9f90f221edf3a7b4cfc6ba2e409bb0a78a2c031afd78580",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_literal",
+      "candidate_digest": "bf013612f82a8be098f4bdacd57a12dee834a189caef92732f90e3edb3713c84",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_literal",
+      "candidate_digest": "c2a67b850202d9ffec89a69cab28bc915a78ad48ad62f08639e8953f3fd293a5",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_literal",
+      "candidate_digest": "cd9dae31be226111aec16afda620149850a8fba7701ac9a7e3286d59d1c5627c",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_literal",
+      "candidate_digest": "d448c0e0f65da7948e3edb7805b5272b54f75f427c33333157324b626f5ca51f",
+      "count": 2,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_literal",
+      "candidate_digest": "d88a7ce5a47d826a6fa4463c9423b177b0df662ca6a121997e591f944facd332",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_literal",
+      "candidate_digest": "e08ea766d3f98deebe47d0faef1d2a614f3af8f4ab14ea438b8b0db4d1cd3584",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_literal",
+      "candidate_digest": "e9a1b6946539eafb0979c6151fc2848d28154453cac162b73845b2a28144c7b4",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_literal",
+      "candidate_digest": "f5ed203d0a3d577629eb40b1223fe79f193591f7ae9bcee1af637fdcf2457444",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    },
+    {
+      "path": "compliance_common/vmi_receipt.py",
+      "kind": "python_literal",
+      "candidate_digest": "f6d624dce5abcc17a371d79764fbff350ca60990c7be3890b60ad5ce2f08ca1c",
+      "count": 1,
+      "source": "compliance_common/vmi_receipt.py",
+      "role": "VMI application receipt identity and scope guard",
+      "basis": "VMI optional joined-wire receipt identity, provenance, event, local date and chronology; direct helper evidence only, primary 1.1 rejects this supplement and no 1.2 end-to-end claim is made."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "los:DL-15": {
+      "repository": "los",
+      "id": "DL-15",
+      "status": "different_scope",
+      "role": "Compare LOS application receipt based disclosure clock to Compliance later higher-priced determination clock.",
+      "basis": "Pinned LOS test records March 1 application receipt and March 2 first HPML determination, with March 4 due date. Compliance evaluates a later June 1 determination with June 4 timely and June 5 late. Full shared-request pairing and other HPML facets remain unresolved.",
+      "proof_test": "test_dl15_disclosure_trigger_scope",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "tests/deadlines/test_notice_clocks.py": "2fd16e1c58d0abf222910976f7b4057a4718fe20282d5a46c8bf6e90e9da59eb",
+        "src/los/deadlines/notice_clocks.py": "ecd4cd886a30cfcd58c4f3440410c1c13ab4755ea9ef1e0a43ad4aab0cc280a3",
+        "data/reference/deadline_rules/c05-deadlines-notice-clocks.csv": "0bd6d81626ef49e4b22856c437e7ffa71d9eb05c9fbda93373f2c7979c479d5b",
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4"
+      },
+      "los_tests": [
+        "tests/deadlines/test_notice_clocks.py::test_dl15_hpml_disclosure",
+        "tests/deadlines/test_notice_clocks.py::test_dl15_no_row_before_the_first_ar05_determination"
+      ],
+      "compliance_test": "test_hpml_evaluator.HPMLDisclosureTests.test_period_starts_at_a_later_determination"
+    }
+  }
+}

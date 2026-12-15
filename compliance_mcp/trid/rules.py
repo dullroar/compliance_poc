@@ -555,7 +555,7 @@ def evaluate_trid(case: dict[str, Any]) -> dict[str, Any]:
     return _evaluate_trid(case)
 
 
-def _evaluate_trid(case, precise_calendar=None, calendar_record=None):
+def _evaluate_trid(case, precise_calendar=None, calendar_record=None, current_tolerance=None):
     if not isinstance(case, dict):
         raise EvaluatorValidationError("TRID input must be an object")
     pack = _pack()
@@ -567,6 +567,8 @@ def _evaluate_trid(case, precise_calendar=None, calendar_record=None):
     base = base_record("trid", EVALUATOR_VERSION, pack, case, application)
     facts, missing, rules = base["facts_used"], base["missing_facts"], base["rule_results"]
     threshold = threshold_record(pack.files["thresholds"], application)
+    if threshold is not None and current_tolerance is not None:
+        threshold = {**threshold, "ten_percent_tolerance": current_tolerance}
     base["threshold_record"] = threshold
     ev: dict[str, Any] = {}
 

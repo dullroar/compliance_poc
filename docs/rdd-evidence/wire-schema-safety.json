@@ -1,0 +1,50 @@
+{
+  "basis": "Offline schema reference, native resource ID and draft 2020-12 dialect safety; pinned 1.1 and local mutations.",
+  "members": [
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "06b958855672a9c8011553a52cc92ef98581793f83a70b636701d1ea6f8a262c",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Offline schema safety guard: key == \"$schema\"",
+      "basis": "Pinned 1.1 schemas and local nested, dialect, reference and native ID mutations exercise this guard; malformed schema type is checked by the actual Draft 2020-12 validator."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "3faab23f74ba84e51bde071f18d8b55a0e6318a2dc66f725fef9046fdf7d6ac1",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Offline schema safety guard: key in (\"$ref\", \"$dynamicRef\")",
+      "basis": "Pinned 1.1 schemas and local nested, dialect, reference and native ID mutations exercise this guard; malformed schema type is checked by the actual Draft 2020-12 validator."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "4004f979daf0ce6866aa907b6b97718a9c485f1688e49bb044441de56046aada",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Offline schema safety guard: value != \"https://json-schema.org/draft/2020-12/schema\"",
+      "basis": "Pinned 1.1 schemas and local nested, dialect, reference and native ID mutations exercise this guard; malformed schema type is checked by the actual Draft 2020-12 validator."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "c54fd9a1b30fc79fc24b44bf1120feae02fceda76508b7b548fa9fcccd466381",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Offline schema safety guard: key == \"$id\"",
+      "basis": "Pinned 1.1 schemas and local nested, dialect, reference and native ID mutations exercise this guard; malformed schema type is checked by the actual Draft 2020-12 validator."
+    },
+    {
+      "path": "compliance_common/review_wire.py",
+      "kind": "python_comparison",
+      "candidate_digest": "f8c63f46eb98b35de1df176a850621d7966f203cdf67500e4b735245a784ea90",
+      "count": 1,
+      "source": "compliance_common/review_wire.py",
+      "role": "Offline schema safety guard: key == \"$dynamicRef\"",
+      "basis": "Pinned 1.1 schemas and local nested, dialect, reference and native ID mutations exercise this guard; malformed schema type is checked by the actual Draft 2020-12 validator."
+    }
+  ]
+}

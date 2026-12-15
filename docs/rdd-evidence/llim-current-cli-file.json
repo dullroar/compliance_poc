@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/llim/current_cli.py",
+  "multiset_sha256": "410bf773f8344785f82ac3b15e114063dc6535ede80952fbc488d321ca4d71bb",
+  "source_step": "10g-llim-exceptions",
+  "identities": 14,
+  "occurrences": 19,
+  "role": "Opt-in bounded LLIM transport",
+  "basis": "Reviewed explicit simple-limit opt-in and trace guard, bounded input and output, request schema, logging isolation and generic errors. This entry does not verify portfolio completeness or transmit a final compliance decision."
+}
