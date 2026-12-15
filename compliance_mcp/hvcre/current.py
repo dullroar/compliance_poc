@@ -153,12 +153,52 @@ def review_hvcre_current(case, rule_event_date, *, recorded_date=None):
     policies = {"lender.d25.date_scope_review": "review exact-day interpretation",
                 "lender.d25.material_change_review": "review material change and its timing",
                 "lender.d25.property_ltv_evidence": "require dated property-specific LTV table"}
+    selected_policies = {}
     for key, expected in policies.items():
         selected = select_setting_with_continuity(ROOT, key, loan_date) if loan_date else None
+        selected_policies[key] = selected
         if not selected or selected["value"] != expected:
             policy_review["issues"].append(key)
     if not policy_review["issues"]:
         policy_review["outcome"] = "supported"
+    transition_keys = ("lender.d25.date_scope_review", "lender.d25.material_change_review")
+    transition["policy_evidence"] = {key: selected_policies[key] for key in transition_keys}
+    transition["recorded_dates"] = {"loan_date": loan_date, "rule_event_date": rule_event_date,
+                                    "material_change_date": case.get("material_change_date")}
+    transition["material_change_after_closing"] = case.get("material_change_after_closing")
+    for key in transition_keys:
+        if key in policy_review["issues"]:
+            transition["outcome"] = "review_required"
+            transition["issues"].append(f"Policy unavailable or unsupported: {key}.")
+    change_date = case.get("material_change_date")
+    change = case.get("material_change_after_closing")
+    if change is True:
+        if not change_date or not loan_date or not rule_event_date:
+            transition["issues"].append("Material change date or event dates are missing.")
+        else:
+            changed = as_date(change_date, "material_change_date")
+            loan_day = as_date(loan_date, "loan_date")
+            event_day = as_date(rule_event_date, "rule_event_date")
+            if changed < loan_day or changed > event_day:
+                transition["issues"].append("Material change date conflicts with loan or rule event date.")
+            else:
+                transition["exposure_date"] = changed.isoformat()
+                definition = select_setting_with_continuity(ROOT, "hvcre.definition.conditions", event_day.isoformat())
+                if definition:
+                    cutoff = as_date(definition["value"]["origination_exclusion_before"], "rule boundary")
+                    transition["exposure_legal_boundary"] = "before" if changed < cutoff else "on_or_after"
+                    if changed == cutoff:
+                        transition["issues"].append("Exact-day material change interpretation requires review.")
+        transition["outcome"] = "review_required"
+    elif change is False and change_date is not None:
+        transition["outcome"] = "review_required"
+        transition["issues"].append("Material change date conflicts with the recorded absence of a change.")
+    property_key = "lender.d25.property_ltv_evidence"
+    ltv["policy_evidence"] = selected_policies[property_key]
+    ltv["recorded_property"] = {"loan_date": loan_date, "loan_category": capital.get("loan_category"), "ltv_ratio": ratio}
+    if property_key in policy_review["issues"]:
+        ltv["outcome"] = "review_required"
+        ltv["reason"] = "Property LTV policy is unavailable or unsupported."
     enhancement = select_setting_with_continuity(ROOT, "hvcre.appendix_a.credit_enhancement", loan_date) if loan_date else None
     enhancement_review = {"outcome": "review", "reason": "source or evidence unavailable"}
     if enhancement and isinstance(enhancement["value"], dict):
