@@ -1291,3 +1291,18 @@ class OlderSettingPositiveProof(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReviewViewEvaluatorIdentityProof(unittest.TestCase):
+    def test_projection_requires_matching_evaluator(self):
+        # 002a9118c1785236b5ab78011ececf52229942238735082712ce322e6c95f629
+        from unittest.mock import patch
+        decision = {'compliance_result': 'Compliant', 'decision_id': 'a' * 64,
+                    'evaluator': {'name': 'hpml', 'version': '1'},
+                    'rule_pack': {'id': 'p', 'version': '1'},
+                    'rule_results': [{'rule_id': 'HPML-ESCROW', 'outcome': 'satisfied'}]}
+        with patch.object(wire, 'catalog_rule'):
+            self.assertEqual(review_views._native_projection('hpml', decision, {})['state'], 'satisfied')
+            decision['evaluator']['name'] = 'foreign'
+            with self.assertRaises(wire.ContractError):
+                review_views._native_projection('hpml', decision, {})
