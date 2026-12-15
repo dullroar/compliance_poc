@@ -3,6 +3,7 @@
   "kind": "python_comparison",
   "candidate_digest": "080a9456f8f5d5c9595b5a74a90543a90fa8c0588c3f08ab1ea389548ffee1ba",
   "count": 1,
+  "basis": "The approved demo identity is display data. A change to the synthetic authority class or demo flag invalidates the entry. Ordinary selection holds each of the nine source identity fields.",
   "source": "load_continuity_overlay",
   "role": "Synthetic authority class and demo identity must agree. Explicit demo profile remains unavailable to ordinary setting selection and nine unknown filing identity fields stay held."
 }
