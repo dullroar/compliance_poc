@@ -376,3 +376,33 @@ result and the March diagnostic result. These are distinct contexts. Review
 both before recording the shared identity; a single occurrence proof is
 insufficient. The prior continuity file receipt covers only the exact
 reviewed module multiset and does not resolve this candidate.
+
+### Latest scoped reconciliation checkpoint
+
+At `9d801864`, the PoC inventory reports 67 held Compliance settings,
+718 held duties (358 Compliance and 360 LOS), and 10,132 unreviewed
+candidate identities across 19,042 occurrences. It retains 723 supported
+reader, 1,270 regulatory and 24 policy cohorts. The unchanged strict
+check stops at `compliance_common/review_views.py`, comparison
+`002a9118c1785236b5ab78011ececf52229942238735082712ce322e6c95f629`.
+The exact step gate remains open; these counts do not establish legal or
+duty completeness.
+
+The reviewed `review.py` file receipt binds its exact remaining substantive
+multiset after explicit and structural occurrences are reserved. Its
+primary 1.1 dispatch proof exercises typed YBS, HPML release markers and
+opt-in March diagnostics. Separate local scratch exports of Foundation
+1.2 revision `4166388e21fa087b6ac46f05c6c592bd97d9b274` and 1.3 revision
+`1f6aa433e96fdeaa911f3300664a39a3198b8d1a` exercised typed routes with
+four and two passing tests respectively. Those locally measured exports
+are not an independent trust channel. Injected VMI source and native
+failures held VMI while YBS retained its decision and limitations. Those
+injections do not prove module-import or corrupt-global-bundle behavior.
+The installed primary bundle remains 1.1.
+
+The bounded D02 courtesy and D14 originator evidence reviews have positive,
+changed-policy and missing-policy tests. D02 records attested borrower
+courtesy; formal notice and legal coverage remain unevaluated. D14 reviews
+action-time assignment; registration and filing remain unevaluated. The
+other older candidates without a supported behavioral proof remain held.
+The shared APOR gap above remains held pending the owner's decision.
