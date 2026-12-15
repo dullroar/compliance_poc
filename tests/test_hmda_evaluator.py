@@ -1062,3 +1062,30 @@ class HmdaContinuityDemoTests(unittest.TestCase):
         self.assertEqual(len(result['identity_fields']), 9)
         self.assertEqual(result['filing'], 'not_evaluated')
         self.assertEqual(continuity_reference('2027-03-03')['settings']['hmda.institution.origination_thresholds']['value']['closed_end_count'], '25')
+
+    def test_continuity_evaluation_and_missing_wire_evidence(self):
+        from compliance_mcp.hmda.current import evaluate_continuity_case
+        c = case(action_taken_date='2027-03-03', prior_year_originations={'closed_end': [25, 25]})
+        result = evaluate_continuity_case(c)
+        self.assertEqual(result['coverage'], 'Covered')
+        self.assertEqual(result['register_disposition'], 'review')
+        self.assertEqual({x['field'] for x in result['evidence_gap']}, {'register', 'action_event', 'amendment'})
+        c['prior_year_originations']['closed_end'][0] = 24
+        self.assertEqual(evaluate_continuity_case(c)['coverage'], 'Not Covered')
+        c['prior_year_originations'] = {}
+        self.assertEqual(evaluate_continuity_case(c)['coverage'], 'Unable To Determine')
+        with patch('compliance_mcp.hmda.current.select_setting_with_continuity', return_value=None):
+            self.assertEqual(evaluate_continuity_case(c)['coverage'], 'review')
+
+    def test_changed_continuity_threshold_changes_coverage(self):
+        from compliance_mcp.hmda.current import evaluate_continuity_case, select_setting_with_continuity
+        c = case(action_taken_date='2027-03-03', prior_year_originations={'closed_end': [25, 25]})
+        def changed(root, key, day):
+            result = select_setting_with_continuity(root, key, day)
+            if key == 'hmda.transaction.origination_exclusions':
+                result = copy.deepcopy(result)
+                result['value']['closed_end_count'] = '26'
+            return result
+        with patch('compliance_mcp.hmda.current.select_setting_with_continuity', side_effect=changed):
+            self.assertEqual(evaluate_continuity_case(c)['coverage'], 'Not Covered')
+        self.assertEqual(evaluate_continuity_case(c)['coverage'], 'Covered')

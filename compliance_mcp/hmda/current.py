@@ -361,3 +361,43 @@ def continuity_reference(as_of_date):
             "hmda.lar.native_validation_limits", "hmda.depository.asset_threshold")
     return {"settings": {key: select_setting_with_continuity(ROOT, key, as_of_date) for key in keys},
             "depository_threshold_scope": "reference only; FCS associations use the non-depository test"}
+
+
+def evaluate_continuity_case(case, register_evidence=None):
+    """Evaluate dated legal coverage and partial exemption separately from legacy replay.
+
+    Register acts are optional on wire 1.1 and cannot be inferred from a LAR.
+    """
+    from decimal import Decimal
+    from .rules import _coverage
+    from .lar import partial_exemption_status
+
+    pack = _pack()
+    validate_instance(case, pack.input_schema, "canonical HMDA input")
+    when = case['action_taken_date']
+    keys = ('hmda.excluded.small_amount', 'hmda.transaction.origination_exclusions',
+            'hmda.business_purpose.nonexcluded_purposes', 'hmda.partial_exemption.origination_threshold')
+    selected = {key: select_setting_with_continuity(ROOT, key, when) for key in keys}
+    if any(value is None for value in selected.values()):
+        return {'coverage': 'review', 'partial_exemption': 'review', 'evidence_gap': [
+            {'field': key, 'reason': 'dated legal setting unavailable'} for key, value in selected.items() if value is None]}
+    volume = selected[keys[1]]['value']
+    purposes = selected[keys[2]]['value']['purposes']
+    mapping = {'home_purchase': 'home_purchase', 'home_improvement': 'home_improvement', 'refinancing': 'refinance'}
+    covered = [mapping[purpose] for purpose in purposes]
+    if 'refinance' in covered:
+        covered.append('cash_out_refinance')
+    thresholds = dict(pack.files['thresholds'], minimum_amount=Decimal(str(selected[keys[0]]['value'])),
+                      closed_end_minimum_originations=int(volume['closed_end_count']),
+                      open_end_minimum_originations=int(volume['open_end_count']),
+                      business_purpose_covered_purposes=covered)
+    rules, facts, missing = [], [], []
+    coverage = _coverage(case, thresholds, rules, facts, missing)
+    items = dict(pack.files['lar_items'], partial_exemption_origination_limit=int(selected[keys[3]]['value']))
+    partial, reason, partial_missing = partial_exemption_status(case, items)
+    gaps = [{'field': field, 'reason': 'register or event evidence is absent from wire 1.1'}
+            for field in ('register', 'action_event', 'amendment') if not (register_evidence or {}).get(field)]
+    return {'coverage': coverage, 'coverage_rules': rules, 'missing_facts': missing,
+            'partial_exemption': partial, 'partial_exemption_reason': reason,
+            'partial_exemption_missing': partial_missing, 'settings': selected,
+            'register_disposition': 'review' if gaps else 'not_evaluated', 'evidence_gap': gaps}
