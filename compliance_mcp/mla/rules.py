@@ -937,6 +937,10 @@ def _compliance_result(classification: str, rules: list) -> str:
 
 def evaluate_mla(case: dict[str, Any]) -> dict[str, Any]:
     """Evaluate a canonical MLA case without network or model calls."""
+    return _evaluate_mla(case)
+
+
+def _evaluate_mla(case: dict[str, Any], *, current_thresholds=None) -> dict[str, Any]:
     if not isinstance(case, dict):
         raise EvaluatorValidationError("MLA input must be an object")
     pack = _pack()
@@ -946,6 +950,8 @@ def evaluate_mla(case: dict[str, Any]) -> dict[str, Any]:
     # The obligation date selects the pack values, then the application date, then the review date (MLA-F17).
     selector = as_date(case.get("obligation_date") or case.get("application_date") or case["review_date"], "obligation_date")
     values = threshold_record(pack.files["thresholds"], selector)
+    if current_thresholds is not None and values is not None:
+        values = {**values, **current_thresholds}
     base["threshold_record"] = values
     rules = base["rule_results"]
     c = _Case(case, base["facts_used"], base["missing_facts"], values)
