@@ -1,6 +1,6 @@
 ---
 id: 08-notices
-status: pending
+status: done
 depends_on: [08a-regulation-b, 08b-report-consent]
 touches:
   - tests/test_rdd_notices.py
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current ecoa fcra esign vmi && PYTHONPATH=tests python3 scripts/trace_spec.py ecoa fcra esign vmi && PYTHONPATH=tests python3 -m unittest -v test_rdd_notices
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:41:06Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Close the Regulation B copy gap and align recipients
@@ -36,4 +36,6 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+The family fragment preserves all 69 distinct child seed entries and their original columns and residuals. The combined suite runs 25 assertions and inherited proofs, including separate legal and policy clocks, per-person notice and withdrawal evidence, source drift and mutation, VMI privacy, and the named YBS and HPML probes. The exact gate checked and traced ECOA 13, FCRA 22, E-SIGN 20 and VMI 16 requirements, and passed all 25 family tests.
+
+Separate evidence gap: an incomplete applicant population or missing scope stays in review; no public identity or protected monitoring answer is inferred from a minimized wire. Source attestations and existing domain residuals remain as recorded in the child ledgers.
