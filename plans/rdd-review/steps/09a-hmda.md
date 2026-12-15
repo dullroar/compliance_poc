@@ -1,6 +1,6 @@
 ---
 id: 09a-hmda
-status: pending
+status: done
 depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/hmda/**
@@ -14,9 +14,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current hmda && PYTHONPATH=tests python3 scripts/trace_spec.py hmda && PYTHONPATH=tests python3 -m unittest -v test_hmda_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:01:08Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Separate locked HMDA evidence and editable records
