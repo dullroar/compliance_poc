@@ -75,3 +75,44 @@ class SettingReaderEvidenceTests(unittest.TestCase):
         for count, expected in ((2, 'below_minimum'), (3, 'met')):
             result = evaluate_brr_current(denied(review_date='2027-03-03', crc={'evaluator_count': count}), {})
             self.assertEqual(result['evaluator_minimum']['outcome'], expected)
+
+    def test_hmda_current_setting_boundaries_and_mutations(self):
+        from unittest.mock import patch
+        from compliance_mcp.hmda import current
+        from test_hmda_evaluator import case
+        amount_key = 'hmda.excluded.small_amount'
+        volume_key = 'hmda.transaction.origination_exclusions'
+        partial_key = 'hmda.partial_exemption.origination_threshold'
+        annual_key = 'hmda.annual_reporting'
+        actual = current.select_setting_with_continuity
+        registry = json.loads((ROOT / 'suite_data/config/lending.json').read_bytes())['settings']
+        for key in (amount_key, volume_key, partial_key, annual_key):
+            row = next(item for item in registry if item['key'] == key)['rows'][0]
+            selected = actual(ROOT, key, row['start'])
+            self.assertEqual((selected['source'], selected['value']), ('foundation', row['value']))
+        loan = case(action_taken_date='2027-03-03', amount=500,
+                    prior_year_originations={'closed_end': [499, 499]})
+        loan['lar_context'].update(partial_exemption=True, institution_type='insured_credit_union')
+        baseline = current.evaluate_continuity_case(loan)
+        self.assertEqual((baseline['coverage'], baseline['partial_exemption']), ('Covered', 'satisfied'))
+        for key, value, field, expected in ((amount_key, '501', 'coverage', 'Not Covered'),
+                                             (partial_key, '499', 'partial_exemption', 'not_satisfied')):
+            def changed(root, selected_key, day):
+                result = actual(root, selected_key, day)
+                return dict(result, value=value) if selected_key == key else result
+            with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+                self.assertEqual(current.evaluate_continuity_case(loan)[field], expected)
+        limited = case(action_taken_date='2027-03-03', prior_year_originations={'closed_end': [25, 25]})
+        def changed_volume(root, selected_key, day):
+            result = actual(root, selected_key, day)
+            if selected_key == volume_key:
+                result = dict(result, value=dict(result['value'], closed_end_count='26'))
+            return result
+        with patch.object(current, 'select_setting_with_continuity', side_effect=changed_volume):
+            self.assertEqual(current.evaluate_continuity_case(limited)['coverage'], 'Not Covered')
+        self.assertEqual(current.review_continuity_deadline(2025, '2027-03-03')['deadline'], '2026-03-02')
+        def absent(root, selected_key, day):
+            return None if selected_key == annual_key else actual(root, selected_key, day)
+        with patch.object(current, 'select_setting_with_continuity', side_effect=absent):
+            self.assertEqual(current.review_continuity_deadline(2025, '2027-03-03')['disposition'], 'review')
+        self.assertEqual(current.review_continuity_deadline(2026, '2027-03-03')['filing'], 'not_evaluated')
