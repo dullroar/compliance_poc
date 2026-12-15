@@ -537,5 +537,65 @@ class CoverageTest(unittest.TestCase):
             check_poc_receipt(self.root, lock, Counter({("p", "python_literal", "a" * 64): 1}))
 
 
+
+
+class GroupedEvidenceTest(unittest.TestCase):
+    def test_exact_members_duplicate_and_dedicated_proof(self):
+        from scripts.check_rdd_coverage import grouped_evidence, row_evidence
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / 'docs/rdd-evidence/group.json'
+            path.parent.mkdir(parents=True)
+            test = root / 'tests/test_rdd_coverage.py'
+            test.parent.mkdir()
+            test.write_text("def test_group():\n    ledger = json.loads(Path('docs/rdd-evidence/group.json').read_text())\n    assert ledger['entries']\n")
+            rows = [{'type': 'duty', 'repository': 'los', 'id': 'A', 'status': 'one_sided',
+                     'evidence': 'docs/rdd-evidence/group.json', 'test': 'tests/test_rdd_coverage.py'},
+                    {'type': 'duty', 'repository': 'compliance', 'id': 'A', 'status': 'one_sided',
+                     'evidence': 'docs/rdd-evidence/group.json', 'test': 'tests/test_rdd_coverage.py'}]
+            obj = {'kind': 'grouped_evidence', 'category': 'duty', 'entries': {
+                'los:A': {'id': 'A', 'repository': 'los', 'basis': 'reviewed', 'role': 'scope', 'proof_test': 'test_group'},
+                'compliance:A': {'id': 'A', 'repository': 'compliance', 'basis': 'reviewed', 'role': 'scope', 'proof_test': 'test_group'}}}
+            path.write_text(json.dumps(obj))
+            groups = grouped_evidence(root, rows)
+            self.assertEqual(row_evidence(root, rows[0], groups)[0]['repository'], 'los')
+            with self.assertRaisesRegex(ValueError, 'extra or missing'):
+                grouped_evidence(root, rows[:1])
+            with self.assertRaisesRegex(ValueError, 'duplicate or missing'):
+                grouped_evidence(root, rows + rows[:1])
+            test.write_text('# docs/rdd-evidence/group.json\ndef test_group():\n    assert True\n')
+            with self.assertRaisesRegex(ValueError, 'scoped entries'):
+                grouped_evidence(root, rows)
+            test.write_text('unrelated')
+            with self.assertRaisesRegex(ValueError, 'named proof'):
+                grouped_evidence(root, rows)
+            test.write_text("def test_group():\n    ledger = json.loads(Path('docs/rdd-evidence/group.json').read_text())\n    assert ledger['entries']\n")
+            path.write_text('{"kind":"grouped_evidence","category":"duty","entries":{"los:A":{},"los:A":{}}}')
+            with self.assertRaisesRegex(ValueError, 'duplicate grouped'):
+                grouped_evidence(root, rows)
+
+    def test_setting_and_cohort_keys_and_individual_compatibility(self):
+        from scripts.check_rdd_coverage import grouped_evidence, row_evidence
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'docs/rdd-evidence').mkdir(parents=True)
+            (root / 'tests').mkdir()
+            test = root / 'tests/test_rdd_coverage.py'
+            test.write_text("def test_group():\n    ledger = json.loads(Path('docs/rdd-evidence/group.json').read_text())\n    assert ledger['entries']\n")
+            path = root / 'docs/rdd-evidence/group.json'
+            row = {'type': 'setting', 'repository': '', 'id': 'setting.key', 'status': 'bound',
+                   'evidence': 'docs/rdd-evidence/group.json', 'test': 'tests/test_rdd_coverage.py'}
+            for category, identity in (('setting', 'setting.key'), ('cohort', 'cohort-id'),
+                                       ('regulatory_cohort', 'reg-id'), ('policy_cohort', 'policy-id')):
+                row.update(type=category, id=identity)
+                path.write_text(json.dumps({'kind': 'grouped_evidence', 'category': category,
+                                            'entries': {identity: {'basis': 'reviewed', 'role': 'scope', 'proof_test': 'test_group'}}}))
+                groups = grouped_evidence(root, [row])
+                self.assertEqual(row_evidence(root, row, groups), ({'basis': 'reviewed', 'role': 'scope', 'proof_test': 'test_group'}, True))
+            path.write_text(json.dumps({'basis': 'individual'}))
+            groups = grouped_evidence(root, [row])
+            self.assertEqual(row_evidence(root, row, groups), ({'basis': 'individual'}, False))
+
+
 if __name__ == "__main__":
     unittest.main()

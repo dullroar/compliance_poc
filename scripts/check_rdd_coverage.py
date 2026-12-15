@@ -399,6 +399,89 @@ def evidence_record(root, name):
     return value
 
 
+
+def grouped_evidence(root, mapping):
+    """Validate grouped ledgers against the exact rows that refer to them."""
+    groups = {}
+    categories = {'setting': 'setting', 'duty': 'duty', 'cohort': 'cohort',
+                  'regulatory_cohort': 'regulatory_cohort', 'policy_cohort': 'policy_cohort'}
+    for row in mapping:
+        name = row.get('evidence', '')
+        if row.get('type') not in categories or not name or row.get('status') in ('hold', 'acceptance_reference'):
+            continue
+        if name not in groups:
+            def unique(pairs):
+                result = {}
+                for key, value in pairs:
+                    if key in result:
+                        raise ValueError('duplicate grouped evidence key')
+                    result[key] = value
+                return result
+            try:
+                obj = json.loads(evidence_file(root, name), object_pairs_hook=unique)
+            except json.JSONDecodeError as exc:
+                raise ValueError('invalid grouped evidence JSON') from exc
+            if not isinstance(obj, dict) or obj.get('kind') != 'grouped_evidence':
+                groups[name] = None
+                continue
+            if (not name.startswith('docs/rdd-evidence/') or set(obj) != {'kind', 'category', 'entries'}
+                    or obj['category'] not in set(categories.values()) or not isinstance(obj['entries'], dict)
+                    or not obj['entries']):
+                raise ValueError('invalid grouped evidence ledger')
+            groups[name] = (obj, set())
+        group = groups[name]
+        if group is None:
+            continue
+        obj, seen = group
+        category = categories[row['type']]
+        key = row['repository'] + ':' + row['id'] if category == 'duty' else row['id']
+        if obj['category'] != category or key in seen or key not in obj['entries']:
+            raise ValueError('duplicate or missing grouped evidence member')
+        entry = obj['entries'][key]
+        if not isinstance(entry, dict) or not isinstance(entry.get('basis'), str) or not entry['basis'].strip():
+            raise ValueError('grouped evidence member lacks basis')
+        proof = evidence_file(root, row['test'])
+        if category != 'setting':
+            method = entry.get('proof_test')
+            if (row['test'] not in ('tests/test_rdd_duty_evidence.py', 'tests/test_rdd_coverage.py')
+                    or not isinstance(entry.get('role'), str) or not entry['role'].strip()
+                    or not isinstance(method, str) or not method.startswith('test_')):
+                raise ValueError('grouped evidence lacks dedicated proof')
+            try:
+                tree = ast.parse(proof)
+            except SyntaxError as exc:
+                raise ValueError('invalid grouped evidence proof') from exc
+            methods = [node for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                       and node.name == method]
+            if len(methods) != 1:
+                raise ValueError('grouped evidence lacks named proof test')
+            nodes = list(ast.walk(methods[0]))
+            if (not any(isinstance(node, ast.Constant) and node.value == name for node in nodes)
+                    or not any(isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Constant)
+                               and node.slice.value == 'entries' for node in nodes)
+                    or not any(isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                               and node.func.attr in ('read_text', 'read_bytes') for node in nodes)
+                    or not any(isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                               and isinstance(node.func.value, ast.Name) and node.func.value.id == 'json'
+                               and node.func.attr in ('load', 'loads') for node in nodes)
+                    or not any(isinstance(node, ast.Assert) or
+                               (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                                and node.func.attr.startswith('assert')) for node in nodes)):
+                raise ValueError('grouped evidence proof does not check scoped entries')
+        seen.add(key)
+    for group in groups.values():
+        if group is not None and set(group[0]['entries']) != group[1]:
+            raise ValueError('grouped evidence has extra or missing members')
+    return groups
+
+
+def row_evidence(root, row, groups):
+    group = groups.get(row['evidence'])
+    if group is None:
+        return evidence_record(root, row['evidence']), False
+    key = row['repository'] + ':' + row['id'] if row['type'] == 'duty' else row['id']
+    return group[0]['entries'][key], True
+
 def verify_current_delta_cohort(root, row, available, used):
     """Verify explicit, individually evidenced additions without inferring roles."""
     if (row.get("repository") != "compliance" or row.get("status") != "reviewed"
@@ -586,6 +669,7 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
             group = (candidate["repository"], candidate["path"], candidate["kind"], candidate["owner"])
             policy_groups[group].append((site, candidate["value_sha256"]))
     mapping = read_rows(root / "docs/rdd-mapping.csv")
+    evidence_groups = grouped_evidence(root, mapping)
     receipt = [r for r in mapping if r["type"] == "candidate"]
     signature = sorted((r["path"], r["kind"], r["digest"], r["count"], r["status"]) for r in receipt)
     if digest(signature) != "8851f417c7992df8c7f98758966bcd7096851dbee58c65eb68f84673d3155fd3":
@@ -660,7 +744,7 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
         if row["status"] == "hold":
             setting_holds += key in compliance_settings
         elif row["status"] == "non_consumed_scope":
-            basis = evidence_record(root, row["evidence"])
+            basis, grouped = row_evidence(root, row, evidence_groups)
             proof = evidence_file(root, row["test"])
             if (key in compliance_settings or not row["owner"] or not row["reason"]
                     or basis.get("setting") != key or basis.get("status") != "non_consumed_scope"
@@ -670,7 +754,7 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
             reader_path, sep, symbol = row["reference"].partition(":")
             source = evidence_file(root, reader_path)
             proof = evidence_file(root, row["test"])
-            basis = evidence_record(root, row["evidence"])
+            basis, grouped = row_evidence(root, row, evidence_groups)
             if (not sep or not symbol or not reader_uses_key(source, symbol, key) or key not in proof
                     or basis.get("setting") != key or basis.get("reader") != row["reference"]):
                 raise ValueError(f"setting reader is not evidenced: {key}")
@@ -713,11 +797,11 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
         elif row["status"] in {"resolved", "paired", "one_sided", "different_scope",
                                 "auditor_separate", "non_duty_artifact", "deferred_boundary"}:
             proof = evidence_file(root, row["test"])
-            basis = evidence_record(root, row["evidence"])
-            if (row["id"] not in proof or basis.get("id") != row["id"]
+            basis, grouped = row_evidence(root, row, evidence_groups)
+            if ((not grouped and row["id"] not in proof) or basis.get("id") != row["id"]
                     or basis.get("repository") != row["repository"] or basis.get("status") != row["status"]):
                 raise ValueError("duty evidence does not identify the duty")
-            if row["status"] in {"resolved", "paired"} and (row["reference"] not in los_ids or row["reference"] not in proof or basis.get("los_id") != row["reference"]):
+            if row["status"] in {"resolved", "paired"} and (row["reference"] not in los_ids or (not grouped and row["reference"] not in proof) or basis.get("los_id") != row["reference"]):
                 raise ValueError("LOS reference does not match recorded evidence")
             if row["status"] not in {"resolved", "paired"} and row["reference"]:
                 raise ValueError("one-sided duty cannot have a paired LOS reference")
@@ -736,9 +820,9 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
     for identity, row in resolved.items():
         if row["status"] != "resolved" or not row["owner"] or not row["reason"]:
             raise ValueError("unexplained cohort resolution")
-        basis = evidence_record(root, row["evidence"])
+        basis, grouped = row_evidence(root, row, evidence_groups)
         proof = evidence_file(root, row["test"])
-        if (basis.get("cohort") != identity or identity not in proof
+        if (basis.get("cohort") != identity or (not grouped and identity not in proof)
                 or basis.get("candidate_digest") != cohort_rows[identity]["value_sha256"] or not basis.get("role")):
             raise ValueError("cohort role evidence is missing")
     regulatory_resolutions = [r for r in mapping if r["type"] == "regulatory_cohort"]
@@ -749,7 +833,7 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
     for identity, row in regulatory_by_id.items():
         if row["status"] != "resolved" or not row["owner"] or not row["reason"]:
             raise ValueError("unexplained regulatory cohort resolution")
-        basis = evidence_record(root, row["evidence"])
+        basis, grouped = row_evidence(root, row, evidence_groups)
         proof = evidence_file(root, row["test"])
         if (basis.get("cohort") != identity or identity not in proof or not basis.get("role")
                 or basis.get("candidate_digest") != digest(sorted(regulatory_groups[regulatory_ids[identity]]))):
@@ -762,7 +846,7 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
     for identity, row in policy_by_id.items():
         if row["status"] != "resolved" or not row["owner"] or not row["reason"]:
             raise ValueError("unexplained policy cohort resolution")
-        basis = evidence_record(root, row["evidence"])
+        basis, grouped = row_evidence(root, row, evidence_groups)
         proof = evidence_file(root, row["test"])
         if (basis.get("cohort") != identity or identity not in proof or not basis.get("role")
                 or basis.get("candidate_digest") != digest(sorted(policy_groups[policy_ids[identity]]))):
