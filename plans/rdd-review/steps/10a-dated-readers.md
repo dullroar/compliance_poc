@@ -1,16 +1,8 @@
 ---
 id: 10a-dated-readers
 status: pending
-depends_on: [05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
+depends_on: [10b-flood-readers, 10c-mortgage-readers, 10d-farm-readers, 10e-notice-readers]
 touches:
-  - compliance_mcp/*/current.py
-  - compliance_mcp/*/current_*.py
-  - compliance_mcp/atr/continuity.py
-  - compliance_mcp/auditor/native_reference.py
-  - compliance_mcp/auditor/review_policy.py
-  - tests/test_*_evaluator.py
-  - tests/test_*_current*.py
-  - tests/test_auditor_native_reference.py
   - tests/test_rdd_setting_readers.py
 lane: none
 gate: python3 scripts/check_regime_spec.py --all --current && PYTHONPATH=tests python3 -m unittest -v test_rdd_setting_readers test_fzd_evaluator test_fcra_evaluator test_hvcre_evaluator test_atr_evaluator test_trid_evaluator test_ybs_evaluator test_hpml_evaluator test_auditor_native_reference
@@ -30,7 +22,9 @@ Do **NOT** modify `suite.lock.json`, anything under `suite_data/`, `docs/rdd-map
 
 ## Work
 
-Close the 78 Compliance-consumed settings in `suite_data/config/lending.json` that still lack a direct dated reader in `compliance_mcp/`. Resolve each setting through `select_setting_with_continuity` (preserving Foundation historical replay precedence and strict missing/ambiguous/out-of-window holds) in the owning domain module:
+Verify the 78 settings below after the four producer steps merge. The flood step owns group 1. The notice step owns FCRA and D03, D21, D23 and D24. The farm step owns HVCRE, YBS and D08, D15, D16, D20, D22 and D25. The mortgage step owns the remaining ATR, TRID, HPML and deadline settings, including D09, D10, D17 and D19. Each producer owns its domain mutation and hold tests. This step owns the combined AST assertion and runs any focused reader proof classes outside the evaluator modules in the gate.
+
+The producer steps resolve each listed key through `select_setting_with_continuity` in its owning module. Preserve Foundation historical replay precedence and the missing, ambiguous and out-of-window holds.
 
 1. **Flood (`compliance_mcp/fzd/current.py` + `tests/test_fzd_evaluator.py`):**
    - `fzd.force_placement.notice_period` (add a dated current-review reader so mutating the selected 45-day notice period to 46 changes the day-46 force-placement outcome instead of silently reading the historical pack constant)
@@ -66,3 +60,9 @@ Close the 78 Compliance-consumed settings in `suite_data/config/lending.json` th
 Every Compliance-consumed setting in `suite_data/config/lending.json` has a verified dated reader and executed regression assertions proving that the selected value drives the current review path while historical replay remains unchanged.
 
 The exact Bash gate is in the header. Use isolated temporary files and synthetic data. Require actual executed assertions. Keep the gate unchanged. Follow the driver for status and evidence.
+
+## Resume notes
+
+The census at `13aa6a4d` found 78 keys without direct AST references out of
+235 Compliance-consumed settings. Four producer steps own the separate domain
+changes. This step retains the original combined gate and acceptance.

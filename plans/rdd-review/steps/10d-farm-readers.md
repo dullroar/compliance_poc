@@ -1,0 +1,40 @@
+---
+id: 10d-farm-readers
+status: pending
+depends_on: [05-farm, 06-collateral, 10-auditor]
+touches:
+  - compliance_mcp/auditor/native_reference.py
+  - compliance_mcp/auditor/review_policy.py
+  - compliance_mcp/brr/current.py
+  - compliance_mcp/brr/current_*.py
+  - compliance_mcp/cev/current.py
+  - compliance_mcp/cev/current_*.py
+  - compliance_mcp/elig/current.py
+  - compliance_mcp/elig/current_*.py
+  - compliance_mcp/hvcre/current.py
+  - compliance_mcp/hvcre/current_*.py
+  - compliance_mcp/llim/current.py
+  - compliance_mcp/llim/current_*.py
+  - compliance_mcp/ybs/current.py
+  - compliance_mcp/ybs/current_*.py
+  - tests/test_rdd_farm_current_settings.py
+lane: none
+gate: PYTHONPATH=tests python3 -m unittest -v test_rdd_farm_current_settings test_auditor_native_reference test_brr_evaluator test_cev_evaluator test_elig_evaluator test_hvcre_evaluator test_llim_evaluator test_ybs_evaluator
+requirements: [R1, R2]
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# Apply dated farm, valuation and auditor settings
+
+Implement the HVCRE and YBS settings assigned in
+[10a-dated-readers](10a-dated-readers.md), including D08, D15, D16, D20, D22 and
+D25. Read its inputs, boundaries and acceptance. Preserve the separate
+legal and lender determinations, the two HVCRE dates and the limits of
+classification. Check existing dynamic lookups before adding readers.
+Hold for missing evidence or unsupported policy values.
+
+Add mutation and missing-window proofs in the named new test module.
+Exercise evaluator inputs and outcomes. Keep existing assertions.
+Run the exact gate and record the observed evidence.
