@@ -88,8 +88,21 @@ class CurrentLimitReader(unittest.TestCase):
         changed = copy.deepcopy(settings)
         row = next(r for r in changed[key]['rows'] if r['id'] == 'llim-snapshot')
         row['value'] = '10'
+        from compliance_mcp.llim import current
+        original = current.select_setting_with_continuity
+        def matching_exposure(root, selected_key, day):
+            selected = original(root, selected_key, day)
+            if selected_key in ('llim.exposure_and_base', 'llim.borrower.maximum_fraction'):
+                selected = copy.deepcopy(selected)
+                if selected_key == 'llim.exposure_and_base':
+                    selected['value']['percent'] = '10'
+                else:
+                    selected['value'] = '10'
+            return selected
         with patch('compliance_mcp.llim.current.release_limit_settings', return_value=(lock, changed)):
-            self.assertEqual(evaluate_llim_current(self.case(), self.evidence())['rule']['outcome'], 'not_satisfied')
+            self.assertIsNone(evaluate_llim_current(self.case(), self.evidence()))
+            with patch.object(current, 'select_setting_with_continuity', side_effect=matching_exposure):
+                self.assertEqual(evaluate_llim_current(self.case(), self.evidence())['rule']['outcome'], 'not_satisfied')
         row['value'] = '15'
         changed[key]['rows'].append(copy.deepcopy(row))
         with patch('compliance_mcp.llim.current.release_limit_settings', return_value=(lock, changed)):
@@ -219,3 +232,50 @@ class CurrentExceptionReader(unittest.TestCase):
         self.assertEqual(traced.stdout, b'')
         self.assertEqual(traced.stderr, b'LLIM limit unavailable.\n')
         self.assertEqual({r['rule_id'] for r in output['rules']}, {'LLIM-MERGER-ADVANCE', 'LLIM-VIOLATION-PLAN'})
+
+
+class ExposureBindingTests(unittest.TestCase):
+    def test_released_sources_and_each_exposure_semantic(self):
+        from compliance_mcp.llim import current
+
+        fixture = CurrentLimitReader()
+        exposure_key = 'llim.exposure_and_base'
+        maximum_key = 'llim.borrower.maximum_fraction'
+        select = current.select_setting_with_continuity
+        for day, month_end, source in (
+            ('2026-12-07', '2026-11-30', 'foundation'),
+            ('2027-03-03', '2027-02-28', 'continuity'),
+        ):
+            with self.subTest(day=day):
+                exposure = select(current.ROOT, exposure_key, day)
+                maximum = select(current.ROOT, maximum_key, day)
+                self.assertEqual((exposure['source'], maximum['source']), (source, source))
+                self.assertEqual((exposure['value']['percent'], maximum['value']), ('15', '15'))
+                loan = fixture.case(loan_date=day, review_date=day, limit_base_as_of_date=month_end)
+                evidence = fixture.evidence(portfolio_as_of=day)
+                result = current.evaluate_llim_current(loan, evidence)
+                self.assertEqual(result['rule']['outcome'], 'satisfied')
+                self.assertEqual(result['portfolio_completeness'], 'attested_not_independently_verified')
+                self.assertEqual(result['policy_warning'], 'not_evaluated')
+
+                for field, changed in (
+                    ('base', 'wrong base'), ('exposure', 'wrong exposure'),
+                    ('percent', '14'), ('operator', 'ge'),
+                ):
+                    def mutated(root, key, event_date):
+                        item = select(root, key, event_date)
+                        if key == exposure_key:
+                            item = copy.deepcopy(item)
+                            item['value'][field] = changed
+                        return item
+
+                    with self.subTest(field=field), patch.object(current, 'select_setting_with_continuity', side_effect=mutated):
+                        self.assertIsNone(current.evaluate_llim_current(loan, evidence))
+
+                def missing(root, key, event_date):
+                    return None if key == exposure_key else select(root, key, event_date)
+
+                with patch.object(current, 'select_setting_with_continuity', side_effect=missing):
+                    self.assertIsNone(current.evaluate_llim_current(loan, evidence))
+                self.assertIsNone(current.evaluate_llim_current({**loan, 'related_borrowers': [{'id': 'other'}]}, evidence))
+                self.assertIsNone(current.evaluate_llim_current(loan, {**evidence, 'portfolio_complete_attested': False}))

@@ -1,0 +1,21 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "llim.exposure_and_base": {
+      "setting": "llim.exposure_and_base",
+      "reader": "compliance_mcp/llim/current.py:_evaluate_current",
+      "readers": [
+        "compliance_mcp/llim/current.py:_evaluate_current"
+      ],
+      "basis": "The dated selected source must describe the preceding-month-end base and consolidated outstanding and undisbursed exposure, with the supported operator and the separately selected legal percentage. Independent source-value mutations hold the attested simple portfolio review.",
+      "sources": {
+        "authority": "ecfr-12-cfr-614-4353-2026-12-07",
+        "foundation_row": "llim-exposure-snapshot",
+        "continuity_row": "continuity-llim-exposure-snapshot",
+        "maximum_foundation_row": "llim-snapshot",
+        "maximum_continuity_row": "continuity-llim-snapshot"
+      }
+    }
+  }
+}

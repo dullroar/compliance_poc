@@ -123,6 +123,8 @@ def _evaluate_current(case, evidence, *, exceptions=False):
         return None
     try:
         limit = Decimal(rows[0]['value'])
+        if Decimal(str(selected['value'])) != limit:
+            return None
         if not limit.is_finite() or limit <= 0 or limit > 100:
             return None
         native_limit = int(limit) if limit == limit.to_integral_value() else float(limit)
@@ -145,7 +147,12 @@ def _evaluate_current(case, evidence, *, exceptions=False):
                 value = merger[field]
                 if not isinstance(value, str) or not re.fullmatch(r'[0-9]+', value) or int(value) <= 0:
                     return None
-        if exposure['operator'] != 'gt' or attribution['operator'] != 'ge':
+        if (exposure['operator'] != 'gt'
+                or exposure['base'] != 'monthly lending and leasing limit base at preceding month end'
+                or exposure['exposure'] != 'consolidated outstanding loans and undisbursed commitments'
+                or not isinstance(exposure['percent'], str)
+                or Decimal(exposure['percent']) != limit
+                or attribution['operator'] != 'ge'):
             return None
         overrides = {'control_stock_percent': int(attribution['stock_percent']),
                      'control_voting_percent': int(attribution['voting_percent']),

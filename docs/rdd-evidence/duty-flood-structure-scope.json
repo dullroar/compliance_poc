@@ -1,0 +1,47 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "los:DL-26": {
+      "repository": "los",
+      "id": "DL-26",
+      "status": "different_scope",
+      "role": "LOS per-structure flood deadline differs from scalar Compliance case review",
+      "basis": "LOS records structure-linked deadline and recurrence events. Compliance reviews one case-level structure, with a case-level determination and notice. A shared property and event identity is still needed to claim equivalent execution.",
+      "proof_test": "test_flood_structure_scope_is_not_case_level_pairing",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "source_text": "| DL-26 | Flood hazard determination on the standard form | Structure taken as collateral | Before making, increasing, extending or renewing | M | \u00a7 614.4940 **[V]** | 072 |",
+      "los_files_sha256": {
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "data/reference/deadline_rules/c06-deadlines-conditions.csv": "433fd3c21ef417a3673d45420ad2833c8107282008780d2a85533dc743ffdabb",
+        "tests/api/test_a14_flood_duty_recurrence.py": "85fc4f0a0f99ae90b84b4d50e66badbb6f35868ebbd2e021557b705c8660747e",
+        "tests/deadlines/test_a14_flood_projection.py": "279a9035090803564fc51e91444a3151fd1c9d87b3734f78b44f24957013870b"
+      },
+      "los_tests": [
+        "tests/api/test_a14_flood_duty_recurrence.py::test_recur_after_another_structure_keeps_met_row_and_opens_a_new_duty"
+      ]
+    },
+    "los:DL-27": {
+      "repository": "los",
+      "id": "DL-27",
+      "status": "different_scope",
+      "role": "LOS per-structure flood deadline differs from scalar Compliance case review",
+      "basis": "LOS records structure-linked deadline and recurrence events. Compliance reviews one case-level structure, with a case-level determination and notice. A shared property and event identity is still needed to claim equivalent execution.",
+      "proof_test": "test_flood_structure_scope_is_not_case_level_pairing",
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "source_text": "| DL-27 | Notice of special flood hazards to borrower | Structure in SFHA | Reasonable time before completion of the transaction **[P]** | M | \u00a7 614.4955(c) **[V]** | 073 |",
+      "los_files_sha256": {
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "data/reference/deadline_rules/c06-deadlines-conditions.csv": "433fd3c21ef417a3673d45420ad2833c8107282008780d2a85533dc743ffdabb",
+        "tests/api/test_a14_flood_duty_recurrence.py": "85fc4f0a0f99ae90b84b4d50e66badbb6f35868ebbd2e021557b705c8660747e",
+        "tests/deadlines/test_a14_flood_projection.py": "279a9035090803564fc51e91444a3151fd1c9d87b3734f78b44f24957013870b"
+      },
+      "los_tests": [
+        "tests/api/test_a14_flood_duty_recurrence.py::test_recur_unknown_new_building_never_clears_sibling_conditions",
+        "tests/deadlines/test_a14_flood_projection.py::test_recur_flood_notice_late_receipt_keeps_original_deadline_and_evidence"
+      ]
+    }
+  }
+}

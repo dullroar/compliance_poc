@@ -2395,6 +2395,12 @@ class ATRNativePricingFileProof(unittest.TestCase):
 
 
 class LLIMCurrentFilesProof(unittest.TestCase):
+    def test_exposure_and_base_source_review(self):
+        from test_llim_current_reader import ExposureBindingTests
+
+        self.assertTrue((ROOT / 'compliance_mcp/llim/current.py').is_file())
+        ExposureBindingTests().test_released_sources_and_each_exposure_semantic()
+
     def test_dated_exception_terms_and_simple_reader_scope(self):
         from unittest.mock import patch
         from compliance_mcp.llim import current

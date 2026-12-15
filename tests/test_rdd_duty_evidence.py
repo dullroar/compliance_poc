@@ -911,3 +911,45 @@ class HvcreAndWithdrawalSettingProof(unittest.TestCase):
                     return_value=(lock, altered),
                 ):
                     self.assertIsNone(review_withdrawal_transition(record))
+
+
+class FloodStructureScopeProof(unittest.TestCase):
+    def test_flood_structure_scope_is_not_case_level_pairing(self):
+        import csv
+        from compliance_common.suite_data import verify_release
+        from compliance_mcp.fzd import evaluate_fzd
+        import test_fzd_evaluator
+        verify_release(ROOT)
+        entries = json.loads((ROOT / 'docs/rdd-evidence/duty-flood-structure-scope.json').read_text())['entries']
+        catalog = json.loads((ROOT / 'suite_data/catalog/mapping.json').read_text())['rows']
+        for identity in ('DL-26', 'DL-27'):
+            entry = entries['los:' + identity]
+            row = next(row for row in catalog if row['repository'] == 'los' and row['id'] == identity)
+            self.assertEqual((entry['repository'], entry['id'], entry['status'], entry['los_revision']),
+                             ('los', identity, 'different_scope', PIN))
+            self.assertEqual(entry['source_text'], row['source_disposition']['source_text'])
+            self.assertIn('shared property and event identity', entry['basis'])
+            self.assertTrue(entry['los_tests'])
+        checkout = os.environ.get('RDD_LOS_REPO')
+        if checkout:
+            los = Path(checkout)
+            self.assertEqual(subprocess.check_output(['git', '-C', str(los), 'rev-parse', 'HEAD'], text=True).strip(), PIN)
+            self.assertEqual(subprocess.check_output(['git', '-C', str(los), 'status', '--porcelain', '--untracked-files=all'], text=True), '')
+            for path, expected in entries['los:DL-26']['los_files_sha256'].items():
+                self.assertEqual(hashlib.sha256((los / path).read_bytes()).hexdigest(), expected)
+            with (los / 'data/reference/deadline_rules/c06-deadlines-conditions.csv').open() as stream:
+                rules = list(csv.DictReader(stream))
+            for identity in ('DL-26', 'DL-27'):
+                self.assertEqual(len([row for row in rules if identity in row.values()]), 1)
+        schema = json.loads((ROOT / 'compliance_mcp/fzd/pack/input.schema.json').read_text())
+        collateral = schema['properties']['collateral']
+        self.assertEqual(collateral['type'], 'object')
+        self.assertIn('structure', collateral['properties'])
+        self.assertNotIn('structure_id', collateral['properties'])
+        sample = test_fzd_evaluator.case()
+        positive = test_fzd_evaluator.outcomes(evaluate_fzd(sample))
+        self.assertEqual((positive['FZD-DETERMINATION'], positive['FZD-NOTICE']), ('satisfied', 'satisfied'))
+        missing = test_fzd_evaluator.case(determination={'completed': True, 'standard_form_used': True, 'retained': True})
+        self.assertEqual(test_fzd_evaluator.outcomes(evaluate_fzd(missing))['FZD-DETERMINATION'], 'unable_to_determine')
+        late = test_fzd_evaluator.case(notice={**sample['notice'], 'borrower_date': '2024-05-02'})
+        self.assertEqual(test_fzd_evaluator.outcomes(evaluate_fzd(late))['FZD-NOTICE'], 'not_satisfied')
