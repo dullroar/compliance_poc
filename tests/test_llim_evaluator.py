@@ -1107,3 +1107,68 @@ class SampleCaseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class D16ContinuityEvidenceTest(unittest.TestCase):
+    def evidence(self):
+        return {'event_date': '2027-03-03', 'portfolio_complete': True, 'extract_id': 'synthetic',
+                'independent_total_verified': True, 'independent_total': '20000000.00',
+                'finance_signed': True, 'finance_as_of': '2027-02-28', 'base': '200000000.00',
+                'finance_capital': '200000000.00', 'finance_adjustment': '0',
+                'finance_independently_verified': True, 'portfolio_as_of': '2027-03-03',
+                'obligations': [{'id': 'synthetic', 'amount': '20000000.00', 'included': True,
+                                 'guarantors': [], 'prior_inclusion_documented': True,
+                                 'exclusions_documented': True}]}
+
+    def test_boundaries_and_expired_base(self):
+        from compliance_mcp.llim.d16 import evaluate_d16_evidence
+        evidence = self.evidence()
+        for amount, warning, legal in [('20000000.00', 'within', 'within'),
+                                       ('20000000.01', 'exceeded', 'within'),
+                                       ('30000000.00', 'exceeded', 'within'),
+                                       ('30000000.01', 'exceeded', 'exceeded')]:
+            evidence['independent_total'] = evidence['obligations'][0]['amount'] = amount
+            result = evaluate_d16_evidence(evidence)
+            self.assertEqual((result['policy_warning'], result['legal_result']), (warning, legal))
+        evidence['event_date'] = '2027-07-01'
+        evidence['finance_as_of'] = '2027-06-30'
+        self.assertEqual(evaluate_d16_evidence(evidence)['policy_warning'], 'review')
+
+    def test_missing_independent_evidence_holds(self):
+        from compliance_mcp.llim.d16 import evaluate_d16_evidence
+        evidence = self.evidence()
+        evidence['finance_independently_verified'] = False
+        self.assertEqual(evaluate_d16_evidence(evidence)['legal_result'], 'review')
+        evidence = self.evidence()
+        evidence['obligations'][0]['included'] = False
+        evidence['independent_total'] = '0'
+        self.assertEqual(evaluate_d16_evidence(evidence)['legal_result'], 'review')
+
+    def test_warning_and_legal_sources_are_independent(self):
+        from compliance_mcp.llim import d16
+        evidence = self.evidence()
+        evidence['independent_total'] = evidence['obligations'][0]['amount'] = '30000000.01'
+        select = d16.select_setting_with_continuity
+        for absent, expected in [('policy.native.internal_hold_limit_pct', ('review', 'exceeded')),
+                                 ('llim.borrower.maximum_fraction', ('exceeded', 'review'))]:
+            def selected(root, key, day):
+                return None if key == absent else select(root, key, day)
+            with self.subTest(absent=absent), patch.object(d16, 'select_setting_with_continuity', side_effect=selected):
+                result = d16.evaluate_d16_evidence(evidence)
+                self.assertEqual((result['policy_warning'], result['legal_result']), expected)
+
+    def test_exclusion_needs_independent_dated_analysis(self):
+        from compliance_mcp.llim.d16 import evaluate_d16_evidence
+        evidence = self.evidence()
+        excluded = {'id': 'excluded', 'amount': '1.00', 'included': False, 'guarantors': [],
+                    'prior_inclusion_documented': True, 'exclusions_documented': True,
+                    'analysis_documented': True, 'independent_approval': True,
+                    'analyst_id': 'analyst', 'approver_id': 'approver',
+                    'analysis_date': '2027-03-01', 'approval_date': '2027-03-02'}
+        evidence['obligations'].append(excluded)
+        self.assertEqual(evaluate_d16_evidence(evidence)['legal_result'], 'within')
+        excluded['approver_id'] = 'analyst'
+        self.assertEqual(evaluate_d16_evidence(evidence)['legal_result'], 'review')
+        excluded['approver_id'] = 'approver'
+        excluded['approval_date'] = '2027-03-04'
+        self.assertEqual(evaluate_d16_evidence(evidence)['legal_result'], 'review')

@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from compliance_common.suite_data import verify_release
+from compliance_common.rdd_continuity import select_setting_with_continuity
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = {
@@ -70,7 +71,8 @@ def evaluate_d05_policy(evidence):
                 'search_version', 'search_at', 'search_complete', 'borrower_class_ref', 'credit_purpose_ref',
                 'search_borrower_class_ref', 'search_credit_purpose_ref', 'different_terms_included',
                 'different_collateral_included', 'reviewer_ref', 'reviewer_role', 'reviewed_at', 'peers', 'no_peer_signoff'}
-        if not isinstance(evidence, dict) or set(evidence) != keys:
+        if (not isinstance(evidence, dict) or set(evidence) not in
+                (keys, keys | {'no_peer_search_signed_by'})):
             return None
         loan, review = _instant(evidence['loan_at']), _instant(evidence['review_at'])
         search, charter = _instant(evidence['search_at']), _instant(evidence['charter_effective_at'])
@@ -101,10 +103,12 @@ def evaluate_d05_policy(evidence):
             fields = {'signer_ref', 'source_ref', 'source_version', 'signed_at', 'signed'}
             if (not isinstance(signoff, dict) or set(signoff) != fields or signoff['signed'] is not True
                     or not all(_ref(signoff[k]) for k in ('signer_ref', 'source_ref', 'source_version'))
+                    or (evidence.get('no_peer_search_signed_by') is not None
+                        and evidence['no_peer_search_signed_by'] != signoff['signer_ref'])
                     or signoff['signer_ref'] == evidence['reviewer_ref']
                     or not search <= _instant(signoff['signed_at']) <= _instant(evidence['reviewed_at'])):
                 return None
-        elif signoff is not None:
+        elif signoff is not None or evidence.get('no_peer_search_signed_by') is not None:
             return None
         identities = set()
         for peer in peers:
@@ -122,6 +126,21 @@ def evaluate_d05_policy(evidence):
         lock, settings = release_d05_settings()
         rows = {}
         event_date = loan.date().isoformat()
+        legal = select_setting_with_continuity(ROOT, 'terr.chartered_territory.conditions', event_date)
+        if not legal or not isinstance(legal['value'], dict):
+            return None
+        legal_case = ('headquarters_and_operations_inside_partial_outside'
+                      if location == 'partly_outside' and hq == 'inside'
+                      else 'headquarters_outside_partial_inside' if location == 'partly_outside'
+                      else 'wholly_outside')
+        legal_expected = {'headquarters_and_operations_inside_partial_outside':
+                          'notice_to_all_similar_credit_institutions',
+                          'headquarters_outside_partial_inside':
+                          'concurrence_of_similar_credit_institutions',
+                          'wholly_outside':
+                          'policy authorization, no significant shift, concurrence, designation and monitoring'}
+        if legal['value'].get(legal_case) != legal_expected[legal_case]:
+            return None
         for name, expected in POLICY.items():
             key = POLICY_KEYS[name]
             setting = settings.get(key, {})
@@ -136,7 +155,8 @@ def evaluate_d05_policy(evidence):
                 return None
             rows[name] = active[0]['id']
         return {'basis': 'institution_policy_evidence_screen', 'bundle_id': lock['bundle_id'], 'policy_rows': rows,
-                'recorded_screen': 'met', 'required_peer_action': required, 'peer_count': len(peers),
+                'no_peer_search_signed_by': signoff['signer_ref'] if not peers else None,
+                'territory_setting': legal, 'recorded_screen': 'met', 'required_peer_action': required, 'peer_count': len(peers),
                 'charter_and_peer_search': 'attested_not_independently_verified', 'legal_territory': 'not_evaluated',
                 'scope': 'recorded_completed_loan_only'}
     except (ValueError, TypeError, KeyError):

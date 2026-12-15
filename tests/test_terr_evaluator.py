@@ -528,3 +528,19 @@ class MessageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class D05NamedSignoffTest(unittest.TestCase):
+    def test_named_signoff_matches_independent_record(self):
+        from compliance_mcp.terr.current import evaluate_d05_policy
+        from test_terr_current_reader import case
+        evidence = case()
+        evidence['peers'] = []
+        evidence['no_peer_signoff'] = {'signer_ref': 'ref-independent', 'source_ref': 'ref-signoff',
+            'source_version': 'ref-v1', 'signed_at': '2027-03-05T10:30:00Z', 'signed': True}
+        evidence['no_peer_search_signed_by'] = 'ref-independent'
+        self.assertEqual(evaluate_d05_policy(evidence)['no_peer_search_signed_by'], 'ref-independent')
+        evidence['no_peer_search_signed_by'] = 'ref-other'
+        self.assertIsNone(evaluate_d05_policy(evidence))
+        evidence['no_peer_signoff'] = None
+        self.assertIsNone(evaluate_d05_policy(evidence))
