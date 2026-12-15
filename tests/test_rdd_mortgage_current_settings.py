@@ -39,3 +39,26 @@ class D17ContinuityTests(unittest.TestCase):
 
                 with patch('compliance_mcp.atr.current.select_setting_with_continuity', side_effect=select):
                     self.assertIsNone(evaluate_d17_evidence(case()))
+
+class ATRReferenceTests(unittest.TestCase):
+    def test_review_date_and_mutated_tolerances(self):
+        from compliance_mcp.atr.continuity import evaluate_native_agreement_current
+        from test_atr_evaluator import good_case
+        for measure, value, key in (
+            ('debt_to_income', 35.04, 'reference.atr.native_dti_agreement_tolerance_points'),
+            ('residual_income', 6499.6, 'reference.atr.native_residual_agreement_tolerance_dollars'),
+        ):
+            with self.subTest(measure=measure):
+                data = good_case()
+                data.update(review_date='2026-12-09', consummation_date='2025-01-01',
+                            total_monthly_income=10000, total_monthly_debt_obligations=3500,
+                            dti={'measure': measure, 'value': value})
+                self.assertEqual(evaluate_native_agreement_current(data)['status'], 'satisfied')
+                from compliance_mcp.atr.continuity import select_setting_with_continuity
+                def select(root, setting, day):
+                    result = select_setting_with_continuity(root, setting, day)
+                    return dict(result, value='0.01') if setting == key and result else result
+                with patch('compliance_mcp.atr.continuity.select_setting_with_continuity', side_effect=select):
+                    self.assertEqual(evaluate_native_agreement_current(data)['status'], 'review_required')
+                data['review_date'] = '2020-01-01'
+                self.assertEqual(evaluate_native_agreement_current(data)['status'], 'review')
