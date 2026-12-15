@@ -1,4 +1,5 @@
 import unittest
+import unittest.mock
 
 from compliance_mcp.ecoa import evaluate_ecoa, validate_ecoa_decision_record, validate_ecoa_rule_pack
 from compliance_mcp.ecoa.server import server
@@ -1011,7 +1012,10 @@ class ECOAContinuityCalendarTest(unittest.TestCase):
 
 
 class ECOACurrentLegalClockTest(unittest.TestCase):
-    def test_selected_action_clock_and_historical_entry_point(self):
+    @unittest.mock.patch('compliance_common.decision.datetime')
+    def test_selected_action_clock_and_historical_entry_point(self, clock):
+        from datetime import datetime, UTC
+        clock.now.return_value = datetime(2026, 1, 1, tzinfo=UTC)
         from compliance_mcp.ecoa import current
         from unittest.mock import patch
         data = case(application_received_date='2027-03-01', application_complete_date='2027-03-01',

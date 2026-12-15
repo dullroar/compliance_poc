@@ -8,7 +8,7 @@ touches:
   - compliance_mcp/llim/current_exceptions_cli.py
   - tests/test_llim_current_reader.py
 lane: none
-gate: python3 scripts/check_regime_spec.py --current llim && PYTHONPATH=tests python3 scripts/trace_spec.py llim && PYTHONPATH=tests python3 -m unittest -v test_llim_current_reader test_llim_evaluator test_rdd_llim_cli_guard test_rdd_reviewed_docstrings
+gate: python3 scripts/check_regime_spec.py --current llim && PYTHONPATH=tests python3 scripts/trace_spec.py llim && PYTHONPATH=tests python3 -m unittest -v test_llim_current_reader test_llim_evaluator test_rdd_llim_cli_guard test_rdd_reviewed_docstrings test_ecoa_evaluator.ECOACurrentLegalClockTest test_elig_evaluator.CurrentEligibilityThresholdTest
 requirements: [R1, R2]
 claimed_by: ""
 claimed_at: ""
@@ -65,3 +65,10 @@ The YBS replay uses a verified Foundation-only directory. A missing
 consumer guidance overlay now holds the guidance result. The native
 decision uses the requested release and retains its provenance. The
 protected golden replay exercises this boundary.
+
+The full run at `74afd77f` ran 2,911 tests and reported two failures
+with 16 skips. ECOA and ELIG historical comparisons crossed a UTC
+second when the citation suite replayed them. The entire records had
+equal decision IDs and different generation timestamps. These two
+fixtures now use a fixed clock and still compare the entire records.
+Production keeps recording the actual generation time.
