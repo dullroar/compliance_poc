@@ -299,3 +299,44 @@ class AuditorDutyLedgerTests(unittest.TestCase):
                 self.assertIn(rule, native.cross_ids(bad))
         scope = native.small_case({'vmi_case': {'hmda_reportable': True}}, results={'hmda': {**native.CLEAN, 'classification': 'Covered', 'compliance_result': 'Compliant'}})
         self.assertEqual(native.outcomes(scope)['AUD-SCOPE'], 'satisfied')
+
+    def test_auditor_wildcard_duty_ledger(self):
+        import test_auditor_evaluator as native
+        ledger = json.loads((ROOT / 'docs/rdd-evidence/auditor-wildcard-duty-ledger.json').read_text())
+        entries = ledger['entries']
+        families = {'AUD-PRICING-*', 'AUD-DATES-*', 'AUD-DWELLING-*', 'AUD-COVERAGE-FLAGS-*'}
+        self.assertEqual(set(entries), {'compliance:' + family for family in families})
+        for key, entry in entries.items():
+            self.assertEqual((entry['repository'], entry['id'], entry['status']), ('compliance', key.split(':', 1)[1], 'auditor_separate'))
+        cases = (
+            ('apr', 'AUD-PRICING-APR', 8.12, 9.99),
+            ('apor', 'AUD-PRICING-APOR', 6.86, 5.0),
+            ('apor_table_date', 'AUD-PRICING-TABLE-DATE', '2024-04-08', '2024-04-01'),
+            ('apor_product', 'AUD-PRICING-PRODUCT', 'fixed 30-year', 'adjustable 5-year'),
+            ('application_date', 'AUD-DATES-APPLICATION', '2024-03-15', '2024-01-02'),
+            ('consummation_date', 'AUD-DATES-CONSUMMATION', '2024-05-01', '2024-07-01'),
+            ('decision_date', 'AUD-DATES-DECISION', '2024-04-10', '2024-05-01'),
+        )
+        for fact, rule_id, good, bad in cases:
+            self.assertGreaterEqual(len(native.SHARED_FACTS[fact]), 2)
+            for path in native.SHARED_FACTS[fact]:
+                with self.subTest(rule=rule_id, path=path):
+                    equal = native.small_case(native.shared_pair(fact, path, good, good))
+                    different = native.small_case(native.shared_pair(fact, path, bad, good))
+                    self.assertEqual(native.outcomes(equal)[rule_id], 'satisfied')
+                    self.assertEqual(native.outcomes(different)[rule_id], 'not_satisfied')
+        expected = {'AUD-DWELLING-SECURED', 'AUD-DWELLING-UNITS', 'AUD-COVERAGE-FLAGS-TRID', 'AUD-COVERAGE-FLAGS-ATR'}
+        coverage = [row for row in native.COVERAGE_RULES if row[0] in expected]
+        self.assertEqual({row[0] for row in coverage}, expected)
+        for rule_id, fact, good, bad in coverage:
+            for path in native.COVERAGE_FACTS[fact]:
+                other = next(p for p in native.COVERAGE_FACTS[fact] if p != path)
+                with self.subTest(rule=rule_id, path=path):
+                    self.assertEqual(native.outcomes(native.audit_values({path: good[path], other: good[other]}))[rule_id], 'satisfied')
+                    if path in native.NO_STATEMENT:
+                        self.assertNotIn(rule_id, native.outcomes(native.audit_values({path: bad[path], other: good[other]})))
+                    else:
+                        self.assertEqual(native.outcomes(native.audit_values({path: bad[path], other: good[other]}))[rule_id], 'not_satisfied')
+        # Native constants must remain the actual pack field lists.
+        native.AuditorSharedFactTests().test_the_field_lists_of_the_code_are_the_table_of_the_pack()
+        native.AuditorCoverageFactTests().test_the_field_lists_of_the_code_are_the_table_of_the_pack()
