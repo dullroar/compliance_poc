@@ -55,6 +55,12 @@ class CurrentNoticeTests(unittest.TestCase):
         self.assertIsNone(evaluate_notice_policy(wrong))
         future=deepcopy(data); future['servicer']['other_notices'][0]['sent_at']='2027-03-10T14:00:00Z'
         self.assertIsNone(evaluate_notice_policy(future))
+        for sent_at in ('2027-03-10T12:30:00Z', data['servicer']['other_inventory_at']):
+            with self.subTest(sent_at=sent_at):
+                later_recorded = deepcopy(data)
+                later_recorded['servicer']['other_notices'][0]['sent_at'] = sent_at
+                result = evaluate_notice_policy(later_recorded)
+                self.assertEqual(result['other_servicer_notices'], 'no_earlier_recorded_notice')
         data['servicer']['other_notices_complete']=False
         self.assertEqual(evaluate_notice_policy(data)['other_servicer_notices'],'unknown')
         data=case(); data['servicer']['identified_at']='2027-03-10T11:00:00Z'

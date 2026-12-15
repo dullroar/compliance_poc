@@ -23,8 +23,10 @@ touches:
   - compliance_common/templates/catalog/fzd.yaml
   - prompts/fzd.md
   - tests/test_fzd_evaluator.py
+  - tests/test_fzd_current_notice.py
   - tests/fixtures/regimes/fzd/**
   - docs/rdd-valuation-flood.csv
+  - docs/rdd-candidate-deltas.json
 lane: none
 gate: python3 scripts/check_regime_spec.py --current cev hvcre fzd && PYTHONPATH=tests python3 scripts/trace_spec.py cev hvcre fzd && PYTHONPATH=tests python3 -m unittest -v test_cev_evaluator test_hvcre_evaluator test_fzd_evaluator
 requirements: [R2]
@@ -74,3 +76,19 @@ properties still need verified authority and dated case evidence.
 Preserve the checkpoint and original acceptance. Reconcile after the
 Foundation owner decision and the missing authority or case evidence,
 then run the exact gate against the complete native path.
+
+### Inventory chronology regression · 2026-12-14
+
+Offline discovery exposed a failure in
+`test_fzd_current_notice.CurrentNoticeTests.test_other_notice_and_delayed_identification_review`.
+The bounded D11 reader accepted a notice sent at 14:00 in an
+inventory recorded at 13:30. The reader now holds that inconsistent
+record. It accepts a notice timestamp at the inventory time and a
+later-than-outgoing notice already recorded in the inventory.
+The existing rejection assertion stays in the test. All five
+standalone notice tests and the 189 tests in the exact step command
+passed after the fix.
+
+The touch list includes that test module and the derived candidate
+receipt. The release dates and typed case evidence listed above
+still block the original domain acceptance.

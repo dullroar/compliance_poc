@@ -116,7 +116,9 @@ def evaluate_notice_policy(evidence):
                     or not _ref(servicer['other_inventory_ref']) or not _ref(servicer['other_inventory_version'])):
                 return None
             identified, outgoing, received = (_time(servicer[k]) for k in ('identified_at', 'sent_at', 'receipt_at'))
-            if not identified <= outgoing <= received or outgoing < sent or _time(servicer['other_inventory_at']) < outgoing: return None
+            inventory_at = _time(servicer['other_inventory_at'])
+            if not identified <= outgoing <= received or outgoing < sent or inventory_at < outgoing:
+                return None
             other = servicer['other_notices']
             if not isinstance(other, list) or len(other) > 100: return None
             other_dates, source_ids = [], set()
@@ -125,8 +127,11 @@ def evaluate_notice_policy(evidence):
                         or item['servicer_id'] != servicer['id'] or item['kind'] not in ('hazard_insurance', 'property_tax')
                         or not _ref(item['source_ref'])
                         or not _ref(item['source_version']) or item['source_ref'] in source_ids): return None
+                item_sent = _time(item['sent_at'])
+                if item_sent > inventory_at:
+                    return None
                 source_ids.add(item['source_ref'])
-                other_dates.append(_time(item['sent_at']))
+                other_dates.append(item_sent)
             comparison = ('unknown' if not servicer['other_notices_complete'] else
                           'earlier_other_notice' if any(value < outgoing for value in other_dates) else 'no_earlier_recorded_notice')
             recipient_status = ('same_utc_day_as_borrower' if identified <= sent and outgoing.date() == sent.date()
