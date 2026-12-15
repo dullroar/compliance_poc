@@ -2566,3 +2566,66 @@ class AuditorReviewPolicyMutationProof(unittest.TestCase):
                     return actual(p,*args,**kwargs)
                 with self.subTest(key=key,mode=mode),patch.object(Path,'read_text',altered):
                     self.assertFalse(review_policy.comparison_policy_active('2027-03-03'))
+
+
+class FZDCurrentNoticeFileProof(unittest.TestCase):
+    def test_dated_policy_target_and_receipt_hold(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current_notice
+        import test_fzd_current_notice
+        self.assertEqual(current_notice.__file__.replace('\\', '/').split('/')[-3:],
+                         'compliance_mcp/fzd/current_notice.py'.split('/'))
+        evidence = test_fzd_current_notice.case()
+        result = current_notice.evaluate_notice_policy(evidence)
+        self.assertEqual((result['borrower_lead_calendar_days'], result['borrower_policy']), (10, 'target_met'))
+        self.assertEqual(result['legal_reasonableness'], 'not_evaluated')
+        self.assertEqual(result['recipient_and_receipt'], 'attested_not_independently_verified')
+        lock, settings = current_notice.release_notice_settings()
+        changed = copy.deepcopy(settings)
+        changed['policy.native.flood_notice_lead_days']['rows'][0]['value'] = '11'
+        with patch.object(current_notice, 'release_notice_settings', return_value=(lock, changed)):
+            self.assertEqual(current_notice.evaluate_notice_policy(evidence)['borrower_policy'], 'shorter_period_review')
+        evidence['borrower']['receipt_retained'] = False
+        self.assertIsNone(current_notice.evaluate_notice_policy(evidence))
+
+class AuditorScopedRulesFileProof(unittest.TestCase):
+    def test_scoped_conflict_and_distinct_source_do_not_conflate(self):
+        from test_rdd_auditor import ReviewAuditorTests
+        from test_auditor_evaluator import outcomes
+        path='compliance_mcp/auditor/rules.py'
+        fixture=ReviewAuditorTests();fixture.setUp()
+        fixture.cases['hmda_case']['amount']=399000
+        same=fixture.review();self.assertEqual(outcomes(same)['AUD-AMOUNT'],'not_satisfied')
+        fixture.evidence[2]['source_version']='ref-other'
+        different=fixture.review();self.assertNotIn('AUD-AMOUNT',outcomes(different))
+        self.assertIn('AUD-AMOUNT',[v['check'] for v in different['auditor_evaluation']['checks_not_run']])
+        self.assertEqual(path,'compliance_mcp/auditor/rules.py')
+
+
+class HmdaBridgeReceipts(unittest.TestCase):
+    def test_institution_year_evidence(self):
+        from compliance_common.suite_data import verify_release
+        from test_hmda_current_evidence import CurrentHmdaEvidenceTests
+
+        self.assertTrue((ROOT / 'compliance_mcp/hmda/current_evidence.py').is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = CurrentHmdaEvidenceTests()
+        test.test_draft_job_and_absent_submission_stay_distinct()
+        test.test_lock_and_external_attestation_do_not_claim_filing()
+        test.test_missing_changed_scope_and_history_hold()
+        test.test_first_job_duplicate_and_out_of_window_hold()
+        test.test_changed_missing_and_mismatched_fig_holds()
+
+    def test_originator_evidence(self):
+        from compliance_common.suite_data import verify_release
+        from test_hmda_current_originator import OriginatorEvidenceTests
+
+        self.assertTrue((ROOT / 'compliance_mcp/hmda/current_originator.py').is_file())
+        self.assertEqual(verify_release(ROOT)['contract_version'], '1.1')
+        test = OriginatorEvidenceTests()
+        test.test_action_scope_matches_without_raw_identifier()
+        test.test_open_and_locked_corrections_are_only_proposals()
+        test.test_missing_changed_and_conflicting_evidence_holds()
+        test.test_2026_guide_does_not_backdate_d14_policy()
+        test.test_changed_missing_ambiguous_and_source_mismatch()

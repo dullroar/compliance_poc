@@ -953,3 +953,59 @@ class FloodStructureScopeProof(unittest.TestCase):
         self.assertEqual(test_fzd_evaluator.outcomes(evaluate_fzd(missing))['FZD-DETERMINATION'], 'unable_to_determine')
         late = test_fzd_evaluator.case(notice={**sample['notice'], 'borrower_date': '2024-05-02'})
         self.assertEqual(test_fzd_evaluator.outcomes(evaluate_fzd(late))['FZD-NOTICE'], 'not_satisfied')
+
+
+class FloodPolicyBindingProof(unittest.TestCase):
+    def test_outside_servicer_selected_policy_and_attested_order(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current_notice
+        import test_fzd_current_notice
+        import test_fzd_later_identification
+        key = 'lender.d11.outside_servicer_notice'
+        data = test_fzd_current_notice.case()
+        result = current_notice.evaluate_notice_policy(data)
+        self.assertEqual(result['servicer_policy'], 'same_utc_day_as_borrower')
+        self.assertEqual(result['legal_reasonableness'], 'not_evaluated')
+        later = test_fzd_later_identification.later()
+        later['servicer']['later_identification_evidence'] = test_fzd_later_identification.proof()
+        later_result = current_notice.evaluate_notice_policy(later)
+        self.assertEqual(later_result['later_identification_evidence'], 'same_recorded_second_order_attested')
+        self.assertEqual(later_result['servicer_policy'], 'review_required')
+        lock, settings = current_notice.release_notice_settings()
+        altered = copy.deepcopy(settings)
+        altered[key]['rows'][0]['value'] = 'unsupported'
+        with patch.object(current_notice, 'release_notice_settings', return_value=(lock, altered)):
+            self.assertIsNone(current_notice.evaluate_notice_policy(data))
+        later['servicer']['later_identification_evidence']['send_sequence'] = 12
+        self.assertEqual(current_notice.evaluate_notice_policy(later)['later_identification_evidence'], 'disputed')
+
+    def test_d12_policy_and_property_evidence_holds(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_common.pack import EvaluatorValidationError
+        from compliance_mcp.fzd import current
+        import test_fzd_evaluator
+        keys = ('lender.d12.fresh_determination', 'lender.d12.building_contents_allocations',
+                'lender.d12.disputed_policy_review', 'lender.d12.mandatory_acceptance')
+        original = current._release
+        def assess(evidence):
+            return current.evaluate_current_evidence('2027-03-03', '2027-03-11', evidence)
+        evidence = test_fzd_evaluator.FZDCurrentExceptionTests().current_evidence()
+        self.assertEqual(assess(evidence)['outcome'], 'supported')
+        for key in keys:
+            def changed():
+                lock, settings = original()
+                settings[key]['rows'][0]['value'] = 'unsupported'
+                return lock, settings
+            with self.subTest(setting=key), patch.object(current, '_release', side_effect=changed):
+                with self.assertRaises(EvaluatorValidationError):
+                    assess(evidence)
+        for change in ('origination', 'allocation', 'acceptance', 'reviewer'):
+            item = copy.deepcopy(evidence)
+            if change == 'origination': item['determination_origination_id'] = 'other'
+            elif change == 'allocation': item['properties'][1].pop('allocation_document_id')
+            elif change == 'acceptance': item['mandatory_acceptance_preserved'] = False
+            else: item.update(policy_type='private_discretionary', acceptance_disputed=True)
+            with self.subTest(evidence=change):
+                self.assertEqual(assess(item)['outcome'], 'review_required')

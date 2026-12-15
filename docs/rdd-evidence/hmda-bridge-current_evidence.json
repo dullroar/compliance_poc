@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/hmda/current_evidence.py",
+  "multiset_sha256": "4d5e2ee3d477522a9fe9f5f20f020e905a82e84ae6d694feac42c16339ed3c5b",
+  "source_step": "09a-hmda",
+  "identities": 205,
+  "occurrences": 370,
+  "role": "institution-year synthetic review",
+  "basis": "Verified source and projection, acquired FIG hash, institution-year scope, draft and locked attestations, first-run job, external submission evidence and no-filing/no-raw-register limitations."
+}
