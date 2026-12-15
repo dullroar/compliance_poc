@@ -996,5 +996,24 @@ class ContinuityGraceProof(unittest.TestCase):
 # 2e58b08e44e1d162a523caf4e89c129d3d0aff8785803120952c8dcf2ecf78d4
 
 
+class DemoProfileKeyProof(unittest.TestCase):
+    def test_only_designated_key_returns_profile(self):
+        from compliance_common.rdd_continuity import load_hmda_demo_profile
+        # 39676039dc960a969f0208e85e9ed8a448863af289e2d2ff53a3559035eb495d
+        source = json.loads((ROOT / 'docs/rdd-continuity-decisions.json').read_text())
+        entry = copy.deepcopy(next(item for item in source['entries'] if item['key'] == 'demo.hmda.synthetic_profile'))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / 'docs/rdd-continuity-decisions.json'
+            path.parent.mkdir()
+            def write():
+                path.write_bytes(_overlay_canonical({'version': '1', 'entries': [entry]}))
+            write()
+            self.assertEqual(load_hmda_demo_profile(root, '2027-03-03')['source'], 'continuity_demo_only')
+            entry['key'] = 'synthetic.other'
+            write()
+            self.assertIsNone(load_hmda_demo_profile(root, '2027-03-03'))
+
+
 if __name__ == "__main__":
     unittest.main()

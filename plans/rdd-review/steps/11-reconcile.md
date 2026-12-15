@@ -342,8 +342,7 @@ LOS run returned not HPML using the $832,750 national limit and a
 `37bcc60143ee4f58ea2be1f6467122a99df7ba4ef71a11ff3c1cfe1fa81f2fd6`.
 This is a historical pinned-revision observation of the pricing facet,
 not a finding about the current LOS plan revision. The current LOS has
-additional APOR and county evidence code; its comparable result remains
-unverified here. The shared pricing duty remains held. This comparison
+additional APOR and county evidence code. The shared pricing duty remains held. This comparison
 does not establish the other facets of LOS AR-05.
 
 The operator later reported that current LOS revision `1ae66d91`, with
