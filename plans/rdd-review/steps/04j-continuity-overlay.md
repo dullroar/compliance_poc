@@ -1,6 +1,6 @@
 ---
 id: 04j-continuity-overlay
-status: pending
+status: done
 depends_on: [04i-repin-regression]
 touches:
   - compliance_common/rdd_continuity.py
@@ -15,9 +15,9 @@ touches:
 lane: none
 gate: python3 scripts/import_rdd.py --check && python3 scripts/project_rdd.py --check && PYTHONPATH=tests python3 -m unittest -v test_rdd_continuity test_rdd_coverage
 requirements: [R1, R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: reconcile no-worker
+claimed_at: "2026-12-15T16:46:24Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Implement the audited regulatory continuity overlay and structural coverage scoping
