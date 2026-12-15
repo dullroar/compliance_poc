@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "9745044d6f53e861c90d2a9423789670b568aaba3efd38f6cbdae321d249c0f6",
+  "count": 1,
+  "source": "compliance_common/review.py",
+  "role": "Pass typed YBS limitations and label opt-in March diagnostics.",
+  "basis": "Actual 1.1 dispatch tests assert YBS limitation propagation, missing supplement hold without limitations, and opt-in diagnostic marker without evidence leakage."
+}

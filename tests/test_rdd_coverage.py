@@ -1153,5 +1153,72 @@ class ResidualTests(unittest.TestCase):
 # 3a0413b74873d6a8af4a3d70fa9b9a619dba5d725995203ee524775a12dcaf70
 
 
+from compliance_common import review, review_views, review_wire as wire
+
+class ReviewLimitationsProof(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import test_ybs_wire
+        import test_review_engine
+        cls.ybs_fixture = test_ybs_wire.YbsWireTests
+        cls.engine_fixture = test_review_engine.EngineTests
+        cls.ybs_fixture.setUpClass()
+        cls.engine_fixture.setUpClass()
+
+    def test_current_ybs_dispatch_and_projected_separation(self):
+        fixture = self.ybs_fixture()
+        request = fixture.request()
+        self.assertEqual(request['version'], '1.1')
+        raw = wire.canonical(request)
+        result = review.dispatch(raw)
+        ybs = next(row for row in result['domains'] if row['domain'] == 'ybs')
+        self.assertEqual(ybs['state'], 'evaluated')
+        self.assertIn('Young evidence is not transferred in this review.', ybs['limitations'])
+        self.assertEqual(next(r for r in ybs['decision']['rule_results'] if r['rule_id'] == 'YBS-CASE-YOUNG-OBLIGORS')['outcome'], 'unable_to_determine')
+        response, decisions, proofs = review_views.project(request, result)
+        self.assertIn('ybs', decisions)
+        projected = next(r for r in response['domains'] if r['domain'] == 'ybs')
+        self.assertEqual((projected['state'], projected['comparison']), ('unable_to_determine', 'not_run'))
+        self.assertNotIn('limitations', projected)
+        self.assertNotIn('Young evidence is not transferred in this review.', repr(proofs))
+        self.assertIn('evidence', request)
+        self.assertNotIn('evidence', ybs)
+
+    def test_missing_typed_supplement_remains_hold(self):
+        request = self.ybs_fixture().request()
+        entry = next(e for e in request['cases'] if e['domain'] == 'ybs')
+        del entry['supplement']
+        request['evidence'] = [e for e in request['evidence'] if not (e['domain'] == 'ybs' and e['field'].startswith('/supplement/'))]
+        request['input_digest'] = wire.input_digest(request)
+        result = review.dispatch(wire.canonical(request))
+        ybs = next(row for row in result['domains'] if row['domain'] == 'ybs')
+        self.assertEqual((ybs['state'], ybs['reason']), ('missing_proof', 'typed_ybs_evidence_unavailable'))
+        self.assertNotIn('limitations', ybs)
+
+    def test_actual_march_diagnostic_opt_in(self):
+        source = self.engine_fixture().request()
+        request = self.ybs_fixture().request()
+        request.update(stage='booked', as_of='2027-03-08T12:00:00Z')
+        for domain in ('brr', 'trid', 'ecoa'):
+            index = next(i for i, row in enumerate(request['cases']) if row['domain'] == domain)
+            request['cases'][index] = copy.deepcopy(next(row for row in source['cases'] if row['domain'] == domain))
+            request['evidence'].extend(copy.deepcopy([item for item in source['evidence'] if item['domain'] == domain]))
+        request['input_digest'] = wire.input_digest(request)
+        self.assertEqual(request['version'], '1.1')
+        raw = wire.canonical(request)
+        ordinary = review.dispatch(raw)
+        diagnostic = review.dispatch(raw, march_fixture=True)
+        for domain in ('brr', 'trid', 'ecoa'):
+            before = next(row for row in ordinary['domains'] if row['domain'] == domain)
+            after = next(row for row in diagnostic['domains'] if row['domain'] == domain)
+            self.assertEqual(before['reason'], 'current_route_unproved')
+            self.assertEqual(after['state'], 'evaluated')
+            self.assertEqual(after['limitations'], ['synthetic_march_legacy_pack_diagnostic'])
+            self.assertEqual(after['decision']['evaluator']['name'], domain)
+            self.assertNotIn('evidence', after)
+
+# 9745044d6f53e861c90d2a9423789670b568aaba3efd38f6cbdae321d249c0f6
+
+
 if __name__ == "__main__":
     unittest.main()
