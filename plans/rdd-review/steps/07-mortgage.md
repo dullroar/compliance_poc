@@ -1,6 +1,6 @@
 ---
 id: 07-mortgage
-status: pending
+status: done
 depends_on: [04b-hpml, 07a-atr-trid]
 touches:
   - tests/test_rdd_mortgage.py
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current hpml atr trid && PYTHONPATH=tests python3 scripts/trace_spec.py hpml atr trid && PYTHONPATH=tests python3 -m unittest -v test_rdd_mortgage
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:40:18Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Use effective mortgage limits and real evidence dates
