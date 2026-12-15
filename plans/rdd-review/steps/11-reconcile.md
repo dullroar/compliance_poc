@@ -250,3 +250,47 @@ All eight domain steps (`05a`–`09b`) and the strict coverage gate are unblocke
   3. Reconcile all 749 duty rows from unexplained `hold` to honest structured dispositions (`paired`, `one_sided`, `different_scope`, `acceptance_reference`, `auditor_separate`, `non_duty_artifact`, `deferred_boundary`) backed by verified cohort/domain evidence records in `docs/rdd-evidence/**`.
   4. Verify `acceptance_reference` live when `RDD_LOS_REPO` is set and via the committed manifest-bound receipt digest when `RDD_LOS_REPO` is unset in standalone offline runs.
 - Do NOT wait for a new Foundation release or optional wire 1.2/1.3 contracts. Complete the reconciliation so the exact gate (`check_rdd_coverage.py --strict` and all remaining commands) exits 0.
+
+### Resume checkpoint · 2026-12-15
+
+The [joined family ledger](../../../docs/rdd-family-evidence.csv) preserves all
+323 Compliance issue IDs and their frozen source fields. Both shared loan
+profiles validate against all 18 input schemas. The standalone YBS profile
+also validates. A duplicate dated policy record produces a review hold.
+Projection, all 19 regime checks, prompt verification,
+and the trace matrix check passed independently of strict coverage.
+
+The exact gate remains pending. A separate implementation gap prevents a
+strict pass even after the outstanding source occurrences are reviewed.
+The dated `fzd.force_placement.notice_period` resolves to 45 days on
+2027-03-03. A synthetic review on day 46 kept the same historical
+`FZD-FORCE-PLACEMENT` result after the dated selector was instrumented to
+return 46 for that key. The selector never received the key. The default
+historical evaluator reads `force_placement_days` from its native pack.
+The current review needs a dated reader and a value-mutation test.
+`compliance_mcp/fzd/current.py` and `tests/test_fzd_evaluator.py` are
+outside the current step's authorized paths. Bind the setting when the
+current reader is demonstrated. The historical threshold and outcomes
+remain evidence for their existing replay path.
+
+Other active settings with similar gaps include D19 revision and
+no-automatic-reset policy, D21 no-automatic-purge policy, and D25 material
+change and property LTV evidence. Keep the current step and its dependents
+pending until the scope decision and the exact gate are recorded.
+
+The exact command at `a663c5a` exited 1 in `check_rdd_coverage.py --strict`.
+The first unclassified comparison is the authority-class allowlist in
+`compliance_common/rdd_continuity.py`, digest
+`0df49d2b8829df82340725685ada7ef3edd1d4f6507af568b6d9d5df11f80241`.
+The standalone and pinned-LOS PoC reports agree on 150 unbound Compliance
+settings and 745 duty holds. The receipt tracks 9,784 unreviewed source
+identities across 18,303 occurrences. The strict check separately verifies
+1,881 structural identities across 4,102 occurrences. The focused coverage,
+duty, acceptance, HMDA and join suite passed 143 tests with the pinned LOS
+checkout. The trace matrix ran in a bounded local process outside the sandbox
+after the sandbox stalled on the AnyIO thread wakeup path.
+
+The verified [HMDA demo identity](09a-hmda.md) has its own explicit
+selection path. The fictional profile supplies nine display fields for
+the demo. The frozen registry values for those fields remain unknown.
+Registration and filing review require their own evidence.
