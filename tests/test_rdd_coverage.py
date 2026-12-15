@@ -109,6 +109,25 @@ raise ValueError(f'{row.get("field", 30)}')
         self.assertEqual(structural[(path, "python_literal", digest("bad field: "))], 1)
         self.assertEqual(structural[(path, "python_literal", digest("limit 36: "))], 0)
 
+    def test_keys_messages_and_shadowed_len_keep_substantive_values(self):
+        path = "compliance_common/example.py"
+        source = """
+row = {'plain_field': 1, '2027-03-01': 2, '36': 3, '12 CFR 1026.43': 4, 'limit_36': 5}
+raise ValueError('limit 36 percent')
+raise ValueError('See 12 CFR 1026.43')
+raise TypeError('invalid field')
+"""
+        structural = structural_python_candidates(path, source)
+        for value in ('2027-03-01', '36', '12 CFR 1026.43', 'limit_36', 'limit 36 percent', 'See 12 CFR 1026.43'):
+            with self.subTest(value=value):
+                self.assertEqual(structural[(path, 'python_literal', digest(value))], 0)
+        for value in ('plain_field', 'invalid field'):
+            self.assertEqual(structural[(path, 'python_literal', digest(value))], 1)
+        source = "def inspect(len, value):\n    return len(value) == 0\n"
+        comparison = next(node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.Compare))
+        self.assertEqual(structural_python_candidates(path, source)[(path, 'python_comparison', digest(ast.dump(comparison, include_attributes=False)))], 0)
+        self.assertEqual(structural_python_candidates(path, source)[(path, 'python_literal', digest(0))], 0)
+
     def test_released_holiday_rows_hold_when_absent_or_ambiguous(self):
         from datetime import date
         from compliance_common.calendar import released_specific_business_day
@@ -297,7 +316,7 @@ class CoverageTest(unittest.TestCase):
             # The synthetic tree omits actual reader sources and their proofs.
             # Tests below create their own claimed binding where needed.
             for row in rows:
-                if row["type"] == "setting" and row["status"] == "bound":
+                if row["type"] == "setting" and row["status"] in {"bound", "non_consumed_scope"}:
                     row.update(status="hold", reference="", evidence="", test="",
                                owner="synthetic fixture", reason="Reader omitted from synthetic tree.")
                 if row["type"] == "duty" and row["status"] == "acceptance_reference":

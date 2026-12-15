@@ -98,6 +98,13 @@ def structural_python_candidates(path, text):
                  if isinstance(node, (ast.Import, ast.ImportFrom)) for alias in node.names}
     shadowed |= {node.name for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
 
+    def field_name(value):
+        # Digits may encode a threshold, date, citation or version.
+        return isinstance(value, str) and re.fullmatch(r"[A-Za-z_]+", value) is not None
+
+    def plain_exception_text(value):
+        return not any(char.isdigit() for char in value) and not re.search(r"\b(?:CFR|USC)\b", value, re.IGNORECASE)
+
     def in_business_fallback(node):
         ancestor = node
         in_fallback = False
@@ -132,7 +139,7 @@ def structural_python_candidates(path, text):
         if not isinstance(op, ast.Eq):
             return False
         for call, zero in ((left, right), (right, left)):
-            if (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+            if ("len" not in shadowed and isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
                     and call.func.id == "len" and len(call.args) == 1 and not call.keywords
                     and simple_value(call.args[0]) and isinstance(zero, ast.Constant)
                     and type(zero.value) is int and zero.value == 0):
@@ -153,22 +160,22 @@ def structural_python_candidates(path, text):
             structural = True
         if isinstance(node.value, str):
             structural |= len(node.value) == 64 and all(c in "0123456789abcdefABCDEF" for c in node.value)
-            structural |= isinstance(parent, ast.Dict) and any(key is node for key in parent.keys)
+            structural |= isinstance(parent, ast.Dict) and any(key is node for key in parent.keys) and field_name(node.value)
             if isinstance(parent, ast.Expr):
                 owner = parents.get(parent)
                 structural |= isinstance(owner, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and bool(owner.body) and owner.body[0] is parent
             if isinstance(parent, ast.Call) and isinstance(parent.func, ast.Name):
-                structural |= parent.func.id in exceptions and node in parent.args
+                structural |= parent.func.id in exceptions and node in parent.args and plain_exception_text(node.value)
             # A literal dictionary is a proven receiver; arbitrary get methods
             # may encode business selectors, so leave those unresolved.
             if (isinstance(parent, ast.Call) and isinstance(parent.func, ast.Attribute)
                     and parent.func.attr == "get" and len(parent.args) == 1 and not parent.keywords
                     and parent.args[0] is node and isinstance(parent.func.value, ast.Dict)
-                    and re.fullmatch(r"[a-z_][a-z0-9_]*", node.value)):
+                    and field_name(node.value)):
                 structural = True
             # Admit only literal f-string fragments directly used as an
             # exception message, excluding formatted business expressions.
-            if isinstance(parent, ast.JoinedStr) and not any(c.isdigit() for c in node.value):
+            if isinstance(parent, ast.JoinedStr) and plain_exception_text(node.value):
                 call = parents.get(parent)
                 structural |= (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
                                and call.func.id in exceptions and parent in call.args)
