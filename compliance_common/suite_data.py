@@ -227,6 +227,10 @@ def verify_release(root: Path, *, expected_revision: str | None = None, expected
 def verified_lending_registry(root):
     """Verify the locked manifest and exact projected registry bytes."""
     root = Path(root)
+    root = root.absolute()
+    for directory in (*root.parents, root, root / 'suite_data', root / 'suite_data/config'):
+        if directory.is_symlink() or not directory.is_dir():
+            raise ValueError('unsafe release directory')
     lock = _json(_file(root / 'suite.lock.json'))
     raw_manifest = _file(root / 'suite_data/manifest.json')
     if _sha(raw_manifest) != lock.get('manifest_sha256'):

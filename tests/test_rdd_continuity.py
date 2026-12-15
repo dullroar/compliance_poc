@@ -68,3 +68,51 @@ class ContinuityTest(unittest.TestCase):
             (root / 'suite_data/config/lending.json').write_text('{}\n')
             with self.assertRaisesRegex(ValueError, 'registry digest mismatch'):
                 select_setting_with_continuity(root, 'policy.native.lending_limit_base', '2027-03-03')
+
+    def test_missing_application_date_holds_threshold(self):
+        self.assertIsNone(select_setting_with_continuity(ROOT, 'atr.qm.small_creditor.asset_threshold', '2027-03-03'))
+
+    def test_exact_historical_rows(self):
+        key = 'atr.qm.small_creditor.asset_threshold'
+        for day, row_id, value in [('2025-05-01', 'small-creditor-assets-2025', '2717000000'),
+                                   ('2026-05-01', 'small-creditor-assets-2026', '2785000000')]:
+            result = select_setting_with_continuity(ROOT, key, day)
+            self.assertEqual((result['source'], result['row']['id'], result['value']), ('foundation', row_id, value))
+
+    def test_mla_three_sources_simultaneously(self):
+        for key, citation in [('mla.mapr.maximum', '32 CFR 232.4'),
+                              ('mla.covered_borrower.safe_harbor_timing', '32 CFR 232.5'),
+                              ('mla.compliance_dates', '32 CFR 232.13')]:
+            row = select_setting_with_continuity(ROOT, key, '2027-03-03')['row']
+            self.assertEqual(row['citation'], citation)
+
+    def test_corrupt_overlay_duplicate_key_and_overlap(self):
+        import copy
+        import json
+        import tempfile
+        from compliance_common.rdd_continuity import load_continuity_overlay, _overlay_canonical
+        source = json.loads((ROOT / 'docs/rdd-continuity-decisions.json').read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'docs').mkdir()
+            path = root / 'docs/rdd-continuity-decisions.json'
+            path.write_text('{"entries":[],"entries":[],"version":"1"}')
+            with self.assertRaisesRegex(ValueError, 'duplicate JSON key'):
+                load_continuity_overlay(root)
+            duplicate = copy.deepcopy(source['entries'][0])
+            duplicate['row_id'] += '-overlap'
+            source['entries'].append(duplicate)
+            path.write_bytes(_overlay_canonical(source))
+            with self.assertRaisesRegex(ValueError, 'overlapping continuity entries'):
+                load_continuity_overlay(root)
+
+    def test_symlinked_registry_parent_rejected(self):
+        import shutil
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'payload/config').mkdir(parents=True)
+            shutil.copyfile(ROOT / 'suite.lock.json', root / 'suite.lock.json')
+            (root / 'suite_data').symlink_to(root / 'payload', target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, 'unsafe release directory'):
+                select_setting_with_continuity(root, 'policy.native.lending_limit_base', '2027-03-03')

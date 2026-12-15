@@ -1,5 +1,6 @@
 """Select pinned settings and explicitly documented consumer-side continuity."""
 from datetime import date
+import json
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -15,9 +16,36 @@ def _date(value):
     return value
 
 
+def _overlay_canonical(obj):
+    """Use one compact, sorted entry per line for stable reviews."""
+    entries = ',\n'.join('    ' + json.dumps(entry, sort_keys=True, ensure_ascii=False, separators=(',', ':'), allow_nan=False) for entry in obj['entries'])
+    return ('{\n  "entries": [\n' + entries + '\n  ],\n  "version": ' + json.dumps(obj['version']) + '\n}\n').encode('utf-8')
+
+
+def _overlay_json(raw):
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError('duplicate JSON key')
+            result[key] = value
+        return result
+    def invalid(_value):
+        raise ValueError('invalid JSON number')
+    try:
+        obj = json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid)
+        if not isinstance(obj, dict) or set(obj) != {'entries', 'version'} or not isinstance(obj['entries'], list):
+            raise ValueError('invalid continuity overlay')
+        if _overlay_canonical(obj) != raw:
+            raise ValueError('noncanonical continuity overlay')
+        return obj
+    except (UnicodeError, json.JSONDecodeError, TypeError) as exc:
+        raise ValueError('invalid continuity JSON') from exc
+
+
 def load_continuity_overlay(root):
     """Load canonical decisions, rejecting duplicate IDs and overlapping windows."""
-    obj = _json(_file(Path(root) / 'docs/rdd-continuity-decisions.json'))
+    obj = _overlay_json(_file(Path(root) / 'docs/rdd-continuity-decisions.json'))
     if not isinstance(obj, dict) or set(obj) != {'version', 'entries'} or obj['version'] != '1' or not isinstance(obj['entries'], list):
         raise ValueError('invalid continuity overlay')
     ids = set()
@@ -72,6 +100,8 @@ def select_setting_with_continuity(root, key, as_of_date, *, application_date=No
             return {'value': rows[0]['value'], 'source': 'foundation', 'setting': matches[0], 'row': rows[0]}
     candidates = [e for e in load_continuity_overlay(root)['entries'] if e['key'] == key and e['effective_start'] <= day and (e['effective_end'] == 'ongoing' or day < e['effective_end'])]
     if key == 'atr.qm.small_creditor.asset_threshold':
+        if application_date is None and len(candidates) > 1:
+            return None
         grace = application_date is not None and application_date < '2027-04-01'
         candidates = [e for e in candidates if (e['authority_class'] == 'federal_published_2026_grace') == grace]
     if len(candidates) > 1:
