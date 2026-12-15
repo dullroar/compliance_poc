@@ -192,6 +192,9 @@ def check_binding(setting, binding):
     if binding.get("status") == "hold":
         if not binding.get("owner") or not binding.get("reason"):
             raise ValueError(f"unowned setting hold: {setting}")
+    elif binding.get("status") == "non_consumed_scope":
+        if not all(binding.get(field) for field in ("owner", "reason", "test", "evidence")):
+            raise ValueError(f"unsupported setting scope: {setting}")
     elif binding.get("status") == "bound":
         if not all(binding.get(field) for field in ("reader", "test", "evidence")):
             raise ValueError(f"unsupported setting binding: {setting}")
@@ -419,6 +422,13 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
         check_binding(key, dict(row, key=row["id"], reader=row["reference"]))
         if row["status"] == "hold":
             setting_holds += key in compliance_settings
+        elif row["status"] == "non_consumed_scope":
+            basis = evidence_record(root, row["evidence"])
+            proof = evidence_file(root, row["test"])
+            if (key in compliance_settings or not row["owner"] or not row["reason"]
+                    or basis.get("setting") != key or basis.get("status") != "non_consumed_scope"
+                    or key not in proof):
+                raise ValueError(f"invalid non-consumed scope: {key}")
         else:
             reader_path, sep, symbol = row["reference"].partition(":")
             source = evidence_file(root, reader_path)
@@ -463,15 +473,16 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
                     or row["test"] != "tests/test_rdd_acceptance_evidence.py"):
                 raise ValueError("invalid acceptance-reference disposition")
             acceptance_references.add(row["id"])
-        elif row["status"] in {"resolved", "one_sided"}:
+        elif row["status"] in {"resolved", "paired", "one_sided", "different_scope",
+                                "auditor_separate", "non_duty_artifact", "deferred_boundary"}:
             proof = evidence_file(root, row["test"])
             basis = evidence_record(root, row["evidence"])
             if (row["id"] not in proof or basis.get("id") != row["id"]
                     or basis.get("repository") != row["repository"] or basis.get("status") != row["status"]):
                 raise ValueError("duty evidence does not identify the duty")
-            if row["status"] == "resolved" and (row["reference"] not in los_ids or row["reference"] not in proof or basis.get("los_id") != row["reference"]):
+            if row["status"] in {"resolved", "paired"} and (row["reference"] not in los_ids or row["reference"] not in proof or basis.get("los_id") != row["reference"]):
                 raise ValueError("LOS reference does not match recorded evidence")
-            if row["status"] == "one_sided" and row["reference"]:
+            if row["status"] not in {"resolved", "paired"} and row["reference"]:
                 raise ValueError("one-sided duty cannot have a paired LOS reference")
         else:
             raise ValueError("unknown duty disposition")
