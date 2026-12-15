@@ -307,3 +307,50 @@ Checkpoint `46153da` on `step/rdd-review/11-reconcile` identified two structural
 The combined dated-reader gate passed 537 tests at plan merge `8c2310b2`.
 This checkpoint can now use the merged readers. Recheck strict coverage
 against this source before reusing evidence from the earlier census.
+
+### Reconciliation checkpoint after D25 repair
+
+At `05c764de0394231c5d458553448183e11e1c7675`, the D25 current
+review applies the selected policies to transition and property LTV
+findings. Three focused D25 tests passed. The authority-host comparison
+has a scoped receipt and three passing host tests. The dated reader
+bindings and the structural and unreviewed candidate receipts were
+updated. The offline coverage, duty, acceptance receipt and join test
+slice passed 65 tests. The unchanged step gate exits 1 at its first
+command, on the unclassified comparison
+`2e58b08e44e1d162a523caf4e89c129d3d0aff8785803120952c8dcf2ecf78d4`
+in `compliance_common/rdd_continuity.py`. The later gate commands did
+not run in that invocation.
+
+The PoC inventory reports 69 held Compliance settings and 736 held
+duties (376 Compliance and 360 LOS). It records 10,265 unreviewed
+candidate identities and 19,287 occurrences. It retains 723 supported
+reader cohorts, 1,270 regulatory cohorts, and 24 policy cohorts. A
+receipt accounts for candidates; it does not prove a duty or runtime
+behavior. Five older setting candidates remain held: their evidence
+establishes only a fail-closed path, a missing-selection hold, or no
+supported branch outcome. Broader duty pairing remains unproved.
+
+The operator reported a separate offline synthetic pricing comparison at
+the Foundation-pinned LOS revision
+`a6524b643334cd856f5235e09a86f9e7f846d0db`. For a first-lien,
+one-unit $900,000 loan, rate set 2026-10-07, APR 7.75%, APOR 5.75%,
+and synthetic FIPS 15/003, Compliance at `a853ad61` returned HPML
+using a county limit of $1,249,125 and a 1.5-point threshold. The pinned
+LOS run returned not HPML using the $832,750 national limit and a
+2.500-point threshold. The source workbook SHA-256 was
+`37bcc60143ee4f58ea2be1f6467122a99df7ba4ef71a11ff3c1cfe1fa81f2fd6`.
+This is a historical pinned-revision observation of the pricing facet,
+not a finding about the current LOS plan revision. The current LOS has
+additional APOR and county evidence code; its comparable result remains
+unverified here. The shared pricing duty remains held. This comparison
+does not establish the other facets of LOS AR-05.
+
+The operator later reported that current LOS revision `1ae66d91`, with
+the shared lock, returns HPML at the 1.500-point threshold for the same
+synthetic pricing case. The LOS FHFA loader verified the $1,249,125
+county limit and the workbook hash above. Missing county evidence or a
+false APOR matcher returned indeterminate. This proof uses the
+`current_los_case.py` fixture with stubbed match hooks and covers the
+native pricing facet only. It explains the older pinned-revision
+difference; it does not establish the complete AR-05 pairing.
