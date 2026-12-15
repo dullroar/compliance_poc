@@ -1,0 +1,9 @@
+{
+  "path": "compliance_mcp/cev/current_successor.py",
+  "multiset_sha256": "df7ad4d6752025816a13d2f3cb78f2e1812c4a4105db45e4f48d567a6902befb",
+  "source_step": "10d-farm-readers",
+  "identities": 136,
+  "occurrences": 247,
+  "role": "D08 attested material valuation successor lineage and review evidence.",
+  "basis": "Reviewed exact residual policy and verified release selection, identity/version/hash bindings, evaluator and reviewer separation, chronological source and retained prior-decision attestations, materiality and review scope. Primary release tests exercise each selected policy mutation, missing or ambiguous source, changed lineage and independence, one-cent material change and hold paths. The result requires reopening but performs no action; hashes and independence are attested, and appraisal type, legal sufficiency and approvals are not evaluated."
+}

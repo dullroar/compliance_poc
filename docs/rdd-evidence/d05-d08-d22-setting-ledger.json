@@ -1,0 +1,46 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "lender.d08.material_review": {
+      "setting": "lender.d08.material_review",
+      "reader": "compliance_mcp/cev/current_successor.py:module",
+      "readers": [
+        "compliance_mcp/cev/current_successor.py:module"
+      ],
+      "basis": "The selected policy gates recorded material successor lineage and reports review reopening required, without performing reopening or legal approval."
+    },
+    "lender.d22.missing_holdings_review": {
+      "setting": "lender.d22.missing_holdings_review",
+      "reader": "compliance_mcp/stock/current.py:module",
+      "readers": [
+        "compliance_mcp/stock/current.py:module"
+      ],
+      "basis": "The selected policy gates holder-matched, dated and complete recorded holdings in a cost reconciliation. EIR, APR and independent holdings verification remain outside the screen."
+    },
+    "lender.d05.policy_authorization": {
+      "setting": "lender.d05.policy_authorization",
+      "reader": "compliance_mcp/terr/current.py:module",
+      "readers": [
+        "compliance_mcp/terr/current.py:module"
+      ],
+      "basis": "The selected policy gates recorded dated lender and peer policy authorization. The screen does not independently verify charter or policy authority."
+    },
+    "lender.d05.compliance_search_review": {
+      "setting": "lender.d05.compliance_search_review",
+      "reader": "compliance_mcp/terr/current.py:module",
+      "readers": [
+        "compliance_mcp/terr/current.py:module"
+      ],
+      "basis": "The selected policy gates a matched borrower-class and purpose search, event order and Compliance-reviewer attestation; independent peer discovery and legal territory are not evaluated."
+    },
+    "lender.d08.valuation_date_independence": {
+      "setting": "lender.d08.valuation_date_independence",
+      "reader": "compliance_mcp/cev/current_successor.py:module",
+      "readers": [
+        "compliance_mcp/cev/current_successor.py:module"
+      ],
+      "basis": "The selected policy gates recorded valuation dates and independent evaluator attestations; appraisal sufficiency and approvals remain unevaluated."
+    }
+  }
+}

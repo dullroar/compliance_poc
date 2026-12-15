@@ -2643,3 +2643,38 @@ class BRRCurrentNoticeFileProof(unittest.TestCase):
         self.assertEqual(attested['evidence'],'attested_not_independently_verified')
         later=formal();later['review_date']='2026-12-08';self.assertIsNone(evaluate_formal_snapshot(later))
         self.assertEqual(path,'compliance_mcp/brr/current_notice.py')
+
+class BRRManifestSourceFileProof(unittest.TestCase):
+    def test_acquired_source_and_historical_pack_provenance(self):
+        from copy import deepcopy
+        from compliance_common.pack import load_yaml
+        from compliance_common.suite_data import historical_source,verify_release
+        from compliance_mcp.brr.rules import _pack
+        path='compliance_mcp/brr/pack/manifest.yaml'
+        lock=verify_release(ROOT);manifest=load_yaml(ROOT/path)
+        self.assertEqual(_pack().manifest['version'],manifest['version'])
+        self.assertEqual(lock['contract_version'],'1.1')
+        self.assertTrue(all(s['type']=='regulatory' for s in manifest['sources']))
+        for source in manifest['sources']:
+            with self.subTest(source=source['id']):
+                obj=historical_source(ROOT,path,source)
+                self.assertEqual(hashlib.sha256(obj.read_bytes()).hexdigest(),source['sha256'])
+        acquired=manifest['sources'][0]
+        for field,value in [('id','unknown-source'),('citation','unsupported citation'),('format','pdf'),('sha256','0'*64)]:
+            altered=deepcopy(acquired);altered[field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError):historical_source(ROOT,path,altered)
+        self.assertEqual(path,'compliance_mcp/brr/pack/manifest.yaml')
+
+class CEVSuccessorFileProof(unittest.TestCase):
+    def test_material_successor_preserves_attested_scope(self):
+        from compliance_mcp.cev.current_successor import review_material_successor
+        from test_cev_current_successor import case
+        path='compliance_mcp/cev/current_successor.py'
+        evidence=case();result=review_material_successor(evidence)
+        self.assertEqual(result['material_change'],'recorded')
+        self.assertEqual((result['underwriting_review'],result['delivery_review']),('reopen_required','reopen_required'))
+        self.assertEqual(result['evidence_and_independence'],'attested_not_independently_verified')
+        self.assertEqual((result['appraisal_type'],result['legal_sufficiency'],result['board_bank_approvals']),('not_evaluated',)*3)
+        evidence['review']['reviewer_ref']=evidence['successor']['issuer_ref']
+        self.assertIsNone(review_material_successor(evidence))
+        self.assertEqual(path,'compliance_mcp/cev/current_successor.py')

@@ -1083,3 +1083,220 @@ class DatedMLARESPAScalarProof(unittest.TestCase):
         self.assertEqual((selected['source'], selected['value']), ('continuity', '30'))
         data['list_obtained_date'] = '2026-11-06'
         self.assertEqual(current.review_counseling_list(data)['outcome'], 'not_satisfied')
+
+
+class D13QuarterlyBindingTests(unittest.TestCase):
+    def test_quarterly_annual_policy_and_timing_holds(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        from compliance_mcp.hmda.current import review_institution_year, release_settings
+        key = 'lender.d13.quarterly_annual_review'
+        scope = {'institution_id':'institution-1', 'reporting_year':2026}
+        first = '2027-03-03T09:00:00Z'
+        value = {**scope, 'review_at':'2027-03-10T12:00:00Z', 'register_id':'register-1',
+                 'institution_verified':True, 'scope_record_id':'scope-1', 'scope_verified_at':'2027-03-03T08:00:00Z',
+                 'supported_synthetic_scope_verified':True, 'credit_structure':'closed_end', 'partial_exemption_claimed':False,
+                 'voluntary_low_volume':False, 'register_state':'draft', 'register_state_verified':True,
+                 'synthetic_identifier_marked':True, 'synthetic_identifier_verified':True,
+                 'run_history_complete':True, 'job_history_complete':True,
+                 'runs':[{**scope,'id':'run-1','at':first,'recorded_at':'2027-03-03T09:01:00Z','verified':True}],
+                 'jobs':[{**scope,'id':'job-1','run_id':'run-1','created_at':first,'recorded_at':'2027-03-03T09:01:00Z','effective_date':'2026-12-31','verified':True}],
+                 'reviews':[{**scope,'period':p,'register_id':'register-1','performed_at':'2027-03-04T09:00:00Z',
+                             'recorded_at':'2027-03-04T09:01:00Z','specialist_id':'specialist-1','independent':True,'verified':True}
+                            for p in ('q1','q2','q3','q4','annual')]}
+        result = review_institution_year(value)
+        self.assertEqual((result['specialist_reviews'], result['filing'], result['real_reporter_eligibility']),
+                         ('recorded', 'not_evaluated', 'not_evaluated'))
+        lock, settings = release_settings()
+        for mode in ('changed', 'missing', 'duplicate'):
+            altered = deepcopy(settings); rows = altered[key]['rows']
+            if mode == 'changed': rows[0]['value'] = 'unsupported'
+            elif mode == 'missing': rows.clear()
+            else: rows.append(deepcopy(rows[0]))
+            with self.subTest(mode=mode), patch('compliance_mcp.hmda.current.release_settings', return_value=(lock, altered)):
+                self.assertEqual(review_institution_year(value)['specialist_reviews'], 'review')
+        early = deepcopy(value); early['reviews'][0]['performed_at'] = '2026-03-30T09:00:00Z'
+        self.assertEqual(review_institution_year(early)['specialist_reviews'], 'review')
+
+
+class D13ReporterScopeBindingTests(unittest.TestCase):
+    def test_reporter_scope_value_and_synthetic_boundary(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+
+        from compliance_mcp.hmda.current_evidence import review_institution_year
+        from test_hmda_current_evidence import case
+
+        from compliance_mcp.hmda.current_evidence import release_hmda_settings
+        key = 'lender.d13.reporter_scope'
+        lock, settings = release_hmda_settings()
+        result = review_institution_year(case())
+        self.assertEqual((result['filing_action'], result['reportability'], result['raw_register']),
+                         ('not_performed', 'not_evaluated', 'not_read'))
+        for mode in ('changed', 'missing', 'duplicate'):
+            altered = deepcopy(settings)
+            rows = altered[key]['rows']
+            if mode == 'changed': rows[0]['value'] = 'unsupported'
+            elif mode == 'missing': rows.clear()
+            else: rows.append(deepcopy(rows[0]))
+            with self.subTest(mode=mode), patch('compliance_mcp.hmda.current_evidence.release_hmda_settings', return_value=(lock, altered)):
+                self.assertIsNone(review_institution_year(case()))
+        data = case(); data['synthetic_scope'] = False
+        self.assertIsNone(review_institution_year(data))
+
+
+class D14RemainingBindingTests(unittest.TestCase):
+    def test_each_correction_policy_value_and_evidence(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+
+        from compliance_mcp.hmda.current_originator import release_originator_settings, review_originator_evidence
+        from test_hmda_current_originator import case, correction
+
+        keys = ('lender.d14.independent_correction', 'lender.d14.source_reason_lineage', 'lender.d14.locked_amendment')
+        lock, settings = release_originator_settings()
+        result = review_originator_evidence(correction(case(), locked=True))
+        self.assertEqual((result['assignment_review'], result['evidence'], result['register_write']),
+                         ('linked_amendment_proposed', 'attested_not_independently_verified', 'not_performed'))
+        for key in keys:
+            for mode in ('changed', 'missing', 'duplicate'):
+                altered = deepcopy(settings)
+                rows = altered[key]['rows']
+                if mode == 'changed': rows[0]['value'] = 'unsupported'
+                elif mode == 'missing': rows.clear()
+                else: rows.append(deepcopy(rows[0]))
+                with self.subTest(key=key, mode=mode), patch('compliance_mcp.hmda.current_originator.release_originator_settings', return_value=(lock, altered)):
+                    self.assertIsNone(review_originator_evidence(correction(case(), locked=True)))
+        data = correction(case(), locked=True)
+        data['correction']['approved_by'] = data['correction']['requested_by']
+        self.assertIsNone(review_originator_evidence(data))
+        data = correction(case(), locked=True)
+        data['correction']['locked_digest'] = 'b' * 64
+        self.assertIsNone(review_originator_evidence(data))
+
+
+class D05D08D22PolicyBindingProof(unittest.TestCase):
+    def test_d05_selected_policies_and_matched_search(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.terr import current
+        import test_terr_current_reader
+        keys = ('lender.d05.compliance_search_review', 'lender.d05.policy_authorization')
+        evidence = test_terr_current_reader.case()
+        baseline = current.evaluate_d05_policy(evidence)
+        self.assertEqual(baseline['recorded_screen'], 'met')
+        self.assertEqual(baseline['legal_territory'], 'not_evaluated')
+        lock, settings = current.release_d05_settings()
+        for key in keys:
+            for action in ('changed', 'missing'):
+                altered = copy.deepcopy(settings)
+                if action == 'changed': altered[key]['rows'][0]['value'] = 'unsupported'
+                else: altered[key]['rows'].clear()
+                with self.subTest(key=key, action=action), patch.object(current, 'release_d05_settings', return_value=(lock, altered)):
+                    self.assertIsNone(current.evaluate_d05_policy(evidence))
+        mismatched = copy.deepcopy(evidence)
+        mismatched['search_credit_purpose_ref'] = 'ref-other'
+        self.assertIsNone(current.evaluate_d05_policy(mismatched))
+        mismatched = copy.deepcopy(evidence)
+        mismatched['lender_policy_authorized'] = False
+        self.assertIsNone(current.evaluate_d05_policy(mismatched))
+
+    def test_d08_selected_policies_and_independent_lineage(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.cev import current_successor as current
+        import test_cev_current_successor
+        keys = ('lender.d08.material_review', 'lender.d08.valuation_date_independence')
+        evidence = test_cev_current_successor.case()
+        baseline = current.review_material_successor(evidence)
+        self.assertEqual((baseline['material_change'], baseline['reopening_action']), ('recorded', 'not_performed'))
+        self.assertEqual(baseline['legal_sufficiency'], 'not_evaluated')
+        lock, settings = current.release_successor_settings()
+        for key in keys:
+            for action in ('changed', 'missing'):
+                altered = copy.deepcopy(settings)
+                if action == 'changed': altered[key]['rows'][0]['value'] = 'unsupported'
+                else: altered[key]['rows'].clear()
+                with self.subTest(key=key, action=action), patch.object(current, 'release_successor_settings', return_value=(lock, altered)):
+                    self.assertIsNone(current.review_material_successor(evidence))
+        mismatched = copy.deepcopy(evidence)
+        mismatched['independent_of_origination'] = False
+        self.assertIsNone(current.review_material_successor(mismatched))
+
+    def test_d22_selected_policy_and_missing_holdings(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.stock import current
+        import test_stock_current_reader
+        key = 'lender.d22.missing_holdings_review'
+        evidence = test_stock_current_reader.case()
+        baseline = current.reconcile_recorded_costs(evidence)
+        self.assertEqual((baseline['reconciliation'], baseline['prior_holdings']), ('met', 'recorded'))
+        self.assertEqual(baseline['eir'], 'not_calculated')
+        lock, settings = current.release_stock_settings()
+        for action in ('changed', 'missing'):
+            altered = copy.deepcopy(settings)
+            if action == 'changed': altered[key]['rows'][0]['value'] = 'unsupported'
+            else: altered[key]['rows'].clear()
+            with self.subTest(action=action), patch.object(current, 'release_stock_settings', return_value=(lock, altered)):
+                self.assertIsNone(current.reconcile_recorded_costs(evidence))
+        mismatched = copy.deepcopy(evidence)
+        mismatched['holdings']['complete'] = False
+        self.assertIsNone(current.reconcile_recorded_costs(mismatched))
+
+
+class D16D18PolicyBindingProof(unittest.TestCase):
+    def test_d16_selected_policies_and_matched_evidence(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.llim import d16
+        import test_llim_evaluator
+        keys = ('lender.d16.signed_finance_reconciliation', 'lender.d16.unique_portfolio')
+        evidence = test_llim_evaluator.D16ContinuityEvidenceTest().evidence()
+        baseline = d16.evaluate_d16_evidence(evidence)
+        self.assertEqual((baseline['recorded_portfolio_arithmetic'], baseline['finance_reconciliation']), ('met', 'met'))
+        lock, settings = d16.release_settings()
+        for key in keys:
+            for action in ('changed', 'missing'):
+                altered = copy.deepcopy(settings)
+                if action == 'changed': altered[key]['rows'][0]['value'] = 'unsupported'
+                else: altered[key]['rows'].clear()
+                with self.subTest(key=key, action=action), patch.object(d16, 'release_settings', return_value=(lock, altered)):
+                    result = d16.evaluate_d16_evidence(evidence)
+                target = 'finance_reconciliation' if key.endswith('signed_finance_reconciliation') else 'recorded_portfolio_arithmetic'
+                self.assertEqual(result[target], 'review')
+                self.assertEqual(result['legal_result'], 'review')
+        no_signature = copy.deepcopy(evidence)
+        no_signature['finance_signed'] = False
+        self.assertEqual(d16.evaluate_d16_evidence(no_signature)['finance_reconciliation'], 'review')
+        duplicate = copy.deepcopy(evidence)
+        duplicate['obligations'].append(copy.deepcopy(duplicate['obligations'][0]))
+        self.assertEqual(d16.evaluate_d16_evidence(duplicate)['recorded_portfolio_arithmetic'], 'review')
+
+    def test_d18_selected_policies_and_explicit_matched_route(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.fcra import current_person_notice as current
+        import test_fcra_current_person_notice
+        keys = ('lender.d18.no_assumed_proxy', 'lender.d18.other_notice_route')
+        evidence = test_fcra_current_person_notice.case()
+        evidence['consumers'][0]['route'] = 'ordinary_risk'
+        evidence['consumers'][0]['notice'] = test_fcra_current_person_notice.notice('a', 'ordinary_risk')
+        result = current.review_person_notice_evidence(evidence)
+        self.assertEqual(result['receipt_counts']['actual'], 1)
+        self.assertEqual(result['legal_applicability'], 'not_evaluated')
+        self.assertEqual(result['notice_action'], 'not_performed')
+        lock, settings = current.release_person_notice_settings()
+        for key in keys:
+            for action in ('changed', 'missing'):
+                altered = copy.deepcopy(settings)
+                if action == 'changed': altered[key]['rows'][0]['value'] = 'unsupported'
+                else: altered[key]['rows'].clear()
+                with self.subTest(key=key, action=action), patch.object(current, 'release_person_notice_settings', return_value=(lock, altered)):
+                    self.assertIsNone(current.review_person_notice_evidence(evidence))
+        mismatch = copy.deepcopy(evidence)
+        mismatch['consumers'][0]['notice']['route'] = 'adverse_action'
+        self.assertIsNone(current.review_person_notice_evidence(mismatch))
+        mismatch = copy.deepcopy(evidence)
+        mismatch['consumers'][0]['route'] = None
+        self.assertIsNone(current.review_person_notice_evidence(mismatch))
