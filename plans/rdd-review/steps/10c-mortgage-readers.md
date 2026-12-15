@@ -1,6 +1,6 @@
 ---
 id: 10c-mortgage-readers
-status: pending
+status: done
 depends_on: [07-mortgage]
 touches:
   - compliance_mcp/atr/continuity.py
@@ -17,9 +17,9 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_rdd_mortgage_current_settings test_atr_current_reader test_timing_current_reader test_atr_evaluator test_hpml_evaluator test_trid_evaluator
 requirements: [R1, R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T19:23:38Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Apply dated mortgage and timing settings
