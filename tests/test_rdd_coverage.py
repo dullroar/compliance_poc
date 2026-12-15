@@ -597,5 +597,34 @@ class GroupedEvidenceTest(unittest.TestCase):
             self.assertEqual(row_evidence(root, row, groups), ({'basis': 'individual'}, False))
 
 
+class FileDeltaCohortTest(unittest.TestCase):
+    def test_exact_file_multiset_and_unreviewed_change(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'compliance_common').mkdir()
+            (root / 'docs/rdd-evidence').mkdir(parents=True)
+            (root / 'tests').mkdir()
+            source = 'compliance_common/example.py'
+            (root / source).write_text('limit = 45')
+            (root / 'tests/test_proof.py').write_text("def test_proof():\n    assert 'compliance_common/example.py'\n")
+            members = Counter({(source, 'python_literal', digest(45)): 1})
+            structural = Counter({(source, 'python_literal', digest(None)): 1})
+            basis = {'path': source, 'multiset_sha256': digest(sorted((*key, count) for key, count in members.items())),
+                     'source_step': '10b', 'identities': 1, 'occurrences': 1, 'role': 'notice period', 'basis': 'reviewed'}
+            (root / 'docs/rdd-evidence/file.json').write_text(json.dumps(basis))
+            identity = digest({'file': basis, 'test': 'tests/test_proof.py'})
+            row = {'repository': 'compliance', 'status': 'reviewed', 'owner': 'owner', 'reason': 'reviewed',
+                   'path': source, 'evidence': 'docs/rdd-evidence/file.json', 'test': 'tests/test_proof.py',
+                   'id': identity, 'digest': identity, 'count': '1'}
+            available = members + structural
+            self.assertEqual(verify_current_delta_cohort(root, row, available, Counter(), structural), members)
+            for changed in (available + Counter({(source, 'python_literal', digest(46)): 1}),
+                            available + members, structural):
+                with self.assertRaises(ValueError):
+                    verify_current_delta_cohort(root, row, changed, Counter(), structural)
+            with self.assertRaises(ValueError):
+                verify_current_delta_cohort(root, row, available, members, structural)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -482,7 +482,7 @@ def row_evidence(root, row, groups):
     key = row['repository'] + ':' + row['id'] if row['type'] == 'duty' else row['id']
     return group[0]['entries'][key], True
 
-def verify_current_delta_cohort(root, row, available, used):
+def verify_current_delta_cohort(root, row, available, used, structural=None):
     """Verify explicit, individually evidenced additions without inferring roles."""
     if (row.get("repository") != "compliance" or row.get("status") != "reviewed"
             or not row.get("owner") or not row.get("reason")):
@@ -499,6 +499,41 @@ def verify_current_delta_cohort(root, row, available, used):
         basis = json.loads(evidence_file(root, row.get("evidence", "")), object_pairs_hook=unique)
     except json.JSONDecodeError as exc:
         raise ValueError("invalid current candidate cohort evidence") from exc
+    file_fields = {'path', 'multiset_sha256', 'source_step', 'identities', 'occurrences', 'role', 'basis'}
+    if isinstance(basis, dict) and set(basis) == file_fields:
+        path = basis['path']
+        if (not isinstance(path, str) or not path.startswith(('compliance_mcp/', 'compliance_common/',
+                                                              'orchestrator/', 'specs/regimes/'))
+                or row.get('path') != path or not row.get('evidence', '').startswith('docs/rdd-evidence/')
+                or any(not isinstance(basis[k], str) or not basis[k].strip() for k in ('source_step', 'role', 'basis'))
+                or type(basis['identities']) is not int or type(basis['occurrences']) is not int):
+            raise ValueError('invalid file-level cohort')
+        evidence_file(root, path)
+        remaining = available - used
+        if structural is None:
+            raise ValueError('structural census unavailable for file cohort')
+        substantive = remaining - (structural - used)
+        members = Counter({key: count for key, count in substantive.items() if key[0] == path})
+        receipt = digest(sorted((key[0], key[1], key[2], count) for key, count in members.items()))
+        identity = digest({'file': basis, 'test': row['test']})
+        proof = evidence_file(root, row.get('test', ''))
+        try:
+            test_tree = ast.parse(proof)
+        except SyntaxError as exc:
+            raise ValueError('invalid file-level cohort test') from exc
+        test_functions = [node for node in ast.walk(test_tree) if isinstance(node, ast.FunctionDef)
+                          and node.name.startswith('test_')]
+        has_proof = any(any(isinstance(node, ast.Constant) and node.value in (path, identity)
+                            for node in ast.walk(func)) and
+                        any(isinstance(node, ast.Assert) or (isinstance(node, ast.Call) and
+                            isinstance(node.func, ast.Attribute) and node.func.attr.startswith('assert'))
+                            for node in ast.walk(func)) for func in test_functions)
+        if (not members or basis['multiset_sha256'] != receipt or basis['identities'] != len(members)
+                or basis['occurrences'] != sum(members.values()) or row.get('count') != str(len(members))
+                or row.get('id') != identity or row.get('digest') != identity
+                or not has_proof):
+            raise ValueError('file-level cohort differs from reviewed multiset or proof')
+        return members
     if not isinstance(basis, dict) or set(basis) != {"basis", "members"}:
         raise ValueError("invalid current candidate cohort evidence")
     members = basis.get("members")
@@ -705,14 +740,15 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
                 or not basis.get("source") or not basis.get("role") or row["digest"] not in proof):
             raise ValueError("current candidate evidence differs from receipt")
         current[key] = count
+    structural_scan = scan_structural(root) - frozen - previous
     delta_cohorts = [r for r in mapping if r["type"] == "current_delta_cohort"]
     for row in delta_cohorts:
-        current.update(verify_current_delta_cohort(root, row, actual - frozen - previous, current))
+        current.update(verify_current_delta_cohort(root, row, actual - frozen - previous, current, structural_scan))
     additions = actual - frozen - previous - current
     # The frozen census has no occurrence context. Reserve every previously
     # accounted occurrence before admitting a structural addition with the
     # same identity; this cannot hide a newly added business occurrence.
-    structural = scan_structural(root) - frozen - previous - current
+    structural = structural_scan - current
     structural_additions = additions & structural
     structural_digest = digest(sorted((list(key), count) for key, count in structural_additions.items()))
     if strict and structural_additions:
@@ -915,9 +951,10 @@ def main():
                 elif row["type"] == "current_delta":
                     current[key] += int(row["count"])
             actual = scan(ROOT)
+            structural_scan = scan_structural(ROOT) - frozen - predecessor
             for row in mapping:
                 if row["type"] == "current_delta_cohort":
-                    current.update(verify_current_delta_cohort(ROOT, row, actual - frozen - predecessor, current))
+                    current.update(verify_current_delta_cohort(ROOT, row, actual - frozen - predecessor, current, structural_scan))
             previous = predecessor + current
             additions = actual - frozen - previous
             if sys.argv[1] == "--draft-structural-receipt":
