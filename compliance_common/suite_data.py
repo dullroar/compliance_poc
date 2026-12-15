@@ -223,6 +223,29 @@ def verify_release(root: Path, *, expected_revision: str | None = None, expected
     return lock
 
 
+
+def verified_lending_registry(root):
+    """Verify the locked manifest and exact projected registry bytes."""
+    root = Path(root)
+    lock = _json(_file(root / 'suite.lock.json'))
+    raw_manifest = _file(root / 'suite_data/manifest.json')
+    if _sha(raw_manifest) != lock.get('manifest_sha256'):
+        raise ValueError('manifest digest mismatch')
+    manifest = _json(raw_manifest)
+    core = manifest['core']
+    if (_sha(_canonical(core)) != lock.get('bundle_id')
+            or manifest.get('bundle_id') != lock.get('bundle_id')
+            or core.get('foundation_revision') != lock.get('foundation_revision')
+            or core.get('contract_version') != lock.get('contract_version')):
+        raise ValueError('manifest identity mismatch')
+    matches = [e for e in core['files'] if e['path'] == 'config/lending.json']
+    if len(matches) != 1:
+        raise ValueError('missing or duplicate lending registry')
+    raw = _file(root / 'suite_data/config/lending.json')
+    if len(raw) != matches[0]['bytes'] or _sha(raw) != matches[0]['sha256']:
+        raise ValueError('lending registry digest mismatch')
+    return _json(raw)
+
 def install_release(root: Path, bundle: Path, expected_revision: str, expected_lock_sha256: str) -> None:
     """Stage and verify before publishing; restore the old pair on publication error."""
     root, bundle = Path(root), Path(bundle)
