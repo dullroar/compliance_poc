@@ -53,11 +53,12 @@ def _amount(value):
 
 
 def _evaluate_current(case, evidence, *, exceptions=False):
-    """Return a narrow native limit calculation, or None when unsupported.
+    """Review a bounded portfolio limit or exception, or hold when unsupported.
 
-    The evidence is a caller attestation, not independent verification. Related
-    borrowers, purchased interests, exclusions, transition and merger cases stay
-    outside this simple reader. Empty loan lists do not prove capacity.
+    Evidence is a caller attestation, not independent verification. Related
+    borrowers, purchased interests, exclusions and transition cases stay outside
+    both modes. Merger cases are supported only by the exception mode.
+    Empty loan lists do not prove capacity.
     """
     if not isinstance(case, dict) or not isinstance(evidence, dict) or set(evidence) != {
             'portfolio_as_of', 'portfolio_complete_attested', 'reported_existing_total',
@@ -154,9 +155,7 @@ def _evaluate_current(case, evidence, *, exceptions=False):
                      'transition_effective_date': transition,
                      'violation_plan_days': int(merger['violation_plan_days'])}
         if (exceptions and (selected_merger.get('source') not in ('foundation', 'continuity')
-                or not isinstance(selected_merger.get('row'), dict)
-                or overrides['merger_period_years'] <= 0 or overrides['merger_advance_percent'] <= 0
-                or overrides['violation_plan_days'] <= 0)):
+                or not isinstance(selected_merger.get('row'), dict))):
             return None
     except (KeyError, TypeError, ValueError, InvalidOperation, OverflowError):
         return None

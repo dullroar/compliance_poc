@@ -178,6 +178,17 @@ class CurrentExceptionReader(unittest.TestCase):
         self.assertEqual(self.outcome(before, 'LLIM-VIOLATION-PLAN'), 'not_satisfied')
         self.assertEqual(self.outcome(after, 'LLIM-VIOLATION-PLAN'), 'satisfied')
 
+    def test_continuity_source_on_march_event_date(self):
+        from compliance_mcp.llim.current import evaluate_llim_exceptions
+        case = self.fixture.case(loan_date='2027-03-03', review_date='2027-03-03',
+                                 limit_base_as_of_date='2027-02-28', new_amount=2,
+                                 **fixture.merger())
+        evidence = self.fixture.evidence(portfolio_as_of='2027-03-03')
+        result = evaluate_llim_exceptions(case, evidence)
+        self.assertEqual(result['source'], 'continuity')
+        self.assertEqual(result['source_row']['row_id'], 'continuity-llim-merger-violation-snapshot')
+        self.assertEqual(self.outcome(result, 'LLIM-MERGER-ADVANCE'), 'not_satisfied')
+
     def test_missing_source_and_native_threshold_hold(self):
         from compliance_mcp.llim import current
         original = current.select_setting_with_continuity
