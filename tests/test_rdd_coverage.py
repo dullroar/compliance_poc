@@ -819,5 +819,58 @@ class DemoProfileSelectionBoundary(unittest.TestCase):
             self.assertEqual(select_setting_with_continuity(ROOT, 'example.setting', '2027-03-03')['value'], 'value')
 
 
+D03 = ('lender.d03.combined_notice', 'lender.d03.independent_counteroffer_clock',
+       'lender.d03.separate_amounts', 'lender.d03.written_all_business_sizes')
+D21 = ('lender.d21.class_retention', 'lender.d21.holds_and_loan_life',
+       'lender.d21.longest_legal_floor', 'lender.d21.missing_trigger_review', 'lender.d21.no_automatic_purge')
+D23 = ('lender.d23.inquiry_context', 'lender.d23.lawful_marital_basis', 'lender.d23.marital_terms',
+       'lender.d23.no_narrative_answers', 'lender.d23.restricted_monitoring',
+       'lender.d23.uncertain_inquiry_review', 'lender.d23.voluntary_response')
+D24 = ('lender.d24.covered_person_scope', 'lender.d24.own_method_not_relied_on',
+       'lender.d24.permitted_source', 'lender.d24.simulator_not_safe_harbor', 'lender.d24.stale_or_unclear_review')
+FCRA = ('fcra.credit_score.maximum_key_factors', 'fcra.information_request.timing',
+        'fcra.proxy.recalculation_timing', 'fcra.tiered_pricing.thresholds')
+
+class NoticeExactKeys(unittest.TestCase):
+    def run_existing(self, module, expected, methods):
+        actual = module.select_setting_with_continuity
+        seen = set()
+        def select(root, key, day, **kwargs):
+            seen.add(key)
+            return actual(root, key, day, **kwargs)
+        with patch.object(module, 'select_setting_with_continuity', side_effect=select):
+            for cls, method in methods:
+                cls(method).debug()
+        self.assertTrue(set(expected) <= seen, set(expected) - seen)
+
+    def test_d03_exact_mutations(self):
+        from compliance_mcp.ecoa import current as ecoa
+        from test_rdd_notice_current_settings import D03SelectionTests
+        self.run_existing(ecoa, D03, [(D03SelectionTests, 'test_each_policy_mutation_and_missing_window_holds')])
+
+    def test_d21_exact_mutations(self):
+        from compliance_mcp.records import current as records
+        from test_rdd_notice_current_settings import D21SelectionTests
+        self.run_existing(records, D21, [(D21SelectionTests, 'test_policy_values_and_missing_windows_hold')])
+
+    def test_d23_exact_mutations(self):
+        import compliance_common.rdd_continuity as continuity
+        from test_rdd_notice_current_settings import D23SelectionTests
+        self.run_existing(continuity, D23, [(D23SelectionTests, 'test_each_policy_mutation_and_missing_window_holds')])
+
+    def test_d24_exact_mutations(self):
+        from compliance_mcp.mla import current as mla
+        from test_rdd_notice_current_settings import D24SelectionTests
+        self.run_existing(mla, D24, [(D24SelectionTests, 'test_policy_values_and_missing_windows_hold')])
+
+    def test_fcra_exact_mutations(self):
+        import compliance_common.rdd_continuity as continuity
+        from test_rdd_notice_current_settings import FCRAScoreSelectionTests, FCRAOtherSelectionTests
+        self.run_existing(continuity, FCRA, [
+            (FCRAScoreSelectionTests, 'test_score_limit_mutation_and_missing_selection'),
+            (FCRAOtherSelectionTests, 'test_proxy_and_tier_mutation_and_missing_selection'),
+            (FCRAOtherSelectionTests, 'test_information_request_mutation_and_missing_selection')])
+
+
 if __name__ == "__main__":
     unittest.main()
