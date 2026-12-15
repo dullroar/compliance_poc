@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/rdd_continuity.py",
+  "multiset_sha256": "eb73e94c53dd65586d41fae0fd7b66f5aa1eae1bf44ce6a236c4c95497548451",
+  "source_step": "04j-continuity-overlay",
+  "identities": 115,
+  "occurrences": 212,
+  "role": "Canonical overlay validation and dated continuity selection including ATR grace and synthetic HMDA profile guards.",
+  "basis": "Reviewed residual candidate roles are serialized fields, canonical formats, source and authority guards, ATR grace dates, and synthetic identity constraints. Representative selector, host, grace, window and profile tests exercise current code; this is not a finding of legal correctness."
+}

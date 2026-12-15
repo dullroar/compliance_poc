@@ -1115,6 +1115,13 @@ class ResidualTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'invalid continuity entry'):
             overlay([entry(row_id='same'),entry(key='other',row_id='same')])
 
+    def test_continuity_module_reviewed_role(self):
+        source = ROOT / 'compliance_common/rdd_continuity.py'
+        tree = ast.parse(source.read_text())
+        functions = {node.name for node in tree.body if isinstance(node, ast.FunctionDef)}
+        self.assertTrue({'load_continuity_overlay', 'select_setting_with_continuity', 'load_hmda_demo_profile'} <= functions)
+        self.assertEqual(c._date('2027-04-01'), '2027-04-01')
+
     def test_canonical_json_guard(self):
         raw=c._overlay_canonical({'version':'1','entries':[entry()]})
         self.assertEqual(c._overlay_json(raw)['version'],'1')
