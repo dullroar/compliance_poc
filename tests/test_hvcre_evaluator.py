@@ -41,6 +41,79 @@ def missing_fields(record):
     return {m["field"] for m in record["missing_facts"]}
 
 
+class HVCRECurrentTableTests(unittest.TestCase):
+    def test_agriculture_authorities_are_pinned_but_facts_are_supplied(self):
+        from compliance_mcp.hvcre.rules import _pack
+        ids = {source["id"] for source in _pack().manifest["sources"]}
+        self.assertIn("ecfr-12-cfr-619-9025-2026-12-10", ids)
+        self.assertIn("ecfr-12-cfr-613-3000-2026-12-10", ids)
+        value = case(property={**PROPERTY, "agricultural_or_aquatic_land": True,
+                               "agricultural_or_aquatic_needs": True, "bona_fide_farmer": None})
+        self.assertEqual(outcomes(evaluate_hvcre(value))["HVCRE-EXCL-AGRICULTURAL"], "unable_to_determine")
+
+    def test_dated_category_boundaries_and_absence(self):
+        from compliance_mcp.hvcre.current import select_ltv_limit as check
+        for category, limit in (("raw_land", "65"), ("construction_commercial", "80")):
+            result = check("2026-02-25", category, limit)
+            self.assertEqual((result["row"], result["outcome"]), ("hvcre-ltv-snapshot", "within_limit"))
+        self.assertEqual(check("2026-02-25", "raw_land", "65.01")["outcome"], "above_limit")
+        self.assertEqual(check("2026-02-25", "owner_occupied_residential", "85.01")["outcome"], "review_required")
+        for day in ("2024-12-31", None):
+            self.assertEqual(check(day, "raw_land", "65")["outcome"], "unable_to_determine")
+
+    def test_registry_category_mutation(self):
+        from unittest.mock import patch
+        from compliance_mcp.hvcre import current
+        original = current._release
+        def changed():
+            lock, settings = original()
+            table = settings["hvcre.appendix_a.ltv_limits"]["rows"][0]["value"]
+            next(v for v in table if v["category"] == "raw_land")["percent"] = "60"
+            return lock, settings
+        with patch.object(current, "_release", side_effect=changed):
+            self.assertEqual(current.select_ltv_limit("2026-02-25", "raw_land", "65")["outcome"], "above_limit")
+            self.assertEqual(current.select_ltv_limit("2026-02-25", "construction_commercial", "65")["outcome"], "within_limit")
+
+    def test_legal_and_adoption_dates_remain_distinct(self):
+        from compliance_mcp.hvcre.current import review_transition
+        for day, legal, adoption in (("2024-12-31", "before", "unknown"),
+                                     ("2025-01-01", "on_or_after", "unknown"),
+                                     ("2025-01-02", "on_or_after", "unknown"),
+                                     ("2025-12-31", "on_or_after", "unknown"),
+                                     ("2026-01-01", "on_or_after", "on_or_after"),
+                                     ("2026-01-02", "on_or_after", "on_or_after")):
+            result = review_transition(day, "2026-10-07", False)
+            self.assertEqual((result["legal_boundary"], result["adoption"]), (legal, adoption))
+            if day != "2026-01-02":
+                self.assertEqual(result["outcome"], "review_required")
+        self.assertEqual(review_transition("2026-01-02", "2026-10-08", False)["outcome"], "supported")
+        self.assertEqual(review_transition("2026-01-02", "2026-10-07", True)["outcome"], "review_required")
+
+    def test_legal_boundary_mutation_does_not_change_adoption(self):
+        from unittest.mock import patch
+        from compliance_mcp.hvcre import current
+        original = current._release
+        def changed():
+            lock, settings = original()
+            settings["hvcre.definition.conditions"]["rows"][0]["value"]["origination_exclusion_before"] = "2025-07-01"
+            return lock, settings
+        with patch.object(current, "_release", side_effect=changed):
+            result = current.review_transition("2025-06-01", "2026-10-07", False)
+        self.assertEqual((result["legal_boundary"], result["adoption"]), ("before", "unknown"))
+
+    def test_current_review_retains_failed_reclassification_and_date_hold(self):
+        from compliance_mcp.hvcre.current import review_hvcre_current
+        value = case(loan_date="2027-03-03", reclassified_to_non_hvcre=True,
+                     development_substantially_complete=False,
+                     property={**PROPERTY, "cash_flow_sufficient_for_permanent": True})
+        result = review_hvcre_current(value, "2027-03-03")
+        self.assertEqual(result["outcome"], "review_required")
+        self.assertEqual(result["ltv_review"]["outcome"], "within_limit")
+        self.assertEqual(result["transition_review"]["adoption"], "on_or_after")
+        self.assertEqual(result["transition_review"]["legal_boundary"], "on_or_after")
+        self.assertEqual(outcomes(result["historical_native_decision"])["HVCRE-RECLASS-CONDITIONS"], "not_satisfied")
+
+
 class HVCREDefinitionTests(unittest.TestCase):
     def test_project_meeting_the_definition_with_no_exclusion_is_hvcre(self):
         r = evaluate_hvcre(case())
@@ -585,3 +658,13 @@ Contract = contract_tests("hvcre", evaluate_hvcre, validate_hvcre_rule_pack, val
 
 if __name__ == "__main__":
     unittest.main()
+
+class HVCREContinuityEvidenceTests(unittest.TestCase):
+    def test_risk_weight_rule_and_enforcement_windows(self):
+        from compliance_mcp.hvcre.current import review_risk_weight
+        for day, enforcement in [('2025-01-01', False), ('2025-12-31', False), ('2026-01-01', True), ('2027-03-03', True)]:
+            result = review_risk_weight(day, True)
+            self.assertEqual(result['risk_weight_percent'], '150')
+            self.assertEqual(result['fca_enforcement'], enforcement)
+        self.assertEqual(review_risk_weight('2027-03-03', None)['outcome'], 'review')
+        self.assertEqual(review_risk_weight('2027-03-03', False)['outcome'], 'does_not_apply')

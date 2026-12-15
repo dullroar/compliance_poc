@@ -1,6 +1,6 @@
 ---
 id: 06a-valuation-flood
-status: pending
+status: done
 depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/cev/**
@@ -32,9 +32,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current cev hvcre fzd && PYTHONPATH=tests python3 scripts/trace_spec.py cev hvcre fzd && PYTHONPATH=tests python3 -m unittest -v test_cev_evaluator test_hvcre_evaluator test_fzd_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:24:05Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align valuation, capital and flood evidence
@@ -100,3 +100,5 @@ Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory
 - In the synthetic flood profile's JSON text, use the LOS reader's `claim: false` field for the approved no-exemption policy. Keep the existing Compliance fields and their provenance. Prove both consumers read the same policy and preserve holds for missing case evidence.
 - Keep the inventory chronology guard (`test_fzd_current_notice`) intact. Where a legacy v1.1 case omits optional per-property or revision fields, emit a structured `evidence_gap` / `review` disposition rather than blocking for a Foundation release.
 - Reconcile from checkpoint `9a05cbe` or current branch, run the exact gate (plus `test_fzd_current_notice`), and mark this step done when green.
+
+Reconciled checkpoint `9a05cbe` with current continuity and retained the independent successor, adoption and notice readers. The exact gate checked and traced 43 requirements and passed 214 tests. The separate FZD notice and continuity profile tests and four YBS/HPML regression probes passed (10 tests). The 49-seed ledger matches the inventory without duplicates. The flood profile retains the approved assets and exemption fields and adds `claim: false`; a direct read-only check against the pinned LOS `_lender_exception` returned `False`. March 1 legal applicability is separate from the dated D12 policy; missing revision, property, coverage, bank approval, and other per-case evidence remains review. The synthetic board adoption does not prove separate bank approval. The FZD allocation reader accepts only explicit allocated or unallocated modes and holds missing or mixed records. No shared dispatch or LOS product code was changed.

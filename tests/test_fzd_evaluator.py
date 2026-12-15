@@ -21,6 +21,143 @@ def case(**changes):
     return value
 
 
+class FZDCurrentExceptionTests(unittest.TestCase):
+    def current_evidence(self):
+        return {"borrower_notice_date": "2027-03-01", "transaction_content_reviewed": True, "model_form_id": "model",
+                "similar_notice_search_completed": True, "similar_notice_dates": [], "servicing": "outside",
+                "servicer_identified_date": "2027-02-28", "servicer_notice_date": "2027-03-01",
+                "origination_id": "o1", "determination_origination_id": "o1", "determination_order_id": "order",
+                "determination_document_id": "form", "determination_order_date": "2027-02-25", "determination_date": "2027-02-26",
+                "property_inventory_complete": True, "properties": [{"property_id": "b1", "kind": "building", "pledged": True, "allocation_document_id": "building-cover", "allocation_amount": "200000"},
+                    {"property_id": "c1", "kind": "contents", "pledged": True, "allocation_document_id": "contents-cover", "allocation_amount": "50000"}],
+                "policy_type": "private_compliant", "mandatory_acceptance_preserved": True}
+
+    def test_current_notice_and_property_evidence(self):
+        from compliance_mcp.fzd.current import evaluate_current_evidence
+        data = self.current_evidence()
+        self.assertEqual(evaluate_current_evidence("2027-03-03", "2027-03-11", data)["outcome"], "supported")
+        data["borrower_notice_date"] = "2027-03-02"
+        self.assertEqual(evaluate_current_evidence("2027-03-03", "2027-03-11", data)["outcome"], "review_required")
+        data = self.current_evidence()
+        data["properties"][1].pop("allocation_document_id")
+        self.assertEqual(evaluate_current_evidence("2027-03-03", "2027-03-11", data)["outcome"], "review_required")
+        data = self.current_evidence()
+        data["policy_type"] = "private_discretionary"
+        data["acceptance_disputed"] = True
+        self.assertEqual(evaluate_current_evidence("2027-03-03", "2027-03-11", data)["outcome"], "review_required")
+        data.update(reviewer_id="reviewer", reviewer_qualified=True)
+        self.assertEqual(evaluate_current_evidence("2027-03-03", "2027-03-11", data)["outcome"], "supported")
+        data["servicing"] = "self"
+        data["properties"].append({"property_id": "b2", "kind": "building", "pledged": True,
+                                   "allocation_document_id": "second-cover", "allocation_amount": "100000"})
+        self.assertEqual(evaluate_current_evidence("2027-03-03", "2027-03-11", data)["outcome"], "supported")
+        data["properties"][2].pop("allocation_document_id")
+        self.assertEqual(evaluate_current_evidence("2027-03-03", "2027-03-11", data)["outcome"], "review_required")
+        data["properties"][2]["allocation_document_id"] = "second-cover"
+        data["similar_notice_dates"] = ["2027-02-28"]
+        self.assertEqual(evaluate_current_evidence("2027-03-03", "2027-03-11", data)["outcome"], "review_required")
+        self.assertEqual(evaluate_current_evidence("2027-03-02", "2027-03-11", data)["outcome"], "review_required")
+
+    def test_notice_target_mutation_and_native_schema_gap(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        from compliance_common.pack import EvaluatorValidationError
+        original = current._release
+        def changed():
+            lock, settings = original()
+            settings["policy.native.flood_notice_lead_days"]["rows"][0]["value"] = "11"
+            return lock, settings
+        with patch.object(current, "_release", side_effect=changed):
+            self.assertEqual(current.evaluate_current_evidence("2027-03-03", "2027-03-11", self.current_evidence())["outcome"], "review_required")
+        with self.assertRaises(EvaluatorValidationError):
+            evaluate_fzd(case(determination_order_id="order"))
+
+    def test_current_review_retains_native_failure_and_holds_unknown_exception(self):
+        from compliance_mcp.fzd.current import review_fzd_current
+        value = case(transaction_date="2027-03-03", insurance={"type": "none"})
+        result = review_fzd_current(value, self.current_evidence(), "2027-03-03", 12, "2027-03-11")
+        self.assertEqual(result["outcome"], "review_required")
+        self.assertEqual(result["exception_review"]["outcome"], "unable_to_determine")
+        self.assertEqual(result["policy_review"]["outcome"], "supported")
+        self.assertEqual(outcomes(result["historical_native_decision"])["FZD-INSURANCE"], "not_satisfied")
+
+    def test_current_seller_assurance_requires_matching_dated_sale_or_lease(self):
+        from compliance_mcp.fzd.current import review_fzd_current
+        value = case(transaction_date="2027-03-03")
+        value["notice"].pop("borrower_date")
+        value["notice"]["seller_assurance"] = {"provided_date": "2027-03-01", "retained": True}
+        data = self.current_evidence()
+        data.pop("borrower_notice_date")
+        seller = {"transaction_kind": "sale", "transaction_id": "sale-1", "assurance_transaction_id": "sale-1",
+                  "assurance_document_id": "assurance-1", "provider_role": "seller", "written": True,
+                  "transaction_open_date": "2027-02-25", "notice_date": "2027-03-01", "assurance_date": "2027-03-02"}
+        def run(item):
+            return review_fzd_current(value, data, "2027-03-03", 12, "2027-03-11", item, "2027-03-03")
+        result = run(seller)
+        self.assertEqual(result["seller_assurance_review"]["outcome"], "documented_for_review")
+        self.assertEqual(result["policy_review"]["outcome"], "supported")
+        self.assertEqual(result["outcome"], "review_required")
+        self.assertEqual(result["seller_assurance_review"]["legal_scope"], "current effective window not established")
+        lease = {**seller, "transaction_kind": "lease", "provider_role": "lessor"}
+        self.assertEqual(run(lease)["seller_assurance_review"]["outcome"], "documented_for_review")
+        for item in (None, {**seller, "transaction_kind": "other"},
+                     {**seller, "assurance_transaction_id": "old-sale"},
+                     {**seller, "transaction_open_date": "2027-03-02"}):
+            with self.subTest(item=item):
+                result = run(item)
+                self.assertNotEqual(result["seller_assurance_review"]["outcome"], "documented_for_review")
+                self.assertEqual(result["policy_review"]["outcome"], "review_required")
+                self.assertTrue(any("Borrower notice date" in issue for issue in result["policy_review"]["issues"]))
+        value["transaction_type"] = "renew"
+        renewal = run({**seller, "transaction_kind": "other"})
+        self.assertEqual(renewal["seller_assurance_review"]["outcome"], "does_not_replace")
+        self.assertTrue(any("Borrower notice date" in issue for issue in renewal["policy_review"]["issues"]))
+
+    def test_selected_limits_and_independent_conjunction(self):
+        from compliance_mcp.fzd.current import evaluate_small_loan_exception as check
+        for amount, term, outcome in (("4999.99", 12, "applies"), ("5000", 12, "applies"),
+                                      ("5000.01", 12, "does_not_apply"), ("5000", 13, "does_not_apply")):
+            with self.subTest(amount=amount, term=term):
+                result = check("2026-12-10", amount, term)
+                self.assertEqual(result["outcome"], outcome)
+                self.assertEqual(result["rows"], ["fzd-amount-snapshot", "fzd-term-snapshot"])
+        for day in ("2015-12-31", None):
+            self.assertEqual(check(day, "5000", 12)["outcome"], "unable_to_determine")
+        self.assertEqual(check("2026-12-10", "5000", None)["outcome"], "unable_to_determine")
+
+    def test_registry_mutation_changes_only_its_bound(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        original = current._release
+        def changed():
+            lock, settings = original()
+            settings["fzd.small_loan.original_principal"]["rows"][0]["value"] = "6000"
+            return lock, settings
+        with patch.object(current, "_release", side_effect=changed):
+            self.assertEqual(current.evaluate_small_loan_exception("2026-12-10", "5500", 12)["outcome"], "applies")
+            self.assertEqual(current.evaluate_small_loan_exception("2026-12-10", "5500", 13)["outcome"], "does_not_apply")
+
+    def test_source_drift_fails_closed(self):
+        import shutil
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        from compliance_mcp.cev import current as cev_current
+        from compliance_mcp.hvcre import current as hvcre_current
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copytree(current.ROOT / "suite_data", root / "suite_data")
+            shutil.copy2(current.ROOT / "suite.lock.json", root / "suite.lock.json")
+            path = root / "suite_data/config/lending.json"
+            path.write_bytes(path.read_bytes() + b" ")
+            for module, call in ((current, lambda: current.evaluate_small_loan_exception("2026-12-10", "5000", 12)),
+                                 (cev_current, lambda: cev_current.select_valuation_limits("2026-12-07", "250000")),
+                                 (hvcre_current, lambda: hvcre_current.select_ltv_limit("2026-02-25", "raw_land", "65"))):
+                with self.subTest(module=module.__name__), patch.object(module, "ROOT", root), self.assertRaisesRegex(ValueError, "payload mismatch"):
+                    call()
+
+
 class FZDApplicabilityTests(unittest.TestCase):
     def test_designated_loan_in_good_order_is_compliant(self):
         r = evaluate_fzd(case())
@@ -467,3 +604,38 @@ Contract = contract_tests("fzd", evaluate_fzd, validate_fzd_rule_pack, validate_
 
 if __name__ == "__main__":
     unittest.main()
+
+class FZDContinuityEvidenceTests(unittest.TestCase):
+    def test_march_legal_scope_and_d12_are_separate(self):
+        from compliance_mcp.fzd.current import review_fzd_current
+        for day, d12 in [('2027-03-01', 'not_yet_effective'), ('2027-03-03', 'applies')]:
+            result = review_fzd_current(case(transaction_date=day), {}, day, 12, day)
+            self.assertEqual(result['legal_coverage']['outcome'], 'applies')
+            self.assertEqual(result['d12'], d12)
+            self.assertEqual(result['escrow_profile_review']['outcome'], 'not_small_lender_exempt')
+            self.assertTrue(result['escrow_profile_review']['provenance']['counsel_review_required_before_production'])
+            if d12 == 'not_yet_effective':
+                self.assertFalse(any('lender.d12.' in issue for issue in result['policy_review']['issues']))
+            self.assertEqual(result['allocation_review']['reason'], 'evidence_gap')
+
+    def test_coverage_allocations_reconcile_to_the_cent(self):
+        from compliance_mcp.fzd.current import review_flood_allocation
+        buildings = [{'id':'a','sfha':True,'allocated_principal':'100.00','insured_value':'80.00','nfip_maximum':'90.00','coverage':'80.00'},
+                     {'id':'b','sfha':True,'allocated_principal':'100.00','insured_value':'150.00','nfip_maximum':'120.00','coverage':'100.00'}]
+        self.assertEqual(review_flood_allocation('200.00', buildings, allocation_mode='allocated')['outcome'], 'met')
+        buildings[0]['coverage'] = '79.99'
+        self.assertEqual(review_flood_allocation('200.00', buildings, allocation_mode='allocated')['outcome'], 'shortfall')
+        buildings[0]['coverage'] = '80.00'
+        buildings[1]['allocated_principal'] = '99.99'
+        self.assertEqual(review_flood_allocation('200.00', buildings, allocation_mode='allocated')['reason'], 'allocation_not_reconciled')
+        buildings[0].pop('insured_value')
+        self.assertEqual(review_flood_allocation('200.00', buildings, allocation_mode='allocated')['reason'], 'evidence_gap')
+
+    def test_unallocated_full_principal_and_mixed_evidence(self):
+        from compliance_mcp.fzd.current import review_flood_allocation
+        buildings = [{'id':'a', 'sfha':True, 'insured_value':'150.00', 'nfip_maximum':'180.00', 'coverage':'150.00'},
+                     {'id':'b', 'sfha':True, 'insured_value':'250.00', 'nfip_maximum':'175.00', 'coverage':'175.00'}]
+        self.assertEqual(review_flood_allocation('200.00', buildings, allocation_mode='unallocated')['outcome'], 'met')
+        buildings[0]['allocated_principal'] = '100.00'
+        self.assertEqual(review_flood_allocation('200.00', buildings, allocation_mode='unallocated')['reason'], 'evidence_gap')
+        self.assertEqual(review_flood_allocation('200.00', buildings, allocation_mode='allocated')['reason'], 'evidence_gap')

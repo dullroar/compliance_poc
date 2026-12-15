@@ -41,6 +41,7 @@ class ContinuityTest(unittest.TestCase):
         profile = json.loads(row['value'])
         self.assertEqual(profile['total_assets_usd'], '2450000000')
         self.assertIs(profile['small_lender_escrow_exempt'], False)
+        self.assertIs(profile['claim'], False)
 
     def test_unknown_hmda_contact_remains_unresolved(self):
         self.assertIsNone(select_setting_with_continuity(ROOT, 'policy.native.hmda_contact_name', '2027-03-03'))

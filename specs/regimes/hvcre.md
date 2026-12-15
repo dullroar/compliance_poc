@@ -315,6 +315,12 @@ The exclusion applies to a commercial real property project when all of these ar
 
 The Appendix A limits (percent) by loan category are: `raw_land` 65, `land_development` 75, `construction_commercial` (commercial, multifamily and other non-residential construction) 80, `construction_residential` (1- to 4-family residential construction) 85, `improved_property` 85, `owner_occupied_residential` (owner-occupied 1- to 4-family and home equity) 85. For a loan that funds more than one phase of the same project, the case records the category of the final phase, and the evaluator uses that limit.
 
+The internal `compliance_mcp.hvcre.current.select_ltv_limit` check selects the verified Foundation Table A row by the origination date and the recorded category. The released row covers 2026-02-25 through 2026-12-10. A date outside that window requires review; the historical pack's undated table is not proof of a later value. An owner-occupied or home-equity LTV above 85 percent requires separate review of the credit enhancement footnote. This check does not itself classify HVCRE or decide credit eligibility. D25's institution adoption and unresolved exact-day and material-change questions are separate from the source window.
+
+The separate local `compliance_mcp.hvcre.current.review_transition` check selects the regulatory boundary by its rule event date and the lender adoption by the loan origination date. It records both readings independently. The definition row proves only the 2026-10-07 snapshot. A missing row, exact boundary day or material-change uncertainty remains under review. The absence of a selected lender row is not proof of a contrary adoption. This local check does not alter the historical evaluator or decide HVCRE classification.
+
+`compliance_mcp.hvcre.current.review_hvcre_current` keeps the native historical decision alongside the dated LTV and transition reviews. Its current outcome stays review required until the source scope and transition are independently supported.
+
 The outcomes of the limit test and of the basis of the value:
 
 - The loan category is not recorded, or is not one of the six categories: `unable_to_determine`. The ratio is not compared with a limit that the evaluator cannot take from the table.
