@@ -1220,5 +1220,17 @@ class ReviewLimitationsProof(unittest.TestCase):
 # 9745044d6f53e861c90d2a9423789670b568aaba3efd38f6cbdae321d249c0f6
 
 
+class ReviewDispatchFileProof(unittest.TestCase):
+    def test_reviewed_dispatch_paths(self):
+        import test_rdd_dispatch_route_candidates as routes
+        source = ROOT / 'compliance_common/review.py'
+        self.assertTrue(source.is_file())
+        checks = routes.DispatchRouteCandidates()
+        checks.test_ready_hpml_and_unsupported_or_missing_domain()
+        checks.test_native_and_nested_bundle_must_match()
+        checks.test_hpml_release_marker_positive_changed_and_missing()
+        checks.test_march_diagnostic_dispatch_and_stage()
+
+
 if __name__ == "__main__":
     unittest.main()

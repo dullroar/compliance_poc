@@ -1,0 +1,9 @@
+{
+  "path": "compliance_common/review.py",
+  "multiset_sha256": "049afa5ccfc4c402beec49d9a35d43f52edd8a33d5b6054f6d65326b88f78163",
+  "source_step": "04h-ybs-dispatch",
+  "identities": 15,
+  "occurrences": 27,
+  "role": "Review dispatch routing, bundle identity, typed result isolation and diagnostic markers.",
+  "basis": "Reviewed residual roles cover sentinels, version routes, domain and fact keys, release equality, two-place precision and hold reasons. Primary 1.1 tests exercise typed YBS, HPML marker, missing proof and March diagnostics. Local 1.2 and 1.3 exported-bundle executions exercised opt-in VMI and YBS routes; this establishes dispatch behavior, not legal coverage. Global bundle corruption and module import failures are not proved by the VMI isolation injections."
+}
