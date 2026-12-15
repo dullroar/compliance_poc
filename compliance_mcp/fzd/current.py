@@ -299,6 +299,30 @@ def review_native_notice_current(case, native, recorded_date):
     return {**rules[0], "provenance": selected["row"]}
 
 
+def review_nfip_maximum_current(event_date, evidence):
+    """Select a table maximum only when its classification is recorded."""
+    result = {"outcome": "review_required", "reason": "property class and coverage kind required"}
+    if not event_date or not isinstance(evidence, dict):
+        return result
+    selected = select_setting_with_continuity(ROOT, "fzd.nfip.regular_program_maxima", event_date)
+    if selected is None:
+        return {"outcome": "review_required", "reason": "no effective NFIP table"}
+    property_class = evidence.get("property_class")
+    coverage_kind = evidence.get("coverage_kind")
+    rows = [r for r in selected["value"] if r.get("property") == property_class and r.get("coverage") == coverage_kind]
+    if len(rows) != 1:
+        return result
+    row = rows[0]
+    if "maximum_usd_per_unit" in row:
+        units = evidence.get("unit_count")
+        if type(units) is not int or units <= 0:
+            return {"outcome": "review_required", "reason": "positive unit count required"}
+        maximum = Decimal(row["maximum_usd_per_unit"]) * units
+    else:
+        maximum = Decimal(row["maximum_usd"])
+    return {"outcome": "selected", "maximum_usd": str(maximum), "provenance": selected["row"]}
+
+
 def review_fzd_current(case, evidence, origination_date=None, original_term_months=None, completion_date=None,
                        seller_assurance_evidence=None, as_of_date=None):
     """Keep the native findings and the current legal and policy holds together."""
@@ -334,6 +358,7 @@ def review_fzd_current(case, evidence, origination_date=None, original_term_mont
             "exception_review": exception, "policy_review": policy, "seller_assurance_review": seller,
             "force_placement_review": review_force_placement_current(case, native),
             "native_notice_review": review_native_notice_current(case, native, as_of_date),
+            "nfip_maximum_review": review_nfip_maximum_current(event_date, evidence.get("nfip_classification") if isinstance(evidence, dict) else None),
             "legal_coverage": legal_coverage, "d12": d12, "allocation_review": allocation, "escrow_profile_review": profile_review,
             "limitations": ["Current coverage authority and local evidence must be resolved before a complete flood decision."]}
 

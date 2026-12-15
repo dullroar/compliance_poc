@@ -661,7 +661,8 @@ class FZDCurrentForcePlacementTests(unittest.TestCase):
         with patch.object(current, "select_setting_with_continuity", side_effect=changed):
             mutated = run()
         self.assertEqual(mutated["force_placement_review"]["outcome"], "satisfied")
-        self.assertEqual(mutated["historical_native_decision"], baseline["historical_native_decision"])
+        self.assertEqual({k: v for k, v in mutated["historical_native_decision"].items() if k != "evaluation_timestamp"},
+                         {k: v for k, v in baseline["historical_native_decision"].items() if k != "evaluation_timestamp"})
         value["monitoring"]["borrower_notified_date"] = "1900-01-01"
         self.assertEqual(run()["force_placement_review"]["outcome"], "unable_to_determine")
 
@@ -691,5 +692,27 @@ class FZDCurrentNativeNoticeTests(unittest.TestCase):
             mutated = run()
         self.assertEqual(mutated["native_notice_review"]["outcome"], "review_required")
         self.assertEqual(mutated["policy_review"], baseline["policy_review"])
-        self.assertEqual(mutated["historical_native_decision"], baseline["historical_native_decision"])
+        self.assertEqual({k: v for k, v in mutated["historical_native_decision"].items() if k != "evaluation_timestamp"},
+                         {k: v for k, v in baseline["historical_native_decision"].items() if k != "evaluation_timestamp"})
         self.assertEqual(run("1900-01-01")["native_notice_review"]["outcome"], "review_required")
+
+class FZDCurrentNFIPTests(unittest.TestCase):
+    def test_classification_required_and_table_mutation_changes_maximum(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        self.assertEqual(current.review_nfip_maximum_current("2026-12-10", {"nfip_maximum": "250000"})["outcome"], "review_required")
+        evidence = {"property_class": "single_family", "coverage_kind": "building"}
+        self.assertEqual(current.review_nfip_maximum_current("2026-12-10", evidence)["maximum_usd"], "250000")
+        original = current.select_setting_with_continuity
+        def changed(root, key, day, **kwargs):
+            selected = original(root, key, day, **kwargs)
+            if key == "fzd.nfip.regular_program_maxima" and selected:
+                rows = [dict(r) for r in selected["value"]]
+                rows[0]["maximum_usd"] = "240000"
+                return {**selected, "value": rows}
+            return selected
+        with patch.object(current, "select_setting_with_continuity", side_effect=changed):
+            self.assertEqual(current.review_nfip_maximum_current("2026-12-10", evidence)["maximum_usd"], "240000")
+        self.assertEqual(current.review_nfip_maximum_current("1900-01-01", evidence)["outcome"], "review_required")
+        condo = {"property_class": "residential_condominium_building", "coverage_kind": "building"}
+        self.assertEqual(current.review_nfip_maximum_current("2026-12-10", condo)["outcome"], "review_required")
