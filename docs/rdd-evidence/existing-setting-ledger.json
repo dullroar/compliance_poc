@@ -28,6 +28,27 @@
       ],
       "basis": "Changing the selected notice-business-day count changes the timing result using recorded office events. Focused native tests execute the current review.",
       "duplicate_reader_reason": "The dated row helper, individual timing review and current review wrapper each refer to the same setting."
+    },
+    "lender.d02.each_borrower_courtesy": {
+      "setting": "lender.d02.each_borrower_courtesy",
+      "reader": "compliance_mcp/brr/current_notice.py:module",
+      "readers": [
+        "compliance_mcp/brr/current.py:evaluate_brr_current",
+        "compliance_mcp/brr/current_notice.py:module"
+      ],
+      "duplicate_reader_reason": "The bounded evidence reviewer and the current regime review use the same dated policy; module-level keys name the shared policy table.",
+      "basis": "Synthetic positive review and changed or missing policy holds execute the bounded current path. Legal coverage, registration and submission are not established."
+    },
+    "lender.d14.action_date_originator": {
+      "setting": "lender.d14.action_date_originator",
+      "reader": "compliance_mcp/hmda/current_originator.py:review_originator_evidence",
+      "readers": [
+        "compliance_mcp/hmda/current.py:review_originator",
+        "compliance_mcp/hmda/current_originator.py:module",
+        "compliance_mcp/hmda/current_originator.py:review_originator_evidence"
+      ],
+      "duplicate_reader_reason": "The bounded evidence reviewer and the current regime review use the same dated policy; module-level keys name the shared policy table.",
+      "basis": "Synthetic positive review and changed or missing policy holds execute the bounded current path. Legal coverage, registration and submission are not established."
     }
   }
 }

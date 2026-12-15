@@ -1232,5 +1232,62 @@ class ReviewDispatchFileProof(unittest.TestCase):
         checks.test_march_diagnostic_dispatch_and_stage()
 
 
+class OlderSettingPositiveProof(unittest.TestCase):
+    def test_d02_courtesy_recorded_and_policy_holds(self):
+        from compliance_mcp.brr import current_notice as brr
+        from test_brr_current_notice import courtesy
+        key = 'lender.d02.each_borrower_courtesy'
+        evidence = courtesy()
+        result = brr.evaluate_courtesy_policy(evidence)
+        self.assertEqual((result['courtesy'], result['borrower_count']), ('recorded_for_attested_borrowers', 2))
+        self.assertIn(key, result['policy_rows'])
+        self.assertEqual((result['formal_notice'], result['legal_coverage'], result['evidence']),
+                         ('not_evaluated', 'not_evaluated', 'attested_not_independently_verified'))
+        lock, settings = brr.release_d02_settings()
+        for mutation in ('changed', 'missing'):
+            modified = copy.deepcopy(settings)
+            rows = modified[key]['rows']
+            if mutation == 'changed': rows[0]['value'] = 'principal borrower only'
+            else: rows.clear()
+            with self.subTest(mutation=mutation), patch.object(brr, 'release_d02_settings', return_value=(lock, modified)):
+                self.assertIsNone(brr.evaluate_courtesy_policy(evidence))
+        missing = courtesy()
+        missing['borrowers'][1]['receipt_recipient'] = 'ref-other'
+        self.assertIsNone(brr.evaluate_courtesy_policy(missing))
+
+    def test_d14_action_time_assignment_and_policy_holds(self):
+        from compliance_mcp.hmda import current_originator as hmda
+        from test_hmda_current_originator import case
+        key = 'lender.d14.action_date_originator'
+        evidence = case()
+        first = evidence['assignments'][0]
+        first['primary_until'] = '2027-03-04T12:00:00Z'
+        later = copy.deepcopy(first)
+        later.update(id='ref-next-assignment', person_ref='ref-next-person', identifier_evidence_ref='ref-next-id',
+                     primary_from='2027-03-04T12:00:00Z', primary_until='2027-03-05T08:00:00Z')
+        evidence['assignments'].append(later)
+        result = hmda.review_originator_evidence(evidence)
+        self.assertEqual(result['assignment_review'], 'unchanged')
+        self.assertIn(key, result['policy_rows'])
+        self.assertEqual((result['registration_status'], result['reportability'], result['submission'], result['raw_identifier'], result['register_write']),
+                         ('not_evaluated', 'not_evaluated', 'not_evaluated', 'not_read', 'not_performed'))
+        # At the half-open boundary, later assignment is chosen; register matches it.
+        changed_action = copy.deepcopy(evidence)
+        changed_action['action'].update(at='2027-03-04T12:00:00Z', recorded_at='2027-03-04T12:01:00Z')
+        changed_action['register'].update(assignment_ref='ref-next-assignment', person_ref='ref-next-person',
+                                           identifier_evidence_ref='ref-next-id', recorded_at='2027-03-04T13:00:00Z')
+        self.assertEqual(hmda.review_originator_evidence(changed_action)['assignment_review'], 'unchanged')
+        changed_action['register']['assignment_ref'] = 'ref-assignment'
+        self.assertIsNone(hmda.review_originator_evidence(changed_action))
+        lock, settings = hmda.release_originator_settings()
+        for mutation in ('changed', 'missing'):
+            modified = copy.deepcopy(settings)
+            rows = modified[key]['rows']
+            if mutation == 'changed': rows[0]['value'] = 'current originator'
+            else: rows.clear()
+            with self.subTest(mutation=mutation), patch.object(hmda, 'release_originator_settings', return_value=(lock, modified)):
+                self.assertIsNone(hmda.review_originator_evidence(evidence))
+
+
 if __name__ == "__main__":
     unittest.main()
