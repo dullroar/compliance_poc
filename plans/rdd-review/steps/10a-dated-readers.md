@@ -48,7 +48,7 @@ The producer steps resolve each listed key through `select_setting_with_continui
    - **D19 (`compliance_mcp/trid/current.py` or `compliance_mcp/timing/current.py`):** `lender.d19.event_time_revision`, `lender.d19.no_automatic_reset`
    - **D20 (`compliance_mcp/auditor/review_policy.py` or `compliance_mcp/ybs/current.py`):** `lender.d20.ybs_labels`
    - **D21 (`compliance_mcp/records/current.py`):** `lender.d21.class_retention`, `lender.d21.holds_and_loan_life`, `lender.d21.longest_legal_floor`, `lender.d21.missing_trigger_review`, `lender.d21.no_automatic_purge`
-   - **D22 (`compliance_mcp/brr/current.py`):** `lender.d22.direct_cost_allocation`
+   - **D22 (`compliance_mcp/stock/current.py`):** `lender.d22.direct_cost_allocation`
    - **D23 (`compliance_mcp/vmi/current.py` or `compliance_mcp/ecoa/current.py`):** `lender.d23.inquiry_context`, `lender.d23.lawful_marital_basis`, `lender.d23.marital_terms`, `lender.d23.no_narrative_answers`, `lender.d23.restricted_monitoring`, `lender.d23.uncertain_inquiry_review`, `lender.d23.voluntary_response`
    - **D24 (`compliance_mcp/mla/current.py`):** `lender.d24.covered_person_scope`, `lender.d24.own_method_not_relied_on`, `lender.d24.permitted_source`, `lender.d24.simulator_not_safe_harbor`, `lender.d24.stale_or_unclear_review`
 6. **Add `tests/test_rdd_setting_readers.py`:**
