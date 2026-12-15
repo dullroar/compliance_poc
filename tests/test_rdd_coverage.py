@@ -1306,3 +1306,19 @@ class ReviewViewEvaluatorIdentityProof(unittest.TestCase):
             decision['evaluator']['name'] = 'foreign'
             with self.assertRaises(wire.ContractError):
                 review_views._native_projection('hpml', decision, {})
+
+    def test_ybs_divergent_person_outcomes_hold_positive_projection(self):
+        # 03a757c95c57b2a657e5eab93c7e321ea1ef07b3d1314d9bdf9e08a51dfdb50f
+        from unittest.mock import patch
+        decision = {'decision_id': 'a' * 64, 'evaluator': {'name': 'ybs', 'version': '1'},
+                    'rule_pack': {'id': 'p', 'version': '1'}}
+        rules = [{'rule_id': 'YBS-R', 'outcome': 'review_required'}]
+        with patch.object(wire, 'catalog_rule'), patch('compliance_mcp.ybs.wire.project_person_rules', return_value=(rules, True)):
+            for native in ('Compliant', 'Not Applicable'):
+                decision['compliance_result'] = native
+                self.assertEqual(review_views._native_projection('ybs', decision, {})['state'], 'review_required')
+            decision['compliance_result'] = 'Unable To Determine'
+            self.assertEqual(review_views._native_projection('ybs', decision, {})['state'], 'unable_to_determine')
+        with patch.object(wire, 'catalog_rule'), patch('compliance_mcp.ybs.wire.project_person_rules', return_value=(rules, False)):
+            decision['compliance_result'] = 'Compliant'
+            self.assertEqual(review_views._native_projection('ybs', decision, {})['state'], 'satisfied')
