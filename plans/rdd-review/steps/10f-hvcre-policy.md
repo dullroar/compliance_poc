@@ -1,6 +1,6 @@
 ---
 id: 10f-hvcre-policy
-status: pending
+status: done
 depends_on: [10a-dated-readers]
 touches:
   - compliance_mcp/hvcre/current.py
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_rdd_hvcre_current_policy test_rdd_farm_current_settings test_hvcre_evaluator
 requirements: [R1, R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T19:51:10Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Apply the dated D25 policies to the current findings
