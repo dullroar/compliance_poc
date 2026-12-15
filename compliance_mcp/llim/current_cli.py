@@ -5,12 +5,12 @@ import logging
 import os
 import sys
 from compliance_common import review_wire
-from .current import evaluate_llim_current
+from .current import evaluate_llim_current, evaluate_llim_exceptions
 
 
 def main():
     try:
-        if sys.argv[1:] != ['--current-limit'] or os.environ.get('COMPLIANCE_RULE_TRACE'):
+        if sys.argv[1:] not in (['--current-limit'], ['--current-exceptions']) or os.environ.get('COMPLIANCE_RULE_TRACE'):
             raise ValueError('explicit opt-in and inactive trace required')
         raw = sys.stdin.buffer.read(review_wire.MAX_BYTES + 1)
         if len(raw) > review_wire.MAX_BYTES:
@@ -22,7 +22,8 @@ def main():
         logging.disable(logging.CRITICAL)
         try:
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                result = evaluate_llim_current(request['case'], request['evidence'])
+                reader = evaluate_llim_exceptions if sys.argv[1] == '--current-exceptions' else evaluate_llim_current
+                result = reader(request['case'], request['evidence'])
         finally:
             logging.disable(previous)
         response = {'state': 'unavailable', 'reason': 'unsupported_scope_or_date'} if result is None else {'state': 'evaluated', **result}

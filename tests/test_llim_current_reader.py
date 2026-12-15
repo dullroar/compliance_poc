@@ -134,3 +134,67 @@ class CurrentLimitProcessTests(unittest.TestCase):
                 self.assertEqual(result.stdout, b'')
                 self.assertEqual(result.stderr, b'LLIM limit unavailable.\n')
                 self.assertNotIn(b'private-case-id', result.stderr)
+
+class CurrentExceptionReader(unittest.TestCase):
+    def setUp(self):
+        self.fixture = CurrentLimitReader()
+        self.evidence = self.fixture.evidence()
+
+    def review(self, case, field=None, value=None):
+        from compliance_mcp.llim import current
+        original = current.select_setting_with_continuity
+        def select(root, key, day):
+            result = original(root, key, day)
+            if key == 'llim.merger_and_violation.conditions' and field:
+                result = copy.deepcopy(result)
+                result['value'][field] = value
+            return result
+        with patch.object(current, 'select_setting_with_continuity', side_effect=select):
+            return current.evaluate_llim_exceptions(case, self.evidence)
+
+    def outcome(self, result, rule):
+        return next(r['outcome'] for r in result['rules'] if r['rule_id'] == rule)
+
+    def test_merger_term_and_advance_mutations(self):
+        for changes, field, value in [
+            ({}, 'merger_extension_max_years', '2'),
+            ({'merger_or_acquisition_date': '2026-06-15', 'extension_or_renewal_end_date': '2026-12-07',
+              'advances_in_merger_period': 111}, 'merger_advance_percent', '120')]:
+            facts = fixture.merger(**changes)
+            case = self.fixture.case(new_amount=2, **facts)
+            with self.subTest(field=field):
+                before = self.review(case)
+                after = self.review(case, field, value)
+                self.assertEqual(self.outcome(before, 'LLIM-MERGER-ADVANCE'), 'not_satisfied')
+                self.assertEqual(self.outcome(after, 'LLIM-MERGER-ADVANCE'), 'satisfied')
+                self.assertEqual(before['source_row']['id'], 'llim-merger-violation-snapshot')
+
+    def test_violation_deadline_mutation(self):
+        case = self.fixture.case(new_amount=2, violation_identified=True,
+                                 violation_identified_date='2026-08-01', violation_plan_date='2026-10-31',
+                                 violation_plan_in_loan_file=True, violation_plan_has_specific_actions=True)
+        before = self.review(case)
+        after = self.review(case, 'violation_plan_days', '92')
+        self.assertEqual(self.outcome(before, 'LLIM-VIOLATION-PLAN'), 'not_satisfied')
+        self.assertEqual(self.outcome(after, 'LLIM-VIOLATION-PLAN'), 'satisfied')
+
+    def test_missing_source_and_native_threshold_hold(self):
+        from compliance_mcp.llim import current
+        original = current.select_setting_with_continuity
+        def missing(root, key, day):
+            return None if key == 'llim.merger_and_violation.conditions' else original(root, key, day)
+        with patch.object(current, 'select_setting_with_continuity', side_effect=missing):
+            self.assertIsNone(current.evaluate_llim_exceptions(self.fixture.case(), self.evidence))
+        self.assertIsNone(self.review(self.fixture.case(), 'violation_plan_days', 'invalid'))
+        with patch('compliance_common.pack.threshold_record', return_value=None):
+            self.assertIsNone(current.evaluate_llim_exceptions(self.fixture.case(), self.evidence))
+        self.assertIsNone(current.evaluate_llim_exceptions(self.fixture.case(), self.fixture.evidence(portfolio_complete_attested=False)))
+
+    def test_cli_mode(self):
+        import json
+        case = self.fixture.case(new_amount=2, **fixture.merger())
+        process = CurrentLimitProcessTests().run_cli({'case': case, 'evidence': self.evidence}, '--current-exceptions')
+        self.assertEqual((process.returncode, process.stderr), (0, b''))
+        output = json.loads(process.stdout)
+        self.assertEqual(output['state'], 'evaluated')
+        self.assertEqual({r['rule_id'] for r in output['rules']}, {'LLIM-MERGER-ADVANCE', 'LLIM-VIOLATION-PLAN'})

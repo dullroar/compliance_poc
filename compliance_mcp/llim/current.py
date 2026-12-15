@@ -52,7 +52,7 @@ def _amount(value):
     return number
 
 
-def evaluate_llim_current(case, evidence):
+def _evaluate_current(case, evidence, *, exceptions=False):
     """Return a narrow native limit calculation, or None when unsupported.
 
     The evidence is a caller attestation, not independent verification. Related
@@ -83,7 +83,8 @@ def evaluate_llim_current(case, evidence):
     loans = case.get('borrower_loans')
     if (not isinstance(loans, list) or not loans or case.get('related_borrowers') != []
             or case.get('purchased_interests') != [] or case.get('exclusion_claims') not in (None, [])
-            or case.get('commitment_date') is not None or case.get('excess_from_merger_or_acquisition') is not False):
+            or case.get('commitment_date') is not None
+            or (not exceptions and case.get('excess_from_merger_or_acquisition') is not False)):
         return None
     total = Decimal(0)
     ids = set()
@@ -144,12 +145,30 @@ def evaluate_llim_current(case, evidence):
                      'merger_advance_percent': int(merger['merger_advance_percent']),
                      'transition_effective_date': transition,
                      'violation_plan_days': int(merger['violation_plan_days'])}
-    except (KeyError, TypeError, ValueError, InvalidOperation):
+        if (exceptions and (selected_law['llim.merger_and_violation.conditions'].get('source') not in ('foundation', 'continuity')
+                or not isinstance(selected_law['llim.merger_and_violation.conditions'].get('row'), dict)
+                or overrides['merger_period_years'] <= 0 or overrides['merger_advance_percent'] <= 0
+                or overrides['violation_plan_days'] <= 0)):
+            return None
+    except (KeyError, TypeError, ValueError, InvalidOperation, OverflowError):
         return None
-    from .rules import _evaluate_llim
+    from .rules import _evaluate_llim, _pack
+    from compliance_common.pack import threshold_record
+    if threshold_record(_pack().files['thresholds'], event) is None:
+        return None
     with localcontext() as context:
         context.prec = 80
         decision = _evaluate_llim(case, released_limit=native_limit, current_overrides=overrides)
+    if exceptions:
+        names = ('LLIM-MERGER-ADVANCE', 'LLIM-VIOLATION-PLAN')
+        rules = [rule for rule in decision['rule_results'] if rule['rule_id'] in names]
+        if len(rules) != 2 or {rule['rule_id'] for rule in rules} != set(names):
+            return None
+        return {'basis': 'bounded_dated_exception_review', 'bundle_id': lock['bundle_id'],
+                'source': selected_law['llim.merger_and_violation.conditions']['source'],
+                'source_row': selected_law['llim.merger_and_violation.conditions']['row'],
+                'rules': rules, 'portfolio_completeness': 'attested_not_independently_verified',
+                'scope': 'merger_advance_and_violation_plan_only'}
     rules = [rule for rule in decision['rule_results'] if rule['rule_id'] == 'LLIM-LIMIT']
     if len(rules) != 1:
         return None
@@ -159,3 +178,11 @@ def evaluate_llim_current(case, evidence):
         'rule': rules[0], 'portfolio_completeness': 'attested_not_independently_verified',
         'policy_warning': 'not_evaluated', 'scope': 'simple_recorded_obligations_only',
     }
+
+
+def evaluate_llim_current(case, evidence):
+    return _evaluate_current(case, evidence)
+
+
+def evaluate_llim_exceptions(case, evidence):
+    return _evaluate_current(case, evidence, exceptions=True)
