@@ -19,6 +19,9 @@ touches:
   - tests/test_rdd_coverage.py
   - tests/test_rdd_duty_evidence.py
   - tests/test_rdd_ybs_inactive_candidate.py
+  - compliance_mcp/trid/current.py
+  - compliance_mcp/trid/rules.py
+  - tests/test_trid_evaluator.py
   - prompts/*.md
   - agents.yaml
   - builders/sources.yaml
@@ -278,3 +281,21 @@ reader. The reader rejects a merger case and returns only the base limit
 result. The pinned release marks the setting as consumed by Compliance.
 [10g-llim-exceptions](10g-llim-exceptions.md) owns the local reader and its
 behavioral proof. Use its evidence to bind the setting after it passes.
+
+### Product boundaries and TRID dated behavior · 2026-12-15
+
+Apply the goal's product exclusions to the complete pinned LOS rows `181`
+and `182` (FATCA), `215` (ledger), and `189`, `191`, `192`, `193`, and
+`194` (CECL loss measurement). Use `deferred_boundary` only with the exact
+catalog receipt and an executable check of the product directory. Carry
+through the catalog's unsupported status and missing capabilities. Mixed
+rows that include in-scope duties still require duty-specific evidence.
+
+The TRID current reader selects `trid.estimated_charges.aggregate_tolerance`
+but its native allowance calculation uses the frozen default. R2 allows a
+scoped calculation in the standalone current reader to use the trusted
+selected percentage. Preserve the historical default, legacy evaluator
+result, and public wire. Demonstrate the change in allowance and excess on
+the same loan after a dated value mutation, alongside source and hold cases.
+The three added paths cover this repair and its evaluator proofs. Keep the
+exact reconciliation gate unchanged.
