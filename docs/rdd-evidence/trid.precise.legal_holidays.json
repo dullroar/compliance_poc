@@ -3,7 +3,17 @@
   "basis": "The opted-in booked TRID diagnostic applies the verified annual dates to each precise business-day calculation and records the consulted rows. The test reproduces a cross-year closing deadline, mutates the annual date in a synthetic release, and checks the unavailable-year failure.",
   "reader": "compliance_mcp/trid/precise_calendar.py:module",
   "readers": [
+    "compliance_mcp/ecoa/current.py:get",
+    "compliance_mcp/trid/current.py:evaluate_calendar_day",
+    "compliance_mcp/trid/current.py:evaluate_receipt_evidence",
     "compliance_mcp/trid/precise_calendar.py:module"
   ],
-  "setting": "trid.precise.legal_holidays"
+  "setting": "trid.precise.legal_holidays",
+  "duplicate_reader_reason": "The original precise calendar supports TRID booked timing. TRID calendar-day and receipt screens use the same annual rows for their bounded calculations; ECOA creditor calendar separately uses the holiday dates to validate observed closures.",
+  "additional_reader_proof": [
+    "tests/test_trid_evaluator.py:CurrentTRIDTests.test_legal_and_actual_office_calendars_are_separate",
+    "tests/test_trid_evaluator.py:TRIDContinuityTests.test_2027_receipt_presumption_and_actual_evidence",
+    "tests/test_ecoa_evaluator.py:ECOAContinuityCalendarTest.test_observed_holiday_is_not_creditor_open",
+    "tests/test_ecoa_evaluator.py:ECOAContinuityCalendarTest.test_creditor_open_and_specific_clocks_diverge_on_saturday"
+  ]
 }

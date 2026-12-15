@@ -3,7 +3,14 @@
   "setting": "lender.d01.decision_day_dispatch",
   "reader": "compliance_mcp/ecoa/prompt_policy.py:evaluate_prompt_policy",
   "readers": [
+    "compliance_mcp/brr/current.py:evaluate_brr_current",
     "compliance_mcp/ecoa/prompt_policy.py:evaluate_prompt_policy"
   ],
-  "source_revision": "4f2f35dd04f64dfe092ca4fd4bbae049bbb684b1"
+  "source_revision": "4f2f35dd04f64dfe092ca4fd4bbae049bbb684b1",
+  "duplicate_reader_reason": "The ECOA prompt policy and BRR current evidence reader apply the same D01 policy independently to their own recorded decision and committee notices.",
+  "additional_reader_proof": [
+    "tests/test_brr_evaluator.py:BRRTests.test_current_formal_and_courtesy_are_separate",
+    "tests/test_brr_evaluator.py:BRRTests.test_current_policy_changes_use_release_value",
+    "tests/test_brr_evaluator.py:BRRTests.test_current_outer_control_and_actual_committee_event"
+  ]
 }
