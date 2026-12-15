@@ -1,9 +1,14 @@
 import copy
+import hashlib
+import json
 import unittest
+from unittest.mock import patch
 
 from compliance_mcp.hmda import evaluate_hmda, validate_hmda_decision_record, validate_hmda_rule_pack
 from compliance_mcp.hmda.lar import uli_check_digits, valid_uli
 from compliance_mcp.hmda.server import server
+from compliance_mcp.hmda.current import (review_fig, review_originator, review_institution_year,
+                                         review_escrow_claim, review_deadline_arithmetic, release_settings)
 from evaluator_contract import contract_tests, outcomes
 
 EXCL = {k: False for k in ("fiduciary_capacity", "unimproved_land", "temporary_financing", "pool_interest_purchase", "servicing_rights_purchase",
@@ -51,6 +56,157 @@ def with_lar(removes=(), ctx=None, **sets):
 
 def items(result):
     return result["hmda_evaluation"]["lar_items"]
+
+
+class CurrentHMDAEvidenceTests(unittest.TestCase):
+    def test_weekend_candidate_math_does_not_assert_a_legal_deadline(self):
+        for year, expected in ((2024, "2025-03-03"), (2025, "2026-03-02")):
+            found = review_deadline_arithmetic({"reporting_year": year, "source_observation_date": "2026-12-10"})
+            self.assertEqual((found["candidate_date"], found["legal_deadline"]), (expected, "not_evaluated"))
+        found = review_deadline_arithmetic({"reporting_year": 2027, "source_observation_date": "2027-12-10"})
+        self.assertIsNone(found["candidate_date"])
+
+    def originator(self):
+        lar = copy.deepcopy(LAR)
+        digest = hashlib.sha256(json.dumps(lar, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+        scope = {"institution_id": "institution-1", "reporting_year": 2027, "application_id": "application-1", "request_id": "request-1"}
+        return {**scope, "pricing_version": "p1", "action_kind": "originated", "action_at": "2027-06-30T10:00:00Z", "action_verified": True,
+                "action_recorded_at": "2027-06-30T11:00:00Z", "review_at": "2027-07-01T12:00:00Z",
+                "register": {**scope, "id": "register-1", "state": "locked", "state_verified": True, "pricing_version": "p1",
+                    "original_assignment_id": "assignment-old", "original_person_id": "person-old",
+                    "original_assignment_source_id": "source-old", "original_assignment_verified": True,
+                    "locked_digest": digest, "locked_digest_verified": True, "original_lar": lar, "retained_lar": copy.deepcopy(lar)},
+                "assignments_complete": True, "assignments": [{**scope, "id": "assignment-new", "person_id": "person-new",
+                    "source_record_id": "source-new", "independently_verified": True, "primary_from": "2027-06-01T09:00:00Z",
+                    "ongoing": True, "recorded_at": "2027-06-30T11:30:00Z", "nmlsr_id": "112233",
+                    "registry_verified": True, "registry_evidence_id": "registry-1", "registry_person_id": "person-new"}],
+                "correction": {"supersedes_assignment_id": "assignment-old", "person_id": "person-new",
+                    "source_record_id": "source-new", "reason": "documented assignment", "submitted_by": "employee-1",
+                    "requested_at": "2027-06-30T12:00:00Z", "approved_by": "specialist-1", "approver_is_independent_specialist": True,
+                    "approval_verified": True, "approved_at": "2027-06-30T13:00:00Z", "recorded_at": "2027-06-30T13:01:00Z"}}
+
+    def test_locked_and_draft_proposals_preserve_original(self):
+        value = self.originator()
+        before = copy.deepcopy(value["register"]["original_lar"])
+        found = review_originator(value)
+        self.assertEqual((found["record_integrity"], found["originator_review"], found["proposal"]["kind"]),
+                         ("retained", "proposal", "linked_amendment"))
+        self.assertEqual(value["register"]["original_lar"], before)
+        self.assertEqual(value["register"]["retained_lar"], before)
+        value["register"]["retained_lar"]["interest_rate"] = 7.86
+        self.assertEqual(review_originator(value)["record_integrity"], "mismatch")
+        self.assertEqual(review_originator(value)["originator_review"], "review")
+        value["register"].update(state="draft", retained_lar=copy.deepcopy(before))
+        self.assertEqual(review_originator(value)["proposal"]["kind"], "draft_successor")
+
+    def test_originator_evidence_identity_time_and_mutation(self):
+        value = self.originator()
+        value["action_recorded_at"] = "2027-06-30T09:59:00Z"
+        self.assertFalse(review_originator(value)["action_event_verified"])
+        value["action_recorded_at"] = "2027-06-30T11:00:00Z"
+        value["register"]["request_id"] = "another-request"
+        self.assertEqual(review_originator(value)["originator_review"], "review")
+        value = self.originator()
+        value["pricing_version"] = "p2"
+        self.assertFalse(review_originator(value)["pricing_version_match"])
+        self.assertEqual(review_originator(value)["originator_review"], "review")
+        value = self.originator()
+        value["assignments"].append({**value["assignments"][0], "id": "another", "person_id": "other"})
+        self.assertEqual(review_originator(value)["originator_review"], "review")
+        value["assignments"][1]["independently_verified"] = False
+        self.assertEqual(review_originator(value)["originator_review"], "review")
+        value = self.originator()
+        value["action_kind"] = "purchased"
+        self.assertEqual(review_originator(value)["originator_review"], "review")
+        value.update(purchase_source_id="seller-file-1", purchase_source_verified=True)
+        self.assertEqual(review_originator(value)["originator_review"], "proposal")
+        value["assignments"][0]["registry_verified"] = False
+        self.assertEqual(review_originator(value)["originator_review"], "review")
+        value["assignments"][0]["registry_verified"] = True
+        value["assignments"][0]["registry_person_id"] = "someone-else"
+        self.assertEqual(review_originator(value)["originator_review"], "review")
+        value["assignments"][0]["registry_person_id"] = "person-new"
+        value["correction"]["approved_by"] = value["correction"]["submitted_by"]
+        self.assertEqual(review_originator(value)["originator_review"], "review")
+        value = self.originator()
+        lock, settings = release_settings()
+        with patch("compliance_mcp.hmda.current.release_settings", return_value=(lock, settings)):
+            settings["lender.d14.locked_amendment"]["rows"][0]["value"] = "unsupported alternate"
+            self.assertEqual(review_originator(value)["originator_review"], "review")
+
+    def test_fig_year_digest_and_changed_limit(self):
+        for year in (2026, 2027):
+            value = {"reporting_year": year, "denial_reasons_count": 4}
+            found = review_fig(value)
+            self.assertEqual((found["guide_row"], found["denial_count"], found["filing_readiness"]),
+                             (f"hmda-fig-overview-{year}", "within_limit", "not_evaluated"))
+            value["denial_reasons_count"] = 5
+            self.assertEqual(review_fig(value)["denial_count"], "over_limit")
+        value = {"reporting_year": 2027, "denial_reasons_count": 5}
+        lock, settings = release_settings()
+        with patch("compliance_mcp.hmda.current.release_settings", return_value=(lock, settings)):
+            settings["hmda.fig.maximum_denial_reasons"]["rows"][1]["value"] = "5"
+            self.assertEqual(review_fig(value)["denial_count"], "within_limit")
+        with patch("compliance_mcp.hmda.current.verify_release", side_effect=ValueError("release drift")):
+            with self.assertRaisesRegex(ValueError, "release drift"):
+                review_fig(value)
+        self.assertIsNone(review_fig({"reporting_year": 2028})["guide_sha256"])
+
+    def test_institution_year_actual_job_and_specialist_reviews(self):
+        scope = {"institution_id": "institution-1", "reporting_year": 2026}
+        first = "2027-03-03T09:00:00Z"
+        value = {**scope, "review_at": "2027-03-10T12:00:00Z", "register_id": "register-1", "institution_verified": True,
+                 "scope_record_id": "scope-1", "scope_verified_at": "2027-03-03T08:00:00Z",
+                 "supported_synthetic_scope_verified": True, "credit_structure": "closed_end",
+                 "partial_exemption_claimed": False, "voluntary_low_volume": False, "register_state": "draft", "register_state_verified": True,
+                 "synthetic_identifier_marked": True, "synthetic_identifier_verified": True, "run_history_complete": True, "job_history_complete": True,
+                 "runs": [{**scope, "id": "run-1", "at": first, "recorded_at": "2027-03-03T09:01:00Z", "verified": True}],
+                 "jobs": [{**scope, "id": "job-1", "run_id": "run-1", "created_at": first,
+                           "recorded_at": "2027-03-03T09:01:00Z", "effective_date": "2026-12-31", "verified": True}],
+                 "reviews": [{**scope, "period": period, "register_id": "register-1", "performed_at": "2027-03-04T09:00:00Z",
+                              "recorded_at": "2027-03-04T09:01:00Z", "specialist_id": "specialist-1", "independent": True,
+                              "verified": True} for period in ("q1", "q2", "q3", "q4", "annual")]}
+        found = review_institution_year(value)
+        self.assertEqual((found["job_policy"], found["specialist_reviews"], found["draft_evidence"]), ("met", "recorded", "recorded"))
+        self.assertEqual(found["synthetic_scope_evidence"], "recorded")
+        self.assertEqual(found["real_reporter_eligibility"], "not_evaluated")
+        value["jobs"].append({**value["jobs"][0], "id": "other-job", "institution_id": "other-institution"})
+        self.assertEqual(review_institution_year(value)["job_policy"], "met")
+        value["jobs"].pop()
+        value["jobs"].append({**value["jobs"][0], "id": "job-2"})
+        self.assertEqual(review_institution_year(value)["job_policy"], "exception")
+        value["jobs"].pop()
+        value["runs"][0]["recorded_at"] = "2027-03-03T08:59:00Z"
+        self.assertEqual(review_institution_year(value)["job_policy"], "review")
+        value["runs"][0]["recorded_at"] = "2027-03-03T09:01:00Z"
+        value["reviews"][0]["institution_id"] = "other-institution"
+        self.assertEqual(review_institution_year(value)["specialist_reviews"], "review")
+        lock, settings = release_settings()
+        with patch("compliance_mcp.hmda.current.release_settings", return_value=(lock, settings)):
+            settings["lender.d13.institution_year_job"]["rows"][0]["value"] = "unsupported alternate"
+            self.assertEqual(review_institution_year(value)["job_policy"], "review")
+
+    def test_escrow_claim_and_qm_are_independent(self):
+        value = {"event_at": "2027-03-03T10:00:00Z", "review_at": "2027-03-04T10:00:00Z", "claim": True,
+                 "claim_verified": True, "exception_id": "exception-1", "support_id": "support-1",
+                 "support_at": "2027-03-03T09:00:00Z", "reviewer_id": "reviewer-1",
+                 "reviewer_independent": True, "support_verified": True, "reviewed_by_at": "2027-03-03T09:30:00Z"}
+        found = review_escrow_claim(value)
+        self.assertEqual((found["escrow_policy_evidence"], found["legal_escrow"], found["legal_qm"]),
+                         ("documented_claim", "not_evaluated", "not_evaluated"))
+        value["reviewer_independent"] = False
+        self.assertEqual(review_escrow_claim(value)["escrow_policy_evidence"], "review")
+        value.update(claim=False, claim_verified=True)
+        self.assertEqual(review_escrow_claim(value)["escrow_policy_evidence"], "review")
+        value.pop("exception_id")
+        value.pop("support_id")
+        self.assertEqual(review_escrow_claim(value)["escrow_policy_evidence"], "recorded_no_claim")
+        lock, settings = release_settings()
+        with patch("compliance_mcp.hmda.current.release_settings", return_value=(lock, settings)):
+            settings["lender.d09.default_exemption"]["rows"][0]["value"] = "unsupported alternate"
+            self.assertEqual(review_escrow_claim(value)["escrow_policy_evidence"], "review")
+        value["event_at"] = "2027-03-02T10:00:00Z"
+        self.assertEqual(review_escrow_claim(value)["escrow_policy_evidence"], "review")
 
 
 class HMDACoverageTests(unittest.TestCase):
@@ -893,3 +1049,16 @@ Contract = contract_tests("hmda", evaluate_hmda, validate_hmda_rule_pack, valida
 
 if __name__ == "__main__":
     unittest.main()
+
+class HmdaContinuityDemoTests(unittest.TestCase):
+    def test_demo_profile_does_not_fill_filing_evidence(self):
+        from compliance_mcp.hmda.current import demo_identity_view, review_institution_year, continuity_reference
+        profile = demo_identity_view('2027-03-03')
+        self.assertEqual(profile['source'], 'continuity_demo_only')
+        self.assertTrue(profile['value']['demo_only'])
+        result = review_institution_year({'institution_id': 'demo', 'reporting_year': 2026,
+                                          'review_at': '2027-03-03T00:00:00Z', 'register_id': 'r'})
+        self.assertEqual(result['identity_evidence'], 'evidence_gap')
+        self.assertEqual(len(result['identity_fields']), 9)
+        self.assertEqual(result['filing'], 'not_evaluated')
+        self.assertEqual(continuity_reference('2027-03-03')['settings']['hmda.institution.origination_thresholds']['value']['closed_end_count'], '25')
