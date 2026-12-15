@@ -93,3 +93,22 @@ class D21SelectionTests(unittest.TestCase):
                     return None if replacement is None else dict(row, value=replacement)
                 with self.subTest(key=key, replacement=replacement), patch.object(records, 'select_setting_with_continuity', side_effect=select):
                     self.assertIsNone(records.evaluate_committee_record(case()))
+
+class FCRAScoreSelectionTests(unittest.TestCase):
+    def test_score_limit_mutation_and_missing_selection(self):
+        from compliance_mcp.fcra.current import review_score_factors_current
+        from test_fcra_evaluator import good_case
+        data = good_case()
+        data.update(review_date='2027-03-06', decision_date='2027-03-03', approval_communicated_date='2027-03-03', consummation_date='2027-03-05')
+        data['risk_based_pricing_notice']['date'] = '2027-03-04'
+        data['cutoff']['last_calculation_date'] = '2027-01-01'
+        original = continuity.select_setting_with_continuity
+        result = review_score_factors_current(data)
+        self.assertEqual(result['rule']['outcome'], 'satisfied')
+        def select(root, key, day):
+            row = original(root, key, day)
+            return dict(row, value={'ordinary_maximum': '3', 'maximum_with_enquiries': '3'})
+        with patch.object(continuity, 'select_setting_with_continuity', side_effect=select):
+            self.assertEqual(review_score_factors_current(data)['rule']['outcome'], 'not_satisfied')
+        with patch.object(continuity, 'select_setting_with_continuity', return_value=None):
+            self.assertIsNone(review_score_factors_current(data))

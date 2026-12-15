@@ -231,3 +231,38 @@ def review_authenticated_use(evidence):
         results.append({'person_ref': identity, 'purpose': 'supported_credit_transaction' if valid else 'review', 'route': person['route']})
     return {'people': results, 'notice_evidence': notice, 'settings': settings, 'evidence_gap': gaps,
             'disposition': 'review' if gaps else 'evidence_recorded', 'legal_conclusion': 'not_evaluated'}
+
+
+def review_score_factors_current(case):
+    """Review the risk notice score rule against its dated notice policy."""
+    from compliance_common.pack import as_date, threshold_record
+    from compliance_common.rdd_continuity import select_setting_with_continuity
+    from . import rules as native
+
+    native.validate_instance(case, native._pack().input_schema, 'canonical FCRA input')
+    notice = case.get('risk_based_pricing_notice') or {}
+    event = notice.get('date')
+    review = as_date(case['review_date'], 'review_date')
+    if not event or as_date(event, 'notice date') > review:
+        return None
+    selected = select_setting_with_continuity(ROOT, 'fcra.credit_score.maximum_key_factors', event)
+    if selected is None or not isinstance(selected['value'], dict):
+        return None
+    value = selected['value']
+    try:
+        ordinary = int(value['ordinary_maximum'])
+        enquiries = int(value['maximum_with_enquiries'])
+        if ordinary < 1 or enquiries < ordinary:
+            return None
+    except (KeyError, TypeError, ValueError):
+        return None
+    pack = native._pack()
+    base = threshold_record(pack.files['thresholds'], review)
+    if base is None:
+        return None
+    values = dict(base, key_factors_maximum=ordinary, key_factors_maximum_with_enquiries=enquiries)
+    context = native._Case(case, [], [], values)
+    results = []
+    native._evaluate_rules(context, results, review)
+    result = next((item for item in results if item['rule_id'] == 'FCRA-RBP-NOTICE-SCORE'), None)
+    return {'setting': selected, 'rule': result}
