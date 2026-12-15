@@ -76,6 +76,45 @@ def python_candidates(path, text):
     return Counter(rows)
 
 
+def structural_python_candidates(path, text):
+    """Count structural occurrences without changing frozen candidate identities.
+
+    A matching digest can also occur in a business context; callers must
+    account for that ambiguity before applying these counts to additions.
+    """
+    tree = ast.parse(text, filename=path)
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+    result = Counter()
+    exceptions = {"ValueError", "TypeError", "KeyError", "RuntimeError", "ContractError", "DispatchError"}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Constant):
+            continue
+        parent = parents.get(node)
+        ancestor = node
+        in_fallback = False
+        while ancestor in parents:
+            child, ancestor = ancestor, parents[ancestor]
+            if (isinstance(ancestor, ast.Call) and isinstance(ancestor.func, ast.Attribute)
+                    and ancestor.func.attr in {"get", "setdefault"}
+                    and any(child is arg for arg in ancestor.args[1:])):
+                in_fallback = True
+                break
+        if in_fallback:
+            continue
+        structural = node.value is None or node.value is True or node.value is False or node.value == ""
+        if isinstance(node.value, str):
+            structural |= len(node.value) == 64 and all(c in "0123456789abcdefABCDEF" for c in node.value)
+            structural |= isinstance(parent, ast.Dict) and any(key is node for key in parent.keys)
+            if isinstance(parent, ast.Expr):
+                owner = parents.get(parent)
+                structural |= isinstance(owner, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and bool(owner.body) and owner.body[0] is parent
+            if isinstance(parent, ast.Call) and isinstance(parent.func, ast.Name):
+                structural |= parent.func.id in exceptions and node in parent.args
+        if structural:
+            result[(path, "python_literal", digest(node.value))] += 1
+    return result
+
+
 def structured_candidates(path, value):
     rows = Counter()
 
@@ -101,7 +140,7 @@ PREFIXES = ("compliance_mcp/", "compliance_common/", "builders/", "orchestrator/
             "agents.yaml", "specs/regimes/")
 
 
-def scan(root):
+def _scan(root, *, structural=False):
     """Scan the same candidate kinds and scope as the frozen builder."""
     result = subprocess.run(["git", "-C", str(root), "ls-files", "-co", "--exclude-standard", "-z"],
                             check=True, stdout=subprocess.PIPE)
@@ -125,7 +164,9 @@ def scan(root):
             continue
         text = source.read_text(encoding="utf-8")
         if suffix == ".py":
-            rows.update(python_candidates(path, text))
+            rows.update(structural_python_candidates(path, text) if structural else python_candidates(path, text))
+        elif structural:
+            continue
         elif suffix == ".csv":
             for record in csv.reader(io.StringIO(text, newline="")):
                 for value in record:
@@ -138,6 +179,14 @@ def scan(root):
                 if line.strip():
                     rows[(path, "text_line", digest(line))] += 1
     return rows
+
+
+def scan(root):
+    return _scan(root)
+
+
+def scan_structural(root):
+    return _scan(root, structural=True)
 
 
 def read_rows(path):
@@ -396,10 +445,16 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
             raise ValueError("current candidate evidence differs from receipt")
         current[key] = count
     additions = actual - frozen - previous - current
+    # The frozen census has no occurrence context. Reserve every previously
+    # accounted occurrence before admitting a structural addition with the
+    # same identity; this cannot hide a newly added business occurrence.
+    structural = scan_structural(root) - frozen - previous - current
+    structural_additions = additions & structural
+    structural_digest = digest(sorted((list(key), count) for key, count in structural_additions.items()))
     if poc:
         check_poc_receipt(root, lock, additions)
     else:
-        check_candidates(actual, frozen, previous + current)
+        check_candidates(actual, frozen, previous + current + structural_additions)
 
     settings = json.loads((data / "config/lending.json").read_text())["settings"]
     setting_rows = [r for r in mapping if r["type"] == "setting"]
@@ -563,6 +618,7 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
         raise ValueError("strict coverage has unresolved supported-reader, setting or duty holds")
     return {"mode": "poc_inventory" if poc else "strict" if strict else "inventory",
             "bundle_id": lock["bundle_id"], "strict_status": "blocked" if (additions or relevant or regulatory_relevant or policy_relevant or remaining_candidates or setting_holds or duty_holds["compliance"] or duty_holds["los"]) else "no_recorded_holds",
+            "structural_plumbing": {"digest": structural_digest, "occurrences": sum(structural_additions.values())},
             "candidate_additions": {"identities": len(additions), "occurrences": sum(additions.values()), "status": "unreviewed"},
             "setting_holds": [{"key": key, "owner": row["owner"], "reason": row["reason"],
                                "scope": setting_catalog[key]["scope"], "selector": setting_catalog[key]["selector"],

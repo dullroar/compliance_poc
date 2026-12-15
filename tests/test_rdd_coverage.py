@@ -13,7 +13,31 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.check_rdd_coverage import ROOT, inventory, draft_poc_receipt, check_poc_receipt, readers_for_settings
+from scripts.check_rdd_coverage import structural_python_candidates, python_candidates, digest, ROOT, inventory, draft_poc_receipt, check_poc_receipt, readers_for_settings
+
+
+class StructuralOccurrenceTest(unittest.TestCase):
+    def test_mixed_occurrences_and_fallbacks(self):
+        path = "compliance_common/example.py"
+        source = """
+'''Module documentation.'''
+row = {'shared': 42}
+value = 'shared'
+empty = None
+fallback = row.get('shared', None)
+raise ValueError('bad input')
+"""
+        all_rows = python_candidates(path, source)
+        structural = structural_python_candidates(path, source)
+        shared = (path, "python_literal", digest("shared"))
+        threshold = (path, "python_literal", digest(42))
+        sentinel = (path, "python_literal", digest(None))
+        self.assertEqual(all_rows[shared], 3)
+        self.assertEqual(structural[shared], 1)
+        self.assertEqual(structural[threshold], 0)
+        self.assertEqual(all_rows[sentinel], 2)
+        self.assertEqual(structural[sentinel], 1)
+        self.assertEqual(structural[(path, "python_literal", digest("bad input"))], 1)
 
 
 class SettingReaderIndexTest(unittest.TestCase):
@@ -99,6 +123,8 @@ class CoverageTest(unittest.TestCase):
                           + "\ndef synthetic_regulatory_probe(days):\n    return days > 47\n")
         with self.assertRaisesRegex(ValueError, "unclassified candidate"):
             inventory(self.root)
+        with self.assertRaisesRegex(ValueError, "unclassified candidate"):
+            inventory(self.root, strict=True)
 
     def test_dead_setting(self):
         path = self.root / "suite_data/config/lending.json"
