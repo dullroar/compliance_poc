@@ -4,6 +4,7 @@ status: pending
 depends_on: [10b-flood-readers, 10c-mortgage-readers, 10d-farm-readers, 10e-notice-readers]
 touches:
   - tests/test_rdd_setting_readers.py
+  - tests/test_rdd_notice_current_settings.py
 lane: none
 gate: python3 scripts/check_regime_spec.py --all --current && PYTHONPATH=tests python3 -m unittest -v test_rdd_setting_readers test_fzd_evaluator test_fcra_evaluator test_hvcre_evaluator test_atr_evaluator test_trid_evaluator test_ybs_evaluator test_hpml_evaluator test_auditor_native_reference
 requirements: [R1, R2]
@@ -23,6 +24,10 @@ Do **NOT** modify `suite.lock.json`, anything under `suite_data/`, `docs/rdd-map
 ## Work
 
 Verify the 78 settings below after the four producer steps merge. The flood step owns group 1. The notice step owns FCRA and D03, D21, D23 and D24. The farm step owns HVCRE, YBS and D08, D15, D16, D20, D22 and D25. The mortgage step owns the remaining ATR, TRID, HPML and deadline settings, including D09, D10, D17 and D19. Each producer owns its domain mutation and hold tests. This step owns the combined AST assertion and runs any focused reader proof classes outside the evaluator modules in the gate.
+
+Keep the VMI fixture import local to the notice test that uses it. This
+preserves the earlier discovery counts for the VMI regressions and keeps
+all assertions.
 
 The producer steps resolve each listed key through `select_setting_with_continuity` in its owning module. Preserve Foundation historical replay precedence and the missing, ambiguous and out-of-window holds.
 
