@@ -1,0 +1,13 @@
+{
+  "basis": "The three bridge fields each need exactly one evidence row. The second scoped source belongs to the loan term. The bridge accepts integer terms from 1 to 50 and reads the table term from the first capture. Projected APOR rows must share one source version.",
+  "path": "compliance_common/review.py",
+  "kind": "python_literal",
+  "candidate_digest": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+  "count": 5,
+  "role": "Five uses control evidence cardinality, the loan-term source index, input year bounds, the table-code capture, and March source-version cardinality.",
+  "source": "compliance_common/review.py:_hpml_wire_case,_uses_projected_apor",
+  "supporting_tests": [
+    "tests/test_rdd_dispatch_candidates.py",
+    "tests/test_rdd_march_candidates.py"
+  ]
+}

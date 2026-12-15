@@ -5,6 +5,11 @@ depends_on: [11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices,
 touches:
   - docs/rdd-mapping.csv
   - docs/rdd-*.csv
+  - docs/rdd-candidate-deltas.json
+  - docs/rdd-evidence/apor-integer-one.json
+  - docs/rdd-evidence/ybs-faq-builder-label.json
+  - docs/rdd-evidence/ybs-faq-pack-label.json
+  - docs/rdd-evidence/ybs-inactive-policy-reason.json
   - docs/traceability.md
   - docs/suite.md
   - specs/regimes/README.md
@@ -14,6 +19,8 @@ touches:
   - sample_ybs_case.json
   - tests/fixtures/loan_every_regime_fails.json
   - tests/test_rdd_join.py
+  - tests/test_rdd_coverage.py
+  - tests/test_rdd_ybs_inactive_candidate.py
   - prompts/*.md
   - agents.yaml
   - builders/sources.yaml
@@ -188,3 +195,47 @@ source ID in both files is `fca-ybs-faq`. A resume check should verify
 the two roles against the pinned source bytes and the builder contract
 before changing either disposition. The original strict and offline
 acceptance gates remain pending.
+
+### Resume checkpoint · 2026-12-14
+
+The primary pin is Foundation 1.1 at
+`af2ac41293de11b5ca9efdbb37f753f1e1826935`. The March repin follows
+the earlier settings repin. The acceptance checks use that primary pin.
+
+The two FCA FAQ holds now have separate builder and pack proof records.
+Both consumers identify the same authenticated HTML, and the offline
+fetcher checks the raw and normalized digests. The APOR proof covers
+five uses of the integer `1`, including the loan-term source collision
+and the table term captured separately from the loan term. The YBS
+proof checks the separate reason for a typed case before policy adoption.
+The touch list now includes the proof files, the derived candidate
+receipt and the tests that exercise them.
+
+The scoped report on the exact pinned LOS revision records 5,480
+unreviewed identities, 9,328 occurrences, 160 held Compliance
+settings, 749 held duties across both products, and zero predecessor
+metadata holds. Strict coverage still exits 1 at the ten `None` uses
+in `compliance_common/review.py` with identity
+`74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b`.
+Each use needs its own review before a receipt can cover the group.
+
+The eight unchanged domain commands passed their code, trace and
+unittest checks on the resumed branch. Each original acceptance
+remains blocked. Their one-row-per-seed mapping drafts live in the
+worker checkpoints cited in the step records. Use the drafts as
+inputs when rebasing the matching proofs onto the accepted release.
+
+| Step | Tests | Evidence needed to resume acceptance |
+| --- | ---: | --- |
+| [05a](05a-borrower-rights.md) | 59 | A typed D02 alternate and independent formal, courtesy and roster-completeness evidence. The sealed BRR schema rejects an added D02 object. |
+| [05b](05b-farm-eligibility.md) | 299 | A 2027 legal LLIM row, Compliance consumer coverage for P-3 and P-9, and dated charter, proceeds and repayment evidence. |
+| [06a](06a-valuation-flood.md) | 189 | Applicable CEV, HVCRE and FZD rows and typed revision, cross-collateral allocation and property-coverage evidence. |
+| [07a](07a-atr-trid.md) | 144 | Applicable portfolio and TRID timing rows, authenticated APOR observations, and typed disclosure, receipt and cure events. |
+| [08a](08a-regulation-b.md) | 124 | Applicable valuation and action-notice rows, calendar evidence and a verified D01 delivery path. |
+| [08b](08b-report-consent.md) | 151 | Applicable FCRA and E-SIGN source dates and typed per-consumer and consent-event evidence. |
+| [09a](09a-hmda.md) | 86 | Applicable reporting-year settings, FIG field and code parity, and typed register, amendment and originator evidence. |
+| [09b](09b-respa-mla.md) | 114 | Applicable RESPA windows, compatible MLA source dates, and complete fee, covered-person and referral evidence. |
+
+Retain the verified primary pin until owners supply a release with
+the missing sources and typed facts. The family and final acceptance
+steps remain pending.

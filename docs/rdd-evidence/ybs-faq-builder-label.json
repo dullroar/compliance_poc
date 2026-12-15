@@ -1,0 +1,11 @@
+{
+  "basis": "Source ID, snapshot, URL, title and bytes agree between the archived HTML and both uses. The page update date establishes no issue date or applicability window.",
+  "candidate": "5708ad454efb82fcea18987ee5127e24e8726250399fdd9b1f8fb9c9fa40d69a",
+  "candidate_digest": "652d8b6117cca9ce6072d1755ce4dff0a3f8e88d4e269af6548c99cf99f01359",
+  "role": "The source registry names the pinned FCA FAQ for offline source retrieval and builder context.",
+  "source": "builders/sources.yaml",
+  "foundation_revision": "af2ac41293de11b5ca9efdbb37f753f1e1826935",
+  "source_id": "fca-ybs-faq",
+  "raw_sha256": "1d0243ad6b12b9254561a2e1e45314bfe04087092aba759607bd654fb2cd5e87",
+  "normalized_sha256": "8a71a2e49cb0871e216acdf207451807e4560924dc025d4ce50fbffa0cded300"
+}

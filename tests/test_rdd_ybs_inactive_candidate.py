@@ -8,6 +8,7 @@ from scripts.check_rdd_coverage import digest
 import test_ybs_wire
 
 MISSING_PROOF = '24bdca559272d1eeeac66edf1b0b9c43df0b6605adff1d9ed3218298570bc4e1'
+INACTIVE_REASON = '707a6e3bca07f72ff474fa83975056a4133995e9cba72c25b41af58e9399ba5f'
 DOMAIN = '1e675a9b956227e7390dc017200ffbca27b7caaab6a86e8368a3f1fe4d425ee0'
 SUPPLEMENT = '047817f9220ce52cebd8094f14e4603d20129c6f371695d14c9f0af7443c3736'
 GUARD = '84748384959d26810e1fc129a674d46843b80e527c496708af02642abc804cc4'
@@ -23,6 +24,7 @@ class InactiveYbsCandidateTests(unittest.TestCase):
         self.assertEqual(literals.count(SUPPLEMENT), 2)
         self.assertEqual(literals.count(DOMAIN), 1)
         self.assertEqual(literals.count(MISSING_PROOF), 2)
+        self.assertEqual(literals.count(INACTIVE_REASON), 1)
 
     def test_active_and_pre_adoption_route(self):
         test_ybs_wire.YbsWireTests.setUpClass()

@@ -78,7 +78,8 @@ class CoverageTest(unittest.TestCase):
                 if row["type"] == "duty" and row["status"] == "acceptance_reference":
                     row.update(status="hold", reference="", evidence="", test="",
                                owner="synthetic fixture", reason="Acceptance evidence omitted from synthetic tree.")
-                if row["type"] == "duty" and row["status"] in {"resolved", "one_sided"}:
+                has_duty_proof = row["type"] == "duty" and row["status"] in {"resolved", "one_sided"}
+                if has_duty_proof or row["type"] == "candidate_resolution":
                     # Keep the existing dispositions verifiable while these tests
                     # mutate unrelated candidates in the synthetic source tree.
                     for path in (row["evidence"], row["test"]):
