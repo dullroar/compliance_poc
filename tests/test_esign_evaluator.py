@@ -1,6 +1,7 @@
 """Tests of the ESIGN evaluator against specs/regimes/esign.md: one test for each outcome of each requirement."""
 import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import yaml
@@ -12,6 +13,7 @@ from compliance_common.templates.catalog import resolve_field, resolve_rule
 from compliance_mcp.esign import evaluate_esign, validate_esign_decision_record, validate_esign_rule_pack
 from compliance_mcp.esign.adapter import TOOL, tool_arguments
 from compliance_mcp.esign.server import server
+from compliance_mcp.esign.current import evaluate_d04_scope, release_settings
 from evaluator_contract import contract_tests, outcomes
 
 SAT, NOT, UNABLE, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -88,6 +90,83 @@ def run(**changes):
 
 def run_changed(**changes):
     return outcomes(evaluate_esign(changed(**changes)))
+
+
+class CurrentD04Tests(unittest.TestCase):
+    def evidence(self):
+        return {"consumer_id": "a", "document_class": "disclosure", "review_at": "2027-03-03T12:00:00Z",
+                "consent_history_complete": True, "withdrawal_history_complete": True, "delivery_history_complete": True,
+                "queue_inventory_complete": True, "authorization_history_complete": True,
+                "consents": [{"id": "c1", "at": "2027-03-03T09:00:00Z", "verified": True, "affirmative": True,
+                              "method": "electronic", "access_demonstrated": True}],
+                "withdrawals": [{"received_at": "2027-03-03T11:00:00Z", "receipt_verified": True,
+                                 "effect_at": "2027-03-03T11:00:00Z", "effect_verified": True, "atomic_effect_recorded": True}],
+                "deliveries": [{"event_id": "delivery-1", "id": "document", "version": "v1", "method": "electronic", "sent_at": "2027-03-03T10:00:00Z",
+                                "sent_verified": True, "delivered_at": "2027-03-03T10:01:00Z", "delivery_verified": True,
+                                "received_at": "2027-03-03T10:02:00Z", "receipt_verified": True}],
+                "queues": [{"id": "q1", "document_id": "document", "version": "v1", "created_at": "2027-03-03T10:30:00Z", "status": "cancelled",
+                            "status_at": "2027-03-03T11:00:01Z", "status_verified": True, "no_send_confirmed": True}],
+                "authorizations": [{"mode": "electronic", "at": "2027-03-03T09:01:00Z", "verified": True},
+                                   {"mode": "paper", "at": "2027-03-03T11:00:01Z", "verified": True}]}
+
+    def test_withdrawal_queue_and_fresh_consent(self):
+        value = self.evidence()
+        found = evaluate_d04_scope(value)
+        self.assertEqual(set(found["policy"].values()), {"met"})
+        self.assertEqual(found["legal_esign"], "not_evaluated")
+        self.assertEqual((found["delivery_evidence"][0]["sent"], found["delivery_evidence"][0]["delivered"],
+                          found["delivery_evidence"][0]["received"]), (True, True, True))
+        value["deliveries"].append({"event_id": "paper-1", "id": "document", "version": "v1", "method": "paper",
+             "sent_at": "2027-03-03T11:02:00Z", "sent_verified": True, "delivered_at": "2027-03-03T11:03:00Z",
+             "delivery_verified": True, "received_at": "2027-03-03T11:04:00Z", "receipt_verified": True})
+        self.assertEqual(set(evaluate_d04_scope(value)["policy"].values()), {"met"})
+        value["deliveries"].pop()
+        value["queues"][0].update(status="sent", status_at="2027-03-03T11:01:00Z", no_send_confirmed=False)
+        self.assertEqual(evaluate_d04_scope(value)["policy"]["queue_cancellation"], "exception")
+        value["queues"][0].update(status="cancelled", status_at="2027-03-03T11:00:01Z", no_send_confirmed=True)
+        value["deliveries"].append({"event_id": "delivery-2", "id": "document", "version": "v2", "method": "electronic",
+             "sent_at": "2027-03-03T11:01:00Z", "sent_verified": True})
+        self.assertEqual(evaluate_d04_scope(value)["policy"]["consent"], "exception")
+        value["consents"].append({"id": "c2", "at": "2027-03-03T11:10:00Z", "verified": True,
+             "affirmative": True, "method": "paper", "access_demonstrated": True,
+             "electronic_confirmation_at": "2027-03-03T11:11:00Z", "confirmation_verified": True})
+        value["authorizations"].append({"mode": "electronic", "at": "2027-03-03T11:12:00Z", "verified": True})
+        value["deliveries"][1].update(sent_at="2027-03-03T11:13:00Z", delivered_at="2027-03-03T11:14:00Z",
+                                      delivery_verified=True, received_at="2027-03-03T11:15:00Z", receipt_verified=True)
+        self.assertEqual(set(evaluate_d04_scope(value)["policy"].values()), {"met"})
+        value["consents"][1].pop("electronic_confirmation_at")
+        self.assertEqual(evaluate_d04_scope(value)["policy"]["consent"], "review")
+
+    def test_missing_order_receipt_and_changed_policy_hold(self):
+        value = self.evidence()
+        value["withdrawals"][0]["atomic_effect_recorded"] = False
+        self.assertEqual(evaluate_d04_scope(value)["policy"]["suppression"], "review")
+        value["withdrawals"][0]["atomic_effect_recorded"] = True
+        value["deliveries"][0].pop("received_at")
+        found = evaluate_d04_scope(value)
+        self.assertEqual(found["policy"]["receipt"], "review")
+        self.assertEqual((found["delivery_evidence"][0]["sent"], found["delivery_evidence"][0]["delivered"],
+                          found["delivery_evidence"][0]["received"]), (True, True, None))
+        value["queues"][0]["no_send_confirmed"] = False
+        self.assertEqual(evaluate_d04_scope(value)["policy"]["queue_cancellation"], "review")
+        lock, settings = release_settings()
+        with patch("compliance_mcp.esign.current.release_settings", return_value=(lock, settings)):
+            settings["lender.d04.withdrawal_suppression"]["rows"][0]["value"] = "unrecognized alternate"
+            self.assertEqual(evaluate_d04_scope(value)["policy"]["suppression"], "review")
+
+    def test_same_time_and_consumer_scope_are_not_guessed(self):
+        value = self.evidence()
+        value["consents"][0]["at"] = value["deliveries"][0]["sent_at"]
+        self.assertEqual(evaluate_d04_scope(value)["policy"]["consent"], "review")
+        value["consumer_id"] = "b"
+        value["consents"] = []
+        self.assertEqual(evaluate_d04_scope(value)["policy"]["consent"], "exception")
+        value = self.evidence()
+        value["queues"][0].update(status="pending", status_at="2027-03-03T11:01:00Z")
+        self.assertEqual(evaluate_d04_scope(value)["policy"]["queue_cancellation"], "exception")
+        value = self.evidence()
+        value["authorizations"].append({"mode": "electronic", "at": "2027-03-03T11:05:00Z", "verified": True})
+        self.assertEqual(evaluate_d04_scope(value)["policy"]["authorization"], "exception")
 
 
 class RuleTests(unittest.TestCase):
@@ -767,3 +846,36 @@ ContractTests = contract_tests("esign", evaluate_esign, validate_esign_rule_pack
 
 if __name__ == "__main__":
     unittest.main()
+
+class CurrentContinuityESignTests(unittest.TestCase):
+    def test_consent_withdrawal_and_paper_trigger(self):
+        from compliance_mcp.esign.current import evaluate_current_trigger
+        evidence = {'review_at': '2027-03-03T12:00:00Z', 'document_kind': 'ordinary_disclosure',
+                    'delivery_method': 'electronic', 'delivery_verified': True,
+                    'delivery_at': '2027-03-03T10:00:00Z', 'consent_at': '2027-03-03T09:00:00Z',
+                    'consent_verified': True, 'withdrawal_history_complete': True}
+        self.assertEqual(evaluate_current_trigger(evidence)['delivery'], 'consent_and_delivery_recorded')
+        evidence['withdrawal_received_at'] = '2027-03-03T09:30:00Z'
+        self.assertEqual(evaluate_current_trigger(evidence)['disposition'], 'review')
+        evidence.update(document_kind='primary_residence_foreclosure', delivery_method='paper')
+        self.assertEqual(evaluate_current_trigger(evidence)['delivery'], 'paper_recorded')
+        evidence['delivery_verified'] = False
+        self.assertEqual(evaluate_current_trigger(evidence)['disposition'], 'review')
+        with patch('compliance_common.rdd_continuity.select_setting_with_continuity', return_value=None):
+            self.assertEqual(evaluate_current_trigger(evidence)['disposition'], 'review')
+
+    def test_authenticated_agreement_and_transition_lineage(self):
+        from compliance_mcp.esign.current import review_authenticated_transition
+        from test_esign_current_transition import case
+        event = case()
+        agreement = {'request_ref': 'ref-request', 'person_ref': 'ref-consumer', 'document_class_ref': 'ref-class',
+                     'consent_ref': 'ref-consent', 'agreement_ref': 'ref-agreement', 'agreement_version': 'ref-v1',
+                     'demonstration_ref': 'ref-demonstration', 'receipt_ref': 'ref-receipt', 'affirmative': True,
+                     'reasonable_demonstration_verified': True, 'receipt_verified': True,
+                     'agreement_at': '2027-03-03T07:00:00Z', 'demonstration_at': '2027-03-03T07:10:00Z',
+                     'receipt_at': '2027-03-03T07:20:00Z'}
+        value = {'transition': event, 'agreement': agreement}
+        self.assertEqual(review_authenticated_transition(value)['disposition'], 'evidence_recorded')
+        agreement['person_ref'] = 'ref-other'
+        self.assertEqual(review_authenticated_transition(value)['disposition'], 'review')
+        self.assertEqual(review_authenticated_transition({})['disposition'], 'review')
