@@ -1,6 +1,6 @@
 ---
 id: 06-collateral
-status: pending
+status: done
 depends_on: [04c-ybs, 06a-valuation-flood]
 touches:
   - tests/test_rdd_collateral.py
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current cev ybs hvcre fzd && PYTHONPATH=tests python3 scripts/trace_spec.py cev ybs hvcre fzd && PYTHONPATH=tests python3 -m unittest -v test_rdd_collateral
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:31:25Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Make collateral, flood and YBS decisions reproducible
