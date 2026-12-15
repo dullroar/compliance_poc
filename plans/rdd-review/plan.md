@@ -10,7 +10,7 @@ Use the master baseline 2878a0c. Read YBS_CHANGE_CONTROL.md, docs/design, docs/r
 
 Read [the lead handoff](reference/handoff.md), [goal](goal.md), [agreement](spec.md), [baseline assessment](reference/assessment.md), [technical decisions](reference/contract.md) and the relevant [regimes](reference/regimes.md). [The frozen inventory](reference/baseline.csv) gives baseline keys and hashes. It is a reconciliation seed, never runtime configuration. The [case inventory](reference/case-inputs.csv) lists native top-level inputs at baseline. Check nested, conditional and new fields directly in the pinned schemas.
 
-Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decisions](reference/lender-decisions.md) and [the issue inventory](reference/issues.csv) before assigning work.
+Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decisions](reference/lender-decisions.md), [the regulatory continuity and resolution register](reference/regulatory-decisions.md) and [the issue inventory](reference/issues.csv) before assigning work.
 
 ## Execution graph
 
@@ -31,14 +31,15 @@ Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decis
 | [04g-wire-v11](steps/04g-wire-v11.md) | Verify both review contract versions against the installed release | 03a-repin-foundation, 04f-native-dispatch | worker |
 | [04h-ybs-dispatch](steps/04h-ybs-dispatch.md) | Evaluate verified typed YBS evidence with the native policy | 03b-repin-review-wire | worker |
 | [04i-repin-regression](steps/04i-repin-regression.md) | Restore test discovery with the installed Foundation release | 04h-ybs-dispatch | worker |
-| [05a-borrower-rights](steps/05a-borrower-rights.md) | Align borrower rights and notice timing | 04a-authorities, 03b-repin-review-wire | worker |
-| [05b-farm-eligibility](steps/05b-farm-eligibility.md) | Align eligibility, territory and lending limits | 04a-authorities | worker |
-| [06a-valuation-flood](steps/06a-valuation-flood.md) | Align valuation, capital and flood evidence | 04a-authorities | worker |
-| [07a-atr-trid](steps/07a-atr-trid.md) | Align repayment and disclosure evidence | 04a-authorities | worker |
-| [08a-regulation-b](steps/08a-regulation-b.md) | Align Regulation B notices and monitoring evidence | 04a-authorities | worker |
-| [08b-report-consent](steps/08b-report-consent.md) | Align credit-report notices and electronic consent | 04a-authorities | worker |
-| [09a-hmda](steps/09a-hmda.md) | Separate locked HMDA evidence and editable records | 04a-authorities | worker |
-| [09b-respa-mla](steps/09b-respa-mla.md) | Align referral and military credit evidence | 04a-authorities | worker |
+| [04j-continuity-overlay](steps/04j-continuity-overlay.md) | Implement the audited regulatory continuity overlay and structural coverage scoping | 04i-repin-regression | worker |
+| [05a-borrower-rights](steps/05a-borrower-rights.md) | Align borrower rights and notice timing | 04a-authorities, 03b-repin-review-wire, 04j-continuity-overlay | worker |
+| [05b-farm-eligibility](steps/05b-farm-eligibility.md) | Align eligibility, territory and lending limits | 04a-authorities, 04j-continuity-overlay | worker |
+| [06a-valuation-flood](steps/06a-valuation-flood.md) | Align valuation, capital and flood evidence | 04a-authorities, 04j-continuity-overlay | worker |
+| [07a-atr-trid](steps/07a-atr-trid.md) | Align repayment and disclosure evidence | 04a-authorities, 04j-continuity-overlay | worker |
+| [08a-regulation-b](steps/08a-regulation-b.md) | Align Regulation B notices and monitoring evidence | 04a-authorities, 04j-continuity-overlay | worker |
+| [08b-report-consent](steps/08b-report-consent.md) | Align credit-report notices and electronic consent | 04a-authorities, 04j-continuity-overlay | worker |
+| [09a-hmda](steps/09a-hmda.md) | Separate locked HMDA evidence and editable records | 04a-authorities, 04j-continuity-overlay | worker |
+| [09b-respa-mla](steps/09b-respa-mla.md) | Align referral and military credit evidence | 04a-authorities, 04j-continuity-overlay | worker |
 | [05-farm](steps/05-farm.md) | Align the Farm Credit borrower tests | 05a-borrower-rights, 05b-farm-eligibility | worker |
 | [06-collateral](steps/06-collateral.md) | Make collateral, flood and YBS decisions reproducible | 04c-ybs, 06a-valuation-flood | worker |
 | [07-mortgage](steps/07-mortgage.md) | Use effective mortgage limits and real evidence dates | 04b-hpml, 07a-atr-trid | worker |

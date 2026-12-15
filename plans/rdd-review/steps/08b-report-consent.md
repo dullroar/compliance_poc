@@ -1,7 +1,7 @@
 ---
 id: 08b-report-consent
-status: blocked
-depends_on: [04a-authorities]
+status: pending
+depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/fcra/**
   - specs/regimes/fcra.md
@@ -63,5 +63,11 @@ The recipient and risk-pricing rows cover the 2026 snapshot. The E-SIGN
 prior-consent exception has a separate 2025 snapshot. The requested 2027
 legal branches and typed joined-case event evidence remain open.
 
-Preserve the checkpoint and exact gate. Resume the legal branches and
-mapping when the applicable dated sources and typed evidence are available.
+## Resolution directives (2026-12-15)
+
+Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory-decisions.md](../reference/regulatory-decisions.md) Sections 1 and 4.5:
+
+- Read `fcra.*` (`15 U.S.C. §§ 1681b, 1681m`, 2024 USCode edition, and `12 CFR §§ 1022.70–1022.75`) and `esign.prior_consent.exception` (`15 U.S.C. §§ 7001, 7003`) through `select_setting_with_continuity` (`ongoing` — resolving the 2024/2025/2026 snapshot date holes).
+- Apply FTC FCRA Staff Report scope: FCRA covers consumer reports obtained on natural-person applicants, sole proprietors, and individual guarantors even on business/agricultural loans, and excludes purely commercial entity reports. Residential 1–4 unit mortgages use the credit score exception notice (`12 CFR § 1022.74(d)`) per consumer prior to consummation.
+- Apply `15 U.S.C. § 7003(b)(2)` exclusion (primary-residence default/foreclosure/eviction notices require paper) and note `12 CFR Part 609`'s reorganization as FCA Cyber Risk Management (`88 FR 85825`) while continuing to require E-SIGN compliance for electronic disclosures.
+- Emit structured `evidence_gap` / `review` dispositions where v1.1 wire omits optional event histories rather than blocking. Reconcile from checkpoint `404d73577e38d756a8913b5bacee0c398e874641` or current branch, run the exact gate, and mark this step done when green.

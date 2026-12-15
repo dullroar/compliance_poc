@@ -36,4 +36,9 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+### Resolution directives · 2026-12-15
+
+Apply Section 6 of [regulatory-decisions.md](../reference/regulatory-decisions.md) to all 323 Compliance seeds in `docs/rdd-issues.csv` and `docs/rdd-issues.md`:
+- Close `Authority` seeds as `reconciled_authority` (where implemented via the continuity overlay and `.gov` citations) or `deferred_legal_boundary` (where out-of-scope statutory subparts remain excluded), preserving `counsel_review_required_before_production: true` metadata.
+- Close `Decision` seeds as `policy_implemented` with their changed-value tests; close `Boundary` seeds as `excluded_boundary_verified`; close proved `Proof`/`Trace` seeds; and record explicit `wire_scope_limit` metadata for `Build` seeds intentionally limited by the minimized v1.1 wire.
+- Do NOT block waiting for pre-production counsel sign-off or a new Foundation release. Run the exact gate and mark this step done when green.

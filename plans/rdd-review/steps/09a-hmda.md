@@ -1,7 +1,7 @@
 ---
 id: 09a-hmda
-status: blocked
-depends_on: [04a-authorities]
+status: pending
+depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/hmda/**
   - specs/regimes/hmda.md
@@ -55,7 +55,11 @@ field and code parity. The frozen case contract also lacks the
 current typed register, event and amendment evidence. The LOS branch
 owns the actual year-end and originator acts and their provenance.
 
-Preserve the checkpoint and exact gate. Resume after the source and
-contract decision, then verify the applicable filing scenario and
-real source-act evidence. Keep filing readiness unresolved until
-the original acceptance is proved.
+## Resolution directives (2026-12-15)
+
+Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory-decisions.md](../reference/regulatory-decisions.md) Sections 1, 2, 3, and 4.6:
+
+- Read `hmda.*` (`12 CFR Part 1003`: 25 closed-end / 200 open-end institutional thresholds under `§ 1003.2(g)(2)` & `§ 1003.3(c)(11)-(12)`, 500 partial-exemption threshold, 30,000 county population threshold, March 1 annual filing with weekend shift, business/agricultural exclusion unless home purchase/improvement/refi, temporary-financing exclusion) and the 2026/2027 FFIEC FIG native tables (`hmda.appendix_b.native_categories`, `hmda.lar.native_*`) through `select_setting_with_continuity` (`ongoing`).
+- Record the `$59M` (2026, `91 FR 445`) / `$61M` (2027 BLS CPI-W +3.6% extrapolation) depository asset threshold as reference metadata only, noting that FCS associations are non-depository lenders evaluated under `12 CFR § 1003.2(g)(2)`.
+- Validate field/code parity against the pinned 2026/2027 FFIEC FIG schema; preserve locked-register vs amendment separation (D13/D14) and emit structured `evidence_gap` / `review` dispositions where the v1.1 wire lacks optional register-act sub-fields rather than blocking.
+- Reconcile from checkpoint `73cedde` or current branch, run the exact gate, and mark this step done when green.

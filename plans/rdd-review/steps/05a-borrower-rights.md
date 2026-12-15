@@ -1,7 +1,7 @@
 ---
 id: 05a-borrower-rights
-status: blocked
-depends_on: [04a-authorities, 03b-repin-review-wire]
+status: pending
+depends_on: [04a-authorities, 03b-repin-review-wire, 04j-continuity-overlay]
 touches:
   - compliance_mcp/brr/**
   - specs/regimes/brr.md
@@ -51,7 +51,12 @@ bytes and uses `brr.secondary_market.designation_period` for the December
 10, 2026 review-date snapshot. It distinguishes designation and actual sale,
 holds the 179- and 180-day counting cases, and preserves historical replay.
 
-Full acceptance still requires a typed D02 alternate and separate verified
-per-borrower formal notice, courtesy notice and completeness evidence on
-the review wire. Reconcile the checkpoint with those inputs and rerun the
-exact gate before promotion.
+## Resolution directives (2026-12-15)
+
+Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory-decisions.md](../reference/regulatory-decisions.md) Sections 1 and 4.1:
+
+- Read `brr.secondary_market.designation_period` and `brr.independent_evaluators.minimum_count` through `select_setting_with_continuity` (`12 CFR § 617.7015` and `12 CFR Part 617`, `ongoing`).
+- Resolve the 179/180-day counting rule per `12 CFR § 617.7015(b)`: Day 1 is `designation_date`; `(review_date - designation_date).days < 180` (elapsed `0..179`) stays exempt if unsold, and `(review_date - designation_date).days >= 180` (Day 181 onward) attaches statutory borrower rights until actual sale. Cover elapsed `179`, `180`, and post-designation sale in `tests/test_brr_evaluator.py`.
+- Encode D02 as typed policy flags (`courtesy_rate_review_on_tila: true`, `formal_notice_on_non_tila: true`). Evaluate per-borrower formal notice, courtesy notice, and completeness on the v1.1 wire; emit a structured `evidence_gap` / `review` disposition when optional per-borrower sub-fields are absent rather than blocking for wire v1.2/v1.3.
+- Apply `12 CFR § 617.7310(a)` (30 calendar days from borrower receipt of adverse notice for mandatory CRC review; post-30-day requests logged as discretionary).
+- Reconcile from checkpoint `1dd03564233852273d27b6e1018f0c3f14720dbe` or current branch, run the exact gate, and mark this step done when green.

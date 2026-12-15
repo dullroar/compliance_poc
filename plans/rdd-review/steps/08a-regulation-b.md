@@ -1,7 +1,7 @@
 ---
 id: 08a-regulation-b
-status: blocked
-depends_on: [04a-authorities]
+status: pending
+depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/ecoa/**
   - specs/regimes/ecoa.md
@@ -63,6 +63,10 @@ The checkpoint proves mechanics with explicit synthetic calendar and
 wider-window test evidence. It preserves the actual source hold,
 separates institutional policy and omits protected answers.
 
-The original acceptance remains open. Keep the saved checkpoint and
-the exact gate. Resume the legal clock, D01 integration and current
-mapping after applicable source, calendar and transport evidence.
+## Resolution directives (2026-12-15)
+
+Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory-decisions.md](../reference/regulatory-decisions.md) Sections 1, 3, and 4.5:
+
+- Read `ecoa.valuation_copy_requirements` (`12 CFR § 1002.14`), `ecoa.action_notice_timing` (`12 CFR § 1002.9`), `ecoa.reason_notice.request_window`, `ecoa.notice.conditional_options`, `ecoa.business_notice.*`, and `vmi.dwelling.maximum_units` (`12 CFR § 1002.13`) through `select_setting_with_continuity` (`ongoing`).
+- Apply the harmonized Regulation B business-day calendar per Section 4.5 (`authority_class: regulatory_alignment_policy`, aligned with `12 CFR § 1026.2(a)(6)` / `§ 1024.2`): creditor-open business days (D19 / OI-04) for the 3-business-day valuation notice after application (`§ 1002.14(a)(2)`), and specific business days (all days except Sundays and `5 U.S.C. § 6103(a)` federal holidays) for the 3-business-day pre-consummation valuation delivery/waiver clock (`§ 1002.14(a)(1)`).
+- Keep protected VMI answers strictly excluded from narratives (D23). Do NOT block waiting for wire v1.2/v1.3 or a Foundation release. Reconcile from checkpoint `e847bb4` or current branch, run the exact gate, and mark this step done when green.

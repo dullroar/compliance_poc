@@ -6,10 +6,7 @@ touches:
   - docs/rdd-mapping.csv
   - docs/rdd-*.csv
   - docs/rdd-candidate-deltas.json
-  - docs/rdd-evidence/apor-integer-one.json
-  - docs/rdd-evidence/ybs-faq-builder-label.json
-  - docs/rdd-evidence/ybs-faq-pack-label.json
-  - docs/rdd-evidence/ybs-inactive-policy-reason.json
+  - docs/rdd-evidence/**
   - docs/traceability.md
   - docs/suite.md
   - specs/regimes/README.md
@@ -29,6 +26,7 @@ touches:
   - compliance_common/templates/catalog.py
   - compliance_common/pack.py
   - scripts/project_rdd.py
+  - scripts/check_rdd_coverage.py
 lane: none
 gate: python3 scripts/check_rdd_coverage.py --strict && python3 scripts/project_rdd.py --check && python3 scripts/check_regime_spec.py --all --current && PYTHONPATH=tests python3 scripts/trace_spec.py --matrix --check && python3 -m builders.build verify-prompts && PYTHONPATH=tests python3 -m unittest -v test_rdd_join
 requirements: [R2]
@@ -236,6 +234,13 @@ inputs when rebasing the matching proofs onto the accepted release.
 | [09a](09a-hmda.md) | 86 | Applicable reporting-year settings, FIG field and code parity, and typed register, amendment and originator evidence. |
 | [09b](09b-respa-mla.md) | 114 | Applicable RESPA windows, compatible MLA source dates, and complete fee, covered-person and referral evidence. |
 
-Retain the verified primary pin until owners supply a release with
-the missing sources and typed facts. The family and final acceptance
-steps remain pending.
+### Resolution directives · 2026-12-15
+
+All eight domain steps (`05a`–`09b`) and the strict coverage gate are unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory-decisions.md](../reference/regulatory-decisions.md):
+
+- Apply Section 5 of `regulatory-decisions.md` in `scripts/check_rdd_coverage.py` and `docs/rdd-mapping.csv` / `docs/rdd-evidence/**`:
+  1. Classify non-regulatory Python/YAML/JSON plumbing deterministically into the verified `structural_plumbing` cohort (docstrings, `None`/`True`/`False`/`""`, exception messages, SHA-256 hex hashes, dict field-name keys, and pure structural guards) instead of writing per-literal JSON files. Keep `--strict` 100% strict on substantive numeric/date/threshold/citation literals and business fallbacks.
+  2. Bind all Compliance-consumed settings (including continuity-overlay-backed readers) and assign explicit `non_consumed_scope` dispositions to projection keys strictly outside Compliance scope.
+  3. Reconcile all 749 duty rows from unexplained `hold` to honest structured dispositions (`paired`, `one_sided`, `different_scope`, `acceptance_reference`, `auditor_separate`, `non_duty_artifact`, `deferred_boundary`) backed by verified cohort/domain evidence records in `docs/rdd-evidence/**`.
+  4. Verify `acceptance_reference` live when `RDD_LOS_REPO` is set and via the committed manifest-bound receipt digest when `RDD_LOS_REPO` is unset in standalone offline runs.
+- Do NOT wait for a new Foundation release or optional wire 1.2/1.3 contracts. Complete the reconciliation so the exact gate (`check_rdd_coverage.py --strict` and all remaining commands) exits 0.

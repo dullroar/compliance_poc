@@ -1,7 +1,7 @@
 ---
 id: 09b-respa-mla
-status: blocked
-depends_on: [04a-authorities]
+status: pending
+depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/respa/**
   - specs/regimes/respa.md
@@ -63,6 +63,11 @@ The source and native case gaps prevent a full decision.
 Complete MAPR calculations, confirmed fee exemptions, firm offer
 and broader off-file and referral cases still need evidence or tests.
 
-Preserve the checkpoint and exact gate. Reconcile after the
-Foundation scope decision and complete the original proofs before
-promoting the native result.
+## Resolution directives (2026-12-15)
+
+Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory-decisions.md](../reference/regulatory-decisions.md) Sections 1 and 4.6:
+
+- **MLA disjoint-date deadlock resolved:** Read `mla.active_duty.order_period`, `mla.consumer_credit.installments`, `mla.compliance_dates`, `mla.mapr.maximum` (`36%`), and `mla.safe_harbor.*` through `select_setting_with_continuity` — all continuously effective from `2016-10-03` (`32 CFR §§ 232.3, 232.4, 232.5, 232.13`, `ongoing`). Simultaneous selection now works cleanly on `2027-03-01` and `2027-03-03`.
+- **RESPA 2027 continuity resolved:** Read `respa.*` (`12 CFR §§ 1024.2, 1024.5, 1024.14–1024.20`: `$1M` annual lender volume / FCS direct-lender federal connection, agricultural/business exemption `§ 1024.5(b)(2)`, vacant-land 2-year construction rule `§ 1024.5(b)(4)`, 30-day HUD counseling list, 45-day initial escrow statement, 2-month escrow cushion, 5-year referral retention) through `select_setting_with_continuity` (`ongoing`).
+- Enforce MLA rollover prohibition (`32 CFR § 232.8(a)`) conservatively for covered non-exempt consumer credit and preserve federal preemption (`§ 232.11`). Emit structured `evidence_gap` / `review` dispositions where a case omits complete MAPR fee schedules or off-file referral evidence rather than blocking for a Foundation release.
+- Reconcile from checkpoint `5c716bb` or current branch, run the exact gate, and mark this step done when green.

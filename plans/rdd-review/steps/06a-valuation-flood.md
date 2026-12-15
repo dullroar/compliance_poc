@@ -1,7 +1,7 @@
 ---
 id: 06a-valuation-flood
-status: blocked
-depends_on: [04a-authorities]
+status: pending
+depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/cev/**
   - specs/regimes/cev.md
@@ -89,6 +89,11 @@ The existing rejection assertion stays in the test. All five
 standalone notice tests and the 189 tests in the exact step command
 passed after the fix.
 
-The touch list includes that test module and the derived candidate
-receipt. The release dates and typed case evidence listed above
-still block the original domain acceptance.
+## Resolution directives (2026-12-15)
+
+Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory-decisions.md](../reference/regulatory-decisions.md) Sections 1, 3, and 4.3:
+
+- Read `cev.fca.*` (`12 CFR § 614.4260`: `$250k`/`$1M`), `hvcre.*` (`12 CFR §§ 628.2, 628.32(j)`: `2025-01-01` rule date, `2026-01-01` FCA enforcement extension per Oct 16, 2024 Info Memo, `150%` risk weight, Appendix A LTV table), and `fzd.*` (`12 CFR §§ 614.4930, 614.4935, 614.4945, 614.4955`: `$5k`/1-yr exemption, NFIP maxima, `$1B` small-lender cutoff, 45-day force placement, 10-day Interagency Flood Q&A notice benchmark) through `select_setting_with_continuity` (`ongoing`).
+- Apply `policy.native.flood_escrow_lender_profile` (`$2.45B >= $1B`, escrow required), D08 synthetic demo board adoption `BRD-2026-CEV-01` (`2026-01-01..ongoing`), and Interagency Flood Q&A Multiple Buildings allocation (`min(allocated_or_full_principal, insurable_value, nfip_max)` per SFHA building with exact cent reconciliation).
+- Keep the inventory chronology guard (`test_fzd_current_notice`) intact. Where a legacy v1.1 case omits optional per-property or revision fields, emit a structured `evidence_gap` / `review` disposition rather than blocking for a Foundation release.
+- Reconcile from checkpoint `9a05cbe` or current branch, run the exact gate (plus `test_fzd_current_notice`), and mark this step done when green.

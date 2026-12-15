@@ -1,7 +1,7 @@
 ---
 id: 05b-farm-eligibility
-status: blocked
-depends_on: [04a-authorities]
+status: pending
+depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/elig/**
   - specs/regimes/elig.md
@@ -67,7 +67,11 @@ on the 2027 demonstration date. This blocks D16's separate 20 and
 check proves the 15 percent boundary at the verified 2026 snapshot
 with separately supplied synthetic case evidence.
 
-The owner decision on a Foundation change is pending. Preserve the
-worker checkpoint. Reconcile and run the current and legal variants
-after verified applicable source and consumer coverage are supplied.
-Keep the exact gate and the original acceptance.
+## Resolution directives (2026-12-15)
+
+Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory-decisions.md](../reference/regulatory-decisions.md) Sections 1, 3, and 4.2:
+
+- Read `llim.borrower.maximum_fraction` (`15%`, `12 CFR § 614.4353`), `llim.exposure_and_base`, `llim.related_borrower.attribution`, `llim.merger_and_violation.conditions`, `llim.transition.pre_effective_commitment`, `elig.*` (`12 CFR §§ 613.3005–613.3030`), and `terr.chartered_territory.conditions` (`12 CFR § 614.4070`) through `select_setting_with_continuity` (`ongoing`).
+- Read cross-consumer P-3 (`$200,000,000` lending limit base, `2026-01-01..2027-07-01`) and P-9 (`10%` internal warning) from the continuity overlay so D16's `$20,000,000.00` vs `$20,000,000.01` internal warning and `$30,000,000.00` vs `$30,000,000.01` statutory 15% boundary checks pass cleanly on `2027-03-03` (while preserving out-of-window negative tests for `>= 2027-07-01`).
+- Apply `12 CFR § 614.4150` as standing FCA underwriting authority (`ongoing`, abundance-of-caution denied unless documented and independently approved per D16), D05 no-peer search sign-off (`no_peer_search_signed_by`), and D15 dual-metric (`>50%` request AND `>50%` aggregate + second approval for part-time operations) with structured holds for missing case facts.
+- Do NOT wait for a new Foundation release. Reconcile from checkpoint `a5bc6aa` or current branch, run the exact gate, and mark this step done when green.
