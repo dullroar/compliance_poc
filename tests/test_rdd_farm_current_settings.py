@@ -59,3 +59,38 @@ class LlimDatedPolicyTests(unittest.TestCase):
                 self.assertEqual((result["policy_warning"], result["legal_result"]), ("review", "within"))
         evidence["event_date"] = "1900-01-01"
         self.assertEqual(d16.evaluate_d16_evidence(evidence)["policy_warning"], "review")
+
+class HvcreDatedPolicyTests(unittest.TestCase):
+    def test_hvcre_dated_values_and_holds(self):
+        from compliance_mcp.hvcre import current
+        from test_hvcre_evaluator import case
+        value = case(loan_date="2027-03-03")
+        def run(recorded="2026-12-13"):
+            return current.review_hvcre_current(value, "2027-03-03", recorded_date=recorded)
+        baseline = run()
+        self.assertEqual(baseline["lender_policy_review"]["outcome"], "supported")
+        self.assertEqual(baseline["native_reference_review"]["implementation_date"], "2026-01-01")
+        self.assertEqual(baseline["enhancement_review"]["base_ltv_percent"], "85")
+        original = current.select_setting_with_continuity
+        for key in ("lender.d25.date_scope_review", "lender.d25.material_change_review", "lender.d25.property_ltv_evidence"):
+            def changed(root, selected_key, day):
+                selected = original(root, selected_key, day)
+                return {**selected, "value": "unsupported"} if selected and selected_key == key else selected
+            with self.subTest(key=key), patch.object(current, "select_setting_with_continuity", side_effect=changed):
+                self.assertEqual(run()["lender_policy_review"]["outcome"], "review")
+        def changed(root, key, day):
+            selected = original(root, key, day)
+            if selected and key == "hvcre.appendix_a.credit_enhancement":
+                return {**selected, "value": {**selected["value"], "base_ltv_percent": "84"}}
+            if selected and key == "reference.hvcre.native_implementation_date":
+                return {**selected, "value": "2026-01-02"}
+            return selected
+        with patch.object(current, "select_setting_with_continuity", side_effect=changed):
+            altered = run()
+        self.assertEqual(altered["enhancement_review"]["base_ltv_percent"], "84")
+        self.assertEqual(altered["native_reference_review"]["implementation_date"], "2026-01-02")
+        self.assertEqual(run("1900-01-01")["native_reference_review"]["outcome"], "review")
+        value["loan_date"] = "1900-01-01"
+        missing = run()
+        self.assertEqual(missing["lender_policy_review"]["outcome"], "review")
+        self.assertEqual(missing["enhancement_review"]["outcome"], "review")
