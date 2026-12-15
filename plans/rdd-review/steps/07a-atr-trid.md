@@ -1,6 +1,6 @@
 ---
 id: 07a-atr-trid
-status: pending
+status: done
 depends_on: [04a-authorities, 04j-continuity-overlay, 06a-valuation-flood]
 touches:
   - compliance_mcp/atr/**
@@ -23,9 +23,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current atr trid && PYTHONPATH=tests python3 scripts/trace_spec.py atr trid && PYTHONPATH=tests python3 -m unittest -v test_atr_evaluator test_trid_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:34:06Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align repayment and disclosure evidence
@@ -86,3 +86,5 @@ Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory
 - Use the published 2027 General QM tiers (`91 FR 80837`, already in Foundation 1.1), the small-creditor asset threshold (`$2,785,000,000` for pre-`2027-04-01` apps per Comment 35(b)(2)(iii)-1.iii.E / `$2,885,000,000` BLS CPI-W +3.6% extrapolation for general 2027), D17 ongoing reconciliation tolerances (`0.05` pp DTI, `$0.50` residual), and the explicitly labeled Section 2 synthetic APOR schedule for March 2027 demo fixtures (preserving strict holds when a case omits APOR product/date or provides stale/unmatched data).
 - Where a v1.1 case lacks optional revised-disclosure or cure fields, emit a structured `evidence_gap` / `review` disposition rather than blocking for a Foundation release.
 - Reconcile from checkpoint `5d69ce3` or current branch, run the exact gate, and mark this step done when green.
+
+Reconciled the checkpoint without replacing landed D17, QM pricing or precise-calendar readers. The exact gate checked and traced 41 requirements and passed 156 evaluator tests. Separate D17, released QM and calendar suites passed 21 tests; four YBS/HPML probes passed. The 49-seed ledger matches the issue inventory. The receipt snapshot now has a dated continuity entry; actual contrary receipt remains distinct and takes precedence. Small-creditor asset comparisons require a verified reporting-year amount and application date, and the synthetic APOR path is opt-in and fixed-30 only. D17's tolerance reference continues before March 3, but the landed lender policy starts March 3; its reader holds earlier events. Missing revision, cure and financial evidence remains review, and no result alone grants ATR or QM.

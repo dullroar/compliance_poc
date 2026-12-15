@@ -51,6 +51,19 @@ def specific_business_day(rules: list[dict[str, Any]]) -> Callable[[date], bool]
     return is_business_day
 
 
+def released_specific_business_day(day: date, rows: Iterable[dict[str, Any]]) -> bool | None:
+    """Use one dated released holiday list; an uncovered or ambiguous day is unknown."""
+    matches = [row for row in rows if row.get("status") == "known"
+               and row["start"] <= day.isoformat() and (row["end"] == "ongoing" or day.isoformat() < row["end"])]
+    if len(matches) != 1:
+        return None
+    values = matches[0].get("value")
+    if not isinstance(values, list):
+        raise ValueError("invalid released holiday list")
+    holidays_on_record = {date.fromisoformat(value) for value in values}
+    return day.weekday() != 6 and day not in holidays_on_record
+
+
 def creditor_business_day(open_days: Iterable[str], closed_dates: Iterable[date] = ()) -> Callable[[date], bool]:
     open_set = {_WEEKDAYS.index(name) for name in open_days}
     closed = set(closed_dates)
