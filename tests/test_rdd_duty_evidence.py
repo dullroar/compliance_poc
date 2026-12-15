@@ -158,3 +158,61 @@ class SettingReaderEvidenceTests(unittest.TestCase):
             self.assertTrue(matches[0]['rows'])
             self.assertTrue(all(r['status'] == 'unknown' for r in matches[0]['rows']))
             self.assertFalse(any(r['key'] == key for r in projection))
+
+
+class NoticeScopeEvidenceTests(unittest.TestCase):
+    def _pinned(self, identity, expected_tests):
+        from compliance_common.suite_data import verify_release
+        verify_release(ROOT)
+        catalog = json.loads((ROOT / 'suite_data/catalog/mapping.json').read_bytes())['rows']
+        rows = [row for row in catalog if row['repository'] == 'los' and row['id'] == identity]
+        self.assertEqual(len(rows), 1)
+        receipt = json.loads((ROOT / ('docs/rdd-evidence/duty-los-' + identity.lower() + '.json')).read_bytes())
+        self.assertEqual((receipt['id'], receipt['repository'], receipt['status'], receipt['los_revision']),
+                         (identity, 'los', 'different_scope', PIN))
+        self.assertEqual(receipt['los_tests'], expected_tests)
+        self.assertEqual((receipt['passed'], receipt['failed']), (len(expected_tests), 0))
+        checkout = os.environ.get('RDD_LOS_REPO')
+        if checkout:
+            root = Path(checkout)
+            head = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
+            status = subprocess.check_output(['git', '-C', str(root), 'status', '--porcelain', '--untracked-files=all'], text=True)
+            self.assertEqual((head, status), (PIN, ''))
+            for path, expected in receipt['files_sha256'].items():
+                self.assertEqual(hashlib.sha256((root / path).read_bytes()).hexdigest(), expected)
+        return rows[0]
+
+    def test_N_R1_ranked_render_and_compliance_specificity_are_different_scope(self):
+        # N-R1 is a LOS notice-rendering rule, not a Compliance ranked-output duty.
+        row = self._pinned('N-R1', ['tests/notices/test_n01_n03.py::test_n01_reasons_print_in_rank_order',
+                                    'tests/notices/test_n01_n03.py::test_n01_reasons_are_codes_only_and_free_text_is_not_read'])
+        receipt = json.loads((ROOT / 'docs/rdd-evidence/duty-los-n-r1.json').read_bytes())
+        self.assertEqual(receipt['files_sha256']['tests/notices/test_n01_n03.py'], 'a96e89f7d5a9e59cdee5f1a8a230735d2e5de383d34ffb8d936846fed2e8ef3d')
+        self.assertEqual(receipt['files_sha256']['src/los/notices/templates/N-01.txt.j2'], 'c707f1ac302ebb234f2e823ca86da8b81d816393f5d326bc47732edeb321378d')
+        self.assertEqual(receipt['files_sha256']['docs/spec/regulation-driven-loan-origination-requirements.md'], 'dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29')
+        self.assertEqual(receipt['log_sha256'], '570d6eca2cee31278223b2b6adcac2ab615ae9199c8a0c16418279c36414f36e')
+        self.assertEqual(row['source_disposition']['type'], 'notice_operating_rule')
+        self.assertIn('Reasons print in ranked order', row['source_disposition']['source_text'])
+        import test_ecoa_evaluator as fixture
+        result = fixture.evaluate_ecoa(fixture.denial(specific_reasons=False))
+        self.assertEqual(fixture.outcomes(result)['ECOA-REASONS-SPECIFIC'], 'not_satisfied')
+
+    def test_N_R3_send_control_and_consent_withdrawal_review_are_different_scope(self):
+        # N-R3 verifies a send gate; the Compliance review also needs withdrawal history.
+        row = self._pinned('N-R3', ['tests/notices/test_send.py::test_electronic_delivery_with_no_consent_is_refused',
+                                    'tests/notices/test_send.py::test_consent_after_the_send_time_does_not_count',
+                                    'tests/notices/test_send.py::test_electronic_delivery_with_earlier_consent_is_stored_with_the_consent'])
+        receipt = json.loads((ROOT / 'docs/rdd-evidence/duty-los-n-r3.json').read_bytes())
+        self.assertEqual(receipt['files_sha256']['tests/notices/test_send.py'], '6f4805c0c20a4e79f42ea37539e453d5b7901e5129b92c3c24f8fddd977165aa')
+        self.assertEqual(receipt['files_sha256']['src/los/notices/send.py'], '010e534dbf9017e113eaee5739d255162718023fd91002fddbebd20ea3b6b1a5')
+        self.assertEqual(receipt['files_sha256']['docs/spec/regulation-driven-loan-origination-requirements.md'], 'dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29')
+        self.assertEqual(receipt['log_sha256'], '1d3314562a9345a9f75b1adf32d61168822c00d316f7db85833230bba023e448')
+        facet, = row['duty_facets']
+        self.assertEqual((facet['relationship'], facet['comparison']), ('related_unproved', 'ESIGN-CONSENT-NOT-WITHDRAWN'))
+        from compliance_mcp.esign.current import evaluate_current_trigger
+        evidence = {'review_at':'2027-03-03T12:00:00Z', 'document_kind':'ordinary_disclosure',
+                    'delivery_method':'electronic', 'delivery_verified':True, 'delivery_at':'2027-03-03T10:00:00Z',
+                    'consent_at':'2027-03-03T09:00:00Z', 'consent_verified':True, 'withdrawal_history_complete':True}
+        self.assertEqual(evaluate_current_trigger(evidence)['delivery'], 'consent_and_delivery_recorded')
+        evidence['withdrawal_received_at'] = '2027-03-03T09:30:00Z'
+        self.assertEqual(evaluate_current_trigger(evidence)['disposition'], 'review')

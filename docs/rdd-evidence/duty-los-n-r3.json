@@ -1,0 +1,22 @@
+{
+  "basis": "LOS blocks an electronic send without earlier consent. Compliance reviews the supplied consent, withdrawal and delivery chronology. Different scope does not prove per-person consent, withdrawal or receipt in an actual loan.",
+  "execution_context": "Offline clean pinned LOS checkout; pytest with no cache provider.",
+  "failed": 0,
+  "files_sha256": {
+    "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+    "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+    "src/los/notices/send.py": "010e534dbf9017e113eaee5739d255162718023fd91002fddbebd20ea3b6b1a5",
+    "tests/notices/test_send.py": "6f4805c0c20a4e79f42ea37539e453d5b7901e5129b92c3c24f8fddd977165aa"
+  },
+  "id": "N-R3",
+  "log_sha256": "1d3314562a9345a9f75b1adf32d61168822c00d316f7db85833230bba023e448",
+  "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+  "los_tests": [
+    "tests/notices/test_send.py::test_electronic_delivery_with_no_consent_is_refused",
+    "tests/notices/test_send.py::test_consent_after_the_send_time_does_not_count",
+    "tests/notices/test_send.py::test_electronic_delivery_with_earlier_consent_is_stored_with_the_consent"
+  ],
+  "passed": 3,
+  "repository": "los",
+  "status": "different_scope"
+}
