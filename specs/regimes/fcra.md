@@ -8,6 +8,19 @@ revision: 5
 
 # Fair Credit Reporting Act: adverse action and risk-based pricing notices - regime specification
 
+## Current per-person evidence
+
+For each person, record report access and its documented purpose separately
+from score use. An inquiry, adverse action and risk-based pricing are distinct
+events. D18 selects the documented residential score route only where its
+qualification is recorded; otherwise use the supported ordinary route. A
+score in a report does not prove that a decision used it. Record the recipient,
+document version, actual written notice and receipt separately for each
+consumer. Missing facts hold the lender review. The verified release archives
+the 2024 U.S. Code edition of 15 U.S.C. 1681b. Its legal effective date is
+unknown. A recorded purpose alone is not a legal permissible-purpose
+determination. The 2027 lender policy does not extend the source to 2027.
+
 ## Scope
 
 The evaluator reviews one loan file at origination. It decides:

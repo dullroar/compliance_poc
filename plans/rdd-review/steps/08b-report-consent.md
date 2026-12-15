@@ -71,3 +71,9 @@ Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory
 - Apply FTC FCRA Staff Report scope: FCRA covers consumer reports obtained on natural-person applicants, sole proprietors, and individual guarantors even on business/agricultural loans, and excludes purely commercial entity reports. Residential 1–4 unit mortgages use the credit score exception notice (`12 CFR § 1022.74(d)`) per consumer prior to consummation.
 - Apply `15 U.S.C. § 7003(b)(2)` exclusion (primary-residence default/foreclosure/eviction notices require paper) and note `12 CFR Part 609`'s reorganization as FCA Cyber Risk Management (`88 FR 85825`) while continuing to require E-SIGN compliance for electronic disclosures.
 - Emit structured `evidence_gap` / `review` dispositions where v1.1 wire omits optional event histories rather than blocking. Reconcile from checkpoint `404d73577e38d756a8913b5bacee0c398e874641` or current branch, run the exact gate, and mark this step done when green.
+
+## Worker verification (2026-12-15)
+
+The scoped evidence screens retain the original 29 issue entries and preserve the existing native replay. The dated review reads continuity settings and reports per-person report purpose and score notice evidence, and separate E-SIGN delivery and withdrawal evidence. Missing histories hold for review. These screens do not decide legal compliance or replace the existing per-person and transition readers. A 2027 synthetic case, wrong recipient, withdrawal, paper route and missing-setting mutation are exercised. Source evidence for the 2024 FCRA statute is authenticated by the checkpoint. Full v1.1 dispatcher integration belongs to step 12-engine.
+
+The exact gate checked and traced 22 FCRA and 20 E-SIGN requirements and passed 159 tests.
