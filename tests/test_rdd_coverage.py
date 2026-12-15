@@ -656,5 +656,73 @@ class ContinuityAuthorityClassProof(unittest.TestCase):
                 load_continuity_overlay(root)
 
 
+D17 = (
+    'lender.d17.documented_portfolio_qm', 'lender.d17.general_atr',
+    'lender.d17.no_universal_cutoffs', 'lender.d17.nonpositive_residual_review',
+    'lender.d17.positive_residual_insufficient', 'lender.d17.prepayment_penalty',
+    'lender.d17.signed_ability_finding', 'lender.d17.subject_dwelling_excluded',
+    'lender.d17.tradeline_reconciliation',
+)
+HPML = (
+    'lender.d09.default_exemption', 'lender.d09.historic_replay',
+    'lender.d09.independent_exception_support', 'lender.d09.qm_separate',
+    'lender.d10.apor_product_date', 'lender.d10.consummation_principal',
+    'lender.d10.property_area_units', 'lender.d10.rate_set_limit',
+    'lender.d10.verified_sources',
+)
+
+class ExactMortgageKeys(unittest.TestCase):
+    def test_d17_exact_keys(self):
+        from compliance_mcp.atr.current import evaluate_d17_evidence, select_setting_with_continuity
+        from test_atr_current_reader import case
+        self.assertEqual(evaluate_d17_evidence(case())['reconciliation'], 'met')
+        for key in D17:
+            def selected(root, actual, day):
+                row = select_setting_with_continuity(root, actual, day)
+                return dict(row, value='unsupported') if actual == key else row
+            with self.subTest(key=key), patch('compliance_mcp.atr.current.select_setting_with_continuity', side_effect=selected):
+                self.assertIsNone(evaluate_d17_evidence(case()))
+
+    def test_hpml_exact_keys(self):
+        from compliance_common.rdd_continuity import select_setting_with_continuity
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        from test_hpml_evaluator import case
+        data = case(rate_set_date='2027-03-03', consummation_date='2027-03-04', review_date='2027-03-05', escrow_exemption='none')
+        def checks(result):
+            return {x['field']: x['value'] for x in result['facts_used'] if x['field'] in HPML}
+        baseline = checks(evaluate_hpml_current(data))
+        self.assertEqual(set(baseline), set(HPML))
+        for key in HPML:
+            def selected(root, actual, day):
+                row = select_setting_with_continuity(root, actual, day)
+                return dict(row, value='unsupported') if actual == key else row
+            with self.subTest(key=key), patch('compliance_common.rdd_continuity.select_setting_with_continuity', side_effect=selected):
+                result = checks(evaluate_hpml_current(data))
+                self.assertEqual(result[key]['reason'], 'unsupported policy text')
+                self.assertTrue(all(result[k] == baseline[k] for k in HPML if k != key))
+
+    def test_native_weekday_exact_key(self):
+        from compliance_mcp.trid.current import evaluate_native_weekday, select_setting_with_continuity
+        key = 'reference.trid.native_creditor_open_weekdays'
+        evidence = {'event_date': '2027-03-06', 'recorded_date': '2026-12-13'}
+        self.assertFalse(evaluate_native_weekday(evidence)['native_weekday_open'])
+        def selected(root, actual, day):
+            row = select_setting_with_continuity(root, actual, day)
+            return dict(row, value=row['value'] + [{'day': 'sat'}]) if actual == key else row
+        with patch('compliance_mcp.trid.current.select_setting_with_continuity', side_effect=selected):
+            self.assertTrue(evaluate_native_weekday(evidence)['native_weekday_open'])
+
+    def test_deadline_exact_key(self):
+        from compliance_mcp.timing.current import evaluate_not_closed_deadline, select_setting_with_continuity
+        key = 'deadline.dl_16_not_closed.row_19'
+        evidence = {'determination_date':'2027-03-03', 'determination_verified':True, 'review_date':'2027-04-03', 'notice_date':'2027-04-02', 'notice_verified':True}
+        self.assertEqual(evaluate_not_closed_deadline(evidence)['status'], 'satisfied')
+        def selected(root, actual, day):
+            row = select_setting_with_continuity(root, actual, day)
+            return dict(row, value=dict(row['value'], clock='29 days')) if actual == key else row
+        with patch('compliance_mcp.timing.current.select_setting_with_continuity', side_effect=selected):
+            self.assertEqual(evaluate_not_closed_deadline(evidence)['status'], 'not_satisfied')
+
+
 if __name__ == "__main__":
     unittest.main()

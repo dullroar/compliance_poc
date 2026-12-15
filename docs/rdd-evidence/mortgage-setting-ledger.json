@@ -1,0 +1,198 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "reference.atr.native_dti_agreement_tolerance_points": {
+      "setting": "reference.atr.native_dti_agreement_tolerance_points",
+      "reader": "compliance_mcp/atr/continuity.py:evaluate_native_agreement_current",
+      "readers": [
+        "compliance_mcp/atr/continuity.py:evaluate_native_agreement_current"
+      ],
+      "basis": "Current ATR agreement uses the review-date tolerance; selected-value mutation changes agreement and an unavailable window holds. Historical native evaluation remains separate."
+    },
+    "reference.atr.native_residual_agreement_tolerance_dollars": {
+      "setting": "reference.atr.native_residual_agreement_tolerance_dollars",
+      "reader": "compliance_mcp/atr/continuity.py:evaluate_native_agreement_current",
+      "readers": [
+        "compliance_mcp/atr/continuity.py:evaluate_native_agreement_current"
+      ],
+      "basis": "Current ATR agreement uses the review-date tolerance; selected-value mutation changes agreement and an unavailable window holds. Historical native evaluation remains separate."
+    },
+    "reference.trid.native_creditor_open_weekdays": {
+      "setting": "reference.trid.native_creditor_open_weekdays",
+      "reader": "compliance_mcp/trid/current.py:evaluate_native_weekday",
+      "readers": [
+        "compliance_mcp/trid/current.py:evaluate_native_weekday"
+      ],
+      "basis": "The native weekday reference is selected by recorded date; a selected weekday mutation changes classification and a missing window holds. Institution adoption remains separate."
+    },
+    "deadline.dl_16_not_closed.row_19": {
+      "setting": "deadline.dl_16_not_closed.row_19",
+      "reader": "compliance_mcp/timing/current.py:evaluate_not_closed_deadline",
+      "readers": [
+        "compliance_mcp/timing/current.py:evaluate_not_closed_deadline"
+      ],
+      "basis": "The verified determination date selects the deadline duration; a duration mutation changes the notice outcome and a missing window holds."
+    },
+    "lender.d09.default_exemption": {
+      "setting": "lender.d09.default_exemption",
+      "reader": "compliance_mcp/hpml/current.py:review_lender_policies",
+      "readers": [
+        "compliance_mcp/hpml/current.py:review_lender_policies"
+      ],
+      "basis": "HPML current review selects the transaction, rate-set or consummation event appropriate to the setting. The current decision records scoped evidence holds and mutation and missing-window checks preserve legal classification and sibling checks. Some facts are unavailable and remain explicit holds."
+    },
+    "lender.d09.historic_replay": {
+      "setting": "lender.d09.historic_replay",
+      "reader": "compliance_mcp/hpml/current.py:review_lender_policies",
+      "readers": [
+        "compliance_mcp/hpml/current.py:review_lender_policies"
+      ],
+      "basis": "HPML current review selects the transaction, rate-set or consummation event appropriate to the setting. The current decision records scoped evidence holds and mutation and missing-window checks preserve legal classification and sibling checks. Some facts are unavailable and remain explicit holds."
+    },
+    "lender.d09.independent_exception_support": {
+      "setting": "lender.d09.independent_exception_support",
+      "reader": "compliance_mcp/hpml/current.py:review_lender_policies",
+      "readers": [
+        "compliance_mcp/hpml/current.py:review_lender_policies"
+      ],
+      "basis": "HPML current review selects the transaction, rate-set or consummation event appropriate to the setting. The current decision records scoped evidence holds and mutation and missing-window checks preserve legal classification and sibling checks. Some facts are unavailable and remain explicit holds."
+    },
+    "lender.d09.qm_separate": {
+      "setting": "lender.d09.qm_separate",
+      "reader": "compliance_mcp/hpml/current.py:review_lender_policies",
+      "readers": [
+        "compliance_mcp/hpml/current.py:review_lender_policies"
+      ],
+      "basis": "HPML current review selects the transaction, rate-set or consummation event appropriate to the setting. The current decision records scoped evidence holds and mutation and missing-window checks preserve legal classification and sibling checks. Some facts are unavailable and remain explicit holds."
+    },
+    "lender.d10.apor_product_date": {
+      "setting": "lender.d10.apor_product_date",
+      "reader": "compliance_mcp/hpml/current.py:review_lender_policies",
+      "readers": [
+        "compliance_mcp/hpml/current.py:review_lender_policies"
+      ],
+      "basis": "HPML current review selects the transaction, rate-set or consummation event appropriate to the setting. The current decision records scoped evidence holds and mutation and missing-window checks preserve legal classification and sibling checks. Some facts are unavailable and remain explicit holds."
+    },
+    "lender.d10.consummation_principal": {
+      "setting": "lender.d10.consummation_principal",
+      "reader": "compliance_mcp/hpml/current.py:review_lender_policies",
+      "readers": [
+        "compliance_mcp/hpml/current.py:review_lender_policies"
+      ],
+      "basis": "HPML current review selects the transaction, rate-set or consummation event appropriate to the setting. The current decision records scoped evidence holds and mutation and missing-window checks preserve legal classification and sibling checks. Some facts are unavailable and remain explicit holds."
+    },
+    "lender.d10.property_area_units": {
+      "setting": "lender.d10.property_area_units",
+      "reader": "compliance_mcp/hpml/current.py:review_lender_policies",
+      "readers": [
+        "compliance_mcp/hpml/current.py:review_lender_policies"
+      ],
+      "basis": "HPML current review selects the transaction, rate-set or consummation event appropriate to the setting. The current decision records scoped evidence holds and mutation and missing-window checks preserve legal classification and sibling checks. Some facts are unavailable and remain explicit holds."
+    },
+    "lender.d10.rate_set_limit": {
+      "setting": "lender.d10.rate_set_limit",
+      "reader": "compliance_mcp/hpml/current.py:review_lender_policies",
+      "readers": [
+        "compliance_mcp/hpml/current.py:review_lender_policies"
+      ],
+      "basis": "HPML current review selects the transaction, rate-set or consummation event appropriate to the setting. The current decision records scoped evidence holds and mutation and missing-window checks preserve legal classification and sibling checks. Some facts are unavailable and remain explicit holds."
+    },
+    "lender.d10.verified_sources": {
+      "setting": "lender.d10.verified_sources",
+      "reader": "compliance_mcp/hpml/current.py:review_lender_policies",
+      "readers": [
+        "compliance_mcp/hpml/current.py:review_lender_policies"
+      ],
+      "basis": "HPML current review selects the transaction, rate-set or consummation event appropriate to the setting. The current decision records scoped evidence holds and mutation and missing-window checks preserve legal classification and sibling checks. Some facts are unavailable and remain explicit holds."
+    },
+    "lender.d17.documented_portfolio_qm": {
+      "setting": "lender.d17.documented_portfolio_qm",
+      "reader": "compliance_mcp/atr/current.py:module",
+      "readers": [
+        "compliance_mcp/atr/current.py:module"
+      ],
+      "basis": "D17 reconciliation selects the event-date policy; the existing Foundation mutation and missing-window checks hold on unsupported text. The reconciliation does not determine legal ATR or QM."
+    },
+    "lender.d17.general_atr": {
+      "setting": "lender.d17.general_atr",
+      "reader": "compliance_mcp/atr/current.py:module",
+      "readers": [
+        "compliance_mcp/atr/current.py:module"
+      ],
+      "basis": "D17 reconciliation selects the event-date policy; the existing Foundation mutation and missing-window checks hold on unsupported text. The reconciliation does not determine legal ATR or QM."
+    },
+    "lender.d17.no_universal_cutoffs": {
+      "setting": "lender.d17.no_universal_cutoffs",
+      "reader": "compliance_mcp/atr/current.py:module",
+      "readers": [
+        "compliance_mcp/atr/current.py:module"
+      ],
+      "basis": "D17 reconciliation selects the event-date policy; the existing Foundation mutation and missing-window checks hold on unsupported text. The reconciliation does not determine legal ATR or QM."
+    },
+    "lender.d17.nonpositive_residual_review": {
+      "setting": "lender.d17.nonpositive_residual_review",
+      "reader": "compliance_mcp/atr/current.py:module",
+      "readers": [
+        "compliance_mcp/atr/current.py:module"
+      ],
+      "basis": "D17 reconciliation selects the event-date policy; the existing Foundation mutation and missing-window checks hold on unsupported text. The reconciliation does not determine legal ATR or QM."
+    },
+    "lender.d17.positive_residual_insufficient": {
+      "setting": "lender.d17.positive_residual_insufficient",
+      "reader": "compliance_mcp/atr/current.py:module",
+      "readers": [
+        "compliance_mcp/atr/current.py:module"
+      ],
+      "basis": "D17 reconciliation selects the event-date policy; the existing Foundation mutation and missing-window checks hold on unsupported text. The reconciliation does not determine legal ATR or QM."
+    },
+    "lender.d17.prepayment_penalty": {
+      "setting": "lender.d17.prepayment_penalty",
+      "reader": "compliance_mcp/atr/current.py:module",
+      "readers": [
+        "compliance_mcp/atr/current.py:module"
+      ],
+      "basis": "D17 reconciliation selects the event-date policy; the existing Foundation mutation and missing-window checks hold on unsupported text. The reconciliation does not determine legal ATR or QM."
+    },
+    "lender.d17.signed_ability_finding": {
+      "setting": "lender.d17.signed_ability_finding",
+      "reader": "compliance_mcp/atr/current.py:module",
+      "readers": [
+        "compliance_mcp/atr/current.py:module"
+      ],
+      "basis": "D17 reconciliation selects the event-date policy; the existing Foundation mutation and missing-window checks hold on unsupported text. The reconciliation does not determine legal ATR or QM."
+    },
+    "lender.d17.subject_dwelling_excluded": {
+      "setting": "lender.d17.subject_dwelling_excluded",
+      "reader": "compliance_mcp/atr/current.py:module",
+      "readers": [
+        "compliance_mcp/atr/current.py:module"
+      ],
+      "basis": "D17 reconciliation selects the event-date policy; the existing Foundation mutation and missing-window checks hold on unsupported text. The reconciliation does not determine legal ATR or QM."
+    },
+    "lender.d17.tradeline_reconciliation": {
+      "setting": "lender.d17.tradeline_reconciliation",
+      "reader": "compliance_mcp/atr/current.py:module",
+      "readers": [
+        "compliance_mcp/atr/current.py:module"
+      ],
+      "basis": "D17 reconciliation selects the event-date policy; the existing Foundation mutation and missing-window checks hold on unsupported text. The reconciliation does not determine legal ATR or QM."
+    },
+    "lender.d19.event_time_revision": {
+      "setting": "lender.d19.event_time_revision",
+      "reader": "compliance_mcp/trid/current.py:evaluate_revision_policy",
+      "readers": [
+        "compliance_mcp/trid/current.py:evaluate_revision_policy"
+      ],
+      "basis": "Revision evidence selects the event-time policy; unsupported text and missing windows hold, while original terms and a non-rounded event record are required."
+    },
+    "lender.d19.no_automatic_reset": {
+      "setting": "lender.d19.no_automatic_reset",
+      "reader": "compliance_mcp/trid/current.py:evaluate_revision_policy",
+      "readers": [
+        "compliance_mcp/trid/current.py:evaluate_revision_policy"
+      ],
+      "basis": "Revision evidence selects the event-time policy; unsupported text and missing windows hold, while original terms and a non-rounded event record are required."
+    }
+  }
+}
