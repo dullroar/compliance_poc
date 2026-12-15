@@ -78,15 +78,6 @@ FFIEC response supports the 30-year fixed synthetic projection.
 Other APOR products still require evidence. The structural receipt
 accounts for 900 candidate identities and 1,699 occurrences.
 
-The register calls for existing synthetic HMDA identity values. The
-LOS native pin records all seven `hmda_contact_*` fields,
-`hmda_federal_agency` and `hmda_tax_id` as `Unknown` in
-`data/reference/parameters/base.csv`. Its transmittal test requires
-an unrecorded contact to stay absent. The selector keeps these nine
-fields unresolved. The owner must decide whether to retain the
-filing evidence gaps in the demo or approve a separate synthetic
-profile that preserves those gaps. This step remains pending.
-
 The independent `python3 scripts/check_rdd_coverage.py --strict`
 check exited 1 on the `synthetic_demo_profile` authority-class
 comparison in `compliance_common/rdd_continuity.py` at `cddf2e0`.
@@ -94,6 +85,15 @@ That check belongs to 11-reconcile, which must account for remaining
 substantive candidates, settings and duties. The scoped gate does
 not establish release-wide strict coverage.
 
-Owner approved a separately labeled synthetic HMDA profile. The explicit demo loader supplies nine fictional display values with demo-only and non-filing flags; generic selection still holds all nine Foundation unknowns. Focused tests cover those boundaries and reject modified filing or official status flags. The structural receipt is regenerated from the committed implementation before the exact gate.
+### Synthetic HMDA profile approved · 2026-12-15
 
-The exact gate passed after the final profile boundary changes: release and projection checks passed and 30 continuity/coverage tests passed. The structural receipt was regenerated from committed code `0f17fb1`.
+The owner approved a separately labeled synthetic HMDA profile. The
+explicit demo loader supplies nine fictional display values. Ordinary
+selection still reports the seven `hmda_contact_*` fields,
+`hmda_federal_agency` and `hmda_tax_id` as unresolved. The transmittal
+test at the clean LOS native pin passed and confirmed that unrecorded
+contact data stays absent from filing evidence.
+
+Ralph verified the release, the projections and all 30 continuity
+and coverage tests. The structural receipt was regenerated from
+`0f17fb1` before verification.
