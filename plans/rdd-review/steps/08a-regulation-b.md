@@ -70,3 +70,21 @@ Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory
 - Read `ecoa.valuation_copy_requirements` (`12 CFR § 1002.14`), `ecoa.action_notice_timing` (`12 CFR § 1002.9`), `ecoa.reason_notice.request_window`, `ecoa.notice.conditional_options`, `ecoa.business_notice.*`, and `vmi.dwelling.maximum_units` (`12 CFR § 1002.13`) through `select_setting_with_continuity` (`ongoing`).
 - Apply the harmonized Regulation B business-day calendar per Section 4.5 (`authority_class: regulatory_alignment_policy`, aligned with `12 CFR § 1026.2(a)(6)` / `§ 1024.2`): creditor-open business days (D19 / OI-04) for the 3-business-day valuation notice after application (`§ 1002.14(a)(2)`), and specific business days (all days except Sundays and `5 U.S.C. § 6103(a)` federal holidays) for the 3-business-day pre-consummation valuation delivery/waiver clock (`§ 1002.14(a)(1)`).
 - Keep protected VMI answers strictly excluded from narratives (D23). Do NOT block waiting for wire v1.2/v1.3 or a Foundation release. Reconcile from checkpoint `e847bb4` or current branch, run the exact gate, and mark this step done when green.
+
+### Worker verification (2026-12-15)
+
+The baseline gate passed 124 tests. The final gate traced 13 ECOA and 16 VMI
+requirements and passed 147 tests. The family fragment contains the 40 assigned
+seed IDs once each. Additional current-reader, VMI wire, E-SIGN, YBS and HPML
+regressions passed 33 tests with one existing skip.
+
+The current valuation review keeps creditor-open notice days separate from
+specific delivery days. It checks the selected holiday calendar and records
+missing calendar or withdrawal evidence as unresolved. The ECOA legal and
+institutional policy clocks remain separate. The VMI current screen uses only
+non-sensitive application facts. Existing bounded wire and CLI semantics remain
+unchanged; the family and engine steps own joined transport integration.
+
+The YBS-007 alignment probe and landed 04c test agree on the 36th-birthday
+exit. The alignment row also records an older less-than-35 statement for
+reconciliation. The later D06 decision governs; no YBS behavior changed here.

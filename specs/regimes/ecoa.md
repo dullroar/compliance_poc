@@ -3,7 +3,7 @@ gist: "Read me when: you change the ECOA evaluator, its tests, its response temp
 regime: ecoa
 prefix: ECOA
 title: Equal Credit Opportunity Act (Regulation B)
-revision: 4
+revision: 5
 ---
 
 # Equal Credit Opportunity Act (Regulation B) - regime specification
@@ -22,7 +22,9 @@ The evaluator reviews one credit application or one action on an existing accoun
 
 The facts come from the case. The evaluator does not read documents. A fact that is not recorded is never compliance.
 
-The pinned sources are 12 CFR 1002.2, 1002.5, 1002.6, 1002.7 and 1002.9 in `compliance_mcp/ecoa/pack/sources/`. Supplement I to 12 CFR part 1002 is also a pinned source. The pack reads only its comments on section 1002.9 (the `excerpt` in `manifest.yaml`).
+The separate local `compliance_mcp.ecoa.current.review_counteroffer_policy` check applies the D03 synthetic lender policy from 2027-03-03. It requires distinct requested and reduced amounts, a written combined notice, reviewed specific reasons and review rights, decision-day dispatch, documented delivery and separate response and expiry evidence. It does not infer that a combined notice satisfies an independent adverse-action duty. The 2027 legal clock uses the dated continuity selection and remains independent of this lender policy. The original evaluator remains separate.
+
+The pinned sources are 12 CFR 1002.2, 1002.5, 1002.6, 1002.7 and 1002.9 in `compliance_mcp/ecoa/pack/sources/`. Section 1002.14 and its official interpretations are resolved from the verified offline release. Supplement I to 12 CFR part 1002 is also a pinned source; its historical pack excerpt covers section 1002.9.
 
 The day counts (30 and 90) and the small-volume limit (150) are in the quoted regulation text. The pack file `thresholds.yaml` repeats them. They are not institution policy requirements.
 
@@ -31,10 +33,61 @@ The day counts (30 and 90) and the small-volume limit (150) are in the quoted re
 - Whether unlawful discrimination occurred.
 - Collection of monitoring information under 12 CFR 1002.13 (the VMI evaluator).
 - Funds pricing, loan servicing and the general ledger.
-- The other sections of part 1002, among them 1002.4(d), 1002.12, 1002.14 and Appendix A. The pack does not pin them. The pack pins the comments on 1002.9 of Supplement I and no other comment.
+- The other sections of part 1002, among them 1002.4(d), 1002.12 and Appendix A, except for the local section 1002.14 path below.
 - Duties of the pinned sections that the evaluator does not decide today. The issue file `specs/regimes/issues/ecoa.md` lists them.
 
 ## Requirements
+
+### ECOA-VALUATION-SCOPE
+
+The local current valuation review applies to an application for credit secured by a first lien on a one-to-four-unit dwelling. Business purpose does not remove coverage. Unknown lien or dwelling evidence remains undetermined. The verified Foundation snapshot takes precedence when applicable; the continuity overlay provides the standing source for later dates. The historical ECOA entry point is unchanged.
+
+`compliance_mcp.ecoa.current.evaluate_valuation_copies` takes local typed evidence, not the contract 1.0 wire shape. It requires the actual application or later first-lien determination as the event date, a review date, coverage facts, a date-by-date creditor-open notice calendar and a separately reviewed specific-day copy calendar with source IDs, and a complete inventory of valuation identities and versions. Notice evidence records sending, writing and the primary or sole recipient. Copy evidence records development, completion, actual delivery, recipient, delivery method, applicable electronic-consent evidence and a documented promptness review. A late clerical-only waiver names the exact valuation and revision, the prior delivered version and independent review of unchanged value, calculation and method. A scheduled closing result is provisional. If an actual notice, valuation, waiver, delivery or closing event is outside the selected source window, the affected result remains undetermined. Dates or consumer answers are never inferred.
+
+When no actual receipt is recorded, a mailing record and a separately reviewed copy calendar can support the three-business-day delivery presumption in comment 14(a)(1)-4.i. A recorded actual receipt date governs. Missing mailing or calendar evidence remains undetermined. A mailing before completion needs evidence that the final version was supplied.
+
+The numeric notice and non-closing periods must agree with the pinned rule. A conflicting released value stops the local review for reconciliation; it cannot lengthen a regulatory deadline. The separate policy tests do not change the legal or HPML clocks.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: reg-b-1002-14
+    cite: "12 CFR 1002.14(a)(1)"
+    quote: "an application for credit that is to be secured by a first lien on a dwelling"
+outcomes: [applies, does_not_apply, unable_to_determine]
+```
+
+### ECOA-VALUATION-NOTICE
+
+Send the written valuation-right notice within three applicable business days after the application or a later determination that the loan is secured by a first lien on a dwelling. Use an independently evidenced calendar. An open deadline is not a completed notice. Missing date or calendar evidence is not compliance.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: reg-b-1002-14
+    cite: "12 CFR 1002.14(a)(2)"
+    quote: "not later than the third business day after the creditor determines that the loan is to be secured by a first lien on a dwelling."
+outcomes: [satisfied, not_satisfied, unable_to_determine, does_not_apply]
+```
+
+### ECOA-VALUATION-COPY
+
+Review each required written valuation by its identity and version. Prompt delivery and the three-business-day pre-closing or pre-opening deadline are separate. A valid timing waiver does not waive the copy, electronic consent, or any independent HPML duty. A non-closing waiver has a separate 30-calendar-day outer deadline. No waiver makes an unwaived non-closing copy due later than the prompt standard. Distinguish an open deadline, absent evidence and a recorded late delivery. Where promptness or a clerical-only revision is not established, require review. The local path does not infer protected demographic values.
+
+```yaml
+basis: regulatory
+mark: V
+authority:
+  - source: reg-b-1002-14
+    cite: "12 CFR 1002.14(a)(1)"
+    quote: "promptly upon completion, or three business days prior to consummation"
+  - source: reg-b-1002-14-interpretations
+    cite: "Official interpretations of 12 CFR 1002.14, comment 14(a)(1)-4.i"
+    quote: "For purposes of this timing requirement, “provide” means “deliver.”"
+outcomes: [satisfied, not_satisfied, unable_to_determine, review_required, does_not_apply]
+```
 
 ### ECOA-ADVERSE-ACTION
 

@@ -1,6 +1,27 @@
 # ECOA / Regulation B, 12 CFR part 1002. Almost every ECOA fact is about what the institution did, so it is never a customer request:
 # telling a loan officer to "obtain" marital status could cause the violation that 1002.5(d)(1) tests.
 rules:
+  - match: ECOA-VALUATION-SCOPE
+    kind: G
+    basis: regulation
+    cite: 12 CFR 1002.14(a)(1)
+    requirement: First-lien dwelling applications require review of valuation copies.
+    action: Verify the lien and dwelling evidence.
+    who: credit operations
+  - match: ECOA-VALUATION-NOTICE
+    kind: V
+    basis: regulation
+    cite: 12 CFR 1002.14(a)(2)
+    requirement: Give the written valuation-right notice within the applicable period.
+    action: Verify the trigger date, calendar, recipient and notice record.
+    who: credit operations
+  - match: ECOA-VALUATION-COPY
+    kind: V
+    basis: regulation
+    cite: 12 CFR 1002.14(a)(1); Official interpretations of 12 CFR 1002.14, comment 14(a)(1)-4.i
+    requirement: Provide the required valuation copies promptly and by the applicable deadline.
+    action: Review each valuation version, delivery evidence and any waiver.
+    who: credit operations
   - match: ECOA-ADVERSE-ACTION
     kind: G
     basis: regulation
