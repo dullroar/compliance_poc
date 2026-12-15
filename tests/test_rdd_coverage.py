@@ -127,12 +127,30 @@ raise ValueError(f'{row.get("field", 30)}')
                  for node in ast.walk(tree) if isinstance(node, ast.Compare)
                  and 54 <= node.lineno <= 64}
         self.assertEqual(found, expected)
+        literals = {"value": "a0b7821a11db531982044ca5ca2e788e2d749d6b696cd3aa4172342f584f2ee1",
+                    "status": "cfc31bcc34ed7f4cc7895026ae8a54f0494f73757e9f914d0f6ed90f9bc34f51",
+                    "known": "badd30000654a812d79bfbca8723079bf73d4b8c1c1d2b2d4b0726f7c07b5d59",
+                    "start": "a92ae9615600f7f0bcb0edf9703b379c163bef33ed749ae40c48a0830d4ab6ae",
+                    "end": "24105546e4824327e6c3769d53a0fae8af4113743646de5b07b86d7aef3af0e0",
+                    "ongoing": "25af55abd9733b4a44e08264a88a5da7699b432f9f869faf2427fae79e10423a",
+                    0: "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+                    1: "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+                    6: "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683"}
+        function = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
+                        and node.name == "released_specific_business_day")
+        values = [node.value for node in ast.walk(function) if isinstance(node, ast.Constant)]
+        for value, expected_digest in literals.items():
+            self.assertIn(value, values)
+            self.assertEqual(digest(value), expected_digest)
+        self.assertEqual(values.count("end"), 2)
         day = date(2027, 3, 3)
         row = {"status": "known", "start": "2027-01-01", "end": "2028-01-01", "value": []}
         self.assertIsNone(released_specific_business_day(day, []))
         self.assertIsNone(released_specific_business_day(day, [row, dict(row)]))
         self.assertTrue(released_specific_business_day(day, [row]))
         self.assertFalse(released_specific_business_day(day, [dict(row, value=[day.isoformat()])]))
+        with self.assertRaisesRegex(ValueError, "invalid released holiday list"):
+            released_specific_business_day(day, [{key: value for key, value in row.items() if key != "value"}])
         self.assertIsNone(released_specific_business_day(day, [dict(row, status="unknown")]))
         self.assertIsNone(released_specific_business_day(day, [dict(row, start="2027-03-04")]))
         self.assertTrue(released_specific_business_day(day, [dict(row, start="2027-03-03")]))
@@ -285,7 +303,9 @@ class CoverageTest(unittest.TestCase):
                 if row["type"] == "duty" and row["status"] == "acceptance_reference":
                     row.update(status="hold", reference="", evidence="", test="",
                                owner="synthetic fixture", reason="Acceptance evidence omitted from synthetic tree.")
-                has_duty_proof = row["type"] == "duty" and row["status"] in {"resolved", "one_sided"}
+                has_duty_proof = row["type"] == "duty" and row["status"] in {
+                    "resolved", "paired", "one_sided", "different_scope", "auditor_separate",
+                    "non_duty_artifact", "deferred_boundary"}
                 if has_duty_proof or row["type"] == "candidate_resolution":
                     # Keep the existing dispositions verifiable while these tests
                     # mutate unrelated candidates in the synthetic source tree.
@@ -293,7 +313,7 @@ class CoverageTest(unittest.TestCase):
                         target = self.root / path
                         target.parent.mkdir(parents=True, exist_ok=True)
                         shutil.copyfile(ROOT / path, target)
-            writer.writerows(row for row in rows if row["type"] != "current_delta")
+            writer.writerows(row for row in rows if row["type"] not in {"current_delta", "current_delta_cohort"})
         # The mutations invalidate the seal; the release verifier has its own tests.
         verifier = patch("compliance_common.suite_data.verify_release")
         verifier.start()
