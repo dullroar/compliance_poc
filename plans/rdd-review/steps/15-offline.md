@@ -121,3 +121,28 @@ cases for each changed path, with one reconciliation inventory for each
 coherent batch. Shared reviewer changes also reproduced the matched
 LOS proof. The canonical full suite and the exact strict command
 remain required for the operator handoff.
+
+### Offline regression after the test-level spike · 2026-12-14
+
+The sandbox discovery run stalled at the local MCP transport.
+The serial offline retry reached the flood notice failure before
+its ten-minute timeout. The six-shard baseline at `b36d537`
+confirmed that single failure and reported zero errors.
+
+The clean fixed revision
+`7bcb180dba1cb31e81d4d0475c1b9bb351e6ad56` selected exactly the
+2,649 test IDs, with multiplicities, from standard unittest discovery.
+The six module shards ran 2,641 tests with zero failures and zero
+errors. They reported 74 skips, including 61 optional LangGraph
+skips, five optional-release skips, seven live skips and one local
+model skip. The two optional-release class skips account for the
+eight discovered tests absent from the executed count. This run
+used the pinned MCP environment and the independently verified
+March bundle. The harness disabled nonlocal Python network
+access. Application provider credentials and live flags were absent.
+
+The exact traceability matrix check passed. The protected gate
+still exits 1 at strict coverage. The final scoped report has
+5,481 unreviewed candidate identities, 9,330 occurrences, 160
+unbound Compliance settings and 749 held duties. The protected
+offline acceptance remains pending.
