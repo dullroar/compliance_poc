@@ -134,8 +134,16 @@ def _evaluate_current(case, evidence, *, exceptions=False):
     selected_law = {key: select_setting_with_continuity(ROOT, key, event_text) for key in keys}
     if any(value is None for value in selected_law.values()):
         return None
+    selected_merger = selected_law['llim.merger_and_violation.conditions']
+    # Loan date selects the source; the native rule measures the plan deadline
+    # from the separately recorded violation identification date.
     try:
         exposure, attribution, merger, transition = (selected_law[key]['value'] for key in keys)
+        if exceptions:
+            for field in ('merger_extension_max_years', 'merger_advance_percent', 'violation_plan_days'):
+                value = merger[field]
+                if not isinstance(value, str) or not re.fullmatch(r'[0-9]+', value) or int(value) <= 0:
+                    return None
         if exposure['operator'] != 'gt' or attribution['operator'] != 'ge':
             return None
         overrides = {'control_stock_percent': int(attribution['stock_percent']),
@@ -145,8 +153,8 @@ def _evaluate_current(case, evidence, *, exceptions=False):
                      'merger_advance_percent': int(merger['merger_advance_percent']),
                      'transition_effective_date': transition,
                      'violation_plan_days': int(merger['violation_plan_days'])}
-        if (exceptions and (selected_law['llim.merger_and_violation.conditions'].get('source') not in ('foundation', 'continuity')
-                or not isinstance(selected_law['llim.merger_and_violation.conditions'].get('row'), dict)
+        if (exceptions and (selected_merger.get('source') not in ('foundation', 'continuity')
+                or not isinstance(selected_merger.get('row'), dict)
                 or overrides['merger_period_years'] <= 0 or overrides['merger_advance_percent'] <= 0
                 or overrides['violation_plan_days'] <= 0)):
             return None
@@ -154,7 +162,7 @@ def _evaluate_current(case, evidence, *, exceptions=False):
         return None
     from .rules import _evaluate_llim, _pack
     from compliance_common.pack import threshold_record
-    if threshold_record(_pack().files['thresholds'], event) is None:
+    if exceptions and threshold_record(_pack().files['thresholds'], event) is None:
         return None
     with localcontext() as context:
         context.prec = 80
@@ -165,8 +173,8 @@ def _evaluate_current(case, evidence, *, exceptions=False):
         if len(rules) != 2 or {rule['rule_id'] for rule in rules} != set(names):
             return None
         return {'basis': 'bounded_dated_exception_review', 'bundle_id': lock['bundle_id'],
-                'source': selected_law['llim.merger_and_violation.conditions']['source'],
-                'source_row': selected_law['llim.merger_and_violation.conditions']['row'],
+                'source': selected_merger['source'],
+                'source_row': selected_merger['row'],
                 'rules': rules, 'portfolio_completeness': 'attested_not_independently_verified',
                 'scope': 'merger_advance_and_violation_plan_only'}
     rules = [rule for rule in decision['rule_results'] if rule['rule_id'] == 'LLIM-LIMIT']
@@ -181,8 +189,10 @@ def _evaluate_current(case, evidence, *, exceptions=False):
 
 
 def evaluate_llim_current(case, evidence):
+    """Review the supported simple portfolio limit with dated sources."""
     return _evaluate_current(case, evidence)
 
 
 def evaluate_llim_exceptions(case, evidence):
+    """Review dated merger advances and violation plan timing."""
     return _evaluate_current(case, evidence, exceptions=True)

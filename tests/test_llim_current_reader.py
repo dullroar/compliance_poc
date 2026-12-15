@@ -185,16 +185,26 @@ class CurrentExceptionReader(unittest.TestCase):
             return None if key == 'llim.merger_and_violation.conditions' else original(root, key, day)
         with patch.object(current, 'select_setting_with_continuity', side_effect=missing):
             self.assertIsNone(current.evaluate_llim_exceptions(self.fixture.case(), self.evidence))
-        self.assertIsNone(self.review(self.fixture.case(), 'violation_plan_days', 'invalid'))
+        for bad in ('invalid', '1.5', 1.5, True, 0, '-1', ''):
+            with self.subTest(value=bad):
+                self.assertIsNone(self.review(self.fixture.case(), 'violation_plan_days', bad))
         with patch('compliance_common.pack.threshold_record', return_value=None):
             self.assertIsNone(current.evaluate_llim_exceptions(self.fixture.case(), self.evidence))
         self.assertIsNone(current.evaluate_llim_exceptions(self.fixture.case(), self.fixture.evidence(portfolio_complete_attested=False)))
 
     def test_cli_mode(self):
         import json
-        case = self.fixture.case(new_amount=2, **fixture.merger())
-        process = CurrentLimitProcessTests().run_cli({'case': case, 'evidence': self.evidence}, '--current-exceptions')
+        case = self.fixture.case(case_id='private-case-id', new_amount=2, **fixture.merger())
+        evidence = self.fixture.evidence(portfolio_ref='ref-private-attestation')
+        request = {'case': case, 'evidence': evidence}
+        process = CurrentLimitProcessTests().run_cli(request, '--current-exceptions')
         self.assertEqual((process.returncode, process.stderr), (0, b''))
         output = json.loads(process.stdout)
         self.assertEqual(output['state'], 'evaluated')
+        self.assertNotIn(b'private-case-id', process.stdout)
+        self.assertNotIn(b'ref-private-attestation', process.stdout)
+        traced = CurrentLimitProcessTests().run_cli(request, '--current-exceptions', trace='1')
+        self.assertNotEqual(traced.returncode, 0)
+        self.assertEqual(traced.stdout, b'')
+        self.assertEqual(traced.stderr, b'LLIM limit unavailable.\n')
         self.assertEqual({r['rule_id'] for r in output['rules']}, {'LLIM-MERGER-ADVANCE', 'LLIM-VIOLATION-PLAN'})
