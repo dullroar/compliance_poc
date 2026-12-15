@@ -1,0 +1,8 @@
+{
+  "setting": "brr.independent_evaluators.minimum_count",
+  "reader": "compliance_mcp/brr/current.py:evaluate_brr_current",
+  "readers": [
+    "compliance_mcp/brr/current.py:evaluate_brr_current"
+  ],
+  "basis": "Selected March minimum is applied to the recorded evaluator count. Missing and downstream legal sufficiency remain separate."
+}

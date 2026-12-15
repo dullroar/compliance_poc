@@ -64,3 +64,14 @@ class PinnedDutyEvidenceTests(unittest.TestCase):
             self.assertEqual((head, status), (PIN, ''))
             for path, field in ((source['source_locator']['path'], 'source_sha256'), (receipt['test'], 'test_sha256'), (receipt['implementation'], 'implementation_sha256')):
                 self.assertEqual(hashlib.sha256((root / path).read_bytes()).hexdigest(), receipt[field])
+
+class SettingReaderEvidenceTests(unittest.TestCase):
+    def test_brr_independent_evaluator_minimum_drives_result(self):
+        from compliance_mcp.brr.current import evaluate_brr_current
+        from compliance_common.rdd_continuity import select_setting_with_continuity
+        from test_brr_evaluator import denied
+        key = 'brr.independent_evaluators.minimum_count'
+        self.assertEqual(select_setting_with_continuity(ROOT, key, '2027-03-03')['value'], '3')
+        for count, expected in ((2, 'below_minimum'), (3, 'met')):
+            result = evaluate_brr_current(denied(review_date='2027-03-03', crc={'evaluator_count': count}), {})
+            self.assertEqual(result['evaluator_minimum']['outcome'], expected)

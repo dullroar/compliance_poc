@@ -1,0 +1,8 @@
+{
+  "setting": "hmda.lar.native_validation_limits",
+  "reader": "compliance_mcp/hmda/current.py:continuity_reference",
+  "readers": [
+    "compliance_mcp/hmda/current.py:continuity_reference"
+  ],
+  "basis": "Native metadata reference only; native validation limits are not represented as independent legal thresholds."
+}
