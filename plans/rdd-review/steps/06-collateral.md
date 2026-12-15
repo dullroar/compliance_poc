@@ -28,11 +28,11 @@ below. Preserve the original combined gate.
 
 Own only cev ybs hvcre fzd. Read their baseline issues and transfer records. Fix YBS arithmetic and display in all views at $349,999.99, equality, and one cent above. Avoid float round trips, preserve schema and stable IDs where valid. Test cutoff without income proof, overlapping sources and non-closely-held entities. Externalize flood 5000 and 12, distinguish discretion, contents and reasonable-time practice. Check HVCRE transition dates, category LTV and FCA value boundaries. Use the shared projection and dated keys for every configurable branch and policy. Never edit a generated value. Update specification before evaluator, then schema, catalog, test and prompt where necessary. Run python3 scripts/check_regime_spec.py --export for the affected keys and follow the prompt builder contract. Keep pack hashes and versions current. Write mapping changes and shared fixture needs to the named CSV fragment. Leave combined files to integration. For each assigned issue seed follow alignment.md. Reproduce Proof rows first, use the dated D decisions and implement the policy portion of Decision rows. Record the evidence, relevant subparts and residuals in your fragment. Run changed-value tests for each applicable decision. Apply only proved native changes. Preserve original reasons, counsel flags and a linked unresolved remainder for mixed entries.
 
-For YBS-007, retain the earlier probe as the recorded age-cutoff
-discrepancy. The later dated D06 continuity decision and the checked
-04c-YBS tests use the 36th birthday as the exit from Young status.
-Exercise that boundary. Keep a review result when the minimized wire
-omits age evidence.
+For YBS-007, the dated probe and D06 both use the 36th birthday as
+the exit from Young status. Its residual refers to an older
+less-than-35 statement. Preserve that historical discrepancy.
+Exercise the dated boundary and retain a review result when the
+minimized wire omits age evidence.
 
 ## Acceptance
 
@@ -44,4 +44,9 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 The family ledger combines 14 YBS and 49 valuation/flood entries with original issue provenance and preserves each child fragment's evidence and residual. The family suite ran 26 tests successfully, including exact March wire income boundaries, the 36th birthday, missing wire DOB, source overlap, D08/D11/D12/D25 and both named HPML probes.
 
-The exact gate's spec check passed (CEV 24, YBS 11, HVCRE 11, FZD 8 requirements). The trace did not complete in the sandbox and was cancelled. A separate 30-second bounded YBS evaluator probe stalled at `YBSContractTests.test_all_provider_and_mcp_tools_share_one_contract_and_decision` after its local MCP evaluation; this does not establish whether the application or transport caused the stall. Run the exact gate in an approved environment before acceptance. No gate pass is claimed.
+The sandbox specification check passed. The trace and a bounded
+YBS MCP probe stalled. A minimal probe reproduced the stall at
+`anyio.to_thread.run_sync`. The same probe completed outside the
+sandbox. With live flags and provider credentials removed, Ralph
+ran the unchanged gate outside the sandbox, traced all 54 requirements,
+and passed all 26 family tests before merging `2296f32`.
