@@ -528,12 +528,12 @@ def review_counteroffer_policy(evidence):
     if decision is None or review is None or decision > review:
         result["issues"].append("Decision or review date is missing or inconsistent.")
         return result
-    policies = {"separate_amounts": "requested and approved separately",
-                "combined_notice": "counteroffer reasons and review rights at decision",
-                "written_all_business_sizes": "written for all business sizes",
-                "independent_counteroffer_clock": "track acceptance expiry content and delivery independently"}
-    for name, expected in policies.items():
-        key = "lender.d03." + name
+    policies = {"lender.d03.separate_amounts": "requested and approved separately",
+                "lender.d03.combined_notice": "counteroffer reasons and review rights at decision",
+                "lender.d03.written_all_business_sizes": "written for all business sizes",
+                "lender.d03.independent_counteroffer_clock": "track acceptance expiry content and delivery independently"}
+    for key, expected in policies.items():
+        name = key.rsplit(".", 1)[1]
         setting = settings[key]
         if setting.get("selector") != "event_date":
             raise EvaluatorValidationError(f"invalid selector {key}")
@@ -541,12 +541,13 @@ def review_counteroffer_policy(evidence):
                 (r["end"] == "ongoing" or decision.isoformat() < r["end"])]
         if len(rows) > 1:
             raise EvaluatorValidationError(f"ambiguous policy {key}")
-        if not rows or rows[0]["status"] != "known":
-            result["issues"].append(f"No effective policy for {name}.")
-        elif rows[0]["value"] != expected:
+        if rows and rows[0]["status"] == "known" and rows[0]["value"] != expected:
             raise EvaluatorValidationError(f"unsupported policy {name}")
+        selected = select_setting_with_continuity(ROOT, key, decision.isoformat())
+        if selected is None or selected["value"] != expected:
+            result["issues"].append(f"No supported effective policy for {name}.")
         else:
-            result["policy_rows"][key] = rows[0]["id"]
+            result["policy_rows"][key] = selected["row"].get("id", selected["row"].get("row_id"))
     if result["issues"]:
         return result
     try:
