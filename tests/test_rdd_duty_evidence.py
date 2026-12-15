@@ -219,3 +219,20 @@ class NoticeScopeEvidenceTests(unittest.TestCase):
         self.assertEqual(evaluate_current_trigger(evidence)['delivery'], 'consent_and_delivery_recorded')
         evidence['withdrawal_received_at'] = '2027-03-03T09:30:00Z'
         self.assertEqual(evaluate_current_trigger(evidence)['disposition'], 'review')
+
+
+class AuditorDutyLedgerTests(unittest.TestCase):
+    def test_auditor_shared_fact_ledger(self):
+        from test_auditor_evaluator import small_case, cross_ids, outcomes
+        ledger = json.loads((ROOT / 'docs/rdd-evidence/auditor-duty-ledger.json').read_text())
+        entries = ledger['entries']
+        self.assertEqual(set(entries), {'compliance:AUD-AMOUNT', 'compliance:AUD-CASE-ID'})
+        for key, item in entries.items():
+            self.assertEqual((item['repository'], item['id'], item['status']),
+                             ('compliance', key.split(':', 1)[1], 'auditor_separate'))
+        mismatch = {'atr_case': {'loan_amount': 999999}, 'hmda_case': {'amount': 425000}}
+        match = {'atr_case': {'loan_amount': 425000}, 'hmda_case': {'amount': 425000}}
+        self.assertIn('AUD-AMOUNT', cross_ids(small_case(mismatch)))
+        self.assertEqual(outcomes(small_case(match))['AUD-AMOUNT'], 'satisfied')
+        self.assertIn('AUD-CASE-ID', cross_ids(small_case({'hmda_case': {'case_id': 'L-1'}}, case_id='L-2')))
+        self.assertEqual(outcomes(small_case({'hmda_case': {'case_id': 'L-1'}}, case_id='L-1'))['AUD-CASE-ID'], 'satisfied')
