@@ -1,6 +1,6 @@
 ---
 id: 10g-llim-exceptions
-status: blocked
+status: pending
 depends_on: [10a-dated-readers]
 touches:
   - compliance_mcp/llim/current.py
