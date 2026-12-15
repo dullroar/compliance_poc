@@ -125,6 +125,7 @@ class ContinuityTest(unittest.TestCase):
         self.assertIs(result['row']['counsel_review_required_before_production'], True)
         profile = result['value']
         self.assertTrue(profile['demo_only'])
+        self.assertEqual(profile['label'], 'Synthetic HMDA demo profile')
         for field in ('filed', 'filing_ready', 'registered', 'official', 'historical'):
             self.assertIs(profile[field], False)
         self.assertEqual(len(profile['fields']), 9)
@@ -142,7 +143,7 @@ class ContinuityTest(unittest.TestCase):
         import tempfile
         from compliance_common.rdd_continuity import load_hmda_demo_profile, _overlay_canonical
         original = json.loads((ROOT / 'docs/rdd-continuity-decisions.json').read_text())
-        for field, value in [('filed', True), ('filing_ready', True), ('official', True), ('registered', True), ('historical', True)]:
+        for field, value in [('filed', True), ('filing_ready', True), ('official', True), ('registered', True), ('historical', True), ('filed', 0), ('demo_only', 1)]:
             with self.subTest(field=field), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 (root / 'docs').mkdir()

@@ -1,6 +1,7 @@
 """Select pinned settings and explicitly documented consumer-side continuity."""
 from datetime import date
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -122,21 +123,25 @@ def load_hmda_demo_profile(root, as_of_date):
         return None
     entry = entries[0]
     profile = entry['value']
-    expected = {
-        'hmda_contact_name': 'Fictional Demo Contact',
-        'hmda_contact_phone': '202-555-0101',
-        'hmda_contact_email': 'hmda@example.invalid',
-        'hmda_contact_street': '1 Fictional Demo Way',
-        'hmda_contact_city': 'Fictional Demo City',
-        'hmda_contact_postal_abbreviation': 'ZZ',
-        'hmda_contact_zip': '00000',
-        'hmda_federal_agency': 'Fictional Demo Agency',
-        'hmda_tax_id': 'DEMO-NOT-A-TAX-ID',
+    fields = {
+        'hmda_contact_name', 'hmda_contact_phone', 'hmda_contact_email',
+        'hmda_contact_street', 'hmda_contact_city', 'hmda_contact_postal_abbreviation',
+        'hmda_contact_zip', 'hmda_federal_agency', 'hmda_tax_id',
     }
     if (entry['authority_class'] != 'synthetic_demo_profile'
             or entry.get('demo_identity') is not True
-            or profile != {'fields': expected, 'demo_only': True,
-                           'filed': False, 'filing_ready': False,
-                           'registered': False, 'official': False, 'historical': False}):
+            or not isinstance(profile, dict)
+            or set(profile) != {'fields', 'label', 'demo_only', 'filed', 'filing_ready', 'registered', 'official', 'historical'}
+            or not isinstance(profile['label'], str) or not profile['label'].strip()
+            or 'demo' not in profile['label'].lower() or 'synthetic' not in profile['label'].lower()
+            or profile['demo_only'] is not True
+            or any(profile[name] is not False for name in ('filed', 'filing_ready', 'registered', 'official', 'historical'))
+            or not isinstance(profile['fields'], dict) or set(profile['fields']) != fields
+            or any(not isinstance(value, str) or not value.strip() for value in profile['fields'].values())):
+        raise ValueError('invalid HMDA demo profile')
+    values = profile['fields']
+    if (not re.fullmatch(r'[0-9]{3}-555-01[0-9]{2}', values['hmda_contact_phone'])
+            or not re.fullmatch(r'[A-Za-z0-9._%+-]+@example[.]invalid', values['hmda_contact_email'])
+            or not values['hmda_tax_id'].startswith('DEMO-')):
         raise ValueError('invalid HMDA demo profile')
     return {'value': profile, 'source': 'continuity_demo_only', 'row': entry}
