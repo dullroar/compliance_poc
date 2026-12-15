@@ -872,5 +872,52 @@ class NoticeExactKeys(unittest.TestCase):
             (FCRAOtherSelectionTests, 'test_information_request_mutation_and_missing_selection')])
 
 
+class MissingD15PolicyProof(unittest.TestCase):
+    def test_missing_selected_policy_holds_each_screen(self):
+        from compliance_mcp.elig import current
+        evidence = {'event_date': '2027-03-03', 'borrowers_complete': True, 'borrowers': [{'id': 'b',
+            'request': {'agricultural': '60', 'total': '100', 'as_of': '2027-03-03', 'independently_reviewed': True},
+            'aggregate': {'agricultural': '60', 'total': '100', 'as_of': '2027-03-03', 'independently_reviewed': True},
+            'part_time': {'applies': False}, 'other_needs': {'applies': False}}]}
+        keys = ('lender.d15.request_proceeds_screen', 'lender.d15.aggregate_credit_screen',
+                'lender.d15.borderline_review', 'lender.d15.part_time_approval', 'lender.d15.other_needs_cap',
+                'lender.d15.measure_evidence', 'lender.d15.repayment_source_verification', 'lender.d15.coverage_separation')
+        self.assertEqual(current.evaluate_d15_screen(evidence)['overall_policy'], 'met')
+        original = current.select_setting_with_continuity
+        for target in keys:
+            def missing(root, key, day):
+                return None if key == target else original(root, key, day)
+            with self.subTest(key=target), patch.object(current, 'select_setting_with_continuity', side_effect=missing):
+                self.assertEqual(current.evaluate_d15_screen(evidence)['overall_policy'], 'review')
+
+    def test_threshold_mutations_change_actual_screen(self):
+        from compliance_mcp.elig import current
+        evidence = {'event_date': '2027-03-03', 'borrowers_complete': True, 'borrowers': [{'id': 'b',
+            'request': {'agricultural': '60', 'total': '100', 'as_of': '2027-03-03', 'independently_reviewed': True},
+            'aggregate': {'agricultural': '60', 'total': '100', 'as_of': '2027-03-03', 'independently_reviewed': True},
+            'part_time': {'applies': False}, 'other_needs': {'applies': False}}]}
+        original_select, original_release = current.select_setting_with_continuity, current.release_settings
+        self.assertEqual(current.evaluate_d15_screen(evidence)['overall_policy'], 'met')
+        for target in ('lender.d15.request_proceeds_screen', 'lender.d15.aggregate_credit_screen'):
+            def selected(root, key, day):
+                found = original_select(root, key, day)
+                if key == target and found:
+                    return {**found, 'value': found['value'].replace('50 percent', '60 percent')}
+                return found
+            def released():
+                lock, settings = original_release()
+                import copy
+                settings = copy.deepcopy(settings)
+                for row in settings[target]['rows']:
+                    if row['status'] == 'known' and row['start'] <= '2027-03-03' < row['end']:
+                        row['value'] = row['value'].replace('50 percent', '60 percent')
+                return lock, settings
+            with self.subTest(key=target), patch.object(current, 'select_setting_with_continuity', side_effect=selected), patch.object(current, 'release_settings', side_effect=released):
+                result = current.evaluate_d15_screen(evidence)
+                self.assertEqual(result['overall_policy'], 'review')
+                which = 'request' if target.endswith('request_proceeds_screen') else 'aggregate'
+                self.assertEqual(result['borrowers'][0][which], 'review')
+
+
 if __name__ == "__main__":
     unittest.main()

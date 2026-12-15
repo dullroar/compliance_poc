@@ -33,6 +33,142 @@
         "compliance_mcp/auditor/review_policy.py:comparison_policy_active"
       ],
       "basis": "The dated Foundation or continuity selection drives the current review; focused mutation and missing-window tests exercise this setting."
+    },
+    "lender.d08.independent_clerical_review": {
+      "setting": "lender.d08.independent_clerical_review",
+      "reader": "compliance_mcp/cev/current.py:evaluate_revision",
+      "readers": [
+        "compliance_mcp/cev/current.py:evaluate_revision"
+      ],
+      "basis": "The current D08 revision reviewer selects this dated policy; an unsupported value or missing effective row holds review. Historical evaluation remains separate."
+    },
+    "lender.d08.escalate_appraisal": {
+      "setting": "lender.d08.escalate_appraisal",
+      "reader": "compliance_mcp/cev/current.py:evaluate_revision",
+      "readers": [
+        "compliance_mcp/cev/current.py:evaluate_revision"
+      ],
+      "basis": "The current D08 revision reviewer selects this dated policy; an unsupported value or missing effective row holds review. Historical evaluation remains separate."
+    },
+    "lender.d08.minimum_information_program": {
+      "setting": "lender.d08.minimum_information_program",
+      "reader": "compliance_mcp/cev/current.py:evaluate_revision",
+      "readers": [
+        "compliance_mcp/cev/current.py:evaluate_revision"
+      ],
+      "basis": "The current D08 revision reviewer selects this dated policy; an unsupported value or missing effective row holds review. Historical evaluation remains separate."
+    },
+    "lender.d08.secured_real_estate_evaluation": {
+      "setting": "lender.d08.secured_real_estate_evaluation",
+      "reader": "compliance_mcp/cev/current.py:evaluate_revision",
+      "readers": [
+        "compliance_mcp/cev/current.py:evaluate_revision"
+      ],
+      "basis": "The current D08 revision reviewer selects this dated policy; an unsupported value or missing effective row holds review. Historical evaluation remains separate."
+    },
+    "lender.d08.stricter_legal_trigger": {
+      "setting": "lender.d08.stricter_legal_trigger",
+      "reader": "compliance_mcp/cev/current.py:evaluate_revision",
+      "readers": [
+        "compliance_mcp/cev/current.py:evaluate_revision"
+      ],
+      "basis": "The current D08 revision reviewer selects this dated policy; an unsupported value or missing effective row holds review. Historical evaluation remains separate."
+    },
+    "lender.d08.board_bank_approvals": {
+      "setting": "lender.d08.board_bank_approvals",
+      "reader": "compliance_mcp/cev/current.py:evaluate_revision",
+      "readers": [
+        "compliance_mcp/cev/current.py:evaluate_revision"
+      ],
+      "basis": "The current D08 revision reviewer selects this dated policy; an unsupported value or missing effective row holds review. Historical evaluation remains separate."
+    },
+    "lender.d15.request_proceeds_screen": {
+      "setting": "lender.d15.request_proceeds_screen",
+      "reader": "compliance_mcp/elig/current.py:evaluate_d15_screen",
+      "readers": [
+        "compliance_mcp/elig/current.py:evaluate_d15_screen"
+      ],
+      "basis": "The current D15 screen selects this dated policy; mutation to an unsupported value or missing effective row holds the lender screen. Legal eligibility remains separate."
+    },
+    "lender.d15.aggregate_credit_screen": {
+      "setting": "lender.d15.aggregate_credit_screen",
+      "reader": "compliance_mcp/elig/current.py:evaluate_d15_screen",
+      "readers": [
+        "compliance_mcp/elig/current.py:evaluate_d15_screen"
+      ],
+      "basis": "The current D15 screen selects this dated policy; mutation to an unsupported value or missing effective row holds the lender screen. Legal eligibility remains separate."
+    },
+    "lender.d15.borderline_review": {
+      "setting": "lender.d15.borderline_review",
+      "reader": "compliance_mcp/elig/current.py:evaluate_d15_screen",
+      "readers": [
+        "compliance_mcp/elig/current.py:evaluate_d15_screen"
+      ],
+      "basis": "The current D15 screen selects this dated policy; mutation to an unsupported value or missing effective row holds the lender screen. Legal eligibility remains separate."
+    },
+    "lender.d15.part_time_approval": {
+      "setting": "lender.d15.part_time_approval",
+      "reader": "compliance_mcp/elig/current.py:evaluate_d15_screen",
+      "readers": [
+        "compliance_mcp/elig/current.py:evaluate_d15_screen"
+      ],
+      "basis": "The current D15 screen selects this dated policy; mutation to an unsupported value or missing effective row holds the lender screen. Legal eligibility remains separate."
+    },
+    "lender.d15.other_needs_cap": {
+      "setting": "lender.d15.other_needs_cap",
+      "reader": "compliance_mcp/elig/current.py:evaluate_d15_screen",
+      "readers": [
+        "compliance_mcp/elig/current.py:evaluate_d15_screen"
+      ],
+      "basis": "The current D15 screen selects this dated policy; mutation to an unsupported value or missing effective row holds the lender screen. Legal eligibility remains separate."
+    },
+    "lender.d15.measure_evidence": {
+      "setting": "lender.d15.measure_evidence",
+      "reader": "compliance_mcp/elig/current.py:evaluate_d15_screen",
+      "readers": [
+        "compliance_mcp/elig/current.py:evaluate_d15_screen"
+      ],
+      "basis": "The current D15 screen selects this dated policy; mutation to an unsupported value or missing effective row holds the lender screen. Legal eligibility remains separate."
+    },
+    "lender.d15.repayment_source_verification": {
+      "setting": "lender.d15.repayment_source_verification",
+      "reader": "compliance_mcp/elig/current.py:evaluate_d15_screen",
+      "readers": [
+        "compliance_mcp/elig/current.py:evaluate_d15_screen"
+      ],
+      "basis": "The current D15 screen selects this dated policy; mutation to an unsupported value or missing effective row holds the lender screen. Legal eligibility remains separate."
+    },
+    "lender.d15.coverage_separation": {
+      "setting": "lender.d15.coverage_separation",
+      "reader": "compliance_mcp/elig/current.py:evaluate_d15_screen",
+      "readers": [
+        "compliance_mcp/elig/current.py:evaluate_d15_screen"
+      ],
+      "basis": "The current D15 screen selects this dated policy; mutation to an unsupported value or missing effective row holds the lender screen. Legal eligibility remains separate."
+    },
+    "lender.d16.separate_legal_limit": {
+      "setting": "lender.d16.separate_legal_limit",
+      "reader": "compliance_mcp/llim/d16.py:evaluate_d16_evidence",
+      "readers": [
+        "compliance_mcp/llim/d16.py:evaluate_d16_evidence"
+      ],
+      "basis": "The D16 evidence reviewer selects this dated policy; an unsupported or missing value holds the warning while the legal result remains separate."
+    },
+    "lender.d16.exclusion_review": {
+      "setting": "lender.d16.exclusion_review",
+      "reader": "compliance_mcp/llim/d16.py:evaluate_d16_evidence",
+      "readers": [
+        "compliance_mcp/llim/d16.py:evaluate_d16_evidence"
+      ],
+      "basis": "The D16 evidence reviewer selects this dated policy; an unsupported or missing value holds the warning while the legal result remains separate."
+    },
+    "lender.d22.direct_cost_allocation": {
+      "setting": "lender.d22.direct_cost_allocation",
+      "reader": "compliance_mcp/stock/current.py:reconcile_direct_cost",
+      "readers": [
+        "compliance_mcp/stock/current.py:reconcile_direct_cost"
+      ],
+      "basis": "The direct single-loan cost review selects this dated policy and requires matched dated source identities and exact cents; unsupported or missing policy holds."
     }
   }
 }
