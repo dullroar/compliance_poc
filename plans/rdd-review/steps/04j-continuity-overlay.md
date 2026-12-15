@@ -56,3 +56,5 @@ Run the exact gate. All tests pass, `suite.lock.json` and `suite_data/` are unto
 ## Resume notes
 
 Ready for execution. Unblocks `05a-borrower-rights` through `09b-respa-mla`.
+
+Partial work: Added a preliminary selector and two policy entries. The exact gate passed, but acceptance is not met: the law and policy overlay, application-date grace, structural coverage and receipt verification remain incomplete. The pinned P-2 table contains 25 counties; the lead confirmed the register's 12-county count is a typo. Identity values are available in the exact pinned LOS native parameter files. Do not use the preliminary selector as a complete implementation.

@@ -294,3 +294,9 @@ def _install_locked(root, bundle, expected_revision, expected_lock_sha256):
     finally:
         if not keep_stage:
             shutil.rmtree(stage)
+
+
+def select_setting_with_continuity(root, key, as_of_date, *, application_date=None):
+    """Select a verified Foundation or continuity setting."""
+    from compliance_common.rdd_continuity import select_setting_with_continuity as select
+    return select(root, key, as_of_date, application_date=application_date)
