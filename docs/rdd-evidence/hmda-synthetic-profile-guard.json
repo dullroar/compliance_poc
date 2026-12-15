@@ -1,0 +1,8 @@
+{
+  "path": "compliance_common/rdd_continuity.py",
+  "kind": "python_comparison",
+  "candidate_digest": "080a9456f8f5d5c9595b5a74a90543a90fa8c0588c3f08ab1ea389548ffee1ba",
+  "count": 1,
+  "source": "load_continuity_overlay",
+  "role": "Synthetic authority class and demo identity must agree. Explicit demo profile remains unavailable to ordinary setting selection and nine unknown filing identity fields stay held."
+}

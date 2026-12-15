@@ -116,3 +116,45 @@ class SettingReaderEvidenceTests(unittest.TestCase):
         with patch.object(current, 'select_setting_with_continuity', side_effect=absent):
             self.assertEqual(current.review_continuity_deadline(2025, '2027-03-03')['disposition'], 'review')
         self.assertEqual(current.review_continuity_deadline(2026, '2027-03-03')['filing'], 'not_evaluated')
+
+    def test_synthetic_profile_guard_and_ordinary_selection(self):
+        # 080a9456f8f5d5c9595b5a74a90543a90fa8c0588c3f08ab1ea389548ffee1ba
+        import copy
+        import tempfile
+        from compliance_common.rdd_continuity import (load_continuity_overlay, load_hmda_demo_profile,
+            select_setting_with_continuity, _overlay_canonical)
+        profile = load_hmda_demo_profile(ROOT, '2027-03-03')
+        self.assertEqual(profile['source'], 'continuity_demo_only')
+        self.assertIsNone(select_setting_with_continuity(ROOT, 'demo.hmda.synthetic_profile', '2027-03-03'))
+        for field in ('hmda_contact_name', 'hmda_contact_phone', 'hmda_contact_email', 'hmda_contact_street',
+                      'hmda_contact_city', 'hmda_contact_postal_abbreviation', 'hmda_contact_zip',
+                      'hmda_federal_agency', 'hmda_tax_id'):
+            self.assertIsNone(select_setting_with_continuity(ROOT, 'policy.native.' + field, '2027-03-03'))
+        data = load_continuity_overlay(ROOT)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'docs/rdd-continuity-decisions.json'
+            path.parent.mkdir()
+            for field, value in (('demo_identity', False), ('authority_class', 'institutional_policy')):
+                altered = copy.deepcopy(data)
+                entry = next(e for e in altered['entries'] if e['key'] == 'demo.hmda.synthetic_profile')
+                entry[field] = value
+                path.write_bytes(_overlay_canonical(altered))
+                with self.assertRaisesRegex(ValueError, 'invalid continuity entry'):
+                    load_continuity_overlay(Path(tmp))
+
+    def test_nine_hmda_identity_settings_are_los_only_unknown(self):
+        from compliance_common.suite_data import verify_release
+        verify_release(ROOT)
+        keys = ('policy.native.hmda_contact_name', 'policy.native.hmda_contact_phone',
+                'policy.native.hmda_contact_email', 'policy.native.hmda_contact_street',
+                'policy.native.hmda_contact_city', 'policy.native.hmda_contact_postal_abbreviation',
+                'policy.native.hmda_contact_zip', 'policy.native.hmda_federal_agency', 'policy.native.hmda_tax_id')
+        registry = json.loads((ROOT / 'suite_data/config/lending.json').read_bytes())['settings']
+        projection = json.loads((ROOT / 'suite_data/projections/compliance.json').read_bytes())['settings']
+        for key in keys:
+            matches = [r for r in registry if r['key'] == key]
+            self.assertEqual(len(matches), 1)
+            self.assertEqual(matches[0]['consumers'], ['los'])
+            self.assertTrue(matches[0]['rows'])
+            self.assertTrue(all(r['status'] == 'unknown' for r in matches[0]['rows']))
+            self.assertFalse(any(r['key'] == key for r in projection))
