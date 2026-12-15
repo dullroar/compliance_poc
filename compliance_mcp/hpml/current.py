@@ -133,32 +133,60 @@ def county_limit(settings, when: date, state: str, county: str, units: int):
     return {"value": int(value), "row": row["id"], "sha256": digest}
 
 
-def review_lender_policies(case):
-    """Select each lender policy at its own recorded event; retain sibling holds."""
+
+def review_lender_policies(case, native_facts):
+    """Return scoped, evidence-based policy facts and holds for current review."""
     from compliance_common.rdd_continuity import select_setting_with_continuity
 
     policies = (
-        ('lender.d09.default_exemption', 'review_date', 'no default claim'),
-        ('lender.d09.independent_exception_support', 'review_date', 'dated independently reviewed evidence for selected exception'),
-        ('lender.d09.qm_separate', 'review_date', 'separate QM determination'),
-        ('lender.d09.historic_replay', 'review_date', 'retain valid dated historical scenarios'),
-        ('lender.d10.apor_product_date', 'review_date', 'document comparable product and table date'),
-        ('lender.d10.property_area_units', 'review_date', 'verified applicable area and unit count'),
+        ('lender.d09.default_exemption', 'consummation_date', 'no default claim'),
+        ('lender.d09.independent_exception_support', 'consummation_date', 'dated independently reviewed evidence for selected exception'),
+        ('lender.d09.qm_separate', 'consummation_date', 'separate QM determination'),
+        ('lender.d09.historic_replay', 'consummation_date', 'retain valid dated historical scenarios'),
+        ('lender.d10.apor_product_date', 'rate_set_date', 'document comparable product and table date'),
+        ('lender.d10.property_area_units', 'rate_set_date', 'verified applicable area and unit count'),
         ('lender.d10.rate_set_limit', 'rate_set_date', 'limit at rate set'),
         ('lender.d10.consummation_principal', 'consummation_date', 'principal at consummation'),
-        ('lender.d10.verified_sources', 'review_date', 'verified annual source and no arbitrary override'),
+        ('lender.d10.verified_sources', 'rate_set_date', 'verified annual source and no arbitrary override'),
     )
-    results = {}
+    present = {item['field'] for item in native_facts}
+    exemption = case.get('escrow_exemption')
+    review = case.get('escrow_exemption_review_date')
+    closing = case.get('consummation_date')
+    independent = bool(exemption and exemption != 'none' and case.get('escrow_exemption_documented') is True
+                       and case.get('escrow_exemption_review_independent') is True and review and closing
+                       and review <= closing)
+    evidence = {
+        'lender.d09.default_exemption': (exemption == 'none', 'explicit no-exemption election is missing'),
+        'lender.d09.independent_exception_support': (exemption == 'none' or independent, 'dated independent exception support is missing'),
+        'lender.d09.qm_separate': (False, 'separate QM determination is not provided by this input'),
+        'lender.d09.historic_replay': (False, 'historical scenario validity is not established by this input'),
+        'lender.d10.apor_product_date': ({'pricing_product', 'apor', 'apor_reference'} <= present, 'usable comparable APOR and dated product evidence is missing'),
+        'lender.d10.property_area_units': ('fhfa_county_limit' in present, 'verified county and unit evidence is missing'),
+        'lender.d10.rate_set_limit': ('fhfa_county_limit' in present, 'rate-set county limit evidence is missing'),
+        'lender.d10.consummation_principal': (False, 'principal at consummation lacks dated provenance'),
+        'lender.d10.verified_sources': (False, 'independent annual source verification is not established by this input'),
+    }
+    facts, missing = [], []
     for key, clock, expected in policies:
-        result = {'status': 'review', 'reason': 'evidence_gap', 'event_field': clock}
+        reason = None
+        selected = None
         try:
             selected = select_setting_with_continuity(ROOT, key, case[clock])
-            if selected and selected['value'] == expected:
-                result = {'status': 'available', 'event_field': clock, 'row': selected['row'],
-                          'policy_application': 'not_evaluated'}
-            elif selected:
-                result['reason'] = 'unsupported_policy'
+            if case.get('review_date') and case['review_date'] < case[clock]:
+                reason = 'policy event follows review cutoff'
+            elif not selected:
+                reason = 'no applicable policy window'
+            elif selected['value'] != expected:
+                reason = 'unsupported policy text'
         except (KeyError, TypeError, ValueError):
-            pass
-        results[key] = result
-    return results
+            reason = 'missing or ambiguous policy event or window'
+        if reason is None and not evidence[key][0]:
+            reason = evidence[key][1]
+        value = {'status': 'review' if reason else 'supported', 'event_field': clock,
+                 'event_date': case.get(clock), 'row': selected['row'] if selected else None}
+        if reason:
+            value['reason'] = reason
+            missing.append({'field': key, 'reason': reason})
+        facts.append({'field': key, 'value': value})
+    return facts, missing

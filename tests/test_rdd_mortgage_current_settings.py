@@ -107,16 +107,30 @@ class DeadlineTests(unittest.TestCase):
         self.assertEqual(evaluate_not_closed_deadline(evidence)['status'], 'review')
 
 class HPMLPolicyTests(unittest.TestCase):
-    def test_current_per_key_mutation_and_window_hold(self):
+    def test_current_policy_facts_are_committed_and_hold_independently(self):
+        import hashlib
+        import json
         from compliance_common.rdd_continuity import select_setting_with_continuity
         from compliance_mcp.hpml.rules import evaluate_hpml_current
+        from compliance_mcp.hpml import validate_hpml_decision_record
         from test_hpml_evaluator import case
-        data = case(rate_set_date='2027-03-03', consummation_date='2027-03-04', review_date='2027-03-05')
+        data = case(rate_set_date='2027-03-03', consummation_date='2027-03-04',
+                    review_date='2027-03-05', escrow_exemption='none')
+        def checks(result):
+            return {item['field']: item['value'] for item in result['facts_used']
+                    if item['field'].startswith(('lender.d09.', 'lender.d10.'))}
+        def verify(result):
+            validate_hpml_decision_record(result)
+            body = {k: v for k, v in result.items() if k not in ('decision_id', 'evaluation_timestamp')}
+            digest = hashlib.sha256(json.dumps(body, sort_keys=True, default=str, separators=(',', ':')).encode()).hexdigest()
+            self.assertEqual(result['decision_id'], digest)
         baseline = evaluate_hpml_current(data)
-        checks = baseline['lender_policy_checks']
-        self.assertEqual(len(checks), 9)
-        self.assertTrue(all(item['status'] == 'available' for item in checks.values()))
-        for key in checks:
+        verify(baseline)
+        original = checks(baseline)
+        self.assertEqual(len(original), 9)
+        self.assertEqual(original['lender.d09.default_exemption']['status'], 'supported')
+        self.assertEqual(original['lender.d09.qm_separate']['status'], 'review')
+        for key in original:
             for missing in (False, True):
                 with self.subTest(key=key, missing=missing):
                     def select(root, setting, day):
@@ -124,17 +138,19 @@ class HPMLPolicyTests(unittest.TestCase):
                         return (None if missing else dict(row, value='unsupported')) if setting == key else row
                     with patch('compliance_common.rdd_continuity.select_setting_with_continuity', side_effect=select):
                         result = evaluate_hpml_current(data)
-                    actual = result['lender_policy_checks']
+                    verify(result)
+                    actual = checks(result)
                     self.assertEqual(actual[key]['status'], 'review')
-                    self.assertTrue(all(actual[k]['status'] == 'available' for k in checks if k != key))
+                    self.assertEqual(actual[key]['reason'], 'no applicable policy window' if missing else 'unsupported policy text')
+                    self.assertNotEqual(result['decision_id'], baseline['decision_id'])
+                    self.assertTrue(all(actual[k] == original[k] for k in original if k != key))
                     self.assertEqual(result['final_classification'], baseline['final_classification'])
 
-    def test_clocks_are_independent(self):
+    def test_policy_clocks_are_transaction_dates_not_review_date(self):
         from compliance_mcp.hpml.rules import evaluate_hpml_current
         from test_hpml_evaluator import case
-        data = case(rate_set_date='2027-03-03', consummation_date='2027-03-04', review_date='2027-03-05')
-        data['review_date'] = '2020-01-01'
-        checks = evaluate_hpml_current(data)['lender_policy_checks']
-        self.assertEqual(checks['lender.d10.rate_set_limit']['status'], 'available')
-        self.assertEqual(checks['lender.d10.consummation_principal']['status'], 'available')
-        self.assertEqual(checks['lender.d10.verified_sources']['status'], 'review')
+        data = case(rate_set_date='2027-03-03', consummation_date='2027-03-04', review_date='2020-01-01', escrow_exemption='none')
+        checks = {x['field']: x['value'] for x in evaluate_hpml_current(data)['facts_used'] if x['field'].startswith('lender.d')}
+        self.assertEqual(checks['lender.d09.default_exemption']['event_date'], '2027-03-04')
+        self.assertEqual(checks['lender.d10.apor_product_date']['event_date'], '2027-03-03')
+        self.assertEqual(checks['lender.d09.default_exemption']['reason'], 'policy event follows review cutoff')
