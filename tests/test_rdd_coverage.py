@@ -1015,5 +1015,116 @@ class DemoProfileKeyProof(unittest.TestCase):
             self.assertIsNone(load_hmda_demo_profile(root, '2027-03-03'))
 
 
+from copy import deepcopy
+from compliance_common import rdd_continuity as c
+
+KEY = 'atr.qm.small_creditor.asset_threshold'
+
+def entry(key='x', row_id='row', start='2026-01-01', end='ongoing', cls='regulatory_continuity', value='x'):
+    return {'key':key, 'row_id':row_id, 'effective_start':start, 'effective_end':end, 'value':value,
+            'authority_class':cls, 'citation':'test', 'source_url':'https://example.gov/test',
+            'verified_snapshot_date':'2026-01-01', 'extrapolation_method':'',
+            'counsel_review_required_before_production':True, 'rationale':'test'}
+
+def overlay(entries):
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp); (root/'docs').mkdir()
+        (root/'docs/rdd-continuity-decisions.json').write_bytes(c._overlay_canonical({'version':'1','entries':entries}))
+        return c.load_continuity_overlay(root)
+
+class ResidualTests(unittest.TestCase):
+    def test_duplicate_foundation_settings_and_invalid_dates(self):
+        duplicate={'settings':[{'key':'x','rows':[]},{'key':'x','rows':[]}]}
+        with patch.object(c,'verified_lending_registry',return_value=duplicate):
+            with self.assertRaisesRegex(ValueError,'duplicate setting'):
+                c.select_setting_with_continuity('.', 'x', '2027-03-01')
+        for value in ('20270301','2027-02-30','2027-3-01'):
+            with self.subTest(value=value), self.assertRaises(ValueError): c._date(value)
+        with self.assertRaises(ValueError): c._date(None)
+        self.assertEqual(c._date('2027-03-01'),'2027-03-01')
+        with self.assertRaisesRegex(ValueError,'application date follows'):
+            c.select_setting_with_continuity('.',KEY,'2027-03-01',application_date='2027-03-02')
+
+    def test_invalid_interval_and_bounded_overlay_selection(self):
+        for end in ('2026-01-01','2025-12-31','not-a-date'):
+            with self.subTest(end=end), self.assertRaises(ValueError): overlay([entry(end=end)])
+        rows=[entry(start='2026-01-01',end='2026-02-01')]
+        with patch.object(c,'verified_lending_registry',return_value={'settings':[]}), patch.object(c,'load_continuity_overlay',return_value={'entries':rows}):
+            self.assertIsNone(c.select_setting_with_continuity('.', 'x','2025-12-31'))
+            self.assertEqual(c.select_setting_with_continuity('.', 'x','2026-01-01')['value'],'x')
+            self.assertEqual(c.select_setting_with_continuity('.', 'x','2026-01-31')['value'],'x')
+            self.assertIsNone(c.select_setting_with_continuity('.', 'x','2026-02-01'))
+
+    def test_grace_overlap_and_selector(self):
+        grace=entry(KEY,'g','2027-01-01','2028-01-01','federal_published_2026_grace','grace')
+        cpi=entry(KEY,'c','2027-01-01','2028-01-01','cpi_extrapolation','cpi')
+        self.assertEqual(len(overlay([grace,cpi])['entries']),2)
+        other=deepcopy(cpi);other['key']='other';grace_other=deepcopy(grace);grace_other['key']='other'
+        with self.assertRaisesRegex(ValueError,'overlapping'): overlay([grace_other,other])
+        with patch.object(c,'verified_lending_registry',return_value={'settings':[]}), patch.object(c,'load_continuity_overlay',return_value={'entries':[grace,cpi]}):
+            self.assertIsNone(c.select_setting_with_continuity('.',KEY,'2027-05-01'))
+            self.assertEqual(c.select_setting_with_continuity('.',KEY,'2027-05-01',application_date='2027-03-31')['value'],'grace')
+            self.assertEqual(c.select_setting_with_continuity('.',KEY,'2027-05-01',application_date='2027-04-01')['value'],'cpi')
+        duplicate=[entry('x','one'),entry('x','two')]
+        with patch.object(c,'verified_lending_registry',return_value={'settings':[]}), patch.object(c,'load_continuity_overlay',return_value={'entries':duplicate}):
+            with self.assertRaisesRegex(ValueError,'ambiguous continuity rows'): c.select_setting_with_continuity('.','x','2027-01-01')
+
+    def test_profile_fields_formats_flags_and_source(self):
+        fields={'hmda_contact_name':'Demo Contact','hmda_contact_phone':'303-555-0100',
+                'hmda_contact_email':'demo@example.invalid','hmda_contact_street':'Demo street',
+                'hmda_contact_city':'Demo city','hmda_contact_postal_abbreviation':'CO',
+                'hmda_contact_zip':'80000','hmda_federal_agency':'Demo agency','hmda_tax_id':'DEMO-123'}
+        profile={'fields':fields,'label':'Synthetic demo profile','demo_only':True,'filed':False,
+                 'filing_ready':False,'registered':False,'official':False,'historical':False}
+        e=entry('demo.hmda.synthetic_profile','hmda','2027-01-01','2028-01-01','synthetic_demo_profile',profile)
+        e['demo_identity']=True
+        def read(item, day='2027-03-03'):
+            with patch.object(c,'load_continuity_overlay',return_value={'entries':[item]}):
+                return c.load_hmda_demo_profile('.',day)
+        self.assertEqual(read(e)['source'],'continuity_demo_only')
+        self.assertIsNone(read(e,'2028-01-01'))
+        changes=[('authority_class','institutional_policy'),('demo_identity',False)]
+        for field,value in changes:
+            x=deepcopy(e);x[field]=value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError,'invalid HMDA demo profile'):read(x)
+        for field,value in [('label','ordinary'),('demo_only',1),('filed',True),('filing_ready',True),('registered',True),('official',True),('historical',True),('fields',{})]:
+            x=deepcopy(e);x['value'][field]=value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError,'invalid HMDA demo profile'):read(x)
+        for field,value in [('hmda_contact_phone','303-555-9999'),('hmda_contact_email','demo@example.com'),('hmda_tax_id','123'),('hmda_contact_name','')]:
+            x=deepcopy(e);x['value']['fields'][field]=value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError,'invalid HMDA demo profile'):read(x)
+
+    def test_entry_class_identity_and_shape_guards(self):
+        classes=('regulatory_continuity','federal_published_2027','federal_published_2026_grace',
+                 'cpi_extrapolation','extrapolated_benchmark','institutional_policy',
+                 'regulatory_alignment_policy','audit_standard','synthetic_demo_profile')
+        for cls in classes:
+            e=entry(cls=cls)
+            if cls=='synthetic_demo_profile':e['demo_identity']=True
+            with self.subTest(cls=cls): self.assertEqual(overlay([e])['entries'][0]['authority_class'],cls)
+        variants=[]
+        x=entry();x['authority_class']='unknown';variants.append(x)
+        x=entry();x['counsel_review_required_before_production']=False;variants.append(x)
+        x=entry();x['demo_identity']=True;variants.append(x)
+        x=entry(cls='synthetic_demo_profile');variants.append(x)
+        x=entry();del x['citation'];variants.append(x)
+        x=entry();x['extra']='bad';variants.append(x)
+        x=entry();x['citation']='';variants.append(x)
+        for x in variants:
+            with self.subTest(value=x), self.assertRaises(ValueError): overlay([x])
+        with self.assertRaisesRegex(ValueError,'invalid continuity entry'):
+            overlay([entry(row_id='same'),entry(key='other',row_id='same')])
+
+    def test_canonical_json_guard(self):
+        raw=c._overlay_canonical({'version':'1','entries':[entry()]})
+        self.assertEqual(c._overlay_json(raw)['version'],'1')
+        for raw in (b'{"entries":[],"entries":[],"version":"1"}',
+                    b'{"entries":[],"version":"1"}',
+                    b'{"entries":[],"version":NaN}',b'{',b'\xff'):
+            with self.subTest(raw=raw), self.assertRaises(ValueError): c._overlay_json(raw)
+
+# 3a0413b74873d6a8af4a3d70fa9b9a619dba5d725995203ee524775a12dcaf70
+
+
 if __name__ == "__main__":
     unittest.main()
