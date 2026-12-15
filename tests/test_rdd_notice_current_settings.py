@@ -50,3 +50,27 @@ class D03SelectionTests(unittest.TestCase):
                     result = ecoa.review_counteroffer_policy(evidence)
                     self.assertEqual(result['outcome'], 'review_required')
                     self.assertNotIn(key, result['policy_rows'])
+
+class D24SelectionTests(unittest.TestCase):
+    def test_policy_values_and_missing_windows_hold(self):
+        from compliance_mcp.mla import current as mla
+        from test_mla_evaluator import MLACurrentEvidenceTests
+        evidence = MLACurrentEvidenceTests().status()
+        evidence.update(event_date='2027-03-03', review_date='2027-03-03', application_date='2027-03-03',
+                        obligation_date='2027-03-03', check_date='2027-03-03', status_as_of_date='2027-03-03', result='not_covered')
+        original = mla.select_setting_with_continuity
+        baseline = mla.review_status(evidence)
+        self.assertEqual(baseline['outcome'], 'not_covered')
+        self.assertEqual(len(baseline['policy_rows']), 5)
+        for name in baseline['policy_rows']:
+            key = 'lender.d24.' + name
+            for replacement in (None, 'unsupported'):
+                def select(root, selected_key, day):
+                    row = original(root, selected_key, day)
+                    if selected_key != key:
+                        return row
+                    return None if replacement is None else dict(row, value=replacement)
+                with self.subTest(key=key, replacement=replacement), patch.object(mla, 'select_setting_with_continuity', side_effect=select):
+                    result = mla.review_status(evidence)
+                    self.assertEqual(result['outcome'], 'unable_to_determine')
+                    self.assertEqual(result['safe_harbor'], 'not_established')
