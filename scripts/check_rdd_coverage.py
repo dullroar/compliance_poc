@@ -9,6 +9,9 @@ additions to the frozen census. It is not a replacement source baseline. A
 current_delta row admits only its exact path, kind, digest and occurrence count,
 with a separate evidence record, owner, reason and test. Its evidence record
 names path, kind, candidate_digest, count, source and role as well as a basis.
+A current_delta_cohort groups explicit current additions into one evidence file.
+Each member retains its own source, role, basis, exact occurrence count and
+digest in the named regression proof; its cohort identity binds all members.
 
 For closure, record a JSON evidence file with a basis and the identity being
 resolved. Setting records name setting, reader, readers, and, for multiple
@@ -389,6 +392,55 @@ def evidence_record(root, name):
     return value
 
 
+def verify_current_delta_cohort(root, row, available, used):
+    """Verify explicit, individually evidenced additions without inferring roles."""
+    if (row.get("repository") != "compliance" or row.get("status") != "reviewed"
+            or not row.get("owner") or not row.get("reason")):
+        raise ValueError("invalid current candidate cohort")
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate current candidate cohort evidence key")
+            result[key] = value
+        return result
+
+    try:
+        basis = json.loads(evidence_file(root, row.get("evidence", "")), object_pairs_hook=unique)
+    except json.JSONDecodeError as exc:
+        raise ValueError("invalid current candidate cohort evidence") from exc
+    if not isinstance(basis, dict) or set(basis) != {"basis", "members"}:
+        raise ValueError("invalid current candidate cohort evidence")
+    members = basis.get("members")
+    if not isinstance(members, list) or not members:
+        raise ValueError("current candidate cohort has no members")
+    if not isinstance(basis.get("basis"), str) or not basis["basis"].strip():
+        raise ValueError("current candidate cohort lacks basis")
+    proof = evidence_file(root, row.get("test", ""))
+    expected_fields = {"path", "kind", "candidate_digest", "count", "source", "role", "basis"}
+    accepted = Counter()
+    for item in members:
+        if not isinstance(item, dict) or set(item) != expected_fields:
+            raise ValueError("invalid current candidate cohort member")
+        if (any(not isinstance(item[field], str) or not item[field].strip()
+                for field in expected_fields - {"count"})
+                or type(item["count"]) is not int or item["count"] <= 0
+                or item["source"] != item["path"]):
+            raise ValueError("current candidate cohort member lacks evidence")
+        key = (item["path"], item["kind"], item["candidate_digest"])
+        if key in accepted or key in used or available[key] != item["count"]:
+            raise ValueError("duplicate or stale current candidate cohort member")
+        evidence_file(root, item["source"])
+        if item["candidate_digest"] not in proof:
+            raise ValueError("current candidate cohort member lacks test proof")
+        accepted[key] = item["count"]
+    identity = digest({"basis": basis["basis"], "members": sorted(members, key=lambda item: (item["path"], item["kind"], item["candidate_digest"])),
+                       "test": row["test"]})
+    if row.get("id") != identity or row.get("digest") != identity or row.get("count") != str(len(members)):
+        raise ValueError("current candidate cohort digest differs")
+    return accepted
+
+
 def reader_uses_key(source, symbol, key):
     tree = ast.parse(source)
     scopes = [tree] if symbol == "module" else [node for node in ast.walk(tree)
@@ -562,6 +614,9 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
                 or not basis.get("source") or not basis.get("role") or row["digest"] not in proof):
             raise ValueError("current candidate evidence differs from receipt")
         current[key] = count
+    delta_cohorts = [r for r in mapping if r["type"] == "current_delta_cohort"]
+    for row in delta_cohorts:
+        current.update(verify_current_delta_cohort(root, row, actual - frozen - previous, current))
     additions = actual - frozen - previous - current
     # The frozen census has no occurrence context. Reserve every previously
     # accounted occurrence before admitting a structural addition with the
@@ -726,7 +781,7 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
     regulatory_relevant = sum(1 for group in regulatory_groups if group[0] == "compliance" and group[1].startswith(("compliance_mcp/", "compliance_common/", "orchestrator/", "intake/")) and digest(group) not in regulatory_by_id)
     policy_relevant = sum(1 for group in policy_groups if group[0] == "compliance" and group[1].startswith(("compliance_mcp/", "compliance_common/", "orchestrator/", "intake/")) and digest(group) not in policy_by_id)
     remaining_candidates = len(set(candidate_holds) - set(candidate_by_id))
-    if any(r["type"] not in {"candidate", "current_delta", "setting", "duty", "cohort", "regulatory_cohort", "policy_cohort", "candidate_resolution"} for r in mapping):
+    if any(r["type"] not in {"candidate", "current_delta", "current_delta_cohort", "setting", "duty", "cohort", "regulatory_cohort", "policy_cohort", "candidate_resolution"} for r in mapping):
         raise ValueError("unknown crosswalk row")
     if not quiet:
         print(f"Inventory: {len(sites)} frozen candidates, {len(receipt)} predecessor records, "
@@ -759,11 +814,21 @@ def main():
             from compliance_common.suite_data import verify_release
             lock = verify_release(ROOT)
             frozen = Counter((r["path"], r["kind"], r["value_sha256"]) for r in read_rows(ROOT / "suite_data/inventory/candidates.csv") if r["repository"] == "compliance")
-            previous = Counter()
-            for row in read_rows(ROOT / "docs/rdd-mapping.csv"):
-                if row["type"] in ("candidate", "current_delta"):
-                    previous[(row["path"], row["kind"], row["digest"])] += int(row["count"])
-            additions = scan(ROOT) - frozen - previous
+            mapping = read_rows(ROOT / "docs/rdd-mapping.csv")
+            predecessor = Counter()
+            current = Counter()
+            for row in mapping:
+                key = (row["path"], row["kind"], row["digest"])
+                if row["type"] == "candidate":
+                    predecessor[key] += int(row["count"])
+                elif row["type"] == "current_delta":
+                    current[key] += int(row["count"])
+            actual = scan(ROOT)
+            for row in mapping:
+                if row["type"] == "current_delta_cohort":
+                    current.update(verify_current_delta_cohort(ROOT, row, actual - frozen - predecessor, current))
+            previous = predecessor + current
+            additions = actual - frozen - previous
             if sys.argv[1] == "--draft-structural-receipt":
                 cohort = additions & (scan_structural(ROOT) - frozen - previous)
                 receipt = draft_structural_receipt(lock, cohort)

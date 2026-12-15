@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.check_rdd_coverage import structural_structured_candidates, draft_structural_receipt, check_structural_receipt, structural_python_candidates, python_candidates, digest, ROOT, inventory, draft_poc_receipt, check_poc_receipt, readers_for_settings
+from scripts.check_rdd_coverage import verify_current_delta_cohort, structural_structured_candidates, draft_structural_receipt, check_structural_receipt, structural_python_candidates, python_candidates, digest, ROOT, inventory, draft_poc_receipt, check_poc_receipt, readers_for_settings
 
 
 class StructuralOccurrenceTest(unittest.TestCase):
@@ -109,6 +109,38 @@ raise ValueError(f'{row.get("field", 30)}')
         self.assertEqual(structural[(path, "python_literal", digest("bad field: "))], 1)
         self.assertEqual(structural[(path, "python_literal", digest("limit 36: "))], 0)
 
+    def test_released_holiday_rows_hold_when_absent_or_ambiguous(self):
+        from datetime import date
+        from compliance_common.calendar import released_specific_business_day
+        source = (ROOT / "compliance_common/calendar.py").read_text()
+        tree = ast.parse(source)
+        expected = {
+            "len(matches) != 1": "238c2ede281afb912f8fe18f7835e6a8042b3378f312be4733555eeafb69eaf1",
+            "day.weekday() != 6": "283b691f83653c46435c4618a382e5ce59cdb985a0b280ee2e693d9794be6814",
+            "day not in holidays_on_record": "b2439ff9ad281d316d37a523fcebf7ccd6e34dfafd69d3c81d9f3c4cabe79915",
+            'row.get("status") == "known"': "946bc7083ed10b23ed4ac3dfc997cd66ab119108c980c8ac3b17cc1056c30535",
+            'row["start"] <= day.isoformat()': "cc7826f60a841f9c1de15d31081cfcd8cd4da1d80b2249a362db0defc5d55573",
+            'row["end"] == "ongoing"': "4e27aaa361b411bfa5c3813a526fe170478ca1748956c305e93b6e56f4e53ad1",
+            'day.isoformat() < row["end"]': "387681ab88aa2439534315e8933b3474d77bf3d99ee4235911400a1d205666c1",
+        }
+        found = {ast.get_source_segment(source, node): digest(ast.dump(node, include_attributes=False))
+                 for node in ast.walk(tree) if isinstance(node, ast.Compare)
+                 and 54 <= node.lineno <= 64}
+        self.assertEqual(found, expected)
+        day = date(2027, 3, 3)
+        row = {"status": "known", "start": "2027-01-01", "end": "2028-01-01", "value": []}
+        self.assertIsNone(released_specific_business_day(day, []))
+        self.assertIsNone(released_specific_business_day(day, [row, dict(row)]))
+        self.assertTrue(released_specific_business_day(day, [row]))
+        self.assertFalse(released_specific_business_day(day, [dict(row, value=[day.isoformat()])]))
+        self.assertIsNone(released_specific_business_day(day, [dict(row, status="unknown")]))
+        self.assertIsNone(released_specific_business_day(day, [dict(row, start="2027-03-04")]))
+        self.assertTrue(released_specific_business_day(day, [dict(row, start="2027-03-03")]))
+        self.assertIsNone(released_specific_business_day(day, [dict(row, end="2027-03-03")]))
+        self.assertTrue(released_specific_business_day(day, [dict(row, end="ongoing")]))
+        self.assertFalse(released_specific_business_day(date(2027, 3, 7), [row]))
+        self.assertTrue(released_specific_business_day(date(2027, 3, 6), [row]))
+
     def test_receipt_counts_reserve_ambiguous_occurrences(self):
         path = "compliance_common/example.py"
         source = "len(items) == 0\nlimit = 0\n"
@@ -140,6 +172,55 @@ raise ValueError('bad input')
         self.assertEqual(all_rows[sentinel], 2)
         self.assertEqual(structural[sentinel], 1)
         self.assertEqual(structural[(path, "python_literal", digest("bad input"))], 1)
+
+
+class CurrentDeltaCohortTest(unittest.TestCase):
+    def test_explicit_members_require_exact_identity_counts_and_evidence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = "compliance_common/example.py"
+            (root / path).parent.mkdir(parents=True)
+            (root / path).write_text("limit = 36\nother = 30\n")
+            members = [{"path": path, "kind": "python_literal", "candidate_digest": digest(value),
+                        "count": count, "source": path, "role": role, "basis": "Reviewed against the cited source."}
+                       for value, count, role in ((36, 1, "first limit"), (30, 2, "second limit"))]
+            basis = {"basis": "Two separately reviewed values.", "members": members}
+            test = "proof.py"
+            (root / test).write_text("\n".join(item["candidate_digest"] for item in members))
+            def identity():
+                return digest({"basis": basis["basis"], "members": sorted(members, key=lambda x: (x["path"], x["kind"], x["candidate_digest"])), "test": test})
+            (root / "evidence.json").write_text(json.dumps(basis))
+            row = {"repository": "compliance", "status": "reviewed", "owner": "reviewer", "reason": "reviewed",
+                   "evidence": "evidence.json", "test": test, "id": identity(), "digest": identity(), "count": "2"}
+            available = Counter({(m["path"], m["kind"], m["candidate_digest"]): m["count"] for m in members})
+            self.assertEqual(verify_current_delta_cohort(root, row, available, Counter()), available)
+            with self.assertRaisesRegex(ValueError, "duplicate or stale"):
+                verify_current_delta_cohort(root, row, available, Counter({next(iter(available)): 1}))
+            with self.assertRaisesRegex(ValueError, "duplicate or stale"):
+                verify_current_delta_cohort(root, row, Counter(), Counter())
+            (root / test).write_text(members[0]["candidate_digest"])
+            with self.assertRaisesRegex(ValueError, "test proof"):
+                verify_current_delta_cohort(root, row, available, Counter())
+            (root / test).write_text("\n".join(m["candidate_digest"] for m in members))
+            for field in ("basis", "role", "source"):
+                altered = json.loads(json.dumps(basis))
+                altered["members"][0][field] = ""
+                (root / "evidence.json").write_text(json.dumps(altered))
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    verify_current_delta_cohort(root, row, available, Counter())
+            altered = json.loads(json.dumps(basis))
+            altered["members"].pop()
+            (root / "evidence.json").write_text(json.dumps(altered))
+            with self.assertRaisesRegex(ValueError, "digest differs"):
+                verify_current_delta_cohort(root, row, available, Counter())
+            (root / "evidence.json").write_text('{"basis":"x","basis":"y","members":[]}')
+            with self.assertRaisesRegex(ValueError, "duplicate current candidate cohort evidence key"):
+                verify_current_delta_cohort(root, row, available, Counter())
+            altered = json.loads(json.dumps(basis))
+            altered["members"].append(altered["members"][0])
+            (root / "evidence.json").write_text(json.dumps(altered))
+            with self.assertRaisesRegex(ValueError, "duplicate or stale"):
+                verify_current_delta_cohort(root, row, available, Counter())
 
 
 class SettingReaderIndexTest(unittest.TestCase):
@@ -217,6 +298,35 @@ class CoverageTest(unittest.TestCase):
         verifier = patch("compliance_common.suite_data.verify_release")
         verifier.start()
         self.addCleanup(verifier.stop)
+
+    def test_grouped_delta_integrates_without_accepting_extra_occurrences(self):
+        relative = "compliance_mcp/synthetic/current.py"
+        source = self.root / relative
+        source.parent.mkdir(parents=True)
+        source.write_text("LIMIT = 47\n")
+        item = {"path": relative, "kind": "python_literal", "candidate_digest": digest(47),
+                "count": 1, "source": relative, "role": "synthetic reviewed limit",
+                "basis": "Synthetic decision and focused assertion."}
+        basis = {"basis": "Synthetic grouped review.", "members": [item]}
+        (self.root / "cohort.json").write_text(json.dumps(basis))
+        (self.root / "cohort_test.py").write_text("# " + digest(47) + "\n")
+        identity = digest({"basis": basis["basis"], "members": [item], "test": "cohort_test.py"})
+        mapping = self.root / "docs/rdd-mapping.csv"
+        with mapping.open(newline="") as stream:
+            reader = csv.DictReader(stream)
+            rows, fields = list(reader), reader.fieldnames
+        row = {field: "" for field in fields}
+        row.update(type="current_delta_cohort", id=identity, digest=identity, count="1",
+                   repository="compliance", status="reviewed", owner="reviewer", reason="synthetic",
+                   evidence="cohort.json", test="cohort_test.py")
+        with mapping.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows + [row])
+        inventory(self.root, quiet=True)
+        source.write_text("LIMIT = 47\nOTHER = 47\n")
+        with self.assertRaisesRegex(ValueError, "stale current candidate cohort"):
+            inventory(self.root, quiet=True)
 
     def test_strict_rejects_missing_and_stale_structural_receipt(self):
         key = ("compliance_common/new.py", "python_literal", digest(None))
