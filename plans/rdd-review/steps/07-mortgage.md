@@ -37,3 +37,5 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 ## Resume notes
 
 None yet.
+
+Joined the ATR/TRID and HPML predecessor fragments without dropping source fields or residuals. All 65 assigned Compliance seed IDs appear once. The exact gate checked and traced 49 requirements and passed 5 family tests. The four named YBS-007, YBS-008, HPML-014 and HPML-015 regression probes passed separately. Family tests exercise product and amount distinctions, annual tiers and dated asset alternatives, D17 policy adoption, distinct calendars, receipt evidence and isolated source mutations. Synthetic APOR remains explicitly labeled; missing actual evidence stays on hold and the tests do not establish historical facts or production readiness.
