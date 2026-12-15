@@ -2486,3 +2486,40 @@ class AuditorBookedMarchFileProof(unittest.TestCase):
             with self.subTest(day=day):self.assertEqual(audit_booked_march(dict(request,as_of=day+'T12:00:00Z'),dispatched)['state'],'not_run')
         self.assertEqual(audit_booked_march(dict(request,stage='decision'),dispatched)['state'],'not_run')
         self.assertEqual(path,'compliance_mcp/auditor/march_wire.py')
+
+class AuditorNativeReferenceFileProof(unittest.TestCase):
+    def test_reference_snapshot_authenticates_and_does_not_project(self):
+        from compliance_mcp.auditor.native_reference import check_native_reference
+        from compliance_common.suite_data import verify_release
+        path='compliance_mcp/auditor/native_reference.py'
+        record=check_native_reference('2026-12-13')
+        self.assertEqual(record['bundle_id'],verify_release(ROOT)['bundle_id'])
+        self.assertEqual(set(record['rows']),{'reference.audit.native_expected_agents','reference.audit.native_lender_kind','reference.audit.native_regz_categories'})
+        self.assertIsNone(check_native_reference('2026-12-12'))
+        self.assertIsNone(check_native_reference('2026-12-14'))
+        self.assertIsNone(check_native_reference('2027-03-03'))
+        self.assertEqual(path,'compliance_mcp/auditor/native_reference.py')
+
+class AuditorInputSchemaFileProof(unittest.TestCase):
+    def test_evidence_schema_validates_native_and_rejects_malformed_input(self):
+        from copy import deepcopy
+        from compliance_mcp.auditor.rules import evaluate_auditor, _pack
+        from compliance_common.pack import EvaluatorValidationError
+        from test_rdd_auditor import evidence
+        path='compliance_mcp/auditor/pack/input.schema.json'
+        schema=json.loads((ROOT/path).read_text())
+        self.assertEqual(_pack().input_schema,schema)
+        sample={'results':{},'expected_agents':['hmda'],'failed_agents':[],
+                'comparison_evidence':[evidence('hmda','amount','approved_amount','decision')]}
+        result=evaluate_auditor(sample)
+        self.assertIn('auditor_evaluation',result)
+        variants=[]
+        bad=deepcopy(sample);del bad['comparison_evidence'][0]['source_version'];variants.append(bad)
+        bad=deepcopy(sample);bad['comparison_evidence'][0]['unit']='not-a-unit';variants.append(bad)
+        bad=deepcopy(sample);bad['comparison_evidence'][0]['field']='not-a-pointer';variants.append(bad)
+        bad=deepcopy(sample);bad['comparison_evidence'][0]['extra']='unsupported';variants.append(bad)
+        bad=deepcopy(sample);bad['expected_agents']=['hmda',3];variants.append(bad)
+        bad=deepcopy(sample);bad['unexpected']='unsupported';variants.append(bad)
+        for i,bad in enumerate(variants):
+            with self.subTest(mutation=i),self.assertRaises(EvaluatorValidationError):evaluate_auditor(bad)
+        self.assertEqual(path,'compliance_mcp/auditor/pack/input.schema.json')
