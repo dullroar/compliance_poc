@@ -185,10 +185,21 @@ def review_authenticated_use(evidence):
     """Join D18 per-person evidence with verified pre-access purpose records."""
     from .current_person_notice import review_person_notice_evidence, _ref
     notice = review_person_notice_evidence(evidence.get('notice_evidence'))
-    people = (evidence.get('notice_evidence') or {}).get('consumers') or []
+    if notice is None:
+        return {'people': [], 'notice_evidence': None, 'settings': {},
+                'evidence_gap': [{'field': 'notice_evidence', 'reason': 'complete scoped person and notice provenance unavailable'}],
+                'disposition': 'review', 'legal_conclusion': 'not_evaluated'}
+    notice_input = evidence['notice_evidence']
+    people = notice_input['consumers']
+    from compliance_common.rdd_continuity import select_setting_with_continuity
+    day = _time(notice_input['decision_at']).date().isoformat()
+    settings = {key: select_setting_with_continuity(ROOT, key, day) for key in
+                ('fcra.multiple_consumers.notice', 'fcra.risk_pricing.notice_timing')}
     purposes = evidence.get('purpose_records')
     gaps = []
-    if notice is None or notice['receipt_counts']['not_recorded']:
+    if not all(settings.values()):
+        gaps.append({'field': 'legal_settings', 'reason': 'dated FCRA settings unavailable'})
+    if notice['receipt_counts']['not_recorded']:
         gaps.append({'field': 'notice_evidence', 'reason': 'complete scoped person and notice provenance unavailable'})
     if not isinstance(purposes, list):
         purposes = []
@@ -210,6 +221,7 @@ def review_authenticated_use(evidence):
         try:
             valid = (item.get('purpose') == 'credit_transaction' and item.get('verified') is True
                      and all(_ref(item.get(k)) for k in ('source_ref', 'source_version', 'report_ref', 'report_version'))
+                     and item.get('request_ref') == notice_input['request_ref']
                      and item['report_ref'] == person['report_ref'] and item['report_version'] == person['report_version']
                      and _time(item['verified_at']) <= _time(item['access_at']) <= _time(person['use_recorded_at']))
         except (KeyError, TypeError, ValueError):
@@ -217,5 +229,5 @@ def review_authenticated_use(evidence):
         if not valid:
             gaps.append({'field': f'purpose_records.{identity}', 'reason': 'verified purpose and report lineage before access unavailable'})
         results.append({'person_ref': identity, 'purpose': 'supported_credit_transaction' if valid else 'review', 'route': person['route']})
-    return {'people': results, 'notice_evidence': notice, 'evidence_gap': gaps,
+    return {'people': results, 'notice_evidence': notice, 'settings': settings, 'evidence_gap': gaps,
             'disposition': 'review' if gaps else 'evidence_recorded', 'legal_conclusion': 'not_evaluated'}

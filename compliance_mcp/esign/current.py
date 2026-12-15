@@ -244,7 +244,11 @@ def evaluate_current_trigger(evidence):
 
 
 def review_authenticated_transition(evidence):
-    """Join scoped transition events to consent access and receipt lineage."""
+    """Join scoped transition events to consent disclosure receipt lineage.
+
+    Agreement receipt precedes consent and is distinct from protected-record
+    delivery and receipt, which the transition evidence tracks separately.
+    """
     from .current_transition import review_withdrawal_transition, _ref
     transition = review_withdrawal_transition(evidence.get('transition'))
     agreement = evidence.get('agreement') or {}
