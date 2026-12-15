@@ -747,13 +747,15 @@ def evaluate_ecoa(case: dict[str, Any]) -> dict[str, Any]:
     return _evaluate_ecoa(case)
 
 
-def _evaluate_ecoa(case: dict[str, Any], *, release=None) -> dict[str, Any]:
+def _evaluate_ecoa(case: dict[str, Any], *, release=None, current_thresholds=None) -> dict[str, Any]:
     """Evaluate a case with an explicitly selected bounded release value."""
     if not isinstance(case, dict):
         raise EvaluatorValidationError("ECOA input must be an object")
     pack = _pack()
     validate_instance(case, pack.input_schema, "canonical ECOA input")
     t = dict(pack.files["thresholds"])
+    if current_thresholds is not None:
+        t.update(current_thresholds)
     if release is not None:
         t["notification_days"] = release["days"]
     received = as_date(case["application_received_date"], "application_received_date")

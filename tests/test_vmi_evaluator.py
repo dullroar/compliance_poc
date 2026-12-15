@@ -420,3 +420,80 @@ Contract = contract_tests("vmi", evaluate_vmi, validate_vmi_rule_pack, validate_
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VMICurrentContextTests(unittest.TestCase):
+    def evidence(self):
+        return {"event_date": "2027-03-03", "inventory_complete": True, "expected_applicants": 1,
+                "authorized_route": True, "access_logged": True, "monitoring_required": True,
+                "applicants": [{"applicant_ref": "p1", "channel": "video", "present": True,
+                                "request_recorded": True, "response_status": "declined", "source_kind": "inquiry_record",
+                                "source_id": "inquiry-1", "source_date": "2027-03-03", "voluntary": True, "individual_unsecured": True,
+                                "marital_inquiry": False}]}
+
+    def test_video_presence_declination_and_access_log(self):
+        from compliance_mcp.vmi.current import review_inquiry_context
+        data = self.evidence()
+        self.assertEqual(review_inquiry_context(data)["outcome"], "supported")
+        data["applicants"][0]["source_kind"] = "access_log"
+        self.assertEqual(review_inquiry_context(data)["outcome"], "review_required")
+        data["applicants"][0].update(source_kind="inquiry_record", request_recorded=False)
+        self.assertEqual(review_inquiry_context(data)["outcome"], "review_required")
+        data["applicants"][0].update(request_recorded=True, channel=None)
+        self.assertEqual(review_inquiry_context(data)["outcome"], "review_required")
+        data["applicants"][0].update(channel="video", response_status="unknown")
+        self.assertEqual(review_inquiry_context(data)["outcome"], "review_required")
+        data["event_date"] = "2027-03-02"
+        self.assertEqual(review_inquiry_context(data)["outcome"], "review_required")
+
+    def test_each_applicant_and_lawful_marital_basis(self):
+        from compliance_mcp.vmi.current import review_inquiry_context
+        data = self.evidence()
+        data["expected_applicants"] = 2
+        self.assertEqual(review_inquiry_context(data)["outcome"], "review_required")
+        data["applicants"].append({**data["applicants"][0], "applicant_ref": "p2", "present": False})
+        self.assertEqual(review_inquiry_context(data)["outcome"], "supported")
+        data["applicants"][1].update(marital_inquiry=True, terms_offered=["married", "unmarried", "separated"])
+        self.assertEqual(review_inquiry_context(data)["outcome"], "review_required")
+        data["applicants"][1].update(lawful_basis_id="basis", lawful_basis_reviewed=True)
+        self.assertEqual(review_inquiry_context(data)["outcome"], "supported")
+        data["applicants"][1]["terms_offered"] = ["married", "single"]
+        self.assertEqual(review_inquiry_context(data)["outcome"], "review_required")
+
+    def test_protected_answer_rejected_and_policy_drift_fails_closed(self):
+        from unittest.mock import patch
+        from compliance_common.pack import EvaluatorValidationError
+        from compliance_mcp.vmi import current
+        data = self.evidence()
+        data["applicants"][0]["race"] = "synthetic-answer"
+        with self.assertRaises(EvaluatorValidationError):
+            current.review_inquiry_context(data)
+        data = self.evidence()
+        original = current._release
+        def changed():
+            lock, settings = original()
+            settings["lender.d23.no_narrative_answers"]["rows"][0]["value"] = "false"
+            return lock, settings
+        with patch.object(current, "_release", side_effect=changed), self.assertRaisesRegex(EvaluatorValidationError, "unsupported policy"):
+            current.review_inquiry_context(data)
+
+
+
+
+class VMICurrentContinuityTest(unittest.TestCase):
+    def test_selected_limit_and_protected_answer_exclusion(self):
+        from compliance_mcp.vmi import current
+        from unittest.mock import patch
+        value = case(evaluation_date='2027-03-03', dwelling_units=4)
+        value['monitoring'] = {'items': {'race': {'answer': 'private-answer'}}}
+        result = current.evaluate_vmi_current(value, '2027-03-03')
+        self.assertNotIn('private-answer', str(result))
+        self.assertEqual(outcomes(result)['VMI-COVERAGE'], 'applies')
+        select = current.select_setting_with_continuity if hasattr(current, 'select_setting_with_continuity') else None
+        self.assertIsNone(select)
+        import compliance_common.rdd_continuity as continuity
+        original = continuity.select_setting_with_continuity
+        def changed(root, key, day):
+            return dict(original(root, key, day), value='3')
+        with patch.object(continuity, 'select_setting_with_continuity', side_effect=changed):
+            self.assertEqual(outcomes(current.evaluate_vmi_current(value, '2027-03-03'))['VMI-COVERAGE'], 'does_not_apply')
