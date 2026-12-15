@@ -17,6 +17,40 @@ from scripts.check_rdd_coverage import structural_python_candidates, python_cand
 
 
 class StructuralOccurrenceTest(unittest.TestCase):
+    def test_comparison_guards_and_near_misses(self):
+        path = "compliance_common/example.py"
+        cases = {
+            "value is None": True,
+            "None is not value": True,
+            "len(items) == 0": True,
+            "0 == len(items)": True,
+            "value == None": False,
+            "value > 0": False,
+            "len(items) >= 0": False,
+            "len(items) == 1": False,
+            "len(load()) == 0": False,
+            "config.get('key', len(items) == 0)": False,
+            "isinstance(value, str) == True": False,
+        }
+        for expression, expected in cases.items():
+            with self.subTest(expression=expression):
+                tree = ast.parse(expression)
+                comparisons = [n for n in ast.walk(tree) if isinstance(n, ast.Compare)]
+                key = (path, "python_comparison", digest(ast.dump(comparisons[0], include_attributes=False)))
+                self.assertEqual(bool(structural_python_candidates(path, expression)[key]), expected)
+        # isinstance is a call, not a comparison candidate in the frozen census.
+        self.assertFalse(python_candidates(path, "isinstance(value, str)"))
+
+    def test_receipt_counts_reserve_ambiguous_occurrences(self):
+        path = "compliance_common/example.py"
+        source = "len(items) == 0\nlimit = 0\n"
+        actual = python_candidates(path, source)
+        structural = structural_python_candidates(path, source)
+        zero = (path, "python_literal", digest(0))
+        self.assertEqual(actual[zero], 2)
+        self.assertEqual(structural[zero], 1)
+        self.assertEqual((structural - Counter({zero: 1}))[zero], 0)
+
     def test_mixed_occurrences_and_fallbacks(self):
         path = "compliance_common/example.py"
         source = """

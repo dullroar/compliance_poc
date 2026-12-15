@@ -86,10 +86,7 @@ def structural_python_candidates(path, text):
     parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     result = Counter()
     exceptions = {"ValueError", "TypeError", "KeyError", "RuntimeError", "ContractError", "DispatchError"}
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Constant):
-            continue
-        parent = parents.get(node)
+    def in_business_fallback(node):
         ancestor = node
         in_fallback = False
         while ancestor in parents:
@@ -99,9 +96,41 @@ def structural_python_candidates(path, text):
                     and any(child is arg for arg in ancestor.args[1:])):
                 in_fallback = True
                 break
-        if in_fallback:
+        return in_fallback
+
+    def simple_value(node):
+        return isinstance(node, (ast.Name, ast.Attribute)) and not any(
+            isinstance(part, ast.Call) for part in ast.walk(node))
+
+    def structural_comparison(node):
+        if len(node.ops) != 1 or len(node.comparators) != 1:
+            return False
+        left, right, op = node.left, node.comparators[0], node.ops[0]
+        if isinstance(op, (ast.Is, ast.IsNot)):
+            return ((isinstance(right, ast.Constant) and right.value is None and simple_value(left))
+                    or (isinstance(left, ast.Constant) and left.value is None and simple_value(right)))
+        if not isinstance(op, ast.Eq):
+            return False
+        for call, zero in ((left, right), (right, left)):
+            if (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+                    and call.func.id == "len" and len(call.args) == 1 and not call.keywords
+                    and simple_value(call.args[0]) and isinstance(zero, ast.Constant)
+                    and type(zero.value) is int and zero.value == 0):
+                return True
+        return False
+
+    for node in ast.walk(tree):
+        if in_business_fallback(node):
             continue
+        if isinstance(node, ast.Compare) and structural_comparison(node):
+            result[(path, "python_comparison", digest(ast.dump(node, include_attributes=False)))] += 1
+        if not isinstance(node, ast.Constant):
+            continue
+        parent = parents.get(node)
         structural = node.value is None or node.value is True or node.value is False or node.value == ""
+        if (isinstance(parent, ast.Compare) and structural_comparison(parent)
+                and type(node.value) is int and node.value == 0):
+            structural = True
         if isinstance(node.value, str):
             structural |= len(node.value) == 64 and all(c in "0123456789abcdefABCDEF" for c in node.value)
             structural |= isinstance(parent, ast.Dict) and any(key is node for key in parent.keys)
