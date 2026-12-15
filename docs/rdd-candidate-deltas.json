@@ -3,35 +3,11 @@
   "bundle_id": "656d8deccb9890f80864420ed8385ad3e949b64575066018edac330c0fe849c5",
   "groups": [
     {
-      "kind": "python_comparison",
-      "members": {
-        "283b691f83653c46435c4618a382e5ce59cdb985a0b280ee2e693d9794be6814": 1,
-        "387681ab88aa2439534315e8933b3474d77bf3d99ee4235911400a1d205666c1": 1,
-        "4e27aaa361b411bfa5c3813a526fe170478ca1748956c305e93b6e56f4e53ad1": 1,
-        "946bc7083ed10b23ed4ac3dfc997cd66ab119108c980c8ac3b17cc1056c30535": 1,
-        "b2439ff9ad281d316d37a523fcebf7ccd6e34dfafd69d3c81d9f3c4cabe79915": 1,
-        "cc7826f60a841f9c1de15d31081cfcd8cd4da1d80b2249a362db0defc5d55573": 1
-      },
-      "owner": "Compliance reconciliation",
-      "path": "compliance_common/calendar.py",
-      "role": "unreviewed candidate",
-      "source": "compliance_common/calendar.py"
-    },
-    {
       "kind": "python_literal",
       "members": {
-        "24105546e4824327e6c3769d53a0fae8af4113743646de5b07b86d7aef3af0e0": 2,
-        "25af55abd9733b4a44e08264a88a5da7699b432f9f869faf2427fae79e10423a": 1,
-        "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9": 1,
-        "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b": 1,
         "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b": 2,
         "7877545bb4efa02efb48a514837258f2f72b73db4b72c82394da535f0fb0083a": 1,
-        "91dc58f2339f2880c4ccb58f8023d4ae4b5de06f4d18abadfec5a227ee61c694": 1,
-        "a0b7821a11db531982044ca5ca2e788e2d749d6b696cd3aa4172342f584f2ee1": 1,
-        "a92ae9615600f7f0bcb0edf9703b379c163bef33ed749ae40c48a0830d4ab6ae": 1,
-        "badd30000654a812d79bfbca8723079bf73d4b8c1c1d2b2d4b0726f7c07b5d59": 1,
-        "cfc31bcc34ed7f4cc7895026ae8a54f0494f73757e9f914d0f6ed90f9bc34f51": 1,
-        "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683": 1
+        "91dc58f2339f2880c4ccb58f8023d4ae4b5de06f4d18abadfec5a227ee61c694": 1
       },
       "owner": "Compliance reconciliation",
       "path": "compliance_common/calendar.py",
@@ -41,7 +17,6 @@
     {
       "kind": "python_comparison",
       "members": {
-        "080a9456f8f5d5c9595b5a74a90543a90fa8c0588c3f08ab1ea389548ffee1ba": 1,
         "0df49d2b8829df82340725685ada7ef3edd1d4f6507af568b6d9d5df11f80241": 1,
         "1135e9a533220968fbdb3a7c39d6c4ce08fc7c406530c3fd7478df11888aac97": 1,
         "25ac2ee5bfc1586fa17a35d8fc47a009eafdfa86264259c54296c20ab1bf4441": 1,
