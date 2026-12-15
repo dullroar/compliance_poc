@@ -1,7 +1,7 @@
 ---
 id: 11-reconcile
 status: pending
-depends_on: [10a-dated-readers, 10f-hvcre-policy, 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
+depends_on: [10a-dated-readers, 10f-hvcre-policy, 10g-llim-exceptions, 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
 touches:
   - docs/rdd-mapping.csv
   - docs/rdd-*.csv
@@ -19,6 +19,9 @@ touches:
   - tests/test_rdd_coverage.py
   - tests/test_rdd_duty_evidence.py
   - tests/test_rdd_ybs_inactive_candidate.py
+  - compliance_mcp/trid/current.py
+  - compliance_mcp/trid/rules.py
+  - tests/test_trid_evaluator.py
   - prompts/*.md
   - agents.yaml
   - builders/sources.yaml
@@ -416,3 +419,29 @@ Owner decision (recorded in Section 4.7 of [regulatory-decisions.md](../referenc
    - Update the prose under `### AUD-SHARED-GAP-*` in `specs/regimes/auditor.md` to state that within the historical pack's composite `apor_reference` entry, `apor_table_date` and `apor_product` are evaluated as separate shared facts (`AUD-SHARED-GAP-APOR-TABLE-DATE` and `AUD-SHARED-GAP-APOR-PRODUCT`) and a mixed-missing pair produces no shared-gap finding. Keep the fenced YAML authority block and verbatim `pack-auditor-audit-policy` quote unchanged so `compliance_mcp/auditor/pack/authorities.yaml` and `check_regime_spec.py --all --current` pass without change.
    - Move `compliance:AUD-SHARED-GAP-*` from `hold` to `auditor_separate` in `docs/rdd-mapping.csv` and `docs/rdd-evidence/` with behavioral proofs in `tests/test_rdd_duty_evidence.py` covering both-missing `table_date`, both-missing `product`, mixed-missing (`table_date` vs `product` -> no shared-gap finding), and shared/non-shared guards.
    - Account for the updated `specs/regimes/auditor.md` lines in the current-delta coverage receipt and continue reconciling the remaining settings, duties, and candidates so the exact gate exits 0.
+
+### LLIM dated behavior · 2026-12-15
+
+The scan finds `llim.merger_and_violation.conditions` in the current limit
+reader. The reader rejects a merger case and returns only the base limit
+result. The pinned release marks the setting as consumed by Compliance.
+[10g-llim-exceptions](10g-llim-exceptions.md) owns the local reader and its
+behavioral proof. Use its evidence to bind the setting after it passes.
+
+### Product boundaries and TRID dated behavior · 2026-12-15
+
+Apply the goal's product exclusions to the complete pinned LOS rows `181`
+and `182` (FATCA), `215` (ledger), and `189`, `191`, `192`, `193`, and
+`194` (CECL loss measurement). Use `deferred_boundary` only with the exact
+catalog receipt and an executable check of the product directory. Carry
+through the catalog's unsupported status and missing capabilities. Mixed
+rows that include in-scope duties still require duty-specific evidence.
+
+The TRID current reader selects `trid.estimated_charges.aggregate_tolerance`
+but its native allowance calculation uses the frozen default. R2 allows a
+scoped calculation in the standalone current reader to use the trusted
+selected percentage. Preserve the historical default, legacy evaluator
+result, and public wire. Demonstrate the change in allowance and excess on
+the same loan after a dated value mutation, alongside source and hold cases.
+The three added paths cover this repair and its evaluator proofs. Keep the
+exact reconciliation gate unchanged.

@@ -1,6 +1,7 @@
 """The borrower eligibility evaluator against specs/regimes/elig.md. A test states the facts and the expected outcome."""
 import json
 import unittest
+import unittest.mock
 from unittest.mock import patch
 from pathlib import Path
 
@@ -905,7 +906,10 @@ if __name__ == "__main__":
 
 
 class CurrentEligibilityThresholdTest(unittest.TestCase):
-    def test_population_change_drives_current_rule_and_preserves_historical(self):
+    @unittest.mock.patch('compliance_common.decision.datetime')
+    def test_population_change_drives_current_rule_and_preserves_historical(self, clock):
+        from datetime import datetime, UTC
+        clock.now.return_value = datetime(2026, 1, 1, tzinfo=UTC)
         from compliance_mcp.elig import current
         case = rural(transaction_date='2027-03-03')
         historical = evaluate_elig(case)

@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from compliance_common import rdd_continuity
 from compliance_mcp.auditor import review_policy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,11 @@ class D20SettingReaders(unittest.TestCase):
             root = Path(temp)
             target = root / 'suite_data/config/lending.json'
             target.parent.mkdir(parents=True)
-            with patch.object(review_policy, 'REPO_ROOT', root), patch.object(review_policy, 'verify_release'):
+            # Give both readers the same mutable registry for the five independent policy checks.
+            with (patch.object(review_policy, 'REPO_ROOT', root),
+                  patch.object(review_policy, 'verify_release'),
+                  patch.object(rdd_continuity, 'verified_lending_registry',
+                               side_effect=lambda path: json.loads((path / 'suite_data/config/lending.json').read_text()))):
                 target.write_text(json.dumps(registry))
                 self.assertTrue(review_policy.comparison_policy_active('2027-03-03'))
                 for key in KEYS:

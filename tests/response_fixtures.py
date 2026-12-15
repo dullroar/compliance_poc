@@ -172,7 +172,10 @@ _ID = re.compile(rf"^(?:{'|'.join(map(re.escape, regimes.prefixes()))})-[A-Z0-9]
 
 
 def _sources() -> list[Path]:
-    return sorted((ROOT / "compliance_mcp").glob("*/rules.py")) + [ROOT / "compliance_mcp/hmda/lar.py"]
+    return sorted((ROOT / "compliance_mcp").glob("*/rules.py")) + [
+        ROOT / "compliance_mcp/hmda/lar.py",
+        ROOT / "compliance_mcp/ecoa/current.py",
+    ]
 
 
 def static_rule_ids() -> set[str]:
