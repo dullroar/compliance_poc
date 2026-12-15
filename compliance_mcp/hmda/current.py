@@ -359,7 +359,11 @@ def continuity_reference(as_of_date):
             "hmda.excluded.small_amount", "hmda.business_purpose.nonexcluded_purposes",
             "hmda.annual_reporting", "hmda.appendix_b.native_categories", "hmda.lar.native_item_table",
             "hmda.lar.native_validation_limits", "hmda.depository.asset_threshold")
-    return {"settings": {key: select_setting_with_continuity(ROOT, key, as_of_date) for key in keys},
+    settings = {key: select_setting_with_continuity(ROOT, key, as_of_date) for key in keys}
+    if str(as_of_date).startswith('2026-'):
+        settings['hmda.depository.asset_threshold'] = {'value': '59000000', 'source': 'owner_register_historical_reference',
+            'citation': '91 FR 445', 'source_bytes_verified': False}
+    return {"settings": settings,
             "depository_threshold_scope": "reference only; FCS associations use the non-depository test"}
 
 
@@ -401,3 +405,56 @@ def evaluate_continuity_case(case, register_evidence=None):
             'partial_exemption': partial, 'partial_exemption_reason': reason,
             'partial_exemption_missing': partial_missing, 'settings': selected,
             'register_disposition': 'review' if gaps else 'not_evaluated', 'evidence_gap': gaps}
+
+
+def review_fig_parity(year, layout_path, edits_path, codes_path=None):
+    """Operator/test-only local artifact comparison; never pass request paths here.
+
+    This does not implement complete FIG edits or establish filing readiness.
+    """
+    import csv
+    import io
+    expected = {
+        'layout': '534b0924d259c222de4819261ed13b4b8eb1fd25a1ba7522b0fccc37ab7c0ce2',
+        'edits': 'cbac2a862a7fbfcd05ee4d8648ad2394ba7086de735d18fc913398178b64bb00',
+        'codes': '0e2d061a80973ce7b6013eba1a56cf82b5c5bb7bafc076526ea0dd2e30f2f812',
+    }
+    if year not in (2026, 2027):
+        raise ValueError('unsupported FIG year')
+    paths = {'layout': Path(layout_path), 'edits': Path(edits_path),
+             'codes': Path(codes_path) if codes_path else ROOT / 'suite_data/native/los/data/reference/hmda_fig_codes.csv'}
+    data = {name: path.read_bytes() for name, path in paths.items()}
+    if any(hashlib.sha256(raw).hexdigest() != expected[name] for name, raw in data.items()):
+        raise ValueError('FIG artifact digest differs')
+    records = json.loads(data['layout'])['records']
+    edits = json.loads(data['edits'])
+    if str(year) not in edits or not edits[str(year)]:
+        raise ValueError('FIG year edits unavailable')
+    table = list(csv.DictReader(io.StringIO(data['codes'].decode('utf-8'))))
+    fields = {}
+    for record, rows in records.items():
+        for row in rows:
+            key = (record, str(row['number']))
+            if key in fields:
+                raise ValueError('duplicate FIG field')
+            fields[key] = row
+    discrepancies, compared_codes = [], 0
+    for row in table:
+        key = (row['record'], row['field_number'])
+        field = fields.get(key)
+        if field is None:
+            discrepancies.append({'record': key[0], 'field': key[1], 'kind': 'missing_field'})
+            continue
+        name = field['name'].replace('’', "'").split(' – Value is ')[0]
+        if row['field_name'] != name:
+            discrepancies.append({'record': key[0], 'field': key[1], 'kind': 'field_name',
+                                  'codes_name': row['field_name'], 'layout_name': name})
+        if row['fig_code'] and field['values']:
+            compared_codes += 1
+            if row['fig_code'] not in field['values']:
+                discrepancies.append({'record': key[0], 'field': key[1], 'kind': 'code', 'code': row['fig_code']})
+    return {'year': year, 'digests': expected, 'code_rows': len(table), 'compared_codes': compared_codes,
+            'discrepancies': discrepancies, 'parity': 'review' if discrepancies else 'matched_supported_rows',
+            'limitations': ['code rows with no enumerated layout values are not code-validated',
+                            'published edit identifiers are not edit implementations',
+                            'complete FIG validation and filing readiness are not evaluated']}

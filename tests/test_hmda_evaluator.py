@@ -1089,3 +1089,29 @@ class HmdaContinuityDemoTests(unittest.TestCase):
         with patch('compliance_mcp.hmda.current.select_setting_with_continuity', side_effect=changed):
             self.assertEqual(evaluate_continuity_case(c)['coverage'], 'Not Covered')
         self.assertEqual(evaluate_continuity_case(c)['coverage'], 'Covered')
+
+    def test_fig_parity_pinned_artifacts_and_drift(self):
+        from pathlib import Path
+        import tempfile
+        from compliance_mcp.hmda.current import review_fig_parity
+        directory = Path(__file__).parent / 'fixtures/regimes/hmda/fig'
+        layout, edits = directory / 'hmda_fig_layout_2026_2027.json', directory / 'hmda_fig_published_edits.json'
+        for year in (2026, 2027):
+            found = review_fig_parity(year, layout, edits)
+            self.assertEqual(found['parity'], 'review')
+            self.assertGreater(found['compared_codes'], 0)
+            self.assertEqual({(x['record'], x['field']) for x in found['discrepancies']}, {('2','15'), ('2','19'), ('2','33')})
+        with self.assertRaisesRegex(ValueError, 'year'):
+            review_fig_parity(2028, layout, edits)
+        with tempfile.TemporaryDirectory() as tmp:
+            altered = Path(tmp) / 'altered.json'
+            altered.write_bytes(layout.read_bytes() + b' ')
+            with self.assertRaisesRegex(ValueError, 'digest'):
+                review_fig_parity(2026, altered, edits)
+
+    def test_depository_reference_years(self):
+        from compliance_mcp.hmda.current import continuity_reference
+        for day, amount in [('2026-12-10', '59000000'), ('2027-03-03', '61000000')]:
+            result = continuity_reference(day)
+            self.assertEqual(str(result['settings']['hmda.depository.asset_threshold']['value']), amount)
+            self.assertIn('reference only', result['depository_threshold_scope'])

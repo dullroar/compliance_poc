@@ -64,3 +64,9 @@ Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory
 - Validate field/code parity against the pinned 2026/2027 FFIEC FIG schema; preserve locked-register vs amendment separation (D13/D14) and emit structured `evidence_gap` / `review` dispositions where the v1.1 wire lacks optional register-act sub-fields rather than blocking.
 - Keep the separately selected synthetic HMDA identity profile in demo views. Verify that filing evidence and transmittal still report the nine unrecorded contact, agency and tax fields after a demo view uses the profile.
 - Reconcile from checkpoint `73cedde` or current branch, run the exact gate, and mark this step done when green.
+
+## Worker verification (2026-12-15)
+
+The native continuity review selects dated exclusion and partial-exemption values and holds missing register or event evidence. The explicitly selected synthetic profile does not fill filing evidence. The 2026 depository amount is owner-register reference metadata; its cited source bytes were not independently verified here. The 2027 amount is extrapolated reference metadata. Neither decides FCS coverage.
+
+The pinned native FIG layout and code CSV disagree on LAR field names 15 (`State 2` versus `State`), 19 (`...: 13` versus `...: 1`), and 33 (`...: 13` versus `...: 1`). The comparison reports review, not complete parity. The published edit identifiers do not establish edit implementation or filing readiness.
