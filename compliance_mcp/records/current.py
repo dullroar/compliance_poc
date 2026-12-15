@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from compliance_common.suite_data import verify_release
+from compliance_common.rdd_continuity import select_setting_with_continuity
 
 ROOT = Path(__file__).resolve().parents[2]
 REF = re.compile(r'ref-[a-z0-9][a-z0-9-]{0,59}\Z')
@@ -71,6 +72,16 @@ def evaluate_committee_record(evidence):
                 return None
             floor_refs.add(floor['source_ref'])
             floor_dates.append(_date(floor['date']))
+        policies = {
+            'lender.d21.class_retention': 'select schedule by record class and actual trigger',
+            'lender.d21.longest_legal_floor': 'preserve longest applicable minimum',
+            'lender.d21.holds_and_loan_life': 'preserve legal holds and loan-life triggers',
+            'lender.d21.no_automatic_purge': 'true',
+            'lender.d21.missing_trigger_review': 'Escalate a missing trigger or unsupported period and retain the record.',
+        }
+        selected = {key: select_setting_with_continuity(ROOT, key, event.isoformat()) for key in policies}
+        if any(selected[key] is None or selected[key]['value'] != value for key, value in policies.items()):
+            return None
         lock, setting = release_committee_settings()
         if (setting.get('key') != 'lender.d21.committee_disposition_years'
                 or setting.get('kind') != 'policy' or setting.get('scope') != 'lender_decision.d21.committee_disposition_years'

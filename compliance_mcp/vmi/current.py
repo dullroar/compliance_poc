@@ -30,14 +30,15 @@ def review_inquiry_context(evidence):
         result["issues"].append("Inquiry event date is missing.")
         return result
     day = as_date(evidence["event_date"], "event_date")
-    values = {"inquiry_context": "written inquiry context channel presence refusal and source per applicant",
-              "restricted_monitoring": "only existing authorized route; log access",
-              "voluntary_response": "true", "no_narrative_answers": "true",
-              "lawful_marital_basis": "document lawful basis before inquiry for individual unsecured credit",
-              "marital_terms": "married unmarried separated",
-              "uncertain_inquiry_review": "Escalate uncertain inquiries and disputed scope without inventing an answer."}
-    for name, expected in values.items():
-        key = "lender.d23." + name
+    from compliance_common.rdd_continuity import select_setting_with_continuity
+    values = {"lender.d23.inquiry_context": "written inquiry context channel presence refusal and source per applicant",
+              "lender.d23.restricted_monitoring": "only existing authorized route; log access",
+              "lender.d23.voluntary_response": "true", "lender.d23.no_narrative_answers": "true",
+              "lender.d23.lawful_marital_basis": "document lawful basis before inquiry for individual unsecured credit",
+              "lender.d23.marital_terms": "married unmarried separated",
+              "lender.d23.uncertain_inquiry_review": "Escalate uncertain inquiries and disputed scope without inventing an answer."}
+    for key, expected in values.items():
+        name = key.rsplit(".", 1)[1]
         setting = settings[key]
         if setting.get("selector") != "event_date":
             raise EvaluatorValidationError(f"invalid selector {key}")
@@ -45,12 +46,13 @@ def review_inquiry_context(evidence):
                 (r["end"] == "ongoing" or day.isoformat() < r["end"])]
         if len(rows) > 1:
             raise EvaluatorValidationError(f"ambiguous policy {key}")
-        if not rows or rows[0]["status"] != "known":
-            result["issues"].append(f"No effective policy row for {name}.")
-        elif rows[0]["value"] != expected:
+        if rows and rows[0]["status"] == "known" and rows[0]["value"] != expected:
             raise EvaluatorValidationError(f"unsupported policy {name}")
+        selected = select_setting_with_continuity(ROOT, key, day.isoformat())
+        if selected is None or selected["value"] != expected:
+            result["issues"].append(f"No supported effective policy row for {name}.")
         else:
-            result["policy_rows"][key] = rows[0]["id"]
+            result["policy_rows"][key] = selected["row"].get("id", selected["row"].get("row_id"))
     if result["issues"]:
         return result
     people = evidence.get("applicants")

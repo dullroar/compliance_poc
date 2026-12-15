@@ -1,9 +1,10 @@
 """D19 creditor-open-day classification using attested dated closures."""
-from datetime import date
+from datetime import date, timedelta
 import json
 from pathlib import Path
 import re
 from compliance_common.suite_data import verify_release
+from compliance_common.rdd_continuity import select_setting_with_continuity
 
 ROOT = Path(__file__).resolve().parents[2]
 KEYS = {
@@ -81,3 +82,36 @@ def evaluate_creditor_day(evidence):
                 'scope': 'single_recorded_date_only'}
     except (ValueError, TypeError, KeyError):
         return None
+
+
+def evaluate_not_closed_deadline(evidence):
+    """Review the deadline from the verified determination of no consummation."""
+    hold = {'status': 'review', 'reason': 'evidence_gap'}
+    try:
+        if not isinstance(evidence, dict) or evidence.get('determination_verified') is not True:
+            return hold
+        event = _date(evidence['determination_date'])
+        review = _date(evidence['review_date'])
+        if review < event:
+            return hold
+        selected = select_setting_with_continuity(ROOT, 'deadline.dl_16_not_closed.row_19', event.isoformat())
+        value = selected['value'] if selected else None
+        if not isinstance(value, dict) or value.get('legal_event') != 'creditor determination no consummation':
+            return hold
+        clock = value.get('clock')
+        match = re.fullmatch(r'([1-9][0-9]{0,3}) days', clock) if isinstance(clock, str) else None
+        if not match:
+            return hold
+        due = event + timedelta(days=int(match.group(1)))
+        sent = evidence.get('notice_date')
+        if sent is not None:
+            sent = _date(sent)
+            if evidence.get('notice_verified') is not True or not event <= sent <= review:
+                return hold
+            status = 'satisfied' if sent <= due else 'not_satisfied'
+        else:
+            status = 'pending' if review <= due else 'review'
+        return {'status': status, 'due_date': due.isoformat(), 'provenance': selected['row'],
+                'scope': 'deadline_only'}
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return hold

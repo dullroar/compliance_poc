@@ -1,7 +1,7 @@
 ---
 id: 11-reconcile
 status: pending
-depends_on: [11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
+depends_on: [10a-dated-readers, 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
 touches:
   - docs/rdd-mapping.csv
   - docs/rdd-*.csv
@@ -294,3 +294,16 @@ The verified [HMDA demo identity](09a-hmda.md) has its own explicit
 selection path. The fictional profile supplies nine display fields for
 the demo. The frozen registry values for those fields remain unknown.
 Registration and filing review require their own evidence.
+
+### Scope amendment · 2026-12-15
+
+Checkpoint `46153da` on `step/rdd-review/11-reconcile` identified two structural blockers to finishing `11-reconcile` with the strict gate intact:
+
+1. **Missing dated readers for 78 Compliance-consumed settings** (starting with `fzd.force_placement.notice_period`, plus 15 other statutory/reference/deadline keys and 62 `lender.d*` policy keys across D03, D08–D10, D15–D17, and D19–D25) lived in `compliance_mcp/*/current.py` and domain evaluator tests outside `11-reconcile`'s `touches`. New prerequisite step [10a-dated-readers](10a-dated-readers.md) now owns implementing all 78 dated readers and their value-mutation regression tests (`tests/test_rdd_setting_readers.py`) before `11-reconcile` resumes.
+2. **Per-occurrence / per-file evidence scaling in `scripts/check_rdd_coverage.py`:** After `10a-dated-readers` merges and `step/rdd-review/11-reconcile` is reconciled with the amended plan, apply the updated Section 5 rules in [regulatory-decisions.md](../reference/regulatory-decisions.md):
+   - Support file-level verified `current_delta_cohort` records bound by exact `multiset_sha256` per reviewed module (preserving per-member cohorts and strict failure on any unreviewed edit).
+   - Support grouped JSON evidence ledgers under `docs/rdd-evidence/` for bound settings, duties, and frozen review/regulatory/policy cohorts. Preserve individual JSON files and all exact digest, reader and metadata checks. Reconcile the 235 Compliance settings, the 845 rows in the pinned catalog, the remaining current deltas and the 2,017 in-scope frozen cohorts. Keep the exact gate.
+
+The combined dated-reader gate passed 537 tests at plan merge `8c2310b2`.
+This checkpoint can now use the merged readers. Recheck strict coverage
+against this source before reusing evidence from the earlier census.

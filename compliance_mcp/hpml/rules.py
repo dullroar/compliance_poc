@@ -610,7 +610,7 @@ def evaluate_hpml_current(case: dict[str, Any]) -> dict[str, Any]:
     """Evaluate for the joined review using the verified installed release."""
     from .current import release_settings
     lock, settings = release_settings()
-    return _evaluate_hpml(case, (lock, settings))
+    return _evaluate_hpml(case, (lock, settings), lender_policy=True)
 
 
 def evaluate_hpml_march_fixture(case: dict[str, Any]) -> dict[str, Any]:
@@ -621,7 +621,7 @@ def evaluate_hpml_march_fixture(case: dict[str, Any]) -> dict[str, Any]:
     return _evaluate_hpml(case, (lock, march_spread_assumption(lock, settings, rate_set)))
 
 
-def _evaluate_hpml(case: dict[str, Any], release=None) -> dict[str, Any]:
+def _evaluate_hpml(case: dict[str, Any], release=None, *, lender_policy=False) -> dict[str, Any]:
     if not isinstance(case, dict):
         raise EvaluatorValidationError("HPML input must be an object")
     pack = _pack()
@@ -644,8 +644,15 @@ def _evaluate_hpml(case: dict[str, Any], release=None) -> dict[str, Any]:
             if row:
                 facts.append({"field": key, "value": {"row": row["id"], "value": row["value"]}})
 
+    limit_source = None
+
     def done(classification: str, obligations: list | None = None, **extra: Any) -> dict[str, Any]:
         base.update(extra)
+        if lender_policy:
+            from .current import review_lender_policies
+            policy_facts, policy_missing = review_lender_policies(case, facts, limit_source)
+            facts.extend(policy_facts)
+            missing.extend(policy_missing)
         status = "Unable To Determine" if classification == "Unable To Determine" else "Determined"
         finalize(base, classification, status, _result(classification, obligations or []))
         validate_instance(base, pack.decision_schema, "HPML decision record")

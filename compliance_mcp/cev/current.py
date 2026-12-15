@@ -98,13 +98,28 @@ def evaluate_revision(event_date, evidence):
         "stricter_legal_trigger": "Preserve any stricter legal trigger.",
         "board_bank_approvals": "Board adoption and required bank approvals remain unverified unless proved.",
     }
+    dated_keys = {
+        "independent_clerical_review": "lender.d08.independent_clerical_review",
+        "escalate_appraisal": "lender.d08.escalate_appraisal",
+        "minimum_information_program": "lender.d08.minimum_information_program",
+        "secured_real_estate_evaluation": "lender.d08.secured_real_estate_evaluation",
+        "stricter_legal_trigger": "lender.d08.stricter_legal_trigger",
+        "board_bank_approvals": "lender.d08.board_bank_approvals",
+    }
     for name, expected in policies.items():
-        key = "lender.d08." + name
-        row = _row(settings, key, day)
+        key = dated_keys.get(name, "lender.d08." + name)
+        if name in dated_keys:
+            selected = select_setting_with_continuity(ROOT, key, day.isoformat())
+            row = ({"id": selected["row"].get("id", selected["row"].get("row_id")),
+                    "value": selected["value"]} if selected else None)
+        else:
+            row = _row(settings, key, day)
         if row is None:
             result["issues"].append(f"No effective policy row for {name}.")
         elif row["value"] != expected:
-            raise EvaluatorValidationError(f"unsupported D08 policy {name}")
+            if name not in dated_keys:
+                raise EvaluatorValidationError(f"unsupported D08 policy {name}")
+            result["issues"].append(f"Unsupported D08 policy {name}.")
         else:
             result["policy_rows"][key] = row["id"]
     if result["issues"]:

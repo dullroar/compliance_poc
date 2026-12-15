@@ -6,9 +6,12 @@ from pathlib import Path
 import re
 
 from compliance_common.suite_data import verify_release
+from compliance_common.rdd_continuity import select_setting_with_continuity
 
 ROOT = Path(__file__).resolve().parents[2]
 TEXT = {
+    'documented_portfolio_qm': 'only when documented and supported',
+    'prepayment_penalty': 'none in new examples',
     'general_atr': 'general ATR with verified cash flow and obligations',
     'tradeline_reconciliation': 'match each tradeline to inclusion payoff exclusion or review',
     'subject_dwelling_excluded': 'exclude subject dwelling as repayment asset',
@@ -18,7 +21,17 @@ TEXT = {
     'positive_residual_insufficient': 'A positive residual alone is insufficient.',
 }
 KEYS = set(TEXT) | {'dti_tolerance', 'residual_tolerance'}
-SETTING_KEYS = {name: 'lender.d17.' + name for name in KEYS}
+SETTING_KEYS = {
+    'general_atr': 'lender.d17.general_atr',
+    'tradeline_reconciliation': 'lender.d17.tradeline_reconciliation',
+    'subject_dwelling_excluded': 'lender.d17.subject_dwelling_excluded',
+    'signed_ability_finding': 'lender.d17.signed_ability_finding',
+    'nonpositive_residual_review': 'lender.d17.nonpositive_residual_review',
+    'no_universal_cutoffs': 'lender.d17.no_universal_cutoffs',
+    'positive_residual_insufficient': 'lender.d17.positive_residual_insufficient',
+    'documented_portfolio_qm': 'lender.d17.documented_portfolio_qm',
+    'prepayment_penalty': 'lender.d17.prepayment_penalty',
+}
 SETTING_KEYS.update({'dti_tolerance': 'lender.d17.dti_tolerance',
                      'residual_tolerance': 'lender.d17.residual_tolerance'})
 REF = re.compile(r'ref-[a-z0-9][a-z0-9-]{0,59}\Z')
@@ -97,13 +110,18 @@ def evaluate_d17_evidence(evidence):
                     or s.get('unit') != (('percentage_point' if name == 'dti_tolerance' else 'USD') if numeric else 'none')
                     or s.get('reference') != 'D17' or (numeric and s.get('operator') != 'le')):
                 return None
+            selected = select_setting_with_continuity(ROOT, SETTING_KEYS[name], event.isoformat())
+            if selected is None:
+                return None
             active = [r for r in s.get('rows', []) if r.get('status') == 'known' and isinstance(r.get('start'), str)
                       and r['start'] <= event.isoformat() and (r.get('end') == 'ongoing' or
                       isinstance(r.get('end'), str) and event.isoformat() < r['end'])]
+            if selected['source'] == 'continuity':
+                active = [dict(selected['row'], id=selected['row']['row_id'], value=selected['value'])]
             if len(active) != 1 or not active[0].get('id'):
                 return None
             rows[name] = active[0]['id']
-            values[name] = _number(active[0]['value']) if numeric else active[0]['value']
+            values[name] = _number(active[0]['value']) if numeric else selected['value']
             if not numeric and values[name] != TEXT[name]:
                 return None
         incomes, obligations, lines = (evidence.get(k) for k in ('income_items', 'obligations', 'tradelines'))

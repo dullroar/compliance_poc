@@ -99,24 +99,38 @@ def evaluate_d15_screen(evidence):
                   "elig.farm_related_service.income_share")
     legal_settings = {key: select_setting_with_continuity(ROOT, key, event.isoformat()) for key in legal_keys}
     choices = {}
+    threshold_keys = {"request": "lender.d15.request_proceeds_screen", "aggregate": "lender.d15.aggregate_credit_screen"}
+    def dated(key):
+        selected = select_setting_with_continuity(ROOT, key, event.isoformat())
+        if selected is None:
+            return None
+        if selected["source"] == "foundation":
+            projected = _row(settings, key, event.isoformat())
+            if not projected or projected["value"] != selected["value"]:
+                return None
+        return {"value": selected["value"], "id": selected["row"].get("id", selected["row"].get("row_id"))}
     for name, suffix in (("request", "request allocated proceeds"), ("aggregate", "documented aggregate credit")):
-        row = _row(settings, "lender.d15." + ("request_proceeds_screen" if name == "request" else "aggregate_credit_screen"), event.isoformat())
+        row = dated(threshold_keys[name])
         match = re.fullmatch(r"more than ([0-9]+) percent agricultural " + suffix, str(row["value"])) if row else None
         choices[name] = (Decimal(match.group(1)), row["id"]) if match and int(match.group(1)) <= 100 else (None, None)
-    expected = {"part_time_approval": "second credit approval and stressed cash flow for less than full time",
-                "other_needs_cap": "lesser of verified need and demonstrated repayment capacity",
-                "repayment_source_verification": "Verify the repayment source for other needs separately."}
+    expected = {"lender.d15.part_time_approval": "second credit approval and stressed cash flow for less than full time",
+                "lender.d15.other_needs_cap": "lesser of verified need and demonstrated repayment capacity",
+                "lender.d15.repayment_source_verification": "Verify the repayment source for other needs separately.",
+                "lender.d15.borderline_review": "review exact 50 percent conflicting or missing evidence",
+                "lender.d15.measure_evidence": "Record amounts denominators date and independent judgment for both measures.",
+                "lender.d15.coverage_separation": "Do not reuse this screen for Regulation Z or HMDA coverage."}
     selected = {}
-    for name, value in expected.items():
-        row = _row(settings, "lender.d15." + name, event.isoformat())
-        selected[name] = row["id"] if row and row["value"] == value else None
+    for key, value in expected.items():
+        row = dated(key)
+        selected[key.rsplit(".", 1)[1]] = row["id"] if row and row["value"] == value else None
     identifiers = [borrower["id"] for borrower in evidence["borrowers"]]
     if len(identifiers) != len(set(identifiers)):
         raise ValueError("duplicate borrower id")
     screens = []
     for borrower in evidence["borrowers"]:
-        request = _screen(borrower.get("request"), choices["request"][0], event)
-        aggregate = _screen(borrower.get("aggregate"), choices["aggregate"][0], event)
+        ready = all(selected[k] for k in ("borderline_review", "measure_evidence", "coverage_separation"))
+        request = _screen(borrower.get("request"), choices["request"][0], event) if ready else "review"
+        aggregate = _screen(borrower.get("aggregate"), choices["aggregate"][0], event) if ready else "review"
         part_time = _part_time(borrower.get("part_time"), bool(selected["part_time_approval"]), event)
         other_needs = _other_needs(borrower.get("other_needs"),
                                    bool(selected["other_needs_cap"] and selected["repayment_source_verification"]), event)

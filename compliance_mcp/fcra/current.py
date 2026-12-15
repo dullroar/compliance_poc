@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime
 import json
+import re
 from pathlib import Path
 
 from compliance_common.pack import validate_instance
@@ -231,3 +232,109 @@ def review_authenticated_use(evidence):
         results.append({'person_ref': identity, 'purpose': 'supported_credit_transaction' if valid else 'review', 'route': person['route']})
     return {'people': results, 'notice_evidence': notice, 'settings': settings, 'evidence_gap': gaps,
             'disposition': 'review' if gaps else 'evidence_recorded', 'legal_conclusion': 'not_evaluated'}
+
+
+def review_score_factors_current(case):
+    """Review the risk notice score rule against its dated notice policy."""
+    from compliance_common.pack import as_date, threshold_record
+    from compliance_common.rdd_continuity import select_setting_with_continuity
+    from . import rules as native
+
+    native.validate_instance(case, native._pack().input_schema, 'canonical FCRA input')
+    notice = case.get('risk_based_pricing_notice') or {}
+    event = notice.get('date')
+    review = as_date(case['review_date'], 'review_date')
+    if not event or as_date(event, 'notice date') > review:
+        return None
+    selected = select_setting_with_continuity(ROOT, 'fcra.credit_score.maximum_key_factors', event)
+    if selected is None or not isinstance(selected['value'], dict):
+        return None
+    value = selected['value']
+    try:
+        if not all(isinstance(value.get(k), str) and re.fullmatch(r'[1-9][0-9]*', value[k])
+                   for k in ('ordinary_maximum', 'maximum_with_enquiries')):
+            return None
+        ordinary = int(value['ordinary_maximum'])
+        enquiries = int(value['maximum_with_enquiries'])
+        if ordinary < 1 or enquiries < ordinary:
+            return None
+    except (KeyError, TypeError, ValueError):
+        return None
+    pack = native._pack()
+    base = threshold_record(pack.files['thresholds'], review)
+    if base is None:
+        return None
+    values = dict(base, key_factors_maximum=ordinary, key_factors_maximum_with_enquiries=enquiries)
+    context = native._Case(case, [], [], values)
+    results = []
+    native._evaluate_rules(context, results, review)
+    result = next((item for item in results if item['rule_id'] == 'FCRA-RBP-NOTICE-SCORE'), None)
+    return {'setting': selected, 'rule': result}
+
+
+def _review_dated_native_rule(case, key, event, mapping, rule_id, *, required_text=None):
+    """Evaluate one native rule with selected dated values; missing sources hold."""
+    from compliance_common.pack import as_date, threshold_record
+    from compliance_common.rdd_continuity import select_setting_with_continuity
+    from . import rules as native
+
+    pack = native._pack()
+    native.validate_instance(case, pack.input_schema, 'canonical FCRA input')
+    review = as_date(case['review_date'], 'review_date')
+    if not event or as_date(event, 'event date') > review:
+        return None
+    selected = select_setting_with_continuity(ROOT, key, event)
+    if selected is None or not isinstance(selected['value'], dict):
+        return None
+    value = selected['value']
+    if required_text and any(value.get(k) != v for k, v in required_text.items()):
+        return None
+    try:
+        if not all(isinstance(value.get(source), str) and re.fullmatch(r'[1-9][0-9]*', value[source])
+                   for source in mapping):
+            return None
+        converted = {target: int(value[source]) for source, target in mapping.items()}
+        if any(number < 1 for number in converted.values()):
+            return None
+    except (KeyError, TypeError, ValueError):
+        return None
+    if key == 'fcra.tiered_pricing.thresholds' and not (
+        1 <= converted['top_group_minimum_percent'] <= converted['top_group_maximum_percent'] <= 100
+        and converted['top_group_minimum_tiers'] <= converted['tiers_with_one_top_tier_maximum']):
+        return None
+    base = threshold_record(pack.files['thresholds'], review)
+    if base is None:
+        return None
+    context = native._Case(case, [], [], dict(base, **converted))
+    results = []
+    native._evaluate_rules(context, results, review)
+    result = next((item for item in results if item['rule_id'] == rule_id), None)
+    return {'setting': selected, 'rule': result} if result else None
+
+
+def review_proxy_timing_current(case):
+    return _review_dated_native_rule(case, 'fcra.proxy.recalculation_timing', case.get('decision_date'),
+        {'external_cutoff_first_use_years': 'external_cutoff_years', 'recalculation_years': 'cutoff_recalculation_years'},
+        'FCRA-RBP-CUTOFF-RECALCULATION', required_text={'extension': 'separate conditions for insufficient new-consumer data'})
+
+
+def review_tiered_pricing_current(case):
+    return _review_dated_native_rule(case, 'fcra.tiered_pricing.thresholds', case.get('decision_date'),
+        {'minimum_top_tiers_for_five_or_more': 'top_group_minimum_tiers', 'one_top_tier_maximum_tiers': 'tiers_with_one_top_tier_maximum',
+         'top_group_max_percent': 'top_group_maximum_percent', 'top_group_min_percent': 'top_group_minimum_percent'}, 'FCRA-RBP-REQUIRED')
+
+
+def review_information_request_current(case, route):
+    if route == 'third_party':
+        event = (case.get('third_party') or {}).get('consumer_learned_date')
+        rule = 'FCRA-THIRD-PARTY-DISCLOSURE'
+    elif route == 'affiliate':
+        event = (case.get('affiliate_information') or {}).get('notice_date')
+        rule = 'FCRA-AFFILIATE-DISCLOSURE'
+    else:
+        raise ValueError('unsupported information request route')
+    return _review_dated_native_rule(case, 'fcra.information_request.timing', event,
+        {'third_party_request_days': 'third_party_request_days', 'affiliate_request_days': 'affiliate_request_days',
+         'affiliate_disclosure_days': 'affiliate_disclosure_days'}, rule,
+        required_text={'third_party_start': 'consumer_learns_of_action', 'third_party_disclosure': 'reasonable_period',
+                       'affiliate_start': 'notice_transmission', 'affiliate_disclosure_start': 'request_receipt'})

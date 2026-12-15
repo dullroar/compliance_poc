@@ -16,6 +16,7 @@ from typing import Any
 from compliance_common.pack import REPO_ROOT, EvaluatorValidationError, as_date, validate_instance
 from compliance_common.decision import finalize, rule
 from compliance_common.suite_data import verify_release
+from compliance_common.rdd_continuity import select_setting_with_continuity
 from .rules import (_classification, _compliance_result, _evaluate_ybs, _pack,
                     _obligor_categories, validate_ybs_decision_record)
 
@@ -128,6 +129,38 @@ def _anniversary(start: date, years: int) -> date:
         return date(start.year + years, 3, 1)
 
 
+def _guidance_review(day, evidence, subject_ids, root):
+    selected = select_setting_with_continuity(root, "ybs.fca.small_income_guidance", day.isoformat())
+    hold = {"outcome": "review", "reason": "guidance or income evidence unavailable"}
+    if not selected or not subject_ids:
+        return hold
+    try:
+        terms = selected["value"]
+        limit = _number(terms["amount_usd"], "guidance amount")
+        if terms["measure"] != "gross_cash_farm_income" or terms["operator"] != "lt" or terms["accrual_fallback"] != "when cash basis information is unavailable":
+            return hold
+        incomes = evidence.get("income", {})
+        seen = {}
+        for sid in subject_ids:
+            item = incomes[sid]
+            if item.get("signed") is not True or item.get("records_available") is not True or item.get("operation") != "normal":
+                return hold
+            if as_date(item["assessment_date"], "assessment date") > day or as_date(item["records_through"], "records through") > date(day.year - 1, 12, 31):
+                return hold
+            if not item.get("sources"):
+                return hold
+            for source in item["sources"]:
+                sid_key = source["id"]
+                amount = _number(source["amount"], "income amount")
+                if not sid_key or (sid_key in seen and seen[sid_key] != amount):
+                    return hold
+                seen[sid_key] = amount
+        total = _exact_sum(seen.values())
+        return {"outcome": "below" if total < limit else "at_or_above", "limit": str(limit), "provenance": selected["row"]}
+    except (KeyError, TypeError, ValueError, EvaluatorValidationError):
+        return hold
+
+
 def evaluate_ybs_current(case: dict, evidence: dict, *, release_root=None) -> dict:
     """Return a legacy-shaped decision and the verified release identity.
 
@@ -160,6 +193,7 @@ def evaluate_ybs_current(case: dict, evidence: dict, *, release_root=None) -> di
         recorded = {key: _selected(settings, key, day)[1]["id"] for key in p5_keys} if case.get("loan_origination_date") else {}
         limitations = [] if case.get("loan_origination_date") else ["Origination date is absent"]
         return {"decision": _evaluate_ybs(case, threshold), "bundle_id": lock["bundle_id"],
+                "guidance_review": _guidance_review(day, evidence, case.get("primary_obligor_ids", []), REPO_ROOT if release_root is None else release_root),
                 "policy_rows": recorded, "limitations": limitations}
     for key, operator in (("lender.d07.natural_person_limit", "le"),
                           ("lender.d07.control_votes", "gt"), ("lender.d07.material_owner", "ge")):
@@ -382,6 +416,7 @@ def evaluate_ybs_current(case: dict, evidence: dict, *, release_root=None) -> di
                                   "evidence_sha256": hashlib.sha256(evidence_bytes).hexdigest()}
     finalize(decision, final, "Determined" if final not in {"Review Required", "Unable To Determine"} else final, _compliance_result(final))
     validate_ybs_decision_record(decision)
+    guidance_review = _guidance_review(day, evidence, projected.get("primary_obligor_ids", []), REPO_ROOT if release_root is None else release_root)
     return {"decision": decision, "bundle_id": lock["bundle_id"], "limitations": limitations,
-            "policy_rows": policy_rows,
+            "guidance_review": guidance_review, "policy_rows": policy_rows,
             "evidence": copy.deepcopy(evidence)}

@@ -137,7 +137,7 @@ def review_transition(loan_date, rule_event_date, material_change):
     return result
 
 
-def review_hvcre_current(case, rule_event_date):
+def review_hvcre_current(case, rule_event_date, *, recorded_date=None):
     """Keep native findings visible while dated transition and LTV scope are checked."""
     from .rules import evaluate_hvcre
     native = evaluate_hvcre(case)
@@ -148,7 +148,39 @@ def review_hvcre_current(case, rule_event_date):
     classification = native.get('final_classification')
     classified = True if classification == 'HVCRE' else False if classification == 'Not HVCRE' else None
     risk = review_risk_weight(rule_event_date, classified)
+    policy_review = {"outcome": "review", "issues": []}
+    loan_date = case.get("loan_date")
+    policies = {"lender.d25.date_scope_review": "review exact-day interpretation",
+                "lender.d25.material_change_review": "review material change and its timing",
+                "lender.d25.property_ltv_evidence": "require dated property-specific LTV table"}
+    for key, expected in policies.items():
+        selected = select_setting_with_continuity(ROOT, key, loan_date) if loan_date else None
+        if not selected or selected["value"] != expected:
+            policy_review["issues"].append(key)
+    if not policy_review["issues"]:
+        policy_review["outcome"] = "supported"
+    enhancement = select_setting_with_continuity(ROOT, "hvcre.appendix_a.credit_enhancement", loan_date) if loan_date else None
+    enhancement_review = {"outcome": "review", "reason": "source or evidence unavailable"}
+    if enhancement and isinstance(enhancement["value"], dict):
+        try:
+            terms = enhancement["value"]
+            base = Decimal(terms["base_ltv_percent"])
+            government = Decimal(terms["government_guarantee_ltv_percent"])
+            if not base.is_finite() or not government.is_finite() or not 0 <= base <= government <= 100 or terms["private_mortgage_insurance"] != "amount above 85 percent must be covered":
+                raise ValueError("invalid terms")
+            enhancement_review = {"outcome": "review", "base_ltv_percent": str(base), "government_guarantee_ltv_percent": str(government),
+                                  "reason": "enhancement evidence requires review", "provenance": enhancement["row"]}
+        except (KeyError, ValueError, TypeError, InvalidOperation):
+            pass
+    reference = select_setting_with_continuity(ROOT, "reference.hvcre.native_implementation_date", recorded_date) if recorded_date else None
+    reference_review = {"outcome": "review", "reason": "recorded date or source unavailable"}
+    if reference:
+        try:
+            reference_review = {"outcome": "selected", "implementation_date": as_date(reference["value"], "native implementation date").isoformat(), "provenance": reference["row"]}
+        except (TypeError, ValueError):
+            pass
     return {"outcome": "review_required", "historical_native_decision": native,
+            "lender_policy_review": policy_review, "enhancement_review": enhancement_review, "native_reference_review": reference_review,
             "ltv_review": ltv, "transition_review": transition, "risk_weight_review": risk,
             "limitations": ["Current classification requires independently supported source scope and transition evidence."]}
 
