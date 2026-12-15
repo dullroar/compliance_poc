@@ -134,7 +134,7 @@ def county_limit(settings, when: date, state: str, county: str, units: int):
 
 
 
-def review_lender_policies(case, native_facts):
+def review_lender_policies(case, native_facts, limit_source):
     """Return scoped, evidence-based policy facts and holds for current review."""
     from compliance_common.rdd_continuity import select_setting_with_continuity
 
@@ -163,9 +163,9 @@ def review_lender_policies(case, native_facts):
         'lender.d09.historic_replay': (False, 'historical scenario validity is not established by this input'),
         'lender.d10.apor_product_date': ({'pricing_product', 'apor', 'apor_reference'} <= present, 'usable comparable APOR and dated product evidence is missing'),
         'lender.d10.property_area_units': ('fhfa_county_limit' in present, 'verified county and unit evidence is missing'),
-        'lender.d10.rate_set_limit': ('fhfa_county_limit' in present, 'rate-set county limit evidence is missing'),
+        'lender.d10.rate_set_limit': (limit_source in ('released_county', 'released_baseline'), 'accepted rate-set limit evidence is missing or conflicts'),
         'lender.d10.consummation_principal': (False, 'principal at consummation lacks dated provenance'),
-        'lender.d10.verified_sources': (False, 'independent annual source verification is not established by this input'),
+        'lender.d10.verified_sources': (False, 'accepted rate-set limit evidence is missing or conflicts' if limit_source not in ('released_county', 'released_baseline') else 'independent annual source verification is not established by this input'),
     }
     facts, missing = [], []
     for key, clock, expected in policies:

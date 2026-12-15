@@ -644,11 +644,13 @@ def _evaluate_hpml(case: dict[str, Any], release=None, *, lender_policy=False) -
             if row:
                 facts.append({"field": key, "value": {"row": row["id"], "value": row["value"]}})
 
+    limit_source = None
+
     def done(classification: str, obligations: list | None = None, **extra: Any) -> dict[str, Any]:
         base.update(extra)
         if lender_policy:
             from .current import review_lender_policies
-            policy_facts, policy_missing = review_lender_policies(case, facts)
+            policy_facts, policy_missing = review_lender_policies(case, facts, limit_source)
             facts.extend(policy_facts)
             missing.extend(policy_missing)
         status = "Unable To Determine" if classification == "Unable To Determine" else "Determined"

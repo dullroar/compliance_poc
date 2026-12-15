@@ -154,3 +154,27 @@ class HPMLPolicyTests(unittest.TestCase):
         self.assertEqual(checks['lender.d09.default_exemption']['event_date'], '2027-03-04')
         self.assertEqual(checks['lender.d10.apor_product_date']['event_date'], '2027-03-03')
         self.assertEqual(checks['lender.d09.default_exemption']['reason'], 'policy event follows review cutoff')
+
+    def test_conflicting_limit_does_not_support_policy(self):
+        from compliance_mcp.hpml.rules import evaluate_hpml_current
+        from test_hpml_evaluator import case, REF
+        data = case(rate_set_date='2026-10-07', consummation_date='2027-03-04', review_date='2027-03-05',
+                    principal_obligation=900000, apr=7.75, units=1,
+                    pricing_product={'amortization_type': 'fixed', 'term_years': 30},
+                    apor_reference={**REF, 'table_date': '2026-10-01', 'source': 'synthetic'},
+                    property_state_fips='15', property_county_fips='003')
+        # Policy rows are selected at rate set, so substitute applicable policy windows
+        # without changing the evaluator's released county evidence.
+        from compliance_common.rdd_continuity import select_setting_with_continuity
+        def select(root, key, day):
+            return select_setting_with_continuity(root, key, '2027-03-03' if key.startswith('lender.d10.') else day)
+        def checks(result):
+            return {x['field']: x['value'] for x in result['facts_used'] if x['field'].startswith('lender.d10.')}
+        with patch('compliance_common.rdd_continuity.select_setting_with_continuity', side_effect=select):
+            accepted = checks(evaluate_hpml_current(data))
+            conflict = checks(evaluate_hpml_current({**data, 'applicable_conforming_limit': 1000000,
+                                                       'conforming_limit_source': 'synthetic'}))
+        self.assertEqual(accepted['lender.d10.rate_set_limit']['status'], 'supported')
+        self.assertEqual(conflict['lender.d10.rate_set_limit']['status'], 'review')
+        self.assertIn('conflicts', conflict['lender.d10.verified_sources']['reason'])
+        self.assertIn('independent annual source', accepted['lender.d10.verified_sources']['reason'])
