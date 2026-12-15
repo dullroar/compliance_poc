@@ -1,0 +1,38 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "fzd.force_placement.notice_period": {
+      "setting": "fzd.force_placement.notice_period",
+      "reader": "compliance_mcp/fzd/current.py:review_force_placement_current",
+      "readers": [
+        "compliance_mcp/fzd/current.py:review_force_placement_current"
+      ],
+      "basis": "The dated selection is exercised by FZD current-review value-mutation and missing-source tests; the selected Foundation row or documented continuity overlay is used by the reader."
+    },
+    "reference.fzd.native_notice_lead_days": {
+      "setting": "reference.fzd.native_notice_lead_days",
+      "reader": "compliance_mcp/fzd/current.py:review_native_notice_current",
+      "readers": [
+        "compliance_mcp/fzd/current.py:review_native_notice_current"
+      ],
+      "basis": "The dated selection is exercised by FZD current-review value-mutation and missing-source tests; the selected Foundation row or documented continuity overlay is used by the reader."
+    },
+    "fzd.flood_escrow.applicability": {
+      "setting": "fzd.flood_escrow.applicability",
+      "reader": "compliance_mcp/fzd/current.py:review_escrow_current",
+      "readers": [
+        "compliance_mcp/fzd/current.py:review_escrow_current"
+      ],
+      "basis": "The dated selection is exercised by FZD current-review value-mutation and missing-source tests; the selected Foundation row or documented continuity overlay is used by the reader."
+    },
+    "fzd.flood_escrow.small_institution_assets": {
+      "setting": "fzd.flood_escrow.small_institution_assets",
+      "reader": "compliance_mcp/fzd/current.py:review_escrow_current",
+      "readers": [
+        "compliance_mcp/fzd/current.py:review_escrow_current"
+      ],
+      "basis": "The dated selection is exercised by FZD current-review value-mutation and missing-source tests; the selected Foundation row or documented continuity overlay is used by the reader."
+    }
+  }
+}
