@@ -2629,3 +2629,17 @@ class HmdaBridgeReceipts(unittest.TestCase):
         test.test_missing_changed_and_conflicting_evidence_holds()
         test.test_2026_guide_does_not_backdate_d14_policy()
         test.test_changed_missing_ambiguous_and_source_mismatch()
+
+class BRRCurrentNoticeFileProof(unittest.TestCase):
+    def test_formal_snapshot_and_courtesy_are_separate(self):
+        from compliance_mcp.brr.current_notice import evaluate_courtesy_policy,evaluate_formal_snapshot
+        from test_brr_current_notice import formal,courtesy
+        path='compliance_mcp/brr/current_notice.py'
+        native=evaluate_formal_snapshot(formal());self.assertIsNotNone(native)
+        self.assertEqual(native['courtesy'],'not_evaluated')
+        attested=evaluate_courtesy_policy(courtesy());self.assertIsNotNone(attested)
+        self.assertEqual(attested['formal_notice'],'not_evaluated')
+        self.assertEqual(attested['legal_coverage'],'not_evaluated')
+        self.assertEqual(attested['evidence'],'attested_not_independently_verified')
+        later=formal();later['review_date']='2026-12-08';self.assertIsNone(evaluate_formal_snapshot(later))
+        self.assertEqual(path,'compliance_mcp/brr/current_notice.py')

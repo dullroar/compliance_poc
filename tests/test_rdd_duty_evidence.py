@@ -1009,3 +1009,77 @@ class FloodPolicyBindingProof(unittest.TestCase):
             else: item.update(policy_type='private_discretionary', acceptance_disputed=True)
             with self.subTest(evidence=change):
                 self.assertEqual(assess(item)['outcome'], 'review_required')
+
+
+class FoundationalLoanTermEvidenceTests(unittest.TestCase):
+    def test_foundational_loan_term_data_artifacts(self):
+        from compliance_common.suite_data import verify_release
+        verify_release(ROOT)
+        ledger = json.loads((ROOT / 'docs/rdd-evidence/los-loan-term-data-ledger.json').read_text())['entries']
+        rows = json.loads((ROOT / 'suite_data/catalog/mapping.json').read_text())['rows']
+        self.assertEqual(set(ledger), {'los:010', 'los:011', 'los:024', 'los:047', 'los:048'})
+        for identity, entry in ledger.items():
+            row = next(r for r in rows if r['repository'] == 'los' and r['id'] == entry['id'])
+            self.assertEqual((identity, entry['status'], row['state'], row['reason']),
+                             ('los:' + row['id'], 'non_duty_artifact', entry['native_state'], entry['native_reason']))
+            self.assertEqual(row['source_disposition']['source_text'], entry['source_text'])
+            self.assertTrue(entry['attributes'])
+            self.assertIn('downstream', entry['downstream'].lower())
+            self.assertEqual(entry['los_revision'], PIN)
+        checkout = os.environ.get('RDD_LOS_REPO')
+        if checkout:
+            import csv
+            root = Path(checkout)
+            self.assertEqual(subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip(), PIN)
+            self.assertEqual(subprocess.check_output(['git', '-C', str(root), 'status', '--porcelain', '--untracked-files=all'], text=True), '')
+            for path, expected in ledger['los:010']['los_files_sha256'].items():
+                self.assertEqual(hashlib.sha256((root / path).read_bytes()).hexdigest(), expected)
+            with (root / 'data/reference/attributes.csv').open() as stream:
+                attrs = list(csv.DictReader(stream))
+            for entry in ledger.values():
+                expected = [{'entity':a['entity'],'attribute':a['attribute'],'type':a['type'],'obligation_class':a['obligation_class']}
+                            for a in attrs if a['spec_id'] == entry['id']]
+                self.assertEqual(entry['attributes'], expected)
+
+
+class DatedMLARESPAScalarProof(unittest.TestCase):
+    def test_mla_active_duty_source_guard_and_missing(self):
+        from unittest.mock import patch
+        from compliance_mcp.mla import current
+        import test_mla_evaluator
+        key = 'mla.active_duty.order_period'
+        data = test_mla_evaluator.good_case()
+        data.update(obligation_date='2027-03-03', application_date='2027-03-03', review_date='2027-03-03')
+        original = current.select_setting_with_continuity
+        selected = original(current.ROOT, key, '2027-03-03')
+        self.assertEqual((selected['source'], selected['value']), ('continuity', '30'))
+        self.assertIsNotNone(current.evaluate_mla_continuity(data))
+        def changed(root, setting, day):
+            item = original(root, setting, day)
+            return {**item, 'value': '31'} if setting == key and item else item
+        with patch.object(current, 'select_setting_with_continuity', side_effect=changed):
+            self.assertIsNone(current.evaluate_mla_continuity(data))
+        def missing(root, setting, day):
+            return None if setting == key else original(root, setting, day)
+        with patch.object(current, 'select_setting_with_continuity', side_effect=missing):
+            self.assertIsNone(current.evaluate_mla_continuity(data))
+
+    def test_respa_counseling_age_real_source_and_mismatch(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_common.pack import EvaluatorValidationError
+        from compliance_mcp.respa import current
+        import test_respa_evaluator
+        key = 'respa.counseling_list.maximum_age'
+        data = test_respa_evaluator.RESPACurrentEvidenceTests().counseling()
+        self.assertEqual(current.review_counseling_list(data)['outcome'], 'satisfied')
+        lock, pack, settings = current._release()
+        altered = copy.deepcopy(settings)
+        altered[key]['rows'][0]['value'] = '31'
+        with patch.object(current, '_release', return_value=(lock, pack, altered)):
+            with self.assertRaisesRegex(EvaluatorValidationError, 'list age conflicts'):
+                current.review_counseling_list(data)
+        selected = current.select_setting_with_continuity(current.ROOT, key, '2027-03-03')
+        self.assertEqual((selected['source'], selected['value']), ('continuity', '30'))
+        data['list_obtained_date'] = '2026-11-06'
+        self.assertEqual(current.review_counseling_list(data)['outcome'], 'not_satisfied')

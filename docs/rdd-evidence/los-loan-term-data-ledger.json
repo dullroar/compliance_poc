@@ -1,0 +1,206 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "los:010": {
+      "repository": "los",
+      "id": "010",
+      "status": "non_duty_artifact",
+      "role": "Declared application or loan-term data fields, not an independently compared duty.",
+      "basis": "Pinned source and native catalog declare the named data fields and recorded timing; this disposition does not prove downstream disclosure, decision, calculation or legal timing duties.",
+      "proof_test": "test_foundational_loan_term_data_artifacts",
+      "source_text": "| 010 | Requested credit amount | TRID, HMDA, ECOA, FCA | Application |",
+      "native_state": "unresolved",
+      "native_reason": "The row defines shared origination data or a derived measure; inclusion does not prove an independently applicable legal duty.",
+      "attributes": [
+        {
+          "entity": "credit_request",
+          "attribute": "requested_amount",
+          "type": "Money",
+          "obligation_class": "M"
+        }
+      ],
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+        "data/reference/attributes.csv": "989cbe3610c7998ecd4ff42d0b9b67e1ed3712d26a232922af5fa78530dbac66",
+        "src/los/catalog.py": "3cf0719f788a3eb8119801b3661f7e13a691d8a649c466586ca56eaf7a00ad9c",
+        "tests/test_catalog.py": "75cebc8fc9515755fbb9e7ee7a3e839c61aaa1dcf32d1c65d69fdbf2a934b45a"
+      },
+      "downstream": "Applicable timing, disclosure, calculation and other downstream duties remain independently unresolved."
+    },
+    "los:011": {
+      "repository": "los",
+      "id": "011",
+      "status": "non_duty_artifact",
+      "role": "Declared application or loan-term data fields, not an independently compared duty.",
+      "basis": "Pinned source and native catalog declare the named data fields and recorded timing; this disposition does not prove downstream disclosure, decision, calculation or legal timing duties.",
+      "proof_test": "test_foundational_loan_term_data_artifacts",
+      "source_text": "| 011 | Approved amount, commitment amount and final note amount | FCA, HMDA, ECOA, CECL, ICFR, TRID | Approval and closing |",
+      "native_state": "unresolved",
+      "native_reason": "The row defines shared origination data or a derived measure; inclusion does not prove an independently applicable legal duty.",
+      "attributes": [
+        {
+          "entity": "credit_request",
+          "attribute": "approved_amount",
+          "type": "Money",
+          "obligation_class": "M"
+        },
+        {
+          "entity": "credit_request",
+          "attribute": "commitment_amount",
+          "type": "Money",
+          "obligation_class": "M"
+        },
+        {
+          "entity": "credit_request",
+          "attribute": "note_amount",
+          "type": "Money",
+          "obligation_class": "M"
+        }
+      ],
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+        "data/reference/attributes.csv": "989cbe3610c7998ecd4ff42d0b9b67e1ed3712d26a232922af5fa78530dbac66",
+        "src/los/catalog.py": "3cf0719f788a3eb8119801b3661f7e13a691d8a649c466586ca56eaf7a00ad9c",
+        "tests/test_catalog.py": "75cebc8fc9515755fbb9e7ee7a3e839c61aaa1dcf32d1c65d69fdbf2a934b45a"
+      },
+      "downstream": "Applicable timing, disclosure, calculation and other downstream duties remain independently unresolved."
+    },
+    "los:024": {
+      "repository": "los",
+      "id": "024",
+      "status": "non_duty_artifact",
+      "role": "Declared application or loan-term data fields, not an independently compared duty.",
+      "basis": "Pinned source and native catalog declare the named data fields and recorded timing; this disposition does not prove downstream disclosure, decision, calculation or legal timing duties.",
+      "proof_test": "test_foundational_loan_term_data_artifacts",
+      "source_text": "| 024 | Loan product, term, amortization, maturity and payment frequency | FCA, CECL, HMDA, TRID, HPML, ICFR | Underwriting through closing |",
+      "native_state": "unresolved",
+      "native_reason": "The row defines shared origination data or a derived measure; inclusion does not prove an independently applicable legal duty.",
+      "attributes": [
+        {
+          "entity": "credit_request",
+          "attribute": "product_id",
+          "type": "Code",
+          "obligation_class": "E"
+        },
+        {
+          "entity": "credit_request",
+          "attribute": "term_months",
+          "type": "Int",
+          "obligation_class": "M"
+        },
+        {
+          "entity": "credit_request",
+          "attribute": "amortization_months",
+          "type": "Int",
+          "obligation_class": "M"
+        },
+        {
+          "entity": "credit_request",
+          "attribute": "maturity_date",
+          "type": "Date",
+          "obligation_class": "M"
+        },
+        {
+          "entity": "credit_request",
+          "attribute": "payment_frequency",
+          "type": "Code",
+          "obligation_class": "M"
+        },
+        {
+          "entity": "credit_request",
+          "attribute": "first_payment_date",
+          "type": "Date",
+          "obligation_class": "M"
+        }
+      ],
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+        "data/reference/attributes.csv": "989cbe3610c7998ecd4ff42d0b9b67e1ed3712d26a232922af5fa78530dbac66",
+        "src/los/catalog.py": "3cf0719f788a3eb8119801b3661f7e13a691d8a649c466586ca56eaf7a00ad9c",
+        "tests/test_catalog.py": "75cebc8fc9515755fbb9e7ee7a3e839c61aaa1dcf32d1c65d69fdbf2a934b45a"
+      },
+      "downstream": "Applicable timing, disclosure, calculation and other downstream duties remain independently unresolved."
+    },
+    "los:047": {
+      "repository": "los",
+      "id": "047",
+      "status": "non_duty_artifact",
+      "role": "Declared application or loan-term data fields, not an independently compared duty.",
+      "basis": "Pinned source and native catalog declare the named data fields and recorded timing; this disposition does not prove downstream disclosure, decision, calculation or legal timing duties.",
+      "proof_test": "test_foundational_loan_term_data_artifacts",
+      "source_text": "| 047 | Balloon payments, interest-only periods and negative amortization provisions | HMDA, TRID, HPML, FCA, CECL | Product selection and underwriting |",
+      "native_state": "unresolved",
+      "native_reason": "The row defines shared origination data or a derived measure; inclusion does not prove an independently applicable legal duty.",
+      "attributes": [
+        {
+          "entity": "credit_request",
+          "attribute": "balloon",
+          "type": "Bool",
+          "obligation_class": "M"
+        },
+        {
+          "entity": "credit_request",
+          "attribute": "interest_only_months",
+          "type": "Int",
+          "obligation_class": "M"
+        },
+        {
+          "entity": "credit_request",
+          "attribute": "negative_amortization",
+          "type": "Bool",
+          "obligation_class": "M"
+        }
+      ],
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+        "data/reference/attributes.csv": "989cbe3610c7998ecd4ff42d0b9b67e1ed3712d26a232922af5fa78530dbac66",
+        "src/los/catalog.py": "3cf0719f788a3eb8119801b3661f7e13a691d8a649c466586ca56eaf7a00ad9c",
+        "tests/test_catalog.py": "75cebc8fc9515755fbb9e7ee7a3e839c61aaa1dcf32d1c65d69fdbf2a934b45a"
+      },
+      "downstream": "Applicable timing, disclosure, calculation and other downstream duties remain independently unresolved."
+    },
+    "los:048": {
+      "repository": "los",
+      "id": "048",
+      "status": "non_duty_artifact",
+      "role": "Declared application or loan-term data fields, not an independently compared duty.",
+      "basis": "Pinned source and native catalog declare the named data fields and recorded timing; this disposition does not prove downstream disclosure, decision, calculation or legal timing duties.",
+      "proof_test": "test_foundational_loan_term_data_artifacts",
+      "source_text": "| 048 | Prepayment penalties and contractual prepayment provisions | HMDA, TRID, CECL | Pricing and closing |",
+      "native_state": "unresolved",
+      "native_reason": "The row defines shared origination data or a derived measure; inclusion does not prove an independently applicable legal duty.",
+      "attributes": [
+        {
+          "entity": "credit_request",
+          "attribute": "prepayment_penalty_months",
+          "type": "Int",
+          "obligation_class": "M"
+        },
+        {
+          "entity": "credit_request",
+          "attribute": "prepayment_terms",
+          "type": "Text",
+          "obligation_class": "M"
+        }
+      ],
+      "los_revision": "a6524b643334cd856f5235e09a86f9e7f846d0db",
+      "los_files_sha256": {
+        "docs/traceability.md": "efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4",
+        "docs/spec/regulation-driven-loan-origination-requirements.md": "dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29",
+        "data/reference/attributes.csv": "989cbe3610c7998ecd4ff42d0b9b67e1ed3712d26a232922af5fa78530dbac66",
+        "src/los/catalog.py": "3cf0719f788a3eb8119801b3661f7e13a691d8a649c466586ca56eaf7a00ad9c",
+        "tests/test_catalog.py": "75cebc8fc9515755fbb9e7ee7a3e839c61aaa1dcf32d1c65d69fdbf2a934b45a"
+      },
+      "downstream": "Applicable timing, disclosure, calculation and other downstream duties remain independently unresolved."
+    }
+  }
+}
