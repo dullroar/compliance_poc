@@ -1,7 +1,7 @@
 """Release-backed ATR evidence arithmetic, separate from legal determinations."""
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 import json
 import re
 from pathlib import Path
@@ -211,6 +211,32 @@ def evaluate_small_creditor_assets(evidence):
         return result
 
 
+def evaluate_native_agreement_current(case):
+    """Compare recorded figures under the policy available on the review date."""
+    result = {'status': 'review', 'reason': 'evidence_gap'}
+    try:
+        measure = case.get('dti', {}).get('measure')
+        if measure == 'debt_to_income':
+            selected = select_setting_with_continuity(ROOT, 'reference.atr.native_dti_agreement_tolerance_points', case['review_date'])
+        elif measure == 'residual_income':
+            selected = select_setting_with_continuity(ROOT, 'reference.atr.native_residual_agreement_tolerance_dollars', case['review_date'])
+        else:
+            return result
+        if not selected:
+            return result
+        tolerance = Decimal(str(selected['value']))
+        value = Decimal(str(case['dti']['value']))
+        income = Decimal(str(case['total_monthly_income']))
+        debt = Decimal(str(case['total_monthly_debt_obligations']))
+        if not all(x.is_finite() for x in (tolerance, value, income, debt)) or tolerance < 0 or income <= 0 or debt < 0:
+            return result
+        computed = (debt / income * 100).quantize(Decimal('0.0001'), rounding=ROUND_HALF_UP) if measure == 'debt_to_income' else income - debt
+        return {'status': 'satisfied' if abs(value - computed) <= tolerance else 'review_required',
+                'tolerance': str(tolerance), 'provenance': selected['row']}
+    except (KeyError, TypeError, ValueError, ArithmeticError):
+        return result
+
+
 def review_atr_current(case, *, d17_evidence=None, asset_evidence=None, demo_apor_evidence=None):
     """Keep native ATR and separately supported current evidence visible."""
     from .current import evaluate_d17_evidence
@@ -228,6 +254,7 @@ def review_atr_current(case, *, d17_evidence=None, asset_evidence=None, demo_apo
     else:
         benchmark = None
     return {'historical_native_decision': native, 'rule_settings': settings,
+            'current_agreement': evaluate_native_agreement_current(case),
             'd17_evidence': d17 if d17 is not None else {'status': 'review', 'reason': 'evidence_gap'},
             'asset_evidence': asset if asset is not None else {'comparison': 'review', 'reason': 'evidence_gap'},
             'demo_apor': benchmark if benchmark is not None else {'status': 'review', 'reason': 'evidence_gap'},
