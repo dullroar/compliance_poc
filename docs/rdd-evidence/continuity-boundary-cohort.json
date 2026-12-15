@@ -1,0 +1,77 @@
+{
+  "basis": "Reviewed individual continuity selector and overlay boundary comparisons.",
+  "members": [
+    {
+      "path": "compliance_common/rdd_continuity.py",
+      "kind": "python_comparison",
+      "candidate_digest": "1135e9a533220968fbdb3a7c39d6c4ce08fc7c406530c3fd7478df11888aac97",
+      "count": 1,
+      "source": "compliance_common/rdd_continuity.py",
+      "role": "Foundation ongoing end selection.",
+      "basis": "Focused selector and canonical overlay tests exercise the stated boundary; registry input is mocked only for selector behavior."
+    },
+    {
+      "path": "compliance_common/rdd_continuity.py",
+      "kind": "python_comparison",
+      "candidate_digest": "5a60ee1d12f6b1f0bfbf0fa519778c406df92f8e63d6d406eab37675bdc1a673",
+      "count": 1,
+      "source": "compliance_common/rdd_continuity.py",
+      "role": "Foundation inclusive start date.",
+      "basis": "Focused selector and canonical overlay tests exercise the stated boundary; registry input is mocked only for selector behavior."
+    },
+    {
+      "path": "compliance_common/rdd_continuity.py",
+      "kind": "python_comparison",
+      "candidate_digest": "5e21f10c3c31948c0eeb49abdae00558fb35a5ecf032c7b3996e2ac2b304962b",
+      "count": 1,
+      "source": "compliance_common/rdd_continuity.py",
+      "role": "Foundation exclusive end date.",
+      "basis": "Focused selector and canonical overlay tests exercise the stated boundary; registry input is mocked only for selector behavior."
+    },
+    {
+      "path": "compliance_common/rdd_continuity.py",
+      "kind": "python_comparison",
+      "candidate_digest": "e57b97eb6a1ab0f2773dfe88b29d6da5486a96c4ace518f3564c96e91e17a9f4",
+      "count": 1,
+      "source": "compliance_common/rdd_continuity.py",
+      "role": "Reject ambiguous effective Foundation rows.",
+      "basis": "Focused selector and canonical overlay tests exercise the stated boundary; registry input is mocked only for selector behavior."
+    },
+    {
+      "path": "compliance_common/rdd_continuity.py",
+      "kind": "python_comparison",
+      "candidate_digest": "3948fa7bbb8852409629f2d0dd07729aeb7ee03a2f10ab1c2c6d497cec791bd5",
+      "count": 1,
+      "source": "compliance_common/rdd_continuity.py",
+      "role": "Only known Foundation rows take precedence.",
+      "basis": "Focused selector and canonical overlay tests exercise the stated boundary; registry input is mocked only for selector behavior."
+    },
+    {
+      "path": "compliance_common/rdd_continuity.py",
+      "kind": "python_comparison",
+      "candidate_digest": "c7320dd77bf4feb679e9a828b0e77cf5342808088ecac8b34ef3cde62ca6ff7b",
+      "count": 1,
+      "source": "compliance_common/rdd_continuity.py",
+      "role": "Reject non-HTTPS source URL.",
+      "basis": "Focused selector and canonical overlay tests exercise the stated boundary; registry input is mocked only for selector behavior."
+    },
+    {
+      "path": "compliance_common/rdd_continuity.py",
+      "kind": "python_comparison",
+      "candidate_digest": "5f14a62a4a44902673acfa4e9513c6bf2a52bbf5bbaf9f5823b6adf958477d91",
+      "count": 1,
+      "source": "compliance_common/rdd_continuity.py",
+      "role": "Detect overlap where right start precedes left end.",
+      "basis": "Focused selector and canonical overlay tests exercise the stated boundary; registry input is mocked only for selector behavior."
+    },
+    {
+      "path": "compliance_common/rdd_continuity.py",
+      "kind": "python_comparison",
+      "candidate_digest": "72a0fac0380c506dbe4066d4c1b986a97d3253af187eb166fcb0092e65cb54f6",
+      "count": 1,
+      "source": "compliance_common/rdd_continuity.py",
+      "role": "Detect overlap where left start precedes right end.",
+      "basis": "Focused selector and canonical overlay tests exercise the stated boundary; registry input is mocked only for selector behavior."
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 import ast
 import csv
+import copy
 from collections import Counter
 import hashlib
 import json
@@ -722,6 +723,90 @@ class ExactMortgageKeys(unittest.TestCase):
             return dict(row, value=dict(row['value'], clock='29 days')) if actual == key else row
         with patch('compliance_mcp.timing.current.select_setting_with_continuity', side_effect=selected):
             self.assertEqual(evaluate_not_closed_deadline(evidence)['status'], 'not_satisfied')
+
+
+from compliance_common.rdd_continuity import select_setting_with_continuity, load_continuity_overlay, _overlay_canonical
+
+def setting(rows):
+    return {'settings': [{'key': 'example.setting', 'rows': rows}]}
+
+
+def row(start, end, value, status='known'):
+    return {'start': start, 'end': end, 'status': status, 'value': value}
+
+
+class FoundationSelectionTests(unittest.TestCase):
+    def test_ongoing_and_bounded_half_open_and_foundation_precedence(self):
+        rows = [row('2026-01-01', '2026-02-01', 'bounded'),
+                row('2026-02-01', 'ongoing', 'ongoing')]
+        with patch('compliance_common.rdd_continuity.verified_lending_registry', return_value=setting(rows)), \
+             patch('compliance_common.rdd_continuity.load_continuity_overlay', side_effect=AssertionError('foundation must win')):
+            for day, expected in [('2026-01-01', 'bounded'), ('2026-01-31', 'bounded'),
+                                  ('2026-02-01', 'ongoing'), ('2099-12-31', 'ongoing')]:
+                with self.subTest(day=day):
+                    selected = select_setting_with_continuity(ROOT, 'example.setting', day)
+                    self.assertEqual((selected['source'], selected['value']), ('foundation', expected))
+        with patch('compliance_common.rdd_continuity.verified_lending_registry', return_value=setting(rows)), \
+             patch('compliance_common.rdd_continuity.load_continuity_overlay', return_value={'entries': []}):
+            self.assertIsNone(select_setting_with_continuity(ROOT, 'example.setting', '2025-12-31'))
+        with patch('compliance_common.rdd_continuity.verified_lending_registry', return_value=setting(rows[:1])), \
+             patch('compliance_common.rdd_continuity.load_continuity_overlay', return_value={'entries': []}):
+            self.assertIsNone(select_setting_with_continuity(ROOT, 'example.setting', '2026-02-01'))
+
+    def test_ambiguous_foundation_rows_rejected_without_fallback(self):
+        rows = [row('2026-01-01', 'ongoing', 'first'), row('2026-01-01', '2027-01-01', 'second')]
+        with patch('compliance_common.rdd_continuity.verified_lending_registry', return_value=setting(rows)), \
+             patch('compliance_common.rdd_continuity.load_continuity_overlay', side_effect=AssertionError('ambiguous foundation cannot fall back')):
+            with self.assertRaisesRegex(ValueError, 'ambiguous foundation rows'):
+                select_setting_with_continuity(ROOT, 'example.setting', '2026-06-01')
+
+    def test_unknown_foundation_row_falls_back(self):
+        rows = [row('2026-01-01', 'ongoing', 'unknown', 'unknown')]
+        fallback = {'key':'example.setting', 'effective_start':'2026-01-01', 'effective_end':'ongoing', 'value':'overlay'}
+        with patch('compliance_common.rdd_continuity.verified_lending_registry', return_value=setting(rows)), \
+             patch('compliance_common.rdd_continuity.load_continuity_overlay', return_value={'entries':[fallback]}):
+            found = select_setting_with_continuity(ROOT, 'example.setting', '2026-06-01')
+            self.assertEqual((found['source'], found['value']), ('continuity', 'overlay'))
+
+
+class OverlayBoundaryTests(unittest.TestCase):
+    def run_overlay(self, data):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'docs').mkdir()
+            (root / 'docs/rdd-continuity-decisions.json').write_bytes(_overlay_canonical(data))
+            return load_continuity_overlay(root)
+
+    def test_source_host_and_scheme_validation(self):
+        original = json.loads((ROOT / 'docs/rdd-continuity-decisions.json').read_text())
+        for url in ('http://www.ecfr.gov/current', 'https://ecfr.gov.evil.example/current', 'https://evil.example/current'):
+            with self.subTest(url=url):
+                data = copy.deepcopy(original)
+                data['entries'][0]['source_url'] = url
+                with self.assertRaisesRegex(ValueError, 'invalid continuity source'):
+                    self.run_overlay(data)
+
+    def test_touching_windows_allowed_but_overlap_rejected(self):
+        original = json.loads((ROOT / 'docs/rdd-continuity-decisions.json').read_text())
+        first = copy.deepcopy(original['entries'][0])
+        first.update(key='test.window', row_id='window-one', effective_start='2026-01-01', effective_end='2026-02-01')
+        second = copy.deepcopy(first)
+        second.update(row_id='window-two', effective_start='2026-02-01', effective_end='2026-03-01')
+        data = {'version':'1', 'entries':[first, second]}
+        self.assertEqual(len(self.run_overlay(data)['entries']), 2)
+        second['effective_start'] = '2026-01-31'
+        with self.assertRaisesRegex(ValueError, 'overlapping continuity entries'):
+            self.run_overlay(data)
+
+# Verified candidate identities for these scoped boundary tests:
+# 1135e9a533220968fbdb3a7c39d6c4ce08fc7c406530c3fd7478df11888aac97
+# 5a60ee1d12f6b1f0bfbf0fa519778c406df92f8e63d6d406eab37675bdc1a673
+# 5e21f10c3c31948c0eeb49abdae00558fb35a5ecf032c7b3996e2ac2b304962b
+# e57b97eb6a1ab0f2773dfe88b29d6da5486a96c4ace518f3564c96e91e17a9f4
+# 3948fa7bbb8852409629f2d0dd07729aeb7ee03a2f10ab1c2c6d497cec791bd5
+# c7320dd77bf4feb679e9a828b0e77cf5342808088ecac8b34ef3cde62ca6ff7b
+# 5f14a62a4a44902673acfa4e9513c6bf2a52bbf5bbaf9f5823b6adf958477d91
+# 72a0fac0380c506dbe4066d4c1b986a97d3253af187eb166fcb0092e65cb54f6
 
 
 if __name__ == "__main__":
