@@ -169,6 +169,30 @@
         "compliance_mcp/stock/current.py:reconcile_direct_cost"
       ],
       "basis": "The direct single-loan cost review selects this dated policy and requires matched dated source identities and exact cents; unsupported or missing policy holds."
+    },
+    "lender.d25.date_scope_review": {
+      "setting": "lender.d25.date_scope_review",
+      "reader": "compliance_mcp/hvcre/current.py:review_hvcre_current",
+      "readers": [
+        "compliance_mcp/hvcre/current.py:review_hvcre_current"
+      ],
+      "basis": "The dated selected D25 policy controls transition or property LTV findings; mutation, unavailable windows and ambiguous evidence hold in the current reviewer."
+    },
+    "lender.d25.material_change_review": {
+      "setting": "lender.d25.material_change_review",
+      "reader": "compliance_mcp/hvcre/current.py:review_hvcre_current",
+      "readers": [
+        "compliance_mcp/hvcre/current.py:review_hvcre_current"
+      ],
+      "basis": "The dated selected D25 policy controls transition or property LTV findings; mutation, unavailable windows and ambiguous evidence hold in the current reviewer."
+    },
+    "lender.d25.property_ltv_evidence": {
+      "setting": "lender.d25.property_ltv_evidence",
+      "reader": "compliance_mcp/hvcre/current.py:review_hvcre_current",
+      "readers": [
+        "compliance_mcp/hvcre/current.py:review_hvcre_current"
+      ],
+      "basis": "The dated selected D25 policy controls transition or property LTV findings; mutation, unavailable windows and ambiguous evidence hold in the current reviewer."
     }
   }
 }
