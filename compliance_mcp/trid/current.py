@@ -193,7 +193,48 @@ def evaluate_receipt_evidence(evidence):
             "status": state, "legal_receipt": "not_evaluated"}
 
 
-def review_trid_current(case):
+def evaluate_revision_policy(evidence):
+    """Review recorded revision facts without deciding that any clock resets."""
+    hold = {'status': 'review', 'reason': 'evidence_gap'}
+    try:
+        event = _instant(evidence['event_at'])
+        selected_time = select_setting_with_continuity(ROOT, 'lender.d19.event_time_revision', event.date().isoformat())
+        selected_reset = select_setting_with_continuity(ROOT, 'lender.d19.no_automatic_reset', event.date().isoformat())
+        if (not selected_time or not selected_reset
+                or selected_time['value'] != 'retain actual event time and original revision terms'
+                or selected_reset['value'] != 'no restart from rounded aggregate alone'
+                or evidence.get('event_verified') is not True
+                or not isinstance(evidence.get('original_terms_ref'), str)
+                or not evidence['original_terms_ref'].strip()
+                or evidence.get('rounded_aggregate_only') is not False):
+            return hold
+        return {'status': 'recorded_not_independently_verified', 'clock_reset': 'not_evaluated',
+                'policy_rows': [selected_time['row'], selected_reset['row']]}
+    except (KeyError, TypeError, ValueError):
+        return hold
+
+
+def evaluate_native_weekday(evidence):
+    """Classify an event weekday using a separately recorded native snapshot."""
+    hold = {'status': 'review', 'reason': 'evidence_gap'}
+    try:
+        day = as_date(evidence['event_date'], 'event_date')
+        recorded = as_date(evidence['recorded_date'], 'recorded_date')
+        selected = select_setting_with_continuity(ROOT, 'reference.trid.native_creditor_open_weekdays', recorded.isoformat())
+        if not selected or not isinstance(selected['value'], list):
+            return hold
+        weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+        values = selected['value']
+        if (any(not isinstance(item, dict) or set(item) != {'day'} or item['day'] not in weekdays for item in values)
+                or len({item['day'] for item in values}) != len(values)):
+            return hold
+        return {'status': 'recorded', 'native_weekday_open': weekdays[day.weekday()] in {item['day'] for item in values},
+                'provenance': selected['row'], 'institution_adoption': 'not_evaluated'}
+    except (KeyError, TypeError, ValueError):
+        return hold
+
+
+def review_trid_current(case, *, revision_evidence=None, weekday_evidence=None):
     """Keep current source windows, native findings and evidence gaps separate."""
     from .rules import evaluate_trid
     native = evaluate_trid(case)
@@ -210,5 +251,7 @@ def review_trid_current(case):
                     item.get('revision_documented') is None or item.get('revision_reason') is None):
                 missing.append('revision_documentation')
     return {'historical_native_decision': native, 'settings': selections,
+            'revision_policy': evaluate_revision_policy(revision_evidence),
+            'native_weekday': evaluate_native_weekday(weekday_evidence),
             'revision_and_cure_evidence': {'status': 'review', 'reason': 'evidence_gap', 'missing': missing} if missing else {'status': 'recorded_not_independently_verified'},
             'legal_result': 'see_native_rule_results'}

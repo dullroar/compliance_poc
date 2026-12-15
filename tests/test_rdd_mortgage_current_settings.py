@@ -62,3 +62,32 @@ class ATRReferenceTests(unittest.TestCase):
                     self.assertEqual(evaluate_native_agreement_current(data)['status'], 'review_required')
                 data['review_date'] = '2020-01-01'
                 self.assertEqual(evaluate_native_agreement_current(data)['status'], 'review')
+
+class TRIDPolicyTests(unittest.TestCase):
+    def test_revision_policy_each_mutation_and_missing(self):
+        from compliance_mcp.trid.current import evaluate_revision_policy, select_setting_with_continuity
+        evidence = {'event_at': '2027-03-03T12:00:00-07:00', 'event_verified': True,
+                    'original_terms_ref': 'ref-terms', 'rounded_aggregate_only': False}
+        self.assertEqual(evaluate_revision_policy(evidence)['status'], 'recorded_not_independently_verified')
+        for key in ('lender.d19.event_time_revision', 'lender.d19.no_automatic_reset'):
+            for changed in ('unsupported', None):
+                with self.subTest(key=key, changed=changed):
+                    def select(root, setting, day):
+                        row = select_setting_with_continuity(root, setting, day)
+                        return (dict(row, value=changed) if changed else None) if setting == key else row
+                    with patch('compliance_mcp.trid.current.select_setting_with_continuity', side_effect=select):
+                        self.assertEqual(evaluate_revision_policy(evidence)['status'], 'review')
+        evidence['rounded_aggregate_only'] = True
+        self.assertEqual(evaluate_revision_policy(evidence)['status'], 'review')
+
+    def test_native_weekday_recorded_date_mutation_and_missing(self):
+        from compliance_mcp.trid.current import evaluate_native_weekday, select_setting_with_continuity
+        evidence = {'event_date': '2027-03-06', 'recorded_date': '2026-12-13'}
+        self.assertFalse(evaluate_native_weekday(evidence)['native_weekday_open'])
+        def select(root, key, day):
+            row = select_setting_with_continuity(root, key, day)
+            return dict(row, value=row['value'] + [{'day': 'sat'}])
+        with patch('compliance_mcp.trid.current.select_setting_with_continuity', side_effect=select):
+            self.assertTrue(evaluate_native_weekday(evidence)['native_weekday_open'])
+        evidence['recorded_date'] = '2020-01-01'
+        self.assertEqual(evaluate_native_weekday(evidence)['status'], 'review')
