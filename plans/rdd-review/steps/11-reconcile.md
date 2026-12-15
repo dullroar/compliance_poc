@@ -1,7 +1,7 @@
 ---
 id: 11-reconcile
 status: pending
-depends_on: [10a-dated-readers, 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
+depends_on: [10a-dated-readers, 10f-hvcre-policy, 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
 touches:
   - docs/rdd-mapping.csv
   - docs/rdd-*.csv
