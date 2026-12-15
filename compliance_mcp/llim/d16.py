@@ -85,5 +85,3 @@ def evaluate_d16_evidence(evidence):
             "finance_reconciliation": "met" if finance else "review", "policy_warning": ("exceeded" if total * 100 > Decimal(evidence["base"]) * Decimal(str(warning["value"])) else "within") if ready and warning is not None else "review",
             "legal_result": ("exceeded" if total * 100 > Decimal(evidence["base"]) * Decimal(str(legal["value"])) else "within") if ready and legal is not None else "review",
             "legal_setting_row": legal["row"].get("row_id", legal["row"].get("id")) if legal else None}
-
-
