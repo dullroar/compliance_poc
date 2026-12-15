@@ -179,18 +179,26 @@ def review_status(evidence):
         result["issues"].append("Status event or review date is missing or inconsistent.")
         return result
     policy = {}
-    expected = {"permitted_source": "documented timely permitted source", "covered_person_scope": "exact covered person",
-                "simulator_not_safe_harbor": "own fictional simulator is not a safe harbor", "stale_or_unclear_review": "specialist review",
-                "own_method_not_relied_on": "Do not rely on the institution own method for the demonstration."}
-    for name, value in expected.items():
-        row = _row(settings, "lender.d24." + name, event, review)
-        if row is not None:
-            if row["value"] != value:
-                raise EvaluatorValidationError(f"unsupported D24 policy {name}")
-            policy[name] = row["id"]
+    expected = {"lender.d24.permitted_source": "documented timely permitted source",
+                "lender.d24.covered_person_scope": "exact covered person",
+                "lender.d24.simulator_not_safe_harbor": "own fictional simulator is not a safe harbor",
+                "lender.d24.stale_or_unclear_review": "specialist review",
+                "lender.d24.own_method_not_relied_on": "Do not rely on the institution own method for the demonstration."}
+    # Before the adopted policy starts, preserve the historical legal review.
+    policy_started = any(row.get("start", "9999") <= event.isoformat()
+                         for key in expected for row in settings[key].get("rows", []))
+    for key, value in expected.items():
+        first = select_setting_with_continuity(ROOT, key, event.isoformat())
+        last = select_setting_with_continuity(ROOT, key, review.isoformat())
+        if first is None or last is None or first["value"] != value or last["value"] != value:
+            if policy_started:
+                result["issues"].append("D24 policy is unavailable or unsupported.")
+            continue
+        row = first["row"]
+        policy[key.rsplit(".", 1)[1]] = row.get("id", row.get("row_id"))
     result["policy_rows"] = policy
-    if policy and len(policy) != len(expected):
-        raise EvaluatorValidationError("incomplete D24 policy")
+    if result["issues"]:
+        return result
     if evidence.get("method") == "institution_simulator":
         result.update(outcome="review_required", safe_harbor="not_established")
         result["issues"].append("The institution simulator is not a safe-harbor source.")
