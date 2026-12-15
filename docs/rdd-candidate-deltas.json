@@ -817,16 +817,6 @@
       "source": "compliance_mcp/cev/current_successor.py"
     },
     {
-      "kind": "python_literal",
-      "members": {
-        "48bad8c762ee9654f138986072bb19808d7279460ac081afb2e95216d32036da": 1
-      },
-      "owner": "Compliance reconciliation",
-      "path": "compliance_mcp/ecoa/__init__.py",
-      "role": "unreviewed candidate",
-      "source": "compliance_mcp/ecoa/__init__.py"
-    },
-    {
       "kind": "python_comparison",
       "members": {
         "0b339730905e69e95c9c7acaedd59f050bbb78f2185d346e4ca2fc413d10d6e3": 1,

@@ -2678,3 +2678,16 @@ class CEVSuccessorFileProof(unittest.TestCase):
         evidence['review']['reviewer_ref']=evidence['successor']['issuer_ref']
         self.assertIsNone(review_material_successor(evidence))
         self.assertEqual(path,'compliance_mcp/cev/current_successor.py')
+
+class ECOACurrentExportProof(unittest.TestCase):
+    def test_export_resolves_bounded_current_reader(self):
+        # 48bad8c762ee9654f138986072bb19808d7279460ac081afb2e95216d32036da
+        import compliance_mcp.ecoa as ecoa
+        from compliance_mcp.ecoa import current
+        from test_ecoa_current_reader import CurrentECOAClockTests
+        self.assertIs(ecoa.evaluate_ecoa_current,current.evaluate_ecoa_current)
+        self.assertIn('evaluate_ecoa_current',ecoa.__all__)
+        fixture=CurrentECOAClockTests();result=ecoa.evaluate_ecoa_current(fixture.case())
+        self.assertEqual(result['scope'],'completed_approval_notice_timing_only')
+        self.assertEqual(result['rule']['outcome'],'satisfied')
+        self.assertIsNone(ecoa.evaluate_ecoa_current(fixture.case(business_credit=True)))

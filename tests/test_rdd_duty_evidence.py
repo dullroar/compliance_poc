@@ -1300,3 +1300,57 @@ class D16D18PolicyBindingProof(unittest.TestCase):
         mismatch = copy.deepcopy(evidence)
         mismatch['consumers'][0]['route'] = None
         self.assertIsNone(current.review_person_notice_evidence(mismatch))
+
+
+class D02NoticePolicyBindingProof(unittest.TestCase):
+    def test_formal_courtesy_scope_and_policy_fail_closed(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.brr import current_notice as current
+        import test_brr_current_notice
+        keys = ('lender.d02.formal_notice_separate', 'lender.d02.unknown_scope_hold')
+        courtesy = test_brr_current_notice.courtesy()
+        formal = test_brr_current_notice.formal()
+        result = current.evaluate_courtesy_policy(courtesy)
+        self.assertEqual((result['courtesy'], result['formal_notice']), ('recorded_for_attested_borrowers', 'not_evaluated'))
+        self.assertEqual(current.evaluate_formal_snapshot(formal)['outcome'], 'satisfied')
+        unknown = copy.deepcopy(courtesy)
+        unknown['tila_scope'] = None
+        self.assertIsNone(current.evaluate_courtesy_policy(unknown))
+        wrong = copy.deepcopy(courtesy)
+        wrong['borrowers'][1]['receipt_recipient'] = 'ref-a'
+        self.assertIsNone(current.evaluate_courtesy_policy(wrong))
+        wrong = copy.deepcopy(formal)
+        wrong['rate_review_notice']['recipients'] = ['b']
+        self.assertEqual(current.evaluate_formal_snapshot(wrong)['outcome'], 'not_satisfied')
+        lock, settings = current.release_d02_settings()
+        for key in keys:
+            for action in ('changed', 'missing'):
+                altered = copy.deepcopy(settings)
+                if action == 'changed': altered[key]['rows'][0]['value'] = 'unsupported'
+                else: altered[key]['rows'].clear()
+                with self.subTest(key=key, action=action), patch.object(current, 'release_d02_settings', return_value=(lock, altered)):
+                    self.assertIsNone(current.evaluate_courtesy_policy(courtesy))
+
+
+class EligServiceIncomeBindingTests(unittest.TestCase):
+    def test_dated_service_income_threshold_controls_native_rule(self):
+        from unittest.mock import patch
+        from compliance_mcp.elig import current
+        from test_elig_evaluator import service, outcomes
+        key = 'elig.farm_related_service.income_share'
+        selected = current.select_setting_with_continuity(ROOT, key, '2027-03-03')
+        self.assertEqual((selected['source'], selected['value']), ('continuity', '50'))
+        value = service(transaction_date='2027-03-03', service_financed_activity='other_farm_related_business',
+                        farm_service_income_percent=55)
+        self.assertEqual(outcomes(current.evaluate_elig_current(value))['ELIG-SERVICE-PURPOSE'], 'satisfied')
+        original = current.select_setting_with_continuity
+        def mutate(root, chosen, day):
+            result = original(root, chosen, day)
+            return {**result, 'value':'60'} if chosen == key else result
+        with patch.object(current, 'select_setting_with_continuity', side_effect=mutate):
+            self.assertEqual(outcomes(current.evaluate_elig_current(value))['ELIG-SERVICE-PURPOSE'], 'not_satisfied')
+        def missing(root, chosen, day):
+            return None if chosen == key else original(root, chosen, day)
+        with patch.object(current, 'select_setting_with_continuity', side_effect=missing):
+            self.assertIsNone(current.evaluate_elig_current(value))
