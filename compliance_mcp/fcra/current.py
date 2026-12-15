@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime
 import json
+import re
 from pathlib import Path
 
 from compliance_common.pack import validate_instance
@@ -250,6 +251,9 @@ def review_score_factors_current(case):
         return None
     value = selected['value']
     try:
+        if not all(isinstance(value.get(k), str) and re.fullmatch(r'[1-9][0-9]*', value[k])
+                   for k in ('ordinary_maximum', 'maximum_with_enquiries')):
+            return None
         ordinary = int(value['ordinary_maximum'])
         enquiries = int(value['maximum_with_enquiries'])
         if ordinary < 1 or enquiries < ordinary:
@@ -286,6 +290,9 @@ def _review_dated_native_rule(case, key, event, mapping, rule_id, *, required_te
     if required_text and any(value.get(k) != v for k, v in required_text.items()):
         return None
     try:
+        if not all(isinstance(value.get(source), str) and re.fullmatch(r'[1-9][0-9]*', value[source])
+                   for source in mapping):
+            return None
         converted = {target: int(value[source]) for source, target in mapping.items()}
         if any(number < 1 for number in converted.values()):
             return None

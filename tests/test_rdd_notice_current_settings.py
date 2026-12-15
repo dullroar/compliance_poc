@@ -110,6 +110,11 @@ class FCRAScoreSelectionTests(unittest.TestCase):
             return dict(row, value={'ordinary_maximum': '3', 'maximum_with_enquiries': '3'})
         with patch.object(continuity, 'select_setting_with_continuity', side_effect=select):
             self.assertEqual(review_score_factors_current(data)['rule']['outcome'], 'not_satisfied')
+        def malformed(root, key, day):
+            row = original(root, key, day)
+            return dict(row, value=dict(row['value'], ordinary_maximum=3.5))
+        with patch.object(continuity, 'select_setting_with_continuity', side_effect=malformed):
+            self.assertIsNone(review_score_factors_current(data))
         with patch.object(continuity, 'select_setting_with_continuity', return_value=None):
             self.assertIsNone(review_score_factors_current(data))
 
