@@ -91,3 +91,17 @@ class TRIDPolicyTests(unittest.TestCase):
             self.assertTrue(evaluate_native_weekday(evidence)['native_weekday_open'])
         evidence['recorded_date'] = '2020-01-01'
         self.assertEqual(evaluate_native_weekday(evidence)['status'], 'review')
+
+class DeadlineTests(unittest.TestCase):
+    def test_determination_window_and_duration_mutation(self):
+        from compliance_mcp.timing.current import evaluate_not_closed_deadline, select_setting_with_continuity
+        evidence = {'determination_date': '2027-03-03', 'determination_verified': True,
+                    'review_date': '2027-04-03', 'notice_date': '2027-04-02', 'notice_verified': True}
+        self.assertEqual(evaluate_not_closed_deadline(evidence)['status'], 'satisfied')
+        def select(root, key, day):
+            found = select_setting_with_continuity(root, key, day)
+            return dict(found, value=dict(found['value'], clock='29 days'))
+        with patch('compliance_mcp.timing.current.select_setting_with_continuity', side_effect=select):
+            self.assertEqual(evaluate_not_closed_deadline(evidence)['status'], 'not_satisfied')
+        evidence['determination_date'] = '2020-01-01'
+        self.assertEqual(evaluate_not_closed_deadline(evidence)['status'], 'review')
