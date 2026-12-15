@@ -88,6 +88,8 @@ def select_setting_with_continuity(root, key, as_of_date, *, application_date=No
         application_date = _date(str(application_date))
         if application_date > day:
             raise ValueError('application date follows selection date')
+    if key == 'demo.hmda.synthetic_profile':
+        return None
     registry = verified_lending_registry(root)
     matches = [s for s in registry['settings'] if s['key'] == key]
     if len(matches) > 1:
@@ -107,3 +109,34 @@ def select_setting_with_continuity(root, key, as_of_date, *, application_date=No
     if len(candidates) > 1:
         raise ValueError('ambiguous continuity rows')
     return {'value': candidates[0]['value'], 'source': 'continuity', 'row': candidates[0]} if candidates else None
+
+
+def load_hmda_demo_profile(root, as_of_date):
+    """Load the explicit fictional HMDA profile for demonstration display only."""
+    day = _date(str(as_of_date))
+    entries = [e for e in load_continuity_overlay(root)['entries']
+               if e['key'] == 'demo.hmda.synthetic_profile'
+               and e['effective_start'] <= day
+               and (e['effective_end'] == 'ongoing' or day < e['effective_end'])]
+    if not entries:
+        return None
+    entry = entries[0]
+    profile = entry['value']
+    expected = {
+        'hmda_contact_name': 'Fictional Demo Contact',
+        'hmda_contact_phone': '202-555-0101',
+        'hmda_contact_email': 'hmda@example.invalid',
+        'hmda_contact_street': '1 Fictional Demo Way',
+        'hmda_contact_city': 'Fictional Demo City',
+        'hmda_contact_postal_abbreviation': 'ZZ',
+        'hmda_contact_zip': '00000',
+        'hmda_federal_agency': 'Fictional Demo Agency',
+        'hmda_tax_id': 'DEMO-NOT-A-TAX-ID',
+    }
+    if (entry['authority_class'] != 'synthetic_demo_profile'
+            or entry.get('demo_identity') is not True
+            or profile != {'fields': expected, 'demo_only': True,
+                           'filed': False, 'filing_ready': False,
+                           'registered': False, 'official': False, 'historical': False}):
+        raise ValueError('invalid HMDA demo profile')
+    return {'value': profile, 'source': 'continuity_demo_only', 'row': entry}

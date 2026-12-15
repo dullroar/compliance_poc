@@ -116,3 +116,39 @@ class ContinuityTest(unittest.TestCase):
             (root / 'suite_data').symlink_to(root / 'payload', target_is_directory=True)
             with self.assertRaisesRegex(ValueError, 'unsafe release directory'):
                 select_setting_with_continuity(root, 'policy.native.lending_limit_base', '2027-03-03')
+
+    def test_hmda_demo_is_explicit_and_never_resolves_real_identity(self):
+        from compliance_common.rdd_continuity import load_hmda_demo_profile
+        result = load_hmda_demo_profile(ROOT, '2027-03-03')
+        self.assertEqual(result['source'], 'continuity_demo_only')
+        self.assertIs(result['row']['demo_identity'], True)
+        self.assertIs(result['row']['counsel_review_required_before_production'], True)
+        profile = result['value']
+        self.assertTrue(profile['demo_only'])
+        for field in ('filed', 'filing_ready', 'registered', 'official', 'historical'):
+            self.assertIs(profile[field], False)
+        self.assertEqual(len(profile['fields']), 9)
+        for name, value in profile['fields'].items():
+            with self.subTest(name=name):
+                self.assertTrue(value)
+                self.assertIsNone(select_setting_with_continuity(ROOT, 'policy.native.' + name, '2027-03-03'))
+        self.assertTrue(profile['fields']['hmda_contact_email'].endswith('@example.invalid'))
+        self.assertIn('555-01', profile['fields']['hmda_contact_phone'])
+        self.assertIsNone(select_setting_with_continuity(ROOT, 'demo.hmda.synthetic_profile', '2027-03-03'))
+
+    def test_hmda_demo_rejects_unsafe_identity_and_status(self):
+        import copy
+        import json
+        import tempfile
+        from compliance_common.rdd_continuity import load_hmda_demo_profile, _overlay_canonical
+        original = json.loads((ROOT / 'docs/rdd-continuity-decisions.json').read_text())
+        for field, value in [('filed', True), ('filing_ready', True), ('official', True), ('registered', True), ('historical', True)]:
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / 'docs').mkdir()
+                data = copy.deepcopy(original)
+                entry = next(e for e in data['entries'] if e['key'] == 'demo.hmda.synthetic_profile')
+                entry['value'][field] = value
+                (root / 'docs/rdd-continuity-decisions.json').write_bytes(_overlay_canonical(data))
+                with self.assertRaisesRegex(ValueError, 'invalid HMDA demo profile'):
+                    load_hmda_demo_profile(root, '2027-03-03')

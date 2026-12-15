@@ -93,3 +93,5 @@ comparison in `compliance_common/rdd_continuity.py` at `cddf2e0`.
 That check belongs to 11-reconcile, which must account for remaining
 substantive candidates, settings and duties. The scoped gate does
 not establish release-wide strict coverage.
+
+Owner approved a separately labeled synthetic HMDA profile. The explicit demo loader supplies nine fictional display values with demo-only and non-filing flags; generic selection still holds all nine Foundation unknowns. Focused tests cover those boundaries and reject modified filing or official status flags. The structural receipt is regenerated from the committed implementation before the exact gate.
