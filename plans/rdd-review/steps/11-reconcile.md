@@ -17,6 +17,7 @@ touches:
   - tests/fixtures/loan_every_regime_fails.json
   - tests/test_rdd_join.py
   - tests/test_rdd_coverage.py
+  - tests/test_rdd_duty_evidence.py
   - tests/test_rdd_ybs_inactive_candidate.py
   - prompts/*.md
   - agents.yaml
@@ -44,6 +45,11 @@ Read the root agent contract, this plan's goal, spec and [shared decisions](../r
 ## Work
 
 Merge the five family mapping fragments and the auditor fragment. The domain fragments are their inputs. Count each seed and reader once. Confirm LOS metadata only where supported and regenerate authorities, source index, prompts through existing builders and matrix via PYTHONPATH=tests python3 scripts/trace_spec.py --matrix. Resolve common reader changes. Preserve genuine sample conflicts, incomplete and every-regime failure examples. Update incidental fixture hashes only with a before/after explanation. Keep old output artifacts explicitly historical until the docs step.
+
+Use the duty evidence test for source and execution proofs tied to the
+pinned LOS catalog. Keep each proof within its established scope. For
+example, a verified application identifier is a data and control
+artifact. Assess reporting duties against their own trigger and evidence.
 
 ## Acceptance
 
