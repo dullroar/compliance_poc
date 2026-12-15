@@ -33,6 +33,14 @@
         "compliance_mcp/fzd/current.py:review_escrow_current"
       ],
       "basis": "The dated selection is exercised by FZD current-review value-mutation and missing-source tests; the selected Foundation row or documented continuity overlay is used by the reader."
+    },
+    "fzd.nfip.regular_program_maxima": {
+      "setting": "fzd.nfip.regular_program_maxima",
+      "reader": "compliance_mcp/fzd/current.py:review_nfip_maximum_current",
+      "readers": [
+        "compliance_mcp/fzd/current.py:review_nfip_maximum_current"
+      ],
+      "basis": "The dated Foundation or continuity selection drives the current review; focused mutation and missing-window tests exercise this setting."
     }
   }
 }

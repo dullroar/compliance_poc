@@ -1,0 +1,38 @@
+{
+  "kind": "grouped_evidence",
+  "category": "setting",
+  "entries": {
+    "hvcre.appendix_a.credit_enhancement": {
+      "setting": "hvcre.appendix_a.credit_enhancement",
+      "reader": "compliance_mcp/hvcre/current.py:review_hvcre_current",
+      "readers": [
+        "compliance_mcp/hvcre/current.py:review_hvcre_current"
+      ],
+      "basis": "The dated Foundation or continuity selection drives the current review; focused mutation and missing-window tests exercise this setting."
+    },
+    "reference.hvcre.native_implementation_date": {
+      "setting": "reference.hvcre.native_implementation_date",
+      "reader": "compliance_mcp/hvcre/current.py:review_hvcre_current",
+      "readers": [
+        "compliance_mcp/hvcre/current.py:review_hvcre_current"
+      ],
+      "basis": "The dated Foundation or continuity selection drives the current review; focused mutation and missing-window tests exercise this setting."
+    },
+    "ybs.fca.small_income_guidance": {
+      "setting": "ybs.fca.small_income_guidance",
+      "reader": "compliance_mcp/ybs/current.py:_guidance_review",
+      "readers": [
+        "compliance_mcp/ybs/current.py:_guidance_review"
+      ],
+      "basis": "The dated Foundation or continuity selection drives the current review; focused mutation and missing-window tests exercise this setting."
+    },
+    "lender.d20.ybs_labels": {
+      "setting": "lender.d20.ybs_labels",
+      "reader": "compliance_mcp/auditor/review_policy.py:comparison_policy_active",
+      "readers": [
+        "compliance_mcp/auditor/review_policy.py:comparison_policy_active"
+      ],
+      "basis": "The dated Foundation or continuity selection drives the current review; focused mutation and missing-window tests exercise this setting."
+    }
+  }
+}
