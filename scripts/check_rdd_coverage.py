@@ -30,6 +30,7 @@ resolve any strict gate. A draft receipt is an observation, not an approval.
 import ast
 from collections import Counter, defaultdict
 import csv
+from fnmatch import fnmatchcase
 import hashlib
 import io
 import json
@@ -403,6 +404,7 @@ def evidence_record(root, name):
 def grouped_evidence(root, mapping):
     """Validate grouped ledgers against the exact rows that refer to them."""
     groups = {}
+    proof_cache = set()
     categories = {'setting': 'setting', 'duty': 'duty', 'cohort': 'cohort',
                   'regulatory_cohort': 'regulatory_cohort', 'policy_cohort': 'policy_cohort'}
     for row in mapping:
@@ -440,13 +442,17 @@ def grouped_evidence(root, mapping):
         entry = obj['entries'][key]
         if not isinstance(entry, dict) or not isinstance(entry.get('basis'), str) or not entry['basis'].strip():
             raise ValueError('grouped evidence member lacks basis')
-        proof = evidence_file(root, row['test'])
         if category != 'setting':
             method = entry.get('proof_test')
             if (row['test'] not in ('tests/test_rdd_duty_evidence.py', 'tests/test_rdd_coverage.py')
                     or not isinstance(entry.get('role'), str) or not entry['role'].strip()
                     or not isinstance(method, str) or not method.startswith('test_')):
                 raise ValueError('grouped evidence lacks dedicated proof')
+            proof_key = (row['test'], method, name)
+            if proof_key in proof_cache:
+                seen.add(key)
+                continue
+            proof = evidence_file(root, row['test'])
             try:
                 tree = ast.parse(proof)
             except SyntaxError as exc:
@@ -468,6 +474,7 @@ def grouped_evidence(root, mapping):
                                (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
                                 and node.func.attr.startswith('assert')) for node in nodes)):
                 raise ValueError('grouped evidence proof does not check scoped entries')
+            proof_cache.add(proof_key)
         seen.add(key)
     for group in groups.values():
         if group is not None and set(group[0]['entries']) != group[1]:
@@ -481,6 +488,23 @@ def row_evidence(root, row, groups):
         return evidence_record(root, row['evidence']), False
     key = row['repository'] + ':' + row['id'] if row['type'] == 'duty' else row['id']
     return group[0]['entries'][key], True
+
+
+def validate_delta_source_step(root, step_id, path):
+    """Require an unambiguous completed RDD step authorized for this path."""
+    if not isinstance(step_id, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]*', step_id):
+        raise ValueError('invalid source step ID')
+    if __package__:
+        from scripts.plan_preflight import parse_step
+    else:
+        from plan_preflight import parse_step
+    roots = (root / 'plans/rdd-review/steps', root / 'plans/archive/rdd-review/steps')
+    matches = [base / (step_id + '.md') for base in roots if (base / (step_id + '.md')).is_file()]
+    if len(matches) != 1 or matches[0].is_symlink():
+        raise ValueError('unknown or ambiguous source step')
+    step = parse_step(matches[0].read_text(encoding='utf-8'))
+    if step.id != step_id or step.status != 'done' or not any(fnmatchcase(path, pattern) for pattern in step.touches):
+        raise ValueError('source step is not complete or does not touch path')
 
 def verify_current_delta_cohort(root, row, available, used, structural=None):
     """Verify explicit, individually evidenced additions without inferring roles."""
@@ -509,6 +533,7 @@ def verify_current_delta_cohort(root, row, available, used, structural=None):
                 or type(basis['identities']) is not int or type(basis['occurrences']) is not int):
             raise ValueError('invalid file-level cohort')
         evidence_file(root, path)
+        validate_delta_source_step(root, basis['source_step'], path)
         remaining = available - used
         if structural is None:
             raise ValueError('structural census unavailable for file cohort')

@@ -604,6 +604,10 @@ class FileDeltaCohortTest(unittest.TestCase):
             (root / 'compliance_common').mkdir()
             (root / 'docs/rdd-evidence').mkdir(parents=True)
             (root / 'tests').mkdir()
+            steps = root / 'plans/rdd-review/steps'
+            steps.mkdir(parents=True)
+            step = steps / '10b.md'
+            step.write_text('---\nid: 10b\nstatus: done\ndepends_on: []\ntouches: [compliance_common/example.py]\nlane: none\ngate: test\n---\n')
             source = 'compliance_common/example.py'
             (root / source).write_text('limit = 45')
             (root / 'tests/test_proof.py').write_text("def test_proof():\n    assert 'compliance_common/example.py'\n")
@@ -618,6 +622,13 @@ class FileDeltaCohortTest(unittest.TestCase):
                    'id': identity, 'digest': identity, 'count': '1'}
             available = members + structural
             self.assertEqual(verify_current_delta_cohort(root, row, available, Counter(), structural), members)
+            step.unlink()
+            with self.assertRaisesRegex(ValueError, 'unknown or ambiguous source step'):
+                verify_current_delta_cohort(root, row, available, Counter(), structural)
+            step.write_text('---\nid: 10b\nstatus: pending\ndepends_on: []\ntouches: [compliance_common/example.py]\nlane: none\ngate: test\n---\n')
+            with self.assertRaisesRegex(ValueError, 'not complete'):
+                verify_current_delta_cohort(root, row, available, Counter(), structural)
+            step.write_text(step.read_text().replace('status: pending', 'status: done'))
             for changed in (available + Counter({(source, 'python_literal', digest(46)): 1}),
                             available + members, structural):
                 with self.assertRaises(ValueError):
