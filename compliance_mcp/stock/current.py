@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 from compliance_common.suite_data import verify_release
+from compliance_common.rdd_continuity import select_setting_with_continuity
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICIES = {
@@ -135,5 +136,32 @@ def reconcile_recorded_costs(evidence):
                 'reconciliation': 'met', 'cost_kind': cost['kind'], 'prior_holdings': 'recorded',
                 'holdings_and_sources': 'attested_not_independently_verified', 'allocation_convention': 'largest_remainder_then_loan_ref',
                 'eir': 'not_calculated', 'legal_apr': 'not_calculated', 'stock_risk_disclosure': 'not_evaluated'}
+    except (ValueError, TypeError, KeyError, ArithmeticError):
+        return None
+
+
+def reconcile_direct_cost(evidence):
+    """Review one evidenced loan-specific cost in exact cents."""
+    try:
+        fields = {"event_date", "holder_ref", "loan_ref", "loan_holder_ref", "loan_as_of",
+                  "loan_source_ref", "loan_source_version", "cost_holder_ref", "cost_loan_ref",
+                  "cost_as_of", "cost_source_ref", "cost_source_version", "amount", "allocated_amount"}
+        if not isinstance(evidence, dict) or set(evidence) != fields:
+            return None
+        event = _date(evidence["event_date"])
+        refs = ("holder_ref", "loan_ref", "loan_holder_ref", "loan_source_ref", "loan_source_version",
+                "cost_holder_ref", "cost_loan_ref", "cost_source_ref", "cost_source_version")
+        if not all(_ref(evidence[k]) for k in refs):
+            return None
+        if (evidence["holder_ref"] != evidence["loan_holder_ref"] or evidence["holder_ref"] != evidence["cost_holder_ref"]
+                or evidence["loan_ref"] != evidence["cost_loan_ref"]
+                or _date(evidence["loan_as_of"]) != event or _date(evidence["cost_as_of"]) != event):
+            return None
+        amount, allocated = _money(evidence["amount"]), _money(evidence["allocated_amount"])
+        selected = select_setting_with_continuity(ROOT, "lender.d22.direct_cost_allocation", event.isoformat())
+        if not selected or selected["value"] != "direct per loan" or amount != allocated:
+            return None
+        return {"reconciliation": "met", "amount": evidence["amount"], "loan_ref": evidence["loan_ref"],
+                "policy_row": selected["row"], "evidence": "attested_not_independently_verified"}
     except (ValueError, TypeError, KeyError, ArithmeticError):
         return None

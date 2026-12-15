@@ -4,6 +4,7 @@ from datetime import date
 
 from compliance_common.pack import REPO_ROOT
 from compliance_common.suite_data import verify_release
+from compliance_common.rdd_continuity import select_setting_with_continuity
 
 
 def directory_agents():
@@ -37,6 +38,7 @@ def comparison_policy_active(value):
                     and (r["end"] == "ongoing" or selected_date < date.fromisoformat(r["end"]))]
             if len(rows) != 1 or rows[0]["status"] != "known" or rows[0].get("value") != expected_value:
                 return False
-        return True
+        labels = select_setting_with_continuity(REPO_ROOT, "lender.d20.ybs_labels", selected_date.isoformat())
+        return bool(labels and labels["value"] == "classified or outside all three; no credit eligibility implication")
     except (TypeError, ValueError, KeyError, OSError):
         return False
