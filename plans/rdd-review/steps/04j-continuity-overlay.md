@@ -6,7 +6,10 @@ touches:
   - compliance_common/rdd_continuity.py
   - compliance_common/suite_data.py
   - docs/rdd-continuity-decisions.json
+  - docs/rdd-evidence/rdd-structural-plumbing.json
   - scripts/check_rdd_coverage.py
+  - scripts/rdd_acceptance_evidence.py
+  - tests/test_rdd_acceptance_evidence.py
   - tests/test_rdd_continuity.py
   - tests/test_rdd_coverage.py
 lane: none
@@ -40,9 +43,9 @@ Do **NOT** modify `suite.lock.json` or anything under `suite_data/`. The pinned 
      - When the pinned Foundation row is absent for `as_of_date` (e.g., 1-day 2026 snapshot evaluated on `2027-03-01`/`2027-03-03`) or `status == "unknown"`, resolves from `docs/rdd-continuity-decisions.json` and returns both the value and full overlay provenance (`authority_class`, `citation`, `source_url`, `extrapolation_method`, `counsel_review_required_before_production`).
      - Still returns unresolved/hold when an explicit out-of-window negative test date falls outside both Foundation and the overlay (e.g., `policy.native.lending_limit_base` on `2027-08-01`).
 3. **Update `scripts/check_rdd_coverage.py` per Section 5 of `regulatory-decisions.md`:**
-   - Implement deterministic AST classification of non-regulatory `structural_plumbing` candidates (docstrings, `None`/`True`/`False`/`""`, exception message strings passed solely to `ValueError`/`TypeError`/`KeyError`/`RuntimeError`/`ContractError`/`DispatchError`, 64-char hex SHA-256 constants, dict/JSON field-name keys, and pure structural checks like `is None`/`is not None`/`isinstance`) so `--strict` verifies them as a single reproducible cohort without requiring thousands of per-literal JSON files, while keeping `--strict` 100% strict on substantive numeric/date/threshold/citation literals and business fallbacks.
+   - Implement deterministic AST classification of non-regulatory `structural_plumbing` candidates (docstrings, `None`/`True`/`False`/`""`, exception message strings passed solely to `ValueError`/`TypeError`/`KeyError`/`RuntimeError`/`ContractError`/`DispatchError`, 64-char hex SHA-256 constants, dict/JSON field-name keys, and pure structural checks like `is None`/`is not None`/`isinstance`) so `--strict` verifies them as a single reproducible cohort in `docs/rdd-evidence/rdd-structural-plumbing.json`, while keeping `--strict` 100% strict on substantive numeric/date/threshold/citation literals and business fallbacks.
    - Support `non_consumed_scope` for projection settings strictly outside Compliance evaluation scope, and the structured duty dispositions (`paired`, `one_sided`, `different_scope`, `acceptance_reference`, `auditor_separate`, `non_duty_artifact`, `deferred_boundary`) in `docs/rdd-mapping.csv`.
-   - For `acceptance_reference`, cross-verify live when `RDD_LOS_REPO` is set, and verify the committed receipt digest against the pinned Foundation manifest when `RDD_LOS_REPO` is unset in standalone offline runs.
+   - For `acceptance_reference`, use the shared receipt validator. Cross-verify against the clean LOS checkout when `RDD_LOS_REPO` is set. In standalone runs, verify the committed receipt against the exact Foundation manifest and native LOS pin. The manifest predates the receipt, so record and verify the manifest digest and receipt digest as a pair in Compliance. Keep the receipt's catalog membership and execution checks in both modes.
 4. **Write `tests/test_rdd_continuity.py` and update `tests/test_rdd_coverage.py`:**
    - Verify all 89 `law` keys resolve on `2027-03-01` and `2027-03-03` with `.gov` citations.
    - Verify MLA (`32 CFR 232.4`, `232.5`, `232.13`) resolves simultaneously on `2027-03-03`.
