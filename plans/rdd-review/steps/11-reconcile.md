@@ -353,3 +353,26 @@ false APOR matcher returned indeterminate. This proof uses the
 `current_los_case.py` fixture with stubbed match hooks and covers the
 native pricing facet only. It explains the older pinned-revision
 difference; it does not establish the complete AR-05 pairing.
+
+### Shared APOR gap remains held
+
+The operator requested a decision on an observed difference between the
+pinned auditor policy and its native shared-gap reader. The policy pack
+`compliance_mcp/auditor/pack/audit-policy.yaml` groups APOR reference
+`table_date` and `product` fields under `apor_reference`.
+`compliance_mcp/auditor/rules.py` instead indexes the two fields as
+separate shared facts. A synthetic native test with HPML missing the table
+date and HMDA missing the product produced no shared-gap finding. When
+both agents lacked the table date, it produced
+`AUD-SHARED-GAP-APOR-TABLE-DATE`; when both lacked the product, it produced
+`AUD-SHARED-GAP-APOR-PRODUCT`. The offline reproduction passed one test.
+This is an observed discrepancy, not a decision that either behavior is
+correct. Keep `AUD-SHARED-GAP-*` held. Do not alter the protected policy,
+specification or evaluator until the owner decides the intended behavior.
+
+At `a3db42c6`, the first remaining strict candidate is the `limitations`
+literal in `compliance_common/review.py`. It occurs in the YBS dispatch
+result and the March diagnostic result. These are distinct contexts. Review
+both before recording the shared identity; a single occurrence proof is
+insufficient. The prior continuity file receipt covers only the exact
+reviewed module multiset and does not resolve this candidate.
