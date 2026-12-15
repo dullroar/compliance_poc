@@ -23,3 +23,19 @@ class D17ContinuityTests(unittest.TestCase):
 
         with patch('compliance_mcp.atr.current.select_setting_with_continuity', side_effect=select):
             self.assertIsNone(evaluate_d17_evidence(case()))
+
+    def test_each_foundation_policy_mutation_holds(self):
+        from compliance_mcp.atr.current import TEXT, select_setting_with_continuity
+
+        self.assertEqual(evaluate_d17_evidence(case())['reconciliation'], 'met')
+        for name in TEXT:
+            with self.subTest(policy=name):
+                def select(root, key, event):
+                    result = select_setting_with_continuity(root, key, event)
+                    if key == 'lender.d17.' + name:
+                        self.assertEqual(result['source'], 'foundation')
+                        return dict(result, value='unsupported changed policy')
+                    return result
+
+                with patch('compliance_mcp.atr.current.select_setting_with_continuity', side_effect=select):
+                    self.assertIsNone(evaluate_d17_evidence(case()))

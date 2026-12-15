@@ -121,7 +121,7 @@ def evaluate_d17_evidence(evidence):
             if len(active) != 1 or not active[0].get('id'):
                 return None
             rows[name] = active[0]['id']
-            values[name] = _number(active[0]['value']) if numeric else active[0]['value']
+            values[name] = _number(active[0]['value']) if numeric else selected['value']
             if not numeric and values[name] != TEXT[name]:
                 return None
         incomes, obligations, lines = (evidence.get(k) for k in ('income_items', 'obligations', 'tradelines'))
