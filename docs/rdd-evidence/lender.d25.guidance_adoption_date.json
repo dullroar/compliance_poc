@@ -3,7 +3,10 @@
   "setting": "lender.d25.guidance_adoption_date",
   "reader": "compliance_mcp/hvcre/current_adoption.py:module",
   "readers": [
+    "compliance_mcp/hvcre/current.py:review_transition",
     "compliance_mcp/hvcre/current_adoption.py:module"
   ],
-  "source_revision": "cdf7c9228f05e08f6d523682421a7eed1173c151"
+  "source_revision": "cdf7c9228f05e08f6d523682421a7eed1173c151",
+  "duplicate_reader_reason": "Existing and new readers have separate bounded purposes. Added landed reader evidence: tests/test_hvcre_evaluator.py:HVCRECurrentTableTests.test_legal_and_adoption_dates_remain_distinct. The recorded outcome remains scoped to that test.",
+  "additional_reader_proof": "tests/test_hvcre_evaluator.py:HVCRECurrentTableTests.test_legal_and_adoption_dates_remain_distinct"
 }

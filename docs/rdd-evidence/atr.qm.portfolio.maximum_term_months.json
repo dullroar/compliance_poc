@@ -3,7 +3,12 @@
   "setting": "atr.qm.portfolio.maximum_term_months",
   "reader": "compliance_mcp/atr/portfolio_term_snapshot.py:module",
   "readers": [
+    "compliance_mcp/atr/continuity.py:_row",
+    "compliance_mcp/atr/continuity.py:evaluate_portfolio_term_snapshot",
+    "compliance_mcp/atr/continuity.py:select_atr_rule_settings",
     "compliance_mcp/atr/portfolio_term_snapshot.py:module"
   ],
-  "source_revision": "ae81e52efc1e3a799fba96e6860788d5a60aacef"
+  "source_revision": "ae81e52efc1e3a799fba96e6860788d5a60aacef",
+  "duplicate_reader_reason": "Existing and new readers have separate bounded purposes. Added landed reader evidence: tests/test_atr_evaluator.py:ATRContinuityTests.test_2027_term_grace_and_explicit_demo_apor. The recorded outcome remains scoped to that test.",
+  "additional_reader_proof": "tests/test_atr_evaluator.py:ATRContinuityTests.test_2027_term_grace_and_explicit_demo_apor"
 }

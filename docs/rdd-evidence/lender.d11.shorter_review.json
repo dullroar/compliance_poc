@@ -3,7 +3,10 @@
   "setting": "lender.d11.shorter_review",
   "reader": "compliance_mcp/fzd/current_notice.py:module",
   "readers": [
+    "compliance_mcp/fzd/current.py:evaluate_current_evidence",
     "compliance_mcp/fzd/current_notice.py:module"
   ],
-  "source_revision": "7e91994cc24ac6f66a191a999c21449e968201b6"
+  "source_revision": "7e91994cc24ac6f66a191a999c21449e968201b6",
+  "duplicate_reader_reason": "Existing and new readers have separate bounded purposes. Added landed reader evidence: tests/test_fzd_evaluator.py:FZDCurrentExceptionTests.test_current_notice_and_property_evidence. The recorded outcome remains scoped to that test.",
+  "additional_reader_proof": "tests/test_fzd_evaluator.py:FZDCurrentExceptionTests.test_current_notice_and_property_evidence"
 }

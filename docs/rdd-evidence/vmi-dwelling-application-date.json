@@ -6,12 +6,14 @@
     "positive": "One known October 7 row selects four units. An admissible four-unit dwelling meets this fact.",
     "projection": "Only the booked March diagnostic can read the matched sealed synthetic projection. Ordinary review retains the hold."
   },
-  "duplicate_reader_reason": "The wire module selects the dated row. The native evaluator applies it to the dwelling unit count and retains the row as evidence.",
+  "duplicate_reader_reason": "The wire module selects the dated row. The native evaluator applies it to the dwelling unit count and retains the row as evidence. Added landed reader evidence: tests/test_vmi_evaluator.py:VMICurrentContinuityTest.test_selected_limit_and_protected_answer_exclusion. The recorded outcome remains scoped to that test.",
   "reader": "compliance_mcp/vmi/wire.py:module",
   "readers": [
-    "compliance_mcp/vmi/wire.py:module",
-    "compliance_mcp/vmi/rules.py:_evaluate_vmi"
+    "compliance_mcp/vmi/current.py:evaluate_vmi_current",
+    "compliance_mcp/vmi/rules.py:_evaluate_vmi",
+    "compliance_mcp/vmi/wire.py:module"
   ],
   "setting": "vmi.dwelling.maximum_units",
-  "source": "ecfr-12-cfr-1002-13-2026-10-07"
+  "source": "ecfr-12-cfr-1002-13-2026-10-07",
+  "additional_reader_proof": "tests/test_vmi_evaluator.py:VMICurrentContinuityTest.test_selected_limit_and_protected_answer_exclusion"
 }

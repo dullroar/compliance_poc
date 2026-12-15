@@ -3,7 +3,10 @@
   "setting": "lender.d13.no_partial_exemption",
   "reader": "compliance_mcp/hmda/current_evidence.py:module",
   "readers": [
+    "compliance_mcp/hmda/current.py:review_institution_year",
     "compliance_mcp/hmda/current_evidence.py:module"
   ],
-  "source_revision": "8a0ba5a4a3adb5eeac759bdd6004761ee6c0b3fe"
+  "source_revision": "8a0ba5a4a3adb5eeac759bdd6004761ee6c0b3fe",
+  "duplicate_reader_reason": "Existing and new readers have separate bounded purposes. Added landed reader evidence: tests/test_hmda_evaluator.py:CurrentHMDAEvidenceTests.test_institution_year_actual_job_and_specialist_reviews. The recorded outcome remains scoped to that test.",
+  "additional_reader_proof": "tests/test_hmda_evaluator.py:CurrentHMDAEvidenceTests.test_institution_year_actual_job_and_specialist_reviews"
 }

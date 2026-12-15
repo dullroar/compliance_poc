@@ -3,7 +3,10 @@
   "setting": "atr.qm.points_fees_tiers",
   "reader": "compliance_mcp/atr/qm_pricing.py:released_thresholds",
   "readers": [
+    "compliance_mcp/atr/continuity.py:evaluate_fee_arithmetic",
     "compliance_mcp/atr/qm_pricing.py:released_thresholds"
   ],
-  "authority": "91 FR 80837, Regulation Z annual adjustments"
+  "authority": "91 FR 80837, Regulation Z annual adjustments",
+  "duplicate_reader_reason": "Existing and new readers have separate bounded purposes. Added landed reader evidence: tests/test_atr_evaluator.py:ATRContinuityTests.test_2027_published_qm_tier_and_cent_boundary. The recorded outcome remains scoped to that test.",
+  "additional_reader_proof": "tests/test_atr_evaluator.py:ATRContinuityTests.test_2027_published_qm_tier_and_cent_boundary"
 }
