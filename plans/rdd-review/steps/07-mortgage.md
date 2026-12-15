@@ -1,6 +1,6 @@
 ---
 id: 07-mortgage
-status: pending
+status: done
 depends_on: [04b-hpml, 07a-atr-trid]
 touches:
   - tests/test_rdd_mortgage.py
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current hpml atr trid && PYTHONPATH=tests python3 scripts/trace_spec.py hpml atr trid && PYTHONPATH=tests python3 -m unittest -v test_rdd_mortgage
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:40:18Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Use effective mortgage limits and real evidence dates
@@ -37,3 +37,5 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 ## Resume notes
 
 None yet.
+
+Joined the ATR/TRID and HPML predecessor fragments without dropping source fields or residuals. All 65 assigned Compliance seed IDs appear once. The exact gate checked and traced 49 requirements and passed 5 family tests. The four named YBS-007, YBS-008, HPML-014 and HPML-015 regression probes passed separately. Family tests exercise product and amount distinctions, annual tiers and dated asset alternatives, D17 policy adoption, distinct calendars, receipt evidence and isolated source mutations. Synthetic APOR remains explicitly labeled; missing actual evidence stays on hold and the tests do not establish historical facts or production readiness.
