@@ -222,6 +222,22 @@ class NoticeScopeEvidenceTests(unittest.TestCase):
 
 
 class AuditorDutyLedgerTests(unittest.TestCase):
+    def test_auditor_shared_gap_duty(self):
+        import test_auditor_evaluator as native
+        entry = json.loads((ROOT / 'docs/rdd-evidence/auditor-shared-gap-duty.json').read_text())['entries']['compliance:AUD-SHARED-GAP-*']
+        self.assertEqual(entry['status'], 'auditor_separate')
+        base = {'classification': 'Covered', 'compliance_result': 'Compliant', 'rules': []}
+        def gaps(hpml, hmda):
+            results = {agent: {**base, 'missing_facts': [{'field': field}]} for agent, field in [('hpml', hpml), ('hmda', hmda)]}
+            return {key for key in native.cross_ids(native.small_case(results=results)) if key.startswith('AUD-SHARED-GAP-')}
+        self.assertEqual(gaps('apor_reference.table_date', 'apor_reference.table_date'), {'AUD-SHARED-GAP-APOR-TABLE-DATE'})
+        self.assertEqual(gaps('apor_reference.product', 'apor_reference.product'), {'AUD-SHARED-GAP-APOR-PRODUCT'})
+        self.assertEqual(gaps('apor_reference.table_date', 'apor_reference.product'), set())
+        self.assertEqual(gaps('apor', 'apr/apor'), {'AUD-SHARED-GAP-APOR'})
+        self.assertEqual(gaps('unmapped', 'unmapped'), set())
+        single = native.small_case(results={'hpml': {**base, 'missing_facts': [{'field': 'apor_reference.table_date'}]}})
+        self.assertFalse([key for key in native.cross_ids(single) if key.startswith('AUD-SHARED-GAP-')])
+
     def test_auditor_shared_fact_ledger(self):
         from test_auditor_evaluator import small_case, cross_ids, outcomes
         ledger = json.loads((ROOT / 'docs/rdd-evidence/auditor-duty-ledger.json').read_text())

@@ -707,6 +707,9 @@ A fact that is missing in two or more agent results is one shared gap. A missing
 the result names, with the prefix of the case of that agent. For example, the missing fact `apor` of the HPML result is
 `hpml_case.apor`. A missing fact that names more than one field, such as `apr/apor` of the HMDA result, gives each field.
 Two missing facts are the same fact when the pack table of shared facts lists both full field paths under one shared fact.
+Within the historical pack composite `apor_reference` entry, `apor_table_date` and `apor_product` are separate shared
+facts. Their findings are `AUD-SHARED-GAP-APOR-TABLE-DATE` and `AUD-SHARED-GAP-APOR-PRODUCT`; a table date missing in
+one agent and a product missing in another produces no shared-gap finding.
 The last part of a field name does not decide. A missing fact that has no row in the table is not shared with another agent
 result. Each shared gap gives one rule result with the outcome `not_satisfied` and its own rule ID: `AUD-SHARED-GAP`, a
 hyphen and the name of the shared fact in capital letters, with a hyphen for each underscore (for example
