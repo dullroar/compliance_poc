@@ -52,7 +52,8 @@ Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decis
 | [10e-notice-readers](steps/10e-notice-readers.md) | Verify 25 dated notice, consumer and record settings | 08-notices, 09-other | worker |
 | [10a-dated-readers](steps/10a-dated-readers.md) | Verify the combined dated readers and value-mutation proofs | 10b-flood-readers, 10c-mortgage-readers, 10d-farm-readers, 10e-notice-readers | worker |
 | [10f-hvcre-policy](steps/10f-hvcre-policy.md) | Apply the three D25 holds to their current transition and LTV findings | 10a-dated-readers | worker |
-| [11-reconcile](steps/11-reconcile.md) | Join the packs, update trace and validate shared samples | 10a-dated-readers, 10f-hvcre-policy, 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor | worker |
+| [10g-llim-exceptions](steps/10g-llim-exceptions.md) | Exercise dated LLIM merger and violation conditions through the local evidence review | 10a-dated-readers | worker |
+| [11-reconcile](steps/11-reconcile.md) | Join the packs, update trace and validate shared samples | 10a-dated-readers, 10f-hvcre-policy, 10g-llim-exceptions, 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor | worker |
 | [11a-issues](steps/11a-issues.md) | Reconcile all 323 Compliance issues against actual behavior | 11-reconcile | worker |
 | [11b-poc-reconcile](steps/11b-poc-reconcile.md) | Reconcile the evidence-backed demonstration inventory | 04i-repin-regression | worker |
 | [12-engine](steps/12-engine.md) | Evaluate only the selected loan without external calls | 11a-issues, 15a-poc-offline | worker |

@@ -1,7 +1,7 @@
 ---
 id: 11-reconcile
 status: pending
-depends_on: [10a-dated-readers, 10f-hvcre-policy, 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
+depends_on: [10a-dated-readers, 10f-hvcre-policy, 10g-llim-exceptions, 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
 touches:
   - docs/rdd-mapping.csv
   - docs/rdd-*.csv
@@ -270,3 +270,11 @@ Owner decision (recorded in Section 4.7 of [regulatory-decisions.md](../referenc
    - Update the prose under `### AUD-SHARED-GAP-*` in `specs/regimes/auditor.md` to state that within the historical pack's composite `apor_reference` entry, `apor_table_date` and `apor_product` are evaluated as separate shared facts (`AUD-SHARED-GAP-APOR-TABLE-DATE` and `AUD-SHARED-GAP-APOR-PRODUCT`) and a mixed-missing pair produces no shared-gap finding. Keep the fenced YAML authority block and verbatim `pack-auditor-audit-policy` quote unchanged so `compliance_mcp/auditor/pack/authorities.yaml` and `check_regime_spec.py --all --current` pass without change.
    - Move `compliance:AUD-SHARED-GAP-*` from `hold` to `auditor_separate` in `docs/rdd-mapping.csv` and `docs/rdd-evidence/` with behavioral proofs in `tests/test_rdd_duty_evidence.py` covering both-missing `table_date`, both-missing `product`, mixed-missing (`table_date` vs `product` -> no shared-gap finding), and shared/non-shared guards.
    - Account for the updated `specs/regimes/auditor.md` lines in the current-delta coverage receipt and continue reconciling the remaining settings, duties, and candidates so the exact gate exits 0.
+
+### LLIM dated behavior · 2026-12-15
+
+The scan finds `llim.merger_and_violation.conditions` in the current limit
+reader. The reader rejects a merger case and returns only the base limit
+result. The pinned release marks the setting as consumed by Compliance.
+[10g-llim-exceptions](10g-llim-exceptions.md) owns the local reader and its
+behavioral proof. Use its evidence to bind the setting after it passes.
