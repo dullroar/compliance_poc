@@ -24,8 +24,10 @@ touches:
   - prompts/fzd.md
   - tests/test_fzd_evaluator.py
   - tests/test_fzd_current_notice.py
+  - tests/test_rdd_continuity.py
   - tests/fixtures/regimes/fzd/**
   - docs/rdd-valuation-flood.csv
+  - docs/rdd-continuity-decisions.json
   - docs/rdd-candidate-deltas.json
 lane: none
 gate: python3 scripts/check_regime_spec.py --current cev hvcre fzd && PYTHONPATH=tests python3 scripts/trace_spec.py cev hvcre fzd && PYTHONPATH=tests python3 -m unittest -v test_cev_evaluator test_hvcre_evaluator test_fzd_evaluator
@@ -95,5 +97,6 @@ Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory
 
 - Read `cev.fca.*` (`12 CFR § 614.4260`: `$250k`/`$1M`), `hvcre.*` (`12 CFR §§ 628.2, 628.32(j)`: `2025-01-01` rule date, `2026-01-01` FCA enforcement extension per Oct 16, 2024 Info Memo, `150%` risk weight, Appendix A LTV table), and `fzd.*` (`12 CFR §§ 614.4930, 614.4935, 614.4945, 614.4955`: `$5k`/1-yr exemption, NFIP maxima, `$1B` small-lender cutoff, 45-day force placement, 10-day Interagency Flood Q&A notice benchmark) through `select_setting_with_continuity` (`ongoing`).
 - Apply `policy.native.flood_escrow_lender_profile` (`$2.45B >= $1B`, escrow required), D08 synthetic demo board adoption `BRD-2026-CEV-01` (`2026-01-01..ongoing`), and Interagency Flood Q&A Multiple Buildings allocation (`min(allocated_or_full_principal, insurable_value, nfip_max)` per SFHA building with exact cent reconciliation).
+- In the synthetic flood profile's JSON text, use the LOS reader's `claim: false` field for the approved no-exemption policy. Keep the existing Compliance fields and their provenance. Prove both consumers read the same policy and preserve holds for missing case evidence.
 - Keep the inventory chronology guard (`test_fzd_current_notice`) intact. Where a legacy v1.1 case omits optional per-property or revision fields, emit a structured `evidence_gap` / `review` disposition rather than blocking for a Foundation release.
 - Reconcile from checkpoint `9a05cbe` or current branch, run the exact gate (plus `test_fzd_current_notice`), and mark this step done when green.
