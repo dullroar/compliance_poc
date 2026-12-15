@@ -156,10 +156,11 @@ def structural_python_candidates(path, text):
                 structural |= isinstance(owner, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and bool(owner.body) and owner.body[0] is parent
             if isinstance(parent, ast.Call) and isinstance(parent.func, ast.Name):
                 structural |= parent.func.id in exceptions and node in parent.args
-            # One-argument field lookup only: no fallback value or dynamic key.
+            # A literal dictionary is a proven receiver; arbitrary get methods
+            # may encode business selectors, so leave those unresolved.
             if (isinstance(parent, ast.Call) and isinstance(parent.func, ast.Attribute)
                     and parent.func.attr == "get" and len(parent.args) == 1 and not parent.keywords
-                    and parent.args[0] is node and simple_value(parent.func.value)
+                    and parent.args[0] is node and isinstance(parent.func.value, ast.Dict)
                     and re.fullmatch(r"[a-z_][a-z0-9_]*", node.value)):
                 structural = True
             # Admit only literal f-string fragments directly used as an
