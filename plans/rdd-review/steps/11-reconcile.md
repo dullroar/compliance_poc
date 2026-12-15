@@ -22,6 +22,8 @@ touches:
   - compliance_mcp/trid/current.py
   - compliance_mcp/trid/rules.py
   - tests/test_trid_evaluator.py
+  - compliance_mcp/llim/current.py
+  - tests/test_llim_current_reader.py
   - prompts/*.md
   - agents.yaml
   - builders/sources.yaml
@@ -445,3 +447,20 @@ result, and public wire. Demonstrate the change in allowance and excess on
 the same loan after a dated value mutation, alongside source and hold cases.
 The three added paths cover this repair and its evaluator proofs. Keep the
 exact reconciliation gate unchanged.
+
+### LLIM base and exposure consistency and flood duty scope · 2026-12-15
+
+The dated `llim.exposure_and_base` reader currently uses the operator. Use
+its base and exposure descriptions to authorize the supported preceding-month-end
+and attested consolidated exposure calculation. Require the selected percent
+to agree with `llim.borrower.maximum_fraction`. Hold unsupported rows or
+disagreement. Prove each field independently on the pinned Foundation and
+March continuity window. [10g-llim-exceptions](10g-llim-exceptions.md) remains
+the completed prerequisite for the exceptions reader. Preserve its recorded
+scope and the existing CLI and historical results.
+
+For `DL-26` and `DL-27`, compare the pinned LOS per-structure event recurrence
+and the Compliance case-level determination and notice. Use `different_scope`
+only with demonstrated non-equivalence and exact evidence on both sides.
+Equivalent shared-property execution needs a structure and event identity
+that the scalar Compliance case lacks. Leave that joint execution claim held.
