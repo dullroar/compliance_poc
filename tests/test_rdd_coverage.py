@@ -637,5 +637,24 @@ class FileDeltaCohortTest(unittest.TestCase):
                 verify_current_delta_cohort(root, row, available, members, structural)
 
 
+class ContinuityAuthorityClassProof(unittest.TestCase):
+    def test_allowed_class_and_unregistered_class(self):
+        from compliance_common.rdd_continuity import _overlay_canonical, load_continuity_overlay
+        # 0df49d2b8829df82340725685ada7ef3edd1d4f6507af568b6d9d5df11f80241
+        source = json.loads((ROOT / 'docs/rdd-continuity-decisions.json').read_text())
+        entry = next(item for item in source['entries'] if item['authority_class'] == 'regulatory_continuity')
+        obj = {'version': '1', 'entries': [entry]}
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / 'docs/rdd-continuity-decisions.json'
+            path.parent.mkdir()
+            path.write_bytes(_overlay_canonical(obj))
+            self.assertEqual(load_continuity_overlay(root), obj)
+            entry['authority_class'] = 'unregistered'
+            path.write_bytes(_overlay_canonical(obj))
+            with self.assertRaisesRegex(ValueError, 'invalid authority class'):
+                load_continuity_overlay(root)
+
+
 if __name__ == "__main__":
     unittest.main()
