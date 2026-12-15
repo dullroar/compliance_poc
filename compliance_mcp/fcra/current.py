@@ -266,3 +266,64 @@ def review_score_factors_current(case):
     native._evaluate_rules(context, results, review)
     result = next((item for item in results if item['rule_id'] == 'FCRA-RBP-NOTICE-SCORE'), None)
     return {'setting': selected, 'rule': result}
+
+
+def _review_dated_native_rule(case, key, event, mapping, rule_id, *, required_text=None):
+    """Evaluate one native rule with selected dated values; missing sources hold."""
+    from compliance_common.pack import as_date, threshold_record
+    from compliance_common.rdd_continuity import select_setting_with_continuity
+    from . import rules as native
+
+    pack = native._pack()
+    native.validate_instance(case, pack.input_schema, 'canonical FCRA input')
+    review = as_date(case['review_date'], 'review_date')
+    if not event or as_date(event, 'event date') > review:
+        return None
+    selected = select_setting_with_continuity(ROOT, key, event)
+    if selected is None or not isinstance(selected['value'], dict):
+        return None
+    value = selected['value']
+    if required_text and any(value.get(k) != v for k, v in required_text.items()):
+        return None
+    try:
+        converted = {target: int(value[source]) for source, target in mapping.items()}
+        if any(number < 1 for number in converted.values()):
+            return None
+    except (KeyError, TypeError, ValueError):
+        return None
+    base = threshold_record(pack.files['thresholds'], review)
+    if base is None:
+        return None
+    context = native._Case(case, [], [], dict(base, **converted))
+    results = []
+    native._evaluate_rules(context, results, review)
+    result = next ( (item for item in results if item['rule_id'] == rule_id), None)
+    return {'setting': selected, 'rule': result} if result else None
+
+
+def review_proxy_timing_current(case):
+    return _review_dated_native_rule(case, 'fcra.proxy.recalculation_timing', case.get('decision_date'),
+        {'external_cutoff_first_use_years': 'external_cutoff_years', 'recalculation_years': 'cutoff_recalculation_years'},
+        'FCRA-RBP-CUTOFF-RECALCULATION', required_text={'extension': 'separate conditions for insufficient new-consumer data'})
+
+
+def review_tiered_pricing_current(case):
+    return _review_dated_native_rule(case, 'fcra.tiered_pricing.thresholds', case.get('decision_date'),
+        {'minimum_top_tiers_for_five_or_more': 'top_group_minimum_tiers', 'one_top_tier_maximum_tiers': 'tiers_with_one_top_tier_maximum',
+         'top_group_max_percent': 'top_group_maximum_percent', 'top_group_min_percent': 'top_group_minimum_percent'}, 'FCRA-RBP-REQUIRED')
+
+
+def review_information_request_current(case, route):
+    if route == 'third_party':
+        event = (case.get('third_party') or {}).get('consumer_learned_date')
+        rule = 'FCRA-THIRD-PARTY-DISCLOSURE'
+    elif route == 'affiliate':
+        event = (case.get('affiliate_information') or {}).get('notice_date')
+        rule = 'FCRA-AFFILIATE-DISCLOSURE'
+    else:
+        raise ValueError('unsupported information request route')
+    return _review_dated_native_rule(case, 'fcra.information_request.timing', event,
+        {'third_party_request_days': 'third_party_request_days', 'affiliate_request_days': 'affiliate_request_days',
+         'affiliate_disclosure_days': 'affiliate_disclosure_days'}, rule,
+        required_text={'third_party_start': 'consumer_learns_of_action', 'third_party_disclosure': 'reasonable_period',
+                       'affiliate_start': 'notice_transmission', 'affiliate_disclosure_start': 'request_receipt'})
