@@ -597,6 +597,16 @@ class GroupedEvidenceTest(unittest.TestCase):
             groups = grouped_evidence(root, [row])
             self.assertEqual(row_evidence(root, row, groups), ({'basis': 'individual'}, False))
 
+    def test_grouped_cohort_keeps_exact_digest_and_individual_proof(self):
+        from scripts.check_rdd_coverage import validate_frozen_cohort_evidence
+        basis = {'cohort': 'cohort-id', 'candidate_digest': 'digest', 'role': 'reviewed'}
+        validate_frozen_cohort_evidence('cohort-id', basis, 'named group proof', True, 'digest')
+        with self.assertRaisesRegex(ValueError, 'cohort role evidence'):
+            validate_frozen_cohort_evidence('cohort-id', basis, 'named group proof', True, 'wrong')
+        with self.assertRaisesRegex(ValueError, 'cohort role evidence'):
+            validate_frozen_cohort_evidence('cohort-id', basis, 'wrong proof', False, 'digest')
+        validate_frozen_cohort_evidence('cohort-id', basis, 'cohort-id', False, 'digest')
+
 
 class FileDeltaCohortTest(unittest.TestCase):
     def test_exact_file_multiset_and_unreviewed_change(self):
@@ -613,7 +623,8 @@ class FileDeltaCohortTest(unittest.TestCase):
             (root / source).write_text('limit = 45')
             (root / 'tests/test_proof.py').write_text("def test_proof():\n    assert 'compliance_common/example.py'\n")
             members = Counter({(source, 'python_literal', digest(45)): 1})
-            structural = Counter({(source, 'python_literal', digest(None)): 1})
+            # The same literal occurs once structurally and once substantively.
+            structural = members.copy()
             basis = {'path': source, 'multiset_sha256': digest(sorted((*key, count) for key, count in members.items())),
                      'source_step': '10b', 'identities': 1, 'occurrences': 1, 'role': 'notice period', 'basis': 'reviewed'}
             (root / 'docs/rdd-evidence/file.json').write_text(json.dumps(basis))
@@ -623,6 +634,15 @@ class FileDeltaCohortTest(unittest.TestCase):
                    'id': identity, 'digest': identity, 'count': '1'}
             available = members + structural
             self.assertEqual(verify_current_delta_cohort(root, row, available, Counter(), structural), members)
+            from scripts.check_rdd_coverage import verify_delta_cohorts
+            covered, reserved = verify_delta_cohorts(root, [row], available, Counter(), structural)
+            self.assertEqual(covered, members)
+            self.assertEqual(reserved, structural)
+            self.assertEqual(available - covered - reserved, Counter())
+            with self.assertRaises(ValueError):
+                verify_delta_cohorts(root, [row], available + members, Counter(), structural)
+            with self.assertRaisesRegex(ValueError, 'duplicate file-level'):
+                verify_delta_cohorts(root, [row, row], available, Counter(), structural)
             step.unlink()
             with self.assertRaisesRegex(ValueError, 'unknown or ambiguous source step'):
                 verify_current_delta_cohort(root, row, available, Counter(), structural)

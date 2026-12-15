@@ -537,7 +537,7 @@ def verify_current_delta_cohort(root, row, available, used, structural=None):
         remaining = available - used
         if structural is None:
             raise ValueError('structural census unavailable for file cohort')
-        substantive = remaining - (structural - used)
+        substantive = remaining - structural
         members = Counter({key: count for key, count in substantive.items() if key[0] == path})
         receipt = digest(sorted((key[0], key[1], key[2], count) for key, count in members.items()))
         identity = digest({'file': basis, 'test': row['test']})
@@ -675,6 +675,35 @@ def verify_cohorts(sites, ledger, policy_rows):
     return groups, indexed
 
 
+
+
+def validate_frozen_cohort_evidence(identity, basis, proof, grouped, expected_digest):
+    """Keep frozen identity and digest checks for either evidence format."""
+    if (basis.get('cohort') != identity or (not grouped and identity not in proof)
+            or basis.get('candidate_digest') != expected_digest or not basis.get('role')):
+        raise ValueError('cohort role evidence is missing')
+
+def verify_delta_cohorts(root, rows, available, explicit, structural_scan):
+    """Reserve structural occurrences before accepting reviewed file multisets."""
+    current = explicit.copy()
+    file_rows = []
+    for row in rows:
+        basis = json.loads(evidence_file(root, row['evidence']))
+        if isinstance(basis, dict) and 'multiset_sha256' in basis:
+            file_rows.append(row)
+        else:
+            current.update(verify_current_delta_cohort(root, row, available, current, structural_scan))
+    reserved = structural_scan - current
+    seen_paths = set()
+    for row in file_rows:
+        if row.get('path') in seen_paths:
+            raise ValueError('duplicate file-level cohort path')
+        seen_paths.add(row.get('path'))
+        # File receipts cover only substantive occurrences left after the reservation.
+        members = verify_current_delta_cohort(root, row, available, current, reserved)
+        current.update(members)
+    return current, reserved
+
 def inventory(root, strict=False, *, poc=False, quiet=False):
     """Reconcile the checked release, native candidates, and explicit holds."""
     from compliance_common.suite_data import verify_release
@@ -767,13 +796,9 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
         current[key] = count
     structural_scan = scan_structural(root) - frozen - previous
     delta_cohorts = [r for r in mapping if r["type"] == "current_delta_cohort"]
-    for row in delta_cohorts:
-        current.update(verify_current_delta_cohort(root, row, actual - frozen - previous, current, structural_scan))
+    current, structural = verify_delta_cohorts(root, delta_cohorts, actual - frozen - previous, current, structural_scan)
     additions = actual - frozen - previous - current
-    # The frozen census has no occurrence context. Reserve every previously
-    # accounted occurrence before admitting a structural addition with the
-    # same identity; this cannot hide a newly added business occurrence.
-    structural = structural_scan - current
+    # Structural occurrences were reserved before verified file-level receipts.
     structural_additions = additions & structural
     structural_digest = digest(sorted((list(key), count) for key, count in structural_additions.items()))
     if strict and structural_additions:
@@ -883,9 +908,7 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
             raise ValueError("unexplained cohort resolution")
         basis, grouped = row_evidence(root, row, evidence_groups)
         proof = evidence_file(root, row["test"])
-        if (basis.get("cohort") != identity or (not grouped and identity not in proof)
-                or basis.get("candidate_digest") != cohort_rows[identity]["value_sha256"] or not basis.get("role")):
-            raise ValueError("cohort role evidence is missing")
+        validate_frozen_cohort_evidence(identity, basis, proof, grouped, cohort_rows[identity]["value_sha256"])
     regulatory_resolutions = [r for r in mapping if r["type"] == "regulatory_cohort"]
     regulatory_by_id = {r["id"]: r for r in regulatory_resolutions}
     regulatory_ids = {digest(group): group for group in regulatory_groups}
@@ -896,9 +919,8 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
             raise ValueError("unexplained regulatory cohort resolution")
         basis, grouped = row_evidence(root, row, evidence_groups)
         proof = evidence_file(root, row["test"])
-        if (basis.get("cohort") != identity or identity not in proof or not basis.get("role")
-                or basis.get("candidate_digest") != digest(sorted(regulatory_groups[regulatory_ids[identity]]))):
-            raise ValueError("regulatory cohort role evidence is missing")
+        validate_frozen_cohort_evidence(identity, basis, proof, grouped,
+                                        digest(sorted(regulatory_groups[regulatory_ids[identity]])))
     policy_resolutions = [r for r in mapping if r["type"] == "policy_cohort"]
     policy_by_id = {r["id"]: r for r in policy_resolutions}
     policy_ids = {digest(group): group for group in policy_groups}
@@ -909,9 +931,8 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
             raise ValueError("unexplained policy cohort resolution")
         basis, grouped = row_evidence(root, row, evidence_groups)
         proof = evidence_file(root, row["test"])
-        if (basis.get("cohort") != identity or identity not in proof or not basis.get("role")
-                or basis.get("candidate_digest") != digest(sorted(policy_groups[policy_ids[identity]]))):
-            raise ValueError("policy cohort role evidence is missing")
+        validate_frozen_cohort_evidence(identity, basis, proof, grouped,
+                                        digest(sorted(policy_groups[policy_ids[identity]])))
     candidate_resolutions = [r for r in mapping if r["type"] == "candidate_resolution"]
     candidate_by_id = {r["id"]: r for r in candidate_resolutions}
     if len(candidate_by_id) != len(candidate_resolutions) or not set(candidate_by_id) <= set(candidate_holds):
@@ -977,13 +998,12 @@ def main():
                     current[key] += int(row["count"])
             actual = scan(ROOT)
             structural_scan = scan_structural(ROOT) - frozen - predecessor
-            for row in mapping:
-                if row["type"] == "current_delta_cohort":
-                    current.update(verify_current_delta_cohort(ROOT, row, actual - frozen - predecessor, current, structural_scan))
+            cohorts = [row for row in mapping if row["type"] == "current_delta_cohort"]
+            current, reserved = verify_delta_cohorts(ROOT, cohorts, actual - frozen - predecessor, current, structural_scan)
             previous = predecessor + current
             additions = actual - frozen - previous
             if sys.argv[1] == "--draft-structural-receipt":
-                cohort = additions & (scan_structural(ROOT) - frozen - previous)
+                cohort = additions & reserved
                 receipt = draft_structural_receipt(lock, cohort)
             else:
                 receipt = draft_poc_receipt(ROOT, lock, additions)
