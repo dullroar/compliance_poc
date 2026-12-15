@@ -671,3 +671,25 @@ class FZDCurrentForcePlacementTests(unittest.TestCase):
                                  "borrower_notified_date": "2026-10-07", "review_date": "2026-11-22"})
         native = {"rule_results": [{"rule_id": "FZD-INSURANCE", "outcome": "unable_to_determine"}]}
         self.assertEqual(review_force_placement_current(value, native)["outcome"], "review_required")
+
+class FZDCurrentNativeNoticeTests(unittest.TestCase):
+    def test_reference_mutation_is_separate_from_policy_and_replay(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        value = case()
+        original = current.select_setting_with_continuity
+        def run(day="2026-12-13"):
+            return current.review_fzd_current(value, {}, "2024-05-01", 360, "2024-05-01", as_of_date=day)
+        baseline = run()
+        self.assertEqual(baseline["native_notice_review"]["outcome"], "satisfied")
+        def changed(root, key, day, **kwargs):
+            selected = original(root, key, day, **kwargs)
+            if key == "reference.fzd.native_notice_lead_days" and selected:
+                return {**selected, "value": "12"}
+            return selected
+        with patch.object(current, "select_setting_with_continuity", side_effect=changed):
+            mutated = run()
+        self.assertEqual(mutated["native_notice_review"]["outcome"], "review_required")
+        self.assertEqual(mutated["policy_review"], baseline["policy_review"])
+        self.assertEqual(mutated["historical_native_decision"], baseline["historical_native_decision"])
+        self.assertEqual(run("1900-01-01")["native_notice_review"]["outcome"], "review_required")

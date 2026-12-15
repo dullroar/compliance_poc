@@ -279,6 +279,26 @@ def review_force_placement_current(case, native):
     return {**rules[0], "provenance": selection["row"]}
 
 
+def review_native_notice_current(case, native, recorded_date):
+    """Review the native notice reference separately from the lender policy."""
+    from .rules import _notice
+    native_notice = next((r for r in native["rule_results"] if r["rule_id"] == "FZD-NOTICE"), None)
+    if native_notice is None:
+        return {"outcome": "review_required", "reason": "notice applicability unresolved"}
+    if not recorded_date or not case.get("transaction_date"):
+        return {"outcome": "review_required", "reason": "recorded or transaction date missing"}
+    selected = select_setting_with_continuity(ROOT, "reference.fzd.native_notice_lead_days", recorded_date)
+    if selected is None:
+        return {"outcome": "review_required", "reason": "no effective native notice reference"}
+    value = selected["value"]
+    if not isinstance(value, str) or not value.isdigit():
+        raise EvaluatorValidationError("invalid native notice lead days")
+    rules = []
+    _notice(case, as_date(case["transaction_date"], "transaction_date"),
+            {"notice_days_before_transaction": int(value)}, rules, [])
+    return {**rules[0], "provenance": selected["row"]}
+
+
 def review_fzd_current(case, evidence, origination_date=None, original_term_months=None, completion_date=None,
                        seller_assurance_evidence=None, as_of_date=None):
     """Keep the native findings and the current legal and policy holds together."""
@@ -313,6 +333,7 @@ def review_fzd_current(case, evidence, origination_date=None, original_term_mont
     return {"outcome": "review_required", "historical_native_decision": native,
             "exception_review": exception, "policy_review": policy, "seller_assurance_review": seller,
             "force_placement_review": review_force_placement_current(case, native),
+            "native_notice_review": review_native_notice_current(case, native, as_of_date),
             "legal_coverage": legal_coverage, "d12": d12, "allocation_review": allocation, "escrow_profile_review": profile_review,
             "limitations": ["Current coverage authority and local evidence must be resolved before a complete flood decision."]}
 
