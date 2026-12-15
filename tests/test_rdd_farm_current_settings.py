@@ -126,3 +126,23 @@ class YbsDatedGuidanceTests(unittest.TestCase):
             self.assertEqual(current.evaluate_ybs_current(value, evidence)["guidance_review"]["outcome"], "at_or_above")
         value = fixture.current_case(day="2027-03-03")
         self.assertEqual(current.evaluate_ybs_current(value, fixture.evidence())["guidance_review"]["outcome"], "review")
+
+class StockDatedPolicyTests(unittest.TestCase):
+    def test_direct_allocation_dates_identity_and_policy(self):
+        from compliance_mcp.stock import current
+        evidence = {"event_date": "2027-03-03", "holder_ref": "ref-holder", "loan_ref": "ref-loan",
+                    "loan_holder_ref": "ref-holder", "loan_as_of": "2027-03-03", "loan_source_ref": "ref-source",
+                    "loan_source_version": "ref-v1", "cost_holder_ref": "ref-holder", "cost_loan_ref": "ref-loan",
+                    "cost_as_of": "2027-03-03", "cost_source_ref": "ref-cost", "cost_source_version": "ref-v1",
+                    "amount": "123.45", "allocated_amount": "123.45"}
+        self.assertEqual(current.reconcile_direct_cost(evidence)["reconciliation"], "met")
+        original = current.select_setting_with_continuity
+        def changed(root, key, day):
+            selected = original(root, key, day)
+            return {**selected, "value": "unsupported"} if selected and key == "lender.d22.direct_cost_allocation" else selected
+        with patch.object(current, "select_setting_with_continuity", side_effect=changed):
+            self.assertIsNone(current.reconcile_direct_cost(evidence))
+        for field, value in (("cost_loan_ref", "ref-other"), ("cost_as_of", "2027-03-02"), ("allocated_amount", "123.44")):
+            self.assertIsNone(current.reconcile_direct_cost({**evidence, field: value}))
+        old = {**evidence, "event_date": "1900-01-01", "loan_as_of": "1900-01-01", "cost_as_of": "1900-01-01"}
+        self.assertIsNone(current.reconcile_direct_cost(old))
