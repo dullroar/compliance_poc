@@ -1,6 +1,6 @@
 ---
 id: 09-other
-status: pending
+status: done
 depends_on: [09a-hmda, 09b-respa-mla, 07a-atr-trid]
 touches:
   - tests/test_rdd_other.py
@@ -9,9 +9,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current hmda respa mla && PYTHONPATH=tests python3 scripts/trace_spec.py hmda respa mla && PYTHONPATH=tests python3 -m unittest -v test_rdd_other
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:48:53Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align report, referral and military credit facts
@@ -46,4 +46,6 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+The family fragment retains all 52 distinct HMDA, RESPA and MLA issue seeds and all child evidence and residual columns. The three 2027 HMDA native alignment rows copy the exact Foundation snapshot values, retain their pinned pack references and acquired 2027 FIG provenance, and expire at 2028-01-01. Historical snapshots retain precedence. They are engineering alignment references, not federal thresholds or complete filing-edit proof.
+
+The exact gate checked and traced 58 HMDA, 26 RESPA and 23 MLA requirements and passed 22 family tests. Tests cover the synthetic HMDA profile and filing identity holds, FIG supported scope, simultaneous MLA settings and 36.00/36.01 boundaries, status and off-file/state-law holds, RESPA sourced scope and timing, missing and changed evidence, and the named YBS and HPML probes. Existing child residuals remain explicit.
