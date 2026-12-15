@@ -364,7 +364,7 @@ def continuity_reference(as_of_date):
         settings['hmda.depository.asset_threshold'] = {'value': '59000000', 'source': 'owner_register_historical_reference',
             'citation': '91 FR 445', 'source_bytes_verified': False}
     return {"settings": settings,
-            "depository_threshold_scope": "reference only; FCS associations use the non-depository test"}
+            "depository_threshold_scope": "Reference only. FCS associations use the non-depository test"}
 
 
 def evaluate_continuity_case(case, register_evidence=None):
@@ -426,11 +426,25 @@ def review_fig_parity(year, layout_path, edits_path, codes_path=None):
     data = {name: path.read_bytes() for name, path in paths.items()}
     if any(hashlib.sha256(raw).hexdigest() != expected[name] for name, raw in data.items()):
         raise ValueError('FIG artifact digest differs')
+    guide = review_fig({'reporting_year': year})
+    if not guide['guide_sha256']:
+        raise ValueError('official FIG guide unavailable')
+    official = (ROOT / 'suite_data/authorities/objects' / guide['guide_sha256']).read_text(encoding='utf-8')
+    proven = {('2', '15'): ('State 2', 'State', 'State <sup><a href="#2">2</a></sup>'),
+              ('2', '19'): ('Ethnicity of Applicant or Borrower: 13', 'Ethnicity of Applicant or Borrower: 1', 'Ethnicity of Applicant or Borrower: 1<sup><a href="#3">3</a></sup>'),
+              ('2', '33'): ('Race of Applicant or Borrower: 13', 'Race of Applicant or Borrower: 1', 'Race of Applicant or Borrower: 1<sup><a href="#3">3</a></sup>')}
+    if any(html not in official for _, _, html in proven.values()):
+        raise ValueError('official FIG footnote evidence differs')
     records = json.loads(data['layout'])['records']
     edits = json.loads(data['edits'])
     if str(year) not in edits or not edits[str(year)]:
         raise ValueError('FIG year edits unavailable')
     table = list(csv.DictReader(io.StringIO(data['codes'].decode('utf-8'))))
+    return _compare_fig_rows(year, records, table, expected, proven)
+
+
+def _compare_fig_rows(year, records, table, expected, proven):
+    """Compare decoded rows after the caller authenticates their source bytes."""
     fields = {}
     for record, rows in records.items():
         for row in rows:
@@ -446,6 +460,8 @@ def review_fig_parity(year, layout_path, edits_path, codes_path=None):
             discrepancies.append({'record': key[0], 'field': key[1], 'kind': 'missing_field'})
             continue
         name = field['name'].replace('’', "'").split(' – Value is ')[0]
+        if key in proven and name == proven[key][0]:
+            name = proven[key][1]
         if row['field_name'] != name:
             discrepancies.append({'record': key[0], 'field': key[1], 'kind': 'field_name',
                                   'codes_name': row['field_name'], 'layout_name': name})
@@ -458,3 +474,18 @@ def review_fig_parity(year, layout_path, edits_path, codes_path=None):
             'limitations': ['code rows with no enumerated layout values are not code-validated',
                             'published edit identifiers are not edit implementations',
                             'complete FIG validation and filing readiness are not evaluated']}
+
+
+def review_continuity_deadline(reporting_year, as_of_date):
+    """Apply the dated annual rule; no filing or submission is inferred."""
+    if not isinstance(reporting_year, int) or isinstance(reporting_year, bool) or not 1900 <= reporting_year <= 9998:
+        return {'deadline': None, 'disposition': 'review', 'filing': 'not_evaluated'}
+    selected = select_setting_with_continuity(ROOT, 'hmda.annual_reporting', as_of_date)
+    value = selected['value'] if selected else {}
+    if (value.get('scope') != 'annual_register' or value.get('month_day') != '03-01'
+            or value.get('year') != 'following_reporting_year' or value.get('weekend') != 'next_monday'):
+        return {'deadline': None, 'disposition': 'review', 'filing': 'not_evaluated'}
+    deadline = date(reporting_year + 1, 3, 1)
+    if deadline.weekday() >= 5:
+        deadline += timedelta(days=7 - deadline.weekday())
+    return {'deadline': deadline.isoformat(), 'disposition': 'calculated', 'setting': selected, 'filing': 'not_evaluated'}

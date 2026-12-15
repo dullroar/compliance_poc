@@ -1098,9 +1098,9 @@ class HmdaContinuityDemoTests(unittest.TestCase):
         layout, edits = directory / 'hmda_fig_layout_2026_2027.json', directory / 'hmda_fig_published_edits.json'
         for year in (2026, 2027):
             found = review_fig_parity(year, layout, edits)
-            self.assertEqual(found['parity'], 'review')
+            self.assertEqual(found['parity'], 'matched_supported_rows')
             self.assertGreater(found['compared_codes'], 0)
-            self.assertEqual({(x['record'], x['field']) for x in found['discrepancies']}, {('2','15'), ('2','19'), ('2','33')})
+            self.assertEqual(found['discrepancies'], [])
         with self.assertRaisesRegex(ValueError, 'year'):
             review_fig_parity(2028, layout, edits)
         with tempfile.TemporaryDirectory() as tmp:
@@ -1114,4 +1114,24 @@ class HmdaContinuityDemoTests(unittest.TestCase):
         for day, amount in [('2026-12-10', '59000000'), ('2027-03-03', '61000000')]:
             result = continuity_reference(day)
             self.assertEqual(str(result['settings']['hmda.depository.asset_threshold']['value']), amount)
-            self.assertIn('reference only', result['depository_threshold_scope'])
+            self.assertIn('Reference only.', result['depository_threshold_scope'])
+
+    def test_fig_comparison_detects_real_name_and_code_drift(self):
+        from compliance_mcp.hmda.current import _compare_fig_rows
+        records = {'2': [{'number': 5, 'name': 'Loan Type', 'values': ['1', '2']}]}
+        rows = [{'record': '2', 'field_number': '5', 'field_name': 'Loan Type', 'fig_code': '1'}]
+        self.assertEqual(_compare_fig_rows(2026, records, rows, {}, {})['discrepancies'], [])
+        altered = copy.deepcopy(rows)
+        altered[0]['field_name'] = 'Wrong name'
+        self.assertEqual(_compare_fig_rows(2026, records, altered, {}, {})['discrepancies'][0]['kind'], 'field_name')
+        altered = copy.deepcopy(rows)
+        altered[0]['fig_code'] = '99'
+        self.assertEqual(_compare_fig_rows(2026, records, altered, {}, {})['discrepancies'][0]['kind'], 'code')
+
+    def test_continuity_deadline_weekend_and_holds(self):
+        from compliance_mcp.hmda.current import review_continuity_deadline
+        self.assertEqual(review_continuity_deadline(2025, '2027-03-03')['deadline'], '2026-03-02')
+        self.assertEqual(review_continuity_deadline(2026, '2027-03-03')['deadline'], '2027-03-01')
+        self.assertEqual(review_continuity_deadline(None, '2027-03-03')['disposition'], 'review')
+        with patch('compliance_mcp.hmda.current.select_setting_with_continuity', return_value=None):
+            self.assertEqual(review_continuity_deadline(2026, '2027-03-03')['disposition'], 'review')
