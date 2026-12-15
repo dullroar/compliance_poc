@@ -1,13 +1,20 @@
 """Tests of the BRR evaluator against specs/regimes/brr.md: one test for each outcome of each requirement."""
 import json
+import hashlib
+import shutil
+import tempfile
 import unittest
+from datetime import date, timedelta
+from unittest.mock import patch
 from pathlib import Path
 
 from compliance_common.pack import EvaluatorValidationError
+from compliance_common import suite_data
 from compliance_common.templates.examiner import not_recorded, render
 from compliance_mcp.brr import evaluate_brr, validate_brr_decision_record, validate_brr_rule_pack
 from compliance_mcp.brr.adapter import TOOL, tool_arguments
 from compliance_mcp.brr.server import server
+from compliance_mcp.brr.current import evaluate_brr_current, release_settings
 from evaluator_contract import contract_tests, outcomes
 
 SAT, NOT, UNABLE, NA = "satisfied", "not_satisfied", "unable_to_determine", "does_not_apply"
@@ -115,6 +122,153 @@ def existing(**changes):
 
 
 class BRRTests(unittest.TestCase):
+    def test_current_designation_snapshot_and_unresolved_edges(self):
+        review = date(2026, 12, 10)
+        def current(elapsed, **market):
+            designation = (review - timedelta(days=elapsed)).isoformat()
+            return designated(review_date=review.isoformat(), closing_date=designation,
+                              secondary_market={"designation_date": designation, "sold": False, **market})
+        def effect(value):
+            return evaluate_brr_current(value, {})["designation"]
+        self.assertEqual(effect(current(30))["reason"], "within_designation_period")
+        self.assertEqual(effect(current(181))["reason"], "after_designation_period")
+        self.assertEqual(effect(current(179))["reason"], "within_designation_period")
+        self.assertEqual(effect(current(180))["reason"], "after_designation_period")
+        self.assertEqual(effect(current(181, sold=True, sale_date="2026-12-10"))["reason"], "actual_sale")
+        for value in (
+                current(30, sold=DROP), current(30, sold=True),
+                current(30, sold=False, sale_date="2026-12-01"),
+                current(30, sold=True, sale_date="2026-12-11"),
+                current(30, designation_date="2026-10-01"),
+                current(30, designated_when_made=DROP),
+                merge(current(30), {"loan_closed": DROP}),
+                merge(current(30), {"loan_closed": False}),
+                merge(current(30), {"closing_date": DROP}),
+        ):
+            self.assertEqual(effect(value)["effect"], UNABLE)
+        self.assertEqual(effect(merge(current(30), {"review_date": "2026-12-11"}))["reason"], "within_designation_period")
+        self.assertEqual(effect(current(30))["row"], "brr-secondary-market-designation-snapshot")
+
+    def test_current_designation_rejects_post_verify_mutation(self):
+        from compliance_mcp.brr import current
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copytree(current.ROOT / "suite_data", root / "suite_data")
+            shutil.copyfile(current.ROOT / "suite.lock.json", root / "suite.lock.json")
+            real_verify = suite_data.verify_release
+            for name in ("projections/compliance.json", "config/lending.json"):
+                path = root / "suite_data" / name
+                original = path.read_bytes()
+                def mutate_after_verify(selected):
+                    lock = real_verify(selected)
+                    path.write_bytes(original + b" ")
+                    return lock
+                try:
+                    with self.subTest(name=name), patch.object(current, "ROOT", root), patch.object(current, "verify_release", side_effect=mutate_after_verify):
+                        with self.assertRaisesRegex(ValueError, "release entry changed"):
+                            current.release_settings()
+                finally:
+                    path.write_bytes(original)
+
+    def test_current_designation_changed_value_uses_verified_projection(self):
+        from compliance_mcp.brr import current
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copytree(current.ROOT / "suite_data", root / "suite_data")
+            shutil.copyfile(current.ROOT / "suite.lock.json", root / "suite.lock.json")
+            (root / "docs").mkdir()
+            shutil.copyfile(current.ROOT / "docs/rdd-continuity-decisions.json", root / "docs/rdd-continuity-decisions.json")
+            payload = root / "suite_data"
+            for name in ("config/lending.json", "projections/compliance.json"):
+                path = payload / name
+                data = json.loads(path.read_bytes())
+                item = next(x for x in data["settings"] if x["key"] == current.DESIGNATION_KEY)
+                item["rows"][0]["value"] = "100"
+                path.write_bytes(suite_data._canonical(data))
+            manifest_path = payload / "manifest.json"
+            manifest = json.loads(manifest_path.read_bytes())
+            for entry in manifest["core"]["files"]:
+                if entry["path"] in ("config/lending.json", "projections/compliance.json"):
+                    raw = (payload / entry["path"]).read_bytes()
+                    entry.update(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+            manifest["bundle_id"] = hashlib.sha256(suite_data._canonical(manifest["core"])).hexdigest()
+            raw = suite_data._canonical(manifest)
+            manifest_path.write_bytes(raw)
+            lock_path = root / "suite.lock.json"
+            lock = json.loads(lock_path.read_bytes())
+            lock.update(bundle_id=manifest["bundle_id"], manifest_sha256=hashlib.sha256(raw).hexdigest())
+            lock_path.write_bytes(suite_data._canonical(lock))
+            suite_data.verify_release(root)
+            loan = designated(review_date="2026-12-10", closing_date="2026-08-12",
+                              secondary_market={"designation_date": "2026-08-12", "sold": False})
+            self.assertEqual(evaluate_brr_current(loan, {})["designation"]["reason"], "within_designation_period")
+            with patch.object(current, "ROOT", root):
+                changed = evaluate_brr_current(loan, {})["designation"]
+            self.assertEqual(changed["reason"], "after_designation_period")
+    def test_current_formal_and_courtesy_are_separate(self):
+        current = case(application_date="2027-03-05", decision_date="2027-03-20", closing_date="2027-03-25",
+                       review_date="2027-04-05", borrower_count=1,
+                       decision_notice={"date": "2027-03-20"},
+                       rate_review_notice={"date": "2027-03-25", "recipients": ["a"]})
+        evidence = {"complete_date": "2027-03-05", "borrowers": ["a"],
+                    "formal_receipts": [{"borrower": "a", "date": "2027-03-25"}],
+                    "courtesy_receipts": [{"borrower": "a", "date": "2027-03-25", "in_writing": True}]}
+        found = evaluate_brr_current(current, evidence)
+        self.assertEqual(found["formal_rate_review"], SAT)
+        self.assertEqual(found["policy"]["rate_review_courtesy"], "met")
+        self.assertEqual(found["policy"]["decision_target"], "met")
+        self.assertEqual(found["policy"]["outer_control"], "met")
+        self.assertEqual(found["policy"]["decision_dispatch"], "met")
+        self.assertEqual(evaluate_brr_current(merge(current, {"subject_to_tila": True}), evidence)["formal_rate_review"], NA)
+        self.assertEqual(evaluate_brr_current(merge(current, {"subject_to_tila": DROP}), evidence)["formal_rate_review"], UNABLE)
+        self.assertEqual(evaluate_brr_current(current, merge(evidence, {"formal_receipts": []}))["formal_rate_review"], UNABLE)
+        nobody = merge(current, {"rate_review_notice": {"recipients": []}})
+        self.assertEqual(evaluate_brr_current(nobody, merge(evidence, {"formal_receipts": []}))["formal_rate_review"], NOT)
+        late_receipt = [{"borrower": "a", "date": "2027-03-26"}]
+        self.assertEqual(evaluate_brr_current(current, merge(evidence, {"formal_receipts": late_receipt}))["formal_rate_review"], NOT)
+        self.assertEqual(evaluate_brr_current(current, merge(evidence, {"courtesy_receipts": []}))["policy"]["rate_review_courtesy"], "exception")
+        self.assertEqual(evaluate_brr_current(current, merge(evidence, {"courtesy_receipts": DROP}))["policy"]["rate_review_courtesy"], UNABLE)
+
+        joint = merge(current, {"borrower_count": 2})
+        joint_evidence = merge(evidence, {"borrowers": ["a", "b"]})
+        self.assertEqual(evaluate_brr_current(joint, joint_evidence)["formal_rate_review"], SAT)
+        self.assertEqual(evaluate_brr_current(joint, joint_evidence)["policy"]["rate_review_courtesy"], "exception")
+        conflict = [{"borrower": "a", "date": "2027-03-24"}]
+        self.assertEqual(evaluate_brr_current(current, merge(evidence, {"formal_receipts": conflict}))["formal_rate_review"], UNABLE)
+
+    def test_current_policy_changes_use_release_value(self):
+        current = case(application_date="2027-03-05", decision_date="2027-03-21", closing_date="2027-03-25",
+                       review_date="2027-04-05", decision_notice={"date": "2027-03-22"},
+                       rate_review_notice={"date": "2027-03-25"})
+        evidence = {"complete_date": "2027-03-05"}
+        lock, settings = release_settings()
+        with patch("compliance_mcp.brr.current.release_settings", return_value=(lock, settings)):
+            found = evaluate_brr_current(current, evidence)["policy"]
+            self.assertEqual((found["decision_target"], found["outer_control"], found["decision_dispatch"]),
+                             ("exception", "met", "exception"))
+            settings["lender.d01.decision_target_days"]["rows"][0]["value"] = "16"
+            self.assertEqual(evaluate_brr_current(current, evidence)["policy"]["decision_target"], "met")
+            settings["lender.d01.outer_control_days"]["rows"][0]["value"] = "15"
+            self.assertEqual(evaluate_brr_current(current, evidence)["policy"]["outer_control"], "exception")
+        self.assertEqual(evaluate_brr_current(current, {"complete_date": "2027-03-22"})["policy"]["decision_target"], UNABLE)
+
+    def test_current_release_verification_is_required(self):
+        with patch("compliance_mcp.brr.current.verify_release", side_effect=ValueError("release drift")):
+            with self.assertRaisesRegex(ValueError, "release drift"):
+                evaluate_brr_current(case(), {})
+
+    def test_current_outer_control_and_actual_committee_event(self):
+        current = denied(application_date="2027-03-05", decision_date="2027-04-04", review_date="2027-05-10",
+                         decision_notice={"date": "2027-04-04"}, crc={"meeting_date": "2027-04-05",
+                         "decision_date": "2027-04-30", "notice_date": "2027-05-01"})
+        evidence = {"complete_date": "2027-03-05"}
+        found = evaluate_brr_current(current, evidence)["policy"]
+        self.assertEqual((found["outer_control"], found["committee_dispatch"]), ("met", "exception"))
+        late = merge(current, {"decision_date": "2027-04-05", "decision_notice": {"date": "2027-04-05"}})
+        self.assertEqual(evaluate_brr_current(late, evidence)["policy"]["outer_control"], "exception")
+        future = merge(current, {"crc": {"meeting_date": "2027-05-11"}})
+        self.assertEqual(evaluate_brr_current(future, evidence)["policy"]["committee_dispatch"], UNABLE)
+
     def check(self, rule_id, rows, build=case):
         for changes, expected in rows:
             with self.subTest(rule=rule_id, changes=changes):
@@ -793,3 +947,78 @@ BRRContractTests = contract_tests(
 
 if __name__ == "__main__":
     unittest.main()
+
+class BRRContinuityTests(unittest.TestCase):
+    def test_designation_boundaries_and_sale_on_demo_date(self):
+        review = date(2027, 3, 3)
+        for elapsed, expected in [(179, 'within_designation_period'), (180, 'after_designation_period')]:
+            day = (review - timedelta(days=elapsed)).isoformat()
+            loan = designated(review_date=review.isoformat(), closing_date=day,
+                              secondary_market={'designation_date': day, 'sold': False})
+            result = evaluate_brr_current(loan, {})['designation']
+            self.assertEqual(result['reason'], expected)
+            self.assertTrue(result['provenance']['counsel_review_required_before_production'])
+        sold = designated(review_date=review.isoformat(), closing_date='2026-08-01',
+                          secondary_market={'designation_date': '2026-08-01', 'sold': True, 'sale_date': '2027-03-01'})
+        self.assertEqual(evaluate_brr_current(sold, {})['designation']['reason'], 'actual_sale')
+
+    def test_crc_is_per_borrower_and_uses_pack_limit(self):
+        from compliance_mcp.brr import current
+        loan = denied(review_date='2027-03-20', borrower_count=2)
+        evidence = {'borrowers': ['a', 'b'], 'crc_requests': [
+            {'borrower': 'a', 'notice_received': '2027-02-01', 'request_date': '2027-03-03'},
+            {'borrower': 'b', 'notice_received': '2027-02-01', 'request_date': '2027-03-04'}]}
+        found = current.evaluate_brr_current(loan, evidence)['crc_requests']
+        self.assertEqual([r['disposition'] for r in found], ['mandatory', 'discretionary'])
+        original = current.evaluate_brr
+        def altered(value):
+            result = original(value)
+            result['threshold_record']['review_request_days'] = 29
+            return result
+        with patch.object(current, 'evaluate_brr', side_effect=altered):
+            self.assertEqual(current.evaluate_brr_current(loan, evidence)['crc_requests'][0]['disposition'], 'discretionary')
+
+    def test_wire_missing_parties_and_d02_source_mutation_hold(self):
+        from compliance_mcp.brr import current
+        loan = case(application_date='2027-03-01', decision_date='2027-03-02', closing_date='2027-03-03', review_date='2027-03-03')
+        result = current.evaluate_brr_wire_case(loan)
+        self.assertEqual(result['party_evidence'], {'status': 'review', 'reason': 'evidence_gap'})
+        self.assertEqual(result['d02']['formal_notice_on_non_tila'], True)
+        lock, settings = current.release_settings()
+        settings['lender.d02.formal_notice_separate']['rows'][0]['value'] = 'different choice'
+        with patch.object(current, 'release_settings', return_value=(lock, settings)):
+            result = current.evaluate_brr_wire_case(loan)
+            self.assertIsNone(result['d02']['formal_notice_on_non_tila'])
+            failing = merge(loan, {'rate_review_notice': {'provided': False, 'date': DROP, 'recipients': []}, 'borrower_count': 1})
+            evidence = {'borrowers': ['a'], 'formal_receipts': []}
+            self.assertEqual(current.evaluate_brr_current(failing, evidence)['formal_rate_review'], NOT)
+
+    def test_validated_wire_case_keeps_missing_party_evidence(self):
+        from compliance_common import review_wire as wire
+        from compliance_mcp.brr.current import evaluate_brr_wire_case
+        request = wire.loads((wire.DATA / 'vectors/exchange-1.1.json').read_bytes())['examiner']['request']
+        entry = next(item for item in request['cases'] if item['domain'] == 'brr')
+        entry.clear()
+        entry.update(domain='brr', state='ready', case={'application_date': '2026-03-01', 'review_date': '2026-05-01'})
+        for field in ('application_date', 'review_date'):
+            evidence = dict(request['evidence'][0], domain='brr', field='/' + field)
+            request['evidence'].append(evidence)
+        lock = wire.verify_release(wire.ROOT)
+        request['bundle_digest'] = lock['bundle_id']
+        request['config_digest'] = lock['config_sha256']
+        request['input_digest'] = wire.input_digest(request)
+        validated = wire.validate_request(request)
+        selected = next(item for item in validated['cases'] if item['domain'] == 'brr')
+        self.assertEqual(evaluate_brr_wire_case(selected['case'])['party_evidence'], {'status': 'review', 'reason': 'evidence_gap'})
+
+    def test_evaluator_minimum_uses_continuity(self):
+        for count, outcome in [(2, 'below_minimum'), (3, 'met')]:
+            result = evaluate_brr_current(denied(review_date='2027-03-03', crc={'evaluator_count': count}), {})['evaluator_minimum']
+            self.assertEqual(result['outcome'], outcome)
+            self.assertEqual(result['minimum'], 3)
+            self.assertTrue(result['provenance']['counsel_review_required_before_production'])
+
+    def test_crc_uncovered_cannot_be_mandatory(self):
+        loan = denied(review_date='2027-03-20', borrower_count=1, lender_kind='not_qualified_lender')
+        evidence = {'borrowers': ['a'], 'crc_requests': [{'borrower': 'a', 'notice_received': '2027-02-01', 'request_date': '2027-02-15'}]}
+        self.assertEqual(evaluate_brr_current(loan, evidence)['crc_requests'][0]['disposition'], 'review')
