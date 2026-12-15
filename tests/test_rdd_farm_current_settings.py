@@ -106,3 +106,23 @@ class AuditorDatedPolicyTests(unittest.TestCase):
         with patch.object(review_policy, "select_setting_with_continuity", side_effect=changed):
             self.assertFalse(review_policy.comparison_policy_active("2027-03-03"))
         self.assertFalse(review_policy.comparison_policy_active("1900-01-01"))
+
+class YbsDatedGuidanceTests(unittest.TestCase):
+    def test_selected_guidance_changes_comparison_and_missing_window_holds(self):
+        from compliance_mcp.ybs import current
+        from test_ybs_evaluator import YBSCurrentEvidenceTests
+        fixture = YBSCurrentEvidenceTests()
+        value, evidence = fixture.current_case(day="2024-06-01"), fixture.evidence()
+        evidence["income"]["p1"]["assessment_date"] = "2024-05-01"
+        evidence["income"]["p1"]["records_through"] = "2023-12-31"
+        self.assertEqual(current.evaluate_ybs_current(value, evidence)["guidance_review"]["outcome"], "below")
+        original = current.select_setting_with_continuity
+        def changed(root, key, day):
+            selected = original(root, key, day)
+            if key == "ybs.fca.small_income_guidance" and selected:
+                return {**selected, "value": {**selected["value"], "amount_usd": "100000"}}
+            return selected
+        with patch.object(current, "select_setting_with_continuity", side_effect=changed):
+            self.assertEqual(current.evaluate_ybs_current(value, evidence)["guidance_review"]["outcome"], "at_or_above")
+        value = fixture.current_case(day="2027-03-03")
+        self.assertEqual(current.evaluate_ybs_current(value, fixture.evidence())["guidance_review"]["outcome"], "review")
