@@ -241,3 +241,29 @@ def evaluate_current_trigger(evidence):
     return {'delivery': delivery, 'setting': setting, 'disposition': 'review' if gaps else 'evidence_recorded',
             'evidence_gap': gaps, 'legal_conclusion': 'not_evaluated',
             'part_609': 'FCA Cyber Risk Management; E-SIGN remains separately applicable'}
+
+
+def review_authenticated_transition(evidence):
+    """Join scoped transition events to consent access and receipt lineage."""
+    from .current_transition import review_withdrawal_transition, _ref
+    transition = review_withdrawal_transition(evidence.get('transition'))
+    agreement = evidence.get('agreement') or {}
+    event = evidence.get('transition') or {}
+    consent = event.get('initial_consent') or {}
+    gaps = []
+    if transition is None:
+        gaps.append({'field': 'transition', 'reason': 'scoped withdrawal and event history unavailable'})
+    try:
+        valid = (all(_ref(agreement.get(k)) for k in ('request_ref', 'person_ref', 'document_class_ref', 'consent_ref',
+                                                      'agreement_ref', 'agreement_version', 'demonstration_ref', 'receipt_ref'))
+                 and all(agreement[k] == event.get(k) for k in ('request_ref', 'person_ref', 'document_class_ref'))
+                 and agreement['consent_ref'] == consent.get('id') and agreement.get('affirmative') is True
+                 and agreement.get('reasonable_demonstration_verified') is True and agreement.get('receipt_verified') is True
+                 and _time(agreement['agreement_at']) <= _time(agreement['demonstration_at']) <= _time(agreement['receipt_at'])
+                 and _time(agreement['receipt_at']) <= _time(consent['at']) <= _time(event['review_at']))
+    except (KeyError, TypeError, ValueError):
+        valid = False
+    if not valid:
+        gaps.append({'field': 'agreement', 'reason': 'person and document scope, agreement, access demonstration or receipt lineage unavailable'})
+    return {'transition': transition, 'agreement': 'recorded' if valid else 'review', 'evidence_gap': gaps,
+            'disposition': 'review' if gaps else 'evidence_recorded', 'legal_conclusion': 'not_evaluated'}

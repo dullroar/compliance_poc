@@ -863,3 +863,19 @@ class CurrentContinuityESignTests(unittest.TestCase):
         self.assertEqual(evaluate_current_trigger(evidence)['disposition'], 'review')
         with patch('compliance_common.rdd_continuity.select_setting_with_continuity', return_value=None):
             self.assertEqual(evaluate_current_trigger(evidence)['disposition'], 'review')
+
+    def test_authenticated_agreement_and_transition_lineage(self):
+        from compliance_mcp.esign.current import review_authenticated_transition
+        from test_esign_current_transition import case
+        event = case()
+        agreement = {'request_ref': 'ref-request', 'person_ref': 'ref-consumer', 'document_class_ref': 'ref-class',
+                     'consent_ref': 'ref-consent', 'agreement_ref': 'ref-agreement', 'agreement_version': 'ref-v1',
+                     'demonstration_ref': 'ref-demonstration', 'receipt_ref': 'ref-receipt', 'affirmative': True,
+                     'reasonable_demonstration_verified': True, 'receipt_verified': True,
+                     'agreement_at': '2027-03-03T07:00:00Z', 'demonstration_at': '2027-03-03T07:10:00Z',
+                     'receipt_at': '2027-03-03T07:20:00Z'}
+        value = {'transition': event, 'agreement': agreement}
+        self.assertEqual(review_authenticated_transition(value)['disposition'], 'evidence_recorded')
+        agreement['person_ref'] = 'ref-other'
+        self.assertEqual(review_authenticated_transition(value)['disposition'], 'review')
+        self.assertEqual(review_authenticated_transition({})['disposition'], 'review')

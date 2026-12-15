@@ -179,3 +179,43 @@ def evaluate_current_consumers(evidence):
         results.append({'id': identity, 'scope': scope, 'purpose': purpose, 'score_notice': notice})
     return {'consumers': results, 'settings': selected, 'disposition': 'review' if gaps else 'evidence_recorded',
             'evidence_gap': gaps, 'legal_conclusion': 'not_evaluated'}
+
+
+def review_authenticated_use(evidence):
+    """Join D18 per-person evidence with verified pre-access purpose records."""
+    from .current_person_notice import review_person_notice_evidence, _ref
+    notice = review_person_notice_evidence(evidence.get('notice_evidence'))
+    people = (evidence.get('notice_evidence') or {}).get('consumers') or []
+    purposes = evidence.get('purpose_records')
+    gaps = []
+    if notice is None or notice['receipt_counts']['not_recorded']:
+        gaps.append({'field': 'notice_evidence', 'reason': 'complete scoped person and notice provenance unavailable'})
+    if not isinstance(purposes, list):
+        purposes = []
+        gaps.append({'field': 'purpose_records', 'reason': 'per-person purpose history unavailable'})
+    by_person = {}
+    for row in purposes:
+        person = row.get('person_ref')
+        if not _ref(person) or person in by_person:
+            raise ValueError('missing or duplicate purpose person')
+        by_person[person] = row
+    results = []
+    for person in people:
+        identity = person['id']
+        if not person['report_used']:
+            results.append({'person_ref': identity, 'purpose': 'not_applicable', 'route': person['route']})
+            continue
+        item = by_person.get(identity) or {}
+        valid = False
+        try:
+            valid = (item.get('purpose') == 'credit_transaction' and item.get('verified') is True
+                     and all(_ref(item.get(k)) for k in ('source_ref', 'source_version', 'report_ref', 'report_version'))
+                     and item['report_ref'] == person['report_ref'] and item['report_version'] == person['report_version']
+                     and _time(item['verified_at']) <= _time(item['access_at']) <= _time(person['use_recorded_at']))
+        except (KeyError, TypeError, ValueError):
+            valid = False
+        if not valid:
+            gaps.append({'field': f'purpose_records.{identity}', 'reason': 'verified purpose and report lineage before access unavailable'})
+        results.append({'person_ref': identity, 'purpose': 'supported_credit_transaction' if valid else 'review', 'route': person['route']})
+    return {'people': results, 'notice_evidence': notice, 'evidence_gap': gaps,
+            'disposition': 'review' if gaps else 'evidence_recorded', 'legal_conclusion': 'not_evaluated'}

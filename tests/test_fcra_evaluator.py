@@ -873,3 +873,18 @@ class CurrentContinuityFCRATests(unittest.TestCase):
         self.assertEqual(evaluate_current_consumers(evidence)['consumers'][0]['purpose'], 'review')
         with patch('compliance_common.rdd_continuity.select_setting_with_continuity', return_value=None):
             self.assertEqual(evaluate_current_consumers(evidence)['disposition'], 'review')
+
+    def test_authenticated_person_purpose_and_notice_lineage(self):
+        from compliance_mcp.fcra.current import review_authenticated_use
+        from test_fcra_current_person_notice import case, notice
+        data = case()
+        data['consumers'][1]['notice'] = notice('b', 'residential_score')
+        purpose = [{'person_ref': p['id'], 'purpose': 'credit_transaction', 'verified': True,
+                    'source_ref': 'ref-purpose', 'source_version': 'ref-v1', 'report_ref': p['report_ref'],
+                    'report_version': p['report_version'], 'verified_at': '2027-03-03T07:00:00Z',
+                    'access_at': '2027-03-03T08:00:00Z'} for p in data['consumers']]
+        value = {'notice_evidence': data, 'purpose_records': purpose}
+        self.assertEqual(review_authenticated_use(value)['disposition'], 'evidence_recorded')
+        purpose[0]['access_at'] = '2027-03-03T06:00:00Z'
+        self.assertEqual(review_authenticated_use(value)['people'][0]['purpose'], 'review')
+        self.assertEqual(review_authenticated_use({})['disposition'], 'review')
