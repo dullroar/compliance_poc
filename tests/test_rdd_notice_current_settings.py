@@ -74,3 +74,22 @@ class D24SelectionTests(unittest.TestCase):
                     result = mla.review_status(evidence)
                     self.assertEqual(result['outcome'], 'unable_to_determine')
                     self.assertEqual(result['safe_harbor'], 'not_established')
+
+class D21SelectionTests(unittest.TestCase):
+    def test_policy_values_and_missing_windows_hold(self):
+        from compliance_mcp.records import current as records
+        from test_records_current_reader import case
+        original = records.select_setting_with_continuity
+        self.assertEqual(records.evaluate_committee_record(case())['review_date'], '2034-03-03')
+        keys = ('class_retention', 'longest_legal_floor', 'holds_and_loan_life',
+                'no_automatic_purge', 'missing_trigger_review')
+        for name in keys:
+            key = 'lender.d21.' + name
+            for replacement in (None, 'unsupported'):
+                def select(root, selected_key, day):
+                    row = original(root, selected_key, day)
+                    if selected_key != key:
+                        return row
+                    return None if replacement is None else dict(row, value=replacement)
+                with self.subTest(key=key, replacement=replacement), patch.object(records, 'select_setting_with_continuity', side_effect=select):
+                    self.assertIsNone(records.evaluate_committee_record(case()))
