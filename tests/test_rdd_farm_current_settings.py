@@ -94,3 +94,15 @@ class HvcreDatedPolicyTests(unittest.TestCase):
         missing = run()
         self.assertEqual(missing["lender_policy_review"]["outcome"], "review")
         self.assertEqual(missing["enhancement_review"]["outcome"], "review")
+
+class AuditorDatedPolicyTests(unittest.TestCase):
+    def test_ybs_labels_mutation_and_missing_window(self):
+        from compliance_mcp.auditor import review_policy
+        self.assertTrue(review_policy.comparison_policy_active("2027-03-03"))
+        original = review_policy.select_setting_with_continuity
+        def changed(root, key, day):
+            selected = original(root, key, day)
+            return {**selected, "value": "unsupported"} if key == "lender.d20.ybs_labels" and selected else selected
+        with patch.object(review_policy, "select_setting_with_continuity", side_effect=changed):
+            self.assertFalse(review_policy.comparison_policy_active("2027-03-03"))
+        self.assertFalse(review_policy.comparison_policy_active("1900-01-01"))
