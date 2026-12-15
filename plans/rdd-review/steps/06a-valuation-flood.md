@@ -1,6 +1,6 @@
 ---
 id: 06a-valuation-flood
-status: pending
+status: done
 depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/cev/**
@@ -32,9 +32,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current cev hvcre fzd && PYTHONPATH=tests python3 scripts/trace_spec.py cev hvcre fzd && PYTHONPATH=tests python3 -m unittest -v test_cev_evaluator test_hvcre_evaluator test_fzd_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:24:05Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align valuation, capital and flood evidence
