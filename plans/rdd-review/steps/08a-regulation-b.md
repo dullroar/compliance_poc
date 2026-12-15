@@ -1,6 +1,6 @@
 ---
 id: 08a-regulation-b
-status: pending
+status: done
 depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/ecoa/**
@@ -21,9 +21,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current ecoa vmi && PYTHONPATH=tests python3 scripts/trace_spec.py ecoa vmi && PYTHONPATH=tests python3 -m unittest -v test_ecoa_evaluator test_vmi_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:34:47Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align Regulation B notices and monitoring evidence
