@@ -1,6 +1,6 @@
 ---
 id: 05-farm
-status: pending
+status: done
 depends_on: [05a-borrower-rights, 05b-farm-eligibility]
 touches:
   - tests/test_rdd_farm.py
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current elig terr llim brr && PYTHONPATH=tests python3 scripts/trace_spec.py elig terr llim brr && PYTHONPATH=tests python3 -m unittest -v test_rdd_farm
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:15:56Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align the Farm Credit borrower tests
@@ -37,3 +37,5 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 ## Resume notes
 
 None yet.
+
+Integrated both predecessor fragments without dropping fields. The family ledger covers all 59 Compliance BRR, ELIG, TERR and LLIM seed IDs once, and retains each source fragment and residual. The exact gate checked and traced 79 requirements and passed 5 family tests. The family tests cover shared March 3 policy and legal selections, D16 independent limits and signed finance evidence, D15 and D05 changed and missing evidence, and current versus historical BRR designation. The four named YBS-007, YBS-008, HPML-014 and HPML-015 regression tests also passed. Per-loan evidence remains attested, and family tests do not independently establish the historical facts, remaining statutory boundaries, or shared dispatcher integration.
