@@ -1,6 +1,6 @@
 ---
 id: 09b-respa-mla
-status: pending
+status: done
 depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/respa/**
@@ -21,9 +21,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current respa mla && PYTHONPATH=tests python3 scripts/trace_spec.py respa mla && PYTHONPATH=tests python3 -m unittest -v test_respa_evaluator test_mla_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:45:13Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align referral and military credit evidence
