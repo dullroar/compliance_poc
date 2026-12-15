@@ -42,4 +42,6 @@ The exact Bash gate is in the header. Use isolated temporary files and synthetic
 
 ## Resume notes
 
-None yet.
+The family ledger combines 14 YBS and 49 valuation/flood entries with original issue provenance and preserves each child fragment's evidence and residual. The family suite ran 26 tests successfully, including exact March wire income boundaries, the 36th birthday, missing wire DOB, source overlap, D08/D11/D12/D25 and both named HPML probes.
+
+The exact gate's spec check passed (CEV 24, YBS 11, HVCRE 11, FZD 8 requirements). The trace did not complete in the sandbox and was cancelled. A separate 30-second bounded YBS evaluator probe stalled at `YBSContractTests.test_all_provider_and_mcp_tools_share_one_contract_and_decision` after its local MCP evaluation; this does not establish whether the application or transport caused the stall. Run the exact gate in an approved environment before acceptance. No gate pass is claimed.
