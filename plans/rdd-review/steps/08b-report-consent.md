@@ -1,6 +1,6 @@
 ---
 id: 08b-report-consent
-status: pending
+status: done
 depends_on: [04a-authorities, 04j-continuity-overlay]
 touches:
   - compliance_mcp/fcra/**
@@ -21,9 +21,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current fcra esign && PYTHONPATH=tests python3 scripts/trace_spec.py fcra esign && PYTHONPATH=tests python3 -m unittest -v test_fcra_evaluator test_esign_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:35:10Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align credit-report notices and electronic consent
