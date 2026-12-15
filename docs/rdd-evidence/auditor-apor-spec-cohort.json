@@ -1,0 +1,32 @@
+{
+  "basis": "Owner-approved field-specific APOR shared-gap prose with native behavior and historical policy pin.",
+  "members": [
+    {
+      "path": "specs/regimes/auditor.md",
+      "kind": "text_line",
+      "candidate_digest": "6bf64608e111f9af38276c546221a38738e724f4d900551ddea4d9cb7fb5cf73",
+      "count": 1,
+      "source": "specs/regimes/auditor.md",
+      "role": "Owner-approved APOR shared-gap specification prose.",
+      "basis": "Native field-specific and mixed-gap assertions and pinned policy hash establish scoped wording and historical authority."
+    },
+    {
+      "path": "specs/regimes/auditor.md",
+      "kind": "text_line",
+      "candidate_digest": "b0ffb05ae63430c2ce8410496f64aa4664a19c3dea36128e2467225bb1bd903f",
+      "count": 1,
+      "source": "specs/regimes/auditor.md",
+      "role": "Owner-approved APOR shared-gap specification prose.",
+      "basis": "Native field-specific and mixed-gap assertions and pinned policy hash establish scoped wording and historical authority."
+    },
+    {
+      "path": "specs/regimes/auditor.md",
+      "kind": "text_line",
+      "candidate_digest": "c30c7f5c1eea466ac530fb63baf3dec4c359f040b2f72801785285f9ba474358",
+      "count": 1,
+      "source": "specs/regimes/auditor.md",
+      "role": "Owner-approved APOR shared-gap specification prose.",
+      "basis": "Native field-specific and mixed-gap assertions and pinned policy hash establish scoped wording and historical authority."
+    }
+  ]
+}

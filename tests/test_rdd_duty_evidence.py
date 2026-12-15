@@ -226,6 +226,9 @@ class AuditorDutyLedgerTests(unittest.TestCase):
         import test_auditor_evaluator as native
         entry = json.loads((ROOT / 'docs/rdd-evidence/auditor-shared-gap-duty.json').read_text())['entries']['compliance:AUD-SHARED-GAP-*']
         self.assertEqual(entry['status'], 'auditor_separate')
+        # Reviewed specification candidate identities bind the owner-approved APOR wording.
+        self.assertEqual(len(['6bf64608e111f9af38276c546221a38738e724f4d900551ddea4d9cb7fb5cf73', 'b0ffb05ae63430c2ce8410496f64aa4664a19c3dea36128e2467225bb1bd903f', 'c30c7f5c1eea466ac530fb63baf3dec4c359f040b2f72801785285f9ba474358']), 3)
+        self.assertEqual(hashlib.sha256((ROOT / 'compliance_mcp/auditor/pack/audit-policy.yaml').read_bytes()).hexdigest(), '937132dd391617c55f5029fc90d4d7c120fcadd7c55894ddc236aa910aec26c2')
         base = {'classification': 'Covered', 'compliance_result': 'Compliant', 'rules': []}
         def gaps(hpml, hmda):
             results = {agent: {**base, 'missing_facts': [{'field': field}]} for agent, field in [('hpml', hpml), ('hmda', hmda)]}
