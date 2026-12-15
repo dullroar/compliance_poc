@@ -1,6 +1,6 @@
 ---
 id: 05-farm
-status: pending
+status: done
 depends_on: [05a-borrower-rights, 05b-farm-eligibility]
 touches:
   - tests/test_rdd_farm.py
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current elig terr llim brr && PYTHONPATH=tests python3 scripts/trace_spec.py elig terr llim brr && PYTHONPATH=tests python3 -m unittest -v test_rdd_farm
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:15:56Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align the Farm Credit borrower tests
