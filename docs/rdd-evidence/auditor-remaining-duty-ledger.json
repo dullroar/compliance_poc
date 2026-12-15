@@ -1,0 +1,118 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "compliance:AUD-RATE-SPREAD": {
+      "repository": "compliance",
+      "id": "AUD-RATE-SPREAD",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-DEMOGRAPHICS": {
+      "repository": "compliance",
+      "id": "AUD-DEMOGRAPHICS",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-OCCUPANCY": {
+      "repository": "compliance",
+      "id": "AUD-OCCUPANCY",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-SCOPE": {
+      "repository": "compliance",
+      "id": "AUD-SCOPE",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-FARMER-HVCRE": {
+      "repository": "compliance",
+      "id": "AUD-FARMER-HVCRE",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-FARMER-YBS": {
+      "repository": "compliance",
+      "id": "AUD-FARMER-YBS",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-REGZ-COVERAGE": {
+      "repository": "compliance",
+      "id": "AUD-REGZ-COVERAGE",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-ESIGN-TRID": {
+      "repository": "compliance",
+      "id": "AUD-ESIGN-TRID",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-ESIGN-RESPA": {
+      "repository": "compliance",
+      "id": "AUD-ESIGN-RESPA",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-MARITAL": {
+      "repository": "compliance",
+      "id": "AUD-MARITAL",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-ESCROW": {
+      "repository": "compliance",
+      "id": "AUD-ESCROW",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-NATURAL-PERSON": {
+      "repository": "compliance",
+      "id": "AUD-NATURAL-PERSON",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-OPEN-DAYS": {
+      "repository": "compliance",
+      "id": "AUD-OPEN-DAYS",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    },
+    "compliance:AUD-LENDER-KIND": {
+      "repository": "compliance",
+      "id": "AUD-LENDER-KIND",
+      "status": "auditor_separate",
+      "role": "Independent auditor cross-regime comparison.",
+      "basis": "Native auditor scenarios exercise this specific cross-regime policy check; this is an independent audit finding, not an LOS paired duty.",
+      "proof_test": "test_remaining_auditor_duty_ledger"
+    }
+  }
+}

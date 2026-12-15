@@ -257,3 +257,45 @@ class AuditorDutyLedgerTests(unittest.TestCase):
                     self.assertEqual(outcomes(audit_values({path: good[path], other: good[other]}))[rule_id], 'satisfied')
                     if path not in NO_STATEMENT:
                         self.assertIn(rule_id, cross_ids(audit_values({path: bad[path], other: good[other]})))
+
+    def test_remaining_auditor_duty_ledger(self):
+        import test_auditor_evaluator as native
+        ledger = json.loads((ROOT / 'docs/rdd-evidence/auditor-remaining-duty-ledger.json').read_text())
+        entries = ledger['entries']
+        checks = {
+            'AUD-REGZ-COVERAGE': (native.AuditorRegZCoverageTests, 'test_a_case_fact_and_a_classification_that_agree_are_satisfied', 'test_an_exempt_mla_fact_against_a_covered_trid_result_is_not_satisfied'),
+            'AUD-ESIGN-TRID': (native.AuditorEsignTridTests, 'test_a_consent_on_or_before_the_first_electronic_delivery_is_satisfied', 'test_no_electronic_record_is_not_satisfied'),
+            'AUD-ESIGN-RESPA': (native.AuditorEsignRespaTests, 'test_consent_facts_that_agree_are_satisfied', 'test_no_electronic_record_is_not_satisfied'),
+            'AUD-MARITAL': (native.AuditorMaritalTests, 'test_facts_that_agree_are_satisfied', 'test_a_community_property_fact_that_differs_is_not_satisfied'),
+            'AUD-ESCROW': (native.AuditorEscrowTests, 'test_a_respa_escrow_and_an_escrow_elsewhere_is_satisfied', 'test_no_respa_escrow_and_an_escrow_elsewhere_is_not_satisfied'),
+            'AUD-NATURAL-PERSON': (native.AuditorNaturalPersonTests, 'test_equal_facts_are_satisfied', 'test_facts_that_are_not_all_equal_are_not_satisfied'),
+            'AUD-OPEN-DAYS': (native.AuditorOpenDaysTests, 'test_equal_sets_of_days_are_satisfied_in_any_order', 'test_different_sets_of_days_are_not_satisfied'),
+            'AUD-LENDER-KIND': (native.AuditorLenderKindTests, 'test_values_with_a_class_in_common_are_satisfied', 'test_values_with_no_class_in_common_are_not_satisfied'),
+        }
+        other = {'AUD-RATE-SPREAD', 'AUD-DEMOGRAPHICS', 'AUD-OCCUPANCY', 'AUD-SCOPE', 'AUD-FARMER-HVCRE', 'AUD-FARMER-YBS'}
+        ids = set(checks) | other
+        self.assertEqual(set(entries), {'compliance:' + key for key in ids})
+        for key, entry in entries.items():
+            self.assertEqual((entry['repository'], entry['id'], entry['status']), ('compliance', key.split(':', 1)[1], 'auditor_separate'))
+        for rule_id, (fixture, good, bad) in checks.items():
+            with self.subTest(rule=rule_id):
+                self.assertEqual(fixture.RULE, rule_id)
+                getattr(fixture(), good)()
+                getattr(fixture(), bad)()
+        spread = native.AuditorRateSpreadRoundingTests()
+        self.assertEqual(spread.spread(1.26), 'satisfied')
+        self.assertEqual(spread.spread(1.2605), 'not_satisfied')
+        # spread() indexes the real AUD-RATE-SPREAD rule in the native fixture.
+        for rule, method in [('AUD-DEMOGRAPHICS', 'test_demographics_with_a_declined_item'),
+                             ('AUD-OCCUPANCY', 'test_occupancy_with_a_second_residence'),
+                             ('AUD-SCOPE', 'test_scope_with_vmi_reportable_and_hmda_not_covered')]:
+            with self.subTest(rule=rule):
+                getattr(native.AuditorCheckGapTests(), method)()
+        farmer = native.AuditorFarmerStatusTests()
+        for rule, good, bad in [('AUD-FARMER-HVCRE', farmer.run_case(native.YES_ELIG, True), farmer.run_case(native.YES_ELIG, False)),
+                                ('AUD-FARMER-YBS', farmer.run_case(native.YES_ELIG, None, native.ybs_values(True)), farmer.run_case(native.YES_ELIG, None, native.ybs_values(False)))]:
+            with self.subTest(rule=rule):
+                self.assertEqual(native.outcomes(good)[rule], 'satisfied')
+                self.assertIn(rule, native.cross_ids(bad))
+        scope = native.small_case({'vmi_case': {'hmda_reportable': True}}, results={'hmda': {**native.CLEAN, 'classification': 'Covered', 'compliance_result': 'Compliant'}})
+        self.assertEqual(native.outcomes(scope)['AUD-SCOPE'], 'satisfied')
