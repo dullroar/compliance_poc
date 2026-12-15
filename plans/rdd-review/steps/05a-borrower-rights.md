@@ -1,6 +1,6 @@
 ---
 id: 05a-borrower-rights
-status: pending
+status: done
 depends_on: [04a-authorities, 03b-repin-review-wire, 04j-continuity-overlay]
 touches:
   - compliance_mcp/brr/**
@@ -14,9 +14,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr && PYTHONPATH=tests python3 -m unittest -v test_brr_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T16:53:54Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align borrower rights and notice timing
