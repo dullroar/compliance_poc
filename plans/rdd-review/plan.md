@@ -46,7 +46,8 @@ Read [the catalog and issue rules](reference/alignment.md), [the 25 lender decis
 | [08-notices](steps/08-notices.md) | Close the Regulation B copy gap and align recipients | 08a-regulation-b, 08b-report-consent | worker |
 | [09-other](steps/09-other.md) | Align report, referral and military credit facts | 09a-hmda, 09b-respa-mla, 07a-atr-trid | worker |
 | [10-auditor](steps/10-auditor.md) | Stop false comparisons without masking real errors | 04-inventory | worker |
-| [11-reconcile](steps/11-reconcile.md) | Join the packs, update trace and validate shared samples | 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor | worker |
+| [10a-dated-readers](steps/10a-dated-readers.md) | Implement dated readers and value-mutation proofs for remaining Compliance settings | 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor | worker |
+| [11-reconcile](steps/11-reconcile.md) | Join the packs, update trace and validate shared samples | 10a-dated-readers, 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor | worker |
 | [11a-issues](steps/11a-issues.md) | Reconcile all 323 Compliance issues against actual behavior | 11-reconcile | worker |
 | [11b-poc-reconcile](steps/11b-poc-reconcile.md) | Reconcile the evidence-backed demonstration inventory | 04i-repin-regression | worker |
 | [12-engine](steps/12-engine.md) | Evaluate only the selected loan without external calls | 11a-issues, 15a-poc-offline | worker |

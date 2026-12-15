@@ -1,7 +1,7 @@
 ---
 id: 11-reconcile
 status: pending
-depends_on: [11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
+depends_on: [10a-dated-readers, 11b-poc-reconcile, 05-farm, 06-collateral, 07-mortgage, 08-notices, 09-other, 10-auditor]
 touches:
   - docs/rdd-mapping.csv
   - docs/rdd-*.csv
@@ -250,3 +250,12 @@ All eight domain steps (`05a`–`09b`) and the strict coverage gate are unblocke
   3. Reconcile all 749 duty rows from unexplained `hold` to honest structured dispositions (`paired`, `one_sided`, `different_scope`, `acceptance_reference`, `auditor_separate`, `non_duty_artifact`, `deferred_boundary`) backed by verified cohort/domain evidence records in `docs/rdd-evidence/**`.
   4. Verify `acceptance_reference` live when `RDD_LOS_REPO` is set and via the committed manifest-bound receipt digest when `RDD_LOS_REPO` is unset in standalone offline runs.
 - Do NOT wait for a new Foundation release or optional wire 1.2/1.3 contracts. Complete the reconciliation so the exact gate (`check_rdd_coverage.py --strict` and all remaining commands) exits 0.
+
+### Scope amendment · 2026-12-15
+
+Checkpoint `46153da` on `step/rdd-review/11-reconcile` identified two structural blockers to finishing `11-reconcile` with the strict gate intact:
+
+1. **Missing dated readers for 78 Compliance-consumed settings** (starting with `fzd.force_placement.notice_period`, plus 15 other statutory/reference/deadline keys and 62 `lender.d*` policy keys across D03, D08–D10, D15–D17, and D19–D25) lived in `compliance_mcp/*/current.py` and domain evaluator tests outside `11-reconcile`'s `touches`. New prerequisite step [10a-dated-readers](10a-dated-readers.md) now owns implementing all 78 dated readers and their value-mutation regression tests (`tests/test_rdd_setting_readers.py`) before `11-reconcile` resumes.
+2. **Per-occurrence / per-file evidence scaling in `scripts/check_rdd_coverage.py`:** After `10a-dated-readers` merges and `step/rdd-review/11-reconcile` is reconciled with the amended plan, apply the updated Section 5 rules in [regulatory-decisions.md](../reference/regulatory-decisions.md):
+   - Support file-level verified `current_delta_cohort` records bound by exact `multiset_sha256` per reviewed module (preserving per-member cohorts and strict failure on any unreviewed edit).
+   - Support grouped JSON evidence ledgers under `docs/rdd-evidence/` for bound settings, duties, and frozen review/regulatory/policy cohorts (preserving individual JSON files and all exact digest/reader/metadata checks) so all remaining current deltas, all 235 Compliance settings, all 749 duties, and all 2,017 frozen cohorts reconcile cleanly in one pass with the unchanged exact gate exiting 0.
