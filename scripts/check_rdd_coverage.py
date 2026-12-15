@@ -31,6 +31,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -87,6 +88,13 @@ def structural_python_candidates(path, text):
     parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     result = Counter()
     exceptions = {"ValueError", "TypeError", "KeyError", "RuntimeError", "ContractError", "DispatchError"}
+    builtin_types = {"str", "int", "float", "bool", "bytes", "dict", "list", "tuple", "set"}
+    shadowed = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)}
+    shadowed |= {node.arg for node in ast.walk(tree) if isinstance(node, ast.arg)}
+    shadowed |= {alias.asname or alias.name.split(".")[0] for node in ast.walk(tree)
+                 if isinstance(node, (ast.Import, ast.ImportFrom)) for alias in node.names}
+    shadowed |= {node.name for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
+
     def in_business_fallback(node):
         ancestor = node
         in_fallback = False
@@ -108,8 +116,16 @@ def structural_python_candidates(path, text):
             return False
         left, right, op = node.left, node.comparators[0], node.ops[0]
         if isinstance(op, (ast.Is, ast.IsNot)):
-            return ((isinstance(right, ast.Constant) and right.value is None and simple_value(left))
-                    or (isinstance(left, ast.Constant) and left.value is None and simple_value(right)))
+            if ((isinstance(right, ast.Constant) and right.value is None and simple_value(left))
+                    or (isinstance(left, ast.Constant) and left.value is None and simple_value(right))):
+                return True
+        if isinstance(op, (ast.Is, ast.IsNot, ast.Eq, ast.NotEq)) and "type" not in shadowed:
+            for call, expected in ((left, right), (right, left)):
+                if (isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == "type"
+                        and len(call.args) == 1 and not call.keywords and simple_value(call.args[0])
+                        and isinstance(expected, ast.Name) and expected.id in builtin_types
+                        and expected.id not in shadowed):
+                    return True
         if not isinstance(op, ast.Eq):
             return False
         for call, zero in ((left, right), (right, left)):
@@ -140,6 +156,18 @@ def structural_python_candidates(path, text):
                 structural |= isinstance(owner, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and bool(owner.body) and owner.body[0] is parent
             if isinstance(parent, ast.Call) and isinstance(parent.func, ast.Name):
                 structural |= parent.func.id in exceptions and node in parent.args
+            # One-argument field lookup only: no fallback value or dynamic key.
+            if (isinstance(parent, ast.Call) and isinstance(parent.func, ast.Attribute)
+                    and parent.func.attr == "get" and len(parent.args) == 1 and not parent.keywords
+                    and parent.args[0] is node and simple_value(parent.func.value)
+                    and re.fullmatch(r"[a-z_][a-z0-9_]*", node.value)):
+                structural = True
+            # Admit only literal f-string fragments directly used as an
+            # exception message, excluding formatted business expressions.
+            if isinstance(parent, ast.JoinedStr) and not any(c.isdigit() for c in node.value):
+                call = parents.get(parent)
+                structural |= (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+                               and call.func.id in exceptions and parent in call.args)
         if structural:
             result[(path, "python_literal", digest(node.value))] += 1
     return result

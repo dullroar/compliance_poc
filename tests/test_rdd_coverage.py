@@ -69,6 +69,45 @@ class StructuralOccurrenceTest(unittest.TestCase):
         # isinstance is a call, not a comparison candidate in the frozen census.
         self.assertFalse(python_candidates(path, "isinstance(value, str)"))
 
+    def test_type_guards_field_lookups_and_exception_fragments(self):
+        path = "compliance_common/example.py"
+        cases = {
+            "type(value) is str": True,
+            "str is not type(value)": True,
+            "type(value) == int": True,
+            "type(value) is custom": False,
+            "type(load()) is str": False,
+            "type(value) > int": False,
+            "row.get('field') == 100": False,
+            "row.get('field', type(value) is str)": False,
+        }
+        for expression, expected in cases.items():
+            with self.subTest(expression=expression):
+                comparison = next(n for n in ast.walk(ast.parse(expression)) if isinstance(n, ast.Compare))
+                key = (path, "python_comparison", digest(ast.dump(comparison, include_attributes=False)))
+                self.assertEqual(bool(structural_python_candidates(path, expression)[key]), expected)
+        shadowed = "str = custom\ntype(value) is str\n"
+        self.assertFalse(any(kind == "python_comparison" for _, kind, _ in structural_python_candidates(path, shadowed)))
+        source = """
+value = row.get('field')
+value2 = row.get('field', 30)
+value3 = row.get('2027-03-01')
+value4 = row.get('some.key')
+raise ValueError(f'bad field: {value}')
+raise ValueError(f'limit 36: {value}')
+raise ValueError(f'{row.get("field", 30)}')
+"""
+        all_rows = python_candidates(path, source)
+        structural = structural_python_candidates(path, source)
+        field = (path, "python_literal", digest("field"))
+        self.assertEqual(all_rows[field], 3)
+        self.assertEqual(structural[field], 1)
+        self.assertEqual(structural[(path, "python_literal", digest(30))], 0)
+        self.assertEqual(structural[(path, "python_literal", digest("2027-03-01"))], 0)
+        self.assertEqual(structural[(path, "python_literal", digest("some.key"))], 0)
+        self.assertEqual(structural[(path, "python_literal", digest("bad field: "))], 1)
+        self.assertEqual(structural[(path, "python_literal", digest("limit 36: "))], 0)
+
     def test_receipt_counts_reserve_ambiguous_occurrences(self):
         path = "compliance_common/example.py"
         source = "len(items) == 0\nlimit = 0\n"
