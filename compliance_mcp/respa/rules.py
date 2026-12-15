@@ -929,6 +929,10 @@ def _compliance_result(classification: str, rules: list, case: dict[str, Any] | 
 
 def evaluate_respa(case: dict[str, Any]) -> dict[str, Any]:
     """Evaluate a canonical RESPA case without network or model calls."""
+    return _evaluate_respa(case)
+
+
+def _evaluate_respa(case: dict[str, Any], *, current_thresholds=None) -> dict[str, Any]:
     if not isinstance(case, dict):
         raise EvaluatorValidationError("RESPA input must be an object")
     pack = _pack()
@@ -936,6 +940,8 @@ def evaluate_respa(case: dict[str, Any]) -> dict[str, Any]:
     review = as_date(case["review_date"], "review_date")
     base = base_record("respa", EVALUATOR_VERSION, pack, case, review)
     values = threshold_record(pack.files["thresholds"], review)
+    if current_thresholds is not None and values is not None:
+        values = {**values, **current_thresholds}
     base["threshold_record"] = values
     rules = base["rule_results"]
     c = _Case(case, base["facts_used"], base["missing_facts"], values, review)
