@@ -97,7 +97,7 @@ class CurrentLimitReader(unittest.TestCase):
 
 
 class CurrentLimitProcessTests(unittest.TestCase):
-    def run_cli(self, value, *args, trace=None):
+    def run_cli(self, value, *args, trace=None, module='compliance_mcp.llim.current_cli'):
         import json
         import os
         from pathlib import Path
@@ -106,7 +106,7 @@ class CurrentLimitProcessTests(unittest.TestCase):
         env = dict(os.environ)
         env.pop('COMPLIANCE_RULE_TRACE', None)
         if trace is not None: env['COMPLIANCE_RULE_TRACE'] = trace
-        return subprocess.run([sys.executable, '-m', 'compliance_mcp.llim.current_cli', *args],
+        return subprocess.run([sys.executable, '-m', module, *args],
                               input=json.dumps(value).encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                               cwd=Path(__file__).resolve().parents[1], env=env, timeout=20)
 
@@ -208,13 +208,13 @@ class CurrentExceptionReader(unittest.TestCase):
         case = self.fixture.case(case_id='private-case-id', new_amount=2, **fixture.merger())
         evidence = self.fixture.evidence(portfolio_ref='ref-private-attestation')
         request = {'case': case, 'evidence': evidence}
-        process = CurrentLimitProcessTests().run_cli(request, '--current-exceptions')
+        process = CurrentLimitProcessTests().run_cli(request, '--current-exceptions', module='compliance_mcp.llim.current_exceptions_cli')
         self.assertEqual((process.returncode, process.stderr), (0, b''))
         output = json.loads(process.stdout)
         self.assertEqual(output['state'], 'evaluated')
         self.assertNotIn(b'private-case-id', process.stdout)
         self.assertNotIn(b'ref-private-attestation', process.stdout)
-        traced = CurrentLimitProcessTests().run_cli(request, '--current-exceptions', trace='1')
+        traced = CurrentLimitProcessTests().run_cli(request, '--current-exceptions', trace='1', module='compliance_mcp.llim.current_exceptions_cli')
         self.assertNotEqual(traced.returncode, 0)
         self.assertEqual(traced.stdout, b'')
         self.assertEqual(traced.stderr, b'LLIM limit unavailable.\n')

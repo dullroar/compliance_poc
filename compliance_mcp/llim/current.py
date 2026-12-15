@@ -188,7 +188,12 @@ def _evaluate_current(case, evidence, *, exceptions=False):
 
 
 def evaluate_llim_current(case, evidence):
-    """Review the supported simple portfolio limit with dated sources."""
+    """Return a narrow native limit calculation, or None when unsupported.
+
+    The evidence is a caller attestation, not independent verification. Related
+    borrowers, purchased interests, exclusions, transition and merger cases stay
+    outside this simple reader. Empty loan lists do not prove capacity.
+    """
     return _evaluate_current(case, evidence)
 
 
