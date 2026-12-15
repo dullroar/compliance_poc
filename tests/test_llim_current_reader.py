@@ -97,7 +97,7 @@ class CurrentLimitReader(unittest.TestCase):
 
 
 class CurrentLimitProcessTests(unittest.TestCase):
-    def run_cli(self, value, *args, trace=None):
+    def run_cli(self, value, *args, trace=None, module='compliance_mcp.llim.current_cli'):
         import json
         import os
         from pathlib import Path
@@ -106,7 +106,7 @@ class CurrentLimitProcessTests(unittest.TestCase):
         env = dict(os.environ)
         env.pop('COMPLIANCE_RULE_TRACE', None)
         if trace is not None: env['COMPLIANCE_RULE_TRACE'] = trace
-        return subprocess.run([sys.executable, '-m', 'compliance_mcp.llim.current_cli', *args],
+        return subprocess.run([sys.executable, '-m', module, *args],
                               input=json.dumps(value).encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                               cwd=Path(__file__).resolve().parents[1], env=env, timeout=20)
 
@@ -134,3 +134,88 @@ class CurrentLimitProcessTests(unittest.TestCase):
                 self.assertEqual(result.stdout, b'')
                 self.assertEqual(result.stderr, b'LLIM limit unavailable.\n')
                 self.assertNotIn(b'private-case-id', result.stderr)
+
+class CurrentExceptionReader(unittest.TestCase):
+    def setUp(self):
+        self.fixture = CurrentLimitReader()
+        self.evidence = self.fixture.evidence()
+
+    def review(self, case, field=None, value=None):
+        from compliance_mcp.llim import current
+        original = current.select_setting_with_continuity
+        def select(root, key, day):
+            result = original(root, key, day)
+            if key == 'llim.merger_and_violation.conditions' and field:
+                result = copy.deepcopy(result)
+                result['value'][field] = value
+            return result
+        with patch.object(current, 'select_setting_with_continuity', side_effect=select):
+            return current.evaluate_llim_exceptions(case, self.evidence)
+
+    def outcome(self, result, rule):
+        return next(r['outcome'] for r in result['rules'] if r['rule_id'] == rule)
+
+    def test_merger_term_and_advance_mutations(self):
+        for changes, field, value in [
+            ({}, 'merger_extension_max_years', '2'),
+            ({'merger_or_acquisition_date': '2026-06-15', 'extension_or_renewal_end_date': '2026-12-07',
+              'advances_in_merger_period': 111}, 'merger_advance_percent', '120')]:
+            facts = fixture.merger(**changes)
+            case = self.fixture.case(new_amount=2, **facts)
+            with self.subTest(field=field):
+                before = self.review(case)
+                after = self.review(case, field, value)
+                self.assertEqual(self.outcome(before, 'LLIM-MERGER-ADVANCE'), 'not_satisfied')
+                self.assertEqual(self.outcome(after, 'LLIM-MERGER-ADVANCE'), 'satisfied')
+                self.assertEqual(before['source_row']['id'], 'llim-merger-violation-snapshot')
+
+    def test_violation_deadline_mutation(self):
+        case = self.fixture.case(new_amount=2, violation_identified=True,
+                                 violation_identified_date='2026-08-01', violation_plan_date='2026-10-31',
+                                 violation_plan_in_loan_file=True, violation_plan_has_specific_actions=True)
+        before = self.review(case)
+        after = self.review(case, 'violation_plan_days', '92')
+        self.assertEqual(self.outcome(before, 'LLIM-VIOLATION-PLAN'), 'not_satisfied')
+        self.assertEqual(self.outcome(after, 'LLIM-VIOLATION-PLAN'), 'satisfied')
+
+    def test_continuity_source_on_march_event_date(self):
+        from compliance_mcp.llim.current import evaluate_llim_exceptions
+        case = self.fixture.case(loan_date='2027-03-03', review_date='2027-03-03',
+                                 limit_base_as_of_date='2027-02-28', new_amount=2,
+                                 **fixture.merger())
+        evidence = self.fixture.evidence(portfolio_as_of='2027-03-03')
+        result = evaluate_llim_exceptions(case, evidence)
+        self.assertEqual(result['source'], 'continuity')
+        self.assertEqual(result['source_row']['row_id'], 'continuity-llim-merger-violation-snapshot')
+        self.assertEqual(self.outcome(result, 'LLIM-MERGER-ADVANCE'), 'not_satisfied')
+
+    def test_missing_source_and_native_threshold_hold(self):
+        from compliance_mcp.llim import current
+        original = current.select_setting_with_continuity
+        def missing(root, key, day):
+            return None if key == 'llim.merger_and_violation.conditions' else original(root, key, day)
+        with patch.object(current, 'select_setting_with_continuity', side_effect=missing):
+            self.assertIsNone(current.evaluate_llim_exceptions(self.fixture.case(), self.evidence))
+        for bad in ('invalid', '1.5', 1.5, True, 0, '-1', ''):
+            with self.subTest(value=bad):
+                self.assertIsNone(self.review(self.fixture.case(), 'violation_plan_days', bad))
+        with patch('compliance_common.pack.threshold_record', return_value=None):
+            self.assertIsNone(current.evaluate_llim_exceptions(self.fixture.case(), self.evidence))
+        self.assertIsNone(current.evaluate_llim_exceptions(self.fixture.case(), self.fixture.evidence(portfolio_complete_attested=False)))
+
+    def test_cli_mode(self):
+        import json
+        case = self.fixture.case(case_id='private-case-id', new_amount=2, **fixture.merger())
+        evidence = self.fixture.evidence(portfolio_ref='ref-private-attestation')
+        request = {'case': case, 'evidence': evidence}
+        process = CurrentLimitProcessTests().run_cli(request, '--current-exceptions', module='compliance_mcp.llim.current_exceptions_cli')
+        self.assertEqual((process.returncode, process.stderr), (0, b''))
+        output = json.loads(process.stdout)
+        self.assertEqual(output['state'], 'evaluated')
+        self.assertNotIn(b'private-case-id', process.stdout)
+        self.assertNotIn(b'ref-private-attestation', process.stdout)
+        traced = CurrentLimitProcessTests().run_cli(request, '--current-exceptions', trace='1', module='compliance_mcp.llim.current_exceptions_cli')
+        self.assertNotEqual(traced.returncode, 0)
+        self.assertEqual(traced.stdout, b'')
+        self.assertEqual(traced.stderr, b'LLIM limit unavailable.\n')
+        self.assertEqual({r['rule_id'] for r in output['rules']}, {'LLIM-MERGER-ADVANCE', 'LLIM-VIOLATION-PLAN'})

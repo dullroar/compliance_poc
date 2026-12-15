@@ -1,6 +1,6 @@
 ---
 id: 10g-llim-exceptions
-status: pending
+status: done
 depends_on: [10a-dated-readers]
 touches:
   - compliance_mcp/llim/current.py
@@ -10,9 +10,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current llim && PYTHONPATH=tests python3 scripts/trace_spec.py llim && PYTHONPATH=tests python3 -m unittest -v test_llim_current_reader test_llim_evaluator test_rdd_llim_cli_guard test_rdd_reviewed_docstrings test_ecoa_evaluator.ECOACurrentLegalClockTest test_elig_evaluator.CurrentEligibilityThresholdTest
 requirements: [R1, R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: reconcile no-worker
+claimed_at: "2026-12-15T23:29:12Z"
+evidence: gate passed 2026-12-15 at tree c3cd91a8fa21 (driver-verified)
 ---
 
 # Review dated LLIM merger and violation evidence
