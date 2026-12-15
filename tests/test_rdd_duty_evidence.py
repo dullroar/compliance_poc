@@ -236,3 +236,24 @@ class AuditorDutyLedgerTests(unittest.TestCase):
         self.assertEqual(outcomes(small_case(match))['AUD-AMOUNT'], 'satisfied')
         self.assertIn('AUD-CASE-ID', cross_ids(small_case({'hmda_case': {'case_id': 'L-1'}}, case_id='L-2')))
         self.assertEqual(outcomes(small_case({'hmda_case': {'case_id': 'L-1'}}, case_id='L-1'))['AUD-CASE-ID'], 'satisfied')
+
+    def test_auditor_coverage_fact_ledger(self):
+        from test_auditor_evaluator import COVERAGE_RULES, COVERAGE_FACTS, NO_STATEMENT, audit_values, outcomes, cross_ids
+        ledger = json.loads((ROOT / 'docs/rdd-evidence/auditor-coverage-duty-ledger.json').read_text())
+        entries = ledger['entries']
+        ids = {'AUD-HPML-FLAG', 'AUD-PURPOSE', 'AUD-LIEN', 'AUD-CREDIT-TYPE',
+               'AUD-TERM', 'AUD-BORROWERS', 'AUD-DECISION'}
+        self.assertEqual(set(entries), {'compliance:' + rule_id for rule_id in ids})
+        for key, item in entries.items():
+            self.assertEqual((item['repository'], item['id'], item['status']),
+                             ('compliance', key.split(':', 1)[1], 'auditor_separate'))
+        rules = [row for row in COVERAGE_RULES if row[0] in ids]
+        self.assertEqual({row[0] for row in rules}, ids)
+        for rule_id, fact, good, bad in rules:
+            for path in COVERAGE_FACTS[fact]:
+                self.assertNotIn(rule_id, outcomes(audit_values({path: good[path]})))
+                other = next(p for p in COVERAGE_FACTS[fact] if p != path)
+                with self.subTest(rule_id=rule_id, path=path):
+                    self.assertEqual(outcomes(audit_values({path: good[path], other: good[other]}))[rule_id], 'satisfied')
+                    if path not in NO_STATEMENT:
+                        self.assertIn(rule_id, cross_ids(audit_values({path: bad[path], other: good[other]})))

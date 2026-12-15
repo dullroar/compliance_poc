@@ -1,0 +1,62 @@
+{
+  "kind": "grouped_evidence",
+  "category": "duty",
+  "entries": {
+    "compliance:AUD-HPML-FLAG": {
+      "repository": "compliance",
+      "id": "AUD-HPML-FLAG",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of recorded cross-regime facts.",
+      "basis": "Native coverage-fact scenarios exercise agreement and disagreement for each supported input field; missing values do not establish a pass. This institution audit policy is not a paired LOS legal duty.",
+      "proof_test": "test_auditor_coverage_fact_ledger"
+    },
+    "compliance:AUD-PURPOSE": {
+      "repository": "compliance",
+      "id": "AUD-PURPOSE",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of recorded cross-regime facts.",
+      "basis": "Native coverage-fact scenarios exercise agreement and disagreement for each supported input field; missing values do not establish a pass. This institution audit policy is not a paired LOS legal duty.",
+      "proof_test": "test_auditor_coverage_fact_ledger"
+    },
+    "compliance:AUD-LIEN": {
+      "repository": "compliance",
+      "id": "AUD-LIEN",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of recorded cross-regime facts.",
+      "basis": "Native coverage-fact scenarios exercise agreement and disagreement for each supported input field; missing values do not establish a pass. This institution audit policy is not a paired LOS legal duty.",
+      "proof_test": "test_auditor_coverage_fact_ledger"
+    },
+    "compliance:AUD-CREDIT-TYPE": {
+      "repository": "compliance",
+      "id": "AUD-CREDIT-TYPE",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of recorded cross-regime facts.",
+      "basis": "Native coverage-fact scenarios exercise agreement and disagreement for each supported input field; missing values do not establish a pass. This institution audit policy is not a paired LOS legal duty.",
+      "proof_test": "test_auditor_coverage_fact_ledger"
+    },
+    "compliance:AUD-TERM": {
+      "repository": "compliance",
+      "id": "AUD-TERM",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of recorded cross-regime facts.",
+      "basis": "Native coverage-fact scenarios exercise agreement and disagreement for each supported input field; missing values do not establish a pass. This institution audit policy is not a paired LOS legal duty.",
+      "proof_test": "test_auditor_coverage_fact_ledger"
+    },
+    "compliance:AUD-BORROWERS": {
+      "repository": "compliance",
+      "id": "AUD-BORROWERS",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of recorded cross-regime facts.",
+      "basis": "Native coverage-fact scenarios exercise agreement and disagreement for each supported input field; missing values do not establish a pass. This institution audit policy is not a paired LOS legal duty.",
+      "proof_test": "test_auditor_coverage_fact_ledger"
+    },
+    "compliance:AUD-DECISION": {
+      "repository": "compliance",
+      "id": "AUD-DECISION",
+      "status": "auditor_separate",
+      "role": "Independent auditor comparison of recorded cross-regime facts.",
+      "basis": "Native coverage-fact scenarios exercise agreement and disagreement for each supported input field; missing values do not establish a pass. This institution audit policy is not a paired LOS legal duty.",
+      "proof_test": "test_auditor_coverage_fact_ledger"
+    }
+  }
+}
