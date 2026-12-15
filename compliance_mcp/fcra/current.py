@@ -291,13 +291,17 @@ def _review_dated_native_rule(case, key, event, mapping, rule_id, *, required_te
             return None
     except (KeyError, TypeError, ValueError):
         return None
+    if key == 'fcra.tiered_pricing.thresholds' and not (
+        1 <= converted['top_group_minimum_percent'] <= converted['top_group_maximum_percent'] <= 100
+        and converted['top_group_minimum_tiers'] <= converted['tiers_with_one_top_tier_maximum']):
+        return None
     base = threshold_record(pack.files['thresholds'], review)
     if base is None:
         return None
     context = native._Case(case, [], [], dict(base, **converted))
     results = []
     native._evaluate_rules(context, results, review)
-    result = next ( (item for item in results if item['rule_id'] == rule_id), None)
+    result = next((item for item in results if item['rule_id'] == rule_id), None)
     return {'setting': selected, 'rule': result} if result else None
 
 
