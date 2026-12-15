@@ -3,12 +3,12 @@ import unittest
 from unittest.mock import patch
 
 from compliance_mcp.vmi import current
-from test_vmi_evaluator import VMICurrentContextTests
 import compliance_common.rdd_continuity as continuity
 
 
 class D23SelectionTests(unittest.TestCase):
     def test_each_policy_mutation_and_missing_window_holds(self):
+        from test_vmi_evaluator import VMICurrentContextTests
         evidence = VMICurrentContextTests().evidence()
         original = continuity.select_setting_with_continuity
         self.assertEqual(current.review_inquiry_context(evidence)['outcome'], 'supported')

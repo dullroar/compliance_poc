@@ -1,6 +1,6 @@
 ---
 id: 10a-dated-readers
-status: pending
+status: done
 depends_on: [10b-flood-readers, 10c-mortgage-readers, 10d-farm-readers, 10e-notice-readers]
 touches:
   - tests/test_rdd_setting_readers.py
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --all --current && PYTHONPATH=tests python3 -m unittest -v test_rdd_setting_readers test_fzd_evaluator test_fcra_evaluator test_hvcre_evaluator test_atr_evaluator test_trid_evaluator test_ybs_evaluator test_hpml_evaluator test_auditor_native_reference
 requirements: [R1, R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: reconcile no-worker
+claimed_at: "2026-12-15T19:30:53Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Implement dated readers and value-mutation proofs for remaining Compliance settings
