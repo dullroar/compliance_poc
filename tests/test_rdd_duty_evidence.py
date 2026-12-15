@@ -190,6 +190,8 @@ class NoticeScopeEvidenceTests(unittest.TestCase):
         self.assertEqual(receipt['files_sha256']['tests/notices/test_n01_n03.py'], 'a96e89f7d5a9e59cdee5f1a8a230735d2e5de383d34ffb8d936846fed2e8ef3d')
         self.assertEqual(receipt['files_sha256']['src/los/notices/templates/N-01.txt.j2'], 'c707f1ac302ebb234f2e823ca86da8b81d816393f5d326bc47732edeb321378d')
         self.assertEqual(receipt['files_sha256']['docs/spec/regulation-driven-loan-origination-requirements.md'], 'dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29')
+        self.assertEqual(receipt['files_sha256']['src/los/notices/render.py'], '4c6aa629b5a2c417e484dcf3f4f5ff36436e2c44af0866ff72af9a9aefacfd85')
+        self.assertEqual(receipt['files_sha256']['docs/traceability.md'], 'efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4')
         self.assertEqual(receipt['log_sha256'], '570d6eca2cee31278223b2b6adcac2ab615ae9199c8a0c16418279c36414f36e')
         self.assertEqual(row['source_disposition']['type'], 'notice_operating_rule')
         self.assertIn('Reasons print in ranked order', row['source_disposition']['source_text'])
@@ -206,6 +208,7 @@ class NoticeScopeEvidenceTests(unittest.TestCase):
         self.assertEqual(receipt['files_sha256']['tests/notices/test_send.py'], '6f4805c0c20a4e79f42ea37539e453d5b7901e5129b92c3c24f8fddd977165aa')
         self.assertEqual(receipt['files_sha256']['src/los/notices/send.py'], '010e534dbf9017e113eaee5739d255162718023fd91002fddbebd20ea3b6b1a5')
         self.assertEqual(receipt['files_sha256']['docs/spec/regulation-driven-loan-origination-requirements.md'], 'dca9b77084cf14d14d70c01454f96c523828b0ac445a75ea7ee9012038c93d29')
+        self.assertEqual(receipt['files_sha256']['docs/traceability.md'], 'efaab7b148eebeeaa6492565049944181e39ae03d4972385cdfec1ae73e69dc4')
         self.assertEqual(receipt['log_sha256'], '1d3314562a9345a9f75b1adf32d61168822c00d316f7db85833230bba023e448')
         facet, = row['duty_facets']
         self.assertEqual((facet['relationship'], facet['comparison']), ('related_unproved', 'ESIGN-CONSENT-NOT-WITHDRAWN'))
