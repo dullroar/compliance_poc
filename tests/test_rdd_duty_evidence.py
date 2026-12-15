@@ -359,3 +359,55 @@ class AuditorDutyLedgerTests(unittest.TestCase):
         # Native constants must remain the actual pack field lists.
         native.AuditorSharedFactTests().test_the_field_lists_of_the_code_are_the_table_of_the_pack()
         native.AuditorCoverageFactTests().test_the_field_lists_of_the_code_are_the_table_of_the_pack()
+
+
+class FZDTermBindingTest(unittest.TestCase):
+    def test_selected_original_term_changes_exception_and_missing_row_holds(self):
+        from compliance_mcp.fzd import current
+        key = 'fzd.small_loan.original_term'
+        args = ('2026-12-10', '5000', 13)
+        self.assertEqual(current.evaluate_small_loan_exception(*args)['outcome'], 'does_not_apply')
+        original = current._release
+        def changed():
+            lock, settings = original()
+            row = settings[key]['rows'][0]
+            self.assertEqual(str(row['value']), '1')
+            row['value'] = '2'
+            return lock, settings
+        from unittest.mock import patch
+        with patch.object(current, '_release', side_effect=changed):
+            self.assertEqual(current.evaluate_small_loan_exception(*args)['outcome'], 'applies')
+        def absent(settings, requested, when):
+            if requested == key:
+                return None
+            return original_row(settings, requested, when)
+        original_row = current._row
+        with patch.object(current, '_row', side_effect=absent):
+            self.assertEqual(current.evaluate_small_loan_exception(*args)['outcome'], 'unable_to_determine')
+
+
+class Duty162Proof(unittest.TestCase):
+    def test_los_162_private_flood_scope(self):
+        ledger = json.loads((ROOT / 'docs/rdd-evidence/duty-private-flood-scope.json').read_text())
+        entry = ledger['entries']['los:162']
+        self.assertEqual((entry['repository'], entry['id'], entry['status']), ('los', '162', 'different_scope'))
+        self.assertEqual(entry['los_revision'], PIN)
+        checkout = os.environ.get('RDD_LOS_REPO')
+        if checkout:
+            root = Path(checkout)
+            head = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
+            status = subprocess.check_output(['git', '-C', str(root), 'status', '--porcelain', '--untracked-files=all'], text=True)
+            self.assertEqual((head, status), (PIN, ''))
+            for path, expected in entry['los_files_sha256'].items():
+                self.assertEqual(hashlib.sha256((root / path).read_bytes()).hexdigest(), expected)
+        from test_fzd_evaluator import FZDInsuranceTests, outcomes
+        fixture = FZDInsuranceTests()
+        args = dict(type='private_discretionary', discretionary_sufficiency_documented=True,
+                    insurer_approved=True, loss_payees_include_mortgagor_and_mortgagee=True)
+        self.assertEqual(outcomes(fixture.ins(**args))['FZD-INSURANCE'], 'satisfied')
+        self.assertEqual(outcomes(fixture.ins(**{**args, 'insurer_approved': False}))['FZD-INSURANCE'], 'not_satisfied')
+        del args['insurer_approved']
+        missing = fixture.ins(**args)
+        self.assertEqual(outcomes(missing)['FZD-INSURANCE'], 'unable_to_determine')
+        self.assertIn('insurance.insurer_approved', [item['field'] for item in missing['missing_facts']])
+        self.assertIn('refused', entry['basis'])
