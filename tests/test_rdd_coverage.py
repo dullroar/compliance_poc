@@ -959,5 +959,42 @@ class AuthorityHostTests(unittest.TestCase):
 # 27a9bffee4b5b3cc4fd43bb0f3e63f9378d97a73e82dbc223ef0def5f3ee1346
 
 
+class ContinuityGraceProof(unittest.TestCase):
+    def test_atr_grace_overlap_exception(self):
+        key = 'atr.qm.small_creditor.asset_threshold'
+        common = {'key': key, 'effective_start': '2027-01-01', 'effective_end': '2027-04-01',
+                  'value': '100', 'citation': 'synthetic citation', 'source_url': 'https://www.ecfr.gov/',
+                  'verified_snapshot_date': '2026-12-01', 'extrapolation_method': '',
+                  'counsel_review_required_before_production': True, 'rationale': 'synthetic test'}
+        grace = {**common, 'row_id': 'test-grace', 'authority_class': 'federal_published_2026_grace'}
+        cpi = {**common, 'row_id': 'test-cpi', 'authority_class': 'cpi_extrapolation'}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / 'docs/rdd-continuity-decisions.json'
+            path.parent.mkdir()
+            def load(rows):
+                obj = {'version': '1', 'entries': rows}
+                path.write_bytes(_overlay_canonical(obj))
+                return load_continuity_overlay(root)
+            for rows in ([grace, cpi], [cpi, grace]):
+                with self.subTest(case='named pair', order=rows[0]['row_id']):
+                    self.assertEqual(load(rows)['entries'], rows)
+            wrong_key = [{**row, 'key': 'synthetic.other'} for row in (grace, cpi)]
+            with self.assertRaisesRegex(ValueError, 'overlapping continuity entries'):
+                load(wrong_key)
+            wrong_pair = [grace, {**cpi, 'authority_class': 'federal_published_2027'}]
+            with self.assertRaisesRegex(ValueError, 'overlapping continuity entries'):
+                load(wrong_pair)
+            same_class = [grace, {**cpi, 'authority_class': 'federal_published_2026_grace'}]
+            with self.assertRaisesRegex(ValueError, 'overlapping continuity entries'):
+                load(same_class)
+            # Half-open windows touching at the boundary do not overlap.
+            disjoint = [grace, {**cpi, 'effective_start': '2027-04-01', 'effective_end': '2028-01-01',
+                                 'authority_class': 'federal_published_2027'}]
+            self.assertEqual(load(disjoint)['entries'], disjoint)
+
+# 2e58b08e44e1d162a523caf4e89c129d3d0aff8785803120952c8dcf2ecf78d4
+
+
 if __name__ == "__main__":
     unittest.main()
