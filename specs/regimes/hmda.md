@@ -8,6 +8,24 @@ revision: 3
 
 # Home Mortgage Disclosure Act (Regulation C) - regime specification
 
+## Current register evidence
+
+The current review matches institution, reporting year, application and
+request before comparing register evidence. A locked register keeps its exact
+original record. A documented and independently approved originator correction
+is a linked amendment proposal for a locked register. An editable draft may
+propose a successor with the same lineage. The responsible person is the
+person supported at the action event, not merely the current assignee. A
+recorded time is not the action time. Conflicting assignments require review.
+Purchased loans and organizations retain their own scope and evidence rules.
+
+Select the filing instructions by reporting year and verify their acquired
+object. The guide's presence does not prove all code-list parity or filing
+readiness. D13 describes a synthetic institution-year draft and D14 describes
+correction practice. A policy row does not establish real reporter coverage or
+extend a legal source beyond its dated window. D09 escrow support remains a
+separate decision from qualified mortgage and HMDA reporting.
+
 ## Scope
 
 The evaluator reviews one application, origination or purchase of a loan. It decides:
