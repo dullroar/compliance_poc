@@ -39,3 +39,28 @@ class PinnedDutyEvidenceTests(unittest.TestCase):
             for path, expected in ((source['source_locator']['path'], receipt['source_sha256']),
                                    ('tests/api/test_application_number.py', receipt['test_sha256'])):
                 self.assertEqual(hashlib.sha256((root / path).read_bytes()).hexdigest(), expected)
+
+    def test_006_is_the_pinned_relationship_storage_artifact(self):
+        from compliance_common.suite_data import verify_release
+        verify_release(ROOT)
+        catalog = json.loads((ROOT / 'suite_data/catalog/mapping.json').read_bytes())['rows']
+        rows = [r for r in catalog if r['repository'] == 'los' and r['id'] == '006']
+        self.assertEqual(len(rows), 1)
+        source = rows[0]['source_disposition']
+        self.assertEqual(source['type'], 'foundational_fact')
+        self.assertEqual(source['source_locator'], {'path': 'docs/spec/regulation-driven-loan-origination-requirements.md', 'line': 107})
+        self.assertEqual(source['source_text'], '| 006 | Ownership interests and relationships between parties | FCA, HVCRE, YBS, lending limits | Before credit decision |')
+        self.assertIn('tests/services/test_relationships.py', source['test_paths'])
+        receipt = json.loads((ROOT / 'docs/rdd-evidence/duty-los-006.json').read_bytes())
+        self.assertEqual((receipt['id'], receipt['repository'], receipt['status'], receipt['los_revision']), ('006', 'los', 'non_duty_artifact', PIN))
+        self.assertEqual(receipt['test_sha256'], '16ed7a93776fe4dabf2c6401be43337eb3ede04901a4859e9e8690cb37d09127')
+        self.assertEqual(receipt['log_sha256'], '1cce3ba4edbd626a3afe9b79c68de56d985784bdc8b31bee3c1ee66bccaef9b9')
+        self.assertEqual((receipt['passed'], receipt['failed']), (6, 0))
+        checkout = os.environ.get('RDD_LOS_REPO')
+        if checkout:
+            root = Path(checkout)
+            head = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
+            status = subprocess.check_output(['git', '-C', str(root), 'status', '--porcelain', '--untracked-files=all'], text=True)
+            self.assertEqual((head, status), (PIN, ''))
+            for path, field in ((source['source_locator']['path'], 'source_sha256'), (receipt['test'], 'test_sha256'), (receipt['implementation'], 'implementation_sha256')):
+                self.assertEqual(hashlib.sha256((root / path).read_bytes()).hexdigest(), receipt[field])
