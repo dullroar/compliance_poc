@@ -1,6 +1,6 @@
 ---
 id: 10b-flood-readers
-status: pending
+status: done
 depends_on: [06-collateral]
 touches:
   - compliance_mcp/fzd/current.py
@@ -10,9 +10,9 @@ touches:
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_fzd_evaluator test_fzd_current_notice
 requirements: [R1, R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T19:13:57Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Apply dated flood settings
