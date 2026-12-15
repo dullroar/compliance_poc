@@ -130,11 +130,11 @@ def _anniversary(start: date, years: int) -> date:
 
 
 def _guidance_review(day, evidence, subject_ids, root):
-    selected = select_setting_with_continuity(root, "ybs.fca.small_income_guidance", day.isoformat())
     hold = {"outcome": "review", "reason": "guidance or income evidence unavailable"}
-    if not selected or not subject_ids:
-        return hold
     try:
+        selected = select_setting_with_continuity(root, "ybs.fca.small_income_guidance", day.isoformat())
+        if not selected or not subject_ids:
+            return hold
         terms = selected["value"]
         limit = _number(terms["amount_usd"], "guidance amount")
         if terms["measure"] != "gross_cash_farm_income" or terms["operator"] != "lt" or terms["accrual_fallback"] != "when cash basis information is unavailable":

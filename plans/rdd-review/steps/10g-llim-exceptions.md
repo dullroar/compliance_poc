@@ -1,13 +1,14 @@
 ---
 id: 10g-llim-exceptions
-status: pending
+status: blocked
 depends_on: [10a-dated-readers]
 touches:
   - compliance_mcp/llim/current.py
   - compliance_mcp/llim/current_cli.py
+  - compliance_mcp/llim/current_exceptions_cli.py
   - tests/test_llim_current_reader.py
 lane: none
-gate: python3 scripts/check_regime_spec.py --current llim && PYTHONPATH=tests python3 scripts/trace_spec.py llim && PYTHONPATH=tests python3 -m unittest -v test_llim_current_reader test_llim_evaluator
+gate: python3 scripts/check_regime_spec.py --current llim && PYTHONPATH=tests python3 scripts/trace_spec.py llim && PYTHONPATH=tests python3 -m unittest -v test_llim_current_reader test_llim_evaluator test_rdd_llim_cli_guard test_rdd_reviewed_docstrings
 requirements: [R1, R2]
 claimed_by: ""
 claimed_at: ""
@@ -27,8 +28,8 @@ or the applicable source row is missing.
 
 ## Work
 
-Add an explicit local review mode for merger advances and violation plan
-timing through the existing bounded LLIM command. Share its evidence
+Add a guarded local command for merger advances and violation plan timing.
+Share the existing bounded command's transport and evidence
 checks and reuse the existing native rule outcomes. Select
 `llim.merger_and_violation.conditions` on its recorded event date. Return the
 two named findings and identify the selected source. Use the case schema
@@ -42,3 +43,25 @@ independently on fixed inputs. Show the outcome change for each selected
 value. Test a missing or unusable selection and exercise the new mode in a
 real child process with synthetic data. Run the exact gate. Keep the
 existing simple command and legacy evaluator tests.
+
+## Resume notes
+
+The host Docker verification at `5b799572` ran 2,911 tests and found
+nine failures and one error. The existing opt-in check and the reviewed
+simple-reader documentation are protected. The separate command uses
+the same request bounds, trace check and sanitized errors. Both
+protected LLIM checks now run in the focused gate.
+
+The clean plan base `c98d9a54` reproduces the D20 fixture, the ECOA
+response catalog and the YBS golden replay failures. The D20 fixture
+originally supplied a temporary registry only to its first reader. It
+now gives both readers the same registry for the original 15 mutation
+cases. The real release still supplies the positive date check. The
+catalog fixture also verifies the acquired Foundation citation and
+counts IDs from the current ECOA implementation. Their existing
+assertions remain the acceptance criteria.
+
+The YBS replay uses a verified Foundation-only directory. A missing
+consumer guidance overlay now holds the guidance result. The native
+decision uses the requested release and retains its provenance. The
+protected golden replay exercises this boundary.
