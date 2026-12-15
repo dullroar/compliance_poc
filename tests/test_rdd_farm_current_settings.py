@@ -21,3 +21,24 @@ class CevDatedPolicyTests(unittest.TestCase):
         self.assertEqual(result["outcome"], "review_required")
         for key in keys:
             self.assertIn("No effective policy row for " + key.rsplit(".", 1)[1] + ".", result["issues"])
+
+class EligDatedPolicyTests(unittest.TestCase):
+    def test_missing_and_mutated_values_hold(self):
+        from compliance_mcp.elig import current
+        evidence = {"event_date": "2027-03-03", "borrowers_complete": True, "borrowers": [{"id": "b",
+                    "request": {"agricultural": "60", "total": "100", "as_of": "2027-03-03", "independently_reviewed": True},
+                    "aggregate": {"agricultural": "60", "total": "100", "as_of": "2027-03-03", "independently_reviewed": True},
+                    "part_time": {"applies": False}, "other_needs": {"applies": False}}]}
+        self.assertEqual(current.evaluate_d15_screen(evidence)["overall_policy"], "met")
+        original = current.select_setting_with_continuity
+        keys = ("lender.d15.request_proceeds_screen", "lender.d15.aggregate_credit_screen", "lender.d15.borderline_review",
+                "lender.d15.part_time_approval", "lender.d15.other_needs_cap", "lender.d15.measure_evidence",
+                "lender.d15.repayment_source_verification", "lender.d15.coverage_separation")
+        for target in keys:
+            def changed(root, key, day):
+                selected = original(root, key, day)
+                return {**selected, "value": "unsupported"} if selected and key == target else selected
+            with self.subTest(key=target), patch.object(current, "select_setting_with_continuity", side_effect=changed):
+                self.assertEqual(current.evaluate_d15_screen(evidence)["overall_policy"], "review")
+        evidence["event_date"] = "1900-01-01"
+        self.assertEqual(current.evaluate_d15_screen(evidence)["overall_policy"], "review")
