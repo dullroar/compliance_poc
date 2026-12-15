@@ -809,5 +809,15 @@ class OverlayBoundaryTests(unittest.TestCase):
 # 72a0fac0380c506dbe4066d4c1b986a97d3253af187eb166fcb0092e65cb54f6
 
 
+class DemoProfileSelectionBoundary(unittest.TestCase):
+    def test_demo_profile_cannot_be_selected_as_lending_setting(self):
+        # 25ac2ee5bfc1586fa17a35d8fc47a009eafdfa86264259c54296c20ab1bf4441
+        with patch('compliance_common.rdd_continuity.verified_lending_registry', side_effect=AssertionError('registry must not be read')):
+            self.assertIsNone(select_setting_with_continuity(ROOT, 'demo.hmda.synthetic_profile', '2027-03-03'))
+        with patch('compliance_common.rdd_continuity.verified_lending_registry', return_value=setting([row('2026-01-01', 'ongoing', 'value')])), \
+             patch('compliance_common.rdd_continuity.load_continuity_overlay', side_effect=AssertionError('foundation wins')):
+            self.assertEqual(select_setting_with_continuity(ROOT, 'example.setting', '2027-03-03')['value'], 'value')
+
+
 if __name__ == "__main__":
     unittest.main()
