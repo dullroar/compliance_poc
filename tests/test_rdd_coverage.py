@@ -919,5 +919,45 @@ class MissingD15PolicyProof(unittest.TestCase):
                 self.assertEqual(result['borrowers'][0][which], 'review')
 
 
+def load_url(url):
+    entry = {'key': 'synthetic.test', 'row_id': 'synthetic-row',
+             'effective_start': '2026-01-01', 'effective_end': '2027-01-01',
+             'value': 'test', 'authority_class': 'regulatory_continuity',
+             'citation': 'synthetic test citation', 'source_url': url,
+             'verified_snapshot_date': '2026-01-01', 'extrapolation_method': '',
+             'counsel_review_required_before_production': True, 'rationale': 'synthetic test'}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / 'docs').mkdir()
+        (root / 'docs/rdd-continuity-decisions.json').write_bytes(
+            _overlay_canonical({'version': '1', 'entries': [entry]}))
+        return load_continuity_overlay(root)
+
+
+class AuthorityHostTests(unittest.TestCase):
+    def test_gov_and_exact_exception_hosts_are_accepted(self):
+        for host in ('agency.gov', 'www.agency.gov', 'govinfo.gov', 'aicpa.org',
+                     'www.aicpa.org', 'pcaobus.org', 'www.pcaobus.org'):
+            with self.subTest(host=host):
+                result = load_url('https://' + host + '/synthetic')
+                self.assertEqual(result['entries'][0]['source_url'], 'https://' + host + '/synthetic')
+
+    def test_misleading_and_unlisted_hosts_are_rejected(self):
+        for host in ('agency.gov.example', 'agencygov', 'govinfo.gov.example',
+                     'aicpa.org.example', 'www.aicpa.org.example', 'sub.aicpa.org',
+                     'pcaobus.org.example', 'www.pcaobus.org.example', 'sub.pcaobus.org',
+                     'not-aicpa.org', 'not-pcaobus.org'):
+            with self.subTest(host=host), self.assertRaisesRegex(ValueError, 'invalid continuity source'):
+                load_url('https://' + host + '/synthetic')
+
+    def test_non_https_and_missing_host_are_rejected(self):
+        for url in ('http://aicpa.org/synthetic', 'http://agency.gov/synthetic',
+                    'https:///synthetic'):
+            with self.subTest(url=url), self.assertRaisesRegex(ValueError, 'invalid continuity source'):
+                load_url(url)
+
+# 27a9bffee4b5b3cc4fd43bb0f3e63f9378d97a73e82dbc223ef0def5f3ee1346
+
+
 if __name__ == "__main__":
     unittest.main()
