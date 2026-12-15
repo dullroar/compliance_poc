@@ -1,4 +1,5 @@
 """Acceptance references require exact pinned, passed, case-specific evidence."""
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -29,6 +30,24 @@ class AcceptanceEvidenceTests(unittest.TestCase):
         (self.root / 'docs/rdd-acceptance-results.json').write_text(json.dumps(self.receipt))
         with patch('scripts.rdd_acceptance_evidence.subprocess.check_output', side_effect=['pin\n', '']):
             return verify_receipt(self.root, self.catalog, {'AT-01'}, self.root / 'los')
+
+    def test_standalone_digest_pair(self):
+        self.receipt['files'] = [{'path': 'tests/a.py', 'process_status': 0, 'items': self.receipt['records'][0]['executions']}]
+        receipt = self.root / 'docs/rdd-acceptance-results.json'
+        manifest = self.root / 'suite_data/manifest.json'
+        receipt.write_text(json.dumps(self.receipt))
+        manifest_digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+        receipt_digest = hashlib.sha256(receipt.read_bytes()).hexdigest()
+        with patch('scripts.rdd_acceptance_evidence.MANIFEST_SHA256', manifest_digest), \
+             patch('scripts.rdd_acceptance_evidence.RECEIPT_SHA256', receipt_digest):
+            self.assertEqual(verify_receipt(self.root, self.catalog, {'AT-01'}, None), 1)
+            receipt.write_text(receipt.read_text() + ' ')
+            with self.assertRaisesRegex(ValueError, 'digest differs'):
+                verify_receipt(self.root, self.catalog, {'AT-01'}, None)
+            receipt.write_text(json.dumps(self.receipt))
+            manifest.write_text(manifest.read_text() + ' ')
+            with self.assertRaisesRegex(ValueError, 'digest differs'):
+                verify_receipt(self.root, self.catalog, {'AT-01'}, None)
 
     def test_matching_evidence(self):
         self.assertEqual(self.check(), 1)

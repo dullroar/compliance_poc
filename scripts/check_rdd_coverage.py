@@ -40,6 +40,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 POC_RECEIPT = "docs/rdd-candidate-deltas.json"
+STRUCTURAL_RECEIPT = "docs/rdd-evidence/rdd-structural-plumbing.json"
 
 
 def digest(value):
@@ -76,6 +77,74 @@ def python_candidates(path, text):
     return Counter(rows)
 
 
+def structural_python_candidates(path, text):
+    """Count structural occurrences without changing frozen candidate identities.
+
+    A matching digest can also occur in a business context; callers must
+    account for that ambiguity before applying these counts to additions.
+    """
+    tree = ast.parse(text, filename=path)
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+    result = Counter()
+    exceptions = {"ValueError", "TypeError", "KeyError", "RuntimeError", "ContractError", "DispatchError"}
+    def in_business_fallback(node):
+        ancestor = node
+        in_fallback = False
+        while ancestor in parents:
+            child, ancestor = ancestor, parents[ancestor]
+            if (isinstance(ancestor, ast.Call) and isinstance(ancestor.func, ast.Attribute)
+                    and ancestor.func.attr in {"get", "setdefault"}
+                    and any(child is arg for arg in ancestor.args[1:])):
+                in_fallback = True
+                break
+        return in_fallback
+
+    def simple_value(node):
+        return isinstance(node, (ast.Name, ast.Attribute)) and not any(
+            isinstance(part, ast.Call) for part in ast.walk(node))
+
+    def structural_comparison(node):
+        if len(node.ops) != 1 or len(node.comparators) != 1:
+            return False
+        left, right, op = node.left, node.comparators[0], node.ops[0]
+        if isinstance(op, (ast.Is, ast.IsNot)):
+            return ((isinstance(right, ast.Constant) and right.value is None and simple_value(left))
+                    or (isinstance(left, ast.Constant) and left.value is None and simple_value(right)))
+        if not isinstance(op, ast.Eq):
+            return False
+        for call, zero in ((left, right), (right, left)):
+            if (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+                    and call.func.id == "len" and len(call.args) == 1 and not call.keywords
+                    and simple_value(call.args[0]) and isinstance(zero, ast.Constant)
+                    and type(zero.value) is int and zero.value == 0):
+                return True
+        return False
+
+    for node in ast.walk(tree):
+        if in_business_fallback(node):
+            continue
+        if isinstance(node, ast.Compare) and structural_comparison(node):
+            result[(path, "python_comparison", digest(ast.dump(node, include_attributes=False)))] += 1
+        if not isinstance(node, ast.Constant):
+            continue
+        parent = parents.get(node)
+        structural = node.value is None or node.value is True or node.value is False or node.value == ""
+        if (isinstance(parent, ast.Compare) and structural_comparison(parent)
+                and type(node.value) is int and node.value == 0):
+            structural = True
+        if isinstance(node.value, str):
+            structural |= len(node.value) == 64 and all(c in "0123456789abcdefABCDEF" for c in node.value)
+            structural |= isinstance(parent, ast.Dict) and any(key is node for key in parent.keys)
+            if isinstance(parent, ast.Expr):
+                owner = parents.get(parent)
+                structural |= isinstance(owner, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and bool(owner.body) and owner.body[0] is parent
+            if isinstance(parent, ast.Call) and isinstance(parent.func, ast.Name):
+                structural |= parent.func.id in exceptions and node in parent.args
+        if structural:
+            result[(path, "python_literal", digest(node.value))] += 1
+    return result
+
+
 def structured_candidates(path, value):
     rows = Counter()
 
@@ -96,12 +165,41 @@ def structured_candidates(path, value):
     return rows
 
 
+def structural_structured_candidates(path, value):
+    """Classify only JSON Schema type declarations, never instance values."""
+    result = Counter()
+    if not (path.endswith(".schema.json") or path.endswith(".schema.yaml")
+            or path.endswith(".schema.yml")):
+        return result
+    schema_types = {"null", "boolean", "object", "array", "number", "integer", "string"}
+    blocked = {"default", "const", "enum", "examples", "example", "if", "then", "else", "dependentSchemas"}
+
+    def walk(node):
+        if not isinstance(node, dict):
+            return
+        for key, child in node.items():
+            if key in blocked:
+                continue
+            if key == "type" and isinstance(child, str) and child in schema_types:
+                result[(path, "structured_leaf", digest(child))] += 1
+            elif key in {"properties", "patternProperties", "$defs", "definitions"} and isinstance(child, dict):
+                for subschema in child.values():
+                    walk(subschema)
+            elif key in {"items", "additionalProperties", "not"}:
+                walk(child)
+            elif key in {"allOf", "anyOf", "oneOf", "prefixItems"} and isinstance(child, list):
+                for subschema in child:
+                    walk(subschema)
+    walk(value)
+    return result
+
+
 PREFIXES = ("compliance_mcp/", "compliance_common/", "builders/", "orchestrator/",
             "intake/", "prompts/", "agents/", "tests/", "agent_prompts.py",
             "agents.yaml", "specs/regimes/")
 
 
-def scan(root):
+def _scan(root, *, structural=False):
     """Scan the same candidate kinds and scope as the frozen builder."""
     result = subprocess.run(["git", "-C", str(root), "ls-files", "-co", "--exclude-standard", "-z"],
                             check=True, stdout=subprocess.PIPE)
@@ -125,7 +223,12 @@ def scan(root):
             continue
         text = source.read_text(encoding="utf-8")
         if suffix == ".py":
-            rows.update(python_candidates(path, text))
+            rows.update(structural_python_candidates(path, text) if structural else python_candidates(path, text))
+        elif structural and suffix in {".yaml", ".yml", ".json"}:
+            value = json.loads(text) if suffix == ".json" else yaml.safe_load(text)
+            rows.update(structural_structured_candidates(path, value))
+        elif structural:
+            continue
         elif suffix == ".csv":
             for record in csv.reader(io.StringIO(text, newline="")):
                 for value in record:
@@ -140,6 +243,14 @@ def scan(root):
     return rows
 
 
+def scan(root):
+    return _scan(root)
+
+
+def scan_structural(root):
+    return _scan(root, structural=True)
+
+
 def read_rows(path):
     with path.open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
@@ -151,6 +262,33 @@ def check_candidates(actual, frozen, predecessor):
     if unexpected:
         path, kind, value_hash = next(iter(sorted(unexpected)))
         raise ValueError(f"unclassified candidate: {path}: {kind}: {value_hash}")
+
+
+def draft_structural_receipt(lock, cohort):
+    members = sorted((list(key), count) for key, count in cohort.items())
+    return {"version": 1, "bundle_id": lock["bundle_id"],
+            "manifest_sha256": lock["manifest_sha256"],
+            "cohort": "structural_plumbing", "digest": digest(members),
+            "identities": len(cohort), "occurrences": sum(cohort.values())}
+
+
+def check_structural_receipt(root, lock, cohort):
+    if not cohort:
+        return
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate structural receipt key")
+            result[key] = value
+        return result
+
+    try:
+        actual = json.loads(evidence_file(root, STRUCTURAL_RECEIPT), object_pairs_hook=unique)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError("missing or invalid structural plumbing receipt") from exc
+    if actual != draft_structural_receipt(lock, cohort):
+        raise ValueError("stale structural plumbing receipt")
 
 
 def draft_poc_receipt(root, lock, additions):
@@ -192,6 +330,9 @@ def check_binding(setting, binding):
     if binding.get("status") == "hold":
         if not binding.get("owner") or not binding.get("reason"):
             raise ValueError(f"unowned setting hold: {setting}")
+    elif binding.get("status") == "non_consumed_scope":
+        if not all(binding.get(field) for field in ("owner", "reason", "test", "evidence")):
+            raise ValueError(f"unsupported setting scope: {setting}")
     elif binding.get("status") == "bound":
         if not all(binding.get(field) for field in ("reader", "test", "evidence")):
             raise ValueError(f"unsupported setting binding: {setting}")
@@ -393,10 +534,18 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
             raise ValueError("current candidate evidence differs from receipt")
         current[key] = count
     additions = actual - frozen - previous - current
+    # The frozen census has no occurrence context. Reserve every previously
+    # accounted occurrence before admitting a structural addition with the
+    # same identity; this cannot hide a newly added business occurrence.
+    structural = scan_structural(root) - frozen - previous - current
+    structural_additions = additions & structural
+    structural_digest = digest(sorted((list(key), count) for key, count in structural_additions.items()))
+    if strict and structural_additions:
+        check_structural_receipt(root, lock, structural_additions)
     if poc:
         check_poc_receipt(root, lock, additions)
     else:
-        check_candidates(actual, frozen, previous + current)
+        check_candidates(actual, frozen, previous + current + structural_additions)
 
     settings = json.loads((data / "config/lending.json").read_text())["settings"]
     setting_rows = [r for r in mapping if r["type"] == "setting"]
@@ -419,6 +568,13 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
         check_binding(key, dict(row, key=row["id"], reader=row["reference"]))
         if row["status"] == "hold":
             setting_holds += key in compliance_settings
+        elif row["status"] == "non_consumed_scope":
+            basis = evidence_record(root, row["evidence"])
+            proof = evidence_file(root, row["test"])
+            if (key in compliance_settings or not row["owner"] or not row["reason"]
+                    or basis.get("setting") != key or basis.get("status") != "non_consumed_scope"
+                    or key not in proof):
+                raise ValueError(f"invalid non-consumed scope: {key}")
         else:
             reader_path, sep, symbol = row["reference"].partition(":")
             source = evidence_file(root, reader_path)
@@ -463,15 +619,16 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
                     or row["test"] != "tests/test_rdd_acceptance_evidence.py"):
                 raise ValueError("invalid acceptance-reference disposition")
             acceptance_references.add(row["id"])
-        elif row["status"] in {"resolved", "one_sided"}:
+        elif row["status"] in {"resolved", "paired", "one_sided", "different_scope",
+                                "auditor_separate", "non_duty_artifact", "deferred_boundary"}:
             proof = evidence_file(root, row["test"])
             basis = evidence_record(root, row["evidence"])
             if (row["id"] not in proof or basis.get("id") != row["id"]
                     or basis.get("repository") != row["repository"] or basis.get("status") != row["status"]):
                 raise ValueError("duty evidence does not identify the duty")
-            if row["status"] == "resolved" and (row["reference"] not in los_ids or row["reference"] not in proof or basis.get("los_id") != row["reference"]):
+            if row["status"] in {"resolved", "paired"} and (row["reference"] not in los_ids or row["reference"] not in proof or basis.get("los_id") != row["reference"]):
                 raise ValueError("LOS reference does not match recorded evidence")
-            if row["status"] == "one_sided" and row["reference"]:
+            if row["status"] not in {"resolved", "paired"} and row["reference"]:
                 raise ValueError("one-sided duty cannot have a paired LOS reference")
         else:
             raise ValueError("unknown duty disposition")
@@ -552,6 +709,7 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
         raise ValueError("strict coverage has unresolved supported-reader, setting or duty holds")
     return {"mode": "poc_inventory" if poc else "strict" if strict else "inventory",
             "bundle_id": lock["bundle_id"], "strict_status": "blocked" if (additions or relevant or regulatory_relevant or policy_relevant or remaining_candidates or setting_holds or duty_holds["compliance"] or duty_holds["los"]) else "no_recorded_holds",
+            "structural_plumbing": {"digest": structural_digest, "occurrences": sum(structural_additions.values())},
             "candidate_additions": {"identities": len(additions), "occurrences": sum(additions.values()), "status": "unreviewed"},
             "setting_holds": [{"key": key, "owner": row["owner"], "reason": row["reason"],
                                "scope": setting_catalog[key]["scope"], "selector": setting_catalog[key]["selector"],
@@ -564,11 +722,11 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in {"--inventory", "--strict", "--poc-report", "--draft-poc-receipt"}:
-        print("usage: check_rdd_coverage.py --inventory|--strict|--poc-report|--draft-poc-receipt", file=sys.stderr)
+    if len(sys.argv) != 2 or sys.argv[1] not in {"--inventory", "--strict", "--poc-report", "--draft-poc-receipt", "--draft-structural-receipt"}:
+        print("usage: check_rdd_coverage.py --inventory|--strict|--poc-report|--draft-poc-receipt|--draft-structural-receipt", file=sys.stderr)
         return 2
     try:
-        if sys.argv[1] == "--draft-poc-receipt":
+        if sys.argv[1] in {"--draft-poc-receipt", "--draft-structural-receipt"}:
             from compliance_common.suite_data import verify_release
             lock = verify_release(ROOT)
             frozen = Counter((r["path"], r["kind"], r["value_sha256"]) for r in read_rows(ROOT / "suite_data/inventory/candidates.csv") if r["repository"] == "compliance")
@@ -576,7 +734,13 @@ def main():
             for row in read_rows(ROOT / "docs/rdd-mapping.csv"):
                 if row["type"] in ("candidate", "current_delta"):
                     previous[(row["path"], row["kind"], row["digest"])] += int(row["count"])
-            print(json.dumps(draft_poc_receipt(ROOT, lock, scan(ROOT) - frozen - previous), indent=2, sort_keys=True))
+            additions = scan(ROOT) - frozen - previous
+            if sys.argv[1] == "--draft-structural-receipt":
+                cohort = additions & (scan_structural(ROOT) - frozen - previous)
+                receipt = draft_structural_receipt(lock, cohort)
+            else:
+                receipt = draft_poc_receipt(ROOT, lock, additions)
+            print(json.dumps(receipt, indent=2, sort_keys=True))
         elif sys.argv[1] == "--poc-report":
             print(json.dumps(inventory(ROOT, poc=True, quiet=True), indent=2, sort_keys=True))
         else:

@@ -13,7 +13,93 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.check_rdd_coverage import ROOT, inventory, draft_poc_receipt, check_poc_receipt, readers_for_settings
+from scripts.check_rdd_coverage import structural_structured_candidates, draft_structural_receipt, check_structural_receipt, structural_python_candidates, python_candidates, digest, ROOT, inventory, draft_poc_receipt, check_poc_receipt, readers_for_settings
+
+
+class StructuralOccurrenceTest(unittest.TestCase):
+    def test_structured_schema_scope(self):
+        path = "compliance_common/example.schema.json"
+        schema = {"type": "object", "properties": {"x": {"type": "number", "default": "number"}},
+                  "if": {"type": "string"}, "default": {"type": "boolean"}}
+        cohort = structural_structured_candidates(path, schema)
+        self.assertEqual(cohort[(path, "structured_leaf", digest("object"))], 1)
+        self.assertEqual(cohort[(path, "structured_leaf", digest("number"))], 1)
+        self.assertEqual(cohort[(path, "structured_leaf", digest("string"))], 0)
+        self.assertEqual(cohort[(path, "structured_leaf", digest("boolean"))], 0)
+        self.assertFalse(structural_structured_candidates("compliance_common/settings.json", schema))
+
+    def test_structural_receipt_missing_and_stale(self):
+        lock = {"bundle_id": "bundle", "manifest_sha256": "manifest"}
+        cohort = Counter({("compliance_common/example.py", "python_literal", digest(None)): 1})
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with self.assertRaises(ValueError):
+                check_structural_receipt(root, lock, cohort)
+            path = root / "docs/rdd-evidence/rdd-structural-plumbing.json"
+            path.parent.mkdir(parents=True)
+            receipt = draft_structural_receipt(lock, cohort)
+            path.write_text(json.dumps(receipt))
+            check_structural_receipt(root, lock, cohort)
+            receipt["occurrences"] += 1
+            path.write_text(json.dumps(receipt))
+            with self.assertRaisesRegex(ValueError, "stale structural"):
+                check_structural_receipt(root, lock, cohort)
+
+    def test_comparison_guards_and_near_misses(self):
+        path = "compliance_common/example.py"
+        cases = {
+            "value is None": True,
+            "None is not value": True,
+            "len(items) == 0": True,
+            "0 == len(items)": True,
+            "value == None": False,
+            "value > 0": False,
+            "len(items) >= 0": False,
+            "len(items) == 1": False,
+            "len(load()) == 0": False,
+            "config.get('key', len(items) == 0)": False,
+            "isinstance(value, str) == True": False,
+        }
+        for expression, expected in cases.items():
+            with self.subTest(expression=expression):
+                tree = ast.parse(expression)
+                comparisons = [n for n in ast.walk(tree) if isinstance(n, ast.Compare)]
+                key = (path, "python_comparison", digest(ast.dump(comparisons[0], include_attributes=False)))
+                self.assertEqual(bool(structural_python_candidates(path, expression)[key]), expected)
+        # isinstance is a call, not a comparison candidate in the frozen census.
+        self.assertFalse(python_candidates(path, "isinstance(value, str)"))
+
+    def test_receipt_counts_reserve_ambiguous_occurrences(self):
+        path = "compliance_common/example.py"
+        source = "len(items) == 0\nlimit = 0\n"
+        actual = python_candidates(path, source)
+        structural = structural_python_candidates(path, source)
+        zero = (path, "python_literal", digest(0))
+        self.assertEqual(actual[zero], 2)
+        self.assertEqual(structural[zero], 1)
+        self.assertEqual((structural - Counter({zero: 1}))[zero], 0)
+
+    def test_mixed_occurrences_and_fallbacks(self):
+        path = "compliance_common/example.py"
+        source = """
+'''Module documentation.'''
+row = {'shared': 42}
+value = 'shared'
+empty = None
+fallback = row.get('shared', None)
+raise ValueError('bad input')
+"""
+        all_rows = python_candidates(path, source)
+        structural = structural_python_candidates(path, source)
+        shared = (path, "python_literal", digest("shared"))
+        threshold = (path, "python_literal", digest(42))
+        sentinel = (path, "python_literal", digest(None))
+        self.assertEqual(all_rows[shared], 3)
+        self.assertEqual(structural[shared], 1)
+        self.assertEqual(structural[threshold], 0)
+        self.assertEqual(all_rows[sentinel], 2)
+        self.assertEqual(structural[sentinel], 1)
+        self.assertEqual(structural[(path, "python_literal", digest("bad input"))], 1)
 
 
 class SettingReaderIndexTest(unittest.TestCase):
@@ -92,6 +178,23 @@ class CoverageTest(unittest.TestCase):
         verifier.start()
         self.addCleanup(verifier.stop)
 
+    def test_strict_rejects_missing_and_stale_structural_receipt(self):
+        key = ("compliance_common/new.py", "python_literal", digest(None))
+        cohort = Counter({key: 1})
+        lock = {"bundle_id": "bundle", "manifest_sha256": "manifest"}
+        with patch("scripts.check_rdd_coverage.scan", return_value=cohort), \
+             patch("scripts.check_rdd_coverage.scan_structural", return_value=cohort), \
+             patch("compliance_common.suite_data.verify_release", return_value=lock):
+            with self.assertRaisesRegex(ValueError, "missing evidence file"):
+                inventory(self.root, strict=True)
+            path = self.root / "docs/rdd-evidence/rdd-structural-plumbing.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            receipt = draft_structural_receipt(lock, cohort)
+            receipt["digest"] = "stale"
+            path.write_text(json.dumps(receipt))
+            with self.assertRaisesRegex(ValueError, "stale structural"):
+                inventory(self.root, strict=True)
+
     def test_unregistered_regulatory_literal(self):
         source = self.root / "compliance_mcp/fzd/rules.py"
         source.parent.mkdir(parents=True)
@@ -99,6 +202,8 @@ class CoverageTest(unittest.TestCase):
                           + "\ndef synthetic_regulatory_probe(days):\n    return days > 47\n")
         with self.assertRaisesRegex(ValueError, "unclassified candidate"):
             inventory(self.root)
+        with self.assertRaisesRegex(ValueError, "unclassified candidate"):
+            inventory(self.root, strict=True)
 
     def test_dead_setting(self):
         path = self.root / "suite_data/config/lending.json"

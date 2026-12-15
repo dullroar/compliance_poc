@@ -1,6 +1,6 @@
 ---
 id: 04j-continuity-overlay
-status: pending
+status: done
 depends_on: [04i-repin-regression]
 touches:
   - compliance_common/rdd_continuity.py
@@ -15,9 +15,9 @@ touches:
 lane: none
 gate: python3 scripts/import_rdd.py --check && python3 scripts/project_rdd.py --check && PYTHONPATH=tests python3 -m unittest -v test_rdd_continuity test_rdd_coverage
 requirements: [R1, R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: reconcile no-worker
+claimed_at: "2026-12-15T16:46:24Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Implement the audited regulatory continuity overlay and structural coverage scoping
@@ -58,4 +58,42 @@ Run the exact gate. All tests pass, `suite.lock.json` and `suite_data/` are unto
 
 ## Resume notes
 
-Ready for execution. Unblocks `05a-borrower-rights` through `09b-respa-mla`.
+### Terra implementation checkpoint · 2026-12-15
+
+The lead combined and reviewed the Terra worker commits at `cddf2e0`.
+The exact gate verified the Foundation release, checked 27 historical
+pack projections, and passed 28 tests. The five receipt tests also
+passed. The validator verified all 94 acceptance references both
+standalone and against the clean LOS native pin `a6524b643334`.
+Plan preflight, the context checks and the whitespace check passed.
+`suite.lock.json` and `suite_data/` have no changes.
+
+The overlay covers all 89 standing law keys and supplies values for
+22 of the 31 previously unknown Foundation rows. Tests verify historical
+replay, simultaneous MLA citations, rejection of corrupt data, and
+the ATR hold when the application date is missing. The P-2 table uses
+the same 25 counties in both pinned copies. The flood lender profile
+uses JSON text to preserve the native reader's data type. The saved
+FFIEC response supports the 30-year fixed synthetic projection.
+Other APOR products still require evidence. The structural receipt
+accounts for 900 candidate identities and 1,699 occurrences.
+
+The register calls for existing synthetic HMDA identity values. The
+LOS native pin records all seven `hmda_contact_*` fields,
+`hmda_federal_agency` and `hmda_tax_id` as `Unknown` in
+`data/reference/parameters/base.csv`. Its transmittal test requires
+an unrecorded contact to stay absent. The selector keeps these nine
+fields unresolved. The owner must decide whether to retain the
+filing evidence gaps in the demo or approve a separate synthetic
+profile that preserves those gaps. This step remains pending.
+
+The independent `python3 scripts/check_rdd_coverage.py --strict`
+check exited 1 on the `synthetic_demo_profile` authority-class
+comparison in `compliance_common/rdd_continuity.py` at `cddf2e0`.
+That check belongs to 11-reconcile, which must account for remaining
+substantive candidates, settings and duties. The scoped gate does
+not establish release-wide strict coverage.
+
+Owner approved a separately labeled synthetic HMDA profile. The explicit demo loader supplies nine fictional display values with demo-only and non-filing flags; generic selection still holds all nine Foundation unknowns. Focused tests cover those boundaries and reject modified filing or official status flags. The structural receipt is regenerated from the committed implementation before the exact gate.
+
+The exact gate passed after the final profile boundary changes: release and projection checks passed and 30 continuity/coverage tests passed. The structural receipt was regenerated from committed code `0f17fb1`.
