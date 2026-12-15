@@ -70,3 +70,58 @@ class ReviewJoinTests(unittest.TestCase):
                 count = structured_candidates(path, data)[path, "structured_leaf", FAQ_LABEL]
                 self.assertEqual(count, 1)
                 self.assertEqual(digest((path, "structured_leaf", FAQ_LABEL, str(count))), FAQ_CANDIDATES[path])
+
+class FamilyEvidenceJoinTests(unittest.TestCase):
+    def test_all_original_compliance_issues_are_joined_without_field_loss(self):
+        import csv
+        def read(path):
+            with (ROOT / path).open(newline='', encoding='utf-8') as stream:
+                return list(csv.DictReader(stream))
+        families = ('docs/rdd-farm.csv', 'docs/rdd-collateral.csv', 'docs/rdd-mortgage.csv',
+                    'docs/rdd-notices.csv', 'docs/rdd-other.csv', 'docs/rdd-auditor.csv')
+        joined = read('docs/rdd-family-evidence.csv')
+        indexed = {row['seed']: row for row in joined}
+        expected = {row['seed_id'] for row in read('plans/rdd-review/reference/issues.csv')
+                    if row['repository'] == 'compliance_poc'}
+        self.assertEqual(len(joined), len(indexed))
+        self.assertEqual(set(indexed), expected)
+        self.assertEqual(len(expected), 323)
+        for path in families:
+            for source in read(path):
+                with self.subTest(seed=source['seed']):
+                    row = indexed[source['seed']]
+                    self.assertEqual(row['family_fragment'], path)
+                    for key, value in source.items():
+                        self.assertEqual(row[key], value, (source['seed'], key))
+
+    def test_shared_samples_validate_each_domain_and_standalone_ybs(self):
+        import json
+        from compliance_common.pack import validate_instance
+        directory = json.loads((ROOT / 'suite_data/contracts/directory.json').read_text())['domains']
+        domains = [item['key'] for item in directory]
+        self.assertEqual(len(domains), 18)
+        for filename in ('sample_loan.json', 'tests/fixtures/loan_every_regime_fails.json'):
+            sample = json.loads((ROOT / filename).read_text())
+            for domain in domains:
+                with self.subTest(sample=filename, domain=domain):
+                    schema = json.loads((ROOT / 'compliance_mcp' / domain / 'pack/input.schema.json').read_text())
+                    validate_instance(sample[domain + '_case'], schema, domain)
+        sample = json.loads((ROOT / 'sample_ybs_case.json').read_text())
+        schema = json.loads((ROOT / 'compliance_mcp/ybs/pack/input.schema.json').read_text())
+        validate_instance(sample, schema, 'standalone ybs')
+
+    def test_duplicate_dated_policy_never_produces_reconciliation(self):
+        import copy
+        from unittest.mock import patch
+        from compliance_mcp.atr import current
+        import test_atr_current_reader as fixture
+        evidence = fixture.case()
+        self.assertEqual(current.evaluate_d17_evidence(evidence)['reconciliation'], 'met')
+        lock, settings = current.release_d17_settings()
+        changed = copy.deepcopy(settings)
+        rows = changed['lender.d17.dti_tolerance']['rows']
+        duplicate = copy.deepcopy(rows[0])
+        duplicate['id'] = 'unseen-duplicate-policy'
+        rows.append(duplicate)
+        with patch.object(current, 'release_d17_settings', return_value=(lock, changed)):
+            self.assertIsNone(current.evaluate_d17_evidence(evidence))
