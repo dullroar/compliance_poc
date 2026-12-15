@@ -716,3 +716,26 @@ class FZDCurrentNFIPTests(unittest.TestCase):
         self.assertEqual(current.review_nfip_maximum_current("1900-01-01", evidence)["outcome"], "review_required")
         condo = {"property_class": "residential_condominium_building", "coverage_kind": "building"}
         self.assertEqual(current.review_nfip_maximum_current("2026-12-10", condo)["outcome"], "review_required")
+
+class FZDCurrentEscrowTests(unittest.TestCase):
+    def test_dated_scope_and_assets(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        evidence = {"activity": "made", "residential_or_mobile": True,
+                    "prior_year_end_assets": {"2024": "1000000000", "2025": "1000000000"}}
+        original = current.select_setting_with_continuity
+        baseline = current.review_escrow_current("2026-10-07", evidence)
+        self.assertFalse(baseline["asset_test_met"])
+        def changed(root, key, day, **kwargs):
+            selected = original(root, key, day, **kwargs)
+            if key == "fzd.flood_escrow.small_institution_assets" and selected:
+                return {**selected, "value": "1000000001"}
+            if key == "fzd.flood_escrow.applicability" and selected:
+                return {**selected, "value": {**selected["value"], "activity_on_or_after": "2027-01-01"}}
+            return selected
+        with patch.object(current, "select_setting_with_continuity", side_effect=changed):
+            self.assertEqual(current.review_escrow_current("2026-10-07", evidence)["outcome"], "outside_scope")
+            evidence["prior_year_end_assets"] = {"2025": "1000000000", "2026": "1000000000"}
+            self.assertTrue(current.review_escrow_current("2027-03-03", evidence)["asset_test_met"])
+        self.assertEqual(current.review_escrow_current("1900-01-01", evidence)["reason"], "no effective escrow setting")
+        self.assertEqual(current.review_escrow_current("2026-10-07", {})["outcome"], "review_required")

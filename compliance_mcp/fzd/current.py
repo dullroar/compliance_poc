@@ -323,6 +323,42 @@ def review_nfip_maximum_current(event_date, evidence):
     return {"outcome": "selected", "maximum_usd": str(maximum), "provenance": selected["row"]}
 
 
+def review_escrow_current(event_date, evidence):
+    """Review the dated scope and asset screen; other exceptions remain open."""
+    hold = {"outcome": "review_required", "reason": "escrow evidence incomplete"}
+    if not event_date or not isinstance(evidence, dict):
+        return hold
+    applicability = select_setting_with_continuity(ROOT, "fzd.flood_escrow.applicability", event_date)
+    assets = select_setting_with_continuity(ROOT, "fzd.flood_escrow.small_institution_assets", event_date)
+    if applicability is None or assets is None:
+        return {"outcome": "review_required", "reason": "no effective escrow setting"}
+    scope = applicability["value"]
+    if not isinstance(scope, dict) or scope.get("activities") != "made, increased, extended or renewed" or scope.get("collateral") != "residential improved real estate or mobile home" or scope.get("exceptions") != "paragraphs (a)(2) and (c)":
+        return {"outcome": "review_required", "reason": "unsupported escrow scope"}
+    cutoff = as_date(scope["activity_on_or_after"], "activity_on_or_after")
+    activity = evidence.get("activity")
+    residential = evidence.get("residential_or_mobile")
+    if activity not in ("made", "increased", "extended", "renewed") or type(residential) is not bool:
+        return hold
+    if as_date(event_date, "event_date") < cutoff or not residential:
+        return {"outcome": "outside_scope", "provenance": applicability["row"]}
+    values = evidence.get("prior_year_end_assets")
+    year = as_date(event_date, "event_date").year
+    years = {str(year - 1), str(year - 2)}
+    if not isinstance(values, dict) or set(values) != years or any(not isinstance(v, str) for v in values.values()):
+        return hold
+    try:
+        amounts = [Decimal(v) for v in values.values()]
+        limit = Decimal(assets["value"])
+        if any(not v.is_finite() or v < 0 for v in amounts + [limit]):
+            return hold
+    except (InvalidOperation, TypeError):
+        return hold
+    return {"outcome": "review_required", "asset_test_met": any(v < limit for v in amounts),
+            "reason": "other escrow exception and coverage conditions require review",
+            "provenance": [applicability["row"], assets["row"]]}
+
+
 def review_fzd_current(case, evidence, origination_date=None, original_term_months=None, completion_date=None,
                        seller_assurance_evidence=None, as_of_date=None):
     """Keep the native findings and the current legal and policy holds together."""
@@ -359,6 +395,7 @@ def review_fzd_current(case, evidence, origination_date=None, original_term_mont
             "force_placement_review": review_force_placement_current(case, native),
             "native_notice_review": review_native_notice_current(case, native, as_of_date),
             "nfip_maximum_review": review_nfip_maximum_current(event_date, evidence.get("nfip_classification") if isinstance(evidence, dict) else None),
+            "escrow_current_review": review_escrow_current(event_date, evidence.get("escrow_classification") if isinstance(evidence, dict) else None),
             "legal_coverage": legal_coverage, "d12": d12, "allocation_review": allocation, "escrow_profile_review": profile_review,
             "limitations": ["Current coverage authority and local evidence must be resolved before a complete flood decision."]}
 
