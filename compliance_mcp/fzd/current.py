@@ -309,17 +309,49 @@ def review_nfip_maximum_current(event_date, evidence):
         return {"outcome": "review_required", "reason": "no effective NFIP table"}
     property_class = evidence.get("property_class")
     coverage_kind = evidence.get("coverage_kind")
-    rows = [r for r in selected["value"] if r.get("property") == property_class and r.get("coverage") == coverage_kind]
+    table = selected["value"]
+    if not isinstance(table, list) or not table:
+        return {"outcome": "review_required", "reason": "malformed NFIP table"}
+    try:
+        identities = set()
+        for entry in table:
+            if not isinstance(entry, dict) or not isinstance(entry.get("property"), str) or not isinstance(entry.get("coverage"), str):
+                raise ValueError("invalid classification")
+            identity = (entry["property"], entry["coverage"])
+            fields = set(entry) - {"property", "coverage"}
+            if identity in identities or fields not in ({"maximum_usd"}, {"maximum_usd_per_unit"}):
+                raise ValueError("invalid table row")
+            identities.add(identity)
+            raw = entry[next(iter(fields))]
+            if not isinstance(raw, str):
+                raise ValueError("invalid maximum")
+            number = Decimal(raw)
+            if not number.is_finite() or number <= 0:
+                raise ValueError("invalid maximum")
+    except (InvalidOperation, ValueError, TypeError):
+        return {"outcome": "review_required", "reason": "malformed NFIP table"}
+    rows = [r for r in table if r.get("property") == property_class and r.get("coverage") == coverage_kind]
     if len(rows) != 1:
         return result
     row = rows[0]
-    if "maximum_usd_per_unit" in row:
-        units = evidence.get("unit_count")
-        if type(units) is not int or units <= 0:
-            return {"outcome": "review_required", "reason": "positive unit count required"}
-        maximum = Decimal(row["maximum_usd_per_unit"]) * units
-    else:
-        maximum = Decimal(row["maximum_usd"])
+    try:
+        fields = {name for name in ("maximum_usd", "maximum_usd_per_unit") if name in row}
+        if len(fields) != 1:
+            raise ValueError("invalid maximum")
+        field = fields.pop()
+        raw = row[field]
+        if not isinstance(raw, str):
+            raise ValueError("invalid maximum")
+        maximum = Decimal(raw)
+        if not maximum.is_finite() or maximum <= 0:
+            raise ValueError("invalid maximum")
+        if field == "maximum_usd_per_unit":
+            units = evidence.get("unit_count")
+            if type(units) is not int or units <= 0:
+                return {"outcome": "review_required", "reason": "positive unit count required"}
+            maximum *= units
+    except (InvalidOperation, ValueError, TypeError):
+        return {"outcome": "review_required", "reason": "malformed NFIP maximum"}
     return {"outcome": "selected", "maximum_usd": str(maximum), "provenance": selected["row"]}
 
 
@@ -360,9 +392,11 @@ def review_escrow_current(event_date, evidence):
 
 
 def review_fzd_current(case, evidence, origination_date=None, original_term_months=None, completion_date=None,
-                       seller_assurance_evidence=None, as_of_date=None):
+                       seller_assurance_evidence=None, as_of_date=None, *, recorded_date=None):
     """Keep the native findings and the current legal and policy holds together."""
     from .rules import evaluate_fzd
+    if recorded_date is not None and as_of_date is not None and as_date(recorded_date, "recorded_date") > as_date(as_of_date, "as_of_date"):
+        raise EvaluatorValidationError("recorded date follows review cutoff")
     native = evaluate_fzd(case)
     principal = case.get("original_principal_balance")
     exception = evaluate_small_loan_exception(origination_date, str(principal) if principal is not None else None, original_term_months)
@@ -393,7 +427,7 @@ def review_fzd_current(case, evidence, origination_date=None, original_term_mont
     return {"outcome": "review_required", "historical_native_decision": native,
             "exception_review": exception, "policy_review": policy, "seller_assurance_review": seller,
             "force_placement_review": review_force_placement_current(case, native),
-            "native_notice_review": review_native_notice_current(case, native, as_of_date),
+            "native_notice_review": review_native_notice_current(case, native, recorded_date),
             "nfip_maximum_review": review_nfip_maximum_current(event_date, evidence.get("nfip_classification") if isinstance(evidence, dict) else None),
             "escrow_current_review": review_escrow_current(event_date, evidence.get("escrow_classification") if isinstance(evidence, dict) else None),
             "legal_coverage": legal_coverage, "d12": d12, "allocation_review": allocation, "escrow_profile_review": profile_review,

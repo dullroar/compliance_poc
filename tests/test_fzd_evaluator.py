@@ -680,7 +680,7 @@ class FZDCurrentNativeNoticeTests(unittest.TestCase):
         value = case()
         original = current.select_setting_with_continuity
         def run(day="2026-12-13"):
-            return current.review_fzd_current(value, {}, "2024-05-01", 360, "2024-05-01", as_of_date=day)
+            return current.review_fzd_current(value, {}, "2024-05-01", 360, "2024-05-01", as_of_date="2026-12-15", recorded_date=day)
         baseline = run()
         self.assertEqual(baseline["native_notice_review"]["outcome"], "satisfied")
         def changed(root, key, day, **kwargs):
@@ -739,3 +739,22 @@ class FZDCurrentEscrowTests(unittest.TestCase):
             self.assertTrue(current.review_escrow_current("2027-03-03", evidence)["asset_test_met"])
         self.assertEqual(current.review_escrow_current("1900-01-01", evidence)["reason"], "no effective escrow setting")
         self.assertEqual(current.review_escrow_current("2026-10-07", {})["outcome"], "review_required")
+
+class FZDRecordedDateTests(unittest.TestCase):
+    def test_cutoff_is_not_recorded_date(self):
+        from compliance_common.pack import EvaluatorValidationError
+        from compliance_mcp.fzd.current import review_fzd_current
+        args = (case(), {}, "2024-05-01", 360, "2024-05-01")
+        result = review_fzd_current(*args, as_of_date="2026-12-15")
+        self.assertEqual(result["native_notice_review"]["reason"], "recorded or transaction date missing")
+        with self.assertRaises(EvaluatorValidationError):
+            review_fzd_current(*args, as_of_date="2026-12-15", recorded_date="2026-12-16")
+
+    def test_malformed_nfip_table_holds(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        evidence = {"property_class": "single_family", "coverage_kind": "building"}
+        for table in ({}, [None], [{"property": "single_family", "coverage": "building", "maximum_usd": "NaN"}],
+                      [{"property": "single_family", "coverage": "building", "maximum_usd": "0"}]):
+            with self.subTest(table=table), patch.object(current, "select_setting_with_continuity", return_value={"value": table, "row": {}}):
+                self.assertEqual(current.review_nfip_maximum_current("2026-12-10", evidence)["outcome"], "review_required")
