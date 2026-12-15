@@ -639,3 +639,35 @@ class FZDContinuityEvidenceTests(unittest.TestCase):
         buildings[0]['allocated_principal'] = '100.00'
         self.assertEqual(review_flood_allocation('200.00', buildings, allocation_mode='unallocated')['reason'], 'evidence_gap')
         self.assertEqual(review_flood_allocation('200.00', buildings, allocation_mode='allocated')['reason'], 'evidence_gap')
+
+class FZDCurrentForcePlacementTests(unittest.TestCase):
+    def test_dated_period_drives_wrapper_and_preserves_replay(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        value = case(monitoring={"lapse_or_shortfall_detected": True,
+                                 "borrower_notified_date": "2026-10-07",
+                                 "review_date": "2026-11-22"})
+        original = current.select_setting_with_continuity
+        def run():
+            return current.review_fzd_current(value, {}, "2026-10-07", 360, "2026-10-07")
+        baseline = run()
+        self.assertEqual(baseline["force_placement_review"]["outcome"], "not_satisfied")
+        self.assertEqual(outcomes(baseline["historical_native_decision"])["FZD-FORCE-PLACEMENT"], "not_satisfied")
+        def changed(root, key, day, **kwargs):
+            selected = original(root, key, day, **kwargs)
+            if key == "fzd.force_placement.notice_period" and selected:
+                return {**selected, "value": "46"}
+            return selected
+        with patch.object(current, "select_setting_with_continuity", side_effect=changed):
+            mutated = run()
+        self.assertEqual(mutated["force_placement_review"]["outcome"], "satisfied")
+        self.assertEqual(mutated["historical_native_decision"], baseline["historical_native_decision"])
+        value["monitoring"]["borrower_notified_date"] = "1900-01-01"
+        self.assertEqual(run()["force_placement_review"]["outcome"], "unable_to_determine")
+
+    def test_unresolved_insurance_holds(self):
+        from compliance_mcp.fzd.current import review_force_placement_current
+        value = case(monitoring={"lapse_or_shortfall_detected": True,
+                                 "borrower_notified_date": "2026-10-07", "review_date": "2026-11-22"})
+        native = {"rule_results": [{"rule_id": "FZD-INSURANCE", "outcome": "unable_to_determine"}]}
+        self.assertEqual(review_force_placement_current(value, native)["outcome"], "review_required")

@@ -253,6 +253,32 @@ def review_seller_assurance(case, evidence, completion_date, as_of_date):
     return result
 
 
+def review_force_placement_current(case, native):
+    """Apply the dated notice period without changing the historical replay."""
+    from .rules import _monitoring
+    monitoring = case.get("monitoring") or {}
+    day = monitoring.get("borrower_notified_date")
+    insurance = next((r["outcome"] for r in native["rule_results"]
+                      if r["rule_id"] == "FZD-INSURANCE"), None)
+    if insurance in (None, "unable_to_determine", "review_required"):
+        return {"outcome": "review_required", "reason": "insurance applicability unresolved"}
+    if insurance == "does_not_apply" or not monitoring.get("lapse_or_shortfall_detected"):
+        rules = []
+        _monitoring(case, {}, insurance, rules, [])
+        return rules[0]
+    if not day:
+        return {"outcome": "unable_to_determine", "reason": "notification date missing"}
+    selection = select_setting_with_continuity(ROOT, "fzd.force_placement.notice_period", day)
+    if selection is None:
+        return {"outcome": "unable_to_determine", "reason": "no effective notice period"}
+    value = selection["value"]
+    if not isinstance(value, str) or not value.isdigit():
+        raise EvaluatorValidationError("invalid force-placement period")
+    rules = []
+    _monitoring(case, {"force_placement_days": int(value)}, insurance, rules, [])
+    return {**rules[0], "provenance": selection["row"]}
+
+
 def review_fzd_current(case, evidence, origination_date=None, original_term_months=None, completion_date=None,
                        seller_assurance_evidence=None, as_of_date=None):
     """Keep the native findings and the current legal and policy holds together."""
@@ -286,6 +312,7 @@ def review_fzd_current(case, evidence, origination_date=None, original_term_mont
             d12 = 'not_yet_effective' if event_date < rows[0]['start'] else 'applies' if rows[0]['end'] == 'ongoing' or event_date < rows[0]['end'] else 'review'
     return {"outcome": "review_required", "historical_native_decision": native,
             "exception_review": exception, "policy_review": policy, "seller_assurance_review": seller,
+            "force_placement_review": review_force_placement_current(case, native),
             "legal_coverage": legal_coverage, "d12": d12, "allocation_review": allocation, "escrow_profile_review": profile_review,
             "limitations": ["Current coverage authority and local evidence must be resolved before a complete flood decision."]}
 
