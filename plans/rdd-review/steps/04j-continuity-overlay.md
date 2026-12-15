@@ -58,10 +58,38 @@ Run the exact gate. All tests pass, `suite.lock.json` and `suite_data/` are unto
 
 ## Resume notes
 
-Ready for execution. Unblocks `05a-borrower-rights` through `09b-respa-mla`.
+### Terra implementation checkpoint · 2026-12-15
 
-Partial work: Added a preliminary selector and two policy entries. The exact gate passed, but acceptance is not met: the law and policy overlay, application-date grace, structural coverage and receipt verification remain incomplete. The pinned P-2 table contains 25 counties; the lead confirmed the register's 12-county count is a typo. Identity values are available in the exact pinned LOS native parameter files. Do not use the preliminary selector as a complete implementation.
+The lead combined and reviewed the Terra worker commits at `cddf2e0`.
+The exact gate verified the Foundation release, checked 27 historical
+pack projections, and passed 28 tests. The five receipt tests also
+passed. The validator verified all 94 acceptance references both
+standalone and against the clean LOS native pin `a6524b643334`.
+Plan preflight, the context checks and the whitespace check passed.
+`suite.lock.json` and `suite_data/` have no changes.
 
-Overlay follow-up: Added 89 law snapshots, supported policy resolutions, annual amounts and a single-product synthetic APOR projection backed by the pinned offline FFIEC observation. Nine HMDA contact and agency/tax identity values remain unresolved because the pinned LOS source explicitly says Unknown; no identities were invented. The APOR projection covers only the verified 30-year fixed product. The register's P-2 count is a typo: the pinned table has 25 counties. Flood profile is canonical JSON text to match the pinned setting type. The exact step gate passed; coverage and acceptance receipt work remain assigned separately, and the unresolved identities prevent claiming full overlay acceptance.
+The overlay covers all 89 standing law keys and supplies values for
+22 of the 31 previously unknown Foundation rows. Tests verify historical
+replay, simultaneous MLA citations, rejection of corrupt data, and
+the ATR hold when the application date is missing. The P-2 table uses
+the same 25 counties in both pinned copies. The flood lender profile
+uses JSON text to preserve the native reader's data type. The saved
+FFIEC response supports the 30-year fixed synthetic projection.
+Other APOR products still require evidence. The structural receipt
+accounts for 900 candidate identities and 1,699 occurrences.
 
-Selector hardening: Canonical overlay now uses one sorted entry per line, rejects duplicate JSON keys and overlapping decisions, and preserves strict date and source checks. Targeted release reads reject symlink directory components. The ATR 2027 alternative holds without an application date. Historical 2025/2026 replay, simultaneous MLA citations and corrupt-input cases pass. The exact gate passed with 22 tests. Nine unavailable HMDA identity values remain unresolved.
+The register calls for existing synthetic HMDA identity values. The
+LOS native pin records all seven `hmda_contact_*` fields,
+`hmda_federal_agency` and `hmda_tax_id` as `Unknown` in
+`data/reference/parameters/base.csv`. Its transmittal test requires
+an unrecorded contact to stay absent. The selector keeps these nine
+fields unresolved. The owner must decide whether to retain the
+filing evidence gaps in the demo or approve a separate synthetic
+profile that preserves those gaps. This step remains pending.
+
+The independent `python3 scripts/check_rdd_coverage.py --strict`
+check exited 1 on the `synthetic_demo_profile` authority-class
+comparison in `compliance_common/rdd_continuity.py` at `cddf2e0`.
+That check belongs to 11-reconcile, which must account for remaining
+substantive candidates, settings and duties. The scoped gate does
+not establish release-wide strict coverage.
