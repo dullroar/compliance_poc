@@ -15,6 +15,7 @@ touches:
   - compliance_mcp/hvcre/current_*.py
   - compliance_mcp/llim/current.py
   - compliance_mcp/llim/current_*.py
+  - compliance_mcp/llim/d16.py
   - compliance_mcp/ybs/current.py
   - compliance_mcp/ybs/current_*.py
   - tests/test_rdd_farm_current_settings.py
@@ -34,6 +35,10 @@ D25. Read its inputs, boundaries and acceptance. Preserve the separate
 legal and lender determinations, the two HVCRE dates and the limits of
 classification. Check existing dynamic lookups before adding readers.
 Hold for missing evidence or unsupported policy values.
+
+Use the D16 policy reviewer in `compliance_mcp/llim/d16.py` for the assigned
+exclusion and legal-limit policies. The separate current legal calculator
+does not evaluate the D16 policy evidence.
 
 Add mutation and missing-window proofs in the named new test module.
 Exercise evaluator inputs and outcomes. Keep existing assertions.

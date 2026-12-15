@@ -639,3 +639,122 @@ class FZDContinuityEvidenceTests(unittest.TestCase):
         buildings[0]['allocated_principal'] = '100.00'
         self.assertEqual(review_flood_allocation('200.00', buildings, allocation_mode='unallocated')['reason'], 'evidence_gap')
         self.assertEqual(review_flood_allocation('200.00', buildings, allocation_mode='allocated')['reason'], 'evidence_gap')
+
+class FZDCurrentForcePlacementTests(unittest.TestCase):
+    def test_dated_period_drives_wrapper_and_preserves_replay(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        value = case(monitoring={"lapse_or_shortfall_detected": True,
+                                 "borrower_notified_date": "2026-10-07",
+                                 "review_date": "2026-11-22"})
+        original = current.select_setting_with_continuity
+        def run():
+            return current.review_fzd_current(value, {}, "2026-10-07", 360, "2026-10-07")
+        baseline = run()
+        self.assertEqual(baseline["force_placement_review"]["outcome"], "not_satisfied")
+        self.assertEqual(outcomes(baseline["historical_native_decision"])["FZD-FORCE-PLACEMENT"], "not_satisfied")
+        def changed(root, key, day, **kwargs):
+            selected = original(root, key, day, **kwargs)
+            if key == "fzd.force_placement.notice_period" and selected:
+                return {**selected, "value": "46"}
+            return selected
+        with patch.object(current, "select_setting_with_continuity", side_effect=changed):
+            mutated = run()
+        self.assertEqual(mutated["force_placement_review"]["outcome"], "satisfied")
+        self.assertEqual({k: v for k, v in mutated["historical_native_decision"].items() if k != "evaluation_timestamp"},
+                         {k: v for k, v in baseline["historical_native_decision"].items() if k != "evaluation_timestamp"})
+        value["monitoring"]["borrower_notified_date"] = "1900-01-01"
+        self.assertEqual(run()["force_placement_review"]["outcome"], "unable_to_determine")
+
+    def test_unresolved_insurance_holds(self):
+        from compliance_mcp.fzd.current import review_force_placement_current
+        value = case(monitoring={"lapse_or_shortfall_detected": True,
+                                 "borrower_notified_date": "2026-10-07", "review_date": "2026-11-22"})
+        native = {"rule_results": [{"rule_id": "FZD-INSURANCE", "outcome": "unable_to_determine"}]}
+        self.assertEqual(review_force_placement_current(value, native)["outcome"], "review_required")
+
+class FZDCurrentNativeNoticeTests(unittest.TestCase):
+    def test_reference_mutation_is_separate_from_policy_and_replay(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        value = case()
+        original = current.select_setting_with_continuity
+        def run(day="2026-12-13"):
+            return current.review_fzd_current(value, {}, "2024-05-01", 360, "2024-05-01", as_of_date="2026-12-15", recorded_date=day)
+        baseline = run()
+        self.assertEqual(baseline["native_notice_review"]["outcome"], "satisfied")
+        def changed(root, key, day, **kwargs):
+            selected = original(root, key, day, **kwargs)
+            if key == "reference.fzd.native_notice_lead_days" and selected:
+                return {**selected, "value": "12"}
+            return selected
+        with patch.object(current, "select_setting_with_continuity", side_effect=changed):
+            mutated = run()
+        self.assertEqual(mutated["native_notice_review"]["outcome"], "review_required")
+        self.assertEqual(mutated["policy_review"], baseline["policy_review"])
+        self.assertEqual({k: v for k, v in mutated["historical_native_decision"].items() if k != "evaluation_timestamp"},
+                         {k: v for k, v in baseline["historical_native_decision"].items() if k != "evaluation_timestamp"})
+        self.assertEqual(run("1900-01-01")["native_notice_review"]["outcome"], "review_required")
+
+class FZDCurrentNFIPTests(unittest.TestCase):
+    def test_classification_required_and_table_mutation_changes_maximum(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        self.assertEqual(current.review_nfip_maximum_current("2026-12-10", {"nfip_maximum": "250000"})["outcome"], "review_required")
+        evidence = {"property_class": "single_family", "coverage_kind": "building"}
+        self.assertEqual(current.review_nfip_maximum_current("2026-12-10", evidence)["maximum_usd"], "250000")
+        original = current.select_setting_with_continuity
+        def changed(root, key, day, **kwargs):
+            selected = original(root, key, day, **kwargs)
+            if key == "fzd.nfip.regular_program_maxima" and selected:
+                rows = [dict(r) for r in selected["value"]]
+                rows[0]["maximum_usd"] = "240000"
+                return {**selected, "value": rows}
+            return selected
+        with patch.object(current, "select_setting_with_continuity", side_effect=changed):
+            self.assertEqual(current.review_nfip_maximum_current("2026-12-10", evidence)["maximum_usd"], "240000")
+        self.assertEqual(current.review_nfip_maximum_current("1900-01-01", evidence)["outcome"], "review_required")
+        condo = {"property_class": "residential_condominium_building", "coverage_kind": "building"}
+        self.assertEqual(current.review_nfip_maximum_current("2026-12-10", condo)["outcome"], "review_required")
+
+class FZDCurrentEscrowTests(unittest.TestCase):
+    def test_dated_scope_and_assets(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        evidence = {"activity": "made", "residential_or_mobile": True,
+                    "prior_year_end_assets": {"2024": "1000000000", "2025": "1000000000"}}
+        original = current.select_setting_with_continuity
+        baseline = current.review_escrow_current("2026-10-07", evidence)
+        self.assertFalse(baseline["asset_test_met"])
+        def changed(root, key, day, **kwargs):
+            selected = original(root, key, day, **kwargs)
+            if key == "fzd.flood_escrow.small_institution_assets" and selected:
+                return {**selected, "value": "1000000001"}
+            if key == "fzd.flood_escrow.applicability" and selected:
+                return {**selected, "value": {**selected["value"], "activity_on_or_after": "2027-01-01"}}
+            return selected
+        with patch.object(current, "select_setting_with_continuity", side_effect=changed):
+            self.assertEqual(current.review_escrow_current("2026-10-07", evidence)["outcome"], "outside_scope")
+            evidence["prior_year_end_assets"] = {"2025": "1000000000", "2026": "1000000000"}
+            self.assertTrue(current.review_escrow_current("2027-03-03", evidence)["asset_test_met"])
+        self.assertEqual(current.review_escrow_current("1900-01-01", evidence)["reason"], "no effective escrow setting")
+        self.assertEqual(current.review_escrow_current("2026-10-07", {})["outcome"], "review_required")
+
+class FZDRecordedDateTests(unittest.TestCase):
+    def test_cutoff_is_not_recorded_date(self):
+        from compliance_common.pack import EvaluatorValidationError
+        from compliance_mcp.fzd.current import review_fzd_current
+        args = (case(), {}, "2024-05-01", 360, "2024-05-01")
+        result = review_fzd_current(*args, as_of_date="2026-12-15")
+        self.assertEqual(result["native_notice_review"]["reason"], "recorded or transaction date missing")
+        with self.assertRaises(EvaluatorValidationError):
+            review_fzd_current(*args, as_of_date="2026-12-15", recorded_date="2026-12-16")
+
+    def test_malformed_nfip_table_holds(self):
+        from unittest.mock import patch
+        from compliance_mcp.fzd import current
+        evidence = {"property_class": "single_family", "coverage_kind": "building"}
+        for table in ({}, [None], [{"property": "single_family", "coverage": "building", "maximum_usd": "NaN"}],
+                      [{"property": "single_family", "coverage": "building", "maximum_usd": "0"}]):
+            with self.subTest(table=table), patch.object(current, "select_setting_with_continuity", return_value={"value": table, "row": {}}):
+                self.assertEqual(current.review_nfip_maximum_current("2026-12-10", evidence)["outcome"], "review_required")

@@ -253,10 +253,150 @@ def review_seller_assurance(case, evidence, completion_date, as_of_date):
     return result
 
 
+def review_force_placement_current(case, native):
+    """Apply the dated notice period without changing the historical replay."""
+    from .rules import _monitoring
+    monitoring = case.get("monitoring") or {}
+    day = monitoring.get("borrower_notified_date")
+    insurance = next((r["outcome"] for r in native["rule_results"]
+                      if r["rule_id"] == "FZD-INSURANCE"), None)
+    if insurance in (None, "unable_to_determine", "review_required"):
+        return {"outcome": "review_required", "reason": "insurance applicability unresolved"}
+    if insurance == "does_not_apply" or not monitoring.get("lapse_or_shortfall_detected"):
+        rules = []
+        _monitoring(case, {}, insurance, rules, [])
+        return rules[0]
+    if not day:
+        return {"outcome": "unable_to_determine", "reason": "notification date missing"}
+    selection = select_setting_with_continuity(ROOT, "fzd.force_placement.notice_period", day)
+    if selection is None:
+        return {"outcome": "unable_to_determine", "reason": "no effective notice period"}
+    value = selection["value"]
+    if not isinstance(value, str) or not value.isdigit():
+        raise EvaluatorValidationError("invalid force-placement period")
+    rules = []
+    _monitoring(case, {"force_placement_days": int(value)}, insurance, rules, [])
+    return {**rules[0], "provenance": selection["row"]}
+
+
+def review_native_notice_current(case, native, recorded_date):
+    """Review the native notice reference separately from the lender policy."""
+    from .rules import _notice
+    native_notice = next((r for r in native["rule_results"] if r["rule_id"] == "FZD-NOTICE"), None)
+    if native_notice is None:
+        return {"outcome": "review_required", "reason": "notice applicability unresolved"}
+    if not recorded_date or not case.get("transaction_date"):
+        return {"outcome": "review_required", "reason": "recorded or transaction date missing"}
+    selected = select_setting_with_continuity(ROOT, "reference.fzd.native_notice_lead_days", recorded_date)
+    if selected is None:
+        return {"outcome": "review_required", "reason": "no effective native notice reference"}
+    value = selected["value"]
+    if not isinstance(value, str) or not value.isdigit():
+        raise EvaluatorValidationError("invalid native notice lead days")
+    rules = []
+    _notice(case, as_date(case["transaction_date"], "transaction_date"),
+            {"notice_days_before_transaction": int(value)}, rules, [])
+    return {**rules[0], "provenance": selected["row"]}
+
+
+def review_nfip_maximum_current(event_date, evidence):
+    """Select a table maximum only when its classification is recorded."""
+    result = {"outcome": "review_required", "reason": "property class and coverage kind required"}
+    if not event_date or not isinstance(evidence, dict):
+        return result
+    selected = select_setting_with_continuity(ROOT, "fzd.nfip.regular_program_maxima", event_date)
+    if selected is None:
+        return {"outcome": "review_required", "reason": "no effective NFIP table"}
+    property_class = evidence.get("property_class")
+    coverage_kind = evidence.get("coverage_kind")
+    table = selected["value"]
+    if not isinstance(table, list) or not table:
+        return {"outcome": "review_required", "reason": "malformed NFIP table"}
+    try:
+        identities = set()
+        for entry in table:
+            if not isinstance(entry, dict) or not isinstance(entry.get("property"), str) or not isinstance(entry.get("coverage"), str):
+                raise ValueError("invalid classification")
+            identity = (entry["property"], entry["coverage"])
+            fields = set(entry) - {"property", "coverage"}
+            if identity in identities or fields not in ({"maximum_usd"}, {"maximum_usd_per_unit"}):
+                raise ValueError("invalid table row")
+            identities.add(identity)
+            raw = entry[next(iter(fields))]
+            if not isinstance(raw, str):
+                raise ValueError("invalid maximum")
+            number = Decimal(raw)
+            if not number.is_finite() or number <= 0:
+                raise ValueError("invalid maximum")
+    except (InvalidOperation, ValueError, TypeError):
+        return {"outcome": "review_required", "reason": "malformed NFIP table"}
+    rows = [r for r in table if r.get("property") == property_class and r.get("coverage") == coverage_kind]
+    if len(rows) != 1:
+        return result
+    row = rows[0]
+    try:
+        fields = {name for name in ("maximum_usd", "maximum_usd_per_unit") if name in row}
+        if len(fields) != 1:
+            raise ValueError("invalid maximum")
+        field = fields.pop()
+        raw = row[field]
+        if not isinstance(raw, str):
+            raise ValueError("invalid maximum")
+        maximum = Decimal(raw)
+        if not maximum.is_finite() or maximum <= 0:
+            raise ValueError("invalid maximum")
+        if field == "maximum_usd_per_unit":
+            units = evidence.get("unit_count")
+            if type(units) is not int or units <= 0:
+                return {"outcome": "review_required", "reason": "positive unit count required"}
+            maximum *= units
+    except (InvalidOperation, ValueError, TypeError):
+        return {"outcome": "review_required", "reason": "malformed NFIP maximum"}
+    return {"outcome": "selected", "maximum_usd": str(maximum), "provenance": selected["row"]}
+
+
+def review_escrow_current(event_date, evidence):
+    """Review the dated scope and asset screen; other exceptions remain open."""
+    hold = {"outcome": "review_required", "reason": "escrow evidence incomplete"}
+    if not event_date or not isinstance(evidence, dict):
+        return hold
+    applicability = select_setting_with_continuity(ROOT, "fzd.flood_escrow.applicability", event_date)
+    assets = select_setting_with_continuity(ROOT, "fzd.flood_escrow.small_institution_assets", event_date)
+    if applicability is None or assets is None:
+        return {"outcome": "review_required", "reason": "no effective escrow setting"}
+    scope = applicability["value"]
+    if not isinstance(scope, dict) or scope.get("activities") != "made, increased, extended or renewed" or scope.get("collateral") != "residential improved real estate or mobile home" or scope.get("exceptions") != "paragraphs (a)(2) and (c)":
+        return {"outcome": "review_required", "reason": "unsupported escrow scope"}
+    cutoff = as_date(scope["activity_on_or_after"], "activity_on_or_after")
+    activity = evidence.get("activity")
+    residential = evidence.get("residential_or_mobile")
+    if activity not in ("made", "increased", "extended", "renewed") or type(residential) is not bool:
+        return hold
+    if as_date(event_date, "event_date") < cutoff or not residential:
+        return {"outcome": "outside_scope", "provenance": applicability["row"]}
+    values = evidence.get("prior_year_end_assets")
+    year = as_date(event_date, "event_date").year
+    years = {str(year - 1), str(year - 2)}
+    if not isinstance(values, dict) or set(values) != years or any(not isinstance(v, str) for v in values.values()):
+        return hold
+    try:
+        amounts = [Decimal(v) for v in values.values()]
+        limit = Decimal(assets["value"])
+        if any(not v.is_finite() or v < 0 for v in amounts + [limit]):
+            return hold
+    except (InvalidOperation, TypeError):
+        return hold
+    return {"outcome": "review_required", "asset_test_met": any(v < limit for v in amounts),
+            "reason": "other escrow exception and coverage conditions require review",
+            "provenance": [applicability["row"], assets["row"]]}
+
+
 def review_fzd_current(case, evidence, origination_date=None, original_term_months=None, completion_date=None,
-                       seller_assurance_evidence=None, as_of_date=None):
+                       seller_assurance_evidence=None, as_of_date=None, *, recorded_date=None):
     """Keep the native findings and the current legal and policy holds together."""
     from .rules import evaluate_fzd
+    if recorded_date is not None and as_of_date is not None and as_date(recorded_date, "recorded_date") > as_date(as_of_date, "as_of_date"):
+        raise EvaluatorValidationError("recorded date follows review cutoff")
     native = evaluate_fzd(case)
     principal = case.get("original_principal_balance")
     exception = evaluate_small_loan_exception(origination_date, str(principal) if principal is not None else None, original_term_months)
@@ -286,6 +426,10 @@ def review_fzd_current(case, evidence, origination_date=None, original_term_mont
             d12 = 'not_yet_effective' if event_date < rows[0]['start'] else 'applies' if rows[0]['end'] == 'ongoing' or event_date < rows[0]['end'] else 'review'
     return {"outcome": "review_required", "historical_native_decision": native,
             "exception_review": exception, "policy_review": policy, "seller_assurance_review": seller,
+            "force_placement_review": review_force_placement_current(case, native),
+            "native_notice_review": review_native_notice_current(case, native, recorded_date),
+            "nfip_maximum_review": review_nfip_maximum_current(event_date, evidence.get("nfip_classification") if isinstance(evidence, dict) else None),
+            "escrow_current_review": review_escrow_current(event_date, evidence.get("escrow_classification") if isinstance(evidence, dict) else None),
             "legal_coverage": legal_coverage, "d12": d12, "allocation_review": allocation, "escrow_profile_review": profile_review,
             "limitations": ["Current coverage authority and local evidence must be resolved before a complete flood decision."]}
 
