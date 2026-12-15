@@ -1,6 +1,6 @@
 ---
 id: 07a-atr-trid
-status: pending
+status: done
 depends_on: [04a-authorities, 04j-continuity-overlay, 06a-valuation-flood]
 touches:
   - compliance_mcp/atr/**
@@ -23,9 +23,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current atr trid && PYTHONPATH=tests python3 scripts/trace_spec.py atr trid && PYTHONPATH=tests python3 -m unittest -v test_atr_evaluator test_trid_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T17:34:06Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align repayment and disclosure evidence
