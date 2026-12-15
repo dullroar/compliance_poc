@@ -2529,3 +2529,40 @@ class AuditorInputSchemaFileProof(unittest.TestCase):
         for i,bad in enumerate(variants):
             with self.subTest(mutation=i),self.assertRaises(EvaluatorValidationError):evaluate_auditor(bad)
         self.assertEqual(path,'compliance_mcp/auditor/pack/input.schema.json')
+
+class AuditorReviewPolicyFileProof(unittest.TestCase):
+    def test_released_directory_and_dated_policy_fail_closed(self):
+        from compliance_mcp.auditor import review_policy
+        path='compliance_mcp/auditor/review_policy.py'
+        agents=review_policy.directory_agents()
+        self.assertEqual(len(agents),18);self.assertEqual(len(set(agents)),18)
+        self.assertTrue(review_policy.comparison_policy_active('2027-03-03'))
+        self.assertFalse(review_policy.comparison_policy_active('2026-12-13'))
+        read=Path.read_text
+        def duplicate(p,*args,**kwargs):
+            raw=read(p,*args,**kwargs)
+            if p.name=='directory.json':
+                data=json.loads(raw);data['domains'][0]['key']=data['domains'][1]['key'];return json.dumps(data)
+            return raw
+        with patch.object(Path,'read_text',duplicate):self.assertIsNone(review_policy.directory_agents())
+        self.assertEqual(path,'compliance_mcp/auditor/review_policy.py')
+
+class AuditorReviewPolicyMutationProof(unittest.TestCase):
+    def test_each_d20_registry_value_missing_or_ambiguous_holds(self):
+        from copy import deepcopy
+        from compliance_mcp.auditor import review_policy
+        from test_rdd_d20_setting_readers import KEYS
+        registry=json.loads((ROOT/'suite_data/config/lending.json').read_text())
+        actual=Path.read_text
+        self.assertTrue(review_policy.comparison_policy_active('2027-03-03'))
+        for key in KEYS:
+            for mode in ('changed','missing','ambiguous'):
+                changed=deepcopy(registry);item=next(s for s in changed['settings'] if s['key']==key)
+                if mode=='changed':item['rows'][0]['value']='unsupported'
+                elif mode=='missing':changed['settings'].remove(item)
+                else:item['rows'].append(deepcopy(item['rows'][0]))
+                def altered(p,*args,**kwargs):
+                    if p==ROOT/'suite_data/config/lending.json':return json.dumps(changed)
+                    return actual(p,*args,**kwargs)
+                with self.subTest(key=key,mode=mode),patch.object(Path,'read_text',altered):
+                    self.assertFalse(review_policy.comparison_policy_active('2027-03-03'))
