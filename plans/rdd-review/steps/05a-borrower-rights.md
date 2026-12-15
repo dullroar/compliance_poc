@@ -1,6 +1,6 @@
 ---
 id: 05a-borrower-rights
-status: pending
+status: done
 depends_on: [04a-authorities, 03b-repin-review-wire, 04j-continuity-overlay]
 touches:
   - compliance_mcp/brr/**
@@ -14,9 +14,9 @@ touches:
 lane: none
 gate: python3 scripts/check_regime_spec.py --current brr && PYTHONPATH=tests python3 scripts/trace_spec.py brr && PYTHONPATH=tests python3 -m unittest -v test_brr_evaluator
 requirements: [R2]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2026-12-15T16:53:54Z"
+evidence: gate passed 2026-12-15 (driver-verified)
 ---
 
 # Align borrower rights and notice timing
@@ -60,3 +60,5 @@ Unblocked by [04j-continuity-overlay](04j-continuity-overlay.md) and [regulatory
 - Encode D02 as typed policy flags (`courtesy_rate_review_on_tila: true`, `formal_notice_on_non_tila: true`). Evaluate per-borrower formal notice, courtesy notice, and completeness on the v1.1 wire; emit a structured `evidence_gap` / `review` disposition when optional per-borrower sub-fields are absent rather than blocking for wire v1.2/v1.3.
 - Apply `12 CFR § 617.7310(a)` (30 calendar days from borrower receipt of adverse notice for mandatory CRC review; post-30-day requests logged as discretionary).
 - Reconcile from checkpoint `1dd03564233852273d27b6e1018f0c3f14720dbe` or current branch, run the exact gate, and mark this step done when green.
+
+Current implementation reconciles checkpoint `1dd0356` with continuity. The exact gate checked and traced 28 requirements and passed 72 evaluator tests. Current review uses designation and evaluator settings with provenance, separates day 179 from day 180 and actual sale, preserves formal legal failures when a D02 policy row is unavailable, and classifies per-borrower CRC requests only after coverage and adverse decision are established. Missing party receipts and completeness remain an evidence-gap review. The v1.1 native case does not require party-level formal/courtesy receipts or adverse notice receipt and request dates. `evaluate_brr_wire_case` is the native entry point; shared dispatch integration remains with step 12-engine. The legacy evaluator and its historical replay remain unchanged. `docs/rdd-borrower-rights.csv` retains the 21 assigned issue seeds and their residual scope.
