@@ -13,10 +13,38 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.check_rdd_coverage import structural_python_candidates, python_candidates, digest, ROOT, inventory, draft_poc_receipt, check_poc_receipt, readers_for_settings
+from scripts.check_rdd_coverage import structural_structured_candidates, draft_structural_receipt, check_structural_receipt, structural_python_candidates, python_candidates, digest, ROOT, inventory, draft_poc_receipt, check_poc_receipt, readers_for_settings
 
 
 class StructuralOccurrenceTest(unittest.TestCase):
+    def test_structured_schema_scope(self):
+        path = "compliance_common/example.schema.json"
+        schema = {"type": "object", "properties": {"x": {"type": "number", "default": "number"}},
+                  "if": {"type": "string"}, "default": {"type": "boolean"}}
+        cohort = structural_structured_candidates(path, schema)
+        self.assertEqual(cohort[(path, "structured_leaf", digest("object"))], 1)
+        self.assertEqual(cohort[(path, "structured_leaf", digest("number"))], 1)
+        self.assertEqual(cohort[(path, "structured_leaf", digest("string"))], 0)
+        self.assertEqual(cohort[(path, "structured_leaf", digest("boolean"))], 0)
+        self.assertFalse(structural_structured_candidates("compliance_common/settings.json", schema))
+
+    def test_structural_receipt_missing_and_stale(self):
+        lock = {"bundle_id": "bundle", "manifest_sha256": "manifest"}
+        cohort = Counter({("compliance_common/example.py", "python_literal", digest(None)): 1})
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with self.assertRaises(ValueError):
+                check_structural_receipt(root, lock, cohort)
+            path = root / "docs/rdd-evidence/rdd-structural-plumbing.json"
+            path.parent.mkdir(parents=True)
+            receipt = draft_structural_receipt(lock, cohort)
+            path.write_text(json.dumps(receipt))
+            check_structural_receipt(root, lock, cohort)
+            receipt["occurrences"] += 1
+            path.write_text(json.dumps(receipt))
+            with self.assertRaisesRegex(ValueError, "stale structural"):
+                check_structural_receipt(root, lock, cohort)
+
     def test_comparison_guards_and_near_misses(self):
         path = "compliance_common/example.py"
         cases = {
@@ -149,6 +177,23 @@ class CoverageTest(unittest.TestCase):
         verifier = patch("compliance_common.suite_data.verify_release")
         verifier.start()
         self.addCleanup(verifier.stop)
+
+    def test_strict_rejects_missing_and_stale_structural_receipt(self):
+        key = ("compliance_common/new.py", "python_literal", digest(None))
+        cohort = Counter({key: 1})
+        lock = {"bundle_id": "bundle", "manifest_sha256": "manifest"}
+        with patch("scripts.check_rdd_coverage.scan", return_value=cohort), \
+             patch("scripts.check_rdd_coverage.scan_structural", return_value=cohort), \
+             patch("compliance_common.suite_data.verify_release", return_value=lock):
+            with self.assertRaisesRegex(ValueError, "missing evidence file"):
+                inventory(self.root, strict=True)
+            path = self.root / "docs/rdd-evidence/rdd-structural-plumbing.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            receipt = draft_structural_receipt(lock, cohort)
+            receipt["digest"] = "stale"
+            path.write_text(json.dumps(receipt))
+            with self.assertRaisesRegex(ValueError, "stale structural"):
+                inventory(self.root, strict=True)
 
     def test_unregistered_regulatory_literal(self):
         source = self.root / "compliance_mcp/fzd/rules.py"

@@ -40,6 +40,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 POC_RECEIPT = "docs/rdd-candidate-deltas.json"
+STRUCTURAL_RECEIPT = "docs/rdd-evidence/rdd-structural-plumbing.json"
 
 
 def digest(value):
@@ -164,6 +165,35 @@ def structured_candidates(path, value):
     return rows
 
 
+def structural_structured_candidates(path, value):
+    """Classify only JSON Schema type declarations, never instance values."""
+    result = Counter()
+    if not (path.endswith(".schema.json") or path.endswith(".schema.yaml")
+            or path.endswith(".schema.yml")):
+        return result
+    schema_types = {"null", "boolean", "object", "array", "number", "integer", "string"}
+    blocked = {"default", "const", "enum", "examples", "example", "if", "then", "else", "dependentSchemas"}
+
+    def walk(node):
+        if not isinstance(node, dict):
+            return
+        for key, child in node.items():
+            if key in blocked:
+                continue
+            if key == "type" and isinstance(child, str) and child in schema_types:
+                result[(path, "structured_leaf", digest(child))] += 1
+            elif key in {"properties", "patternProperties", "$defs", "definitions"} and isinstance(child, dict):
+                for subschema in child.values():
+                    walk(subschema)
+            elif key in {"items", "additionalProperties", "not"}:
+                walk(child)
+            elif key in {"allOf", "anyOf", "oneOf", "prefixItems"} and isinstance(child, list):
+                for subschema in child:
+                    walk(subschema)
+    walk(value)
+    return result
+
+
 PREFIXES = ("compliance_mcp/", "compliance_common/", "builders/", "orchestrator/",
             "intake/", "prompts/", "agents/", "tests/", "agent_prompts.py",
             "agents.yaml", "specs/regimes/")
@@ -194,6 +224,9 @@ def _scan(root, *, structural=False):
         text = source.read_text(encoding="utf-8")
         if suffix == ".py":
             rows.update(structural_python_candidates(path, text) if structural else python_candidates(path, text))
+        elif structural and suffix in {".yaml", ".yml", ".json"}:
+            value = json.loads(text) if suffix == ".json" else yaml.safe_load(text)
+            rows.update(structural_structured_candidates(path, value))
         elif structural:
             continue
         elif suffix == ".csv":
@@ -229,6 +262,33 @@ def check_candidates(actual, frozen, predecessor):
     if unexpected:
         path, kind, value_hash = next(iter(sorted(unexpected)))
         raise ValueError(f"unclassified candidate: {path}: {kind}: {value_hash}")
+
+
+def draft_structural_receipt(lock, cohort):
+    members = sorted((list(key), count) for key, count in cohort.items())
+    return {"version": 1, "bundle_id": lock["bundle_id"],
+            "manifest_sha256": lock["manifest_sha256"],
+            "cohort": "structural_plumbing", "digest": digest(members),
+            "identities": len(cohort), "occurrences": sum(cohort.values())}
+
+
+def check_structural_receipt(root, lock, cohort):
+    if not cohort:
+        return
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate structural receipt key")
+            result[key] = value
+        return result
+
+    try:
+        actual = json.loads(evidence_file(root, STRUCTURAL_RECEIPT), object_pairs_hook=unique)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError("missing or invalid structural plumbing receipt") from exc
+    if actual != draft_structural_receipt(lock, cohort):
+        raise ValueError("stale structural plumbing receipt")
 
 
 def draft_poc_receipt(root, lock, additions):
@@ -480,6 +540,8 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
     structural = scan_structural(root) - frozen - previous - current
     structural_additions = additions & structural
     structural_digest = digest(sorted((list(key), count) for key, count in structural_additions.items()))
+    if strict and structural_additions:
+        check_structural_receipt(root, lock, structural_additions)
     if poc:
         check_poc_receipt(root, lock, additions)
     else:
@@ -660,11 +722,11 @@ def inventory(root, strict=False, *, poc=False, quiet=False):
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in {"--inventory", "--strict", "--poc-report", "--draft-poc-receipt"}:
-        print("usage: check_rdd_coverage.py --inventory|--strict|--poc-report|--draft-poc-receipt", file=sys.stderr)
+    if len(sys.argv) != 2 or sys.argv[1] not in {"--inventory", "--strict", "--poc-report", "--draft-poc-receipt", "--draft-structural-receipt"}:
+        print("usage: check_rdd_coverage.py --inventory|--strict|--poc-report|--draft-poc-receipt|--draft-structural-receipt", file=sys.stderr)
         return 2
     try:
-        if sys.argv[1] == "--draft-poc-receipt":
+        if sys.argv[1] in {"--draft-poc-receipt", "--draft-structural-receipt"}:
             from compliance_common.suite_data import verify_release
             lock = verify_release(ROOT)
             frozen = Counter((r["path"], r["kind"], r["value_sha256"]) for r in read_rows(ROOT / "suite_data/inventory/candidates.csv") if r["repository"] == "compliance")
@@ -672,7 +734,13 @@ def main():
             for row in read_rows(ROOT / "docs/rdd-mapping.csv"):
                 if row["type"] in ("candidate", "current_delta"):
                     previous[(row["path"], row["kind"], row["digest"])] += int(row["count"])
-            print(json.dumps(draft_poc_receipt(ROOT, lock, scan(ROOT) - frozen - previous), indent=2, sort_keys=True))
+            additions = scan(ROOT) - frozen - previous
+            if sys.argv[1] == "--draft-structural-receipt":
+                cohort = additions & (scan_structural(ROOT) - frozen - previous)
+                receipt = draft_structural_receipt(lock, cohort)
+            else:
+                receipt = draft_poc_receipt(ROOT, lock, additions)
+            print(json.dumps(receipt, indent=2, sort_keys=True))
         elif sys.argv[1] == "--poc-report":
             print(json.dumps(inventory(ROOT, poc=True, quiet=True), indent=2, sort_keys=True))
         else:
