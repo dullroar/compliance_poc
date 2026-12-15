@@ -22,7 +22,8 @@ class ComplianceReaderCensusTests(unittest.TestCase):
 
 def load_tests(loader, tests, pattern):
     """Include the focused producer proofs in the combined step gate."""
-    for name in ('test_rdd_mortgage_current_settings', 'test_rdd_farm_current_settings',
-                 'test_rdd_notice_current_settings'):
-        tests.addTests(loader.loadTestsFromName(name))
+    if pattern is None:
+        for name in ('test_rdd_mortgage_current_settings', 'test_rdd_farm_current_settings',
+                     'test_rdd_notice_current_settings'):
+            tests.addTests(loader.loadTestsFromName(name))
     return tests
