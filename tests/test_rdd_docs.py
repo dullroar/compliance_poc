@@ -10,11 +10,11 @@ class DirectoryCheck(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        for folder in ('plans/rdd-review/reference', 'docs'):
+        for folder in ('plans/archive/rdd-review/reference', 'docs'):
             (self.root / folder).mkdir(parents=True)
         self.names = [f'R{i}' for i in range(18)] + ['AUD']
         source = ''.join(f'## {n}\n\nExpansion {n} · [authority](https://example.test/{n})\n\nDescription.\n\n' for n in self.names)
-        self.write('plans/rdd-review/reference/regimes.md', source)
+        self.write('plans/archive/rdd-review/reference/regimes.md', source)
         self.write('docs/rdd-directory.md', source)
         self.write('docs/suite.md', 'Suite')
         self.write('GETTING_STARTED.md', 'Start')

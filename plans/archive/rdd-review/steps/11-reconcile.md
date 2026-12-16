@@ -73,7 +73,7 @@ inactive-policy comparison
 in `compliance_common/review.py`. The inventory has behavioral
 evidence for 25 current candidate dispositions and two more YBS
 setting bindings. The checked
-[PoC receipt](../../../docs/rdd-candidate-deltas.json) accounts for
+[PoC receipt](../../../../docs/rdd-candidate-deltas.json) accounts for
 2,094 unreviewed identities and 3,394 occurrences, including
 comparisons from the newly added scenario code. It retains 233
 Compliance setting holds and 845 suite duty holds. Reconcile
@@ -97,7 +97,7 @@ any such disposition is present. To reproduce the receipt, set
 file and compare it before replacing the checked receipt. Two independent
 project-collection runs produced the same receipt, with all 247 selected nodes
 passing. The pinned AT-35 and AT-36 files still fail when run individually;
-[the separate diagnostics](../../../docs/rdd-acceptance-isolated-diagnostics.json)
+[the separate diagnostics](../../../../docs/rdd-acceptance-isolated-diagnostics.json)
 record both outcomes and the initialization risk. API tests can stall in the sandbox;
 run the pinned offline collection on the host when required, with providers
 disabled. This accounting does not establish legal completeness or a match
@@ -124,7 +124,7 @@ AT-35 and AT-36 failures came from isolated file invocations.
 
 ### D20 auditor reference snapshot
 
-The [native reference check](../../../compliance_mcp/auditor/native_reference.py)
+The [native reference check](../../../../compliance_mcp/auditor/native_reference.py)
 compares the frozen auditor's expected-agent order, five lender-kind
 field mappings, and Regulation Z categories with the current local native
 pack and the archived source bytes. The Foundation reference rows apply
@@ -146,7 +146,7 @@ retains 196 held Compliance settings, 749 held duties across both
 consumers, and 3,635 unreviewed current candidate identities. The
 expected-agent and authority-source duties have one-sided auditor
 evidence. The two narrow HPML pricing probes do not establish the
-broader LOS AR-05 duty pairing. See the [pairing review](../../../docs/rdd-hpml-pairing-review.md).
+broader LOS AR-05 duty pairing. See the [pairing review](../../../../docs/rdd-hpml-pairing-review.md).
 
 Strict mode reaches the current county receipt source and stops at
 candidate `0cdc3e487cefdb7855fe14400f239a0e7a7bc6107597d311808de9b423990e27`
@@ -260,7 +260,7 @@ All eight domain steps (`05a`–`09b`) and the strict coverage gate are unblocke
 
 ### Resume checkpoint · 2026-12-15
 
-The [joined family ledger](../../../docs/rdd-family-evidence.csv) preserves all
+The [joined family ledger](../../../../docs/rdd-family-evidence.csv) preserves all
 323 Compliance issue IDs and their frozen source fields. Both shared loan
 profiles validate against all 18 input schemas. The standalone YBS profile
 also validates. A duplicate dated policy record produces a review hold.

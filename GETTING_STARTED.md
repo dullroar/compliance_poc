@@ -119,8 +119,8 @@ The older CLI, A2A launcher, optional LangGraph engine and narration examples be
 This checkout's `suite.lock.json` identifies Foundation contract **1.1**.
 The release checks authenticate the installed bundle and projections. The
 [joined issue ledger](docs/rdd-issues.md) records which behaviors have evidence
-and which issues remain open for further review. The [lender decisions](plans/rdd-review/reference/lender-decisions.md)
-and [regulatory decisions](plans/rdd-review/reference/regulatory-decisions.md)
+and which issues remain open for further review. The [lender decisions](plans/archive/rdd-review/reference/lender-decisions.md)
+and [regulatory decisions](plans/archive/rdd-review/reference/regulatory-decisions.md)
 record the adopted policy, synthetic assumptions and dated source windows.
 
 The offline smoke test below runs a local child process for both roles. It

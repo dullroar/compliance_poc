@@ -81,7 +81,7 @@ class FamilyEvidenceJoinTests(unittest.TestCase):
                     'docs/rdd-notices.csv', 'docs/rdd-other.csv', 'docs/rdd-auditor.csv')
         joined = read('docs/rdd-family-evidence.csv')
         indexed = {row['seed']: row for row in joined}
-        expected = {row['seed_id'] for row in read('plans/rdd-review/reference/issues.csv')
+        expected = {row['seed_id'] for row in read('plans/archive/rdd-review/reference/issues.csv')
                     if row['repository'] == 'compliance_poc'}
         self.assertEqual(len(joined), len(indexed))
         self.assertEqual(set(indexed), expected)

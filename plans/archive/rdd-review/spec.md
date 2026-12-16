@@ -4,11 +4,26 @@ Review the actual LOS request locally with the existing deterministic evaluators
 
 ## Requirements
 
-- **R1** Consume and verify the shared release. Eliminate independently editable settings, authority copies and hidden defaults.
-- **R2** Correct the reproduced defects and resolve or expose all crosswalk differences without unsupported legal conclusions.
-- **R3** Provide a strict offline review command with safe, distinct views, complete accounting and provenance.
-- **R4** Leave business readers, developers and future agents with current, verified documentation.
-- **R5** Reconcile 323 Compliance entries under reference/alignment.md. Implement the applicable D01–D25 choices from reference/lender-decisions.md. Prove the same 18 domains, with the auditor separate. Track remaining work by ID.
+### R1
+
+Consume and verify the shared release. Eliminate independently editable settings, authority copies and hidden defaults.
+
+### R2
+
+Correct the reproduced defects and resolve or expose all crosswalk differences without unsupported legal conclusions.
+
+### R3
+
+Provide a strict offline review command with safe, distinct views, complete accounting and provenance.
+
+### R4
+
+Leave business readers, developers and future agents with current, verified documentation.
+
+### R5
+
+Reconcile 323 Compliance entries under reference/alignment.md. Implement the applicable D01–D25 choices from reference/lender-decisions.md. Prove the same 18 domains, with the auditor separate. Track remaining work by ID.
+
 
 Each step names its requirement, test command and expected result. The acceptance examples are the probes in [assessment](reference/assessment.md), the edge cases in [the domain list](reference/regimes.md) and the protected boundaries in [the contract](reference/contract.md). Use the same accepted bundle across all three repositories. Apply [the issue rules](reference/alignment.md), [dated decisions](reference/lender-decisions.md) and [the regulatory continuity and resolution register](reference/regulatory-decisions.md) to [the original issues](reference/issues.csv).
 

@@ -20,14 +20,14 @@
     "counsel_review_required_before_production": true,
     "authority_id": "ecfr-32-cfr-232-8-2026-12-07",
     "authority_sha256": "5da1e6b0132c0ac7bb2236a065e3aad64a52a79375c66465999804dc296331b6",
-    "owner_scope": "plans/rdd-review/reference/regulatory-decisions.md section 4.6"
+    "owner_scope": "plans/archive/rdd-review/reference/regulatory-decisions.md section 4.6"
   },
   "ATR-014": {
     "citation": "12 CFR 1026.43(a)(3), (b)(1), (g)(1)(ii)(B)",
     "source_url": "https://www.ecfr.gov/current/title-12/section-1026.43",
     "authority_id": "ecfr-12-cfr-1026-43-2026-12-07",
     "authority_sha256": "7b8401ab646f79d63be8387975d4964e5c6a5b4a1cb2150e5b2b20032614ffb0",
-    "owner_scope": "plans/rdd-review/reference/regulatory-decisions.md section 4",
+    "owner_scope": "plans/archive/rdd-review/reference/regulatory-decisions.md section 4",
     "scope": "Owner-adopted paragraph chain applies the prepayment rule to the tested recorded exemption; transaction facts and counsel remain separate.",
     "counsel_review_required_before_production": true
   },
@@ -36,7 +36,7 @@
     "source_url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap96-subchapI-sec7001.htm",
     "authority_id": "usc-15-7001-2024",
     "authority_sha256": "f66b287d3f8b919a1b60083ec2aa76b593b51c0a4dbd3f1d30fd9d907e9754db",
-    "owner_scope": "plans/rdd-review/reference/regulatory-decisions.md section 4",
+    "owner_scope": "plans/archive/rdd-review/reference/regulatory-decisions.md section 4",
     "scope": "Owner resolution treats FCS nexus as satisfied for the fictional federally chartered institution; actual transaction and other-entity scope are not inferred.",
     "counsel_review_required_before_production": true
   },
@@ -45,7 +45,7 @@
     "source_url": "https://www.ecfr.gov/current/title-12/section-1022.70",
     "authority_id": "ecfr-12-cfr-1022-70-2026-12-07",
     "authority_sha256": "de7d689c6a0e3ffb554959085a3e550e62a7129b5b888c4d7cf30bba91bda33f",
-    "owner_scope": "plans/rdd-review/reference/regulatory-decisions.md section 4",
+    "owner_scope": "plans/archive/rdd-review/reference/regulatory-decisions.md section 4",
     "scope": "Native adverse-action and risk-pricing scopes are distinct; the recorded purpose and consumer-report/person facts remain independent evidence.",
     "counsel_review_required_before_production": true
   },
@@ -54,7 +54,7 @@
     "source_url": "https://www.ecfr.gov/current/title-12/section-1003.2",
     "authority_id": "ecfr-12-cfr-1003-2-2026-10-07",
     "authority_sha256": "5a7075ee315c342fb397e5fd849515b8c2a2ec0def83d2d8fb44827b1dd18860",
-    "owner_scope": "plans/rdd-review/reference/regulatory-decisions.md section 4",
+    "owner_scope": "plans/archive/rdd-review/reference/regulatory-decisions.md section 4",
     "scope": "The rule consumes one recorded purpose; the recorder must separately establish any mixed home-purchase or improvement purpose.",
     "counsel_review_required_before_production": true
   },
@@ -63,7 +63,7 @@
     "source_url": "https://www.ecfr.gov/current/title-12/section-1003.3",
     "authority_id": "ecfr-12-cfr-1003-3-2026-10-07",
     "authority_sha256": "4f94854550943cc61d3986c9632f9e9da745d3923d452f8da8af10a7ba6c4e75",
-    "owner_scope": "plans/rdd-review/reference/regulatory-decisions.md section 4",
+    "owner_scope": "plans/archive/rdd-review/reference/regulatory-decisions.md section 4",
     "scope": "Native exclusions use supplied temporary-financing and land facts; the case does not derive conversion or land status from raw evidence.",
     "counsel_review_required_before_production": true
   },
@@ -72,7 +72,7 @@
     "source_url": "https://www.ecfr.gov/current/title-12/section-614.4070",
     "authority_id": "ecfr-12-cfr-614-4070-2026-12-07",
     "authority_sha256": "18de26a52638015223ac8a49bfd613dc4fccc36532f8214a5930195dcae8292e",
-    "owner_scope": "plans/rdd-review/reference/regulatory-decisions.md section 4",
+    "owner_scope": "plans/archive/rdd-review/reference/regulatory-decisions.md section 4",
     "scope": "The native wholly-outside branch is independent of headquarters; actual charter and operations geography remain attested and counsel review remains.",
     "counsel_review_required_before_production": true
   },
@@ -81,7 +81,7 @@
     "source_url": "https://www.ecfr.gov/current/title-12/section-617.7300",
     "authority_id": "ecfr-12-cfr-617-7300-2026-12-07",
     "authority_sha256": "8ba24ed118a9f0e1a9f20777ec88915f527efd05ec61cffe779331c181a51ff3",
-    "owner_scope": "plans/rdd-review/reference/regulatory-decisions.md section 4.1",
+    "owner_scope": "plans/archive/rdd-review/reference/regulatory-decisions.md section 4.1",
     "scope": "The tested reader distinguishes mandatory day-30 requests from discretionary late requests. Receipt and borrower facts remain attested.",
     "counsel_review_required_before_production": true
   },

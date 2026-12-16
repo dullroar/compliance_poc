@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-REFERENCE = 'plans/rdd-review/reference/regimes.md'
+REFERENCE = 'plans/archive/rdd-review/reference/regimes.md'
 DIRECTORY = 'docs/rdd-directory.md'
 LINK = re.compile(r'\[([^\]]+)\]\(([^)]+)\)')
 HEADING = re.compile(r'^## (.+)$', re.MULTILINE)

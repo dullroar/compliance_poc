@@ -24,7 +24,7 @@ class MortgageIntegrationTests(unittest.TestCase):
         sources = ('docs/rdd-atr-trid.csv', 'docs/rdd-hpml.csv')
         rows = read('docs/rdd-mortgage.csv')
         indexed = {row['seed']: row for row in rows}
-        expected = {row['seed_id'] for row in read('plans/rdd-review/reference/issues.csv')
+        expected = {row['seed_id'] for row in read('plans/archive/rdd-review/reference/issues.csv')
                     if row['repository'] == 'compliance_poc' and row['seed_id'].split('-')[0] in {'ATR', 'TRID', 'HPML'}}
         self.assertEqual(len(rows), len(indexed))
         self.assertEqual(set(indexed), expected)

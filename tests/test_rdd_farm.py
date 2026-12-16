@@ -35,7 +35,7 @@ class FarmIntegrationTests(unittest.TestCase):
         sources = ('docs/rdd-borrower-rights.csv', 'docs/rdd-farm-eligibility.csv')
         merged = read('docs/rdd-farm.csv')
         by_id = {row['seed']: row for row in merged}
-        expected = {row['seed_id'] for row in read('plans/rdd-review/reference/issues.csv')
+        expected = {row['seed_id'] for row in read('plans/archive/rdd-review/reference/issues.csv')
                     if row['repository'] == 'compliance_poc' and row['seed_id'].split('-')[0] in {'BRR', 'ELIG', 'TERR', 'LLIM'}}
         self.assertEqual(len(merged), len(by_id))
         self.assertEqual(set(by_id), expected)

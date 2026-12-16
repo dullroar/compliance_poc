@@ -1837,7 +1837,7 @@ class ExcludedStockAndCallReportBoundaryTests(unittest.TestCase):
         ledger = json.loads((ROOT / 'docs/rdd-evidence/excluded-stock-report-duty-ledger.json').read_text())['entries']
         catalog = json.loads((ROOT / 'suite_data/catalog/mapping.json').read_text())['rows']
         self.assertEqual(set(ledger), {'los:209', 'los:225'})
-        goal = (ROOT / 'plans/rdd-review/goal.md').read_text()
+        goal = (ROOT / 'plans/archive/rdd-review/goal.md').read_text()
         self.assertIn('filing, servicing, funds pricing, ledger', goal)
         self.assertNotIn('call_report', review_wire.DOMAIN_KEYS)
         for identity, entry in ledger.items():
