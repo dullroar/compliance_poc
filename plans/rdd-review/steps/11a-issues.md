@@ -12,6 +12,10 @@ touches:
   - scripts/AGENTS.md
   - specs/regimes/issues/*.md
   - tests/test_rdd_issues.py
+  - compliance_mcp/ecoa/current.py
+  - tests/test_ecoa_current_reader.py
+  - compliance_mcp/records/current.py
+  - tests/test_records_current_reader.py
 lane: none
 gate: PYTHONPATH=tests python3 -m unittest -v test_rdd_issues && python3 scripts/check_rdd_issues.py && python3 scripts/check_regime_spec.py --all --current
 requirements: [R5]
@@ -60,3 +64,25 @@ incomplete. In particular, ECOA-008 has a request-window reader but leaves the
 requested response and written confirmation unevaluated. RESPA-006 keeps the
 monthly cushion calculation at review pending legal interpretation. Do not claim
 Section 6 completion until each residual has an evidence-backed disposition.
+
+### Targeted domain evidence amendment · 2026-12-15
+
+The owner approved two native evidence changes. Keep the header gate and
+standalone wire contract unchanged. The existing 23 scoped settings retain
+their reader boundaries.
+
+- ECOA-008 adds an optional, evidence-bound review of a recorded reasons
+  response. Use the pinned authority, distinguish supported response branches
+  and written confirmation, and hold missing or mismatched recipient,
+  source or event evidence. Preserve the existing request-window result for
+  callers without response evidence. The issue gate runs the focused native
+  proof of supported and held cases.
+- ATR-017 extends D21 record-class review to recorded ATR determination
+  evidence. Use the adopted class policy and verified or attested trigger
+  and later-floor evidence, with explicit missing-trigger and active-hold
+  outcomes. A review date does not authorize destruction. Section 1026.25
+  is absent from the pinned ATR source. Preserve the legal-minimum gap,
+  and do not calculate a statutory date from an unverified source.
+
+Refresh the audited candidate receipts for the native source changes. Preserve
+the frozen issue records, exact gates and offline execution controls.
